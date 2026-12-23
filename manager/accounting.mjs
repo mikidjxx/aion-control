@@ -7,6 +7,7 @@ export async function ensureAccounting(db){
   'ai_quota_observations(provider TEXT PRIMARY KEY,checked_at TEXT NOT NULL,status TEXT NOT NULL,used INTEGER,daily_limit INTEGER,remaining INTEGER)',
   'ai_documentation(provider TEXT PRIMARY KEY,version TEXT,protocol TEXT,auth TEXT,quota_hint TEXT,updated_at TEXT)'
  ])await db.prepare("CREATE TABLE IF NOT EXISTS "+ddl).run();
+ await db.prepare("CREATE INDEX IF NOT EXISTS ai_usage_day ON ai_daily_usage(day)").run();
 }
 
 export async function account(env,name,execute){

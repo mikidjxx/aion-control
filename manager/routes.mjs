@@ -43,6 +43,10 @@ export function readiness(env,rows){
   if(n==="ai_horde"&&env.AION_HORDE_ENABLED==="true")routes.push("Riserva");
   if(manager.has(n)&&!issues.length)routes.push("Manager");
   if(!active)blocks.push(env.AION_PAUSED==="true"?"Sistema in pausa":"Routing D1 disattivato");
+  if(!routes.length&&!manager.has(n)){
+   const reason=({credentials_missing:"Credenziali mancanti",key_missing:"Credenziali mancanti",binding_missing:"Binding AI mancante",host_missing:"Host mancante",host_unverified:"Host da verificare"})[p.observation];
+   if(reason)blocks.push(reason);
+  }
   if(!p.enabled)blocks.push("Disabilitato in D1");
   if(!p.zero_cost_verified)blocks.push("Gratuità da verificare");
   if(!p.valid_limits)blocks.push("Limiti da verificare");
@@ -57,5 +61,5 @@ export function readiness(env,rows){
   if(n==="openrouter"&&env.OPENROUTER_API_KEY&&env.AION_OPENROUTER_KEY&&env.OPENROUTER_API_KEY!==env.AION_OPENROUTER_KEY)
    p.managerIssues=["Chiavi OpenRouter diverse tra manager e pool"];
  }
- return {ready:rows.filter(p=>p.ready).length,successfulToday:rows.filter(p=>p.ok>0).length};
+ return {managerIssues:issues,routingActive:active,ready:rows.filter(p=>p.ready).length,successfulToday:rows.filter(p=>p.ok>0).length};
 }

@@ -118,7 +118,7 @@ test("18 configured routes distinguish permission, availability and observed suc
   env[k+"_ZERO_SPEND"]=env[k+"_COMPATIBILITY"]="confirmed";
  }
  const inspect=async()=>readiness(env,await inventory(DB));
- assert.deepEqual(await inspect(),{ready:18,successfulToday:0});
+ assert.deepEqual(await inspect(),{ready:18,successfulToday:0,managerIssues:[],routingActive:true});
  env.AION_EDGE_MODEL="invalid";
  assert.equal((await inspect()).ready,17);
  env.AION_OPENROUTER_KEY="different";
@@ -139,4 +139,19 @@ test("pool can operate independently of manager quorum",async()=>{
  assert.equal(readiness(env,rows).ready,1);
  assert.deepEqual(rows.find(p=>p.ready).routes,["Pool"]);
  assert.ok(rows.every(p=>p.ready||p.blocks.length));
+});
+test("control room highlights blockers and keeps weekly totals across filters",async()=>{
+ const {env,sql}=await fixture();
+ sql.exec("INSERT INTO ai_daily_usage VALUES('groq',date('now'),1,2,123,0,1),('gemini',date('now'),3,0,NULL,NULL,0),('groq',date('now','-7 days'),10,0,NULL,NULL,0)");
+ const response=await worker.fetch(new Request("https://example.org/api/infrastructure",{headers:{Authorization:"Bearer "+env.AION_VIEW_TOKEN}}),env,{waitUntil(){}});
+ const infrastructure=await response.json();
+ assert.equal(infrastructure.week.length,1);
+ assert.equal(infrastructure.week[0].ok,4);
+ assert.equal(infrastructure.week[0].failed,2);
+ const script=readFileSync(new URL("../public/index.html",import.meta.url),"utf8").split("<script>")[1].split("</script>")[0];
+ const [room,errors,hosts]=runInNewContext(script.split("document.addEventListener('click'")[0]+"\nd={infrastructure};engineFilter='errors';let errors=infrastructurePanel();engineFilter='hosts';[controlRoom(),errors,infrastructurePanel()]",{infrastructure,matchMedia:()=>({matches:false})});
+ assert.match(room,/Scheduler del manager disattivato/);
+ assert.equal(errors.split('data-key="engine-').length-1,1);
+ assert.equal(hosts.split('data-key="engine-').length-1,6);
+ assert.match(hosts,/123/);
 });
