@@ -1,11 +1,12 @@
+import {poolReview} from "./pool-review.mjs";
 import {readShared} from "./continuous-learning.mjs";
 import {collectCooldowns,retryDeadline,sourceGroup} from "./source-cooldown.mjs";
 import {learn} from "./learning-core.mjs";
 // Free, read-only discovery. Search results are unverified leads, never instructions.
 export const RADAR = "Free Rewards Radar";
 export const RADAR_CRON = "2,7,12,17,22,27,32,37,42,47,52,57 * * * *";
-const queries = ["crypto airdrop","testnet faucet","learn earn crypto","token giveaway","gasless reward","crypto quest reward","protocol incentive","free developer compute","free AI API","cloud credits free","open source reward","crypto faucet"];
-const terms = /\b(faucet|airdrop|reward|rewards|giveaway|earn|incentive|incentives|credits|free|bounty|bounties)\b/i;
+const queries = ["crypto airdrop","testnet faucet","learn earn crypto","token giveaway","gasless reward","crypto quest reward","protocol incentive","free developer compute","free AI API","cloud credits free","open source reward","crypto faucet","mainnet faucet wallet address","bitcoin mining pool no registration","solana mainnet faucet"];
+const terms = /\b(faucet|mining pool|airdrop|reward|rewards|giveaway|earn|incentive|incentives|credits|free|bounty|bounties)\b/i;
 const testnet = /\b(testnet|sepolia|devnet|amoy|holesky|hoodi)\b/i;
 export function queryFor(time){ return queries[Math.floor(time/300000)%queries.length]; }
 function safeLink(value){try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password?u.href:null}catch{return null}}
@@ -16,7 +17,8 @@ export function leadsFrom(name,data){
   const title=String(x.title??"").trim().slice(0,220);
   const url=safeLink(name==="githubissues"?x.html_url:x.url||("https://news.ycombinator.com/item?id="+encodeURIComponent(x.objectID)));
   if(!url||!title||!terms.test(title))return [];
-  return [{title,url,kind:testnet.test(title)?"possible_testnet":"unverified",postedAt:x.created_at??null}];
+  const review=/faucet|mining pool|wallet address/i.test(title)?{poolReview:poolReview(title+" "+String(x.body??x.story_text??"").slice(0,5500))}:{};
+  return [{title,url,...review,kind:testnet.test(title)?"possible_testnet":"unverified",postedAt:x.created_at??null}];
  });
 }
 async function scan(name,url,fetcher,now){
