@@ -18,6 +18,7 @@ export async function persistCandidates(db,agent,results){
  for(const r of rows){
  const result=await db.prepare("INSERT OR IGNORE INTO opportunities(id,agent,source_url,title,status) VALUES(?,?,?,?,?)").bind(r.id,agent,r.url,r.title,"discovered").run();
  inserted+=result.meta.changes??0;
+  await db.prepare("INSERT OR IGNORE INTO task_telemetry(task_id,platform,stage,discovered_at,last_update_at) SELECT id,?, 'discovered',created_at,created_at FROM opportunities WHERE id=?").bind(r.id.split(":")[0],r.id).run();
  }
  return {discovered:rows.length,inserted,eligible:0,submitted:0,credited:false};
 }
