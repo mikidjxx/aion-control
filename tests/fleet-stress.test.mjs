@@ -20,7 +20,7 @@ test("no arbitrary redirects or retries after quota errors",async()=>{
  assert.equal(exclusion({title:"Bounty proposal"}),"proposal");
  for(const phrase of ["Automated submissions are prohibited","Requires a deposit","only humans"])assert.equal(signals(phrase).conflict,true);
 });
-test("500 invocations, shared SQLite, five competing deliveries per slot",async t=>{
+test("5000 invocations, shared SQLite, fifty competing deliveries per slot",async t=>{
  const sql=new DatabaseSync(":memory:");t.after(()=>sql.close());
  sql.exec(readFileSync(new URL("../schema.sql",import.meta.url),"utf8"));
  const DB={prepare(q){const stmt=sql.prepare(q);let args=[];return {bind(...params){args=params;return this},async first(){return stmt.get(...args)??null},async all(){return {results:stmt.all(...args)}},async run(){return {meta:stmt.run(...args)}}}}};
@@ -49,7 +49,7 @@ test("500 invocations, shared SQLite, five competing deliveries per slot",async 
  for(;turn<100;turn++){
   const time=start+turn*300000;t.mock.timers.setTime(time);
   const ts=performance.now();
-  await Promise.all(Array.from({length:5},()=>tick({DB},time)));
+  await Promise.all(Array.from({length:50},()=>tick({DB},time)));
   durations.push(performance.now()-ts);
  }
  const rows=sql.prepare("SELECT agent,status,summary FROM agent_runs WHERE id LIKE 'cron-%'").all();
@@ -60,7 +60,7 @@ test("500 invocations, shared SQLite, five competing deliveries per slot",async 
   assert.equal(s.ai.credited,false);assert.equal(s.ai.authorizedAction,false);
  }
  durations.sort((a,b)=>a-b);
- console.log(JSON.stringify({invocations:500,unique:rows.length,byAgent,reads,throttled,errors,writes,primary,closed,p95BatchMs:durations[94],failed:rows.filter(x=>x.status==="failed").length}));
+ console.log(JSON.stringify({invocations:5000,unique:rows.length,byAgent,reads,throttled,errors,writes,primary,closed,p95BatchMs:durations[94],failed:rows.filter(x=>x.status==="failed").length}));
  assert.equal(writes,0);assert.equal(rows.length,100);assert.equal(Object.keys(byAgent).length,5);
  assert.equal(rows.filter(x=>x.status==="running").length,0);
  assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM payments").get().n,0);
