@@ -11,14 +11,15 @@ export async function createProductionBridge({db,providers=[]}){
  return {async tick({strategies=["review public documentation","compare authorized opportunities"],now=Date.now(),publicDataReviewed=false}={}){
  if(!publicDataReviewed)return {status:"needs_review"};
  const slot=Math.floor(now/300000),group=groups[slot%groups.length];
+ await db.prepare("UPDATE bridge_cycles SET status='abandoned' WHERE status='running' AND created<?").bind(Date.now()-900000).run();
  const claim=await db.prepare("INSERT OR IGNORE INTO bridge_cycles VALUES(?,?,?,?)").bind(slot,group,"running",Date.now()).run();
  if(claim.meta?.changes!==1)return {status:"duplicate_slot"};
  try{
  const result=await team.run(group,{strategies,publicDataReviewed:true});
- await db.prepare("UPDATE bridge_cycles SET status=? WHERE slot=?").bind(result.status,slot).run();
+ await db.prepare("UPDATE bridge_cycles SET status=? WHERE slot=? AND status='running'").bind(result.status,slot).run();
  return {slot,group,result};
  }catch(e){
- await db.prepare("UPDATE bridge_cycles SET status='failed' WHERE slot=?").bind(slot).run();
+ await db.prepare("UPDATE bridge_cycles SET status='failed' WHERE slot=? AND status='running'").bind(slot).run();
  await guardian.ingest({id:"bridge:"+slot,agent:group,kind:"provider_failure"},{hostVerified:true});
  return {status:"failed",slot};
  }
