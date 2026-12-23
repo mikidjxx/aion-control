@@ -28,7 +28,7 @@ export async function siliconTick(env,results=[],slot=0){
  const raw=await json(base+"/v2/jobs/"+job+"/input.json?open=1");
  const items=Array.isArray(raw)?raw:raw.items;
  if(!Array.isArray(items))return {...result,status:"unknown_input_schema"};
- const prepared=[];let checked=0,skipped=0;const errors=[];
+ const prepared=[];let checked=0,skipped=0;const errors=[], diagnostics=[];
  for(const item of items.slice(0,20)){
  if(checked>=5)break;
  const input=item.input;
@@ -40,7 +40,9 @@ export async function siliconTick(env,results=[],slot=0){
  try{
  const url="https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D="+encodeURIComponent(input.name)+"&page%5Bsize%5D=10";
  const data=await json(url);
- const lei=exactMatch(input,data.data??[]);
+ const records=Array.isArray(data.data)?data.data:[];
+ const lei=exactMatch(input,records);
+ diagnostics.push({itemId:item.id,name:String(input.name).slice(0,160),market:input.market,records:records.length,exactMatch:!!lei,reason:lei?'unique_exact_match':records.length?'no_unique_name_country_match':'no_registry_results'});
  if(!lei)continue;
  const answer={item_id:item.id,outcome_id:"IDENTIFIED",answer:{lei},evidence:{url:"https://api.gleif.org/api/v1/lei-records/"+lei}};
  if(env.AION_SILICON_SUBMIT!=="true"||env.AION_SILICON_PROTOCOL_VERIFIED!=="true"){
@@ -56,6 +58,6 @@ export async function siliconTick(env,results=[],slot=0){
  return {...result,status:"submission_response",verdict};
  }catch(e){errors.push(String(e.message).slice(0,120));}
  }
- return {...result,status:prepared.length?"prepared":errors.length?"partial_error":"no_new_exact_match",itemsChecked:checked,skipped,preparedCount:prepared.length,answers:prepared,errors};
+ return {...result,status:prepared.length?"prepared":errors.length?"partial_error":"no_new_exact_match",itemsChecked:checked,skipped,preparedCount:prepared.length,answers:prepared,errors,diagnostics};
  }catch(e){return {...result,status:"error",error:String(e.message).slice(0,200)}}
 }
