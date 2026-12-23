@@ -6,11 +6,12 @@ export async function cloudCompute(env,agent,results,slot,brief=buildBrief(agent
  const now=new Date().toISOString(),id="cf-gpu:"+now.slice(0,13)+":"+agent;
  const lock=await env.DB.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,status,summary) VALUES(?,?,?,?,?)").bind(id,"GPU Compute",now,"running","{}").run();
  if(!lock.meta.changes)return {status:"quota_reserved"};
- const model=(env.AION_CF_SPECIALISTS==="true"&&specialists[agent])||specialists["Crypto Work"];
+ const model=(env.AION_CF_SPECIALISTS==="true"&&specialists[agent])||env.AION_AI_MODEL||specialists["Crypto Work"];
  let outcome,timer;
  try{
-  const d=await Promise.race([env.AI.run(model,{messages:brief.messages,max_tokens:512}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("timeout")),12000)})]);
-  const answer=d?.response??d?.choices?.[0]?.message?.content??d?.output_text;
+  const d=await Promise.race([env.AI.run(model,{messages:brief.messages,max_tokens:2048}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("timeout")),60000)})]);
+  const raw=d?.response??d?.choices?.[0]?.message?.content??d?.output_text;
+  const answer=Array.isArray(raw)?raw.map(x=>typeof x==="string"?x:x?.text??"").join(""):raw;
   outcome={...parseReview(answer,brief),provider:"Cloudflare",model};
  }catch(e){outcome={status:"unavailable",provider:"Cloudflare",model,error:["timeout","unsupported_evidence","invalid_response"].includes(e?.message)?e.message:"provider_error",authorizedAction:false}}
  finally{clearTimeout(timer)}
