@@ -1,5 +1,13 @@
 const q=encodeURIComponent;
 export const sources=Object.freeze({
+ githubissues:s=>"https://api.github.com/search/issues?per_page=5&q="+q(s+" is:issue is:open"),
+ europepmc:s=>"https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&pageSize=5&query="+q(s),
+ gdelt:s=>"https://api.gdeltproject.org/api/v2/doc/doc?mode=artlist&format=json&maxrecords=10&query="+q(s),
+ pypi:()=>"https://pypi.org/pypi/playwright/json",
+ crates:s=>"https://crates.io/api/v1/crates?per_page=5&q="+q(s),
+ datacite:s=>"https://api.datacite.org/dois?page%5Bsize%5D=5&query="+q(s),
+ hn_jobs:()=>"https://hacker-news.firebaseio.com/v0/jobstories.json",
+ usgs:()=>"https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson",
  wikipedia:s=>"https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=5&srsearch="+q(s),
  wikidata:s=>"https://www.wikidata.org/w/api.php?action=wbsearchentities&language=en&format=json&limit=5&search="+q(s),
  crossref:s=>"https://api.crossref.org/works?rows=5&query="+q(s),
