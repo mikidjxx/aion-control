@@ -13,10 +13,12 @@ test("Groq limits reasoning and uses its own token parameter",async()=>{
  assert.equal(body.reasoning_effort,"low");assert.equal(body.include_reasoning,false);
  assert.equal(body.max_completion_tokens,1500);assert.equal("max_tokens" in body,false);
 });
-test("deployed configuration gives the manager two engines once the single Groq secret exists",()=>{
+test("deployed configuration lists every engine whose single secret exists",()=>{
  const env={...vars,AI:{run(){}}},ids=e=>configuredProviders(e).map(p=>p.id.split(":")[0]);
- assert.deepEqual(ids(env),["cloudflare"]);
- assert.deepEqual(ids({...env,GROQ_API_KEY:"fake"}),["cloudflare","groq"]);
+ assert.deepEqual(ids(env),["cloudflare","ovhcloud"]);
+ assert.deepEqual(ids({...env,GROQ_API_KEY:"fake"}),["cloudflare","groq","ovhcloud"]);
+ const all={...env,GROQ_API_KEY:"fake",OPENROUTER_API_KEY:"fake",AION_OPENROUTER_MODEL:"openrouter/free",ZAI_API_KEY:"fake"};
+ assert.deepEqual(ids(all),["cloudflare","groq","openrouter","zai","ovhcloud"]);
  assert.ok(agentReviewProviders({...env,GROQ_API_KEY:"fake"},"Crypto Work").some(p=>p.id==="groq:openai/gpt-oss-20b"));
 });
 test("manager cycles are spaced and still reach every agent group",async()=>{

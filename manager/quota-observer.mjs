@@ -1,3 +1,4 @@
+import {keyless} from "./cloud-providers.mjs";
 import {probeOpenRouter} from "./openrouter-quota-probe.mjs";
 export async function observeQuota(env,time,probe=probeOpenRouter){
  const db=env.DB;
@@ -8,7 +9,7 @@ export async function observeQuota(env,time,probe=probeOpenRouter){
  for(const p of providers.results||[]){
  const name=p.provider;
  const key=env["AION_"+name.toUpperCase()+"_KEY"]||env[name.toUpperCase()+"_API_KEY"];
- const status=name==="cloudflare"?(env.AI?"account_quota_unverified":"binding_missing"):p.infrastructure_type==="local"? (env["AION_"+name.toUpperCase()+"_HOST"]?.fetch?"host_unverified":"host_missing"):name==="ai_horde"?"network_quota_unverified":key?"account_quota_unverified":"credentials_missing";
+ const status=name==="cloudflare"?(env.AI?"account_quota_unverified":"binding_missing"):p.infrastructure_type==="local"? (env["AION_"+name.toUpperCase()+"_HOST"]?.fetch?"host_unverified":"host_missing"):name==="ai_horde"?"network_quota_unverified":key||keyless.includes(name)?"account_quota_unverified":"credentials_missing";
  if(p.observed_status===status&&time-Date.parse(p.checked_at)<3600000)continue;
  batch.push(db.prepare("INSERT INTO ai_quota_observations(provider,checked_at,status) VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET checked_at=excluded.checked_at,status=excluded.status,used=NULL,daily_limit=NULL,remaining=NULL WHERE excluded.checked_at>=ai_quota_observations.checked_at").bind(name,now,status));
  }
