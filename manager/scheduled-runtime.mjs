@@ -1,3 +1,4 @@
+import {scheduledSlot} from "./scheduler-policy.mjs";
 import {createQuota} from "./global-quota.mjs";
 import {createProductionBridge} from "./production-bridge.mjs";
 import {cloudProvider} from "./cloud-providers.mjs";
@@ -17,6 +18,7 @@ export function configuredProviders(env){
  return providers;
 }
 export async function scheduledCycle(env,scheduledTime){
+ if(scheduledSlot(scheduledTime)===null)return {status:"stale_schedule"};
  if(!env.AION_DB)return {status:"storage_unavailable"};
  if(env.AION_SCHEDULER_ENABLED!=="yes")return {status:"disabled"};
  const providers=configuredProviders(env);
