@@ -2,7 +2,7 @@
 const profiles={
  "Crypto Work":["bounty reward USDC","paid bounty documentation","bounty reward translation"],
  "Node & Network":["incentivized testnet node rewards","open source relayer bounty","public RPC monitoring bounty"],
- "Dust & Rewards":["official wallet recovery documentation","unclaimed rewards official wallet","wallet migration official documentation"],
+ "Dust & Rewards":["crypto airdrop gasless official launch","token giveaway no deposit official","keeper execution reward sponsored gas","public protocol maintenance bounty","testnet incentivized rewards","crypto faucet mainnet free rewards"],
  "Test & Earn":["bounty QA testing","paid bug reproduction bounty","bounty test automation"],
  "Survey Agent":["AI agent paid evaluation tasks","machine respondent benchmark reward","automated factual evaluation bounty"]
 };
@@ -11,7 +11,7 @@ export function agentQuery(agent,slot){
  return list?list[Math.floor(slot/5)%list.length]:null;
 }
 export function publicLeads(agent,results){
- if(!["Crypto Work","Test & Earn","Node & Network","Survey Agent"].includes(agent))return [];
+ if(!["Crypto Work","Test & Earn","Node & Network","Survey Agent","Dust & Rewards"].includes(agent))return [];
  const leads=[];
  for(const r of results){
  if(r.name!=="githubissues"||!Array.isArray(r.data?.items))continue;
@@ -19,7 +19,7 @@ export function publicLeads(agent,results){
  if(!Number.isSafeInteger(item.id)||typeof item.title!=="string"||typeof item.html_url!=="string")continue;
  if(!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+$/.test(item.html_url))continue;
  const evidence=[item.title,...(Array.isArray(item.labels)?item.labels.map(l=>l.name):[])].join(" ");
- if(!/\b(bounty|reward|paid|usdc|usdt)\b/i.test(evidence))continue;
+ if(!/\b(bounty|reward|paid|usdc|usdt|airdrop|giveaway|faucet)\b/i.test(evidence))continue;
  leads.push({id:"github-issue:"+item.id,title:item.title.slice(0,300),url:item.html_url});
  }
  }
