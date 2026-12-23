@@ -1,5 +1,5 @@
 import {eligibility} from "./revenue-gate.mjs";
-const supported=new Set(["text_summary","json_validation","public_data_extraction"]);
+const supported=new Set(["text_summary","json_validation","public_data_extraction","text_statistics","json_canonicalization","line_deduplication"]);
 export function planTask(task,policy){
  const gate=eligibility(task,policy);
  if(!gate.eligible)return {status:"blocked",reason:"policy_gate"};
