@@ -1,0 +1,26 @@
+import {createCognitiveTeam} from "./cognitive-team.mjs";
+import {createGuardianRuntime} from "./guardian-runtime.mjs";
+import {createNexus} from "./nexus.mjs";
+import {planSustainability} from "./energy-funding.mjs";
+const groups=["crypto","dust","survey","test","node"];
+export async function createProductionBridge({db,providers=[]}){
+ const guardian=await createGuardianRuntime(db);
+ const nexus=createNexus(providers,{maxCalls:20});
+ const team=await createCognitiveTeam({db,nexus});
+ await db.prepare("CREATE TABLE IF NOT EXISTS bridge_cycles (slot INTEGER PRIMARY KEY, category TEXT NOT NULL, status TEXT NOT NULL, created INTEGER NOT NULL)").run();
+ return {async tick({strategies=["review public documentation","compare authorized opportunities"],now=Date.now(),publicDataReviewed=false}={}){
+ if(!publicDataReviewed)return {status:"needs_review"};
+ const slot=Math.floor(now/300000),group=groups[slot%groups.length];
+ const claim=await db.prepare("INSERT OR IGNORE INTO bridge_cycles VALUES(?,?,?,?)").bind(slot,group,"running",Date.now()).run();
+ if(claim.meta?.changes!==1)return {status:"duplicate_slot"};
+ try{
+ const result=await team.run(group,{strategies,publicDataReviewed:true});
+ await db.prepare("UPDATE bridge_cycles SET status=? WHERE slot=?").bind(result.status,slot).run();
+ return {slot,group,result};
+ }catch(e){
+ await db.prepare("UPDATE bridge_cycles SET status='failed' WHERE slot=?").bind(slot).run();
+ await guardian.ingest({id:"bridge:"+slot,agent:group,kind:"provider_failure"},{hostVerified:true});
+ return {status:"failed",slot};
+ }
+ },async status(){const r=await db.prepare("SELECT slot,category,status,created FROM bridge_cycles ORDER BY slot DESC LIMIT 20").all();return {cycles:r.results,incidents:await guardian.summary(),configuredProviders:providers.length,mode:"advisory"};},sustainability:planSustainability};
+}
