@@ -1,0 +1,3 @@
+import test from "node:test";import assert from "node:assert/strict";import {probeOpenRouter} from "./openrouter-quota-probe.mjs";
+test("probe only exposes numeric quota",async()=>{const r=await probeOpenRouter({OPENROUTER_API_KEY:"secret"},async(url,opts)=>{assert.equal(url,"https://openrouter.ai/api/v1/key");assert.equal(opts.redirect,"error");return Response.json({data:{key:"secret",free_model_daily_requests:{used:4,limit:50,remaining:46}}})});assert.deepEqual(r,{status:"observed",used:4,limit:50,remaining:46})});
+test("missing and malformed account data fail closed",async()=>{assert.equal((await probeOpenRouter({})).status,"key_missing");assert.equal((await probeOpenRouter({OPENROUTER_API_KEY:"x"},async()=>Response.json({data:{}}))).status,"unverified")});
