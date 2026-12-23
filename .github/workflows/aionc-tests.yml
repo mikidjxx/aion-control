@@ -1,0 +1,26 @@
+name: AIONC contract tests
+on:
+  push:
+    paths:
+      - 'aionc/**'
+      - '.github/workflows/aionc-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aionc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: Install dependencies
+        run: |
+          forge install OpenZeppelin/openzeppelin-contracts@v5.1.0 --no-git
+          forge install foundry-rs/forge-std@v1.9.4 --no-git
+      - name: Compile
+        run: forge build
+      - name: Test
+        run: forge test -vvv
