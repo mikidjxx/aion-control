@@ -12,11 +12,15 @@ import {onRequestGet as bridgeStatus} from "../functions/api/bridge.js";
 import {mintVerifiedPayments,currencySnapshot} from "./aionc-mint.mjs";
 import {walletSnapshot} from "./wallet-monitor.mjs";
 import {radarTick,RADAR_CRON} from "./rewards-radar.mjs";
+import {reviewOpportunities} from "./opportunity-eligibility.mjs";
 import {tick} from "./scheduler.mjs";
 import {onRequestGet as status} from "../functions/api/status.js";
 import {onRequestGet as growth} from "../functions/api/growth.js";
 import {onRequestGet as health} from "../functions/api/health.js";
-export default {async scheduled(controller,env){if(controller.cron===RADAR_CRON){await radarTick(env,controller.scheduledTime);return}if(env.AION_D1_ROUTING==="yes"){
+export default {async scheduled(controller,env){if(controller.cron===RADAR_CRON){try{await radarTick(env,controller.scheduledTime)}finally{
+ // Runs with the lighter cron: the main one already uses most of its D1 queries.
+ try{await reviewOpportunities(env,{now:controller.scheduledTime})}catch{console.warn("eligibility_review_failed")}
+ }return}if(env.AION_D1_ROUTING==="yes"){
  try{await ensureInfrastructure(env.DB)}catch{console.warn("infrastructure_init_failed")}
  try{await importDocs(env.DB,env.AION_PROVIDER_OPENAPI,controller.scheduledTime)}catch{console.warn("documentation_import_failed")}
  try{await syncIntegrationKnowledge(env.DB,controller.scheduledTime)}catch{console.warn("catalog_sync_failed")}

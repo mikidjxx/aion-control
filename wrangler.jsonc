@@ -49,7 +49,8 @@
     "AION_MANAGER_INTERVAL_MINUTES": "120",
     "AION_QUANTUM_ENABLED": "false",
     "AION_HORDE_ENABLED": "false",
-    "AION_SILICON_SUBMIT": "false"
+    "AION_SILICON_SUBMIT": "false",
+    "AION_ELIGIBILITY": "apply"
   },
   "compatibility_flags": [
     "fetch_redirect_error"

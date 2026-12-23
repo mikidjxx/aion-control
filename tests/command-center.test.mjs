@@ -66,3 +66,12 @@ test("growth shows unmeasured areas without a level and says when history is sho
  assert.match(page,/Storico troppo breve/);
  assert.ok(!/undefined|NaN/.test(page));
 });
+test("eligibility panel separates agent work, human work and rejections",()=>{
+ assert.match(dashboard({})("reviewPanel()"),/In attesa del primo controllo/);
+ const row=(verdict,reasons)=>({title:"Lavoro",source_url:"https://example.com/",verdict,reasons,reward_minor:66000,currency:"USD",currency_decimals:2,checked_at:now});
+ const html=dashboard({reviews:{available:true,counts:[{verdict:"eligible",reasons:["all_checks_passed"],count:7},{verdict:"rejected",reasons:["mirror"],count:11}],rows:[row("eligible",["all_checks_passed"]),row("needs_human",["agents_not_authorized","outside_agent_skills"])]}})("reviewPanel()");
+ assert.match(html,/Idonee per gli agenti<\/small><b>7/);
+ assert.match(html,/Non dice se accetta agenti IA<br>Fuori dalle capacità degli agenti/);
+ assert.match(html,/Copia di un altro annuncio/);
+ assert.ok(!/undefined|NaN/.test(html));
+});
