@@ -1,5 +1,5 @@
 import {agentReviewProviders} from "../manager/routes.mjs";
-import {ranked,account} from "../manager/accounting.mjs";
+import {rotation,account} from "../manager/accounting.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 import {parseReview} from "./adviser.mjs";
 
@@ -10,7 +10,7 @@ export async function routeAgentReview(env,agent,brief,{fetcher=fetch,now=Date.n
  if(!brief?.items?.length)return finish("no_candidates");
  const db=env.DB,map=new Map(agentReviewProviders(env,agent,fetcher).map(p=>[p.id.split(":")[0],p]));
  if(!map.size)return finish("local_fallback");
- for(const name of await ranked(db)){
+ for(const name of await rotation(db)){
   const provider=map.get(name);
   if(!provider||attempts.length>=2)continue;
   if(!await reserveProvider(env,name,now()))continue;

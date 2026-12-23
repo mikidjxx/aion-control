@@ -99,3 +99,11 @@ function evaluateQuota(p,now,day){
 export async function ranked(db){
  return (await inventory(db)).filter(p=>p.eligible).sort((a,b)=>b.score-a.score||a.provider.localeCompare(b.provider)).map(p=>p.provider);
 }
+
+// Agent reviews: engines that already answered go first, and among them the one with the lowest
+// share of its daily limit used, so the work spreads instead of always landing on one engine.
+export async function rotation(db){
+ const share=p=>p.used/p.cap;
+ return (await inventory(db)).filter(p=>p.eligible)
+  .sort((a,b)=>Number(b.successful_calls>0)-Number(a.successful_calls>0)||share(a)-share(b)||b.score-a.score||a.provider.localeCompare(b.provider)).map(p=>p.provider);
+}

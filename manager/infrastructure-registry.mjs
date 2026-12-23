@@ -1,5 +1,5 @@
 import {ensureAccounting} from "./accounting.mjs";
-const cloud=["cloudflare","openrouter","groq","gemini","cerebras","sambanova","huggingface","together","deepinfra","fireworks","mistral","zai","ovhcloud","ai_horde"];
+const cloud=["cloudflare","openrouter","groq","gemini","cerebras","sambanova","huggingface","together","deepinfra","fireworks","mistral","zai","ovhcloud","requesty","kilo","ai_horde"];
 const local=["ollama","llamacpp","vllm","lmstudio","localai","sglang"];
 export async function ensureInfrastructure(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS ai_infrastructure(provider TEXT PRIMARY KEY,infrastructure_type TEXT NOT NULL,enabled INTEGER DEFAULT 0,priority INTEGER DEFAULT 5,status TEXT DEFAULT 'pending',zero_cost_verified INTEGER DEFAULT 0,successful_calls INTEGER DEFAULT 0,failed_calls INTEGER DEFAULT 0,last_check_at TEXT,last_error TEXT)").run();

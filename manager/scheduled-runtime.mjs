@@ -3,6 +3,7 @@ import {wrapProvider} from "./provider-quota.mjs";
 import {createProductionBridge} from "./production-bridge.mjs";
 import {ranked} from "./accounting.mjs";
 import {configuredProviders} from "./routes.mjs";
+import {teamPlan} from "./team-plan.mjs";
 export {configuredProviders};
 // One cycle uses up to 12 model calls, so running every 5 minutes would drain the free daily quotas.
 export function managerDue(slot,minutes){
@@ -25,6 +26,11 @@ export async function scheduledCycle(env,scheduledTime){
  }
  if(providers.length<2)return {status:"insufficient_providers",configured:providers.length};
  if(env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return {status:"quota_review_required"};
- const bridge=await createProductionBridge({db:(env.AION_DB||env.DB),providers:providers.map(p=>wrapProvider(env,p))});
+ const db=env.AION_DB||env.DB;
+ providers=providers.map(p=>wrapProvider(env,p));
+ // Real work first: the generic advisory round runs only when no eligible opportunity is waiting.
+ const team=await teamPlan({db,providers,slot});
+ if(team.status!=="no_eligible_opportunity")return team;
+ const bridge=await createProductionBridge({db,providers});
  return bridge.tick({now:scheduledTime,publicDataReviewed:true});
 }
