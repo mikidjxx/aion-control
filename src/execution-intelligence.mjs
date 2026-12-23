@@ -4,7 +4,7 @@ export function signals(text){
  const amountMention=/(?:\b[1-9]\d*(?:[.,]\d+)?|\b0[.,]\d*[1-9]\d*)\s*(?:USD[CT]?|EUR)\b|\$\s*[1-9]\d*/i.test(text);
  const automationMention=/automation|AI agents?|machine respondents?/i.test(text);
  const explicitPermission=/\b(?:automation|AI agents?|automated submissions?)\s+(?:(?:are|is)\s+)?(?:allowed|permitted|welcome|accepted)\b/i.test(text);
- const conflict=/\b(?:no (?:bots?|automation|AI|payment|reward)|humans? only|unpaid|testnet|sepolia|deposit required|(?:automation|AI agents?|bots?)\s+(?:(?:are|is)\s+)?(?:not allowed|not permitted|prohibited|forbidden))\b/i.test(text);
+ const conflict=/\b(?:no (?:bots?|automation|AI|payment|reward)|manual submissions only|automated submissions (?:are )?(?:prohibited|not allowed)|requires? (?:a )?deposit|no automated submissions|only humans|not open to (?:bots?|AI agents?)|humans? only|unpaid|testnet|sepolia|deposit required|(?:automation|AI agents?|bots?)\s+(?:(?:are|is)\s+)?(?:not allowed|not permitted|prohibited|forbidden))\b/i.test(text);
  const priority=conflict?-1:Number(rewardMention)+2*Number(amountMention)+2*Number(explicitPermission);
  return {priority,rewardMention,amountMention,automationMention,explicitPermission,conflict};
 }

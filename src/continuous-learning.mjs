@@ -46,11 +46,12 @@ export function observeSources(results,review={}){
 export async function readShared(db){
  const rows=await db.prepare(`SELECT agent,started_at,
  json_extract(CASE WHEN json_valid(summary) THEN summary ELSE '{}' END,'$.sources') AS sources,
- json_extract(CASE WHEN json_valid(summary) THEN summary ELSE '{}' END,'$.optional.learning.feedback.sources') AS feedback
+ json_extract(CASE WHEN json_valid(summary) THEN summary ELSE '{}' END,'$.optional.learning.feedback.sources') AS feedback,
+ json_extract(CASE WHEN json_valid(summary) THEN summary ELSE '{}' END,'$.optional.primary.closedUrls') AS closedUrls
  FROM agent_runs WHERE finished_at IS NOT NULL AND agent IN
  ('Crypto Work','Node & Network','Dust & Rewards','Test & Earn','Survey Agent','Free Rewards Radar')
  ORDER BY started_at DESC LIMIT 100`).all();
- return (rows.results??[]).map(r=>({agent:r.agent,started_at:r.started_at,sources:decode(r.sources,[]),feedback:decode(r.feedback,[])}));
+ return (rows.results??[]).map(r=>({agent:r.agent,started_at:r.started_at,sources:decode(r.sources,[]),feedback:decode(r.feedback,[]),closedUrls:decode(r.closedUrls,[])}));
 }
 export function trainSourcePolicy(agent,base,own,shared,slot,now=Date.now()){
  const options=[...new Set([...base,...(DOMAIN_SOURCES[agent]??[])])], stats=Object.fromEntries(options.map(s=>[s,{source:s,attempts:0,successes:0,quality:0,sharedAttempts:0,ownAttempts:0,weighted:0}]));

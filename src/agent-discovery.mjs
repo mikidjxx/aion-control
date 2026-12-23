@@ -16,9 +16,9 @@ export function publicLeads(agent,results){
  for(const r of results){
  if(r.name!=="githubissues"||!Array.isArray(r.data?.items))continue;
  for(const item of r.data.items.slice(0,5)){
- if(!Number.isSafeInteger(item.id)||typeof item.title!=="string"||typeof item.html_url!=="string")continue;
+ if(!Number.isSafeInteger(item?.id)||typeof item.title!=="string"||typeof item.html_url!=="string")continue;
  if(!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+$/.test(item.html_url))continue;
- const evidence=[item.title,...(Array.isArray(item.labels)?item.labels.map(l=>l.name):[])].join(" ");
+ const evidence=[item.title,...(Array.isArray(item.labels)?item.labels.map(l=>l?.name):[])].join(" ");
  if(!/\b(bounty|reward|paid|usdc|usdt|airdrop|giveaway|faucet)\b/i.test(evidence))continue;
  leads.push({id:"github-issue:"+item.id,title:item.title.slice(0,300),url:item.html_url});
  }

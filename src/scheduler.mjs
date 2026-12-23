@@ -1,3 +1,4 @@
+import {resolvePrimary} from "./primary-evidence.mjs";
 import {buildBrief,localReview,isolate,providerStatus} from "./adviser.mjs";
 import {planFleet,recordManager,finalizeManager} from "./fleet-manager.mjs";
 import {readShared,trainSourcePolicy,runFeedback} from "./continuous-learning.mjs";
@@ -47,6 +48,7 @@ export async function tick(env,time){
  const scan={};
  const results=await research(targetedQuery,ranked,{cooldowns:sourcePolicy.cooldowns,metrics:scan,width:env.AION_SERIAL_SCAN==="true"?1:3});
  if(agent==='Crypto Work'||agent==='Test & Earn')results.push(...await discoverMarkets());
+ const primary=await resolvePrimary(results,{shared});
  const revenue=await persistCandidates(env.DB,agent,results);
  const publicLeads=await savePublicLeads(env.DB,agent,results);
  const ai={status:"local",authorizedAction:false};
@@ -54,7 +56,7 @@ export async function tick(env,time){
  const feedback=runFeedback(results,execution,revenue,publicLeads);
  const money=await moneySnapshot(env.DB,agent,results);
  feedback.verifiedReceipts=(money.recordedPayments??[]).reduce((n,r)=>n+Number(r.receipts||0),0);
- const optional={scan,execution,money,moneyPlan,manager:{reason:manager.reason,selected:agent},learning:{...learning,sourcePolicy,feedback,anomalies:anomalies(memory.history)}};
+ const optional={scan,primary,execution,money,moneyPlan,manager:{reason:manager.reason,selected:agent},learning:{...learning,sourcePolicy,feedback,anomalies:anomalies(memory.history)}};
  if(agent==="Crypto Work")optional.resources=await isolate(()=>monitorResources(env));
  if(agent==="Test & Earn"&&env.AION_NETWORK_DISCOVERY==="true")optional.agentNetwork=await isolate(()=>discoverAgent());
  if(agent==="Crypto Work"&&env.AION_NETWORK_DISCOVERY==="true")optional.mcp=await isolate(()=>probeMcp());
