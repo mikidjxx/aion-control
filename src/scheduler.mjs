@@ -1,0 +1,19 @@
+import {research} from "./knowledge.mjs";
+const jobs=[
+["Crypto Work","crypto paid open source bounty",["github","hackernews"]],
+["Node & Network","blockchain node rewards program",["github","bitcoin"]],
+["Dust & Rewards","wallet recovery official documentation",["github","wikipedia"]],
+["Test & Earn","paid software testing bounty",["github","hackernews"]],
+["Survey Agent","paid research participation platform",["hackernews","crossref"]]];
+export async function tick(env,time){
+ if(!env.DB)throw Error("D1 missing");
+ const slot=Math.floor(time/300000), [agent,query,sources]=jobs[slot%jobs.length];
+ const id="cron-"+slot, started=new Date().toISOString();
+ const claim=await env.DB.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,status,summary) VALUES(?,?,?,?,?)").bind(id,agent,started,"running","Read-only discovery").run();
+ if(!claim.meta.changes)return;
+ try{
+ const results=await research(query,sources);
+ const summary=JSON.stringify(results.map(r=>({source:r.name,url:r.url,ok:!!r.data,error:r.error||r.status||null})));
+ await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),results.some(r=>r.data)?"research_complete":"failed",summary,id).run();
+ }catch(e){await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),"failed",String(e.message).slice(0,300),id).run();throw e}
+}
