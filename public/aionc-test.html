@@ -8,7 +8,12 @@
 <p>ERC-20 · 8 decimali · Rete 84532</p>
 Il conto collegato sarà proprietario e destinatario. Potrà emettere altri token senza un tetto massimo. Il contratto non verifica le attività degli agenti.
 <output id="info" aria-live="polite">Collega il conto configurato per AION. Verifica la rete e il saldo prima di procedere.</output>
-<button id="go">Collega MetaMask</button><a id="link" hidden target="_blank" rel="noopener">Vedi transazione su Blockscout</a>
+<button id="add" style="margin-bottom:12px">Aggiungi Base Sepolia</button>
+<details id="manual" style="margin:0 0 16px;overflow-wrap:anywhere"><summary>Configurazione manuale in MetaMask</summary>
+<p>In Reti cerca Base Sepolia tra le reti di prova. Se manca, aggiungi una rete personalizzata.</p>
+Base Sepolia<br>RPC https://sepolia.base.org<br>ID 84532<br>Simbolo ETH<br>Explorer https://sepolia.basescan.org
+<p>Seleziona Base Sepolia per questo sito e premi Verifica rete e collega MetaMask.</p></details>
+<button id="go">Verifica rete e collega MetaMask</button><a id="link" hidden target="_blank" rel="noopener">Vedi transazione su Blockscout</a>
 </section>
 <footer>Solo ETH di prova per il gas. Nessun valore reale. Non inserire mai chiavi private o frasi di recupero. <a href="https://github.com/mikidjxx/aion-control/blob/main/contracts/AIONC.sol">Contratto</a> · Solidity 0.8.24 · OpenZeppelin 5.2.0 · Shanghai · ottimizzazione 200</footer></main>
 <script>
@@ -21,7 +26,7 @@ let ready=false;
 async function receipt(h){
  if(!validHash(h))throw Error('Hash non valido');
  link.href='https://base-sepolia.blockscout.com/tx/'+h; link.hidden=false;
- btn.hidden=true;info.textContent='Transazione inviata. Attendo la conferma su Base Sepolia.';
+ btn.hidden=add.hidden=true;info.textContent='Transazione inviata. Attendo la conferma su Base Sepolia.';
  if(!wallet||BigInt(await rpc('eth_chainId'))!==84532n){info.textContent='Seleziona Base Sepolia e ricarica per verificare la ricevuta.';return}
  const r=await rpc('eth_getTransactionReceipt',h);
  if(!r){setTimeout(()=>receipt(h).catch(showError),5000);return}
@@ -35,28 +40,12 @@ async function run(){
  if(!account)throw Error('Seleziona il conto AION e ricarica.');
  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(account.toLowerCase()));
  if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!==expected)throw Error('Seleziona il conto AION che termina in 5103 e riprova.');
- if(BigInt(await rpc('eth_chainId'))!==84532n){
- if(ready)throw Error('Rete cambiata. Ricarica la pagina.');
- const chainId='0x14a34';
- const switchToBaseSepolia=()=>rpc('wallet_switchEthereumChain',{chainId});
- try{
-   await switchToBaseSepolia();
- }catch(e){
-   if(Number(e.code)===4001)throw e;
-   const cause=e.data?.originalError;
-   if(Number(e.code)!==4902 && Number(cause?.code)!==4902 &&
-      !/unrecognized chain id|unknown chain/i.test([e.message,cause?.message].join(' ')))throw e;
-   info.textContent='Conferma in MetaMask l’aggiunta di Base Sepolia (84532). Questa operazione non pubblica il contratto.';
-   await rpc('wallet_addEthereumChain',{
-     chainId,chainName:'Base Sepolia',
-     nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},
-     rpcUrls:['https://sepolia.base.org'],
-     blockExplorerUrls:['https://sepolia.basescan.org']
-   });
-   if(BigInt(await rpc('eth_chainId'))!==84532n)await switchToBaseSepolia();
+ const active=BigInt(await rpc('eth_chainId'));
+ if(active!==84532n){
+   resetCheck();
+   manual.open=true;
+   throw Error('Rete attiva ID '+active+'. Seleziona Base Sepolia (84532) in MetaMask per AION. Se manca, premi Aggiungi Base Sepolia.');
  }
- }
- if(BigInt(await rpc('eth_chainId'))!==84532n)throw Error('Seleziona Base Sepolia (84532).');
  const tx={from:account,value:'0x0',data:code+account.slice(2).toLowerCase().padStart(64,'0')};
  const balance=BigInt(await rpc('eth_getBalance',account,'latest'));
  if(!balance)throw Error('Saldo ETH di prova insufficiente.');
@@ -70,6 +59,30 @@ async function run(){
  const h=await rpc('eth_sendTransaction',tx);
  btn.hidden=true;localStorage.setItem(key,h);await receipt(h);
 }
-btn.onclick=async()=>{btn.disabled=true;try{await run()}catch(e){showError(e)}finally{btn.disabled=false}};
+const add=document.querySelector('#add'),manual=document.querySelector('#manual');
+function resetCheck(){
+ ready=false;btn.textContent='Verifica rete e collega MetaMask';
+}
+function busy(value){add.disabled=btn.disabled=value}
+add.onclick=async()=>{
+ busy(true);resetCheck();
+ try{
+  if(!wallet?.isMetaMask)throw Error('Apri la pagina nel browser con MetaMask.');
+  info.textContent='Controlla in MetaMask la richiesta di aggiunta di Base Sepolia (84532).';
+  await rpc('wallet_addEthereumChain',{
+    chainId:'0x14a34',chainName:'Base Sepolia',
+    nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},
+    rpcUrls:['https://sepolia.base.org'],
+    blockExplorerUrls:['https://sepolia.basescan.org']
+  });
+  const active=BigInt(await rpc('eth_chainId'));
+  manual.open=active!==84532n;
+  info.textContent=manual.open?'Rete attiva ID '+active+'. Seleziona Base Sepolia in MetaMask per questo sito, poi premi Verifica rete e collega MetaMask.':'Base Sepolia attiva (84532). Premi Verifica rete e collega MetaMask.';
+ }catch(e){
+  manual.open=true;
+  info.textContent=e.code===4001?'Aggiunta annullata.':'Controlla se Base Sepolia è già presente o aggiungila manualmente. Dettaglio MetaMask — '+(e.message||e.code||'richiesta non riuscita');
+ }finally{busy(false)}
+};
+btn.onclick=async()=>{busy(true);try{await run()}catch(e){showError(e)}finally{busy(false)}};
 if(localStorage.getItem(key))receipt(localStorage.getItem(key)).catch(showError);
 </script></html>
