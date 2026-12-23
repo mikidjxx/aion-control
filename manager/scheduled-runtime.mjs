@@ -4,11 +4,19 @@ import {createProductionBridge} from "./production-bridge.mjs";
 import {ranked} from "./accounting.mjs";
 import {configuredProviders} from "./routes.mjs";
 export {configuredProviders};
+// One cycle uses up to 12 model calls, so running every 5 minutes would drain the free daily quotas.
+export function managerDue(slot,minutes){
+ const n=Number(minutes??120);
+ const every=Number.isSafeInteger(n)&&n>=5&&n<=1440?Math.ceil(n/5):24;
+ return slot%every===0;
+}
 export async function scheduledCycle(env,scheduledTime){
  if(env.AION_PAUSED==="true")return {status:"paused"};
- if(scheduledSlot(scheduledTime)===null)return {status:"stale_schedule"};
+ const slot=scheduledSlot(scheduledTime);
+ if(slot===null)return {status:"stale_schedule"};
  if(!(env.AION_DB||env.DB))return {status:"storage_unavailable"};
  if(env.AION_SCHEDULER_ENABLED!=="yes")return {status:"disabled"};
+ if(!managerDue(slot,env.AION_MANAGER_INTERVAL_MINUTES))return {status:"not_due"};
  let providers=configuredProviders(env);
  if(env.AION_D1_ROUTING==="yes"){
   const order=new Map((await ranked(env.AION_DB||env.DB)).map((name,i)=>[name,i]));
