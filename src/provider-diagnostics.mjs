@@ -52,6 +52,7 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
    }
   }catch(e){
    error=/^(HTTP [0-9]{3}|Provider unavailable: [0-9]{3}|timeout|invalid_response|empty_response)$/.test(e?.message)?e.message:"provider_or_storage_error";
+   if(/^[a-z_]{1,30}$/.test(e?.detail))error+=" ("+e.detail+")";
    // Reservation may have been committed even if storage failed, so do not retry today.
    status="failed";
    answer=null;
