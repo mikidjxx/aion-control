@@ -1,0 +1,3 @@
+import test from "node:test";import assert from "node:assert/strict";import {reserveProvider} from "./provider-quota.mjs";
+test("unreviewed or missing limits fail closed",async()=>{assert.equal(await reserveProvider({},"groq"),false);assert.equal(await reserveProvider({AION_GROQ_QUOTA_REVIEWED:"yes",AION_GROQ_DAILY_LIMIT:"10"},"groq"),false)});
+test("reservation binds provider and reviewed limits",async()=>{let args;const DB={prepare(sql){return {run:async()=>({}),bind(...a){args=a;return {run:async()=>({meta:{changes:1}})}}}}};assert.equal(await reserveProvider({DB,AION_GROQ_QUOTA_REVIEWED:"yes",AION_GROQ_DAILY_LIMIT:"10",AION_GROQ_MINUTE_LIMIT:"2"},"groq",0),true);assert.deepEqual(args,["groq","1970-01-01",0,10,2])});
