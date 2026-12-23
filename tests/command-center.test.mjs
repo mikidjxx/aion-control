@@ -40,3 +40,14 @@ test("missing inventory and stale agents are reported, not hidden",()=>{
  assert.ok(rows.some(b=>b.name==="Gli agenti non partono"));
  assert.ok(rows.some(b=>b.level==="unknown"));
 });
+test("charts draw registry rows only and stay empty without data",()=>{
+ const empty=dashboard({});
+ for(const chart of ["cycleClock()","discoveryChart()","graph()","sourceHeat()"])assert.match(empty(chart),/class="empty"/,chart);
+ assert.match(empty("gauges()"),/Nessun motore ha una quota misurata/);
+ assert.match(dashboard({infrastructure:null})("engineComb()"),/non disponibile/);
+ const history=[{agent:"Crypto Work",status:"research_complete",started_at:at(3),finished_at:at(2)},{agent:"Survey Agent",status:"failed",started_at:at(8),finished_at:at(7)}];
+ const recent=[{agent:"Crypto Work",status:"discovered",created_at:"2026-12-23 21:30:00"},{agent:"Crypto Work",status:"discovered",created_at:"2026-12-20 21:30:00"}];
+ const run=dashboard({history,recent});
+ assert.equal(run("cycleClock()").match(/data-tip/g).length,2);
+ assert.match(run("discoveryChart()"),/1 opportunità trovate nelle ultime 24 ore/);
+});
