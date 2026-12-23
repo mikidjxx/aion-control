@@ -10,10 +10,11 @@ contract AIONC is ERC20, AccessControl {
     mapping(bytes32 => bool) public credited;
     mapping(uint256 => uint256) public dailyIssued;
     event WorkCredited(bytes32 indexed workId, address indexed beneficiary, uint8 category, uint256 amount);
-    constructor(address admin, address reviewer) ERC20('AIONC', 'AIONC') {
-        require(admin != address(0) && reviewer != address(0), 'zero address');
+    constructor(address admin, address reviewer, address founder) ERC20('AIONC', 'AIONC') {
+        require(admin != address(0) && reviewer != address(0) && founder != address(0), 'zero address');
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(REVIEWER_ROLE, reviewer);
+        _mint(founder, 50 * 1e6);
     }
     function decimals() public pure override returns (uint8) { return 6; }
     function credit(address beneficiary, bytes32 workId, uint8 category) external onlyRole(REVIEWER_ROLE) {
