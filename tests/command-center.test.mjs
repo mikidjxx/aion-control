@@ -51,3 +51,18 @@ test("charts draw registry rows only and stay empty without data",()=>{
  assert.equal(run("cycleClock()").match(/data-tip/g).length,2);
  assert.match(run("discoveryChart()"),/1 opportunità trovate nelle ultime 24 ore/);
 });
+test("growth shows unmeasured areas without a level and says when history is short",()=>{
+ const run=dashboard({opportunities:[{status:"discovered",count:4}]});
+ assert.match(run("growthPage()"),/Lettura dello storico in corso/);
+ const row=(recent,completed,quality)=>({agent:"Crypto Work",recent,cycles:10,completed,asked:20,answered:18,leads:0,quality});
+ const growth=JSON.stringify({asOf:at(0),days:14,unit:"hour",first:at(600),middle:at(300),series:[{bucket:"2026-12-23T12",cycles:10,completed:5,asked:20,answered:18,quality:.3},{bucket:"2026-12-23T21",cycles:10,completed:10,asked:20,answered:18,quality:.1}],agents:[row(0,5,.3),row(1,10,.1)],usage:[{day:"2026-12-23",ok:2,failed:9}],tasks:null});
+ const areas=Object.fromEntries(run("(g="+growth+",growthAreas())").map(a=>[a.name,a]));
+ assert.equal(areas.Ricerche.change,50);
+ assert.ok(areas["Qualità prove"].change<0);
+ assert.equal(areas.Memoria.value,null);
+ assert.equal(areas.Competenze.value,null);
+ assert.equal(areas.Incassi.value,0);
+ const page=run("growthPage()");
+ assert.match(page,/Storico troppo breve/);
+ assert.ok(!/undefined|NaN/.test(page));
+});
