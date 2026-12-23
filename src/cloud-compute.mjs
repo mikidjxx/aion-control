@@ -1,4 +1,5 @@
 import {account} from "../manager/accounting.mjs";
+import {edgeOptions,edgeText} from "../manager/edge-provider.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 import {specialists,parseReview,buildBrief} from "./adviser.mjs";
 import {reviewEvidence} from "./execution-intelligence.mjs";
@@ -13,9 +14,8 @@ export async function cloudCompute(env,agent,results,slot,brief=buildBrief(agent
  try{
   if(!await reserveProvider(env,"cloudflare"))throw Error("provider_quota");
  outcome=await account(env,"cloudflare",async measure=>{
-  const d=await Promise.race([env.AI.run(model,{messages:brief.messages,max_tokens:2048}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("timeout")),60000)})]);
-  const raw=d?.response??d?.choices?.[0]?.message?.content??d?.output_text;
-  const answer=Array.isArray(raw)?raw.map(x=>typeof x==="string"?x:x?.text??"").join(""):raw;
+  const d=await Promise.race([env.AI.run(model,{messages:brief.messages,max_tokens:2048,...edgeOptions(model)}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("timeout")),60000)})]);
+  const answer=edgeText(d);
   measure(d?.usage);
  return {...parseReview(answer,brief),provider:"Cloudflare",model};
  });

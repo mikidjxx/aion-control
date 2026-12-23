@@ -13,7 +13,7 @@ export function verifyDiagnostic(raw){
 }
 // Once per approved provider; failed or interrupted attempts may be retried on a later UTC day.
 // A durable claim prevents two cron deliveries from sending the same test.
-export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,timeoutMs=18000}={}){
+export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,timeoutMs=45000}={}){
  if(env.AION_D1_ROUTING!=="yes"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false")return {status:"disabled"};
  const db=env.DB;
  const map=new Map(agentReviewProviders(env,"Crypto Work",fetcher).map(p=>[p.id.split(":")[0],p]));
@@ -43,7 +43,7 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
       abort=()=>reject(Error("timeout"));signal.addEventListener("abort",abort,{once:true});
      });
      try{
-      const raw=await Promise.race([provider.complete({role:"Test diagnostico. Restituisci solo un oggetto JSON.",input:question,maxTokens:400,signal,measure}),timeout]);
+      const raw=await Promise.race([provider.complete({role:"Test diagnostico. Restituisci solo un oggetto JSON.",input:question,maxTokens:1500,signal,measure}),timeout]);
       if(!verifyDiagnostic(raw))throw Error("invalid_response");
       answer=42;
      }finally{signal.removeEventListener("abort",abort);}
@@ -51,7 +51,7 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
     status="verified";
    }
   }catch(e){
-   error=/^(HTTP [0-9]{3}|Provider unavailable: [0-9]{3}|timeout|invalid_response)$/.test(e?.message)?e.message:"provider_or_storage_error";
+   error=/^(HTTP [0-9]{3}|Provider unavailable: [0-9]{3}|timeout|invalid_response|empty_response)$/.test(e?.message)?e.message:"provider_or_storage_error";
    // Reservation may have been committed even if storage failed, so do not retry today.
    status="failed";
    answer=null;
