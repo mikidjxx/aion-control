@@ -52,3 +52,9 @@ Gli stati sotto descrivono il codice e i collaudi locali, non certificano la dis
 5. Solo dopo, misurare ROI e ampliare task/prodotti/API di vendita, con limiti di concorrenza.
 
 La configurazione del provider e l'autorizzazione alla consegna rimangono inalterate. Gli indicatori interni e AIONC non rappresentano euro, dollari o crypto incassati.
+
+## Esecuzione mirata — aggiornamento del 23 dicembre
+
+Il feed ufficialmente documentato di Silicon Wage è /jobs.json; il lavoro J07 più ampio viene riconosciuto dal selettore e privilegiato quando elencato, mantenendo cicli di esplorazione per le alternative. L'input può essere esaminato fino a 1000 elementi (sempre massimo cinque verifiche esterne per ciclo). Un feed confermato senza lavori idonei non provoca il vecchio fallback; un feed irraggiungibile permette solo preparazione in sola lettura. Il risultato espone i flag mancanti per l'invio e distingue feed valido, bozza e tentativo di consegna.
+
+Per attivare la consegna automatica occorre verificare l'ambiente Cloudflare, le autorizzazioni e la deduplicazione rispetto agli invii fatti dagli agenti Scheduled; non abilitare alla cieca i flag, né conteggiare le bozze come pagamenti.

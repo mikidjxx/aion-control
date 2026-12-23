@@ -71,3 +71,16 @@ test("payment status excludes incomplete proof and requires dashboard credential
  assert.equal(data.paymentVerification,"ledger_evidence_reference_not_live_chain_check");
  assert.equal(data.workMemory.available,false);
 });
+test("bulk job receives priority, alternatives rotate, and closed or empty feeds do not trigger probes",async()=>{
+ const {selectJobs,chooseJob,executionReadiness}=await import("../src/silicon-wage.mjs");
+ const feed=[{name:"Silicon Wage",data:{jobs:[{id:"small",title:"Identify 20 companies"},{id:"large",title:"Identify 1,000 companies"},{id:"closed",title:"Identify 1,000 companies",status:"closed"}]}}];
+ assert.deepEqual(selectJobs(feed),["large","small"]);assert.equal(chooseJob(selectJobs(feed),0),"large");assert.equal(chooseJob(selectJobs(feed),15),"small");
+ assert.deepEqual(selectJobs([{name:"Silicon Wage",data:[]}]),[]);
+ assert.deepEqual(executionReadiness({}).missing,["payout_address_missing","submission_disabled","protocol_verification_flag_missing"]);
+});
+test("new work beyond the first 200 inputs remains reachable",()=>{
+ const items=Array.from({length:201},(_,i)=>item(i+1));
+ const terminal=new Set(items.slice(0,200).map(x=>x.id));
+ const queue=pickWork(items,[],terminal,1000);
+ assert.deepEqual(queue.ready.map(x=>x.id),["case-201"]);
+});

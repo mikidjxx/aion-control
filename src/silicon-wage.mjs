@@ -1,10 +1,37 @@
 import {initWorkMemory,readWorkMemory,pickWork,claimWork,finishWork} from "./work-memory.mjs";
 const base="https://siliconwage.com";
 const fallbackJob="P5B04DDEB";
+// Prefer the documented larger identification jobs; avoid permanent fallback when a valid feed reports no work.
 export function selectJobs(results=[]){
- const out=[];
- for(const r of results){if(r.name!=="Silicon Wage"||!r.data)continue;const rows=Array.isArray(r.data)?r.data:r.data.jobs??r.data.tasks??r.data.data;if(!Array.isArray(rows))continue;for(const x of rows){if(typeof x?.id==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(x.id)&&/^Identify 20 companies\b/i.test(x.title??""))out.push(x.id);}}
- return [...new Set([...out,fallbackJob])].slice(0,8);
+ const found=new Map();let received=false;
+ for(const r of results){
+  if(r.name!=="Silicon Wage"||!r.data)continue;
+  const rows=Array.isArray(r.data)?r.data:r.data.jobs??r.data.tasks??r.data.data;
+  if(!Array.isArray(rows))continue;received=true;
+  for(const x of rows){
+   if(typeof x?.id!=="string"||!/^[A-Za-z0-9_-]{1,64}$/.test(x.id))continue;
+   if(/^(closed|completed|expired|cancelled|canceled|paused|filled)$/i.test(String(x.status??"")))continue;
+   const title=String(x.title??"");
+   if(!/^Identify (?:20|1[,. ]?000) companies\b/i.test(title))continue;
+   found.set(x.id,{id:x.id,bulk:/^Identify 1[,. ]?000 companies\b/i.test(title)});
+  }
+ }
+ if(!received)return [fallbackJob]; // Read-only probe; never submit on an unavailable market feed.
+ return [...found.values()].sort((a,b)=>Number(b.bulk)-Number(a.bulk)).slice(0,8).map(x=>x.id);
+}
+export function chooseJob(jobs,slot){
+ if(!jobs.length)return null;
+ const cycle=Math.floor(slot/5);
+ // Three cycles out of four on the top-ranked job; one rotates among alternatives.
+ if(jobs.length===1||cycle%4!==3)return jobs[0];
+ return jobs[1+Math.floor(cycle/4)%(jobs.length-1)];
+}
+export function executionReadiness(env){
+ const missing=[];
+ if(!/^0x[a-fA-F0-9]{40}$/.test(env.AION_EVM_ADDRESS??""))missing.push("payout_address_missing");
+ if(env.AION_SILICON_SUBMIT!=="true")missing.push("submission_disabled");
+ if(env.AION_SILICON_PROTOCOL_VERIFIED!=="true")missing.push("protocol_verification_flag_missing");
+ return {enabled:missing.length===0,missing};
 }
 async function json(url,options={},fetcher=fetch){
  const r=await fetcher(url,{...options,redirect:"manual",signal:AbortSignal.timeout(10000),headers:{Accept:"application/json",...options.headers}});
@@ -21,9 +48,11 @@ export function exactMatch(input,records){
  return matches.length===1?matches[0].id:null;
 }
 export async function siliconTick(env,results=[],slot=0,{fetcher=fetch,now=Date.now}={}){
- const jobs=selectJobs(results);const job=jobs[Math.floor(slot/5)%jobs.length];
+ const jobs=selectJobs(results),job=chooseJob(jobs,slot),readiness=executionReadiness(env);
  const wallet=env.AION_EVM_ADDRESS;
- const result={platform:"Silicon Wage",job,credited:false};
+ const listingConfirmed=results.some(r=>r.name==="Silicon Wage"&&Array.isArray(Array.isArray(r.data)?r.data:r.data?.jobs??r.data?.tasks??r.data?.data));
+ const result={platform:"Silicon Wage",job,credited:false,executionReadiness:{...readiness,marketFeedConfirmed:listingConfirmed}};
+ if(!job)return {...result,status:"no_matching_open_jobs"};
  if(!/^0x[a-fA-F0-9]{40}$/.test(wallet??""))return {...result,status:"wallet_missing"};
  try{
  await initWorkMemory(env.DB);
@@ -48,7 +77,7 @@ export async function siliconTick(env,results=[],slot=0,{fetcher=fetch,now=Date.
  if(!lei){await finishWork(env.DB,job,item.id,attempt,"no_match",now());continue;}
  matched++;
  const answer={item_id:item.id,outcome_id:"IDENTIFIED",answer:{lei},evidence:{url:"https://api.gleif.org/api/v1/lei-records/"+lei}};
- if(env.AION_SILICON_SUBMIT!=="true"||env.AION_SILICON_PROTOCOL_VERIFIED!=="true"){
+ if(!readiness.enabled||!listingConfirmed){
  const stamp=new Date(now()).toISOString();
  await env.DB.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,finished_at,status,summary) VALUES(?,?,?,?,?,?)") .bind(key,"Silicon Draft",stamp,stamp,"prepared",JSON.stringify({job,answer,credited:false})).run();
  await finishWork(env.DB,job,item.id,attempt,"prepared",now());

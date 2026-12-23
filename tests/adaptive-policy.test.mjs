@@ -8,5 +8,5 @@ test("reliable source ranks ahead of repeated failures",()=>{
 });
 test("dynamic jobs filter unsafe IDs and unrelated work",()=>{
  const jobs=selectJobs([{name:"Silicon Wage",data:{jobs:[{id:"J08",title:"Identify 20 companies (round 4)"},{id:"../bad",title:"Identify 20 companies"},{id:"other",title:"Unrelated"}]}}]);
- assert.deepEqual(jobs,["J08","P5B04DDEB"]);
+ assert.deepEqual(jobs,["J08"]);
 });

@@ -17,7 +17,7 @@ const terminal=new Set(["prepared","submission_attempted"]);
 export function pickWork(items,history,legacy,now){
  const byId=new Map(history.map(r=>[r.item_id,r])), seen=new Set(), ready=[];
  let skipped=0, deferred=0;
- for(const item of items.slice(0,200)){
+ for(const item of items.slice(0,1000)){
   if(typeof item?.id!=="string"||!item.id||item.id.length>200||seen.has(item.id)||typeof item.input?.name!=="string"||!item.input.name.trim()||item.input.name.length>200||!/^[A-Z]{2}$/.test(item.input.market??""))continue;
   seen.add(item.id);
   const old=byId.get(item.id);
