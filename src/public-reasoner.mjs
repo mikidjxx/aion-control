@@ -1,3 +1,4 @@
+import {account} from "../manager/accounting.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 const base="https://oai.aihorde.net/v1";
 export async function publicReason(env,agent,results,fetcher=fetch){
@@ -11,9 +12,13 @@ export async function publicReason(env,agent,results,fetcher=fetch){
  // Only public source names and availability; never secrets, wallet data or private records.
  const evidence=results.slice(0,8).map(r=>({source:String(r.name).slice(0,80),available:!!r.data}));
  if(!await reserveProvider(env,"ai_horde"))return {status:"quota_unavailable"};
+ return await account(env,"ai_horde",async measure=>{
  const response=await fetcher(base+"/chat/completions",{method:"POST",redirect:"manual",headers:{"Authorization":"Bearer 0000000000","Content-Type":"application/json"},signal:AbortSignal.timeout(25000),body:JSON.stringify({model,max_tokens:200,temperature:0.2,messages:[{role:"system",content:"Suggest one safe next research step in Italian. Never claim payment, permission or execution. Advice only."},{role:"user",content:JSON.stringify({agent,evidence})}]})});
- if(!response.ok)return {status:"unavailable",http:response.status};
- const advice=(await response.json()).choices?.[0]?.message?.content;
- return typeof advice==="string"&&advice.trim()?{status:"advice",model,advice:advice.slice(0,2000),authorizedAction:false}:{status:"invalid_response"};
- }catch(e){return {status:"unavailable",error:"provider_error"}}
+ if(!response.ok)throw Error("provider_error");
+ const data=await response.json();measure(data.usage);
+ const advice=data.choices?.[0]?.message?.content;
+ if(typeof advice!=="string"||!advice.trim())throw Error("invalid_response");
+ return {status:"advice",model,advice:advice.slice(0,2000),authorizedAction:false};
+ });
+ }catch(e){if(e.message==="invalid_response")return {status:"invalid_response"};return {status:"unavailable",error:"provider_error"}}
 }

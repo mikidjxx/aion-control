@@ -1,3 +1,4 @@
+import {inventory} from "../../manager/accounting.mjs";
 // Read-only inventory. Never returns credentials or activates providers.
 export async function onRequestGet({env,request}) {
  const headers={"Cache-Control":"no-store"};
@@ -6,9 +7,13 @@ export async function onRequestGet({env,request}) {
  const db=env.AION_DB||env.DB;
  if(!db)return reply({error:"Database unavailable"},503);
  try{
- const day=new Date().toISOString().slice(0,10);
- const {results}=await db.prepare(`SELECT i.provider,i.infrastructure_type,i.enabled,i.status,i.zero_cost_verified,i.successful_calls,i.failed_calls,i.last_check_at,l.daily_limit,l.minute_limit,l.reviewed,q.used FROM ai_infrastructure i LEFT JOIN ai_provider_limits l ON l.provider=i.provider LEFT JOIN provider_quota q ON q.provider=i.provider AND q.day=? ORDER BY i.priority,i.provider`).bind(day).all();
- const providers=(results||[]).map(p=>({...p,remaining:p.reviewed===1&&p.daily_limit!=null&&p.used!=null?Math.max(0,p.daily_limit-p.used):null,eligible:p.enabled===1&&p.zero_cost_verified===1&&p.reviewed===1}));
+ const providers=await inventory(db);
+ for(const p of providers){
+  if(p.provider==="ai_horde")p.infrastructure_type="distributed";
+  const key="AION_"+p.provider.toUpperCase();
+  p.configuration=p.provider==="cloudflare"?"AI · AION_EDGE_MODEL":p.provider==="ai_horde"?"AION_HORDE_ENABLED · AION_HORDE_MODEL":key+(p.infrastructure_type==="local"?"_HOST":"_KEY")+" · "+key+"_MODEL · "+key+"_ZERO_SPEND · "+key+"_COMPATIBILITY";
+  if(["openrouter","groq","gemini"].includes(p.provider))p.configuration=p.provider.toUpperCase()+"_API_KEY · "+key+"_FREE_VERIFIED (pool) / "+key+"_KEY · "+key+"_MODEL · "+key+"_ZERO_SPEND (manager)";
+ }
  return reply({asOf:new Date().toISOString(),catalogued:providers.length,eligible:providers.filter(p=>p.eligible).length,providers,verification:"Eligibility is configuration evidence, not live inference verification."});
  }catch{return reply({error:"Infrastructure inventory unavailable"},503);}
 }
