@@ -28,22 +28,34 @@ export async function siliconTick(env,results=[],slot=0){
  const raw=await json(base+"/v2/jobs/"+job+"/input.json?open=1");
  const items=Array.isArray(raw)?raw:raw.items;
  if(!Array.isArray(items))return {...result,status:"unknown_input_schema"};
- for(const item of items.slice(0,5)){
+ const prepared=[];let checked=0,skipped=0;const errors=[];
+ for(const item of items.slice(0,20)){
+ if(checked>=5)break;
  const input=item.input;
  if(!input?.name||!input.market||typeof item.id!=="string")continue;
+ const key="silicon-draft:"+job+":"+item.id;
+ const existing=await env.DB.prepare("SELECT summary FROM agent_runs WHERE id=?").bind(key).first();
+ if(existing){skipped++;continue;}
+ checked++;
+ try{
  const url="https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D="+encodeURIComponent(input.name)+"&page%5Bsize%5D=10";
  const data=await json(url);
  const lei=exactMatch(input,data.data??[]);
  if(!lei)continue;
  const answer={item_id:item.id,outcome_id:"IDENTIFIED",answer:{lei},evidence:{url:"https://api.gleif.org/api/v1/lei-records/"+lei}};
- if(env.AION_SILICON_SUBMIT!=="true"||env.AION_SILICON_PROTOCOL_VERIFIED!=="true")return {...result,status:"prepared",answer};
+ if(env.AION_SILICON_SUBMIT!=="true"||env.AION_SILICON_PROTOCOL_VERIFIED!=="true"){
+ const now=new Date().toISOString();
+ await env.DB.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,finished_at,status,summary) VALUES(?,?,?,?,?,?)").bind(key,"Silicon Draft",now,now,"prepared",JSON.stringify({job,answer,credited:false})).run();
+ prepared.push(answer);continue;
+ }
  const id="silicon:"+job+":"+item.id;
  const lock=await env.DB.prepare("INSERT OR IGNORE INTO opportunities(id,agent,source_url,title,status) VALUES(?,?,?,?,?)").bind(id,"Crypto Work",base+"/v2/jobs/"+job+".html","Verified LEI candidate","eligible").run();
  if(!lock.meta.changes)return {...result,status:"already_attempted"};
  const verdict=await json(base+"/v2/jobs/"+job+"/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({wallet,items:[answer]})});
  await env.DB.prepare("UPDATE opportunities SET status=? WHERE id=?").bind(verdict.accepted>0||verdict.pending_review>0?"submitted":"rejected",id).run();
  return {...result,status:"submission_response",verdict};
+ }catch(e){errors.push(String(e.message).slice(0,120));}
  }
- return {...result,status:"no_exact_match",itemsChecked:Math.min(items.length,5)};
+ return {...result,status:prepared.length?"prepared":errors.length?"partial_error":"no_new_exact_match",itemsChecked:checked,skipped,preparedCount:prepared.length,answers:prepared,errors};
  }catch(e){return {...result,status:"error",error:String(e.message).slice(0,200)}}
 }
