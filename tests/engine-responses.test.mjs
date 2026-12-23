@@ -53,3 +53,19 @@ test("migrations apply twice and the busiest query uses an index",()=>{
  const plan=sql.prepare("EXPLAIN QUERY PLAN SELECT summary FROM agent_runs WHERE agent='x' ORDER BY started_at DESC LIMIT 1").all();
  assert.match(plan[0].detail,/USING INDEX agent_runs_agent_started/);
 });
+const reply=[],send=(vendor,model,key)=>cloudProvider({vendor,model,key,freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,
+ fetchImpl:async(url,o)=>{reply[0]={url,headers:o.headers,body:JSON.parse(o.body)};return Response.json(chat("ok"))}});
+test("OpenRouter names up to three free models and never allows a paid price",async()=>{
+ assert.equal(await send("openrouter","openrouter/free","fake").complete(args),"ok");
+ const {body}=reply[0];
+ assert.equal("model" in body,false);
+ assert.ok(body.models.length>1&&body.models.length<=3&&body.models.every(m=>m.endsWith(":free")));
+ assert.deepEqual(body.provider,{max_price:{prompt:0,completion:0}});
+});
+test("OVHcloud works without a key and sends none; other vendors still need one",async()=>{
+ assert.equal(await send("ovhcloud","m").complete(args),"ok");
+ assert.equal("Authorization" in reply[0].headers,false);
+ for(const v of ["zai","groq"])assert.equal(send(v,"m").enabled,false);
+ assert.equal(await send("zai","glm-4.7-flash","fake").complete(args),"ok");
+ assert.deepEqual(reply[0].body.thinking,{type:"disabled"});
+});

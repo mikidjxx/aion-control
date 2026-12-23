@@ -1,20 +1,20 @@
 import {specialists} from "../src/adviser.mjs";
 import {localProviders} from "./local-provider.mjs";
-import {cloudProvider} from "./cloud-providers.mjs";
+import {cloudProvider,keyless} from "./cloud-providers.mjs";
 import {edgeProvider} from "./edge-provider.mjs";
 import {alternativeProvider} from "./alternative-providers.mjs";
 const present=x=>typeof x==="string"&&!!x.trim();
 export function configuredProviders(env,fetchImpl=fetch){
  // One secret per engine serves both the agent reviews and the manager.
- env={...env,AION_OPENROUTER_KEY:env.AION_OPENROUTER_KEY||env.OPENROUTER_API_KEY,AION_GROQ_KEY:env.AION_GROQ_KEY||env.GROQ_API_KEY};
+ env={...env,AION_OPENROUTER_KEY:env.AION_OPENROUTER_KEY||env.OPENROUTER_API_KEY,AION_GROQ_KEY:env.AION_GROQ_KEY||env.GROQ_API_KEY,AION_ZAI_KEY:env.AION_ZAI_KEY||env.ZAI_API_KEY};
  const providers=env.AION_D1_ROUTING==="yes"?localProviders(env):[];
  if(typeof env.AI?.run==="function"&&env.AION_EDGE_ZERO_SPEND==="confirmed"&&typeof env.AION_EDGE_MODEL==="string"&&env.AION_EDGE_MODEL.startsWith("@cf/")){
  providers.push(edgeProvider({ai:env.AI,model:env.AION_EDGE_MODEL,hardZeroSpend:true,maxRequests:8}));
  }
- for(const vendor of ["groq","openrouter","gemini"]){
+ for(const vendor of ["groq","openrouter","gemini","zai","ovhcloud"]){
  const prefix="AION_"+vendor.toUpperCase();
  if(vendor==="openrouter"&&env.OPENROUTER_API_KEY&&env.OPENROUTER_API_KEY!==env.AION_OPENROUTER_KEY)continue;
- if(env[prefix+"_ZERO_SPEND"]==="confirmed"&&present(env[prefix+"_KEY"])&&present(env[prefix+"_MODEL"])){
+ if(env[prefix+"_ZERO_SPEND"]==="confirmed"&&(keyless.includes(vendor)||present(env[prefix+"_KEY"]))&&present(env[prefix+"_MODEL"])){
  const p=cloudProvider({vendor,model:env[prefix+"_MODEL"],key:env[prefix+"_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:8,fetchImpl});
  if(p.enabled)providers.push(p);
  }
@@ -34,9 +34,9 @@ export function agentReviewProviders(env,agent,fetchImpl=fetch){
  const map=new Map();
  if(env.AION_GLOBAL_QUOTA_REVIEWED==="yes")
   for(const p of configuredProviders(env,fetchImpl))map.set(p.id.split(":")[0],p);
- for(const [vendor,model] of [["groq","openai/gpt-oss-20b"],["gemini","gemini-2.5-flash-lite"],["openrouter","openrouter/free"]]){
+ for(const [vendor,model] of [["groq","openai/gpt-oss-20b"],["gemini","gemini-2.5-flash-lite"],["openrouter","openrouter/free"],["zai","glm-4.7-flash"],["ovhcloud",env.AION_OVHCLOUD_MODEL]]){
   const k=vendor.toUpperCase();
-  if(present(env[k+"_API_KEY"])&&env["AION_"+k+"_FREE_VERIFIED"]==="true")
+  if((keyless.includes(vendor)?present(model):present(env[k+"_API_KEY"]))&&env["AION_"+k+"_FREE_VERIFIED"]==="true")
    map.set(vendor,cloudProvider({vendor,model,key:env[k+"_API_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,fetchImpl}));
  }
  const model=(env.AION_CF_SPECIALISTS==="true"&&specialists[agent])||env.AION_AI_MODEL||specialists["Crypto Work"];
@@ -57,7 +57,7 @@ export function readiness(env,rows){
  if(peers<2)issues.push("Servono due motori idonei per il manager");
  for(const p of rows){
   const n=p.provider,k=n.toUpperCase(),routes=[],blocks=[];
-  const pool=["openrouter","groq","gemini"].includes(n)&&present(env[k+"_API_KEY"])&&env["AION_"+k+"_FREE_VERIFIED"]==="true";
+  const pool=["openrouter","groq","gemini","zai","ovhcloud"].includes(n)&&(keyless.includes(n)||present(env[k+"_API_KEY"]))&&env["AION_"+k+"_FREE_VERIFIED"]==="true";
   if(pool)routes.push("Pool");
   if(n==="cloudflare"&&typeof env.AI?.run==="function"&&env.AION_CF_FREE_VERIFIED==="true")routes.push("GPU");
   if(n==="ai_horde"&&env.AION_HORDE_ENABLED==="true")routes.push("Riserva");
