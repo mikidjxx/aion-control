@@ -31,9 +31,11 @@
     "AION_AI_MODEL": "@cf/meta/llama-3.1-8b-instruct",
     "AION_GROQ_ENABLED": "false",
     "AION_QUANTUM_ENABLED": "false",
-    "AION_HORDE_ENABLED": "false"
+    "AION_HORDE_ENABLED": "false",
+    "AION_SILICON_SUBMIT": "false"
   },
   "compatibility_flags": [
     "fetch_redirect_error"
-  ]
+  ],
+  "keep_vars": true
 }
