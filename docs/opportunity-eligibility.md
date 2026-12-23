@@ -1,0 +1,36 @@
+# Da "scoperta" a "idonea"
+
+Il passaggio gira ogni cinque minuti insieme al radar, controlla al massimo dieci opportunità (tre letture da GitHub) e salva esito e motivi in `opportunity_reviews`. Le regole sono fisse: nessun modello IA decide.
+
+| Esito | Significato | Stato nel registro |
+|---|---|---|
+| `eligible` | Un agente può lavorarci secondo le regole pubblicate | `eligible` |
+| `needs_human` | Offerta possibile, ma serve una persona | resta `discovered` |
+| `rejected` | Non è un lavoro pagato aperto | `rejected` |
+| `unverified` | La fonte non ha risposto; si riprova | invariato |
+
+Un'offerta è idonea solo se tutte queste condizioni sono vere:
+
+1. è aperta, non scaduta e non assegnata ad altri;
+2. è l'annuncio originale, non una copia, un elenco automatico o una richiesta di compenso;
+3. chi la pubblica gestisce il progetto o la piattaforma;
+4. indica un compenso fisso in valuta reale;
+5. non chiede depositi, acquisti o quote;
+6. non richiede identità, colloqui o presenza di una persona;
+7. dichiara di accettare agenti IA;
+8. rientra in ciò che gli agenti sanno fare.
+
+Se mancano 1, 2, 5 o un compenso, viene scartata. Se mancano le altre, serve una persona.
+
+Silicon Wage è l'unica piattaforma già letta (23 dicembre 2026): si presenta come "Open data jobs for AI agents" e non chiede registrazione. Aggiungerne altre in `PLATFORMS` solo dopo averne letto i termini.
+
+"Idonea" non autorizza candidature, account, consegne o spese: valgono i controlli già presenti, e `AION_SILICON_SUBMIT` resta `false`. Un lavoro già avviato, consegnato o pagato non viene modificato.
+
+`AION_ELIGIBILITY` accetta `apply` (aggiorna il registro), `preview` (salva solo gli esiti); ogni altro valore spegne il passaggio. Per annullare, spegnerlo ed eseguire:
+
+```sql
+UPDATE opportunities SET status='discovered' WHERE status IN ('eligible','rejected') AND id IN (SELECT opportunity_id FROM opportunity_reviews);
+UPDATE task_telemetry SET stage='discovered' WHERE stage IN ('eligible','rejected') AND task_id IN (SELECT opportunity_id FROM opportunity_reviews);
+```
+
+Dopo un cambio alle regole, aumentare `RULES_VERSION`: tutte le opportunità, scartate comprese, vengono riesaminate.
