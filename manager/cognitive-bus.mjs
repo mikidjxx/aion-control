@@ -14,5 +14,5 @@ export async function createCognitiveBus({db,nexus}){
  const context=memories.filter(m=>m.verified===1).slice(0,3).map(m=>({lesson:m.lesson.slice(0,500),evidence:m.evidence}));
  return nexus.dispatch("Advisory only. Role: "+r.focus+". Candidate strategy: "+JSON.stringify(ranking[0].strategy)+". Reviewed reference data: "+JSON.stringify(context),{publicDataReviewed:true});
  },async observe(e,attestation){role(e.agent);return learning.observe(e,attestation);},
- share:(entry,recipients)=>collective.share(entry,recipients),receive:id=>collective.receive(id),compareLearning:collective.compareLearning};
+ share:(entry,recipients)=>collective.share(entry,recipients),receive:id=>collective.receive(id),acknowledge:(id,message)=>collective.acknowledge(id,message),compareLearning:collective.compareLearning};
 }
