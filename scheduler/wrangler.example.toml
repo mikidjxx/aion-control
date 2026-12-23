@@ -1,0 +1,8 @@
+name = "aion-scheduler"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+[triggers]
+crons = ["*/5 * * * *"]
+[vars]
+AION_SCHEDULER_ENABLED = "no"
+# Add an actual D1 binding and reviewed zero-spend provider bindings before deployment.
