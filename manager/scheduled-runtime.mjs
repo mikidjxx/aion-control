@@ -1,9 +1,17 @@
 import {createProductionBridge} from "./production-bridge.mjs";
+import {cloudProvider} from "./cloud-providers.mjs";
 import {edgeProvider} from "./edge-provider.mjs";
 export function configuredProviders(env){
  const providers=[];
  if(env.AI&&env.AION_EDGE_ZERO_SPEND==="confirmed"&&typeof env.AION_EDGE_MODEL==="string"){
  providers.push(edgeProvider({ai:env.AI,model:env.AION_EDGE_MODEL,hardZeroSpend:true,maxRequests:8}));
+ }
+ for(const vendor of ["groq","openrouter","gemini"]){
+ const prefix="AION_"+vendor.toUpperCase();
+ if(env[prefix+"_ZERO_SPEND"]==="confirmed"&&env[prefix+"_KEY"]&&env[prefix+"_MODEL"]){
+ const p=cloudProvider({vendor,model:env[prefix+"_MODEL"],key:env[prefix+"_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:8});
+ if(p.enabled)providers.push(p);
+ }
  }
  return providers;
 }
@@ -12,6 +20,7 @@ export async function scheduledCycle(env,scheduledTime){
  if(env.AION_SCHEDULER_ENABLED!=="yes")return {status:"disabled"};
  const providers=configuredProviders(env);
  if(providers.length<2)return {status:"insufficient_providers",configured:providers.length};
+ if(env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return {status:"quota_review_required"};
  const bridge=await createProductionBridge({db:env.AION_DB,providers});
  return bridge.tick({now:scheduledTime,publicDataReviewed:true});
 }
