@@ -1,3 +1,4 @@
+import {reserveProvider} from "../manager/provider-quota.mjs";
 import {parseReview,buildBrief} from "./adviser.mjs";
 // Enable only after confirming the account is free-only, no billing and permitted use.
 const providers=[
@@ -24,6 +25,7 @@ export async function poolReason(env,agent,results,slot,context={}){
  let model=p.model;
  try{
  // Use the official free-only router; no manually selected vision or expired variants.
+ if(!await reserveProvider(env,p.id))throw Error("provider_quota");
  const r=await fetcher(p.url,{method:"POST",redirect:"manual",signal:AbortSignal.timeout(60000),headers:{Authorization:"Bearer "+env[p.key],"Content-Type":"application/json"},body:JSON.stringify({model,max_tokens:2048,messages:brief.messages,...(p.id==="openrouter"?{provider:{allow_fallbacks:false,max_price:{prompt:0,completion:0}}}:{})})});
  if(!r.ok)throw Error("HTTP "+r.status);
  const d=await r.json();

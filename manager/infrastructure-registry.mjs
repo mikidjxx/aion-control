@@ -1,0 +1,14 @@
+const cloud=["cloudflare","openrouter","groq","gemini","cerebras","sambanova","huggingface","together","deepinfra","fireworks","mistral","ai_horde"];
+const local=["ollama","llamacpp","vllm","lmstudio","localai","sglang"];
+export async function ensureInfrastructure(db){
+ await db.prepare("CREATE TABLE IF NOT EXISTS ai_infrastructure(provider TEXT PRIMARY KEY,infrastructure_type TEXT NOT NULL,enabled INTEGER DEFAULT 0,priority INTEGER DEFAULT 5,status TEXT DEFAULT 'pending',zero_cost_verified INTEGER DEFAULT 0,successful_calls INTEGER DEFAULT 0,failed_calls INTEGER DEFAULT 0,last_check_at TEXT,last_error TEXT)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS ai_provider_limits(provider TEXT PRIMARY KEY REFERENCES ai_infrastructure(provider),daily_limit INTEGER NOT NULL CHECK(daily_limit>0),minute_limit INTEGER NOT NULL CHECK(minute_limit>0 AND minute_limit<=daily_limit),reviewed INTEGER NOT NULL DEFAULT 0 CHECK(reviewed IN (0,1)),evidence_ref TEXT NOT NULL,reviewed_at TEXT NOT NULL)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS provider_quota(provider TEXT NOT NULL,day TEXT NOT NULL,used INTEGER NOT NULL,minute INTEGER NOT NULL,minute_used INTEGER NOT NULL,PRIMARY KEY(provider,day))").run();
+ for(const [type,names] of [["cloud",cloud],["local",local]])for(const name of names)await db.prepare("INSERT OR IGNORE INTO ai_infrastructure(provider,infrastructure_type,status) VALUES(?,?,?)").bind(name,type,type==="local"?"host_required":"verification_required").run();
+}
+export async function reviewedLimits(db,name){
+ return db.prepare("SELECT l.daily_limit,l.minute_limit FROM ai_provider_limits l JOIN ai_infrastructure i ON i.provider=l.provider WHERE l.provider=? AND l.reviewed=1 AND i.enabled=1 AND i.zero_cost_verified=1").bind(name).first();
+}
+export async function recordProvider(db,name,ok,error=null){
+ await db.prepare("UPDATE ai_infrastructure SET successful_calls=successful_calls+?,failed_calls=failed_calls+?,last_check_at=?,last_error=? WHERE provider=?").bind(ok?1:0,ok?0:1,new Date().toISOString(),ok?null:String(error||"provider_error").slice(0,80),name).run();
+}

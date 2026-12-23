@@ -1,5 +1,5 @@
 import {scheduledSlot} from "./scheduler-policy.mjs";
-import {createQuota} from "./global-quota.mjs";
+import {wrapProvider} from "./provider-quota.mjs";
 import {createProductionBridge} from "./production-bridge.mjs";
 import {cloudProvider} from "./cloud-providers.mjs";
 import {edgeProvider} from "./edge-provider.mjs";
@@ -38,9 +38,6 @@ export async function scheduledCycle(env,scheduledTime){
  }
  if(providers.length<2)return {status:"insufficient_providers",configured:providers.length};
  if(env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return {status:"quota_review_required"};
- const dailyLimit=Number(env.AION_DAILY_CALL_LIMIT);
- if(!Number.isSafeInteger(dailyLimit)||dailyLimit<1||dailyLimit>10000)return {status:"quota_configuration_required"};
- const quota=await createQuota((env.AION_DB||env.DB),{dailyLimit});
- const bridge=await createProductionBridge({db:(env.AION_DB||env.DB),providers:providers.map(p=>quota.wrap(p))});
+ const bridge=await createProductionBridge({db:(env.AION_DB||env.DB),providers:providers.map(p=>wrapProvider(env,p))});
  return bridge.tick({now:scheduledTime,publicDataReviewed:true});
 }

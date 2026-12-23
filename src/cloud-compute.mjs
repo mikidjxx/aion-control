@@ -1,3 +1,4 @@
+import {reserveProvider} from "../manager/provider-quota.mjs";
 import {specialists,parseReview,buildBrief} from "./adviser.mjs";
 import {reviewEvidence} from "./execution-intelligence.mjs";
 export async function cloudCompute(env,agent,results,slot,brief=buildBrief(agent,reviewEvidence(results))){
@@ -9,6 +10,7 @@ export async function cloudCompute(env,agent,results,slot,brief=buildBrief(agent
  const model=(env.AION_CF_SPECIALISTS==="true"&&specialists[agent])||env.AION_AI_MODEL||specialists["Crypto Work"];
  let outcome,timer;
  try{
+  if(!await reserveProvider(env,"cloudflare"))throw Error("provider_quota");
   const d=await Promise.race([env.AI.run(model,{messages:brief.messages,max_tokens:2048}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("timeout")),60000)})]);
   const raw=d?.response??d?.choices?.[0]?.message?.content??d?.output_text;
   const answer=Array.isArray(raw)?raw.map(x=>typeof x==="string"?x:x?.text??"").join(""):raw;
