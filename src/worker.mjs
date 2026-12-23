@@ -1,3 +1,4 @@
+import {runProviderDiagnostic} from "./provider-diagnostics.mjs";
 import {recoverInterruptedRuns} from "./run-recovery.mjs";
 import {ensureInternalTasks,drainInternalTasks} from "./internal-tasks.mjs";
 import {onRequestGet as infrastructure} from "../functions/api/infrastructure.js";
@@ -19,6 +20,7 @@ export default {async scheduled(controller,env){if(controller.cron===RADAR_CRON)
  try{await importDocs(env.DB,env.AION_PROVIDER_OPENAPI,controller.scheduledTime)}catch{console.warn("documentation_import_failed")}
  try{await syncIntegrationKnowledge(env.DB,controller.scheduledTime)}catch{console.warn("catalog_sync_failed")}
  try{await observeQuota(env,controller.scheduledTime)}catch{console.warn("quota_observation_failed")}
+ try{await runProviderDiagnostic(env)}catch{console.warn("provider_diagnostic_failed")}
  }
  try{await recoverInterruptedRuns(env.DB)}catch{console.warn("run_recovery_failed")}
  try{await ensureInternalTasks(env.DB)}catch{console.warn("task_queue_init_failed")}

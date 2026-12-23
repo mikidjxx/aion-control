@@ -314,8 +314,49 @@ test("stale research records are closed without crediting revenue or interruptin
  assert.equal(records.filter(r=>r.status==="running").length,2);
  const req=new Request("https://example.test/api/health");
  let health=await (await worker.fetch(req,env,{waitUntil(){}})).json();
- assert.equal(health.release,"task-routing-v3");assert.equal(health.taskQueue,"initialization_pending");
+ assert.equal(health.release,"task-routing-v4");assert.equal(health.taskQueue,"initialization_pending");
  await ensureInternalTasks(DB);
  health=await (await worker.fetch(req,env,{waitUntil(){}})).json();
  assert.equal(health.taskQueue,"schema_ready");
+});
+import {runProviderDiagnostic,verifyDiagnostic} from "../src/provider-diagnostics.mjs";
+test("initial provider diagnostic sends one reviewed free-only request and verifies actual answer",async()=>{
+ const {env,enable,DB,sql}=await fixture();enable();
+ env.AION_OPENROUTER_FREE_VERIFIED="true";
+ let calls=0;
+ const fetcher=async(url,options)=>{
+  calls++;assert.match(url,/openrouter\.ai/);
+  const body=JSON.parse(options.body);
+  assert.equal(body.model,"openrouter/free");
+  assert.deepEqual(body.provider.max_price,{prompt:0,completion:0});
+  assert.equal(body.provider.allow_fallbacks,false);
+  assert.match(body.messages[1].content,/19 \+ 23/);
+  return Response.json({usage:{total_tokens:24},choices:[{message:{content:'{"answer":42}'}}]});
+ };
+ const concurrent=await Promise.all(Array.from({length:8},()=>runProviderDiagnostic(env,{fetcher})));
+ assert.equal(concurrent.filter(x=>x.status==="verified").length,1);
+ assert.equal(calls,1);
+ assert.equal(sql.prepare("SELECT answer FROM ai_provider_diagnostics WHERE provider='openrouter'").get().answer,42);
+ assert.equal((await inventory(DB)).find(x=>x.provider==="openrouter").ok,1);
+ assert.equal((await runProviderDiagnostic(env,{fetcher})).status,"no_due_diagnostic");
+ assert.equal(calls,1);
+});
+test("diagnostic rejects wrong answer and remains within quota even after invalid response",async()=>{
+ const {env,enable,DB}=await fixture();enable();env.AION_OPENROUTER_FREE_VERIFIED="true";
+ let calls=0;
+ const fetcher=async()=>{calls++;return Response.json({choices:[{message:{content:'{"answer":41}'}}]});};
+ assert.equal((await runProviderDiagnostic(env,{fetcher})).status,"failed");
+ assert.equal((await runProviderDiagnostic(env,{fetcher})).status,"no_due_diagnostic");
+ assert.equal(calls,1);
+ assert.equal((await inventory(DB)).find(p=>p.provider==="openrouter").failed,1);
+ assert.equal(verifyDiagnostic('{"answer":"42"}'),false);
+ assert.equal(verifyDiagnostic('{"answer":42,"claim":"payment"}'),false);
+});
+test("diagnostic makes no call while paused or before explicit D1 activation",async()=>{
+ const {env,DB}=await fixture();env.AION_OPENROUTER_FREE_VERIFIED="true";
+ let calls=0;const fetcher=async()=>{calls++;throw Error("unexpected");};
+ assert.equal((await runProviderDiagnostic(env,{fetcher})).status,"no_due_diagnostic");
+ assert.equal((await runProviderDiagnostic({...env,AION_PAUSED:"true"},{fetcher})).status,"disabled");
+ assert.equal(calls,0);
+ assert.ok((await inventory(DB)).every(p=>p.used===0));
 });
