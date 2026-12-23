@@ -28,8 +28,4 @@ contract AIONC is ERC20, AccessControl {
         _mint(beneficiary, amount);
         emit WorkCredited(workId, beneficiary, category, amount);
     }
-    function _update(address from, address to, uint256 amount) internal override {
-        require(from == address(0), 'pilot nontransferable');
-        super._update(from, to, amount);
-    }
 }
