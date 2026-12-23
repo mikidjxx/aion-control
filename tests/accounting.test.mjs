@@ -30,7 +30,7 @@ test("authenticated Worker route, 18 entries, repeatable bootstrap, no secrets",
  const r=await req(env.AION_VIEW_TOKEN);
  assert.equal(r.status,200);
  const snapshot=await r.json();
- assert.equal(snapshot.catalogued,22);assert.equal(snapshot.eligible,0);
+ assert.equal(snapshot.catalogued,23);assert.equal(snapshot.eligible,0);
  assert.equal(snapshot.providers.filter(p=>p.infrastructure_type==="local").length,6);
  assert.ok(snapshot.providers.every(p=>p.adapter_path&&p.tokens===null));
  assert.ok(!JSON.stringify(snapshot).includes("-test"));
@@ -57,7 +57,7 @@ test("all 18 routes account successes and failures, measured zero differs from n
   await run.complete({});await assert.rejects(run.complete({fail:true}),/test/);
  }
  const rows=await inventory(DB);
- assert.equal(rows.length,22);
+ assert.equal(rows.length,23);
  for(const p of rows)assert.deepEqual([p.used,p.ok,p.failed,p.measured,p.tokens,p.neurons,p.successful_calls,p.failed_calls],[2,1,1,1,5,0,1,1]);
  assert.ok((await inventory(DB,Date.now()+86400000)).every(p=>!p.used&&!p.ok&&p.tokens===null));
 });
@@ -66,7 +66,7 @@ test("OpenAPI imports only typed metadata, new providers remain disabled",async(
  const raw=JSON.stringify({demo:{openapi:"3.1.0",servers:[{url:"https://invalid.invalid"}],paths:{"/chat/completions":{post:{responses:{200:{headers:{"X-RateLimit-Remaining":{},"x-secret":{}}}}}}}}});
  for(const value of [raw,raw,"broken"])await importDocs(DB,value,Date.now());
  await syncIntegrationKnowledge(DB);
- const rows=await inventory(DB);assert.equal(rows.length,23);
+ const rows=await inventory(DB);assert.equal(rows.length,24);
  const p=rows.find(p=>p.provider==="demo");
  assert.equal(p.enabled,0);assert.equal(p.quota_hint,"X-RateLimit-Remaining");assert.equal(p.eligible,false);
 });
@@ -89,7 +89,7 @@ test("dashboard, accounting and manager render the same inventory",async()=>{
  const data={infrastructure,proof:[],payments:[],totals:[],runs:[],history:[],tasks:[],recent:[],opportunities:[],radar:[]};
  const views=runInNewContext(script.split("document.addEventListener('click'")[0]+"\nd=data;[infrastructurePanel(),wallet(),managerPage()]",{data,matchMedia:()=>({matches:false})});
  for(const view of views)assert.match(view,/Contabilità IA/);
- assert.equal(views[0].split('data-key="engine-').length-1,22);
+ assert.equal(views[0].split('data-key="engine-').length-1,23);
  assert.ok(!views[0].includes("undefined"));
 });
 test("costs need evidence and never disclose its reference",async()=>{
@@ -106,7 +106,7 @@ test("costs need evidence and never disclose its reference",async()=>{
 
 import {scheduledCycle,configuredProviders} from "../manager/scheduled-runtime.mjs";
 import {readiness} from "../manager/routes.mjs";
-test("22 configured routes distinguish permission, availability and observed success",async()=>{
+test("23 configured routes distinguish permission, availability and observed success",async()=>{
  const {env,enable,DB,sql}=await fixture();enable();
  Object.assign(env,{AION_SCHEDULER_ENABLED:"yes",AION_GLOBAL_QUOTA_REVIEWED:"yes",AION_HORDE_ENABLED:"true",
   AI:{run(){}},AION_EDGE_MODEL:"@cf/test",AION_EDGE_ZERO_SPEND:"confirmed"});
@@ -118,16 +118,16 @@ test("22 configured routes distinguish permission, availability and observed suc
   env[k+"_ZERO_SPEND"]=env[k+"_COMPATIBILITY"]="confirmed";
  }
  const inspect=async()=>readiness(env,await inventory(DB));
- assert.deepEqual(await inspect(),{ready:22,successfulToday:0,managerIssues:[],routingActive:true});
+ assert.deepEqual(await inspect(),{ready:23,successfulToday:0,managerIssues:[],routingActive:true});
  env.AION_EDGE_MODEL="invalid";
- assert.equal((await inspect()).ready,21);
+ assert.equal((await inspect()).ready,22);
  env.AION_OPENROUTER_KEY="different";
- assert.equal((await inspect()).ready,20);
+ assert.equal((await inspect()).ready,21);
  assert.ok(!configuredProviders(env).some(p=>p.id.startsWith("openrouter:")));
  env.AION_OPENROUTER_FREE_VERIFIED="true";
- assert.equal((await inspect()).ready,21);
+ assert.equal((await inspect()).ready,22);
  sql.exec("UPDATE ai_provider_limits SET evidence_ref=' ' WHERE provider='groq'");
- assert.equal((await inspect()).ready,20);
+ assert.equal((await inspect()).ready,21);
  env.AION_PAUSED="true";
  assert.equal((await inspect()).ready,0);
  assert.equal((await scheduledCycle(env,Date.now())).status,"paused");
@@ -191,7 +191,7 @@ test("all 21 direct adapters can serve the agents through the same quota gate; H
  assert.equal(h.status,"advice");
  assert.ok(requested>0);
  const snapshot=await inventory(DB);
- assert.equal(snapshot.filter(p=>p.used===1&&p.ok===1&&p.tokens===13).length,22);
+ assert.equal(snapshot.filter(p=>p.used===1&&p.ok===1&&p.tokens===13).length,23);
 });
 test("429 backs off, falls through and does not retry the same engine",async()=>{
  const {env,enable,DB,sql}=await fixture();enable();

@@ -1,4 +1,4 @@
-const endpoints={groq:"https://api.groq.com/openai/v1/chat/completions",openrouter:"https://openrouter.ai/api/v1/chat/completions",gemini:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",zai:"https://api.z.ai/api/paas/v4/chat/completions",ovhcloud:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",requesty:"https://router.requesty.ai/v1/chat/completions",kilo:"https://ai-gateway.kilo.ai/api/v1/chat/completions"};
+const endpoints={groq:"https://api.groq.com/openai/v1/chat/completions",openrouter:"https://openrouter.ai/api/v1/chat/completions",gemini:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",zai:"https://api.z.ai/api/paas/v4/chat/completions",ovhcloud:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",requesty:"https://router.requesty.ai/v1/chat/completions",sealion:"https://api.sea-lion.ai/v1/chat/completions",kilo:"https://ai-gateway.kilo.ai/api/v1/chat/completions"};
 export const freeVendors=Object.freeze(Object.keys(endpoints));
 // Both document anonymous calls to free models, limited per IP address: OVHcloud 2 per minute and model,
 // Kilo 200 per hour. Without an account nothing can be billed.
@@ -32,6 +32,7 @@ export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDa
  }
  if(vendor==="kilo")body.reasoning={effort:"low",exclude:true};
  if(vendor==="requesty")body.reasoning_effort="low";
+ if(vendor==="sealion")body.chat_template_kwargs={enable_thinking:false};
  if(vendor==="zai")body.thinking={type:"disabled"};
  if(vendor==="groq"){
   body.max_completion_tokens=body.max_tokens;delete body.max_tokens;
