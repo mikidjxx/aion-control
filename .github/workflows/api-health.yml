@@ -1,0 +1,25 @@
+name: AION Live API Health
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/api-health.yml'
+      - 'scripts/api-health.mjs'
+permissions:
+  contents: read
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Probe public APIs
+        run: node scripts/api-health.mjs | tee api-health.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: api-health
+          path: api-health.json
+          retention-days: 3
