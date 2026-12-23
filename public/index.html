@@ -9,6 +9,7 @@
 <script>
 const $=id=>document.getElementById(id), E=x=>String(x??'—').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const paths={
+ manager:'M12 2v3M4 5h16v6H4z M12 11v4m-7 0h14M5 15v2m7-2v2m7-2v2M2 17h6v5H2zm7 0h6v5H9zm7 0h6v5h-6z',
  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  agents:'M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2M12 7V3m-1 0h2M8 12v2m8-2v2M1 12v3m22-3v3',
  pulse:'M2 12h5l3-9 4 18 3-9h5', target:'M21 12a9 9 0 1 1-9-9 M17 12a5 5 0 1 1-5-5 M12 12l9-9m-4 0v4h4',
@@ -19,7 +20,7 @@ const paths={
  sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5m-5 5a9 9 0 0 0 15 6l3-3m0 5v-5h-5',next:'M4 12h16m-6-6 6 6-6 6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',menu:'M3 6h18M3 12h18M3 18h18',
  pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'}
 const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-const pages={home:'Panoramica',agents:'Agenti',target:'Opportunità',task:'Attività',log:'Registro',wallet:'Wallet e incassi',coin:'AIONC',spark:'Faucet',voice:'Assistente'}
+const pages={home:'Panoramica',agents:'Agenti',target:'Opportunità',task:'Attività',log:'Registro',manager:'Manager',wallet:'Wallet e incassi',coin:'AIONC',spark:'Faucet',voice:'Assistente'}
 const names=['Crypto Work','Node & Network','Dust & Rewards','Test & Earn','Survey Agent']
 const logo='<svg viewBox="0 0 40 38"><path fill="#355ce5" d="M1 35 17 4q3-5 6 0l16 31H29L20 16 11 35Z"/><path fill="#42c1ed" d="m15 35 5-10 5 10z"/></svg>'
 const avatar='<svg viewBox="0 0 160 190" role="img" aria-label="AION personaggio umano cartoon"><defs><radialGradient id="face" cx="30%" cy="20%" r="80%"><stop stop-color="#ffe9d3"/><stop offset=".65" stop-color="#eab18a"/><stop offset="1" stop-color="#a86649"/></radialGradient><linearGradient id="jacket"><stop stop-color="#5275b0"/><stop offset=".5" stop-color="#263d69"/><stop offset="1" stop-color="#101c37"/></linearGradient><linearGradient id="hair"><stop stop-color="#655044"/><stop offset=".5" stop-color="#302722"/><stop offset="1" stop-color="#181719"/></linearGradient></defs><ellipse cx="80" cy="181" rx="40" ry="6" fill="#0004"/><g class="robot-body"><g class="robot-leg"><rect x="52" y="139" width="25" height="32" rx="10" fill="#26354e"/><rect x="43" y="162" width="35" height="13" rx="6" fill="#f3f5fa"/></g><g class="robot-leg second"><rect x="84" y="139" width="25" height="32" rx="10" fill="#26354e"/><rect x="83" y="162" width="35" height="13" rx="6" fill="#f3f5fa"/></g><g class="robot-arm"><rect x="29" y="100" width="23" height="43" rx="11" fill="url(#jacket)"/><circle cx="40" cy="142" r="10" fill="url(#face)"/></g><g class="robot-arm second"><rect x="108" y="100" width="23" height="43" rx="11" fill="url(#jacket)"/><circle cx="119" cy="142" r="10" fill="url(#face)"/></g><rect x="45" y="94" width="70" height="61" rx="22" fill="url(#jacket)"/><path d="M66 96 L80 111 94 96 87 151 73 151Z" fill="#eaf1ff"/><text x="96" y="121" fill="#a5f8ee" font-size="8" text-anchor="middle" font-weight="bold">AION</text><g class="robot-head"><ellipse cx="33" cy="64" rx="9" ry="13" fill="url(#face)"/><ellipse cx="127" cy="64" rx="9" ry="13" fill="url(#face)"/><rect x="68" y="87" width="24" height="20" rx="9" fill="url(#face)"/><ellipse cx="80" cy="58" rx="48" ry="47" fill="url(#face)"/><path d="M33 53 Q19 10 66 8 Q112 -3 130 30 L126 52 111 31 Q88 43 57 29 L36 55Z" fill="url(#hair)"/><path d="M45 24 Q74 8 106 19" fill="none" stroke="#a48a73" opacity=".35" stroke-width="5" stroke-linecap="round"/><path d="M48 48 Q59 41 70 48 M90 48 Q101 41 112 48" stroke="#49352c" stroke-width="4" fill="none" stroke-linecap="round"/><g class="robot-eyes"><ellipse cx="59" cy="59" rx="12" ry="10" fill="white"/><ellipse cx="101" cy="59" rx="12" ry="10" fill="white"/><circle cx="61" cy="59" r="6" fill="#49382d"/><circle cx="99" cy="59" r="6" fill="#49382d"/><circle cx="63" cy="56" r="2" fill="white"/><circle cx="101" cy="56" r="2" fill="white"/></g><path d="M80 60 L76 72 83 73" fill="none" stroke="#ba805f" stroke-width="2" stroke-linecap="round"/><path class="mouth" d="M65 82 Q80 96 95 82 Q80 87 65 82" fill="#713d36"/><path d="M69 83 Q80 87 91 83" stroke="white" stroke-width="3" fill="none"/></g></g></svg>'
@@ -62,7 +63,7 @@ const monitored=()=>d.runs.filter(r=>names.includes(r.agent))
 const found=()=>sum(d.opportunities)
 function summary(){let r=monitored()[0];return (r?r.agent+' · '+title(r.status)+' alle '+fmt(r.started_at)+'. ':'')+found()+' opportunità registrate. '+sum(d.proof)+' pagamenti verificati.'}
 function shell(){
- $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Monitoraggio</div>'+Object.keys(pages).slice(0,5).map(nav).join('')+'<div class="cap">Risorse</div>'+Object.keys(pages).slice(5).map(nav).join('')+'</nav><div class="bottom">'+(d?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Control</b><br><small>Area privata</small></div></div></div>'
+ $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Monitoraggio</div>'+Object.keys(pages).slice(0,6).map(nav).join('')+'<div class="cap">Risorse</div>'+Object.keys(pages).slice(6).map(nav).join('')+'</nav><div class="bottom">'+(d?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Control</b><br><small>Area privata</small></div></div></div>'
  $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Menu" data-do="menu" class="icon">'+icon('menu')+'</button><h1>'+pages[page]+'</h1></div><div class="row">'+(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Live':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
 }
 function login(){
@@ -138,6 +139,20 @@ function coin(){
 }
 function assistant(){return '<div class="assistant"><div style="max-width:65px;min-width:65px" id="avatar">'+avatar+'</div><div><b>AION</b><p id="speech">'+E(summary())+'</p></div><button data-do="voice">'+icon('voice')+(voice?'Disattiva voce':'Attiva voce')+'</button></div>'}
 const faucetsList=[['Base Sepolia','base-sepolia'],['Ethereum Sepolia','ethereum-sepolia'],['Arbitrum Sepolia','arbitrum-sepolia']]
+function managerPage(){
+ let m={},inventory={}
+ try{m=JSON.parse(d.manager?.summary??'{}')||{}}catch{}
+ try{inventory=JSON.parse(d.resources?.summary??'{}')||{}}catch{}
+ const resources=inventory.resources??[],mcp=resources.find(x=>x.name==='MCP Registry'),quantum=resources.find(x=>x.name==='Quantum lab'),openrouter=resources.find(x=>x.name==='OpenRouter')
+ const reason=({fairness_overdue:'Turno da recuperare',eligible_work_priority:'Priorità a incarichi idonei',radar_evidence_priority:'Segnalazioni dal radar',oldest_cycle_with_bounded_priority:'Ciclo più distante e priorità',fallback_rotation:'Rotazione di riserva'})[m.reason]??m.reason
+ const intro=panel('Coordinamento centrale','<p>Il manager sceglie un agente ogni 5 minuti in base a tempo dall’ultimo ciclo, incarichi idonei e segnali del radar. Evita la sospensione prolungata degli agenti e può usare le evidenze condivise. Non può attivare servizi paganti, firmare transazioni o delegare ad agenti esterni.</p>'+
+ (d.manager?'<div class="space"><b>Ultima decisione · '+fmt(d.manager.started_at,true)+'</b><p>Agente '+E(m.selected)+' · '+E(reason)+'</p><p>Memoria considerata '+E(m.observations)+' cicli · Segnalazioni nuove dal radar '+E(m.radarNewLeads)+'</p>'+(m.outcome?'<p>Esito del ciclo '+E(title(m.outcome.status))+' · Ricerca '+E(m.outcome.query)+' · Motore '+E(m.outcome.provider)+' · '+E(title(m.outcome.aiStatus))+'</p>':'<p>In attesa dell’esito</p>')+'</div>':empty('In attesa della prima decisione online')))
+ const queue=panel('Coda degli agenti',table('Agente|Minuti dall’ultimo ciclo|Incarichi idonei|Priorità|Stato precedente',(m.queue??[]).map(x=>[E(x.agent),E(x.ageMinutes),E(x.eligible),E(x.priority),E(title(x.lastStatus))])),'')
+ const ai=panel('Risorse e modelli IA',openrouter?'<p>Catalogo OpenRouter · '+E(openrouter.status)+' · '+E(openrouter.models?.length??0)+' modelli gratuiti rilevati. La disponibilità del catalogo non garantisce risposte.</p>':'<p>Catalogo non disponibile.</p>')+
+ panel('Strumenti MCP scoperti',mcp?'<p>Ultimo inventario '+fmt(inventory.checkedAt,true)+' · '+E(mcp.status)+' · Ricerca '+E(mcp.term)+'</p>'+table('Strumento|Descrizione|Accesso remoto',(mcp.servers??[]).map(x=>[E(x.name),E(x.description),x.remote?'Presente, da verificare':'Non indicato']),'Nessuno strumento trovato. Nessuna esecuzione remota autorizzata.'):'<p>In attesa della scansione del registro pubblico.</p>', '<a class="action" href="https://registry.modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">Registro ufficiale</a>')
+ const lab=panel('Laboratorio quantistico',quantum?'<p>Simulazione classica locale · '+E(quantum.status)+' · Nessun hardware quantistico utilizzato.</p>'+table('Stato del circuito|Probabilità',quantum.labels.map((x,i)=>[E(x),Math.round(quantum.probabilities[i]*100)+'%']))+'<details><summary>Circuito OpenQASM</summary><pre>'+E(quantum.qasm)+'</pre></details>':'<p>In attesa del test del circuito locale.</p>')
+ return intro+queue+ai+lab+panel('Tecnologie esterne e condizioni',table('Risorsa|Stato',resources.filter(x=>!['MCP Registry','Quantum lab'].includes(x.name)).map(x=>[x.source?external(x.source,x.name):E(x.name),E(x.status)]),'Nessun inventario ancora'))
+}
 function radarPanel(){
  const rows=d.radar??[], latest=rows[0], found=new Map();
  let parsed=rows.map(r=>{let s={};try{s=JSON.parse(r.summary)||{}}catch{}return {...r,s}});
@@ -173,7 +188,7 @@ function render(){
  shell()
  const open=[...document.querySelectorAll('details[open]')].map(e=>e.dataset.key).filter(Boolean)
  const active=document.activeElement,field=active.id,val=active.value,pos=active.selectionStart
- const view=({home,agents,target:list,task:list,log:list,wallet,coin,spark:faucets,voice:voicePage})[page]
+ const view=({home,agents,target:list,task:list,log:list,manager:managerPage,wallet,coin,spark:faucets,voice:voicePage})[page]
  $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(page==='voice'?'':assistant())+'</div>'
  document.body.classList.toggle('off',!moving)
  document.querySelectorAll('[data-key]').forEach(x=>x.open=open.includes(x.dataset.key))
