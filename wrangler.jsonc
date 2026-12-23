@@ -32,5 +32,8 @@
     "AION_GROQ_ENABLED": "false",
     "AION_QUANTUM_ENABLED": "false",
     "AION_HORDE_ENABLED": "false"
-  }
+  },
+  "compatibility_flags": [
+    "fetch_redirect_error"
+  ]
 }
