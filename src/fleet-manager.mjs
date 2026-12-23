@@ -19,7 +19,8 @@ export function chooseAgent(jobs,rows=[],queue=[],radar=null,time=Date.now(),slo
   const priority=age/60000+Math.min(6,eligible*2)+reward;
   return {agent:j[0],index:i,ageMinutes:Math.round(age/60000*10)/10,lastStatus:r?.status??"never_run",eligible,radarLeads:reward,priority:Number(priority.toFixed(2)),running,overdue:age>=maxGap};
  }).sort((a,b)=>Number(a.running)-Number(b.running)||Number(b.overdue)-Number(a.overdue)||(a.overdue&&b.overdue?b.ageMinutes-a.ageMinutes:b.priority-a.priority)||((a.index-slot%jobs.length+jobs.length)%jobs.length)-((b.index-slot%jobs.length+jobs.length)%jobs.length));
- const chosen=ranked[0];
+ const chosen=ranked.find(x=>!x.running);
+ if(!chosen)return {selected:null,index:null,reason:"all_agents_busy",queue:ranked,observations:rows.length,radarNewLeads:radarNew,externalActions:false,spendAuthorized:false,intervalMinutes:5};
  return {selected:chosen.agent,index:chosen.index,reason:chosen.overdue?"fairness_overdue":chosen.eligible?"eligible_work_priority":chosen.radarLeads?"radar_evidence_priority":"oldest_cycle_with_bounded_priority",queue:ranked,observations:rows.length,radarNewLeads:radarNew,externalActions:false,spendAuthorized:false,intervalMinutes:5};
 }
 export async function planFleet(db,jobs,time){
@@ -34,8 +35,8 @@ export async function planFleet(db,jobs,time){
 }
 export async function recordManager(db,time,manager){
  const id="manager-"+Math.floor(time/interval), now=new Date().toISOString();
- await db.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,finished_at,status,summary) VALUES(?,?,?,?,?,?)").bind(id,MANAGER,now,now,"planned",JSON.stringify(manager)).run();
- return id;
+ const claim=await db.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,finished_at,status,summary) VALUES(?,?,?,?,?,?)").bind(id,MANAGER,now,now,"planned",JSON.stringify(manager)).run();
+ return claim.meta.changes?id:null;
 }
 export async function finalizeManager(db,id,manager,outcome){
  if(!id)return;

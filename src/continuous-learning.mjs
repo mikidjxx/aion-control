@@ -1,3 +1,4 @@
+import {collectCooldowns,sourceGroup} from "./source-cooldown.mjs";
 // Shared, local learning from bounded historical observations. External text is data only.
 // Rewards in this module are scores for prioritization, never wallet balances.
 const DOMAIN_SOURCES={
@@ -59,7 +60,7 @@ export function trainSourcePolicy(agent,base,own,shared,slot,now=Date.now()){
   const feedback=list(row.feedback??summary.optional?.learning?.feedback?.sources);
   const w=recency(row,now)*(other?.35:1);
   for(const x of sources){
-   if(!Object.hasOwn(stats,x.source))continue;
+   if(!Object.hasOwn(stats,x.source)||x.skipped===true)continue;
    const z=stats[x.source], obs=feedback.find(f=>f.source===x.source);
    z.attempts++;z.sharedAttempts+=Number(other);z.ownAttempts+=Number(!other);z.weighted+=w;
    if(x.ok){z.successes+=w;z.quality+=w*clamp(obs?.quality)}
@@ -72,9 +73,11 @@ export function trainSourcePolicy(agent,base,own,shared,slot,now=Date.now()){
   return {source:x.source,attempts:x.attempts,ownAttempts:x.ownAttempts,sharedAttempts:x.sharedAttempts,reliability:Number(reliability.toFixed(3)),quality:Number(quality.toFixed(3)),
    score:Number((.65*reliability+.35*quality+.18/Math.sqrt(x.weighted+1)).toFixed(4))};
  }).sort((a,b)=>b.score-a.score);
- const first=ranking.slice(0,2).map(x=>x.source), alternatives=ranking.filter(x=>!first.includes(x.source)).sort((a,b)=>a.ownAttempts-b.ownAttempts||b.score-a.score);
+ const cooldowns=collectCooldowns([...own,...shared],now);
+ const available=ranking.filter(x=>!(cooldowns[sourceGroup(x.source)]>now));
+ const first=available.slice(0,2).map(x=>x.source), alternatives=available.filter(x=>!first.includes(x.source)).sort((a,b)=>a.ownAttempts-b.ownAttempts||b.score-a.score);
  const explore=alternatives[Math.floor(slot/5)%Math.max(1,alternatives.length)]?.source;
- return {selected:[...first,...(explore?[explore]:[])],ranking,sharedObservations:shared.filter(r=>r.agent!==agent).length,reason:"reliability_quality_and_exploration",metric:"observed_source_quality_not_earnings"};
+ return {selected:[...first,...(explore?[explore]:[])],ranking,cooldowns,blockedSources:ranking.filter(x=>cooldowns[sourceGroup(x.source)]>now).map(x=>({source:x.source,retryAt:cooldowns[sourceGroup(x.source)]})),sharedObservations:shared.filter(r=>r.agent!==agent).length,reason:"reliability_quality_and_exploration",metric:"observed_source_quality_not_earnings"};
 }
 export function runFeedback(results,review,revenue,leads){
  const sources=observeSources(results,review);

@@ -1,3 +1,4 @@
+import {retryDeadline,sourceGroup} from "./source-cooldown.mjs";
 const q=encodeURIComponent;
 export const sources=Object.freeze({
  githubissues:s=>"https://api.github.com/search/issues?per_page=5&q="+q(s+" is:issue is:open"),
@@ -23,15 +24,16 @@ export const sources=Object.freeze({
  coinlore:()=>"https://api.coinlore.net/api/tickers/?start=0&limit=10",
  treasury:()=>"https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?page%5Bsize%5D=1&sort=-record_date"
 });
-export async function research(query, enabled=["wikipedia","crossref","github"],{fetcher=fetch}={}){
+export async function research(query, enabled=["wikipedia","crossref","github"],{fetcher=fetch,cooldowns={},now=Date.now}={}){
  if(typeof query!=="string"||query.length>300||!query.trim())throw Error("Invalid query");
- const out=[];
+ const out=[],blocked={...cooldowns};
  for(const name of [...new Set(enabled)].slice(0,8)){
  if(!Object.hasOwn(sources,name))continue;
- const url=sources[name](query);
+ const url=sources[name](query),group=sourceGroup(name);
+ if(blocked[group]>now()){out.push({name,url,skipped:true,retryAt:blocked[group],error:"Shared rate limit cooldown"});continue;}
  try{
  const r=await fetcher(url,{headers:{Accept:"application/json","User-Agent":"AION-Control/0.1"},redirect:"manual",signal:AbortSignal.timeout(10000)});
- if(!r.ok){out.push({name,url,status:r.status});continue}
+ if(!r.ok){const retryAt=retryDeadline(r,now());if(retryAt)blocked[group]=retryAt;out.push({name,url,status:r.status,...(retryAt?{retryAt}:{})});continue}
  const reader=r.body.getReader();let size=0;const chunks=[];for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>1000000){await reader.cancel();throw Error("Response too large")}chunks.push(value)}
  const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
  out.push({name,url,retrievedAt:new Date().toISOString(),data:JSON.parse(new TextDecoder().decode(bytes)),trust:"untrusted_external_data"});
