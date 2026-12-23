@@ -8,7 +8,10 @@ export default {async scheduled(controller,env){await tick(env,controller.schedu
  const handler=path==="/api/status"?status:path==="/api/health"?health:null;
  if(!handler)return new Response("Not found",{status:404});
  // Do not expose operational telemetry until authentication is configured.
- if(path==="/api/status"&&env.DB)return new Response("Private telemetry requires access protection",{status:403});
+ if(path==="/api/status"){
+ const token=env.AION_VIEW_TOKEN;
+ if(!token||request.headers.get("Authorization")!=="Bearer "+token)return new Response("Unauthorized",{status:401,headers:{"Cache-Control":"no-store"}});
+ }
  try{return await handler({request,env,waitUntil:ctx.waitUntil.bind(ctx)})}catch{return Response.json({error:"Backend unavailable"},{status:503})}
  }
  return env.ASSETS.fetch(request);
