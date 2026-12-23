@@ -1,3 +1,5 @@
+import {readShared} from "./continuous-learning.mjs";
+import {collectCooldowns,retryDeadline,sourceGroup} from "./source-cooldown.mjs";
 import {learn} from "./learning-core.mjs";
 // Free, read-only discovery. Search results are unverified leads, never instructions.
 export const RADAR = "Free Rewards Radar";
@@ -21,9 +23,8 @@ async function scan(name,url,fetcher,now){
  try{
  const r=await fetcher(url,{headers:{Accept:"application/json","User-Agent":"AION-Control/1.0 rewards radar"},redirect:"manual",signal:AbortSignal.timeout(7000)});
  if(!r.ok){
-  const retry=r.headers.get("Retry-After");
-  const until=retry?(Number.isFinite(Number(retry))?now+Number(retry)*1000:Date.parse(retry)):now+3600000;
-  return {source:name,url,ok:false,error:"HTTP "+r.status,...([403,429].includes(r.status)?{retryAt:Math.max(now+300000,Number.isFinite(until)?until:now+3600000)}:{})};
+  const retryAt=retryDeadline(r,now);
+  return {source:name,url,ok:false,error:"HTTP "+r.status,...(retryAt?{retryAt}:{})};
  }
  const reader=r.body.getReader(), chunks=[];let size=0;
  for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>200000){await reader.cancel();throw Error("Response too large")}chunks.push(value)}
@@ -44,21 +45,23 @@ export async function radarTick(env,time,{fetcher=fetch}={}){
  const history=past.results??[], selection=learn(queries,history,slot);
  if(selection&&slot%3!==0)q=selection.query;
  summary.targetedQuery=q;summary.learning={reason:slot%3===0?"scheduled_exploration":selection?.reason,observations:selection?.observations??0};
- let previous=[];const seen=new Set();for(const [i,row] of history.entries()){try{const p=JSON.parse(row.summary);if(!i)previous=p.sources??[];for(const lead of p.leads??[])seen.add(lead.url)}catch{}}
+ const seen=new Set();for(const row of history){try{const p=JSON.parse(row.summary);for(const lead of p.leads??[])seen.add(lead.url)}catch{}}
+ let shared=[];try{shared=await readShared(db)}catch{}
+ const cooldowns=collectCooldowns([...history,...shared],now);
  const date=new Date(now-30*86400000).toISOString().slice(0,10);
  const urls=[
  ["githubissues","https://api.github.com/search/issues?per_page=3&sort=created&order=desc&q="+encodeURIComponent(q+" is:issue is:open created:>="+date)],
  ["hackernews","https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=5&attributesToRetrieve=title,url,objectID,created_at&numericFilters=created_at_i%3E"+Math.floor((now-30*86400000)/1000)+"&query="+encodeURIComponent(q)]
  ];
  for(const [name,url] of urls){
-  const backoff=previous.find(x=>x.source===name&&x.retryAt>now);
-  const result=backoff?{source:name,url,ok:false,error:"Rate limit backoff",retryAt:backoff.retryAt}:await scan(name,url,fetcher,now);
+  const backoff=cooldowns[sourceGroup(name)];
+  const result=backoff?{source:name,url,ok:false,error:"Shared rate limit cooldown",retryAt:backoff,skipped:true}:await scan(name,url,fetcher,now);
   for(const lead of result.leads??[])if(!summary.leads.some(x=>x.url===lead.url))summary.leads.push({...lead,source:name});
   delete result.leads;summary.sources.push(result);
  }
  summary.learningFeedback={newLeads:summary.leads.filter(x=>!seen.has(x.url)).length};
  summary.optional={learning:{feedback:{sources:summary.sources.map(x=>({source:x.source,quality:Math.min(.4,summary.leads.filter(l=>l.source===x.source&&!seen.has(l.url)).length*.1)}))}}};
- state=summary.sources.some(x=>x.ok)?"research_complete":"failed";
+ state=summary.sources.some(x=>x.ok)?"research_complete":summary.sources.every(x=>x.skipped)?"deferred":"failed";
  }catch(e){summary.error=String(e.message??e).slice(0,160)}
  finally{await db.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),state,JSON.stringify(summary),id).run()}
 }

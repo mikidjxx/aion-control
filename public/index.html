@@ -87,11 +87,16 @@ function agentTable(){
  return [agent(n),r?badge(r.status):'—',fmt(r?.started_at,true),r?duration(r):'—',s.length?s.filter(x=>x.ok).length+' / '+s.length:'—',d.history.filter(x=>x.agent===n).length,link('agents/'+i,'Apri')]
  })), '<small>5 agenti configurati · rotazione ogni 5 min</small>')
 }
+function workMemoryPanel(){
+ const memory=d.workMemory;if(!memory?.available)return panel('Memoria operativa','<p>In attesa del primo ciclo con la nuova memoria.</p>');
+ const rows=memory.states||[],labels={checking:'In verifica',no_match:'Nessuna corrispondenza',error:'Errore temporaneo',prepared:'Bozza preparata',submission_attempted:'Invio tentato'};
+ return panel('Memoria dei micro-lavori',table('Esito|Casi|Tentativi|Da riprovare',rows.map(x=>[E(labels[x.status]||x.status),E(x.count),E(x.attempts),E(x.due)]),'Nessun tentativo ancora registrato')+'<p class="space">Una bozza o un invio tentato non sono un incasso. I casi nuovi hanno precedenza sui tentativi già esaminati.</p>');
+}
 function home(){
  let r=monitored()[0],stale=!r||date(d.asOf)-date(r.started_at)>720000,ok=d.history.filter(r=>r.status==='research_complete').length,errors=d.history.filter(r=>r.status==='failed').length
  let heading=stale?'Verifica pianificazione':r.status==='running'?r.agent+' in esecuzione':r.status==='failed'?'Ultima ricerca fallita':r.status==='paused'?'Ciclo in pausa':'Ricerche in rotazione'
  let hero='<section class="hero">'+wave()+'<div class="cap">AION &nbsp; / &nbsp; Monitoraggio agenti</div><h2>'+heading+'</h2><p>'+(r?'Ultimo avvio alle '+fmt(r.started_at)+' · '+E(r.agent)+'<br>':'')+'Un agente ogni 5 minuti · Giro completo in 25 minuti</p><div class="row">'+link('agents','Esplora agenti')+'<button data-do="speak">'+icon('voice')+'Ascolta report</button></div></section>'
- return hero+grid(metric('log','Ricerche · 24 h',ok,errors+' errori · '+d.history.length+' avvii',0)+metric('target','Opportunità',found(),sum(d.opportunities.filter(x=>x.status==='eligible'))+' idonee ora',1)+metric('task','Attività tracciate',sum(d.totals),sum(d.totals.filter(x=>x.stage==='submitted'))+' consegnate ora',2)+metric('wallet','Pagamenti verificati',sum(d.proof),'Apri il riepilogo incassi',3))+'<div class="split">'+graph()+activity()+'</div>'+agentTable()
+ return hero+grid(metric('log','Ricerche · 24 h',ok,errors+' errori · '+d.history.length+' avvii',0)+metric('target','Opportunità',found(),sum(d.opportunities.filter(x=>x.status==='eligible'))+' idonee ora',1)+metric('task','Attività tracciate',sum(d.totals),sum(d.totals.filter(x=>x.stage==='submitted'))+' consegnate ora',2)+metric('wallet','Pagamenti verificati',sum(d.proof),'Apri il riepilogo incassi',3))+'<div class="split">'+graph()+activity()+'</div>'+workMemoryPanel()+agentTable()
 }
 
 function detail(r){
@@ -99,7 +104,8 @@ function detail(r){
  return '<p>'+fmt(r.started_at,true)+' · '+duration(r)+' · '+E(title(r.status))+'</p><p><b>Ricerca</b> · '+E(s.targetedQuery||o.learning?.query)+'</p><p>Nuove opportunità '+E(s.revenue?.inserted)+' · Idonee '+E(s.revenue?.eligible)+' · Consegnate '+E(s.revenue?.submitted)+'</p>'+
  (s.next?.action?'<p>Prossima azione · '+E(s.next.action)+'</p>':'')+(o.learning?'<p>Strategia · '+E(o.learning.reason)+' · Osservazioni '+E(o.learning.observations)+'</p>':'')+
  (o.learning?.sourcePolicy?'<h3 class="space">Apprendimento continuo</h3><p>Memoria condivisa · '+E(o.learning.sourcePolicy.sharedObservations)+' cicli degli altri agenti. Segnalazioni nuove nell’ultimo ciclo · '+E(o.learning.feedback?.newLeads)+' · Ricevute verificate dell’agente · '+E(o.learning.feedback?.verifiedReceipts)+'</p>'+table('Fonte|Osservazioni|Condivise|Affidabilità stimata|Qualità evidenza',o.learning.sourcePolicy.ranking.map(x=>[E(x.source),E(x.attempts),E(x.sharedAttempts),Math.round(100*x.reliability)+'%',Math.round(100*x.quality)+'%']))+'<p class="space">Punteggi adattivi per scegliere le prossime fonti. La qualità stimata non misura probabilità di pagamento.</p>':'')+
- (si?'<p>Silicon Wage · '+E(title(si.status))+' · Esaminate '+E(si.itemsChecked)+' · Bozze '+E(si.preparedCount)+'</p>':'')+
+ (o.learning?.sourcePolicy?.blockedSources?.length?'<p>Fonti in attesa per limite API · '+o.learning.sourcePolicy.blockedSources.map(x=>E(x.source)+' fino alle '+fmt(x.retryAt,true)).join(' · ')+'</p>':'')+
+ (si?'<p>Silicon Wage · '+E(title(si.status))+' · Esaminate '+E(si.itemsChecked)+' · Bozze '+E(si.preparedCount)+' · Già esaminate '+E(si.skipped)+' · Rinviate '+E(si.deferred)+'</p>':'')+
  [o.freeReason,o.gpu].filter(Boolean).map(a=>'<p>IA · '+E(a.model||a.provider||'Cloudflare')+' · '+E(title(a.status))+' '+E(a.advice||a.error||'')+'</p>').join('')+
  (f.length?table('Fonte|Risposta',f.map(x=>[external(x.url,x.source),x.ok?'Raggiunta':E(x.error||'Non disponibile')])):'')+
  (o.execution?.candidates||[]).map(x=>'<p>'+external(x.url,x.title)+' · Compenso da verificare</p>').join('')+
@@ -127,7 +133,7 @@ function list(){
 }
 function wallet(){
  let balances=w?.balances?.filter(x=>x.unit!=='AIONC'&&x.network!=='Base Sepolia')
- return panel('Pagamenti verificati',table('Valuta|Numero|Totale',d.proof.map(x=>[E(x.currency),x.count,amount(x.total_minor,({EUR:2,USD:2,USDC:6,USDT:6,BTC:8,ETH:18,SOL:9})[x.currency],x.currency)]),'Nessun pagamento con importo positivo, prova e data di verifica.')+'<p class="space">Pagamenti registrati in totale · '+sum(d.payments)+'</p>')+
+ return panel('Pagamenti verificati',table('Valuta|Numero|Totale',d.proof.map(x=>[E(x.currency),x.count,amount(x.total_minor,({EUR:2,USD:2,USDC:6,USDT:6,BTC:8,ETH:18,SOL:9})[x.currency],x.currency)]),'Nessun pagamento con importo positivo, riferimento e data di verifica nel registro.')+'<p class="space">Pagamenti registrati in totale · '+sum(d.payments)+'. Il riferimento nel registro non è una verifica indipendente della blockchain in tempo reale.</p>')+
  panel('Saldi dei wallet',balances?table('Rete|Saldo|Stato',balances.map(x=>[E(x.network),x.error?'Non disponibile':amount(x.balance??x.confirmedBalance,({wei:18,lamport:9,satoshi:8})[x.unit],({wei:'ETH',lamport:'SOL',satoshi:'BTC'})[x.unit]),E(x.error||'Letto')]))+'<p class="space">I saldi non misurano il guadagno degli agenti. Lettura del '+fmt(w.observedAt,true)+'</p>':empty(w===null?'Lettura non disponibile':'Lettura in corso…'),link('coin','AIONC'))+
  panel('Compensi per stato',table('Stato|Attività|Compensi indicati|Costi',d.totals.map(t=>[badge(t.stage),t.count,amount(t.reward_minor,t.currency_decimals,t.currency),amount(t.cost_minor,t.currency_decimals,t.currency)]),'Nessun compenso tracciato'),link('task','Attività'))
 }

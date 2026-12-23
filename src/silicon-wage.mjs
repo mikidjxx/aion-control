@@ -1,3 +1,4 @@
+import {initWorkMemory,readWorkMemory,pickWork,claimWork,finishWork} from "./work-memory.mjs";
 const base="https://siliconwage.com";
 const fallbackJob="P5B04DDEB";
 export function selectJobs(results=[]){
@@ -5,8 +6,8 @@ export function selectJobs(results=[]){
  for(const r of results){if(r.name!=="Silicon Wage"||!r.data)continue;const rows=Array.isArray(r.data)?r.data:r.data.jobs??r.data.tasks??r.data.data;if(!Array.isArray(rows))continue;for(const x of rows){if(typeof x?.id==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(x.id)&&/^Identify 20 companies\b/i.test(x.title??""))out.push(x.id);}}
  return [...new Set([...out,fallbackJob])].slice(0,8);
 }
-async function json(url,options={}){
- const r=await fetch(url,{...options,redirect:"manual",signal:AbortSignal.timeout(10000),headers:{Accept:"application/json",...options.headers}});
+async function json(url,options={},fetcher=fetch){
+ const r=await fetcher(url,{...options,redirect:"manual",signal:AbortSignal.timeout(10000),headers:{Accept:"application/json",...options.headers}});
  if(!r.ok)throw Error("HTTP "+r.status);
  const t=await r.text();if(t.length>2000000)throw Error("oversize");return JSON.parse(t);
 }
@@ -19,45 +20,49 @@ export function exactMatch(input,records){
  });
  return matches.length===1?matches[0].id:null;
 }
-export async function siliconTick(env,results=[],slot=0){
+export async function siliconTick(env,results=[],slot=0,{fetcher=fetch,now=Date.now}={}){
  const jobs=selectJobs(results);const job=jobs[Math.floor(slot/5)%jobs.length];
  const wallet=env.AION_EVM_ADDRESS;
  const result={platform:"Silicon Wage",job,credited:false};
  if(!/^0x[a-fA-F0-9]{40}$/.test(wallet??""))return {...result,status:"wallet_missing"};
  try{
- const raw=await json(base+"/v2/jobs/"+job+"/input.json?open=1");
+ await initWorkMemory(env.DB);
+ const raw=await json(base+"/v2/jobs/"+job+"/input.json?open=1",{},fetcher);
  const items=Array.isArray(raw)?raw:raw.items;
  if(!Array.isArray(items))return {...result,status:"unknown_input_schema"};
- const prepared=[];let checked=0,skipped=0;const errors=[], diagnostics=[];
- for(const item of items.slice(0,20)){
+ const prepared=[];let checked=0,matched=0;const errors=[], diagnostics=[];
+ const memory=await readWorkMemory(env.DB,job), queue=pickWork(items,memory.history,memory.legacy,now());
+ let skipped=queue.skipped;
+ for(const item of queue.ready){
  if(checked>=5)break;
- const input=item.input;
- if(!input?.name||!input.market||typeof item.id!=="string")continue;
- const key="silicon-draft:"+job+":"+item.id;
- const existing=await env.DB.prepare("SELECT summary FROM agent_runs WHERE id=?").bind(key).first();
- if(existing){skipped++;continue;}
+ const input=item.input,key="silicon-draft:"+job+":"+item.id;
+ const attempt=await claimWork(env.DB,job,item.id,now());
+ if(!attempt){skipped++;continue;}
  checked++;
  try{
  const url="https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D="+encodeURIComponent(input.name)+"&page%5Bsize%5D=10";
- const data=await json(url);
+ const data=await json(url,{},fetcher);
  const records=Array.isArray(data.data)?data.data:[];
  const lei=exactMatch(input,records);
  diagnostics.push({itemId:item.id,name:String(input.name).slice(0,160),market:input.market,records:records.length,exactMatch:!!lei,reason:lei?'unique_exact_match':records.length?'no_unique_name_country_match':'no_registry_results'});
- if(!lei)continue;
+ if(!lei){await finishWork(env.DB,job,item.id,attempt,"no_match",now());continue;}
+ matched++;
  const answer={item_id:item.id,outcome_id:"IDENTIFIED",answer:{lei},evidence:{url:"https://api.gleif.org/api/v1/lei-records/"+lei}};
  if(env.AION_SILICON_SUBMIT!=="true"||env.AION_SILICON_PROTOCOL_VERIFIED!=="true"){
- const now=new Date().toISOString();
- await env.DB.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,finished_at,status,summary) VALUES(?,?,?,?,?,?)").bind(key,"Silicon Draft",now,now,"prepared",JSON.stringify({job,answer,credited:false})).run();
+ const stamp=new Date(now()).toISOString();
+ await env.DB.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,finished_at,status,summary) VALUES(?,?,?,?,?,?)") .bind(key,"Silicon Draft",stamp,stamp,"prepared",JSON.stringify({job,answer,credited:false})).run();
+ await finishWork(env.DB,job,item.id,attempt,"prepared",now());
  prepared.push(answer);continue;
  }
  const id="silicon:"+job+":"+item.id;
  const lock=await env.DB.prepare("INSERT OR IGNORE INTO opportunities(id,agent,source_url,title,status) VALUES(?,?,?,?,?)").bind(id,"Crypto Work",base+"/v2/jobs/"+job+".html","Verified LEI candidate","eligible").run();
- if(!lock.meta.changes)return {...result,status:"already_attempted"};
- const verdict=await json(base+"/v2/jobs/"+job+"/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({wallet,items:[answer]})});
+ if(!lock.meta.changes){await finishWork(env.DB,job,item.id,attempt,"submission_attempted",now());continue;}
+ await finishWork(env.DB,job,item.id,attempt,"submission_attempted",now());
+ const verdict=await json(base+"/v2/jobs/"+job+"/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({wallet,items:[answer]})},fetcher);
  await env.DB.prepare("UPDATE opportunities SET status=? WHERE id=?").bind(verdict.accepted>0||verdict.pending_review>0?"submitted":"rejected",id).run();
  return {...result,status:"submission_response",verdict};
- }catch(e){errors.push(String(e.message).slice(0,120));}
+ }catch(e){errors.push(String(e.message).slice(0,120));await finishWork(env.DB,job,item.id,attempt,"error",now()).catch(()=>{});}
  }
- return {...result,status:prepared.length?"prepared":errors.length?"partial_error":"no_new_exact_match",itemsChecked:checked,skipped,preparedCount:prepared.length,answers:prepared,errors,diagnostics};
+ return {...result,status:prepared.length?"prepared":errors.length?"partial_error":"no_new_exact_match",itemsChecked:checked,exactMatches:matched,skipped,deferred:queue.deferred,considered:queue.considered,readyRemaining:Math.max(0,queue.ready.length-checked),preparedCount:prepared.length,answers:prepared,errors,diagnostics};
  }catch(e){return {...result,status:"error",error:String(e.message).slice(0,200)}}
 }
