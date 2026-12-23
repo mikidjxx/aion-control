@@ -21,3 +21,9 @@ Il cron salva versione, autenticazione riconosciuta e nomi degli header di quota
 Per ciascun motore locale associare in Bindings un servizio privato AION_<NOME>_HOST che espone POST /v1/chat/completions e gestisce internamente l’autenticazione. Impostare AION_<NOME>_MODEL. Solo dopo verifica di compatibilità e blocco costi sono ammessi i rispettivi suffissi _COMPATIBILITY e _ZERO_SPEND con valore confirmed. I nomi delle variabili sono maiuscoli. Il manager richiede almeno due fornitori idonei, AION_GLOBAL_QUOTA_REVIEWED=yes e AION_SCHEDULER_ENABLED=yes. Nessun servizio locale viene pubblicato su Internet.
 
 Verificare ai_infrastructure.enabled e zero_cost_verified, ai_provider_limits.reviewed, daily_limit, minute_limit, evidence_ref e reviewed_at per ogni fornitore. Non abilitare in massa. Prima del rilascio eseguire node --test tests/*.test.mjs con Node 24.
+
+## Diagnostica del Monitor IA
+
+Wrangler imposta AION_D1_ROUTING=yes. Al primo cron il registro crea i record mancanti disabilitati. Prima del passaggio da limiti nelle variabili a D1, verificare che i limiti autorizzati siano registrati. I record privi di riferimento o data restano esclusi.
+
+Il riepilogo distingue idoneità D1, canali pronti e fornitori con almeno un esito positivo oggi UTC. Pronto indica che la configurazione consente di tentare una richiesta. Le chiamate dipendono anche dai lavori disponibili. Il manager rispetta AION_PAUSED e usa la stessa chiave OpenRouter della sonda. In caso di chiavi diverse resta disponibile solo il pool verificato. Il dettaglio di ciascuna voce elenca i blocchi e i canali senza mostrare chiavi o riferimenti alle fatture.

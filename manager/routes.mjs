@@ -1,0 +1,61 @@
+import {localProviders} from "./local-provider.mjs";
+import {cloudProvider} from "./cloud-providers.mjs";
+import {edgeProvider} from "./edge-provider.mjs";
+import {alternativeProvider} from "./alternative-providers.mjs";
+const present=x=>typeof x==="string"&&!!x.trim();
+export function configuredProviders(env){
+ env={...env,AION_OPENROUTER_KEY:env.AION_OPENROUTER_KEY||env.OPENROUTER_API_KEY};
+ const providers=env.AION_D1_ROUTING==="yes"?localProviders(env):[];
+ if(typeof env.AI?.run==="function"&&env.AION_EDGE_ZERO_SPEND==="confirmed"&&typeof env.AION_EDGE_MODEL==="string"&&env.AION_EDGE_MODEL.startsWith("@cf/")){
+ providers.push(edgeProvider({ai:env.AI,model:env.AION_EDGE_MODEL,hardZeroSpend:true,maxRequests:8}));
+ }
+ for(const vendor of ["groq","openrouter","gemini"]){
+ const prefix="AION_"+vendor.toUpperCase();
+ if(vendor==="openrouter"&&env.OPENROUTER_API_KEY&&env.OPENROUTER_API_KEY!==env.AION_OPENROUTER_KEY)continue;
+ if(env[prefix+"_ZERO_SPEND"]==="confirmed"&&present(env[prefix+"_KEY"])&&present(env[prefix+"_MODEL"])){
+ const p=cloudProvider({vendor,model:env[prefix+"_MODEL"],key:env[prefix+"_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:8});
+ if(p.enabled)providers.push(p);
+ }
+ }
+ for(const vendor of ["cerebras","sambanova","huggingface","together","deepinfra","fireworks","mistral"]){
+  const prefix="AION_"+vendor.toUpperCase();
+  if(env[prefix+"_ZERO_SPEND"]!=="confirmed"||env[prefix+"_COMPATIBILITY"]!=="confirmed"||!present(env[prefix+"_KEY"])||!present(env[prefix+"_MODEL"]))continue;
+  const p=alternativeProvider({vendor,model:env[prefix+"_MODEL"],key:env[prefix+"_KEY"],hardZeroSpend:true,compatibilityVerified:true,publicDataOnly:true,maxRequests:8});
+  if(p.enabled)providers.push(p);
+ }
+ return providers;
+}
+
+// Resolve routes without making a request or returning credentials.
+export function readiness(env,rows){
+ const manager=new Set(configuredProviders(env).map(p=>p.id.split(":")[0]));
+ const active=env.AION_D1_ROUTING==="yes"&&env.AION_PAUSED!=="true";
+ const peers=rows.filter(p=>p.eligible&&manager.has(p.provider)).length;
+ const issues=[];
+ if(env.AION_SCHEDULER_ENABLED!=="yes")issues.push("Scheduler del manager disattivato");
+ if(env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")issues.push("Quota globale da verificare");
+ if(peers<2)issues.push("Servono due motori idonei per il manager");
+ for(const p of rows){
+  const n=p.provider,k=n.toUpperCase(),routes=[],blocks=[];
+  const pool=["openrouter","groq","gemini"].includes(n)&&present(env[k+"_API_KEY"])&&env["AION_"+k+"_FREE_VERIFIED"]==="true";
+  if(pool)routes.push("Pool");
+  if(n==="cloudflare"&&typeof env.AI?.run==="function"&&env.AION_CF_FREE_VERIFIED==="true")routes.push("GPU");
+  if(n==="ai_horde"&&env.AION_HORDE_ENABLED==="true")routes.push("Riserva");
+  if(manager.has(n)&&!issues.length)routes.push("Manager");
+  if(!active)blocks.push(env.AION_PAUSED==="true"?"Sistema in pausa":"Routing D1 disattivato");
+  if(!p.enabled)blocks.push("Disabilitato in D1");
+  if(!p.zero_cost_verified)blocks.push("Gratuità da verificare");
+  if(!p.valid_limits)blocks.push("Limiti da verificare");
+  if(n==="openrouter"&&!p.fresh)blocks.push("Quota account da aggiornare");
+  if(p.remaining===0)blocks.push("Quota giornaliera esaurita");
+  if(p.valid_limits&&p.minute_used>=p.minute_limit)blocks.push("Quota del minuto esaurita");
+  if(!routes.length)blocks.push(...(manager.has(n)?issues:["Configurazione incompleta"]));
+  p.ready=active&&p.eligible&&routes.length>0;
+  p.routes=routes;
+  p.blocks=blocks;
+  p.managerIssues=manager.has(n)?issues:[];
+  if(n==="openrouter"&&env.OPENROUTER_API_KEY&&env.AION_OPENROUTER_KEY&&env.OPENROUTER_API_KEY!==env.AION_OPENROUTER_KEY)
+   p.managerIssues=["Chiavi OpenRouter diverse tra manager e pool"];
+ }
+ return {ready:rows.filter(p=>p.ready).length,successfulToday:rows.filter(p=>p.ok>0).length};
+}

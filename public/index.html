@@ -15,7 +15,7 @@
 .state.ready{background:#d9f7ee;color:#12654d}
 tbody tr:hover{background:#f5f8ff}
 td{font-variant-numeric:tabular-nums}
-</style>
+.engines progress{width:100%;height:6px;accent-color:#147d72;margin-top:12px}.engines .blockers{border-left:3px solid #de9e36;padding-left:10px;color:#77470b}.engines summary{flex-wrap:wrap;gap:6px}.engines p{overflow-wrap:anywhere}</style>
 <aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><div id="out"></div><small class="foot">AION Control · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
 <script>
 const $=id=>document.getElementById(id), E=x=>String(x??'—').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
@@ -108,21 +108,24 @@ function usageSummary(){
  if(!inv)return panel('Consumi IA',empty('Registro infrastrutture non disponibile.'),link('pulse','Monitor IA'))
  const rows=inv.providers, total=k=>rows.reduce((n,x)=>n+Number(x[k]||0),0)
  return panel('Contabilità IA · '+E(inv.asOf.slice(0,10))+' UTC',
- '<div class="usage">'+[['Infrastrutture',rows.length],['Prenotazioni',total('used')],['Riuscite',total('ok')],['Fallite',total('failed')],['Token rilevati',total('measured')?total('tokens').toLocaleString('it-IT'):'—']].map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')+'</div>'+
+ '<div class="usage">'+[['Infrastrutture',rows.length],['Pronte',inv.ready??'—'],['Con successi oggi',inv.successfulToday??'—'],['Prenotazioni',total('used')],['Riuscite',total('ok')],['Fallite',total('failed')],['Token rilevati',total('measured')?total('tokens').toLocaleString('it-IT'):'—']].map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')+'</div>'+
  '<p>'+total('measured')+' esiti con token su '+(total('ok')+total('failed'))+'. Le prenotazioni possono includere richieste senza esito. Costi documentati per '+rows.filter(p=>p.amount_micros!=null).length+' infrastrutture su '+rows.length+'. Nessun accredito automatico.</p>',link('pulse','Monitor IA'))
 }
 function infrastructurePanel(){
  const inv=d.infrastructure
  if(!inv)return usageSummary()
  const rows=inv.providers
- const labels={credentials_missing:'Chiave mancante',key_missing:'Chiave mancante',host_missing:'Host mancante',host_unverified:'Host da validare',binding_missing:'Binding mancante',account_quota_unverified:'Quota da verificare',network_quota_unverified:'Rete da verificare',unavailable:'Verifica fallita',unverified:'Quota incerta',observed:'Quota osservata'}
  const group=(kind,title)=>{
   const list=rows.filter(p=>p.infrastructure_type===kind)
   if(!list.length)return ''
   return panel(title+' · '+list.length,'<div class="engines">'+list.map(p=>{
    const name=E(p.provider)
-   const status=p.eligible?'Idoneo in D1':p.observation==='observed'&&!p.fresh?'Dato scaduto o incompleto':p.remaining===0?'Quota esaurita':labels[p.observation]||'Da verificare'
-   return '<details data-key="engine-'+name+'"><summary>'+name+'<span class="state '+(p.eligible?'ready':'')+'">'+E(status)+'</span></summary>'+
+   const status=p.ready?p.ok?'Pronto · risposte oggi':'Pronto · da testare':p.blocks?.[0]||'Da verificare'
+   const quota=p.remaining!=null&&p.daily_limit>0?'<progress aria-label="Quota residua" max="'+Number(p.daily_limit)+'" value="'+Number(p.remaining)+'"></progress>':''
+   return '<details data-key="engine-'+name+'"><summary>'+name+'<span class="state '+(p.ready?'ready':'')+'">'+E(status)+'</span></summary>'+
+    quota+'<p>Canali configurati · '+E(p.routes?.join(' / ')||'—')+'<br>Oggi · '+E(p.ok)+' riuscite, '+E(p.failed)+' fallite · Ultimo esito '+fmt(p.last_check_at,true)+'</p>'+
+    (p.blocks?.length?'<p class="blockers">'+E(p.blocks.join(' · '))+'</p>':'')+
+    (p.managerIssues?.length&&p.managerIssues.some(x=>!p.blocks.includes(x))?'<p>Manager · '+E(p.managerIssues.join(' · '))+'</p>':'')+
     '<p>'+E(p.enabled?'Abilitato':'Disabilitato')+' · '+E(p.zero_cost_verified?'Gratuità confermata':'Gratuità da verificare')+'</p>'+
     '<p>Osservazione '+fmt(p.checked_at,true)+' · Residuo account '+E(p.observed_remaining??'—')+' / '+E(p.observed_limit??'—')+'</p>'+
     '<p>Minuto '+E(p.minute_used)+' / '+E(p.minute_limit??'—')+' · Esiti storici '+E(p.successful_calls)+' OK · '+E(p.failed_calls)+' KO</p>'+
@@ -130,7 +133,7 @@ function infrastructurePanel(){
     '<p>'+E(p.adapter_path)+'<br>'+E(p.quota_path)+'<br>'+E(p.observer_path)+'</p></details>'
   }).join('')+'</div>')
  }
- return usageSummary()+panel('Consumi per infrastruttura', '<p>Aggiornato alle '+fmt(inv.asOf,true)+' · '+inv.eligible+' idonee in D1. L’idoneità richiede anche un motore configurato per eseguire richieste. Il trattino indica una misura assente.</p>'+
+ return usageSummary()+panel('Consumi per infrastruttura', '<p>Aggiornato alle '+fmt(inv.asOf,true)+' · '+inv.eligible+' idonee in D1. Un motore pronto ha un canale configurato e quota disponibile. Gli esiti di oggi indicano le chiamate effettive. Il trattino indica una misura assente.</p>'+
  table('Fornitore|Prenotate|OK|KO|Token|Neuroni|Costo documentato|Residuo D1 / limite',rows.map(p=>[E(p.provider),p.used,p.ok,p.failed,E(p.tokens??'—'),E(p.neurons??'—'),p.amount_micros==null?'—':E((p.amount_micros/1e6).toLocaleString('it-IT',{maximumFractionDigits:6})+' '+p.currency),E(p.remaining??'—')+' / '+E(p.reviewed?p.daily_limit:'—')])))+
  group('cloud','Cloud')+group('local','Motori locali')+group('distributed','Rete distribuita')
 }
