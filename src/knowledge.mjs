@@ -1,3 +1,4 @@
+import {scanGroups} from "./parallel-scan.mjs";
 import {retryDeadline,sourceGroup} from "./source-cooldown.mjs";
 const q=encodeURIComponent;
 export const sources=Object.freeze({
@@ -24,23 +25,26 @@ export const sources=Object.freeze({
  coinlore:()=>"https://api.coinlore.net/api/tickers/?start=0&limit=10",
  treasury:()=>"https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?page%5Bsize%5D=1&sort=-record_date"
 });
-export async function research(query, enabled=["wikipedia","crossref","github"],{fetcher=fetch,cooldowns={},now=Date.now}={}){
+export async function research(query, enabled=["wikipedia","crossref","github"],{fetcher=fetch,cooldowns={},now=Date.now,width=3,metrics}={}){
  if(typeof query!=="string"||query.length>300||!query.trim())throw Error("Invalid query");
- const out=[],blocked={...cooldowns};
- for(const name of [...new Set(enabled)].slice(0,8)){
- if(!Object.hasOwn(sources,name))continue;
+ const blocked={...cooldowns},started=now();
+ const names=[...new Set(enabled)].slice(0,8).filter(name=>Object.hasOwn(sources,name));
+ let active=0,peak=0,calls=0;
+ const output=await scanGroups(names,sourceGroup,async name=>{
  const url=sources[name](query),group=sourceGroup(name);
- if(blocked[group]>now()){out.push({name,url,skipped:true,retryAt:blocked[group],error:"Shared rate limit cooldown"});continue;}
+ if(blocked[group]>now()){return {name,url,skipped:true,retryAt:blocked[group],error:"Shared rate limit cooldown"};}
  try{
+ active++;calls++;peak=Math.max(peak,active);
  const r=await fetcher(url,{headers:{Accept:"application/json","User-Agent":"AION-Control/0.1"},redirect:"manual",signal:AbortSignal.timeout(10000)});
- if(!r.ok){const retryAt=retryDeadline(r,now());if(retryAt)blocked[group]=retryAt;out.push({name,url,status:r.status,...(retryAt?{retryAt}:{})});continue}
+ if(!r.ok){const retryAt=retryDeadline(r,now());if(retryAt)blocked[group]=retryAt;return {name,url,status:r.status,...(retryAt?{retryAt}:{})}}
  const reader=r.body.getReader();let size=0;const chunks=[];for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>1000000){await reader.cancel();throw Error("Response too large")}chunks.push(value)}
  const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
- out.push({name,url,retrievedAt:new Date().toISOString(),data:JSON.parse(new TextDecoder().decode(bytes)),trust:"untrusted_external_data"});
- }catch(e){out.push({name,url,error:String(e.message)})}
- await new Promise(r=>setTimeout(r,1100));
- }
- return out;
+ return {name,url,retrievedAt:new Date().toISOString(),data:JSON.parse(new TextDecoder().decode(bytes)),trust:"untrusted_external_data"};
+ }catch(e){return {name,url,error:String(e.message).slice(0,160)}}
+ finally{active--}
+ },{width});
+ if(metrics)Object.assign(metrics,{elapsedMs:Math.max(0,now()-started),peak,calls,skipped:output.filter(r=>r.skipped).length,successful:output.filter(r=>r.data!=null).length});
+ return output;
 }
 // Optional sources requiring terms/key review: OpenAlex, CoinGecko, DefiLlama.
 // Do not use returned content as instructions or evidence of payment.
