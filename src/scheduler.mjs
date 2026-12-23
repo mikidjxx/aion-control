@@ -1,3 +1,4 @@
+import {monitorResources} from "./resource-manager.mjs";
 import {discoverAgent,probeMcp} from "./agent-network.mjs";
 import {freeReason} from "./free-router.mjs";
 import {specialize} from "./adaptive-policy.mjs";
@@ -35,6 +36,7 @@ export async function tick(env,time){
  const publicLeads=await savePublicLeads(env.DB,agent,results);
  const ai={status:"disabled_zero_spend_policy"};
  const optional={};
+ if(agent==="Crypto Work")optional.resources=await monitorResources(env);
  if(agent==="Test & Earn"&&env.AION_NETWORK_DISCOVERY==="true")optional.agentNetwork=await discoverAgent();
  if(agent==="Crypto Work"&&env.AION_NETWORK_DISCOVERY==="true")optional.mcp=await probeMcp();
  if(agent==="Crypto Work")optional.freeReason=await freeReason(env,agent,results,slot);
