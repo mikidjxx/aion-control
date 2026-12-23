@@ -27,3 +27,13 @@ Verificare ai_infrastructure.enabled e zero_cost_verified, ai_provider_limits.re
 Wrangler imposta AION_D1_ROUTING=yes. Al primo cron il registro crea i record mancanti disabilitati. Prima del passaggio da limiti nelle variabili a D1, verificare che i limiti autorizzati siano registrati. I record privi di riferimento o data restano esclusi.
 
 Il riepilogo distingue idoneità D1, canali pronti e fornitori con almeno un esito positivo oggi UTC. Pronto indica che la configurazione consente di tentare una richiesta. Le chiamate dipendono anche dai lavori disponibili. Il manager rispetta AION_PAUSED e usa la stessa chiave OpenRouter della sonda. In caso di chiavi diverse resta disponibile solo il pool verificato. Il dettaglio di ciascuna voce elenca i blocchi e i canali senza mostrare chiavi o riferimenti alle fatture.
+
+## Routing degli agenti e compiti interni
+
+La ricerca usa il registro D1 per ordinare i connettori in base a quota residua e affidabilità. I connettori del pool e GPU mantengono le rispettive conferme di gratuità; gli adattatori del manager richiedono anche AION_GLOBAL_QUOTA_REVIEWED=yes. Un controllo su un candidato può partire con un solo motore idoneo. Il manager cognitivo multi-modello mantiene il proprio quorum e interruttore. L’AI Horde mantiene il canale ausiliario con soli nomi delle fonti.
+
+Due tentativi per revisione, timeout di 18 secondi ciascuno, fino a 400 token di risposta per tentativo. I connettori con un HTTP 429 vengono sospesi per 15 minuti; HTTP 5xx o timeout per 5 minuti. Le prenotazioni restano consumate. Non si presume che la quota in chiamate garantisca assenza di spesa se il piano viene tariffato a token o neuroni.
+
+`internal_tasks` conserva le analisi locali dei candidati effettivamente raccolti. La chiave stabile evita nuovi lavori identici. La coda reclama al massimo tre lavori per cron e recupera le esecuzioni sospese con massimo tre tentativi. `verified` attesta la coerenza del rapporto con l’input, non il permesso di partecipare a una piattaforma o il pagamento. Nessuna modifica alle condizioni di invio di Silicon Wage. Il pannello Attività distingue i compiti interni dalle attività remunerate.
+
+I record delle ricerche ancora in esecuzione dopo quindici minuti vengono classificati `interrupted` con l’ora in cui l’interruzione è stata rilevata. La durata effettiva non è nota. `/api/health` riporta la release task-routing-v3 e la disponibilità dello schema della coda, senza esporre i lavori o le credenziali.

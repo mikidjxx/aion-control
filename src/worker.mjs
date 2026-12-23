@@ -1,3 +1,5 @@
+import {recoverInterruptedRuns} from "./run-recovery.mjs";
+import {ensureInternalTasks,drainInternalTasks} from "./internal-tasks.mjs";
 import {onRequestGet as infrastructure} from "../functions/api/infrastructure.js";
 import {importDocs} from "../manager/documentation.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
@@ -12,11 +14,18 @@ import {radarTick,RADAR_CRON} from "./rewards-radar.mjs";
 import {tick} from "./scheduler.mjs";
 import {onRequestGet as status} from "../functions/api/status.js";
 import {onRequestGet as health} from "../functions/api/health.js";
-export default {async scheduled(controller,env){if(controller.cron===RADAR_CRON){await radarTick(env,controller.scheduledTime);return}if(env.AION_D1_ROUTING==="yes"){await ensureInfrastructure(env.DB);
+export default {async scheduled(controller,env){if(controller.cron===RADAR_CRON){await radarTick(env,controller.scheduledTime);return}if(env.AION_D1_ROUTING==="yes"){
+ try{await ensureInfrastructure(env.DB)}catch{console.warn("infrastructure_init_failed")}
  try{await importDocs(env.DB,env.AION_PROVIDER_OPENAPI,controller.scheduledTime)}catch{console.warn("documentation_import_failed")}
  try{await syncIntegrationKnowledge(env.DB,controller.scheduledTime)}catch{console.warn("catalog_sync_failed")}
  try{await observeQuota(env,controller.scheduledTime)}catch{console.warn("quota_observation_failed")}
- }if(env.AION_FLEET_WINDOW==="true"&&env.AION_PAUSED!=="true")await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime);await mintVerifiedPayments(env.DB);if(env.AION_SCHEDULER_ENABLED==="yes"){await scheduledCycle({...env,AION_DB:env.DB},controller.scheduledTime)}},async fetch(request,env,ctx){
+ }
+ try{await recoverInterruptedRuns(env.DB)}catch{console.warn("run_recovery_failed")}
+ try{await ensureInternalTasks(env.DB)}catch{console.warn("task_queue_init_failed")}
+ try{if(env.AION_FLEET_WINDOW==="true"&&env.AION_PAUSED!=="true")await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime)}finally{
+  try{await drainInternalTasks(env)}catch{console.warn("task_queue_drain_failed")}
+ }
+ await mintVerifiedPayments(env.DB);if(env.AION_SCHEDULER_ENABLED==="yes"){await scheduledCycle({...env,AION_DB:env.DB},controller.scheduledTime)}},async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
  if(path.startsWith("/api/")){
  if(request.method!=="GET")return new Response("Method not allowed",{status:405});
