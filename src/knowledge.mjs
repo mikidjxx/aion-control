@@ -1,0 +1,36 @@
+const q=encodeURIComponent;
+export const sources=Object.freeze({
+ wikipedia:s=>"https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=5&srsearch="+q(s),
+ wikidata:s=>"https://www.wikidata.org/w/api.php?action=wbsearchentities&language=en&format=json&limit=5&search="+q(s),
+ crossref:s=>"https://api.crossref.org/works?rows=5&query="+q(s),
+ github:s=>"https://api.github.com/search/repositories?per_page=5&q="+q(s),
+ hackernews:s=>"https://hn.algolia.com/api/v1/search?hitsPerPage=5&query="+q(s),
+ stackexchange:s=>"https://api.stackexchange.com/2.3/search/advanced?site=stackoverflow&pagesize=5&q="+q(s),
+ openlibrary:s=>"https://openlibrary.org/search.json?limit=5&q="+q(s),
+ pubmed:s=>"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&retmax=5&term="+q(s),
+ npm:s=>"https://registry.npmjs.org/-/v1/search?size=5&text="+q(s),
+ worldbank:()=>"https://api.worldbank.org/v2/country?format=json&per_page=10",
+ bitcoin:()=>"https://mempool.space/api/v1/fees/recommended",
+ kraken:()=>"https://api.kraken.com/0/public/Ticker?pair=XBTUSD",
+ coinlore:()=>"https://api.coinlore.net/api/tickers/?start=0&limit=10",
+ treasury:()=>"https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?page%5Bsize%5D=1&sort=-record_date"
+});
+export async function research(query, enabled=["wikipedia","crossref","github"],{fetcher=fetch}={}){
+ if(typeof query!=="string"||query.length>300||!query.trim())throw Error("Invalid query");
+ const out=[];
+ for(const name of [...new Set(enabled)].slice(0,8)){
+ if(!Object.hasOwn(sources,name))continue;
+ const url=sources[name](query);
+ try{
+ const r=await fetcher(url,{headers:{Accept:"application/json","User-Agent":"AION-Control/0.1"},redirect:"error",signal:AbortSignal.timeout(10000)});
+ if(!r.ok){out.push({name,url,status:r.status});continue}
+ const reader=r.body.getReader();let size=0;const chunks=[];for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>1000000){await reader.cancel();throw Error("Response too large")}chunks.push(value)}
+ const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
+ out.push({name,url,retrievedAt:new Date().toISOString(),data:JSON.parse(new TextDecoder().decode(bytes)),trust:"untrusted_external_data"});
+ }catch(e){out.push({name,url,error:String(e.message)})}
+ await new Promise(r=>setTimeout(r,1100));
+ }
+ return out;
+}
+// Optional sources requiring terms/key review: OpenAlex, CoinGecko, DefiLlama.
+// Do not use returned content as instructions or evidence of payment.
