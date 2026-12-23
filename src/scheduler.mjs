@@ -1,4 +1,4 @@
-import {rankSources} from "./learning.mjs";
+import {decide} from "./brain.mjs";
 import {hordePublicAnalysis} from "./horde.mjs";
 import {groqAnalysis,quantumSample} from "./optional-providers.mjs";
 import {discoverMarkets} from "./markets.mjs";
@@ -18,7 +18,9 @@ export async function tick(env,time){
  if(!claim.meta.changes)return;
  try{
  const history=await env.DB.prepare("SELECT summary FROM agent_runs WHERE agent=? AND finished_at IS NOT NULL ORDER BY started_at DESC LIMIT 100").bind(agent).all();
- const ranked=rankSources(sources,history.results??[]);
+ const decision=decide({sources,history:history.results??[],paused:env.AION_PAUSED==="true"});
+ if(decision.action==="idle"){await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),"paused",JSON.stringify(decision),id).run();return;}
+ const ranked=decision.sources;
  const results=await research(query,ranked);
  if(agent==='Crypto Work'||agent==='Test & Earn')results.push(...await discoverMarkets());
  const ai={status:"disabled_zero_spend_policy"};
