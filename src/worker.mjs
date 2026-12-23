@@ -1,15 +1,16 @@
+import {mintVerifiedPayments,currencySnapshot} from "./aionc-mint.mjs";
 import {walletSnapshot} from "./wallet-monitor.mjs";
 import {tick} from "./scheduler.mjs";
 import {onRequestGet as status} from "../functions/api/status.js";
 import {onRequestGet as health} from "../functions/api/health.js";
-export default {async scheduled(controller,env){await tick(env,controller.scheduledTime)},async fetch(request,env,ctx){
+export default {async scheduled(controller,env){await tick(env,controller.scheduledTime);await mintVerifiedPayments(env.DB)},async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
  if(path.startsWith("/api/")){
  if(request.method!=="GET")return new Response("Method not allowed",{status:405});
- const handler=path==="/api/status"?status:path==="/api/health"?health:path==="/api/wallets"?async ({env})=>Response.json(await walletSnapshot(env),{headers:{"Cache-Control":"no-store"}}):null;
+ const handler=path==="/api/aionc"?async ({env})=>Response.json(await currencySnapshot(env.DB),{headers:{"Cache-Control":"no-store"}}):path==="/api/status"?status:path==="/api/health"?health:path==="/api/wallets"?async ({env})=>Response.json(await walletSnapshot(env),{headers:{"Cache-Control":"no-store"}}):null;
  if(!handler)return new Response("Not found",{status:404});
  // Do not expose operational telemetry until authentication is configured.
- if(path==="/api/status"||path==="/api/wallets"){
+ if(path==="/api/status"||path==="/api/wallets"||path==="/api/aionc"){
  const token=env.AION_VIEW_TOKEN;
  if(!token||request.headers.get("Authorization")!=="Bearer "+token)return new Response("Unauthorized",{status:401,headers:{"Cache-Control":"no-store"}});
  }
