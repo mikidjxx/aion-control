@@ -12,6 +12,10 @@ export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDa
   // Free models often reason first; keep that short so the answer fits in max_tokens.
   body.reasoning={effort:"low",exclude:true};
  }
+ if(vendor==="groq"){
+  body.max_completion_tokens=body.max_tokens;delete body.max_tokens;
+  if(model.startsWith("openai/gpt-oss"))Object.assign(body,{reasoning_effort:"low",include_reasoning:false});
+ }
  const r=await fetchImpl(endpoints[vendor],{method:"POST",redirect:"error",signal,headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify(body)});
  if(!r.ok)throw Error("Provider unavailable: "+r.status);
  const data=await r.json();measure?.(data.usage);const output=data.choices?.[0]?.message?.content;

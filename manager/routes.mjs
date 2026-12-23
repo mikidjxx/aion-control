@@ -5,7 +5,8 @@ import {edgeProvider} from "./edge-provider.mjs";
 import {alternativeProvider} from "./alternative-providers.mjs";
 const present=x=>typeof x==="string"&&!!x.trim();
 export function configuredProviders(env,fetchImpl=fetch){
- env={...env,AION_OPENROUTER_KEY:env.AION_OPENROUTER_KEY||env.OPENROUTER_API_KEY};
+ // One secret per engine serves both the agent reviews and the manager.
+ env={...env,AION_OPENROUTER_KEY:env.AION_OPENROUTER_KEY||env.OPENROUTER_API_KEY,AION_GROQ_KEY:env.AION_GROQ_KEY||env.GROQ_API_KEY};
  const providers=env.AION_D1_ROUTING==="yes"?localProviders(env):[];
  if(typeof env.AI?.run==="function"&&env.AION_EDGE_ZERO_SPEND==="confirmed"&&typeof env.AION_EDGE_MODEL==="string"&&env.AION_EDGE_MODEL.startsWith("@cf/")){
  providers.push(edgeProvider({ai:env.AI,model:env.AION_EDGE_MODEL,hardZeroSpend:true,maxRequests:8}));
