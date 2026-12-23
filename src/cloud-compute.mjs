@@ -9,7 +9,7 @@ export async function cloudCompute(env,agent,results,slot,brief=buildBrief(agent
  const model=(env.AION_CF_SPECIALISTS==="true"&&specialists[agent])||specialists["Crypto Work"];
  let outcome,timer;
  try{
-  const d=await Promise.race([env.AI.run(model,{messages:brief.messages,max_tokens:512}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("timeout")),12000)})]);
+  const d=await Promise.race([env.AI.run(model,{messages:brief.messages,max_tokens:512}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("timeout")),60000)})]);
   const answer=d?.response??d?.choices?.[0]?.message?.content??d?.output_text;
   outcome={...parseReview(answer,brief),provider:"Cloudflare",model};
  }catch(e){outcome={status:"unavailable",provider:"Cloudflare",model,error:["timeout","unsupported_evidence","invalid_response"].includes(e?.message)?e.message:"provider_error",authorizedAction:false}}

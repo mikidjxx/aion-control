@@ -24,7 +24,7 @@ export async function poolReason(env,agent,results,slot,context={}){
  let model=p.model;
  try{
  // Use the official free-only router; no manually selected vision or expired variants.
- const r=await fetcher(p.url,{method:"POST",redirect:"manual",signal:AbortSignal.timeout(9000),headers:{Authorization:"Bearer "+env[p.key],"Content-Type":"application/json"},body:JSON.stringify({model,max_tokens:512,messages:brief.messages})});
+ const r=await fetcher(p.url,{method:"POST",redirect:"manual",signal:AbortSignal.timeout(60000),headers:{Authorization:"Bearer "+env[p.key],"Content-Type":"application/json"},body:JSON.stringify({model,max_tokens:512,messages:brief.messages})});
  if(!r.ok)throw Error("HTTP "+r.status);
  const d=await r.json();
  outcome={...parseReview(d?.choices?.[0]?.message?.content,brief),provider:p.id,model:String(d.model??model).slice(0,120)};
