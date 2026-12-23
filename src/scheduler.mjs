@@ -1,3 +1,4 @@
+import {reviewEvidence} from "./execution-intelligence.mjs";
 import {cloudCompute} from "./cloud-compute.mjs";
 import {poolReason} from "./free-pool.mjs";
 import {monitorResources} from "./resource-manager.mjs";
@@ -37,7 +38,7 @@ export async function tick(env,time){
  const revenue=await persistCandidates(env.DB,agent,results);
  const publicLeads=await savePublicLeads(env.DB,agent,results);
  const ai={status:"disabled_zero_spend_policy"};
- const optional={};
+ const optional={execution:reviewEvidence(results)};
  if(agent==="Crypto Work")optional.resources=await monitorResources(env);
  if(agent==="Test & Earn"&&env.AION_NETWORK_DISCOVERY==="true")optional.agentNetwork=await discoverAgent();
  if(agent==="Crypto Work"&&env.AION_NETWORK_DISCOVERY==="true")optional.mcp=await probeMcp();
