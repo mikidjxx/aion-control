@@ -108,7 +108,10 @@ function detail(r){
  (o.scan?'<p>Ricerca fonti · '+E(o.scan.successful)+' risposte utili su '+E(o.scan.calls)+' richieste · '+E(o.scan.peak)+' in parallelo al picco · '+E(o.scan.elapsedMs)+' ms</p>':'')+
  (si?.executionReadiness?'<p><b>Consegna Silicon Wage</b> · '+(si.executionReadiness.enabled&&si.executionReadiness.marketFeedConfirmed?'Configurazione compatibile; esito da verificare':'Bloccata / sola lettura')+' · '+E((si.executionReadiness.missing||[]).join(', '))+(si.executionReadiness.marketFeedConfirmed?'':' · Feed non confermato')+'</p>':'')+
  (si?'<p>Silicon Wage · '+E(title(si.status))+' · Esaminate '+E(si.itemsChecked)+' · Bozze '+E(si.preparedCount)+' · Già esaminate '+E(si.skipped)+' · Rinviate '+E(si.deferred)+'</p>':'')+
- [o.freeReason,o.gpu].filter(Boolean).map(a=>'<p>IA · '+E(a.model||a.provider||'Cloudflare')+' · '+E(title(a.status))+' '+E(a.advice||a.error||'')+'</p>').join('')+
+ (o.providers?.length?table('Provider|Configurazione|Modello Cloudflare',o.providers.map(p=>[E(p.name),E(({key_missing:'Chiave assente',free_plan_unverified:'Quota gratuita da verificare',configured:'Configurato',binding_missing:'Collegamento assente',disabled:'Disabilitato'})[p.status]||p.status),E(p.model||'—')])):'')+
+ (s.ai?.advice?'<h3 class="space">Prossima verifica · '+E(s.ai.provider)+'</h3><p>'+E(s.ai.candidateId??'')+' '+E(s.ai.advice)+'</p>':'')+
+ (o.freeReason?.attempts||[]).filter(x=>x.error).map(x=>'<p>'+E(x.provider)+' · '+E(x.error)+'</p>').join('')+
+ [o.freeReason,o.gpu,o.horde].filter(Boolean).map(a=>'<p>IA · '+E(a.model||a.provider||'Cloudflare')+' · '+E(title(a.status))+' '+E(a.advice||a.error||'')+'</p>').join('')+
  (f.length?table('Fonte|Risposta',f.map(x=>[external(x.url,x.source),x.ok?'Raggiunta':E(x.error||'Non disponibile')])):'')+
  (o.execution?.candidates||[]).map(x=>'<p>'+external(x.url,x.title)+' · Compenso da verificare</p>').join('')+
  '<details><summary>Dati tecnici</summary><pre style="white-space:pre-wrap">'+E(Object.keys(s).length?JSON.stringify(s,null,2):r.summary)+'</pre></details>'
