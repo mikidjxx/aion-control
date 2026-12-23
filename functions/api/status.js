@@ -3,9 +3,9 @@ export async function onRequestGet({env,request}) {
  if(!env.DB) return Response.json({verifiedPayments:null,message:"Database D1 non collegato.",agentsConfigured:5},{headers});
  try {
  const full=request && new URL(request.url).searchParams.get("view")==="dashboard";
- const [payments, runs, opportunities, tasks, totals, recent, history, proof, radar]=await Promise.all([
+ const [payments, runs, opportunities, tasks, totals, recent, history, proof, radar, manager, resources]=await Promise.all([
  env.DB.prepare("SELECT currency, SUM(amount_minor) AS total_minor, COUNT(*) AS count FROM payments GROUP BY currency").all(),
- env.DB.prepare("SELECT agent, status, started_at, finished_at, summary FROM agent_runs WHERE agent<>\'Free Rewards Radar\' ORDER BY started_at DESC LIMIT 25").all(),
+ env.DB.prepare("SELECT agent, status, started_at, finished_at, summary FROM agent_runs WHERE agent NOT IN ('Free Rewards Radar','AION Manager') ORDER BY started_at DESC LIMIT 25").all(),
  env.DB.prepare("SELECT status, COUNT(*) AS count FROM opportunities GROUP BY status").all(),
  env.DB.prepare("SELECT t.*,o.agent,o.title FROM task_telemetry t JOIN opportunities o ON o.id=t.task_id ORDER BY t.last_update_at DESC LIMIT 50").all(),
  env.DB.prepare("SELECT stage,currency,currency_decimals,COUNT(*) AS count,SUM(reward_minor) AS reward_minor,SUM(cost_minor) AS cost_minor FROM task_telemetry GROUP BY stage,currency,currency_decimals").all(),
@@ -15,8 +15,10 @@ export async function onRequestGet({env,request}) {
  AND agent IN ('Crypto Work','Node & Network','Dust & Rewards','Test & Earn','Survey Agent')
  ORDER BY started_at DESC LIMIT 500`).all(),
  full && env.DB.prepare("SELECT currency, SUM(amount_minor) AS total_minor, COUNT(*) AS count FROM payments WHERE amount_minor>0 AND length(evidence_ref)>0 AND length(verified_at)>0 GROUP BY currency").all(),
- full && env.DB.prepare("SELECT agent,status,started_at,finished_at,summary FROM agent_runs WHERE agent=? ORDER BY started_at DESC LIMIT 12").bind("Free Rewards Radar").all()
+ full && env.DB.prepare("SELECT agent,status,started_at,finished_at,summary FROM agent_runs WHERE agent=? ORDER BY started_at DESC LIMIT 12").bind("Free Rewards Radar").all(),
+ full && env.DB.prepare("SELECT agent,status,started_at,finished_at,summary FROM agent_runs WHERE agent=? ORDER BY started_at DESC LIMIT 1").bind("AION Manager").first(),
+ full && env.DB.prepare("SELECT agent,status,started_at,finished_at,summary FROM agent_runs WHERE agent=? AND status='research_complete' ORDER BY started_at DESC LIMIT 1").bind("Resource Manager").first()
  ]);
- return Response.json({...(full?{asOf:new Date().toISOString(),recent:recent.results,history:history.results,proof:proof.results,radar:radar.results}:{}),verifiedPayments:payments.results.length?payments.results.map(p=>p.currency+" "+p.total_minor+" unità minime").join(" / "):"Nessun pagamento registrato",message:"Registro D1 raggiungibile. "+runs.results.length+" esecuzioni recenti registrate.",tasks:tasks.results,totals:totals.results,runs:runs.results,opportunities:opportunities.results,payments:payments.results,agentsConfigured:5},{headers});
+ return Response.json({...(full?{asOf:new Date().toISOString(),recent:recent.results,history:history.results,proof:proof.results,radar:radar.results,manager,resources}:{}),verifiedPayments:payments.results.length?payments.results.map(p=>p.currency+" "+p.total_minor+" unità minime").join(" / "):"Nessun pagamento registrato",message:"Registro D1 raggiungibile. "+runs.results.length+" esecuzioni recenti registrate.",tasks:tasks.results,totals:totals.results,runs:runs.results,opportunities:opportunities.results,payments:payments.results,agentsConfigured:5},{headers});
  }catch{return Response.json({verifiedPayments:null,message:"Registro non disponibile."},{status:503,headers});}
 }
