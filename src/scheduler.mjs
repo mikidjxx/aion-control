@@ -1,3 +1,4 @@
+import {readShared,trainSourcePolicy,runFeedback} from "./continuous-learning.mjs";
 import {learn,anomalies} from "./learning-core.mjs";
 import {chooseQuery,moneySnapshot} from "./money-engine.mjs";
 import {reviewEvidence} from "./execution-intelligence.mjs";
@@ -33,7 +34,9 @@ export async function tick(env,time){
  const memory=await recall(env.DB,agent);
  const decision=autonomousPlan({sources,history:memory.history,paused:env.AION_PAUSED==="true",slot});
  if(decision.action==="idle"){await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),"paused",JSON.stringify(decision),id).run();return;}
- const ranked=specialize(agent,sources,memory.history,slot);
+ let shared=[];try{shared=await readShared(env.DB)}catch{}
+ const sourcePolicy=trainSourcePolicy(agent,sources,memory.history,shared,slot);
+ const ranked=sourcePolicy.selected.length?sourcePolicy.selected:specialize(agent,sources,memory.history,slot);
  const queryOptions=[...new Set([query,...Array.from({length:6},(_,i)=>agentQuery(agent,i*5)).filter(Boolean)])];
  const moneyPlan=chooseQuery(queryOptions,memory.history,Math.floor(slot/5));
  const learning=learn(queryOptions,memory.history,slot);
@@ -43,7 +46,11 @@ export async function tick(env,time){
  const revenue=await persistCandidates(env.DB,agent,results);
  const publicLeads=await savePublicLeads(env.DB,agent,results);
  const ai={status:"disabled_zero_spend_policy"};
- const optional={execution:reviewEvidence(results),money:await moneySnapshot(env.DB,agent,results),moneyPlan,learning:{...learning,anomalies:anomalies(memory.history)}};
+ const execution=reviewEvidence(results);
+ const feedback=runFeedback(results,execution,revenue,publicLeads);
+ const money=await moneySnapshot(env.DB,agent,results);
+ feedback.verifiedReceipts=(money.recordedPayments??[]).reduce((n,r)=>n+Number(r.receipts||0),0);
+ const optional={execution,money,moneyPlan,learning:{...learning,sourcePolicy,feedback,anomalies:anomalies(memory.history)}};
  if(agent==="Crypto Work")optional.resources=await monitorResources(env);
  if(agent==="Test & Earn"&&env.AION_NETWORK_DISCOVERY==="true")optional.agentNetwork=await discoverAgent();
  if(agent==="Crypto Work"&&env.AION_NETWORK_DISCOVERY==="true")optional.mcp=await probeMcp();
