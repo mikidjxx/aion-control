@@ -3,11 +3,11 @@ import {discoverMarkets} from "./markets.mjs";
 import {analyzeResearch} from "./ai.mjs";
 import {research} from "./knowledge.mjs";
 const jobs=[
-["Crypto Work","crypto paid open source bounty",["github","hackernews"]],
-["Node & Network","blockchain node rewards program",["github","bitcoin"]],
-["Dust & Rewards","wallet recovery official documentation",["github","wikipedia"]],
-["Test & Earn","paid software testing bounty",["github","hackernews"]],
-["Survey Agent","paid research participation platform",["hackernews","crossref"]]];
+["Crypto Work","crypto paid open source bounty",["githubissues","hackernews","github"]],
+["Node & Network","blockchain node rewards program",["github","bitcoin","crates"]],
+["Dust & Rewards","wallet recovery official documentation",["github","wikipedia","gdelt"]],
+["Test & Earn","paid software testing bounty",["githubissues","hackernews","pypi"]],
+["Survey Agent","paid research participation platform",["hn_jobs","crossref","europepmc"]]];
 export async function tick(env,time){
  if(!env.DB)throw Error("D1 missing");
  const slot=Math.floor(time/300000), [agent,query,sources]=jobs[slot%jobs.length];
