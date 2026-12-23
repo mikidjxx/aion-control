@@ -1,3 +1,4 @@
+import {auditIssue} from "./work-audit.mjs";
 const link=/^https:\/\/github\.com\/([a-z0-9-]+)\/([a-z0-9_.-]+)\/issues\/([1-9]\d{0,14})$/i;
 export function original(item){
  const match=String(item?.body??"").slice(0,1200).match(/(?:source url|original issue|original link|lien)[*:\s]*<?(https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9_.-]+\/issues\/\d+)/i);
@@ -13,7 +14,7 @@ export function exclusion(item){
 // Follow only plain public GitHub issue references. Never follow arbitrary listing links.
 export async function resolvePrimary(results,{fetcher=fetch,now=Date.now,shared=[]}={}){
  const feed=results.find(r=>r.name==="githubissues");
- const report={checked:0,open:0,closed:0,unresolved:0,proposals:0,mirrors:0,cachedClosed:0,closedUrls:[]};
+ const report={checked:0,open:0,closed:0,unresolved:0,proposals:0,mirrors:0,cachedClosed:0,closedUrls:[],expired:0,excluded:[]};
  if(!Array.isArray(feed?.data?.items))return report;
  const closed=new Set();
  for(const row of shared){
@@ -24,7 +25,11 @@ export async function resolvePrimary(results,{fetcher=fetch,now=Date.now,shared=
  const rows=feed.data.items.slice(0,12),seen=new Set(rows.map(x=>x?.html_url)),clean=[];
  for(const item of rows){
   const reason=exclusion(item);
-  if(!reason){clean.push(item);continue}
+  if(!reason){
+   const audit=auditIssue(item,now());
+   if(audit.reason==="expired"){report.expired++;report.excluded.push(audit);continue}
+   clean.push(item);continue
+  }
   if(reason==="proposal")report.proposals++;
   if(reason!=="mirror")continue;
   report.mirrors++;
@@ -41,6 +46,8 @@ export async function resolvePrimary(results,{fetcher=fetch,now=Date.now,shared=
    if(x.html_url!==url||!Number.isSafeInteger(x.id)||x.pull_request)throw Error("wrong issue");
    if(x.state==="closed"){report.closed++;report.closedUrls.push(url);continue}
    if(x.state!=="open"||exclusion(x))throw Error("unconfirmed");
+   const audit=auditIssue(x,now());
+   if(audit.reason==="expired"){report.expired++;report.excluded.push(audit);continue}
    clean.push(x);report.open++;
   }catch{report.unresolved++}
  }
