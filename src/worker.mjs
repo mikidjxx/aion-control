@@ -1,6 +1,7 @@
+import {tick} from "./scheduler.mjs";
 import {onRequestGet as status} from "../functions/api/status.js";
 import {onRequestGet as health} from "../functions/api/health.js";
-export default {async fetch(request,env,ctx){
+export default {async scheduled(controller,env){await tick(env,controller.scheduledTime)},async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
  if(path.startsWith("/api/")){
  if(request.method!=="GET")return new Response("Method not allowed",{status:405});
