@@ -152,6 +152,15 @@ function coin(){
 }
 function assistant(){return '<div class="assistant"><div style="max-width:65px;min-width:65px" id="avatar">'+avatar+'</div><div><b>AION</b><p id="speech">'+E(summary())+'</p></div><button data-do="voice">'+icon('voice')+(voice?'Disattiva voce':'Attiva voce')+'</button></div>'}
 const faucetsList=[['Base Sepolia','base-sepolia'],['Ethereum Sepolia','ethereum-sepolia'],['Arbitrum Sepolia','arbitrum-sepolia']]
+function infrastructurePanel(){
+ const x=d.infrastructure;
+ if(!x?.registry)return panel('Infrastrutture IA',empty('Registro non disponibile'));
+ const find=(rows,p)=>rows?.find(r=>r.provider===p)||{};
+ return panel('Centro infrastrutture IA · '+x.registry.length,table('Fornitore|Tipo|Stato|Quota residua osservata|Ultima verifica|Prossimo passo',x.registry.map(p=>{
+ const o=find(x.observations,p.provider),k=find(x.knowledge,p.provider);
+ return [E(p.provider),E(p.infrastructure_type),E(p.enabled?'Abilitato':o.status||p.status),E(o.remaining??'Non verificata'),fmt(o.checked_at,true),E(k.next_step??'Da classificare')];
+ }))+'<p class="space">Quote osservate e abilitazioni sono distinte. Nessuna risorsa non verificata viene considerata gratuita.</p>');
+}
 function managerPage(){
  let m={},inventory={}
  try{m=JSON.parse(d.manager?.summary??'{}')||{}}catch{}
@@ -164,7 +173,7 @@ function managerPage(){
  const ai=panel('Risorse e modelli IA',openrouter?'<p>Catalogo OpenRouter · '+E(openrouter.status)+' · '+E(openrouter.models?.length??0)+' modelli gratuiti rilevati. La disponibilità del catalogo non garantisce risposte.</p>':'<p>Catalogo non disponibile.</p>')+
  panel('Strumenti MCP scoperti',mcp?'<p>Ultimo inventario '+fmt(inventory.checkedAt,true)+' · '+E(mcp.status)+' · Ricerca '+E(mcp.term)+'</p>'+table('Strumento|Descrizione|Accesso remoto',(mcp.servers??[]).map(x=>[E(x.name),E(x.description),x.remote?'Presente, da verificare':'Non indicato']),'Nessuno strumento trovato. Nessuna esecuzione remota autorizzata.'):'<p>In attesa della scansione del registro pubblico.</p>', '<a class="action" href="https://registry.modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">Registro ufficiale</a>')
  const lab=panel('Laboratorio quantistico',quantum?'<p>Simulazione classica locale · '+E(quantum.status)+' · Nessun hardware quantistico utilizzato.</p>'+table('Stato del circuito|Probabilità',quantum.labels.map((x,i)=>[E(x),Math.round(quantum.probabilities[i]*100)+'%']))+'<details><summary>Circuito OpenQASM</summary><pre>'+E(quantum.qasm)+'</pre></details>':'<p>In attesa del test del circuito locale.</p>')
- return intro+queue+ai+lab+panel('Tecnologie esterne e condizioni',table('Risorsa|Stato',resources.filter(x=>!['MCP Registry','Quantum lab'].includes(x.name)).map(x=>[x.source?external(x.source,x.name):E(x.name),E(x.status)]),'Nessun inventario ancora'))
+ return intro+infrastructurePanel()+queue+ai+lab+panel('Tecnologie esterne e condizioni',table('Risorsa|Stato',resources.filter(x=>!['MCP Registry','Quantum lab'].includes(x.name)).map(x=>[x.source?external(x.source,x.name):E(x.name),E(x.status)]),'Nessun inventario ancora'))
 }
 function radarPanel(){
  const rows=d.radar??[], latest=rows[0], found=new Map();

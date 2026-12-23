@@ -1,3 +1,4 @@
+import {infrastructureSnapshot} from "../../manager/infrastructure-snapshot.mjs";
 import {workSnapshot} from "../../src/work-memory.mjs";
 export async function onRequestGet({env,request}) {
  const headers={"Cache-Control":"no-store"};
@@ -23,6 +24,7 @@ export async function onRequestGet({env,request}) {
  full && env.DB.prepare("SELECT agent,status,started_at,finished_at,summary FROM agent_runs WHERE agent=? AND status='research_complete' ORDER BY started_at DESC LIMIT 1").bind("Resource Manager").first(),
  workSnapshot(env.DB)
  ]);
- return Response.json({...(full?{asOf:new Date().toISOString(),recent:recent.results,history:history.results,proof:proof.results,radar:radar.results,manager,resources}:{}),workMemory,paymentVerification:"ledger_evidence_reference_not_live_chain_check",verifiedPayments:proof.results.length?proof.results.map(p=>p.currency+" "+p.total_minor+" unità minime").join(" / "):"Nessun pagamento con riferimento e data di verifica",message:"Registro D1 raggiungibile. "+runs.results.length+" esecuzioni recenti registrate.",tasks:tasks.results,totals:totals.results,runs:runs.results,opportunities:opportunities.results,payments:payments.results,agentsConfigured:5},{headers});
+ const infrastructure=full?await infrastructureSnapshot(env.DB):undefined;
+ return Response.json({infrastructure,...(full?{asOf:new Date().toISOString(),recent:recent.results,history:history.results,proof:proof.results,radar:radar.results,manager,resources}:{}),workMemory,paymentVerification:"ledger_evidence_reference_not_live_chain_check",verifiedPayments:proof.results.length?proof.results.map(p=>p.currency+" "+p.total_minor+" unità minime").join(" / "):"Nessun pagamento con riferimento e data di verifica",message:"Registro D1 raggiungibile. "+runs.results.length+" esecuzioni recenti registrate.",tasks:tasks.results,totals:totals.results,runs:runs.results,opportunities:opportunities.results,payments:payments.results,agentsConfigured:5},{headers});
  }catch{return Response.json({verifiedPayments:null,message:"Registro non disponibile."},{status:503,headers});}
 }
