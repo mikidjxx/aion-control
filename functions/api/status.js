@@ -1,0 +1,1 @@
+export function onRequestGet(){return Response.json({verifiedPayments:null,message:"Telemetria degli agenti non ancora collegata.",agentsConfigured:5},{headers:{"Cache-Control":"no-store"}})}
