@@ -4,9 +4,10 @@ import {mintVerifiedPayments,currencySnapshot} from "./aionc-mint.mjs";
 import {walletSnapshot} from "./wallet-monitor.mjs";
 import {radarTick,RADAR_CRON} from "./rewards-radar.mjs";
 import {tick} from "./scheduler.mjs";
+import {runFleetWindow} from "./fleet-window.mjs";
 import {onRequestGet as status} from "../functions/api/status.js";
 import {onRequestGet as health} from "../functions/api/health.js";
-export default {async scheduled(controller,env){if(controller.cron===RADAR_CRON){await radarTick(env,controller.scheduledTime);return}await tick(env,controller.scheduledTime);await mintVerifiedPayments(env.DB);if(env.AION_SCHEDULER_ENABLED==="yes"){await scheduledCycle({...env,AION_DB:env.DB},controller.scheduledTime)}},async fetch(request,env,ctx){
+export default {async scheduled(controller,env){if(controller.cron===RADAR_CRON){await radarTick(env,controller.scheduledTime);return}if(env.AION_FLEET_WINDOW==='true'&&env.AION_PAUSED!=='true')await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime);await mintVerifiedPayments(env.DB);if(env.AION_SCHEDULER_ENABLED==="yes"){await scheduledCycle({...env,AION_DB:env.DB},controller.scheduledTime)}},async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
  if(path.startsWith("/api/")){
  if(request.method!=="GET")return new Response("Method not allowed",{status:405});

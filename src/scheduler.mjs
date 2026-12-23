@@ -23,14 +23,15 @@ const jobs=[
 ["Dust & Rewards","wallet recovery official documentation",["githubissues","hackernews","gdelt"]],
 ["Test & Earn","paid software testing bounty",["githubissues","hackernews","pypi"]],
 ["Survey Agent","paid research participation platform",["githubissues","hackernews","crossref"]]];
-export async function tick(env,time){
+export async function tick(env,time,options={}){
  if(!env.DB)throw Error("D1 missing");
  const slot=Math.floor(time/300000), fallback=slot%jobs.length;
  let manager={selected:jobs[fallback][0],index:fallback,reason:"fallback_rotation",queue:[],externalActions:false,spendAuthorized:false};
  if(env.AION_PAUSED!=="true"){try{manager=await planFleet(env.DB,jobs,time)}catch{}}
  if(manager.index===null){const managerId=await recordManager(env.DB,time,manager);await finalizeManager(env.DB,managerId,manager,{status:"all_agents_busy"});return;}
+ if(Number.isInteger(options.agentIndex)&&jobs[options.agentIndex])manager={...manager,index:options.agentIndex,selected:jobs[options.agentIndex][0],reason:'parallel_explicit'};
  const [agent,query,sources]=jobs[manager.index];
- const id="cron-"+slot, started=new Date().toISOString();
+ const id="cron-"+slot+(options.runKey?":"+options.runKey:""), started=new Date().toISOString();
  const claim=await env.DB.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,status,summary) VALUES(?,?,?,?,?)").bind(id,agent,started,"running","Read-only discovery").run();
  if(!claim.meta.changes)return;
  let managerId;try{managerId=await recordManager(env.DB,time,manager)}catch{}
