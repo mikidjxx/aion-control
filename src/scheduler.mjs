@@ -23,14 +23,15 @@ const jobs=[
 ["Dust & Rewards","wallet recovery official documentation",["githubissues","hackernews","gdelt"]],
 ["Test & Earn","paid software testing bounty",["githubissues","hackernews","pypi"]],
 ["Survey Agent","paid research participation platform",["githubissues","hackernews","crossref"]]];
-export async function tick(env,time){
+export async function tick(env,time,options={}){
  if(!env.DB)throw Error("D1 missing");
  const slot=Math.floor(time/300000), fallback=slot%jobs.length;
  let manager={selected:jobs[fallback][0],index:fallback,reason:"fallback_rotation",queue:[],externalActions:false,spendAuthorized:false};
  if(env.AION_PAUSED!=="true"){try{manager=await planFleet(env.DB,jobs,time)}catch{}}
+ if(Number.isInteger(options.agentIndex)&&options.agentIndex>=0&&options.agentIndex<jobs.length)manager={...manager,index:options.agentIndex,selected:jobs[options.agentIndex][0],reason:'bounded_fleet'};
  if(manager.index===null){const managerId=await recordManager(env.DB,time,manager);await finalizeManager(env.DB,managerId,manager,{status:"all_agents_busy"});return;}
  const [agent,query,sources]=jobs[manager.index];
- const id="cron-"+slot, started=new Date().toISOString();
+ const id="cron-"+slot+(options.runKey?"-"+options.runKey:""), started=new Date().toISOString();
  const claim=await env.DB.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,status,summary) VALUES(?,?,?,?,?)").bind(id,agent,started,"running","Read-only discovery").run();
  if(!claim.meta.changes)return;
  let managerId;try{managerId=await recordManager(env.DB,time,manager)}catch{}
@@ -44,7 +45,7 @@ export async function tick(env,time){
  const queryOptions=[...new Set([query,...Array.from({length:6},(_,i)=>agentQuery(agent,i*5)).filter(Boolean)])];
  const moneyPlan=chooseQuery(queryOptions,memory.history,Math.floor(slot/5));
  const learning=learn(queryOptions,memory.history,slot);
- const targetedQuery=learning?.query??moneyPlan.query;
+ const targetedQuery=options.round>0?queryOptions[options.round%queryOptions.length]:(learning?.query??moneyPlan.query);
  const scan={};
  const results=await research(targetedQuery,ranked,{cooldowns:sourcePolicy.cooldowns,metrics:scan,width:env.AION_SERIAL_SCAN==="true"?1:3});
  if(agent==='Crypto Work'||agent==='Test & Earn')results.push(...await discoverMarkets());

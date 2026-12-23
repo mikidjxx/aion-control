@@ -1,0 +1,6 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {runFleetWindow} from "../src/fleet-window.mjs";
+function fixture(){const ids=new Set(),updates=[];return {updates,DB:{prepare(q){return {bind(...args){return {async run(){if(q.startsWith("INSERT")){if(ids.has(args[0]))return {meta:{changes:0}};ids.add(args[0]);return {meta:{changes:1}}}updates.push(args);return {meta:{changes:1}}}}}}}}}}
+test("five concurrent agents, three rounds, duplicate slot blocked",async()=>{const env=fixture(),calls=[];let active=0,peak=0;const tick=async(e,t,o)=>{active++;peak=Math.max(peak,active);calls.push(o);await Promise.resolve();active--};const opts={now:()=>0};const r=await runFleetWindow(env,0,tick,opts);assert.equal(r.rounds.length,3);assert.equal(calls.length,15);assert.equal(peak,5);assert.equal(new Set(calls.map(x=>x.runKey)).size,15);assert.equal(env.updates.length,4);assert.equal((await runFleetWindow(env,0,tick,opts)).status,"duplicate");});
+test("deadline admission and complete failure stop new rounds",async()=>{let calls=0;const tick=async()=>{calls++;throw Error("offline")};assert.equal((await runFleetWindow(fixture(),0,tick,{now:()=>200000})).rounds.length,0);assert.equal(calls,0);assert.equal((await runFleetWindow(fixture(),0,tick,{now:()=>0})).rounds.length,1);assert.equal(calls,5);});
