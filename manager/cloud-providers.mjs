@@ -1,7 +1,7 @@
 const endpoints={groq:"https://api.groq.com/openai/v1/chat/completions",openrouter:"https://openrouter.ai/api/v1/chat/completions",gemini:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"};
 export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDataOnly=false,maxRequests=0,fetchImpl=fetch}){
  if(!Object.hasOwn(endpoints,vendor)||typeof model!=="string"||!model||!Number.isSafeInteger(maxRequests)||maxRequests<0)throw Error("Invalid configuration");
- const enabled=!!key&&freePlanConfirmed===true&&publicDataOnly===true&&maxRequests>0&&(vendor!=="openrouter"||model.endsWith(":free"));
+ const enabled=!!key&&freePlanConfirmed===true&&publicDataOnly===true&&maxRequests>0&&(vendor!=="openrouter"||(model.endsWith(":free")||model==="openrouter/free"));
  let remaining=maxRequests;
  return {id:vendor+":"+model,enabled,zeroCostVerified:enabled,capabilities:["analysis","planning","review"],async complete({role,input,signal,maxTokens}){
  if(!enabled||remaining<=0)throw Error("Provider disabled or session quota exhausted");
