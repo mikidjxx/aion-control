@@ -97,6 +97,7 @@ function detail(r){
  const s=r.s,o=s.optional||{},f=s.sources||[],si=o.silicon
  return '<p>'+fmt(r.started_at,true)+' · '+duration(r)+' · '+E(title(r.status))+'</p><p><b>Ricerca</b> · '+E(s.targetedQuery||o.learning?.query)+'</p><p>Nuove opportunità '+E(s.revenue?.inserted)+' · Idonee '+E(s.revenue?.eligible)+' · Consegnate '+E(s.revenue?.submitted)+'</p>'+
  (s.next?.action?'<p>Prossima azione · '+E(s.next.action)+'</p>':'')+(o.learning?'<p>Strategia · '+E(o.learning.reason)+' · Osservazioni '+E(o.learning.observations)+'</p>':'')+
+ (o.learning?.sourcePolicy?'<h3 class="space">Apprendimento continuo</h3><p>Memoria condivisa · '+E(o.learning.sourcePolicy.sharedObservations)+' cicli degli altri agenti. Segnalazioni nuove nell’ultimo ciclo · '+E(o.learning.feedback?.newLeads)+' · Ricevute verificate dell’agente · '+E(o.learning.feedback?.verifiedReceipts)+'</p>'+table('Fonte|Osservazioni|Condivise|Affidabilità stimata|Qualità evidenza',o.learning.sourcePolicy.ranking.map(x=>[E(x.source),E(x.attempts),E(x.sharedAttempts),Math.round(100*x.reliability)+'%',Math.round(100*x.quality)+'%']))+'<p class="space">Punteggi adattivi per scegliere le prossime fonti. La qualità stimata non misura probabilità di pagamento.</p>':'')+
  (si?'<p>Silicon Wage · '+E(title(si.status))+' · Esaminate '+E(si.itemsChecked)+' · Bozze '+E(si.preparedCount)+'</p>':'')+
  [o.freeReason,o.gpu].filter(Boolean).map(a=>'<p>IA · '+E(a.model||a.provider||'Cloudflare')+' · '+E(title(a.status))+' '+E(a.advice||a.error||'')+'</p>').join('')+
  (f.length?table('Fonte|Risposta',f.map(x=>[external(x.url,x.source),x.ok?'Raggiunta':E(x.error||'Non disponibile')])):'')+
@@ -145,7 +146,7 @@ function radarPanel(){
  const heading=latest?badge(latest.status)+' · '+fmt(latest.started_at,true):'In attesa del primo ciclo';
  const next=new Date(Math.floor((Date.now()-120000)/300000)*300000+420000);
  return panel('Radar premi gratuiti · ogni 5 min','<div class="row">'+heading+'<span class="muted">'+(latest&&!recent?' · Ultimo controllo non recente':'')+'</span></div><p class="space">Prossimo avvio previsto '+fmt(next.toISOString(),true)+' · Ricerche pubbliche gratuite. Le segnalazioni richiedono verifica di requisiti, disponibilità e valore; nessuna riscossione automatica.</p>'+
- (last?'<p class="space">Ricerca · '+E(last.s.targetedQuery)+'</p>'+table('Fonte|Risposta',(last.s.sources??[]).map(x=>[E(x.source),x.ok?'Raggiunta':E(x.error??'Errore')])):'')+
+ (last?'<p class="space">Ricerca · '+E(last.s.targetedQuery)+' · Esperienza '+E(last.s.learning?.observations)+' cicli · Nuove segnalazioni '+E(last.s.learningFeedback?.newLeads)+'</p>'+table('Fonte|Risposta',(last.s.sources??[]).map(x=>[E(x.source),x.ok?'Raggiunta':E(x.error??'Errore')])):'')+
  '<h3 class="space">Segnalazioni uniche degli ultimi 12 cicli</h3>'+table('Titolo|Tipo|Fonte',[...found.values()].map(x=>[E(x.title),x.kind==='possible_testnet'?'Possibile testnet · senza valore':'Da verificare',external(x.url)]),'Nessuna segnalazione registrata')+
  '<details><summary>Ultimi controlli</summary>'+table('Avvio|Stato|Ricerca',parsed.map(r=>[fmt(r.started_at,true),badge(r.status),E(r.s.targetedQuery)]))+'</details>')}
 function faucets(){
