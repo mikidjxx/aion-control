@@ -1,6 +1,7 @@
 import {readiness} from "../../manager/routes.mjs";
 import {inventory} from "../../manager/accounting.mjs";
 import {recentTeamRuns} from "../../manager/team-plan.mjs";
+import {roleScores,teamComparison} from "../../manager/team-eval.mjs";
 // Read-only inventory. Never returns credentials or activates providers.
 export async function onRequestGet({env,request}) {
  const headers={"Cache-Control":"no-store"};
@@ -22,7 +23,7 @@ export async function onRequestGet({env,request}) {
  }
  const week=await db.prepare(`SELECT day,SUM(ok) ok,SUM(failed) failed,SUM(tokens) tokens,SUM(measured) measured
  FROM ai_daily_usage WHERE day BETWEEN date('now','-6 days') AND date('now') GROUP BY day ORDER BY day DESC`).all();
- const team=await recentTeamRuns(db);
- return reply({team,week:week.results,...readiness(env,providers),asOf:new Date().toISOString(),catalogued:providers.length,eligible:providers.filter(p=>p.eligible).length,providers,verification:"Eligibility is configuration evidence, not live inference verification."});
+ const team=await recentTeamRuns(db),teamwork={scores:await roleScores(db),comparison:await teamComparison(db)};
+ return reply({team,teamwork,week:week.results,...readiness(env,providers),asOf:new Date().toISOString(),catalogued:providers.length,eligible:providers.filter(p=>p.eligible).length,providers,verification:"Eligibility is configuration evidence, not live inference verification."});
  }catch{return reply({error:"Infrastructure inventory unavailable"},503);}
 }
