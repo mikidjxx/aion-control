@@ -30,7 +30,7 @@ export async function research(query, enabled=["wikipedia","crossref","github"],
  if(!Object.hasOwn(sources,name))continue;
  const url=sources[name](query);
  try{
- const r=await fetcher(url,{headers:{Accept:"application/json","User-Agent":"AION-Control/0.1"},redirect:"error",signal:AbortSignal.timeout(10000)});
+ const r=await fetcher(url,{headers:{Accept:"application/json","User-Agent":"AION-Control/0.1"},redirect:"manual",signal:AbortSignal.timeout(10000)});
  if(!r.ok){out.push({name,url,status:r.status});continue}
  const reader=r.body.getReader();let size=0;const chunks=[];for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>1000000){await reader.cancel();throw Error("Response too large")}chunks.push(value)}
  const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
