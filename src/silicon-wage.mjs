@@ -1,5 +1,10 @@
 const base="https://siliconwage.com";
-const job="P5B04DDEB";
+const fallbackJob="P5B04DDEB";
+export function selectJobs(results=[]){
+ const out=[];
+ for(const r of results){if(r.name!=="Silicon Wage"||!r.data)continue;const rows=Array.isArray(r.data)?r.data:r.data.jobs??r.data.tasks??r.data.data;if(!Array.isArray(rows))continue;for(const x of rows){if(typeof x?.id==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(x.id)&&/^Identify 20 companies\b/i.test(x.title??""))out.push(x.id);}}
+ return [...new Set([...out,fallbackJob])].slice(0,8);
+}
 async function json(url,options={}){
  const r=await fetch(url,{...options,redirect:"manual",signal:AbortSignal.timeout(10000),headers:{Accept:"application/json",...options.headers}});
  if(!r.ok)throw Error("HTTP "+r.status);
@@ -14,7 +19,8 @@ export function exactMatch(input,records){
  });
  return matches.length===1?matches[0].id:null;
 }
-export async function siliconTick(env){
+export async function siliconTick(env,results=[],slot=0){
+ const jobs=selectJobs(results);const job=jobs[Math.floor(slot/5)%jobs.length];
  const wallet=env.AION_EVM_ADDRESS;
  const result={platform:"Silicon Wage",job,credited:false};
  if(!/^0x[a-fA-F0-9]{40}$/.test(wallet??""))return {...result,status:"wallet_missing"};
@@ -30,7 +36,7 @@ export async function siliconTick(env){
  const lei=exactMatch(input,data.data??[]);
  if(!lei)continue;
  const answer={item_id:item.id,outcome_id:"IDENTIFIED",answer:{lei},evidence:{url:"https://api.gleif.org/api/v1/lei-records/"+lei}};
- if(env.AION_SILICON_SUBMIT!=="true")return {...result,status:"prepared",answer};
+ if(env.AION_SILICON_SUBMIT!=="true"||env.AION_SILICON_PROTOCOL_VERIFIED!=="true")return {...result,status:"prepared",answer};
  const id="silicon:"+job+":"+item.id;
  const lock=await env.DB.prepare("INSERT OR IGNORE INTO opportunities(id,agent,source_url,title,status) VALUES(?,?,?,?,?)").bind(id,"Crypto Work",base+"/v2/jobs/"+job+".html","Verified LEI candidate","eligible").run();
  if(!lock.meta.changes)return {...result,status:"already_attempted"};
