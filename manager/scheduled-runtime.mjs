@@ -3,6 +3,7 @@ import {createQuota} from "./global-quota.mjs";
 import {createProductionBridge} from "./production-bridge.mjs";
 import {cloudProvider} from "./cloud-providers.mjs";
 import {edgeProvider} from "./edge-provider.mjs";
+import {alternativeProvider} from "./alternative-providers.mjs";
 export function configuredProviders(env){
  const providers=[];
  if(env.AI&&env.AION_EDGE_ZERO_SPEND==="confirmed"&&typeof env.AION_EDGE_MODEL==="string"){
@@ -14,6 +15,12 @@ export function configuredProviders(env){
  const p=cloudProvider({vendor,model:env[prefix+"_MODEL"],key:env[prefix+"_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:8});
  if(p.enabled)providers.push(p);
  }
+ }
+ for(const vendor of ["cerebras","sambanova","huggingface","together","deepinfra","fireworks","mistral"]){
+  const prefix="AION_"+vendor.toUpperCase();
+  if(env[prefix+"_ZERO_SPEND"]!=="confirmed"||env[prefix+"_COMPATIBILITY"]!=="confirmed"||!env[prefix+"_KEY"]||!env[prefix+"_MODEL"])continue;
+  const p=alternativeProvider({vendor,model:env[prefix+"_MODEL"],key:env[prefix+"_KEY"],hardZeroSpend:true,compatibilityVerified:true,publicDataOnly:true,maxRequests:8});
+  if(p.enabled)providers.push(p);
  }
  return providers;
 }
