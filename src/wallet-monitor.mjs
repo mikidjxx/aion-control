@@ -1,13 +1,25 @@
 // Read-only monitoring; balances are not earnings.
 export async function walletSnapshot(env){
  const out=[];
- if(env.AION_BTC_ADDRESS){
+ const baseTest=(async()=>{
+ const owner=env.AION_EVM_ADDRESS;
+ if(!/^0x[0-9a-f]{40}$/i.test(owner))return {network:'Base Sepolia',error:'Conto non configurato'};
+ const to='0x8cfA71d6D36B76e5214b0c1C36f9705aE275109f';
+ try{
+ const data='0x70a08231'+owner.slice(2).toLowerCase().padStart(64,'0');
+ const r=await fetch('https://sepolia.base.org',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{to,data},'latest']}),signal:AbortSignal.timeout(7000)});
+ const v=(await r.json()).result;
+ if(!r.ok||!/^0x[0-9a-f]{64}$/i.test(v))throw Error();
+ return {network:'Base Sepolia',unit:'AIONC',balance:BigInt(v).toString()};
+ }catch{return {network:'Base Sepolia',error:'RPC non disponibile'}}
+ })();
+ if(env.AION_BTC_ADDRESS){try{
  const address=env.AION_BTC_ADDRESS;
  if(!/^(bc1[a-z0-9]{11,87}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/.test(address))throw Error("Invalid BTC address");
  const r=await fetch("https://mempool.space/api/address/"+encodeURIComponent(address),{signal:AbortSignal.timeout(10000)});
  if(!r.ok)throw Error("BTC API "+r.status);
  const d=await r.json();out.push({network:"bitcoin",unit:"satoshi",confirmedBalance:String(d.chain_stats.funded_txo_sum-d.chain_stats.spent_txo_sum)});
- }
+ }catch{out.push({network:"bitcoin",error:"Saldo non disponibile"})}}
  if(env.AION_EVM_ADDRESS){
  const address=env.AION_EVM_ADDRESS;
  if(!/^0x[0-9a-fA-F]{40}$/.test(address))throw Error("Invalid EVM address");
@@ -25,5 +37,7 @@ export async function walletSnapshot(env){
  out.push({network:"solana",unit:"lamport",balance:String(d.result.value)});
  }catch(e){out.push({network:"solana",error:String(e.message).slice(0,120)})}
  }
+ out.push(await baseTest);
  return {observedAt:new Date().toISOString(),balances:out,classification:"balance_only_not_earnings"};
 }
+
