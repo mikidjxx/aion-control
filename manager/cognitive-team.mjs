@@ -8,5 +8,5 @@ export async function createCognitiveTeam({db,nexus}){
  const team=selectTeam(await profiles(db),group,{limit:2}),results=[];
  for(const role of team){const result=await bus.advise(role.id,{strategies,publicDataReviewed:true});results.push({role:role.id,result});if(result.status==="queued")break;}
  return {status:"advisory_round",results,externalExecutionAuthorized:false};
- },observe:bus.observe,share:bus.share,receive:bus.receive};
+ },observe:bus.observe,share:bus.share,receive:bus.receive,acknowledge:bus.acknowledge};
 }
