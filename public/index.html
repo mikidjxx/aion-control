@@ -20,7 +20,7 @@ const paths={
  sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5m-5 5a9 9 0 0 0 15 6l3-3m0 5v-5h-5',next:'M4 12h16m-6-6 6 6-6 6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',menu:'M3 6h18M3 12h18M3 18h18',
  pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'}
 const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-const pages={home:'Panoramica',agents:'Agenti',target:'Opportunità',task:'Attività',log:'Registro',manager:'Manager',wallet:'Wallet e incassi',coin:'AIONC',spark:'Faucet',voice:'Assistente'}
+const pages={home:'Panoramica',agents:'Agenti',target:'Opportunità',task:'Attività',log:'Registro',manager:'Manager',wallet:'Wallet e incassi',coin:'AIONC',spark:'Faucet',voice:'Assistente',pulse:'Monitor IA'}
 const names=['Crypto Work','Node & Network','Dust & Rewards','Test & Earn','Survey Agent']
 const logo='<svg viewBox="0 0 40 38"><path fill="#355ce5" d="M1 35 17 4q3-5 6 0l16 31H29L20 16 11 35Z"/><path fill="#42c1ed" d="m15 35 5-10 5 10z"/></svg>'
 const avatar='<svg viewBox="0 0 160 190" role="img" aria-label="AION personaggio umano cartoon"><defs><radialGradient id="face" cx="30%" cy="20%" r="80%"><stop stop-color="#ffe9d3"/><stop offset=".65" stop-color="#eab18a"/><stop offset="1" stop-color="#a86649"/></radialGradient><linearGradient id="jacket"><stop stop-color="#5275b0"/><stop offset=".5" stop-color="#263d69"/><stop offset="1" stop-color="#101c37"/></linearGradient><linearGradient id="hair"><stop stop-color="#655044"/><stop offset=".5" stop-color="#302722"/><stop offset="1" stop-color="#181719"/></linearGradient></defs><ellipse cx="80" cy="181" rx="40" ry="6" fill="#0004"/><g class="robot-body"><g class="robot-leg"><rect x="52" y="139" width="25" height="32" rx="10" fill="#26354e"/><rect x="43" y="162" width="35" height="13" rx="6" fill="#f3f5fa"/></g><g class="robot-leg second"><rect x="84" y="139" width="25" height="32" rx="10" fill="#26354e"/><rect x="83" y="162" width="35" height="13" rx="6" fill="#f3f5fa"/></g><g class="robot-arm"><rect x="29" y="100" width="23" height="43" rx="11" fill="url(#jacket)"/><circle cx="40" cy="142" r="10" fill="url(#face)"/></g><g class="robot-arm second"><rect x="108" y="100" width="23" height="43" rx="11" fill="url(#jacket)"/><circle cx="119" cy="142" r="10" fill="url(#face)"/></g><rect x="45" y="94" width="70" height="61" rx="22" fill="url(#jacket)"/><path d="M66 96 L80 111 94 96 87 151 73 151Z" fill="#eaf1ff"/><text x="96" y="121" fill="#a5f8ee" font-size="8" text-anchor="middle" font-weight="bold">AION</text><g class="robot-head"><ellipse cx="33" cy="64" rx="9" ry="13" fill="url(#face)"/><ellipse cx="127" cy="64" rx="9" ry="13" fill="url(#face)"/><rect x="68" y="87" width="24" height="20" rx="9" fill="url(#face)"/><ellipse cx="80" cy="58" rx="48" ry="47" fill="url(#face)"/><path d="M33 53 Q19 10 66 8 Q112 -3 130 30 L126 52 111 31 Q88 43 57 29 L36 55Z" fill="url(#hair)"/><path d="M45 24 Q74 8 106 19" fill="none" stroke="#a48a73" opacity=".35" stroke-width="5" stroke-linecap="round"/><path d="M48 48 Q59 41 70 48 M90 48 Q101 41 112 48" stroke="#49352c" stroke-width="4" fill="none" stroke-linecap="round"/><g class="robot-eyes"><ellipse cx="59" cy="59" rx="12" ry="10" fill="white"/><ellipse cx="101" cy="59" rx="12" ry="10" fill="white"/><circle cx="61" cy="59" r="6" fill="#49382d"/><circle cx="99" cy="59" r="6" fill="#49382d"/><circle cx="63" cy="56" r="2" fill="white"/><circle cx="101" cy="56" r="2" fill="white"/></g><path d="M80 60 L76 72 83 73" fill="none" stroke="#ba805f" stroke-width="2" stroke-linecap="round"/><path class="mouth" d="M65 82 Q80 96 95 82 Q80 87 65 82" fill="#713d36"/><path d="M69 83 Q80 87 91 83" stroke="white" stroke-width="3" fill="none"/></g></g></svg>'
@@ -92,11 +92,17 @@ function workMemoryPanel(){
  const rows=memory.states||[],labels={checking:'In verifica',no_match:'Nessuna corrispondenza',error:'Errore temporaneo',prepared:'Bozza preparata',submission_attempted:'Invio tentato'};
  return panel('Memoria dei micro-lavori',table('Esito|Casi|Tentativi|Da riprovare',rows.map(x=>[E(labels[x.status]||x.status),E(x.count),E(x.attempts),E(x.due)]),'Nessun tentativo ancora registrato')+'<p class="space">Una bozza o un invio tentato non sono un incasso. I casi nuovi hanno precedenza sui tentativi già esaminati.</p>');
 }
+function infrastructurePanel(){
+ const inv=d.infrastructure;
+ if(!inv)return panel('Monitor infrastrutture IA','<p>Inventario non disponibile o non ancora inizializzato.</p>',link('pulse','Cruscotto IA'));
+ const rows=inv.providers||[], ok=rows.reduce((n,p)=>n+Number(p.successful_calls||0),0),bad=rows.reduce((n,p)=>n+Number(p.failed_calls||0),0);
+ return grid(metric('pulse','Provider catalogati',E(inv.catalogued),'Cloud e locali',0)+metric('pulse','Idonei',E(inv.eligible),'Configurazione verificata, non test live',1)+metric('pulse','Chiamate riuscite',E(ok),'Contatori cumulativi',2)+metric('pulse','Chiamate fallite',E(bad),'Contatori cumulativi',3))+panel('Monitor infrastrutture IA','<p>Ultima lettura '+fmt(inv.asOf,true)+' · Quote giornaliere UTC. Nessuna stima per quote non osservate.</p>'+table('Provider|Tipo|Stato|Idoneità|Quota residua / limite|OK / KO|Ultimo controllo',rows.map(p=>[E(p.provider),E(p.infrastructure_type),E(p.status),p.eligible?badge('eligible'):'Non idoneo',E(p.remaining??'Non verificata')+' / '+E(p.daily_limit??'—'),E(p.successful_calls)+' / '+E(p.failed_calls),fmt(p.last_check_at,true)])),link('pulse','Cruscotto IA'));
+}
 function home(){
  let r=monitored()[0],stale=!r||date(d.asOf)-date(r.started_at)>720000,ok=d.history.filter(r=>r.status==='research_complete').length,errors=d.history.filter(r=>r.status==='failed').length
  let heading=stale?'Verifica pianificazione':r.status==='running'?r.agent+' in esecuzione':r.status==='failed'?'Ultima ricerca fallita':r.status==='paused'?'Ciclo in pausa':'Ricerche in rotazione'
  let hero='<section class="hero">'+wave()+'<div class="cap">AION &nbsp; / &nbsp; Monitoraggio agenti</div><h2>'+heading+'</h2><p>'+(r?'Ultimo avvio alle '+fmt(r.started_at)+' · '+E(r.agent)+'<br>':'')+'Un agente ogni 5 minuti · Giro completo in 25 minuti</p><div class="row">'+link('agents','Esplora agenti')+'<button data-do="speak">'+icon('voice')+'Ascolta report</button></div></section>'
- return hero+grid(metric('log','Ricerche · 24 h',ok,errors+' errori · '+d.history.length+' avvii',0)+metric('target','Opportunità',found(),sum(d.opportunities.filter(x=>x.status==='eligible'))+' idonee ora',1)+metric('task','Attività tracciate',sum(d.totals),sum(d.totals.filter(x=>x.stage==='submitted'))+' consegnate ora',2)+metric('wallet','Pagamenti verificati',sum(d.proof),'Apri il riepilogo incassi',3))+'<div class="split">'+graph()+activity()+'</div>'+workMemoryPanel()+agentTable()
+ return hero+grid(metric('log','Ricerche · 24 h',ok,errors+' errori · '+d.history.length+' avvii',0)+metric('target','Opportunità',found(),sum(d.opportunities.filter(x=>x.status==='eligible'))+' idonee ora',1)+metric('task','Attività tracciate',sum(d.totals),sum(d.totals.filter(x=>x.stage==='submitted'))+' consegnate ora',2)+metric('wallet','Pagamenti verificati',sum(d.proof),'Apri il riepilogo incassi',3))+'<div class="split">'+graph()+activity()+'</div>'+workMemoryPanel()+infrastructurePanel()+agentTable()
 }
 
 function detail(r){
@@ -201,7 +207,7 @@ function render(){
  shell()
  const open=[...document.querySelectorAll('details[open]')].map(e=>e.dataset.key).filter(Boolean)
  const active=document.activeElement,field=active.id,val=active.value,pos=active.selectionStart
- const view=({home,agents,target:list,task:list,log:list,manager:managerPage,wallet,coin,spark:faucets,voice:voicePage})[page]
+ const view=({home,agents,target:list,task:list,log:list,manager:managerPage,pulse:infrastructurePanel,wallet,coin,spark:faucets,voice:voicePage})[page]
  $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(page==='voice'?'':assistant())+'</div>'
  document.body.classList.toggle('off',!moving)
  document.querySelectorAll('[data-key]').forEach(x=>x.open=open.includes(x.dataset.key))
@@ -234,7 +240,8 @@ async function refresh(force=false){
  busy=true;let id=epoch
  if(!d)notice('Accesso al registro in corso…')
  try{
- const next=await api('status?view=dashboard')
+ const [next,inventory]=await Promise.all([api('status?view=dashboard'),api('infrastructure').catch(()=>null)])
+ next.infrastructure=inventory
  if(id!==epoch)return
  if(!next.history||!next.runs)throw Error('Registro')
  for(let r of next.runs){try{r.s=JSON.parse(r.summary)||{}}catch{r.s={}}}
