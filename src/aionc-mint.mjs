@@ -1,6 +1,12 @@
 export async function mintVerifiedPayments(db){
+ const activity=await db.prepare(`INSERT OR IGNORE INTO aionc_ledger(id,account,units,reason)
+ SELECT 'activity:'||id,'owner',1000000,'productive_agent_cycle'
+ FROM agent_runs WHERE agent IN ('Crypto Work','Node & Network','Dust & Rewards','Test & Earn','Survey Agent')
+ AND status='research_complete' AND finished_at IS NOT NULL
+ AND started_at >= '2026-12-23T04:04:00Z'
+ AND CASE WHEN json_valid(summary) THEN EXISTS(SELECT 1 FROM json_each(summary,'$.sources') WHERE json_extract(value,'$.ok')=1) ELSE 0 END`).run();
  const result=await db.prepare("INSERT OR IGNORE INTO aionc_ledger (id,account,units,reason) SELECT 'payment:' || id,'owner',500000000,'verified_payment' FROM payments WHERE amount_minor>0 AND length(evidence_ref)>0 AND length(verified_at)>0").run();
- return {mintedEvents:result.meta?.changes??0,unitsPerEvent:5,internalOnly:true};
+ return {activityEvents:activity.meta?.changes??0,mintedEvents:result.meta?.changes??0,unitsPerEvent:5,internalOnly:true};
 }
 export async function currencySnapshot(db){
  const balances=await db.prepare("SELECT account,balance_minor FROM aionc_balances").all();
