@@ -146,6 +146,7 @@ function wallet(){
 function coin(){
  const x=w?.balances?.find(x=>x.network==='Base Sepolia'),addr='0x8cfA71d6D36B76e5214b0c1C36f9705aE275109f'
  return grid(metric('coin','Registro interno',amount(c?.supplyMinor,8),c?'AIONC contabilizzati':c===null?'Registro non disponibile':'Lettura in corso…',3)+metric('coin','Base Sepolia',amount(x?.balance,8),x?.balance?'AIONC di prova nel wallet':w===undefined?'Lettura in corso…':'Saldo non disponibile',0),'two')+
+ panel('Mining Agent · laboratorio locale','<p>Una prova SHA-256 sugli ultimi 50 eventi disponibili. Nessuna emissione, nessun invio al pool. Avvio manuale sul tuo computer con Node.js 22 o successivo.</p><div class="space wrap"><a href="/aion-miner.mjs" download="aion-miner.mjs">Scarica agente</a> '+(c?.events?.length?'<button data-do="mining-export">Esporta registro di prova</button>':'Registro non disponibile')+'</div><p class="space">Nella cartella dei due file esegui <code>node aion-miner.mjs mine registro.json &gt; prova.json</code> e poi <code>node aion-miner.mjs verify registro.json prova.json</code>.</p>')+
  panel('Come maturano gli AIONC','<p>Il registro interno assegna 0,01 AIONC per ciclo di ricerca completato con almeno una fonte raggiunta e 5 AIONC per pagamento verificato. L’emissione sulla blockchain richiede un intervento separato.</p><p class="space">I due saldi includono la stessa emissione iniziale di 50 AIONC. Non sommarli. I token di prova non hanno valore monetario.</p><div class="space wrap">'+external('https://base-sepolia.blockscout.com/address/'+addr,addr)+'</div>')+
  panel('Ultimi 50 movimenti interni',c?table('Data|Causale|AIONC',c.events.map(x=>[fmt(x.created_at,true),E(({productive_agent_cycle:'Ciclo con fonti raggiunte',verified_payment:'Pagamento verificato'})[x.reason]||x.reason),amount(x.units,8)])):empty(c===null?'Registro non disponibile':'Lettura in corso…'))
 }
@@ -268,6 +269,14 @@ document.addEventListener('click',e=>{
  let R=window.SpeechRecognition||window.webkitSpeechRecognition
  if(!R)return notice('Microfono non supportato. Usa il campo di testo.')
  let r=new R();r.lang='it-IT';r.onresult=e=>{if(d)ask(e.results[0][0].transcript)};r.onerror=()=>notice('Microfono non disponibile. Usa il campo di testo.');r.start()
+ }
+ if(op==='mining-export'&&c?.events?.length){
+ const snapshot={symbol:c.symbol,internalOnly:c.internalOnly,supplyMinor:c.supplyMinor,events:c.events.map(({id,units,reason,created_at})=>({id,units,reason,created_at}))}
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot)],{type:'application/json'}))
+ link.download='registro.json'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000)
  }
  if(op==='csv'){
  const fields=page==='log'?['agent','status','started_at','finished_at']:page==='task'?['agent','title','stage','active_seconds','reward_minor','currency','currency_decimals','cost_minor','expected_payment_at']:['agent','title','status','source_url','created_at']
