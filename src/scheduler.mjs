@@ -1,3 +1,4 @@
+import {planFleet,recordManager,finalizeManager} from "./fleet-manager.mjs";
 import {readShared,trainSourcePolicy,runFeedback} from "./continuous-learning.mjs";
 import {learn,anomalies} from "./learning-core.mjs";
 import {chooseQuery,moneySnapshot} from "./money-engine.mjs";
@@ -26,14 +27,18 @@ const jobs=[
 ["Survey Agent","paid research participation platform",["githubissues","hackernews","crossref"]]];
 export async function tick(env,time){
  if(!env.DB)throw Error("D1 missing");
- const slot=Math.floor(time/300000), [agent,query,sources]=jobs[slot%jobs.length];
+ const slot=Math.floor(time/300000), fallback=slot%jobs.length;
+ let manager={selected:jobs[fallback][0],index:fallback,reason:"fallback_rotation",queue:[],externalActions:false,spendAuthorized:false};
+ if(env.AION_PAUSED!=="true"){try{manager=await planFleet(env.DB,jobs,time)}catch{}}
+ const [agent,query,sources]=jobs[manager.index];
  const id="cron-"+slot, started=new Date().toISOString();
  const claim=await env.DB.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,status,summary) VALUES(?,?,?,?,?)").bind(id,agent,started,"running","Read-only discovery").run();
  if(!claim.meta.changes)return;
+ let managerId;try{managerId=await recordManager(env.DB,time,manager)}catch{}
  try{
  const memory=await recall(env.DB,agent);
  const decision=autonomousPlan({sources,history:memory.history,paused:env.AION_PAUSED==="true",slot});
- if(decision.action==="idle"){await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),"paused",JSON.stringify(decision),id).run();return;}
+ if(decision.action==="idle"){await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),"paused",JSON.stringify(decision),id).run();await finalizeManager(env.DB,managerId,manager,{status:"paused"}).catch(()=>{});return;}
  let shared=[];try{shared=await readShared(env.DB)}catch{}
  const sourcePolicy=trainSourcePolicy(agent,sources,memory.history,shared,slot);
  const ranked=sourcePolicy.selected.length?sourcePolicy.selected:specialize(agent,sources,memory.history,slot);
@@ -50,11 +55,11 @@ export async function tick(env,time){
  const feedback=runFeedback(results,execution,revenue,publicLeads);
  const money=await moneySnapshot(env.DB,agent,results);
  feedback.verifiedReceipts=(money.recordedPayments??[]).reduce((n,r)=>n+Number(r.receipts||0),0);
- const optional={execution,money,moneyPlan,learning:{...learning,sourcePolicy,feedback,anomalies:anomalies(memory.history)}};
+ const optional={execution,money,moneyPlan,manager:{reason:manager.reason,selected:agent},learning:{...learning,sourcePolicy,feedback,anomalies:anomalies(memory.history)}};
  if(agent==="Crypto Work")optional.resources=await monitorResources(env);
  if(agent==="Test & Earn"&&env.AION_NETWORK_DISCOVERY==="true")optional.agentNetwork=await discoverAgent();
  if(agent==="Crypto Work"&&env.AION_NETWORK_DISCOVERY==="true")optional.mcp=await probeMcp();
- optional.freeReason=await poolReason(env,agent,results,slot);
+ optional.freeReason=await poolReason(env,agent,results,slot,{execution,sourcePolicy,targetedQuery});
  if(optional.freeReason.status!=="advice")optional.gpu=await cloudCompute(env,agent,results,slot);
  if(agent==="Crypto Work")optional.silicon=await siliconTick(env,results,slot);
  if(agent==="Crypto Work")optional.horde=await publicReason(env,agent,results);
@@ -62,5 +67,6 @@ export async function tick(env,time){
  if(agent==="Node & Network"&&false){try{optional.quantum=await quantumSample(env)}catch(e){optional.quantum={status:"error",error:String(e.message).slice(0,150)}}}
  const summary=JSON.stringify({targetedQuery,publicLeads,revenue,memory:{observations:memory.observations,profile:memory.profile},decision:{...decision,sources:ranked},next:nextStep(results),optional,sources:results.map(r=>({source:r.name,url:r.url,ok:!!r.data,error:r.error||r.status||null})),ai});
  await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),results.some(r=>r.data)?"research_complete":"failed",summary,id).run();
- }catch(e){await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),"failed",String(e.message).slice(0,300),id).run();throw e}
+ await finalizeManager(env.DB,managerId,manager,{status:results.some(r=>r.data)?"research_complete":"failed",query:targetedQuery,sources:ranked,newLeads:feedback.newLeads,verifiedReceipts:feedback.verifiedReceipts,provider:optional.freeReason?.status==="advice"?optional.freeReason.provider:optional.gpu?.status==="advice"?"Cloudflare":"local",aiStatus:optional.freeReason?.status==="advice"?optional.freeReason.status:optional.gpu?.status??"local_fallback"}).catch(()=>{});
+ }catch(e){await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),"failed",String(e.message).slice(0,300),id).run();await finalizeManager(env.DB,managerId,manager,{status:"failed",error:String(e.message).slice(0,120)}).catch(()=>{});throw e}
 }
