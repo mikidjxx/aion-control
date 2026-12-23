@@ -30,3 +30,24 @@ test("manager cycles are spaced and still reach every agent group",async()=>{
  const r=await scheduledCycle({DB:{},AION_SCHEDULER_ENABLED:"yes"},now);
  assert.equal(r.status,managerDue(slot)?"insufficient_providers":"not_due");
 });
+import {DatabaseSync} from "node:sqlite";
+import {readdirSync} from "node:fs";
+import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
+import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
+test("a real scheduled cycle uses only engines that already answered and stores who did what",async t=>{
+ const sql=new DatabaseSync(":memory:"),dir=new URL("../migrations/",import.meta.url);
+ for(const f of readdirSync(dir).sort())sql.exec(readFileSync(new URL(f,dir),"utf8"));
+ const DB={prepare(q){const s=sql.prepare(q);let p=[];return {bind(...a){p=a;return this},run:()=>({meta:s.run(...p)}),first:()=>s.get(...p),all:()=>({results:s.all(...p)})}},batch:l=>l.map(x=>x.run())};
+ await ensureInfrastructure(DB);await syncIntegrationKnowledge(DB);
+ sql.exec(`UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1,successful_calls=(provider IN ('cloudflare','groq','zai')) WHERE provider IN ('cloudflare','groq','zai','ovhcloud','kilo');
+ INSERT INTO ai_provider_limits SELECT provider,50,5,1,'test','test' FROM ai_infrastructure;
+ INSERT INTO opportunities(id,agent,source_url,title,status) VALUES('o','Test & Earn','https://example.org','Task','eligible');
+ INSERT INTO opportunity_reviews(opportunity_id,verdict,reasons,rules_version,checked_at,next_check_at) VALUES('o','eligible','[]',1,0,0)`);
+ const hosts=[];
+ t.mock.method(globalThis,"fetch",async url=>{hosts.push(new URL(url).host);return Response.json({choices:[{message:{content:"ok"}}]})});
+ const env={...vars,DB,GROQ_API_KEY:"fake",ZAI_API_KEY:"fake",AION_MANAGER_INTERVAL_MINUTES:"5",AI:{run:async()=>({response:"ok"})}};
+ const r=await scheduledCycle(env,Date.now());
+ assert.equal(r.status,"reviewed_proposal");assert.equal(r.engines,3);
+ assert.deepEqual([...new Set(hosts)].sort(),["api.groq.com","api.z.ai"]);
+ assert.equal(sql.prepare("SELECT status FROM ai_team_runs").get().status,"reviewed_proposal");
+});
