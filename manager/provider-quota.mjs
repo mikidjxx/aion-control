@@ -1,12 +1,12 @@
-import {inventory,account} from "./accounting.mjs";
+import {quotaState,account} from "./accounting.mjs";
 // Explicit reviewed limits only; atomic reservations shared across runtimes.
 export async function reserveProvider(env,provider,now=Date.now()){
  const name=provider.toLowerCase(), prefix="AION_"+name.toUpperCase();
  const db=env.AION_DB||env.DB;
  if(!db||env.AION_PAUSED==="true")return false;
  const registry=env.AION_D1_ROUTING==="yes";
- const limits=registry?(await inventory(db,now)).find(p=>p.provider===name&&p.eligible):null;
- if(registry&&!limits)return false;
+ const limits=registry?await quotaState(db,name,now):null;
+ if(registry&&!limits?.eligible)return false;
  const daily=Number(registry?limits.cap:env[prefix+"_DAILY_LIMIT"]), minute=Number(registry?limits.minute_limit:env[prefix+"_MINUTE_LIMIT"]);
  if((!registry&&env[prefix+"_QUOTA_REVIEWED"]!=="yes")||!Number.isSafeInteger(daily)||daily<1||daily>100000||!Number.isSafeInteger(minute)||minute<1||(!registry&&minute>daily))return false;
  const day=new Date(now).toISOString().slice(0,10), slot=Math.floor(now/60000);

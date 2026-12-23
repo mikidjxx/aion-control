@@ -63,7 +63,26 @@ export async function inventory(db,now=Date.now()){
   LEFT JOIN ai_integration_knowledge k ON k.provider=i.provider
   LEFT JOIN ai_documentation d ON d.provider=i.provider ORDER BY i.priority,i.provider`)
   .bind(Math.floor(now/60000),day,day,day).all();
- return results.map(p=>{
+ return results.map(p=>evaluateQuota(p,now,day));
+}
+
+// Keep reservation reads independent of documentation, telemetry and dashboard tables.
+export async function quotaState(db,name,now=Date.now()){
+ const day=new Date(now).toISOString().slice(0,10);
+ const p=await db.prepare(`SELECT i.provider,i.priority,i.enabled,i.zero_cost_verified,i.successful_calls,i.failed_calls,
+ l.daily_limit,l.minute_limit,l.reviewed,CASE WHEN length(trim(l.evidence_ref))>0 AND length(trim(l.reviewed_at))>0 THEN 1 ELSE 0 END has_review,
+ COALESCE(q.used,0) used,CASE WHEN q.minute=? THEN q.minute_used ELSE 0 END minute_used,
+ o.status observation,o.checked_at,o.used observed_used,o.daily_limit observed_limit,o.remaining observed_remaining,b.local_used,
+ COALESCE(f.cooldown_until,0) cooldown_until
+ FROM ai_infrastructure i LEFT JOIN ai_provider_limits l USING(provider)
+ LEFT JOIN provider_quota q ON q.provider=i.provider AND q.day=?
+ LEFT JOIN ai_quota_observations o ON o.provider=i.provider
+ LEFT JOIN ai_observation_base b ON b.provider=i.provider AND b.checked_at=o.checked_at
+ LEFT JOIN ai_provider_backoff f ON f.provider=i.provider WHERE i.provider=?`)
+ .bind(Math.floor(now/60000),day,name).first();
+ return p?evaluateQuota(p,now,day):null;
+}
+function evaluateQuota(p,now,day){
   const age=now-Date.parse(p.checked_at);
   const fresh=p.observation==="observed"&&age>=0&&age<=600000&&p.checked_at.startsWith(day)&&p.local_used!=null&&p.local_used<=p.used&&
    [p.observed_remaining,p.observed_used,p.observed_limit].every(n=>Number.isSafeInteger(n)&&n>=0)&&p.observed_remaining+p.observed_used===p.observed_limit;
@@ -74,8 +93,8 @@ export async function inventory(db,now=Date.now()){
   const eligible=!!(p.enabled===1&&p.zero_cost_verified===1&&reviewed&&!blocked&&p.cooldown_until<=now&&remaining>0&&p.minute_used<p.minute_limit);
   const score=eligible?(p.successful_calls+2)/(p.successful_calls+p.failed_calls+4)*remaining/p.daily_limit/(1+Math.max(0,p.priority)/10):0;
   return {...p,valid_limits:reviewed,cap,fresh,remaining:blocked?null:remaining,eligible,score};
- });
 }
+
 export async function ranked(db){
  return (await inventory(db)).filter(p=>p.eligible).sort((a,b)=>b.score-a.score||a.provider.localeCompare(b.provider)).map(p=>p.provider);
 }
