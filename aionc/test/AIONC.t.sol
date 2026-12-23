@@ -12,5 +12,5 @@ contract AIONCTest is Test {
  function testUnauthorized() public { vm.expectRevert(); token.credit(owner, bytes32(uint256(1)), 2); }
  function testDuplicate() public { vm.startPrank(reviewer); token.credit(owner, bytes32(uint256(1)), 2); vm.expectRevert(); token.credit(owner, bytes32(uint256(1)), 2); vm.stopPrank(); }
  function testDailyCap() public { vm.startPrank(reviewer); for(uint256 i=1;i<=100;i++) token.credit(owner,bytes32(i),4); vm.expectRevert(); token.credit(owner,bytes32(uint256(101)),4); vm.warp(block.timestamp+1 days); token.credit(owner,bytes32(uint256(101)),4); vm.stopPrank(); assertEq(token.totalSupply(),1010e6); }
- function testTransferBlocked() public { vm.prank(reviewer); token.credit(owner,bytes32(uint256(1)),2); vm.prank(owner); vm.expectRevert(); token.transfer(address(0x9999),1); }
+ function testTransfer() public { vm.prank(reviewer); token.credit(owner,bytes32(uint256(1)),2); vm.prank(owner); assertTrue(token.transfer(address(0x9999),1e6)); assertEq(token.balanceOf(address(0x9999)),1e6); assertEq(token.balanceOf(owner),1e6); }
 }
