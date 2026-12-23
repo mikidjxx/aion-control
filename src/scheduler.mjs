@@ -1,3 +1,4 @@
+import {chooseQuery,moneySnapshot} from "./money-engine.mjs";
 import {reviewEvidence} from "./execution-intelligence.mjs";
 import {cloudCompute} from "./cloud-compute.mjs";
 import {poolReason} from "./free-pool.mjs";
@@ -32,13 +33,15 @@ export async function tick(env,time){
  const decision=autonomousPlan({sources,history:memory.history,paused:env.AION_PAUSED==="true",slot});
  if(decision.action==="idle"){await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),"paused",JSON.stringify(decision),id).run();return;}
  const ranked=specialize(agent,sources,memory.history,slot);
- const targetedQuery=agentQuery(agent,slot)??query;
+ const queryOptions=[...new Set([query,...Array.from({length:6},(_,i)=>agentQuery(agent,i*5)).filter(Boolean)])];
+ const moneyPlan=chooseQuery(queryOptions,memory.history,Math.floor(slot/5));
+ const targetedQuery=moneyPlan.query;
  const results=await research(targetedQuery,ranked);
  if(agent==='Crypto Work'||agent==='Test & Earn')results.push(...await discoverMarkets());
  const revenue=await persistCandidates(env.DB,agent,results);
  const publicLeads=await savePublicLeads(env.DB,agent,results);
  const ai={status:"disabled_zero_spend_policy"};
- const optional={execution:reviewEvidence(results)};
+ const optional={execution:reviewEvidence(results),money:await moneySnapshot(env.DB,agent,results),moneyPlan};
  if(agent==="Crypto Work")optional.resources=await monitorResources(env);
  if(agent==="Test & Earn"&&env.AION_NETWORK_DISCOVERY==="true")optional.agentNetwork=await discoverAgent();
  if(agent==="Crypto Work"&&env.AION_NETWORK_DISCOVERY==="true")optional.mcp=await probeMcp();
