@@ -1,3 +1,4 @@
+import {analyzeResearch} from "./ai.mjs";
 import {research} from "./knowledge.mjs";
 const jobs=[
 ["Crypto Work","crypto paid open source bounty",["github","hackernews"]],
@@ -13,7 +14,8 @@ export async function tick(env,time){
  if(!claim.meta.changes)return;
  try{
  const results=await research(query,sources);
- const summary=JSON.stringify(results.map(r=>({source:r.name,url:r.url,ok:!!r.data,error:r.error||r.status||null})));
+ const ai=await analyzeResearch(env,agent,results);
+ const summary=JSON.stringify({sources:results.map(r=>({source:r.name,url:r.url,ok:!!r.data,error:r.error||r.status||null})),ai});
  await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),results.some(r=>r.data)?"research_complete":"failed",summary,id).run();
  }catch(e){await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),"failed",String(e.message).slice(0,300),id).run();throw e}
 }
