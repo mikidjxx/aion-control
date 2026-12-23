@@ -1,3 +1,4 @@
+import {readiness} from "../../manager/routes.mjs";
 import {inventory} from "../../manager/accounting.mjs";
 // Read-only inventory. Never returns credentials or activates providers.
 export async function onRequestGet({env,request}) {
@@ -11,9 +12,9 @@ export async function onRequestGet({env,request}) {
  for(const p of providers){
   if(p.provider==="ai_horde")p.infrastructure_type="distributed";
   const key="AION_"+p.provider.toUpperCase();
-  p.configuration=p.provider==="cloudflare"?"AI · AION_EDGE_MODEL":p.provider==="ai_horde"?"AION_HORDE_ENABLED · AION_HORDE_MODEL":key+(p.infrastructure_type==="local"?"_HOST":"_KEY")+" · "+key+"_MODEL · "+key+"_ZERO_SPEND · "+key+"_COMPATIBILITY";
+  p.configuration=p.provider==="cloudflare"?"AI · AION_CF_FREE_VERIFIED (GPU) / AION_EDGE_MODEL · AION_EDGE_ZERO_SPEND (manager)":p.provider==="ai_horde"?"AION_HORDE_ENABLED · AION_HORDE_MODEL":key+(p.infrastructure_type==="local"?"_HOST":"_KEY")+" · "+key+"_MODEL · "+key+"_ZERO_SPEND · "+key+"_COMPATIBILITY";
   if(["openrouter","groq","gemini"].includes(p.provider))p.configuration=p.provider.toUpperCase()+"_API_KEY · "+key+"_FREE_VERIFIED (pool) / "+key+"_KEY · "+key+"_MODEL · "+key+"_ZERO_SPEND (manager)";
  }
- return reply({asOf:new Date().toISOString(),catalogued:providers.length,eligible:providers.filter(p=>p.eligible).length,providers,verification:"Eligibility is configuration evidence, not live inference verification."});
+ return reply({...readiness(env,providers),asOf:new Date().toISOString(),catalogued:providers.length,eligible:providers.filter(p=>p.eligible).length,providers,verification:"Eligibility is configuration evidence, not live inference verification."});
  }catch{return reply({error:"Infrastructure inventory unavailable"},503);}
 }

@@ -28,6 +28,7 @@
     "enabled": true
   },
   "vars": {
+    "AION_D1_ROUTING": "yes",
     "AION_AI_ENABLED": "false",
     "AION_AI_MODEL": "@cf/meta/llama-3.1-8b-instruct",
     "AION_GROQ_ENABLED": "false",

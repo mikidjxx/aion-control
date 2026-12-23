@@ -39,7 +39,7 @@ export async function account(env,name,execute){
 export async function inventory(db,now=Date.now()){
  const iso=new Date(now).toISOString(),day=iso.slice(0,10);
  const {results}=await db.prepare(`SELECT i.provider,i.infrastructure_type,i.priority,i.enabled,i.status,i.zero_cost_verified,
-  i.successful_calls,i.failed_calls,i.last_check_at,l.daily_limit,l.minute_limit,l.reviewed,
+  i.successful_calls,i.failed_calls,i.last_check_at,l.daily_limit,l.minute_limit,l.reviewed,CASE WHEN length(trim(l.evidence_ref))>0 AND length(trim(l.reviewed_at))>0 THEN 1 ELSE 0 END has_review,
   COALESCE(q.used,0) used,CASE WHEN q.minute=? THEN q.minute_used ELSE 0 END minute_used,
   o.status observation,o.checked_at,o.used observed_used,o.daily_limit observed_limit,o.remaining observed_remaining,b.local_used,
   COALESCE(a.ok,0) ok,COALESCE(a.failed,0) failed,a.tokens,a.neurons,COALESCE(a.measured,0) measured,
@@ -57,13 +57,13 @@ export async function inventory(db,now=Date.now()){
   const age=now-Date.parse(p.checked_at);
   const fresh=p.observation==="observed"&&age>=0&&age<=600000&&p.checked_at.startsWith(day)&&p.local_used!=null&&p.local_used<=p.used&&
    [p.observed_remaining,p.observed_used,p.observed_limit].every(n=>Number.isSafeInteger(n)&&n>=0)&&p.observed_remaining+p.observed_used===p.observed_limit;
-  const reviewed=p.reviewed===1&&Number.isSafeInteger(p.daily_limit)&&p.daily_limit<=100000&&Number.isSafeInteger(p.minute_limit)&&p.minute_limit>0&&p.minute_limit<=p.daily_limit;
+  const reviewed=p.has_review===1&&p.reviewed===1&&Number.isSafeInteger(p.daily_limit)&&p.daily_limit<=100000&&Number.isSafeInteger(p.minute_limit)&&p.minute_limit>0&&p.minute_limit<=p.daily_limit;
   const cap=reviewed?Math.min(p.daily_limit,fresh?p.local_used+p.observed_remaining:Infinity):null;
   const remaining=cap===null?null:Math.max(0,cap-p.used);
   const blocked=p.provider==="openrouter"&&!fresh;
   const eligible=!!(p.enabled===1&&p.zero_cost_verified===1&&reviewed&&!blocked&&remaining>0&&p.minute_used<p.minute_limit);
   const score=eligible?(p.successful_calls+2)/(p.successful_calls+p.failed_calls+4)*remaining/p.daily_limit/(1+Math.max(0,p.priority)/10):0;
-  return {...p,cap,fresh,remaining:blocked?null:remaining,eligible,score};
+  return {...p,valid_limits:reviewed,cap,fresh,remaining:blocked?null:remaining,eligible,score};
  });
 }
 export async function ranked(db){

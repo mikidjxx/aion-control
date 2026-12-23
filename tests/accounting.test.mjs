@@ -103,3 +103,40 @@ test("costs need evidence and never disclose its reference",async()=>{
  assert.equal(rows.find(p=>p.provider==="ollama").amount_micros,null);
  assert.ok(!JSON.stringify(rows).includes("private-invoice"));
 });
+
+import {scheduledCycle,configuredProviders} from "../manager/scheduled-runtime.mjs";
+import {readiness} from "../manager/routes.mjs";
+test("18 configured routes distinguish permission, availability and observed success",async()=>{
+ const {env,enable,DB,sql}=await fixture();enable();
+ Object.assign(env,{AION_SCHEDULER_ENABLED:"yes",AION_GLOBAL_QUOTA_REVIEWED:"yes",AION_HORDE_ENABLED:"true",
+  AI:{run(){}},AION_EDGE_MODEL:"@cf/test",AION_EDGE_ZERO_SPEND:"confirmed"});
+ for(const {provider:n} of await inventory(DB)){
+  if(n==="cloudflare"||n==="ai_horde")continue;
+  const k="AION_"+n.toUpperCase();
+  env[k+"_KEY"]="secret-test";env[k+"_HOST"]={fetch(){}};
+  env[k+"_MODEL"]=n==="openrouter"?"openrouter/free":"mock";
+  env[k+"_ZERO_SPEND"]=env[k+"_COMPATIBILITY"]="confirmed";
+ }
+ const inspect=async()=>readiness(env,await inventory(DB));
+ assert.deepEqual(await inspect(),{ready:18,successfulToday:0});
+ env.AION_EDGE_MODEL="invalid";
+ assert.equal((await inspect()).ready,17);
+ env.AION_OPENROUTER_KEY="different";
+ assert.equal((await inspect()).ready,16);
+ assert.ok(!configuredProviders(env).some(p=>p.id.startsWith("openrouter:")));
+ env.AION_OPENROUTER_FREE_VERIFIED="true";
+ assert.equal((await inspect()).ready,17);
+ sql.exec("UPDATE ai_provider_limits SET evidence_ref=' ' WHERE provider='groq'");
+ assert.equal((await inspect()).ready,16);
+ env.AION_PAUSED="true";
+ assert.equal((await inspect()).ready,0);
+ assert.equal((await scheduledCycle(env,Date.now())).status,"paused");
+});
+test("pool can operate independently of manager quorum",async()=>{
+ const {env,enable,DB}=await fixture();enable();
+ env.GROQ_API_KEY="secret-test";env.AION_GROQ_FREE_VERIFIED="true";
+ const rows=await inventory(DB);
+ assert.equal(readiness(env,rows).ready,1);
+ assert.deepEqual(rows.find(p=>p.ready).routes,["Pool"]);
+ assert.ok(rows.every(p=>p.ready||p.blocks.length));
+});
