@@ -5,6 +5,7 @@ export async function ensureAccounting(db){
   'ai_daily_usage(provider TEXT,day TEXT,ok INTEGER,failed INTEGER,tokens INTEGER,neurons REAL,measured INTEGER,PRIMARY KEY(provider,day))',
   'ai_observation_base(provider TEXT PRIMARY KEY,checked_at TEXT,local_used INTEGER)',
   'ai_quota_observations(provider TEXT PRIMARY KEY,checked_at TEXT NOT NULL,status TEXT NOT NULL,used INTEGER,daily_limit INTEGER,remaining INTEGER)',
+  'ai_provider_backoff(provider TEXT PRIMARY KEY,cooldown_until INTEGER NOT NULL,reason TEXT NOT NULL)',
   'ai_documentation(provider TEXT PRIMARY KEY,version TEXT,protocol TEXT,auth TEXT,quota_hint TEXT,updated_at TEXT)'
  ])await db.prepare("CREATE TABLE IF NOT EXISTS "+ddl).run();
  await db.prepare("CREATE INDEX IF NOT EXISTS ai_usage_day ON ai_daily_usage(day)").run();
@@ -13,7 +14,7 @@ export async function ensureAccounting(db){
 export async function account(env,name,execute){
  if(env.AION_D1_ROUTING!=="yes")return execute(()=>{});
  const db=env.AION_DB||env.DB,day=new Date().toISOString().slice(0,10);
- let ok=0,tokens=null,neurons=null;
+ let ok=0,tokens=null,neurons=null,backoff=0,reason="provider_error";
  const valid=n=>Number.isSafeInteger(n)&&n>=0;
  function measure(u){
   tokens=valid(u?.total_tokens)?u.total_tokens:valid(u?.prompt_tokens)&&valid(u?.completion_tokens)?u.prompt_tokens+u.completion_tokens:null;
@@ -23,16 +24,23 @@ export async function account(env,name,execute){
   const result=await execute(measure);
   ok=1;
   return result;
+ }catch(e){
+  const msg=String(e?.message||"");
+  if(/(?:HTTP |Provider unavailable: )429$/.test(msg)){backoff=15*60000;reason="rate_limit";}
+  else if(/(?:HTTP |Provider unavailable: )5[0-9]{2}$/.test(msg)||msg==="timeout"){backoff=5*60000;reason="temporary_error";}
+  throw e;
  }finally{
-  await db.batch([
+  const changes=[
    db.prepare(`INSERT INTO ai_daily_usage VALUES(?,?,?,?,?,?,?) ON CONFLICT(provider,day) DO UPDATE SET
     ok=ok+excluded.ok,failed=failed+excluded.failed,measured=measured+excluded.measured,
     tokens=CASE WHEN excluded.tokens IS NULL THEN tokens ELSE COALESCE(tokens,0)+excluded.tokens END,
     neurons=CASE WHEN excluded.neurons IS NULL THEN neurons ELSE COALESCE(neurons,0)+excluded.neurons END`)
     .bind(name,day,ok,1-ok,tokens,neurons,Number(tokens!==null)),
    db.prepare("UPDATE ai_infrastructure SET successful_calls=successful_calls+?,failed_calls=failed_calls+?,last_check_at=?,last_error=? WHERE provider=?")
-    .bind(ok,1-ok,new Date().toISOString(),ok?null:"provider_error",name)
-  ]);
+    .bind(ok,1-ok,new Date().toISOString(),ok?null:reason,name)
+  ];
+  if(backoff)changes.push(db.prepare("INSERT INTO ai_provider_backoff VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET cooldown_until=MAX(cooldown_until,excluded.cooldown_until),reason=excluded.reason").bind(name,Date.now()+backoff,reason));
+  await db.batch(changes);
  }
 }
 
@@ -44,9 +52,10 @@ export async function inventory(db,now=Date.now()){
   COALESCE(q.used,0) used,CASE WHEN q.minute=? THEN q.minute_used ELSE 0 END minute_used,
   o.status observation,o.checked_at,o.used observed_used,o.daily_limit observed_limit,o.remaining observed_remaining,b.local_used,
   COALESCE(a.ok,0) ok,COALESCE(a.failed,0) failed,a.tokens,a.neurons,COALESCE(a.measured,0) measured,
-  c.amount_micros,c.currency,k.adapter_path,k.quota_path,k.observer_path,k.next_step,d.protocol,d.version,d.auth,d.quota_hint
+  COALESCE(f.cooldown_until,0) cooldown_until,f.reason cooldown_reason,c.amount_micros,c.currency,k.adapter_path,k.quota_path,k.observer_path,k.next_step,d.protocol,d.version,d.auth,d.quota_hint
   FROM ai_infrastructure i LEFT JOIN ai_provider_limits l USING(provider)
   LEFT JOIN provider_quota q ON q.provider=i.provider AND q.day=?
+  LEFT JOIN ai_provider_backoff f ON f.provider=i.provider
   LEFT JOIN ai_daily_costs c ON c.provider=i.provider AND c.day=?
   LEFT JOIN ai_daily_usage a ON a.provider=i.provider AND a.day=?
   LEFT JOIN ai_quota_observations o ON o.provider=i.provider
@@ -62,7 +71,7 @@ export async function inventory(db,now=Date.now()){
   const cap=reviewed?Math.min(p.daily_limit,fresh?p.local_used+p.observed_remaining:Infinity):null;
   const remaining=cap===null?null:Math.max(0,cap-p.used);
   const blocked=p.provider==="openrouter"&&!fresh;
-  const eligible=!!(p.enabled===1&&p.zero_cost_verified===1&&reviewed&&!blocked&&remaining>0&&p.minute_used<p.minute_limit);
+  const eligible=!!(p.enabled===1&&p.zero_cost_verified===1&&reviewed&&!blocked&&p.cooldown_until<=now&&remaining>0&&p.minute_used<p.minute_limit);
   const score=eligible?(p.successful_calls+2)/(p.successful_calls+p.failed_calls+4)*remaining/p.daily_limit/(1+Math.max(0,p.priority)/10):0;
   return {...p,valid_limits:reviewed,cap,fresh,remaining:blocked?null:remaining,eligible,score};
  });

@@ -155,3 +155,167 @@ test("control room highlights blockers and keeps weekly totals across filters",a
  assert.equal(hosts.split('data-key="engine-').length-1,6);
  assert.match(hosts,/123/);
 });
+
+import {routeAgentReview} from "../src/agent-review-router.mjs";
+import {publicReason} from "../src/public-reasoner.mjs";
+import {buildBrief} from "../src/adviser.mjs";
+import {ensureInternalTasks,enqueueEvidenceAudit,drainInternalTasks,internalTaskSnapshot,verifyAudit,auditEvidence} from "../src/internal-tasks.mjs";
+import {persistCandidates} from "../src/opportunity-store.mjs";
+const reviewBrief=buildBrief("Crypto Work",{candidates:[{source:"githubissues",title:"Public bounty",evidenceExcerpt:"Reward is stated in the public listing",amountMention:true,explicitPermission:false}]});
+const reply=JSON.stringify({ref:"C1",quote:"Reward is stated in the public listing",step:"verify_permission"});
+test("all 17 direct adapters can serve the agents through the same quota gate; Horde remains an auxiliary route",async()=>{
+ const {env,enable,DB,sql}=await fixture();enable();
+ Object.assign(env,{AION_GLOBAL_QUOTA_REVIEWED:"yes",AION_HORDE_ENABLED:"true",
+  AI:{run:async()=>({response:reply,usage:{total_tokens:13}})},AION_EDGE_MODEL:"@cf/test",AION_EDGE_ZERO_SPEND:"confirmed"});
+ for(const {provider:n} of await inventory(DB)){
+  if(n==="cloudflare"||n==="ai_horde")continue;
+  const k="AION_"+n.toUpperCase();
+  env[k+"_KEY"]=n==="openrouter"?env.OPENROUTER_API_KEY:"mock-secret";env[k+"_HOST"]={fetch:async()=>Response.json({usage:{total_tokens:13},choices:[{message:{content:reply}}]})};
+  env[k+"_MODEL"]=n==="openrouter"?"openrouter/free":"mock";
+  env[k+"_ZERO_SPEND"]=env[k+"_COMPATIBILITY"]="confirmed";
+ }
+ sql.exec("UPDATE ai_infrastructure SET enabled=0");
+ const names=(await inventory(DB)).map(p=>p.provider);
+ let requested=0;
+ const fetcher=async(url,options)=>{
+  requested++;assert.ok(!options.body.includes("mock-secret"));return Response.json({usage:{total_tokens:13},choices:[{message:{content:reply}}]});
+ };
+ for(const name of names.filter(n=>n!=="ai_horde")){
+  sql.prepare("UPDATE ai_infrastructure SET enabled=1 WHERE provider=?").run(name);
+  const r=await routeAgentReview(env,"Crypto Work",reviewBrief,{fetcher});
+  assert.equal(r.provider,name);assert.equal(r.status,"advice");
+  sql.prepare("UPDATE ai_infrastructure SET enabled=0 WHERE provider=?").run(name);
+ }
+ sql.exec("UPDATE ai_infrastructure SET enabled=1 WHERE provider='ai_horde'");
+ const h=await publicReason(env,"Crypto Work",[],async(url,opts)=>opts.method==="POST"?Response.json({choices:[{message:{content:"Verify source"}}],usage:{total_tokens:13}}):Response.json({data:[{id:"mock"}]}));
+ assert.equal(h.status,"advice");
+ assert.ok(requested>0);
+ const snapshot=await inventory(DB);
+ assert.equal(snapshot.filter(p=>p.used===1&&p.ok===1&&p.tokens===13).length,18);
+});
+test("429 backs off, falls through and does not retry the same engine",async()=>{
+ const {env,enable,DB,sql}=await fixture();enable();
+ sql.exec("UPDATE ai_infrastructure SET enabled=0 WHERE provider NOT IN ('groq','gemini')");
+ sql.exec("UPDATE ai_infrastructure SET priority=1 WHERE provider='groq'");
+ Object.assign(env,{GROQ_API_KEY:"fake",GEMINI_API_KEY:"fake",AION_GROQ_FREE_VERIFIED:"true",AION_GEMINI_FREE_VERIFIED:"true"});
+ let groq=0,gemini=0;
+ const fetcher=async url=>{
+  if(url.includes("groq.com")){groq++;return new Response("",{status:429});}
+  gemini++;return Response.json({choices:[{message:{content:reply}}]});
+ };
+ const r=await routeAgentReview(env,"Crypto Work",reviewBrief,{fetcher});
+ assert.equal(r.provider,"gemini");assert.equal(r.attempts.length,2);
+ const second=await routeAgentReview(env,"Crypto Work",reviewBrief,{fetcher});
+ assert.equal(second.provider,"gemini");assert.equal(groq,1);assert.equal(gemini,2);
+ const rows=await inventory(DB);
+ assert.equal(rows.find(p=>p.provider==="groq").eligible,false);
+ assert.equal(await reserveProvider(env,"groq"),false);
+ assert.equal(await reserveProvider({...env,AION_PAUSED:"true"},"gemini"),false);
+});
+test("direct review does not use a provider without recorded permission and skips empty inputs",async()=>{
+ const {env,enable,DB}=await fixture();enable();
+ let requests=0;
+ const fetcher=async()=>{requests++;throw Error("unexpected");};
+ const r=await routeAgentReview(env,"Crypto Work",reviewBrief,{fetcher});
+ assert.equal(r.status,"local_fallback");
+ env.AION_OPENROUTER_FREE_VERIFIED="true";
+ assert.equal((await routeAgentReview(env,"Crypto Work",{items:[]},{fetcher})).status,"no_candidates");
+ assert.equal(requests,0);
+ assert.ok((await inventory(DB)).every(p=>p.used===0));
+});
+const evidence={candidates:[{source:"githubissues",id:"real-1",title:"Public test bounty",url:"https://github.com/example/repo/issues/1",amountMention:true,explicitPermission:false},
+ {source:"Silicon Wage",id:"task-2",title:"Registry identification",url:"https://siliconwage.com/v2/jobs/ABC.html",amountMention:false,explicitPermission:false}]};
+test("internal queue deduplicates candidate audits, validates results and reports actual completion",async()=>{
+ const {env,DB}=await fixture();await ensureInternalTasks(DB);
+ assert.equal(await enqueueEvidenceAudit(DB,"Crypto Work",evidence),true);
+ assert.equal(await enqueueEvidenceAudit(DB,"Crypto Work",{candidates:[...evidence.candidates].reverse()}),false);
+ assert.equal(await enqueueEvidenceAudit(DB,"Crypto Work",{candidates:[]}),false);
+ const r=await drainInternalTasks(env);
+ assert.equal(r.verified,1);
+ const result=await internalTaskSnapshot(DB);
+ assert.equal(result.states[0].status,"verified");
+ assert.equal(result.recent[0].report.count,2);
+ assert.equal(result.recent[0].report.credited,false);
+ assert.equal((await drainInternalTasks(env)).processed,0);
+});
+test("expired claims are recovered and unverified results never become completed",async()=>{
+ const {env,DB,sql}=await fixture();await ensureInternalTasks(DB);
+ let t=Date.now();const now=()=>t;
+ await enqueueEvidenceAudit(DB,"Test & Earn",evidence,t);
+ sql.exec("UPDATE internal_tasks SET status='running',attempts=1,available_at=0");
+ const bad=items=>{const output=auditEvidence(items);output.rows[0].next="pay";return output;};
+ assert.equal((await drainInternalTasks(env,{now,executor:bad})).failed,1);
+ assert.equal((await internalTaskSnapshot(DB)).states[0].status,"queued");
+ assert.equal((await drainInternalTasks(env,{now})).processed,0);
+ t+=180000;
+ assert.equal((await drainInternalTasks(env,{now})).verified,1);
+ assert.equal((await internalTaskSnapshot(DB)).recent[0].attempts,3);
+ const rows=[{source:"a",id:"b",title:"c",url:"https://example.test",amount:false,permission:false}];
+ assert.equal(verifyAudit(rows,{...auditEvidence(rows),credited:true}),false);
+ assert.equal(verifyAudit(rows,{...auditEvidence(rows),rows:[]}),false);
+});
+test("concurrent queue drains claim each audit only once and honor pause",async()=>{
+ const {env,DB}=await fixture();await ensureInternalTasks(DB);
+ const time=Date.now();let now=()=>time;
+ for(let i=0;i<15;i++)await enqueueEvidenceAudit(DB,"Agent "+i,evidence,time);
+ assert.equal((await drainInternalTasks({...env,AION_PAUSED:"true"},{now})).processed,0);
+ const runs=await Promise.all(Array.from({length:10},()=>drainInternalTasks(env,{now})));
+ assert.equal(runs.reduce((n,r)=>n+r.verified,0),15);
+ const result=await internalTaskSnapshot(DB);
+ assert.deepEqual(result.states.map(r=>[r.status,r.count,r.attempts]),[["verified",15,15]]);
+});
+test("batch inserts forty opportunities without duplicate telemetry or eligibility",async()=>{
+ const {DB,sql}=await fixture();
+ sql.exec(`CREATE TABLE opportunities(id TEXT PRIMARY KEY,agent TEXT,source_url TEXT,title TEXT,status TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+ CREATE TABLE task_telemetry(task_id TEXT PRIMARY KEY,platform TEXT,stage TEXT,discovered_at TEXT,last_update_at TEXT)`);
+ const sources=["Silicon Wage","AgentPay"].map(name=>({name,url:"https://example.test",data:Array.from({length:20},(_,i)=>({id:i,title:"Task "+i}))}));
+ assert.equal((await persistCandidates(DB,"Crypto Work",sources)).inserted,40);
+ assert.equal((await persistCandidates(DB,"Test & Earn",sources)).inserted,0);
+ assert.equal(sql.prepare("SELECT COUNT(*) n FROM task_telemetry WHERE stage='discovered'").get().n,40);
+ assert.equal(sql.prepare("SELECT COUNT(*) n FROM opportunities WHERE status='eligible'").get().n,0);
+});
+test("Worker scheduled cycle produces independently verified internal work from a retrieved candidate",async(t)=>{
+ const {env,sql}=await fixture();
+ sql.exec(readFileSync(new URL("../schema.sql",import.meta.url),"utf8"));
+ sql.exec(`CREATE TABLE task_telemetry(task_id TEXT PRIMARY KEY,platform TEXT,stage TEXT,discovered_at TEXT,last_update_at TEXT,currency TEXT,currency_decimals INTEGER,reward_minor INTEGER,cost_minor INTEGER);
+ CREATE TABLE aionc_ledger(id TEXT PRIMARY KEY,account TEXT,units INTEGER,reason TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)`);
+ const github={id:1234,title:"Public software testing bounty",body:"A documented reward of 5 USD. Automation allowed for factual checks.",html_url:"https://github.com/example/repo/issues/1",state:"open",labels:[]};
+ const requests=[];
+ t.mock.method(globalThis,"fetch",async(url,options={})=>{
+  requests.push(String(url));assert.notEqual(options.method,"POST");
+  if(String(url).includes("/search/issues"))return Response.json({items:[github]});
+  if(String(url).includes("openrouter.ai/api/v1/key"))return Response.json({data:{free_model_daily_requests:{used:1,limit:50,remaining:49}}});
+  return Response.json({items:[],data:[]});
+ });
+ const slot=Math.floor(Date.now()/300000);const when=(slot-(slot%5-4+5)%5)*300000;
+ await worker.scheduled({cron:"*/5 * * * *",scheduledTime:when},env);
+ assert.ok(requests.some(u=>u.includes("/search/issues")));
+ assert.equal(sql.prepare("SELECT COUNT(*) n FROM internal_tasks WHERE status='verified'").get().n,1);
+ assert.equal(sql.prepare("SELECT COUNT(*) n FROM payments").get().n,0);
+ const req=new Request("https://example.test/api/status?view=dashboard",{headers:{Authorization:"Bearer "+env.AION_VIEW_TOKEN}});
+ const res=await worker.fetch(req,env,{waitUntil(){}});
+ assert.equal(res.status,200);
+ const snapshot=await res.json();
+ assert.equal(snapshot.internalTasks.states[0].status,"verified");
+ assert.equal(snapshot.internalTasks.recent[0].report.rows[0].next,"check_scope");
+});
+import {recoverInterruptedRuns} from "../src/run-recovery.mjs";
+test("stale research records are closed without crediting revenue or interrupting fresh work",async()=>{
+ const {env,sql,DB}=await fixture();
+ sql.exec(readFileSync(new URL("../schema.sql",import.meta.url),"utf8"));
+ const time=Date.now(),add=sql.prepare("INSERT INTO agent_runs(id,agent,started_at,status,summary) VALUES(?,'Crypto Work',?,'running','original')");
+ add.run("cron-old",new Date(time-3600000).toISOString());
+ add.run("cron-new",new Date(time-60000).toISOString());
+ add.run("other",new Date(time-3600000).toISOString());
+ assert.equal(await recoverInterruptedRuns(DB,time),1);
+ const records=sql.prepare("SELECT id,status,finished_at,summary FROM agent_runs ORDER BY id").all();
+ assert.equal(records.find(r=>r.id==="cron-old").status,"interrupted");
+ assert.equal(records.find(r=>r.id==="cron-old").summary,"original");
+ assert.equal(records.filter(r=>r.status==="running").length,2);
+ const req=new Request("https://example.test/api/health");
+ let health=await (await worker.fetch(req,env,{waitUntil(){}})).json();
+ assert.equal(health.release,"task-routing-v3");assert.equal(health.taskQueue,"initialization_pending");
+ await ensureInternalTasks(DB);
+ health=await (await worker.fetch(req,env,{waitUntil(){}})).json();
+ assert.equal(health.taskQueue,"schema_ready");
+});

@@ -1,3 +1,5 @@
+import {enqueueEvidenceAudit} from "./internal-tasks.mjs";
+import {routeAgentReview} from "./agent-review-router.mjs";
 import {resolvePrimary} from "./primary-evidence.mjs";
 import {buildBrief,localReview,isolate,providerStatus} from "./adviser.mjs";
 import {planFleet,recordManager,finalizeManager} from "./fleet-manager.mjs";
@@ -54,10 +56,12 @@ export async function tick(env,time,options={}){
  const publicLeads=await savePublicLeads(env.DB,agent,results);
  const ai={status:"local",authorizedAction:false};
  const execution=reviewEvidence(results);
+ let auditQueued=false;
+ try{auditQueued=await enqueueEvidenceAudit(env.DB,agent,execution)}catch{}
  const feedback=runFeedback(results,execution,revenue,publicLeads);
  const money=await moneySnapshot(env.DB,agent,results);
  feedback.verifiedReceipts=(money.recordedPayments??[]).reduce((n,r)=>n+Number(r.receipts||0),0);
- const optional={scan,primary,execution,money,moneyPlan,manager:{reason:manager.reason,selected:agent},learning:{...learning,sourcePolicy,feedback,anomalies:anomalies(memory.history)}};
+ const optional={scan,primary,execution,auditQueued,money,moneyPlan,manager:{reason:manager.reason,selected:agent},learning:{...learning,sourcePolicy,feedback,anomalies:anomalies(memory.history)}};
  if(agent==="Crypto Work")optional.resources=await isolate(()=>monitorResources(env));
  if(agent==="Test & Earn"&&env.AION_NETWORK_DISCOVERY==="true")optional.agentNetwork=await isolate(()=>discoverAgent());
  if(agent==="Crypto Work"&&env.AION_NETWORK_DISCOVERY==="true")optional.mcp=await isolate(()=>probeMcp());
@@ -65,13 +69,13 @@ export async function tick(env,time,options={}){
  const brief=buildBrief(agent,execution);
  optional.providers=providerStatus(env,agent);
  optional.local=localReview(brief);
- optional.freeReason=await isolate(()=>poolReason(env,agent,results,slot,{brief}));
- if(optional.freeReason.status!=="advice"&&(optional.freeReason.attempts?.length??0)<2)
+ optional.freeReason=await isolate(()=>env.AION_D1_ROUTING==="yes"?routeAgentReview(env,agent,brief):poolReason(env,agent,results,slot,{brief}));
+ if(env.AION_D1_ROUTING!=="yes"&&optional.freeReason.status!=="advice"&&(optional.freeReason.attempts?.length??0)<2)
   optional.gpu=await isolate(()=>cloudCompute(env,agent,results,slot,brief));
  const chosen=[optional.freeReason,optional.gpu].find(x=>x?.status==="advice")??optional.local;
  const target=brief.items.findIndex(x=>x.ref===chosen.ref);
  Object.assign(ai,{provider:chosen.provider,status:chosen.status,advice:chosen.advice,candidateId:execution.candidates[target]?.id??null,source:execution.candidates[target]?.source??null,credited:false});
- if(agent==="Crypto Work"&&chosen===optional.local&&brief.items.length&&!(optional.freeReason.attempts?.length)&&optional.gpu?.status==="disabled")
+ if(agent==="Crypto Work"&&chosen===optional.local&&brief.items.length&&!(optional.freeReason.attempts?.length)&&(env.AION_D1_ROUTING==="yes"||optional.gpu?.status==="disabled"))
   optional.horde=await isolate(()=>publicReason(env,agent,results));
  const summary=JSON.stringify({targetedQuery,publicLeads,revenue,memory:{observations:memory.observations,profile:memory.profile},decision:{...decision,sources:ranked},next:nextStep(results),optional,sources:results.map(r=>({source:r.name,url:r.url,ok:!!r.data,error:r.error||r.status||null,...(r.retryAt?{retryAt:r.retryAt}:{}),...(r.skipped?{skipped:true}:{})})),ai});
  await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),results.some(r=>r.data)?"research_complete":"failed",summary,id).run();

@@ -57,13 +57,13 @@ function wave(){
 let page='home',token='',d,w,c,last=0,live=false,epoch=0,busy=false,range=6,filter='',q='',voice=false,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,report='',key='',walletAt=0,fail=0
 const nav=k=>'<a href="#'+k+'" class="'+(page===k?'current':'')+'">'+icon(k)+pages[k]+'</a>'
 const link=(k,s)=>'<a class="action" href="#'+k+'">'+s+icon('next')+'</a>'
-const labels={research_complete:'Ricerca conclusa',running:'In corso',failed:'Errore',paused:'In pausa',discovered:'Individuata',eligible:'Idonea',submitted:'Consegnata',paid:'Pagata',completed:'Completata',pending:'In attesa',unavailable:'Non disponibile',advice:'Analisi pronta',approved:'Approvata',rejected:'Rifiutata',in_progress:'In lavorazione',accepted:'Accettata',local_fallback:'Regole locali',no_new_exact_match:'Nessuna nuova corrispondenza'}
+const labels={research_complete:'Ricerca conclusa',running:'In corso',failed:'Errore',interrupted:'Interrotto',paused:'In pausa',discovered:'Individuata',eligible:'Idonea',submitted:'Consegnata',paid:'Pagata',completed:'Completata',pending:'In attesa',unavailable:'Non disponibile',advice:'Analisi pronta',approved:'Approvata',rejected:'Rifiutata',in_progress:'In lavorazione',accepted:'Accettata',local_fallback:'Regole locali',no_new_exact_match:'Nessuna nuova corrispondenza'}
 const title=k=>Object.hasOwn(labels,k)?labels[k]:k
 const badge=k=>'<span class="badge '+(['research_complete','paid','completed','advice','eligible','running','approved','accepted'].includes(k)?'ok':['failed','unavailable','rejected'].includes(k)?'bad':'')+'">'+E(title(k))+'</span>'
 const date=x=>new Date(typeof x==='string'&&/^\d{4}-\d\d-\d\d /.test(x)?x.replace(' ','T')+'Z':x)
 function fmt(x,full=false){return x&&isFinite(+date(x))?date(x).toLocaleString('it-IT',{timeZone:'Europe/Rome',...(full?{day:'2-digit',month:'2-digit'}:{}),hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—'}
 const secs=n=>n==null||!isFinite(n)?'—':n<60?Math.round(n*10)/10+' s':Math.floor(n/60)+' min '+Math.floor(n%60)+' s'
-const duration=r=>r.finished_at?secs((date(r.finished_at)-date(r.started_at))/1000):'—'
+const duration=r=>r.finished_at&&r.status!=='interrupted'?secs((date(r.finished_at)-date(r.started_at))/1000):'—'
 function amount(v,n,unit=''){
  if(v==null)return '—'
  if(n==null||!Number.isInteger(+n)||n<0||n>30||!/^[-]?\d+$/.test(v))return E(v)+' unità minime '+E(unit)
@@ -113,6 +113,19 @@ function workMemoryPanel(){
  const rows=memory.states||[],labels={checking:'In verifica',no_match:'Nessuna corrispondenza',error:'Errore temporaneo',prepared:'Bozza preparata',submission_attempted:'Invio tentato'};
  return panel('Memoria dei micro-lavori',table('Esito|Casi|Tentativi|Da riprovare',rows.map(x=>[E(labels[x.status]||x.status),E(x.count),E(x.attempts),E(x.due)]),'Nessun tentativo ancora registrato')+'<p class="space">Una bozza o un invio tentato non sono un incasso. I casi nuovi hanno precedenza sui tentativi già esaminati.</p>');
 }
+function internalWorkPanel(){
+ const inv=d.internalTasks
+ if(!inv?.available)return panel('Compiti interni','<p>In attesa dell’inizializzazione della coda D1.</p>')
+ const statuses={queued:'In coda',running:'In esecuzione',verified:'Verificato',failed:'Errore'}
+ const counts=Object.fromEntries((inv.states||[]).map(r=>[r.status,Number(r.count)]))
+ const needs={verify_reward:'Verifica compenso',verify_permission:'Verifica permessi',check_scope:'Verifica requisiti'}
+ return panel('Compiti interni · esecuzione verificata',
+ '<div class="usage">'+Object.entries(statuses).map(([id,label])=>'<div><small>'+label+'</small><b>'+E(counts[id]||0)+'</b></div>').join('')+'</div>'+
+ '<p>Analisi delle opportunità effettivamente raccolte. Nessuna consegna esterna o maturazione di compensi.</p>'+
+ (inv.recent||[]).map(r=>'<details data-key="internal-'+E(r.id)+'"><summary>'+E(r.agent)+' · '+E(statuses[r.status]||r.status)+' · '+fmt(r.created_at,true)+'</summary>'+
+ '<p>Tentativi '+E(r.attempts)+' · Durata '+(r.elapsed_ms==null?'—':E(r.elapsed_ms)+' ms')+'</p>'+
+ table('Opportunità|Verifica successiva',(r.report?.rows||[]).map(x=>[E(x.title)+' · '+external(x.url),E(needs[x.next]||x.next)]),'Nessun risultato verificato')+'</details>').join(''))
+}
 function usageSummary(){
  const inv=d.infrastructure
  if(!inv)return panel('Consumi IA',empty('Registro infrastrutture non disponibile.'),link('pulse','Monitor IA'))
@@ -154,7 +167,7 @@ function infrastructurePanel(){
    const status=p.ready?p.ok?'Pronto · risposte oggi':'Pronto · da testare':p.blocks?.[0]||'Da verificare'
    const quota=p.remaining!=null&&p.daily_limit>0?'<progress aria-label="Quota residua" max="'+Number(p.daily_limit)+'" value="'+Number(p.remaining)+'"></progress>':''
    return '<details data-key="engine-'+name+'"><summary>'+name+'<span class="state '+(p.ready?'ready':'')+'">'+E(status)+'</span></summary>'+
-    quota+'<p>Canali configurati · '+E(p.routes?.join(' / ')||'—')+'<br>Oggi · '+E(p.ok)+' riuscite, '+E(p.failed)+' fallite · Ultimo esito '+fmt(p.last_check_at,true)+'</p>'+
+    quota+(p.cooldown_until>Date.now()?'<p class="blockers">Pausa temporanea fino alle '+fmt(p.cooldown_until,true)+'</p>':'')+'<p>Canali configurati · '+E(p.routes?.join(' / ')||'—')+'<br>Oggi · '+E(p.ok)+' riuscite, '+E(p.failed)+' fallite · Ultimo esito '+fmt(p.last_check_at,true)+'</p>'+
     (p.blocks?.length?'<p class="blockers">'+E(p.blocks.join(' · '))+'</p>':'')+
     (p.managerIssues?.length&&p.managerIssues.some(x=>!p.blocks.includes(x))?'<p>Manager · '+E(p.managerIssues.join(' · '))+'</p>':'')+
     '<p>'+E(p.enabled?'Abilitato':'Disabilitato')+' · '+E(p.zero_cost_verified?'Gratuità confermata':'Gratuità da verificare')+'</p>'+
@@ -169,10 +182,10 @@ function infrastructurePanel(){
  group('cloud','Cloud')+group('local','Motori locali')+group('distributed','Rete distribuita')+panel('Tutti i motori · ultimi 7 giorni UTC',table('Giorno|OK|KO|Esiti con token|Token misurati',(inv.week||[]).map(r=>[E(r.day),E(r.ok),E(r.failed),E(r.measured),E(r.tokens??'—')]),'Nessun esito registrato nel periodo'))
 }
 function home(){
- let r=monitored()[0],stale=!r||date(d.asOf)-date(r.started_at)>720000,ok=d.history.filter(r=>r.status==='research_complete').length,errors=d.history.filter(r=>r.status==='failed').length
+ let r=monitored()[0],stale=!r||date(d.asOf)-date(r.started_at)>720000,ok=d.history.filter(r=>r.status==='research_complete').length,errors=d.history.filter(r=>['failed','interrupted'].includes(r.status)).length
  let heading=stale?'Verifica pianificazione':r.status==='running'?r.agent+' in esecuzione':r.status==='failed'?'Ultima ricerca fallita':r.status==='paused'?'Ciclo in pausa':'Ricerche in rotazione'
  let hero='<section class="hero">'+wave()+'<div class="cap">AION &nbsp; / &nbsp; Monitoraggio agenti</div><h2>'+heading+'</h2><p>'+(r?'Ultimo avvio alle '+fmt(r.started_at)+' · '+E(r.agent)+'<br>':'')+'Un agente ogni 5 minuti · Giro completo in 25 minuti</p><div class="row">'+link('agents','Esplora agenti')+'<button data-do="speak">'+icon('voice')+'Ascolta report</button></div></section>'
- return hero+controlRoom()+grid(metric('log','Ricerche · 24 h',ok,errors+' errori · '+d.history.length+' avvii',0)+metric('target','Opportunità',found(),sum(d.opportunities.filter(x=>x.status==='eligible'))+' idonee ora',1)+metric('task','Attività tracciate',sum(d.totals),sum(d.totals.filter(x=>x.stage==='submitted'))+' consegnate ora',2)+metric('wallet','Pagamenti verificati',sum(d.proof),'Apri il riepilogo incassi',3))+'<div class="split">'+graph()+activity()+'</div>'+workMemoryPanel()+agentTable()
+ return hero+controlRoom()+grid(metric('log','Ricerche · 24 h',ok,errors+' errori · '+d.history.length+' avvii',0)+metric('target','Opportunità',found(),sum(d.opportunities.filter(x=>x.status==='eligible'))+' idonee ora',1)+metric('task','Attività tracciate',sum(d.totals),sum(d.totals.filter(x=>x.stage==='submitted'))+' consegnate ora',2)+metric('wallet','Pagamenti verificati',sum(d.proof),'Apri il riepilogo incassi',3))+'<div class="split">'+graph()+activity()+'</div>'+internalWorkPanel()+workMemoryPanel()+agentTable()
 }
 
 function detail(r){
@@ -211,7 +224,7 @@ function list(){
  const arr=items(),states=[...new Set(arr.map(x=>x.status||x.stage))]
  if(!states.includes(filter))filter=''
  const stats=page==='log'?'':panel('Distribuzione per stato',(page==='target'?d.opportunities:d.totals).map(x=>'<div class="line">'+badge(x.status||x.stage)+'<div>'+E(x.currency||'')+'</div><b>'+E(x.count)+'</b></div>').join('')||empty('Nessun dato ancora'))
- return stats+panel(({log:'Ultime 25 esecuzioni',target:'Ultime 200 opportunità',task:'Ultime 50 attività'})[page],'<div class="row"><input id="q" placeholder="Cerca per agente o testo" aria-label="Cerca" value="'+E(q)+'"><select id="filter" aria-label="Stato"><option value="">Tutti gli stati</option>'+states.map(k=>'<option value="'+E(k)+'" '+(filter===k?'selected':'')+'>'+E(title(k))+'</option>').join('')+'</select></div><div class="space" id="results">'+results()+'</div>','<button data-do="csv">'+icon('down')+'CSV</button>')
+ return (page==='task'?internalWorkPanel():'')+stats+panel(({log:'Ultime 25 esecuzioni',target:'Ultime 200 opportunità',task:'Ultime 50 attività'})[page],'<div class="row"><input id="q" placeholder="Cerca per agente o testo" aria-label="Cerca" value="'+E(q)+'"><select id="filter" aria-label="Stato"><option value="">Tutti gli stati</option>'+states.map(k=>'<option value="'+E(k)+'" '+(filter===k?'selected':'')+'>'+E(title(k))+'</option>').join('')+'</select></div><div class="space" id="results">'+results()+'</div>','<button data-do="csv">'+icon('down')+'CSV</button>')
 }
 function wallet(){
  let balances=w?.balances?.filter(x=>x.unit!=='AIONC'&&x.network!=='Base Sepolia')
@@ -240,7 +253,7 @@ function managerPage(){
  const ai=panel('Risorse e modelli IA',openrouter?'<p>Catalogo OpenRouter · '+E(openrouter.status)+' · '+E(openrouter.models?.length??0)+' modelli gratuiti rilevati. La disponibilità del catalogo non garantisce risposte.</p>':'<p>Catalogo non disponibile.</p>')+
  panel('Strumenti MCP scoperti',mcp?'<p>Ultimo inventario '+fmt(inventory.checkedAt,true)+' · '+E(mcp.status)+' · Ricerca '+E(mcp.term)+'</p>'+table('Strumento|Descrizione|Accesso remoto',(mcp.servers??[]).map(x=>[E(x.name),E(x.description),x.remote?'Presente, da verificare':'Non indicato']),'Nessuno strumento trovato. Nessuna esecuzione remota autorizzata.'):'<p>In attesa della scansione del registro pubblico.</p>', '<a class="action" href="https://registry.modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">Registro ufficiale</a>')
  const lab=panel('Laboratorio quantistico',quantum?'<p>Simulazione classica locale · '+E(quantum.status)+' · Nessun hardware quantistico utilizzato.</p>'+table('Stato del circuito|Probabilità',quantum.labels.map((x,i)=>[E(x),Math.round(quantum.probabilities[i]*100)+'%']))+'<details><summary>Circuito OpenQASM</summary><pre>'+E(quantum.qasm)+'</pre></details>':'<p>In attesa del test del circuito locale.</p>')
- return controlRoom()+intro+usageSummary()+queue+ai+lab+panel('Tecnologie esterne e condizioni',table('Risorsa|Stato',resources.filter(x=>!['MCP Registry','Quantum lab'].includes(x.name)).map(x=>[x.source?external(x.source,x.name):E(x.name),E(x.status)]),'Nessun inventario ancora'))
+ return controlRoom()+intro+internalWorkPanel()+usageSummary()+queue+ai+lab+panel('Tecnologie esterne e condizioni',table('Risorsa|Stato',resources.filter(x=>!['MCP Registry','Quantum lab'].includes(x.name)).map(x=>[x.source?external(x.source,x.name):E(x.name),E(x.status)]),'Nessun inventario ancora'))
 }
 function radarPanel(){
  const rows=d.radar??[], latest=rows[0], found=new Map();
