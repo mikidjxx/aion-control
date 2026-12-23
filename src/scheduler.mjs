@@ -10,7 +10,7 @@ import {research} from "./knowledge.mjs";
 const jobs=[
 ["Crypto Work","crypto paid open source bounty",["githubissues","hackernews","github"]],
 ["Node & Network","blockchain node rewards program",["githubissues","github","bitcoin"]],
-["Dust & Rewards","wallet recovery official documentation",["github","wikipedia","gdelt"]],
+["Dust & Rewards","wallet recovery official documentation",["githubissues","hackernews","gdelt"]],
 ["Test & Earn","paid software testing bounty",["githubissues","hackernews","pypi"]],
 ["Survey Agent","paid research participation platform",["githubissues","hackernews","crossref"]]];
 export async function tick(env,time){
