@@ -15,7 +15,17 @@
 .state.ready{background:#d9f7ee;color:#12654d}
 tbody tr:hover{background:#f5f8ff}
 td{font-variant-numeric:tabular-nums}
-.engines progress{width:100%;height:6px;accent-color:#147d72;margin-top:12px}.engines .blockers{border-left:3px solid #de9e36;padding-left:10px;color:#77470b}.engines summary{flex-wrap:wrap;gap:6px}.engines p{overflow-wrap:anywhere}</style>
+.engines progress{width:100%;height:6px;accent-color:#147d72;margin-top:12px}.engines .blockers{border-left:3px solid #de9e36;padding-left:10px;color:#77470b}.engines summary{flex-wrap:wrap;gap:6px}.engines p{overflow-wrap:anywhere}
+.controlstrip{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.controlstrip button{padding:7px 12px;border-radius:20px;font-size:13px;font-weight:600}
+.controlstrip button[aria-pressed=true]{color:white;background:#254bca;border-color:#254bca}
+.controlnote{border-left:3px solid #e6a439;background:#fff8ea;color:#67420c;padding:12px 15px;border-radius:6px;margin:12px 0}
+.controlnote.good{border-color:#168874;background:#e9f8f3;color:#10584a}
+.engines summary{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.engines summary:after{content:"＋";color:#3459c7}
+.engines details[open] summary:after{content:"−"}
+.engines .state{margin-left:auto}
+</style>
 <aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><div id="out"></div><small class="foot">AION Control · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
 <script>
 const $=id=>document.getElementById(id), E=x=>String(x??'—').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
@@ -111,10 +121,31 @@ function usageSummary(){
  '<div class="usage">'+[['Infrastrutture',rows.length],['Pronte',inv.ready??'—'],['Con successi oggi',inv.successfulToday??'—'],['Prenotazioni',total('used')],['Riuscite',total('ok')],['Fallite',total('failed')],['Token rilevati',total('measured')?total('tokens').toLocaleString('it-IT'):'—']].map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')+'</div>'+
  '<p>'+total('measured')+' esiti con token su '+(total('ok')+total('failed'))+'. Le prenotazioni possono includere richieste senza esito. Costi documentati per '+rows.filter(p=>p.amount_micros!=null).length+' infrastrutture su '+rows.length+'. Nessun accredito automatico.</p>',link('pulse','Monitor IA'))
 }
+let engineFilter='all'
+const engineViews=[
+ ['all','Tutte',()=>true],['ready','Pronte',p=>p.ready],['blocked','Bloccate',p=>!p.ready],
+ ['errors','Con errori',p=>p.failed>0],['ok','Con risposte',p=>p.ok>0],
+ ['hosts','Host mancanti',p=>!p.ready&&p.observation==='host_missing'],
+ ['keys','Chiavi mancanti',p=>!p.ready&&['key_missing','credentials_missing'].includes(p.observation)]
+]
+function controlRoom(){
+ const inv=d.infrastructure
+ if(!inv)return usageSummary()
+ const rows=inv.providers, failed=rows.filter(p=>p.failed>0), pending=rows.reduce((n,p)=>n+Math.max(0,p.used-p.ok-p.failed),0)
+ const issues=[...(inv.managerIssues||[])]
+ if(!inv.routingActive)issues.unshift('Controllare pausa e routing D1')
+ const note=inv.ready?inv.ready+' motori pronti su '+rows.length:'Nessun motore pronto su '+rows.length
+ return panel('Centro di controllo','<div class="controlnote '+(inv.ready&&!failed.length?'good':'')+'"><b>'+E(note)+'</b> · '+E(inv.successfulToday??0)+' con risposte oggi</div>'+
+ '<p>Manager IA · '+E(issues.join(' · ')||'Requisiti soddisfatti')+'</p>'+
+ '<p>'+failed.length+' motori con errori oggi · '+pending+' prenotazioni senza esito registrato</p>'+
+ '<div class="row">'+link('pulse','Verifica motori')+link('wallet','Consumi')+'</div>')
+}
 function infrastructurePanel(){
  const inv=d.infrastructure
  if(!inv)return usageSummary()
- const rows=inv.providers
+ const view=engineViews.find(v=>v[0]===engineFilter)||engineViews[0]
+ const rows=inv.providers.filter(view[2])
+ const controls='<div class="controlstrip">'+engineViews.map(([id,label,match])=>'<button data-engine="'+id+'" aria-pressed="'+(view[0]===id)+'">'+label+' · '+inv.providers.filter(match).length+'</button>').join('')+'</div>'
  const group=(kind,title)=>{
   const list=rows.filter(p=>p.infrastructure_type===kind)
   if(!list.length)return ''
@@ -133,15 +164,15 @@ function infrastructurePanel(){
     '<p>'+E(p.adapter_path)+'<br>'+E(p.quota_path)+'<br>'+E(p.observer_path)+'</p></details>'
   }).join('')+'</div>')
  }
- return usageSummary()+panel('Consumi per infrastruttura', '<p>Aggiornato alle '+fmt(inv.asOf,true)+' · '+inv.eligible+' idonee in D1. Un motore pronto ha un canale configurato e quota disponibile. Gli esiti di oggi indicano le chiamate effettive. Il trattino indica una misura assente.</p>'+
+ return usageSummary()+panel('Consumi per infrastruttura',controls+ '<p>Aggiornato alle '+fmt(inv.asOf,true)+' · '+inv.eligible+' idonee in D1. Un motore pronto ha un canale configurato e quota disponibile. Gli esiti di oggi indicano le chiamate effettive. Il trattino indica una misura assente.</p>'+
  table('Fornitore|Prenotate|OK|KO|Token|Neuroni|Costo documentato|Residuo D1 / limite',rows.map(p=>[E(p.provider),p.used,p.ok,p.failed,E(p.tokens??'—'),E(p.neurons??'—'),p.amount_micros==null?'—':E((p.amount_micros/1e6).toLocaleString('it-IT',{maximumFractionDigits:6})+' '+p.currency),E(p.remaining??'—')+' / '+E(p.reviewed?p.daily_limit:'—')])))+
- group('cloud','Cloud')+group('local','Motori locali')+group('distributed','Rete distribuita')
+ group('cloud','Cloud')+group('local','Motori locali')+group('distributed','Rete distribuita')+panel('Tutti i motori · ultimi 7 giorni UTC',table('Giorno|OK|KO|Esiti con token|Token misurati',(inv.week||[]).map(r=>[E(r.day),E(r.ok),E(r.failed),E(r.measured),E(r.tokens??'—')]),'Nessun esito registrato nel periodo'))
 }
 function home(){
  let r=monitored()[0],stale=!r||date(d.asOf)-date(r.started_at)>720000,ok=d.history.filter(r=>r.status==='research_complete').length,errors=d.history.filter(r=>r.status==='failed').length
  let heading=stale?'Verifica pianificazione':r.status==='running'?r.agent+' in esecuzione':r.status==='failed'?'Ultima ricerca fallita':r.status==='paused'?'Ciclo in pausa':'Ricerche in rotazione'
  let hero='<section class="hero">'+wave()+'<div class="cap">AION &nbsp; / &nbsp; Monitoraggio agenti</div><h2>'+heading+'</h2><p>'+(r?'Ultimo avvio alle '+fmt(r.started_at)+' · '+E(r.agent)+'<br>':'')+'Un agente ogni 5 minuti · Giro completo in 25 minuti</p><div class="row">'+link('agents','Esplora agenti')+'<button data-do="speak">'+icon('voice')+'Ascolta report</button></div></section>'
- return hero+grid(metric('log','Ricerche · 24 h',ok,errors+' errori · '+d.history.length+' avvii',0)+metric('target','Opportunità',found(),sum(d.opportunities.filter(x=>x.status==='eligible'))+' idonee ora',1)+metric('task','Attività tracciate',sum(d.totals),sum(d.totals.filter(x=>x.stage==='submitted'))+' consegnate ora',2)+metric('wallet','Pagamenti verificati',sum(d.proof),'Apri il riepilogo incassi',3))+'<div class="split">'+graph()+activity()+'</div>'+workMemoryPanel()+infrastructurePanel()+agentTable()
+ return hero+controlRoom()+grid(metric('log','Ricerche · 24 h',ok,errors+' errori · '+d.history.length+' avvii',0)+metric('target','Opportunità',found(),sum(d.opportunities.filter(x=>x.status==='eligible'))+' idonee ora',1)+metric('task','Attività tracciate',sum(d.totals),sum(d.totals.filter(x=>x.stage==='submitted'))+' consegnate ora',2)+metric('wallet','Pagamenti verificati',sum(d.proof),'Apri il riepilogo incassi',3))+'<div class="split">'+graph()+activity()+'</div>'+workMemoryPanel()+agentTable()
 }
 
 function detail(r){
@@ -209,7 +240,7 @@ function managerPage(){
  const ai=panel('Risorse e modelli IA',openrouter?'<p>Catalogo OpenRouter · '+E(openrouter.status)+' · '+E(openrouter.models?.length??0)+' modelli gratuiti rilevati. La disponibilità del catalogo non garantisce risposte.</p>':'<p>Catalogo non disponibile.</p>')+
  panel('Strumenti MCP scoperti',mcp?'<p>Ultimo inventario '+fmt(inventory.checkedAt,true)+' · '+E(mcp.status)+' · Ricerca '+E(mcp.term)+'</p>'+table('Strumento|Descrizione|Accesso remoto',(mcp.servers??[]).map(x=>[E(x.name),E(x.description),x.remote?'Presente, da verificare':'Non indicato']),'Nessuno strumento trovato. Nessuna esecuzione remota autorizzata.'):'<p>In attesa della scansione del registro pubblico.</p>', '<a class="action" href="https://registry.modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">Registro ufficiale</a>')
  const lab=panel('Laboratorio quantistico',quantum?'<p>Simulazione classica locale · '+E(quantum.status)+' · Nessun hardware quantistico utilizzato.</p>'+table('Stato del circuito|Probabilità',quantum.labels.map((x,i)=>[E(x),Math.round(quantum.probabilities[i]*100)+'%']))+'<details><summary>Circuito OpenQASM</summary><pre>'+E(quantum.qasm)+'</pre></details>':'<p>In attesa del test del circuito locale.</p>')
- return intro+usageSummary()+queue+ai+lab+panel('Tecnologie esterne e condizioni',table('Risorsa|Stato',resources.filter(x=>!['MCP Registry','Quantum lab'].includes(x.name)).map(x=>[x.source?external(x.source,x.name):E(x.name),E(x.status)]),'Nessun inventario ancora'))
+ return controlRoom()+intro+usageSummary()+queue+ai+lab+panel('Tecnologie esterne e condizioni',table('Risorsa|Stato',resources.filter(x=>!['MCP Registry','Quantum lab'].includes(x.name)).map(x=>[x.source?external(x.source,x.name):E(x.name),E(x.status)]),'Nessun inventario ancora'))
 }
 function radarPanel(){
  const rows=d.radar??[], latest=rows[0], found=new Map();
@@ -264,7 +295,7 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){epoch++;token='';d=w=c=undefined;live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){engineFilter="all";epoch++;token='';d=w=c=undefined;live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 async function extra(force=false){
  if(!d||!['wallet','coin','voice'].includes(page)||(!force&&Date.now()-walletAt<90000))return
  walletAt=Date.now();const stamp=walletAt,id=epoch
@@ -306,6 +337,8 @@ document.addEventListener('click',e=>{
  if(op==='menu')return $('side').classList.toggle('open')
  $('side').classList.remove('open')
  if(!d)return
+ const engine=e.target.closest('[data-engine]')
+ if(engine){engineFilter=engine.dataset.engine;render();document.querySelector('[data-engine][aria-pressed=true]')?.focus({preventScroll:true});return}
  if(op==='logout')logout()
  if(op==='reload')refresh(true)
  if(op==='speak')speak(summary())
