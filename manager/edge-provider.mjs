@@ -1,3 +1,14 @@
+// Reasoning models must leave room for the visible answer inside max_tokens.
+export function edgeOptions(model){
+ if(model.startsWith("@cf/google/gemma-4"))return {chat_template_kwargs:{enable_thinking:false}};
+ if(model.startsWith("@cf/openai/gpt-oss"))return {reasoning_effort:"low"};
+ return {};
+}
+// Workers AI returns {response} for older models and chat completions for current ones.
+export function edgeText(r){
+ const raw=r?.response??r?.choices?.[0]?.message?.content??r?.output_text;
+ return Array.isArray(raw)?raw.map(x=>typeof x==="string"?x:x?.text??"").join(""):raw;
+}
 // Disabled unless operator confirms a hard zero-spend account limit.
 export function edgeProvider({ai,model,hardZeroSpend=false,maxRequests=0}){
  if(typeof model!=="string"||!model.startsWith("@cf/")||!Number.isSafeInteger(maxRequests)||maxRequests<0)throw Error("Invalid configuration");
@@ -6,7 +17,9 @@ export function edgeProvider({ai,model,hardZeroSpend=false,maxRequests=0}){
  return {id:"cloudflare:"+model,enabled,zeroCostVerified:enabled,capabilities:["analysis","planning","review"],async complete({measure,role,input,maxTokens,signal}){
  if(!enabled||remaining<=0||signal?.aborted)throw Error("Unavailable");
  remaining--;
- const r=await ai.run(model,{messages:[{role:"system",content:"Advisory text only. Role: "+role},{role:"user",content:input}],max_tokens:Math.min(maxTokens||1000,1800),stream:false});
- measure?.(r?.usage);if(typeof r?.response!=="string")throw Error("Unsupported response");return r.response;
+ const r=await ai.run(model,{messages:[{role:"system",content:"Advisory text only. Role: "+role},{role:"user",content:input}],max_tokens:Math.min(maxTokens||1000,1800),stream:false,...edgeOptions(model)});
+ measure?.(r?.usage);const output=edgeText(r);
+ if(output==null||output==="")throw Error("empty_response");
+ if(typeof output!=="string")throw Error("Unsupported response");return output;
  }};
 }

@@ -30,7 +30,8 @@
   "vars": {
     "AION_D1_ROUTING": "yes",
     "AION_AI_ENABLED": "false",
-    "AION_AI_MODEL": "@cf/meta/llama-3.1-8b-instruct",
+    "AION_AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "AION_EDGE_MODEL": "@cf/google/gemma-4-26b-a4b-it",
     "AION_GROQ_ENABLED": "false",
     "AION_QUANTUM_ENABLED": "false",
     "AION_HORDE_ENABLED": "false",
