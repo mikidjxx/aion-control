@@ -1,3 +1,5 @@
+import {ranked} from "./accounting.mjs";
+import {localProviders} from "./local-provider.mjs";
 import {scheduledSlot} from "./scheduler-policy.mjs";
 import {wrapProvider} from "./provider-quota.mjs";
 import {createProductionBridge} from "./production-bridge.mjs";
@@ -6,7 +8,7 @@ import {edgeProvider} from "./edge-provider.mjs";
 import {alternativeProvider} from "./alternative-providers.mjs";
 export function configuredProviders(env){
  env={...env,AION_OPENROUTER_KEY:env.AION_OPENROUTER_KEY||env.OPENROUTER_API_KEY};
- const providers=[];
+ const providers=env.AION_D1_ROUTING==="yes"?localProviders(env):[];
  if(env.AI&&env.AION_EDGE_ZERO_SPEND==="confirmed"&&typeof env.AION_EDGE_MODEL==="string"){
  providers.push(edgeProvider({ai:env.AI,model:env.AION_EDGE_MODEL,hardZeroSpend:true,maxRequests:8}));
  }
@@ -31,12 +33,7 @@ export async function scheduledCycle(env,scheduledTime){
  if(env.AION_SCHEDULER_ENABLED!=="yes")return {status:"disabled"};
  let providers=configuredProviders(env);
  if(env.AION_D1_ROUTING==="yes"){
-  const day=new Date().toISOString().slice(0,10),minute=Math.floor(Date.now()/60000);
-  const {results}=await (env.AION_DB||env.DB).prepare("SELECT i.provider,i.priority,i.successful_calls,i.failed_calls,l.daily_limit,l.minute_limit,COALESCE(q.used,0) AS used,CASE WHEN q.minute=? THEN q.minute_used ELSE 0 END AS minute_used FROM ai_infrastructure i JOIN ai_provider_limits l ON l.provider=i.provider LEFT JOIN provider_quota q ON q.provider=i.provider AND q.day=? WHERE i.enabled=1 AND i.zero_cost_verified=1 AND l.reviewed=1").bind(minute,day).all();
-  const eligible=(results||[]).filter(r=>r.used<r.daily_limit&&r.minute_used<r.minute_limit);
-  const score=r=>((r.successful_calls+2)/(r.successful_calls+r.failed_calls+4))*(1-r.used/r.daily_limit)/(1+Math.max(0,r.priority)/10);
-  eligible.sort((a,b)=>score(b)-score(a)||a.provider.localeCompare(b.provider));
-  const order=new Map(eligible.map((r,i)=>[r.provider,i]));
+  const order=new Map((await ranked(env.AION_DB||env.DB)).map((name,i)=>[name,i]));
   const name=p=>{const n=p.id.split(":")[0];return n==="edge"?"cloudflare":n;};
   providers=providers.filter(p=>order.has(name(p))).sort((a,b)=>order.get(name(a))-order.get(name(b)));
  }

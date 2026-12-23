@@ -4,12 +4,12 @@ export function alternativeProvider({vendor,model,key,hardZeroSpend=false,compat
  if(!Object.hasOwn(endpoints,vendor)||typeof model!=="string"||!model.trim()||!Number.isSafeInteger(maxRequests)||maxRequests<0)throw Error("Invalid configuration");
  let remaining=maxRequests;
  const enabled=Boolean(key)&&hardZeroSpend===true&&compatibilityVerified===true&&publicDataOnly===true&&remaining>0;
- return {id:vendor+":"+model,enabled,zeroCostVerified:enabled,capabilities:["analysis","planning","review"],async complete({role,input,signal,maxTokens}){
+ return {id:vendor+":"+model,enabled,zeroCostVerified:enabled,capabilities:["analysis","planning","review"],async complete({measure,role,input,signal,maxTokens}){
  if(!enabled||remaining<=0||signal?.aborted)throw Error("Provider unavailable");
  remaining--;
  const r=await fetchImpl(endpoints[vendor],{method:"POST",redirect:"error",signal,headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model,messages:[{role:"system",content:"Advisory text only. Role: "+role},{role:"user",content:input}],max_tokens:Math.min(maxTokens||1000,1800),stream:false})});
  if(!r.ok)throw Error("Provider unavailable: "+r.status);
- const data=await r.json();const output=data.choices?.[0]?.message?.content;
+ const data=await r.json();measure?.(data.usage);const output=data.choices?.[0]?.message?.content;
  if(typeof output!=="string"||!output.trim())throw Error("Invalid response");return output;
  }};
 }
