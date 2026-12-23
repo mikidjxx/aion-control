@@ -1,22 +1,29 @@
-const endpoints={groq:"https://api.groq.com/openai/v1/chat/completions",openrouter:"https://openrouter.ai/api/v1/chat/completions",gemini:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"};
+const endpoints={groq:"https://api.groq.com/openai/v1/chat/completions",openrouter:"https://openrouter.ai/api/v1/chat/completions",gemini:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",zai:"https://api.z.ai/api/paas/v4/chat/completions",ovhcloud:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions"};
+// OVHcloud documents anonymous calls (2 per minute, per IP and model); without an account nothing can be billed.
+export const keyless=Object.freeze(["ovhcloud"]);
+// The free router often lands on a saturated model. Name general-purpose free models so a 429 moves on to
+// the next one. OpenRouter accepts at most three; every entry must end in ":free".
+export const openrouterFree=Object.freeze(["nvidia/nemotron-3-ultra-550b-a55b:free","z-ai/glm-5.3:free","prime-intellect/intellect-4:free"]);
 export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDataOnly=false,maxRequests=0,fetchImpl=fetch}){
  if(!Object.hasOwn(endpoints,vendor)||typeof model!=="string"||!model||!Number.isSafeInteger(maxRequests)||maxRequests<0)throw Error("Invalid configuration");
- const enabled=!!key&&freePlanConfirmed===true&&publicDataOnly===true&&maxRequests>0&&(vendor!=="openrouter"||(model.endsWith(":free")||model==="openrouter/free"));
+ const enabled=(!!key||keyless.includes(vendor))&&freePlanConfirmed===true&&publicDataOnly===true&&maxRequests>0&&(vendor!=="openrouter"||(model.endsWith(":free")||model==="openrouter/free"));
  let remaining=maxRequests;
  return {id:vendor+":"+model,enabled,zeroCostVerified:enabled,capabilities:["analysis","planning","review"],async complete({measure,role,input,signal,maxTokens}){
  if(!enabled||remaining<=0)throw Error("Provider disabled or session quota exhausted");
  remaining--;
  const body={model,messages:[{role:"system",content:"Advisory analysis only. No external actions. Role: "+role},{role:"user",content:input}],max_tokens:Math.min(maxTokens||1000,1800)};
  if(vendor==="openrouter"){
-  body.provider={allow_fallbacks:false,max_price:{prompt:0,completion:0}};
+  if(model==="openrouter/free"){delete body.model;body.models=[...openrouterFree];}
+  body.provider={max_price:{prompt:0,completion:0}};
   // Free models often reason first; keep that short so the answer fits in max_tokens.
   body.reasoning={effort:"low",exclude:true};
  }
+ if(vendor==="zai")body.thinking={type:"disabled"};
  if(vendor==="groq"){
   body.max_completion_tokens=body.max_tokens;delete body.max_tokens;
   if(model.startsWith("openai/gpt-oss"))Object.assign(body,{reasoning_effort:"low",include_reasoning:false});
  }
- const r=await fetchImpl(endpoints[vendor],{method:"POST",redirect:"error",signal,headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const r=await fetchImpl(endpoints[vendor],{method:"POST",redirect:"error",signal,headers:{...(key?{Authorization:"Bearer "+key}:{}),"Content-Type":"application/json"},body:JSON.stringify(body)});
  if(!r.ok)throw Error("Provider unavailable: "+r.status);
  const data=await r.json();measure?.(data.usage);const output=data.choices?.[0]?.message?.content;
  if(output==null||output==="")throw Error("empty_response");
