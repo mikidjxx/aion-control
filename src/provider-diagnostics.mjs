@@ -1,0 +1,64 @@
+import {agentReviewProviders} from "../manager/routes.mjs";
+import {ranked,account} from "../manager/accounting.mjs";
+import {reserveProvider} from "../manager/provider-quota.mjs";
+
+// A fixed, public arithmetic task. Never include wallet details or candidate data.
+const question="Calcola 19 + 23. Rispondi con il solo oggetto JSON {\"answer\":numero}.";
+export function verifyDiagnostic(raw){
+ if(typeof raw!=="string"||raw.length>2048)return false;
+ try{
+  const result=JSON.parse(raw.trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,""));
+  return result!==null&&typeof result==="object"&&!Array.isArray(result)&&Object.keys(result).length===1&&result.answer===42;
+ }catch{return false;}
+}
+// Once per approved provider; failed or interrupted attempts may be retried on a later UTC day.
+// A durable claim prevents two cron deliveries from sending the same test.
+export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,timeoutMs=18000}={}){
+ if(env.AION_D1_ROUTING!=="yes"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false")return {status:"disabled"};
+ const db=env.DB;
+ const map=new Map(agentReviewProviders(env,"Crypto Work",fetcher).map(p=>[p.id.split(":")[0],p]));
+ if(!map.size)return {status:"no_configured_providers"};
+ const start=now(),day=new Date(start).toISOString().slice(0,10);
+ for(const name of await ranked(db)){
+  const provider=map.get(name);
+  if(!provider)continue;
+  const stamp=new Date(now()).toISOString(),model=provider.id.slice(name.length+1);
+  const claimed=await db.prepare(`INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model)
+   VALUES(?,?,'running',?,?) ON CONFLICT(provider) DO UPDATE SET day=excluded.day,status='running',
+   attempted_at=excluded.attempted_at,model=excluded.model,finished_at=NULL,answer=NULL,error=NULL
+   WHERE ai_provider_diagnostics.status='deferred' OR
+   (ai_provider_diagnostics.status<>'verified' AND ai_provider_diagnostics.day<excluded.day
+   AND (ai_provider_diagnostics.status<>'running' OR
+   julianday(ai_provider_diagnostics.attempted_at)<julianday(excluded.attempted_at,'-2 minutes')))`)
+   .bind(name,day,stamp,model).run();
+  if(!claimed.meta.changes)continue;
+  let status="deferred",answer=null,error=null;
+  try{
+   if(await reserveProvider(env,name,now())){
+    status="failed";
+    await account(env,name,async measure=>{
+     const signal=AbortSignal.timeout(timeoutMs);
+     let abort;
+     const timeout=new Promise((_,reject)=>{
+      abort=()=>reject(Error("timeout"));signal.addEventListener("abort",abort,{once:true});
+     });
+     try{
+      const raw=await Promise.race([provider.complete({role:"Test diagnostico. Restituisci solo un oggetto JSON.",input:question,maxTokens:400,signal,measure}),timeout]);
+      if(!verifyDiagnostic(raw))throw Error("invalid_response");
+      answer=42;
+     }finally{signal.removeEventListener("abort",abort);}
+    });
+    status="verified";
+   }
+  }catch(e){
+   error=/^(HTTP [0-9]{3}|Provider unavailable: [0-9]{3}|timeout|invalid_response)$/.test(e?.message)?e.message:"provider_or_storage_error";
+   // Reservation may have been committed even if storage failed, so do not retry today.
+   status="failed";
+   answer=null;
+  }
+  await db.prepare("UPDATE ai_provider_diagnostics SET status=?,finished_at=?,answer=?,error=? WHERE provider=? AND attempted_at=? AND status='running'")
+   .bind(status,new Date(now()).toISOString(),answer,error,name,stamp).run();
+  return {provider:name,status,answer,error};
+ }
+ return {status:"no_due_diagnostic"};
+}

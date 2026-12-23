@@ -9,7 +9,10 @@ export async function onRequestGet({env,request}) {
  if(!db)return reply({error:"Database unavailable"},503);
  try{
  const providers=await inventory(db);
+ const diagnostics=(await db.prepare("SELECT provider,status,attempted_at,finished_at,answer,error FROM ai_provider_diagnostics").all()).results;
+ const byProvider=new Map(diagnostics.map(r=>[r.provider,r]));
  for(const p of providers){
+  p.diagnostic=byProvider.get(p.provider)||null;
   if(p.provider==="ai_horde")p.infrastructure_type="distributed";
   const key="AION_"+p.provider.toUpperCase();
   p.configuration=p.provider==="cloudflare"?"AI · AION_CF_FREE_VERIFIED (GPU) / AION_EDGE_MODEL · AION_EDGE_ZERO_SPEND (manager)":p.provider==="ai_horde"?"AION_HORDE_ENABLED · AION_HORDE_MODEL":key+(p.infrastructure_type==="local"?"_HOST":"_KEY")+" · "+key+"_MODEL · "+key+"_ZERO_SPEND · "+key+"_COMPATIBILITY";

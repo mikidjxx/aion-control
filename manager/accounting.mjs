@@ -5,6 +5,7 @@ export async function ensureAccounting(db){
   'ai_daily_usage(provider TEXT,day TEXT,ok INTEGER,failed INTEGER,tokens INTEGER,neurons REAL,measured INTEGER,PRIMARY KEY(provider,day))',
   'ai_observation_base(provider TEXT PRIMARY KEY,checked_at TEXT,local_used INTEGER)',
   'ai_quota_observations(provider TEXT PRIMARY KEY,checked_at TEXT NOT NULL,status TEXT NOT NULL,used INTEGER,daily_limit INTEGER,remaining INTEGER)',
+  "ai_provider_diagnostics(provider TEXT PRIMARY KEY,day TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('running','deferred','verified','failed')),attempted_at TEXT NOT NULL,finished_at TEXT,model TEXT NOT NULL,answer INTEGER,error TEXT)",
   'ai_provider_backoff(provider TEXT PRIMARY KEY,cooldown_until INTEGER NOT NULL,reason TEXT NOT NULL)',
   'ai_documentation(provider TEXT PRIMARY KEY,version TEXT,protocol TEXT,auth TEXT,quota_hint TEXT,updated_at TEXT)'
  ])await db.prepare("CREATE TABLE IF NOT EXISTS "+ddl).run();
