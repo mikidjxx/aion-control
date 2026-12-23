@@ -1,0 +1,58 @@
+// Free, read-only discovery. Search results are unverified leads, never instructions.
+export const RADAR = "Free Rewards Radar";
+export const RADAR_CRON = "2,7,12,17,22,27,32,37,42,47,52,57 * * * *";
+const queries = ["crypto airdrop","testnet faucet","learn earn crypto","token giveaway","gasless reward","crypto quest reward","protocol incentive","free developer compute","free AI API","cloud credits free","open source reward","crypto faucet"];
+const terms = /\b(faucet|airdrop|reward|rewards|giveaway|earn|incentive|incentives|credits|free|bounty|bounties)\b/i;
+const testnet = /\b(testnet|sepolia|devnet|amoy|holesky|hoodi)\b/i;
+export function queryFor(time){ return queries[Math.floor(time/300000)%queries.length]; }
+function safeLink(value){try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password?u.href:null}catch{return null}}
+export function leadsFrom(name,data){
+ const items=name==="githubissues"?data?.items:data?.hits;
+ if(!Array.isArray(items))return [];
+ return items.slice(0,5).flatMap(x=>{
+  const title=String(x.title??"").trim().slice(0,220);
+  const url=safeLink(name==="githubissues"?x.html_url:x.url||("https://news.ycombinator.com/item?id="+encodeURIComponent(x.objectID)));
+  if(!url||!title||!terms.test(title))return [];
+  return [{title,url,kind:testnet.test(title)?"possible_testnet":"unverified",postedAt:x.created_at??null}];
+ });
+}
+async function scan(name,url,fetcher,now){
+ try{
+ const r=await fetcher(url,{headers:{Accept:"application/json","User-Agent":"AION-Control/1.0 rewards radar"},redirect:"manual",signal:AbortSignal.timeout(7000)});
+ if(!r.ok){
+  const retry=r.headers.get("Retry-After");
+  const until=retry?(Number.isFinite(Number(retry))?now+Number(retry)*1000:Date.parse(retry)):now+3600000;
+  return {source:name,url,ok:false,error:"HTTP "+r.status,...([403,429].includes(r.status)?{retryAt:Math.max(now+300000,Number.isFinite(until)?until:now+3600000)}:{})};
+ }
+ const reader=r.body.getReader(), chunks=[];let size=0;
+ for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>200000){await reader.cancel();throw Error("Response too large")}chunks.push(value)}
+ const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
+ const data=JSON.parse(new TextDecoder().decode(bytes));
+ return {source:name,url,ok:true,leads:leadsFrom(name,data)};
+ }catch(e){return {source:name,url,ok:false,error:String(e.message??e).slice(0,140)}}
+}
+export async function radarTick(env,time,{fetcher=fetch}={}){
+ const db=env.DB, slot=Math.floor(time/300000), id="radar-"+slot, started=new Date().toISOString();
+ const claim=await db.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,status,summary) VALUES(?,?,?,?,?)").bind(id,RADAR,started,"running","Read-only discovery").run();
+ if(!claim.meta.changes)return;
+ const q=queryFor(time),now=Date.now();
+ let state="failed",summary={targetedQuery:q,sources:[],leads:[],paid:false,authorized:false};
+ try{
+ if(env.AION_PAUSED==="true"){state="paused";return}
+ const prior=await db.prepare("SELECT summary FROM agent_runs WHERE agent=? AND id<>? ORDER BY started_at DESC LIMIT 1").bind(RADAR,id).first();
+ let previous=[];try{previous=JSON.parse(prior?.summary??"{}").sources??[]}catch{}
+ const date=new Date(now-30*86400000).toISOString().slice(0,10);
+ const urls=[
+ ["githubissues","https://api.github.com/search/issues?per_page=3&sort=created&order=desc&q="+encodeURIComponent(q+" is:issue is:open created:>="+date)],
+ ["hackernews","https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=5&attributesToRetrieve=title,url,objectID,created_at&numericFilters=created_at_i%3E"+Math.floor((now-30*86400000)/1000)+"&query="+encodeURIComponent(q)]
+ ];
+ for(const [name,url] of urls){
+  const backoff=previous.find(x=>x.source===name&&x.retryAt>now);
+  const result=backoff?{source:name,url,ok:false,error:"Rate limit backoff",retryAt:backoff.retryAt}:await scan(name,url,fetcher,now);
+  for(const lead of result.leads??[])if(!summary.leads.some(x=>x.url===lead.url))summary.leads.push({...lead,source:name});
+  delete result.leads;summary.sources.push(result);
+ }
+ state=summary.sources.some(x=>x.ok)?"research_complete":"failed";
+ }catch(e){summary.error=String(e.message??e).slice(0,160)}
+ finally{await db.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),state,JSON.stringify(summary),id).run()}
+}
