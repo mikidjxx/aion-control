@@ -137,11 +137,22 @@ function coin(){
 }
 function assistant(){return '<div class="assistant"><div style="max-width:65px;min-width:65px" id="avatar">'+avatar+'</div><div><b>AION</b><p id="speech">'+E(summary())+'</p></div><button data-do="voice">'+icon('voice')+(voice?'Disattiva voce':'Attiva voce')+'</button></div>'}
 const faucetsList=[['Base Sepolia','base-sepolia'],['Ethereum Sepolia','ethereum-sepolia'],['Arbitrum Sepolia','arbitrum-sepolia']]
+function radarPanel(){
+ const rows=d.radar??[], latest=rows[0], found=new Map();
+ let parsed=rows.map(r=>{let s={};try{s=JSON.parse(r.summary)||{}}catch{}return {...r,s}});
+ for(const r of parsed)for(const lead of r.s.leads??[])if(!found.has(lead.url))found.set(lead.url,lead);
+ const last=parsed[0],recent=last?date(d.asOf)-date(last.started_at)<12*60000:false;
+ const heading=latest?badge(latest.status)+' · '+fmt(latest.started_at,true):'In attesa del primo ciclo';
+ const next=new Date(Math.floor((Date.now()-120000)/300000)*300000+420000);
+ return panel('Radar premi gratuiti · ogni 5 min','<div class="row">'+heading+'<span class="muted">'+(latest&&!recent?' · Ultimo controllo non recente':'')+'</span></div><p class="space">Prossimo avvio previsto '+fmt(next.toISOString(),true)+' · Ricerche pubbliche gratuite. Le segnalazioni richiedono verifica di requisiti, disponibilità e valore; nessuna riscossione automatica.</p>'+
+ (last?'<p class="space">Ricerca · '+E(last.s.targetedQuery)+'</p>'+table('Fonte|Risposta',(last.s.sources??[]).map(x=>[E(x.source),x.ok?'Raggiunta':E(x.error??'Errore')])):'')+
+ '<h3 class="space">Segnalazioni uniche degli ultimi 12 cicli</h3>'+table('Titolo|Tipo|Fonte',[...found.values()].map(x=>[E(x.title),x.kind==='possible_testnet'?'Possibile testnet · senza valore':'Da verificare',external(x.url)]),'Nessuna segnalazione registrata')+
+ '<details><summary>Ultimi controlli</summary>'+table('Avvio|Stato|Ricerca',parsed.map(r=>[fmt(r.started_at,true),badge(r.status),E(r.s.targetedQuery)]))+'</details>')}
 function faucets(){
 return panel('Calendario faucet · Alchemy','<p>Solo token di prova senza valore monetario. Limite indicato di una richiesta ogni 24 ore per indirizzo e rete. Verifica i requisiti sul sito. Dopo una richiesta riuscita premi “Ricevuto ora”. Il prossimo controllo viene calcolato e salvato su questo browser.</p><div class="space">'+table('Rete|Ultima conferma|Prossimo controllo|Calendario',faucetsList.map(([n,k],i)=>{
 const t=Number(localStorage.getItem('aion.faucet.'+k)),due=t+86400000
 return [external('https://www.alchemy.com/faucets/'+k,n),fmt(t,true),!t?'Da verificare':due<=Date.now()?'Da ricontrollare':fmt(due,true),'<button data-claim="'+i+'">Ricevuto ora</button>'+(t?'<button data-reset="'+i+'">Azzera</button>':'')]
-}))+'</div>')+panel('Radar premi','<p>La ricerca di nuove opportunità e gli avvisi sono separati in ChatGPT. Questo calendario locale riguarda i tre faucet elencati. Nessun prelievo automatico.</p>')
+}))+'</div>')+radarPanel()
 }
 document.addEventListener('click',e=>{
  const a=e.target.dataset
