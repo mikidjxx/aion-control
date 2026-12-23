@@ -1,0 +1,65 @@
+name: AION Universal AI Readiness
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'manager/*provider*.mjs'
+      - 'manager/scheduled-runtime.mjs'
+      - 'scripts/ai-readiness.mjs'
+      - '.github/workflows/ai-readiness.yml'
+permissions:
+  contents: read
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test provider adapters
+        run: node --test manager/*.test.mjs
+      - name: Check configuration without network calls
+        env:
+          AION_GROQ_KEY: ${{ secrets.AION_GROQ_KEY }}
+          AION_GROQ_MODEL: ${{ vars.AION_GROQ_MODEL }}
+          AION_GROQ_ZERO_SPEND: ${{ vars.AION_GROQ_ZERO_SPEND }}
+          AION_GROQ_COMPATIBILITY: ${{ vars.AION_GROQ_COMPATIBILITY }}
+          AION_OPENROUTER_KEY: ${{ secrets.AION_OPENROUTER_KEY }}
+          AION_OPENROUTER_MODEL: ${{ vars.AION_OPENROUTER_MODEL }}
+          AION_OPENROUTER_ZERO_SPEND: ${{ vars.AION_OPENROUTER_ZERO_SPEND }}
+          AION_OPENROUTER_COMPATIBILITY: ${{ vars.AION_OPENROUTER_COMPATIBILITY }}
+          AION_GEMINI_KEY: ${{ secrets.AION_GEMINI_KEY }}
+          AION_GEMINI_MODEL: ${{ vars.AION_GEMINI_MODEL }}
+          AION_GEMINI_ZERO_SPEND: ${{ vars.AION_GEMINI_ZERO_SPEND }}
+          AION_GEMINI_COMPATIBILITY: ${{ vars.AION_GEMINI_COMPATIBILITY }}
+          AION_CEREBRAS_KEY: ${{ secrets.AION_CEREBRAS_KEY }}
+          AION_CEREBRAS_MODEL: ${{ vars.AION_CEREBRAS_MODEL }}
+          AION_CEREBRAS_ZERO_SPEND: ${{ vars.AION_CEREBRAS_ZERO_SPEND }}
+          AION_CEREBRAS_COMPATIBILITY: ${{ vars.AION_CEREBRAS_COMPATIBILITY }}
+          AION_SAMBANOVA_KEY: ${{ secrets.AION_SAMBANOVA_KEY }}
+          AION_SAMBANOVA_MODEL: ${{ vars.AION_SAMBANOVA_MODEL }}
+          AION_SAMBANOVA_ZERO_SPEND: ${{ vars.AION_SAMBANOVA_ZERO_SPEND }}
+          AION_SAMBANOVA_COMPATIBILITY: ${{ vars.AION_SAMBANOVA_COMPATIBILITY }}
+          AION_HUGGINGFACE_KEY: ${{ secrets.AION_HUGGINGFACE_KEY }}
+          AION_HUGGINGFACE_MODEL: ${{ vars.AION_HUGGINGFACE_MODEL }}
+          AION_HUGGINGFACE_ZERO_SPEND: ${{ vars.AION_HUGGINGFACE_ZERO_SPEND }}
+          AION_HUGGINGFACE_COMPATIBILITY: ${{ vars.AION_HUGGINGFACE_COMPATIBILITY }}
+          AION_TOGETHER_KEY: ${{ secrets.AION_TOGETHER_KEY }}
+          AION_TOGETHER_MODEL: ${{ vars.AION_TOGETHER_MODEL }}
+          AION_TOGETHER_ZERO_SPEND: ${{ vars.AION_TOGETHER_ZERO_SPEND }}
+          AION_TOGETHER_COMPATIBILITY: ${{ vars.AION_TOGETHER_COMPATIBILITY }}
+          AION_DEEPINFRA_KEY: ${{ secrets.AION_DEEPINFRA_KEY }}
+          AION_DEEPINFRA_MODEL: ${{ vars.AION_DEEPINFRA_MODEL }}
+          AION_DEEPINFRA_ZERO_SPEND: ${{ vars.AION_DEEPINFRA_ZERO_SPEND }}
+          AION_DEEPINFRA_COMPATIBILITY: ${{ vars.AION_DEEPINFRA_COMPATIBILITY }}
+          AION_FIREWORKS_KEY: ${{ secrets.AION_FIREWORKS_KEY }}
+          AION_FIREWORKS_MODEL: ${{ vars.AION_FIREWORKS_MODEL }}
+          AION_FIREWORKS_ZERO_SPEND: ${{ vars.AION_FIREWORKS_ZERO_SPEND }}
+          AION_FIREWORKS_COMPATIBILITY: ${{ vars.AION_FIREWORKS_COMPATIBILITY }}
+          AION_MISTRAL_KEY: ${{ secrets.AION_MISTRAL_KEY }}
+          AION_MISTRAL_MODEL: ${{ vars.AION_MISTRAL_MODEL }}
+          AION_MISTRAL_ZERO_SPEND: ${{ vars.AION_MISTRAL_ZERO_SPEND }}
+          AION_MISTRAL_COMPATIBILITY: ${{ vars.AION_MISTRAL_COMPATIBILITY }}
+        run: node scripts/ai-readiness.mjs
