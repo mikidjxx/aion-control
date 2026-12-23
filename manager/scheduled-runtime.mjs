@@ -28,7 +28,13 @@ export async function scheduledCycle(env,scheduledTime){
  if(scheduledSlot(scheduledTime)===null)return {status:"stale_schedule"};
  if(!env.AION_DB)return {status:"storage_unavailable"};
  if(env.AION_SCHEDULER_ENABLED!=="yes")return {status:"disabled"};
- const providers=configuredProviders(env);
+ let providers=configuredProviders(env);
+ if(env.AION_D1_ROUTING==="yes"){
+  const {results}=await env.AION_DB.prepare("SELECT provider,priority FROM ai_infrastructure WHERE enabled=1 AND zero_cost_verified=1 ORDER BY priority,provider").all();
+  const order=new Map(results.map((r,i)=>[r.provider,i]));
+  const name=p=>{const n=p.id.split(":")[0];return n==="edge"?"cloudflare":n;};
+  providers=providers.filter(p=>order.has(name(p))).sort((a,b)=>order.get(name(a))-order.get(name(b)));
+ }
  if(providers.length<2)return {status:"insufficient_providers",configured:providers.length};
  if(env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return {status:"quota_review_required"};
  const dailyLimit=Number(env.AION_DAILY_CALL_LIMIT);
