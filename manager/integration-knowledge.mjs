@@ -1,0 +1,16 @@
+// Declarative integration catalog. No execution of discovered code or credentials.
+export const integrationRoutes=Object.freeze({
+ cloud:{adapter:"manager/scheduled-runtime.mjs",quota:"manager/provider-quota.mjs",observer:"manager/quota-observer.mjs"},
+ local:{adapter:"manager/scheduled-runtime.mjs",quota:"manager/provider-quota.mjs",observer:"manager/quota-observer.mjs"},
+ distributed:{adapter:"src/public-reasoner.mjs",quota:"manager/provider-quota.mjs",observer:"manager/quota-observer.mjs"}
+});
+export async function syncIntegrationKnowledge(db,time=Date.now()){
+ await db.prepare("CREATE TABLE IF NOT EXISTS ai_integration_knowledge(provider TEXT PRIMARY KEY,adapter_path TEXT NOT NULL,quota_path TEXT NOT NULL,observer_path TEXT NOT NULL,next_step TEXT NOT NULL,updated_at TEXT NOT NULL)").run();
+ const rows=await db.prepare("SELECT provider,infrastructure_type,status FROM ai_infrastructure").all();
+ for(const p of rows.results||[]){
+ const route=integrationRoutes[p.provider==="ai_horde"?"distributed":p.infrastructure_type];
+ if(!route)continue;
+ const next=p.status==="credentials_required"?"verify_documentation_and_credentials":p.infrastructure_type==="local"?"verify_host_and_capacity":"verify_account_quota_and_adapter";
+ await db.prepare("INSERT INTO ai_integration_knowledge VALUES(?,?,?,?,?,?) ON CONFLICT(provider) DO UPDATE SET adapter_path=excluded.adapter_path,quota_path=excluded.quota_path,observer_path=excluded.observer_path,next_step=excluded.next_step,updated_at=excluded.updated_at").bind(p.provider,route.adapter,route.quota,route.observer,next,new Date(time).toISOString()).run();
+ }
+}
