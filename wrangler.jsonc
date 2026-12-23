@@ -49,7 +49,7 @@
     "AION_REQUESTY_MODEL": "nvidia/nemotron-3-ultra-550b-a55b",
     "AION_KILO_FREE_VERIFIED": "true",
     "AION_KILO_ZERO_SPEND": "confirmed",
-    "AION_KILO_MODEL": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "AION_KILO_MODEL": "nvidia/nemotron-3.5-super-vl:free",
     "AION_GLOBAL_QUOTA_REVIEWED": "yes",
     "AION_SCHEDULER_ENABLED": "yes",
     "AION_MANAGER_INTERVAL_MINUTES": "120",
