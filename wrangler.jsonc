@@ -37,5 +37,8 @@
   "compatibility_flags": [
     "fetch_redirect_error"
   ],
-  "keep_vars": true
+  "keep_vars": true,
+  "ai": {
+    "binding": "AI"
+  }
 }
