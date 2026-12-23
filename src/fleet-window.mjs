@@ -5,7 +5,7 @@ export async function runFleetWindow(env,time,tick,{now=Date.now,maxRounds=3,bud
  const rounds=[];
  try{
  for(let round=0;round<maxRounds&&now()<deadline-120000;round++){
- const batch=await Promise.allSettled(Array.from({length:5},(_,agentIndex)=>tick(env,time,{agentIndex,round,runKey:"fleet-"+agentIndex+"-"+round})));
+ const batch=await Promise.allSettled(Array.from({length:5},(_,agentIndex)=>tick({...env,AION_SERIAL_SCAN:"true",AION_SILICON_SUBMIT:"false"},time,{agentIndex,round,runKey:"fleet-"+agentIndex+"-"+round})));
  rounds.push(batch.map(x=>x.status));
  await env.DB.prepare("UPDATE agent_runs SET summary=? WHERE id=?").bind(JSON.stringify({rounds,deadline}),id).run();
  if(batch.every(x=>x.status==="rejected"))break;
