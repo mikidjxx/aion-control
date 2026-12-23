@@ -1,3 +1,4 @@
+import {maintain} from "./guardian-maintenance.mjs";
 import {boot} from "./os.mjs";
 import {createCognitiveTeam} from "./cognitive-team.mjs";
 import {createGuardianRuntime} from "./guardian-runtime.mjs";
@@ -13,7 +14,7 @@ export async function createProductionBridge({db,providers=[]}){
  return {runJob:job=>os.run(job),share:team.share,receive:team.receive,acknowledge:team.acknowledge,observe:team.observe,plan:team.plan,async tick({strategies=["review public documentation","compare authorized opportunities"],now=Date.now(),publicDataReviewed=false}={}){
  if(!publicDataReviewed)return {status:"needs_review"};
  const slot=Math.floor(now/300000),group=groups[slot%groups.length];
- await db.prepare("UPDATE bridge_cycles SET status='abandoned' WHERE status='running' AND created<?").bind(Date.now()-900000).run();
+ await maintain(db);
  const claim=await db.prepare("INSERT OR IGNORE INTO bridge_cycles VALUES(?,?,?,?)").bind(slot,group,"running",Date.now()).run();
  if(claim.meta?.changes!==1)return {status:"duplicate_slot"};
  try{
