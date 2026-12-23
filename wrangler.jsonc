@@ -25,5 +25,12 @@
   },
   "observability": {
     "enabled": true
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "AION_AI_ENABLED": "false",
+    "AION_AI_MODEL": "@cf/meta/llama-3.1-8b-instruct"
   }
 }
