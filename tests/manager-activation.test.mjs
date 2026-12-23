@@ -27,7 +27,7 @@ test("manager cycles are spaced and still reach every agent group",async()=>{
  assert.deepEqual([...new Set(due.map(i=>i%5))].sort(),[0,1,2,3,4]);
  for(const bad of [undefined,"abc","0","-5"])assert.equal([...Array(288).keys()].filter(i=>managerDue(i,bad)).length,12);
  const now=Date.now(),slot=Math.floor(now/300000);
- const r=await scheduledCycle({DB:{},AION_SCHEDULER_ENABLED:"yes"},now);
+ const r=await scheduledCycle({DB:{},AION_SCHEDULER_ENABLED:"yes",AION_TEAM_EVAL:"off"},now);
  assert.equal(r.status,managerDue(slot)?"insufficient_providers":"not_due");
 });
 import {DatabaseSync} from "node:sqlite";
