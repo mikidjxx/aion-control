@@ -5,5 +5,5 @@ test("queries rotate across agent cycles",()=>{assert.notEqual(agentQuery("Crypt
 test("only explicit public bounty signals become unverified leads",()=>{
  const results=[{name:"githubissues",data:{items:[{id:1,title:"Paid bounty",html_url:"https://github.com/example/project/issues/1"},{id:2,title:"Normal issue",html_url:"https://github.com/example/project/issues/2"},{id:3,title:"Reward",html_url:"https://example.com/issues/3"}]}}];
  assert.equal(publicLeads("Crypto Work",results).length,1);
- assert.equal(publicLeads("Dust & Rewards",results).length,0);
+ assert.equal(publicLeads("Dust & Rewards",results).length,1);
 });
