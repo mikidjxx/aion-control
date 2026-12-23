@@ -10,5 +10,12 @@
     "run_worker_first": [
       "/api/*"
     ]
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aion-db",
+      "database_id": "a9cf5edf-8bbf-43dc-937d-c844bd1c7975"
+    }
+  ]
 }
