@@ -1,3 +1,4 @@
+import {discoverTools,quantumDiagnostic,technologyRoadmap} from "./technology-registry.mjs";
 // Read-only resource monitor; no account creation, paid fallback or quota bypass.
 export async function monitorResources(env){
  const now=new Date().toISOString(),id="resources:"+now.slice(0,13);
@@ -12,6 +13,7 @@ export async function monitorResources(env){
  resources.push(entry);
  if(env.OPENROUTER_API_KEY){const q=await fetch("https://openrouter.ai/api/v1/key",{headers:{Authorization:"Bearer "+env.OPENROUTER_API_KEY},redirect:"manual",signal:AbortSignal.timeout(8000)});if(q.ok){const v=await q.json();entry.quota=v.data?.free_model_daily_requests??null;}}
  }catch(e){resources.push({name:"OpenRouter probe",status:"unavailable",error:String(e.message).slice(0,120)})}
+ resources.push(await discoverTools(Math.floor(Date.now()/3600000)),quantumDiagnostic(),...technologyRoadmap);
  const result={resources,checkedAt:now,paidFallback:false};
  await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),"research_complete",JSON.stringify(result),id).run();
  return result;
