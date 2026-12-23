@@ -32,7 +32,7 @@ Il riepilogo distingue idoneità D1, canali pronti e fornitori con almeno un esi
 
 La ricerca usa il registro D1 per ordinare i connettori in base a quota residua e affidabilità. I connettori del pool e GPU mantengono le rispettive conferme di gratuità; gli adattatori del manager richiedono anche AION_GLOBAL_QUOTA_REVIEWED=yes. Un controllo su un candidato può partire con un solo motore idoneo. Il manager cognitivo multi-modello mantiene il proprio quorum e interruttore. L’AI Horde mantiene il canale ausiliario con soli nomi delle fonti.
 
-Due tentativi per revisione, timeout di 18 secondi ciascuno, fino a 400 token di risposta per tentativo. I connettori con un HTTP 429 vengono sospesi per 15 minuti; HTTP 5xx o timeout per 5 minuti. Le prenotazioni restano consumate. Non si presume che la quota in chiamate garantisca assenza di spesa se il piano viene tariffato a token o neuroni.
+Due tentativi per revisione, timeout di 45 secondi ciascuno, fino a 1500 token per tentativo, ragionamento del modello incluso. I connettori con un HTTP 429 vengono sospesi per 15 minuti; HTTP 5xx o timeout per 5 minuti. Le prenotazioni restano consumate. Non si presume che la quota in chiamate garantisca assenza di spesa se il piano viene tariffato a token o neuroni.
 
 `internal_tasks` conserva le analisi locali dei candidati effettivamente raccolti. La chiave stabile evita nuovi lavori identici. La coda reclama al massimo tre lavori per cron e recupera le esecuzioni sospese con massimo tre tentativi. `verified` attesta la coerenza del rapporto con l’input, non il permesso di partecipare a una piattaforma o il pagamento. Nessuna modifica alle condizioni di invio di Silicon Wage. Il pannello Attività distingue i compiti interni dalle attività remunerate.
 
