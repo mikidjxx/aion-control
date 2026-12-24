@@ -1,9 +1,25 @@
-# AIONC — Agent-generated digital asset
+# AIONC release candidate
 
-Independent from legacy AION. Owners accrue units from independently reviewed authorized agent work. No guaranteed price, redemption, return or liquidity.
+An ERC-20 that mirrors the AION Control registry (`aionc_ledger`). Not audited, not deployed. No price, redemption, return or liquidity is promised.
 
-## Pilot
-Genesis allocation: 50 AIONC to founder. Six decimals. Daily work issuance cap: 1,000 AIONC, separate from genesis. Rewards: discovery 0.1, API verification 0.5, accepted microtask 2, documented test 5, accepted technical solution 10. Standard ERC-20 transfers without token-level fees or locks; network gas applies. Reviewer must verify evidence and canonical unique work identity before crediting; contract prevents repeated work IDs but cannot independently establish evidence validity. Real cash revenue tracked separately.
+There are two contracts in this repository:
 
-## Deployment
-Base Sepolia only for the supplied script (chain ID 84532). Install pinned dependencies using the CI workflow, then run forge test. Set AIONC_ADMIN, AIONC_REVIEWER (distinct authorized addresses), and AIONC_FOUNDER=0xc4169359b9f61ea8A536D2a917eA3dc73DC15103. Use a funded testnet signer in a local encrypted Foundry keystore, never commit secrets. Simulate first: forge script script/Deploy.s.sol:Deploy --rpc-url https://sepolia.base.org --account aionc-deployer. After reviewing simulation, repeat with --broadcast. Verify receipt, chain, deployed contract address, totalSupply=50000000 and founder balance=50000000 before reporting success. Testnet tokens have no monetary value. Mainnet requires separate review and explicit authorization. Agent integration and independent evidence validation are not yet deployed.
+- [`contracts/AIONC.sol`](../contracts/AIONC.sol) is the test token published on Base Sepolia at `0x8cfA71d6D36B76e5214b0c1C36f9705aE275109f`. It refuses to start on any other network and its owner can issue without a maximum. Kept as the source of that test.
+- [`aionc/contracts/AIONC.sol`](contracts/AIONC.sol) is the candidate described here. It replaces an unpublished pilot that used 6 decimals and fixed rewards, which did not match the registry.
+
+## Rules in the contract
+- 8 decimals, as in the registry. 50 AIONC at creation, equal to the registry genesis.
+- `settle(cumulative, registryHash)` raises the supply to the registry total. The difference goes to the owner. The same or a lower total is refused.
+- Never more than 1,000,000 AIONC. At most 1,000 per settlement, one settlement a day.
+- Standard transfers: no fee, no block list, no pause.
+- Ownership moves only when the new owner accepts. Giving it up ends issue for ever.
+
+The contract does not verify the agents' work. It stores a fingerprint of the registry; the truth of the registry still depends on AION Control.
+
+## Registry and chain
+The registry decides how much exists; once settled, units move only on the chain. Do not also apply `migrations/0004_aionc_transfers.sql`: the same unit could then be spent in both places.
+
+`node aionc/settlement.mjs ledger.json` turns a registry export into the two `settle` arguments. It signs nothing.
+
+## Test
+Install the dependencies as the CI workflow does, then `forge test`. The deploy script accepts only Base Sepolia and a local chain, and needs `AIONC_OWNER`. Keys stay in the owner's wallet: never in the repository, in Cloudflare or in a chat. A real network needs an independent review and the owner's explicit decision.

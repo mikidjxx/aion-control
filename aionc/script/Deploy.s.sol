@@ -2,16 +2,15 @@
 pragma solidity ^0.8.24;
 import "forge-std/Script.sol";
 import "../contracts/AIONC.sol";
+
+/// @dev Test networks only: Base Sepolia (84532) and a local chain (31337). A real network needs its own reviewed change.
 contract Deploy is Script {
- function run() external returns (AIONC token) {
-  require(block.chainid == 84532, "Base Sepolia only");
-  address admin = vm.envAddress("AIONC_ADMIN");
-  address reviewer = vm.envAddress("AIONC_REVIEWER");
-  address founder = vm.envAddress("AIONC_FOUNDER");
-  require(admin != reviewer, "separate reviewer");
-  vm.startBroadcast();
-  token = new AIONC(admin, reviewer, founder);
-  vm.stopBroadcast();
-  require(token.balanceOf(founder) == 50e6, "genesis mismatch");
- }
+    function run() external returns (AIONC token) {
+        require(block.chainid == 84532 || block.chainid == 31337, "test networks only");
+        address owner = vm.envAddress("AIONC_OWNER");
+        vm.startBroadcast();
+        token = new AIONC(owner);
+        vm.stopBroadcast();
+        require(token.totalSupply() == token.GENESIS() && token.balanceOf(owner) == token.GENESIS(), "genesis mismatch");
+    }
 }
