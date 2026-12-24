@@ -14,6 +14,18 @@ export const SITE_RULES={
  frame:["Riquadri incorporati senza titolo","Chi usa un lettore di schermo non sa cosa contengono","Aggiungere title all'iframe","4.1.2"],
  click:["Elementi cliccabili non raggiungibili da tastiera","Chi non usa il mouse","Usare button o a al posto di div e span con onclick","2.1.1"]
 };
+// For programs that buy the check: [problem, fix, criterion]
+export const SITE_RULES_EN={
+ lang:["Page language is not declared","Add lang to the html element","3.1.1"],
+ title:["Page has no title","Add a title that names the page and the site","2.4.2"],
+ zoom:["Zoom is blocked on phones","Remove user-scalable=no and any maximum-scale below 2","1.4.4"],
+ image:["Images without alternative text","Describe the image in alt, or use an empty alt if it is decorative","1.1.1"],
+ link:["Links without a name","Add text or an aria-label that says where the link goes","2.4.4"],
+ button:["Buttons without a name","Add text or an aria-label that says what the button does","4.1.2"],
+ field:["Form fields without a label","Connect a label to the field; a placeholder is not enough","4.1.2"],
+ frame:["Embedded frames without a title","Add a title to the iframe","4.1.2"],
+ click:["Clickable elements the keyboard cannot reach","Use button or a instead of div and span with onclick","2.1.1"]
+};
 export function siteUrl(value){
  try{
   const u=new URL(/^https?:\/\//i.test(value)?value:"https://"+value);
