@@ -1,0 +1,36 @@
+import {routeAgentReview} from "./agent-review-router.mjs";
+// When few pages are waiting, an engine without a published daily limit proposes new searches. It sees which of
+// its earlier ones found something. An idea is only words to search for: the pages found get the usual checks.
+export const IDEAS_SCHEMA=`CREATE TABLE IF NOT EXISTS pool_ideas(
+ query TEXT PRIMARY KEY,engine TEXT NOT NULL,created_at INTEGER NOT NULL,read_at INTEGER,found INTEGER) WITHOUT ROWID`;
+export async function ideasSchema(db){
+ await db.prepare(IDEAS_SCHEMA).run();
+ await db.prepare("CREATE INDEX IF NOT EXISTS pool_ideas_read ON pool_ideas(read_at,created_at)").run();
+}
+// Reserved while read, so that two agents never search for the same words.
+export const takeIdeas=async(db,limit,now)=>limit<1?[]:((await db.prepare(`UPDATE pool_ideas SET read_at=? WHERE query IN
+ (SELECT query FROM pool_ideas WHERE read_at IS NULL ORDER BY created_at LIMIT ?) RETURNING query`).bind(now,limit).all()).results??[]).map(r=>r.query);
+export const saveFound=(db,rows)=>db.prepare("UPDATE pool_ideas SET found=json_extract(j.value,'$.found') FROM json_each(?) j WHERE pool_ideas.query=json_extract(j.value,'$.query')").bind(JSON.stringify(rows)).run();
+export function ideasBrief(past){
+ return {items:[{}],messages:[
+  {role:"system",content:"Proponi ricerche in inglese per trovare pagine che danno criptovalute gratis chiedendo soltanto un indirizzo pubblico Ethereum o compatibile: faucet su mainnet, estrazioni gratuite, premi, distribuzioni. Escludi testnet, casinò, depositi e registrazioni. Le ricerche girano su titoli e commenti di Hacker News: usa da 2 a 4 parole semplici. Cambia parole rispetto alle ricerche già fatte e segui la direzione di quelle che hanno trovato qualcosa. Rispondi con un solo oggetto JSON: {\"queries\":[tre ricerche nuove]}."},
+  {role:"user",content:JSON.stringify({gia_fatte:past.map(r=>({ricerca:r.query,trovate:r.found??0}))})}],
+  parse(value){
+   let x;try{x=JSON.parse(String(value).trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,""))}catch{throw Error("invalid_response")}
+   const known=new Set(past.map(r=>r.query));
+   const queries=[...new Set((Array.isArray(x?.queries)?x.queries:[]).filter(q=>typeof q==="string").map(q=>q.toLowerCase().replace(/\s+/g," ").trim()))]
+    .filter(q=>/^[a-z0-9][a-z0-9 -]{4,59}$/.test(q)&&q.includes(" ")&&!/testnet|casino|bet\b/.test(q)&&!known.has(q)).slice(0,3);
+   if(!queries.length)throw Error("invalid_response");
+   return {status:"advice",queries,advice:"Nuove ricerche: "+queries.join(" · "),authorizedAction:false,credited:false};
+  }};
+}
+export async function proposeSearches(env,agent,now,{review=routeAgentReview,enough=6}={}){
+ const db=env.DB,none=status=>({status,attempts:[],authorizedAction:false});
+ if((await db.prepare("SELECT COUNT(*) n FROM pool_ideas WHERE read_at IS NULL").first()).n>=enough)return none("enough_ideas");
+ const past=(await db.prepare("SELECT query,found FROM pool_ideas WHERE read_at IS NOT NULL ORDER BY read_at DESC LIMIT 40").all()).results??[];
+ const r=await review(env,agent,ideasBrief(past),{steady:"only",turn:1,remember:false});
+ if(r.status!=="advice")return r;
+ await db.batch([db.prepare("INSERT OR IGNORE INTO pool_ideas(query,engine,created_at) SELECT value,?,? FROM json_each(?)").bind(r.provider,now,JSON.stringify(r.queries)),
+  db.prepare("DELETE FROM pool_ideas WHERE read_at<?").bind(now-3*86400000)]);
+ return r;
+}

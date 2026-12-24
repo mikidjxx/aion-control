@@ -498,7 +498,7 @@ function sourceHeat(){
  return panel('Risposta delle fonti',table('Fonte|'+names.map(E).join('|'),[...map].sort((a,b)=>all(b[1])-all(a[1])).map(([s,o])=>[E(s),...names.map(n=>{const c=o[n];if(!c)return '<small>—</small>';const [bg,ink]=shade(c.ok/c.n);return '<span style="background:'+bg+';color:'+ink+'" data-tip="'+E(s+' · '+n+'\n'+c.ok+' risposte su '+c.n+' richieste')+'">'+c.ok+'/'+c.n+'</span>'})]),'Nessuna fonte interrogata').replace('class="table"','class="table heat"'),'<small>Risposte su richieste, ultimi '+monitored().length+' cicli</small>')
 }
 function gauges(){
- const rows=(d.infrastructure?.providers||[]).filter(p=>p.remaining!=null&&p.daily_limit>0)
+ const rows=(d.infrastructure?.providers||[]).filter(p=>p.remaining!=null&&p.daily_limit>0&&!p.daily_unlimited)
  return panel('Quota residua di oggi',rows.length?'<div class="gauges">'+rows.map(p=>{const k=Math.min(1,p.remaining/p.daily_limit),c=k>.25?'var(--a0)':k>0?'var(--warn)':'var(--stop-fill)'
   return '<svg class="viz" viewBox="-100 -96 200 158" role="img" aria-label="'+E(p.provider)+', '+p.remaining+' richieste residue su '+p.daily_limit+'"><path d="'+arc(78,-120,120)+'" stroke="#1b3266" stroke-width="13" fill="none" stroke-linecap="round"/>'+(k?'<path d="'+arc(78,-120,-120+240*k)+'" stroke="'+c+'" stroke-width="13" fill="none" stroke-linecap="round"/>':'')+Array.from({length:25},(_,i)=>'<path d="M'+polar(62,-120+i*10)+'L'+polar(i%6?65:67,-120+i*10)+'" stroke="#5473b5"/>').join('')+'<text class="big" text-anchor="middle" y="8">'+E(p.remaining)+'</text><text text-anchor="middle" y="27">su '+E(p.daily_limit)+'</text><text class="name" text-anchor="middle" y="56">'+E(p.provider)+'</text></svg>'}).join('')+'</div>':empty('Nessun motore ha una quota misurata'),'<small>Richieste ancora disponibili</small>')
 }
@@ -739,7 +739,7 @@ function infrastructurePanel(){
   return panel(title+' · '+list.length,'<div class="engines">'+list.map(p=>{
    const name=E(p.provider)
    const status=p.ready?p.ok?'Pronto · risposte oggi':'Pronto · da testare':p.blocks?.[0]||'Da verificare'
-   const quota=p.remaining!=null&&p.daily_limit>0?'<progress aria-label="Quota residua" max="'+Number(p.daily_limit)+'" value="'+Number(p.remaining)+'"></progress>':''
+   const quota=p.daily_unlimited?'<p>Nessun tetto giornaliero · conta solo il limite al minuto</p>':p.remaining!=null&&p.daily_limit>0?'<progress aria-label="Quota residua" max="'+Number(p.daily_limit)+'" value="'+Number(p.remaining)+'"></progress>':''
    return '<details data-key="engine-'+name+'"><summary>'+name+'<span class="state '+(p.ready?'ready':'')+'">'+E(status)+'</span></summary>'+
     quota+(p.cooldown_until>Date.now()?'<p class="blockers">Pausa temporanea fino alle '+fmt(p.cooldown_until,true)+'</p>':'')+'<p>Canali configurati · '+E(p.routes?.join(' / ')||'—')+'<br>Oggi · '+E(p.ok)+' riuscite, '+E(p.failed)+' fallite · Ultimo esito '+fmt(p.last_check_at,true)+'</p>'+
     (p.diagnostic?'<p>Test iniziale · '+E(({verified:'Superato (19 + 23 = 42)',failed:'Fallito',deferred:'In attesa di quota',running:'In esecuzione'})[p.diagnostic.status]||p.diagnostic.status)+' · '+fmt(p.diagnostic.finished_at||p.diagnostic.attempted_at,true)+(p.diagnostic.error?' · '+E(p.diagnostic.error):'')+'</p>':'')+
@@ -753,7 +753,7 @@ function infrastructurePanel(){
   }).join('')+'</div>')
  }
  return '<div class="split">'+engineComb()+'<div class="stack">'+gauges()+week+'</div></div>'+teamPanel()+usageSummary()+panel('Consumi per infrastruttura',controls+ '<p>Aggiornato alle '+fmt(inv.asOf,true)+' · '+inv.eligible+' idonee in D1. Un motore pronto ha un canale configurato e quota disponibile. Gli esiti di oggi indicano le chiamate effettive. Il trattino indica una misura assente.</p>'+
- table('Fornitore|Prenotate|OK|KO|Token|Neuroni|Costo documentato|Residuo D1 / limite',rows.map(p=>[E(p.provider),p.used,p.ok,p.failed,E(p.tokens??'—'),E(p.neurons??'—'),p.amount_micros==null?'—':E((p.amount_micros/1e6).toLocaleString('it-IT',{maximumFractionDigits:6})+' '+p.currency),E(p.remaining??'—')+' / '+E(p.reviewed?p.daily_limit:'—')])))+
+ table('Fornitore|Prenotate|OK|KO|Token|Neuroni|Costo documentato|Residuo D1 / limite',rows.map(p=>[E(p.provider),p.used,p.ok,p.failed,E(p.tokens??'—'),E(p.neurons??'—'),p.amount_micros==null?'—':E((p.amount_micros/1e6).toLocaleString('it-IT',{maximumFractionDigits:6})+' '+p.currency),p.daily_unlimited?'Nessun tetto':E(p.remaining??'—')+' / '+E(p.reviewed?p.daily_limit:'—')])))+
  group('cloud','Cloud')+group('local','Motori locali')+group('distributed','Rete distribuita')
 }
 function home(){

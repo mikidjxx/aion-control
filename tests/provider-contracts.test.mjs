@@ -9,9 +9,10 @@ test("AION stays within every published limit and the document shows the same nu
  const doc=readFileSync(new URL("../docs/contratti-motori.md",import.meta.url),"utf8").replaceAll(".000","000");
  for(const [name,{official:o,aion:a}] of Object.entries(contracts)){
   for(const k of ["minute","day","tokensDay","neuronsDay"])if(o[k])assert.ok(a[k]<=o[k],name+" "+k);
+  if(!o.day&&!o.neuronsDay)assert.equal(a.day,null,name+" has no published daily limit");
   if(o.hour)assert.ok(a.minute*60<=o.hour,name);
   const row=doc.split("\n").find(l=>l.startsWith("| "+name));
-  assert.ok(row?.includes(a.minute+" al minuto, "+a.day+" al giorno"),name);
+  assert.ok(row?.includes(a.minute+" al minuto, "+(a.day??"senza tetto")+" al giorno"),name);
   for(const k of ["tokensDay","neuronsDay"])if(a[k])assert.ok(row.includes(String(a[k])),name+" "+k);
  }
 });
@@ -21,7 +22,7 @@ test("contracts replace hand-written limits without enabling anything, and token
  sql.exec("INSERT INTO ai_provider_limits VALUES('sealion',100,5,1,'by hand','x')");
  await syncContracts(DB);await syncContracts(DB);
  const row=sql.prepare("SELECT daily_limit d,minute_limit m FROM ai_provider_limits WHERE provider='sealion'").get();
- assert.equal(row.d,1000);assert.equal(row.m,9);
+ assert.equal(row.d,9*1440);assert.equal(row.m,9);
  assert.equal(sql.prepare("SELECT COUNT(*) n FROM ai_infrastructure WHERE enabled=1").get().n,0);
  sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider IN ('sealion','cloudflare')");
  const env={DB,AION_D1_ROUTING:"yes"},now=Date.now(),day=new Date(now).toISOString().slice(0,10);
@@ -33,4 +34,26 @@ test("contracts replace hand-written limits without enabling anything, and token
  assert.equal(callsLeft({provider:"cloudflare",used:0}),400);
  assert.equal(callsLeft({provider:"groq",used:12,tokens:20000,measured:10}),83);
  assert.equal(callsLeft({provider:"requesty",used:5}),Infinity);
+});
+test("work that never stops goes to engines without a daily limit, in parallel on different ones",async()=>{
+ const {routeAgentReview}=await import("../src/agent-review-router.mjs");
+ const {ideasSchema,takeIdeas,proposeSearches}=await import("../src/search-ideas.mjs");
+ const {ensureAccounting}=await import("../manager/accounting.mjs");
+ const sql=new DatabaseSync(":memory:"),DB={prepare(q){const s=sql.prepare(q);let p=[];return {bind(...a){p=a;return this},run:()=>({meta:s.run(...p)}),first:()=>s.get(...p),all:()=>({results:s.all(...p)})}},batch:l=>l.map(x=>x.run())};
+ const {syncIntegrationKnowledge}=await import("../manager/integration-knowledge.mjs");
+ await ensureInfrastructure(DB);await ensureAccounting(DB);await syncIntegrationKnowledge(DB);await syncContracts(DB);
+ sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider IN ('groq','sealion','kilo')");
+ const env={DB,AION_D1_ROUTING:"yes",AION_GROQ_FREE_VERIFIED:"true",GROQ_API_KEY:"k",AION_SEALION_FREE_VERIFIED:"true",SEALION_API_KEY:"k",AION_SEALION_MODEL:"m",AION_KILO_FREE_VERIFIED:"true",AION_KILO_MODEL:"m:free"};
+ const review=(e,a,b,o)=>routeAgentReview(e,a,b,{...o,fetcher:async()=>Response.json({choices:[{message:{content:'{"queries":["mainnet faucet drip","ETH free draw","testnet faucet","<b>bad</b>"]}'},finish_reason:"stop"}],usage:{total_tokens:10}})});
+ await ideasSchema(DB);
+ const now=Date.now(),first=await proposeSearches(env,"Crypto Work",now,{review});
+ assert.equal(first.status,"advice");assert.deepEqual(first.queries,["mainnet faucet drip","eth free draw"]);
+ assert.deepEqual((await takeIdeas(DB,3,now)).sort(),["eth free draw","mainnet faucet drip"]);assert.deepEqual(await takeIdeas(DB,3,now),[]);
+ const used=()=>sql.prepare("SELECT provider FROM provider_quota ORDER BY provider").all().map(r=>r.provider);
+ assert.ok(!used().includes("groq"));
+ const brief={items:[{}],messages:[{content:"a"},{content:"b"}],parse:()=>({status:"advice"})};
+ const both=await Promise.all([0,1].map(turn=>review(env,"x",brief,{steady:true,turn,remember:false})));
+ assert.deepEqual(both.map(r=>r.provider).sort(),["kilo","sealion"]);
+ // The same searches are not proposed twice.
+ assert.equal((await proposeSearches(env,"Crypto Work",now,{review})).status,"unavailable");
 });

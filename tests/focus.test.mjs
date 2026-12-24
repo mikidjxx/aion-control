@@ -161,13 +161,13 @@ test("comment links are found and an unclear page goes to a person only on an en
  assert.equal((await go(now+13*3600000)).pools.needsHuman,1);assert.equal(calls,1);
  words="now with new rules";await go(now+26*3600000);assert.equal(calls,2,"a changed page is read again");
 });
-test("between two main cycles two more agents search pools, only under that focus",async t=>{
+test("one agent searches pools every minute, only under that focus",async t=>{
  const DB=db(),env={DB};
  t.mock.method(globalThis,"fetch",async()=>Response.json({items:[],data:[],hits:[]}));
- const run=at=>worker.scheduled({cron:"4-59/5 * * * *",scheduledTime:at},env);
+ const run=at=>worker.scheduled({cron:"* * * * *",scheduledTime:at},env);
  const count=()=>DB.sql.prepare("SELECT COUNT(*) n,COUNT(DISTINCT agent) a FROM agent_runs WHERE id LIKE 'cron-%'").get();
  await run(now);assert.equal(count().n,0);
  await saveFocus(DB,"pools");
- for(let i=1;i<=5;i++)await run(now+i*300000);
- assert.equal(count().n,10);assert.equal(count().a,5);
+ for(let i=1;i<=5;i++)await run(now+i*60000);
+ assert.equal(count().n,5);assert.equal(count().a,5);
 });

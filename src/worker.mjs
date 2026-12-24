@@ -21,12 +21,12 @@ import {onRequestGet as status} from "../functions/api/status.js";
 import {onRequestGet as growth} from "../functions/api/growth.js";
 import {onRequestGet as health} from "../functions/api/health.js";
 export default {async scheduled(controller,env){
- // Free pools are searched again and again: two more agents work between one main cycle and the next.
+ // Free pools are searched again and again: one agent every minute, in turn.
  // They have their own cron because D1 allows few queries per run.
  if(controller.cron===POOL_CRON){
   if(env.AION_PAUSED==="true"||await readFocus(env.DB)!=="pools")return;
-  const n=Math.floor(controller.scheduledTime/300000)*2;
-  for(const k of [0,1])try{await tick(env,controller.scheduledTime,{agentIndex:(n+k)%5,runKey:"pools-"+k})}catch{console.warn("pool_round_failed")}
+  const k=Math.floor(controller.scheduledTime/60000)%5;
+  try{await tick(env,controller.scheduledTime,{agentIndex:k,runKey:"pools-"+k})}catch{console.warn("pool_round_failed")}
   return;
  }
  if(controller.cron===RADAR_CRON){try{await radarTick(env,controller.scheduledTime)}finally{
