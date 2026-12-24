@@ -629,7 +629,7 @@ function focusPanel(){
  (now[0]==='pools'?poolCounts()+poolPace():''),now[0]==='pools'?link('target','Pool trovate'):'')
 }
 const poolNames={candidate:'Chiedono solo l’indirizzo',needs_human:'Serve una tua azione',rejected:'Scartate',unverified:'Da ricontrollare',new:'Da controllare'}
-const poolReasons={address_only_stated:'Chiede solo un indirizzo',amount_not_stated:'Importo non dichiarato',testnet:'Token di prova, senza valore',wallet_access:'Chiede di collegare il wallet o firmare',requires_spending:'Chiede un deposito o un acquisto',gambling:'Gioco d’azzardo',miner_required:'Richiede hardware di mining',gas_only:'Solo per pagare commissioni di rete',closed:'Chiusa o senza fondi',account_required:'Richiede un account',human_check:'Ha un controllo “non sono un robot”',social_task:'Chiede attività sui social o video',agent_registration:'Richiede di registrare un agente',funding_not_confirmed:'Premio non ancora versato',source_gone:'Pagina rimossa',page_unreadable:'Pagina senza informazioni leggibili',page_unavailable:'Pagina non raggiungibile',access_refused:'Il sito rifiuta la lettura',address_not_mentioned:'Non parla di un indirizzo',engine_opinion:'Un motore IA la ritiene adatta: apri la pagina e verifica',not_a_pool:'Non distribuisce crypto'}
+const poolReasons={address_only_stated:'Chiede solo un indirizzo',amount_not_stated:'Importo non dichiarato',testnet:'Token di prova, senza valore',wallet_access:'Chiede di collegare il wallet o firmare',requires_spending:'Chiede un deposito o un acquisto',gambling:'Gioco d’azzardo',miner_required:'Richiede hardware di mining',gas_only:'Solo per pagare commissioni di rete',closed:'Chiusa o senza fondi',account_required:'Richiede un account',human_check:'Ha un controllo “non sono un robot”',social_task:'Chiede attività sui social o video',agent_registration:'Richiede di registrare un agente',funding_not_confirmed:'Premio non ancora versato',source_gone:'Pagina rimossa',page_unreadable:'Pagina senza informazioni leggibili',page_unavailable:'Pagina non raggiungibile',access_refused:'Il sito rifiuta la lettura',address_not_mentioned:'Non parla di un indirizzo',engine_opinion:'Un motore IA la ritiene adatta: apri la pagina e verifica',not_a_pool:'Non distribuisce crypto',no_wallet:'Moneta che non puoi ricevere',your_choice:'Sito che hai scartato'}
 const poolSum=k=>sum((d.pools?.counts||[]).filter(x=>x.verdict===k))
 const poolCounts=()=>d.pools?.available?'<div class="usage">'+Object.entries(poolNames).map(([k,label])=>'<div><small>'+label+'</small><b>'+poolSum(k)+'</b></div>').join('')+'</div>':'<p class="space">In attesa del primo controllo.</p>'
 const poolPace=()=>d.pools?.pace?'<p>Nell’ultima ora: '+d.pools.pace.searches+' ricerche e '+d.pools.pace.checks+' pagine controllate. La ricerca si ripete senza fine, con fonti e parole diverse a ogni giro.</p>':''
@@ -638,33 +638,47 @@ const poolNetworks={evm:'Ethereum e reti compatibili',bitcoin:'Bitcoin',solana:'
 const poolWallet=x=>x.receivable==null?'Rete non riconosciuta, da verificare':x.receivable?'Sì, '+({evm:'indirizzo MetaMask 0x',dogecoin:'il tuo indirizzo Dogecoin'}[x.network]||'indirizzo '+poolNetworks[x.network]+' di MetaMask'):'No, serve un wallet '+poolNetworks[x.network]
 const poolStep=x=>x.reasons.includes('agent_registration')?'per ora niente, servirebbe registrare un agente e lo decidi tu.':x.receivable===false?'niente, non hai un wallet per '+(x.network==='other'?'questa moneta':poolNetworks[x.network])+'. Puoi scartarla.':
  'apri la pagina e incolla '+(x.network?'l’indirizzo pubblico '+({evm:'MetaMask che inizia con 0x',dogecoin:'Dogecoin che inizia con D'}[x.network]||poolNetworks[x.network]+' di MetaMask'):'l’indirizzo della rete indicata dalla pagina')+(x.reasons.includes('human_check')?', poi completa tu il controllo, gli agenti non possono farlo':'')+(x.reasons.includes('social_task')?'. Chiede anche attività sui social, valuta se ne vale la pena':'')+'. Non inserire mai frase segreta o chiave privata.'
-// Scartare toglie la riga dall’elenco e ferma i controlli. La riga resta nel registro e si può ripristinare.
-let discarding=''
-const poolButton=(url,discarded)=>'<br><button class="space" data-pool="'+E(url)+'" data-discard="'+discarded+'"'+(discarding?' disabled':'')+'>'+(discarding===url?'Salvataggio…':discarded?'Scarta':'Ripristina')+'</button>'
-async function discardPool(url,discarded){
- if(discarding||!d)return
- const id=epoch;discarding=url;render()
+// La scelta toglie la riga dall’elenco e ferma i controlli. La riga resta nel registro e si può rimettere in elenco.
+// "Eseguita" registra che hai fatto la richiesta, non che il pagamento è arrivato.
+let saving=''
+const discardReasons={no_wallet:'Non ho il wallet',too_small:'Paga troppo poco',untrusted:'Non mi fido',broken:'Non funziona'}
+const poolButton=(url,label,choice='',reason='')=>'<button data-pool="'+E(url)+'" data-choice="'+choice+'" data-reason="'+reason+'"'+(saving?' disabled':'')+'>'+label+'</button>'
+const poolChoice=x=>saving===x.url?'<p>Salvataggio in corso…</p>':'<div class="row">'+poolButton(x.url,'Eseguita','done')+'</div><details data-key="discard-'+E(x.url)+'"><summary>Scarta</summary><div class="row">'+Object.entries(discardReasons).map(([k,t])=>poolButton(x.url,t,'discarded',k)).join('')+poolButton(x.url,'Altro motivo','discarded')+'</div></details>'
+async function choosePool(url,choice,reason){
+ if(saving||!d)return
+ const id=epoch;saving=url;render()
  try{
-  const r=await fetch('/api/pools',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({url,discarded}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
+  const r=await fetch('/api/pools',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({url,choice:choice||null,reason:reason||null}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
   if(!r.ok)throw Error(String(r.status))
   if(epoch!==id)return
-  const p=d.pools,row=[...p.rows,...p.discarded].find(x=>x.url===url)
-  if(discarded){p.rows=p.rows.filter(x=>x.url!==url);if(row)p.discarded=[row,...p.discarded]}else p.discarded=p.discarded.filter(x=>x.url!==url)
-  notice(discarded?'Pool scartata. La ritrovi in fondo all’elenco, tra quelle scartate da te.':'Pool ripristinata.')
+  const p=d.pools,row=[...p.rows,...p.choices].find(x=>x.url===url)
+  p.rows=p.rows.filter(x=>x.url!==url);p.choices=p.choices.filter(x=>x.url!==url)
+  if(choice&&row)p.choices=[{...row,choice,choice_reason:reason||null,choice_at:Date.now()},...p.choices]
+  notice(choice==='done'?'Segnata come eseguita. L’incasso conterà solo quando arriva sul tuo indirizzo.':choice?'Pool scartata. Gli agenti ne tengono conto dal prossimo giro.':'Pool rimessa in elenco.')
  }catch(e){
   if(epoch!==id)return
-  if(e.message==='401'){discarding='';logout();notice('Accesso scaduto. Riconnettiti.');return}
+  if(e.message==='401'){saving='';logout();notice('Accesso scaduto. Riconnettiti.');return}
   notice('Scelta non salvata. Riprova tra poco.')
- }finally{if(epoch===id)discarding=''}
+ }finally{if(epoch===id)saving=''}
  render();refresh(true)
+}
+const chosenPools=(choice,label)=>{
+ const rows=(d.pools.choices||[]).filter(x=>x.choice===choice)
+ return rows.length?'<details data-key="pool-'+choice+'"><summary>'+label+': '+rows.length+'</summary>'+table('Pool|'+(choice==='done'?'Eseguita':'Motivo')+'|Azione',rows.map(x=>[external(x.url,x.title),choice==='done'?fmt(x.choice_at,true):E(discardReasons[x.choice_reason]||'Non indicato'),poolButton(x.url,'Rimetti in elenco')]))+'</details>':''
+}
+const poolLessons=()=>{
+ const l=d.pools.lessons;if(!l)return ''
+ const lines=[...(l.sites.length?['Non propongono più pagine di: '+l.sites.map(E).join(', ')+'.']:[]),...(l.networks.length?['Non propongono più monete su: '+l.networks.map(n=>E(poolNetworks[n]||n)).join(', ')+'.']:[]),
+  ...(l.done.length+l.discarded.length?['I motori ricevono '+l.done.length+' pool eseguite e '+l.discarded.length+' scartate come esempi quando propongono nuove ricerche.']:[])]
+ return '<h3>Cosa hanno imparato gli agenti da te</h3>'+(lines.length?lines.map(x=>'<p>'+x+'</p>').join(''):'<p>Ancora niente. Segna le pool come eseguite o scartate, meglio se con un motivo.</p>')
 }
 function poolPanel(){
  if(!d.pools?.available)return d.focus?.focus==='pools'?panel('Pool gratuite con solo indirizzo','<p>In attesa del primo controllo.</p>'):''
  const why=r=>r.map(x=>E(poolReasons[x]||x)).join('<br>'),of=k=>d.pools.counts.filter(x=>x.verdict===k)
  return panel('Pool gratuite con solo indirizzo',poolCounts()+'<p>L’esito riporta ciò che la pagina dichiara, non un incasso. Nessun indirizzo viene inviato e nessun premio viene richiesto.</p>'+
- table('Pool|Esito|Motivo|Puoi riceverla?|Importo nella pagina|Controllata da|Controllata',d.pools.rows.map(x=>[external(x.url,x.title)+poolButton(x.url,true),E(x.receivable===false?'Non puoi riceverla':poolNames[x.verdict]),why(x.reasons.filter(r=>r!=='amount_not_stated'))+(x.verdict==='needs_human'?'<br><b>Cosa fare:</b> '+E(poolStep(x)):'')+(x.ai_note?'<br><small>'+E(x.ai_provider)+' · '+E(x.ai_note)+'</small>':''),E(poolWallet(x)),E(x.amount||'Importo non dichiarato'),E(x.checked_by),fmt(x.checked_at,true)]),'Nessuna pool ha superato i controlli finora')+
+ table('Pool|Esito|Motivo|Puoi riceverla?|Importo nella pagina|Controllata da|Controllata',d.pools.rows.map(x=>[external(x.url,x.title)+poolChoice(x),E(x.receivable===false?'Non puoi riceverla':poolNames[x.verdict]),why(x.reasons.filter(r=>r!=='amount_not_stated'))+(x.verdict==='needs_human'?'<br><b>Cosa fare:</b> '+E(poolStep(x)):'')+(x.ai_note?'<br><small>'+E(x.ai_provider)+' · '+E(x.ai_note)+'</small>':''),E(poolWallet(x)),E(x.amount||'Importo non dichiarato'),E(x.checked_by),fmt(x.checked_at,true)]),'Nessuna pool ha superato i controlli finora')+
  '<details data-key="pool-rejected"><summary>Perché le altre non vanno bene</summary>'+table('Motivo|Pool',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuna')+'</details>'+
- (d.pools.discarded?.length?'<details data-key="pool-discarded"><summary>Scartate da te: '+d.pools.discarded.length+'</summary>'+table('Pool',d.pools.discarded.map(x=>[external(x.url,x.title)+poolButton(x.url,false)]))+'</details>':''))
+ chosenPools('done','Eseguite da te')+chosenPools('discarded','Scartate da te')+poolLessons())
 }
 async function chooseFocus(next){
  if(choosing||!d||next===d.focus?.focus)return
@@ -916,7 +930,7 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){engineFilter="all";epoch++;choosing=discarding='';token='';d=w=c=g=undefined;growthAt=0;live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){engineFilter="all";epoch++;choosing=saving='';token='';d=w=c=g=undefined;growthAt=0;live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||page!=='growth'||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
@@ -972,7 +986,7 @@ document.addEventListener('click',e=>{
  const task=e.target.closest('[data-focus]')
  if(task){chooseFocus(task.dataset.focus);return}
  const pool=e.target.closest('[data-pool]')
- if(pool){discardPool(pool.dataset.pool,pool.dataset.discard==='true');return}
+ if(pool){choosePool(pool.dataset.pool,pool.dataset.choice,pool.dataset.reason);return}
  if(op==='logout')logout()
  if(op==='reload')refresh(true)
  if(op==='speak')speak(summary())

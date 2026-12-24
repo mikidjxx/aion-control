@@ -4,7 +4,9 @@ import {DatabaseSync} from "node:sqlite";
 import {readFileSync} from "node:fs";
 import worker from "../src/worker.mjs";
 import {FOCUSES,readFocus,saveFocus} from "../src/focus.mjs";
-import {POOL_SOURCES,discardPool,assessPool,found,linksFrom,networkOf,poolBrief,poolCycle,poolSnapshot,poolUrl,statedAmount} from "../src/pool-finder.mjs";
+import {POOL_SOURCES,choosePool,assessPool,found,linksFrom,networkOf,poolBrief,poolCycle,poolSnapshot,poolUrl,statedAmount} from "../src/pool-finder.mjs";
+import {lessonsFrom} from "../src/pool-lessons.mjs";
+import {ideasBrief} from "../src/search-ideas.mjs";
 import {tick} from "../src/scheduler.mjs";
 const now=Date.parse("2026-12-24T01:00:00Z"),slot=Math.floor(now/300000);
 function db(){
@@ -43,12 +45,13 @@ test("each pool says which network pays and whether MetaMask can receive it",asy
  const go=at=>poolCycle({DB},"Dust & Rewards",0,{known:[],fetcher:f,now:at,review,checks:1});
  await go(now);assert.deepEqual(read,["https://eth-faucet.org/"]);
  await go(now+60000);assert.equal(read[1],"https://nano-faucet.org/");assert.equal(calls,1,"no tokens for coins that cannot be received");
- assert.deepEqual((await poolSnapshot(DB,now)).rows.map(r=>[r.network,r.receivable]),[["evm",true],["nano",false]]);
+ assert.deepEqual((await poolSnapshot(DB,now)).rows.map(r=>[r.network,r.receivable]),[["evm",true]]);
+ assert.deepEqual(DB.sql.prepare("SELECT verdict,reasons FROM pool_candidates WHERE network='nano'").get().reasons,'["no_wallet"]');
 });
 test("an older register gains the network column and compatible pools are never cut from the list",async()=>{
  const DB=db();
  DB.sql.exec("DROP TABLE IF EXISTS pool_candidates");
- DB.sql.exec(readFileSync(new URL("../migrations/0011_agent_focus_pools.sql",import.meta.url),"utf8").replace(",network TEXT",""));
+ DB.sql.exec(readFileSync(new URL("../migrations/0011_agent_focus_pools.sql",import.meta.url),"utf8").replace(/,network TEXT,[^)]*\)/,")"));
  const add=(url,title,at)=>DB.sql.prepare("INSERT INTO pool_candidates(url,title,source,found_by,found_at,verdict,checked_at,next_check_at) VALUES(?,?,'x','x',1,'candidate',?,?)").run(url,title,at,now+9e9);
  add("https://eth-faucet.org/","Ethereum faucet",now-1000);for(let i=0;i<45;i++)add("https://nano-"+i+".org/","Nano faucet",now);
  await poolCycle({DB},"Test & Earn",0,{now,fetcher:async()=>Response.json({hits:[]})});
@@ -173,26 +176,44 @@ test("one agent searches pools every minute, only under that focus",async t=>{
  assert.equal(count().n,5);assert.equal(count().a,5);
 });
 
-test("a pool discarded in the dashboard stays away until it is restored",async()=>{
+test("a pool marked as done or discarded stays away until it is put back",async()=>{
  const DB=db(),env={DB,AION_VIEW_TOKEN:"private-test"};
  const call=(body,token="private-test")=>worker.fetch(new Request("https://example.org/api/pools",{method:"POST",headers:{Authorization:"Bearer "+token},body:typeof body==="string"?body:JSON.stringify(body)}),env,{waitUntil(){}});
  const url="https://good-faucet.org/",read=[];
  const f=async(u,o)=>{read.push(u);return fetcher()(u,o)},review=async()=>({status:"unavailable",attempts:[]});
  const go=at=>poolCycle({DB},"Dust & Rewards",0,{known:[],fetcher:f,now:at,review});
  await go(now);assert.equal((await poolSnapshot(DB,now)).rows.length,1);
- assert.equal((await call({url,discarded:true},"bad")).status,401);
- for(const bad of ["x",{url},{url:1,discarded:true},{url,discarded:"yes"},"x".repeat(700)])assert.equal((await call(bad)).status,400);
- assert.equal((await call({url:"https://unknown.org/",discarded:true})).status,404);
- assert.equal((await call({url,discarded:true})).status,200);
+ assert.equal((await call({url,choice:"done"},"bad")).status,401);
+ for(const bad of ["x","5",{url},{url:1,choice:"done"},{url,choice:"paid"},{url,choice:"done",reason:"broken"},{url,choice:"discarded",reason:"x"},"x".repeat(700)])assert.equal((await call(bad)).status,400);
+ assert.equal((await call({url:"https://unknown.org/",choice:"done"})).status,404);
+ assert.equal((await call({url,choice:"done"})).status,200);
  let s=await poolSnapshot(DB,now);
- assert.equal(s.rows.length,0);assert.deepEqual(s.discarded.map(x=>x.url),[url]);assert.ok(!s.counts.some(x=>x.verdict==="candidate"));
+ assert.equal(s.rows.length,0);assert.deepEqual(s.choices.map(x=>[x.url,x.choice]),[[url,"done"]]);assert.ok(!s.counts.some(x=>x.verdict==="candidate"));
  read.length=0;await go(now+30*86400000);
  assert.ok(read.includes("https://test-faucet.org/")&&!read.includes(url),"agents find the link again but leave it alone");
- assert.equal((await poolSnapshot(DB,now)).rows.length,0);
- assert.equal((await call({url,discarded:false})).status,200);
+ assert.equal((await call({url,choice:null})).status,200);
  s=await poolSnapshot(DB,now+30*86400000);
- assert.deepEqual(s.rows.map(x=>x.url),[url]);assert.equal(s.discarded.length,0);
- // Discarded while an agent is reading it.
- await poolCycle({DB},"Dust & Rewards",0,{known:[],now:now+31*86400000,review,fetcher:async(u,o)=>{if(u===url)await discardPool(DB,url,true);return fetcher()(u,o)}});
- assert.equal((await poolSnapshot(DB,now)).rows.length,0);
+ assert.deepEqual(s.rows.map(x=>x.url),[url]);assert.equal(s.choices.length,0);
+ // Chosen while an agent is reading it.
+ await poolCycle({DB},"Dust & Rewards",0,{known:[],now:now+31*86400000,review,fetcher:async(u,o)=>{if(u===url)await choosePool(DB,url,"discarded","untrusted");return fetcher()(u,o)}});
+ s=await poolSnapshot(DB,now);assert.equal(s.rows.length,0);assert.deepEqual(s.lessons.sites,["good-faucet.org"]);
+});
+test("agents learn from what Mirko does by hand",async()=>{
+ const row=(url,network,choice,choice_reason=null)=>({url,network,choice,choice_reason});
+ const l=lessonsFrom([row("https://a.org/1","evm","discarded","untrusted"),row("https://b.org/1","nano","discarded"),row("https://c.org/1","tron","discarded","no_wallet"),
+  row("https://d.org/1","evm","discarded"),row("https://d.org/2","evm","discarded"),row("https://e.org/1","solana","done"),row("https://e.org/2","solana","discarded","broken")]);
+ assert.deepEqual(l.sites,["a.org","d.org"]);assert.deepEqual(l.networks,["tron"]);
+ const brief=JSON.parse(ideasBrief([],l).messages[1].content);
+ assert.equal(brief.eseguite[0].pagina,"e.org");assert.equal(brief.scartate[0].motivo,"untrusted");
+ const DB=db(),read=[];let seen;
+ const page='<a href="https://tron-faucet.org/">Tron faucet</a><a href="https://bad-faucet.org/2">Ethereum faucet</a>';
+ const go=(at,list)=>poolCycle({DB},"Dust & Rewards",0,{known:[],now:at,review:async()=>({status:"unavailable",attempts:[]}),propose:async(e,a,n,o)=>{seen=o.lessons;return {status:"no_candidates"}},
+  fetcher:async u=>{if(!/tron-|bad-/.test(u))return new Response(list);read.push(u);return new Response(html("Get 1 TRX free. Enter your wallet address").replaceAll("TRX",u.includes("tron")?"TRX":"ETH"))}});
+ await go(now,'<a href="https://bad-faucet.org/1">Ethereum faucet</a><a href="https://tron-faucet.org/old">Tron faucet</a>');
+ assert.equal((await poolSnapshot(DB,now)).rows.length,2);
+ await choosePool(DB,"https://bad-faucet.org/1","discarded","broken");await choosePool(DB,"https://tron-faucet.org/old","discarded","no_wallet");
+ read.length=0;await go(now+13*3600000,page);
+ assert.ok(!read.some(u=>u.includes("bad-")),"no more pages from that site");
+ assert.equal((await poolSnapshot(DB,now)).rows.length,0,"no more coins without a wallet");
+ assert.deepEqual(seen.networks,["tron"]);
 });

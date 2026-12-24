@@ -87,6 +87,8 @@ test("the task selector shows the active choice and the pools without calling th
  assert.match(run("poolPanel()"),/non un incasso/);
  assert.match(run("poolPanel()"),/Importo non dichiarato/);
  assert.match(run("poolPanel()"),/non hai un wallet per Nano/);
- assert.equal(run("poolPanel()").match(/data-discard="true"/g).length,2);
+ assert.equal(run("poolPanel()").match(/data-choice="done"/g).length,2);
+ const chosen=dashboard({pools:{available:true,counts:[],rows:[],choices:[{url:"https://x.org/",title:"X",choice:"done",choice_at:now}],lessons:{sites:["<i>.org"],networks:["nano"],done:[1],discarded:[]}}})("poolPanel()");
+ assert.match(chosen,/Eseguite da te: 1/);assert.match(chosen,/&#60;i&#62;\.org/);assert.match(chosen,/Rimetti in elenco/);
  assert.match(dashboard({})("focusPanel()"),/non disponibile/);
 });
