@@ -226,5 +226,7 @@ test("a high threshold before the first payout is not a free pool",()=>{
  const page=x=>assessPool("<p>Claim free DOGE every 15 minutes. Enter your DOGE wallet address and tap claim. "+x+" Rewards come from the ads on this page and the owner refills the wallet once a week, so please come back later.</p>").reasons;
  assert.deepEqual(page("Withdrawals need a $20 minimum balance."),["requires_spending","high_minimum"]);
  assert.deepEqual(page("Minimum withdrawal: $20."),["high_minimum"]);
+ assert.deepEqual(page("Withdrawals start at $20."),["high_minimum"]);
+ for(const fine of ["Minimum withdrawal: $0.10. Maximum withdrawal: $20.","Withdraw up to $20 per day."])assert.ok(!page(fine).includes("high_minimum"),fine);
  assert.deepEqual(page("Minimum withdrawal: $0.10."),["address_only_stated","amount_not_stated"]);
 });
