@@ -86,12 +86,15 @@ test("the daily review picks the next trial from the list, without touching the 
  const running=()=>JSON.parse(DB.sql.prepare("SELECT body FROM self_tuning").get().body).trial,first=running();
  assert.equal(first.by,"list");
  const metric="pagamenti_verificati",engines=async()=>({status:"ready",providers:[],left:{}});
- const answer=prova=>async task=>{
+ const answer=(prova,critic="cloudflare:y")=>async task=>{
   assert.match(task,/prove_possibili/);assert.doesNotMatch(task,/"regolazione":"review_timeout","valore":30/);
-  return {status:"reviewed_proposal",final:JSON.stringify({proposte:[{misura:metric,valore:0,direzione:"su",problema:"Nessun pagamento",azione:"Cercare altrove",verifica:"Un pagamento"}],prossima_prova:prova}),trace:[{status:"ok",provider:"groq:x"}]}};
+  return {status:"reviewed_proposal",final:JSON.stringify({proposte:[{misura:metric,valore:0,direzione:"su",problema:"Nessun pagamento",azione:"Cercare altrove",verifica:"Un pagamento"}],prossima_prova:prova}),trace:[{role:"solver",status:"ok",provider:"groq:x"},{role:"critic",status:"ok",provider:critic}]}};
+ // An engine that checks its own answer chooses nothing, and the review is tried again.
+ const alone=await dailyReview(env,now-hour,{engines,work:answer({regolazione:"exploration",valore:.75,perche:"x"},"groq:x")});
+ assert.equal(alone.status,"failed");assert.equal(alone.trial,null);assert.equal((await careSnapshot(DB)).wish,null);
  const r=await dailyReview(env,now,{engines,work:answer({regolazione:"exploration",valore:"0.4",perche:"Poche offerte nuove"})});
  assert.equal(r.status,"done");assert.equal(r.trial.value,.4);assert.deepEqual(running(),first);
- const {wish}=await careSnapshot(DB);assert.equal(wish.value,"0.4");assert.deepEqual(wish.engines,["groq"]);
+ const {wish}=await careSnapshot(DB);assert.equal(wish.value,"0.4");assert.deepEqual(wish.engines,["groq","cloudflare"]);
  // The trial in progress ends without enough data after three days; the chosen one follows it.
  await tuneRound(DB,start+4*day);
  assert.equal(running().knob,"exploration");assert.equal(running().value,.4);assert.equal(running().by,"review");

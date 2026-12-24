@@ -42,6 +42,11 @@ export function acceptTrial(answer,open){
  const p=answer?.prossima_prova,why=text(p?.perche,300),x=open.find(o=>o.knob===p?.regolazione&&String(o.value)===String(p?.valore));
  return x&&why&&!forbidden.test(why)?{...x,why}:null;
 }
+// With one engine left, the manager lets it check its own answer. That is not a second opinion.
+export function secondOpinion(r){
+ const ok=(r?.trace??[]).filter(x=>x.status==="ok"),author=ok.find(x=>x.role==="solver")?.provider;
+ return r?.status==="reviewed_proposal"&&!!author&&ok.some(x=>x.role==="critic"&&x.provider!==author);
+}
 const outcomes={adopted:"adottata",kept:"nessun miglioramento",stopped:"peggiora"};
 export async function dailyReview(env,now=Date.now(),{engines=readyEngines,work=collaborate}={}){
  const db=env.DB,day=today(now);
@@ -69,9 +74,9 @@ export async function dailyReview(env,now=Date.now(),{engines=readyEngines,work=
  let r;try{r=await work(task,ready.providers,{scores:await roleScores(db),left:ready.left,cascade:true})}catch{r=null}
  const answer=parseObject(r?.final),{kept,dropped}=acceptProposals(answer,metrics),used=[...new Set((r?.trace??[]).filter(x=>x.status==="ok").map(x=>x.provider.split(":")[0]))];
  // Without a second engine's check, the review is tried again later in the day.
- const status=r?.status==="reviewed_proposal"&&kept.length?"done":"failed";
+ const checked=secondOpinion(r),status=checked&&kept.length?"done":"failed";
  await db.prepare("UPDATE system_reviews SET status=?,proposals=?,dropped=?,engines=? WHERE day=?").bind(status,JSON.stringify(kept),dropped,JSON.stringify(used),day).run();
- const trial=r?.status==="reviewed_proposal"?acceptTrial(answer,trials.open):null;
+ const trial=checked?acceptTrial(answer,trials.open):null;
  if(trial)await saveWish(db,trial,used,now);
  return {status,proposals:kept.length,dropped,engines:used,trial};
 }

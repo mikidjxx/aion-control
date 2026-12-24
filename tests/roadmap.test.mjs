@@ -145,7 +145,7 @@ test("a proposal needs a real measurement and stays inside Mirko's rules",async(
  for(const bad of [p({valore:9}),p({misura:"inventata"}),p({valore:null}),p({azione:"Passare a un abbonamento"}),p({verifica:""})])assert.deepEqual(acceptProposals({proposte:[bad]},metrics),{kept:[],dropped:1});
  assert.deepEqual(acceptProposals(null,metrics),{kept:[],dropped:0});
  const DB=database(),env={DB},engines=async()=>({status:"ready",providers:[],left:{}});let calls=0;
- const work=async task=>{calls++;assert.match(task,/pagamenti_verificati/);return {status:"reviewed_proposal",final:JSON.stringify({proposte:[p({misura:"pagamenti_verificati",valore:0,direzione:"su"})]}),trace:[{status:"ok",provider:"groq:x"},{status:"ok",provider:"cloudflare:y"}]}};
+ const work=async task=>{calls++;assert.match(task,/pagamenti_verificati/);return {status:"reviewed_proposal",final:JSON.stringify({proposte:[p({misura:"pagamenti_verificati",valore:0,direzione:"su"})]}),trace:[{role:"solver",status:"ok",provider:"groq:x"},{role:"critic",status:"ok",provider:"cloudflare:y"}]}};
  assert.equal((await dailyReview(env,Date.parse("2026-12-24T02:09:00Z"),{engines,work})).status,"later");
  assert.equal((await dailyReview(env,now,{engines,work})).status,"done");
  assert.equal((await dailyReview(env,now+3600000,{engines,work})).status,"already_done");assert.equal(calls,1);
