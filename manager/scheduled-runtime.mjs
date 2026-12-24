@@ -1,6 +1,7 @@
 import {scheduledSlot} from "./scheduler-policy.mjs";
 import {wrapProvider} from "./provider-quota.mjs";
 import {inventory} from "./accounting.mjs";
+import {syncContracts} from "./provider-contracts.mjs";
 import {configuredProviders} from "./routes.mjs";
 import {teamPlan} from "./team-plan.mjs";
 import {teamEval,evalCount} from "./team-eval.mjs";
@@ -23,6 +24,7 @@ export async function scheduledCycle(env,scheduledTime){
  const db=env.AION_DB||env.DB;
  let providers=configuredProviders(env),rows=null;
  if(env.AION_D1_ROUTING==="yes"){
+  await syncContracts(db);
   rows=(await inventory(db)).filter(p=>p.eligible);
   const names=new Set(rows.map(p=>p.provider));
   providers=providers.filter(p=>names.has(p.id.split(":")[0]));

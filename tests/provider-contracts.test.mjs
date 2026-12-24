@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {DatabaseSync} from "node:sqlite";
+import {contracts,syncContracts,callsLeft} from "../manager/provider-contracts.mjs";
+import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
+import {reserveProvider} from "../manager/provider-quota.mjs";
+test("AION stays within every published limit and the document shows the same numbers",()=>{
+ const doc=readFileSync(new URL("../docs/contratti-motori.md",import.meta.url),"utf8").replaceAll(".000","000");
+ for(const [name,{official:o,aion:a}] of Object.entries(contracts)){
+  for(const k of ["minute","day","tokensDay","neuronsDay"])if(o[k])assert.ok(a[k]<=o[k],name+" "+k);
+  if(o.hour)assert.ok(a.minute*60<=o.hour,name);
+  const row=doc.split("\n").find(l=>l.startsWith("| "+name));
+  assert.ok(row?.includes(a.minute+" al minuto, "+a.day+" al giorno"),name);
+  for(const k of ["tokensDay","neuronsDay"])if(a[k])assert.ok(row.includes(String(a[k])),name+" "+k);
+ }
+});
+test("contracts replace hand-written limits without enabling anything, and tokens stop an engine",async()=>{
+ const sql=new DatabaseSync(":memory:"),DB={prepare(q){const s=sql.prepare(q);let p=[];return {bind(...a){p=a;return this},run:()=>({meta:s.run(...p)}),first:()=>s.get(...p),all:()=>({results:s.all(...p)})}},batch:l=>l.map(x=>x.run())};
+ await ensureInfrastructure(DB);
+ sql.exec("INSERT INTO ai_provider_limits VALUES('sealion',100,5,1,'by hand','x')");
+ await syncContracts(DB);await syncContracts(DB);
+ const row=sql.prepare("SELECT daily_limit d,minute_limit m FROM ai_provider_limits WHERE provider='sealion'").get();
+ assert.equal(row.d,1000);assert.equal(row.m,9);
+ assert.equal(sql.prepare("SELECT COUNT(*) n FROM ai_infrastructure WHERE enabled=1").get().n,0);
+ sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider IN ('sealion','cloudflare')");
+ const env={DB,AION_D1_ROUTING:"yes"},now=Date.now(),day=new Date(now).toISOString().slice(0,10);
+ for(let i=0;i<9;i++)assert.equal(await reserveProvider(env,"sealion",now),true);
+ assert.equal(await reserveProvider(env,"sealion",now),false);
+ assert.equal(await reserveProvider(env,"cloudflare",now),true);
+ sql.prepare("INSERT INTO ai_daily_usage VALUES('cloudflare',?,1,0,100,7990,1)").run(day);
+ assert.equal(await reserveProvider(env,"cloudflare",now),false);
+ assert.equal(callsLeft({provider:"cloudflare",used:0}),400);
+ assert.equal(callsLeft({provider:"groq",used:12,tokens:20000,measured:10}),83);
+ assert.equal(callsLeft({provider:"requesty",used:5}),Infinity);
+});

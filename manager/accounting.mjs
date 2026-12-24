@@ -1,3 +1,4 @@
+import {callsLeft} from "./provider-contracts.mjs";
 // One row per UTC day and provider. NULL measurements stay unknown.
 export async function ensureAccounting(db){
  for(const ddl of [
@@ -74,13 +75,14 @@ export async function quotaState(db,name,now=Date.now()){
  l.daily_limit,l.minute_limit,l.reviewed,CASE WHEN length(trim(l.evidence_ref))>0 AND length(trim(l.reviewed_at))>0 THEN 1 ELSE 0 END has_review,
  COALESCE(q.used,0) used,CASE WHEN q.minute=? THEN q.minute_used ELSE 0 END minute_used,
  o.status observation,o.checked_at,o.used observed_used,o.daily_limit observed_limit,o.remaining observed_remaining,b.local_used,
- COALESCE(f.cooldown_until,0) cooldown_until
+ COALESCE(f.cooldown_until,0) cooldown_until,a.tokens,a.neurons,COALESCE(a.measured,0) measured
  FROM ai_infrastructure i LEFT JOIN ai_provider_limits l USING(provider)
  LEFT JOIN provider_quota q ON q.provider=i.provider AND q.day=?
+ LEFT JOIN ai_daily_usage a ON a.provider=i.provider AND a.day=?
  LEFT JOIN ai_quota_observations o ON o.provider=i.provider
  LEFT JOIN ai_observation_base b ON b.provider=i.provider AND b.checked_at=o.checked_at
  LEFT JOIN ai_provider_backoff f ON f.provider=i.provider WHERE i.provider=?`)
- .bind(Math.floor(now/60000),day,name).first();
+ .bind(Math.floor(now/60000),day,day,name).first();
  return p?evaluateQuota(p,now,day):null;
 }
 function evaluateQuota(p,now,day){
@@ -89,7 +91,7 @@ function evaluateQuota(p,now,day){
    [p.observed_remaining,p.observed_used,p.observed_limit].every(n=>Number.isSafeInteger(n)&&n>=0)&&p.observed_remaining+p.observed_used===p.observed_limit;
   const reviewed=p.has_review===1&&p.reviewed===1&&Number.isSafeInteger(p.daily_limit)&&p.daily_limit<=100000&&Number.isSafeInteger(p.minute_limit)&&p.minute_limit>0&&p.minute_limit<=p.daily_limit;
   const cap=reviewed?Math.min(p.daily_limit,fresh?p.local_used+p.observed_remaining:Infinity):null;
-  const remaining=cap===null?null:Math.max(0,cap-p.used);
+  const remaining=cap===null?null:Math.min(Math.max(0,cap-p.used),callsLeft(p));
   const blocked=p.provider==="openrouter"&&!fresh;
   const eligible=!!(p.enabled===1&&p.zero_cost_verified===1&&reviewed&&!blocked&&p.cooldown_until<=now&&remaining>0&&p.minute_used<p.minute_limit);
   const score=eligible?(p.successful_calls+2)/(p.successful_calls+p.failed_calls+4)*remaining/p.daily_limit/(1+Math.max(0,p.priority)/10):0;
