@@ -43,9 +43,9 @@ export async function collaborate(task,providers,{scores={},left={},explore=fals
    return null;
   }finally{clearTimeout(timer);controller.abort();}
  }
- async function first(role,instruction,input,avoid,only=false){
+ async function first(role,instruction,input,avoid,never){
   const list=order(role);
-  for(const p of [...list.filter(p=>p!==avoid),...(only?[]:list.filter(p=>p===avoid))]){
+  for(const p of [...list.filter(p=>p!==avoid),...list.filter(p=>p===avoid)].filter(p=>p!==never)){
    const r=await call(p,role,instruction,input);
    if(r)return r;
   }
@@ -74,7 +74,8 @@ export async function collaborate(task,providers,{scores={},left={},explore=fals
  if(review)record.check={verdicts,notes:notes.slice(0,4000)};
  if(cascade){
   if(verdicts?.A===true)return {status:"reviewed_proposal",final:answers[0].text,answers:out,verdicts,notes,critic:review.provider.id,combiner:null,trace,calls};
-  const second=await first("solver",solve,task,answers[0].provider,true);
+  // A fresh engine if there is one, and never the author of the rejected answer.
+  const second=await first("solver",solve,task,review?.provider,answers[0].provider);
   if(second)add(second);
  }
  // 3. Another engine writes the final answer from the whole record.
