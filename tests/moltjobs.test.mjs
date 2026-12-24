@@ -69,7 +69,7 @@ test("a funded job is solved, checked, claimed, delivered once and counted only 
 });
 test("nothing is claimed without a proven answer, and the tries end",async()=>{
  const w=await world();w.answer=good.replaceAll("held in escrow","kept by the bank");
- for(let k=0;k<5;k++)await w.tick(k*2*hour);
+ for(let k=0;k<5;k++)await w.tick(k*5*minute);
  assert.deepEqual([w.solved,w.did().length,w.row().status],[2,0,"no_proof"]);
 });
 test("busy engines do not use up the tries",async()=>{

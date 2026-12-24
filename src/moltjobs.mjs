@@ -110,7 +110,8 @@ async function solveJob(env,job,row,fetcher,now,solve){
   else if(!r.text){reason="second_engine_refused";await remember(env,[{key:job.id,kind:"consegna",engine:String(r.engine).split(":")[0],text:String(job.title).slice(0,120)+": "+String(r.notes??"")}],now)}
   else if(!(proven=provenOutput(r.text,job,pages)))reason="quote_or_fields_wrong";
  }catch(e){reason=String(e.message).slice(0,120)}
- if(!proven){await update(db,job.id,{status:spent>=maxTries||row.status==="working"?"no_proof":row.status,attempts:spent,reason,next_check_at:now+hour,updated_at:now});return null}
+ // Such jobs go to others within minutes: the second try belongs to the next run.
+ if(!proven){await update(db,job.id,{status:spent>=maxTries||row.status==="working"?"no_proof":row.status,attempts:spent,reason,next_check_at:now+4*minute,updated_at:now});return null}
  const ready={status:"ready",reason:null,output:JSON.stringify(proven.output),evidence:JSON.stringify(proven.evidence),next_check_at:now,updated_at:now};
  await update(db,job.id,ready);
  return {...row,...ready,attempts};
