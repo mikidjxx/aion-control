@@ -26,6 +26,7 @@ import {learnSkills} from "./shared-skills.mjs";
 import {updatePlan} from "./day-plan.mjs";
 import {dailyReview} from "./system-review.mjs";
 import {executorTick,EXECUTOR_CRON} from "./work-executor.mjs";
+import {moltTick} from "./moltjobs.mjs";
 import {paidSiteCheck,confirmSales,PAID_PATH} from "./paid-api.mjs";
 import {onRequestGet as localEngines,onRequestPost as localJob} from "../functions/api/local-jobs.js";
 import {tick} from "./scheduler.mjs";
@@ -73,7 +74,12 @@ const worker={async scheduled(controller,env){
  }
  // The engines' manager has a run of its own: together with a search it needed more queries than one run may use.
  if(controller.cron===MANAGER_CRON){if(env.AION_SCHEDULER_ENABLED==="yes")await scheduledCycle({...env,AION_DB:env.DB},controller.scheduledTime);return}
- if(controller.cron===EXECUTOR_CRON){try{await executorTick(env,{now:controller.scheduledTime})}catch{console.warn("work_executor_failed")}try{await confirmSales(env,{now:controller.scheduledTime})}catch{console.warn("sales_check_failed")}return}
+ if(controller.cron===EXECUTOR_CRON){
+ let heavy=false;
+ try{heavy=(await moltTick(env,{now:controller.scheduledTime})).heavy}catch{console.warn("moltjobs_failed")}
+ // A run that asked the engines to solve a job has used its queries: the other platform waits for the next one.
+ if(heavy)return;
+ try{await executorTick(env,{now:controller.scheduledTime})}catch{console.warn("work_executor_failed")}try{await confirmSales(env,{now:controller.scheduledTime})}catch{console.warn("sales_check_failed")}return}
  if(controller.cron===RADAR_CRON){try{await radarTick(env,controller.scheduledTime)}finally{
  // Runs with the lighter cron: the main one already uses most of its D1 queries.
  try{await reviewOpportunities(env,{now:controller.scheduledTime})}catch{console.warn("eligibility_review_failed")}
