@@ -115,3 +115,11 @@ test("issues are read through search and matched by id; a vanished repository is
  await reviewOpportunities(env,{fetcher:async()=>new Response("",{status:422}),now:now+3600000});
  assert.equal(status(d,"github-issue:5"),"rejected");
 });
+test("a renamed issue is still found at its address",async()=>{
+ const d=db(),env={DB:d,AION_ELIGIBILITY:"apply"};add(d,"github-issue:1","Old title");
+ const run=(status,at)=>reviewOpportunities(env,{fetcher:async url=>url.includes("/search/")?Response.json({items:[]}):status===200?Response.json(issue({state:"closed"})):new Response("",{status}),now:at});
+ await run(403,now);
+ assert.equal(status(d,"github-issue:1"),"discovered");
+ await run(200,now+3600000);
+ assert.equal(status(d,"github-issue:1"),"rejected");
+});

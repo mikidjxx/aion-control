@@ -128,6 +128,12 @@ async function checkIssue(row,fetcher,now){
   if([403,429].includes(r.status))return {verdict:"unverified",reasons:["rate_limited"],reward:null,retryAt:r.retryAt??now+hour};
   const issue=r.data?.items?.find(x=>"github-issue:"+x?.id===row.id);
   if(issue)return assessIssue(issue,now);
+  // Renamed since it was found: the address still leads to it, when the single-read quota allows.
+  if(r.data?.items){
+   const direct=await readJson("https://api.github.com/repos/"+m[1]+"/"+m[2]+"/issues/"+m[3],fetcher);
+   if([301,404,410].includes(direct.status))return {verdict:"rejected",reasons:["source_gone"],reward:null};
+   if(direct.data&&"github-issue:"+direct.data.id===row.id)return assessIssue(direct.data,now);
+  }
  }catch{}
  return {verdict:"unverified",reasons:["source_unreadable"],reward:null};
 }
