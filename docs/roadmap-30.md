@@ -28,6 +28,8 @@ Una competenza è una regola con le sue prove, mai codice. Una fonte o una ricer
 
 Ogni agente risponde di obiettivi misurati sul registro, pari alla media dei giorni scorsi più un decimo. Dalle 12 UTC chi è sotto metà del passo previsto riceve l'aiuto di un agente che ha già finito, una volta sola. Il responsabile non cambia.
 
+Il turno di ricerca dei lavori pagati si decide solo sui turni precedenti dello stesso tipo: i giri sulle pool, uno al minuto, non contano. Una ricerca ripetuta legge la seconda e la terza pagina dei risultati, poi ricomincia.
+
 ## Limiti
 
 All'80% delle letture o scritture giornaliere gratuite si fermano tutte le ricerche, sia ogni minuto sia ogni cinque, fino a mezzanotte UTC. Lavori, consegne e controllo dei pagamenti continuano. `tests/load.test.mjs` prova ogni agente da solo e sei ore di tutti gli orologi insieme, con fonti lente e guaste: nessun avvio può superare 50 interrogazioni.

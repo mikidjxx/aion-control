@@ -66,10 +66,12 @@ const worker={async scheduled(controller,env){
  if(controller.cron===RADAR_CRON){try{await radarTick(env,controller.scheduledTime)}finally{
  // Runs with the lighter cron: the main one already uses most of its D1 queries.
  try{await reviewOpportunities(env,{now:controller.scheduledTime})}catch{console.warn("eligibility_review_failed")}
- }return}if(env.AION_D1_ROUTING==="yes"){
+ // The checks of the engines run here too: with many engines on, they took the search over the limit.
+ if(env.AION_D1_ROUTING==="yes"){
  try{await observeQuota(env,controller.scheduledTime)}catch{console.warn("quota_observation_failed")}
  try{await runProviderDiagnostic(env)}catch{console.warn("provider_diagnostic_failed")}
  }
+ }return}
  try{await recoverInterruptedRuns(env.DB)}catch{console.warn("run_recovery_failed")}
  // Near a daily limit only the searches stop: queued checks, deliveries and payments go on.
  try{if(await nearLimit(env.DB,controller.scheduledTime))console.warn("daily_limit_near");else if(env.AION_FLEET_WINDOW==="true"&&env.AION_PAUSED!=="true")await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime)}finally{

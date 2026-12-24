@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {database} from "./helpers/d1.mjs";
 import worker,{MANAGER_CRON} from "../src/worker.mjs";
+import {planFleet} from "../src/fleet-manager.mjs";
 import {tick} from "../src/scheduler.mjs";
 import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
@@ -48,6 +49,36 @@ test("each agent alone stays inside the queries one run may use",async t=>{
   await tick({...env(DB),DB:counted},start,{agentIndex,runKey:"load"});
   assert.ok(counted.used.queries>5&&counted.used.queries<FREE.queries_per_run,focus+" "+agentIndex+": "+counted.used.queries);
  }
+});
+test("with every engine on, the search and the engine checks still fit in their own runs",async t=>{
+ network(t);t.mock.method(console,"warn",()=>{});
+ const DB=await live();DB.sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1,status='active'");
+ const all={...env(DB),OPENROUTER_API_KEY:"t",REQUESTY_API_KEY:"t",ZAI_API_KEY:"t",SEALION_API_KEY:"t",AION_OPENROUTER_FREE_VERIFIED:"true"};
+ for(let i=0;i<12;i++)for(const cron of ["*/5 * * * *",RADAR_CRON]){
+  const counted=meter(DB);await worker.scheduled({cron,scheduledTime:Date.now()+i*5*minute},{...all,DB:counted});
+  assert.ok(counted.used.queries<FREE.queries_per_run,cron+": "+counted.used.queries);
+ }
+});
+test("pool rounds do not decide whose turn it is: every agent searches for paid work",async()=>{
+ const DB=await live(),jobs=["Crypto Work","Node & Network","Dust & Rewards","Test & Earn","Survey Agent"].map(a=>[a]),turns=[];
+ const add=(id,agent,time)=>DB.sql.prepare("INSERT INTO agent_runs VALUES(?,?,?,?,'research_complete','{}')").run(id,agent,new Date(time).toISOString(),new Date(time).toISOString());
+ for(let i=0;i<4;i++)DB.sql.prepare("INSERT INTO opportunities(id,agent,source_url,title,status) VALUES(?,'Test & Earn',?,'t','eligible')").run("o"+i,"https://a.b/"+i);
+ for(let m=0;m<100;m++){
+  const time=start+m*minute;
+  if(m%5===0){const plan=await planFleet(DB,jobs,time);turns.push(plan.selected);add("cron-"+m,plan.selected,time)}
+  add("cron-"+m+"-pools-"+m%5,jobs[m%5][0],time);
+ }
+ const share=a=>turns.filter(x=>x===a).length;
+ for(const [a] of jobs)assert.ok(share(a)>=3,a+": "+share(a));
+ assert.ok(share("Test & Earn")>=share("Crypto Work"),"eligible offers still give precedence");
+});
+test("a repeated search reads the next pages instead of the same five posts",async t=>{
+ network(t);const DB=await live();await saveFocus(DB,"all");const seen=[],real=globalThis.fetch;
+ t.mock.method(globalThis,"fetch",(u,o)=>{if(String(u.url??u).includes("/search/issues"))seen.push(String(u.url??u));return real(u,o)});
+ t.mock.timers.enable({apis:["Date"],now:start});
+ for(let i=0;i<30;i++){t.mock.timers.setTime(start+i*5*minute);await tick(env(DB),start+i*5*minute,{agentIndex:0})}
+ const by=Map.groupBy(seen,u=>u.split("&q=")[1].split("&")[0]),repeated=[...by.values()].find(l=>l.length>2);
+ assert.deepEqual(repeated.slice(0,3).map(u=>/&page=(\d)/.exec(u)?.[1]??"1"),["1","2","3"]);
 });
 test("six hours of all clocks together: no lost run, no run over the limit, no income invented",{timeout:240000},async t=>{
  const DB=await live();
