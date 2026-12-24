@@ -27,3 +27,6 @@ read again every 2 hours, those for a person every 12, rejected ones every 7 day
   address. It must quote the page. It can lower a verdict or ask a person to look, never promote to candidate.
   A page is judged again only when its words change.
 - A page that passes is a declaration by that site, not an income. Sending an address needs Mirko's yes.
+- Mirko uses MetaMask, so Ethereum-compatible networks are searched and checked first. Each row says whether
+  MetaMask can receive that coin; coins it cannot hold use no engine tokens.
+- An amount is shown only when the page presents it as a payout, otherwise it is "not stated".

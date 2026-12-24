@@ -78,12 +78,14 @@ test("eligibility panel separates agent work, human work and rejections",()=>{
 test("the task selector shows the active choice and the pools without calling them income",()=>{
  const runs=["Crypto Work","Test & Earn"].map(agent=>({agent,status:"research_complete",started_at:at(3),finished_at:at(2),s:{focus:"pools"}}));
  const run=dashboard({runs,focus:{focus:"pools",updatedAt:null},pools:{available:true,counts:[{verdict:"candidate",reasons:["address_only_stated"],count:1},{verdict:"rejected",reasons:["testnet"],count:4}],
-  rows:[{url:"https://faucet.example.org/",title:"<b>Pool</b>",verdict:"candidate",reasons:["address_only_stated"],checked_by:"Test & Earn",checked_at:now}]}});
+  rows:[{url:"https://faucet.example.org/",title:"<b>Pool</b>",verdict:"candidate",reasons:["address_only_stated"],checked_by:"Test & Earn",checked_at:now,network:"evm",metamask:true},{url:"https://nano.example.org/",title:"N",verdict:"needs_human",reasons:["human_check"],network:"nano",metamask:false,checked_by:"x",checked_at:now}]}});
  const view=run("focusPanel()");
  assert.equal(view.match(/aria-checked="true"/g).length,1);
  assert.match(view,/data-focus="pools" aria-checked="true"/);
  assert.match(view,/2 agenti su 5/);
  assert.match(run("poolPanel()"),/&#60;b&#62;Pool/);
  assert.match(run("poolPanel()"),/non un incasso/);
+ assert.match(run("poolPanel()"),/Importo non dichiarato/);
+ assert.match(run("poolPanel()"),/MetaMask non riceve Nano/);
  assert.match(dashboard({})("focusPanel()"),/non disponibile/);
 });

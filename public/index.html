@@ -633,11 +633,16 @@ const poolReasons={address_only_stated:'Chiede solo un indirizzo',amount_not_sta
 const poolSum=k=>sum((d.pools?.counts||[]).filter(x=>x.verdict===k))
 const poolCounts=()=>d.pools?.available?'<div class="usage">'+Object.entries(poolNames).map(([k,label])=>'<div><small>'+label+'</small><b>'+poolSum(k)+'</b></div>').join('')+'</div>':'<p class="space">In attesa del primo controllo.</p>'
 const poolPace=()=>d.pools?.pace?'<p>Nell’ultima ora: '+d.pools.pace.searches+' ricerche e '+d.pools.pace.checks+' pagine controllate. La ricerca si ripete senza fine, con fonti e parole diverse a ogni giro.</p>':''
+// The address to use depends on the network: a wrong one can lose the coins.
+const poolNetworks={evm:'Ethereum e reti compatibili',bitcoin:'Bitcoin',solana:'Solana',tron:'Tron',nano:'Nano',banano:'Banano',nimiq:'Nimiq',litecoin:'Litecoin',dogecoin:'Dogecoin',monero:'Monero',xrp:'XRP',stellar:'Stellar',algorand:'Algorand'}
+const poolWallet=x=>x.metamask==null?'Rete non riconosciuta, da verificare':x.metamask?'Sì, '+(x.network==='evm'?'indirizzo 0x':'indirizzo '+poolNetworks[x.network]+' separato da 0x'):'No, serve un wallet '+poolNetworks[x.network]
+const poolStep=x=>x.reasons.includes('agent_registration')?'per ora niente, servirebbe registrare un agente e lo decidi tu.':x.metamask===false?'niente, MetaMask non riceve '+poolNetworks[x.network]+'.':
+ 'apri la pagina e incolla '+(x.network?'l’indirizzo pubblico '+(x.network==='evm'?'MetaMask che inizia con 0x':poolNetworks[x.network]+' di MetaMask'):'l’indirizzo della rete indicata dalla pagina')+(x.reasons.includes('human_check')?', poi completa tu il controllo, gli agenti non possono farlo':'')+(x.reasons.includes('social_task')?'. Chiede anche attività sui social, valuta se ne vale la pena':'')+'. Non inserire mai frase segreta o chiave privata.'
 function poolPanel(){
  if(!d.pools?.available)return d.focus?.focus==='pools'?panel('Pool gratuite con solo indirizzo','<p>In attesa del primo controllo.</p>'):''
  const why=r=>r.map(x=>E(poolReasons[x]||x)).join('<br>'),of=k=>d.pools.counts.filter(x=>x.verdict===k)
  return panel('Pool gratuite con solo indirizzo',poolCounts()+'<p>L’esito riporta ciò che la pagina dichiara, non un incasso. Nessun indirizzo viene inviato e nessun premio viene richiesto.</p>'+
- table('Pool|Esito|Motivo|Importo nella pagina|Controllata da|Controllata',d.pools.rows.map(x=>[external(x.url,x.title),E(poolNames[x.verdict]),why(x.reasons)+(x.ai_note?'<br><small>'+E(x.ai_provider)+' · '+E(x.ai_note)+'</small>':''),E(x.amount||'—'),E(x.checked_by),fmt(x.checked_at,true)]),'Nessuna pool ha superato i controlli finora')+
+ table('Pool|Esito|Motivo|Ricevibile con MetaMask|Importo nella pagina|Controllata da|Controllata',d.pools.rows.map(x=>[external(x.url,x.title),E(x.metamask===false?'Non adatta a MetaMask':poolNames[x.verdict]),why(x.reasons.filter(r=>r!=='amount_not_stated'))+(x.verdict==='needs_human'?'<br><b>Cosa fare:</b> '+E(poolStep(x)):'')+(x.ai_note?'<br><small>'+E(x.ai_provider)+' · '+E(x.ai_note)+'</small>':''),E(poolWallet(x)),E(x.amount||'Importo non dichiarato'),E(x.checked_by),fmt(x.checked_at,true)]),'Nessuna pool ha superato i controlli finora')+
  '<details data-key="pool-rejected"><summary>Perché le altre non vanno bene</summary>'+table('Motivo|Pool',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuna')+'</details>')
 }
 async function chooseFocus(next){
