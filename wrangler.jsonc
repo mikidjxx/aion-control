@@ -55,7 +55,6 @@
     "AION_KILO_MODEL": "nvidia/nemotron-3.5-super-vl:free",
     "AION_GLOBAL_QUOTA_REVIEWED": "yes",
     "AION_SCHEDULER_ENABLED": "yes",
-    "AION_MANAGER_INTERVAL_MINUTES": "120",
     "AION_QUANTUM_ENABLED": "false",
     "AION_HORDE_ENABLED": "false",
     "AION_SILICON_SUBMIT": "false",

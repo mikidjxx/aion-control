@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {DatabaseSync} from "node:sqlite";
-import {collaborate,parseObject,strength} from "../manager/complementary.mjs";
+import {collaborate,parseObject,strength,fit} from "../manager/complementary.mjs";
 import {evalTask,evalCount,teamEval,roleScores,teamComparison} from "../manager/team-eval.mjs";
 function database(){
  const sql=new DatabaseSync(":memory:");
@@ -75,9 +75,14 @@ test("failures keep the work going and are not counted as wrong answers",async()
  const r=await teamEval({db,providers:[down,up("a"),up("b")],slot:7});
  assert.deepEqual(Object.keys(r.solo).sort(),["a","b"]);
  assert.equal(r.trace.filter(x=>x.provider==="down:m").length,1);
- assert.equal((await roleScores(db)).down,undefined);
+ assert.equal((await roleScores(db)).down.solver,undefined);
  const alone=await collaborate("Task",[engine("a:m",a=>{if(roleOf(a)!=="solver")throw Error("timeout");return "mine"})]);
  assert.equal(alone.status,"review_incomplete");assert.equal(alone.final,"mine");
  assert.equal((await collaborate("Task",[down])).status,"unavailable");
  assert.deepEqual(parseObject('x {"a":{"b":1}} '),{a:{b:1}});assert.equal(parseObject("no"),null);
+});
+test("an engine is chosen for quality, reliability, speed and remaining quota",()=>{
+ const base={solver:{n:8,points:8},work:{calls:8,ok:8,ms:8000}},scores={good:base,weak:{...base,solver:{n:8,points:2}},slow:{...base,work:{calls:8,ok:8,ms:240000}},flaky:{...base,work:{calls:8,ok:2,ms:2000}}};
+ for(const n of ["weak","slow","flaky"])assert.ok(fit(scores,"good","solver")>fit(scores,n,"solver"),n);
+ assert.ok(fit(scores,"good","solver",1)>fit(scores,"good","solver",0.1));
 });

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {cloudProvider} from "../manager/cloud-providers.mjs";
 import {configuredProviders,agentReviewProviders} from "../manager/routes.mjs";
-import {managerDue,scheduledCycle} from "../manager/scheduled-runtime.mjs";
+import {scheduledCycle} from "../manager/scheduled-runtime.mjs";
 const {vars}=JSON.parse(readFileSync(new URL("../wrangler.jsonc",import.meta.url),"utf8"));
 test("Groq limits reasoning and uses its own token parameter",async()=>{
  let body;
@@ -21,15 +21,6 @@ test("deployed configuration lists every engine whose single secret exists",()=>
  assert.deepEqual(ids(all),["cloudflare","groq","openrouter","zai","ovhcloud","requesty","sealion","kilo"]);
  assert.ok(agentReviewProviders({...env,GROQ_API_KEY:"fake"},"Crypto Work").some(p=>p.id==="groq:openai/gpt-oss-120b"));
 });
-test("manager cycles are spaced and still reach every agent group",async()=>{
- const due=Array.from({length:24*5*5},(_,i)=>i).filter(i=>managerDue(i,"120"));
- assert.equal(due.length,25);
- assert.deepEqual([...new Set(due.map(i=>i%5))].sort(),[0,1,2,3,4]);
- for(const bad of [undefined,"abc","0","-5"])assert.equal([...Array(288).keys()].filter(i=>managerDue(i,bad)).length,12);
- const now=Date.now(),slot=Math.floor(now/300000);
- const r=await scheduledCycle({DB:{},AION_SCHEDULER_ENABLED:"yes",AION_TEAM_EVAL:"off"},now);
- assert.equal(r.status,managerDue(slot)?"insufficient_providers":"not_due");
-});
 import {DatabaseSync} from "node:sqlite";
 import {readdirSync} from "node:fs";
 import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
@@ -43,11 +34,25 @@ test("a real scheduled cycle uses only engines that already answered and stores 
  INSERT INTO ai_provider_limits SELECT provider,50,5,1,'test','test' FROM ai_infrastructure;
  INSERT INTO opportunities(id,agent,source_url,title,status) VALUES('o','Test & Earn','https://example.org','Task','eligible');
  INSERT INTO opportunity_reviews(opportunity_id,verdict,reasons,rules_version,checked_at,next_check_at) VALUES('o','eligible','[]',1,0,0)`);
- const hosts=[];
- t.mock.method(globalThis,"fetch",async url=>{hosts.push(new URL(url).host);return Response.json({choices:[{message:{content:"ok"}}]})});
- const env={...vars,DB,GROQ_API_KEY:"fake",ZAI_API_KEY:"fake",AION_MANAGER_INTERVAL_MINUTES:"5",AI:{run:async()=>({response:"ok"})}};
- const r=await scheduledCycle(env,Date.now());
- assert.equal(r.status,"reviewed_proposal");assert.equal(r.engines,3);
- assert.deepEqual([...new Set(hosts)].sort(),["api.groq.com","api.z.ai"]);
- assert.equal(sql.prepare("SELECT status FROM ai_team_runs").get().status,"reviewed_proposal");
+ const hosts=[];let accept=true;
+ t.mock.method(globalThis,"fetch",async(url,o)=>{hosts.push(new URL(url).host);return Response.json({choices:[{message:{content:/You check/.test(o.body)?JSON.stringify({verdicts:{A:accept},notes:"n"}):"ok"}}]})});
+ const env={...vars,DB,GROQ_API_KEY:"fake",ZAI_API_KEY:"fake",AI:{run:async(m,b)=>({response:/You check/.test(b.messages[0].content)?JSON.stringify({verdicts:{A:accept},notes:"n"}):"ok"})}};
+ const minute=n=>{sql.exec("UPDATE provider_quota SET minute_used=0");return scheduledCycle(env,Date.now()+n)};
+ const r=await minute(0);
+ assert.equal(r.status,"reviewed_proposal");
+ assert.deepEqual(r.trace.map(x=>x.role),["solver","critic"]);assert.equal(r.engines,2);
+ assert.ok(!hosts.some(h=>/ovh|kilo/.test(h)));
+ // The plan exists, so the next run measures the engines instead, and an idle system makes no call.
+ sql.exec("UPDATE ai_team_runs SET slot=slot-1");
+ assert.equal((await minute(0)).status,"evaluated");
+ for(let i=0;i<11;i++)sql.exec("INSERT INTO ai_team_evals VALUES("+(i+1)+",'selezione','{}','2026')");
+ const before=hosts.length,idle=await minute(0);
+ assert.ok(["no_work","duplicate_slot"].includes(idle.status));assert.equal(hosts.length,before);
+ // A rejected plan brings in one more engine and a combination.
+ accept=false;
+ sql.exec("DELETE FROM ai_team_runs");
+ const wide=await minute(0);
+ assert.deepEqual(wide.trace.map(x=>x.role),["solver","critic","solver","combiner"]);
+ assert.equal(wide.engines,3);
+ sql.close();
 });

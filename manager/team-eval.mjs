@@ -63,13 +63,18 @@ export async function evalCount(db){
 async function results(db){
  if(!await exists(db,"ai_team_evals"))return [];
  return (await db.prepare("SELECT * FROM ai_team_evals ORDER BY slot DESC LIMIT 60").all()).results
-  .map(r=>({slot:r.slot,kind:r.kind,...JSON.parse(r.result)})).filter(r=>r.solo);
+  .map(r=>({slot:r.slot,kind:r.kind,...JSON.parse(r.result)})).filter(r=>r.trace);
 }
 // Points per engine and role. A call without an answer is left out: availability is counted separately.
 export async function roleScores(db){
  const scores={},add=(name,role,points)=>{const s=((scores[name]??={})[role]??={n:0,points:0});s.n++;s.points+=points;};
  for(const r of await results(db)){
-  for(const [name,points] of Object.entries(r.solo))add(name,"solver",points);
+  for(const x of r.trace??[]){
+   if(x.error==="Provider quota unavailable")continue;
+   const w=((scores[x.provider.split(":")[0]]??={}).work??={calls:0,ok:0,ms:0});
+   w.calls++;if(x.status==="ok"){w.ok++;w.ms+=x.ms;}
+  }
+  for(const [name,points] of Object.entries(r.solo??{}))add(name,"solver",points);
   if(r.critic)add(r.critic.engine,"critic",r.critic.points);
   if(r.combiner)add(r.combiner.engine,"combiner",r.combined);
  }
@@ -77,7 +82,7 @@ export async function roleScores(db){
 }
 // The combined answer against the best single engine, on the tasks that engine also answered.
 export async function teamComparison(db){
- const rows=(await results(db)).filter(r=>r.combiner),mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ const rows=(await results(db)).filter(r=>r.solo&&r.combiner),mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
  const engines=new Map();
  for(const r of rows)for(const [name,points] of Object.entries(r.solo)){
   if(!engines.has(name))engines.set(name,[]);
