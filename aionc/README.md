@@ -5,7 +5,7 @@ A mineable ERC-20. Not audited, not on any real network. No price, redemption, r
 There are two contracts in this repository:
 
 - [`contracts/AIONC.sol`](../contracts/AIONC.sol) is the test token published on Base Sepolia at `0x8cfA71d6D36B76e5214b0c1C36f9705aE275109f`. It refuses to start on any other network and its owner can issue without a maximum. Kept as the source of that test.
-- [`aionc/contracts/AIONC.sol`](contracts/AIONC.sol) is the mineable candidate described here.
+- [`aionc/contracts/AIONC.sol`](contracts/AIONC.sol) is the mineable candidate described here. A trial copy is on Base Sepolia at `0x85374646Fad7B2F17809D6405269569d28357Cb8` since 24 December 2026.
 
 ## Rules in the contract
 - 8 decimals. The first units equal the AION Control registry (`aionc_ledger`) at creation, at most 100 AIONC, with a fingerprint of its rows.
@@ -20,6 +20,6 @@ Mining shows that computing was done. It does not measure what AION Control is w
 `node aionc/settlement.mjs ledger.json` turns a registry export into the two registry arguments of the constructor. It signs nothing.
 
 ## Test
-Install the dependencies as the CI workflow does, then `forge test`. [The test page](../public/aionc-candidate.html) publishes, mines and transfers on Base Sepolia only; the owner signs each step in MetaMask. The deploy script also accepts a local chain and needs `AIONC_OWNER`, `AIONC_REGISTRY_UNITS` and `AIONC_REGISTRY_HASH`.
+Install the dependencies as the CI workflow does, then `forge test`. [The test page](../public/aionc-candidate.html) mines and transfers on that trial copy only; the owner signs each step in MetaMask. The deploy script also accepts a local chain and needs `AIONC_OWNER`, `AIONC_REGISTRY_UNITS` and `AIONC_REGISTRY_HASH`.
 
 Keys stay in the owner's wallet: never in the repository, in Cloudflare or in a chat. A real network needs an independent review and the owner's explicit decision.

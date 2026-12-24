@@ -4,7 +4,7 @@ export async function walletSnapshot(env){
  const baseTest=(async()=>{
  const owner=env.AION_EVM_ADDRESS;
  if(!/^0x[0-9a-f]{40}$/i.test(owner))return {network:'Base Sepolia',error:'Conto non configurato'};
- const to='0x8cfA71d6D36B76e5214b0c1C36f9705aE275109f';
+ const to='0x85374646Fad7B2F17809D6405269569d28357Cb8';
  try{
  const data='0x70a08231'+owner.slice(2).toLowerCase().padStart(64,'0');
  const r=await fetch('https://sepolia.base.org',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{to,data},'latest']}),signal:AbortSignal.timeout(7000)});
