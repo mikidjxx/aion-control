@@ -133,6 +133,8 @@ export function assessPool(raw){
  if(!asksAddress.test(body))return out("unverified",["address_not_mentioned"],amount);
  // Only challenge widgets count in the markup: a word inside a script is not a request.
  const human=[...(humanCheck.test(stated)||/<(?:script|iframe|div)\b[^>]*(?:hcaptcha\.com|recaptcha|g-recaptcha|h-captcha|challenges\.cloudflare\.com|cf-turnstile)/i.test(raw)?["human_check"]:[]),...(socialTask.test(stated)?["social_task"]:[])];
+ // A page with almost no words explains nothing about who pays or on which network, and no engine can judge it.
+ if(!human.length&&body.length<200)return out("unverified",["page_unreadable"],amount);
  return human.length?out("needs_human",human,amount):out("candidate",["address_only_stated",...(amount?[]:["amount_not_stated"])],amount);
 }
 async function read(url,fetcher,max=300000){
