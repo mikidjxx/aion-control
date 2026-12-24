@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {DatabaseSync} from "node:sqlite";
 import {readFileSync} from "node:fs";
+import {assessContest,openContest} from "../src/contests.mjs";
+import {publicLeads} from "../src/agent-discovery.mjs";
 import {assessIssue,assessMarketJob,money,rejectByTitle,reviewOpportunities,reviewSnapshot,issueSearch,PLATFORMS} from "../src/opportunity-eligibility.mjs";
 const now=Date.parse("2026-12-23T23:00:00Z");
 function db(){
@@ -73,7 +75,7 @@ test("apply moves opportunities, keeps submission locks and records the reward",
  const {d,calls,fetcher}=registry(),env={DB:d,AION_ELIGIBILITY:"apply"};
  assert.deepEqual(await reviewOpportunities(env,{fetcher,now}),{status:"apply",checked:3,moved:2,due:3});
  assert.deepEqual(["Silicon Wage:P1","github-issue:1","github-issue:2","silicon:P1:c1"].map(id=>status(d,id)),["eligible","discovered","rejected","eligible"]);
- assert.equal(calls.length,2); // The digest is rejected without a request.
+ assert.equal(calls.filter(u=>!u.includes("make.fun")).length,2); // The digest is rejected without a request.
  assert.deepEqual({...d.sql.prepare("SELECT stage,reward_minor,currency FROM task_telemetry").get()},{stage:"eligible",reward_minor:45000,currency:"USDC"});
  assert.equal((await reviewOpportunities(env,{fetcher,now:now+60000})).checked,0);
  const view=await reviewSnapshot(d);
@@ -122,4 +124,35 @@ test("a renamed issue is still found at its address",async()=>{
  assert.equal(status(d,"github-issue:1"),"discovered");
  await run(200,now+3600000);
  assert.equal(status(d,"github-issue:1"),"rejected");
+});
+test("the reward never exceeds what the open items can still pay",()=>{
+ const run=results=>assessMarketJob("P1","x",[{...job,remaining_usdc:1.8,items_open:2,results}],PLATFORMS["Silicon Wage"],now).reward.minor;
+ assert.equal(run([{amount:0.02},{amount:0.01}]),40000);
+ assert.equal(run([]),1800000);
+});
+test("copies, lists and requests for payment no longer enter the registry",()=>{
+ const items=[issue(),issue({id:2,title:"Bounty Alert: 3 found"}),issue({id:3,title:"[BOUNTY][Docs] README — $100 proposal"}),issue({id:4,title:"Bounty docs",body:"Requesting $50 for this"})];
+ assert.deepEqual(publicLeads("Crypto Work",[{name:"githubissues",data:{items}}]).map(x=>x.id),["github-issue:1"]);
+});
+const contest=x=>({slug:"first-to-pass",title:"First to pass",status:"open",visibility:"public",demo:false,houseOnly:false,rewardAmount:2,entryFeeUsd:null,escrowLock:{status:"locked"},deadline:"2026-12-28T11:00:00.000Z",publishedAt:"2026-12-20T00:00:00.000Z",...x});
+test("only free, funded and open contests are kept, always for a person",()=>{
+ assert.equal(openContest(contest(),now),true);
+ for(const x of [{entryFeeUsd:"1.75"},{entryFeeUsd:"?"},{escrowLock:null},{status:"resolved"},{deadline:"2026-12-01"},{deadline:null},{demo:true},{rewardAmount:0},{slug:"../x"},{publishedAt:"2026-12-30"}])assert.equal(openContest(contest(x),now),false,JSON.stringify(x));
+ const run=x=>assessContest("make.fun:first-to-pass",{data:contest(x)},now);
+ assert.deepEqual(run({}),{verdict:"needs_human",reasons:["prize_contest","account_needed"],reward:{minor:2000000,currency:"USDC",decimals:6,fixed:true}});
+ assert.deepEqual(run({acceptingSubmissions:false}).reasons,["closed"]);
+ assert.deepEqual(run({entryFeeUsd:"0.40"}).reasons,["requires_spending"]);
+ assert.equal(run({slug:"other"}).verdict,"unverified");
+ assert.equal(assessContest("make.fun:x",null,now).verdict,"unverified");
+});
+test("contests are listed hourly and stop while the agents are on pools",async()=>{
+ const d=db(),env={DB:d,AION_ELIGIBILITY:"apply"};let pages=0;
+ const fetcher=async url=>url.includes("?status=open")?(pages++,Response.json(url.includes("cursor=")?{items:[contest({slug:"b"})]}:{items:[contest(),contest({slug:"paid",entryFeeUsd:"1.00"})],next_cursor:"n"})):Response.json(contest({slug:new URL(url).pathname.split("/").pop()}));
+ assert.equal((await reviewOpportunities(env,{fetcher,now})).listed,2);
+ assert.equal(pages,2);
+ assert.deepEqual(d.sql.prepare("SELECT id,status FROM opportunities ORDER BY id").all().map(r=>r.id+" "+r.status),["make.fun:b discovered","make.fun:first-to-pass discovered"]);
+ assert.equal(d.sql.prepare("SELECT COUNT(*) n FROM opportunity_reviews WHERE verdict='needs_human'").get().n,2);
+ d.sql.exec("CREATE TABLE agent_focus(id INTEGER,focus TEXT,updated_at TEXT);INSERT INTO agent_focus VALUES(1,'pools','x')");
+ await reviewOpportunities(env,{fetcher,now:now+3600000});
+ assert.equal(pages,2);
 });

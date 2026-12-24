@@ -1,3 +1,4 @@
+import {notAnOffer} from "./opportunity-eligibility.mjs";
 // Rotating targeted queries; discovery is not authorization or proof of reward.
 const profiles={
  "Crypto Work":["bounty reward USDC","paid bounty documentation","bounty reward translation"],
@@ -20,6 +21,7 @@ export function publicLeads(agent,results){
  if(!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+$/.test(item.html_url))continue;
  const evidence=[item.title,...(Array.isArray(item.labels)?item.labels.map(l=>l?.name):[])].join(" ");
  if(!/\b(bounty|reward|paid|usdc|usdt|airdrop|giveaway|faucet)\b/i.test(evidence))continue;
+ if(notAnOffer(item))continue;
  leads.push({id:"github-issue:"+item.id,title:item.title.slice(0,300),url:item.html_url});
  }
  }
