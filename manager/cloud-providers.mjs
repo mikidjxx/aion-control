@@ -6,10 +6,14 @@ export const keyless=Object.freeze(["ovhcloud","kilo"]);
 // The free router often lands on a saturated model. Name general-purpose free models so a 429 moves on to
 // the next one. OpenRouter accepts at most three; every entry must end in ":free".
 export const openrouterFree=Object.freeze(["nvidia/nemotron-3-ultra-550b-a55b:free","z-ai/glm-5.3:free","prime-intellect/intellect-4:free"]);
+// Requesty's own free models, tried in order when one is missing from its catalog. All cost zero, and an
+// account without credit cannot be billed.
+export const requestyFree=Object.freeze(["nvidia/nemotron-3-ultra-550b-a55b","google/gemma-4-31b-it","nvidia/nemotron-3.5-lightning-30b-a3b"]);
 // Why an engine refused a call, as one of a few fixed words: its own text is never stored or shown.
 async function refusal(r){
- if(r.status!==401&&r.status!==403)return null;
+ if(![401,403,404].includes(r.status))return null;
  const text=await r.text().catch(()=>"");
+ if(r.status===404)return /not supported|no longer available/i.test(text)?"model_not_listed":"model_not_found";
  if(/invalid (?:authorization|api.?key|token)|unauthori[sz]ed/i.test(text))return "invalid_key";
  if(/restricted/i.test(text))return "account_restricted";
  if(/IP address/i.test(text))return "ip_not_allowed";
@@ -38,7 +42,12 @@ export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDa
   body.max_completion_tokens=body.max_tokens;delete body.max_tokens;
   if(model.startsWith("openai/gpt-oss"))Object.assign(body,{reasoning_effort:"low",include_reasoning:false});
  }
- const r=await fetchImpl(endpoints[vendor],{method:"POST",redirect:"error",signal,headers:{...(key?{Authorization:"Bearer "+key}:{}),"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const send=()=>fetchImpl(endpoints[vendor],{method:"POST",redirect:"error",signal,headers:{...(key?{Authorization:"Bearer "+key}:{}),"Content-Type":"application/json"},body:JSON.stringify(body)});
+ let r=await send();
+ if(vendor==="requesty")for(const next of requestyFree.filter(m=>m!==model)){
+  if(r.status!==404)break;
+  body.model=next;r=await send();
+ }
  if(!r.ok)throw Object.assign(Error("Provider unavailable: "+r.status),{detail:await refusal(r)});
  const data=await r.json();measure?.(data.usage);const output=data.choices?.[0]?.message?.content;
  if(output==null||output==="")throw Error("empty_response");

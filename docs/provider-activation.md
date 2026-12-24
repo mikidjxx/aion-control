@@ -11,6 +11,6 @@ Reviewed public documentation 2026-12-23; not account-specific approval.
 - Excluded for continuous use: NVIDIA (prototyping only), Cohere trial keys (testing only), GitHub Models (retired 2026-07-30), Ollama Cloud (pay as you go).
 - Gemini: free quota exists, but the terms allow only Paid Services when offering API clients to users in the EEA, Switzerland or the UK (https://ai.google.dev/gemini-api/terms). Leave disabled.
 - Not free on 2026-12-23: Mistral free mode excludes API calls; Cerebras is a 30-day credit that needs a payment method; SambaNova asks for a payment method and credits; Hugging Face gives free users no credits.
-- Manager: `AION_MANAGER_INTERVAL_MINUTES` (default 120) spaces the cycles, each up to 12 calls, so the free daily quotas last.
+- Manager: runs with every five-minute cron, and calls engines only for an eligible opportunity without a plan (2 to 4 calls) or for a measured task (5 calls, first 12 idle runs, then every six hours). `AION_TEAM_EVAL=off` stops the measured tasks.
 - Local engines require operator-owned host, authenticated HTTPS endpoint, hardware and electricity budget. Never expose unauthenticated inference endpoints. No local host provisioned by this repository.
 Secrets belong in runtime secret storage, never D1 or git. Do not activate fleet until deployment and quota tests verified.
