@@ -4,7 +4,8 @@ import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import {database} from "./helpers/d1.mjs";
 import {selfCare,readControls,careSnapshot,findFaults} from "../src/self-care.mjs";
-import {KNOBS,armAt,startState,readState,settingsAt,tuneRound} from "../src/self-tuning.mjs";
+import {KNOBS,armAt,startState,readState,settingsAt,tuneRound,openTrials} from "../src/self-tuning.mjs";
+import {acceptTrial,dailyReview} from "../src/system-review.mjs";
 import {saveFocus} from "../src/focus.mjs";
 const hour=3600000,day=24*hour,start=Date.parse("2026-12-26T00:26:00Z");
 const adder=DB=>{const s=DB.sql.prepare("INSERT INTO agent_runs VALUES(?,?,?,?,?,?)");let n=0;
@@ -78,4 +79,25 @@ test("the task is read together with the settings, also before the tables exist,
  const script=readFileSync(new URL("../public/index.html",import.meta.url),"utf8").split("<script>")[1].split("</script>")[0];
  const html=runInNewContext(script.split("document.addEventListener('click'")[0]+"\n[carePanel(care),carePanel(null)]",{care,matchMedia:()=>({matches:false})});
  assert.match(html[0],/Attesa massima[\s\S]*In prova/);assert.ok(!/undefined|NaN/.test(html.join("")));
+});
+test("the daily review picks the next trial from the list, without touching the one in progress",async()=>{
+ const DB=database(),env={DB,AION_TUNING:{}},now=start+5*hour;
+ await selfCare(env,start);
+ const running=()=>JSON.parse(DB.sql.prepare("SELECT body FROM self_tuning").get().body).trial,first=running();
+ assert.equal(first.by,"list");
+ const metric="pagamenti_verificati",engines=async()=>({status:"ready",providers:[],left:{}});
+ const answer=prova=>async task=>{
+  assert.match(task,/prove_possibili/);assert.doesNotMatch(task,/"regolazione":"review_timeout","valore":30/);
+  return {status:"reviewed_proposal",final:JSON.stringify({proposte:[{misura:metric,valore:0,direzione:"su",problema:"Nessun pagamento",azione:"Cercare altrove",verifica:"Un pagamento"}],prossima_prova:prova}),trace:[{status:"ok",provider:"groq:x"}]}};
+ const r=await dailyReview(env,now,{engines,work:answer({regolazione:"exploration",valore:"0.4",perche:"Poche offerte nuove"})});
+ assert.equal(r.status,"done");assert.equal(r.trial.value,.4);assert.deepEqual(running(),first);
+ const {wish}=await careSnapshot(DB);assert.equal(wish.value,"0.4");assert.deepEqual(wish.engines,["groq"]);
+ // The trial in progress ends without enough data after three days; the chosen one follows it.
+ await tuneRound(DB,start+4*day);
+ assert.equal(running().knob,"exploration");assert.equal(running().value,.4);assert.equal(running().by,"review");
+ const after=await careSnapshot(DB);assert.equal(after.wish,null);assert.equal(after.experiments[0].by,"review");assert.equal(after.experiments[1].by,"list");
+ // An answer outside the list, or against Mirko's rules, chooses nothing.
+ const open=openTrials(startState(),now);
+ for(const p of [undefined,{regolazione:"review_timeout",valore:5,perche:"x"},{regolazione:"spesa",valore:1,perche:"x"},{regolazione:"exploration",valore:.4},{regolazione:"exploration",valore:.4,perche:"Serve un abbonamento"}])
+  assert.equal(acceptTrial({prossima_prova:p},open),null);
 });
