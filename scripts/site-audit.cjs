@@ -10,7 +10,7 @@ const axe=fs.readFileSync(process.env.AXE,"utf8"),[out,...urls]=process.argv.sli
   const context=await browser.newContext({viewport:{width:1280,height:900},deviceScaleFactor:2,locale:"it-IT",bypassCSP:true}),tab=await context.newPage();
   try{
    const answer=await tab.goto(url,{waitUntil:"load",timeout:30000});await tab.waitForTimeout(1500);
-   p.status=answer?.status();p.title=await tab.title();
+   p.status=answer?.status();if(!answer?.ok())throw Error("HTTP "+p.status);p.title=await tab.title();
    p.shot=out.replace(/\.json$/,"")+"-"+(pages.length+1)+".png";await tab.screenshot({path:p.shot});
    p.axe=await tab.evaluate(axe+`;axe.run(document,{runOnly:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}).then(r=>({version:r.testEngine.version,
     violations:r.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length,samples:v.nodes.slice(0,3).map(n=>n.html.slice(0,160)),why:v.nodes[0].failureSummary})),
