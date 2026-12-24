@@ -18,6 +18,9 @@ export const SOURCE_SCHEMA=`CREATE TABLE IF NOT EXISTS pool_sources(
  reads INTEGER NOT NULL DEFAULT 1,found INTEGER NOT NULL DEFAULT 0)`;
 // Stories and comments: links to pools are mostly in the comments.
 const hn=q=>({name:"hackernews",kind:"hn",url:"https://hn.algolia.com/api/v1/search_by_date?hitsPerPage=50&attributesToRetrieve=title,url,comment_text,objectID&attributesToHighlight=none&tags=(story,comment)&query="+encodeURIComponent(q)});
+// The whole web, for the searches the engines propose. A free key raises the allowance; without one it still works.
+const web=(q,key)=>({name:"keenable",kind:"web",url:"https://api.keenable.ai/v1/search"+(key?"":"/public")+"?query="+encodeURIComponent(q),
+ init:{method:"POST",headers:{"Content-Type":"application/json",...(key?{"X-API-Key":key}:{"X-Keenable-Title":"Read-only research agent"})},body:JSON.stringify({query:q})}});
 const repos=q=>({name:"github",kind:"repos",url:"https://api.github.com/search/repositories?per_page=20&sort=updated&q="+encodeURIComponent(q)});
 const list=url=>({name:new URL(url).hostname.replace(/^www\./,""),kind:"list",url});
 // Mirko receives on Ethereum-compatible networks and Solana: these come first, then the other coins it can hold.
@@ -34,7 +37,7 @@ export const POOL_SOURCES={
  "Survey Agent":["free crypto prize pool","free crypto draw","crypto raffle free entry","crypto lottery free",...coins.flatMap(c=>["free "+c,c+" giveaway"])].map(hn)
 };
 // A source is read again after a pause, so that repeated rounds bring new pages and never press on a site.
-const pause={hn:2,repos:3,arena:2,links:12,list:6};
+const pause={web:1,hn:2,repos:3,arena:2,links:12,list:6};
 // Found by hand on 2026-12-24. They get the same checks as every other page.
 export const KNOWN_PAGES=["https://stakely.io/faucet/gnosis-chain-xdai","https://faucet.blockxs.com/"];
 const text=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
@@ -67,6 +70,10 @@ export function linksFrom(raw,base,loose=false){
 export function found(kind,raw,base){
  if(kind==="links"||kind==="list")return linksFrom(raw,base,kind==="list");
  const data=JSON.parse(raw);
+ if(kind==="web")return (data.results??[]).flatMap(x=>{
+  const url=poolUrl(x?.url),title=text(x?.title,160),about=title+" "+(x?.url??"")+" "+text(x?.snippet,400);
+  return url&&relevant.test(about)&&!testnet.test(title+" "+url)?[{url,title:title||new URL(url).hostname}]:[];
+ }).slice(0,20);
  if(kind==="hn"||kind==="repos"){
   const rows=(kind==="hn"?data.hits:data.items)??[];
   return rows.flatMap(x=>{
@@ -137,10 +144,10 @@ export function assessPool(raw){
  if(!human.length&&body.length<200)return out("unverified",["page_unreadable"],amount);
  return human.length?out("needs_human",human,amount):out("candidate",["address_only_stated",...(amount?[]:["amount_not_stated"])],amount);
 }
-async function read(url,fetcher,max=300000){
+async function read(url,fetcher,max=300000,init={}){
  let target=url;
  for(let hop=0;;hop++){
-  const r=await fetcher(target,{redirect:"manual",headers:{Accept:"text/html,application/json,text/plain","User-Agent":"AION-Control/1.0 (read-only pool check)"},signal:AbortSignal.timeout(8000)});
+  const r=await fetcher(target,{...init,redirect:"manual",headers:{Accept:"text/html,application/json,text/plain","User-Agent":"AION-Control/1.0 (read-only pool check)",...init.headers},signal:AbortSignal.timeout(8000)});
   if([301,302,307,308].includes(r.status)&&hop<1){
    const next=poolUrl(new URL(r.headers.get("location")??"",target).href);
    if(!next)return {status:"redirect"};
@@ -199,19 +206,22 @@ async function poolSchema(db){
   try{await db.prepare("ALTER TABLE pool_candidates ADD COLUMN network TEXT").run()}catch(e){if(!/duplicate column/i.test(String(e?.message)))throw e}
  }
 }
-export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),review=routeAgentReview,checks=5,reads=2,ideas=3,readings=2,propose=proposeSearches,known=KNOWN_PAGES,sources=POOL_SOURCES[agent]}={}){
+export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),review=routeAgentReview,checks=5,reads=2,ideas=2,readings=2,propose=proposeSearches,known=KNOWN_PAGES,sources=POOL_SOURCES[agent]}={}){
  const db=env.DB;
  await poolSchema(db);await db.prepare(SOURCE_SCHEMA).run();await ideasSchema(db);
+ // The register has room for 2,000 pages: once an hour, rejected ones leave after three days.
+ if(Math.floor(now/60000)%60===0)await db.prepare("DELETE FROM pool_candidates WHERE verdict='rejected' AND checked_at<?").bind(now-3*day).run();
  // 1. The sources of this agent that have been waiting longest.
  const past=new Map(((await db.prepare("SELECT url,name,read_at,wait_until,reads FROM pool_sources WHERE agent=?").bind(agent).all()).results??[]).map(r=>[r.url,r]));
  const limited=new Set([...past.values()].filter(r=>r.read_at>now).map(r=>r.name));
  const ready=sources.filter(s=>!limited.has(s.name)&&!(past.get(s.url)?.wait_until>now)).sort((a,b)=>(past.get(a.url)?.read_at??0)-(past.get(b.url)?.read_at??0)).slice(0,reads);
  // Then the searches proposed by the engines, each read once.
- if(!limited.has("hackernews"))ready.push(...(await takeIdeas(db,ideas,now)).map(q=>({...hn(q),idea:q})));
+ const engine=!limited.has("keenable")?q=>web(q,env.KEENABLE_API_KEY):!limited.has("hackernews")?hn:null;
+ if(engine)ready.push(...(await takeIdeas(db,ideas,now)).map(q=>({...engine(q),idea:q})));
  const seen=await Promise.all(ready.map(async source=>{
   const out={source:source.name,url:source.url,ok:false,rows:[],...(source.idea?{idea:source.idea}:{})};
   try{
-   const r=await read(source.url,fetcher,1000000);
+   const r=await read(source.url,fetcher,1000000,source.init);
    if(r.raw!=null){out.rows=found(source.kind,r.raw,source.url);out.ok=true}
    else{out.error="HTTP "+r.status;if(r.retryAt)out.retryAt=r.retryAt}
   }catch(e){out.error=String(e?.message??e).slice(0,120)}

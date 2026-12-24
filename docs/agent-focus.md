@@ -14,7 +14,7 @@ With `pools` the manager does not plan paid opportunities, so its engine calls a
 ## Repetition
 
 With `pools` one agent works every minute, in turn, and one more in the main five-minute cycle. Each reads the two sources that
-have been waiting longest (`pool_sources`), up to three searches proposed by an engine (`pool_ideas`), and checks up to five pages. A source rests between readings:
+have been waiting longest (`pool_sources`), up to two web searches proposed by an engine (`pool_ideas`), and checks up to five pages. A source rests between readings:
 2 hours for searches, 6 to 12 for lists. A rate limit stops that whole site until it expires. Pages that passed are
 read again every 2 hours, those for a person every 12, rejected ones every 7 days.
 

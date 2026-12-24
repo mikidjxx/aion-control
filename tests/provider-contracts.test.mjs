@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {pickHordeModel,hordeProvider} from "../manager/horde-provider.mjs";
+import {found} from "../src/pool-finder.mjs";
 import {readFileSync} from "node:fs";
 import {DatabaseSync} from "node:sqlite";
 import {contracts,syncContracts,callsLeft} from "../manager/provider-contracts.mjs";
@@ -56,4 +58,12 @@ test("work that never stops goes to engines without a daily limit, in parallel o
  assert.deepEqual(both.map(r=>r.provider).sort(),["kilo","sealion"]);
  // The same searches are not proposed twice.
  assert.equal((await proposeSearches(env,"Crypto Work",now,{review})).status,"unavailable");
+});
+test("AI Horde skips role-play and tiny models, and web results get the usual filters",async()=>{
+ assert.equal(pickHordeModel(["koboldcpp/Qwen3-0.6B","koboldcpp/Qwen3.5-35B-A3B-heretic-v2","koboldcpp/gemma-4-E4B-it","Qwen/Qwen4-35B-A3B"]),"Qwen/Qwen4-35B-A3B");
+ assert.equal(pickHordeModel(["koboldcpp/Qwen3-0.6B","koboldcpp/L3-8B-Stheno-v3.2"]),null);
+ const p=hordeProvider({fetchImpl:async(u,o)=>u.endsWith("/models")?Response.json({data:[{id:"koboldcpp/Apertus-v1.5-8B"}]}):(assert.equal(o.headers.Authorization,"Bearer 0000000000"),Response.json({choices:[{message:{content:"<think>hm</think> {}"}}]}))});
+ assert.equal(await p.complete({role:"r",input:"i"}),"{}");
+ const rows=found("web",JSON.stringify({results:[{title:"Free ETH faucet on mainnet",url:"https://drip.example.org/claim?ref=1"},{title:"Sepolia faucet",url:"https://a.example.org/"},{title:"Weather",url:"https://b.example.org/"},{title:"Faucet list",url:"https://github.com/x/y"}]}),"https://api.keenable.ai/");
+ assert.deepEqual(rows,[{url:"https://drip.example.org/claim",title:"Free ETH faucet on mainnet"}]);
 });
