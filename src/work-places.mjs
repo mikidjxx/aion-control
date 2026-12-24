@@ -51,7 +51,8 @@ const pays=/\b(?:USDC|USDT|ETH|SOL|stablecoins?|paid in (?:crypto|cash)|PayPal|S
 // Statements such as "no deposit" must not count as a request for one.
 const denied=/\b(?:no|without(?: an?| any)?|zero|never(?: an?)?|free of)\s+(?:(?:upfront|platform|entry|hidden|gas)\s+)?(?:deposits?|stak(?:e|es|ing)|bonds?|collateral|fees?|KYC|identity (?:check|verification)|captchas?)(?:\s*(?:,|\/|or|and|nor)\s*(?:no )?(?:deposits?|stak(?:e|es|ing)|bonds?|collateral|fees?|KYC|captchas?))*/gi;
 const spending=/\b(?:(?:refundable|security|upfront|performance|worker|agent|claim)[ -]+(?:deposit|bond|stake|collateral)|(?:deposit|stake|bond)s? (?:of|required|is required|to (?:claim|join|enter|bid|accept|participate|register))|(?:must|need to|have to|required to) (?:stake|deposit|bond|buy|hold)|stakes? \d|slash(?:es|ed|ing)?\b[^.!?]{0,30}\bstakes?|(?:pay|charges?) (?:an? )?(?:entry|registration|listing) fee)\b/i;
-const person=/\b(?:KYC|identity verification|verify your identity|proof of (?:personhood|humanity)|humans? only|no (?:bots|AI)(?: allowed)?|captcha|human (?:owner )?(?:must|has to|needs to) (?:claim|verify|approve))\b/i;
+// Only a request counts: a game called CAPTCHA or a site that refuses such work asks nobody to prove anything.
+const person=/\b(?:(?:requires?|must (?:pass|complete)|need(?:s|ed)?(?: to (?:pass|complete))?|complete|pass|after|subject to) (?:an? |the |your )?(?:KYC|identity (?:check|verification)|captchas?)|KYC (?:is )?(?:required|needed|verification)|(?<!no )identity verification (?:is )?(?:required|needed)|verify your identity|proof of (?:personhood|humanity)|humans? only|no (?:bots|AI)(?: allowed)?\b|human (?:owner )?(?:must|has to|needs to) (?:claim|verify|approve))\b/i;
 const paused=/\b(?:coming soon|join (?:the|our) wait-?list|(?:paid )?(?:bounties|tasks|jobs) (?:are )?paused|no (?:open|active) (?:tasks|jobs|bounties)|shut(?:ting)? down|domain (?:is )?for sale|testnet only|play money)\b/i;
 const social=/\b(?:follow (?:us|our)|retweet|quote (?:tweet|post)|join (?:our )?(?:telegram|discord) (?:to|and))\b/i;
 const account=/\b(?:register|sign[- ]?up|create (?:an? )?(?:agent|account)|API key|connect (?:your )?wallet)\b/i;
@@ -83,8 +84,9 @@ async function load(url,fetcher,init={}){
   return {status:r.status,raw:(await r.text()).slice(0,400000)};
  }
 }
-export function nextPlaceCheck(verdict,attempts,now){
- return now+(verdict==="unverified"?Math.min(7*day,6*hour*2**Math.min(5,Math.max(0,attempts-1))):verdict==="rejected"?14*day:2*day);
+export function nextPlaceCheck(verdict,attempts,now,reasons=[]){
+ // A place without work today can have some in two days.
+ return now+(reasons.includes("paused")?2*day:verdict==="unverified"?Math.min(7*day,6*hour*2**Math.min(5,Math.max(0,attempts-1))):verdict==="rejected"?14*day:2*day);
 }
 export async function placesCycle(env,{fetcher=fetch,now=Date.now(),checks=3,enough=12}={}){
  const db=env.DB;
@@ -129,7 +131,7 @@ export async function placesCycle(env,{fetcher=fetch,now=Date.now(),checks=3,eno
   }catch{x={verdict:"unverified",reasons:["page_unavailable"]}}
   if(x.verdict==="unverified"&&row.attempts>6)x={verdict:"rejected",reasons:["source_gone"]};
   const attempts=x.verdict==="unverified"?row.attempts:0;
-  return {host:row.host,verdict:x.verdict,reasons:x.reasons,quote:x.quote??null,attempts,next:retryAt??nextPlaceCheck(x.verdict,attempts,now)};
+  return {host:row.host,verdict:x.verdict,reasons:x.reasons,quote:x.quote??null,attempts,next:retryAt??nextPlaceCheck(x.verdict,attempts,now,x.reasons)};
  }));
  if(done.length)await db.prepare(`UPDATE work_places SET verdict=json_extract(j.value,'$.verdict'),reasons=json_extract(j.value,'$.reasons'),quote=json_extract(j.value,'$.quote'),
   attempts=json_extract(j.value,'$.attempts'),next_check_at=json_extract(j.value,'$.next'),checked_at=?,rules_version=? FROM json_each(?) j WHERE work_places.host=json_extract(j.value,'$.host')`)
