@@ -1,3 +1,4 @@
+import {cachedProjection} from "./secondary-db.mjs";
 import {FOCUSES,readFocus} from "./focus.mjs";
 import {poolCycle} from "./pool-finder.mjs";
 import {enqueueEvidenceAudit} from "./internal-tasks.mjs";
@@ -55,7 +56,7 @@ export async function tick(env,time,options={}){
  const memory=await recall(env.DB,agent);
  const decision=autonomousPlan({sources,history:memory.history,paused:env.AION_PAUSED==="true",slot});
  if(decision.action==="idle"){await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),"paused",JSON.stringify(decision),id).run();await finalizeManager(env.DB,managerId,manager,{status:"paused"}).catch(()=>{});return;}
- let shared=[];try{shared=await readShared(env.DB)}catch{}
+ let shared=[];try{shared=(await cachedProjection(env,"shared-learning-v1",()=>readShared(env.DB),{ttlMs:900000,staleMs:3600000,now:time})).value}catch{}
  const sourcePolicy=trainSourcePolicy(agent,sources,memory.history,shared,slot);
  const ranked=sourcePolicy.selected; // An empty selection means all sources are cooling down; do not bypass the policy.
  const chosen=FOCUSES[focus].queries?.[agent];

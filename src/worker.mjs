@@ -1,3 +1,4 @@
+import {secondaryStatus} from "./secondary-db.mjs";
 import {runProviderDiagnostic} from "./provider-diagnostics.mjs";
 import {recoverInterruptedRuns} from "./run-recovery.mjs";
 import {ensureInternalTasks,drainInternalTasks} from "./internal-tasks.mjs";
@@ -100,6 +101,11 @@ const worker={async scheduled(controller,env){
  }
  await mintVerifiedPayments(env.DB)},async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
+ if(path==="/api/database"&&request.method==="GET"){
+  const token=env.AION_VIEW_TOKEN;
+  if(!token||request.headers.get("Authorization")!=="Bearer "+token)return new Response("Unauthorized",{status:401,headers:{"Cache-Control":"no-store"}});
+  return Response.json(await secondaryStatus(env),{headers:{"Cache-Control":"no-store"}});
+ }
  if(path.startsWith("/api/")){
  if(path==="/api/focus"&&request.method==="POST")return chooseFocus({env,request});
  if(path==="/api/pools"&&request.method==="POST")return choosePool({env,request});
@@ -128,7 +134,7 @@ export default {
  fetch(request,env,ctx){
   // Public health checks are not counted: they would let anybody write to the registry.
   const path=new URL(request.url).pathname;
-  if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
+  if(!path.startsWith("/api/")||(path==="/api/health"||path==="/api/database"))return worker.fetch(request,env,ctx);
   return metered(env,"dashboard",counted=>worker.fetch(request,counted,ctx));
  }
 };
