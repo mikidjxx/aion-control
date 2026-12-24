@@ -38,8 +38,8 @@ export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDa
   // Free models often reason first; keep that short so the answer fits in max_tokens.
   body.reasoning={effort:"low",exclude:true};
  }
- // Its model reasons at length even when asked not to: with less room a third of the answers came back empty.
- if(vendor==="kilo")Object.assign(body,{reasoning:{effort:"low",exclude:true},max_tokens:2800});
+ // More room than the default (tried with 2,800 tokens) turned its few empty answers into many 45-second timeouts.
+ if(vendor==="kilo")body.reasoning={effort:"low",exclude:true};
  if(vendor==="requesty")body.reasoning_effort="low";
  if(vendor==="sealion")body.chat_template_kwargs={enable_thinking:false};
  if(vendor==="zai")body.thinking={type:"disabled"};
