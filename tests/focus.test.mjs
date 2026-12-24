@@ -26,6 +26,7 @@ test("a pool is a candidate only when it asks for an address and nothing else",(
  assert.deepEqual(verdict("Free spins at our casino. Wallet address needed"),["rejected","gambling"]);
  assert.deepEqual(verdict('Paste your nano address <div class="cf-turnstile"></div>'),["needs_human","human_check"]);
  assert.deepEqual(verdict("Welcome to our coin news"),["unverified","address_not_mentioned"]);
+ assert.deepEqual(assessPool('<title>Create Next App</title><img alt="Polygon logo"><input placeholder="Enter your wallet address"><button>Send 0.5 POL</button> made in a weekend').reasons,["page_unreadable"]);
  assert.deepEqual(assessPool("<div id=root></div><script>captcha</script>").reasons,["page_unreadable"]);
 });
 test("an amount is shown only when the page states a real payout",()=>{
