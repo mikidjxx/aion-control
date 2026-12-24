@@ -8,7 +8,7 @@ import {contracts,syncContracts,callsLeft} from "../manager/provider-contracts.m
 import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 test("AION stays within every published limit and the document shows the same numbers",()=>{
- const doc=readFileSync(new URL("../docs/contratti-motori.md",import.meta.url),"utf8").replaceAll(".000","000");
+ const doc=readFileSync(new URL("../docs/contratti-motori.md",import.meta.url),"utf8").replace(/(?<=\d)\.(?=\d{3})/g,"");
  for(const [name,{official:o,aion:a}] of Object.entries(contracts)){
   for(const k of ["minute","day","tokensDay","neuronsDay"])if(o[k])assert.ok(a[k]<=o[k],name+" "+k);
   if(!o.day&&!o.neuronsDay)assert.equal(a.day,null,name+" has no published daily limit");

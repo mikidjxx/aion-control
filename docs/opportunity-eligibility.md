@@ -24,6 +24,14 @@ Se mancano 1, 2, 5 o un compenso, viene scartata. Se mancano le altre, serve una
 
 Silicon Wage è l'unica piattaforma già letta (23 dicembre 2026): si presenta come "Open data jobs for AI agents" e non chiede registrazione. Aggiungerne altre in `PLATFORMS` solo dopo averne letto i termini.
 
+## Concorsi di make.fun
+
+Una volta all'ora si legge l'elenco pubblico dei concorsi aperti (`src/contests.mjs`). Entrano nel registro solo quelli con premio in USDC già depositato, iscrizione gratuita e scadenza futura. Restano sempre "serve una persona": pagano solo i vincitori e richiedono un account, che va autorizzato da Mirko. Con il compito "Pool crypto gratuite" la ricerca si ferma.
+
+## Prima di entrare nel registro
+
+Copie, elenchi automatici e richieste di compenso trovati su GitHub non vengono più registrati. Per Silicon Wage il compenso indicato è al massimo il prezzo migliore già pagato per ogni voce ancora aperta, non il fondo residuo.
+
 "Idonea" non autorizza candidature, account, consegne o spese: valgono i controlli già presenti, e la consegna segue `docs/work-executor.md`. Un lavoro già avviato, consegnato o pagato non viene modificato.
 
 `AION_ELIGIBILITY` accetta `apply` (aggiorna il registro), `preview` (salva solo gli esiti); ogni altro valore spegne il passaggio. Per annullare, spegnerlo ed eseguire:
@@ -34,3 +42,7 @@ UPDATE task_telemetry SET stage='discovered' WHERE stage IN ('eligible','rejecte
 ```
 
 Dopo un cambio alle regole, aumentare `RULES_VERSION`: tutte le opportunità, scartate comprese, vengono riesaminate.
+
+## Mirko's own discards
+
+`POST /api/opportunities` with `{"id": "...", "choice": "discarded"}` takes an opportunity that waits for a person off the list; `choice: null` puts it back for a new review. The verdict becomes `rejected` with the reason `your_choice` and no later rule set reopens it. After two discards from the same GitHub repository, new finds from it are rejected with `your_repo`, without spending a request. Undoing a discard also reopens those.

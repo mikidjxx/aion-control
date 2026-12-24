@@ -1,6 +1,8 @@
 import {auditIssue} from "./work-audit.mjs";
 import {exclusion} from "./primary-evidence.mjs";
 import {retryDeadline} from "./source-cooldown.mjs";
+import {CONTESTS,assessContest,contestUrl,discoverContests} from "./contests.mjs";
+import {readFocus} from "./focus.mjs";
 // Moves a found opportunity from "discovered" to "eligible", or records why it stops.
 // Deterministic and fail closed: no model output is used, and "eligible" never authorizes
 // a claim, an account, a submission or a payment. Those keep their own gates.
@@ -54,19 +56,25 @@ const spending=/\b(?:deposit|stake|purchase|upfront (?:fee|payment)) (?:is )?req
 const allowed=/\b(?:automation|AI(?:[- ]assisted)?(?: agents?| submissions?| contributions?)?|agents?|automated submissions?)\s+(?:(?:are|is)\s+)?(?:explicitly |also )?(?:allowed|permitted|welcome|accepted|eligible)\b|\bopen to (?:humans and )?AI agents?\b/i;
 const text=/\b(?:docs?|documentation|translat\w*|guide|tutorial|readme|article|research|dataset|summary)\b/i;
 const code=/\b(?:implement|build|fix|bug|refactor|deploy|audit|api|sdk|feature|test(?:s|ing)?|contract)\b/i;
+// Copies, automatic lists and requests to be paid. Also keeps them out of the registry when found.
+export function notAnOffer(item){
+ const title=String(item?.title??""),head=String(item?.body??"").slice(0,600);
+ const early=rejectByTitle(title)??exclusion(item);
+ if(early)return early;
+ if(/\barchived duplicate\b|\bnot a current invitation\b/i.test(head))return "closed";
+ if(/\bbounty encontrado\b|\bactive bounty scan\b/i.test(head))return "digest";
+ return proposes.test(head)?"proposal":null;
+}
 export function assessIssue(item,now=Date.now()){
- const title=String(item?.title??""),body=String(item?.body??"").slice(0,12000),head=body.slice(0,600);
+ const title=String(item?.title??""),body=String(item?.body??"").slice(0,12000);
  const labels=(Array.isArray(item?.labels)?item.labels:[]).map(l=>String(l?.name??l??""));
  const no=reason=>({verdict:"rejected",reasons:[reason],reward:null});
  const audit=auditIssue(item,now);
  if(audit.reason==="closed"||audit.reason==="expired")return no(audit.reason);
  if(audit.reason==="unknown"||!title)return {verdict:"unverified",reasons:["source_unreadable"],reward:null};
  if(item.assignee||item.assignees?.length)return no("assigned");
- const early=rejectByTitle(title)??exclusion(item);
+ const early=notAnOffer(item);
  if(early)return no(early);
- if(/\barchived duplicate\b|\bnot a current invitation\b/i.test(head))return no("closed");
- if(/\bbounty encontrado\b|\bactive bounty scan\b/i.test(head))return no("digest");
- if(proposes.test(head))return no("proposal");
  const stated=body.replace(/\b(?:no|without|zero)\s+(?:KYC|deposit|stake|purchase|upfront (?:fee|payment)|fee)(?:\s+(?:is )?(?:required|needed))?\b/gi," ");
  if(spending.test(stated))return no("requires_spending");
  const reward=offeredReward(title,labels,body);
@@ -96,8 +104,37 @@ export function assessMarketJob(id,title,jobs,platform,now=Date.now()){
  // Rounded down: never report more than the platform says is left.
  const minor=typeof job.remaining_usdc==="number"?Math.floor(job.remaining_usdc*1e6+1e-6):NaN;
  if(!Number.isSafeInteger(minor)||minor<=0||!Number.isFinite(closes))return result("unverified","terms_incomplete");
- const reward={minor,currency:"USDC",decimals:6,fixed:true};
+ // The leftover budget can exceed what the open items pay: cap it at the best price paid so far for each.
+ const paid=(Array.isArray(job.results)?job.results:[]).reduce((top,r)=>Math.max(top,Number(r?.amount)||0),0);
+ const cap=paid>0&&Number.isSafeInteger(job.items_open)?Math.round(paid*1e6)*job.items_open:minor;
+ const reward={minor:Math.min(minor,cap),currency:"USDC",decimals:6,fixed:true};
  return platform.skill.test(String(job.title??title))?result("eligible","all_checks_passed",reward):result("needs_human","outside_agent_skills",reward);
+}
+// Mirko's own decision outlives rule changes, so it carries a version no rule set reaches.
+const CHOSEN=1000000,YOURS='["your_choice"]',SAME_REPO='["your_repo"]';
+const repoOf=url=>url?.match(/^https:\/\/github\.com\/[^/]+\/[^/]+\//i)?.[0].toLowerCase()??null;
+export async function chooseOpportunity(db,id,choice,now=Date.now()){
+ if(choice){
+  const row=await db.prepare("UPDATE opportunity_reviews SET verdict='rejected',reasons=?,rules_version=?,checked_at=?,next_check_at=? WHERE opportunity_id=? AND verdict='needs_human' RETURNING opportunity_id").bind(YOURS,CHOSEN,now,never,id).first();
+  if(row)await db.prepare("UPDATE opportunities SET status='rejected' WHERE id=? AND status IN ('discovered','eligible')").bind(id).run();
+  return !!row;
+ }
+ const row=await db.prepare("SELECT o.source_url FROM opportunity_reviews r JOIN opportunities o ON o.id=r.opportunity_id WHERE r.opportunity_id=? AND r.reasons=?").bind(id,YOURS).first();
+ if(!row)return false;
+ // Also reopens what was skipped only because of that repository.
+ const back="SELECT r.opportunity_id FROM opportunity_reviews r JOIN opportunities o ON o.id=r.opportunity_id WHERE r.opportunity_id=? OR (r.reasons=? AND instr(lower(o.source_url),?)=1)";
+ const args=[id,SAME_REPO,repoOf(row.source_url)??"-"];
+ await db.batch([
+  db.prepare(`UPDATE opportunities SET status='discovered' WHERE status='rejected' AND id IN (${back})`).bind(...args),
+  db.prepare(`UPDATE opportunity_reviews SET verdict='unverified',reasons='["source_unreadable"]',rules_version=0,attempts=0,next_check_at=0 WHERE opportunity_id IN (${back})`).bind(...args)
+ ]);
+ return true;
+}
+// Two discards from the same repository are enough to stop proposing it.
+async function unwantedRepos(db){
+ const seen=new Map();
+ for(const r of (await db.prepare("SELECT o.source_url FROM opportunity_reviews r JOIN opportunities o ON o.id=r.opportunity_id WHERE r.reasons=?").bind(YOURS).all()).results??[]){const k=repoOf(r.source_url);if(k)seen.set(k,(seen.get(k)??0)+1)}
+ return new Set([...seen].filter(x=>x[1]>1).map(x=>x[0]));
 }
 export function nextCheck(verdict,attempts,now){
  if(verdict==="rejected")return never;
@@ -159,19 +196,24 @@ export async function reviewOpportunities(env,{fetcher=fetch,now=Date.now(),issu
  const mode=env.AION_ELIGIBILITY,db=env.DB;
  if(!db||env.AION_PAUSED==="true"||!["preview","apply"].includes(mode))return {status:"disabled",checked:0,moved:0};
  await db.batch([db.prepare(REVIEW_SCHEMA),db.prepare(REVIEW_INDEX)]);
+ let listed=0;
+ // Once an hour, and never while Mirko has the agents on another task.
+ if(new Date(now).getUTCMinutes()<5&&await readFocus(db)!=="pools"){
+  try{listed=await discoverContests(db,{fetcher,now})}catch{console.warn("contest_discovery_failed")}
+ }
  const due=(await db.prepare(`SELECT o.id,o.source_url,o.title,r.verdict,COALESCE(r.attempts,0) attempts,r.reasons,r.next_check_at FROM opportunities o LEFT JOIN opportunity_reviews r ON r.opportunity_id=o.id
-  WHERE (o.id LIKE 'github-issue:%' OR o.id LIKE 'Silicon Wage:%' OR o.id LIKE 'AgentPay:%') AND
+  WHERE (o.id LIKE 'github-issue:%' OR o.id LIKE 'Silicon Wage:%' OR o.id LIKE 'AgentPay:%' OR o.id LIKE 'make.fun:%') AND
   ((o.status IN ('discovered','eligible') AND (r.opportunity_id IS NULL OR r.next_check_at<=? OR r.rules_version<?))
    OR (o.status='rejected' AND o.id IN (SELECT opportunity_id FROM opportunity_reviews WHERE verdict='rejected' AND rules_version<?)))
   ORDER BY r.next_check_at IS NOT NULL,r.next_check_at,o.created_at,o.id LIMIT 60`).bind(now,RULES_VERSION,RULES_VERSION).all()).results??[];
  const limited=await db.prepare("SELECT MAX(next_check_at) until FROM opportunity_reviews WHERE verdict='unverified' AND reasons='[\"rate_limited\"]'").first();
  let budget=limited?.until>now?0:issues;
- const feeds=new Map(),done=[];
+ const feeds=new Map(),done=[],unwanted=due.length?await unwantedRepos(db):new Set();let contests=4;
  for(const row of due){
   if(done.length>=10)break; // Ten rows of ten values: the D1 limit is 100 parameters.
   let verdict;
   if(row.id.startsWith("github-issue:")){
-   const reason=rejectByTitle(row.title);
+   const reason=unwanted.has(repoOf(row.source_url))?"your_repo":rejectByTitle(row.title);
    if(reason)verdict={verdict:"rejected",reasons:[reason],reward:null};
    else{
     if(budget<=0)continue;
@@ -179,6 +221,11 @@ export async function reviewOpportunities(env,{fetcher=fetch,now=Date.now(),issu
     if(verdict.retryAt)budget=0;
    }
   }else{
+   if(row.id.startsWith(CONTESTS+":")){
+    if(contests--<=0)continue;
+    const r=await readJson(contestUrl(row.id),fetcher).catch(()=>null);
+    done.push({row,...assessContest(row.id,r,now)});continue;
+   }
    const split=row.id.indexOf(":"),name=row.id.slice(0,split),platform=PLATFORMS[name];
    if(platform&&!feeds.has(name))feeds.set(name,await readJson(platform.feed,fetcher).then(r=>marketJobs(r.data),()=>null));
    verdict=assessMarketJob(row.id.slice(split+1),row.title,feeds.get(name),platform,now);
@@ -199,15 +246,16 @@ export async function reviewOpportunities(env,{fetcher=fetch,now=Date.now(),issu
  }
  // The hourly pass also applies verdicts recorded while the mode was still "preview".
  const moved=mode==="apply"&&(done.length||new Date(now).getUTCMinutes()<5)?await applyReviews(db,now):0;
- return {status:mode,checked:done.length,moved,due:due.length};
+ return {status:mode,checked:done.length,moved,due:due.length,...(listed?{listed}:{})};
 }
 export async function reviewSnapshot(db){
  try{
-  const [counts,rows]=await Promise.all([
+  const [counts,rows,discarded]=await Promise.all([
    db.prepare("SELECT verdict,reasons,COUNT(*) count FROM opportunity_reviews GROUP BY verdict,reasons").all(),
-   db.prepare("SELECT o.agent,o.title,o.source_url,o.status,r.verdict,r.reasons,r.reward_minor,r.currency,r.currency_decimals,r.checked_at FROM opportunity_reviews r JOIN opportunities o ON o.id=r.opportunity_id WHERE r.verdict IN ('eligible','needs_human') ORDER BY r.verdict,r.checked_at DESC LIMIT 60").all()
+   db.prepare("SELECT o.id,o.agent,o.title,o.source_url,o.status,r.verdict,r.reasons,r.reward_minor,r.currency,r.currency_decimals,r.checked_at FROM opportunity_reviews r JOIN opportunities o ON o.id=r.opportunity_id WHERE r.verdict IN ('eligible','needs_human') ORDER BY r.verdict,r.checked_at DESC LIMIT 60").all(),
+   db.prepare("SELECT o.id,o.title,o.source_url,r.checked_at FROM opportunity_reviews r JOIN opportunities o ON o.id=r.opportunity_id WHERE r.reasons=? ORDER BY r.checked_at DESC LIMIT 60").bind(YOURS).all()
   ]);
   const parse=r=>({...r,reasons:JSON.parse(r.reasons)});
-  return {available:true,counts:counts.results.map(parse),rows:rows.results.map(parse)};
- }catch{return {available:false,counts:[],rows:[]}}
+  return {available:true,counts:counts.results.map(parse),rows:rows.results.map(parse),discarded:discarded.results};
+ }catch{return {available:false,counts:[],rows:[],discarded:[]}}
 }

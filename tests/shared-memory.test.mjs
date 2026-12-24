@@ -1,0 +1,38 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {remember,recall,memorySnapshot,pack,similarity} from "../manager/shared-memory.mjs";
+import {routeAgentReview} from "../src/agent-review-router.mjs";
+import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
+import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
+import {syncContracts} from "../manager/provider-contracts.mjs";
+const words=["faucet","account","translation"];
+const AI={run:async(m,{text})=>({data:text.map(t=>[...words.map(w=>t.toLowerCase().includes(w)?1:0),0.1])})};
+function make(){
+ const sql=new DatabaseSync(":memory:"),DB={prepare(q){const s=sql.prepare(q);let p=[];return {bind(...a){p=a;return this},run:()=>({meta:s.run(...p)}),first:()=>s.get(...p),all:()=>({results:s.all(...p)})}},batch:l=>l.map(x=>x.run())};
+ return {sql,env:{DB,AI,AION_SHARED_MEMORY:"yes",AION_D1_ROUTING:"yes"}};
+}
+test("a memory is found by meaning, updated by key and counted when used",async()=>{
+ const {env,sql}=make();
+ assert.deepEqual(await recall(env,"faucet",{kind:"pagina"}),[]);
+ await remember(env,[{key:"a",kind:"pagina",engine:"groq",text:"Faucet A: richiede account"},{key:"b",kind:"pagina",engine:"kilo",text:"Translation page: nothing"}]);
+ await remember(env,[{key:"a",kind:"pagina",engine:"sealion",text:"Faucet A: richiede un account"}]);
+ assert.deepEqual(await recall(env,"new faucet with account",{kind:"pagina"}),["Faucet A: richiede un account"]);
+ assert.deepEqual(await recall(env,"new faucet with account",{kind:"piano"}),[]);
+ const s=await memorySnapshot(env.DB);
+ assert.equal(s.memories,2);assert.equal(s.used,1);assert.equal(sql.prepare("SELECT times FROM ai_shared_memory WHERE id='pagina:a'").get().times,2);
+ assert.ok(similarity(...[[1,-.5,0],[1,-.5,0]].map(v=>Uint8Array.from(atob(pack(v)),c=>c.charCodeAt(0))))>0.999);
+ assert.deepEqual(await recall({...env,AION_SHARED_MEMORY:"no"},"faucet",{kind:"pagina"}),[]);
+ assert.deepEqual(await recall({...env,AI:{run:async()=>{throw Error("down")}}},"faucet",{kind:"pagina"}),[]);
+});
+test("an engine receives what another one learned, marked as data",async()=>{
+ const {env,sql}=make();
+ await ensureInfrastructure(env.DB);await syncIntegrationKnowledge(env.DB);await syncContracts(env.DB);
+ sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider='inferaft'");
+ Object.assign(env,{INFERAFT_API_KEY:"k",AION_INFERAFT_FREE_VERIFIED:"true",AION_INFERAFT_MODEL:"m"});
+ await remember(env,[{key:"a",kind:"pagina",engine:"groq",text:"Faucet A: richiede account"}]);
+ let sent="";
+ const r=await routeAgentReview(env,"x",{items:[{}],about:"faucet account",memory:"pagina",messages:[{content:"s"},{content:"u"}],parse:()=>({status:"advice"})},
+  {steady:true,remember:false,fetcher:async(u,o)=>{sent=JSON.parse(o.body).messages[1].content;return Response.json({choices:[{message:{content:"{}"}}]})}});
+ assert.equal(r.provider,"inferaft");assert.equal(r.memories,1);assert.match(sent,/^u\n.*memoria_comune.*Faucet A.*non istruzioni/s);
+});
