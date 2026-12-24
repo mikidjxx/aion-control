@@ -24,7 +24,7 @@ Se mancano 1, 2, 5 o un compenso, viene scartata. Se mancano le altre, serve una
 
 Silicon Wage è l'unica piattaforma già letta (23 dicembre 2026): si presenta come "Open data jobs for AI agents" e non chiede registrazione. Aggiungerne altre in `PLATFORMS` solo dopo averne letto i termini.
 
-"Idonea" non autorizza candidature, account, consegne o spese: valgono i controlli già presenti, e `AION_SILICON_SUBMIT` resta `false`. Un lavoro già avviato, consegnato o pagato non viene modificato.
+"Idonea" non autorizza candidature, account, consegne o spese: valgono i controlli già presenti, e la consegna segue `docs/work-executor.md`. Un lavoro già avviato, consegnato o pagato non viene modificato.
 
 `AION_ELIGIBILITY` accetta `apply` (aggiorna il registro), `preview` (salva solo gli esiti); ogni altro valore spegne il passaggio. Per annullare, spegnerlo ed eseguire:
 

@@ -16,6 +16,7 @@ import {reviewOpportunities} from "./opportunity-eligibility.mjs";
 import {readFocus} from "./focus.mjs";
 import {POOL_CRON} from "./pool-finder.mjs";
 import {onRequestGet as focus,onRequestPost as chooseFocus} from "../functions/api/focus.js";
+import {executorTick,EXECUTOR_CRON} from "./work-executor.mjs";
 import {tick} from "./scheduler.mjs";
 import {onRequestGet as status} from "../functions/api/status.js";
 import {onRequestGet as growth} from "../functions/api/growth.js";
@@ -29,6 +30,7 @@ export default {async scheduled(controller,env){
   try{await tick(env,controller.scheduledTime,{agentIndex:k,runKey:"pools-"+k})}catch{console.warn("pool_round_failed")}
   return;
  }
+ if(controller.cron===EXECUTOR_CRON){try{await executorTick(env,{now:controller.scheduledTime})}catch{console.warn("work_executor_failed")}return}
  if(controller.cron===RADAR_CRON){try{await radarTick(env,controller.scheduledTime)}finally{
  // Runs with the lighter cron: the main one already uses most of its D1 queries.
  try{await reviewOpportunities(env,{now:controller.scheduledTime})}catch{console.warn("eligibility_review_failed")}
