@@ -52,10 +52,12 @@ test("a cycle searches, reads politely, records verdicts and never sends anythin
  assert.equal((await placesCycle({DB:d,AION_PAUSED:"true"},{fetcher,now})).status,"disabled");
 });
 test("a refused search waits as long as asked and is tried again",async()=>{
- const d=database(),env={DB:d};let n=0;
- const fetcher=async url=>url.includes("keenable")?(n++,new Response("",{status:429,headers:{"Retry-After":"7200"}})):new Response(good);
+ const d=database(),env={DB:d},asked=[];let refuse=true;
+ const fetcher=async(url,init)=>url.includes("keenable")?(asked.push(JSON.parse(init.body).query),refuse?new Response("",{status:429,headers:{"Retry-After":"7200"}}):Response.json({results:[]})):new Response(good);
  for(let i=0;i<6;i++)await placesCycle(env,{fetcher,now:Date.now()+i*60000});
- assert.equal(n,1);
+ assert.equal(asked.length,1);assert.equal((await placesSnapshot(d)).searches,0);
+ refuse=false;await placesCycle(env,{fetcher,now:Date.now()+3*3600000});
+ assert.equal(asked[1],asked[0],"the refused search is not used up");assert.equal((await placesSnapshot(d)).searches,1);
 });
 test("the Worker looks for places four times an hour, but not while only pools were asked for",async()=>{
  const d=database(),real=globalThis.fetch;let reads=0;globalThis.fetch=async()=>{reads++;return new Response(good)};
