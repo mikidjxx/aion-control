@@ -708,6 +708,38 @@ function reviewPanel(){
  '<details data-key="review-rejected"><summary>Perché le altre sono state scartate</summary>'+table('Motivo|Opportunità',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuna')+'</details>')
 }
 const orderLabels={ready:'Pronta',sending:'Inviata, risposta mancante',submitted:'Consegnata',in_review:'In revisione',accepted:'Accettata, da pagare',failed:'Non superata',rejected:'Respinta',lost:'Assegnata ad altri',paid:'Pagata'}
+// Controllo di un sito, chiesto da Mirko una pagina alla volta. L'elenco si legge alla prima apertura di Attività.
+let sites,checking=''
+const siteErrors={invalid_url:'Indirizzo non valido. Scrivi una pagina pubblica, per esempio esempio.it.',refused:'Il sito non permette la lettura automatica.',not_html:'L’indirizzo non apre una pagina web.',redirect:'Il sito rimanda a un indirizzo che non posso aprire.',unavailable:'Il sito non risponde. Riprova tra poco.'}
+function sitesPanel(){
+ const detail=x=>x.findings.length?table('Problema|Quanti|Chi incontra il problema|Come correggere|Criterio',x.findings.map(f=>{const r=sites.rules[f.id]||[f.id,'','',''];return [E(r[0])+'<br><small>'+E(f.samples[0])+'</small>',f.count,E(r[1]),E(r[2]),E(r[3])]})):'<p>Nessun problema visibile nel codice.</p>'
+ return panel('Controllo accessibilità di un sito','<form class="row" id="site"><input id="site-url" aria-label="Indirizzo del sito" placeholder="esempio.it" autocomplete="off" value="'+E(checking)+'"><button'+(checking?' disabled':'')+'>'+(checking?'Lettura in corso…':'Controlla')+'</button></form>'+
+ '<p class="space">Legge una sola pagina pubblica e non invia nulla al proprietario. È un primo esame del codice: contrasto, tastiera e parti create dagli script richiedono il controllo completo. Non è una dichiarazione di conformità.</p>'+
+ (sites===null?empty('Elenco non disponibile'):!sites?'':sites.checks.map(x=>'<details data-key="site-'+E(x.url)+'"><summary>'+E(x.url)+' · '+x.total+' problemi'+(x.previous!=null?' · prima '+x.previous:'')+' · '+fmt(x.checked_at,true)+'</summary>'+(x.readable?'':'<p><b>La pagina è creata dagli script:</b> qui si vede poco, serve il controllo completo.</p>')+(x.truncated?'<p>Pagina molto lunga: letta solo la prima parte.</p>':'')+detail(x)+'</details>').join('')||empty('Nessun sito controllato')))
+}
+async function readSites(){
+ if(sites||!d||page!=='task')return
+ const id=epoch
+ try{const next=await api('sites');if(epoch!==id||sites)return;sites=next}
+ catch{if(epoch!==id)return;sites??=null}
+ if(page==='task')render()
+}
+async function checkSite(url){
+ if(checking||!d||!url.trim())return
+ const id=epoch;checking=url.trim();render()
+ try{
+  const r=await fetch('/api/sites',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({url:checking}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(50000)})
+  if(r.status===401)throw Error('401')
+  const x=await r.json();if(epoch!==id)return
+  if(x.error)notice(siteErrors[x.error]||'Controllo non riuscito. Riprova tra poco.')
+  else{sites=x;notice('Controllo concluso.')}
+ }catch(e){
+  if(epoch!==id)return
+  if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}
+  notice('Controllo non riuscito. Riprova tra poco.')
+ }finally{if(epoch===id)checking=''}
+ render()
+}
 function ordersPanel(){
  const o=d.orders
  if(!o?.available)return panel('Lavori svolti dagli agenti','<p>In attesa del primo giro.</p>')
@@ -845,7 +877,7 @@ function list(){
  const arr=items(),states=[...new Set(arr.map(x=>x.status||x.stage))]
  if(!states.includes(filter))filter=''
  const stats=page==='log'?'':panel('Distribuzione per stato',(page==='target'?d.opportunities:d.totals).map(x=>'<div class="line">'+badge(x.status||x.stage)+'<div>'+E(x.currency||'')+'</div><b>'+E(x.count)+'</b></div>').join('')||empty('Nessun dato ancora'))
- return (page==='task'?ordersPanel()+internalWorkPanel():page==='target'?poolPanel()+reviewPanel():'')+stats+panel(({log:'Ultime 25 esecuzioni',target:'Ultime 200 opportunità',task:'Ultime 50 attività'})[page],'<div class="row"><input id="q" placeholder="Cerca per agente o testo" aria-label="Cerca" value="'+E(q)+'"><select id="filter" aria-label="Stato"><option value="">Tutti gli stati</option>'+states.map(k=>'<option value="'+E(k)+'" '+(filter===k?'selected':'')+'>'+E(title(k))+'</option>').join('')+'</select></div><div class="space" id="results">'+results()+'</div>','<button data-do="csv">'+icon('down')+'CSV</button>')
+ return (page==='task'?ordersPanel()+sitesPanel()+internalWorkPanel():page==='target'?poolPanel()+reviewPanel():'')+stats+panel(({log:'Ultime 25 esecuzioni',target:'Ultime 200 opportunità',task:'Ultime 50 attività'})[page],'<div class="row"><input id="q" placeholder="Cerca per agente o testo" aria-label="Cerca" value="'+E(q)+'"><select id="filter" aria-label="Stato"><option value="">Tutti gli stati</option>'+states.map(k=>'<option value="'+E(k)+'" '+(filter===k?'selected':'')+'>'+E(title(k))+'</option>').join('')+'</select></div><div class="space" id="results">'+results()+'</div>','<button data-do="csv">'+icon('down')+'CSV</button>')
 }
 function wallet(){
  let balances=w?.balances?.filter(x=>x.unit!=='AIONC'&&x.network!=='Base Sepolia')
@@ -919,6 +951,8 @@ function render(){
  if($('q'))$('q').oninput=e=>{q=e.target.value;$('results').innerHTML=results()}
  if($('filter'))$('filter').onchange=e=>{filter=e.target.value;$('results').innerHTML=results()}
  if($('range'))$('range').onchange=e=>{range=+e.target.value;render()}
+ if($('site'))$('site').onsubmit=e=>{e.preventDefault();checkSite($('site-url').value)}
+ if(field==='site-url'&&$('site-url')){$('site-url').value=val;$('site-url').focus({preventScroll:true});$('site-url').setSelectionRange(pos,pos)}
  if($('ask'))$('ask').onsubmit=e=>{e.preventDefault();ask(e.target.querySelector('input').value)}
  if(field==='q'&&$('q')){$('q').focus({preventScroll:true});$('q').setSelectionRange(pos,pos)}
  if(active.closest('#ask')&&$('ask')){let a=$('ask').querySelector('input');a.value=val;a.focus({preventScroll:true})}
@@ -930,7 +964,7 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){engineFilter="all";epoch++;choosing=saving='';token='';d=w=c=g=undefined;growthAt=0;live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){engineFilter="all";epoch++;sites=undefined;checking='';choosing=saving='';token='';d=w=c=g=undefined;growthAt=0;live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||page!=='growth'||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
@@ -940,7 +974,7 @@ async function growthData(force=false){
  if(page==='growth')render()
 }
 async function extra(force=false){
- growthData(force)
+ growthData(force);readSites()
  if(!d||!['wallet','coin','voice'].includes(page)||(!force&&Date.now()-walletAt<90000))return
  walletAt=Date.now();const stamp=walletAt,id=epoch
  const result=await Promise.allSettled([api('wallets'),api('aionc')])
