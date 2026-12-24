@@ -4,7 +4,7 @@ import {DatabaseSync} from "node:sqlite";
 import {readFileSync} from "node:fs";
 import worker from "../src/worker.mjs";
 import {FOCUSES,readFocus,saveFocus} from "../src/focus.mjs";
-import {POOL_SOURCES,assessPool,found,linksFrom,networkOf,poolBrief,poolCycle,poolSnapshot,poolUrl,statedAmount} from "../src/pool-finder.mjs";
+import {POOL_SOURCES,discardPool,assessPool,found,linksFrom,networkOf,poolBrief,poolCycle,poolSnapshot,poolUrl,statedAmount} from "../src/pool-finder.mjs";
 import {tick} from "../src/scheduler.mjs";
 const now=Date.parse("2026-12-24T01:00:00Z"),slot=Math.floor(now/300000);
 function db(){
@@ -43,7 +43,7 @@ test("each pool says which network pays and whether MetaMask can receive it",asy
  const go=at=>poolCycle({DB},"Dust & Rewards",0,{known:[],fetcher:f,now:at,review,checks:1});
  await go(now);assert.deepEqual(read,["https://eth-faucet.org/"]);
  await go(now+60000);assert.equal(read[1],"https://nano-faucet.org/");assert.equal(calls,1,"no tokens for coins that cannot be received");
- assert.deepEqual((await poolSnapshot(DB,now)).rows.map(r=>[r.network,r.metamask]),[["evm",true],["nano",false]]);
+ assert.deepEqual((await poolSnapshot(DB,now)).rows.map(r=>[r.network,r.receivable]),[["evm",true],["nano",false]]);
 });
 test("an older register gains the network column and compatible pools are never cut from the list",async()=>{
  const DB=db();
@@ -171,4 +171,28 @@ test("one agent searches pools every minute, only under that focus",async t=>{
  await saveFocus(DB,"pools");
  for(let i=1;i<=5;i++)await run(now+i*60000);
  assert.equal(count().n,5);assert.equal(count().a,5);
+});
+
+test("a pool discarded in the dashboard stays away until it is restored",async()=>{
+ const DB=db(),env={DB,AION_VIEW_TOKEN:"private-test"};
+ const call=(body,token="private-test")=>worker.fetch(new Request("https://example.org/api/pools",{method:"POST",headers:{Authorization:"Bearer "+token},body:typeof body==="string"?body:JSON.stringify(body)}),env,{waitUntil(){}});
+ const url="https://good-faucet.org/",read=[];
+ const f=async(u,o)=>{read.push(u);return fetcher()(u,o)},review=async()=>({status:"unavailable",attempts:[]});
+ const go=at=>poolCycle({DB},"Dust & Rewards",0,{known:[],fetcher:f,now:at,review});
+ await go(now);assert.equal((await poolSnapshot(DB,now)).rows.length,1);
+ assert.equal((await call({url,discarded:true},"bad")).status,401);
+ for(const bad of ["x",{url},{url:1,discarded:true},{url,discarded:"yes"},"x".repeat(700)])assert.equal((await call(bad)).status,400);
+ assert.equal((await call({url:"https://unknown.org/",discarded:true})).status,404);
+ assert.equal((await call({url,discarded:true})).status,200);
+ let s=await poolSnapshot(DB,now);
+ assert.equal(s.rows.length,0);assert.deepEqual(s.discarded.map(x=>x.url),[url]);assert.ok(!s.counts.some(x=>x.verdict==="candidate"));
+ read.length=0;await go(now+30*86400000);
+ assert.ok(read.includes("https://test-faucet.org/")&&!read.includes(url),"agents find the link again but leave it alone");
+ assert.equal((await poolSnapshot(DB,now)).rows.length,0);
+ assert.equal((await call({url,discarded:false})).status,200);
+ s=await poolSnapshot(DB,now+30*86400000);
+ assert.deepEqual(s.rows.map(x=>x.url),[url]);assert.equal(s.discarded.length,0);
+ // Discarded while an agent is reading it.
+ await poolCycle({DB},"Dust & Rewards",0,{known:[],now:now+31*86400000,review,fetcher:async(u,o)=>{if(u===url)await discardPool(DB,url,true);return fetcher()(u,o)}});
+ assert.equal((await poolSnapshot(DB,now)).rows.length,0);
 });
