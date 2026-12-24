@@ -42,7 +42,7 @@ test("a cycle searches, reads politely, records verdicts and never sends anythin
  };
  let r=await placesCycle(env,{fetcher,now});
  assert.equal(r.search,null,"the known sites are read first");assert.equal(r.checked,3);
- for(let i=1;i<=4;i++)r=await placesCycle(env,{fetcher,now:now+i*900000});
+ for(let i=1;i<=6;i++)r=await placesCycle(env,{fetcher,now:now+i*900000});
  assert.equal(d.sql.prepare("SELECT verdict FROM work_places WHERE host='new.example.ai'").get().verdict,"promising");
  assert.equal(d.sql.prepare("SELECT reasons FROM work_places WHERE host='dealwork.ai'").get().reasons,'["access_refused"]');
  assert.equal(d.sql.prepare("SELECT COUNT(*) n FROM work_places").get().n,KNOWN_PLACES.length+1);

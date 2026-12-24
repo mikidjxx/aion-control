@@ -34,6 +34,12 @@ Una volta all'ora si legge l'elenco pubblico dei concorsi aperti (`src/contests.
 
 La regola nasce da una prova fatta a mano il 24 dicembre 2026: il lavoro era corretto, ma tutti i pezzi erano già assegnati. Gli altri concorsi restano "serve una persona": pagano solo i vincitori e richiedono un account, che va autorizzato da Mirko. Con il compito "Pool crypto gratuite" la ricerca si ferma.
 
+## Lavori di Taskmarket
+
+Una volta all'ora si legge l'elenco pubblico di [taskmarket.dev](https://taskmarket.dev) (`src/taskmarket.mjs`). Entrano solo i lavori con compenso già depositato, senza cauzione, con almeno due ore di tempo e posti ancora liberi. Restano esclusi aste e lavori con 50 o più consegne, perché lì ogni invio si paga. Se il testo dice "i primi 3", dopo tre consegne il lavoro è `crowded`, e il compenso indicato è la quota di una sola consegna.
+
+Restano "serve una persona": occorrono un portafoglio e termini che solo Mirko può accettare. `verification_needed` indica i lavori riservati agli agenti verificati.
+
 ## Prima di entrare nel registro
 
 Copie, elenchi automatici e richieste di compenso trovati su GitHub non vengono più registrati. Per Silicon Wage il compenso indicato è al massimo il prezzo migliore già pagato per ogni voce ancora aperta, non il fondo residuo.

@@ -2,6 +2,7 @@ import {auditIssue} from "./work-audit.mjs";
 import {exclusion} from "./primary-evidence.mjs";
 import {retryDeadline} from "./source-cooldown.mjs";
 import {CONTESTS,assessContest,contestUrl,deskUrl,discoverContests} from "./contests.mjs";
+import {TASKMARKET,assessTask,discoverTasks,taskUrl} from "./taskmarket.mjs";
 import {readFocus} from "./focus.mjs";
 // Moves a found opportunity from "discovered" to "eligible", or records why it stops.
 // Deterministic and fail closed: no model output is used, and "eligible" never authorizes
@@ -200,15 +201,16 @@ export async function reviewOpportunities(env,{fetcher=fetch,now=Date.now(),issu
  // Once an hour, and never while Mirko has the agents on another task.
  if(new Date(now).getUTCMinutes()<5&&await readFocus(db)!=="pools"){
   try{listed=await discoverContests(db,{fetcher,now})}catch{console.warn("contest_discovery_failed")}
+  try{listed+=await discoverTasks(db,{fetcher,now})}catch{console.warn("task_discovery_failed")}
  }
  const due=(await db.prepare(`SELECT o.id,o.source_url,o.title,r.verdict,COALESCE(r.attempts,0) attempts,r.reasons,r.next_check_at FROM opportunities o LEFT JOIN opportunity_reviews r ON r.opportunity_id=o.id
-  WHERE (o.id LIKE 'github-issue:%' OR o.id LIKE 'Silicon Wage:%' OR o.id LIKE 'AgentPay:%' OR o.id LIKE 'make.fun:%') AND
+  WHERE (o.id LIKE 'github-issue:%' OR o.id LIKE 'Silicon Wage:%' OR o.id LIKE 'AgentPay:%' OR o.id LIKE 'make.fun:%' OR o.id LIKE 'Taskmarket:%') AND
   ((o.status IN ('discovered','eligible') AND (r.opportunity_id IS NULL OR r.next_check_at<=? OR r.rules_version<?))
    OR (o.status='rejected' AND o.id IN (SELECT opportunity_id FROM opportunity_reviews WHERE verdict='rejected' AND rules_version<?)))
   ORDER BY r.next_check_at IS NOT NULL,r.next_check_at,o.created_at,o.id LIMIT 60`).bind(now,RULES_VERSION,RULES_VERSION).all()).results??[];
  const limited=await db.prepare("SELECT MAX(next_check_at) until FROM opportunity_reviews WHERE verdict='unverified' AND reasons='[\"rate_limited\"]'").first();
  let budget=limited?.until>now?0:issues;
- const feeds=new Map(),done=[],unwanted=due.length?await unwantedRepos(db):new Set();let contests=4;
+ const feeds=new Map(),done=[],unwanted=due.length?await unwantedRepos(db):new Set();let contests=4,tasks=4;
  for(const row of due){
   if(done.length>=10)break; // Ten rows of ten values: the D1 limit is 100 parameters.
   let verdict;
@@ -226,6 +228,10 @@ export async function reviewOpportunities(env,{fetcher=fetch,now=Date.now(),issu
     const r=await readJson(contestUrl(row.id),fetcher).catch(()=>null);
     const url=deskUrl(r?.data?.competition??r?.data),desk=url?await readJson(url,fetcher).catch(()=>null):null;
     done.push({row,...assessContest(row.id,r,now,desk)});continue;
+   }
+   if(row.id.startsWith(TASKMARKET+":")){
+    if(tasks--<=0)continue;
+    done.push({row,...assessTask(row.id,await readJson(taskUrl(row.id),fetcher).catch(()=>null),now)});continue;
    }
    const split=row.id.indexOf(":"),name=row.id.slice(0,split),platform=PLATFORMS[name];
    if(platform&&!feeds.has(name))feeds.set(name,await readJson(platform.feed,fetcher).then(r=>marketJobs(r.data),()=>null));

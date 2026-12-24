@@ -75,7 +75,7 @@ test("apply moves opportunities, keeps submission locks and records the reward",
  const {d,calls,fetcher}=registry(),env={DB:d,AION_ELIGIBILITY:"apply"};
  assert.deepEqual(await reviewOpportunities(env,{fetcher,now}),{status:"apply",checked:3,moved:2,due:3});
  assert.deepEqual(["Silicon Wage:P1","github-issue:1","github-issue:2","silicon:P1:c1"].map(id=>status(d,id)),["eligible","discovered","rejected","eligible"]);
- assert.equal(calls.filter(u=>!u.includes("make.fun")).length,2); // The digest is rejected without a request.
+ assert.equal(calls.filter(u=>!/make\.fun|taskmarket/.test(u)).length,2); // The digest is rejected without a request.
  assert.deepEqual({...d.sql.prepare("SELECT stage,reward_minor,currency FROM task_telemetry").get()},{stage:"eligible",reward_minor:45000,currency:"USDC"});
  assert.equal((await reviewOpportunities(env,{fetcher,now:now+60000})).checked,0);
  const view=await reviewSnapshot(d);
@@ -151,7 +151,7 @@ test("only free, funded and open contests are kept, always for a person",()=>{
 });
 test("contests are listed hourly and stop while the agents are on pools",async()=>{
  const d=db(),env={DB:d,AION_ELIGIBILITY:"apply"};let pages=0;
- const fetcher=async url=>url.includes("?status=open")?(pages++,Response.json(url.includes("cursor=")?{items:[contest({slug:"b"})]}:{items:[contest(),contest({slug:"paid",entryFeeUsd:"1.00"})],next_cursor:"n"})):Response.json(contest({slug:new URL(url).pathname.split("/").pop()}));
+ const fetcher=async url=>url.includes("taskmarket")?Response.json({tasks:[]}):url.includes("?status=open")?(pages++,Response.json(url.includes("cursor=")?{items:[contest({slug:"b"})]}:{items:[contest(),contest({slug:"paid",entryFeeUsd:"1.00"})],next_cursor:"n"})):Response.json(contest({slug:new URL(url).pathname.split("/").pop()}));
  assert.equal((await reviewOpportunities(env,{fetcher,now})).listed,2);
  assert.equal(pages,2);
  assert.deepEqual(d.sql.prepare("SELECT id,status FROM opportunities ORDER BY id").all().map(r=>r.id+" "+r.status),["make.fun:b discovered","make.fun:first-to-pass discovered"]);
