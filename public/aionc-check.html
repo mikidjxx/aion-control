@@ -79,7 +79,7 @@ step('connect','o0',async()=>{
  say('o0','Collegato a Base Sepolia. Saldo '+(Number(balance)/1e18).toLocaleString('it-IT',{maximumFractionDigits:6})+' ETH di prova.');
 });
 const hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('');
-const reasons={invalid_url:'Scrivi l’indirizzo https di una pagina pubblica.',page_refused:'Il sito rifiuta la lettura.',page_not_html:'L’indirizzo non porta a una pagina web.',page_redirect:'La pagina rimanda altrove troppe volte.',page_unavailable:'La pagina non risponde.',page_needs_scripts:'La pagina mostra il suo contenuto solo con gli script, quindi non posso esaminarla.',too_many_attempts:'Questo pagamento ha esaurito i 10 tentativi.',invalid_payment:'Il pagamento non è valido per questo controllo.'};
+const reasons={invalid_url:'Scrivi l’indirizzo https di una pagina pubblica.',page_refused:'Il sito rifiuta la lettura.',page_not_html:'L’indirizzo non porta a una pagina web.',page_redirect:'La pagina rimanda altrove troppe volte.',page_unavailable:'La pagina non risponde.',page_needs_scripts:'La pagina ha pochissimo testo o lo mostra solo con gli script, quindi non posso esaminarla.',too_many_attempts:'Questo pagamento ha esaurito i 10 tentativi.',invalid_payment:'Il pagamento non è valido per questo controllo.'};
 async function ask(url){
  for(let i=0;i<20;i++){
   const {tx,code}=saved(),r=await fetch('/api/aionc-check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tx,code,url})}),x=await r.json();
