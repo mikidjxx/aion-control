@@ -30,4 +30,17 @@ read again every 2 hours, those for a person every 12, rejected ones every 7 day
 - Mirko uses MetaMask, and has a Dogecoin wallet, so Ethereum-compatible networks, Solana and Dogecoin are searched and checked first. Each row says whether
   Mirko can receive that coin; the others use no engine tokens.
 - An amount is shown only when the page presents it as a payout, otherwise it is "not stated".
-- Mirko can discard a pool (`POST /api/pools`): it leaves the list, is never checked or added again, and can be restored.
+- Mirko can mark a pool as done or discarded (`POST /api/pools`): it leaves the list, is never checked or added again,
+  and can be put back. Done means Mirko made the request, not that a payment arrived.
+- Coins that Mirko cannot receive are rejected, so they never ask for an action.
+
+## Learning from Mirko
+
+`src/pool-lessons.mjs` turns Mirko's choices into rules that every cycle follows and the dashboard shows:
+
+- A site discarded because it pays too little, is not trusted or is broken brings no more pages. So does a site
+  discarded twice without such a reason. A site with a pool marked as done is never excluded.
+- "No wallet" excludes that coin's network, unless a pool on it was marked as done.
+- Engines receive done and discarded pools as examples when they propose new searches.
+
+Putting a pool back removes its lesson.
