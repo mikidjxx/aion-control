@@ -1,3 +1,4 @@
+import {repoOf} from "./shared-skills.mjs";
 import {notAnOffer} from "./opportunity-eligibility.mjs";
 // Rotating targeted queries; discovery is not authorization or proof of reward.
 const profiles={
@@ -27,12 +28,12 @@ export function publicLeads(agent,results){
  }
  return leads;
 }
-export async function savePublicLeads(db,agent,results){
- const leads=publicLeads(agent,results);let inserted=0;
+export async function savePublicLeads(db,agent,results,avoid=new Set()){
+ const all=publicLeads(agent,results),leads=all.filter(l=>!avoid.has(repoOf(l.url)));let inserted=0;
  for(let i=0;i<leads.length;i+=20){
   const part=leads.slice(i,i+20);
   const r=await db.prepare("INSERT OR IGNORE INTO opportunities(id,agent,source_url,title,status) VALUES "+part.map(()=>"(?,?,?,?,'discovered')").join(",")).bind(...part.flatMap(lead=>[lead.id,agent,lead.url,lead.title])).run();
   inserted+=r.meta.changes??0;
  }
- return {unverifiedLeads:leads.length,inserted,authorized:0};
+ return {unverifiedLeads:leads.length,inserted,avoided:all.length-leads.length,authorized:0};
 }

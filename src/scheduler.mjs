@@ -15,6 +15,7 @@ import {monitorResources} from "./resource-manager.mjs";
 import {discoverAgent,probeMcp} from "./agent-network.mjs";
 import {agentQuery,savePublicLeads} from "./agent-discovery.mjs";
 import {persistCandidates} from "./opportunity-store.mjs";
+import {readSkills,chooseSearches} from "./shared-skills.mjs";
 import {recall} from "./memory.mjs";
 import {autonomousPlan,nextStep} from "./autonomy.mjs";
 import {publicReason} from "./public-reasoner.mjs";
@@ -56,7 +57,9 @@ export async function tick(env,time,options={}){
  const sourcePolicy=trainSourcePolicy(agent,sources,memory.history,shared,slot);
  const ranked=sourcePolicy.selected; // An empty selection means all sources are cooling down; do not bypass the policy.
  const chosen=FOCUSES[focus].queries?.[agent];
- const queryOptions=chosen??[...new Set([query,...Array.from({length:6},(_,i)=>agentQuery(agent,i*5)).filter(Boolean)])];
+ // What any agent learned reaches all of them: good searches are added, useless ones are left out.
+ const skills=await readSkills(env.DB);
+ const queryOptions=chooseSearches(skills,chosen??[...new Set([query,...Array.from({length:6},(_,i)=>agentQuery(agent,i*5)).filter(Boolean)])]);
  const moneyPlan=chooseQuery(queryOptions,memory.history,Math.floor(slot/5));
  const learning=learn(queryOptions,memory.history,slot);
  const targetedQuery=options.round>0?queryOptions[options.round%queryOptions.length]:(learning?.query??moneyPlan.query);
@@ -65,7 +68,7 @@ export async function tick(env,time,options={}){
  if(agent==='Crypto Work'||agent==='Test & Earn')results.push(...await discoverMarkets());
  const primary=await resolvePrimary(results,{shared});
  const revenue=await persistCandidates(env.DB,agent,results);
- const publicLeads=await savePublicLeads(env.DB,agent,results);
+ const publicLeads=await savePublicLeads(env.DB,agent,results,skills.avoid);
  const ai={status:"local",authorizedAction:false};
  const execution=reviewEvidence(results);
  let auditQueued=false;

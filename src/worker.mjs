@@ -19,28 +19,51 @@ import {onRequestGet as focus,onRequestPost as chooseFocus} from "../functions/a
 import {onRequestPost as choosePool} from "../functions/api/pools.js";
 import {onRequestGet as sites,onRequestPost as checkSite} from "../functions/api/sites.js";
 import {onRequestPost as chooseOpportunity} from "../functions/api/opportunities.js";
+import {onRequestGet as roadmap} from "../functions/api/roadmap.js";
+import {metered,nearLimit} from "./usage-meter.mjs";
+import {learnSkills} from "./shared-skills.mjs";
+import {updatePlan} from "./day-plan.mjs";
+import {dailyReview} from "./system-review.mjs";
 import {executorTick,EXECUTOR_CRON} from "./work-executor.mjs";
 import {tick} from "./scheduler.mjs";
 import {onRequestGet as status} from "../functions/api/status.js";
 import {onRequestGet as growth} from "../functions/api/growth.js";
 import {onRequestGet as health} from "../functions/api/health.js";
-export default {async scheduled(controller,env){
+// Twice an hour one pool round gives way: at minute 9 for the lessons and the plan of the day, at minute 39 for the daily review.
+export const LEARNING_MINUTE=9,REVIEW_MINUTE=39;
+const minuteOf=c=>c.cron===POOL_CRON?Math.floor(c.scheduledTime/60000)%60:null;
+// The fifth and last cron of the free plan: a sixth would make the deployment fail.
+export const MANAGER_CRON="4-59/5 * * * *";
+export async function learningHour(env,now){
+ if(env.AION_D1_ROUTING==="yes"){
+  // Tables and catalogue only need an occasional look: they used to take fourteen queries of every five-minute run.
+  try{await ensureInfrastructure(env.DB)}catch{console.warn("infrastructure_init_failed")}
+  try{await importDocs(env.DB,env.AION_PROVIDER_OPENAPI,now)}catch{console.warn("documentation_import_failed")}
+  try{await syncIntegrationKnowledge(env.DB,now)}catch{console.warn("catalog_sync_failed")}
+ }
+ if(env.AION_PAUSED==="true")return;
+ try{await learnSkills(env.DB,now)}catch{console.warn("skills_failed")}
+ try{await updatePlan(env.DB,await readFocus(env.DB),now)}catch{console.warn("day_plan_failed")}
+}
+const JOBS={[POOL_CRON]:"pools",[EXECUTOR_CRON]:"executor",[RADAR_CRON]:"radar",[MANAGER_CRON]:"manager"};
+const worker={async scheduled(controller,env){
  // Free pools are searched again and again: one agent every minute, in turn. "All tasks" includes them.
  // They have their own cron because D1 allows few queries per run.
  if(controller.cron===POOL_CRON){
-  if(env.AION_PAUSED==="true"||await readFocus(env.DB)==="paid_work")return;
+  if(minuteOf(controller)===LEARNING_MINUTE)return learningHour(env,controller.scheduledTime);
+  if(minuteOf(controller)===REVIEW_MINUTE){try{await dailyReview(env,controller.scheduledTime)}catch{console.warn("daily_review_failed")}return}
+  if(env.AION_PAUSED==="true"||await readFocus(env.DB)==="paid_work"||await nearLimit(env.DB,controller.scheduledTime))return;
   const k=Math.floor(controller.scheduledTime/60000)%5;
   try{await tick(env,controller.scheduledTime,{agentIndex:k,runKey:"pools-"+k,focus:"pools"})}catch{console.warn("pool_round_failed")}
   return;
  }
+ // The engines' manager has a run of its own: together with a search it needed more queries than one run may use.
+ if(controller.cron===MANAGER_CRON){if(env.AION_SCHEDULER_ENABLED==="yes")await scheduledCycle({...env,AION_DB:env.DB},controller.scheduledTime);return}
  if(controller.cron===EXECUTOR_CRON){try{await executorTick(env,{now:controller.scheduledTime})}catch{console.warn("work_executor_failed")}return}
  if(controller.cron===RADAR_CRON){try{await radarTick(env,controller.scheduledTime)}finally{
  // Runs with the lighter cron: the main one already uses most of its D1 queries.
  try{await reviewOpportunities(env,{now:controller.scheduledTime})}catch{console.warn("eligibility_review_failed")}
  }return}if(env.AION_D1_ROUTING==="yes"){
- try{await ensureInfrastructure(env.DB)}catch{console.warn("infrastructure_init_failed")}
- try{await importDocs(env.DB,env.AION_PROVIDER_OPENAPI,controller.scheduledTime)}catch{console.warn("documentation_import_failed")}
- try{await syncIntegrationKnowledge(env.DB,controller.scheduledTime)}catch{console.warn("catalog_sync_failed")}
  try{await observeQuota(env,controller.scheduledTime)}catch{console.warn("quota_observation_failed")}
  try{await runProviderDiagnostic(env)}catch{console.warn("provider_diagnostic_failed")}
  }
@@ -49,7 +72,7 @@ export default {async scheduled(controller,env){
  try{if(env.AION_FLEET_WINDOW==="true"&&env.AION_PAUSED!=="true")await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime)}finally{
   try{await drainInternalTasks(env)}catch{console.warn("task_queue_drain_failed")}
  }
- await mintVerifiedPayments(env.DB);if(env.AION_SCHEDULER_ENABLED==="yes"){await scheduledCycle({...env,AION_DB:env.DB},controller.scheduledTime)}},async fetch(request,env,ctx){
+ await mintVerifiedPayments(env.DB)},async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
  if(path.startsWith("/api/")){
  if(path==="/api/focus"&&request.method==="POST")return chooseFocus({env,request});
@@ -57,7 +80,7 @@ export default {async scheduled(controller,env){
  if(path==="/api/sites"&&request.method==="POST")return checkSite({env,request});
  if(path==="/api/opportunities"&&request.method==="POST")return chooseOpportunity({env,request});
  if(request.method!=="GET")return new Response("Method not allowed",{status:405});
- const handler=path==="/api/infrastructure"?infrastructure:path==="/api/aionc"?async ({env})=>Response.json(await currencySnapshot(env.DB),{headers:{"Cache-Control":"no-store"}}):path==="/api/status"?status:path==="/api/growth"?growth:path==="/api/focus"?focus:path==="/api/sites"?sites:path==="/api/health"?health:path==="/api/bridge"?args=>bridgeStatus({...args,env:{...args.env,AION_DB:args.env.DB}}):path==="/api/wallets"?async ({env})=>Response.json(await walletSnapshot(env),{headers:{"Cache-Control":"no-store"}}):null;
+ const handler=path==="/api/infrastructure"?infrastructure:path==="/api/aionc"?async ({env})=>Response.json(await currencySnapshot(env.DB),{headers:{"Cache-Control":"no-store"}}):path==="/api/status"?status:path==="/api/growth"?growth:path==="/api/roadmap"?roadmap:path==="/api/focus"?focus:path==="/api/sites"?sites:path==="/api/health"?health:path==="/api/bridge"?args=>bridgeStatus({...args,env:{...args.env,AION_DB:args.env.DB}}):path==="/api/wallets"?async ({env})=>Response.json(await walletSnapshot(env),{headers:{"Cache-Control":"no-store"}}):null;
  if(!handler)return new Response("Not found",{status:404});
  // Do not expose operational telemetry until authentication is configured.
  if(path==="/api/status"||path==="/api/wallets"||path==="/api/aionc"){
@@ -68,3 +91,15 @@ export default {async scheduled(controller,env){
  }
  return env.ASSETS.fetch(request);
 }};
+export default {
+ scheduled(controller,env){
+  const special={[LEARNING_MINUTE]:"learning",[REVIEW_MINUTE]:"review"}[minuteOf(controller)];
+  return metered(env,special??JOBS[controller.cron]??"agents",counted=>worker.scheduled(controller,counted),controller.scheduledTime);
+ },
+ fetch(request,env,ctx){
+  // Public health checks are not counted: they would let anybody write to the registry.
+  const path=new URL(request.url).pathname;
+  if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
+  return metered(env,"dashboard",counted=>worker.fetch(request,counted,ctx));
+ }
+};

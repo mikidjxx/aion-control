@@ -14,13 +14,8 @@ function proven(rows,providers){
  const list=providers.filter(p=>ok.has(p.id.split(":")[0]));
  return list.length>1?list:providers;
 }
-// Runs with every five-minute cron, and calls an engine only when there is something useful to do.
-export async function scheduledCycle(env,scheduledTime){
- if(env.AION_PAUSED==="true")return {status:"paused"};
- const slot=scheduledSlot(scheduledTime);
- if(slot===null)return {status:"stale_schedule"};
- if(!(env.AION_DB||env.DB))return {status:"storage_unavailable"};
- if(env.AION_SCHEDULER_ENABLED!=="yes")return {status:"disabled"};
+// The engines that may be called now, each behind its own quota. The daily review of the system uses them too.
+export async function readyEngines(env){
  const db=env.AION_DB||env.DB;
  let providers=configuredProviders(env),rows=null;
  if(env.AION_D1_ROUTING==="yes"){
@@ -31,8 +26,20 @@ export async function scheduledCycle(env,scheduledTime){
  }
  if(providers.length<2)return {status:"insufficient_providers",configured:providers.length};
  if(env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return {status:"quota_review_required"};
- providers=(rows?proven(rows,providers):providers).map(p=>wrapProvider(env,p));
- const left=Object.fromEntries((rows??[]).map(p=>[p.provider,p.remaining/p.cap]));
+ return {status:"ready",providers:(rows?proven(rows,providers):providers).map(p=>wrapProvider(env,p)),
+  left:Object.fromEntries((rows??[]).map(p=>[p.provider,p.remaining/p.cap]))};
+}
+// Runs with every five-minute cron, and calls an engine only when there is something useful to do.
+export async function scheduledCycle(env,scheduledTime){
+ if(env.AION_PAUSED==="true")return {status:"paused"};
+ const slot=scheduledSlot(scheduledTime);
+ if(slot===null)return {status:"stale_schedule"};
+ if(!(env.AION_DB||env.DB))return {status:"storage_unavailable"};
+ if(env.AION_SCHEDULER_ENABLED!=="yes")return {status:"disabled"};
+ const db=env.AION_DB||env.DB;
+ const ready=await readyEngines(env);
+ if(ready.status!=="ready")return ready;
+ const {providers,left}=ready;
  const team=await teamPlan({db,env,providers,slot,left});
  if(team.status!=="no_eligible_opportunity")return team;
  if(env.AION_TEAM_EVAL!=="off"&&(slot%evalEvery===0||await evalCount(db)<evalWarmup))return teamEval({db,providers,slot});
