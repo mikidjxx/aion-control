@@ -4,7 +4,7 @@ import {DatabaseSync} from "node:sqlite";
 import {readFileSync} from "node:fs";
 import worker from "../src/worker.mjs";
 import {FOCUSES,readFocus,saveFocus} from "../src/focus.mjs";
-import {POOL_SOURCES,choosePool,assessPool,found,linksFrom,networkOf,poolBrief,poolCycle,poolSnapshot,poolUrl,statedAmount} from "../src/pool-finder.mjs";
+import {POOL_SOURCES,botsPolicy,choosePool,assessPool,found,linksFrom,networkOf,poolBrief,poolCycle,poolSnapshot,poolUrl,statedAmount} from "../src/pool-finder.mjs";
 import {lessonsFrom} from "../src/pool-lessons.mjs";
 import {ideasBrief} from "../src/search-ideas.mjs";
 import {outcomesFrom} from "../src/pool-outcomes.mjs";
@@ -260,4 +260,15 @@ test("a site that only failed is skipped without a request, and gets another cha
  assert.deepEqual((await poolSnapshot(DB,now)).learned.sites,["bad-faucet.org"]);
  DB.sql.exec("DELETE FROM pool_candidates");await go(now+13*3600000,links("bad-faucet.org",5));
  assert.equal(read.length,6);
+});
+test("automation is reported only as the page states it, and a ban wins",async()=>{
+ const state=x=>botsPolicy(x)?.state??null;
+ for(const x of ["Bots are welcome here.","Automated claims are explicitly allowed.","This faucet is built for AI agents."])assert.equal(state(x),"allowed",x);
+ for(const x of ["Bots are not allowed.","No bots, please.","Automated claims are strictly prohibited. Read the API docs.","We use anti-bot checks","Bots will be banned"])assert.equal(state(x),"forbidden",x);
+ assert.equal(state("See the faucet API for details"),"api");
+ for(const x of ["Enter your wallet address","The robots are cute"])assert.equal(state(x),null,x);
+ const DB=db(),review=async()=>({status:"unavailable",attempts:[]});
+ await poolCycle({DB},"Dust & Rewards",0,{known:[],now,review,fetcher:async u=>new Response(u.includes("bot-faucet")?html("Get 0.1 ETH free. Enter your wallet address. Bots are welcome."):'<a href="https://bot-faucet.org/">Ethereum faucet</a>')});
+ const [row]=(await poolSnapshot(DB,now)).rows;
+ assert.equal(row.bots.state,"allowed");assert.match(row.bots.quote,/Bots are welcome/);
 });
