@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {DatabaseSync} from "node:sqlite";
 import {readFileSync} from "node:fs";
-import {assessIssue,assessMarketJob,money,rejectByTitle,reviewOpportunities,reviewSnapshot,PLATFORMS} from "../src/opportunity-eligibility.mjs";
+import {assessIssue,assessMarketJob,money,rejectByTitle,reviewOpportunities,reviewSnapshot,issueSearch,PLATFORMS} from "../src/opportunity-eligibility.mjs";
 const now=Date.parse("2026-12-23T23:00:00Z");
 function db(){
  const sql=new DatabaseSync(":memory:");
@@ -66,7 +66,7 @@ function registry(){
  add(d,"github-issue:2","Bounty Alert: 3 found");
  add(d,"silicon:P1:c1","Verified LEI candidate","https://siliconwage.com/v2/jobs/P1.html","eligible");
  const calls=[];
- const fetcher=async(url,options)=>{assert.ok(!options.method);calls.push(url);return Response.json(url.includes("siliconwage")?{jobs:[job]}:issue({title:"[PAID BOUNTY - $660] Enhanced Image Preview",body:"Build it."}))};
+ const fetcher=async(url,options)=>{assert.ok(!options.method);calls.push(url);return Response.json(url.includes("siliconwage")?{jobs:[job]}:{items:[issue({id:99,state:"closed"}),issue({title:"[PAID BOUNTY - $660] Enhanced Image Preview",body:"Build it."})]})};
  return {d,calls,fetcher};
 }
 test("apply moves opportunities, keeps submission locks and records the reward",async()=>{
@@ -105,4 +105,21 @@ test("a GitHub rate limit stops further reads until it ends",async()=>{
  await reviewOpportunities(env,{fetcher,now:Date.now()});
  await reviewOpportunities(env,{fetcher,now:Date.now()+60000});
  assert.equal(calls,1);
+});
+test("issues are read through search and matched by id; a vanished repository is rejected",async()=>{
+ const q=new URL(issueSearch("acme","app","[BOUNTY] Medium: relayer::mint_to_asset AND privacy")).searchParams.get("q");
+ assert.equal(q,"repo:acme/app is:issue Medium relayer mint asset privacy");
+ const d=db(),env={DB:d,AION_ELIGIBILITY:"apply"};add(d,"github-issue:5","Bounty docs");
+ await reviewOpportunities(env,{fetcher:async()=>Response.json({items:[issue({id:6})]}),now});
+ assert.equal(status(d,"github-issue:5"),"discovered");
+ await reviewOpportunities(env,{fetcher:async()=>new Response("",{status:422}),now:now+3600000});
+ assert.equal(status(d,"github-issue:5"),"rejected");
+});
+test("a renamed issue is still found at its address",async()=>{
+ const d=db(),env={DB:d,AION_ELIGIBILITY:"apply"};add(d,"github-issue:1","Old title");
+ const run=(status,at)=>reviewOpportunities(env,{fetcher:async url=>url.includes("/search/")?Response.json({items:[]}):status===200?Response.json(issue({state:"closed"})):new Response("",{status}),now:at});
+ await run(403,now);
+ assert.equal(status(d,"github-issue:1"),"discovered");
+ await run(200,now+3600000);
+ assert.equal(status(d,"github-issue:1"),"rejected");
 });

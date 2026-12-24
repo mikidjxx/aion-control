@@ -1,6 +1,6 @@
 # Da "scoperta" a "idonea"
 
-Il passaggio gira ogni cinque minuti insieme al radar, controlla al massimo dieci opportunità (tre letture da GitHub) e salva esito e motivi in `opportunity_reviews`. Le regole sono fisse: nessun modello IA decide.
+Il passaggio gira ogni cinque minuti insieme al radar, controlla al massimo dieci opportunità (tre annunci GitHub, letti con la ricerca perché ha una quota separata) e salva esito e motivi in `opportunity_reviews`. Le regole sono fisse: nessun modello IA decide.
 
 | Esito | Significato | Stato nel registro |
 |---|---|---|
