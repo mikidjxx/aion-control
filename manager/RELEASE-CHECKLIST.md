@@ -1,4 +1,7 @@
 # Release gate (phases 7–13)
+
+> Design note from before the first deployment. For what runs today see [docs/architettura.md](../docs/architettura.md).
+
 Identity: static role registry, not authentication.
 Knowledge: provenance graph, unverified assertions.
 Benchmark: reviewed fixtures required; no measured performance yet.

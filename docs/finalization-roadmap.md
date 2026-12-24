@@ -1,5 +1,7 @@
 # AION Control — piano di finalizzazione (23 dicembre 2026)
 
+> Documento storico del 23 dicembre 2026, prima della messa in funzione. Lo stato aggiornato è nella pagina "Roadmap" del cruscotto, con le regole in [roadmap-30.md](roadmap-30.md).
+
 Obiettivo: arrivare a valore economico reale, con agenti operativi, competenze condivise e risultati verificabili. Ordine delle priorità fornito da Mirko. Nessuna spesa, consegna automatizzata non autorizzata, acquisizione di fondi di terzi o contabilizzazione di promesse. Non confondere ricerca, bozza, consegna, approvazione e incasso.
 
 Gli stati sotto descrivono il codice e i collaudi locali, non certificano la disponibilità in produzione. **Integrato** = richiamato dal runtime nel repository; **parziale** = componenti presenti ma con funzionalità mancanti o abilitazione condizionata; **da costruire** = pipeline commerciale operativa non dimostrata.

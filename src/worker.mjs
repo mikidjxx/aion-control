@@ -37,6 +37,7 @@ export const LEARNING_MINUTE=9,REVIEW_MINUTE=39;
 const minuteOf=c=>c.cron===POOL_CRON?Math.floor(c.scheduledTime/60000)%60:null;
 // The fifth and last cron of the free plan: a sixth would make the deployment fail.
 export const MANAGER_CRON="4-59/5 * * * *";
+const COUNTED=["ai_infrastructure","ai_provider_limits","ai_provider_backoff","ai_daily_costs","ai_daily_usage","ai_quota_observations","ai_observation_base","ai_integration_knowledge","ai_documentation","provider_quota"];
 export async function learningHour(env,now){
  if(env.AION_D1_ROUTING==="yes"){
   // Tables and catalogue only need an occasional look: they used to take fourteen queries of every five-minute run.
@@ -46,18 +47,22 @@ export async function learningHour(env,now){
  }
  try{await ensureInternalTasks(env.DB)}catch{console.warn("task_queue_init_failed")}
  if(env.AION_PAUSED==="true")return;
+ // Once a day the database counts its rows again: with old figures it reads whole tables of the engines.
+ if(new Date(now).getUTCHours()===3)try{await env.DB.batch(COUNTED.map(t=>env.DB.prepare("ANALYZE "+t)))}catch{console.warn("statistics_failed")}
  try{await learnSkills(env.DB,now)}catch{console.warn("skills_failed")}
  try{await updatePlan(env.DB,await readFocus(env.DB),now)}catch{console.warn("day_plan_failed")}
 }
 const JOBS={[POOL_CRON]:"pools",[EXECUTOR_CRON]:"executor",[RADAR_CRON]:"radar",[MANAGER_CRON]:"manager"};
 const worker={async scheduled(controller,env){
+ // Mirko's pause from the dashboard works like the Worker's own setting, for every clock.
+ const chosen=await readFocus(env.DB);
+ if(chosen==="paused")env={...env,AION_PAUSED:"true"};
  // Free pools are searched again and again: one agent every minute, in turn. "All tasks" includes them.
  // They have their own cron because D1 allows few queries per run.
  if(controller.cron===POOL_CRON){
   if(minuteOf(controller)===LEARNING_MINUTE)return learningHour(env,controller.scheduledTime);
   if(minuteOf(controller)===REVIEW_MINUTE){try{await dailyReview(env,controller.scheduledTime)}catch{console.warn("daily_review_failed")}return}
   if(env.AION_PAUSED==="true"||await nearLimit(env.DB,controller.scheduledTime))return;
-  const chosen=await readFocus(env.DB);
   // Four times an hour the run looks for places that pay agents for work, unless only pools were asked for.
   if(PLACE_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await placesCycle(env,{now:controller.scheduledTime})}catch{console.warn("work_places_failed")}return}
   if(chosen==="paid_work")return;

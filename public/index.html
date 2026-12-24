@@ -130,7 +130,7 @@ section>.bar:first-child{margin-bottom:14px}
 }
 
 /* Compito scelto */
-.focus{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0 12px}
+.focus{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 12px}
 .focus button{display:block;text-align:left;border-radius:8px;padding:14px 16px;border:1px solid var(--border)}
 .focus button b{display:flex;align-items:center;gap:10px;font-size:15px;margin-bottom:4px}
 .focus button b:before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid #5473b5;flex:none}
@@ -408,16 +408,19 @@ function auditNeeds(){
 const stalled=()=>{const r=monitored()[0];return !r||date(d.asOf)-date(r.started_at)>720000}
 function blockers(){
  const out=[],add=(level,name,text,to,cta)=>out.push({level,name,text,to,cta}),inv=d.infrastructure,r=monitored()[0]
- if(stalled())add('stop','Gli agenti non partono',r?'Ultimo avvio '+fmt(r.started_at,true)+'. Atteso: '+cadence().toLowerCase()+'.':'Nessun ciclo nel registro.','log','Registro')
+ if(d.focus?.focus==='paused')add('warn','AION è in pausa','Nessuna ricerca e nessuna consegna finché non scegli un compito.','home','Panoramica')
+ else if(stalled())add('stop','Gli agenti non partono',r?'Ultimo avvio '+fmt(r.started_at,true)+'. Atteso: '+cadence().toLowerCase()+'.':'Nessun ciclo nel registro.','log','Registro')
  if(!inv)add('unknown','Stato dei motori IA sconosciuto','Il registro delle infrastrutture non ha risposto.','pulse','Monitor IA')
  else{
   const rows=inv.providers,ok=rows.reduce((n,p)=>n+Number(p.successful_calls||0),0),ko=rows.reduce((n,p)=>n+Number(p.failed_calls||0),0)
   const missing=s=>rows.filter(p=>(p.blocks||[]).includes(s)).length,keys=missing('Credenziali mancanti'),hosts=missing('Host mancante')
   const why=[inv.ready+' motori pronti su '+rows.length,'chiamate fallite in totale: '+ko,keys&&keys+' senza credenziali',hosts&&hosts+' senza host'].filter(Boolean).join(' · ')
+  const weak=rows.filter(p=>p.enabled&&p.ok+p.failed>=10&&p.failed>p.ok)
+  if(weak.length)add('warn',weak.length===1?'Un motore IA fallisce più spesso di quanto risponde':weak.length+' motori IA falliscono più spesso di quanto rispondono',weak.map(p=>p.provider+': '+p.ok+' risposte su '+(p.ok+p.failed)).join(' · ')+'. Il lavoro passa agli altri.','growth','Crescita IA')
   if(!inv.routingActive)add('stop','Motori IA in pausa o non instradati','Il sistema non assegna chiamate ai motori.','pulse','Monitor IA')
   if(!ok)add('stop','Nessun motore IA ha ancora risposto',why,'pulse','Monitor IA')
   else if(!inv.ready)add('stop','Nessun motore IA pronto adesso',why,'pulse','Monitor IA')
-  else if(rows.some(p=>p.failed>0))add('warn','Motori IA con errori oggi',rows.filter(p=>p.failed>0).map(p=>p.provider+' '+p.failed).join(' · '),'pulse','Monitor IA')
+  else if(!weak.length&&rows.some(p=>p.failed>0))add('warn','Motori IA con errori oggi',rows.filter(p=>p.failed>0).map(p=>p.provider+' '+p.failed).join(' · '),'pulse','Monitor IA')
   if(inv.managerIssues?.length)add('warn','Il manager IA non può lavorare',inv.managerIssues.join(' · '),'manager','Manager')
  }
  const now=chain(),{halt}=now,need=auditNeeds()
@@ -567,7 +570,7 @@ function growthAreas(){
   ['Risposte IA','Chiamate riuscite sul totale storico',inv?share(ok,ok+ko):null],
   ['Lavoro','Passi della catena raggiunti su 7',share(last+1,7)],
   ['Incassi','Incassi provati sulle opportunità trovate',share(counts[6],counts[0])],
-  ['Competenze','Nessun registro delle competenze nel database',null]
+  ['Competenze','Regole imparate e già dimostrate, sul totale di quelle in prova o attive',g.skills?share(g.skills.active,g.skills.total):null]
  ].map(([name,rule,value,before])=>({name,rule,value,change:value!=null&&before!=null?value-before:null}))
 }
 const percent=v=>v==null?'—':(v>0&&v<10?v.toFixed(1).replace('.',','):Math.round(v))+'%'
@@ -596,6 +599,8 @@ function trendChart(heading,note,buckets,lines,unit){
  buckets.forEach((b,i)=>{s+='<g class="slot" data-tip="'+E(bucketLabel(b)+'\n'+lines.map(l=>l[0]+': '+show(l[2][i])).join('\n'))+'"><path d="M'+x(i)+' 20V155" stroke="var(--glow)"/><rect x="'+(x(i)-w/2)+'" y="14" width="'+w+'" height="141" fill="transparent"/></g>'+(i%every?'':'<text x="'+x(i)+'" y="180" text-anchor="middle">'+bucketLabel(b)+'</text>')})
  return panel(heading,(lines.length>1?legends(lines):'')+'<svg class="chart" viewBox="0 0 564 193" role="img" aria-label="'+E(heading+'. '+lines.map(l=>l[0]+', ultimo valore '+show(l[2].findLast(v=>v!=null))).join('. '))+'">'+s+'</svg><details data-key="trend-'+E(heading)+'"><summary>Vedi i numeri</summary>'+table('Periodo|'+lines.map(l=>l[0]).join('|'),buckets.map((b,i)=>[bucketLabel(b),...lines.map(l=>show(l[2][i]))]))+'</details>','<small>'+note+'</small>')
 }
+const seconds=v=>v==null?'—':(v/1000).toLocaleString('it-IT',{maximumFractionDigits:1})+' s'
+const speedErrors={empty_response:'Risposta vuota',timeout:'Troppo lento',unsupported_evidence:'Citazione non presente nel testo',invalid_response:'Risposta non leggibile','Provider unavailable: 429':'Troppe richieste'}
 function growthPage(){
  if(g===undefined)return panel('Crescita IA',empty('Lettura dello storico in corso…'))
  if(g===null)return panel('Crescita IA',empty('Storico della crescita non disponibile. Nuovo tentativo automatico.'))
@@ -610,7 +615,8 @@ function growthPage(){
  (g.tasks?trendChart('Compiti interni verificati','totale progressivo',buckets,[['Verificati','var(--a0)',running(g.tasks,'verified')]],''):panel('Compiti interni verificati',empty('Coda dei compiti non disponibile')))+
  trendChart('Risposte dei motori IA','per giorno UTC',usage.map(r=>r.day),[['Riuscite','var(--a0)',usage.map(r=>Number(r.ok))],['Fallite','var(--stop-fill)',usage.map(r=>Number(r.failed))]],'')+'</div>'+
  panel('Crescita per agente',table('Agente|Ricerche concluse|Fonti che rispondono|Qualità delle prove|Memoria',names.map(n=>{const m=learned(n);return [agent(n),pair(n,'done'),pair(n,'sources'),pair(n,'quality'),m?E(m.observations)+' cicli propri<br><small>'+E(m.sourcePolicy?.sharedObservations??'—')+' condivisi</small>':'—']})),'<small>Prima metà → seconda metà del periodo</small>')+
- panel('Cosa non si può ancora misurare',[['Ragionamento','C’è solo una prova iniziale per motore. Serve un test ripetuto nel tempo con le stesse domande.'],['Velocità dei motori','La durata delle singole risposte non viene registrata.']].map(([n,t])=>'<div class="line"><span class="badge">Non misurata</span><div><b>'+n+'</b><small>'+t+'</small></div></div>').join(''))
+ panel('Ragionamento dei motori',g.team?.tasks?table('Motore|Prove svolte|Giuste da solo|Giuste in gruppo, stesse prove',g.team.engines.map(e=>[E(e.engine),e.tasks,percent(100*e.alone),percent(100*e.together)])):empty('Nessuna prova misurata'),'<small>'+(g.team?.tasks?g.team.tasks+' prove con risposta nota. Il gruppo ne azzecca '+percent(100*g.team.together):'Prove con risposta nota')+'</small>')+
+ panel('Velocità dei motori',g.speed?.length?table('Motore|Risposte utili|Tempo tipico|Le più lente|Errore più frequente',g.speed.map(e=>[E(e.engine),e.answered+' su '+e.calls,seconds(e.median),seconds(e.slow),e.error?E(speedErrors[e.error]||e.error):'—'])):empty('Nessuna risposta nelle ultime 24 ore'),'<small>Ultime 24 ore, richieste degli agenti</small>')
 }
 // Le trenta priorità di Mirko. Stati e numeri arrivano dal server, che li ricava dal registro.
 const pointStates={on:['ok','Funziona'],partial:['','In corso'],you:['warn','Aspetta te'],closed:['','Deciso']}
@@ -674,7 +680,8 @@ function workMemoryPanel(){
 const focuses=[
  ['pools','Pool crypto gratuite','Solo pagine che danno crypto gratis chiedendo soltanto un indirizzo pubblico.'],
  ['paid_work','Lavori pagati','Incarichi e premi pubblicati, con compenso indicato.'],
- ['all','Tutti i compiti','Ogni agente segue il proprio settore, e la ricerca di pool gratuite continua ogni minuto.']]
+ ['all','Tutti i compiti','Ogni agente segue il proprio settore, e la ricerca di pool gratuite continua ogni minuto.'],
+ ['paused','Pausa','Ferma ricerche, motori IA e consegne di lavori fino a una nuova scelta. Il cruscotto resta consultabile.']]
 // Frequenza reale: la ricerca di pool ha un avvio al minuto, gli altri compiti uno ogni 5 minuti.
 const poolsOn=()=>['pools','all'].includes(d.focus?.focus)
 const cadence=()=>poolsOn()?'Un agente al minuto':'Un agente ogni 5 minuti'
@@ -685,7 +692,7 @@ function focusPanel(){
  const working=names.filter(n=>d.runs.some(r=>r.agent===n&&(f.updatedAt?date(r.started_at)>=date(f.updatedAt):r.s?.focus===now[0]))).length
  return panel('Compito degli agenti','<p>Scegli su cosa lavorano tutti gli agenti. Puoi cambiare quando vuoi.</p><div class="focus" role="radiogroup" aria-label="Compito degli agenti">'+
  focuses.map(([k,name,text])=>'<button role="radio" data-focus="'+k+'" aria-checked="'+(k===now[0])+'"'+(choosing?' disabled':'')+'><b>'+name+'</b><small>'+(choosing===k?'Salvataggio in corso…':text)+'</small></button>').join('')+'</div>'+
- '<small>'+(f.updatedAt?'Scelto il '+fmt(f.updatedAt,true)+'. ':'')+(working<5?'Passaggio in corso: '+working+' agenti su 5 hanno già lavorato a questo compito.':'Tutti e 5 gli agenti lavorano a questo compito.')+'</small>'+
+ '<small>'+(f.updatedAt?'Scelto il '+fmt(f.updatedAt,true)+'. ':'')+(now[0]==='paused'?'AION è in pausa: i cicli già partiti si concludono.':working<5?'Passaggio in corso: '+working+' agenti su 5 hanno già lavorato a questo compito.':'Tutti e 5 gli agenti lavorano a questo compito.')+'</small>'+
  (now[0]==='pools'?poolCounts()+poolPace():''),now[0]==='pools'?link('target','Pool trovate'):'')
 }
 const poolNames={candidate:'Chiedono solo l’indirizzo',needs_human:'Serve una tua azione',rejected:'Scartate',unverified:'Da ricontrollare',new:'Da controllare'}

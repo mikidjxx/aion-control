@@ -1,12 +1,23 @@
 # AION Control
 
-Obiettivo: primo pagamento reale verificato, senza investimenti iniziali.
+Cinque agenti e più motori IA gratuiti che cercano lavori pagati e crypto gratuite, svolgono ciò che è permesso e verificano gli incassi. Obiettivo: il primo pagamento reale verificato, senza spese.
 
-## Deploy Cloudflare Pages
-Repository aion-control, branch main, framework None, build command vuoto, output public. Le Pages Functions espongono /api/status.
+- Cruscotto: https://aion-control.mikistassi97.workers.dev (serve il token di accesso)
+- Come è fatto: [docs/architettura.md](docs/architettura.md)
+- Perché è fatto così: [docs/decisioni.md](docs/decisioni.md)
+- Stato delle 30 priorità: pagina "Roadmap" del cruscotto, regole in [docs/roadmap-30.md](docs/roadmap-30.md)
 
-## Stato
-Dashboard e endpoint iniziali. Le cinque automazioni ChatGPT sono separate; la telemetria non è collegata. Nessun guadagno simulato.
+## Pubblicazione
+
+È un Worker Cloudflare con database D1 (`wrangler.jsonc`). Ogni modifica unita a `main` va online da sola. Sulle pull request il controllo `Workers Builds` fallisce sempre, perché le anteprime non sono configurate: contano i test.
+
+## Prove
+
+`node --test` con Node 24. Nessuna prova fa richieste reali o transazioni.
 
 ## Regole
-Solo attività autorizzate, nessun accesso a fondi altrui, nessuna identità fittizia, nessuna spesa automatica. Non pubblicare credenziali. Scalare solo dopo verifica dei risultati netti.
+
+- Nessuna spesa, firma o trasferimento senza il sì di Mirko.
+- Nessuna chiave o credenziale nel repository, nei registri o nel database.
+- Nessun aggiramento di CAPTCHA, verifiche d'identità o condizioni dei siti, nessuna identità fittizia.
+- Un incasso esiste solo con la prova del pagamento. Stime, bozze e AIONC non sono ricavi.

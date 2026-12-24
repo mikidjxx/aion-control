@@ -8,7 +8,9 @@ export const FOCUSES=Object.freeze({
   "Dust & Rewards":["bounty research report USDC","paid bounty data collection"],
   "Test & Earn":["paid software testing bounty","bounty QA testing","paid bug reproduction bounty"],
   "Survey Agent":["AI agent paid evaluation tasks","automated factual evaluation bounty"]}},
- all:{label:"Tutti i compiti",queries:null}
+ all:{label:"Tutti i compiti",queries:null},
+ // Everything stops except the dashboard and the record of received payments, until Mirko chooses a task again.
+ paused:{label:"Pausa",queries:null}
 });
 // Until somebody chooses, the agents keep working as before.
 export const DEFAULT_FOCUS="all";

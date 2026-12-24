@@ -1,0 +1,18 @@
+# Registro delle decisioni
+
+Decisioni in vigore, dalla più recente. Date in ora italiana, dicembre 2026.
+
+| Data | Decisione | Motivo |
+|---|---|---|
+| 24 | Pausa dal cruscotto e statistiche D1 aggiornate ogni giorno | Un comando di arresto senza entrare in Cloudflare; le letture stavano per superare il limite gratuito |
+| 24 | Vecchie pagine del cruscotto sostituite da rinvii | Mostravano gli stessi dati, con meno dettagli |
+| 24 | Una regola di esclusione vale solo se provata su quella fonte | Evitare di scartare fonti buone per errori altrui |
+| 24 | Nessun mining di Monero o Bitcoin | L'elettricità di casa costa più del ricavo ([numeri](roadmap-30.md)) |
+| 24 | Modifiche piccole e annullabili pubblicate senza chiedere | Scelta di Mirko. Spese, firme e invii del suo indirizzo restano da chiedere |
+| 24 | Consegna automatica solo su Silicon Wage | Autorizzata da Mirko per quel sito |
+| 24 | Vendita automatica del controllo di accessibilità spenta (`AION_PAID_API=false`) | Scelta di Mirko |
+| 24 | AIONC solo sulla rete di prova | La rete reale richiede la firma di Mirko e un parere legale |
+| 24 | Motori scelti per risultato misurato, senza turni fissi | Richiesta di Mirko: lavoro continuo, senza sprechi |
+| 24 | Nessun gateway esterno, il manager fa da instradatore | Diversi motori non sarebbero supportati senza funzioni in prova |
+| 24 | Agenti istruiti anche dalle scelte fatte a mano | Regola permanente di Mirko |
+| 23 | Esclusi i motori che chiedono una carta o vietano questo uso | Zero spese e rispetto delle condizioni ([elenco](provider-activation.md)) |

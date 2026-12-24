@@ -1,6 +1,6 @@
 # Task chosen in the dashboard
 
-The panel "Compito degli agenti" stores one of three tasks in D1 (`agent_focus`). Every agent and the
+The panel "Compito degli agenti" stores one of four choices in D1 (`agent_focus`). Every agent and the
 rewards radar read it at the start of each cycle. `POST /api/focus` needs the dashboard token and accepts
 only the listed tasks. To go back, pick another task: nothing is deleted.
 
@@ -8,6 +8,8 @@ only the listed tasks. To go back, pick another task: nothing is deleted.
   all of them share the page checks in `pool_candidates` (`src/pool-finder.mjs`).
 - `paid_work`: published paid tasks only.
 - `all` (used until somebody chooses): each agent's own research field, as before, plus the every-minute pool search.
+- `paused`: searches, engines and deliveries stop on every clock until another choice. The dashboard and the record of
+  proven payments go on, like with the Worker setting `AION_PAUSED=true`.
 
 With `pools` the manager does not plan paid opportunities, so its engine calls are saved for the chosen task.
 
