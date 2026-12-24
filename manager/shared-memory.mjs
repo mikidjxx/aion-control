@@ -1,0 +1,62 @@
+// One memory for every engine: what one of them learns is given to the next one that works on something similar.
+// Meaning is compared with embeddings, so different words still match. Memories are data for a prompt, never
+// instructions, and never change a verdict by themselves. Whatever fails here leaves the work as it was.
+export const MEMORY_MODEL="@cf/baai/bge-m3";
+const keep=300;
+const ddl=`CREATE TABLE IF NOT EXISTS ai_shared_memory(
+ id TEXT PRIMARY KEY,kind TEXT NOT NULL,text TEXT NOT NULL,engine TEXT NOT NULL,vector TEXT NOT NULL,
+ created_at INTEGER NOT NULL,times INTEGER NOT NULL DEFAULT 1,used INTEGER NOT NULL DEFAULT 0,used_at INTEGER) WITHOUT ROWID`;
+const clean=(s,n)=>String(s??"").replace(/\s+/g," ").trim().slice(0,n);
+async function embed(env,texts){
+ if(env.AION_SHARED_MEMORY!=="yes"||typeof env.AI?.run!=="function")return null;
+ let timer;
+ try{
+  const r=await Promise.race([env.AI.run(MEMORY_MODEL,{text:texts.map(t=>t.slice(0,800))}),new Promise((_,no)=>{timer=setTimeout(()=>no(Error("timeout")),8000)})]);
+  return Array.isArray(r?.data)&&r.data.length===texts.length?r.data.map(pack):null;
+ }catch{return null}finally{clearTimeout(timer)}
+}
+// One byte per dimension keeps a memory near 1.4 KB. Similarity needs only the direction of the vector.
+export function pack(v){
+ const top=Math.max(...v.map(Math.abs))||1;
+ return btoa(String.fromCharCode(...v.map(x=>Math.round(x/top*127)+128)));
+}
+const unpack=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+export function similarity(a,b){
+ let dot=0,x=0,y=0;
+ for(let i=0;i<a.length;i++){const p=a[i]-128,q=b[i]-128;dot+=p*q;x+=p*p;y+=q*q;}
+ return x&&y?dot/Math.sqrt(x*y):0;
+}
+// Notes: {key,kind,text,engine}. The same key updates its memory instead of adding another.
+export async function remember(env,notes,now=Date.now()){
+ const db=env.AION_DB||env.DB,rows=notes.map(n=>({...n,text:clean(n.text,500)})).filter(n=>n.key&&n.text.length>=12);
+ if(!db||!rows.length)return 0;
+ const vectors=await embed(env,rows.map(n=>n.text));
+ if(!vectors)return 0;
+ try{
+  await db.prepare(ddl).run();
+  await db.prepare(`INSERT INTO ai_shared_memory(id,kind,text,engine,vector,created_at)
+   SELECT json_extract(value,'$.id'),json_extract(value,'$.kind'),json_extract(value,'$.text'),json_extract(value,'$.engine'),json_extract(value,'$.vector'),? FROM json_each(?) WHERE true
+   ON CONFLICT(id) DO UPDATE SET text=excluded.text,engine=excluded.engine,vector=excluded.vector,created_at=excluded.created_at,times=times+1`)
+   .bind(now,JSON.stringify(rows.map((n,i)=>({id:clean(n.kind+":"+n.key,200),kind:n.kind,text:n.text,engine:n.engine,vector:vectors[i]})))).run();
+  // Room for the newest memories and for those that keep being used.
+  if(Math.floor(now/60000)%30===0)await db.prepare("DELETE FROM ai_shared_memory WHERE id NOT IN (SELECT id FROM ai_shared_memory ORDER BY MAX(created_at,COALESCE(used_at,0)) DESC LIMIT ?)").bind(keep).run();
+  return rows.length;
+ }catch{return 0}
+}
+export async function recall(env,about,{kind,limit=3,least=0.55,now=Date.now()}={}){
+ const db=env.AION_DB||env.DB,vectors=db&&about?await embed(env,[clean(about,800)]):null;
+ if(!vectors)return [];
+ try{
+  const rows=(await db.prepare("SELECT id,text,engine,vector FROM ai_shared_memory WHERE kind=?").bind(kind).all()).results??[],mine=unpack(vectors[0]);
+  const best=rows.map(r=>({...r,near:similarity(mine,unpack(r.vector))})).filter(r=>r.near>=least).sort((a,b)=>b.near-a.near).slice(0,limit);
+  if(best.length)await db.prepare("UPDATE ai_shared_memory SET used=used+1,used_at=? WHERE id IN (SELECT value FROM json_each(?))").bind(now,JSON.stringify(best.map(r=>r.id))).run();
+  return best.map(r=>r.text);
+ }catch{return []} // Nothing has been remembered yet.
+}
+export async function memorySnapshot(db){
+ try{
+  const totals=await db.prepare("SELECT COUNT(*) memories,COALESCE(SUM(used),0) used,COUNT(DISTINCT engine) engines FROM ai_shared_memory").first();
+  const latest=(await db.prepare("SELECT kind,text,engine,times,used,created_at FROM ai_shared_memory ORDER BY created_at DESC LIMIT 8").all()).results;
+  return {...totals,latest};
+ }catch{return {memories:0,used:0,engines:0,latest:[]}}
+}

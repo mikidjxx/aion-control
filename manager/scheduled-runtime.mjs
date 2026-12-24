@@ -33,7 +33,7 @@ export async function scheduledCycle(env,scheduledTime){
  if(env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return {status:"quota_review_required"};
  providers=(rows?proven(rows,providers):providers).map(p=>wrapProvider(env,p));
  const left=Object.fromEntries((rows??[]).map(p=>[p.provider,p.remaining/p.cap]));
- const team=await teamPlan({db,providers,slot,left});
+ const team=await teamPlan({db,env,providers,slot,left});
  if(team.status!=="no_eligible_opportunity")return team;
  if(env.AION_TEAM_EVAL!=="off"&&(slot%evalEvery===0||await evalCount(db)<evalWarmup))return teamEval({db,providers,slot});
  return {status:"no_work"};
