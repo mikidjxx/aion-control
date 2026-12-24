@@ -100,8 +100,11 @@ export async function readSkills(db){
  }catch{return NOTHING} // Before the first lesson the table does not exist.
 }
 // An agent never remains without searches: if all of them are weak, it keeps its own.
-export function chooseSearches(skills,own){
- const useful=[...new Set([...own.filter(q=>!skills.weak.has(q)),...skills.good])];
+// A search borrowed from others is tried every second turn at most: otherwise, being new, it would take them all.
+export function chooseSearches(skills,own,past=[]){
+ const mine=own.filter(q=>!skills.weak.has(q)),borrowed=skills.good.filter(q=>!own.includes(q));
+ const last=past.find(q=>own.includes(q)||borrowed.includes(q));
+ const useful=[...mine,...(mine.length&&borrowed.includes(last)?[]:skills.good.filter(q=>!mine.includes(q)))];
  return useful.length?useful:own;
 }
 export async function skillsSnapshot(db){

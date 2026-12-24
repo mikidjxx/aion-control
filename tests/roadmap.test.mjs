@@ -70,6 +70,11 @@ test("a good search reaches the other agents, useless ones and fake boards are l
  let s=await readSkills(DB);
  assert.deepEqual(s.good,["paid software testing bounty"]);assert.ok(s.avoid.has("spam/board"));assert.ok(!s.avoid.has("warp/speed"));
  assert.deepEqual(chooseSearches({...s,weak:new Set(["bad"])},["bad","own"]),["own","paid software testing bounty"]);
+ // Borrowed searches alternate with the agent's own ones.
+ const kit={good:["shared"],weak:new Set(),avoid:new Set()};
+ assert.deepEqual(chooseSearches(kit,["own"],["pool search","shared","own"]),["own"]);
+ assert.deepEqual(chooseSearches(kit,["own"],["pool search","own","shared"]),["own","shared"]);
+ assert.deepEqual(chooseSearches(kit,["shared","own"],["shared"]),["shared","own"],"its own search is never held back");
  assert.deepEqual(chooseSearches({good:[],weak:new Set(["bad"]),avoid:new Set()},["bad"]),["bad"]);
  const issue=(id,repo)=>({id,title:"Bounty 50 USDC for tests",html_url:"https://github.com/"+repo+"/issues/"+id,state:"open",labels:[],body:"Reward 50 USDC"});
  const saved=await savePublicLeads(DB,"Survey Agent",[{name:"githubissues",data:{items:[issue(900,"Spam/Board"),issue(901,"fine/repo")]}}],s.avoid);
