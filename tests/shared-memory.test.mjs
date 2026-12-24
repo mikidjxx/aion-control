@@ -48,3 +48,10 @@ test("agents stop looking for new pages while enough are waiting",async()=>{
  const r=await poolCycle(env,"Dust & Rewards",2,{...options,now:now+60000});
  assert.equal(asked.length,3);assert.equal(r.pools.checked,3);assert.equal(r.pools.listed,0);assert.equal(r.ok,true);
 });
+test("a 404 says whether the account's privacy setting or the free price filter is the cause",async()=>{
+ const {cloudProvider}=await import("../manager/cloud-providers.mjs");
+ for(const [text,detail] of [["No endpoints found matching your data policy (Free model publication)","privacy_setting"],["No endpoints found that match max_price","no_free_endpoint"],["Model x does not exist","model_not_found"]]){
+  const p=cloudProvider({vendor:"openrouter",model:"openrouter/free",key:"k",freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,fetchImpl:async()=>new Response(text,{status:404})});
+  await assert.rejects(p.complete({role:"r",input:"i"}),e=>e.detail===detail);
+ }
+});

@@ -3,7 +3,7 @@
 // null: no published limit. AION then sets no daily cap and keeps only to the pace per minute (Mirko, 2026-12-24).
 export const contracts=Object.freeze({
  groq:{official:{minute:10,day:100,tokensMinute:8000,tokensDay:200000},aion:{minute:4,day:95,tokensDay:190000,tokensCall:1500},source:"https://console.groq.com/docs/rate-limits"},
- cloudflare:{official:{minute:300,day:null,neuronsDay:10000},aion:{minute:20,day:400,neuronsDay:8000,neuronsCall:20},source:"https://developers.cloudflare.com/workers-ai/platform/pricing/"},
+ cloudflare:{official:{minute:300,day:null,neuronsDay:10000},aion:{minute:20,day:400,neuronsDay:7000,neuronsCall:20},source:"https://developers.cloudflare.com/workers-ai/platform/pricing/"},
  sealion:{official:{minute:10,day:null},aion:{minute:9,day:null},source:"https://docs.sea-lion.ai/guides/inferencing/api"},
  requesty:{official:{minute:20,day:200},aion:{minute:18,day:180},source:"https://docs.requesty.ai/features/free-models"},
  kilo:{official:{minute:null,hour:200,day:null},aion:{minute:3,day:null},source:"https://kilo.ai/docs/gateway/usage-and-billing"},
