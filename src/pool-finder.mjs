@@ -116,7 +116,7 @@ const blockers=[
  ["gas_only",/\b(?:only for gas|gas fees only|need gas (?:to operate|for)|not free money)\b/i],
  ["closed",/\b(?:faucet (?:is |has been )?(?:closed|disabled|offline|empty|discontinued|shut ?down)|no longer (?:available|active)|domain (?:is )?for sale|out of funds)\b/i],
  // Five dollars or more before a first payout takes months of claims a few cents at a time.
- ["high_minimum",/\b(?:min(?:imum)?\.?|threshold|withdraw(?:al)?s?|cash ?out)\b[^.!?$]{0,40}\$\s?(?:[5-9]|[1-9]\d+)\b|\$\s?(?:[5-9]|[1-9]\d+)(?:\.\d+)?\s+(?:min(?:imum)?|threshold)\b/i],
+ ["high_minimum",/\b(?:min(?:imum)?\.?|threshold|(?:withdraw(?:al)?s?|cash ?out) (?:from|at|starts? at|after|once you (?:reach|have)))\b[^.!?$]{0,40}\$\s?(?:[5-9]|[1-9]\d+)\b|\$\s?(?:[5-9]|[1-9]\d+)(?:\.\d+)?\s+(?:min(?:imum)?|threshold)\b/i],
  ["account_required",/\b(?:sign[- ]?up|register(?: now| here)?|create (?:an? |your )?(?:free )?account|log[- ]?in|sign in|forgot (?:your )?password|email address|verified email|faucetpay account|(?:to|into|via|through) (?:your |a )?faucetpay)\b/i]
 ];
 const humanCheck=/\b(?:h-?captcha|re-?captcha|captcha|turnstile|kyc|prove (?:you are|you['’]re) human|i['’]?m not a robot)\b/i;
