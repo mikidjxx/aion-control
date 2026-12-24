@@ -22,7 +22,7 @@ I cinque orologi sono il massimo del piano gratuito di Cloudflare: un sesto fare
 
 ## Competenze
 
-Una competenza è una regola con le sue prove, mai codice. Una fonte o una ricerca che ha portato solo annunci scartati viene evitata, ma solo dopo che la regola ha previsto almeno 5 esiti successivi con il 90% di risposte giuste. Una ricerca buona viene data a tutti in prova e diventa attiva quando un secondo agente trova qualcosa. Le prove scadono dopo 14 giorni. Le scelte di Mirko e gli annunci chiusi o scaduti non contano.
+Una competenza è una regola con le sue prove, mai codice. Una fonte o una ricerca che ha portato solo annunci scartati viene evitata, ma solo dopo che la regola ha previsto almeno 5 esiti successivi con il 90% di risposte giuste. Di questi, almeno 2 devono riguardare proprio quella fonte o ricerca. Una ricerca buona viene data a tutti in prova e diventa attiva quando un secondo agente trova qualcosa. Le prove scadono dopo 14 giorni. Le scelte di Mirko e gli annunci chiusi o scaduti non contano.
 
 ## Piano del giorno
 
@@ -30,7 +30,7 @@ Ogni agente risponde di obiettivi misurati sul registro, pari alla media dei gio
 
 ## Limiti
 
-All'80% delle letture o scritture giornaliere gratuite si fermano le ricerche ripetute fino a mezzanotte UTC. Lavori, consegne e controllo dei pagamenti continuano. `tests/load.test.mjs` prova ogni agente da solo e sei ore di tutti gli orologi insieme, con fonti lente e guaste: nessun avvio può superare 50 interrogazioni.
+All'80% delle letture o scritture giornaliere gratuite si fermano tutte le ricerche, sia ogni minuto sia ogni cinque, fino a mezzanotte UTC. Lavori, consegne e controllo dei pagamenti continuano. `tests/load.test.mjs` prova ogni agente da solo e sei ore di tutti gli orologi insieme, con fonti lente e guaste: nessun avvio può superare 50 interrogazioni.
 
 ## Miner
 

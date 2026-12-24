@@ -28,11 +28,11 @@ export function findSkills(rows,now=Date.now()){
   const good=r.verdict==="eligible"||r.verdict==="needs_human";
   for(const [kind,subject] of [["search",r.query],["repo",repoOf(r.source_url)]]){
    if(!subject)continue;
-   const g=groups.get(kind+":"+subject)??{kind,subject,n:0,good:0,author:r.agent,agents:new Set(),last:0};
+   const g=groups.get(kind+":"+subject)??{kind,subject,n:0,good:0,author:r.agent,agents:new Set(),last:0,foreseen:0};
    groups.set(kind+":"+subject,g);
    // Before counting this outcome: would the rule learned so far have foreseen it?
    const foreseen=ruleFor(g);
-   if(foreseen){tests[foreseen].made++;if(good===(foreseen==="good_search"))tests[foreseen].right++}
+   if(foreseen){g.foreseen++;tests[foreseen].made++;if(good===(foreseen==="good_search"))tests[foreseen].right++}
    g.n++;if(good){g.good++;g.agents.add(r.agent)}
    g.last=Math.max(g.last,r.at);
   }
@@ -44,7 +44,8 @@ export function findSkills(rows,now=Date.now()){
   const test=tests[kind],proven=kind==="good_search"
    // A good search is confirmed when a second agent finds something with it too.
    ?g.agents.size>1
-   :test.made>=5&&test.right/test.made>=.9;
+   // Being right about other sources is not enough: this one must have confirmed its own rule twice.
+   :g.foreseen>=2&&test.made>=5&&test.right/test.made>=.9;
   skills.push({id:kind+":"+g.subject,kind,subject:g.subject,status:proven?"active":"trial",author:g.author,samples:g.n,good:g.good,last:g.last});
  }
  return {skills,tests};

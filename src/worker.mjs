@@ -43,6 +43,7 @@ export async function learningHour(env,now){
   try{await importDocs(env.DB,env.AION_PROVIDER_OPENAPI,now)}catch{console.warn("documentation_import_failed")}
   try{await syncIntegrationKnowledge(env.DB,now)}catch{console.warn("catalog_sync_failed")}
  }
+ try{await ensureInternalTasks(env.DB)}catch{console.warn("task_queue_init_failed")}
  if(env.AION_PAUSED==="true")return;
  try{await learnSkills(env.DB,now)}catch{console.warn("skills_failed")}
  try{await updatePlan(env.DB,await readFocus(env.DB),now)}catch{console.warn("day_plan_failed")}
@@ -70,8 +71,8 @@ const worker={async scheduled(controller,env){
  try{await runProviderDiagnostic(env)}catch{console.warn("provider_diagnostic_failed")}
  }
  try{await recoverInterruptedRuns(env.DB)}catch{console.warn("run_recovery_failed")}
- try{await ensureInternalTasks(env.DB)}catch{console.warn("task_queue_init_failed")}
- try{if(env.AION_FLEET_WINDOW==="true"&&env.AION_PAUSED!=="true")await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime)}finally{
+ // Near a daily limit only the searches stop: queued checks, deliveries and payments go on.
+ try{if(await nearLimit(env.DB,controller.scheduledTime))console.warn("daily_limit_near");else if(env.AION_FLEET_WINDOW==="true"&&env.AION_PAUSED!=="true")await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime)}finally{
   try{await drainInternalTasks(env)}catch{console.warn("task_queue_drain_failed")}
  }
  await mintVerifiedPayments(env.DB)},async fetch(request,env,ctx){
