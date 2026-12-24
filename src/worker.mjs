@@ -13,12 +13,23 @@ import {mintVerifiedPayments,currencySnapshot} from "./aionc-mint.mjs";
 import {walletSnapshot} from "./wallet-monitor.mjs";
 import {radarTick,RADAR_CRON} from "./rewards-radar.mjs";
 import {reviewOpportunities} from "./opportunity-eligibility.mjs";
+import {readFocus} from "./focus.mjs";
+import {POOL_CRON} from "./pool-finder.mjs";
 import {onRequestGet as focus,onRequestPost as chooseFocus} from "../functions/api/focus.js";
 import {tick} from "./scheduler.mjs";
 import {onRequestGet as status} from "../functions/api/status.js";
 import {onRequestGet as growth} from "../functions/api/growth.js";
 import {onRequestGet as health} from "../functions/api/health.js";
-export default {async scheduled(controller,env){if(controller.cron===RADAR_CRON){try{await radarTick(env,controller.scheduledTime)}finally{
+export default {async scheduled(controller,env){
+ // Free pools are searched again and again: two more agents work between one main cycle and the next.
+ // They have their own cron because D1 allows few queries per run.
+ if(controller.cron===POOL_CRON){
+  if(env.AION_PAUSED==="true"||await readFocus(env.DB)!=="pools")return;
+  const n=Math.floor(controller.scheduledTime/300000)*2;
+  for(const k of [0,1])try{await tick(env,controller.scheduledTime,{agentIndex:(n+k)%5,runKey:"pools-"+k})}catch{console.warn("pool_round_failed")}
+  return;
+ }
+ if(controller.cron===RADAR_CRON){try{await radarTick(env,controller.scheduledTime)}finally{
  // Runs with the lighter cron: the main one already uses most of its D1 queries.
  try{await reviewOpportunities(env,{now:controller.scheduledTime})}catch{console.warn("eligibility_review_failed")}
  }return}if(env.AION_D1_ROUTING==="yes"){

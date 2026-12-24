@@ -11,11 +11,19 @@ only the listed tasks. To go back, pick another task: nothing is deleted.
 
 With `pools` the manager does not plan paid opportunities, so its engine calls are saved for the chosen task.
 
+## Repetition
+
+With `pools` three agents work every five minutes: one in the main cycle and two in a cron of their own. Each reads the two
+sources that have been waiting longest (`pool_sources`) and checks up to five pages. A source rests between readings:
+2 hours for searches, 6 to 12 for lists. A rate limit stops that whole site until it expires. Pages that passed are
+read again every 2 hours, those for a person every 12, rejected ones every 7 days.
+
 ## Pool rules
 
 - Pages are only read. No address is sent, nothing is claimed, CAPTCHAs and refusals are never worked around.
 - Rejected: test tokens, wallet connection or signature, deposit or purchase, gambling, mining hardware,
   gas-only faucets, account required, closed. A human check or social task is left to a person.
-- An engine is called only for a page that passed the rules, once. It must quote the page and can only
-  lower the verdict.
+- An engine reads one new page per cycle: one that passed the rules, or a readable one that never mentions an
+  address. It must quote the page. It can lower a verdict or ask a person to look, never promote to candidate.
+  A page is judged again only when its words change.
 - A page that passes is a declaration by that site, not an income. Sending an address needs Mirko's yes.
