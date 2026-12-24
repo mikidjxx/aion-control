@@ -22,4 +22,6 @@ The registry decides how much exists; once settled, units move only on the chain
 `node aionc/settlement.mjs ledger.json` turns a registry export into the two `settle` arguments. It signs nothing.
 
 ## Test
+[The test page](../public/aionc-candidate.html) publishes this contract on Base Sepolia, settles a registry snapshot and moves one unit; the owner signs each step in MetaMask.
+
 Install the dependencies as the CI workflow does, then `forge test`. The deploy script accepts only Base Sepolia and a local chain, and needs `AIONC_OWNER`. Keys stay in the owner's wallet: never in the repository, in Cloudflare or in a chat. A real network needs an independent review and the owner's explicit decision.
