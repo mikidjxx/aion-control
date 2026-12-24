@@ -1002,7 +1002,7 @@ function infrastructurePanel(){
    const status=p.ready?p.ok?'Pronto · risposte oggi':'Pronto · da testare':p.blocks?.[0]||'Da verificare'
    const quota=p.daily_unlimited?'<p>Nessun tetto giornaliero · conta solo il limite al minuto</p>':p.remaining!=null&&p.daily_limit>0?'<progress aria-label="Quota residua" max="'+Number(p.daily_limit)+'" value="'+Number(p.remaining)+'"></progress>':''
    return '<details data-key="engine-'+name+'"><summary>'+name+'<span class="state '+(p.ready?'ready':'')+'">'+E(status)+'</span></summary>'+
-    quota+(p.cooldown_until>Date.now()?'<p class="blockers">Pausa temporanea fino alle '+fmt(p.cooldown_until,true)+'</p>':'')+'<p>Canali configurati · '+E(p.routes?.join(' / ')||'—')+'<br>Oggi · '+E(p.ok)+' riuscite, '+E(p.failed)+' fallite · Ultimo esito '+fmt(p.last_check_at,true)+'</p>'+
+    quota+(p.cooldown_until>Date.now()?'<p class="blockers">'+(p.cooldown_reason==='repeated_failures'?'A riposo dopo più risposte fallite di fila, fino alle ':'Pausa temporanea fino alle ')+fmt(p.cooldown_until,true)+'</p>':'')+'<p>Canali configurati · '+E(p.routes?.join(' / ')||'—')+'<br>Oggi · '+E(p.ok)+' riuscite, '+E(p.failed)+' fallite · Ultimo esito '+fmt(p.last_check_at,true)+'</p>'+
     (p.diagnostic?'<p>Test iniziale · '+E(({verified:'Superato (19 + 23 = 42)',failed:'Fallito',deferred:'In attesa di quota',running:'In esecuzione'})[p.diagnostic.status]||p.diagnostic.status)+' · '+fmt(p.diagnostic.finished_at||p.diagnostic.attempted_at,true)+(p.diagnostic.error?' · '+E(p.diagnostic.error):'')+'</p>':'')+
     (p.blocks?.length?'<p class="blockers">'+E(p.blocks.join(' · '))+'</p>':'')+
     (p.managerIssues?.length&&p.managerIssues.some(x=>!p.blocks.includes(x))?'<p>Manager · '+E(p.managerIssues.join(' · '))+'</p>':'')+

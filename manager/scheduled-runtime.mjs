@@ -6,8 +6,8 @@ import {configuredProviders} from "./routes.mjs";
 import {teamPlan} from "./team-plan.mjs";
 import {teamEval,evalCount} from "./team-eval.mjs";
 export {configuredProviders};
-// Measured tasks fill idle runs until there are twelve results, then once every six hours to notice changes.
-const evalWarmup=12,evalEvery=72;
+// Measured tasks fill idle runs until there are twelve results, then once every three hours to notice changes.
+const evalWarmup=12,evalEvery=36;
 // Leave out engines that never answered, as long as two others have.
 function proven(rows,providers){
  const ok=new Set(rows.filter(p=>p.successful_calls>0).map(p=>p.provider));

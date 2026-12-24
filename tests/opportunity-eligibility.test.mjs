@@ -103,7 +103,7 @@ test("started work is never moved and an unreachable source keeps the last verdi
 });
 test("a GitHub rate limit stops further reads until it ends",async()=>{
  const d=db();for(let i=1;i<=5;i++)add(d,"github-issue:"+i,"Bounty "+i);
- let calls=0;const env={DB:d,AION_ELIGIBILITY:"apply"},fetcher=async()=>{calls++;return new Response("",{status:429,headers:{"Retry-After":"1800"}})};
+ let calls=0;const env={DB:d,AION_ELIGIBILITY:"apply"},fetcher=async u=>{if(String(u).includes("github"))calls++;return new Response("",{status:429,headers:{"Retry-After":"1800"}})};
  await reviewOpportunities(env,{fetcher,now:Date.now()});
  await reviewOpportunities(env,{fetcher,now:Date.now()+60000});
  assert.equal(calls,1);
