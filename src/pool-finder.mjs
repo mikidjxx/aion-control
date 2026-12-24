@@ -212,7 +212,7 @@ async function poolSchema(db){
    try{await db.prepare("ALTER TABLE pool_candidates ADD COLUMN "+column).run()}catch(e){if(!/duplicate column/i.test(String(e?.message)))throw e}
  }
 }
-export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),review=routeAgentReview,checks=5,reads=2,ideas=2,readings=2,propose=proposeSearches,known=KNOWN_PAGES,sources=POOL_SOURCES[agent]}={}){
+export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),review=routeAgentReview,checks=3,enough=15,reads=2,ideas=2,readings=2,propose=proposeSearches,known=KNOWN_PAGES,sources=POOL_SOURCES[agent]}={}){
  const db=env.DB;
  await poolSchema(db);await db.prepare(SOURCE_SCHEMA).run();await ideasSchema(db);
  // The register has room for 2,000 pages: once an hour, rejected ones leave after three days.
@@ -221,10 +221,13 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  const lessons=lessonsFrom(await chosen(db)),canReceive=network=>RECEIVABLE.includes(network)&&!lessons.networks.includes(network);
  // 1. The sources of this agent that have been waiting longest.
  const past=new Map(((await db.prepare("SELECT url,name,read_at,wait_until,reads FROM pool_sources WHERE agent=?").bind(agent).all()).results??[]).map(r=>[r.url,r]));
+ // A new page costs about three written rows and a check four, and D1 allows 100,000 a day for free. So agents look for
+ // new pages only when few are waiting: the queue stays full and nothing is written for nothing.
+ const waiting=(await db.prepare("SELECT COUNT(*) n FROM pool_candidates WHERE next_check_at<=?").bind(now).first()).n,search=waiting<enough;
  const limited=new Set([...past.values()].filter(r=>r.read_at>now).map(r=>r.name));
- const ready=sources.filter(s=>!limited.has(s.name)&&!(past.get(s.url)?.wait_until>now)).sort((a,b)=>(past.get(a.url)?.read_at??0)-(past.get(b.url)?.read_at??0)).slice(0,reads);
+ const ready=(search?sources:[]).filter(s=>!limited.has(s.name)&&!(past.get(s.url)?.wait_until>now)).sort((a,b)=>(past.get(a.url)?.read_at??0)-(past.get(b.url)?.read_at??0)).slice(0,reads);
  // Then the searches proposed by the engines, each read once.
- const engine=!limited.has("keenable")?q=>web(q,env.KEENABLE_API_KEY):!limited.has("hackernews")?hn:null;
+ const engine=!search?null:!limited.has("keenable")?q=>web(q,env.KEENABLE_API_KEY):!limited.has("hackernews")?hn:null;
  if(engine)ready.push(...(await takeIdeas(db,ideas,now)).map(q=>({...engine(q),idea:q})));
  const seen=await Promise.all(ready.map(async source=>{
   const out={source:source.name,url:source.url,ok:false,rows:[],...(source.idea?{idea:source.idea}:{})};
@@ -303,7 +306,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
    return {url:x.row.url,verdict:x.verdict,reasons:x.reasons,amount:x.amount,attempts,next:x.retryAt??nextPoolCheck(x.verdict,attempts,now),provider:advised?x.ai.provider:null,note:advised?x.ai.advice:null,mark:advised?x.mark:null,network:x.network};
   }))).run();
  const count=v=>done.filter(x=>x.verdict===v).length;
- return {ok:!seen.length&&!done.length||seen.some(x=>x.ok)||done.some(x=>x.body!=null),sources:seen.map(({rows,...x})=>x),
+ return {ok:!seen.length||seen.some(x=>x.ok)||done.some(x=>x.body!=null),sources:seen.map(({rows,...x})=>x),
   targetedQuery:"Pool gratuite: "+(seen.map(x=>new URL(x.url).searchParams.get("query")??new URL(x.url).searchParams.get("q")??x.source).join(" · ")||"solo controlli"),ai,
   pools:{listed:list.length,inserted,checked:done.length,candidates:count("candidate"),needsHuman:count("needs_human"),rejected:count("rejected"),unverified:count("unverified")}};
 }
