@@ -1,4 +1,4 @@
-export function learn(queries,history=[],slot=0,now=Date.now()){
+export function learn(queries,history=[],slot=0,now=Date.now(),explore=1.5){
  const arms=[...new Set(queries.filter(q=>typeof q==="string"&&q.trim()))];if(!arms.length)return null;
  const stats=new Map(arms.map(q=>[q,{trials:0,reward:0,failures:0,weight:0,evidence:0,newLeads:0}]));
  for(const row of history.slice(0,100)){
@@ -15,7 +15,7 @@ export function learn(queries,history=[],slot=0,now=Date.now()){
   a.reward+=w*quality;
  }
  const total=[...stats.values()].reduce((n,a)=>n+a.trials,0);
- const ranking=arms.map(query=>{const a=stats.get(query);return {query,...a,score:a.trials?a.reward/Math.max(.0001,a.weight)+Math.sqrt(1.5*Math.log(total+1)/a.trials):Number.MAX_SAFE_INTEGER}}).sort((a,b)=>b.score-a.score);
+ const ranking=arms.map(query=>{const a=stats.get(query);return {query,...a,score:a.trials?a.reward/Math.max(.0001,a.weight)+Math.sqrt(explore*Math.log(total+1)/a.trials):Number.MAX_SAFE_INTEGER}}).sort((a,b)=>b.score-a.score);
  const untried=ranking.filter(x=>!x.trials);
  const selected=untried.length?untried[((Math.floor(slot/5)%untried.length)+untried.length)%untried.length]:ranking[0];
  return {query:selected.query,ranking,observations:total,metric:"recency_weighted_discovery_evidence_and_reliability",reason:selected.trials===0?"explore_untried_query":"balance_observed_yield_and_uncertainty",profitLearning:false,spendAuthorized:false};

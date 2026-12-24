@@ -64,7 +64,7 @@ export async function tick(env,time,options={}){
  const past=memory.history.map(r=>{try{return JSON.parse(r.summary).targetedQuery}catch{return null}});
  const queryOptions=chooseSearches(skills,chosen??[...new Set([query,...Array.from({length:6},(_,i)=>agentQuery(agent,i*5)).filter(Boolean)])],past);
  const moneyPlan=chooseQuery(queryOptions,memory.history,Math.floor(slot/5));
- const learning=learn(queryOptions,memory.history,slot);
+ const learning=learn(queryOptions,memory.history,slot,Date.now(),env.AION_TUNING?.exploration);
  const targetedQuery=options.round>0?queryOptions[options.round%queryOptions.length]:(learning?.query??moneyPlan.query);
  const scan={};
  // The best matches hardly change: a repeated search reads the next page, up to the third, then starts again.

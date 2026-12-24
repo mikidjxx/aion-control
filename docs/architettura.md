@@ -8,7 +8,7 @@ Un solo Worker Cloudflare (`src/worker.mjs`) serve il cruscotto (`public/`), le 
 |---|---|---|
 | Ogni 5 minuti | Un agente cerca, poi compiti interni e registro AIONC | `src/scheduler.mjs`, `src/internal-tasks.mjs`, `src/aionc-mint.mjs` |
 | Ogni 5 minuti, dal minuto 2 | Radar, idoneità delle offerte, quote e diagnosi dei motori | `src/rewards-radar.mjs`, `src/opportunity-eligibility.mjs` |
-| Ogni minuto | Pool gratuite. Alcuni minuti sono riservati ai siti che pagano agenti, alle lezioni (9) e alla revisione (39) | `src/pool-finder.mjs`, `src/work-places.mjs`, `src/shared-skills.mjs`, `src/system-review.mjs` |
+| Ogni minuto | Pool gratuite. Alcuni minuti sono riservati ai siti che pagano agenti, alle lezioni (9), alla cura di sé (26) e alla revisione (39) | `src/pool-finder.mjs`, `src/work-places.mjs`, `src/shared-skills.mjs`, `src/system-review.mjs`, `src/self-care.mjs` |
 | Ogni 5 minuti, dal minuto 3 | Esecuzione dei lavori, consegna e controllo dei pagamenti | `src/work-executor.mjs` |
 | Ogni 5 minuti, dal minuto 4 | Manager dei motori IA | `manager/scheduled-runtime.mjs` |
 
@@ -21,6 +21,16 @@ Ricerca, offerta registrata (`opportunities`), controllo di idoneità (`opportun
 ## Motori IA
 
 Il manager sceglie per qualità misurata, affidabilità, velocità e quota residua. I limiti stanno in `manager/provider-contracts.mjs`, leggibili in [contratti-motori.md](contratti-motori.md): il manager li riscrive nel database a ogni ciclo. L'accensione di un motore è invece nella tabella `ai_infrastructure`. I motori condividono gli appunti in `ai_shared_memory`.
+
+## AION fa da solo
+
+Ogni ora, al minuto 26, `src/self-care.mjs`:
+
+- nota orologi fermi, troppi avvii falliti, motori che non rispondono e limiti vicini; se rispondono meno di due motori, richiama subito quelli a riposo per errori ripetuti, mai quelli fermi per quota;
+- prova una regolazione alla volta (`src/self-tuning.mjs`): valore nuovo e valore attuale si alternano ogni ora per almeno un giorno. Resta solo se migliora la misura di almeno il 10%, oltre il caso, senza perdere risposte. Se peggiora nettamente si ferma prima. Può cambiare solo i valori scritti in quel file;
+- riassume ogni giorno finito in `run_daily`. Non cancella nulla.
+
+L'esito è in "Crescita IA", pannello "AION fa da solo".
 
 ## Comandi di Mirko
 

@@ -1,5 +1,6 @@
 // Growth of the five agents and the AI engines, measured only from recorded outcomes.
 // A period without data stays absent: nothing is interpolated or estimated.
+import {careSnapshot} from "./self-care.mjs";
 import {teamComparison} from "../manager/team-eval.mjs";
 const agents=["Crypto Work","Node & Network","Dust & Rewards","Test & Earn","Survey Agent"];
 const days=14,hourlyBelow=3*86400000;
@@ -41,16 +42,17 @@ export async function growthSnapshot(db,now=Date.now()){
  const start=first?Date.parse(first):now,unit=now-start<hourlyBelow?"hour":"day",size=unit==="hour"?13:10,middle=iso(start+(now-start)/2);
  const optional=async statement=>{try{return (await statement().all()).results}catch{return null}};
  // One scan feeds both the timeline and the comparison between the two halves of the period.
- const [rows,usage,tasks,speed,team,skills]=await Promise.all([
+ const [rows,usage,tasks,speed,team,skills,care]=await Promise.all([
   db.prepare(`SELECT substr(started_at,1,${size}) bucket,agent,started_at>=? recent,COUNT(*) cycles,SUM(status='research_complete') completed,
    SUM(asked) asked,SUM(answered) answered,SUM(quality) quality_sum,COUNT(quality) quality_count,SUM(leads) leads
    FROM (${cycles}) GROUP BY 1,2,3 ORDER BY 1`).bind(middle,from).all(),
   optional(()=>db.prepare("SELECT day,SUM(ok) ok,SUM(failed) failed,SUM(tokens) tokens FROM ai_daily_usage WHERE day>=? GROUP BY day ORDER BY day").bind(from.slice(0,10))),
   optional(()=>db.prepare(`SELECT substr(strftime('%Y-%m-%dT%H',created_at/1000,'unixepoch'),1,${size}) bucket,SUM(status='verified') verified,SUM(status='failed') failed FROM internal_tasks WHERE created_at>=? GROUP BY 1 ORDER BY 1`).bind(now-days*86400000)),
   engineSpeed(db,now).catch(()=>null),teamComparison(db).catch(()=>null),
-  optional(()=>db.prepare("SELECT SUM(status='active') active,COUNT(*) total FROM agent_skills WHERE status<>'retired'"))
+  optional(()=>db.prepare("SELECT SUM(status='active') active,COUNT(*) total FROM agent_skills WHERE status<>'retired'")),
+  careSnapshot(db).catch(()=>null)
  ]);
  const series=new Map(),halves=new Map();
  for(const r of rows.results){add(series,r.bucket,r,{bucket:r.bucket});add(halves,r.agent+r.recent,r,{agent:r.agent,recent:r.recent});}
- return {asOf:iso(now),days,unit,first,middle:first?middle:null,series:close(series),agents:close(halves),usage,tasks,speed,team,skills:skills?.[0]??null};
+ return {asOf:iso(now),days,unit,first,middle:first?middle:null,series:close(series),agents:close(halves),usage,tasks,speed,team,skills:skills?.[0]??null,care};
 }
