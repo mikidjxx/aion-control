@@ -33,6 +33,7 @@ const missing=[...found.keys()].filter(id=>!RULES[id]);
 if(missing.length)throw Error("Add an Italian text before making the report: "+missing.join(", "));
 const rows=[...found.values()].sort((a,b)=>RULES[a.id][4]-RULES[b.id][4]||b.count-a.count),total=rows.reduce((n,r)=>n+r.count,0);
 const read=data.pages.filter(p=>!p.error),failed=data.pages.filter(p=>p.error),day=new Date(data.checkedAt).toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Rome"});
+if(!read.length)throw Error("No page could be read: there is nothing to report");
 const group=k=>rows.filter(r=>RULES[r.id][4]===k);
 const items=k=>group(k).map(r=>{const [title,who,fix,criterion]=RULES[r.id];return `<section class="item"><h3>${title}<span>${r.count}</span></h3><p>${who}</p><p><b>Come correggere.</b> ${fix}</p><pre>${E(r.sample)}</pre><small>Criterio WCAG ${criterion} · ${r.pages.size===1?"Pagina":"Pagine"} ${[...r.pages].join(", ")}</small></section>`}).join("");
 const html=`<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Controllo di accessibilità · ${E(name)}</title><style>
@@ -42,7 +43,7 @@ h1{font-size:25pt;line-height:1.15;margin:0 0 4mm}h2{font-size:15pt;margin:9mm 0
 .item{border-top:1px solid #c5ccd6;padding:4mm 0 3mm;break-inside:avoid}.item span{white-space:nowrap}pre{font:9pt/1.4 "Liberation Mono",monospace;background:#f1f3f6;padding:2mm 3mm;margin:0 0 2mm;white-space:pre-wrap;overflow-wrap:anywhere}small{color:#4c5868;font-size:9.5pt}li{margin-bottom:1mm}</style></head><body>
 <h1>Controllo di accessibilità<br>${E(name)}</h1>${note?`<p class="note">${E(note)}</p>`:""}
 <p class="sum">${rows.length?`Abbiamo trovato <b>${total} ${total===1?"elemento":"elementi"} da correggere</b>, di ${rows.length} ${rows.length===1?"tipo":"tipi"}. ${group(1).length?`I primi ${group(1).length} tipi impediscono ad alcune persone di usare la pagina: conviene partire da lì.`:""}`:"Le prove automatiche non hanno trovato problemi."}</p>
-<p>${read.length===1?"Pagina esaminata":"Pagine esaminate"} il ${day}:</p><ol>${read.map(p=>`<li>${E(p.url)}</li>`).join("")}</ol>
+<p>${read.length===1?"Pagina esaminata":"Pagine esaminate"} il ${day}:</p><ol>${read.map(p=>`<li value="${data.pages.indexOf(p)+1}">${E(p.url)}</li>`).join("")}</ol>
 ${failed.length?`<p>Non esaminate perché non si sono aperte: ${failed.map(p=>E(p.url)).join(", ")}.</p>`:""}
 ${read[0]?.shot?`<img alt="Schermata della prima pagina esaminata" src="data:image/png;base64,${fs.readFileSync(read[0].shot).toString("base64")}">`:""}
 ${group(1).length?`<h2>Da correggere per primi</h2>${items(1)}`:""}${group(2).length?`<h2>Da correggere subito dopo</h2>${items(2)}`:""}

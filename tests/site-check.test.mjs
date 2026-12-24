@@ -21,6 +21,10 @@ test("an svg title does not name the page, and a script-only page is not called 
  const r=checkMarkup('<html lang="it"><head></head><body><svg><title>Logo</title></svg><div id="root"></div></body></html>');
  assert.deepEqual(r.findings.map(f=>f.id),["title"]);assert.equal(r.readable,false);
 });
+test("a clickable element needs a reachable tabindex",()=>{
+ const page=t=>'<html lang="it"><head><title>x</title></head><body><div onclick="save()" '+t+">Salva</div></body></html>";
+ assert.deepEqual(counts(page('tabindex="-1"')),{click:1});assert.deepEqual(counts(page('tabindex="0"')),{});
+});
 test("only public https pages are read",()=>{
  assert.equal(siteUrl("esempio.it/negozio?x=1"),"https://esempio.it/negozio");
  for(const u of ["http://esempio.it","https://127.0.0.1/","https://u:p@esempio.it","https://esempio.it:8443","https://a.internal","ftp://x.it",""])assert.equal(siteUrl(u),null,u);

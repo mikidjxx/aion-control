@@ -18,6 +18,7 @@ import {POOL_CRON} from "./pool-finder.mjs";
 import {onRequestGet as focus,onRequestPost as chooseFocus} from "../functions/api/focus.js";
 import {onRequestPost as choosePool} from "../functions/api/pools.js";
 import {onRequestGet as sites,onRequestPost as checkSite} from "../functions/api/sites.js";
+import {onRequestPost as chooseOpportunity} from "../functions/api/opportunities.js";
 import {executorTick,EXECUTOR_CRON} from "./work-executor.mjs";
 import {onRequestGet as localEngines,onRequestPost as localJob} from "../functions/api/local-jobs.js";
 import {tick} from "./scheduler.mjs";
@@ -56,6 +57,7 @@ export default {async scheduled(controller,env){
  if(path==="/api/pools"&&request.method==="POST")return choosePool({env,request});
  if(path==="/api/sites"&&request.method==="POST")return checkSite({env,request});
  if(path==="/api/local-jobs"&&request.method==="POST")return localJob({env,request});
+ if(path==="/api/opportunities"&&request.method==="POST")return chooseOpportunity({env,request});
  if(request.method!=="GET")return new Response("Method not allowed",{status:405});
  const handler=path==="/api/infrastructure"?infrastructure:path==="/api/aionc"?async ({env})=>Response.json(await currencySnapshot(env.DB),{headers:{"Cache-Control":"no-store"}}):path==="/api/status"?status:path==="/api/growth"?growth:path==="/api/focus"?focus:path==="/api/sites"?sites:path==="/api/local-jobs"?localEngines:path==="/api/health"?health:path==="/api/bridge"?args=>bridgeStatus({...args,env:{...args.env,AION_DB:args.env.DB}}):path==="/api/wallets"?async ({env})=>Response.json(await walletSnapshot(env),{headers:{"Cache-Control":"no-store"}}):null;
  if(!handler)return new Response("Not found",{status:404});

@@ -54,7 +54,7 @@ export function checkMarkup(raw){
    if(t.name==="input"&&type==="image"){if(!a.alt?.trim()&&!named(a))add("image",t.text);continue}
    if(!named(a)&&!labels.has(a.id)&&!wraps.some(([from,to])=>t.at>from&&t.at<to))add("field",t.text);
   }
-  else if(["div","span","li","img"].includes(t.name)&&a.onclick&&!("tabindex" in a))add("click",t.text);
+  else if(["div","span","li","img"].includes(t.name)&&a.onclick&&!(Number.parseInt(a.tabindex,10)>=0))add("click",t.text);
  }
  // A page drawn by scripts shows almost nothing here: say so instead of calling it clean.
  return {title:title.slice(0,160),findings:Object.keys(SITE_RULES).flatMap(id=>found[id]??[]),readable:words(html.replace(/^[\s\S]*<body\b[^>]*>/i,"")).length>=200};

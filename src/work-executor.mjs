@@ -1,6 +1,6 @@
 import {solveCompany} from "./company-registry.mjs";
 import {persistCandidates,candidates} from "./opportunity-store.mjs";
-import {PLATFORMS} from "./opportunity-eligibility.mjs";
+import {PLATFORMS,reviewOpportunities} from "./opportunity-eligibility.mjs";
 // Carries an eligible job to its end: answer, proof, delivery, review, payment seen on chain.
 // Runs apart from the agents' chosen task and calls no AI engine.
 export const EXECUTOR_CRON="3-59/5 * * * *";
@@ -42,6 +42,9 @@ export function buildItem(order,job){
 const includes=(v,id)=>Array.isArray(v)&&v.some(x=>x===id||x?.item_id===id||x?.id===id);
 const total=v=>Array.isArray(v)?v.length:Number(v)||0;
 export function verdictStatus(verdict,id,sent){
+ // The open list can lag behind: these reasons mean someone else answered first, not that the answer was wrong.
+ const own=Array.isArray(verdict?.items)?verdict.items.find(x=>x?.item_id===id):null;
+ if(["item_in_review","item_paid"].includes(own?.reason))return "lost";
  for(const [key,status] of [["accepted","accepted"],["pending_review","in_review"],["failed","failed"]])if(includes(verdict?.[key],id)||total(verdict?.[key])===sent)return status;
  return "submitted";
 }
@@ -146,7 +149,9 @@ export async function executorTick(env,{fetcher=fetch,now=Date.now(),limit=6}={}
  await db.prepare(ORDERS_SCHEMA).run();
  // New jobs enter the register even while the agents work on something else.
  const feed=await json(PLATFORMS[platform].feed,fetcher).catch(()=>null);
- if(feed&&candidates([{name:platform,url:"https://siliconwage.com/jobs",data:feed}]).length)await persistCandidates(db,"Crypto Work",[{name:platform,url:"https://siliconwage.com/jobs",data:feed}]);
+ const listed=[{name:platform,url:"https://siliconwage.com/jobs",data:feed}];
+ // Others answer within minutes: a new job is checked in the same run that finds it.
+ if(feed&&candidates(listed).length&&(await persistCandidates(db,"Crypto Work",listed)).inserted)await reviewOpportunities(env,{fetcher,now,issues:0});
  const jobs=(await db.prepare("SELECT substr(id,14) job FROM opportunities WHERE id LIKE 'Silicon Wage:%' AND status IN ('eligible','submitted','paid') ORDER BY id LIMIT 12").all()).results.map(r=>r.job).filter(j=>/^\w{1,64}$/.test(j));
  const out={status:"ok",checked:0,ready:0,left:0,errors:0,sent:0,paid:0};
  for(const job of jobs){
