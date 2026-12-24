@@ -606,7 +606,7 @@ function agentTable(){
  return panel('Stato degli agenti',table('Agente|Ultimo ciclo|Avvio|Durata|Andamento durata|Fonti riuscite|Cicli in 24 h|Dettagli',names.map((n,i)=>{
  const r=d.runs.find(x=>x.agent===n),s=r?.s?.sources||[]
  return [agent(n),r?badge(r.status):'—',fmt(r?.started_at,true),r?duration(r):'—',spark(n),s.length?s.filter(x=>x.ok).length+' / '+s.length:'—',d.history.filter(x=>x.agent===n).length,link('agents/'+i,'Apri')]
- })), '<small>5 agenti configurati · un ciclo ogni 5 min</small>')
+ })), '<small>5 agenti configurati · '+(d.focus?.focus==='pools'?'tre cicli':'un ciclo')+' ogni 5 min</small>')
 }
 function workMemoryPanel(){
  const memory=d.workMemory;if(!memory?.available)return panel('Memoria operativa','<p>In attesa del primo ciclo con la nuova memoria.</p>');
@@ -626,12 +626,13 @@ function focusPanel(){
  return panel('Compito degli agenti','<p>Scegli su cosa lavorano tutti gli agenti. Puoi cambiare quando vuoi.</p><div class="focus" role="radiogroup" aria-label="Compito degli agenti">'+
  focuses.map(([k,name,text])=>'<button role="radio" data-focus="'+k+'" aria-checked="'+(k===now[0])+'"'+(choosing?' disabled':'')+'><b>'+name+'</b><small>'+(choosing===k?'Salvataggio in corso…':text)+'</small></button>').join('')+'</div>'+
  '<small>'+(f.updatedAt?'Scelto il '+fmt(f.updatedAt,true)+'. ':'')+(working<5?'Passaggio in corso: '+working+' agenti su 5 hanno già lavorato a questo compito.':'Tutti e 5 gli agenti lavorano a questo compito.')+'</small>'+
- (now[0]==='pools'?poolCounts():''),now[0]==='pools'?link('target','Pool trovate'):'')
+ (now[0]==='pools'?poolCounts()+poolPace():''),now[0]==='pools'?link('target','Pool trovate'):'')
 }
 const poolNames={candidate:'Chiedono solo l’indirizzo',needs_human:'Serve una tua azione',rejected:'Scartate',unverified:'Da ricontrollare',new:'Da controllare'}
-const poolReasons={address_only_stated:'Chiede solo un indirizzo',amount_not_stated:'Importo non dichiarato',testnet:'Token di prova, senza valore',wallet_access:'Chiede di collegare il wallet o firmare',requires_spending:'Chiede un deposito o un acquisto',gambling:'Gioco d’azzardo',miner_required:'Richiede hardware di mining',gas_only:'Solo per pagare commissioni di rete',closed:'Chiusa o senza fondi',account_required:'Richiede un account',human_check:'Ha un controllo “non sono un robot”',social_task:'Chiede attività sui social o video',agent_registration:'Richiede di registrare un agente',funding_not_confirmed:'Premio non ancora versato',source_gone:'Pagina rimossa',page_unreadable:'Pagina illeggibile senza browser',page_unavailable:'Pagina non raggiungibile',access_refused:'Il sito rifiuta la lettura',address_not_mentioned:'Non parla di un indirizzo'}
+const poolReasons={address_only_stated:'Chiede solo un indirizzo',amount_not_stated:'Importo non dichiarato',testnet:'Token di prova, senza valore',wallet_access:'Chiede di collegare il wallet o firmare',requires_spending:'Chiede un deposito o un acquisto',gambling:'Gioco d’azzardo',miner_required:'Richiede hardware di mining',gas_only:'Solo per pagare commissioni di rete',closed:'Chiusa o senza fondi',account_required:'Richiede un account',human_check:'Ha un controllo “non sono un robot”',social_task:'Chiede attività sui social o video',agent_registration:'Richiede di registrare un agente',funding_not_confirmed:'Premio non ancora versato',source_gone:'Pagina rimossa',page_unreadable:'Pagina illeggibile senza browser',page_unavailable:'Pagina non raggiungibile',access_refused:'Il sito rifiuta la lettura',address_not_mentioned:'Non parla di un indirizzo',engine_opinion:'Un motore IA la ritiene adatta: apri la pagina e verifica',not_a_pool:'Non distribuisce crypto'}
 const poolSum=k=>sum((d.pools?.counts||[]).filter(x=>x.verdict===k))
 const poolCounts=()=>d.pools?.available?'<div class="usage">'+Object.entries(poolNames).map(([k,label])=>'<div><small>'+label+'</small><b>'+poolSum(k)+'</b></div>').join('')+'</div>':'<p class="space">In attesa del primo controllo.</p>'
+const poolPace=()=>d.pools?.pace?'<p>Nell’ultima ora: '+d.pools.pace.searches+' ricerche e '+d.pools.pace.checks+' pagine controllate. La ricerca si ripete senza fine, con fonti e parole diverse a ogni giro.</p>':''
 function poolPanel(){
  if(!d.pools?.available)return d.focus?.focus==='pools'?panel('Pool gratuite con solo indirizzo','<p>In attesa del primo controllo.</p>'):''
  const why=r=>r.map(x=>E(poolReasons[x]||x)).join('<br>'),of=k=>d.pools.counts.filter(x=>x.verdict===k)
@@ -753,7 +754,7 @@ function infrastructurePanel(){
 function home(){
  let r=monitored()[0],ok=d.history.filter(r=>r.status==='research_complete').length,errors=d.history.filter(r=>['failed','interrupted'].includes(r.status)).length
  let heading=stalled()?'Verifica pianificazione':r.status==='running'?r.agent+' in esecuzione':r.status==='failed'?'Ultima ricerca fallita':r.status==='paused'?'Ciclo in pausa':(focuses.find(x=>x[0]===d.focus?.focus)?.[1]||'Ricerche in corso')
- let hero='<section class="hero now">'+wave()+'<div><h2>'+E(heading)+'</h2><p>'+(r?'Ultimo avvio alle '+fmt(r.started_at)+' · '+E(r.agent)+'<br>':'')+'Un agente ogni 5 minuti · Giro completo in 25 minuti</p><div class="row">'+link('agents','Esplora agenti')+'<button data-do="speak">'+icon('voice')+'Ascolta report</button></div></div>'+assistant()+'</section>'
+ let hero='<section class="hero now">'+wave()+'<div><h2>'+E(heading)+'</h2><p>'+(r?'Ultimo avvio alle '+fmt(r.started_at)+' · '+E(r.agent)+'<br>':'')+''+(d.focus?.focus==='pools'?'Tre agenti ogni 5 minuti · Giro completo in circa 10 minuti':'Un agente ogni 5 minuti · Giro completo in 25 minuti')+'</p><div class="row">'+link('agents','Esplora agenti')+'<button data-do="speak">'+icon('voice')+'Ascolta report</button></div></div>'+assistant()+'</section>'
  const inv=d.infrastructure,verified=sum((d.internalTasks?.states||[]).filter(x=>x.status==='verified'))
  return hero+focusPanel()+chainPanel(link('chain','Dettaglio'))+blockersPanel()+grid(metric('log','Ricerche · 24 h',ok,errors+' errori · '+d.history.length+' avvii',0)+metric('pulse','Motori IA pronti',inv?inv.ready+' / '+inv.providers.length:'—',inv?(inv.successfulToday??0)+' con risposte oggi':'Registro non disponibile',4)+metric('task','Compiti interni verificati',d.internalTasks?.available?verified:'—','Revisioni, non lavori pagati',2)+metric('wallet','Pagamenti verificati',sum(d.proof),'Apri il riepilogo incassi',3))+'<div class="grid two charts">'+cycleClock()+engineComb()+discoveryChart()+graph()+'</div>'+agentTable()+activity()
 }

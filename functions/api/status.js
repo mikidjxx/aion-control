@@ -20,7 +20,7 @@ export async function onRequestGet({env,request}) {
  full && env.DB.prepare(`SELECT agent,status,started_at,finished_at FROM agent_runs
  WHERE started_at >= strftime('%Y-%m-%dT%H:%M:%fZ','now','-24 hours')
  AND agent IN ('Crypto Work','Node & Network','Dust & Rewards','Test & Earn','Survey Agent')
- ORDER BY started_at DESC LIMIT 500`).all(),
+ ORDER BY started_at DESC LIMIT 1000`).all(),
  env.DB.prepare("SELECT currency, SUM(amount_minor) AS total_minor, COUNT(*) AS count FROM payments WHERE amount_minor>0 AND length(evidence_ref)>0 AND length(verified_at)>0 GROUP BY currency").all(),
  full && env.DB.prepare("SELECT agent,status,started_at,finished_at,summary FROM agent_runs WHERE agent=? ORDER BY started_at DESC LIMIT 12").bind("Free Rewards Radar").all(),
  full && env.DB.prepare("SELECT agent,status,started_at,finished_at,summary FROM agent_runs WHERE agent=? ORDER BY started_at DESC LIMIT 1").bind("AION Manager").first(),

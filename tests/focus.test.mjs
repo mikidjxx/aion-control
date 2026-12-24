@@ -56,7 +56,7 @@ test("agents share the checks and spend one engine call only on a page that pass
  assert.deepEqual(first.pools,{listed:3,inserted:3,checked:3,candidates:1,needsHuman:0,rejected:2,unverified:0});
  assert.equal(calls,1);
  const log=[],second=await poolCycle({DB},"Test & Earn",slot+1,{fetcher:async u=>{log.push(u);return Response.json({hits:[]})},now:now+300000,review});
- assert.equal(second.pools.checked,0);assert.equal(log.length,1);assert.equal(calls,1);
+ assert.equal(second.pools.checked,0);assert.equal(log.length,2);assert.equal(calls,1);
  const s=await poolSnapshot(DB,now);
  assert.equal(s.rows.length,1);assert.equal(s.rows[0].ai_provider,"groq");
  await poolCycle({DB},"Test & Earn",slot+300,{fetcher:fetcher(),now:now+25*3600000,review});
@@ -106,4 +106,41 @@ test("every agent has its own sources",()=>{
  const urls=Object.values(POOL_SOURCES).flat().map(s=>s.url);
  assert.equal(Object.keys(POOL_SOURCES).length,5);assert.equal(new Set(urls).size,urls.length);
  assert.ok(urls.every(u=>u.startsWith("https://")));
+});
+
+test("repeated rounds read the sources waiting longest, pause them and respect limits",async()=>{
+ const DB=db(),read=[];
+ const go=(at,f)=>poolCycle({DB},"Test & Earn",0,{now:at,fetcher:async u=>{read.push(u);return f?f(u):Response.json({hits:[]})}});
+ for(let i=0;i<9;i++)await go(now+i*600000);
+ assert.equal(read.length,18);assert.equal(new Set(read).size,18,"no search is repeated while others are waiting");
+ const all=POOL_SOURCES["Test & Earn"].length;
+ for(let i=9;i<13;i++)await go(now+i*600000);
+ assert.ok(new Set(read).size===all&&read.length>all,"after a full round it starts again");
+ const DB2=db();let n=0;
+ const limited=()=>{n++;return new Response("",{status:429,headers:{"Retry-After":"1800"}})};
+ const r=await poolCycle({DB:DB2},"Test & Earn",0,{now:Date.now(),fetcher:limited});
+ assert.ok(r.sources[0].retryAt>Date.now());assert.equal(n,2);
+ await poolCycle({DB:DB2},"Test & Earn",0,{now:Date.now(),fetcher:limited});assert.equal(n,2,"the whole site is left alone");
+});
+test("comment links are found and an unclear page goes to a person only on an engine's opinion",async()=>{
+ const hit={hits:[{comment_text:'Try <a href="https:&#x2F;&#x2F;coin-faucet.org&#x2F;get">https:&#x2F;&#x2F;coin-faucet.org&#x2F;get</a>'}]};
+ assert.deepEqual(found("hn",JSON.stringify(hit),"https://hn.algolia.com/").map(x=>x.url),["https://coin-faucet.org/get"]);
+ const DB=db();let calls=0,words="";
+ const f=async u=>u.includes("algolia")?Response.json(hit):new Response(html("We hand out free coins to all visitors "+words+" 1234"));
+ const review=async(e,a,b)=>{calls++;return {...b.parse(JSON.stringify({requirement:"none",quote:"We hand out free coins to all visitors"})),provider:"groq",attempts:[]}};
+ const go=at=>poolCycle({DB},"Test & Earn",0,{fetcher:f,now:at,review});
+ assert.equal((await go(now)).pools.needsHuman,1);
+ assert.deepEqual((await poolSnapshot(DB,now)).rows[0].reasons,["engine_opinion"]);
+ assert.equal((await go(now+13*3600000)).pools.needsHuman,1);assert.equal(calls,1);
+ words="now with new rules";await go(now+26*3600000);assert.equal(calls,2,"a changed page is read again");
+});
+test("between two main cycles two more agents search pools, only under that focus",async t=>{
+ const DB=db(),env={DB};
+ t.mock.method(globalThis,"fetch",async()=>Response.json({items:[],data:[],hits:[]}));
+ const run=at=>worker.scheduled({cron:"4-59/5 * * * *",scheduledTime:at},env);
+ const count=()=>DB.sql.prepare("SELECT COUNT(*) n,COUNT(DISTINCT agent) a FROM agent_runs WHERE id LIKE 'cron-%'").get();
+ await run(now);assert.equal(count().n,0);
+ await saveFocus(DB,"pools");
+ for(let i=1;i<=5;i++)await run(now+i*300000);
+ assert.equal(count().n,10);assert.equal(count().a,5);
 });
