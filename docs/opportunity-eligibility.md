@@ -42,3 +42,7 @@ UPDATE task_telemetry SET stage='discovered' WHERE stage IN ('eligible','rejecte
 ```
 
 Dopo un cambio alle regole, aumentare `RULES_VERSION`: tutte le opportunità, scartate comprese, vengono riesaminate.
+
+## Mirko's own discards
+
+`POST /api/opportunities` with `{"id": "...", "choice": "discarded"}` takes an opportunity that waits for a person off the list; `choice: null` puts it back for a new review. The verdict becomes `rejected` with the reason `your_choice` and no later rule set reopens it. After two discards from the same GitHub repository, new finds from it are rejected with `your_repo`, without spending a request. Undoing a discard also reopens those.

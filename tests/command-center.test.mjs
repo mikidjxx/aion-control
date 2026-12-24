@@ -92,3 +92,25 @@ test("the task selector shows the active choice and the pools without calling th
  assert.match(chosen,/Eseguite da te: 1/);assert.match(chosen,/&#60;i&#62;\.org/);assert.match(chosen,/Rimetti in elenco/);
  assert.match(dashboard({})("focusPanel()"),/non disponibile/);
 });
+test("what only Mirko can do is gathered in one place, without rows they cannot receive",()=>{
+ const pool=(url,network,receivable,reasons=["human_check"])=>({url,title:url,verdict:"needs_human",reasons,checked_by:"Test & Earn",checked_at:now,network,receivable});
+ const run=dashboard({addresses:{evm:"0x"+"a".repeat(40)},pools:{available:true,counts:[],choices:[],rows:[pool("https://a.org/","evm",true),pool("https://b.org/","nano",false),pool("https://c.org/","evm",true,["agent_registration"])]},
+  reviews:{available:true,counts:[],discarded:[{id:"github-issue:2",title:"Vecchia",source_url:"https://github.com/o/r/issues/2"}],rows:[{id:"github-issue:1",title:"<i>Lavoro</i>",source_url:"https://github.com/o/r/issues/1",verdict:"needs_human",reasons:["agents_not_authorized"],reward_minor:66000,currency:"USD",currency_decimals:2,checked_at:now}]}});
+ assert.equal(run("todoCount()"),2);
+ const html=run("todoPanel()");
+ assert.match(html,/data-copy="evm"/);assert.match(html,/data-opportunity="github-issue:1" data-choice="discarded"/);
+ assert.match(html,/&#60;i&#62;Lavoro/);assert.ok(!/b\.org|c\.org|undefined|NaN/.test(html));
+ assert.match(run("reviewPanel()"),/Scartate da te: 1/);
+ assert.match(dashboard({})("todoPanel()"),/Niente da fare per te adesso/);
+});
+test("ready answers replace the generic halt and the cadence follows the task",()=>{
+ const data={opportunities:[{status:"eligible",count:2}],orders:{available:true,mode:"off",counts:[{status:"ready",count:2}],rows:[]}};
+ assert.ok(dashboard(data)("blockers()").some(b=>b.name==="2 risposte pronte, nessuna consegnata"));
+ assert.equal(dashboard({focus:{focus:"all"}})("cadence()"),"Un agente al minuto");
+ assert.equal(dashboard({focus:{focus:"paid_work"}})("cadence()"),"Un agente ogni 5 minuti");
+});
+test("the clock joins the cycles of the same quarter of an hour",()=>{
+ const history=[1,2,3].map(m=>({agent:"Crypto Work",status:m===2?"failed":"research_complete",started_at:at(m),finished_at:at(m)}));
+ const html=dashboard({history})("cycleClock()");
+ assert.equal(html.match(/data-tip/g).length,1);assert.match(html,/3 cicli, 1 con errore/);
+});
