@@ -55,3 +55,10 @@ test("a 404 says whether the account's privacy setting or the free price filter 
   await assert.rejects(p.complete({role:"r",input:"i"}),e=>e.detail===detail);
  }
 });
+test("when a listed free model disappears OpenRouter's own free router answers, still at price zero",async()=>{
+ const {cloudProvider}=await import("../manager/cloud-providers.mjs"),sent=[];
+ const p=cloudProvider({vendor:"openrouter",model:"openrouter/free",key:"k",freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,fetchImpl:async(u,o)=>{
+  const b=JSON.parse(o.body);sent.push(b);return b.models?new Response("gone",{status:404}):Response.json({choices:[{message:{content:"ok"}}]})}});
+ assert.equal(await p.complete({role:"r",input:"i"}),"ok");
+ assert.equal(sent.length,2);assert.equal(sent[1].model,"openrouter/free");assert.equal(sent[1].provider.max_price.completion,0);
+});
