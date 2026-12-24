@@ -18,7 +18,7 @@ test("the list of jobs is looked for where the site's own documents say, and now
 test("only open jobs that pay money count, once each",()=>{
  const job=(x={})=>({title:"Read 20 pages",status:"open",reward:"5",currency:"USDC",...x});
  assert.deepEqual(openJobs({data:{tasks:[job()]}},now),{open:1,sample:"Read 20 pages",reward:"5 USDC"});
- for(const x of [{status:"completed"},{status:"IN_REVIEW"},{status:"unknown_state"},{status:3},{deadlineAt:"2026-12-24T00:00:00Z"},{reward:"100 credits",currency:undefined},{status:"in_progress"},{reward:0},{reward:null},{currency:"credits"},{funded:false},{deadline:"2026-12-24T00:00:00Z"},{deadline:1798000000},{title:"Test job"},{title:"Third controlled test listing by account C"},{network:"base-sepolia"},{is_test:true}])
+ for(const x of [{status:"completed"},{status:"IN_REVIEW"},{status:"unknown_state"},{status:3},{deadlineAt:"2026-12-24T00:00:00Z"},{reward:"100 credits",currency:undefined},{status:"in_progress"},{reward:0},{reward:null},{currency:"credits"},{funded:false},{deadline:"2026-12-24T00:00:00Z"},{deadline:1798000000},{title:"Test job"},{title:"Example job"},{title:"Third controlled test listing by account C"},{network:"base-sepolia"},{is_test:true}])
   assert.equal(openJobs([job(x)],now).open,0,JSON.stringify(x));
  assert.equal(openJobs([job(),job(),job({title:"Another"})],now).open,2);
  for(const x of [{status:"OPEN"},{status:"open_for_bids"},{status:undefined},{deadlineAt:"2026-12-26T00:00:00Z"}])assert.equal(openJobs([job(x)],now).open,1,JSON.stringify(x));

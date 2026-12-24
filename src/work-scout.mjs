@@ -71,7 +71,7 @@ export function openJobs(data,now=Date.now()){
   const title=word(pick(x,/^title$/i)?.[1]??pick(x,/^(?:name|summary|description|prompt)$/i)?.[1]).slice(0,160),end=pick(x,/^(?:deadline|expir\w*|due\w*|(?:deadline|ends?|closes?|valid|submission|bidding)_?(?:at|date|time|until|deadline|ends?(?:_?at)?))$/i)?.[1];
   const time=typeof end==="number"?(end<1e11?end*1000:end):Date.parse(end??""),state=pick(x,/^(?:status|state)$/i)?.[1]??"open";
   if(!openState.test(word(state))||time<=now||pick(x,/^(?:is_?)?(?:escrow_?)?funded$/i)?.[1]===false||pick(x,/^(?:is_?)?(?:demo|test|testnet|sandbox)$/i)?.[1]===true||notMoney.test(word(pick(x,/^(?:network|chain)$/i)?.[1])))continue;
-  if(/^\W*(?:test|demo|example|sample)[\W\d]*$|\b(?:test|demo|sample|dummy) (?:listing|job|task|gig|post|bounty)\b/i.test(title))continue;
+  if(/^\W*(?:test|demo|example|sample)[\W\d]*$|\b(?:test|demo|example|sample|dummy) (?:listing|job|task|gig|post|bounty)\b/i.test(title))continue;
   const reward=rewardOf(x);
   // Copies of one job count once.
   if(title&&reward&&!titles.has(title))titles.set(title,reward);
