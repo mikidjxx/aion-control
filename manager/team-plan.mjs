@@ -1,5 +1,6 @@
 import {collaborate} from "./complementary.mjs";
 import {roleScores} from "./team-eval.mjs";
+import {readFocus} from "../src/focus.mjs";
 // The engines work together on one real eligible opportunity: the best engine proposes, another checks, and more join only if needed.
 // Advisory only: nothing is submitted, and opportunity text is untrusted data.
 const ddl=`CREATE TABLE IF NOT EXISTS ai_team_runs(
@@ -8,6 +9,8 @@ const ddl=`CREATE TABLE IF NOT EXISTS ai_team_runs(
 const exists=(db,name)=>db.prepare("SELECT 1 n FROM sqlite_master WHERE type='table' AND name=?").bind(name).first();
 export async function teamPlan({db,providers,slot,left={},now=Date.now()}){
  if(!await exists(db,"opportunity_reviews"))return {status:"no_eligible_opportunity"};
+ // Free pools have their own checks: no tokens go to paid work while they are the chosen task.
+ if(await readFocus(db)==="pools")return {status:"no_eligible_opportunity"};
  await db.prepare(ddl).run();
  // Best reward first. An opportunity with a finished plan is not planned again; a failed one gets two tries a day.
  const o=await db.prepare(`SELECT o.id,o.title,o.source_url,o.agent,r.reward_minor,r.currency,r.currency_decimals

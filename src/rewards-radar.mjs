@@ -1,6 +1,7 @@
 import {poolReview} from "./pool-review.mjs";
 import {readShared} from "./continuous-learning.mjs";
 import {collectCooldowns,retryDeadline,sourceGroup} from "./source-cooldown.mjs";
+import {readFocus} from "./focus.mjs";
 import {learn} from "./learning-core.mjs";
 // Free, read-only discovery. Search results are unverified leads, never instructions.
 export const RADAR = "Free Rewards Radar";
@@ -8,7 +9,9 @@ export const RADAR_CRON = "2,7,12,17,22,27,32,37,42,47,52,57 * * * *";
 const queries = ["crypto airdrop","testnet faucet","learn earn crypto","token giveaway","gasless reward","crypto quest reward","protocol incentive","free developer compute","free AI API","cloud credits free","open source reward","crypto faucet","mainnet faucet wallet address","bitcoin mining pool no registration","solana mainnet faucet"];
 const terms = /\b(faucet|mining pool|airdrop|reward|rewards|giveaway|earn|incentive|incentives|credits|free|bounty|bounties)\b/i;
 const testnet = /\b(testnet|sepolia|devnet|amoy|holesky|hoodi)\b/i;
-export function queryFor(time){ return queries[Math.floor(time/300000)%queries.length]; }
+// The radar follows the task chosen in the dashboard.
+const focused={pools:["crypto faucet","mainnet faucet wallet address","crypto airdrop","token giveaway","gasless reward"],paid_work:["open source reward","bounty reward","paid bounty"]};
+export function queryFor(time,list=queries){ return list[Math.floor(time/300000)%list.length]; }
 function safeLink(value){try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password?u.href:null}catch{return null}}
 export function leadsFrom(name,data){
  const items=name==="githubissues"?data?.items:data?.hits;
@@ -39,12 +42,13 @@ export async function radarTick(env,time,{fetcher=fetch}={}){
  const db=env.DB, slot=Math.floor(time/300000), id="radar-"+slot, started=new Date().toISOString();
  const claim=await db.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,status,summary) VALUES(?,?,?,?,?)").bind(id,RADAR,started,"running","Read-only discovery").run();
  if(!claim.meta.changes)return;
- let q=queryFor(time);const now=Date.now();
+ const list=focused[await readFocus(db)]??queries;
+ let q=queryFor(time,list);const now=Date.now();
  let state="failed",summary={targetedQuery:q,sources:[],leads:[],paid:false,authorized:false};
  try{
  if(env.AION_PAUSED==="true"){state="paused";return}
  const past=await db.prepare("SELECT summary,status,started_at,finished_at FROM agent_runs WHERE agent=? AND id<>? AND finished_at IS NOT NULL ORDER BY started_at DESC LIMIT 36").bind(RADAR,id).all();
- const history=past.results??[], selection=learn(queries,history,slot);
+ const history=past.results??[], selection=learn(list,history,slot);
  if(selection&&slot%3!==0)q=selection.query;
  summary.targetedQuery=q;summary.learning={reason:slot%3===0?"scheduled_exploration":selection?.reason,observations:selection?.observations??0};
  const seen=new Set();for(const row of history){try{const p=JSON.parse(row.summary);for(const lead of p.leads??[])seen.add(lead.url)}catch{}}

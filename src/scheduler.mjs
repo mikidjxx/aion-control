@@ -1,3 +1,5 @@
+import {FOCUSES,readFocus} from "./focus.mjs";
+import {poolCycle} from "./pool-finder.mjs";
 import {enqueueEvidenceAudit} from "./internal-tasks.mjs";
 import {routeAgentReview} from "./agent-review-router.mjs";
 import {resolvePrimary} from "./primary-evidence.mjs";
@@ -38,13 +40,24 @@ export async function tick(env,time,options={}){
  if(!claim.meta.changes)return;
  let managerId;try{managerId=await recordManager(env.DB,time,manager)}catch{}
  try{
+ const focus=await readFocus(env.DB);
+ if(focus==="pools"&&env.AION_PAUSED!=="true"){
+  // Every agent works on free pools: its own source, then the shared checks.
+  const {ok,ai,...r}=await poolCycle(env,agent,slot),status=ok?"research_complete":"failed";
+  const summary={focus,...r,publicLeads:{unverifiedLeads:r.pools.listed,inserted:r.pools.inserted,authorized:0},optional:{manager:{reason:manager.reason,selected:agent},freeReason:ai},
+   ai:{provider:ai.provider??"local",status:ai.status,advice:ai.advice??null,authorizedAction:false,credited:false}};
+  await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),status,JSON.stringify(summary),id).run();
+  await finalizeManager(env.DB,managerId,manager,{status,query:r.targetedQuery,sources:r.sources.map(x=>x.source),newLeads:r.pools.inserted,provider:ai.provider,aiStatus:ai.status}).catch(()=>{});
+  return;
+ }
  const memory=await recall(env.DB,agent);
  const decision=autonomousPlan({sources,history:memory.history,paused:env.AION_PAUSED==="true",slot});
  if(decision.action==="idle"){await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),"paused",JSON.stringify(decision),id).run();await finalizeManager(env.DB,managerId,manager,{status:"paused"}).catch(()=>{});return;}
  let shared=[];try{shared=await readShared(env.DB)}catch{}
  const sourcePolicy=trainSourcePolicy(agent,sources,memory.history,shared,slot);
  const ranked=sourcePolicy.selected; // An empty selection means all sources are cooling down; do not bypass the policy.
- const queryOptions=[...new Set([query,...Array.from({length:6},(_,i)=>agentQuery(agent,i*5)).filter(Boolean)])];
+ const chosen=FOCUSES[focus].queries?.[agent];
+ const queryOptions=chosen??[...new Set([query,...Array.from({length:6},(_,i)=>agentQuery(agent,i*5)).filter(Boolean)])];
  const moneyPlan=chooseQuery(queryOptions,memory.history,Math.floor(slot/5));
  const learning=learn(queryOptions,memory.history,slot);
  const targetedQuery=options.round>0?queryOptions[options.round%queryOptions.length]:(learning?.query??moneyPlan.query);
@@ -72,12 +85,12 @@ export async function tick(env,time,options={}){
  optional.freeReason=await isolate(()=>env.AION_D1_ROUTING==="yes"?routeAgentReview(env,agent,brief):poolReason(env,agent,results,slot,{brief}));
  if(env.AION_D1_ROUTING!=="yes"&&optional.freeReason.status!=="advice"&&(optional.freeReason.attempts?.length??0)<2)
   optional.gpu=await isolate(()=>cloudCompute(env,agent,results,slot,brief));
- const chosen=[optional.freeReason,optional.gpu].find(x=>x?.status==="advice")??optional.local;
- const target=brief.items.findIndex(x=>x.ref===chosen.ref);
- Object.assign(ai,{provider:chosen.provider,status:chosen.status,advice:chosen.advice,candidateId:execution.candidates[target]?.id??null,source:execution.candidates[target]?.source??null,credited:false});
- if(agent==="Crypto Work"&&chosen===optional.local&&brief.items.length&&!(optional.freeReason.attempts?.length)&&(env.AION_D1_ROUTING==="yes"||optional.gpu?.status==="disabled"))
+ const best=[optional.freeReason,optional.gpu].find(x=>x?.status==="advice")??optional.local;
+ const target=brief.items.findIndex(x=>x.ref===best.ref);
+ Object.assign(ai,{provider:best.provider,status:best.status,advice:best.advice,candidateId:execution.candidates[target]?.id??null,source:execution.candidates[target]?.source??null,credited:false});
+ if(agent==="Crypto Work"&&best===optional.local&&brief.items.length&&!(optional.freeReason.attempts?.length)&&(env.AION_D1_ROUTING==="yes"||optional.gpu?.status==="disabled"))
   optional.horde=await isolate(()=>publicReason(env,agent,results));
- const summary=JSON.stringify({targetedQuery,publicLeads,revenue,memory:{observations:memory.observations,profile:memory.profile},decision:{...decision,sources:ranked},next:nextStep(results),optional,sources:results.map(r=>({source:r.name,url:r.url,ok:!!r.data,error:r.error||r.status||null,...(r.retryAt?{retryAt:r.retryAt}:{}),...(r.skipped?{skipped:true}:{})})),ai});
+ const summary=JSON.stringify({focus,targetedQuery,publicLeads,revenue,memory:{observations:memory.observations,profile:memory.profile},decision:{...decision,sources:ranked},next:nextStep(results),optional,sources:results.map(r=>({source:r.name,url:r.url,ok:!!r.data,error:r.error||r.status||null,...(r.retryAt?{retryAt:r.retryAt}:{}),...(r.skipped?{skipped:true}:{})})),ai});
  await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),results.some(r=>r.data)?"research_complete":"failed",summary,id).run();
  await finalizeManager(env.DB,managerId,manager,{status:results.some(r=>r.data)?"research_complete":"failed",query:targetedQuery,sources:ranked,newLeads:feedback.newLeads,verifiedReceipts:feedback.verifiedReceipts,provider:ai.provider,aiStatus:ai.status}).catch(()=>{});
  }catch(e){await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),"failed",String(e.message).slice(0,300),id).run();await finalizeManager(env.DB,managerId,manager,{status:"failed",error:String(e.message).slice(0,120)}).catch(()=>{});throw e}

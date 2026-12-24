@@ -1,3 +1,4 @@
+import {saveFocus} from "../src/focus.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {DatabaseSync} from "node:sqlite";
@@ -49,4 +50,13 @@ test("without eligible opportunities nothing is sent",async()=>{
  const {db}=database(),seen=[];
  assert.equal((await teamPlan({db,providers:[engine("a",seen),engine("b",seen)],slot:1})).status,"no_eligible_opportunity");
  assert.equal(seen.length,0);assert.deepEqual(await recentTeamRuns(db),[]);
+});
+
+test("no engine plans paid work while free pools are the chosen task",async()=>{
+ const {db,add}=database(),seen=[],providers=["a","b","c"].map(id=>engine(id,seen));
+ add("best",1800000,6);
+ await saveFocus(db,"pools");
+ assert.equal((await teamPlan({db,providers,slot:1})).status,"no_eligible_opportunity");assert.equal(seen.length,0);
+ await saveFocus(db,"paid_work");
+ assert.equal((await teamPlan({db,providers,slot:2})).opportunity,"best");
 });
