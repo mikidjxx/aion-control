@@ -707,7 +707,7 @@ function reviewPanel(){
  table('Opportunità|Esito|Motivo|Compenso indicato|Controllata',v.rows.map(x=>[external(x.source_url,x.title),E(names[x.verdict]),why(x.reasons),amount(x.reward_minor,x.currency_decimals,x.currency),fmt(x.checked_at,true)]),'Nessuna opportunità idonea o da affidare a una persona')+
  '<details data-key="review-rejected"><summary>Perché le altre sono state scartate</summary>'+table('Motivo|Opportunità',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuna')+'</details>')
 }
-const orderLabels={ready:'Pronta',sending:'Inviata, risposta mancante',submitted:'Consegnata',in_review:'In revisione',accepted:'Accettata, da pagare',failed:'Non superata',rejected:'Respinta',lost:'Assegnata ad altri',paid:'Pagata'}
+const orderLabels={ready:'Pronta',sending:'Inviata, risposta mancante',submitted:'Consegnata',in_review:'In revisione',accepted:'Accettata, da pagare',failed:'Non superata',rejected:'Respinta',lost:'Altri sono arrivati prima',paid:'Pagata'}
 // Controllo di un sito, chiesto da Mirko una pagina alla volta. L'elenco si legge alla prima apertura di Attività.
 let sites,checking=''
 const siteErrors={invalid_url:'Indirizzo non valido. Scrivi una pagina pubblica, per esempio esempio.it.',refused:'Il sito non permette la lettura automatica.',not_html:'L’indirizzo non apre una pagina web.',redirect:'Il sito rimanda a un indirizzo che non posso aprire.',unavailable:'Il sito non risponde. Riprova tra poco.'}
