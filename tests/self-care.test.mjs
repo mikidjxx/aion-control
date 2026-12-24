@@ -30,6 +30,9 @@ test("a better value is adopted, a useless one is dropped, a harmful one is stop
  const bad=await experiment(()=>[call(1000,false)],i=>[call(3000+i*100)]);
  assert.equal(bad.r.outcome,"stopped");assert.equal(bad.state.values.review_timeout,45);
  assert.ok(bad.DB.sql.prepare("SELECT ended_at-started_at t FROM self_experiments WHERE outcome='stopped'").get().t<day);
+ // Two readings a run: losing one of them in every run is not better, however fast.
+ const half=await experiment(i=>[call(1000+i),call(30000,false)],i=>[call(1000+i),call(40000)]);
+ assert.notEqual(half.r.outcome,"adopted");
  // Faster but with fewer answers is not better.
  const fast=await experiment(i=>[call(1000,i%12>1)],i=>[call(3000+i*100)]);
  assert.notEqual(fast.r.outcome,"adopted");

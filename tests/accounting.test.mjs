@@ -378,8 +378,10 @@ test("an engine that keeps giving empty answers rests longer each time, and one 
  await fail();assert.equal((await rest())[2],30);
  for(let i=0;i<9;i++)await fail();
  assert.equal((await rest())[2],240);
+ for(let i=0;i<6;i++)await assert.rejects(account(env,"groq",async()=>{throw Error("Provider unavailable: 429")}));
+ assert.equal((await inventory(DB)).find(x=>x.provider==="groq").cooldown_reason,"rate_limit");
  await account(env,"kilo",async()=>"ok");
- assert.equal(sql.prepare("SELECT COUNT(*) n FROM ai_engine_streaks").get().n,0);
+ assert.equal(sql.prepare("SELECT COUNT(*) n FROM ai_engine_streaks WHERE provider='kilo'").get().n,0);
  sql.exec("UPDATE ai_provider_backoff SET cooldown_until=0");
  await fail();assert.equal((await rest())[0],true);
 });

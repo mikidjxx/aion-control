@@ -7,10 +7,10 @@ export const KNOBS=Object.freeze({
  exploration:{label:"Spazio dato alle ricerche poco provate",unit:null,values:[1.5,.75,.4],measure:"searches"}
 });
 const MEASURES={
- // Seconds spent waiting for engines in a run. An answer must arrive as often as before.
+ // Seconds spent waiting for engines in a run. A run may ask for two readings, so all useful answers count: there must be as many as before.
  engines:{label:"secondi di attesa per ciclo",better:"down",least:100,
   sql:`SELECT started_at,(SELECT SUM(json_extract(value,'$.elapsedMs'))/1000.0 FROM json_each(s,'$.optional.freeReason.attempts')) x,
-   (SELECT MAX(json_extract(value,'$.status')='advice') FROM json_each(s,'$.optional.freeReason.attempts')) served`},
+   (SELECT SUM(json_extract(value,'$.status')='advice') FROM json_each(s,'$.optional.freeReason.attempts')) served`},
  // New offers recorded by one search for paid work.
  searches:{label:"offerte nuove per ricerca",better:"up",least:60,
   sql:`SELECT started_at,CASE WHEN id NOT LIKE '%-pools-%' THEN COALESCE(json_extract(s,'$.optional.learning.feedback.newLeads'),0) END x,1 served`}
@@ -46,11 +46,11 @@ export function judge(rows,measure,age){
  if(size<30)return {outcome:age>=3*day?"kept":null,reason:"too_few_runs",result};
  const xt=t.map(r=>r.x),xc=c.map(r=>r.x),mt=mean(xt),mc=mean(xc),st=mean(t.map(r=>r.served)),sc=mean(c.map(r=>r.served));
  Object.assign(result.trial,{mean:mt,served:st});Object.assign(result.control,{mean:mc,served:sc});
- const sign=m.better==="down"?-1:1,gain=sign*score(mt,mc,spread(xt,mt)+spread(xc,mc)),both=(st*t.length+sc*c.length)/(t.length+c.length);
- const serving=score(st,sc,both*(1-both)*(1/t.length+1/c.length));
+ const sign=m.better==="down"?-1:1,gain=sign*score(mt,mc,spread(xt,mt)+spread(xc,mc));
+ const serving=score(st,sc,spread(t.map(r=>r.served),st)+spread(c.map(r=>r.served),sc));
  if(gain<-3||serving<-3)return {outcome:"stopped",reason:"worse",result};
  if(age<day||size<m.least)return {outcome:age>=3*day?"kept":null,reason:"too_few_runs",result};
- const clear=gain>1.96&&sign*(mt-mc)>=.1*Math.abs(mc)&&st>=sc-.03;
+ const clear=gain>1.96&&sign*(mt-mc)>=.1*Math.abs(mc)&&st>=.97*sc;
  return {outcome:clear?"adopted":"kept",reason:clear?"better":"no_clear_gain",result};
 }
 const next=(state,now)=>{
