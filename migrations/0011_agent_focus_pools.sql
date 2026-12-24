@@ -6,4 +6,4 @@ CREATE TABLE IF NOT EXISTS pool_candidates(
  verdict TEXT NOT NULL DEFAULT 'new' CHECK(verdict IN ('new','candidate','needs_human','rejected','unverified')),
  reasons TEXT NOT NULL DEFAULT '[]',amount TEXT,checked_by TEXT,checked_at INTEGER,attempts INTEGER NOT NULL DEFAULT 0,
  next_check_at INTEGER NOT NULL DEFAULT 0,rules_version INTEGER NOT NULL DEFAULT 0,ai_provider TEXT,ai_note TEXT,page_mark TEXT,network TEXT,
- choice TEXT,choice_reason TEXT,choice_at INTEGER);
+ choice TEXT,choice_reason TEXT,choice_at INTEGER,origin TEXT);
