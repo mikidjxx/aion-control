@@ -60,7 +60,8 @@
     "AION_QUANTUM_ENABLED": "false",
     "AION_HORDE_ENABLED": "true",
     "AION_SILICON_SUBMIT": "once",
-    "AION_ELIGIBILITY": "apply"
+    "AION_ELIGIBILITY": "apply",
+    "AION_PAID_API": "false"
   },
   "compatibility_flags": [
     "fetch_redirect_error"
