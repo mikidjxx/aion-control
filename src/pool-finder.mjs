@@ -92,7 +92,8 @@ export function found(kind,raw,base){
 // MetaMask holds one address for all Ethereum-compatible networks and separate ones for Bitcoin, Solana and Tron.
 const networks=[["evm",/\b(?:ethereum|eth|evm|polygon|matic|pol|arbitrum|optimism|base (?:chain|network|mainnet)|gnosis|xdai|bnb|bsc|avalanche|avax|celo)\b/gi],
  ["bitcoin",/\b(?:bitcoin|btc|satoshis?|sats)\b/gi],["solana",/\b(?:solana|sol)\b/gi],["tron",/\b(?:tron|trx)\b/gi],["banano",/banano|\bban\b/gi],
- ["nano",/(?<!ba)nano(?!sec|tech|met|part)|\bxno\b/gi],["nimiq",/nimiq|\bnim\b/gi],["litecoin",/litecoin|\bltc\b/gi],["dogecoin",/dogecoin|\bdoge\b/gi],["monero",/monero|\bxmr\b/gi],["xrp",/\b(?:ripple|xrp)\b/gi],["stellar",/\b(?:stellar|xlm)\b/gi],["algorand",/\b(?:algorand|algo)\b/gi]];
+ ["nano",/(?<!ba)nano(?!sec|tech|met|part)|\bxno\b/gi],["nimiq",/nimiq|\bnim\b/gi],["litecoin",/litecoin|\bltc\b/gi],["dogecoin",/dogecoin|\bdoge\b/gi],["monero",/monero|\bxmr\b/gi],["xrp",/\b(?:ripple|xrp)\b/gi],["stellar",/\b(?:stellar|xlm)\b/gi],["algorand",/\b(?:algorand|algo)\b/gi],
+ ["other",/\b(?:komodo|kmd|luckypepe|lpepe|dogecash|zcash|zec|ravencoin|rvn|digibyte|dgb|bitcoin cash|bch|cardano|toncoin|aptos|osmosis|kaspa|verus|vrsc|pepecoin|feyorra|fey)\b/gi]];
 export const METAMASK=["evm","bitcoin","solana","tron"];
 const NETWORK_ORDER="CASE WHEN network IN ('evm','solana') THEN 0 WHEN network IS NULL OR network IN ('bitcoin','tron') THEN 1 ELSE 2 END";
 export function networkOf(name,body=""){

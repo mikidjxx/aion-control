@@ -35,7 +35,7 @@ test("an amount is shown only when the page states a real payout",()=>{
  assert.equal(statedAmount("You receive 10 sats"),"10 sats");
 });
 test("each pool says which network pays and whether MetaMask can receive it",async()=>{
- for(const [name,body,network] of [["https://nanospace.fun/","","nano"],["https://x.org/ BANANO faucet","","banano"],["https://drop.org/","Paste 0x... address","evm"],["https://faucet.org/polygon","","evm"],["https://x.org/","Bitcoin and more bitcoin, ETH","bitcoin"],["https://x.org/","hello",""],["https://x.org/ USDC faucet","Enter your Solana address. Receive USDC on Solana.","solana"],["https://x.org/ USDC faucet","Receive USDC",""]])assert.equal(networkOf(name,body)??"",network,name);
+ for(const [name,body,network] of [["https://nanospace.fun/","","nano"],["https://x.org/ BANANO faucet","","banano"],["https://drop.org/","Paste 0x... address","evm"],["https://faucet.org/polygon","","evm"],["https://x.org/","Bitcoin and more bitcoin, ETH","bitcoin"],["https://x.org/","hello",""],["https://faucet.x.org/","Bitcoin style address. Real KMD coins: Komodo faucet, KMD balance","other"],["https://x.org/ USDC faucet","Enter your Solana address. Receive USDC on Solana.","solana"],["https://x.org/ USDC faucet","Receive USDC",""]])assert.equal(networkOf(name,body)??"",network,name);
  const DB=db();let calls=0;const read=[];
  const page='<a href="https://nano-faucet.org/">Nano faucet</a><a href="https://eth-faucet.org/">Ethereum faucet</a>';
  const f=async u=>{if(!/nano-|eth-/.test(u))return new Response(page);read.push(u);return new Response(html(u.includes("eth")?"Get 0.001 ETH free. Enter your wallet address":"Get 0.001 XNO free. Enter your nano address"))};
