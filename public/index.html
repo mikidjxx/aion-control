@@ -635,15 +635,36 @@ const poolCounts=()=>d.pools?.available?'<div class="usage">'+Object.entries(poo
 const poolPace=()=>d.pools?.pace?'<p>Nell’ultima ora: '+d.pools.pace.searches+' ricerche e '+d.pools.pace.checks+' pagine controllate. La ricerca si ripete senza fine, con fonti e parole diverse a ogni giro.</p>':''
 // The address to use depends on the network: a wrong one can lose the coins.
 const poolNetworks={evm:'Ethereum e reti compatibili',bitcoin:'Bitcoin',solana:'Solana',tron:'Tron',nano:'Nano',banano:'Banano',nimiq:'Nimiq',litecoin:'Litecoin',dogecoin:'Dogecoin',monero:'Monero',xrp:'XRP',stellar:'Stellar',algorand:'Algorand',other:'di un’altra moneta'}
-const poolWallet=x=>x.metamask==null?'Rete non riconosciuta, da verificare':x.metamask?'Sì, '+(x.network==='evm'?'indirizzo 0x':'indirizzo '+poolNetworks[x.network]+' separato da 0x'):'No, serve un wallet '+poolNetworks[x.network]
-const poolStep=x=>x.reasons.includes('agent_registration')?'per ora niente, servirebbe registrare un agente e lo decidi tu.':x.metamask===false?'niente, MetaMask non riceve '+(x.network==='other'?'questa moneta':poolNetworks[x.network])+'.':
- 'apri la pagina e incolla '+(x.network?'l’indirizzo pubblico '+(x.network==='evm'?'MetaMask che inizia con 0x':poolNetworks[x.network]+' di MetaMask'):'l’indirizzo della rete indicata dalla pagina')+(x.reasons.includes('human_check')?', poi completa tu il controllo, gli agenti non possono farlo':'')+(x.reasons.includes('social_task')?'. Chiede anche attività sui social, valuta se ne vale la pena':'')+'. Non inserire mai frase segreta o chiave privata.'
+const poolWallet=x=>x.receivable==null?'Rete non riconosciuta, da verificare':x.receivable?'Sì, '+({evm:'indirizzo MetaMask 0x',dogecoin:'il tuo indirizzo Dogecoin'}[x.network]||'indirizzo '+poolNetworks[x.network]+' di MetaMask'):'No, serve un wallet '+poolNetworks[x.network]
+const poolStep=x=>x.reasons.includes('agent_registration')?'per ora niente, servirebbe registrare un agente e lo decidi tu.':x.receivable===false?'niente, non hai un wallet per '+(x.network==='other'?'questa moneta':poolNetworks[x.network])+'. Puoi scartarla.':
+ 'apri la pagina e incolla '+(x.network?'l’indirizzo pubblico '+({evm:'MetaMask che inizia con 0x',dogecoin:'Dogecoin che inizia con D'}[x.network]||poolNetworks[x.network]+' di MetaMask'):'l’indirizzo della rete indicata dalla pagina')+(x.reasons.includes('human_check')?', poi completa tu il controllo, gli agenti non possono farlo':'')+(x.reasons.includes('social_task')?'. Chiede anche attività sui social, valuta se ne vale la pena':'')+'. Non inserire mai frase segreta o chiave privata.'
+// Scartare toglie la riga dall’elenco e ferma i controlli. La riga resta nel registro e si può ripristinare.
+let discarding=''
+const poolButton=(url,discarded)=>'<br><button class="space" data-pool="'+E(url)+'" data-discard="'+discarded+'"'+(discarding?' disabled':'')+'>'+(discarding===url?'Salvataggio…':discarded?'Scarta':'Ripristina')+'</button>'
+async function discardPool(url,discarded){
+ if(discarding||!d)return
+ const id=epoch;discarding=url;render()
+ try{
+  const r=await fetch('/api/pools',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({url,discarded}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
+  if(!r.ok)throw Error(String(r.status))
+  if(epoch!==id)return
+  const p=d.pools,row=[...p.rows,...p.discarded].find(x=>x.url===url)
+  if(discarded){p.rows=p.rows.filter(x=>x.url!==url);if(row)p.discarded=[row,...p.discarded]}else p.discarded=p.discarded.filter(x=>x.url!==url)
+  notice(discarded?'Pool scartata. La ritrovi in fondo all’elenco, tra quelle scartate da te.':'Pool ripristinata.')
+ }catch(e){
+  if(epoch!==id)return
+  if(e.message==='401'){discarding='';logout();notice('Accesso scaduto. Riconnettiti.');return}
+  notice('Scelta non salvata. Riprova tra poco.')
+ }finally{if(epoch===id)discarding=''}
+ render();refresh(true)
+}
 function poolPanel(){
  if(!d.pools?.available)return d.focus?.focus==='pools'?panel('Pool gratuite con solo indirizzo','<p>In attesa del primo controllo.</p>'):''
  const why=r=>r.map(x=>E(poolReasons[x]||x)).join('<br>'),of=k=>d.pools.counts.filter(x=>x.verdict===k)
  return panel('Pool gratuite con solo indirizzo',poolCounts()+'<p>L’esito riporta ciò che la pagina dichiara, non un incasso. Nessun indirizzo viene inviato e nessun premio viene richiesto.</p>'+
- table('Pool|Esito|Motivo|Ricevibile con MetaMask|Importo nella pagina|Controllata da|Controllata',d.pools.rows.map(x=>[external(x.url,x.title),E(x.metamask===false?'Non adatta a MetaMask':poolNames[x.verdict]),why(x.reasons.filter(r=>r!=='amount_not_stated'))+(x.verdict==='needs_human'?'<br><b>Cosa fare:</b> '+E(poolStep(x)):'')+(x.ai_note?'<br><small>'+E(x.ai_provider)+' · '+E(x.ai_note)+'</small>':''),E(poolWallet(x)),E(x.amount||'Importo non dichiarato'),E(x.checked_by),fmt(x.checked_at,true)]),'Nessuna pool ha superato i controlli finora')+
- '<details data-key="pool-rejected"><summary>Perché le altre non vanno bene</summary>'+table('Motivo|Pool',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuna')+'</details>')
+ table('Pool|Esito|Motivo|Puoi riceverla?|Importo nella pagina|Controllata da|Controllata',d.pools.rows.map(x=>[external(x.url,x.title)+poolButton(x.url,true),E(x.receivable===false?'Non puoi riceverla':poolNames[x.verdict]),why(x.reasons.filter(r=>r!=='amount_not_stated'))+(x.verdict==='needs_human'?'<br><b>Cosa fare:</b> '+E(poolStep(x)):'')+(x.ai_note?'<br><small>'+E(x.ai_provider)+' · '+E(x.ai_note)+'</small>':''),E(poolWallet(x)),E(x.amount||'Importo non dichiarato'),E(x.checked_by),fmt(x.checked_at,true)]),'Nessuna pool ha superato i controlli finora')+
+ '<details data-key="pool-rejected"><summary>Perché le altre non vanno bene</summary>'+table('Motivo|Pool',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuna')+'</details>'+
+ (d.pools.discarded?.length?'<details data-key="pool-discarded"><summary>Scartate da te: '+d.pools.discarded.length+'</summary>'+table('Pool',d.pools.discarded.map(x=>[external(x.url,x.title)+poolButton(x.url,false)]))+'</details>':''))
 }
 async function chooseFocus(next){
  if(choosing||!d||next===d.focus?.focus)return
@@ -895,7 +916,7 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){engineFilter="all";epoch++;choosing='';token='';d=w=c=g=undefined;growthAt=0;live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){engineFilter="all";epoch++;choosing=discarding='';token='';d=w=c=g=undefined;growthAt=0;live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||page!=='growth'||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
@@ -950,6 +971,8 @@ document.addEventListener('click',e=>{
  if(engine){engineFilter=engine.dataset.engine;render();document.querySelector('[data-engine][aria-pressed=true]')?.focus({preventScroll:true});return}
  const task=e.target.closest('[data-focus]')
  if(task){chooseFocus(task.dataset.focus);return}
+ const pool=e.target.closest('[data-pool]')
+ if(pool){discardPool(pool.dataset.pool,pool.dataset.discard==='true');return}
  if(op==='logout')logout()
  if(op==='reload')refresh(true)
  if(op==='speak')speak(summary())

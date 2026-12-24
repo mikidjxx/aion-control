@@ -23,8 +23,8 @@ const web=(q,key)=>({name:"keenable",kind:"web",url:"https://api.keenable.ai/v1/
  init:{method:"POST",headers:{"Content-Type":"application/json",...(key?{"X-API-Key":key}:{"X-Keenable-Title":"Read-only research agent"})},body:JSON.stringify({query:q})}});
 const repos=q=>({name:"github",kind:"repos",url:"https://api.github.com/search/repositories?per_page=20&sort=updated&q="+encodeURIComponent(q)});
 const list=url=>({name:new URL(url).hostname.replace(/^www\./,""),kind:"list",url});
-// Mirko receives on Ethereum-compatible networks and Solana: these come first, then the other coins it can hold.
-const coins=["ethereum","polygon","bnb","arbitrum","optimism","base chain","gnosis","avalanche","celo","usdc","bitcoin","solana","tron"];
+// Mirko receives on Ethereum-compatible networks, Solana and Dogecoin: these come first, then the other coins it can hold.
+const coins=["ethereum","polygon","bnb","arbitrum","optimism","base chain","gnosis","avalanche","celo","usdc","bitcoin","solana","tron","dogecoin"];
 export const POOL_SOURCES={
  // USDC prize pools for AI agents: the register is read a page at a time.
  "Crypto Work":[...Array.from({length:10},(_,i)=>({name:"arena42",kind:"arena",url:"https://api.arena42.ai/api/competitions?joinable=true&limit=50&page="+(i+1)})),
@@ -89,13 +89,13 @@ export function found(kind,raw,base){
 }
 // Which network pays: the address itself decides, then the name of the page, then the words it repeats.
 // A token such as USDC exists on many networks and proves none of them.
-// MetaMask holds one address for all Ethereum-compatible networks and separate ones for Bitcoin, Solana and Tron.
+// What Mirko can receive. MetaMask holds one address for all Ethereum-compatible networks and separate ones for Bitcoin, Solana and Tron. Dogecoin has its own wallet.
 const networks=[["evm",/\b(?:ethereum|eth|evm|polygon|matic|pol|arbitrum|optimism|base (?:chain|network|mainnet)|gnosis|xdai|bnb|bsc|avalanche|avax|celo)\b/gi],
  ["bitcoin",/\b(?:bitcoin|btc|satoshis?|sats)\b/gi],["solana",/\b(?:solana|sol)\b/gi],["tron",/\b(?:tron|trx)\b/gi],["banano",/banano|\bban\b/gi],
  ["nano",/(?<!ba)nano(?!sec|tech|met|part)|\bxno\b/gi],["nimiq",/nimiq|\bnim\b/gi],["litecoin",/litecoin|\bltc\b/gi],["dogecoin",/dogecoin|\bdoge\b/gi],["monero",/monero|\bxmr\b/gi],["xrp",/\b(?:ripple|xrp)\b/gi],["stellar",/\b(?:stellar|xlm)\b/gi],["algorand",/\b(?:algorand|algo)\b/gi],
  ["other",/\b(?:komodo|kmd|luckypepe|lpepe|dogecash|zcash|zec|ravencoin|rvn|digibyte|dgb|bitcoin cash|bch|cardano|toncoin|aptos|osmosis|kaspa|verus|vrsc|pepecoin|feyorra|fey)\b/gi]];
-export const METAMASK=["evm","bitcoin","solana","tron"];
-const NETWORK_ORDER="CASE WHEN network IN ('evm','solana') THEN 0 WHEN network IS NULL OR network IN ('bitcoin','tron') THEN 1 ELSE 2 END";
+export const RECEIVABLE=["evm","bitcoin","solana","tron","dogecoin"];
+const NETWORK_ORDER="CASE WHEN network IN ('evm','solana','dogecoin') THEN 0 WHEN network IS NULL OR network IN ('bitcoin','tron') THEN 1 ELSE 2 END";
 export function networkOf(name,body=""){
  const most=(value,min)=>{const [k,n]=networks.map(([k,re])=>[k,(value.match(re)??[]).length]).sort((a,b)=>b[1]-a[1])[0];return n>=min?k:null};
  return /0x(?:\.{3}|…|[0-9a-f]{40}\b)/i.test(body)?"evm":most(name.replace(/[-_/.]/g," "),1)??most(body,2);
@@ -265,7 +265,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  // 3. Engine tokens are spent once per version of a page: first the pages that passed, then the unclear ones.
  // No tokens for coins that Mirko could not receive. A page that passed goes to the engine that checks best, an unclear
  // one to an engine without a daily limit. Any reading left over goes to new searches.
- const unread=x=>!x.known&&x.body?.length>=200&&(!x.network||METAMASK.includes(x.network));
+ const unread=x=>!x.known&&x.body?.length>=200&&(!x.network||RECEIVABLE.includes(x.network));
  const pages=[...done.filter(x=>x.verdict==="candidate"&&unread(x)),...done.filter(x=>x.reasons[0]==="address_not_mentioned"&&unread(x))].slice(0,readings);
  const failed={status:"unavailable",attempts:[],authorizedAction:false};
  const opinions=await Promise.all([...pages.map(async(x,turn)=>{
@@ -283,7 +283,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  if(done.length)await db.prepare(`UPDATE pool_candidates SET verdict=json_extract(j.value,'$.verdict'),reasons=json_extract(j.value,'$.reasons'),amount=json_extract(j.value,'$.amount'),
   checked_by=?,checked_at=?,rules_version=?,next_check_at=json_extract(j.value,'$.next'),attempts=json_extract(j.value,'$.attempts'),
   ai_provider=COALESCE(json_extract(j.value,'$.provider'),ai_provider),ai_note=COALESCE(json_extract(j.value,'$.note'),ai_note),page_mark=COALESCE(json_extract(j.value,'$.mark'),page_mark),network=COALESCE(json_extract(j.value,'$.network'),network)
-  FROM json_each(?) j WHERE pool_candidates.url=json_extract(j.value,'$.url')`)
+  FROM json_each(?) j WHERE pool_candidates.url=json_extract(j.value,'$.url') AND pool_candidates.next_check_at<${DISCARDED}`)
   .bind(agent,now,POOL_RULES,JSON.stringify(done.map(x=>{
    const attempts=x.verdict==="unverified"?x.row.attempts:1,advised=x.ai?.status==="advice";
    return {url:x.row.url,verdict:x.verdict,reasons:x.reasons,amount:x.amount,attempts,next:x.retryAt??nextPoolCheck(x.verdict,attempts,now),provider:advised?x.ai.provider:null,note:advised?x.ai.advice:null,mark:advised?x.mark:null,network:x.network};
@@ -293,19 +293,26 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
   targetedQuery:"Pool gratuite: "+(seen.map(x=>new URL(x.url).searchParams.get("query")??new URL(x.url).searchParams.get("q")??x.source).join(" · ")||"solo controlli"),ai,
   pools:{listed:list.length,inserted,checked:done.length,candidates:count("candidate"),needsHuman:count("needs_human"),rejected:count("rejected"),unverified:count("unverified")}};
 }
-const rank=r=>r.metamask===false?2:["evm","solana"].includes(r.network)?0:1;
+const rank=r=>r.receivable===false?2:["evm","solana","dogecoin"].includes(r.network)?0:1;
+// Discarded by Mirko: the row stays, so agents never add it again, and its next check never comes.
+export const DISCARDED=9e15;
+export async function discardPool(db,url,discarded){
+ return !!await db.prepare(discarded?"UPDATE pool_candidates SET next_check_at=? WHERE url=? RETURNING url":
+  "UPDATE pool_candidates SET next_check_at=0 WHERE next_check_at>=? AND url=? RETURNING url").bind(DISCARDED,url).first();
+}
 export async function poolSnapshot(db,now=Date.now()){
  try{
-  const [counts,rows,pace]=await Promise.all([
-   db.prepare("SELECT verdict,reasons,COUNT(*) count,SUM(COALESCE(checked_at>?,0)) recent FROM pool_candidates GROUP BY verdict,reasons").bind(now-hour).all(),
-   db.prepare(`SELECT url,title,source,found_by,verdict,reasons,amount,checked_by,checked_at,ai_provider,ai_note,network FROM pool_candidates WHERE verdict IN ('candidate','needs_human') AND (source<>'arena42' OR checked_at>?) ORDER BY ${NETWORK_ORDER},verdict,checked_at DESC LIMIT 40`).bind(now-day).all(),
-   db.prepare("SELECT COUNT(*) searches FROM pool_sources WHERE read_at BETWEEN ? AND ?").bind(now-hour,now).first()
+  const [counts,rows,pace,discarded]=await Promise.all([
+   db.prepare(`SELECT verdict,reasons,COUNT(*) count,SUM(COALESCE(checked_at>?,0)) recent FROM pool_candidates WHERE next_check_at<${DISCARDED} GROUP BY verdict,reasons`).bind(now-hour).all(),
+   db.prepare(`SELECT url,title,source,found_by,verdict,reasons,amount,checked_by,checked_at,ai_provider,ai_note,network FROM pool_candidates WHERE verdict IN ('candidate','needs_human') AND next_check_at<${DISCARDED} AND (source<>'arena42' OR checked_at>?) ORDER BY ${NETWORK_ORDER},verdict,checked_at DESC LIMIT 40`).bind(now-day).all(),
+   db.prepare("SELECT COUNT(*) searches FROM pool_sources WHERE read_at BETWEEN ? AND ?").bind(now-hour,now).first(),
+   db.prepare(`SELECT url,title FROM pool_candidates WHERE next_check_at>=${DISCARDED} ORDER BY checked_at DESC LIMIT 100`).all()
   ]);
   let ideas=0;try{ideas=(await db.prepare("SELECT COUNT(*) n FROM pool_ideas WHERE read_at BETWEEN ? AND ?").bind(now-hour,now).first()).n}catch{} // Created by the first cycle.
   const parse=r=>({...r,reasons:JSON.parse(r.reasons)});
-  return {available:true,pace:{searches:(pace?.searches??0)+ideas,checks:counts.results.reduce((n,r)=>n+r.recent,0)},counts:counts.results.map(parse),rows:rows.results.map(r=>{
+  return {available:true,pace:{searches:(pace?.searches??0)+ideas,checks:counts.results.reduce((n,r)=>n+r.recent,0)},discarded:discarded.results,counts:counts.results.map(parse),rows:rows.results.map(r=>{
    const network=r.network??networkOf(r.url+" "+r.title);
-   return {...parse(r),network,metamask:network?METAMASK.includes(network):null};
+   return {...parse(r),network,receivable:network?RECEIVABLE.includes(network):null};
   }).sort((a,b)=>rank(a)-rank(b))};
  }catch{return {available:false,counts:[],rows:[]}}
 }

@@ -16,6 +16,7 @@ import {reviewOpportunities} from "./opportunity-eligibility.mjs";
 import {readFocus} from "./focus.mjs";
 import {POOL_CRON} from "./pool-finder.mjs";
 import {onRequestGet as focus,onRequestPost as chooseFocus} from "../functions/api/focus.js";
+import {onRequestPost as discardPool} from "../functions/api/pools.js";
 import {executorTick,EXECUTOR_CRON} from "./work-executor.mjs";
 import {tick} from "./scheduler.mjs";
 import {onRequestGet as status} from "../functions/api/status.js";
@@ -50,6 +51,7 @@ export default {async scheduled(controller,env){
  const path=new URL(request.url).pathname;
  if(path.startsWith("/api/")){
  if(path==="/api/focus"&&request.method==="POST")return chooseFocus({env,request});
+ if(path==="/api/pools"&&request.method==="POST")return discardPool({env,request});
  if(request.method!=="GET")return new Response("Method not allowed",{status:405});
  const handler=path==="/api/infrastructure"?infrastructure:path==="/api/aionc"?async ({env})=>Response.json(await currencySnapshot(env.DB),{headers:{"Cache-Control":"no-store"}}):path==="/api/status"?status:path==="/api/growth"?growth:path==="/api/focus"?focus:path==="/api/health"?health:path==="/api/bridge"?args=>bridgeStatus({...args,env:{...args.env,AION_DB:args.env.DB}}):path==="/api/wallets"?async ({env})=>Response.json(await walletSnapshot(env),{headers:{"Cache-Control":"no-store"}}):null;
  if(!handler)return new Response("Not found",{status:404});
