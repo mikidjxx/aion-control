@@ -261,12 +261,15 @@ test("a site that only failed is skipped without a request, and gets another cha
  DB.sql.exec("DELETE FROM pool_candidates");await go(now+13*3600000,links("bad-faucet.org",5));
  assert.equal(read.length,6);
 });
+test("signet and numbered testnets are never a gain",()=>{
+ for(const x of ["Bitcoin signet faucet. Enter your address to get 0.1 BTC.","Testnet5 faucet. Enter your address to get 0.1 BTC."])assert.ok(assessPool(html(x)).reasons.includes("testnet"),x);
+});
 test("automation is reported only as the page states it, and a ban wins",async()=>{
  const state=x=>botsPolicy(x)?.state??null;
  for(const x of ["Bots are welcome here.","Automated claims are explicitly allowed.","This faucet is built for AI agents."])assert.equal(state(x),"allowed",x);
  for(const x of ["Bots are not allowed.","No bots, please.","Automated claims are strictly prohibited. Read the API docs.","We use anti-bot checks","Bots will be banned"])assert.equal(state(x),"forbidden",x);
- assert.equal(state("See the faucet API for details"),"api");
- for(const x of ["Enter your wallet address","The robots are cute"])assert.equal(state(x),null,x);
+ assert.equal(state("See the faucet API for details"),"api");assert.equal(state("No account needed, bots are welcome"),"allowed");
+ for(const x of ["This faucet is not designed for bots. Please claim manually.","No API endpoint is provided; claims are manual only.","We don't have a claim API","Enter your wallet address","The robots are cute"])assert.equal(state(x),null,x);
  const DB=db(),review=async()=>({status:"unavailable",attempts:[]});
  await poolCycle({DB},"Dust & Rewards",0,{known:[],now,review,fetcher:async u=>new Response(u.includes("bot-faucet")?html("Get 0.1 ETH free. Enter your wallet address. Bots are welcome."):'<a href="https://bot-faucet.org/">Ethereum faucet</a>')});
  const [row]=(await poolSnapshot(DB,now)).rows;
