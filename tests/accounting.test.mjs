@@ -183,6 +183,7 @@ test("all 21 direct adapters can serve the agents through the same quota gate; H
  };
  for(const name of names.filter(n=>n!=="ai_horde")){
   sql.prepare("UPDATE ai_infrastructure SET enabled=1 WHERE provider=?").run(name);
+  if(requested)sql.exec("DELETE FROM ai_review_cache");
   const r=await routeAgentReview(env,"Crypto Work",reviewBrief,{fetcher});
   assert.equal(r.provider,name);assert.equal(r.status,"advice");
   sql.prepare("UPDATE ai_infrastructure SET enabled=0 WHERE provider=?").run(name);
@@ -206,7 +207,10 @@ test("429 backs off, falls through and does not retry the same engine",async()=>
  };
  const r=await routeAgentReview(env,"Crypto Work",reviewBrief,{fetcher});
  assert.equal(r.provider,"gemini");assert.equal(r.attempts.length,2);
- const second=await routeAgentReview(env,"Crypto Work",reviewBrief,{fetcher});
+ const again=await routeAgentReview(env,"Crypto Work",reviewBrief,{fetcher});
+ assert.equal(again.status,"advice");assert.equal(again.provider,"gemini");assert.equal(again.reused,true);assert.equal(gemini,1);
+ const changed={...reviewBrief,messages:reviewBrief.messages.map(m=>({...m,content:m.content+" "}))};
+ const second=await routeAgentReview(env,"Crypto Work",changed,{fetcher});
  assert.equal(second.provider,"gemini");assert.equal(groq,1);assert.equal(gemini,2);
  const rows=await inventory(DB);
  assert.equal(rows.find(p=>p.provider==="groq").eligible,false);

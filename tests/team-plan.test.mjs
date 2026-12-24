@@ -15,22 +15,29 @@ function database(){
  return {db,add};
 }
 const engine=(id,seen,fail)=>({id,enabled:true,zeroCostVerified:true,capabilities:["analysis"],complete:async({role,input})=>{seen.push([role,id,input]);if(fail)throw Error("Provider unavailable: 429");return role+" by "+id;}});
-test("engines answer alone, one checks them all and another combines them on a real opportunity",async()=>{
+test("the best engine plans, another checks, and each opportunity is planned once",async()=>{
  const {db,add}=database(),seen=[];
  add("small",12000,6);add("best",1800000,6);add("hidden",9000000,6,"rejected");
  const providers=["a","b","c","d"].map(id=>engine(id,seen));
  const r=await teamPlan({db,providers,slot:24});
  assert.equal(r.status,"reviewed_proposal");assert.equal(r.opportunity,"best");
- assert.deepEqual(r.trace.map(x=>x.role),["solver","solver","solver","critic","combiner"]);
- assert.ok(seen.slice(0,3).every(x=>!x[2].includes(" by ")));
- assert.match(seen[3][2],/ by a.* by b.* by c/);
- assert.match(JSON.parse(seen[4][2]).check.notes,/ by /);
- assert.notEqual(r.trace[3].provider,r.trace[4].provider);
+ assert.deepEqual(r.trace.map(x=>x.role),["solver","critic","solver","combiner"]);
+ assert.ok(!seen[2][2].includes(" by "));
+ assert.match(seen[1][2],/ by a/);assert.match(seen[3][2],/ by a.* by b/);
+ assert.match(JSON.parse(seen[3][2]).check.notes,/ by /);
  assert.equal((await teamPlan({db,providers,slot:24})).status,"duplicate_slot");
  assert.equal((await teamPlan({db,providers,slot:48})).opportunity,"small");
+ assert.equal((await teamPlan({db,providers,slot:72})).status,"no_eligible_opportunity");
  const [last,first]=await recentTeamRuns(db);
  assert.equal(last.title,"Task small");assert.match(first.draft,/final answer/);
- assert.equal(first.trace.filter(x=>x.text).length,3);
+ assert.equal(first.trace.filter(x=>x.text).length,2);
+});
+test("an opportunity nobody could plan is tried twice a day, not forever",async()=>{
+ const {db,add}=database(),seen=[],down=["a","b"].map(id=>engine(id,seen,true)),now=Date.now();
+ add("x",1,0);
+ for(const slot of [1,2])assert.equal((await teamPlan({db,providers:down,slot,now})).status,"unavailable");
+ assert.equal((await teamPlan({db,providers:down,slot:3,now})).status,"no_eligible_opportunity");
+ assert.equal((await teamPlan({db,providers:down,slot:4,now:now+90000000})).status,"unavailable");
 });
 test("a failing engine is replaced, recorded and not asked again while others work",async()=>{
  const seen=[],r=await reason("Task",[engine("bad",seen,true),engine("b",seen),engine("c",seen)]);
