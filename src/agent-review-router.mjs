@@ -23,7 +23,7 @@ export async function routeAgentReview(env,agent,brief,{fetcher=fetch,now=Date.n
     });
     try{
      const raw=await Promise.race([provider.complete({role:brief.messages[0].content,input:brief.messages[1].content,maxTokens:1500,signal,measure}),timeout]);
-     return parseReview(raw,brief);
+     return (brief.parse??parseReview)(raw,brief);
     }finally{signal.removeEventListener("abort",abort);}
    });
    attempts.push({provider:name,status:"advice",elapsedMs:Math.max(0,now()-started)});

@@ -129,6 +129,16 @@ section>.bar:first-child{margin-bottom:14px}
  .chain strong{grid-column:3;grid-row:1/3;margin:0}
 }
 
+/* Compito scelto */
+.focus{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0 12px}
+.focus button{display:block;text-align:left;border-radius:8px;padding:14px 16px;border:1px solid var(--border)}
+.focus button b{display:flex;align-items:center;gap:10px;font-size:15px;margin-bottom:4px}
+.focus button b:before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid #5473b5;flex:none}
+.focus button small{display:block;line-height:1.45}
+.focus button[aria-checked=true]{background:#14306b;border-color:var(--glow);color:#fff}
+.focus button[aria-checked=true] b:before{border:4px solid var(--glow);background:#081127}
+.focus button[aria-checked=true] small{color:#d6e0fa}
+
 /* Cosa blocca adesso */
 .blocks{display:grid}
 .block{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:4px 16px;padding:13px 8px;border-top:1px solid var(--rule);border-radius:0}
@@ -238,6 +248,7 @@ button.icon{padding:9px}
  .grid,.split,.stack{gap:12px}
  .split,.growth,.hero.now,.charts{grid-template-columns:minmax(0,1fr)}
  .hero.now{gap:18px}
+ .focus{grid-template-columns:minmax(0,1fr)}
  .grid:not(.charts){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:800px){
@@ -389,7 +400,7 @@ function blockers(){
   add('stop',haltLine(now),text,halt<2?'target':'task',halt<2?'Opportunità':'Attività')
  }
  const newest=d.recent?.[0],hours=newest?Math.floor((date(d.asOf)-date(newest.created_at))/3600000):0
- if(hours>=6)add('warn','Nessuna opportunità nuova da '+hours+' ore','Gli agenti cercano ma non registrano novità. Ultima registrata '+fmt(newest.created_at,true)+'.','target','Opportunità')
+ if(hours>=6&&d.focus?.focus!=='pools')add('warn','Nessuna opportunità nuova da '+hours+' ore','Gli agenti cercano ma non registrano novità. Ultima registrata '+fmt(newest.created_at,true)+'.','target','Opportunità')
  const failed=sum((d.internalTasks?.states||[]).filter(x=>x.status==='failed'))
  if(failed)add('warn',failed+' compiti interni falliti','Revisioni che hanno esaurito i tentativi.','task','Attività')
  if(!sum(d.proof))add(halt===6?'stop':'wait','Nessun incasso provato',sum(d.payments)?sum(d.payments)+' pagamenti registrati senza prova completa.':'Arriva solo dopo i passi precedenti della catena.','wallet','Contabilità')
@@ -602,6 +613,48 @@ function workMemoryPanel(){
  const rows=memory.states||[],labels={checking:'In verifica',no_match:'Nessuna corrispondenza',error:'Errore temporaneo',prepared:'Bozza preparata',submission_attempted:'Invio tentato'};
  return panel('Memoria dei micro-lavori',table('Esito|Casi|Tentativi|Da riprovare',rows.map(x=>[E(labels[x.status]||x.status),E(x.count),E(x.attempts),E(x.due)]),'Nessun tentativo ancora registrato')+'<p class="space">Una bozza o un invio tentato non sono un incasso. I casi nuovi hanno precedenza sui tentativi già esaminati.</p>');
 }
+// Il compito vale per tutti i cinque agenti dal ciclo successivo. Non autorizza spese, invii o collegamenti di wallet.
+const focuses=[
+ ['pools','Pool crypto gratuite','Solo pagine che danno crypto gratis chiedendo soltanto un indirizzo pubblico.'],
+ ['paid_work','Lavori pagati','Incarichi e premi pubblicati, con compenso indicato.'],
+ ['all','Tutti i compiti','Ogni agente torna al proprio settore di ricerca.']]
+let choosing=''
+function focusPanel(){
+ const f=d.focus,now=focuses.find(x=>x[0]===f?.focus)
+ if(!now)return panel('Compito degli agenti',empty('Scelta del compito non disponibile'))
+ const working=names.filter(n=>d.runs.find(r=>r.agent===n)?.s?.focus===now[0]).length
+ return panel('Compito degli agenti','<p>Scegli su cosa lavorano tutti gli agenti. Puoi cambiare quando vuoi.</p><div class="focus" role="radiogroup" aria-label="Compito degli agenti">'+
+ focuses.map(([k,name,text])=>'<button role="radio" data-focus="'+k+'" aria-checked="'+(k===now[0])+'"'+(choosing?' disabled':'')+'><b>'+name+'</b><small>'+(choosing===k?'Salvataggio in corso…':text)+'</small></button>').join('')+'</div>'+
+ '<small>'+(f.updatedAt?'Scelto il '+fmt(f.updatedAt,true)+'. ':'')+(working<5?'Passaggio in corso: '+working+' agenti su 5 hanno già lavorato a questo compito.':'Tutti e 5 gli agenti lavorano a questo compito.')+'</small>'+
+ (now[0]==='pools'?poolCounts():''),now[0]==='pools'?link('target','Pool trovate'):'')
+}
+const poolNames={candidate:'Chiedono solo l’indirizzo',needs_human:'Serve una tua azione',rejected:'Scartate',unverified:'Da ricontrollare',new:'Da controllare'}
+const poolReasons={address_only_stated:'Chiede solo un indirizzo',amount_not_stated:'Importo non dichiarato',testnet:'Token di prova, senza valore',wallet_access:'Chiede di collegare il wallet o firmare',requires_spending:'Chiede un deposito o un acquisto',gambling:'Gioco d’azzardo',miner_required:'Richiede hardware di mining',gas_only:'Solo per pagare commissioni di rete',closed:'Chiusa o senza fondi',account_required:'Richiede un account',human_check:'Ha un controllo “non sono un robot”',social_task:'Chiede attività sui social o video',agent_registration:'Richiede di registrare un agente',funding_not_confirmed:'Premio non ancora versato',source_gone:'Pagina rimossa',page_unreadable:'Pagina illeggibile senza browser',page_unavailable:'Pagina non raggiungibile',access_refused:'Il sito rifiuta la lettura',address_not_mentioned:'Non parla di un indirizzo'}
+const poolSum=k=>sum((d.pools?.counts||[]).filter(x=>x.verdict===k))
+const poolCounts=()=>d.pools?.available?'<div class="usage">'+Object.entries(poolNames).map(([k,label])=>'<div><small>'+label+'</small><b>'+poolSum(k)+'</b></div>').join('')+'</div>':'<p class="space">In attesa del primo controllo.</p>'
+function poolPanel(){
+ if(!d.pools?.available)return d.focus?.focus==='pools'?panel('Pool gratuite con solo indirizzo','<p>In attesa del primo controllo.</p>'):''
+ const why=r=>r.map(x=>E(poolReasons[x]||x)).join('<br>'),of=k=>d.pools.counts.filter(x=>x.verdict===k)
+ return panel('Pool gratuite con solo indirizzo',poolCounts()+'<p>L’esito riporta ciò che la pagina dichiara, non un incasso. Nessun indirizzo viene inviato e nessun premio viene richiesto.</p>'+
+ table('Pool|Esito|Motivo|Importo nella pagina|Controllata da|Controllata',d.pools.rows.map(x=>[external(x.url,x.title),E(poolNames[x.verdict]),why(x.reasons)+(x.ai_note?'<br><small>'+E(x.ai_provider)+' · '+E(x.ai_note)+'</small>':''),E(x.amount||'—'),E(x.checked_by),fmt(x.checked_at,true)]),'Nessuna pool ha superato i controlli finora')+
+ '<details data-key="pool-rejected"><summary>Perché le altre non vanno bene</summary>'+table('Motivo|Pool',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuna')+'</details>')
+}
+async function chooseFocus(next){
+ if(choosing||!d||next===d.focus?.focus)return
+ const id=epoch;choosing=next;render()
+ try{
+  const r=await fetch('/api/focus',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({focus:next}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
+  if(!r.ok)throw Error(String(r.status))
+  const saved=await r.json()
+  if(epoch!==id)return
+  d.focus=saved;notice('')
+ }catch(e){
+  if(epoch!==id)return
+  if(e.message==='401'){choosing='';logout();notice('Accesso scaduto. Riconnettiti.');return}
+  notice('Compito non salvato. Resta attivo quello di prima, riprova tra poco.')
+ }finally{if(epoch===id)choosing=''}
+ render();document.querySelector('[data-focus][aria-checked=true]')?.focus({preventScroll:true})
+}
 const reviewReasons={all_checks_passed:'Tutti i controlli superati',closed:'Chiusa alla fonte',expired:'Scaduta',assigned:'Già assegnata ad altri',mirror:'Copia di un altro annuncio',digest:'Elenco automatico, non un incarico',proposal:'Richiesta di compenso, non un’offerta',invalid:'Annuncio non valido',no_reward:'Nessun compenso in valuta reale',no_reward_left:'Fondi esauriti',requires_spending:'Chiede una spesa o un deposito',source_gone:'Annuncio rimosso',payer_not_confirmed:'Chi paga non è confermato',reward_not_fixed:'Compenso non fisso',requires_person:'Richiede una persona reale',agents_not_authorized:'Non dice se accetta agenti IA',outside_agent_skills:'Fuori dalle capacità degli agenti',platform_not_reviewed:'Regole della piattaforma da leggere',source_unreadable:'Fonte non leggibile, si riprova',rate_limited:'Limite di richieste, si riprova',terms_incomplete:'Dati incompleti, si riprova'}
 function reviewPanel(){
  const v=d.reviews,names={eligible:'Idonee per gli agenti',needs_human:'Serve una persona',rejected:'Scartate',unverified:'Da ricontrollare'}
@@ -702,12 +755,12 @@ function home(){
  let heading=stalled()?'Verifica pianificazione':r.status==='running'?r.agent+' in esecuzione':r.status==='failed'?'Ultima ricerca fallita':r.status==='paused'?'Ciclo in pausa':'Ricerche in rotazione'
  let hero='<section class="hero now">'+wave()+'<div><h2>'+E(heading)+'</h2><p>'+(r?'Ultimo avvio alle '+fmt(r.started_at)+' · '+E(r.agent)+'<br>':'')+'Un agente ogni 5 minuti · Giro completo in 25 minuti</p><div class="row">'+link('agents','Esplora agenti')+'<button data-do="speak">'+icon('voice')+'Ascolta report</button></div></div>'+assistant()+'</section>'
  const inv=d.infrastructure,verified=sum((d.internalTasks?.states||[]).filter(x=>x.status==='verified'))
- return hero+chainPanel(link('chain','Dettaglio'))+blockersPanel()+grid(metric('log','Ricerche · 24 h',ok,errors+' errori · '+d.history.length+' avvii',0)+metric('pulse','Motori IA pronti',inv?inv.ready+' / '+inv.providers.length:'—',inv?(inv.successfulToday??0)+' con risposte oggi':'Registro non disponibile',4)+metric('task','Compiti interni verificati',d.internalTasks?.available?verified:'—','Revisioni, non lavori pagati',2)+metric('wallet','Pagamenti verificati',sum(d.proof),'Apri il riepilogo incassi',3))+'<div class="grid two charts">'+cycleClock()+engineComb()+discoveryChart()+graph()+'</div>'+agentTable()+activity()
+ return hero+focusPanel()+chainPanel(link('chain','Dettaglio'))+blockersPanel()+grid(metric('log','Ricerche · 24 h',ok,errors+' errori · '+d.history.length+' avvii',0)+metric('pulse','Motori IA pronti',inv?inv.ready+' / '+inv.providers.length:'—',inv?(inv.successfulToday??0)+' con risposte oggi':'Registro non disponibile',4)+metric('task','Compiti interni verificati',d.internalTasks?.available?verified:'—','Revisioni, non lavori pagati',2)+metric('wallet','Pagamenti verificati',sum(d.proof),'Apri il riepilogo incassi',3))+'<div class="grid two charts">'+cycleClock()+engineComb()+discoveryChart()+graph()+'</div>'+agentTable()+activity()
 }
 
 function detail(r){
  const s=r.s,o=s.optional||{},f=s.sources||[],si=o.silicon
- return '<p>'+fmt(r.started_at,true)+' · '+duration(r)+' · '+E(title(r.status))+'</p><p><b>Ricerca</b> · '+E(s.targetedQuery||o.learning?.query)+'</p><p>Nuove opportunità '+E(s.revenue?.inserted)+' · Idonee '+E(s.revenue?.eligible)+' · Consegnate '+E(s.revenue?.submitted)+'</p>'+
+ return '<p>'+fmt(r.started_at,true)+' · '+duration(r)+' · '+E(title(r.status))+'</p><p><b>Ricerca</b> · '+E(s.targetedQuery||o.learning?.query)+'</p>'+(s.pools?'<p>Pool elencate '+E(s.pools.listed)+' · Nuove '+E(s.pools.inserted)+' · Pagine controllate '+E(s.pools.checked)+' · Solo indirizzo '+E(s.pools.candidates)+' · Scartate '+E(s.pools.rejected)+'</p>':'')+'<p>Nuove opportunità '+E(s.revenue?.inserted)+' · Idonee '+E(s.revenue?.eligible)+' · Consegnate '+E(s.revenue?.submitted)+'</p>'+
  (s.next?.action?'<p>Prossima azione · '+E(s.next.action)+'</p>':'')+(o.learning?'<p>Strategia · '+E(o.learning.reason)+' · Osservazioni '+E(o.learning.observations)+'</p>':'')+
  (o.learning?.sourcePolicy?'<h3 class="space">Apprendimento continuo</h3><p>Memoria condivisa · '+E(o.learning.sourcePolicy.sharedObservations)+' cicli degli altri agenti. Segnalazioni nuove nell’ultimo ciclo · '+E(o.learning.feedback?.newLeads)+' · Ricevute verificate dell’agente · '+E(o.learning.feedback?.verifiedReceipts)+'</p>'+table('Fonte|Osservazioni|Condivise|Affidabilità stimata|Qualità evidenza',o.learning.sourcePolicy.ranking.map(x=>[E(x.source),E(x.attempts),E(x.sharedAttempts),Math.round(100*x.reliability)+'%',Math.round(100*x.quality)+'%']))+'<p class="space">Punteggi adattivi per scegliere le prossime fonti. La qualità stimata non misura probabilità di pagamento.</p>':'')+
  (o.learning?.sourcePolicy?.blockedSources?.length?'<p>Fonti in attesa per limite API · '+o.learning.sourcePolicy.blockedSources.map(x=>E(x.source)+' fino alle '+fmt(x.retryAt,true)).join(' · ')+'</p>':'')+
@@ -741,7 +794,7 @@ function list(){
  const arr=items(),states=[...new Set(arr.map(x=>x.status||x.stage))]
  if(!states.includes(filter))filter=''
  const stats=page==='log'?'':panel('Distribuzione per stato',(page==='target'?d.opportunities:d.totals).map(x=>'<div class="line">'+badge(x.status||x.stage)+'<div>'+E(x.currency||'')+'</div><b>'+E(x.count)+'</b></div>').join('')||empty('Nessun dato ancora'))
- return (page==='task'?internalWorkPanel():page==='target'?reviewPanel():'')+stats+panel(({log:'Ultime 25 esecuzioni',target:'Ultime 200 opportunità',task:'Ultime 50 attività'})[page],'<div class="row"><input id="q" placeholder="Cerca per agente o testo" aria-label="Cerca" value="'+E(q)+'"><select id="filter" aria-label="Stato"><option value="">Tutti gli stati</option>'+states.map(k=>'<option value="'+E(k)+'" '+(filter===k?'selected':'')+'>'+E(title(k))+'</option>').join('')+'</select></div><div class="space" id="results">'+results()+'</div>','<button data-do="csv">'+icon('down')+'CSV</button>')
+ return (page==='task'?internalWorkPanel():page==='target'?poolPanel()+reviewPanel():'')+stats+panel(({log:'Ultime 25 esecuzioni',target:'Ultime 200 opportunità',task:'Ultime 50 attività'})[page],'<div class="row"><input id="q" placeholder="Cerca per agente o testo" aria-label="Cerca" value="'+E(q)+'"><select id="filter" aria-label="Stato"><option value="">Tutti gli stati</option>'+states.map(k=>'<option value="'+E(k)+'" '+(filter===k?'selected':'')+'>'+E(title(k))+'</option>').join('')+'</select></div><div class="space" id="results">'+results()+'</div>','<button data-do="csv">'+icon('down')+'CSV</button>')
 }
 function wallet(){
  let balances=w?.balances?.filter(x=>x.unit!=='AIONC'&&x.network!=='Base Sepolia')
@@ -826,7 +879,7 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){engineFilter="all";epoch++;token='';d=w=c=g=undefined;growthAt=0;live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){engineFilter="all";epoch++;choosing='';token='';d=w=c=g=undefined;growthAt=0;live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||page!=='growth'||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
@@ -879,6 +932,8 @@ document.addEventListener('click',e=>{
  if(!d)return
  const engine=e.target.closest('[data-engine]')
  if(engine){engineFilter=engine.dataset.engine;render();document.querySelector('[data-engine][aria-pressed=true]')?.focus({preventScroll:true});return}
+ const task=e.target.closest('[data-focus]')
+ if(task){chooseFocus(task.dataset.focus);return}
  if(op==='logout')logout()
  if(op==='reload')refresh(true)
  if(op==='speak')speak(summary())

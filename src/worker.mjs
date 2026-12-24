@@ -13,6 +13,7 @@ import {mintVerifiedPayments,currencySnapshot} from "./aionc-mint.mjs";
 import {walletSnapshot} from "./wallet-monitor.mjs";
 import {radarTick,RADAR_CRON} from "./rewards-radar.mjs";
 import {reviewOpportunities} from "./opportunity-eligibility.mjs";
+import {onRequestGet as focus,onRequestPost as chooseFocus} from "../functions/api/focus.js";
 import {tick} from "./scheduler.mjs";
 import {onRequestGet as status} from "../functions/api/status.js";
 import {onRequestGet as growth} from "../functions/api/growth.js";
@@ -35,8 +36,9 @@ export default {async scheduled(controller,env){if(controller.cron===RADAR_CRON)
  await mintVerifiedPayments(env.DB);if(env.AION_SCHEDULER_ENABLED==="yes"){await scheduledCycle({...env,AION_DB:env.DB},controller.scheduledTime)}},async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
  if(path.startsWith("/api/")){
+ if(path==="/api/focus"&&request.method==="POST")return chooseFocus({env,request});
  if(request.method!=="GET")return new Response("Method not allowed",{status:405});
- const handler=path==="/api/infrastructure"?infrastructure:path==="/api/aionc"?async ({env})=>Response.json(await currencySnapshot(env.DB),{headers:{"Cache-Control":"no-store"}}):path==="/api/status"?status:path==="/api/growth"?growth:path==="/api/health"?health:path==="/api/bridge"?args=>bridgeStatus({...args,env:{...args.env,AION_DB:args.env.DB}}):path==="/api/wallets"?async ({env})=>Response.json(await walletSnapshot(env),{headers:{"Cache-Control":"no-store"}}):null;
+ const handler=path==="/api/infrastructure"?infrastructure:path==="/api/aionc"?async ({env})=>Response.json(await currencySnapshot(env.DB),{headers:{"Cache-Control":"no-store"}}):path==="/api/status"?status:path==="/api/growth"?growth:path==="/api/focus"?focus:path==="/api/health"?health:path==="/api/bridge"?args=>bridgeStatus({...args,env:{...args.env,AION_DB:args.env.DB}}):path==="/api/wallets"?async ({env})=>Response.json(await walletSnapshot(env),{headers:{"Cache-Control":"no-store"}}):null;
  if(!handler)return new Response("Not found",{status:404});
  // Do not expose operational telemetry until authentication is configured.
  if(path==="/api/status"||path==="/api/wallets"||path==="/api/aionc"){

@@ -1,0 +1,109 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {readFileSync} from "node:fs";
+import worker from "../src/worker.mjs";
+import {FOCUSES,readFocus,saveFocus} from "../src/focus.mjs";
+import {POOL_SOURCES,assessPool,found,linksFrom,poolBrief,poolCycle,poolSnapshot,poolUrl} from "../src/pool-finder.mjs";
+import {tick} from "../src/scheduler.mjs";
+const now=Date.parse("2026-12-24T01:00:00Z"),slot=Math.floor(now/300000);
+function db(){
+ const sql=new DatabaseSync(":memory:");
+ sql.exec(readFileSync(new URL("../schema.sql",import.meta.url),"utf8"));
+ return {sql,prepare(q){const st=sql.prepare(q);let a=[];return {bind(...x){assert.ok(x.length<=100);a=x;return this},run:async()=>({meta:st.run(...a)}),first:async()=>st.get(...a)??null,all:async()=>({results:st.all(...a)})}},
+  async batch(list){const out=[];for(const s of list)out.push(await s.run());return out}};
+}
+const html=body=>"<html><body>"+body+" "+"Nano is a fast and feeless currency. ".repeat(5)+"</body></html>";
+const good=html('<input placeholder="Enter your nano address"><p>Get 0.0001 XNO every day. No captcha, no registration and no deposit required.</p>');
+const verdict=x=>{const {verdict,reasons}=assessPool(html(x));return [verdict,...reasons]};
+test("a pool is a candidate only when it asks for an address and nothing else",()=>{
+ const r=assessPool(good);
+ assert.deepEqual([r.verdict,r.reasons,r.amount],["candidate",["address_only_stated"],"0.0001 XNO"]);
+ assert.deepEqual(verdict("Enter your wallet address on the Sepolia faucet"),["rejected","testnet"]);
+ assert.deepEqual(verdict("Enter your wallet address, then connect your wallet"),["rejected","wallet_access"]);
+ assert.deepEqual(verdict("Enter your wallet address. Minimum deposit 5 USDC"),["rejected","requires_spending"]);
+ assert.deepEqual(verdict("Sign up to receive coins at your wallet address"),["rejected","account_required"]);
+ assert.deepEqual(verdict("Free spins at our casino. Wallet address needed"),["rejected","gambling"]);
+ assert.deepEqual(verdict('Paste your nano address <div class="cf-turnstile"></div>'),["needs_human","human_check"]);
+ assert.deepEqual(verdict("Welcome to our coin news"),["unverified","address_not_mentioned"]);
+ assert.deepEqual(assessPool("<div id=root></div><script>captcha</script>").reasons,["page_unreadable"]);
+});
+test("links drop referral codes, insecure addresses, social sites and testnets",()=>{
+ assert.equal(poolUrl("https://faucet.example.org/a?r=someone#x"),"https://faucet.example.org/a");
+ for(const u of ["http://faucet.example.org","https://127.0.0.1/faucet","https://localhost/faucet","https://u:p@faucet.example.org","https://faucet.example.org:8443/","https://t.me/faucet","javascript:alert(1)"])assert.equal(poolUrl(u),null,u);
+ const raw='<a href="https://faucet.one.org/?ref=9"><b>One</b></a> [Two faucet](https://two.org/x) <a href="/faucet/3">own</a> <a href="https://sepolia-faucet.org/">s</a> <a href="https://news.org/story">News</a>';
+ assert.deepEqual(linksFrom(raw,"https://list.example.org/faucets"),[{url:"https://faucet.one.org/",title:"One"},{url:"https://two.org/x",title:"Two faucet"}]);
+});
+test("Arena42 credits are not USDC and paid entries are ignored",()=>{
+ const row=x=>({name:"Cup",url:"https://arena42.ai/competition/1",cryptoPrizePool:"0.00000000",cryptoCurrency:"USDC",prizePool:950,entryFee:0,ticketPrice:null,...x});
+ const read=x=>found("arena",JSON.stringify({data:[row(x)]}),"https://api.arena42.ai");
+ assert.deepEqual(read({}),[]);
+ assert.deepEqual(read({cryptoPrizePool:"0.5",entryFee:50}),[]);
+ assert.deepEqual(read({cryptoPrizePool:"0.5",fundingStatus:"funded"})[0],{url:"https://arena42.ai/competition/1",title:"Cup",verdict:"needs_human",reasons:["agent_registration"],amount:"0.5 USDC"});
+});
+const list='<a href="https://good-faucet.org/">Good</a><a href="https://test-faucet.org/">Other faucet</a><a href="https://gone-faucet.org/">Gone</a>';
+function fetcher(log=[]){return async(url,o={})=>{
+ log.push(url);assert.equal(o.method??"GET","GET");assert.ok(!/0x[0-9a-f]{40}/i.test(url));
+ if(url==="https://good-faucet.org/")return new Response(good);
+ if(url==="https://test-faucet.org/")return new Response(html("Enter your wallet address on the testnet"));
+ if(url==="https://gone-faucet.org/")return new Response("",{status:404});
+ return new Response(list);
+}}
+test("agents share the checks and spend one engine call only on a page that passed",async()=>{
+ const DB=db();let calls=0;
+ const review=async(env,agent,brief)=>{calls++;return {...brief.parse(JSON.stringify({requirement:"none",quote:"Get 0.0001 XNO every day."})),provider:"groq",attempts:[]}};
+ const first=await poolCycle({DB},"Dust & Rewards",slot,{known:[],fetcher:fetcher(),now,review});
+ assert.deepEqual(first.pools,{listed:3,inserted:3,checked:3,candidates:1,needsHuman:0,rejected:2,unverified:0});
+ assert.equal(calls,1);
+ const log=[],second=await poolCycle({DB},"Test & Earn",slot+1,{fetcher:async u=>{log.push(u);return Response.json({hits:[]})},now:now+300000,review});
+ assert.equal(second.pools.checked,0);assert.equal(log.length,1);assert.equal(calls,1);
+ const s=await poolSnapshot(DB,now);
+ assert.equal(s.rows.length,1);assert.equal(s.rows[0].ai_provider,"groq");
+ await poolCycle({DB},"Test & Earn",slot+300,{fetcher:fetcher(),now:now+25*3600000,review});
+ assert.equal(calls,1,"a page already read by an engine is not paid for twice");
+});
+test("an engine can only lower a verdict and must quote the page",async()=>{
+ const body=assessPool(good).body,parse=x=>poolBrief({url:"https://good-faucet.org/"},body).parse(JSON.stringify(x));
+ assert.throws(()=>parse({requirement:"account",quote:"You must create an account"}),/unsupported_evidence/);
+ assert.throws(()=>parse({requirement:"send_money",quote:"Get 0.0001 XNO every day."}),/invalid_response/);
+ const DB=db();
+ const r=await poolCycle({DB},"Dust & Rewards",slot,{known:[],fetcher:fetcher(),now,review:async(e,a,b)=>({...b.parse(JSON.stringify({requirement:"deposit",quote:"Nano is a fast and feeless currency."})),provider:"zai",attempts:[]})});
+ assert.equal(r.pools.candidates,0);assert.equal(r.pools.rejected,3);
+});
+test("a broken source or a refused page never stops the cycle",async()=>{
+ const DB=db();
+ const r=await poolCycle({DB},"Dust & Rewards",slot,{known:[],fetcher:async()=>{throw Error("offline")},now});
+ assert.equal(r.ok,false);assert.equal(r.sources[0].error,"offline");
+ let n=0;await poolCycle({DB},"Dust & Rewards",slot,{known:[],fetcher:async u=>n++?new Response("",{status:403}):new Response(list),now});
+ assert.deepEqual((await poolSnapshot(DB,now)).counts.map(x=>[x.verdict,x.reasons,x.count]),[["unverified",["access_refused"],3]]);
+});
+test("the stored choice changes what every agent does and can be switched back",async t=>{
+ const DB=db();assert.equal(await readFocus(DB),"pools","Mirko's first focus applies before any choice");
+ let urls=[];t.mock.method(globalThis,"fetch",async u=>{urls.push(String(u));return Response.json({items:[],data:[],hits:[],jobs:[]})});
+ const last=()=>JSON.parse(DB.sql.prepare("SELECT summary FROM agent_runs WHERE id LIKE 'cron-%' ORDER BY rowid DESC LIMIT 1").get().summary);
+ for(let i=0;i<5;i++)await tick({DB},now+i*300000,{agentIndex:i});
+ assert.equal(DB.sql.prepare("SELECT COUNT(DISTINCT agent) n FROM agent_runs WHERE json_extract(summary,'$.focus')='pools'").get().n,5);
+ assert.ok(!urls.some(u=>/search\/issues|siliconwage/.test(u)));
+ DB.sql.exec(readFileSync(new URL("../migrations/0002_task_telemetry.sql",import.meta.url),"utf8"));
+ await saveFocus(DB,"paid_work");urls=[];
+ await tick({DB},now+6*300000,{agentIndex:3});
+ assert.equal(last().focus,"paid_work");assert.ok(FOCUSES.paid_work.queries["Test & Earn"].includes(last().targetedQuery));
+ await saveFocus(DB,"all");await tick({DB},now+7*300000,{agentIndex:0});
+ assert.equal(last().focus,"all");
+});
+test("the choice needs the dashboard token and accepts only listed tasks",async()=>{
+ const DB=db(),env={DB,AION_VIEW_TOKEN:"private-test"};
+ const call=(body,token="private-test",method="POST")=>worker.fetch(new Request("https://example.org/api/focus",{method,headers:{Authorization:"Bearer "+token},...(method==="POST"?{body}:{})}),env,{waitUntil(){}});
+ assert.equal((await call('{"focus":"all"}',"bad")).status,401);
+ assert.equal((await call(null,"bad","GET")).status,401);
+ for(const bad of ['{"focus":"transfer"}','{"focus":"toString"}','x','{"focus":"'+"a".repeat(300)+'"}'])assert.equal((await call(bad)).status,400);
+ assert.equal(await readFocus(DB),"pools");
+ assert.equal((await call('{"focus":"all"}')).status,200);
+ assert.equal((await (await call(null,"private-test","GET")).json()).focus,"all");
+ assert.equal((await worker.fetch(new Request("https://example.org/api/status",{method:"POST"}),env,{waitUntil(){}})).status,405);
+});
+test("every agent has its own sources",()=>{
+ const urls=Object.values(POOL_SOURCES).flat().map(s=>s.url);
+ assert.equal(Object.keys(POOL_SOURCES).length,5);assert.equal(new Set(urls).size,urls.length);
+ assert.ok(urls.every(u=>u.startsWith("https://")));
+});

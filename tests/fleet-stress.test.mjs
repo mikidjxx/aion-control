@@ -1,3 +1,4 @@
+import {saveFocus} from "../src/focus.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {DatabaseSync} from "node:sqlite";
@@ -24,6 +25,7 @@ test("5000 invocations, shared SQLite, fifty competing deliveries per slot",asyn
  const sql=new DatabaseSync(":memory:");t.after(()=>sql.close());
  sql.exec(readFileSync(new URL("../schema.sql",import.meta.url),"utf8"));
  const DB={prepare(q){const stmt=sql.prepare(q);let args=[];return {bind(...params){args=params;return this},async first(){return stmt.get(...args)??null},async all(){return {results:stmt.all(...args)}},async run(){return {meta:stmt.run(...args)}}}}};
+ await saveFocus(DB,"all");
  const start=Date.UTC(2026,11,23,0,0);
  t.mock.timers.enable({apis:["Date"],now:start});
  const sleep=globalThis.setTimeout;
