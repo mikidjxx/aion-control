@@ -1,0 +1,47 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>AION Control · ETH di prova per il test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#184642,transparent 58%),#08141d;color:#eef8fc;font:16px/1.55 system-ui;min-height:100vh}main{max-width:660px;margin:auto;padding:7vh 20px}header{display:flex;justify-content:space-between;align-items:center;letter-spacing:2px;font-weight:700}small,a{color:#71ecd4}section{margin:28px 0;padding:clamp(16px,5vw,36px);background:#10222fee;border:1px solid #33505b;border-radius:26px}h1{font-size:clamp(32px,8vw,52px);margin:0}p,footer{color:#bed1dc}output{display:block;color:#9cf4de;overflow-wrap:anywhere;margin:20px 0}button{width:100%;padding:15px;border:none;border-radius:14px;background:#73ecd1;font:bold 16px system-ui;cursor:pointer}button:disabled{opacity:.55}footer{font-size:14px}a{overflow-wrap:anywhere}
+h1{font-size:clamp(28px,7vw,44px)}h2{margin:6px 0;font-size:22px}section{margin:18px 0}section.off{opacity:.5}input{width:100%;padding:14px;margin:6px 0 14px;border-radius:12px;border:1px solid #33505b;background:#08141d;color:#eef8fc;font:15px ui-monospace,monospace}output{margin:14px 0 0}button.alt{background:#d6e7ff;margin-top:12px}[hidden]{display:none!important}
+</style>
+<main><header>AION CONTROL <small>BASE SEPOLIA</small></header>
+<h1 style="margin-top:28px">Fai partire la prova di AIONC</h1>
+<p>Un solo invio, con una conferma in MetaMask. Al resto pensa AION: pubblicare, minare e trasferire.</p>
+<section><small>UN SOLO PASSO</small><h2>Invia 0,0002 ETH di prova</h2>
+<p>Vanno dal tuo conto …5103 al portafoglio di prova. Non hanno valore reale e servono per le commissioni della rete di prova.</p>
+<button id="go">Invia 0,0002 ETH di prova</button><output id="out" aria-live="polite">Apri questa pagina nel browser dove usi MetaMask.</output></section>
+<footer>Portafoglio di prova 0x98E7683a4d99712696c7e4890080252A414E16f5. Non inserire mai chiavi private o frasi di recupero.</footer></main>
+<script>
+const TO="0x98E7683a4d99712696c7e4890080252A414E16f5",VALUE='0xb5e620f48000',CHAIN='0x14a34',expected="4effdded7ba7e9fc26efb41408e84168e3ba8728c4029173bf3a8a83733b4014";
+const out=document.getElementById('out'),go=document.getElementById('go');
+let announced;
+addEventListener('eip6963:announceProvider',({detail})=>{if(detail?.info?.rdns==='io.metamask')announced=detail.provider});
+dispatchEvent(new Event('eip6963:requestProvider'));
+const wallet=()=>announced||window.ethereum?.providers?.find(p=>p.isMetaMask)||window.ethereum;
+const rpc=(method,...params)=>wallet().request({method,params});
+async function guard(){
+ const [from]=await rpc('eth_accounts');
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode((from||'').toLowerCase()));
+ if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!==expected)throw Error('Seleziona in MetaMask il conto AION che termina in 5103.');
+ if(BigInt(await rpc('eth_chainId'))!==84532n)throw Error('Seleziona Base Sepolia in MetaMask. Su altre reti non viene inviato nulla.');
+ return from;
+}
+go.onclick=async()=>{
+ go.disabled=true;
+ try{
+  if(!wallet()?.isMetaMask)throw Error('MetaMask non trovato. Apri la pagina nel browser dove lo usi.');
+  await rpc('eth_requestAccounts');
+  if(BigInt(await rpc('eth_chainId'))!==84532n){
+   try{await rpc('wallet_switchEthereumChain',{chainId:CHAIN})}
+   catch(e){if(e.code===4001)throw e;await rpc('wallet_addEthereumChain',{chainId:CHAIN,chainName:'Base Sepolia',nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:['https://sepolia.base.org'],blockExplorerUrls:['https://sepolia.basescan.org']})}
+  }
+  await guard();
+  if(BigInt(await rpc('eth_getBalance',TO,'latest'))>=BigInt(VALUE)){out.textContent='Il portafoglio di prova ha già gli ETH. Non serve altro.';return}
+  const from=await guard();
+  // The explicit chain makes MetaMask refuse the request on any other network.
+  const hash=await rpc('eth_sendTransaction',{from,to:TO,value:VALUE,chainId:CHAIN});
+  out.textContent='Inviati. Ora la prova può partire e non devi fare altro.';
+  const a=document.createElement('a');a.href='https://base-sepolia.blockscout.com/tx/'+hash;a.target='_blank';a.rel='noopener';a.textContent=' Vedi transazione';out.append(a);
+ }catch(e){out.textContent=e.code===4001?'Richiesta annullata. Nulla è stato inviato.':e.message||'MetaMask non ha completato la richiesta.';go.disabled=false}
+};
+</script></html>
