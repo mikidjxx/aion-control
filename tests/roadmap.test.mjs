@@ -50,6 +50,12 @@ test("the pause stops every clock, and a new choice starts them again",async t=>
  await worker.scheduled({cron:"* * * * *",scheduledTime:now+2*min},{DB});
  assert.ok(calls>0);
 });
+test("load is proven only by a whole day within the limit",()=>{
+ const base={day:"2026-12-26",skills:[],plan:{today:[]}},state=(yesterday,todayMax=40)=>roadmap({...base,usage:{today:{rows_read:1,rows_written:1,max_queries:todayMax},days:yesterday?[{day:"2026-12-25",rows_read:2500000,rows_written:60000,...yesterday}]:[]}})[15].state;
+ assert.equal(state(null),"partial");assert.equal(state({runs:900,max_queries:40}),"partial");
+ assert.equal(state({runs:2900,max_queries:54}),"partial");assert.equal(state({runs:2900,max_queries:48},52),"partial");
+ assert.equal(state({runs:2900,max_queries:48}),"on");
+});
 test("engine speed counts answers, typical time and the most frequent failure",async()=>{
  const DB=database(),attempt=(provider,status,elapsedMs,error)=>({provider,status,elapsedMs,error});
  const add=(id,at,attempts)=>DB.sql.prepare("INSERT INTO agent_runs VALUES(?,'Crypto Work',?,?,'research_complete',?)").run(id,iso(at),iso(at),JSON.stringify({optional:{freeReason:{attempts}}}));

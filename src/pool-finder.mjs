@@ -234,8 +234,11 @@ async function poolSchema(db){
 export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),review=routeAgentReview,checks=3,enough=15,reads=2,ideas=2,readings=2,propose=proposeSearches,known=KNOWN_PAGES,sources=POOL_SOURCES[agent]}={}){
  const db=env.DB;
  await poolSchema(db);await db.prepare(SOURCE_SCHEMA).run();await ideasSchema(db);
- // The register has room for 2,000 pages: once an hour, rejected ones leave after three days.
- if(Math.floor(now/60000)%60===0)await db.prepare("DELETE FROM pool_candidates WHERE verdict='rejected' AND checked_at<?").bind(now-3*day).run();
+ // The register has room for about 2,000 pages. Once an hour rejected ones leave after three days, or sooner when there are
+ // more than that. Counting them at every insert read the whole table every minute. Mirko's choices always stay.
+ if(Math.floor(now/60000)%60===0)await db.batch([
+  db.prepare("DELETE FROM pool_candidates WHERE verdict='rejected' AND checked_at<?").bind(now-3*day),
+  db.prepare("DELETE FROM pool_candidates WHERE url IN (SELECT url FROM pool_candidates WHERE verdict='rejected' AND choice IS NULL ORDER BY checked_at DESC LIMIT -1 OFFSET 2000)")]);
  // Mirko's choices guide every cycle.
  const lessons=lessonsFrom(await chosen(db)),canReceive=network=>RECEIVABLE.includes(network)&&!lessons.networks.includes(network);
  // So do the results of the checks: what brought usable pools and what never did.
@@ -275,7 +278,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
    SELECT json_extract(value,'$.url'),json_extract(value,'$.title'),json_extract(value,'$.source'),?,?,COALESCE(json_extract(value,'$.verdict'),'new'),COALESCE(json_extract(value,'$.reasons'),'[]'),json_extract(value,'$.amount'),
    CASE WHEN json_extract(value,'$.verdict') IS NULL THEN NULL ELSE ? END,CASE WHEN json_extract(value,'$.verdict') IS NULL THEN NULL ELSE ? END,
    CASE WHEN json_extract(value,'$.verdict') IS NULL THEN 0 ELSE ? END,?,json_extract(value,'$.network'),json_extract(value,'$.origin')
-   FROM json_each(?) WHERE (SELECT COUNT(*) FROM pool_candidates)<2000
+   FROM json_each(?) WHERE 1
    ON CONFLICT(url) DO UPDATE SET amount=excluded.amount,reasons=excluded.reasons,checked_at=excluded.checked_at WHERE excluded.checked_at IS NOT NULL RETURNING found_at`)
    .bind(agent,now,agent,now,now+365*day,POOL_RULES,JSON.stringify(list)).all();
   inserted=(r.results??[]).filter(x=>x.found_at===now).length;
