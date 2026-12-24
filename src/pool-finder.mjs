@@ -115,7 +115,7 @@ const blockers=[
  ["miner_required",/\b(?:stratum|hashrate|asic|mining pool)\b/i],
  ["gas_only",/\b(?:only for gas|gas fees only|need gas (?:to operate|for)|not free money)\b/i],
  ["closed",/\b(?:faucet (?:is |has been )?(?:closed|disabled|offline|empty|discontinued|shut ?down)|no longer (?:available|active)|domain (?:is )?for sale|out of funds)\b/i],
- ["account_required",/\b(?:sign[- ]?up|register(?: now| here)?|create (?:an? |your )?(?:free )?account|log[- ]?in|sign in|forgot (?:your )?password|email address|verified email|faucetpay account)\b/i]
+ ["account_required",/\b(?:sign[- ]?up|register(?: now| here)?|create (?:an? |your )?(?:free )?account|log[- ]?in|sign in|forgot (?:your )?password|email address|verified email|faucetpay account|(?:to|into|via|through) (?:your |a )?faucetpay)\b/i]
 ];
 const humanCheck=/\b(?:h-?captcha|re-?captcha|captcha|turnstile|kyc|prove (?:you are|you['’]re) human|i['’]?m not a robot)\b/i;
 const socialTask=/\b(?:retweet|post (?:a |the )?(?:public )?tweet|follow (?:us|our)|join (?:our )?(?:telegram|discord) (?:to|and)|complete (?:the )?offers?|watch(?:ing)? (?:videos?|ads|streams?))\b/i;

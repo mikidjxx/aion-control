@@ -20,6 +20,7 @@ import {onRequestPost as choosePool} from "../functions/api/pools.js";
 import {onRequestGet as sites,onRequestPost as checkSite} from "../functions/api/sites.js";
 import {onRequestPost as chooseOpportunity} from "../functions/api/opportunities.js";
 import {executorTick,EXECUTOR_CRON} from "./work-executor.mjs";
+import {paidSiteCheck,confirmSales,PAID_PATH} from "./paid-api.mjs";
 import {onRequestGet as localEngines,onRequestPost as localJob} from "../functions/api/local-jobs.js";
 import {tick} from "./scheduler.mjs";
 import {onRequestGet as status} from "../functions/api/status.js";
@@ -34,7 +35,7 @@ export default {async scheduled(controller,env){
   try{await tick(env,controller.scheduledTime,{agentIndex:k,runKey:"pools-"+k,focus:"pools"})}catch{console.warn("pool_round_failed")}
   return;
  }
- if(controller.cron===EXECUTOR_CRON){try{await executorTick(env,{now:controller.scheduledTime})}catch{console.warn("work_executor_failed")}return}
+ if(controller.cron===EXECUTOR_CRON){try{await executorTick(env,{now:controller.scheduledTime})}catch{console.warn("work_executor_failed")}try{await confirmSales(env,{now:controller.scheduledTime})}catch{console.warn("sales_check_failed")}return}
  if(controller.cron===RADAR_CRON){try{await radarTick(env,controller.scheduledTime)}finally{
  // Runs with the lighter cron: the main one already uses most of its D1 queries.
  try{await reviewOpportunities(env,{now:controller.scheduledTime})}catch{console.warn("eligibility_review_failed")}
@@ -56,10 +57,11 @@ export default {async scheduled(controller,env){
  if(path==="/api/focus"&&request.method==="POST")return chooseFocus({env,request});
  if(path==="/api/pools"&&request.method==="POST")return choosePool({env,request});
  if(path==="/api/sites"&&request.method==="POST")return checkSite({env,request});
- if(path==="/api/local-jobs"&&request.method==="POST")return localJob({env,request});
  if(path==="/api/opportunities"&&request.method==="POST")return chooseOpportunity({env,request});
+ if(path==="/api/local-jobs"&&request.method==="POST")return localJob({env,request});
  if(request.method!=="GET")return new Response("Method not allowed",{status:405});
  const handler=path==="/api/infrastructure"?infrastructure:path==="/api/aionc"?async ({env})=>Response.json(await currencySnapshot(env.DB),{headers:{"Cache-Control":"no-store"}}):path==="/api/status"?status:path==="/api/growth"?growth:path==="/api/focus"?focus:path==="/api/sites"?sites:path==="/api/local-jobs"?localEngines:path==="/api/health"?health:path==="/api/bridge"?args=>bridgeStatus({...args,env:{...args.env,AION_DB:args.env.DB}}):path==="/api/wallets"?async ({env})=>Response.json(await walletSnapshot(env),{headers:{"Cache-Control":"no-store"}}):null;
+ if(path===PAID_PATH)return paidSiteCheck({env,request});
  if(!handler)return new Response("Not found",{status:404});
  // Do not expose operational telemetry until authentication is configured.
  if(path==="/api/status"||path==="/api/wallets"||path==="/api/aionc"){

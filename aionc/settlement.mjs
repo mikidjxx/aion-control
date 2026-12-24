@@ -1,4 +1,4 @@
-// Turns an export of aionc_ledger into the two arguments of AIONC.settle. Reads only, signs nothing.
+// Turns an export of aionc_ledger into the registry total and fingerprint that the AIONC constructor takes. Reads only, signs nothing.
 // Usage: node aionc/settlement.mjs ledger.json   (an array of rows, or the wrangler d1 --json output)
 import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
@@ -15,7 +15,7 @@ export function settlement(rows){
   total+=BigInt(units);
   return JSON.stringify([id,account,units,reason]);
  }).sort();
- return {cumulative:total.toString(),registryHash:"0x"+createHash("sha256").update(lines.join("\n")).digest("hex"),entries:rows.length};
+ return {registryUnits:total.toString(),registryHash:"0x"+createHash("sha256").update(lines.join("\n")).digest("hex"),entries:rows.length};
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
