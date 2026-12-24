@@ -16,6 +16,7 @@ export async function ensureAccounting(db){
 
 // An engine that keeps failing in any way, also with empty answers, rests: 15 minutes after the fourth failure in a row,
 // then twice as long after each further one, up to four hours. One useful answer clears the count.
+// A pause that a provider asked for keeps its name, so that nobody lifts it early.
 export const REST_AFTER=4;
 const restMinutes=15,restDoublings=4;
 export async function account(env,name,execute){
@@ -46,13 +47,13 @@ export async function account(env,name,execute){
    db.prepare("UPDATE ai_infrastructure SET successful_calls=successful_calls+?,failed_calls=failed_calls+?,last_check_at=?,last_error=? WHERE provider=?")
     .bind(ok,1-ok,new Date().toISOString(),ok?null:reason,name)
   ];
-  if(backoff)changes.push(db.prepare("INSERT INTO ai_provider_backoff VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET cooldown_until=MAX(cooldown_until,excluded.cooldown_until),reason=excluded.reason").bind(name,Date.now()+backoff,reason));
+  if(backoff)changes.push(db.prepare("INSERT INTO ai_provider_backoff VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET cooldown_until=MAX(cooldown_until,excluded.cooldown_until),reason=CASE WHEN reason='rate_limit' AND cooldown_until>? THEN reason ELSE excluded.reason END").bind(name,Date.now()+backoff,reason,Date.now()));
   if(ok)changes.push(db.prepare("DELETE FROM ai_engine_streaks WHERE provider=?").bind(name));
   else changes.push(
    db.prepare("INSERT INTO ai_engine_streaks VALUES(?,1,?) ON CONFLICT(provider) DO UPDATE SET failures=failures+1,updated_at=excluded.updated_at").bind(name,Date.now()),
    db.prepare(`INSERT INTO ai_provider_backoff SELECT provider,updated_at+${restMinutes*60000}*(1<<MIN(${restDoublings},failures-${REST_AFTER})),'repeated_failures'
     FROM ai_engine_streaks WHERE provider=? AND failures>=${REST_AFTER}
-    ON CONFLICT(provider) DO UPDATE SET cooldown_until=MAX(cooldown_until,excluded.cooldown_until),reason=excluded.reason`).bind(name));
+    ON CONFLICT(provider) DO UPDATE SET cooldown_until=MAX(cooldown_until,excluded.cooldown_until),reason=CASE WHEN reason='rate_limit' AND cooldown_until>? THEN reason ELSE excluded.reason END`).bind(name,Date.now()));
   await db.batch(changes);
  }
 }
