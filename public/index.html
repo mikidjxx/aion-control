@@ -218,6 +218,10 @@ button.icon{padding:9px}
 .engines details[open] summary:after{content:"−"}
 .engines p{overflow-wrap:anywhere}
 .engines progress{width:100%;height:6px;accent-color:#338ced;margin-top:12px}
+.engines.local section{padding:14px;border:1px solid var(--border);border-radius:10px;display:grid;gap:10px;align-content:start}
+.engines.local section>.row{justify-content:space-between}
+.engines.local p{margin:0}
+.engines.local button{justify-self:start}
 .engines .blockers{border-left:3px solid #de9e36;padding-left:10px;color:var(--warn)}
 .state{display:inline-block;margin-left:auto;font-size:12px;padding:4px 9px;border-radius:16px;background:var(--warn-soft);color:var(--warn)}
 .state.ready{background:var(--ok-soft);color:var(--ok)}
@@ -587,7 +591,7 @@ function trendChart(heading,note,buckets,lines,unit){
  const max=Math.max(...all),step=[1,2,5,10,20,25,50,100,250,500,1000].find(x=>max/x<=4)||Math.ceil(max/4),top=unit==='%'&&max>50?100:Math.max(step,Math.ceil(max/step)*step),y=v=>155-v/top*135,x=i=>44+i*(490/(buckets.length-1)),every=Math.ceil(buckets.length/6),w=490/(buckets.length-1)
  const show=v=>v==null?'nessuna misura':unit==='%'?percent(v):v
  let s='';for(let v=0;v<=top;v+=unit==='%'&&top===100?25:step)s+='<path d="M34 '+y(v)+'H540" stroke="#1d3160"/><text x="27" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>'
- for(const [,color,values] of lines){let p='',on=false;values.forEach((v,i)=>{if(v!=null)p+=(on?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);on=v!=null});const end=values.findLastIndex(v=>v!=null)
+ for(const [,color,values] of lines){let p='',on=false;values.forEach((v,i)=>{if(v!=null)p+=(on?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);on=v!=null});const end=values.findLastIndex(v=>v!=null);if(end<0)continue
   s+=(lines.length===1&&!values.slice(values.findIndex(v=>v!=null)).includes(null)?'<path d="'+p+'V155H'+x(values.findIndex(v=>v!=null)).toFixed(1)+'Z" fill="'+color+'" opacity=".12"/>':'')+'<path d="'+p+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+x(end)+'" cy="'+y(values[end])+'" r="4.5" fill="'+color+'" stroke="var(--surface)" stroke-width="2"/>'}
  buckets.forEach((b,i)=>{s+='<g class="slot" data-tip="'+E(bucketLabel(b)+'\n'+lines.map(l=>l[0]+': '+show(l[2][i])).join('\n'))+'"><path d="M'+x(i)+' 20V155" stroke="var(--glow)"/><rect x="'+(x(i)-w/2)+'" y="14" width="'+w+'" height="141" fill="transparent"/></g>'+(i%every?'':'<text x="'+x(i)+'" y="180" text-anchor="middle">'+bucketLabel(b)+'</text>')})
  return panel(heading,(lines.length>1?legends(lines):'')+'<svg class="chart" viewBox="0 0 564 193" role="img" aria-label="'+E(heading+'. '+lines.map(l=>l[0]+', ultimo valore '+show(l[2].findLast(v=>v!=null))).join('. '))+'">'+s+'</svg><details data-key="trend-'+E(heading)+'"><summary>Vedi i numeri</summary>'+table('Periodo|'+lines.map(l=>l[0]).join('|'),buckets.map((b,i)=>[bucketLabel(b),...lines.map(l=>show(l[2][i]))]))+'</details>','<small>'+note+'</small>')
@@ -685,7 +689,7 @@ function focusPanel(){
  (now[0]==='pools'?poolCounts()+poolPace():''),now[0]==='pools'?link('target','Pool trovate'):'')
 }
 const poolNames={candidate:'Chiedono solo l’indirizzo',needs_human:'Serve una tua azione',rejected:'Scartate',unverified:'Da ricontrollare',new:'Da controllare'}
-const poolReasons={address_only_stated:'Chiede solo un indirizzo',amount_not_stated:'Importo non dichiarato',testnet:'Token di prova, senza valore',wallet_access:'Chiede di collegare il wallet o firmare',requires_spending:'Chiede un deposito o un acquisto',gambling:'Gioco d’azzardo',miner_required:'Richiede hardware di mining',gas_only:'Solo per pagare commissioni di rete',closed:'Chiusa o senza fondi',account_required:'Richiede un account',human_check:'Ha un controllo “non sono un robot”',social_task:'Chiede attività sui social o video',agent_registration:'Richiede di registrare un agente',funding_not_confirmed:'Premio non ancora versato',source_gone:'Pagina rimossa',page_unreadable:'Pagina senza informazioni leggibili',page_unavailable:'Pagina non raggiungibile',access_refused:'Il sito rifiuta la lettura',address_not_mentioned:'Non parla di un indirizzo',engine_opinion:'Un motore IA la ritiene adatta: apri la pagina e verifica',not_a_pool:'Non distribuisce crypto',no_wallet:'Moneta che non puoi ricevere',your_choice:'Sito che hai scartato'}
+const poolReasons={address_only_stated:'Chiede solo un indirizzo',amount_not_stated:'Importo non dichiarato',testnet:'Token di prova, senza valore',wallet_access:'Chiede di collegare il wallet o firmare',requires_spending:'Chiede un deposito o un acquisto',gambling:'Gioco d’azzardo',miner_required:'Richiede hardware di mining',high_minimum:'Paga solo sopra una soglia alta',gas_only:'Solo per pagare commissioni di rete',closed:'Chiusa o senza fondi',account_required:'Richiede un account',human_check:'Ha un controllo “non sono un robot”',social_task:'Chiede attività sui social o video',agent_registration:'Richiede di registrare un agente',funding_not_confirmed:'Premio non ancora versato',source_gone:'Pagina rimossa',page_unreadable:'Pagina senza informazioni leggibili',page_unavailable:'Pagina non raggiungibile',access_refused:'Il sito rifiuta la lettura',address_not_mentioned:'Non parla di un indirizzo',engine_opinion:'Un motore IA la ritiene adatta: apri la pagina e verifica',not_a_pool:'Non distribuisce crypto',no_wallet:'Moneta che non puoi ricevere',your_choice:'Sito che hai scartato'}
 const poolSum=k=>sum((d.pools?.counts||[]).filter(x=>x.verdict===k))
 const poolCounts=()=>d.pools?.available?'<div class="usage">'+Object.entries(poolNames).map(([k,label])=>'<div><small>'+label+'</small><b>'+poolSum(k)+'</b></div>').join('')+'</div>':'<p class="space">In attesa del primo controllo.</p>'
 const poolPace=()=>d.pools?.pace?'<p>Nell’ultima ora: '+d.pools.pace.searches+' ricerche e '+d.pools.pace.checks+' pagine controllate. La ricerca si ripete senza fine, con fonti e parole diverse a ogni giro.</p>':''
@@ -914,6 +918,46 @@ function teamPanel(){
   (t.trace||[]).filter(x=>x.text).map(x=>'<h3 class="space">Risposta di '+E(x.provider)+'</h3><p style="white-space:pre-wrap">'+E(x.text)+'</p>').join('')+
   (t.draft?'<h3 class="space">Proposta comune</h3><p style="white-space:pre-wrap">'+E(t.draft)+'</p>':'')+(t.review?'<h3 class="space">Critica</h3><p style="white-space:pre-wrap">'+E(t.review)+'</p>':'')+'</details>').join('')||'<p>Nessun ciclo ancora eseguito.</p>'))
 }
+// Motori sul computer che mostra la dashboard: /local-engines.mjs. Chi chiede il lavoro è questa pagina, mai AION.
+let local=null,localLog=null,localLoading=false
+const localNotes={no_pages:'Nessuna pagina da leggere adesso, riprova da solo ogni 10 minuti',other_focus:'In attesa: con il compito “Lavori pagati” non ci sono pagine di pool da leggere',test_not_passed:'Non ha superato le prove di oggi, quindi non riceve lavoro. Per Ollama e LM Studio prova Qwen3.5 4B o più grande',paused:'AION è in pausa',timeout:'Troppo lento: oltre 5 minuti per una risposta',no_answer:'L’ultima richiesta è rimasta senza risposta',invalid_response:'Ultima risposta non valida, scartata',unsupported_evidence:'Ultima risposta scartata: la citazione non è nella pagina',too_many_failures:'Fermato dopo 5 errori di fila',download_failed:'Scaricamento non riuscito. Controlla lo spazio libero e riprova',signed_out:'Accesso scaduto'}
+const localHelp={
+ chrome:{unsupported:'Questo browser non ha il motore integrato. Serve Chrome aggiornato su computer.',unavailable:'Chrome dice che questo computer non ha i requisiti: 22 GB liberi su disco e una scheda video con più di 4 GB, oppure 16 GB di RAM e 4 core.',downloadable:'Pronto da scaricare. Il modello occupa alcuni GB e si scarica una volta sola.',downloading:'Chrome sta già scaricando il modello.'},
+ ollama:{absent:()=>'Non risponde. Aprilo e, se Chrome chiede il permesso per la rete locale, consentilo. '+external('https://ollama.com/download','Scarica Ollama'),not_allowed:()=>'È acceso, ma non accetta ancora questa pagina. Imposta la variabile OLLAMA_ORIGINS su <b>'+E(location.origin)+'</b>, poi chiudi e riapri Ollama.',no_model:'È acceso, ma non ha modelli. Scarica qwen3.5:4b.'},
+ lmstudio:{absent:()=>'Non risponde. Avvia il server nella sezione Developer e, se Chrome chiede il permesso per la rete locale, consentilo. '+external('https://lmstudio.ai/download','Scarica LM Studio'),not_allowed:'È acceso, ma non accetta ancora questa pagina. Nelle impostazioni del server attiva “Enable CORS”. Vale per tutti i siti: spegni il server quando non lo usi.',no_model:'È acceso, ma non ha modelli. Scarica Qwen3.5 4B.'},
+ llamacpp:{absent:'Non risponde sulla porta 8080. È facoltativo.',not_allowed:'È acceso, ma non accetta questa pagina.',no_model:'È acceso, ma non ha modelli.'}}
+const localStates={unknown:'Da cercare',checking:'Ricerca in corso',unsupported:'Non disponibile',unavailable:'Non disponibile',downloadable:'Da scaricare',downloading:'Da scaricare',available:'Pronto',absent:'Non trovato',not_allowed:'Da autorizzare',no_model:'Senza modelli',refused:'Rifiuta la richiesta'}
+function localPanel(){
+ if(!local)return panel('Motori su questo computer','<p>Caricamento…</p>')
+ const list=local.list.map(([id,name])=>{
+  const s=local.state[id],log=(localLog?.rows||[]).find(r=>r.engine===id&&r.model===s.model),help=localHelp[id][s.status],can=['available',...(id==='chrome'?['downloadable','downloading']:[])].includes(s.status)
+  const state=s.on?s.progress!=null?'Scaricamento '+Math.round(100*s.progress)+'%':s.doing==='test'?'Prova in corso':s.doing==='pool'?'Legge una pagina':'Attivo':localStates[s.status]
+  return '<section><div class="row"><b>'+E(name)+'</b><span class="state '+(s.on?'ready':'')+'">'+E(state)+'</span></div>'+
+   (help&&!s.on?'<p>'+(typeof help==='function'?help():E(help))+'</p>':'')+
+   (s.models.length>1?'<select data-local-model="'+id+'" aria-label="Modello per '+E(name)+'"'+(s.on?' disabled':'')+'>'+s.models.map(m=>'<option'+(m===s.model?' selected':'')+'>'+E(m)+'</option>').join('')+'</select>':s.models.length?'<p>'+E(s.model)+'</p>':'')+
+   (s.note?'<p class="blockers">'+E(localNotes[s.note]||s.note)+'</p>':'')+
+   (log?'<p>Prove superate oggi '+E(log.passed)+' su '+E(log.taken)+' · Pagine lette '+E(log.pages)+(log.ms!=null?' · Media '+E((log.ms/1000).toFixed(1))+' s':'')+'</p>':'')+
+   (s.on?'<button data-local="stop" data-id="'+id+'">Ferma</button>':can?'<button class="primary" data-local="start" data-id="'+id+'">'+(s.status==='available'?'Attiva':'Scarica e attiva')+'</button>':'')+'</section>'
+ }).join('')
+ return panel('Motori su questo computer','<p>Lavorano gratis sul computer da cui guardi questa pagina, solo mentre è aperta. È la pagina a chiedere ad AION un compito alla volta: nessuno può entrare nel computer dall’esterno.</p><div class="engines local">'+list+'</div><small>Ogni modello fa '+E(localLog?.tests??4)+' prove con risposta nota e riceve pagine vere solo se ne supera almeno '+E(localLog?.passMark??3)+'. Lavora un motore per volta, perché usano la stessa memoria.</small>','<button data-local="detect">Cerca motori</button>')
+}
+async function localStart(){
+ if(local||localLoading)return
+ localLoading=true;const id=epoch
+ try{
+  const m=await import('/local-engines.mjs')
+  if(epoch!==id)return
+  const post=async body=>{
+   const r=await fetch('/api/local-jobs',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(60000)})
+   if(!r.ok)throw Error(String(r.status))
+   const x=await r.json();if(body.action==='answer')localHistory();return x
+  }
+  local=m.createLocalEngines({post,changed:()=>{if(d&&page==='pulse')render()}})
+  local.list=Object.entries(m.engines).map(([k,v])=>[k,v.name])
+  localHistory();local.resume()
+ }catch{}finally{localLoading=false}
+}
+async function localHistory(){const id=epoch;try{const x=await api('local-jobs');if(epoch!==id)return;localLog=x;if(d&&page==='pulse')render()}catch{}}
 function infrastructurePanel(){
  const inv=d.infrastructure
  if(!inv)return usageSummary()
@@ -942,7 +986,7 @@ function infrastructurePanel(){
  }
  return '<div class="split">'+engineComb()+'<div class="stack">'+gauges()+week+'</div></div>'+memoryPanel()+teamPanel()+usageSummary()+panel('Consumi per infrastruttura',controls+ '<p>Aggiornato alle '+fmt(inv.asOf,true)+' · '+inv.eligible+' idonee in D1. Un motore pronto ha un canale configurato e quota disponibile. Gli esiti di oggi indicano le chiamate effettive. Il trattino indica una misura assente.</p>'+
  table('Fornitore|Prenotate|OK|KO|Token|Neuroni|Costo documentato|Residuo D1 / limite',rows.map(p=>[E(p.provider),p.used,p.ok,p.failed,E(p.tokens??'—'),E(p.neurons??'—'),p.amount_micros==null?'—':E((p.amount_micros/1e6).toLocaleString('it-IT',{maximumFractionDigits:6})+' '+p.currency),p.daily_unlimited?'Nessun tetto':E(p.remaining??'—')+' / '+E(p.reviewed?p.daily_limit:'—')])))+
- group('cloud','Cloud')+group('local','Motori locali')+group('distributed','Rete distribuita')
+ group('cloud','Cloud')+group('local','Motori locali raggiunti da AION (non serve per quelli su questo computer)')+group('distributed','Rete distribuita')
 }
 function home(){
  let r=monitored()[0],ok=d.history.filter(r=>r.status==='research_complete').length,errors=d.history.filter(r=>['failed','interrupted'].includes(r.status)).length
@@ -1001,7 +1045,7 @@ function coin(){
  const x=w?.balances?.find(x=>x.network==='Base Sepolia'),addr='0x8cfA71d6D36B76e5214b0c1C36f9705aE275109f'
  return grid(metric('coin','Registro interno',amount(c?.supplyMinor,8),c?'AIONC contabilizzati':c===null?'Registro non disponibile':'Lettura in corso…',3)+metric('coin','Base Sepolia',amount(x?.balance,8),x?.balance?'AIONC di prova nel wallet':w===undefined?'Lettura in corso…':'Saldo non disponibile',0),'two')+
  coinChart()+panel('Mining Agent · laboratorio locale','<p>Una prova SHA-256 sugli ultimi 50 eventi disponibili. Nessuna emissione, nessun invio al pool. Avvio manuale sul tuo computer con Node.js 22 o successivo.</p><div class="space wrap"><a href="/aion-miner.mjs" download="aion-miner.mjs">Scarica agente</a> '+(c?.events?.length?'<button data-do="mining-export">Esporta registro di prova</button>':'Registro non disponibile')+'</div><p class="space">Nella cartella dei due file esegui <code>node aion-miner.mjs mine registro.json &gt; prova.json</code> e poi <code>node aion-miner.mjs verify registro.json prova.json</code>.</p>')+
- panel('Come maturano gli AIONC','<p>Il registro interno assegna 0,01 AIONC per ciclo di ricerca completato con almeno una fonte raggiunta e 5 AIONC per pagamento verificato. L’emissione sulla blockchain richiede un intervento separato.</p><p class="space">I due saldi includono la stessa emissione iniziale di 50 AIONC. Non sommarli. I token di prova non hanno valore monetario.</p><div class="space wrap">'+external('https://base-sepolia.blockscout.com/address/'+addr,addr)+'</div>')+
+ panel('Come maturano gli AIONC','<p>Il registro interno assegna 0,01 AIONC per ciclo di ricerca completato con almeno una fonte raggiunta e 5 AIONC per pagamento verificato. L’emissione sulla blockchain richiede un intervento separato.</p><p class="space">I due saldi includono la stessa emissione iniziale di 50 AIONC. Non sommarli. I token di prova non hanno valore monetario.</p><div class="space wrap">'+external('https://base-sepolia.blockscout.com/address/'+addr,addr)+' <a class="action" href="/aionc-candidate">Prova l’AIONC minabile</a></div>')+
  panel('Ultimi 10 movimenti interni',c?table('Data|Causale|AIONC',c.events.slice(0,10).map(x=>[fmt(x.created_at,true),E(({productive_agent_cycle:'Ciclo con fonti raggiunte',verified_payment:'Pagamento verificato'})[x.reason]||x.reason),amount(x.units,8)])):empty(c===null?'Registro non disponibile':'Lettura in corso…'))
 }
 function assistant(){return '<div class="assistant"><div style="max-width:65px;min-width:65px" id="avatar">'+avatar+'</div><div><b>AION</b><p id="speech">'+E(summary())+'</p></div><button data-do="voice">'+icon('voice')+(voice?'Disattiva voce':'Attiva voce')+'</button></div>'}
@@ -1058,7 +1102,7 @@ function render(){
  const open=[...document.querySelectorAll('details[open]')].map(e=>e.dataset.key).filter(Boolean)
  const slid=[...document.querySelectorAll('.table')].map(e=>e.scrollLeft),place=page+location.hash
  const active=document.activeElement,field=active.id,val=active.value,pos=active.selectionStart
- const view=({home,chain:chainPage,agents,target:list,task:list,log:list,manager:managerPage,growth:growthPage,roadmap:roadmapPage,pulse:infrastructurePanel,wallet,coin,spark:faucets,voice:voicePage})[page]
+ const view=({home,chain:chainPage,agents,target:list,task:list,log:list,manager:managerPage,growth:growthPage,roadmap:roadmapPage,pulse:()=>localPanel()+infrastructurePanel(),wallet,coin,spark:faucets,voice:voicePage})[page]
  $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','home'].includes(page)?'':assistant())+'</div>'
  if(place===drawn)document.querySelectorAll('.table').forEach((e,i)=>{if(slid[i])e.scrollLeft=slid[i]})
  drawn=place
@@ -1081,7 +1125,7 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){engineFilter="all";epoch++;sites=undefined;checking='';choosing=saving='';token='';d=w=c=g=plan30=undefined;growthAt=planAt=0;live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){local?.close();local=localLog=null;engineFilter="all";epoch++;sites=undefined;checking='';choosing=saving='';token='';d=w=c=g=plan30=undefined;growthAt=planAt=0;live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||page!=='growth'||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
@@ -1127,7 +1171,7 @@ async function refresh(force=false){
  if(document.activeElement?.tagName==='SELECT')document.activeElement.addEventListener('blur',()=>{if(d)render()},{once:true});else render()
  let r=monitored()[0],nextKey=r?.started_at+r?.status
  if(key&&nextKey!==key&&voice&&!document.hidden)speak(summary())
- key=nextKey;extra(force)
+ key=nextKey;extra(force);localStart()
  }catch(e){
  if(epoch!==id)return
  if(e.message==='401'){logout();notice('Token non valido o accesso non configurato.');return}
@@ -1152,6 +1196,8 @@ document.addEventListener('click',e=>{
  if(task){chooseFocus(task.dataset.focus);return}
  const pool=e.target.closest('[data-pool]')
  if(pool){choosePool(pool.dataset.pool,pool.dataset.choice,pool.dataset.reason);return}
+ const engineButton=e.target.closest('[data-local]')
+ if(engineButton&&local){const {local:what,id}=engineButton.dataset;if(what==='detect')local.detect();if(what==='start')local.start(id);if(what==='stop')local.stop(id);return}
  const job=e.target.closest('[data-opportunity]')
  if(job){chooseOpportunity(job.dataset.opportunity,job.dataset.choice);return}
  const copy=e.target.closest('[data-copy]')
@@ -1184,6 +1230,7 @@ document.addEventListener('click',e=>{
 for(const type of ['pointermove','pointerdown','focusin'])document.addEventListener(type,showTip)
 document.addEventListener('scroll',()=>{$('tip').hidden=true},{passive:true})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('side').classList.contains('open')){$('side').classList.remove('open');$('toggle')?.focus()}})
+document.addEventListener('change',e=>{const id=e.target.dataset?.localModel;if(id)local?.choose(id,e.target.value)})
 window.onhashchange=route
 window.onpagehide=markSeen
 document.addEventListener('visibilitychange',()=>{if(document.hidden)markSeen();if(!document.hidden&&d)refresh()})

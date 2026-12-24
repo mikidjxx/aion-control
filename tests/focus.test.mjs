@@ -218,3 +218,13 @@ test("agents learn from what Mirko does by hand",async()=>{
  assert.equal((await poolSnapshot(DB,now)).rows.length,0,"no more coins without a wallet");
  assert.deepEqual(seen.networks,["tron"]);
 });
+test("a payout to a FaucetPay balance needs an account there",()=>{
+ const page="<p>Claim free Solana (SOL) straight to your FaucetPay. No sign up, instant payout. Enter your SOL address and claim every hour, again and again, for free.</p>";
+ assert.deepEqual(assessPool(page).reasons,["account_required"]);
+});
+test("a high threshold before the first payout is not a free pool",()=>{
+ const page=x=>assessPool("<p>Claim free DOGE every 15 minutes. Enter your DOGE wallet address and tap claim. "+x+" Rewards come from the ads on this page and the owner refills the wallet once a week, so please come back later.</p>").reasons;
+ assert.deepEqual(page("Withdrawals need a $20 minimum balance."),["requires_spending","high_minimum"]);
+ assert.deepEqual(page("Minimum withdrawal: $20."),["high_minimum"]);
+ assert.deepEqual(page("Minimum withdrawal: $0.10."),["address_only_stated","amount_not_stated"]);
+});

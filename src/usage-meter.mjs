@@ -46,7 +46,7 @@ export async function usageSnapshot(db,now=Date.now(),days=7){
  try{
   const rows=(await db.prepare("SELECT * FROM usage_daily WHERE day>? ORDER BY day DESC,rows_read DESC").bind(today(now-days*86400000)).all()).results??[];
   const jobs=rows.filter(r=>r.day===today(now)),sum=(list,key)=>list.reduce((n,r)=>n+r[key],0);
-  return {limits:FREE,jobs,today:{rows_read:sum(jobs,"rows_read"),rows_written:sum(jobs,"rows_written"),max_queries:Math.max(0,...jobs.map(r=>r.max_queries))},
+  return {limits:FREE,jobs,today:!jobs.length?null:{rows_read:sum(jobs,"rows_read"),rows_written:sum(jobs,"rows_written"),max_queries:Math.max(0,...jobs.map(r=>r.max_queries))},
    days:[...new Set(rows.map(r=>r.day))].map(day=>({day,rows_read:sum(rows.filter(r=>r.day===day),"rows_read"),rows_written:sum(rows.filter(r=>r.day===day),"rows_written")}))};
  }catch{return {limits:FREE,jobs:[],today:null,days:[]}} // Nothing has been measured yet.
 }

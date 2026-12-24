@@ -45,4 +45,4 @@ I consumi sono quelli dichiarati dai produttori: quelli veri sono più alti, e m
 
 ## Sicurezza
 
-`public/_headers` impedisce alle pagine di caricare codice esterno, di inviare dati ad altri siti (tranne la rete di prova Base Sepolia, usata dalle pagine AIONC) e di essere incluse altrove. Una pagina nuova che chiama un altro sito va aggiunta lì.
+`public/_headers` impedisce alle pagine di caricare codice esterno, di inviare dati ad altri siti (tranne la rete di prova Base Sepolia, usata dalle pagine AIONC, e i motori sul computer di Mirko) e di essere incluse altrove. Una pagina nuova che chiama un altro sito va aggiunta lì.
