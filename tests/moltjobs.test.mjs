@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {DatabaseSync} from "node:sqlite";
 import {readFileSync} from "node:fs";
 import {moltTick,moltSnapshot,unsuited,provenOutput,MOLT_KEY,MOLT_AGENT} from "../src/moltjobs.mjs";
+import {collaborate} from "../manager/complementary.mjs";
 import {openVault,seal} from "../src/vault.mjs";
 const start=Date.parse("2026-12-24T15:03:00Z"),minute=60000,hour=60*minute;
 const id="11111111-1111-4111-8111-111111111111",tx="0x"+"2".repeat(64),purse="0x"+"cd".repeat(20),page="https://example.org/guide";
@@ -107,6 +108,7 @@ test("jobs that need money, accounts, people or tools AION does not have are lef
  assert.equal(say("Read "+page+" and take a screenshot."),"outside_agent_skills");
  assert.equal(say("Refer an agent on "+page+" and recruit others."),"social_task");
  assert.equal(say("Buy a ticket on "+page),"requires_spending");
+ assert.equal(unsuited(offer({deadlineAt:null}),start),null);
  assert.equal(say("Be my friend"),"no_checkable_source");
  assert.equal(say("Read "+page,{funded:false}),"payer_not_confirmed");
  assert.equal(say("Read https://localhost/x and http://10.0.0.1/"),"no_checkable_source");
@@ -119,6 +121,13 @@ test("an answer needs every field and an exact quote of the right length",()=>{
  assert.equal(check({...base,evidence:[]}),null);
  assert.equal(check({...base,outputData:{...base.outputData,sourceUrl:"https://other.org/"}}),null);
  assert.equal(check({...base,outputData:{...base.outputData,quote:pages[0].text}}),null);
+});
+test("the program checks an answer first and tells the critic what it found",async()=>{
+ const asked=[],engine=(id,text)=>({id,enabled:true,zeroCostVerified:true,complete:async a=>{asked.push([id,a]);return text(a)}});
+ const run=async(facts)=>{asked.length=0;return collaborate("task",[engine("a:1",a=>a.role.startsWith("Solve")?"answer":'{"verdicts":{"A":true},"notes":""}'),engine("b:1",a=>a.role.startsWith("Solve")?"answer":'{"verdicts":{"A":true},"notes":""}')],{cascade:true,precheck:()=>facts})};
+ assert.equal((await run("quote found")).verdicts.A,true);
+ assert.match(asked[1][1].input,/quote found/);assert.match(asked[1][1].role,/verified_by_program/);
+ assert.equal((await run(null)).status,"precheck_failed");assert.equal(asked.length,1);
 });
 test("without the switch, the key or while paused nothing is contacted",async()=>{
  const fetcher=()=>{throw Error("contacted")},DB=db();
