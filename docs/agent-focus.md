@@ -4,10 +4,12 @@ The panel "Compito degli agenti" stores one of three tasks in D1 (`agent_focus`)
 rewards radar read it at the start of each cycle. `POST /api/focus` needs the dashboard token and accepts
 only the listed tasks. To go back, pick another task: nothing is deleted.
 
-- `pools` (default): free crypto that asks only for a public address. Each agent reads its own source, and
+- `pools`: free crypto that asks only for a public address. Each agent reads its own source, and
   all of them share the page checks in `pool_candidates` (`src/pool-finder.mjs`).
 - `paid_work`: published paid tasks only.
-- `all`: each agent's own research field, as before.
+- `all` (used until somebody chooses): each agent's own research field, as before.
+
+With `pools` the manager does not plan paid opportunities, so its engine calls are saved for the chosen task.
 
 ## Pool rules
 

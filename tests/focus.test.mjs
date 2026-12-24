@@ -78,7 +78,7 @@ test("a broken source or a refused page never stops the cycle",async()=>{
  assert.deepEqual((await poolSnapshot(DB,now)).counts.map(x=>[x.verdict,x.reasons,x.count]),[["unverified",["access_refused"],3]]);
 });
 test("the stored choice changes what every agent does and can be switched back",async t=>{
- const DB=db();assert.equal(await readFocus(DB),"pools","Mirko's first focus applies before any choice");
+ const DB=db();assert.equal(await readFocus(DB),"all");await saveFocus(DB,"pools");
  let urls=[];t.mock.method(globalThis,"fetch",async u=>{urls.push(String(u));return Response.json({items:[],data:[],hits:[],jobs:[]})});
  const last=()=>JSON.parse(DB.sql.prepare("SELECT summary FROM agent_runs WHERE id LIKE 'cron-%' ORDER BY rowid DESC LIMIT 1").get().summary);
  for(let i=0;i<5;i++)await tick({DB},now+i*300000,{agentIndex:i});
@@ -97,9 +97,9 @@ test("the choice needs the dashboard token and accepts only listed tasks",async(
  assert.equal((await call('{"focus":"all"}',"bad")).status,401);
  assert.equal((await call(null,"bad","GET")).status,401);
  for(const bad of ['{"focus":"transfer"}','{"focus":"toString"}','x','{"focus":"'+"a".repeat(300)+'"}'])assert.equal((await call(bad)).status,400);
- assert.equal(await readFocus(DB),"pools");
- assert.equal((await call('{"focus":"all"}')).status,200);
- assert.equal((await (await call(null,"private-test","GET")).json()).focus,"all");
+ assert.equal(await readFocus(DB),"all");
+ assert.equal((await call('{"focus":"pools"}')).status,200);
+ assert.equal((await (await call(null,"private-test","GET")).json()).focus,"pools");
  assert.equal((await worker.fetch(new Request("https://example.org/api/status",{method:"POST"}),env,{waitUntil(){}})).status,405);
 });
 test("every agent has its own sources",()=>{

@@ -606,7 +606,7 @@ function agentTable(){
  return panel('Stato degli agenti',table('Agente|Ultimo ciclo|Avvio|Durata|Andamento durata|Fonti riuscite|Cicli in 24 h|Dettagli',names.map((n,i)=>{
  const r=d.runs.find(x=>x.agent===n),s=r?.s?.sources||[]
  return [agent(n),r?badge(r.status):'—',fmt(r?.started_at,true),r?duration(r):'—',spark(n),s.length?s.filter(x=>x.ok).length+' / '+s.length:'—',d.history.filter(x=>x.agent===n).length,link('agents/'+i,'Apri')]
- })), '<small>5 agenti configurati · rotazione ogni 5 min</small>')
+ })), '<small>5 agenti configurati · un ciclo ogni 5 min</small>')
 }
 function workMemoryPanel(){
  const memory=d.workMemory;if(!memory?.available)return panel('Memoria operativa','<p>In attesa del primo ciclo con la nuova memoria.</p>');
@@ -752,7 +752,7 @@ function infrastructurePanel(){
 }
 function home(){
  let r=monitored()[0],ok=d.history.filter(r=>r.status==='research_complete').length,errors=d.history.filter(r=>['failed','interrupted'].includes(r.status)).length
- let heading=stalled()?'Verifica pianificazione':r.status==='running'?r.agent+' in esecuzione':r.status==='failed'?'Ultima ricerca fallita':r.status==='paused'?'Ciclo in pausa':'Ricerche in rotazione'
+ let heading=stalled()?'Verifica pianificazione':r.status==='running'?r.agent+' in esecuzione':r.status==='failed'?'Ultima ricerca fallita':r.status==='paused'?'Ciclo in pausa':(focuses.find(x=>x[0]===d.focus?.focus)?.[1]||'Ricerche in corso')
  let hero='<section class="hero now">'+wave()+'<div><h2>'+E(heading)+'</h2><p>'+(r?'Ultimo avvio alle '+fmt(r.started_at)+' · '+E(r.agent)+'<br>':'')+'Un agente ogni 5 minuti · Giro completo in 25 minuti</p><div class="row">'+link('agents','Esplora agenti')+'<button data-do="speak">'+icon('voice')+'Ascolta report</button></div></div>'+assistant()+'</section>'
  const inv=d.infrastructure,verified=sum((d.internalTasks?.states||[]).filter(x=>x.status==='verified'))
  return hero+focusPanel()+chainPanel(link('chain','Dettaglio'))+blockersPanel()+grid(metric('log','Ricerche · 24 h',ok,errors+' errori · '+d.history.length+' avvii',0)+metric('pulse','Motori IA pronti',inv?inv.ready+' / '+inv.providers.length:'—',inv?(inv.successfulToday??0)+' con risposte oggi':'Registro non disponibile',4)+metric('task','Compiti interni verificati',d.internalTasks?.available?verified:'—','Revisioni, non lavori pagati',2)+metric('wallet','Pagamenti verificati',sum(d.proof),'Apri il riepilogo incassi',3))+'<div class="grid two charts">'+cycleClock()+engineComb()+discoveryChart()+graph()+'</div>'+agentTable()+activity()

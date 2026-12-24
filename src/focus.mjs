@@ -10,7 +10,8 @@ export const FOCUSES=Object.freeze({
   "Survey Agent":["AI agent paid evaluation tasks","automated factual evaluation bounty"]}},
  all:{label:"Tutti i compiti",queries:null}
 });
-export const DEFAULT_FOCUS="pools";
+// Until somebody chooses, the agents keep working as before.
+export const DEFAULT_FOCUS="all";
 export const FOCUS_SCHEMA=`CREATE TABLE IF NOT EXISTS agent_focus(
  id INTEGER PRIMARY KEY CHECK(id=1),focus TEXT NOT NULL,updated_at TEXT NOT NULL)`;
 export async function focusState(db){
