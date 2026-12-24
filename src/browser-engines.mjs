@@ -45,9 +45,10 @@ export async function claimJob(env,{engine,model},{now=Date.now(),fetcher=fetch}
  const db=env.DB,idle=reason=>({job:null,reason});
  if(env.AION_PAUSED==="true")return idle("paused");
  await ready(db);
- // A page closed halfway leaves its job open. Old rows are only a log.
+ // A page closed halfway leaves its job open until it expires: another computer may still be working on one.
+ // Old rows are only a log.
  await db.prepare("DELETE FROM local_jobs WHERE created_at<?").bind(now-7*day).run();
- await db.prepare("UPDATE local_jobs SET status='skipped',payload=NULL,error='abandoned',finished_at=? WHERE status='claimed' AND (engine=? OR created_at<?)").bind(now,engine,now-expiry).run();
+ await db.prepare("UPDATE local_jobs SET status='skipped',payload=NULL,error='abandoned',finished_at=? WHERE status='claimed' AND created_at<?").bind(now,now-expiry).run();
  const open=async(kind,ref,payload)=>{
   const id=crypto.randomUUID();
   await db.prepare("INSERT INTO local_jobs(id,engine,model,kind,ref,status,payload,created_at) VALUES(?,?,?,?,?,'claimed',?,?)").bind(id,engine,model,kind,ref,JSON.stringify(payload),now).run();

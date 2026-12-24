@@ -71,8 +71,9 @@ export function createLocalEngines({post,changed=()=>{},win=globalThis,wait=(ms,
   try{text=await ask(id,job,signal)}catch(e){error=e?.name==="TimeoutError"?"timeout":"no_answer"}
   if(signal.aborted)return 0;
   const r=await post({action:"answer",id:job.id,engine:id,text,error,ms:Date.now()-started});
-  set(id,{doing:null,note:r.status==="failed"?r.error:null});
-  if(error)throw Error(error);
+  set(id,{doing:null,note:null});
+  // An answer that AION refuses counts as a failure too, or a broken model would go on forever.
+  if(error||r.status==="failed")throw Error(error||r.error);
   return pause.work;
  }
  async function work(id,signal){
@@ -84,7 +85,7 @@ export function createLocalEngines({post,changed=()=>{},win=globalThis,wait=(ms,
     if(signal.aborted)break;
     if(e?.message==="401")return stop(id,"signed_out");
     if(++failures>=maxFailures)return stop(id,"too_many_failures");
-    set(id,{doing:null,note:e?.message==="timeout"?"timeout":"no_answer"});rest=pause.failure;
+    set(id,{doing:null,note:["timeout","invalid_response","unsupported_evidence"].includes(e?.message)?e.message:"no_answer"});rest=pause.failure;
    }
    await wait(rest,signal);
   }

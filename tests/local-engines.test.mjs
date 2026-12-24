@@ -111,3 +111,15 @@ test("Chrome's own model is downloaded after a click and then answers in the agr
  l.start("chrome");assert.equal((await answered).text,"{}");l.stop("chrome");
  assert.deepEqual(seen,[["s","i","object"]]);assert.equal(open,0);assert.equal(l.state.chrome.status,"available");
 });
+test("two computers with the same engine do not cancel each other's job",async()=>{
+ const env={DB:db()},a=(await claimJob(env,me,{now})).job,b=(await claimJob(env,me,{now:now+1})).job;
+ for(const job of [a,b])assert.equal((await answerJob(env,{id:job.id,engine:"ollama",text:answer("none",TESTS[0].text.slice(0,40))},{now:now+2})).score,1);
+});
+test("five refused answers in a row stop the engine",async()=>{
+ let answers=0;
+ const win=browser(async url=>Response.json(url.endsWith("/models")?{data:[{id:"m"}]}:{choices:[{message:{content:"nonsense"}}]}));
+ const l=createLocalEngines({win,wait:()=>new Promise(r=>setTimeout(r,1)),post:async b=>b.action==="claim"?{job:{id:"1",kind:"pool",system:"s",input:"i",schema:{}}}:(answers++,{status:"failed",error:"invalid_response"})});
+ await l.detect();l.start("ollama");
+ for(let i=0;i<200&&l.state.ollama.on;i++)await new Promise(r=>setTimeout(r,5));
+ l.close();assert.equal(answers,5);assert.equal(l.state.ollama.note,"too_many_failures");
+});
