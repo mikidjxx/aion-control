@@ -1,0 +1,78 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
+import {database} from "./helpers/d1.mjs";
+import {selfCare,readControls,careSnapshot,findFaults} from "../src/self-care.mjs";
+import {KNOBS,armAt,startState,readState,settingsAt,tuneRound} from "../src/self-tuning.mjs";
+import {saveFocus} from "../src/focus.mjs";
+const hour=3600000,day=24*hour,start=Date.parse("2026-12-26T00:26:00Z");
+const adder=DB=>{const s=DB.sql.prepare("INSERT INTO agent_runs VALUES(?,?,?,?,?,?)");let n=0;
+ return (time,attempts,{id="cron-"+n+"-pools-1",status="research_complete"}={})=>{n++;const at=new Date(time).toISOString();s.run(id.replace("#",n),"Crypto Work",at,at,status,JSON.stringify({optional:{freeReason:{attempts}}}))}};
+const call=(ms,ok=true)=>({provider:ok?"a":"b",status:ok?"advice":"unavailable",elapsedMs:ms});
+// Three days of runs: the trial hours behave as given.
+async function experiment(trial,control,hours=26){
+ const DB=database(),add=adder(DB);
+ assert.equal((await tuneRound(DB,start)).status,"started");
+ const since=Math.ceil(start/hour)*hour;let r;
+ for(let h=0;h<hours;h++){
+  for(let i=0;i<12;i++){const t=since+h*hour+i*300000;add(t,(armAt(t)==="trial"?trial:control)(i))}
+  r=await tuneRound(DB,since+(h+1)*hour);if(r.outcome)break;
+ }
+ return {DB,r,state:readState(DB.sql.prepare("SELECT body FROM self_tuning").get().body)};
+}
+test("a better value is adopted, a useless one is dropped, a harmful one is stopped early",async()=>{
+ const good=await experiment(i=>[call(2000+i*100)],i=>[call(40000+i*100,false),call(2000)]);
+ assert.equal(good.r.outcome,"adopted");assert.equal(good.state.values.review_timeout,30);
+ assert.equal(good.state.trial.knob,"review_timeout");assert.equal(good.state.trial.value,20);
+ const same=await experiment(i=>[call(2000+i*100)],i=>[call(2000+i*100)]);
+ assert.equal(same.r.outcome,"kept");assert.equal(same.state.values.review_timeout,45);
+ const bad=await experiment(()=>[call(1000,false)],i=>[call(3000+i*100)]);
+ assert.equal(bad.r.outcome,"stopped");assert.equal(bad.state.values.review_timeout,45);
+ assert.ok(bad.DB.sql.prepare("SELECT ended_at-started_at t FROM self_experiments WHERE outcome='stopped'").get().t<day);
+ // Faster but with fewer answers is not better.
+ const fast=await experiment(i=>[call(1000,i%12>1)],i=>[call(3000+i*100)]);
+ assert.notEqual(fast.r.outcome,"adopted");
+});
+test("only listed values are ever used, and both arms see every hour of the day",()=>{
+ const odd=readState(JSON.stringify({values:{review_timeout:9999,spend:1},trial:{knob:"spend",value:5,since:1},tested:{}}));
+ assert.deepEqual(odd,startState());assert.deepEqual(readState("broken"),startState());
+ const s={...startState(),trial:{knob:"review_timeout",value:20,since:0}};
+ for(let h=0;h<24;h++)assert.notEqual(settingsAt(s,start+h*hour).review_timeout,settingsAt(s,start+day+h*hour).review_timeout);
+ for(const k of Object.values(KNOBS))assert.ok(k.values.length>1);
+});
+test("faults are noticed once, repaired where possible and closed when over",async()=>{
+ const DB=database(),add=adder(DB),env={DB};
+ DB.sql.exec("CREATE TABLE IF NOT EXISTS ai_provider_backoff(provider TEXT PRIMARY KEY,cooldown_until INTEGER NOT NULL,reason TEXT NOT NULL)");
+ DB.sql.exec(`INSERT INTO ai_provider_backoff VALUES('x',${start+day},'repeated_failures'),('y',${start+day},'rate_limit')`);
+ for(let i=1;i<9;i++)add(start-i*60000,[call(100,false)]);
+ await selfCare(env,start);
+ const open=()=>DB.sql.prepare("SELECT kind,action FROM self_events WHERE closed_at IS NULL ORDER BY id").all().map(x=>x.kind);
+ assert.deepEqual(open(),["clock_stopped","clock_stopped","engines_down"]);
+ assert.deepEqual(DB.sql.prepare("SELECT provider FROM ai_provider_backoff WHERE cooldown_until=0").all().map(x=>x.provider),["x"]);
+ const later=start+hour;
+ for(let i=1;i<9;i++){add(later-i*60000,[call(100),{...call(100),provider:"c"}]);add(later-i*60000,[],{id:"cron-#"});add(later-i*60000,[],{id:"radar-#"})}
+ await selfCare(env,later);assert.deepEqual(open(),[]);
+ assert.deepEqual(await selfCare({DB,AION_PAUSED:"true"},later),{status:"paused"});
+ assert.deepEqual(findFaults({jobs:[],engines:[]},{focus:"all",limited:true}).map(f=>f.kind),["daily_limit"]);
+});
+test("finished days are summarised once and no run is deleted",async()=>{
+ const DB=database(),add=adder(DB),env={DB};
+ for(const back of [1,2])for(let i=0;i<5;i++)add(start-back*day+i*60000,[call(1000),call(3000,false)]);
+ add(start-60000,[call(1000)]);
+ const before=DB.sql.prepare("SELECT COUNT(*) n FROM agent_runs").get().n;
+ for(let h=0;h<4;h++)await selfCare(env,start+h*60000);
+ const rows=DB.sql.prepare("SELECT * FROM run_daily ORDER BY day").all();
+ assert.deepEqual(rows.map(r=>[r.day,r.job,r.runs,r.engine_calls,r.engine_answers,r.engine_seconds]),[["2026-12-24","pools",5,10,5,20],["2026-12-25","pools",5,10,5,20]]);
+ assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM agent_runs").get().n,before);
+});
+test("the task is read together with the settings, also before the tables exist, and the panel shows both",async()=>{
+ const DB=database();DB.sql.exec("DROP TABLE self_tuning");
+ assert.deepEqual(await readControls(DB,start),{focus:"all",tuning:startState().values});
+ await saveFocus(DB,"pools");await selfCare({DB},start);
+ const c=await readControls(DB,start);assert.equal(c.focus,"pools");assert.ok(KNOBS.review_timeout.values.includes(c.tuning.review_timeout));
+ const care=await careSnapshot(DB);assert.equal(care.experiments[0].outcome,"running");
+ const script=readFileSync(new URL("../public/index.html",import.meta.url),"utf8").split("<script>")[1].split("</script>")[0];
+ const html=runInNewContext(script.split("document.addEventListener('click'")[0]+"\n[carePanel(care),carePanel(null)]",{care,matchMedia:()=>({matches:false})});
+ assert.match(html[0],/Attesa massima[\s\S]*In prova/);assert.ok(!/undefined|NaN/.test(html.join("")));
+});

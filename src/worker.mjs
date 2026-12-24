@@ -25,6 +25,7 @@ import {metered,nearLimit} from "./usage-meter.mjs";
 import {learnSkills} from "./shared-skills.mjs";
 import {updatePlan} from "./day-plan.mjs";
 import {dailyReview} from "./system-review.mjs";
+import {selfCare,readControls,CARE_MINUTE} from "./self-care.mjs";
 import {executorTick,EXECUTOR_CRON} from "./work-executor.mjs";
 import {moltTick} from "./moltjobs.mjs";
 import {paidSiteCheck,confirmSales,PAID_PATH} from "./paid-api.mjs";
@@ -34,7 +35,8 @@ import {aioncSiteCheck,CHECK_PATH} from "./aionc-check.mjs";
 import {onRequestGet as status} from "../functions/api/status.js";
 import {onRequestGet as growth} from "../functions/api/growth.js";
 import {onRequestGet as health} from "../functions/api/health.js";
-// Twice an hour one pool round gives way: at minute 9 for the lessons and the plan of the day, at minute 39 for the daily review.
+// Three times an hour one pool round gives way: at minute 9 for the lessons and the plan of the day, at minute 26 for
+// AION's care of itself, at minute 39 for the daily review.
 export const LEARNING_MINUTE=9,REVIEW_MINUTE=39;
 const minuteOf=c=>c.cron===POOL_CRON?Math.floor(c.scheduledTime/60000)%60:null;
 // The fifth and last cron of the free plan: a sixth would make the deployment fail.
@@ -57,12 +59,14 @@ export async function learningHour(env,now){
 const JOBS={[POOL_CRON]:"pools",[EXECUTOR_CRON]:"executor",[RADAR_CRON]:"radar",[MANAGER_CRON]:"manager"};
 const worker={async scheduled(controller,env){
  // Mirko's pause from the dashboard works like the Worker's own setting, for every clock.
- const chosen=await readFocus(env.DB);
+ const {focus:chosen,tuning}=await readControls(env.DB,controller.scheduledTime);
+ env={...env,AION_TUNING:tuning};
  if(chosen==="paused")env={...env,AION_PAUSED:"true"};
  // Free pools are searched again and again: one agent every minute, in turn. "All tasks" includes them.
  // They have their own cron because D1 allows few queries per run.
  if(controller.cron===POOL_CRON){
   if(minuteOf(controller)===LEARNING_MINUTE)return learningHour(env,controller.scheduledTime);
+  if(minuteOf(controller)===CARE_MINUTE){try{await selfCare(env,controller.scheduledTime)}catch{console.warn("self_care_failed")}return}
   if(minuteOf(controller)===REVIEW_MINUTE){try{await dailyReview(env,controller.scheduledTime)}catch{console.warn("daily_review_failed")}return}
   if(env.AION_PAUSED==="true"||await nearLimit(env.DB,controller.scheduledTime))return;
   // Four times an hour the run looks for places that pay agents for work, unless only pools were asked for.
@@ -118,7 +122,7 @@ const worker={async scheduled(controller,env){
 }};
 export default {
  scheduled(controller,env){
-  const special={[LEARNING_MINUTE]:"learning",[REVIEW_MINUTE]:"review"}[minuteOf(controller)];
+  const special={[LEARNING_MINUTE]:"learning",[REVIEW_MINUTE]:"review",[CARE_MINUTE]:"care"}[minuteOf(controller)];
   return metered(env,special??JOBS[controller.cron]??"agents",counted=>worker.scheduled(controller,counted),controller.scheduledTime);
  },
  fetch(request,env,ctx){

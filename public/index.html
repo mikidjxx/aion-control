@@ -601,6 +601,16 @@ function trendChart(heading,note,buckets,lines,unit){
 }
 const seconds=v=>v==null?'—':(v/1000).toLocaleString('it-IT',{maximumFractionDigits:1})+' s'
 const speedErrors={empty_response:'Risposta vuota',timeout:'Troppo lento',unsupported_evidence:'Citazione non presente nel testo',invalid_response:'Risposta non leggibile','Provider unavailable: 429':'Troppe richieste'}
+const faultText={clock_stopped:x=>'Nessun avvio in un’ora: '+(jobNames[x.job]||x.job),many_failures:x=>(jobNames[x.job]||x.job)+': '+x.failed+' avvii falliti su '+x.runs,engines_down:x=>'Meno di due motori IA rispondono',daily_limit:()=>'Vicino al limite gratuito giornaliero: ricerche ferme fino a mezzanotte UTC'}
+const trialText={running:['','In prova'],adopted:['ok','Adottata'],kept:['','Non migliora, scartata'],stopped:['warn','Peggiora, annullata']}
+function carePanel(c){
+ if(!c)return panel('AION fa da solo',empty('Il primo controllo parte al minuto 26 della prossima ora'))
+ const num=v=>v==null?'—':Number(v).toLocaleString('it-IT',{maximumFractionDigits:2}),val=(v,u)=>E(isNaN(v)?v:num(v))+(u?' '+E(u):''),open=c.events.filter(e=>!e.closed_at)
+ return panel('AION fa da solo','<p>'+(open.length?'Guasti aperti: '+open.length+'.':'Nessun guasto aperto.')+' Ogni ora controlla i propri avvii, prova una regolazione alla volta e la tiene solo se le misure migliorano.</p>'+
+ table('Regolazione|Prima|Prova|Esito|Misura',c.experiments.map(x=>{const r=x.result;return [E(x.label),val(x.previous,x.unit),val(x.value,x.unit),'<span class="badge '+(trialText[x.outcome]?.[0]||'')+'">'+(trialText[x.outcome]?.[1]||E(x.outcome))+'</span>',r?.trial?.mean!=null?num(r.control.mean)+' → '+num(r.trial.mean)+' '+E(x.measure):x.ended_at?'Troppo pochi dati':'Dal '+fmt(x.started_at,true)]}),'La prima prova parte al prossimo controllo')+
+ '<details data-key="care-events"><summary>Guasti notati</summary>'+table('Guasto|Dal|Al|Riparazione',c.events.map(e=>[E((faultText[e.kind]||(()=>e.kind))(e.detail)),fmt(e.opened_at,true),e.closed_at?fmt(e.closed_at,true):'<span class="badge warn">Aperto</span>',e.action==='engines_retried'?'Motori a riposo richiamati subito':'—']),'Nessun guasto notato')+'</details>'+
+ '<details data-key="care-days"><summary>Riassunti dei giorni</summary>'+table('Giorno|Avvii|Conclusi|Risposte utili dei motori|Offerte nuove',c.days.map(x=>[E(x.day.split('-').reverse().join('/')),num(x.runs),num(x.completed),num(x.answers)+' su '+num(x.calls),num(x.leads)]),'Il primo arriva a giornata finita')+'</details>','<small>Una volta all’ora</small>')
+}
 function growthPage(){
  if(g===undefined)return panel('Crescita IA',empty('Lettura dello storico in corso…'))
  if(g===null)return panel('Crescita IA',empty('Storico della crescita non disponibile. Nuovo tentativo automatico.'))
@@ -614,7 +624,7 @@ function growthPage(){
  trendChart('Qualità delle prove',per,buckets,[['Qualità media','var(--a0)',g.series.map(r=>r.quality==null?null:100*r.quality)]],'%')+
  (g.tasks?trendChart('Compiti interni verificati','totale progressivo',buckets,[['Verificati','var(--a0)',running(g.tasks,'verified')]],''):panel('Compiti interni verificati',empty('Coda dei compiti non disponibile')))+
  trendChart('Risposte dei motori IA','per giorno UTC',usage.map(r=>r.day),[['Riuscite','var(--a0)',usage.map(r=>Number(r.ok))],['Fallite','var(--stop-fill)',usage.map(r=>Number(r.failed))]],'')+'</div>'+
- panel('Crescita per agente',table('Agente|Ricerche concluse|Fonti che rispondono|Qualità delle prove|Memoria',names.map(n=>{const m=learned(n);return [agent(n),pair(n,'done'),pair(n,'sources'),pair(n,'quality'),m?E(m.observations)+' cicli propri<br><small>'+E(m.sourcePolicy?.sharedObservations??'—')+' condivisi</small>':'—']})),'<small>Prima metà → seconda metà del periodo</small>')+
+ carePanel(g.care)+panel('Crescita per agente',table('Agente|Ricerche concluse|Fonti che rispondono|Qualità delle prove|Memoria',names.map(n=>{const m=learned(n);return [agent(n),pair(n,'done'),pair(n,'sources'),pair(n,'quality'),m?E(m.observations)+' cicli propri<br><small>'+E(m.sourcePolicy?.sharedObservations??'—')+' condivisi</small>':'—']})),'<small>Prima metà → seconda metà del periodo</small>')+
  panel('Ragionamento dei motori',g.team?.tasks?table('Motore|Prove svolte|Giuste da solo|Giuste in gruppo, stesse prove',g.team.engines.map(e=>[E(e.engine),e.tasks,percent(100*e.alone),percent(100*e.together)])):empty('Nessuna prova misurata'),'<small>'+(g.team?.tasks?g.team.tasks+' prove con risposta nota. Il gruppo ne azzecca '+percent(100*g.team.together):'Prove con risposta nota')+'</small>')+
  panel('Velocità dei motori',g.speed?.length?table('Motore|Risposte utili|Tempo tipico|Le più lente|Errore più frequente',g.speed.map(e=>[E(e.engine),e.answered+' su '+e.calls,seconds(e.median),seconds(e.slow),e.error?E(speedErrors[e.error]||e.error):'—'])):empty('Nessuna risposta nelle ultime 24 ore'),'<small>Ultime 24 ore, richieste degli agenti</small>')
 }
@@ -622,7 +632,7 @@ function growthPage(){
 const pointStates={on:['ok','Funziona'],partial:['','In corso'],you:['warn','Aspetta te'],closed:['','Deciso']}
 const goalNames={pools_found:'Pool trovate',pools_checked:'Pool controllate',offers_found:'Offerte trovate'}
 const skillKinds={good_search:'Ricerca che funziona',weak_search:'Ricerca inutile, sospesa',avoid_repo:'Fonte di annunci falsi, evitata'}
-const jobNames={agents:'Ricerche degli agenti',pools:'Ricerca continua di pool',manager:'Manager dei motori',radar:'Radar e controllo opportunità',executor:'Lavori e pagamenti',learning:'Lezioni e piano',review:'Revisione quotidiana',dashboard:'Cruscotto'}
+const jobNames={agents:'Ricerche degli agenti',pools:'Ricerca continua di pool',manager:'Manager dei motori',radar:'Radar e controllo opportunità',executor:'Lavori e pagamenti',learning:'Lezioni e piano',review:'Revisione quotidiana',care:'Cura di sé',dashboard:'Cruscotto'}
 function roadmapPage(){
  if(plan30===undefined)return panel('Roadmap',empty('Lettura della roadmap in corso…'))
  if(plan30===null)return panel('Roadmap',empty('Roadmap non disponibile. Nuovo tentativo automatico.'))
