@@ -285,6 +285,7 @@ test("Worker scheduled cycle produces independently verified internal work from 
  sql.exec(`CREATE TABLE task_telemetry(task_id TEXT PRIMARY KEY,platform TEXT,stage TEXT,discovered_at TEXT,last_update_at TEXT,currency TEXT,currency_decimals INTEGER,reward_minor INTEGER,cost_minor INTEGER);
  CREATE TABLE aionc_ledger(id TEXT PRIMARY KEY,account TEXT,units INTEGER,reason TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)`);
  const github={id:1234,title:"Public software testing bounty",body:"A documented reward of 5 USD. Automation allowed for factual checks.",html_url:"https://github.com/example/repo/issues/1",state:"open",labels:[]};
+ await ensureInternalTasks(env.DB); // In production the hourly learning run creates it.
  await saveFocus(env.DB,"all");
  const requests=[];
  t.mock.method(globalThis,"fetch",async(url,options={})=>{

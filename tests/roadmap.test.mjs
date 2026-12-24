@@ -11,6 +11,7 @@ import {miningBalance,miningVerdict} from "../src/mining-check.mjs";
 import {savePublicLeads} from "../src/agent-discovery.mjs";
 import {chooseAgent} from "../src/fleet-manager.mjs";
 import {onRequestGet} from "../functions/api/roadmap.js";
+import worker from "../src/worker.mjs";
 const now=Date.parse("2026-12-24T18:09:00Z"),min=60000,day=86400000,iso=t=>new Date(t).toISOString(),sqlTime=t=>iso(t).slice(0,19).replace("T"," ");
 function find(DB,i,{agent="Crypto Work",query,repo="a/b",verdict="rejected",reasons=["no_reward"],at=now-day}){
  const t=at+i*min*10;
@@ -36,12 +37,24 @@ test("repeated searches stop near a daily allowance and start again the next day
  await saveUsage(DB,"pools",{queries:1,rows_read:FREE.rows_read*.81,rows_written:0},now);
  assert.equal(await nearLimit(DB,now),true);assert.equal(await nearLimit(DB,now+day),false);
 });
+test("near a daily allowance the main clock searches nothing, and still closes interrupted runs",async t=>{
+ const DB=database();let calls=0;
+ t.mock.method(globalThis,"fetch",async()=>{calls++;return Response.json({items:[]})});t.mock.method(console,"warn",()=>{});
+ DB.sql.prepare("INSERT INTO agent_runs VALUES('cron-1','Crypto Work',?,NULL,'running','x')").run(iso(Date.now()-3600000));
+ await saveUsage(DB,"agents",{queries:1,rows_read:FREE.rows_read*.81,rows_written:0},now);
+ await worker.scheduled({cron:"*/5 * * * *",scheduledTime:now},{DB});
+ assert.equal(calls,0);
+ const runs=DB.sql.prepare("SELECT id,status FROM agent_runs").all();
+ assert.equal(runs.length,1);assert.notEqual(runs[0].status,"running");
+});
 test("rules are learned from rejected posts only after they foresaw later ones",()=>{
  const row=(i,verdict="rejected",reasons='["mirror"]')=>({agent:"A",source_url:"https://github.com/Spam/Board/issues/"+i,verdict,reasons,at:now-day+i,query:"q"+i});
  assert.equal(findSkills([1,2].map(i=>row(i)),now).skills.length,0);
  assert.equal(findSkills([1,2,3,4].map(i=>row(i)),now).skills[0].status,"trial");
  const many=findSkills([1,2,3,4,5,6,7,8].map(i=>row(i)),now);
  assert.deepEqual(many.tests.avoid_repo,{right:5,made:5});assert.equal(many.skills[0].status,"active");assert.equal(many.skills[0].subject,"spam/board");
+ const other=i=>({...row(i),source_url:"https://github.com/other/repo/issues/"+i}),state=k=>findSkills([1,2,3,4,5,6,7,8].map(i=>row(i)).concat(Array.from({length:k},(_,i)=>other(20+i))),now).skills.find(s=>s.subject==="other/repo").status;
+ assert.deepEqual([state(3),state(4),state(5)],["trial","trial","active"],"a source is judged on its own later outcomes");
  assert.equal(findSkills([1,2,3,4,5,6,7].map(i=>row(i)).concat(row(8,"eligible")),now).skills.length,0,"one good offer clears a repository");
  for(const reasons of ['["your_choice"]','["your_repo"]','["closed"]'])assert.equal(findSkills([1,2,3,4,5,6,7,8].map(i=>row(i,"rejected",reasons)),now).skills.length,0,reasons);
  assert.equal(findSkills([1,2,3,4,5,6,7,8].map(i=>row(i)),now+20*day).skills.length,0,"old evidence expires");
