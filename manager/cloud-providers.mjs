@@ -15,6 +15,8 @@ async function refusal(r){
  const text=await r.text().catch(()=>"");
  if(r.status===404&&/data policy|privacy|guardrail/i.test(text))return "privacy_setting";
  if(r.status===404&&/no (?:allowed )?(?:endpoints|providers)/i.test(text))return "no_free_endpoint";
+ if(r.status===404&&/unavailable for free/i.test(text))return "no_longer_free";
+ if(r.status===404&&/restriction/i.test(text))return "account_restricted";
  if(r.status===404)return /not supported|no longer available/i.test(text)?"model_not_listed":"model_not_found";
  if(/invalid (?:authorization|api.?key|token)|unauthori[sz]ed/i.test(text))return "invalid_key";
  if(/restricted/i.test(text))return "account_restricted";
@@ -51,6 +53,8 @@ export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDa
   if(r.status!==404)break;
   body.model=next;r=await send();
  }
+ // One model leaving the free list makes the whole request fail: let OpenRouter pick any other free one.
+ if(vendor==="openrouter"&&r.status===404&&body.models){delete body.models;body.model="openrouter/free";r=await send();}
  if(!r.ok)throw Object.assign(Error("Provider unavailable: "+r.status),{detail:await refusal(r)});
  const data=await r.json();measure?.(data.usage);const output=data.choices?.[0]?.message?.content;
  if(output==null||output==="")throw Error("empty_response");
