@@ -83,13 +83,13 @@ async function readPages(links,fetcher){
   }
  }));
 }
-async function withEngines(env,task,precheck){
- const ready=await readyEngines(env);
+export async function withEngines(env,task,precheck,engines=readyEngines){
+ const ready=await engines(env);
  if(ready.status!=="ready")return null;
  const r=await collaborate(task,ready.providers,{scores:await roleScores(env.DB),left:ready.left,cascade:true,maxCalls:3,precheck});
  if(r.status==="precheck_failed")return {text:r.answers[0].text,engine:r.answers[0].provider};
  // Only an answer that a second engine reworked and accepted leaves the house.
- return r.verdicts?.A===true?{text:r.answers[0].text,engine:r.answers[0].provider}:{text:null,notes:r.notes??r.status,engine:r.critic??"nessuno"};
+ return r.verdicts?.A===true&&r.critic&&r.critic!==r.answers[0].provider?{text:r.answers[0].text,engine:r.answers[0].provider}:{text:null,notes:r.notes??r.status,engine:r.critic??"nessuno"};
 }
 const update=(db,id,values)=>db.prepare("UPDATE molt_orders SET "+Object.keys(values).map(k=>k+"=?").join(",")+" WHERE id=?").bind(...Object.values(values),id).run();
 async function solveJob(env,job,row,fetcher,now,solve){
@@ -214,7 +214,8 @@ export async function moltTick(env,{fetcher=fetch,now=Date.now(),solve=withEngin
  if(news.length)await db.prepare(`INSERT INTO molt_orders(id,title,mode,price_minor,status,reason,next_check_at,updated_at)
   SELECT json_extract(value,'$.id'),json_extract(value,'$.title'),json_extract(value,'$.mode'),json_extract(value,'$.price'),json_extract(value,'$.status'),json_extract(value,'$.reason'),0,? FROM json_each(?) WHERE true
   ON CONFLICT(id) DO UPDATE SET status=excluded.status,reason=excluded.reason,next_check_at=0,updated_at=excluded.updated_at WHERE molt_orders.status='skipped' AND molt_orders.reason IS NOT excluded.reason`).bind(now,JSON.stringify(news)).run();
- if(given.length)await db.prepare("UPDATE molt_orders SET next_check_at=0 WHERE status IN ('applied','taken') AND id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(given.map(j=>j.id))).run();
+ // An assigned job whose answer is ready goes on being followed, also after a start that got no answer.
+ if(given.length)await db.prepare("UPDATE molt_orders SET next_check_at=0,status=CASE status WHEN 'ready' THEN 'taken' ELSE status END WHERE status IN ('ready','applied','taken') AND id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(given.map(j=>j.id))).run();
  const due=(await db.prepare("SELECT * FROM molt_orders WHERE status IN ('applied','taken','sending','submitted','accepted') AND next_check_at<=? ORDER BY next_check_at LIMIT 4").bind(now).all()).results;
  for(const row of due)try{if(await follow(env,key,row,fetcher,now,solve,out)){out.heavy=true;return out}}catch{await update(db,row.id,{next_check_at:now+15*minute})}
  // One new job per run, the best paid first. The answer is ready and checked before the job is taken.

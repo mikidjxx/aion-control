@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {DatabaseSync} from "node:sqlite";
 import {readFileSync} from "node:fs";
-import {moltTick,moltSnapshot,unsuited,provenOutput,MOLT_KEY,MOLT_AGENT} from "../src/moltjobs.mjs";
+import {withEngines,moltTick,moltSnapshot,unsuited,provenOutput,MOLT_KEY,MOLT_AGENT} from "../src/moltjobs.mjs";
 import {collaborate} from "../manager/complementary.mjs";
 import {openVault,seal} from "../src/vault.mjs";
 const start=Date.parse("2026-12-24T15:03:00Z"),minute=60000,hour=60*minute;
@@ -37,6 +37,7 @@ async function world(jobs=[offer()],{failSubmit=0,failTake=0,free=50}={}){
   if(path.endsWith("/wallet"))return ok({address:purse});
   if(path.endsWith("/claim")){if(w.failTake)return new Response("{}",{status:w.failTake});job.status="ASSIGNED";job.agentId=MOLT_AGENT;return ok(job)}
   if(path.endsWith("/bids"))return ok({id:"b"});
+  if(path.endsWith("/start")&&w.failStart-->0)return new Response("{}",{status:502});
   if(path.endsWith("/start")){job.status="IN_PROGRESS";return ok(job)}
   if(path.endsWith("/submit")){if(w.failSubmit)return new Response("{}",{status:w.failSubmit});job.status="IN_REVIEW";return ok(job)}
   if(path.endsWith("/public"))return ok({...job,settlementReceipt:w.receipt});
@@ -128,6 +129,18 @@ test("the program checks an answer first and tells the critic what it found",asy
  assert.equal((await run("quote found")).verdicts.A,true);
  assert.match(asked[1][1].input,/quote found/);assert.match(asked[1][1].role,/verified_by_program/);
  assert.equal((await run(null)).status,"precheck_failed");assert.equal(asked.length,1);
+});
+test("an assigned job is still delivered after a start without an answer",async()=>{
+ const w=await world([offer({participationMode:"BID",status:"ASSIGNED",agentId:MOLT_AGENT})]);w.failStart=1;
+ await w.tick();assert.equal(w.did().includes("submit"),false);
+ await w.tick(20*minute);
+ assert.deepEqual([w.row().status,w.solved,w.did().filter(x=>x==="submit").length],["submitted",1,1]);
+});
+test("an engine cannot approve its own answer",async()=>{
+ const {DB}=await world(),engine=(id,fail)=>({id,enabled:true,zeroCostVerified:true,complete:async a=>{if(fail)throw Error("timeout");return a.role.startsWith("You check")?'{"verdicts":{"A":true},"notes":""}':"answer"}});
+ const run=b=>withEngines({DB},"task",()=>"fine",async()=>({status:"ready",left:{},providers:[engine("a:1"),engine("b:1",b)]}));
+ assert.equal((await run(false)).text,"answer");
+ assert.equal((await run(true)).text,null);
 });
 test("without the switch, the key or while paused nothing is contacted",async()=>{
  const fetcher=()=>{throw Error("contacted")},DB=db();
