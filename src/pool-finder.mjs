@@ -2,6 +2,7 @@ import {retryDeadline} from "./source-cooldown.mjs";
 import {routeAgentReview} from "./agent-review-router.mjs";
 import {remember} from "../manager/shared-memory.mjs";
 import {ideasSchema,takeIdeas,saveFound,proposeSearches} from "./search-ideas.mjs";
+import {knownSite,outcomes,readOutcomes} from "./pool-outcomes.mjs";
 import {CHOICE_REASONS,lessonsFrom,unwantedSite} from "./pool-lessons.mjs";
 export {CHOICE_REASONS};
 // Focus "pools": free crypto that asks only for a public address. Each agent has its own source, all share
@@ -15,7 +16,7 @@ export const POOL_SCHEMA=`CREATE TABLE IF NOT EXISTS pool_candidates(
  verdict TEXT NOT NULL DEFAULT 'new' CHECK(verdict IN ('new','candidate','needs_human','rejected','unverified')),
  reasons TEXT NOT NULL DEFAULT '[]',amount TEXT,checked_by TEXT,checked_at INTEGER,attempts INTEGER NOT NULL DEFAULT 0,
  next_check_at INTEGER NOT NULL DEFAULT 0,rules_version INTEGER NOT NULL DEFAULT 0,ai_provider TEXT,ai_note TEXT,page_mark TEXT,network TEXT,
- choice TEXT,choice_reason TEXT,choice_at INTEGER)`;
+ choice TEXT,choice_reason TEXT,choice_at INTEGER,origin TEXT)`;
 // When each source was last read, so that every cycle takes the ones waiting longest.
 export const SOURCE_SCHEMA=`CREATE TABLE IF NOT EXISTS pool_sources(
  url TEXT PRIMARY KEY,agent TEXT NOT NULL,name TEXT NOT NULL,read_at INTEGER NOT NULL,wait_until INTEGER NOT NULL,
@@ -207,10 +208,10 @@ export function pageMark(body){
 }
 // Databases created before these columns gain them on the next use, with their rows kept.
 async function poolSchema(db){
- try{await db.prepare("SELECT network,choice,choice_reason,choice_at FROM pool_candidates LIMIT 0").all()}
+ try{await db.prepare("SELECT network,choice,choice_reason,choice_at,origin FROM pool_candidates LIMIT 0").all()}
  catch{
   await db.prepare(POOL_SCHEMA).run();
-  for(const column of ["network TEXT","choice TEXT","choice_reason TEXT","choice_at INTEGER"])
+  for(const column of ["network TEXT","choice TEXT","choice_reason TEXT","choice_at INTEGER","origin TEXT"])
    try{await db.prepare("ALTER TABLE pool_candidates ADD COLUMN "+column).run()}catch(e){if(!/duplicate column/i.test(String(e?.message)))throw e}
  }
 }
@@ -221,6 +222,8 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  if(Math.floor(now/60000)%60===0)await db.prepare("DELETE FROM pool_candidates WHERE verdict='rejected' AND checked_at<?").bind(now-3*day).run();
  // Mirko's choices guide every cycle.
  const lessons=lessonsFrom(await chosen(db)),canReceive=network=>RECEIVABLE.includes(network)&&!lessons.networks.includes(network);
+ // So do the results of the checks: what brought usable pools and what never did.
+ const learned=await outcomes(db,now);
  // 1. The sources of this agent that have been waiting longest.
  const past=new Map(((await db.prepare("SELECT url,name,read_at,wait_until,reads FROM pool_sources WHERE agent=?").bind(agent).all()).results??[]).map(r=>[r.url,r]));
  // A new page costs about three written rows and a check four, and D1 allows 100,000 a day for free. So agents look for
@@ -244,18 +247,18 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  const withKind=seen.map((x,i)=>({...x,kind:ready[i].kind})),kept=withKind.filter(x=>!x.idea||x.retryAt);
  if(kept.length)await db.prepare("INSERT INTO pool_sources(url,agent,name,read_at,wait_until,found) VALUES "+kept.map(()=>"(?,?,?,?,?,?)").join(",")+
   " ON CONFLICT(url) DO UPDATE SET read_at=excluded.read_at,wait_until=excluded.wait_until,reads=reads+1,found=found+excluded.found")
-  .bind(...kept.flatMap(x=>[x.url,agent,x.source,x.retryAt??now,x.retryAt??now+pause[x.kind]*hour,x.rows.length])).run();
+  .bind(...kept.flatMap(x=>[x.url,agent,x.source,x.retryAt??now,x.retryAt??now+pause[x.kind]*(learned.tired.includes(x.url)?4:1)*hour,x.rows.length])).run();
  if(seen.some(x=>x.idea))await saveFound(db,seen.filter(x=>x.idea).map(x=>({query:x.idea,found:x.rows.length})));
- const rows=seen.flatMap(x=>x.rows.map(r=>({...r,source:x.source})));
+ const rows=seen.flatMap(x=>x.rows.map(r=>({...r,source:x.source,origin:x.idea??x.url})));
  if(agent==="Dust & Rewards"&&!past.size)rows.push(...known.map(url=>({url,title:new URL(url).hostname,source:"manuale"})));
- const list=[...new Map(rows.map(r=>[r.url,{...r,network:r.network??networkOf(r.url+" "+r.title)}])).values()].filter(r=>!unwantedSite(lessons,r.url)).slice(0,80);
+ const list=[...new Map(rows.map(r=>[r.url,{...r,network:r.network??networkOf(r.url+" "+r.title)}])).values()].filter(r=>!unwantedSite(lessons,r.url)&&!knownSite(learned,r.url)).slice(0,80);
  let inserted=0;
  if(list.length){
   // json_each keeps the statement within the D1 limit of 100 parameters.
-  const r=await db.prepare(`INSERT INTO pool_candidates(url,title,source,found_by,found_at,verdict,reasons,amount,checked_by,checked_at,next_check_at,rules_version,network)
+  const r=await db.prepare(`INSERT INTO pool_candidates(url,title,source,found_by,found_at,verdict,reasons,amount,checked_by,checked_at,next_check_at,rules_version,network,origin)
    SELECT json_extract(value,'$.url'),json_extract(value,'$.title'),json_extract(value,'$.source'),?,?,COALESCE(json_extract(value,'$.verdict'),'new'),COALESCE(json_extract(value,'$.reasons'),'[]'),json_extract(value,'$.amount'),
    CASE WHEN json_extract(value,'$.verdict') IS NULL THEN NULL ELSE ? END,CASE WHEN json_extract(value,'$.verdict') IS NULL THEN NULL ELSE ? END,
-   CASE WHEN json_extract(value,'$.verdict') IS NULL THEN 0 ELSE ? END,?,json_extract(value,'$.network')
+   CASE WHEN json_extract(value,'$.verdict') IS NULL THEN 0 ELSE ? END,?,json_extract(value,'$.network'),json_extract(value,'$.origin')
    FROM json_each(?) WHERE (SELECT COUNT(*) FROM pool_candidates)<2000
    ON CONFLICT(url) DO UPDATE SET amount=excluded.amount,reasons=excluded.reasons,checked_at=excluded.checked_at WHERE excluded.checked_at IS NOT NULL RETURNING found_at`)
    .bind(agent,now,agent,now,now+365*day,POOL_RULES,JSON.stringify(list)).all();
@@ -267,6 +270,8 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
   .bind(now+30*minute,now,checks).all()).results??[];
  const done=await Promise.all(due.map(async row=>{
   if(unwantedSite(lessons,row.url))return {row,verdict:"rejected",reasons:["your_choice"],amount:null};
+  // Waiting pages of a site that only ever failed cost no request.
+  if(row.verdict==="new"&&knownSite(learned,row.url))return {row,verdict:"rejected",reasons:["known_site"],amount:null};
   const x={row,...await check(row,fetcher)};x.mark=x.body?pageMark(x.body):null;
   x.network=networkOf(row.url+" "+row.title,x.body);
   // An opinion already paid for stays valid until the words of the page change.
@@ -292,11 +297,11 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
    x.verdict=["human_check","social_task"].includes(reason)?"needs_human":"rejected";x.reasons=[reason];
   }
   return x.ai;
- }),...(pages.length<readings?[propose(env,agent,now,{lessons}).catch(()=>failed)]:[])]);
+ }),...(pages.length<readings?[propose(env,agent,now,{lessons,learned}).catch(()=>failed)]:[])]);
  // The next engine that meets a similar page knows what this one found.
- const learned=pages.filter(x=>x.ai?.status==="advice").map(x=>({key:x.row.url,kind:"pagina",engine:x.ai.provider,
+ const notes=pages.filter(x=>x.ai?.status==="advice").map(x=>({key:x.row.url,kind:"pagina",engine:x.ai.provider,
   text:x.row.title+" ("+new URL(x.row.url).hostname+(x.network?", rete "+x.network:"")+"): "+(x.ai.requirement==="none"?"nessun requisito ulteriore trovato":x.ai.requirement==="not_a_pool"?"non distribuisce crypto":"richiede "+x.reasons[0])}));
- if(learned.length)await remember(env,learned,now).catch(()=>0);
+ if(notes.length)await remember(env,notes,now).catch(()=>0);
  const best=opinions.find(o=>o.status==="advice")??opinions.find(o=>o.attempts?.length)??{status:"no_candidates",authorizedAction:false};
  const ai={...best,attempts:opinions.flatMap(o=>o.attempts??[])};
  if(done.length)await db.prepare(`UPDATE pool_candidates SET verdict=json_extract(j.value,'$.verdict'),reasons=json_extract(j.value,'$.reasons'),amount=json_extract(j.value,'$.amount'),
@@ -323,15 +328,15 @@ export async function choosePool(db,url,choice,reason=null,now=Date.now()){
 }
 export async function poolSnapshot(db,now=Date.now()){
  try{
-  const [counts,rows,pace,choices]=await Promise.all([
+  const [counts,rows,pace,choices,learned]=await Promise.all([
    db.prepare(`SELECT verdict,reasons,COUNT(*) count,SUM(COALESCE(checked_at>?,0)) recent FROM pool_candidates WHERE next_check_at<${DISCARDED} GROUP BY verdict,reasons`).bind(now-hour).all(),
    db.prepare(`SELECT url,title,source,found_by,verdict,reasons,amount,checked_by,checked_at,ai_provider,ai_note,network FROM pool_candidates WHERE verdict IN ('candidate','needs_human') AND next_check_at<${DISCARDED} AND (source<>'arena42' OR checked_at>?) ORDER BY ${NETWORK_ORDER},verdict,checked_at DESC LIMIT 40`).bind(now-day).all(),
    db.prepare("SELECT COUNT(*) searches FROM pool_sources WHERE read_at BETWEEN ? AND ?").bind(now-hour,now).first(),
-   chosen(db)
+   chosen(db),readOutcomes(db)
   ]);
   let ideas=0;try{ideas=(await db.prepare("SELECT COUNT(*) n FROM pool_ideas WHERE read_at BETWEEN ? AND ?").bind(now-hour,now).first()).n}catch{} // Created by the first cycle.
   const parse=r=>({...r,reasons:JSON.parse(r.reasons)});
-  return {available:true,pace:{searches:(pace?.searches??0)+ideas,checks:counts.results.reduce((n,r)=>n+r.recent,0)},choices,lessons:lessonsFrom(choices),counts:counts.results.map(parse),rows:rows.results.map(r=>{
+  return {available:true,pace:{searches:(pace?.searches??0)+ideas,checks:counts.results.reduce((n,r)=>n+r.recent,0)},choices,lessons:lessonsFrom(choices),learned:{...learned,queries:learned.queries.filter(q=>q.good).slice(0,5),tired:learned.tired.length},counts:counts.results.map(parse),rows:rows.results.map(r=>{
    const network=r.network??networkOf(r.url+" "+r.title);
    return {...parse(r),network,receivable:network?RECEIVABLE.includes(network):null};
   }).sort((a,b)=>rank(a)-rank(b))};

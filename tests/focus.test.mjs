@@ -7,6 +7,7 @@ import {FOCUSES,readFocus,saveFocus} from "../src/focus.mjs";
 import {POOL_SOURCES,choosePool,assessPool,found,linksFrom,networkOf,poolBrief,poolCycle,poolSnapshot,poolUrl,statedAmount} from "../src/pool-finder.mjs";
 import {lessonsFrom} from "../src/pool-lessons.mjs";
 import {ideasBrief} from "../src/search-ideas.mjs";
+import {outcomesFrom} from "../src/pool-outcomes.mjs";
 import {tick} from "../src/scheduler.mjs";
 const now=Date.parse("2026-12-24T01:00:00Z"),slot=Math.floor(now/300000);
 function db(){
@@ -229,4 +230,34 @@ test("a high threshold before the first payout is not a free pool",()=>{
  assert.deepEqual(page("Withdrawals start at $20."),["high_minimum"]);
  for(const fine of ["Minimum withdrawal: $0.10. Maximum withdrawal: $20.","Withdraw up to $20 per day."])assert.ok(!page(fine).includes("high_minimum"),fine);
  assert.deepEqual(page("Minimum withdrawal: $0.10."),["address_only_stated","amount_not_stated"]);
+});
+test("finished checks teach which sites, lists and searches are worth it",async()=>{
+ const row=(url,verdict,reasons,x={})=>({url,verdict,reasons:JSON.stringify(reasons),choice:null,next_check_at:0,origin:null,...x});
+ const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)),list="https://lists.org/a";
+ const l=outcomesFrom([...many(3,i=>row("https://www.bad.org/"+i,"rejected",["account_required"],{origin:"free eth claim"})),
+  ...many(3,i=>row("https://github.com/x/"+i,"rejected",["testnet"])),...many(3,i=>row("https://down.org/"+i,"rejected",["source_gone"])),
+  ...many(8,i=>row("https://s"+i+".org/","rejected",["gambling"],{origin:list})),
+  row("https://mix.org/1","candidate",["address_only_stated"],{origin:"free sol claim"}),...many(3,i=>row("https://mix.org/r"+i,"rejected",["closed"])),
+  row("https://no.org/","candidate",["address_only_stated"],{choice:"discarded",next_check_at:9e15,origin:"free sol claim"})]);
+ assert.deepEqual(l.sites,["bad.org"]);assert.deepEqual(l.tired,[list]);assert.equal(l.good,1);
+ assert.deepEqual(l.queries,[{query:"free sol claim",judged:2,good:1,why:"your_choice"},{query:"free eth claim",judged:3,good:0,why:"account_required"}]);
+ assert.equal(l.obstacles[0].reason,"gambling");
+ const brief=JSON.parse(ideasBrief([{query:"free sol claim",found:9}],undefined,l).messages[1].content);
+ assert.deepEqual(brief.gia_fatte[0],{ricerca:"free sol claim",trovate:9,controllate:2,utili:1,ostacolo:"your_choice"});
+ assert.throws(()=>ideasBrief([]).parse('{"queries":["solana devnet faucet claim"]}'));
+});
+test("a site that only failed is skipped without a request, and gets another chance later",async()=>{
+ const DB=db(),read=[];
+ const links=(host,n)=>Array.from({length:n},(_,i)=>`<a href="https://${host}/${i}">Ethereum faucet</a>`).join("");
+ const go=(at,list,checks=3)=>poolCycle({DB},"Dust & Rewards",0,{known:[],now:at,checks,review:async()=>({status:"unavailable",attempts:[]}),propose:async()=>({status:"no_candidates"}),
+  fetcher:async u=>{if(!u.includes("bad-faucet"))return new Response(list);read.push(u);return new Response(html("Get 1 ETH free. Create an account and enter your wallet address"))}});
+ await go(now,links("bad-faucet.org",5));
+ assert.equal(read.length,3);
+ assert.match(DB.sql.prepare("SELECT origin FROM pool_candidates LIMIT 1").get().origin,/^https:/);
+ await go(now+20*60000,"");
+ assert.equal(read.length,3,"waiting pages of that site cost nothing");
+ assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM pool_candidates WHERE reasons='[\"known_site\"]'").get().n,2);
+ assert.deepEqual((await poolSnapshot(DB,now)).learned.sites,["bad-faucet.org"]);
+ DB.sql.exec("DELETE FROM pool_candidates");await go(now+13*3600000,links("bad-faucet.org",5));
+ assert.equal(read.length,6);
 });

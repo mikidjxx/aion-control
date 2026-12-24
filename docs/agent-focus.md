@@ -44,3 +44,15 @@ read again every 2 hours, those for a person every 12, rejected ones every 7 day
 - Engines receive done and discarded pools as examples when they propose new searches.
 
 Putting a pool back removes its lesson.
+
+## Learning from results
+
+`src/pool-outcomes.mjs` counts the finished checks every 15 minutes and keeps the result in `pool_learning`:
+
+- A site with three or more judged pages and no usable one brings no more pages. Shared hosts such as GitHub are exempt.
+- A list with eight or more judged pages and no usable one is read four times less often.
+- Each page keeps the search or list it came from (`origin`). Engines see, for their earlier searches, how many pages
+  were usable and what stopped the others, together with the most frequent obstacles.
+
+Pages that could not be read do not count. Rejected pages leave the register after three days, so sites and lists that
+were put aside are tried again.

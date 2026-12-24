@@ -689,7 +689,7 @@ function focusPanel(){
  (now[0]==='pools'?poolCounts()+poolPace():''),now[0]==='pools'?link('target','Pool trovate'):'')
 }
 const poolNames={candidate:'Chiedono solo l’indirizzo',needs_human:'Serve una tua azione',rejected:'Scartate',unverified:'Da ricontrollare',new:'Da controllare'}
-const poolReasons={address_only_stated:'Chiede solo un indirizzo',amount_not_stated:'Importo non dichiarato',testnet:'Token di prova, senza valore',wallet_access:'Chiede di collegare il wallet o firmare',requires_spending:'Chiede un deposito o un acquisto',gambling:'Gioco d’azzardo',miner_required:'Richiede hardware di mining',high_minimum:'Paga solo sopra una soglia alta',gas_only:'Solo per pagare commissioni di rete',closed:'Chiusa o senza fondi',account_required:'Richiede un account',human_check:'Ha un controllo “non sono un robot”',social_task:'Chiede attività sui social o video',agent_registration:'Richiede di registrare un agente',funding_not_confirmed:'Premio non ancora versato',source_gone:'Pagina rimossa',page_unreadable:'Pagina senza informazioni leggibili',page_unavailable:'Pagina non raggiungibile',access_refused:'Il sito rifiuta la lettura',address_not_mentioned:'Non parla di un indirizzo',engine_opinion:'Un motore IA la ritiene adatta: apri la pagina e verifica',not_a_pool:'Non distribuisce crypto',no_wallet:'Moneta che non puoi ricevere',your_choice:'Sito che hai scartato'}
+const poolReasons={address_only_stated:'Chiede solo un indirizzo',amount_not_stated:'Importo non dichiarato',testnet:'Token di prova, senza valore',wallet_access:'Chiede di collegare il wallet o firmare',requires_spending:'Chiede un deposito o un acquisto',gambling:'Gioco d’azzardo',miner_required:'Richiede hardware di mining',high_minimum:'Paga solo sopra una soglia alta',gas_only:'Solo per pagare commissioni di rete',closed:'Chiusa o senza fondi',account_required:'Richiede un account',human_check:'Ha un controllo “non sono un robot”',social_task:'Chiede attività sui social o video',agent_registration:'Richiede di registrare un agente',funding_not_confirmed:'Premio non ancora versato',source_gone:'Pagina rimossa',page_unreadable:'Pagina senza informazioni leggibili',page_unavailable:'Pagina non raggiungibile',access_refused:'Il sito rifiuta la lettura',address_not_mentioned:'Non parla di un indirizzo',engine_opinion:'Un motore IA la ritiene adatta: apri la pagina e verifica',not_a_pool:'Non distribuisce crypto',no_wallet:'Moneta che non puoi ricevere',your_choice:'Sito che hai scartato',known_site:'Sito già risultato inadatto più volte'}
 const poolSum=k=>sum((d.pools?.counts||[]).filter(x=>x.verdict===k))
 const poolCounts=()=>d.pools?.available?'<div class="usage">'+Object.entries(poolNames).map(([k,label])=>'<div><small>'+label+'</small><b>'+poolSum(k)+'</b></div>').join('')+'</div>':'<p class="space">In attesa del primo controllo.</p>'
 const poolPace=()=>d.pools?.pace?'<p>Nell’ultima ora: '+d.pools.pace.searches+' ricerche e '+d.pools.pace.checks+' pagine controllate. La ricerca si ripete senza fine, con fonti e parole diverse a ogni giro.</p>':''
@@ -726,11 +726,21 @@ const chosenPools=(choice,label)=>{
  const rows=(d.pools.choices||[]).filter(x=>x.choice===choice)
  return rows.length?'<details data-key="pool-'+choice+'"><summary>'+label+': '+rows.length+'</summary>'+table('Pool|'+(choice==='done'?'Eseguita':'Motivo')+'|Azione',rows.map(x=>[external(x.url,x.title),choice==='done'?fmt(x.choice_at,true):E(discardReasons[x.choice_reason]||'Non indicato'),poolButton(x.url,'Rimetti in elenco')]))+'</details>':''
 }
+// Dai controlli finiti: quali siti e ricerche rendono, e cosa ferma le altre pagine.
+const resultLessons=()=>{
+ const l=d.pools.learned;if(!l?.judged)return ''
+ const lines=['Pagine giudicate: '+l.judged+', utili: '+l.good+'.',
+  ...(l.obstacles.length?['Cosa ferma più spesso le altre: '+l.obstacles.map(x=>E(poolReasons[x.reason]||x.reason).toLowerCase()+' ('+E(x.count)+')').join(', ')+'.']:[]),
+  ...(l.queries.length?['Ricerche che rendono di più: '+l.queries.map(q=>'“'+E(q.query)+'” ('+E(q.good)+' utili su '+E(q.judged)+')').join(', ')+'. I motori seguono questa direzione.']:[]),
+  ...(l.tired?['Elenchi senza risultati, letti quattro volte meno spesso: '+E(l.tired)+'.']:[])]
+ return '<h3 class="space">Cosa hanno imparato gli agenti dai risultati</h3>'+lines.map(x=>'<p>'+x+'</p>').join('')+
+  (l.sites.length?'<details data-key="known-sites"><summary>Siti messi da parte: '+l.sites.length+'</summary><p>'+l.sites.map(E).join(', ')+'</p><p>Almeno tre pagine controllate, nessuna adatta. Dopo qualche giorno ricevono un’altra possibilità.</p></details>':'')
+}
 const poolLessons=()=>{
  const l=d.pools.lessons;if(!l)return ''
  const lines=[...(l.sites.length?['Non propongono più pagine di: '+l.sites.map(E).join(', ')+'.']:[]),...(l.networks.length?['Non propongono più monete su: '+l.networks.map(n=>E(poolNetworks[n]||n)).join(', ')+'.']:[]),
   ...(l.done.length+l.discarded.length?['I motori ricevono '+l.done.length+' pool eseguite e '+l.discarded.length+' scartate come esempi quando propongono nuove ricerche.']:[])]
- return '<h3>Cosa hanno imparato gli agenti da te</h3>'+(lines.length?lines.map(x=>'<p>'+x+'</p>').join(''):'<p>Ancora niente. Segna le pool come eseguite o scartate, meglio se con un motivo.</p>')
+ return resultLessons()+'<h3 class="space">Cosa hanno imparato gli agenti da te</h3>'+(lines.length?lines.map(x=>'<p>'+x+'</p>').join(''):'<p>Ancora niente. Segna le pool come eseguite o scartate, meglio se con un motivo.</p>')
 }
 // Indirizzi pubblici per ricevere: si copiano da qui, AION non li inserisce in nessun sito.
 const addressNames={evm:'Ethereum e reti compatibili',solana:'Solana',dogecoin:'Dogecoin'}
