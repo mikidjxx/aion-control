@@ -216,6 +216,10 @@ button.icon{padding:9px}
 .engines details[open] summary:after{content:"−"}
 .engines p{overflow-wrap:anywhere}
 .engines progress{width:100%;height:6px;accent-color:#338ced;margin-top:12px}
+.engines.local section{padding:14px;border:1px solid var(--border);border-radius:10px;display:grid;gap:10px;align-content:start}
+.engines.local section>.row{justify-content:space-between}
+.engines.local p{margin:0}
+.engines.local button{justify-self:start}
 .engines .blockers{border-left:3px solid #de9e36;padding-left:10px;color:var(--warn)}
 .state{display:inline-block;margin-left:auto;font-size:12px;padding:4px 9px;border-radius:16px;background:var(--warn-soft);color:var(--warn)}
 .state.ready{background:var(--ok-soft);color:var(--ok)}
@@ -889,6 +893,46 @@ function teamPanel(){
   (t.trace||[]).filter(x=>x.text).map(x=>'<h3 class="space">Risposta di '+E(x.provider)+'</h3><p style="white-space:pre-wrap">'+E(x.text)+'</p>').join('')+
   (t.draft?'<h3 class="space">Proposta comune</h3><p style="white-space:pre-wrap">'+E(t.draft)+'</p>':'')+(t.review?'<h3 class="space">Critica</h3><p style="white-space:pre-wrap">'+E(t.review)+'</p>':'')+'</details>').join('')||'<p>Nessun ciclo ancora eseguito.</p>'))
 }
+// Motori sul computer che mostra la dashboard: /local-engines.mjs. Chi chiede il lavoro è questa pagina, mai AION.
+let local=null,localLog=null,localLoading=false
+const localNotes={no_pages:'Nessuna pagina da leggere adesso, riprova da solo ogni 10 minuti',other_focus:'In attesa: con il compito “Lavori pagati” non ci sono pagine di pool da leggere',test_not_passed:'Non ha superato le prove di oggi, quindi non riceve lavoro. Per Ollama e LM Studio prova Qwen3.5 4B o più grande',paused:'AION è in pausa',timeout:'Troppo lento: oltre 5 minuti per una risposta',no_answer:'L’ultima richiesta è rimasta senza risposta',invalid_response:'Ultima risposta non valida, scartata',unsupported_evidence:'Ultima risposta scartata: la citazione non è nella pagina',too_many_failures:'Fermato dopo 5 errori di fila',download_failed:'Scaricamento non riuscito. Controlla lo spazio libero e riprova',signed_out:'Accesso scaduto'}
+const localHelp={
+ chrome:{unsupported:'Questo browser non ha il motore integrato. Serve Chrome aggiornato su computer.',unavailable:'Chrome dice che questo computer non ha i requisiti: 22 GB liberi su disco e una scheda video con più di 4 GB, oppure 16 GB di RAM e 4 core.',downloadable:'Pronto da scaricare. Il modello occupa alcuni GB e si scarica una volta sola.',downloading:'Chrome sta già scaricando il modello.'},
+ ollama:{absent:()=>'Non risponde. Aprilo e, se Chrome chiede il permesso per la rete locale, consentilo. '+external('https://ollama.com/download','Scarica Ollama'),not_allowed:()=>'È acceso, ma non accetta ancora questa pagina. Imposta la variabile OLLAMA_ORIGINS su <b>'+E(location.origin)+'</b>, poi chiudi e riapri Ollama.',no_model:'È acceso, ma non ha modelli. Scarica qwen3.5:4b.'},
+ lmstudio:{absent:()=>'Non risponde. Avvia il server nella sezione Developer e, se Chrome chiede il permesso per la rete locale, consentilo. '+external('https://lmstudio.ai/download','Scarica LM Studio'),not_allowed:'È acceso, ma non accetta ancora questa pagina. Nelle impostazioni del server attiva “Enable CORS”. Vale per tutti i siti: spegni il server quando non lo usi.',no_model:'È acceso, ma non ha modelli. Scarica Qwen3.5 4B.'},
+ llamacpp:{absent:'Non risponde sulla porta 8080. È facoltativo.',not_allowed:'È acceso, ma non accetta questa pagina.',no_model:'È acceso, ma non ha modelli.'}}
+const localStates={unknown:'Da cercare',checking:'Ricerca in corso',unsupported:'Non disponibile',unavailable:'Non disponibile',downloadable:'Da scaricare',downloading:'Da scaricare',available:'Pronto',absent:'Non trovato',not_allowed:'Da autorizzare',no_model:'Senza modelli',refused:'Rifiuta la richiesta'}
+function localPanel(){
+ if(!local)return panel('Motori su questo computer','<p>Caricamento…</p>')
+ const list=local.list.map(([id,name])=>{
+  const s=local.state[id],log=(localLog?.rows||[]).find(r=>r.engine===id&&r.model===s.model),help=localHelp[id][s.status],can=['available',...(id==='chrome'?['downloadable','downloading']:[])].includes(s.status)
+  const state=s.on?s.progress!=null?'Scaricamento '+Math.round(100*s.progress)+'%':s.doing==='test'?'Prova in corso':s.doing==='pool'?'Legge una pagina':'Attivo':localStates[s.status]
+  return '<section><div class="row"><b>'+E(name)+'</b><span class="state '+(s.on?'ready':'')+'">'+E(state)+'</span></div>'+
+   (help&&!s.on?'<p>'+(typeof help==='function'?help():E(help))+'</p>':'')+
+   (s.models.length>1?'<select data-local-model="'+id+'" aria-label="Modello per '+E(name)+'"'+(s.on?' disabled':'')+'>'+s.models.map(m=>'<option'+(m===s.model?' selected':'')+'>'+E(m)+'</option>').join('')+'</select>':s.models.length?'<p>'+E(s.model)+'</p>':'')+
+   (s.note?'<p class="blockers">'+E(localNotes[s.note]||s.note)+'</p>':'')+
+   (log?'<p>Prove superate oggi '+E(log.passed)+' su '+E(log.taken)+' · Pagine lette '+E(log.pages)+(log.ms!=null?' · Media '+E((log.ms/1000).toFixed(1))+' s':'')+'</p>':'')+
+   (s.on?'<button data-local="stop" data-id="'+id+'">Ferma</button>':can?'<button class="primary" data-local="start" data-id="'+id+'">'+(s.status==='available'?'Attiva':'Scarica e attiva')+'</button>':'')+'</section>'
+ }).join('')
+ return panel('Motori su questo computer','<p>Lavorano gratis sul computer da cui guardi questa pagina, solo mentre è aperta. È la pagina a chiedere ad AION un compito alla volta: nessuno può entrare nel computer dall’esterno.</p><div class="engines local">'+list+'</div><small>Ogni modello fa '+E(localLog?.tests??4)+' prove con risposta nota e riceve pagine vere solo se ne supera almeno '+E(localLog?.passMark??3)+'. Lavora un motore per volta, perché usano la stessa memoria.</small>','<button data-local="detect">Cerca motori</button>')
+}
+async function localStart(){
+ if(local||localLoading)return
+ localLoading=true;const id=epoch
+ try{
+  const m=await import('/local-engines.mjs')
+  if(epoch!==id)return
+  const post=async body=>{
+   const r=await fetch('/api/local-jobs',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(60000)})
+   if(!r.ok)throw Error(String(r.status))
+   const x=await r.json();if(body.action==='answer')localHistory();return x
+  }
+  local=m.createLocalEngines({post,changed:()=>{if(d&&page==='pulse')render()}})
+  local.list=Object.entries(m.engines).map(([k,v])=>[k,v.name])
+  localHistory();local.resume()
+ }catch{}finally{localLoading=false}
+}
+async function localHistory(){const id=epoch;try{const x=await api('local-jobs');if(epoch!==id)return;localLog=x;if(d&&page==='pulse')render()}catch{}}
 function infrastructurePanel(){
  const inv=d.infrastructure
  if(!inv)return usageSummary()
@@ -917,7 +961,7 @@ function infrastructurePanel(){
  }
  return '<div class="split">'+engineComb()+'<div class="stack">'+gauges()+week+'</div></div>'+memoryPanel()+teamPanel()+usageSummary()+panel('Consumi per infrastruttura',controls+ '<p>Aggiornato alle '+fmt(inv.asOf,true)+' · '+inv.eligible+' idonee in D1. Un motore pronto ha un canale configurato e quota disponibile. Gli esiti di oggi indicano le chiamate effettive. Il trattino indica una misura assente.</p>'+
  table('Fornitore|Prenotate|OK|KO|Token|Neuroni|Costo documentato|Residuo D1 / limite',rows.map(p=>[E(p.provider),p.used,p.ok,p.failed,E(p.tokens??'—'),E(p.neurons??'—'),p.amount_micros==null?'—':E((p.amount_micros/1e6).toLocaleString('it-IT',{maximumFractionDigits:6})+' '+p.currency),p.daily_unlimited?'Nessun tetto':E(p.remaining??'—')+' / '+E(p.reviewed?p.daily_limit:'—')])))+
- group('cloud','Cloud')+group('local','Motori locali')+group('distributed','Rete distribuita')
+ group('cloud','Cloud')+group('local','Motori locali raggiunti da AION (non serve per quelli su questo computer)')+group('distributed','Rete distribuita')
 }
 function home(){
  let r=monitored()[0],ok=d.history.filter(r=>r.status==='research_complete').length,errors=d.history.filter(r=>['failed','interrupted'].includes(r.status)).length
@@ -1033,7 +1077,7 @@ function render(){
  const open=[...document.querySelectorAll('details[open]')].map(e=>e.dataset.key).filter(Boolean)
  const slid=[...document.querySelectorAll('.table')].map(e=>e.scrollLeft),place=page+location.hash
  const active=document.activeElement,field=active.id,val=active.value,pos=active.selectionStart
- const view=({home,chain:chainPage,agents,target:list,task:list,log:list,manager:managerPage,growth:growthPage,pulse:infrastructurePanel,wallet,coin,spark:faucets,voice:voicePage})[page]
+ const view=({home,chain:chainPage,agents,target:list,task:list,log:list,manager:managerPage,growth:growthPage,pulse:()=>localPanel()+infrastructurePanel(),wallet,coin,spark:faucets,voice:voicePage})[page]
  $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','home'].includes(page)?'':assistant())+'</div>'
  if(place===drawn)document.querySelectorAll('.table').forEach((e,i)=>{if(slid[i])e.scrollLeft=slid[i]})
  drawn=place
@@ -1056,7 +1100,7 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){engineFilter="all";epoch++;sites=undefined;checking='';choosing=saving='';token='';d=w=c=g=undefined;growthAt=0;live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){local?.close();local=localLog=null;engineFilter="all";epoch++;sites=undefined;checking='';choosing=saving='';token='';d=w=c=g=undefined;growthAt=0;live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||page!=='growth'||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
@@ -1095,7 +1139,7 @@ async function refresh(force=false){
  if(document.activeElement?.tagName==='SELECT')document.activeElement.addEventListener('blur',()=>{if(d)render()},{once:true});else render()
  let r=monitored()[0],nextKey=r?.started_at+r?.status
  if(key&&nextKey!==key&&voice&&!document.hidden)speak(summary())
- key=nextKey;extra(force)
+ key=nextKey;extra(force);localStart()
  }catch(e){
  if(epoch!==id)return
  if(e.message==='401'){logout();notice('Token non valido o accesso non configurato.');return}
@@ -1120,6 +1164,8 @@ document.addEventListener('click',e=>{
  if(task){chooseFocus(task.dataset.focus);return}
  const pool=e.target.closest('[data-pool]')
  if(pool){choosePool(pool.dataset.pool,pool.dataset.choice,pool.dataset.reason);return}
+ const engineButton=e.target.closest('[data-local]')
+ if(engineButton&&local){const {local:what,id}=engineButton.dataset;if(what==='detect')local.detect();if(what==='start')local.start(id);if(what==='stop')local.stop(id);return}
  const job=e.target.closest('[data-opportunity]')
  if(job){chooseOpportunity(job.dataset.opportunity,job.dataset.choice);return}
  const copy=e.target.closest('[data-copy]')
@@ -1152,6 +1198,7 @@ document.addEventListener('click',e=>{
 for(const type of ['pointermove','pointerdown','focusin'])document.addEventListener(type,showTip)
 document.addEventListener('scroll',()=>{$('tip').hidden=true},{passive:true})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('side').classList.contains('open')){$('side').classList.remove('open');$('toggle')?.focus()}})
+document.addEventListener('change',e=>{const id=e.target.dataset?.localModel;if(id)local?.choose(id,e.target.value)})
 window.onhashchange=route
 window.onpagehide=markSeen
 document.addEventListener('visibilitychange',()=>{if(document.hidden)markSeen();if(!document.hidden&&d)refresh()})

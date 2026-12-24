@@ -166,7 +166,7 @@ async function read(url,fetcher,max=300000,init={}){
   return {raw:new TextDecoder().decode(bytes),truncated:size>=max};
  }
 }
-async function check(row,fetcher){
+export async function check(row,fetcher){
  try{
   const r=await read(row.url,fetcher);
   if(r.raw!=null)return assessPool(r.raw);
@@ -184,7 +184,7 @@ export function nextPoolCheck(verdict,attempts,now){
 // One engine reads a page the rules accepted and looks for a hidden requirement. It must quote the page word
 // for word, and it can only lower a verdict: a model never promotes a pool to candidate. For a readable page that
 // does not mention an address, a favourable opinion only asks a person to look.
-const requirement={account:"account_required",deposit:"requires_spending",wallet_connection:"wallet_access",testnet:"testnet",captcha:"human_check",social:"social_task",closed:"closed",gambling:"gambling",not_a_pool:"not_a_pool"};
+export const requirement={account:"account_required",deposit:"requires_spending",wallet_connection:"wallet_access",testnet:"testnet",captcha:"human_check",social:"social_task",closed:"closed",gambling:"gambling",not_a_pool:"not_a_pool"};
 const flat=s=>String(s??"").replace(/\s+/g," ").trim();
 export function poolBrief(row,body){
  return {items:[row],memory:"pagina",about:row.title+" "+row.url+" "+body.slice(0,500),messages:[
