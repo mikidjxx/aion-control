@@ -5,7 +5,7 @@ import {poolUrl} from "./pool-finder.mjs";
 import {retryDeadline} from "./source-cooldown.mjs";
 const hour=3600000,day=24*hour;
 // Its own minutes of the one-minute cron, taken from different agents: with the search for places a run would make too many requests.
-export const SCOUT_MINUTES=[5,21,37,53];
+export const SCOUT_MINUTES=[10,21,37,53];
 export const SCOUT_SCHEMA=`CREATE TABLE IF NOT EXISTS work_place_jobs(
  host TEXT PRIMARY KEY,list_url TEXT,open_jobs INTEGER,sample TEXT,reward TEXT,misses INTEGER NOT NULL DEFAULT 0,
  checked_at INTEGER NOT NULL,next_check_at INTEGER NOT NULL) WITHOUT ROWID`;
@@ -43,7 +43,8 @@ export function listUrls(host,texts){
 }
 const word=v=>typeof v==="string"?v.replace(/\s+/g," ").trim():"";
 const pick=(x,names)=>{for(const [k,v] of Object.entries(x))if(names.test(k)&&v!=null&&v!=="")return [k,v];return null};
-const closed=/^(?:closed|completed?|done|paid|cancell?ed|expired|assigned|claimed|in[_ -]?progress|submitted|settled|awarded|resolved|draft|disputed|refunded|filled|rejected|failed|unfunded|pending[_ -]?(?:funding|payment))$/i;
+// A state that is not known to mean "open" does not count.
+const openState=/^(?:open|opened|active|available|published|live|new|posted|listed|funded|biddable|accepting|(?:open|accepting)[ _-](?:for[ _-])?(?:bids?|bidding|applications?|submissions?|entries|claims?))$/i;
 const notMoney=/credit|point|karma|\bxp\b|testnet|sepolia|devnet|reputation/i;
 const amounts=/^(?:net_?|total_?|max_?)?(?:reward|bounty|price|budget|payout|prize|payment|pay|amount|compensation)(?:_?(?:amount|usdc?|usdt|sol|sats?|eur|max|pool|total|value|cents|minor))*$/i;
 // The amount as the site writes it, or null when nothing says that the job pays money.
@@ -53,7 +54,7 @@ export function rewardOf(job){
   const inner=typeof v==="object"?pick(v,/^(?:amount|value|usdc?|max|total)$/i)?.[1]:v,n=Number(String(inner??"").replace(/[^0-9.]/g,""));
   if(!(n>0))continue;
   const currency=word(pick(typeof v==="object"?v:{},/^(?:currency|token|symbol|unit|asset)$/i)?.[1])||word(pick(job,/^(?:reward_?|payment_?|price_?)?(?:currency|token|symbol|asset)$/i)?.[1]);
-  if(notMoney.test(currency+" "+k))return null;
+  if(notMoney.test(currency+" "+k+" "+word(String(inner))))return null;
   const written=word(String(inner)).slice(0,30);
   return written+(/[a-z$€]/i.test(written)?"":" "+(currency.slice(0,12)||k));
  }
@@ -67,9 +68,9 @@ export function openJobs(data,now=Date.now()){
  if(!jobs?.length)return lists.some(l=>!l.length)?{open:0,sample:null,reward:null}:null;
  const titles=new Map();
  for(const x of jobs.slice(0,200)){
-  const title=word(pick(x,/^title$/i)?.[1]??pick(x,/^(?:name|summary|description|prompt)$/i)?.[1]).slice(0,160),end=pick(x,/^(?:deadline|expir\w*|due\w*|ends?_?at|closes?_?at)$/i)?.[1];
-  const time=typeof end==="number"?(end<1e11?end*1000:end):Date.parse(end??""),state=word(pick(x,/^(?:status|state)$/i)?.[1]);
-  if(closed.test(state)||time<=now||pick(x,/^(?:is_?)?(?:escrow_?)?funded$/i)?.[1]===false||pick(x,/^(?:is_?)?(?:demo|test|testnet|sandbox)$/i)?.[1]===true||notMoney.test(word(pick(x,/^(?:network|chain)$/i)?.[1])))continue;
+  const title=word(pick(x,/^title$/i)?.[1]??pick(x,/^(?:name|summary|description|prompt)$/i)?.[1]).slice(0,160),end=pick(x,/^(?:deadline|expir\w*|due\w*|(?:deadline|ends?|closes?|valid|submission|bidding)_?(?:at|date|time|until|deadline|ends?(?:_?at)?))$/i)?.[1];
+  const time=typeof end==="number"?(end<1e11?end*1000:end):Date.parse(end??""),state=pick(x,/^(?:status|state)$/i)?.[1]??"open";
+  if(!openState.test(word(state))||time<=now||pick(x,/^(?:is_?)?(?:escrow_?)?funded$/i)?.[1]===false||pick(x,/^(?:is_?)?(?:demo|test|testnet|sandbox)$/i)?.[1]===true||notMoney.test(word(pick(x,/^(?:network|chain)$/i)?.[1])))continue;
   if(/^\W*(?:test|demo|example|sample)\b/i.test(title))continue;
   const reward=rewardOf(x);
   // Copies of one job count once.
