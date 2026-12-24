@@ -7,7 +7,7 @@ only the listed tasks. To go back, pick another task: nothing is deleted.
 - `pools`: free crypto that asks only for a public address. Each agent reads its own source, and
   all of them share the page checks in `pool_candidates` (`src/pool-finder.mjs`).
 - `paid_work`: published paid tasks only.
-- `all` (used until somebody chooses): each agent's own research field, as before.
+- `all` (used until somebody chooses): each agent's own research field, as before, plus the every-minute pool search.
 
 With `pools` the manager does not plan paid opportunities, so its engine calls are saved for the chosen task.
 

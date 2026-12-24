@@ -40,7 +40,7 @@ export async function tick(env,time,options={}){
  if(!claim.meta.changes)return;
  let managerId;try{managerId=await recordManager(env.DB,time,manager)}catch{}
  try{
- const focus=await readFocus(env.DB);
+ const focus=options.focus??await readFocus(env.DB);
  if(focus==="pools"&&env.AION_PAUSED!=="true"){
   // Every agent works on free pools: its own source, then the shared checks.
   const {ok,ai,...r}=await poolCycle(env,agent,slot),status=ok?"research_complete":"failed";
