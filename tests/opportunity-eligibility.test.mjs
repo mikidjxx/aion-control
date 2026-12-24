@@ -165,7 +165,10 @@ test("Mirko's discards stay, teach the agents after two from one repository, and
  await reviewOpportunities(env,{fetcher,now});
  assert.equal((await reviewSnapshot(d)).rows.length,2);
  assert.equal(await chooseOpportunity(d,"github-issue:9","discarded",now),false);
- for(const id of ["github-issue:1","github-issue:2"])assert.equal(await chooseOpportunity(d,id,"discarded",now),true);
+ // The first is discarded while its recheck is still waiting for the source.
+ await reviewOpportunities(env,{now:now+25*3600000+600000,fetcher:async url=>{await chooseOpportunity(d,"github-issue:1","discarded",now);return fetcher(url)}});
+ assert.equal((await reviewSnapshot(d)).discarded.length,1);
+ assert.equal(await chooseOpportunity(d,"github-issue:2","discarded",now),true);
  assert.equal(status(d,"github-issue:1"),"rejected");
  add(d,"github-issue:3",titles[2],url(3));calls=0;
  await reviewOpportunities(env,{fetcher,now:now+48*3600000+600000});

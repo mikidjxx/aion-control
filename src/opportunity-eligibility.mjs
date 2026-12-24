@@ -241,7 +241,8 @@ export async function reviewOpportunities(env,{fetcher=fetch,now=Date.now(),issu
    reward_minor=CASE WHEN excluded.verdict='unverified' AND verdict<>'unverified' THEN reward_minor ELSE excluded.reward_minor END,
    currency=CASE WHEN excluded.verdict='unverified' AND verdict<>'unverified' THEN currency ELSE excluded.currency END,
    currency_decimals=CASE WHEN excluded.verdict='unverified' AND verdict<>'unverified' THEN currency_decimals ELSE excluded.currency_decimals END,
-   verdict=CASE WHEN excluded.verdict='unverified' THEN verdict ELSE excluded.verdict END`)
+   verdict=CASE WHEN excluded.verdict='unverified' THEN verdict ELSE excluded.verdict END
+   WHERE opportunity_reviews.rules_version<${CHOSEN}`) // Mirko may have decided while the source was being read.
   .bind(...done.flatMap(x=>{const attempts=x.verdict==="unverified"?x.row.attempts+1:0;return [x.row.id,x.verdict,JSON.stringify(x.reasons),x.reward?.minor??null,x.reward?.currency??null,x.reward?.decimals??null,RULES_VERSION,attempts,now,x.retryAt??nextCheck(x.verdict,attempts,now)]})).run();
  }
  // The hourly pass also applies verdicts recorded while the mode was still "preview".
