@@ -112,14 +112,22 @@ async function readJson(url,fetcher){
  return {data:JSON.parse(raw)};
 }
 const issueUrl=/^https:\/\/github\.com\/([a-z0-9-]+)\/([\w.-]+)\/issues\/([1-9]\d{0,14})$/i;
+// The search quota is separate from the one for single reads, which on the shared addresses of
+// Workers is almost always spent by others. A search result carries the whole issue.
+export function issueSearch(owner,repo,title){
+ const words=(title.match(/[\p{L}\p{N}]{3,}/gu)??[]).filter(w=>!/^(?:and|not|bounty)$/i.test(w)).slice(0,6).join(" ").slice(0,120);
+ return "https://api.github.com/search/issues?per_page=10&q="+encodeURIComponent("repo:"+owner+"/"+repo+" is:issue "+words);
+}
 async function checkIssue(row,fetcher,now){
  const m=row.source_url.match(issueUrl);
  if(!m||/^\.+$/.test(m[2]))return {verdict:"rejected",reasons:["source_gone"],reward:null};
  try{
-  const r=await readJson("https://api.github.com/repos/"+m[1]+"/"+m[2]+"/issues/"+m[3],fetcher);
-  if([301,404,410].includes(r.status))return {verdict:"rejected",reasons:["source_gone"],reward:null};
+  const r=await readJson(issueSearch(m[1],m[2],row.title),fetcher);
+  // GitHub answers 422 when the repository no longer exists or is private.
+  if(r.status===422)return {verdict:"rejected",reasons:["source_gone"],reward:null};
   if([403,429].includes(r.status))return {verdict:"unverified",reasons:["rate_limited"],reward:null,retryAt:r.retryAt??now+hour};
-  if(r.data&&"github-issue:"+r.data.id===row.id)return assessIssue(r.data,now);
+  const issue=r.data?.items?.find(x=>"github-issue:"+x?.id===row.id);
+  if(issue)return assessIssue(issue,now);
  }catch{}
  return {verdict:"unverified",reasons:["source_unreadable"],reward:null};
 }
