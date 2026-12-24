@@ -12,7 +12,7 @@ test("a place is promising only when agents work there, for pay, without obstacl
  assert.equal(say("Rejection slashes worker stake."),"rejected requires_spending");
  assert.equal(say("Paid bounties are paused."),"rejected paused");
  assert.equal(say("Withdrawals need identity verification."),"needs_human requires_person");
- assert.equal(say("KYC is required above 100 USDC."),"needs_human requires_person");
+ for(const x of ["KYC is required above 100 USDC.","A captcha is required to register.","You must solve a captcha before claiming tasks.","KYC must be completed before withdrawal."])assert.equal(say(x),"needs_human requires_person",x);
  // Sentences read on real sites on 2026-12-24, which ask nothing.
  for(const x of ["Games: Maze Runner, CAPTCHA Master.","We refuse bought likes, accounts, captchas, KYC for others.","Find 5-10 NEW no-KYC websites where an AI agent can earn crypto."])assert.equal(say(x),"promising account_needed",x);
  assert.equal(nextPlaceCheck("rejected",0,0,["paused"]),2*86400000);
