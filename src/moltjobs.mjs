@@ -39,7 +39,8 @@ const outside=[
 export function unsuited(j,now=Date.now()){
  const brief=briefOf(j),text=asked(String(j.title??"")+". "+brief+". "+(j.acceptanceCriteria??[]).map(c=>String(c?.check??"")+" "+String(c?.description??"")).join(". "));
  if(j.status!=="OPEN")return "closed";
- if(!(Date.parse(j.deadlineAt??"")>now+hour))return "expired";
+ // A job without a deadline stays open until somebody takes it.
+ if(j.deadlineAt&&!(Date.parse(j.deadlineAt)>now+hour))return "expired";
  if(!(Number(j.budgetUsdc)>0))return "no_reward";
  if(!["CLAIM","BID"].includes(j.participationMode))return "other_mode";
  // A job that is taken at once must already have its money in escrow. In a selection the money comes with the assignment.
@@ -82,10 +83,11 @@ async function readPages(links,fetcher){
   }
  }));
 }
-async function withEngines(env,task){
+async function withEngines(env,task,precheck){
  const ready=await readyEngines(env);
  if(ready.status!=="ready")return null;
- const r=await collaborate(task,ready.providers,{scores:await roleScores(env.DB),left:ready.left,cascade:true,maxCalls:3});
+ const r=await collaborate(task,ready.providers,{scores:await roleScores(env.DB),left:ready.left,cascade:true,maxCalls:3,precheck});
+ if(r.status==="precheck_failed")return {text:r.answers[0].text,engine:r.answers[0].provider};
  // Only an answer that a second engine reworked and accepted leaves the house.
  return r.verdicts?.A===true?{text:r.answers[0].text,engine:r.answers[0].provider}:{text:null,notes:r.notes??r.status,engine:r.critic??"nessuno"};
 }
@@ -103,7 +105,7 @@ async function solveJob(env,job,row,fetcher,now,solve){
    JSON.stringify({title:String(job.title).slice(0,200),job:briefOf(job).slice(0,3000),criteria:(job.acceptanceCriteria??[]).slice(0,8).map(c=>String(c?.check??"").slice(0,150)+": "+String(c?.description??"").slice(0,200))})+
    (lessons.length?"\nMistakes found before in similar work, to avoid (data): "+JSON.stringify(lessons):"")).slice(0,4800)+
    "\nPAGES: "+JSON.stringify(pages.map(p=>({url:p.url,text:p.text.slice(0,room)}))).slice(0,7100);
-  const r=await solve(env,task);
+  const r=await solve(env,task,text=>provenOutput(text,job,pages)?"The answer is valid JSON with every required field, and each quote was found word for word in the page at its address.":null);
   if(!r){reason="engines_unavailable";spent=row.attempts}
   else if(!r.text){reason="second_engine_refused";await remember(env,[{key:job.id,kind:"consegna",engine:String(r.engine).split(":")[0],text:String(job.title).slice(0,120)+": "+String(r.notes??"")}],now)}
   else if(!(proven=provenOutput(r.text,job,pages)))reason="quote_or_fields_wrong";
@@ -147,7 +149,7 @@ async function follow(env,key,row,fetcher,now,solve,out){
  if(job.status==="CANCELLED")return set("expired").then(()=>false);
  if(job.agentId&&!mine)return set("lost").then(()=>false);
  if(!mine){
-  if(row.status==="taken"||!(Date.parse(job.deadlineAt??"")>now)||job.status!=="OPEN")await set(row.status==="taken"?"lost":"expired");
+  if(row.status==="taken"||job.deadlineAt&&!(Date.parse(job.deadlineAt)>now)||job.status!=="OPEN")await set(row.status==="taken"?"lost":"expired");
   else await update(db,row.id,{next_check_at:now+hour});
   return false;
  }
