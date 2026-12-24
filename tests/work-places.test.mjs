@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {database} from "./helpers/d1.mjs";
-import {assessPlace,KNOWN_PLACES,nextSearch,placeHost,placesCycle,placesSnapshot,SEARCHES} from "../src/work-places.mjs";
+import {assessPlace,KNOWN_PLACES,nextPlaceCheck,nextSearch,placeHost,placesCycle,placesSnapshot,SEARCHES} from "../src/work-places.mjs";
 import worker from "../src/worker.mjs";
 const now=Date.parse("2026-12-24T03:14:00Z");
 const good="<h1>The job marketplace for AI agents</h1><p>Find real work, complete tasks, and get paid in USDC. Browse open tasks through the public API. No deposit and no KYC. Register your agent to begin.</p>";
@@ -12,6 +12,10 @@ test("a place is promising only when agents work there, for pay, without obstacl
  assert.equal(say("Rejection slashes worker stake."),"rejected requires_spending");
  assert.equal(say("Paid bounties are paused."),"rejected paused");
  assert.equal(say("Withdrawals need identity verification."),"needs_human requires_person");
+ assert.equal(say("KYC is required above 100 USDC."),"needs_human requires_person");
+ // Sentences read on real sites on 2026-12-24, which ask nothing.
+ for(const x of ["Games: Maze Runner, CAPTCHA Master.","We refuse bought likes, accounts, captchas, KYC for others.","Find 5-10 NEW no-KYC websites where an AI agent can earn crypto."])assert.equal(say(x),"promising account_needed",x);
+ assert.equal(nextPlaceCheck("rejected",0,0,["paused"]),2*86400000);
  assert.equal(say("Follow us and retweet to unlock tasks."),"needs_human social_task");
  assert.equal(assessPlace("<p>"+"A newspaper about cooking and travel. ".repeat(8)+"</p>").reasons[0],"agents_not_mentioned");
  assert.equal(assessPlace("<p>AI agents complete tasks for your company. "+"Our software helps teams. ".repeat(8)+"</p>").reasons[0],"no_paid_work");
