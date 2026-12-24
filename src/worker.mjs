@@ -29,6 +29,7 @@ import {executorTick,EXECUTOR_CRON} from "./work-executor.mjs";
 import {paidSiteCheck,confirmSales,PAID_PATH} from "./paid-api.mjs";
 import {onRequestGet as localEngines,onRequestPost as localJob} from "../functions/api/local-jobs.js";
 import {tick} from "./scheduler.mjs";
+import {aioncSiteCheck,CHECK_PATH} from "./aionc-check.mjs";
 import {onRequestGet as status} from "../functions/api/status.js";
 import {onRequestGet as growth} from "../functions/api/growth.js";
 import {onRequestGet as health} from "../functions/api/health.js";
@@ -93,6 +94,7 @@ const worker={async scheduled(controller,env){
  if(path==="/api/focus"&&request.method==="POST")return chooseFocus({env,request});
  if(path==="/api/pools"&&request.method==="POST")return choosePool({env,request});
  if(path==="/api/sites"&&request.method==="POST")return checkSite({env,request});
+ if(path===CHECK_PATH&&request.method==="POST"){try{return await aioncSiteCheck({env,request})}catch{return Response.json({error:"Backend unavailable"},{status:503})}}
  if(path==="/api/opportunities"&&request.method==="POST")return chooseOpportunity({env,request});
  if(path==="/api/local-jobs"&&request.method==="POST")return localJob({env,request});
  if(request.method!=="GET")return new Response("Method not allowed",{status:405});
