@@ -1,5 +1,7 @@
 # AION Phase 2 — Autonomous Intelligence & Execution
 
+> Documento storico del 23 dicembre 2026, prima della messa in funzione. Il sistema attuale è descritto in [architettura.md](architettura.md).
+
 Goal: first independently verified net receipt of EUR 0.01 equivalent, with zero upfront spend. ChatGPT remains a human-supervised development interface.
 
 ## Pipeline

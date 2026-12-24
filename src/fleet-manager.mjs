@@ -31,7 +31,7 @@ export async function planFleet(db,jobs,time){
  const [runs,queue,radar,open]=await Promise.all([
  // Pool rounds have a turn of their own every minute: counted here, they made every agent look just served,
  // and the one with eligible offers was chosen every time.
- db.prepare("SELECT agent,status,started_at,finished_at FROM agent_runs WHERE agent IN ("+names.map(()=>"?").join(",")+") AND id NOT LIKE '%-pools-%' ORDER BY started_at DESC LIMIT 60").bind(...names).all(),
+ db.prepare("SELECT agent,status,started_at,finished_at FROM agent_runs WHERE agent IN ("+names.map(()=>"?").join(",")+") AND started_at>=? AND id NOT LIKE '%-pools-%' ORDER BY started_at DESC LIMIT 60").bind(...names,new Date(time-3*3600000).toISOString()).all(),
  db.prepare("SELECT agent,COUNT(*) AS count FROM opportunities WHERE status='eligible' GROUP BY agent").all(),
  db.prepare("SELECT summary,started_at FROM agent_runs WHERE agent='Free Rewards Radar' AND status='research_complete' ORDER BY started_at DESC LIMIT 1").first(),
  openShare(db,time)

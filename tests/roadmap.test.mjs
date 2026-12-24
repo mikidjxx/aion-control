@@ -12,6 +12,8 @@ import {savePublicLeads} from "../src/agent-discovery.mjs";
 import {chooseAgent} from "../src/fleet-manager.mjs";
 import {onRequestGet} from "../functions/api/roadmap.js";
 import worker from "../src/worker.mjs";
+import {saveFocus} from "../src/focus.mjs";
+import {engineSpeed} from "../src/growth.mjs";
 const now=Date.parse("2026-12-24T18:09:00Z"),min=60000,day=86400000,iso=t=>new Date(t).toISOString(),sqlTime=t=>iso(t).slice(0,19).replace("T"," ");
 function find(DB,i,{agent="Crypto Work",query,repo="a/b",verdict="rejected",reasons=["no_reward"],at=now-day}){
  const t=at+i*min*10;
@@ -36,6 +38,24 @@ test("repeated searches stop near a daily allowance and start again the next day
  assert.equal(await nearLimit(DB,now),false);
  await saveUsage(DB,"pools",{queries:1,rows_read:FREE.rows_read*.81,rows_written:0},now);
  assert.equal(await nearLimit(DB,now),true);assert.equal(await nearLimit(DB,now+day),false);
+});
+test("the pause stops every clock, and a new choice starts them again",async t=>{
+ const DB=database();let calls=0;
+ t.mock.method(globalThis,"fetch",async()=>{calls++;return Response.json({items:[],hits:[],jobs:[]})});t.mock.method(console,"warn",()=>{});
+ const crons=["*/5 * * * *","2,7,12,17,22,27,32,37,42,47,52,57 * * * *","* * * * *","3-59/5 * * * *","4-59/5 * * * *"];
+ await saveFocus(DB,"paused");
+ for(const cron of crons)await worker.scheduled({cron,scheduledTime:now+2*min},{DB,AION_SCHEDULER_ENABLED:"yes"});
+ assert.equal(calls,0);
+ await saveFocus(DB,"all");
+ await worker.scheduled({cron:"* * * * *",scheduledTime:now+2*min},{DB});
+ assert.ok(calls>0);
+});
+test("engine speed counts answers, typical time and the most frequent failure",async()=>{
+ const DB=database(),attempt=(provider,status,elapsedMs,error)=>({provider,status,elapsedMs,error});
+ const add=(id,at,attempts)=>DB.sql.prepare("INSERT INTO agent_runs VALUES(?,'Crypto Work',?,?,'research_complete',?)").run(id,iso(at),iso(at),JSON.stringify({optional:{freeReason:{attempts}}}));
+ for(let i=1;i<=20;i++)add("a"+i,now-i*min,[attempt("groq","advice",i*100),attempt("kilo","unavailable",9000,"empty_response")]);
+ add("old",now-2*day,[attempt("groq","advice",99999)]);
+ assert.deepEqual(await engineSpeed(DB,now),[{engine:"groq",calls:20,answered:20,median:1000,slow:1900,error:null},{engine:"kilo",calls:20,answered:0,median:null,slow:null,error:"empty_response"}]);
 });
 test("near a daily allowance the main clock searches nothing, and still closes interrupted runs",async t=>{
  const DB=database();let calls=0;

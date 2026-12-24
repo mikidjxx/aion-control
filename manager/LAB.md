@@ -1,4 +1,7 @@
 # AION Lab
+
+> Design note from before the first deployment. For what runs today see [docs/architettura.md](../docs/architettura.md).
+
 Run node --test manager/*.test.mjs using Node 22 or later.
 The laboratory compares registered trusted strategies on identical fixtures.
 It is not a security sandbox for arbitrary code. Never execute model-generated

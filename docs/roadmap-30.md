@@ -32,6 +32,8 @@ Il turno di ricerca dei lavori pagati si decide solo sui turni precedenti dello 
 
 ## Limiti
 
+"Pausa", nel pannello "Compito degli agenti", ferma tutti gli orologi.
+
 All'80% delle letture o scritture giornaliere gratuite si fermano tutte le ricerche, sia ogni minuto sia ogni cinque, fino a mezzanotte UTC. Lavori, consegne e controllo dei pagamenti continuano. `tests/load.test.mjs` prova ogni agente da solo e sei ore di tutti gli orologi insieme, con fonti lente e guaste: nessun avvio può superare 50 interrogazioni.
 
 ## Miner

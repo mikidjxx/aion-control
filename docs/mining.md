@@ -1,5 +1,7 @@
 # AION Mining Agent
 
+> Il mining di Monero e Bitcoin non conviene con l'elettricità di casa: numeri in [roadmap-30.md](roadmap-30.md). Qui restano le istruzioni della prova locale.
+
 Nel pannello AIONC scarica l'agente e il registro nella stessa cartella. Usa Node.js 22+ in un terminale locale. Non pubblicare il registro esportato, che include identificativi degli eventi. Nessuna chiave richiesta.
 
 ```sh

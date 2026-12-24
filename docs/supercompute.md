@@ -1,4 +1,7 @@
 # AION Supercompute
+
+> Documento storico del 23 dicembre 2026, prima della messa in funzione. I motori in uso sono in [contratti-motori.md](contratti-motori.md), quelli sul computer di Mirko in [motori-locali.md](motori-locali.md).
+
 Cloudflare coordinates jobs; external compute is opt-in. Never upgrade or buy credits automatically.
 ## CPU host
 Provision an eligible Oracle Always Free instance manually, without upgrading. Confirm regional capacity, terms and billing. Install Node 22 and optionally Ollama; use local/operator.mjs. No remote execution endpoint is exposed yet. Do not expose Ollama publicly.

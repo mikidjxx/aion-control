@@ -1,0 +1,33 @@
+# Architettura
+
+Un solo Worker Cloudflare (`src/worker.mjs`) serve il cruscotto (`public/`), le API (`functions/api/`) e cinque orologi. Tutto lo stato è nel database D1 `aion-db`.
+
+## Orologi
+
+| Quando | Cosa fa | Codice |
+|---|---|---|
+| Ogni 5 minuti | Un agente cerca, poi compiti interni e registro AIONC | `src/scheduler.mjs`, `src/internal-tasks.mjs`, `src/aionc-mint.mjs` |
+| Ogni 5 minuti, dal minuto 2 | Radar, idoneità delle offerte, quote e diagnosi dei motori | `src/rewards-radar.mjs`, `src/opportunity-eligibility.mjs` |
+| Ogni minuto | Pool gratuite. Alcuni minuti sono riservati ai siti che pagano agenti, alle lezioni (9) e alla revisione (39) | `src/pool-finder.mjs`, `src/work-places.mjs`, `src/shared-skills.mjs`, `src/system-review.mjs` |
+| Ogni 5 minuti, dal minuto 3 | Esecuzione dei lavori, consegna e controllo dei pagamenti | `src/work-executor.mjs` |
+| Ogni 5 minuti, dal minuto 4 | Manager dei motori IA | `manager/scheduled-runtime.mjs` |
+
+Cinque è il massimo del piano gratuito.
+
+## Percorso di un lavoro
+
+Ricerca, offerta registrata (`opportunities`), controllo di idoneità (`opportunity_reviews`), risposta dimostrata (`work_orders`), consegna se autorizzata, pagamento visto sulla rete (`payments`). Dettagli in [opportunity-eligibility.md](opportunity-eligibility.md) e [work-executor.md](work-executor.md).
+
+## Motori IA
+
+Il manager sceglie per qualità misurata, affidabilità, velocità e quota residua. I limiti stanno in `manager/provider-contracts.mjs`, leggibili in [contratti-motori.md](contratti-motori.md): il manager li riscrive nel database a ogni ciclo. L'accensione di un motore è invece nella tabella `ai_infrastructure`. I motori condividono gli appunti in `ai_shared_memory`.
+
+## Comandi di Mirko
+
+Il pannello "Compito degli agenti" salva la scelta in `agent_focus`, letta a ogni avvio. "Pausa" ferma ricerche, motori e consegne; restano il cruscotto, il controllo delle vendite già fatte e la registrazione dei pagamenti già provati. La variabile `AION_PAUSED=true` del Worker ha lo stesso effetto. Le scelte su pool e offerte diventano lezioni per gli agenti.
+
+## Limiti gratuiti
+
+50 interrogazioni D1 per avvio, 5 milioni di righe lette e 100.000 scritte al giorno. All'80% le ricerche si fermano fino a mezzanotte UTC. Una volta al giorno il Worker aggiorna le statistiche delle tabelle piccole dei motori: con statistiche vecchie D1 le legge per intero a ogni scelta.
+
+`agent_runs` non ha ancora una scadenza e cresce di circa 5 MB al giorno. Il limite gratuito è 500 MB per database.

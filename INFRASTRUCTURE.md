@@ -1,6 +1,6 @@
 # AION · Contabilità delle infrastrutture
 
-Il cron principale con AION_D1_ROUTING=yes inizializza il catalogo e i registri D1. La pagina Monitor IA legge GET /api/infrastructure con la stessa autenticazione del centro operativo. Manager e Contabilità mostrano il riepilogo UTC.
+Il giro delle lezioni (minuto 9 di ogni ora), con AION_D1_ROUTING=yes, inizializza il catalogo e i registri D1. La pagina Monitor IA legge GET /api/infrastructure con la stessa autenticazione del centro operativo. Manager e Contabilità mostrano il riepilogo UTC.
 
 - provider_quota registra prenotazioni. Un errore non restituisce quota.
 - ai_daily_usage registra esiti e misure dichiarate dalla risposta a partire dal rilascio. Le somme possono essere parziali. Nessuna conversione da token a neuroni.
