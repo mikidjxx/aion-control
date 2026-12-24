@@ -154,9 +154,7 @@ export async function executorTick(env,{fetcher=fetch,now=Date.now(),limit=6}={}
   try{const r=await prepare(db,job,await openItems(job,fetcher),fetcher,now,limit-out.checked);out.checked+=r.checked;out.ready+=r.ready;out.left+=r.left}catch{out.errors++}
  }
  const mode=deliveryMode(env);
- // The single authorised group waits until every open item has been examined, retrying silent sources first.
- const settled=mode==="once"&&!out.left&&!out.errors&&!out.checked&&!await db.prepare("SELECT 1 n FROM work_orders WHERE status='error' AND attempts<3").first();
- if(mode==="true"||settled)out.sent=await deliver(env,mode,fetcher,now);
+ if(mode!=="off")out.sent=await deliver(env,mode,fetcher,now);
  if(isAddress(env.AION_EVM_ADDRESS))try{out.paid=await follow(env,fetcher,now)}catch{out.errors++}
  return out;
 }
