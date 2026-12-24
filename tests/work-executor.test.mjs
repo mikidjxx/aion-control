@@ -110,3 +110,18 @@ test("the job's own schema decides the fields, and the summary shows no address"
  const s=await ordersSnapshot(DB,{AION_EVM_ADDRESS:wallet});
  assert.equal(s.rows.length,1);assert.ok(!JSON.stringify(s).includes(wallet));
 });
+test("a failed check before sending does not use up the single delivery",async()=>{
+ const DB=db(),n=net(),env={DB,AION_EVM_ADDRESS:wallet,AION_SILICON_SUBMIT:"once"};let broken=true;
+ const f=async(u,o)=>broken&&String(u).endsWith("P1.json")?new Response("",{status:503}):n.fetch(u,o);
+ for(let i=0;i<3;i++)await executorTick(env,{fetcher:f,now:now+i*300000});
+ assert.equal(n.posts.length,0);assert.equal(row(DB).status,"ready");
+ broken=false;await executorTick(env,{fetcher:f,now:now+3*300000});
+ assert.equal(n.posts.length,1);assert.equal(row(DB).status,"in_review");
+});
+test("a busy register is asked once more after the wait it requests",async()=>{
+ let calls=0;
+ const f=async()=>++calls===1?new Response("",{status:429,headers:{"retry-after":"0"}}):Response.json({data:[record("ALFA BETA","IT")]});
+ assert.ok(await solveCompany({name:"Alfa Beta",market:"IT"},f));
+ calls=0;await assert.rejects(solveCompany({name:"Alfa Beta",market:"IT"},async()=>{calls++;return new Response("",{status:429,headers:{"retry-after":"600"}})}));
+ assert.equal(calls,1);
+});

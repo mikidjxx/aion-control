@@ -7,8 +7,14 @@ export function core(name){
  return (kept.length?kept:words).join(" ");
 }
 const agent={"User-Agent":"AION-Control/1.0 registry lookup"};
-async function read(url,fetcher,limit=2500000){
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function read(url,fetcher,limit=2500000,waited=false){
  const r=await fetcher(url,{redirect:"manual",headers:agent,signal:AbortSignal.timeout(12000)});
+ if(r.status===429&&!waited){
+  // One more try, after the wait the register asks for. Longer waits go back to the queue.
+  const seconds=Number(r.headers.get("retry-after")??2);
+  if(seconds>=0&&seconds<=10){await pause(seconds*1000+250);return read(url,fetcher,limit,true)}
+ }
  if(!r.ok)throw Error("HTTP "+r.status);
  const bytes=await r.arrayBuffer();
  if(bytes.byteLength>limit)throw Error("oversize");
