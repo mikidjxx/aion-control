@@ -898,6 +898,18 @@ function ordersPanel(){
  '<p>'+({off:'Consegna disattivata: le risposte restano pronte.',once:'Autorizzato un solo invio, poi la consegna si ferma.',true:'Consegna automatica attiva.'})[o.mode]+' Pagata significa che i fondi sono stati visti sulla blockchain. Voci senza prova sufficiente: '+n('no_proof')+', da riprovare: '+n('error')+'.</p>'+
  table('Voce|Stato|Prova|Compenso indicato|Consegnata',o.rows.map(x=>[E(x.name),E(orderLabels[x.status]||x.status),external(x.evidence,x.source)+'<br>'+E(x.proof),x.price_minor?amount(x.price_minor,6,'USDC'):'—',x.submitted_at?fmt(x.submitted_at,true):'—']),'Nessuna risposta dimostrata finora'))
 }
+const moltLabels={working:'In lavorazione',no_proof:'Senza prova sufficiente',ready:'Pronta',applied:'Candidatura inviata',taken:'Presa in carico',sending:'Inviata, risposta mancante',submitted:'Consegnata',accepted:'Accettata, pagamento da vedere',to_withdraw:'Pagata, da ritirare',rejected:'Respinta',lost:'Andata ad altri',expired:'Scaduta',rehearsal:'Esercizio su un lavoro già chiuso, non consegnato'}
+const moltReasons={passed:'controlli superati',social_task:'attività social',account_needed:'serve un accesso',requires_spending:'serve una spesa',outside_agent_skills:'fuori dalle capacità attuali',no_checkable_source:'nessuna fonte da verificare',payer_not_confirmed:'fondi non depositati',certificate_needed:'serve un certificato',expired:'scadenza troppo vicina',no_reward:'nessun compenso',second_engine_refused:'il secondo motore non l’ha approvata',quote_or_fields_wrong:'citazione o campi non corretti',engines_unavailable:'motori occupati',sent_back:'rimandata indietro'}
+function moltPanel(){
+ const o=d.molt
+ if(!o?.on)return ''
+ if(!o.available)return panel('Lavori su MoltJobs','<p>In attesa del primo giro.</p>')
+ const n=(...k)=>sum(o.counts.filter(x=>k.includes(x.status)))
+ return panel('Lavori su MoltJobs',
+ '<div class="usage">'+[['Candidature',n('applied','taken')],['Consegnate',n('sending','submitted')],['Accettate',n('accepted')],['Pagate, da ritirare',n('to_withdraw')]].map(([label,v])=>'<div><small>'+label+'</small><b>'+v+'</b></div>').join('')+'</div>'+
+ '<p>AION sceglie, svolge, controlla e consegna da sola. I pagamenti arrivano sul conto di AION nella piattaforma: per ritirarli serve la conferma del proprietario. Annunci scartati: '+(o.counts.filter(x=>x.status==='skipped').map(x=>E(moltReasons[x.reason]||x.reason)+' '+E(x.count)).join(', ')||'0')+'.</p>'+
+ table('Lavoro|Stato|Compenso indicato|Consegnato',o.rows.map(x=>[E(x.title),E(moltLabels[x.status]||x.status)+(x.reason?'<br>'+E(moltReasons[x.reason]||x.reason):''),x.price_minor?amount(x.paid_minor||x.price_minor,6,'USDC'):'—',x.submitted_at?fmt(x.submitted_at,true):'—']),'Nessun lavoro adatto finora'))
+}
 function internalWorkPanel(){
  const inv=d.internalTasks
  if(!inv?.available)return panel('Compiti interni','<p>In attesa dell’inizializzazione della coda D1.</p>')
@@ -1072,7 +1084,7 @@ function list(){
  const arr=items(),states=[...new Set(arr.map(x=>x.status||x.stage))]
  if(!states.includes(filter))filter=''
  const stats=page==='log'?'':panel('Distribuzione per stato',(page==='target'?d.opportunities:d.totals).map(x=>'<div class="line">'+badge(x.status||x.stage)+'<div>'+E(x.currency||'')+'</div><b>'+E(x.count)+'</b></div>').join('')||empty('Nessun dato ancora'))
- return (page==='task'?ordersPanel()+sitesPanel()+internalWorkPanel():page==='target'?poolPanel()+placesPanel()+reviewPanel():'')+stats+panel(({log:'Ultime 25 esecuzioni',target:'Ultime 200 opportunità',task:'Ultime 50 attività'})[page],'<div class="row"><input id="q" placeholder="Cerca per agente o testo" aria-label="Cerca" value="'+E(q)+'"><select id="filter" aria-label="Stato"><option value="">Tutti gli stati</option>'+states.map(k=>'<option value="'+E(k)+'" '+(filter===k?'selected':'')+'>'+E(title(k))+'</option>').join('')+'</select></div><div class="space" id="results">'+results()+'</div>','<button data-do="csv">'+icon('down')+'CSV</button>')
+ return (page==='task'?ordersPanel()+moltPanel()+sitesPanel()+internalWorkPanel():page==='target'?poolPanel()+placesPanel()+reviewPanel():'')+stats+panel(({log:'Ultime 25 esecuzioni',target:'Ultime 200 opportunità',task:'Ultime 50 attività'})[page],'<div class="row"><input id="q" placeholder="Cerca per agente o testo" aria-label="Cerca" value="'+E(q)+'"><select id="filter" aria-label="Stato"><option value="">Tutti gli stati</option>'+states.map(k=>'<option value="'+E(k)+'" '+(filter===k?'selected':'')+'>'+E(title(k))+'</option>').join('')+'</select></div><div class="space" id="results">'+results()+'</div>','<button data-do="csv">'+icon('down')+'CSV</button>')
 }
 function wallet(){
  let balances=w?.balances?.filter(x=>x.unit!=='AIONC'&&x.network!=='Base Sepolia')

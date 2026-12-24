@@ -65,6 +65,7 @@
     "AION_QUANTUM_ENABLED": "false",
     "AION_HORDE_ENABLED": "true",
     "AION_SILICON_SUBMIT": "true",
+    "AION_MOLTJOBS": "true",
     "AION_ELIGIBILITY": "apply",
     "AION_PAID_API": "false"
   },

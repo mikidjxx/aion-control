@@ -9,7 +9,7 @@ Decisioni in vigore, dalla più recente. Date in ora italiana, dicembre 2026.
 | 24 | Una regola di esclusione vale solo se provata su quella fonte | Evitare di scartare fonti buone per errori altrui |
 | 24 | Nessun mining di Monero o Bitcoin | L'elettricità di casa costa più del ricavo ([numeri](roadmap-30.md)) |
 | 24 | Modifiche piccole e annullabili pubblicate senza chiedere | Scelta di Mirko. Spese, firme e invii del suo indirizzo restano da chiedere |
-| 24 | Consegna automatica solo su Silicon Wage | Autorizzata da Mirko per quel sito |
+| 24 | Consegna automatica su Silicon Wage e, con il conto di AION, su MoltJobs | Richiesta di Mirko: "devi automatizzare la consegna delle task in automatico". Nessuna spesa e nessun nuovo invio del suo indirizzo |
 | 24 | Vendita automatica del controllo di accessibilità spenta (`AION_PAID_API=false`) | Scelta di Mirko |
 | 24 | AIONC solo sulla rete di prova | La rete reale richiede la firma di Mirko e un parere legale |
 | 24 | Motori scelti per risultato misurato, senza turni fissi | Richiesta di Mirko: lavoro continuo, senza sprechi |
