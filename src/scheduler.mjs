@@ -64,7 +64,10 @@ export async function tick(env,time,options={}){
  const learning=learn(queryOptions,memory.history,slot);
  const targetedQuery=options.round>0?queryOptions[options.round%queryOptions.length]:(learning?.query??moneyPlan.query);
  const scan={};
- const results=await research(targetedQuery,ranked,{cooldowns:sourcePolicy.cooldowns,metrics:scan,width:env.AION_SERIAL_SCAN==="true"?1:3});
+ // The best matches hardly change: a repeated search reads the next page, up to the third, then starts again.
+ const last=memory.history.find(r=>{try{return JSON.parse(r.summary).targetedQuery===targetedQuery}catch{return false}});
+ const page=last?Number(/search\/issues[^"]*&page=(\d)/.exec(last.summary)?.[1]??1)%3+1:1;
+ const results=await research(targetedQuery,ranked,{page,cooldowns:sourcePolicy.cooldowns,metrics:scan,width:env.AION_SERIAL_SCAN==="true"?1:3});
  if(agent==='Crypto Work'||agent==='Test & Earn')results.push(...await discoverMarkets());
  const primary=await resolvePrimary(results,{shared});
  const revenue=await persistCandidates(env.DB,agent,results);

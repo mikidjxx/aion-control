@@ -2,7 +2,7 @@ import {scanGroups} from "./parallel-scan.mjs";
 import {retryDeadline,sourceGroup} from "./source-cooldown.mjs";
 const q=encodeURIComponent;
 export const sources=Object.freeze({
- githubissues:s=>"https://api.github.com/search/issues?per_page=5&q="+q(s+" is:issue is:open"),
+ githubissues:(s,page=1)=>"https://api.github.com/search/issues?per_page=5&q="+q(s+" is:issue is:open")+(page>1?"&page="+page:""),
  europepmc:s=>"https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&pageSize=5&query="+q(s),
  gdelt:s=>"https://api.gdeltproject.org/api/v2/doc/doc?mode=artlist&format=json&maxrecords=10&query="+q(s),
  pypi:()=>"https://pypi.org/pypi/playwright/json",
@@ -25,13 +25,13 @@ export const sources=Object.freeze({
  coinlore:()=>"https://api.coinlore.net/api/tickers/?start=0&limit=10",
  treasury:()=>"https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?page%5Bsize%5D=1&sort=-record_date"
 });
-export async function research(query, enabled=["wikipedia","crossref","github"],{fetcher=fetch,cooldowns={},now=Date.now,width=3,metrics}={}){
+export async function research(query, enabled=["wikipedia","crossref","github"],{fetcher=fetch,cooldowns={},now=Date.now,width=3,metrics,page=1}={}){
  if(typeof query!=="string"||query.length>300||!query.trim())throw Error("Invalid query");
  const blocked={...cooldowns},started=now();
  const names=[...new Set(enabled)].slice(0,8).filter(name=>Object.hasOwn(sources,name));
  let active=0,peak=0,calls=0;
  const output=await scanGroups(names,sourceGroup,async name=>{
- const url=sources[name](query),group=sourceGroup(name);
+ const url=sources[name](query,page),group=sourceGroup(name);
  if(blocked[group]>now()){return {name,url,skipped:true,retryAt:blocked[group],error:"Shared rate limit cooldown"};}
  try{
  active++;calls++;peak=Math.max(peak,active);
