@@ -80,11 +80,13 @@ export function found(kind,raw,base){
    reasons:["agent_registration",...(x.fundingStatus==="funded"?[]:["funding_not_confirmed"])],amount:Number(x.cryptoPrizePool)+" "+text(x.cryptoCurrency||"USDC",10),network:"evm"}));
 }
 // Which network pays: the address itself decides, then the name of the page, then the words it repeats.
+// A token such as USDC exists on many networks and proves none of them.
 // MetaMask holds one address for all Ethereum-compatible networks and separate ones for Bitcoin, Solana and Tron.
-const networks=[["evm",/\b(?:ethereum|eth|evm|polygon|matic|pol|arbitrum|optimism|base (?:chain|network|mainnet)|gnosis|xdai|bnb|bsc|avalanche|avax|celo|usdc)\b/gi],
+const networks=[["evm",/\b(?:ethereum|eth|evm|polygon|matic|pol|arbitrum|optimism|base (?:chain|network|mainnet)|gnosis|xdai|bnb|bsc|avalanche|avax|celo)\b/gi],
  ["bitcoin",/\b(?:bitcoin|btc|satoshis?|sats)\b/gi],["solana",/\b(?:solana|sol)\b/gi],["tron",/\b(?:tron|trx)\b/gi],["banano",/banano|\bban\b/gi],
  ["nano",/(?<!ba)nano(?!sec|tech|met|part)|\bxno\b/gi],["nimiq",/nimiq|\bnim\b/gi],["litecoin",/litecoin|\bltc\b/gi],["dogecoin",/dogecoin|\bdoge\b/gi],["monero",/monero|\bxmr\b/gi],["xrp",/\b(?:ripple|xrp)\b/gi],["stellar",/\b(?:stellar|xlm)\b/gi],["algorand",/\b(?:algorand|algo)\b/gi]];
 export const METAMASK=["evm","bitcoin","solana","tron"];
+const NETWORK_ORDER="CASE WHEN network='evm' THEN 0 WHEN network IS NULL OR network IN ('bitcoin','solana','tron') THEN 1 ELSE 2 END";
 export function networkOf(name,body=""){
  const most=(value,min)=>{const [k,n]=networks.map(([k,re])=>[k,(value.match(re)??[]).length]).sort((a,b)=>b[1]-a[1])[0];return n>=min?k:null};
  return /0x(?:\.{3}|…|[0-9a-f]{40}\b)/i.test(body)?"evm":most(name.replace(/[-_/.]/g," "),1)??most(body,2);
@@ -186,9 +188,17 @@ export function pageMark(body){
  let h=5381;for(const c of body.replace(/[\d.,:]+/g,""))h=(h*33^c.codePointAt(0))>>>0;
  return h.toString(36);
 }
+// Databases created before the network column gain it on the next cycle, with their rows kept.
+async function poolSchema(db){
+ try{await db.prepare("SELECT network FROM pool_candidates LIMIT 0").all()}
+ catch{
+  await db.prepare(POOL_SCHEMA).run();
+  try{await db.prepare("ALTER TABLE pool_candidates ADD COLUMN network TEXT").run()}catch(e){if(!/duplicate column/i.test(String(e?.message)))throw e}
+ }
+}
 export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),review=routeAgentReview,checks=5,reads=2,known=KNOWN_PAGES,sources=POOL_SOURCES[agent]}={}){
  const db=env.DB;
- await db.prepare(POOL_SCHEMA).run();await db.prepare(SOURCE_SCHEMA).run();
+ await poolSchema(db);await db.prepare(SOURCE_SCHEMA).run();
  // 1. The sources of this agent that have been waiting longest.
  const past=new Map(((await db.prepare("SELECT url,name,read_at,wait_until,reads FROM pool_sources WHERE agent=?").bind(agent).all()).results??[]).map(r=>[r.url,r]));
  const limited=new Set([...past.values()].filter(r=>r.read_at>now).map(r=>r.name));
@@ -223,7 +233,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  }
  // 2. Shared checking work. Each row is reserved first, so that two agents never read the same page.
  const due=(await db.prepare(`UPDATE pool_candidates SET next_check_at=?,attempts=attempts+1 WHERE url IN
-  (SELECT url FROM pool_candidates WHERE next_check_at<=? ORDER BY verdict='candidate' DESC,CASE WHEN network='evm' THEN 0 WHEN network IS NULL OR network IN ('bitcoin','solana','tron') THEN 1 ELSE 2 END,attempts,next_check_at,found_at LIMIT ?) RETURNING url,title,verdict,attempts,ai_provider,page_mark,CASE WHEN ai_provider IS NOT NULL AND verdict<>'candidate' THEN json_object('verdict',verdict,'reasons',json(reasons)) END ai_reason`)
+  (SELECT url FROM pool_candidates WHERE next_check_at<=? ORDER BY verdict='candidate' DESC,${NETWORK_ORDER},attempts,next_check_at,found_at LIMIT ?) RETURNING url,title,verdict,attempts,ai_provider,page_mark,CASE WHEN ai_provider IS NOT NULL AND verdict<>'candidate' THEN json_object('verdict',verdict,'reasons',json(reasons)) END ai_reason`)
   .bind(now+30*minute,now,checks).all()).results??[];
  const done=await Promise.all(due.map(async row=>{
   const x={row,...await check(row,fetcher)};x.mark=x.body?pageMark(x.body):null;
@@ -265,7 +275,7 @@ export async function poolSnapshot(db,now=Date.now()){
  try{
   const [counts,rows,pace]=await Promise.all([
    db.prepare("SELECT verdict,reasons,COUNT(*) count,SUM(COALESCE(checked_at>?,0)) recent FROM pool_candidates GROUP BY verdict,reasons").bind(now-hour).all(),
-   db.prepare("SELECT url,title,source,found_by,verdict,reasons,amount,checked_by,checked_at,ai_provider,ai_note,network FROM pool_candidates WHERE verdict IN ('candidate','needs_human') AND (source<>'arena42' OR checked_at>?) ORDER BY verdict,checked_at DESC LIMIT 40").bind(now-day).all(),
+   db.prepare(`SELECT url,title,source,found_by,verdict,reasons,amount,checked_by,checked_at,ai_provider,ai_note,network FROM pool_candidates WHERE verdict IN ('candidate','needs_human') AND (source<>'arena42' OR checked_at>?) ORDER BY ${NETWORK_ORDER},verdict,checked_at DESC LIMIT 40`).bind(now-day).all(),
    db.prepare("SELECT COUNT(*) searches FROM pool_sources WHERE read_at BETWEEN ? AND ?").bind(now-hour,now).first()
   ]);
   const parse=r=>({...r,reasons:JSON.parse(r.reasons)});

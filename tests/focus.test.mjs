@@ -34,7 +34,7 @@ test("an amount is shown only when the page states a real payout",()=>{
  assert.equal(statedAmount("You receive 10 sats"),"10 sats");
 });
 test("each pool says which network pays and whether MetaMask can receive it",async()=>{
- for(const [name,body,network] of [["https://nanospace.fun/","","nano"],["https://x.org/ BANANO faucet","","banano"],["https://drop.org/","Paste 0x... address","evm"],["https://faucet.org/polygon","","evm"],["https://x.org/","Bitcoin and more bitcoin, ETH","bitcoin"],["https://x.org/","hello","" ]])assert.equal(networkOf(name,body)??"",network,name);
+ for(const [name,body,network] of [["https://nanospace.fun/","","nano"],["https://x.org/ BANANO faucet","","banano"],["https://drop.org/","Paste 0x... address","evm"],["https://faucet.org/polygon","","evm"],["https://x.org/","Bitcoin and more bitcoin, ETH","bitcoin"],["https://x.org/","hello",""],["https://x.org/ USDC faucet","Enter your Solana address. Receive USDC on Solana.","solana"],["https://x.org/ USDC faucet","Receive USDC",""]])assert.equal(networkOf(name,body)??"",network,name);
  const DB=db();let calls=0;const read=[];
  const page='<a href="https://nano-faucet.org/">Nano faucet</a><a href="https://eth-faucet.org/">Ethereum faucet</a>';
  const f=async u=>{if(!/nano-|eth-/.test(u))return new Response(page);read.push(u);return new Response(html(u.includes("eth")?"Get 0.001 ETH free. Enter your wallet address":"Get 0.001 XNO free. Enter your nano address"))};
@@ -43,6 +43,17 @@ test("each pool says which network pays and whether MetaMask can receive it",asy
  await go(now);assert.deepEqual(read,["https://eth-faucet.org/"]);
  await go(now+60000);assert.equal(read[1],"https://nano-faucet.org/");assert.equal(calls,1,"no tokens for coins that cannot be received");
  assert.deepEqual((await poolSnapshot(DB,now)).rows.map(r=>[r.network,r.metamask]),[["evm",true],["nano",false]]);
+});
+test("an older register gains the network column and compatible pools are never cut from the list",async()=>{
+ const DB=db();
+ DB.sql.exec("DROP TABLE IF EXISTS pool_candidates");
+ DB.sql.exec(readFileSync(new URL("../migrations/0011_agent_focus_pools.sql",import.meta.url),"utf8").replace(",network TEXT",""));
+ const add=(url,title,at)=>DB.sql.prepare("INSERT INTO pool_candidates(url,title,source,found_by,found_at,verdict,checked_at,next_check_at) VALUES(?,?,'x','x',1,'candidate',?,?)").run(url,title,at,now+9e9);
+ add("https://eth-faucet.org/","Ethereum faucet",now-1000);for(let i=0;i<45;i++)add("https://nano-"+i+".org/","Nano faucet",now);
+ await poolCycle({DB},"Test & Earn",0,{now,fetcher:async()=>Response.json({hits:[]})});
+ DB.sql.exec("UPDATE pool_candidates SET network=CASE WHEN url LIKE '%eth%' THEN 'evm' ELSE 'nano' END");
+ const s=await poolSnapshot(DB,now);
+ assert.equal(s.rows.length,40);assert.equal(s.rows[0].url,"https://eth-faucet.org/");
 });
 test("links drop referral codes, insecure addresses, social sites and testnets",()=>{
  assert.equal(poolUrl("https://faucet.example.org/a?r=someone#x"),"https://faucet.example.org/a");
