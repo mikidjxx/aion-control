@@ -11,7 +11,7 @@ L'esecutore (`src/work-executor.mjs`) gira ogni cinque minuti con un cron propri
 | `AION_SILICON_SUBMIT` | Effetto |
 |---|---|
 | `false` | Prepara soltanto |
-| `once` | Un solo gruppo di risposte in tutto, dopo aver esaminato tutte le voci aperte |
+| `once` | Un solo gruppo in tutto: le risposte pronte al primo giro utile |
 | `true` | Consegna continua: richiede una nuova autorizzazione di Mirko |
 
 Una consegna rimasta senza risposta non viene mai ripetuta. Lo stato è nella tabella `work_orders` e nel pannello "Lavori svolti dagli agenti". L'invio unico è registrato in `agent_runs` con id `silicon-single-delivery`.
