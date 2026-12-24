@@ -13,7 +13,6 @@ import {cloudCompute} from "./cloud-compute.mjs";
 import {poolReason} from "./free-pool.mjs";
 import {monitorResources} from "./resource-manager.mjs";
 import {discoverAgent,probeMcp} from "./agent-network.mjs";
-import {siliconTick} from "./silicon-wage.mjs";
 import {agentQuery,savePublicLeads} from "./agent-discovery.mjs";
 import {persistCandidates} from "./opportunity-store.mjs";
 import {recall} from "./memory.mjs";
@@ -78,7 +77,6 @@ export async function tick(env,time,options={}){
  if(agent==="Crypto Work")optional.resources=await isolate(()=>monitorResources(env));
  if(agent==="Test & Earn"&&env.AION_NETWORK_DISCOVERY==="true")optional.agentNetwork=await isolate(()=>discoverAgent());
  if(agent==="Crypto Work"&&env.AION_NETWORK_DISCOVERY==="true")optional.mcp=await isolate(()=>probeMcp());
- if(agent==="Crypto Work"){optional.silicon=await siliconTick(env,results,slot);feedback.work={checked:optional.silicon.itemsChecked??0,exactMatches:optional.silicon.exactMatches??0,prepared:optional.silicon.preparedCount??0,deferred:optional.silicon.deferred??0,credited:false};}
  const brief=buildBrief(agent,execution);
  optional.providers=providerStatus(env,agent);
  optional.local=localReview(brief);

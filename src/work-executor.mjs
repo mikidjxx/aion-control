@@ -66,9 +66,7 @@ async function prepare(db,job,items,fetcher,now,limit){
 async function deliver(env,mode,fetcher,now){
  const db=env.DB,ready=(await db.prepare("SELECT * FROM work_orders WHERE status='ready' ORDER BY job_id,item_id LIMIT 40").all()).results;
  if(!ready.length)return 0;
- // Closed for good before the first request leaves, so a crash can never cause a second group.
- if(mode==="once"&&!(await db.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,finished_at,status,summary) VALUES('silicon-single-delivery','Work Executor',?,?,'claimed','Unico invio autorizzato')").bind(new Date(now).toISOString(),new Date(now).toISOString()).run()).meta.changes)return 0;
- let sent=0;
+ let sent=0,claimed=false;
  for(const job of [...new Set(ready.map(r=>r.job_id))].slice(0,8)){
   let rows=ready.filter(r=>r.job_id===job),spec,items;
   try{
@@ -79,6 +77,12 @@ async function deliver(env,mode,fetcher,now){
    items=rows.filter(r=>open.has(r.item_id)).map(r=>({row:r,built:buildItem(r,spec)})).filter(x=>x.built);
   }catch{continue}
   if(!items.length)continue;
+  // The single authorisation is used up only now, right before the first request leaves: a crash can never cause a second group.
+  if(mode==="once"&&!claimed){
+   const at=new Date(now).toISOString();
+   if(!(await db.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,finished_at,status,summary) VALUES('silicon-single-delivery','Work Executor',?,?,'claimed','Unico invio autorizzato')").bind(at,at).run()).meta.changes)return 0;
+   claimed=true;
+  }
   const marks=items.map(()=>"?").join(","),ids=items.map(x=>x.row.id);
   const claim=await db.prepare(`UPDATE work_orders SET status='sending',submitted_at=?,updated_at=? WHERE status='ready' AND id IN (${marks})`).bind(now,now,...ids).run();
   if(claim.meta.changes!==items.length)continue;
@@ -113,7 +117,6 @@ async function follow(env,fetcher,now){
  const job=due.job_id,rows=(await db.prepare("SELECT * FROM work_orders WHERE job_id=? AND status IN ('sending','submitted','in_review','accepted')").bind(job).all()).results;
  await db.prepare("UPDATE work_orders SET next_check_at=? WHERE job_id=? AND status IN ('sending','submitted','in_review','accepted')").bind(now+hour,job).run();
  const spec=await json(base+job+".json",fetcher),results=Array.isArray(spec.results)?spec.results:[];
- const open=new Set((await openItems(job,fetcher)).map(i=>i.id));
  const rep=await json("https://siliconwage.com/v2/wallets/"+env.AION_EVM_ADDRESS+"/reputation",fetcher).catch(()=>null);
  let paid=0;
  for(const row of rows){
@@ -133,12 +136,11 @@ async function follow(env,fetcher,now){
   }
   if(status===row.status&&mine.some(r=>!r.tx)&&rep?.accepted>0)status="accepted";
   else if(status===row.status&&!mine.length&&results.some(r=>r?.item_id===row.item_id))status="lost";
-  else if(status===row.status&&open.has(row.item_id)&&rep?.rejected>0&&now-row.submitted_at>49*hour)status="rejected";
   if(status!==row.status)await db.prepare("UPDATE work_orders SET status=?,tx=?,updated_at=? WHERE id=?").bind(status,tx,now,row.id).run();
  }
  return paid;
 }
-export async function executorTick(env,{fetcher=fetch,now=Date.now(),limit=4}={}){
+export async function executorTick(env,{fetcher=fetch,now=Date.now(),limit=6}={}){
  const db=env.DB;
  if(!db||env.AION_PAUSED==="true")return {status:"paused"};
  await db.prepare(ORDERS_SCHEMA).run();
