@@ -59,13 +59,14 @@ export async function tick(env,time,options={}){
  const chosen=FOCUSES[focus].queries?.[agent];
  // What any agent learned reaches all of them: good searches are added, useless ones are left out.
  const skills=await readSkills(env.DB);
- const queryOptions=chooseSearches(skills,chosen??[...new Set([query,...Array.from({length:6},(_,i)=>agentQuery(agent,i*5)).filter(Boolean)])]);
+ const past=memory.history.map(r=>{try{return JSON.parse(r.summary).targetedQuery}catch{return null}});
+ const queryOptions=chooseSearches(skills,chosen??[...new Set([query,...Array.from({length:6},(_,i)=>agentQuery(agent,i*5)).filter(Boolean)])],past);
  const moneyPlan=chooseQuery(queryOptions,memory.history,Math.floor(slot/5));
  const learning=learn(queryOptions,memory.history,slot);
  const targetedQuery=options.round>0?queryOptions[options.round%queryOptions.length]:(learning?.query??moneyPlan.query);
  const scan={};
  // The best matches hardly change: a repeated search reads the next page, up to the third, then starts again.
- const last=memory.history.find(r=>{try{return JSON.parse(r.summary).targetedQuery===targetedQuery}catch{return false}});
+ const last=memory.history[past.indexOf(targetedQuery)];
  const page=last?Number(/search\/issues[^"]*&page=(\d)/.exec(last.summary)?.[1]??1)%3+1:1;
  const results=await research(targetedQuery,ranked,{page,cooldowns:sourcePolicy.cooldowns,metrics:scan,width:env.AION_SERIAL_SCAN==="true"?1:3});
  if(agent==='Crypto Work'||agent==='Test & Earn')results.push(...await discoverMarkets());
