@@ -12,6 +12,7 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 | requesty | 20 al minuto, 200 al giorno | 18 al minuto, 180 al giorno | [Requesty](https://docs.requesty.ai/features/free-models) |
 | kilo | 200 all'ora per indirizzo IP | 3 al minuto, senza tetto al giorno | [Kilo](https://kilo.ai/docs/gateway/usage-and-billing) |
 | zai | non pubblicato: visibile solo nell'account | 2 al minuto, senza tetto al giorno | [prezzi](https://docs.z.ai/guides/overview/pricing), [limiti dell'account](https://z.ai/manage-apikey/rate-limits) |
+| ai_horde | non pubblicato: decide la coda dei volontari | 2 al minuto, senza tetto al giorno | [AI Horde](https://github.com/db0/AI-Horde) |
 | openrouter | 20 al minuto, 50 al giorno | 18 al minuto, 50 al giorno | [OpenRouter](https://openrouter.ai/docs/api-reference/limits) |
 | ovhcloud (spento) | 2 al minuto per IP e modello | 2 al minuto, senza tetto al giorno | [OVHcloud](https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities) |
 
@@ -22,7 +23,16 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 - **Kilo:** 3 al minuto fanno al massimo 180 all'ora, sotto i 200 consentiti.
 - **Requesty:** resta un margine perché una chiamata può provare un secondo modello gratuito.
 - **SEA-LION, Kilo, Z.ai, OVHcloud:** il fornitore non pubblica un limite giornaliero, quindi AION non ne mette uno. Lavorano ogni minuto e contano solo i limiti al minuto.
+- **AI Horde:** i modelli girano sui computer di volontari, che possono leggere i testi. Riceve solo testi pubblici e propone ricerche; non partecipa al lavoro del manager.
 - **Z.ai:** anche il limite al minuto è una scelta di AION, perché quello vero si vede solo nell'account.
+
+## Ricerca web
+
+I motori propongono le ricerche e [Keenable](https://docs.keenable.ai/rate-limits) le esegue su tutto il web.
+
+- **Senza chiave:** 1.000 richieste all'ora per indirizzo IP, per valutazione.
+- **Con chiave gratuita** (`KEENABLE_API_KEY`): 100.000 al mese. Finite quelle si ferma, senza addebiti, se non si caricano crediti.
+- **AION:** 2 ricerche al minuto, circa 86.000 al mese. Se Keenable non risponde si passa a Hacker News.
 
 ## Condizioni da rispettare
 

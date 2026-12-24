@@ -2,6 +2,7 @@ import {specialists} from "../src/adviser.mjs";
 import {localProviders} from "./local-provider.mjs";
 import {cloudProvider,freeVendors,keyless} from "./cloud-providers.mjs";
 import {edgeProvider} from "./edge-provider.mjs";
+import {hordeProvider} from "./horde-provider.mjs";
 import {alternativeProvider} from "./alternative-providers.mjs";
 const present=x=>typeof x==="string"&&!!x.trim();
 export function configuredProviders(env,fetchImpl=fetch){
@@ -43,6 +44,8 @@ export function agentReviewProviders(env,agent,fetchImpl=fetch){
  const model=(env.AION_CF_SPECIALISTS==="true"&&specialists[agent])||env.AION_AI_MODEL||specialists["Crypto Work"];
  if(typeof env.AI?.run==="function"&&env.AION_CF_FREE_VERIFIED==="true"&&typeof model==="string"&&model.startsWith("@cf/"))
   map.set("cloudflare",edgeProvider({ai:env.AI,model,hardZeroSpend:true,maxRequests:1}));
+ // Volunteers' machines: fine for proposals on public text, not for the manager's work.
+ if(env.AION_HORDE_ENABLED==="true")map.set("ai_horde",hordeProvider({key:env.HORDE_API_KEY,fetchImpl}));
  return [...map.values()];
 }
 
@@ -61,7 +64,6 @@ export function readiness(env,rows){
   const pool=freeVendors.includes(n)&&(keyless.includes(n)||present(env[k+"_API_KEY"]))&&env["AION_"+k+"_FREE_VERIFIED"]==="true";
   if(pool)routes.push("Pool");
   if(n==="cloudflare"&&typeof env.AI?.run==="function"&&env.AION_CF_FREE_VERIFIED==="true")routes.push("GPU");
-  if(n==="ai_horde"&&env.AION_HORDE_ENABLED==="true")routes.push("Riserva");
   if(agentRoutes.has(n)&&!routes.length)routes.push("Ricerca");
   if(manager.has(n)&&!issues.length)routes.push("Manager");
   if(!active)blocks.push(env.AION_PAUSED==="true"?"Sistema in pausa":"Routing D1 disattivato");
