@@ -2,6 +2,8 @@
 // next to the limits of the free plan, so that the system slows down before Cloudflare stops it.
 // Limits: https://developers.cloudflare.com/d1/platform/limits/ and /d1/platform/pricing/ (read 2026-12-24).
 export const FREE=Object.freeze({rows_read:5000000,rows_written:100000,queries_per_run:50});
+// Runs of each clock in a whole day. Two minutes of every hour belong to the lessons and the review instead of the pools.
+export const DAILY_RUNS=Object.freeze({agents:288,radar:288,executor:288,manager:288,pools:1392});
 export const USAGE_SCHEMA=`CREATE TABLE IF NOT EXISTS usage_daily(
  day TEXT NOT NULL,job TEXT NOT NULL,runs INTEGER NOT NULL,queries INTEGER NOT NULL,max_queries INTEGER NOT NULL,
  rows_read INTEGER NOT NULL,rows_written INTEGER NOT NULL,PRIMARY KEY(day,job)) WITHOUT ROWID`;
@@ -48,7 +50,7 @@ export async function usageSnapshot(db,now=Date.now(),days=7){
   const jobs=rows.filter(r=>r.day===today(now)),sum=(list,key)=>list.reduce((n,r)=>n+r[key],0);
   return {limits:FREE,jobs,today:!jobs.length?null:{rows_read:sum(jobs,"rows_read"),rows_written:sum(jobs,"rows_written"),max_queries:Math.max(0,...jobs.map(r=>r.max_queries))},
    days:[...new Set(rows.map(r=>r.day))].map(day=>({day,rows_read:sum(rows.filter(r=>r.day===day),"rows_read"),rows_written:sum(rows.filter(r=>r.day===day),"rows_written"),
-    runs:sum(rows.filter(r=>r.day===day),"runs"),max_queries:Math.max(...rows.filter(r=>r.day===day).map(r=>r.max_queries))}))};
+    whole:Object.entries(DAILY_RUNS).every(([job,due])=>rows.some(r=>r.day===day&&r.job===job&&r.runs>=.95*due)),max_queries:Math.max(...rows.filter(r=>r.day===day).map(r=>r.max_queries))}))};
  }catch{return {limits:FREE,jobs:[],today:null,days:[]}} // Nothing has been measured yet.
 }
 // Beyond 80% of a daily allowance the repeated searches stop until midnight UTC; deliveries and payments go on.

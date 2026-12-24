@@ -6,8 +6,8 @@ import {miningVerdict} from "./mining-check.mjs";
 const n=v=>Number(v)||0,it=v=>n(v).toLocaleString("it-IT",{maximumFractionDigits:1}),pct=(a,b)=>b?it(100*a/b)+"%":"—";
 const point=(state,text,next=null)=>({state,text,next});
 const active=(f,...kinds)=>f.skills.filter(s=>s.status==="active"&&(!kinds.length||kinds.includes(s.kind)));
-// Yesterday, only when all clocks ran the whole day: about 2,900 runs.
-const fullDay=f=>f.usage.days?.find(d=>d.day===new Date(Date.parse(f.day)-86400000).toISOString().slice(0,10)&&d.runs>=2000);
+// Yesterday, only when every clock ran the whole day. Opening the dashboard does not count.
+const fullDay=f=>f.usage.days?.find(d=>d.day===new Date(Date.parse(f.day)-86400000).toISOString().slice(0,10)&&d.whole);
 export const POINTS=[
  ["Infrastrutture IA gratuite, deployment e diagnostica","critica",f=>point(n(f.engines?.working)>=2?"on":"partial",it(f.engines?.working)+" motori gratuiti hanno risposto da ieri, "+it(f.engines?.ok)+" risposte riuscite e "+it(f.engines?.failed)+" fallite.")],
  ["Interoperabilità tra provider e agenti","critica",f=>point(n(f.engines?.working)>=2&&n(f.runs?.agents)>=5?"on":"partial","Agenti e manager usano gli stessi motori, con quote comuni. Agenti attivi nelle ultime 24 ore: "+it(f.runs?.agents)+" su 5.")],

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {database} from "./helpers/d1.mjs";
-import {meter,metered,nearLimit,usageSnapshot,saveUsage,FREE} from "../src/usage-meter.mjs";
+import {meter,metered,nearLimit,usageSnapshot,saveUsage,FREE,USAGE_SCHEMA,DAILY_RUNS} from "../src/usage-meter.mjs";
 import {findSkills,learnSkills,readSkills,chooseSearches,skillsSnapshot} from "../src/shared-skills.mjs";
 import {updatePlan,openShare,planSnapshot} from "../src/day-plan.mjs";
 import {acceptProposals,dailyReview,reviewsSnapshot} from "../src/system-review.mjs";
@@ -50,11 +50,18 @@ test("the pause stops every clock, and a new choice starts them again",async t=>
  await worker.scheduled({cron:"* * * * *",scheduledTime:now+2*min},{DB});
  assert.ok(calls>0);
 });
-test("load is proven only by a whole day within the limit",()=>{
- const base={day:"2026-12-26",skills:[],plan:{today:[]}},state=(yesterday,todayMax=40)=>roadmap({...base,usage:{today:{rows_read:1,rows_written:1,max_queries:todayMax},days:yesterday?[{day:"2026-12-25",rows_read:2500000,rows_written:60000,...yesterday}]:[]}})[15].state;
- assert.equal(state(null),"partial");assert.equal(state({runs:900,max_queries:40}),"partial");
- assert.equal(state({runs:2900,max_queries:54}),"partial");assert.equal(state({runs:2900,max_queries:48},52),"partial");
- assert.equal(state({runs:2900,max_queries:48}),"on");
+test("load is proven only by a whole day of every clock within the limit",async()=>{
+ const today=Date.parse("2026-12-26T12:00:00Z"),state=async(jobs,most=40,mostToday=40)=>{
+  const DB=database();DB.sql.exec(USAGE_SCHEMA);
+  const add=(day,job,runs,max)=>DB.sql.prepare("INSERT INTO usage_daily VALUES(?,?,?,1,?,1,1)").run(day,job,runs,max);
+  for(const [job,runs] of Object.entries(jobs))add("2026-12-25",job,runs,most);
+  add("2026-12-26","agents",9,mostToday);
+  return roadmap({day:"2026-12-26",skills:[],plan:{today:[]},usage:await usageSnapshot(DB,today)})[15].state;
+ };
+ assert.equal(await state(DAILY_RUNS),"on");
+ assert.equal(await state({}),"partial");assert.equal(await state({dashboard:9000}),"partial");
+ assert.equal(await state({...DAILY_RUNS,executor:200,dashboard:9000}),"partial");
+ assert.equal(await state(DAILY_RUNS,54),"partial");assert.equal(await state(DAILY_RUNS,40,52),"partial");
 });
 test("engine speed counts answers, typical time and the most frequent failure",async()=>{
  const DB=database(),attempt=(provider,status,elapsedMs,error)=>({provider,status,elapsedMs,error});
