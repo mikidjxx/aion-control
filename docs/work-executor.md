@@ -12,6 +12,6 @@ L'esecutore (`src/work-executor.mjs`) gira ogni cinque minuti con un cron propri
 |---|---|
 | `false` | Prepara soltanto |
 | `once` | Un solo gruppo in tutto: le risposte pronte al primo giro utile |
-| `true` | Consegna continua: richiede una nuova autorizzazione di Mirko |
+| `true` | Consegna continua delle risposte dimostrate, autorizzata da Mirko il 24 dicembre 2026 |
 
 Una consegna rimasta senza risposta non viene mai ripetuta. Lo stato è nella tabella `work_orders` e nel pannello "Lavori svolti dagli agenti". L'invio unico è registrato in `agent_runs` con id `silicon-single-delivery`.

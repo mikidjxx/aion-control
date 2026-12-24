@@ -63,7 +63,7 @@
     "AION_SCHEDULER_ENABLED": "yes",
     "AION_QUANTUM_ENABLED": "false",
     "AION_HORDE_ENABLED": "true",
-    "AION_SILICON_SUBMIT": "false",
+    "AION_SILICON_SUBMIT": "true",
     "AION_ELIGIBILITY": "apply"
   },
   "compatibility_flags": [
