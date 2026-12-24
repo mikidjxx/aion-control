@@ -3,8 +3,10 @@ import {roleScores} from "../manager/team-eval.mjs";
 import {readyEngines} from "../manager/scheduled-runtime.mjs";
 import {today} from "./usage-meter.mjs";
 import {systemFacts} from "./system-facts.mjs";
+import {KNOBS,trialChoices,saveWish} from "./self-tuning.mjs";
 // Once a day the best measured engine reads AION's own numbers and proposes improvements; a second engine checks them.
 // A proposal must quote a real measurement, or it is dropped. Proposals are advice: nothing here changes code or settings.
+// The review also picks which listed setting AION tries next. The trial itself is measured and judged by self-tuning.mjs.
 // On the following days the same measurement shows whether things improved.
 export const REVIEW_TABLE=`CREATE TABLE IF NOT EXISTS system_reviews(
  day TEXT PRIMARY KEY,status TEXT NOT NULL,metrics TEXT NOT NULL,proposals TEXT NOT NULL DEFAULT '[]',dropped INTEGER NOT NULL DEFAULT 0,
@@ -35,6 +37,17 @@ export function acceptProposals(answer,metrics){
  }
  return {kept:kept.slice(0,3),dropped:given.length-Math.min(3,kept.length)};
 }
+// Only a trial from the given list can be chosen, whatever the engine writes.
+export function acceptTrial(answer,open){
+ const p=answer?.prossima_prova,why=text(p?.perche,300),x=open.find(o=>o.knob===p?.regolazione&&String(o.value)===String(p?.valore));
+ return x&&why&&!forbidden.test(why)?{...x,why}:null;
+}
+// With one engine left, the manager lets it check its own answer. That is not a second opinion.
+export function secondOpinion(r){
+ const ok=(r?.trace??[]).filter(x=>x.status==="ok"),author=ok.find(x=>x.role==="solver")?.provider;
+ return r?.status==="reviewed_proposal"&&!!author&&ok.some(x=>x.role==="critic"&&x.provider!==author);
+}
+const outcomes={adopted:"adottata",kept:"nessun miglioramento",stopped:"peggiora"};
 export async function dailyReview(env,now=Date.now(),{engines=readyEngines,work=collaborate}={}){
  const db=env.DB,day=today(now);
  if(env.AION_PAUSED==="true"||new Date(now).getUTCHours()<4)return {status:"later"};
@@ -47,17 +60,25 @@ export async function dailyReview(env,now=Date.now(),{engines=readyEngines,work=
  await db.prepare("INSERT INTO system_reviews(day,status,metrics,created_at) VALUES(?,'running',?,?) ON CONFLICT(day) DO UPDATE SET status='running',metrics=excluded.metrics,attempts=attempts+1")
   .bind(day,JSON.stringify(metrics),now).run();
  const before=past.filter(r=>r.day!==day).flatMap(r=>JSON.parse(r.proposals).map(p=>({giorno:r.day,misura:p.measure,valore_allora:p.value,valore_ora:metrics[p.measure]??null,azione:p.action})));
+ // Without the tuning tables, which the hourly self-care creates, the review does the rest of its work.
+ const trials=await trialChoices(db,now).catch(()=>({open:[],past:[]})),choose=trials.open.length>0;
  const task="AION è un sistema di agenti che cerca lavori pagati e pool crypto gratuite, a costo zero. Qui sotto ci sono le sue misure di oggi e le proposte dei giorni scorsi. "+
   "Trova al massimo 3 debolezze che le misure dimostrano e proponi per ognuna un miglioramento tecnico concreto. Vietato proporre spese, abbonamenti, depositi, account nuovi o aggirare controlli. "+
-  "Non ripetere una proposta passata se la sua misura è migliorata. Ogni proposta usa una misura diversa e ne copia nome e valore esatti.\n"+
-  JSON.stringify({significato:Object.fromEntries(Object.keys(metrics).map(k=>[k,MEASURES[k]])),misure:metrics,proposte_passate:before.slice(0,6)})+
-  '\nRispondi solo con JSON: {"proposte":[{"misura":"nome","valore":numero,"direzione":"su" oppure "giu","problema":"cosa non va","azione":"cosa cambiare","verifica":"come capire se ha funzionato"}]}';
+  "Non ripetere una proposta passata se la sua misura è migliorata. Ogni proposta usa una misura diversa e ne copia nome e valore esatti. "+
+  (choose?"Scegli anche la prossima prova tra quelle in prove_possibili, copiandone regolazione e valore esatti: quella che, viste le misure e le prove concluse, ha più probabilità di aiutare.":"")+"\n"+
+  JSON.stringify({significato:Object.fromEntries(Object.keys(metrics).map(k=>[k,MEASURES[k]])),misure:metrics,proposte_passate:before.slice(0,6),
+   ...(choose?{prove_possibili:trials.open.map(x=>({regolazione:x.knob,valore:x.value,significato:KNOBS[x.knob].label,unita:KNOBS[x.knob].unit})),
+    prove_concluse:trials.past.map(x=>({regolazione:x.knob,valore:x.value,prima:x.previous,esito:outcomes[x.outcome]}))}:{})})+
+  '\nRispondi solo con JSON: {"proposte":[{"misura":"nome","valore":numero,"direzione":"su" oppure "giu","problema":"cosa non va","azione":"cosa cambiare","verifica":"come capire se ha funzionato"}]'+
+  (choose?',"prossima_prova":{"regolazione":"nome","valore":valore,"perche":"motivo in una frase"}':"")+'}';
  let r;try{r=await work(task,ready.providers,{scores:await roleScores(db),left:ready.left,cascade:true})}catch{r=null}
- const {kept,dropped}=acceptProposals(parseObject(r?.final),metrics),used=[...new Set((r?.trace??[]).filter(x=>x.status==="ok").map(x=>x.provider.split(":")[0]))];
+ const answer=parseObject(r?.final),{kept,dropped}=acceptProposals(answer,metrics),used=[...new Set((r?.trace??[]).filter(x=>x.status==="ok").map(x=>x.provider.split(":")[0]))];
  // Without a second engine's check, the review is tried again later in the day.
- const status=r?.status==="reviewed_proposal"&&kept.length?"done":"failed";
+ const checked=secondOpinion(r),status=checked&&kept.length?"done":"failed";
  await db.prepare("UPDATE system_reviews SET status=?,proposals=?,dropped=?,engines=? WHERE day=?").bind(status,JSON.stringify(kept),dropped,JSON.stringify(used),day).run();
- return {status,proposals:kept.length,dropped,engines:used};
+ const trial=checked?acceptTrial(answer,trials.open):null;
+ if(trial)await saveWish(db,trial,used,now);
+ return {status,proposals:kept.length,dropped,engines:used,trial};
 }
 export async function reviewsSnapshot(db,facts){
  try{

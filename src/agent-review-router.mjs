@@ -50,7 +50,7 @@ export async function routeAgentReview(env,agent,brief,{fetcher=fetch,now=Date.n
      abort=()=>reject(Error("timeout"));signal.addEventListener("abort",abort,{once:true});
     });
     try{
-     const raw=await Promise.race([provider.complete({role:brief.messages[0].content,input,maxTokens:1500,signal,measure}),timeout]);
+     const raw=await Promise.race([provider.complete({role:brief.messages[0].content,input,maxTokens:env.AION_TUNING?.answer_size??1500,signal,measure}),timeout]);
      return (brief.parse??parseReview)(raw,brief);
     }finally{signal.removeEventListener("abort",abort);}
    });
