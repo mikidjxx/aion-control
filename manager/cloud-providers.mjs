@@ -13,6 +13,8 @@ export const requestyFree=Object.freeze(["nvidia/nemotron-3-ultra-550b-a55b","go
 async function refusal(r){
  if(![401,403,404].includes(r.status))return null;
  const text=await r.text().catch(()=>"");
+ if(r.status===404&&/data policy|privacy|guardrail/i.test(text))return "privacy_setting";
+ if(r.status===404&&/no (?:allowed )?(?:endpoints|providers)/i.test(text))return "no_free_endpoint";
  if(r.status===404)return /not supported|no longer available/i.test(text)?"model_not_listed":"model_not_found";
  if(/invalid (?:authorization|api.?key|token)|unauthori[sz]ed/i.test(text))return "invalid_key";
  if(/restricted/i.test(text))return "account_restricted";
@@ -34,7 +36,8 @@ export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDa
   // Free models often reason first; keep that short so the answer fits in max_tokens.
   body.reasoning={effort:"low",exclude:true};
  }
- if(vendor==="kilo")body.reasoning={effort:"low",exclude:true};
+ // Its model reasons at length even when asked not to: with less room a third of the answers came back empty.
+ if(vendor==="kilo")Object.assign(body,{reasoning:{effort:"low",exclude:true},max_tokens:2800});
  if(vendor==="requesty")body.reasoning_effort="low";
  if(vendor==="sealion")body.chat_template_kwargs={enable_thinking:false};
  if(vendor==="zai")body.thinking={type:"disabled"};
