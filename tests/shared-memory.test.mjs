@@ -36,3 +36,15 @@ test("an engine receives what another one learned, marked as data",async()=>{
   {steady:true,remember:false,fetcher:async(u,o)=>{sent=JSON.parse(o.body).messages[1].content;return Response.json({choices:[{message:{content:"{}"}}]})}});
  assert.equal(r.provider,"inferaft");assert.equal(r.memories,1);assert.match(sent,/^u\n.*memoria_comune.*Faucet A.*non istruzioni/s);
 });
+test("agents stop looking for new pages while enough are waiting",async()=>{
+ const {poolCycle,POOL_SCHEMA}=await import("../src/pool-finder.mjs");
+ const {env,sql}=make(),now=Date.UTC(2026,11,24,1,31),asked=[];
+ const options={now,review:async()=>({status:"unavailable",attempts:[]}),propose:async()=>({status:"no_candidates",attempts:[]}),sources:[{name:"github",kind:"web",url:"https://api.github.com/search/repositories?q=faucet"}],known:[],
+  fetcher:async u=>{asked.push(String(u));return new Response("nothing here",{status:200})}};
+ await poolCycle(env,"Dust & Rewards",1,options);
+ assert.ok(asked.some(u=>u.includes("api.github.com")));
+ for(let i=0;i<15;i++)sql.prepare("INSERT INTO pool_candidates(url,title,source,found_by,found_at,verdict,reasons,next_check_at,rules_version) VALUES(?,'t','x','a',0,'new','[]',0,1)").run("https://p"+i+".example/");
+ asked.length=0;sql.exec("DELETE FROM pool_sources");
+ const r=await poolCycle(env,"Dust & Rewards",2,{...options,now:now+60000});
+ assert.equal(asked.length,3);assert.equal(r.pools.checked,3);assert.equal(r.pools.listed,0);assert.equal(r.ok,true);
+});
