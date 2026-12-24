@@ -55,6 +55,8 @@ const person=/\b(?:KYC|identity verification|verify your identity|proof of (?:pe
 const paused=/\b(?:coming soon|join (?:the|our) wait-?list|(?:paid )?(?:bounties|tasks|jobs) (?:are )?paused|no (?:open|active) (?:tasks|jobs|bounties)|shut(?:ting)? down|domain (?:is )?for sale|testnet only|play money)\b/i;
 const social=/\b(?:follow (?:us|our)|retweet|quote (?:tweet|post)|join (?:our )?(?:telegram|discord) (?:to|and))\b/i;
 const account=/\b(?:register|sign[- ]?up|create (?:an? )?(?:agent|account)|API key|connect (?:your )?wallet)\b/i;
+// The pause asked by the search service has a row of its own, so that no search is used up by a refusal.
+const PAUSE="#pause";
 const quoted=(body,re)=>{const m=body.match(re);return m?body.slice(Math.max(0,m.index-60),m.index+m[0].length+80).trim():null};
 // Fail closed: a site is promising only when it says that agents work there, that the work is paid and shows no obstacle.
 export function assessPlace(home,manual=""){
@@ -92,22 +94,22 @@ export async function placesCycle(env,{fetcher=fetch,now=Date.now(),checks=3,eno
  let search=null,inserted=0;
  const waiting=(await db.prepare("SELECT COUNT(*) n FROM work_places WHERE next_check_at<=?").bind(now).first()).n;
  if(waiting<enough){
-  const past=(await db.prepare(`SELECT s.query,s.read_at,(SELECT COUNT(*) FROM work_places p WHERE p.origin=s.query AND p.verdict IN ('promising','needs_human')) useful
+  const rows=(await db.prepare(`SELECT s.query,s.read_at,(SELECT COUNT(*) FROM work_places p WHERE p.origin=s.query AND p.verdict IN ('promising','needs_human')) useful
    FROM work_place_searches s`).all()).results??[];
   // A search service that asks for a pause gets it.
-  if(!past.some(r=>r.read_at>now))search=nextSearch(past,now);
+  const past=rows.filter(r=>r.query!==PAUSE);
+  if(!rows.some(r=>r.query===PAUSE&&r.read_at>now))search=nextSearch(past,now);
   if(search){
-   const key=env.KEENABLE_API_KEY;let rows=[],readAt=now,ok=false;
+   const key=env.KEENABLE_API_KEY;let rows=[],pause=null,ok=false;
    try{
     const r=await load("https://api.keenable.ai/v1/search"+(key?"":"/public"),fetcher,{method:"POST",body:JSON.stringify({query:search}),
      headers:{"Content-Type":"application/json",...(key?{"X-API-Key":key}:{"X-Keenable-Title":"Read-only research agent"})}});
     if(r.raw!=null){ok=true;rows=(JSON.parse(r.raw).results??[]).flatMap(x=>{const host=placeHost(x?.url);return host?[{host,title:String(x.title??host).replace(/\s+/g," ").trim().slice(0,160)||host}]:[]}).slice(0,15)}
-    else if(r.retryAt)readAt=r.retryAt;
+    else pause=r.retryAt;
    }catch{ok=false}
    if(rows.length)inserted=(await db.prepare(`INSERT OR IGNORE INTO work_places(host,title,origin,found_at)
     SELECT json_extract(value,'$.host'),json_extract(value,'$.title'),?,? FROM json_each(?) WHERE (SELECT COUNT(*) FROM work_places)<1000`).bind(search,now,JSON.stringify(rows)).run()).meta.changes??0;
-   // A search that failed is not used up: only its pause is kept.
-   if(ok||readAt>now)await db.prepare("INSERT INTO work_place_searches(query,read_at,found) VALUES(?,?,?) ON CONFLICT(query) DO UPDATE SET read_at=excluded.read_at,found=found+excluded.found").bind(search,readAt,inserted).run();
+   if(ok||pause>now)await db.prepare("INSERT INTO work_place_searches(query,read_at,found) VALUES(?,?,?) ON CONFLICT(query) DO UPDATE SET read_at=excluded.read_at,found=found+excluded.found").bind(ok?search:PAUSE,ok?now:pause,inserted).run();
   }
  }
  const due=(await db.prepare(`UPDATE work_places SET next_check_at=?,attempts=attempts+1 WHERE host IN
@@ -139,7 +141,7 @@ export async function placesSnapshot(db){
   const [counts,rows,searches]=await db.batch([
    db.prepare("SELECT verdict,reasons,COUNT(*) count FROM work_places GROUP BY verdict,reasons"),
    db.prepare("SELECT host,title,origin,verdict,reasons,quote,checked_at FROM work_places WHERE verdict IN ('promising','needs_human') ORDER BY verdict DESC,checked_at DESC LIMIT 40"),
-   db.prepare("SELECT COUNT(*) n,MAX(read_at) last FROM work_place_searches")]);
+   db.prepare("SELECT COUNT(*) n,MAX(read_at) last FROM work_place_searches WHERE query<>'#pause'")]);
   const parse=r=>({...r,reasons:JSON.parse(r.reasons)});
   return {available:true,searches:searches.results[0].n,last:searches.results[0].last,counts:counts.results.map(parse),rows:rows.results.map(parse)};
  }catch{return {available:false,counts:[],rows:[]}}
