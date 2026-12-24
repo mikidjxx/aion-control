@@ -20,7 +20,7 @@ export const SOURCE_SCHEMA=`CREATE TABLE IF NOT EXISTS pool_sources(
 const hn=q=>({name:"hackernews",kind:"hn",url:"https://hn.algolia.com/api/v1/search_by_date?hitsPerPage=50&attributesToRetrieve=title,url,comment_text,objectID&attributesToHighlight=none&tags=(story,comment)&query="+encodeURIComponent(q)});
 const repos=q=>({name:"github",kind:"repos",url:"https://api.github.com/search/repositories?per_page=20&sort=updated&q="+encodeURIComponent(q)});
 const list=url=>({name:new URL(url).hostname.replace(/^www\./,""),kind:"list",url});
-// Mirko uses MetaMask: Ethereum and compatible networks come first, then the other coins it can hold.
+// Mirko receives on Ethereum-compatible networks and Solana: these come first, then the other coins it can hold.
 const coins=["ethereum","polygon","bnb","arbitrum","optimism","base chain","gnosis","avalanche","celo","usdc","bitcoin","solana","tron"];
 export const POOL_SOURCES={
  // USDC prize pools for AI agents: the register is read a page at a time.
@@ -30,7 +30,7 @@ export const POOL_SOURCES={
  "Dust & Rewards":["https://cryptofaucets.cash/","https://tapcrypto.co/direct-faucets/","https://freecrypto.lootrover.com/faucet-directory/","https://cryptofaucets.eti.pw/",
   "https://cryptofaucetlists.weebly.com/","https://cryptoaddicted.biz/high-paying-crypto-faucets-list/","https://multi-faucet.com/blog/best-crypto-faucets-2026-tested","https://coinworldstory.com/best-crypto-faucets-in-2025/",
   "https://coincodex.com/article/37018/best-crypto-faucets","https://swapspace.co/blog/best-crypto-faucets","https://wakeuptocrypto.com/faucets/crypto-faucets-without-captcha/"].map(list),
- "Test & Earn":["crypto faucet","mainnet faucet","faucet no captcha","evm faucet","layer 2 mainnet faucet","free gas claim","claim free tokens","gas refuel free",...coins.map(c=>c+" faucet")].map(hn),
+ "Test & Earn":["crypto faucet","mainnet faucet","faucet no captcha","evm faucet","layer 2 mainnet faucet","free gas claim","claim free tokens","gas refuel free","solana mainnet faucet","solana free claim","solana airdrop claim",...coins.map(c=>c+" faucet")].map(hn),
  "Survey Agent":["free crypto prize pool","free crypto draw","crypto raffle free entry","crypto lottery free",...coins.flatMap(c=>["free "+c,c+" giveaway"])].map(hn)
 };
 // A source is read again after a pause, so that repeated rounds bring new pages and never press on a site.
@@ -87,7 +87,7 @@ const networks=[["evm",/\b(?:ethereum|eth|evm|polygon|matic|pol|arbitrum|optimis
  ["bitcoin",/\b(?:bitcoin|btc|satoshis?|sats)\b/gi],["solana",/\b(?:solana|sol)\b/gi],["tron",/\b(?:tron|trx)\b/gi],["banano",/banano|\bban\b/gi],
  ["nano",/(?<!ba)nano(?!sec|tech|met|part)|\bxno\b/gi],["nimiq",/nimiq|\bnim\b/gi],["litecoin",/litecoin|\bltc\b/gi],["dogecoin",/dogecoin|\bdoge\b/gi],["monero",/monero|\bxmr\b/gi],["xrp",/\b(?:ripple|xrp)\b/gi],["stellar",/\b(?:stellar|xlm)\b/gi],["algorand",/\b(?:algorand|algo)\b/gi]];
 export const METAMASK=["evm","bitcoin","solana","tron"];
-const NETWORK_ORDER="CASE WHEN network='evm' THEN 0 WHEN network IS NULL OR network IN ('bitcoin','solana','tron') THEN 1 ELSE 2 END";
+const NETWORK_ORDER="CASE WHEN network IN ('evm','solana') THEN 0 WHEN network IS NULL OR network IN ('bitcoin','tron') THEN 1 ELSE 2 END";
 export function networkOf(name,body=""){
  const most=(value,min)=>{const [k,n]=networks.map(([k,re])=>[k,(value.match(re)??[]).length]).sort((a,b)=>b[1]-a[1])[0];return n>=min?k:null};
  return /0x(?:\.{3}|…|[0-9a-f]{40}\b)/i.test(body)?"evm":most(name.replace(/[-_/.]/g," "),1)??most(body,2);
@@ -280,7 +280,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
   targetedQuery:"Pool gratuite: "+(seen.map(x=>new URL(x.url).searchParams.get("query")??new URL(x.url).searchParams.get("q")??x.source).join(" · ")||"solo controlli"),ai,
   pools:{listed:list.length,inserted,checked:done.length,candidates:count("candidate"),needsHuman:count("needs_human"),rejected:count("rejected"),unverified:count("unverified")}};
 }
-const rank=r=>r.metamask===false?2:r.network==="evm"?0:1;
+const rank=r=>r.metamask===false?2:["evm","solana"].includes(r.network)?0:1;
 export async function poolSnapshot(db,now=Date.now()){
  try{
   const [counts,rows,pace]=await Promise.all([
