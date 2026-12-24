@@ -61,7 +61,7 @@ export function poolUrl(value){
  }catch{return null}
 }
 const relevant=/faucet|free[-_ ]?(?:nano|xno|btc|bitcoin|ltc|crypto|coin|sats)|get[-_ ]?(?:nano|xno|free)|(?:nano|xno|sats?)[-_ ]?(?:drop|button|space)|airdrop|giveaway|raffle|prize|free draw/i;
-const testnet=/\b(?:testnet|sepolia|devnet|amoy|holesky|hoodi|fuji|goerli)\b/i;
+const testnet=/\b(?:testnet\d*|signet|sepolia|devnet|amoy|holesky|hoodi|fuji|goerli)\b/i;
 export function linksFrom(raw,base,loose=false){
  const own=new URL(base).hostname,out=new Map();
  const add=(href,label)=>{
@@ -111,7 +111,7 @@ const coin="BTC|ETH|SOL|LTC|DOGE|XNO|NANO|BAN|BANANO|NIM|USDC|USDT|XRP|TRX|BNB|P
 // Statements such as "no captcha" must not count as a request for one.
 const denied=/\b(?:no|without(?: an?| any)?|zero|never|don['’]t (?:need|require)(?: an?| any)?)\s+(?:need (?:for|to) (?:an? )?)?(?:captchas?|kyc|deposits?|registrations?|register|sign[- ]?ups?|sign up|accounts?|log[- ]?ins?|emails?|connect(?:ing)? (?:your |a )?wallet|wallet connect(?:ion)?|private keys?|seed phrases?)(?:\s*(?:,|\/|or|and|nor)\s*(?:an? )?(?:captchas?|kyc|deposits?|registrations?|sign[- ]?ups?|accounts?|log[- ]?ins?|emails?|private keys?|seed phrases?))*(?:\s+(?:is |are )?(?:required|needed|necessary))?/gi;
 const blockers=[
- ["testnet",/\b(?:testnet|sepolia|devnet|amoy|holesky|hoodi|fuji|test tokens?|test network|no (?:real|monetary) value)\b/i],
+ ["testnet",/\b(?:testnet\d*|signet|sepolia|devnet|amoy|holesky|hoodi|fuji|test tokens?|test network|no (?:real|monetary) value)\b/i],
  ["wallet_access",/\b(?:seed phrase|private key|recovery phrase|connect (?:your |a )?wallet|wallet connect|sign (?:a |the )?(?:message|transaction))\b/i],
  ["requires_spending",/\b(?:deposit (?:is )?required|minimum deposit|make a deposit|upfront fee|must (?:stake|hold)|buy (?:a )?tickets?|ticket price|entry fee|minimum balance)\b/i],
  ["gambling",/\b(?:casino|wager(?:ing)?|sportsbook|place (?:your |a )?bets?|slots|roulette)\b/i],
@@ -148,7 +148,8 @@ const botsAllowed=new RegExp("\\b"+machine+"\\s+(?:(?:is|are)\\s+)?(?:explicitly
 const claimApi=/\b(?:claim|faucet|payout) API\b|\bAPI (?:endpoint|docs|documentation|reference)\b|\bclaim (?:via|through|with|using) (?:the |our |an? )?API\b/i;
 export function botsPolicy(body){
  for(const [state,re] of [["forbidden",botsBanned],["allowed",botsAllowed],["api",claimApi]]){
-  const m=body.match(re);
+  // "Not designed for bots" and "no API endpoint" say the opposite of the words that match.
+  const m=[...body.matchAll(new RegExp(re,"gi"))].find(m=>state==="forbidden"||!/\b(?:not?|never|without|cannot|\w+n['’]t|nor|neither)\b[^.!?,;]*$/i.test(body.slice(Math.max(0,m.index-60),m.index)));
   if(m)return {state,quote:body.slice(Math.max(0,m.index-50),m.index+m[0].length+50).trim()};
  }
  return null;
