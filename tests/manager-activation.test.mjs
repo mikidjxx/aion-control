@@ -17,8 +17,8 @@ test("deployed configuration lists every engine whose single secret exists",()=>
  const env={...vars,AI:{run(){}}},ids=e=>configuredProviders(e).map(p=>p.id.split(":")[0]);
  assert.deepEqual(ids(env),["cloudflare","ovhcloud","kilo"]);
  assert.deepEqual(ids({...env,GROQ_API_KEY:"fake"}),["cloudflare","groq","ovhcloud","kilo"]);
- const all={...env,GROQ_API_KEY:"fake",OPENROUTER_API_KEY:"fake",AION_OPENROUTER_MODEL:"openrouter/free",ZAI_API_KEY:"fake",REQUESTY_API_KEY:"fake"};
- assert.deepEqual(ids(all),["cloudflare","groq","openrouter","zai","ovhcloud","requesty","kilo"]);
+ const all={...env,GROQ_API_KEY:"fake",OPENROUTER_API_KEY:"fake",AION_OPENROUTER_MODEL:"openrouter/free",ZAI_API_KEY:"fake",REQUESTY_API_KEY:"fake",SEALION_API_KEY:"fake"};
+ assert.deepEqual(ids(all),["cloudflare","groq","openrouter","zai","ovhcloud","requesty","sealion","kilo"]);
  assert.ok(agentReviewProviders({...env,GROQ_API_KEY:"fake"},"Crypto Work").some(p=>p.id==="groq:openai/gpt-oss-120b"));
 });
 test("manager cycles are spaced and still reach every agent group",async()=>{
