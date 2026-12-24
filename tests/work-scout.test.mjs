@@ -18,13 +18,14 @@ test("the list of jobs is looked for where the site's own documents say, and now
 test("only open jobs that pay money count, once each",()=>{
  const job=(x={})=>({title:"Read 20 pages",status:"open",reward:"5",currency:"USDC",...x});
  assert.deepEqual(openJobs({data:{tasks:[job()]}},now),{open:1,sample:"Read 20 pages",reward:"5 USDC"});
- for(const x of [{status:"completed"},{status:"IN_REVIEW"},{status:"unknown_state"},{status:3},{deadlineAt:"2026-12-24T00:00:00Z"},{reward:"100 credits",currency:undefined},{status:"in_progress"},{reward:0},{reward:null},{currency:"credits"},{funded:false},{deadline:"2026-12-24T00:00:00Z"},{deadline:1798000000},{title:"Test job"},{network:"base-sepolia"},{is_test:true}])
+ for(const x of [{status:"completed"},{status:"IN_REVIEW"},{status:"unknown_state"},{status:3},{deadlineAt:"2026-12-24T00:00:00Z"},{reward:"100 credits",currency:undefined},{status:"in_progress"},{reward:0},{reward:null},{currency:"credits"},{funded:false},{deadline:"2026-12-24T00:00:00Z"},{deadline:1798000000},{title:"Test job"},{title:"Third controlled test listing by account C"},{network:"base-sepolia"},{is_test:true}])
   assert.equal(openJobs([job(x)],now).open,0,JSON.stringify(x));
  assert.equal(openJobs([job(),job(),job({title:"Another"})],now).open,2);
  for(const x of [{status:"OPEN"},{status:"open_for_bids"},{status:undefined},{deadlineAt:"2026-12-26T00:00:00Z"}])assert.equal(openJobs([job(x)],now).open,1,JSON.stringify(x));
  assert.equal(openJobs({tasks:[]},now).open,0);
  assert.equal(openJobs({endpoints:[{name:"list"}],version:1},now),null);assert.equal(openJobs("x",now),null);
- assert.equal(rewardOf({budget:{amount:2.5,currency:"USD"}}),"2.5 USD");assert.equal(rewardOf({reward_usdc:"0.03"}),"0.03 reward_usdc");assert.equal(rewardOf({price:"$10"}),"$10");
+ assert.equal(rewardOf({budget:{amount:2.5,currency:"USD"}}),"2.5 USD");assert.equal(rewardOf({reward_usdc:"0.03"}),"0.03 USDC");assert.equal(rewardOf({price:"$10"}),"$10");assert.equal(rewardOf({reward:"10000"}),"10000 (valuta non indicata)");
+ assert.equal(openJobs([job({title:"Test the login page"}),job({title:"test 2"})],now).open,1,"testing a page is real work");assert.equal(openJobs([job({status:"closed"})],now).sample,"Read 20 pages");
  assert.equal(rewardOf({payout_address:"0x12",title:"x"}),null);
 });
 test("places are read in turn without sending anything, and the list found is remembered",async()=>{

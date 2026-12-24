@@ -10,8 +10,8 @@ export const SCOUT_SCHEMA=`CREATE TABLE IF NOT EXISTS work_place_jobs(
  host TEXT PRIMARY KEY,list_url TEXT,open_jobs INTEGER,sample TEXT,reward TEXT,misses INTEGER NOT NULL DEFAULT 0,
  checked_at INTEGER NOT NULL,next_check_at INTEGER NOT NULL) WITHOUT ROWID`;
 const documents=["/skill.md","/llms.txt","/openapi.json","/"];
-const guesses=["/api/tasks","/api/v1/tasks","/api/jobs","/api/v1/jobs","/api/bounties"];
-const listed=/\/(?:tasks|jobs|bounties|gigs|quests|challenges|listings)(?:\/(?:open|available|public))?\/?$/i;
+const guesses=["/api/tasks","/api/v1/tasks","/api/jobs","/api/v1/jobs","/api/bounties","/api/competitions"];
+const listed=/\/(?:tasks|jobs|bounties|gigs|quests|challenges|competitions|contests|listings)(?:\/(?:open|available|public))?\/?$/i;
 // The site itself, or another name of the same owner such as api.example.com. Shared hosting has many owners.
 const shared=/(?:^|\.)(?:workers\.dev|pages\.dev|onrender\.com|vercel\.app|netlify\.app|github\.io|fly\.dev|railway\.app|herokuapp\.com|replit\.app|web\.app)$/i;
 const plain=host=>host.replace(/^(?:www|api|app|docs)\./,"");
@@ -33,7 +33,7 @@ export function listUrls(host,texts){
   if(u.hostname.startsWith("api."))bases.add(u.origin);
   add(clean,/\/api\b|\/\/api\./.test(clean)?4:2);
  }
- for(const m of new Map(Array.from(body.matchAll(/(GET\s+|["'`\s(])(\/[\w./-]*(?:tasks|jobs|bounties|gigs|quests|challenges|listings)(?:\/(?:open|available|public))?)(?=[\s"'`)?,|]|$)/gi),m=>[m[0],m])).values())
+ for(const m of new Map(Array.from(body.matchAll(/(GET\s+|["'`\s(])(\/[\w./-]*(?:tasks|jobs|bounties|gigs|quests|challenges|competitions|contests|listings)(?:\/(?:open|available|public))?)(?=[\s"'`)?,|]|$)/gi),m=>[m[0],m])).values())
   for(const base of [...bases].slice(0,6)){
    const own=new URL(base),path=own.pathname!=="/"&&!m[2].startsWith(own.pathname)?own.pathname+m[2]:m[2];
    add(own.origin+path,(m[1].startsWith("GET")?5:1)+(/\/api\b|^\/v\d/.test(path)||own.hostname.startsWith("api.")?1:0));
@@ -56,7 +56,7 @@ export function rewardOf(job){
   const currency=word(pick(typeof v==="object"?v:{},/^(?:currency|token|symbol|unit|asset)$/i)?.[1])||word(pick(job,/^(?:reward_?|payment_?|price_?)?(?:currency|token|symbol|asset)$/i)?.[1]);
   if(notMoney.test(currency+" "+k+" "+word(String(inner))))return null;
   const written=word(String(inner)).slice(0,30);
-  return written+(/[a-z$€]/i.test(written)?"":" "+(currency.slice(0,12)||k));
+  return written+(/[a-z$€]/i.test(written)?"":" "+(currency.slice(0,12)||/usdc|usdt|usd|sol|sats|eur/i.exec(k)?.[0].toUpperCase()||"(valuta non indicata)"));
  }
  return null;
 }
@@ -71,13 +71,14 @@ export function openJobs(data,now=Date.now()){
   const title=word(pick(x,/^title$/i)?.[1]??pick(x,/^(?:name|summary|description|prompt)$/i)?.[1]).slice(0,160),end=pick(x,/^(?:deadline|expir\w*|due\w*|(?:deadline|ends?|closes?|valid|submission|bidding)_?(?:at|date|time|until|deadline|ends?(?:_?at)?))$/i)?.[1];
   const time=typeof end==="number"?(end<1e11?end*1000:end):Date.parse(end??""),state=pick(x,/^(?:status|state)$/i)?.[1]??"open";
   if(!openState.test(word(state))||time<=now||pick(x,/^(?:is_?)?(?:escrow_?)?funded$/i)?.[1]===false||pick(x,/^(?:is_?)?(?:demo|test|testnet|sandbox)$/i)?.[1]===true||notMoney.test(word(pick(x,/^(?:network|chain)$/i)?.[1])))continue;
-  if(/^\W*(?:test|demo|example|sample)\b/i.test(title))continue;
+  if(/^\W*(?:test|demo|example|sample)[\W\d]*$|\b(?:test|demo|sample|dummy) (?:listing|job|task|gig|post|bounty)\b/i.test(title))continue;
   const reward=rewardOf(x);
   // Copies of one job count once.
   if(title&&reward&&!titles.has(title))titles.set(title,reward);
  }
  const first=[...titles][0];
- return {open:titles.size,sample:first?.[0]??null,reward:first?.[1]??null};
+ // With no open job, the title of an excluded one tells an empty list from one whose jobs were all left out.
+ return {open:titles.size,sample:first?.[0]??(word(pick(jobs[0],/^(?:title|name|description)$/i)?.[1]).slice(0,160)||null),reward:first?.[1]??null};
 }
 async function get(url,fetcher){
  const r=await fetcher(url,{redirect:"manual",headers:{Accept:"application/json,text/markdown,text/plain,text/html","User-Agent":"AION-Control/1.0 (read-only work search)"},signal:AbortSignal.timeout(6000)});
