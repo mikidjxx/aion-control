@@ -2,8 +2,8 @@
 // next to the limits of the free plan, so that the system slows down before Cloudflare stops it.
 // Limits: https://developers.cloudflare.com/d1/platform/limits/ and /d1/platform/pricing/ (read 2026-12-24).
 export const FREE=Object.freeze({rows_read:5000000,rows_written:100000,queries_per_run:50});
-// Runs of each clock in a whole day. Two minutes of every hour belong to the lessons and the review instead of the pools.
-export const DAILY_RUNS=Object.freeze({agents:288,radar:288,executor:288,manager:288,pools:1392});
+// Runs of each clock in a whole day. Three minutes of every hour belong to the lessons, the self-care and the review instead of the pools.
+export const DAILY_RUNS=Object.freeze({agents:288,radar:288,executor:288,manager:288,pools:1368});
 export const USAGE_SCHEMA=`CREATE TABLE IF NOT EXISTS usage_daily(
  day TEXT NOT NULL,job TEXT NOT NULL,runs INTEGER NOT NULL,queries INTEGER NOT NULL,max_queries INTEGER NOT NULL,
  rows_read INTEGER NOT NULL,rows_written INTEGER NOT NULL,PRIMARY KEY(day,job)) WITHOUT ROWID`;
