@@ -366,3 +366,30 @@ test("diagnostic makes no call while paused or before explicit D1 activation",as
  assert.equal(calls,0);
  assert.ok((await inventory(DB)).every(p=>p.used===0));
 });
+import {account,REST_AFTER} from "../manager/accounting.mjs";
+test("an engine that keeps giving empty answers rests longer each time, and one good answer clears the count",async()=>{
+ const {env,DB,sql,enable}=await fixture();enable();
+ const fail=()=>assert.rejects(account(env,"kilo",async()=>{throw Error("empty_response")}));
+ const rest=async()=>{const p=(await inventory(DB)).find(x=>x.provider==="kilo");return [p.eligible,p.cooldown_reason,Math.round((p.cooldown_until-Date.now())/60000)];};
+ for(let i=1;i<REST_AFTER;i++)await fail();
+ assert.equal((await rest())[0],true);
+ await fail();assert.deepEqual(await rest(),[false,"repeated_failures",15]);
+ assert.equal(await reserveProvider(env,"kilo"),false);
+ await fail();assert.equal((await rest())[2],30);
+ for(let i=0;i<9;i++)await fail();
+ assert.equal((await rest())[2],240);
+ await account(env,"kilo",async()=>"ok");
+ assert.equal(sql.prepare("SELECT COUNT(*) n FROM ai_engine_streaks").get().n,0);
+ sql.exec("UPDATE ai_provider_backoff SET cooldown_until=0");
+ await fail();assert.equal((await rest())[0],true);
+});
+test("the engine that answers real calls goes before one that mostly fails today",async()=>{
+ const {env,enable,sql}=await fixture();enable();
+ sql.exec("UPDATE ai_infrastructure SET enabled=0 WHERE provider NOT IN ('groq','gemini');UPDATE ai_infrastructure SET successful_calls=5,priority=1");
+ Object.assign(env,{GROQ_API_KEY:"fake",GEMINI_API_KEY:"fake",AION_GROQ_FREE_VERIFIED:"true",AION_GEMINI_FREE_VERIFIED:"true"});
+ for(const [bad,good] of [["groq","gemini"],["gemini","groq"]]){
+  sql.exec(`DELETE FROM ai_daily_usage;INSERT INTO ai_daily_usage VALUES('${bad}',date('now'),2,20,NULL,NULL,0),('${good}',date('now'),20,2,NULL,NULL,0)`);
+  const r=await routeAgentReview(env,"Crypto Work",reviewBrief,{remember:false,fetcher:async()=>Response.json({choices:[{message:{content:reply}}]})});
+  assert.equal(r.provider,good);
+ }
+});

@@ -75,10 +75,13 @@ export function trainSourcePolicy(agent,base,own,shared,slot,now=Date.now()){
    score:Number((.65*reliability+.35*quality+.18/Math.sqrt(x.weighted+1)).toFixed(4))};
  }).sort((a,b)=>b.score-a.score);
  const cooldowns=collectCooldowns([...own,...shared],now);
- const available=ranking.filter(x=>!(cooldowns[sourceGroup(x.source)]>now));
+ // A source that never answered in the runs on record takes ten seconds of each search for nothing. It is left out until
+ // those runs are no longer among the ones read here, then it gets another chance.
+ const silent=new Set(ranking.filter(x=>x.attempts>=5&&!stats[x.source].successes).map(x=>x.source));
+ const available=ranking.filter(x=>!(cooldowns[sourceGroup(x.source)]>now)&&!silent.has(x.source));
  const first=available.slice(0,2).map(x=>x.source), alternatives=available.filter(x=>!first.includes(x.source)).sort((a,b)=>a.ownAttempts-b.ownAttempts||b.score-a.score);
  const explore=alternatives[Math.floor(slot/5)%Math.max(1,alternatives.length)]?.source;
- return {selected:[...first,...(explore?[explore]:[])],ranking,cooldowns,blockedSources:ranking.filter(x=>cooldowns[sourceGroup(x.source)]>now).map(x=>({source:x.source,retryAt:cooldowns[sourceGroup(x.source)]})),sharedObservations:shared.filter(r=>r.agent!==agent).length,reason:"reliability_quality_and_exploration",metric:"observed_source_quality_not_earnings"};
+ return {selected:[...first,...(explore?[explore]:[])],ranking,cooldowns,blockedSources:ranking.filter(x=>cooldowns[sourceGroup(x.source)]>now).map(x=>({source:x.source,retryAt:cooldowns[sourceGroup(x.source)]})),silentSources:[...silent],sharedObservations:shared.filter(r=>r.agent!==agent).length,reason:"reliability_quality_and_exploration",metric:"observed_source_quality_not_earnings"};
 }
 export function runFeedback(results,review,revenue,leads){
  const sources=observeSources(results,review);

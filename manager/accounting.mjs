@@ -8,11 +8,16 @@ export async function ensureAccounting(db){
   'ai_quota_observations(provider TEXT PRIMARY KEY,checked_at TEXT NOT NULL,status TEXT NOT NULL,used INTEGER,daily_limit INTEGER,remaining INTEGER)',
   "ai_provider_diagnostics(provider TEXT PRIMARY KEY,day TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('running','deferred','verified','failed')),attempted_at TEXT NOT NULL,finished_at TEXT,model TEXT NOT NULL,answer INTEGER,error TEXT)",
   'ai_provider_backoff(provider TEXT PRIMARY KEY,cooldown_until INTEGER NOT NULL,reason TEXT NOT NULL)',
+  'ai_engine_streaks(provider TEXT PRIMARY KEY,failures INTEGER NOT NULL,updated_at INTEGER NOT NULL)',
   'ai_documentation(provider TEXT PRIMARY KEY,version TEXT,protocol TEXT,auth TEXT,quota_hint TEXT,updated_at TEXT)'
  ])await db.prepare("CREATE TABLE IF NOT EXISTS "+ddl).run();
  await db.prepare("CREATE INDEX IF NOT EXISTS ai_usage_day ON ai_daily_usage(day)").run();
 }
 
+// An engine that keeps failing in any way, also with empty answers, rests: 15 minutes after the fourth failure in a row,
+// then twice as long after each further one, up to four hours. One useful answer clears the count.
+export const REST_AFTER=4;
+const restMinutes=15,restDoublings=4;
 export async function account(env,name,execute){
  if(env.AION_D1_ROUTING!=="yes")return execute(()=>{});
  const db=env.AION_DB||env.DB,day=new Date().toISOString().slice(0,10);
@@ -42,6 +47,12 @@ export async function account(env,name,execute){
     .bind(ok,1-ok,new Date().toISOString(),ok?null:reason,name)
   ];
   if(backoff)changes.push(db.prepare("INSERT INTO ai_provider_backoff VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET cooldown_until=MAX(cooldown_until,excluded.cooldown_until),reason=excluded.reason").bind(name,Date.now()+backoff,reason));
+  if(ok)changes.push(db.prepare("DELETE FROM ai_engine_streaks WHERE provider=?").bind(name));
+  else changes.push(
+   db.prepare("INSERT INTO ai_engine_streaks VALUES(?,1,?) ON CONFLICT(provider) DO UPDATE SET failures=failures+1,updated_at=excluded.updated_at").bind(name,Date.now()),
+   db.prepare(`INSERT INTO ai_provider_backoff SELECT provider,updated_at+${restMinutes*60000}*(1<<MIN(${restDoublings},failures-${REST_AFTER})),'repeated_failures'
+    FROM ai_engine_streaks WHERE provider=? AND failures>=${REST_AFTER}
+    ON CONFLICT(provider) DO UPDATE SET cooldown_until=MAX(cooldown_until,excluded.cooldown_until),reason=excluded.reason`).bind(name));
   await db.batch(changes);
  }
 }
