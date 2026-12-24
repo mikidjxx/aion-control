@@ -791,11 +791,14 @@ function sinceVisit(){
  const cycles=d.history.filter(r=>after(r.started_at)).length,fresh=d.recent.filter(x=>after(x.created_at)).length,good=poolTodo().filter(x=>after(x.checked_at)).length
  return '<br>'+(from===seen?'Dalla tua ultima visita, '+fmt(seen,true).slice(0,12):'Nelle ultime 24 ore')+': '+cycles+' ricerche, '+fresh+' opportunità nuove, '+good+' pool da vedere.'
 }
+// Solo ciò che la pagina dichiara. Anche con un permesso, ogni richiesta con il tuo indirizzo aspetta il tuo sì.
+const poolBots=x=>{const [text,cls]={allowed:['Ammessa','ok'],api:['Ha un’API, regole da leggere',''],forbidden:['Vietata','bad']}[x.bots?.state]||['Non dichiarata','']
+ return '<span class="badge '+cls+'">'+text+'</span>'+(x.bots?'<br><small>“'+E(x.bots.quote)+'”</small>':'')}
 function poolPanel(){
  if(!d.pools?.available)return d.focus?.focus==='pools'?panel('Pool gratuite con solo indirizzo','<p>In attesa del primo controllo.</p>'):''
  const why=r=>r.map(x=>E(poolReasons[x]||x)).join('<br>'),of=k=>d.pools.counts.filter(x=>x.verdict===k)
  return panel('Pool gratuite con solo indirizzo',poolCounts()+'<p>L’esito riporta ciò che la pagina dichiara, non un incasso. Nessun indirizzo viene inviato e nessun premio viene richiesto.</p>'+
- table('Pool|Esito|Motivo|Puoi riceverla?|Importo nella pagina|Controllata da|Controllata',d.pools.rows.map(x=>[external(x.url,x.title)+copyButton(x.network)+poolChoice(x),E(x.receivable===false?'Non puoi riceverla':poolNames[x.verdict]),why(x.reasons.filter(r=>r!=='amount_not_stated'))+(x.verdict==='needs_human'?'<br><b>Cosa fare:</b> '+E(poolStep(x)):'')+(x.ai_note?'<br><small>'+E(x.ai_provider)+' · '+E(x.ai_note)+'</small>':''),E(poolWallet(x)),E(x.amount||'Importo non dichiarato'),E(x.checked_by),fmt(x.checked_at,true)]),'Nessuna pool ha superato i controlli finora')+
+ table('Pool|Esito|Motivo|Puoi riceverla?|Importo nella pagina|Automazione|Controllata da|Controllata',d.pools.rows.map(x=>[external(x.url,x.title)+copyButton(x.network)+poolChoice(x),E(x.receivable===false?'Non puoi riceverla':poolNames[x.verdict]),why(x.reasons.filter(r=>r!=='amount_not_stated'))+(x.verdict==='needs_human'?'<br><b>Cosa fare:</b> '+E(poolStep(x)):'')+(x.ai_note?'<br><small>'+E(x.ai_provider)+' · '+E(x.ai_note)+'</small>':''),E(poolWallet(x)),E(x.amount||'Importo non dichiarato'),poolBots(x),E(x.checked_by),fmt(x.checked_at,true)]),'Nessuna pool ha superato i controlli finora')+
  '<details data-key="pool-rejected"><summary>Perché le altre non vanno bene</summary>'+table('Motivo|Pool',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuna')+'</details>'+
  chosenPools('done','Eseguite da te')+chosenPools('discarded','Scartate da te')+poolLessons())
 }

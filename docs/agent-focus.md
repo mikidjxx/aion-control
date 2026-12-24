@@ -34,6 +34,13 @@ read again every 2 hours, those for a person every 12, rejected ones every 7 day
   and can be put back. Done means Mirko made the request, not that a payment arrived.
 - Coins that Mirko cannot receive are rejected, so they never ask for an action.
 
+## Automated claims
+
+Mirko asked on 2026-12-24 for rewards that a program could claim. Agents search for services with a claim API or that
+welcome bots, and one of every three searches proposed by an engine is about them. Each checked page records what it
+says in its own words: `allowed`, `api` (an API exists, its terms still have to be read), `forbidden`, or nothing.
+A ban wins over any permission. Nothing is claimed automatically: each site needs Mirko's yes first.
+
 ## Learning from Mirko
 
 `src/pool-lessons.mjs` turns Mirko's choices into rules that every cycle follows and the dashboard shows:

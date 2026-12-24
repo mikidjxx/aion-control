@@ -16,7 +16,7 @@ export const POOL_SCHEMA=`CREATE TABLE IF NOT EXISTS pool_candidates(
  verdict TEXT NOT NULL DEFAULT 'new' CHECK(verdict IN ('new','candidate','needs_human','rejected','unverified')),
  reasons TEXT NOT NULL DEFAULT '[]',amount TEXT,checked_by TEXT,checked_at INTEGER,attempts INTEGER NOT NULL DEFAULT 0,
  next_check_at INTEGER NOT NULL DEFAULT 0,rules_version INTEGER NOT NULL DEFAULT 0,ai_provider TEXT,ai_note TEXT,page_mark TEXT,network TEXT,
- choice TEXT,choice_reason TEXT,choice_at INTEGER,origin TEXT)`;
+ choice TEXT,choice_reason TEXT,choice_at INTEGER,origin TEXT,bots TEXT)`;
 // When each source was last read, so that every cycle takes the ones waiting longest.
 export const SOURCE_SCHEMA=`CREATE TABLE IF NOT EXISTS pool_sources(
  url TEXT PRIMARY KEY,agent TEXT NOT NULL,name TEXT NOT NULL,read_at INTEGER NOT NULL,wait_until INTEGER NOT NULL,
@@ -34,7 +34,9 @@ export const POOL_SOURCES={
  // USDC prize pools for AI agents: the register is read a page at a time.
  "Crypto Work":[...Array.from({length:10},(_,i)=>({name:"arena42",kind:"arena",url:"https://api.arena42.ai/api/competitions?joinable=true&limit=50&page="+(i+1)})),
   ...["AI agent prize pool USDC","agent competition USDC free","free USDC wallet address","gasless claim free tokens","base chain free claim"].map(hn)],
- "Node & Network":[...coins.map(c=>repos(c+" faucet")),...["evm faucet mainnet","crypto giveaway app","crypto raffle"].map(repos)],
+ "Node & Network":[...coins.map(c=>repos(c+" faucet")),...["evm faucet mainnet","crypto giveaway app","crypto raffle","faucet api mainnet"].map(repos),
+  // Services that say in their own words that a program may claim.
+  ...["crypto faucet API automated claims allowed direct to wallet address","faucet bots allowed mainnet no captcha wallet address","crypto rewards for AI agents claim API public address free","free mainnet faucet for developers API claim address no account","dogecoin faucet API bots welcome direct payout"].map(q=>web(q))],
  "Dust & Rewards":["https://cryptofaucets.cash/","https://tapcrypto.co/direct-faucets/","https://freecrypto.lootrover.com/faucet-directory/","https://cryptofaucets.eti.pw/",
   "https://cryptofaucetlists.weebly.com/","https://cryptoaddicted.biz/high-paying-crypto-faucets-list/","https://multi-faucet.com/blog/best-crypto-faucets-2026-tested","https://coinworldstory.com/best-crypto-faucets-in-2025/",
   "https://coincodex.com/article/37018/best-crypto-faucets","https://swapspace.co/blog/best-crypto-faucets","https://wakeuptocrypto.com/faucets/crypto-faucets-without-captcha/"].map(list),
@@ -42,7 +44,7 @@ export const POOL_SOURCES={
  "Survey Agent":["free crypto prize pool","free crypto draw","crypto raffle free entry","crypto lottery free",...coins.flatMap(c=>["free "+c,c+" giveaway"])].map(hn)
 };
 // A source is read again after a pause, so that repeated rounds bring new pages and never press on a site.
-const pause={web:1,hn:2,repos:3,arena:2,links:12,list:6};
+const pause={web:12,hn:2,repos:3,arena:2,links:12,list:6};
 // Found by hand on 2026-12-24. They get the same checks as every other page.
 export const KNOWN_PAGES=["https://stakely.io/faucet/gnosis-chain-xdai","https://faucet.blockxs.com/"];
 const text=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
@@ -138,6 +140,19 @@ export function statedAmount(body){
  }
  return null;
 }
+// Whether a program may claim here, only as far as the page says it. A ban always wins, silence is not a permission,
+// and a permission found here still needs Mirko's yes before anything is sent.
+const machine="(?:bots?|scripts?|automation|automated (?:claims?|claiming|requests?|access|use)|AI agents?)";
+const botsBanned=new RegExp("\\b(?:no|anti|against|block(?:s|ed|ing)?|ban(?:s|ned|ning)?|prevent(?:s|ing)?|detect(?:s|ed|ing)?|(?:do not|don['’]t|never) use(?: any)?|without)[ -]+"+machine+"\\b|\\b"+machine+"\\s+(?:(?:is|are|will be|use is)\\s+)?(?:strictly )?(?:not (?:allowed|permitted|welcome)|prohibited|forbidden|banned|blocked)\\b","i");
+const botsAllowed=new RegExp("\\b"+machine+"\\s+(?:(?:is|are)\\s+)?(?:explicitly |also |very )?(?:allowed|permitted|welcome|supported|encouraged)\\b|\\b(?:open to|built for|made for|designed for)\\s+(?:bots|scripts|automation|AI agents)\\b","i");
+const claimApi=/\b(?:claim|faucet|payout) API\b|\bAPI (?:endpoint|docs|documentation|reference)\b|\bclaim (?:via|through|with|using) (?:the |our |an? )?API\b/i;
+export function botsPolicy(body){
+ for(const [state,re] of [["forbidden",botsBanned],["allowed",botsAllowed],["api",claimApi]]){
+  const m=body.match(re);
+  if(m)return {state,quote:body.slice(Math.max(0,m.index-50),m.index+m[0].length+50).trim()};
+ }
+ return null;
+}
 // Fail closed: a page becomes a candidate only when it asks for an address and shows none of the obstacles.
 export function assessPool(raw){
  const body=pageText(raw),out=(verdict,reasons,amount=null)=>({verdict,reasons,amount,body});
@@ -208,10 +223,10 @@ export function pageMark(body){
 }
 // Databases created before these columns gain them on the next use, with their rows kept.
 async function poolSchema(db){
- try{await db.prepare("SELECT network,choice,choice_reason,choice_at,origin FROM pool_candidates LIMIT 0").all()}
+ try{await db.prepare("SELECT network,choice,choice_reason,choice_at,origin,bots FROM pool_candidates LIMIT 0").all()}
  catch{
   await db.prepare(POOL_SCHEMA).run();
-  for(const column of ["network TEXT","choice TEXT","choice_reason TEXT","choice_at INTEGER","origin TEXT"])
+  for(const column of ["network TEXT","choice TEXT","choice_reason TEXT","choice_at INTEGER","origin TEXT","bots TEXT"])
    try{await db.prepare("ALTER TABLE pool_candidates ADD COLUMN "+column).run()}catch(e){if(!/duplicate column/i.test(String(e?.message)))throw e}
  }
 }
@@ -306,11 +321,11 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  const ai={...best,attempts:opinions.flatMap(o=>o.attempts??[])};
  if(done.length)await db.prepare(`UPDATE pool_candidates SET verdict=json_extract(j.value,'$.verdict'),reasons=json_extract(j.value,'$.reasons'),amount=json_extract(j.value,'$.amount'),
   checked_by=?,checked_at=?,rules_version=?,next_check_at=json_extract(j.value,'$.next'),attempts=json_extract(j.value,'$.attempts'),
-  ai_provider=COALESCE(json_extract(j.value,'$.provider'),ai_provider),ai_note=COALESCE(json_extract(j.value,'$.note'),ai_note),page_mark=COALESCE(json_extract(j.value,'$.mark'),page_mark),network=COALESCE(json_extract(j.value,'$.network'),network)
+  ai_provider=COALESCE(json_extract(j.value,'$.provider'),ai_provider),ai_note=COALESCE(json_extract(j.value,'$.note'),ai_note),page_mark=COALESCE(json_extract(j.value,'$.mark'),page_mark),network=COALESCE(json_extract(j.value,'$.network'),network),bots=json_extract(j.value,'$.bots')
   FROM json_each(?) j WHERE pool_candidates.url=json_extract(j.value,'$.url') AND pool_candidates.next_check_at<${DISCARDED}`)
   .bind(agent,now,POOL_RULES,JSON.stringify(done.map(x=>{
    const attempts=x.verdict==="unverified"?x.row.attempts:1,advised=x.ai?.status==="advice";
-   return {url:x.row.url,verdict:x.verdict,reasons:x.reasons,amount:x.amount,attempts,next:x.retryAt??nextPoolCheck(x.verdict,attempts,now),provider:advised?x.ai.provider:null,note:advised?x.ai.advice:null,mark:advised?x.mark:null,network:x.network};
+   return {url:x.row.url,verdict:x.verdict,reasons:x.reasons,amount:x.amount,attempts,next:x.retryAt??nextPoolCheck(x.verdict,attempts,now),provider:advised?x.ai.provider:null,note:advised?x.ai.advice:null,mark:advised?x.mark:null,network:x.network,bots:x.body?JSON.stringify(botsPolicy(x.body)):null};
   }))).run();
  const count=v=>done.filter(x=>x.verdict===v).length;
  return {ok:!seen.length||seen.some(x=>x.ok)||done.some(x=>x.body!=null),sources:seen.map(({rows,...x})=>x),
@@ -330,7 +345,7 @@ export async function poolSnapshot(db,now=Date.now()){
  try{
   const [counts,rows,pace,choices,learned]=await Promise.all([
    db.prepare(`SELECT verdict,reasons,COUNT(*) count,SUM(COALESCE(checked_at>?,0)) recent FROM pool_candidates WHERE next_check_at<${DISCARDED} GROUP BY verdict,reasons`).bind(now-hour).all(),
-   db.prepare(`SELECT url,title,source,found_by,verdict,reasons,amount,checked_by,checked_at,ai_provider,ai_note,network FROM pool_candidates WHERE verdict IN ('candidate','needs_human') AND next_check_at<${DISCARDED} AND (source<>'arena42' OR checked_at>?) ORDER BY ${NETWORK_ORDER},verdict,checked_at DESC LIMIT 40`).bind(now-day).all(),
+   db.prepare(`SELECT url,title,source,found_by,verdict,reasons,amount,checked_by,checked_at,ai_provider,ai_note,network,bots FROM pool_candidates WHERE verdict IN ('candidate','needs_human') AND next_check_at<${DISCARDED} AND (source<>'arena42' OR checked_at>?) ORDER BY ${NETWORK_ORDER},verdict,checked_at DESC LIMIT 40`).bind(now-day).all(),
    db.prepare("SELECT COUNT(*) searches FROM pool_sources WHERE read_at BETWEEN ? AND ?").bind(now-hour,now).first(),
    chosen(db),readOutcomes(db)
   ]);
@@ -338,7 +353,7 @@ export async function poolSnapshot(db,now=Date.now()){
   const parse=r=>({...r,reasons:JSON.parse(r.reasons)});
   return {available:true,pace:{searches:(pace?.searches??0)+ideas,checks:counts.results.reduce((n,r)=>n+r.recent,0)},choices,lessons:lessonsFrom(choices),learned:{...learned,queries:learned.queries.filter(q=>q.good).slice(0,5),tired:learned.tired.length},counts:counts.results.map(parse),rows:rows.results.map(r=>{
    const network=r.network??networkOf(r.url+" "+r.title);
-   return {...parse(r),network,receivable:network?RECEIVABLE.includes(network):null};
+   return {...parse(r),bots:JSON.parse(r.bots??"null"),network,receivable:network?RECEIVABLE.includes(network):null};
   }).sort((a,b)=>rank(a)-rank(b))};
  }catch{return {available:false,counts:[],rows:[]}}
 }
