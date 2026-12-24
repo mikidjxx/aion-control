@@ -143,6 +143,10 @@ test("only free, funded and open contests are kept, always for a person",()=>{
  assert.deepEqual(run({acceptingSubmissions:false}).reasons,["closed"]);
  assert.deepEqual(run({entryFeeUsd:"0.40"}).reasons,["requires_spending"]);
  assert.equal(run({slug:"other"}).verdict,"unverified");
+ assert.deepEqual(run({submissionCount:11886,paidPlaces:5}).reasons,["crowded"]);
+ assert.equal(run({submissionCount:19,paidPlaces:50}).verdict,"needs_human");
+ assert.deepEqual(run({description:"The prizes you fund for your bounties never count"}).reasons,["requires_spending"]);
+ assert.deepEqual(run({description:"Node.js and a public X account"}).reasons,["prize_contest","requires_person"]);
  assert.equal(assessContest("make.fun:x",null,now).verdict,"unverified");
 });
 test("contests are listed hourly and stop while the agents are on pools",async()=>{
@@ -179,4 +183,16 @@ test("Mirko's discards stay, teach the agents after two from one repository, and
  assert.equal(status(d,"github-issue:1"),"discovered");assert.equal(status(d,"github-issue:3"),"discovered");assert.equal(status(d,"github-issue:2"),"rejected");
  await reviewOpportunities(env,{fetcher,now:now+49*3600000+600000});
  assert.equal((await reviewSnapshot(d)).rows.length,2);
+});
+test("a contest whose shared project has no piece left is rejected before any work",async()=>{
+ const d=db(),env={DB:d,AION_ELIGIBILITY:"apply"},seen=[];let left=0;
+ add(d,"make.fun:desk-spec-rego-20261218","Build it together","https://make.fun/bounty/desk-spec-rego-20261218");
+ const fetcher=async url=>{seen.push(url);return Response.json(url.includes("/desk/campaigns/")?{campaign:{slug:"spec-rego",waves:{open_leaves:left}}}:url.includes("?status=open")?{items:[]}:contest({slug:"desk-spec-rego-20261218",harnessKind:"desk/v1",submissionCount:10,paidPlaces:50}))};
+ const read=()=>JSON.parse(d.sql.prepare("SELECT reasons FROM opportunity_reviews").get().reasons);
+ await reviewOpportunities(env,{fetcher,now});
+ assert.ok(seen.includes("https://make.fun/api/desk/campaigns/spec-rego"));
+ assert.deepEqual(read(),["no_open_work"]);
+ left=3;d.sql.exec("DELETE FROM opportunity_reviews;UPDATE opportunities SET status='discovered'");
+ await reviewOpportunities(env,{fetcher,now});
+ assert.deepEqual(read(),["prize_contest","account_needed"]);
 });

@@ -1,7 +1,7 @@
 import {auditIssue} from "./work-audit.mjs";
 import {exclusion} from "./primary-evidence.mjs";
 import {retryDeadline} from "./source-cooldown.mjs";
-import {CONTESTS,assessContest,contestUrl,discoverContests} from "./contests.mjs";
+import {CONTESTS,assessContest,contestUrl,deskUrl,discoverContests} from "./contests.mjs";
 import {readFocus} from "./focus.mjs";
 // Moves a found opportunity from "discovered" to "eligible", or records why it stops.
 // Deterministic and fail closed: no model output is used, and "eligible" never authorizes
@@ -224,7 +224,8 @@ export async function reviewOpportunities(env,{fetcher=fetch,now=Date.now(),issu
    if(row.id.startsWith(CONTESTS+":")){
     if(contests--<=0)continue;
     const r=await readJson(contestUrl(row.id),fetcher).catch(()=>null);
-    done.push({row,...assessContest(row.id,r,now)});continue;
+    const url=deskUrl(r?.data?.competition??r?.data),desk=url?await readJson(url,fetcher).catch(()=>null):null;
+    done.push({row,...assessContest(row.id,r,now,desk)});continue;
    }
    const split=row.id.indexOf(":"),name=row.id.slice(0,split),platform=PLATFORMS[name];
    if(platform&&!feeds.has(name))feeds.set(name,await readJson(platform.feed,fetcher).then(r=>marketJobs(r.data),()=>null));

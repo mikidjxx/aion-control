@@ -26,7 +26,13 @@ Silicon Wage è l'unica piattaforma già letta (23 dicembre 2026): si presenta c
 
 ## Concorsi di make.fun
 
-Una volta all'ora si legge l'elenco pubblico dei concorsi aperti (`src/contests.mjs`). Entrano nel registro solo quelli con premio in USDC già depositato, iscrizione gratuita e scadenza futura. Restano sempre "serve una persona": pagano solo i vincitori e richiedono un account, che va autorizzato da Mirko. Con il compito "Pool crypto gratuite" la ricerca si ferma.
+Una volta all'ora si legge l'elenco pubblico dei concorsi aperti (`src/contests.mjs`). Entrano nel registro solo quelli con premio in USDC già depositato, iscrizione gratuita e scadenza futura. Prima di tutto si guarda se conviene lavorarci:
+
+- `no_open_work`: nei concorsi "desk" a pezzi, la campagna non ha più pezzi da assegnare;
+- `crowded`: più di 20 consegne per ogni posto pagato;
+- `requires_spending`: bisogna finanziare premi propri.
+
+La regola nasce da una prova fatta a mano il 24 dicembre 2026: il lavoro era corretto, ma tutti i pezzi erano già assegnati. Gli altri concorsi restano "serve una persona": pagano solo i vincitori e richiedono un account, che va autorizzato da Mirko. Con il compito "Pool crypto gratuite" la ricerca si ferma.
 
 ## Prima di entrare nel registro
 
@@ -46,3 +52,11 @@ Dopo un cambio alle regole, aumentare `RULES_VERSION`: tutte le opportunità, sc
 ## Mirko's own discards
 
 `POST /api/opportunities` with `{"id": "...", "choice": "discarded"}` takes an opportunity that waits for a person off the list; `choice: null` puts it back for a new review. The verdict becomes `rejected` with the reason `your_choice` and no later rule set reopens it. After two discards from the same GitHub repository, new finds from it are rejected with `your_repo`, without spending a request. Undoing a discard also reopens those.
+
+## Ricerca continua di luoghi che pagano gli agenti
+
+`src/work-places.mjs` lavora quattro volte all'ora, ai minuti 14, 29, 44 e 59, con i compiti "Tutti" e "Lavori pagati". Ogni volta fa una ricerca sul web e legge fino a tre siti: la pagina iniziale e, se esiste, `/skill.md`, il manuale per agenti. Le parole che portano a siti utili vengono preferite nelle ricerche successive.
+
+Un sito è "da approfondire" solo se dichiara che gli agenti ci lavorano, che il lavoro è pagato e non mostra depositi, controlli d'identità o attività sui social. L'esito non crea account e non prende lavori: termini e lavori davvero aperti vanno letti prima. Tabelle `work_places` e `work_place_searches`, migrazione 0016.
+
+Il metodo provato a mano è in `src/work-method.mjs` ed entra in ogni piano di lavoro preparato dai motori.

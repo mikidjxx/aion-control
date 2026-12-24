@@ -15,6 +15,7 @@ import {radarTick,RADAR_CRON} from "./rewards-radar.mjs";
 import {reviewOpportunities} from "./opportunity-eligibility.mjs";
 import {readFocus} from "./focus.mjs";
 import {POOL_CRON} from "./pool-finder.mjs";
+import {placesCycle,PLACE_MINUTES} from "./work-places.mjs";
 import {onRequestGet as focus,onRequestPost as chooseFocus} from "../functions/api/focus.js";
 import {onRequestPost as choosePool} from "../functions/api/pools.js";
 import {onRequestGet as sites,onRequestPost as checkSite} from "../functions/api/sites.js";
@@ -55,7 +56,11 @@ const worker={async scheduled(controller,env){
  if(controller.cron===POOL_CRON){
   if(minuteOf(controller)===LEARNING_MINUTE)return learningHour(env,controller.scheduledTime);
   if(minuteOf(controller)===REVIEW_MINUTE){try{await dailyReview(env,controller.scheduledTime)}catch{console.warn("daily_review_failed")}return}
-  if(env.AION_PAUSED==="true"||await readFocus(env.DB)==="paid_work"||await nearLimit(env.DB,controller.scheduledTime))return;
+  if(env.AION_PAUSED==="true"||await nearLimit(env.DB,controller.scheduledTime))return;
+  const chosen=await readFocus(env.DB);
+  // Four times an hour the run looks for places that pay agents for work, unless only pools were asked for.
+  if(PLACE_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await placesCycle(env,{now:controller.scheduledTime})}catch{console.warn("work_places_failed")}return}
+  if(chosen==="paid_work")return;
   const k=Math.floor(controller.scheduledTime/60000)%5;
   try{await tick(env,controller.scheduledTime,{agentIndex:k,runKey:"pools-"+k,focus:"pools"})}catch{console.warn("pool_round_failed")}
   return;
