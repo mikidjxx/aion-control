@@ -8,6 +8,7 @@ export const contracts=Object.freeze({
  requesty:{official:{minute:20,day:200},aion:{minute:18,day:180},source:"https://docs.requesty.ai/features/free-models"},
  kilo:{official:{minute:null,hour:200,day:null},aion:{minute:3,day:null},source:"https://kilo.ai/docs/gateway/usage-and-billing"},
  zai:{official:{minute:null,day:null},aion:{minute:2,day:null},source:"https://docs.z.ai/guides/overview/pricing"},
+ inferaft:{official:{minute:null,day:null,tokensDay:5000000},aion:{minute:6,day:null,tokensDay:4500000,tokensCall:2000},source:"https://inferaft.com/pricing"},
  ai_horde:{official:{minute:null,day:null},aion:{minute:2,day:null},source:"https://github.com/db0/AI-Horde"},
  openrouter:{official:{minute:20,day:50},aion:{minute:18,day:50},source:"https://openrouter.ai/docs/api-reference/limits"},
  ovhcloud:{official:{minute:2,day:null},aion:{minute:2,day:null},source:"https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities"}

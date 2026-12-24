@@ -12,6 +12,7 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 | requesty | 20 al minuto, 200 al giorno | 18 al minuto, 180 al giorno | [Requesty](https://docs.requesty.ai/features/free-models) |
 | kilo | 200 all'ora per indirizzo IP | 3 al minuto, senza tetto al giorno | [Kilo](https://kilo.ai/docs/gateway/usage-and-billing) |
 | zai | non pubblicato: visibile solo nell'account | 2 al minuto, senza tetto al giorno | [prezzi](https://docs.z.ai/guides/overview/pricing), [limiti dell'account](https://z.ai/manage-apikey/rate-limits) |
+| inferaft (da attivare) | 5.000.000 di token al giorno, 2 richieste insieme, fino al 30 marzo 2027 | 6 al minuto, senza tetto al giorno, 4.500.000 token al giorno | [Inferaft](https://inferaft.com/pricing) |
 | ai_horde | non pubblicato: decide la coda dei volontari | 2 al minuto, senza tetto al giorno | [AI Horde](https://github.com/db0/AI-Horde) |
 | openrouter | 20 al minuto, 50 al giorno | 18 al minuto, 50 al giorno | [OpenRouter](https://openrouter.ai/docs/api-reference/limits) |
 | ovhcloud (spento) | 2 al minuto per IP e modello | 2 al minuto, senza tetto al giorno | [OVHcloud](https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities) |
@@ -25,6 +26,10 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 - **SEA-LION, Kilo, Z.ai, OVHcloud:** il fornitore non pubblica un limite giornaliero, quindi AION non ne mette uno. Lavorano ogni minuto e contano solo i limiti al minuto.
 - **AI Horde:** i modelli girano sui computer di volontari, che possono leggere i testi. Riceve solo testi pubblici e propone ricerche; non partecipa al lavoro del manager.
 - **Z.ai:** anche il limite al minuto è una scelta di AION, perché quello vero si vede solo nell'account.
+
+## Memoria comune
+
+`manager/shared-memory.mjs` conserva ciò che i motori imparano: che cosa chiede una pagina e quali errori un controllo ha trovato in un piano. Prima di lavorare, un motore riceve fino a tre appunti su casi simili, scritti anche da altri. Gli appunti sono dati e non cambiano da soli un giudizio. Il confronto usa `bge-m3` di Cloudflare, dentro i 10.000 neuroni gratuiti al giorno. Restano al massimo 300 appunti. `AION_SHARED_MEMORY` diverso da `yes` la spegne.
 
 ## Ricerca web
 

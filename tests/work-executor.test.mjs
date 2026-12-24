@@ -7,7 +7,7 @@ import {executorTick,ordersSnapshot,deliveryMode,received,buildItem,verdictStatu
 const now=Date.parse("2026-12-24T01:03:00Z"),wallet="0x"+"ab".repeat(20),tx="0x"+"1".repeat(64);
 function db(){
  const sql=new DatabaseSync(":memory:");
- for(const f of ["../schema.sql","../migrations/0002_task_telemetry.sql"])sql.exec(readFileSync(new URL(f,import.meta.url),"utf8"));
+ for(const f of ["../schema.sql","../migrations/0002_task_telemetry.sql","../migrations/0007_opportunity_reviews.sql"])sql.exec(readFileSync(new URL(f,import.meta.url),"utf8"));
  sql.exec("INSERT INTO opportunities(id,agent,source_url,title,status) VALUES('Silicon Wage:P1','Crypto Work','https://siliconwage.com/jobs','Identify 20 companies','eligible')");
  sql.exec("INSERT INTO task_telemetry(task_id,platform,stage,discovered_at,last_update_at) VALUES('Silicon Wage:P1','Silicon Wage','eligible','x','x')");
  return {sql,prepare(q){const st=sql.prepare(q);let a=[];return {bind(...x){assert.ok(x.length<=100);a=x;return this},run:async()=>({meta:st.run(...a)}),first:async()=>st.get(...a)??null,all:async()=>({results:st.all(...a)})}},
@@ -124,4 +124,17 @@ test("a busy register is asked once more after the wait it requests",async()=>{
  assert.ok(await solveCompany({name:"Alfa Beta",market:"IT"},f));
  calls=0;await assert.rejects(solveCompany({name:"Alfa Beta",market:"IT"},async()=>{calls++;return new Response("",{status:429,headers:{"retry-after":"600"}})}));
  assert.equal(calls,1);
+});
+test("an item someone else already answered is not recorded as a wrong answer",()=>{
+ const v={accepted:0,pending_review:0,failed:2,items:[{item_id:"A",status:"failed",reason:"item_in_review"},{item_id:"B",status:"failed",reason:"no_match"}]};
+ assert.equal(verdictStatus(v,"A",2),"lost");assert.equal(verdictStatus(v,"B",2),"failed");
+ assert.equal(verdictStatus({failed:1,items:[{item_id:"A",status:"capped",reason:"item_paid"}]},"A",1),"lost");
+});
+test("a new job is checked, answered and delivered in the run that finds it",async()=>{
+ const DB=db(),n=net({verdict:{accepted:0,pending_review:1,failed:0}}),env={DB,AION_EVM_ADDRESS:wallet,AION_SILICON_SUBMIT:"true",AION_ELIGIBILITY:"apply"};
+ DB.sql.exec("DELETE FROM task_telemetry;DELETE FROM opportunities");
+ const f=async(u,o)=>String(u).endsWith("/jobs.json")?Response.json({jobs:[{id:"P1",title:"Identify 20 companies (J09)",status:"open",closes:"2026-12-31",items_open:1,remaining_usdc:0.06}]}):n.fetch(u,o);
+ await executorTick(env,{fetcher:f,now});
+ assert.equal(n.posts.length,1);assert.equal(row(DB).status,"in_review");
+ assert.equal(DB.sql.prepare("SELECT status FROM opportunities").get().status,"submitted");
 });
