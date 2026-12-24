@@ -10,7 +10,7 @@ export const POOL_SCHEMA=`CREATE TABLE IF NOT EXISTS pool_candidates(
  url TEXT PRIMARY KEY,title TEXT NOT NULL,source TEXT NOT NULL,found_by TEXT NOT NULL,found_at INTEGER NOT NULL,
  verdict TEXT NOT NULL DEFAULT 'new' CHECK(verdict IN ('new','candidate','needs_human','rejected','unverified')),
  reasons TEXT NOT NULL DEFAULT '[]',amount TEXT,checked_by TEXT,checked_at INTEGER,attempts INTEGER NOT NULL DEFAULT 0,
- next_check_at INTEGER NOT NULL DEFAULT 0,rules_version INTEGER NOT NULL DEFAULT 0,ai_provider TEXT,ai_note TEXT,page_mark TEXT)`;
+ next_check_at INTEGER NOT NULL DEFAULT 0,rules_version INTEGER NOT NULL DEFAULT 0,ai_provider TEXT,ai_note TEXT,page_mark TEXT,network TEXT)`;
 // When each source was last read, so that every cycle takes the ones waiting longest.
 export const SOURCE_SCHEMA=`CREATE TABLE IF NOT EXISTS pool_sources(
  url TEXT PRIMARY KEY,agent TEXT NOT NULL,name TEXT NOT NULL,read_at INTEGER NOT NULL,wait_until INTEGER NOT NULL,
@@ -19,24 +19,23 @@ export const SOURCE_SCHEMA=`CREATE TABLE IF NOT EXISTS pool_sources(
 const hn=q=>({name:"hackernews",kind:"hn",url:"https://hn.algolia.com/api/v1/search_by_date?hitsPerPage=50&attributesToRetrieve=title,url,comment_text,objectID&attributesToHighlight=none&tags=(story,comment)&query="+encodeURIComponent(q)});
 const repos=q=>({name:"github",kind:"repos",url:"https://api.github.com/search/repositories?per_page=20&sort=updated&q="+encodeURIComponent(q)});
 const list=url=>({name:new URL(url).hostname.replace(/^www\./,""),kind:"list",url});
-const readme=path=>({name:"github-lists",kind:"links",url:"https://raw.githubusercontent.com/"+path});
-const coins=["bitcoin","litecoin","dogecoin","nano","banano","nimiq","monero","ethereum","solana","polygon","gnosis","stellar","tron","ripple","algorand","usdc"];
+// Mirko uses MetaMask: Ethereum and compatible networks come first, then the other coins it can hold.
+const coins=["ethereum","polygon","bnb","arbitrum","optimism","base chain","gnosis","avalanche","celo","usdc","bitcoin","solana","tron"];
 export const POOL_SOURCES={
  // USDC prize pools for AI agents: the register is read a page at a time.
  "Crypto Work":[...Array.from({length:10},(_,i)=>({name:"arena42",kind:"arena",url:"https://api.arena42.ai/api/competitions?joinable=true&limit=50&page="+(i+1)})),
   ...["AI agent prize pool USDC","agent competition USDC free","free USDC wallet address","gasless claim free tokens","base chain free claim"].map(hn)],
- "Node & Network":[readme("Joohansson/nanolinks/master/index.md"),readme("nimiq/awesome/HEAD/README.md"),readme("zh/banano-awesome/HEAD/README.md"),
-  ...coins.map(c=>repos(c+" faucet")),...["faucet nano cryptocurrency","crypto giveaway app","crypto raffle"].map(repos)],
- "Dust & Rewards":["https://hub.nano.org/faucets","https://cryptofaucets.cash/","https://tapcrypto.co/direct-faucets/","https://freecrypto.lootrover.com/faucet-directory/","https://cryptofaucets.eti.pw/",
+ "Node & Network":[...coins.map(c=>repos(c+" faucet")),...["evm faucet mainnet","crypto giveaway app","crypto raffle"].map(repos)],
+ "Dust & Rewards":["https://cryptofaucets.cash/","https://tapcrypto.co/direct-faucets/","https://freecrypto.lootrover.com/faucet-directory/","https://cryptofaucets.eti.pw/",
   "https://cryptofaucetlists.weebly.com/","https://cryptoaddicted.biz/high-paying-crypto-faucets-list/","https://multi-faucet.com/blog/best-crypto-faucets-2026-tested","https://coinworldstory.com/best-crypto-faucets-in-2025/",
   "https://coincodex.com/article/37018/best-crypto-faucets","https://swapspace.co/blog/best-crypto-faucets","https://wakeuptocrypto.com/faucets/crypto-faucets-without-captcha/"].map(list),
- "Test & Earn":["crypto faucet","mainnet faucet","faucet no captcha",...coins.map(c=>c+" faucet")].map(hn),
+ "Test & Earn":["crypto faucet","mainnet faucet","faucet no captcha","evm faucet","layer 2 mainnet faucet","free gas claim","claim free tokens","gas refuel free",...coins.map(c=>c+" faucet")].map(hn),
  "Survey Agent":["free crypto prize pool","free crypto draw","crypto raffle free entry","crypto lottery free",...coins.flatMap(c=>["free "+c,c+" giveaway"])].map(hn)
 };
 // A source is read again after a pause, so that repeated rounds bring new pages and never press on a site.
 const pause={hn:2,repos:3,arena:2,links:12,list:6};
 // Found by hand on 2026-12-24. They get the same checks as every other page.
-export const KNOWN_PAGES=["https://nanospace.fun/","https://nanodrop.io/","https://faucet.xnopay.com/","https://freenanofaucet.com/","https://get-xno.com/","https://nanswap.com/get-free-nano","https://faucet.prussia.dev/nano","https://nano.lol.my.id/","https://litecoinfaucet.com/","https://faucet.nimiq.top/","https://stakely.io/faucet/gnosis-chain-xdai","https://faucet.blockxs.com/"];
+export const KNOWN_PAGES=["https://stakely.io/faucet/gnosis-chain-xdai","https://faucet.blockxs.com/"];
 const text=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
 const entities=s=>s.replace(/&#(x[0-9a-f]{1,5}|\d{1,6});/gi,(m,n)=>{try{return String.fromCodePoint(n[0].toLowerCase()==="x"?parseInt(n.slice(1),16):+n)}catch{return " "}}).replace(/&amp;/g,"&").replace(/&(?:nbsp|#160);/g," ").replace(/&(?:quot|#34);/g,'"').replace(/&(?:#0?39|apos);/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">");
 // Social networks, code hosts, shops and wallets are not pools.
@@ -78,7 +77,19 @@ export function found(kind,raw,base){
  // Arena42: prizePool is internal credit, only cryptoPrizePool is USDC. Joining needs a registered agent.
  return (data.data??[]).filter(x=>Number(x.cryptoPrizePool)>0&&!Number(x.entryFee)&&!Number(x.ticketPrice)&&poolUrl(x.url))
   .map(x=>({url:poolUrl(x.url),title:text(x.name,160),verdict:"needs_human",
-   reasons:["agent_registration",...(x.fundingStatus==="funded"?[]:["funding_not_confirmed"])],amount:Number(x.cryptoPrizePool)+" "+text(x.cryptoCurrency||"USDC",10)}));
+   reasons:["agent_registration",...(x.fundingStatus==="funded"?[]:["funding_not_confirmed"])],amount:Number(x.cryptoPrizePool)+" "+text(x.cryptoCurrency||"USDC",10),network:"evm"}));
+}
+// Which network pays: the address itself decides, then the name of the page, then the words it repeats.
+// A token such as USDC exists on many networks and proves none of them.
+// MetaMask holds one address for all Ethereum-compatible networks and separate ones for Bitcoin, Solana and Tron.
+const networks=[["evm",/\b(?:ethereum|eth|evm|polygon|matic|pol|arbitrum|optimism|base (?:chain|network|mainnet)|gnosis|xdai|bnb|bsc|avalanche|avax|celo)\b/gi],
+ ["bitcoin",/\b(?:bitcoin|btc|satoshis?|sats)\b/gi],["solana",/\b(?:solana|sol)\b/gi],["tron",/\b(?:tron|trx)\b/gi],["banano",/banano|\bban\b/gi],
+ ["nano",/(?<!ba)nano(?!sec|tech|met|part)|\bxno\b/gi],["nimiq",/nimiq|\bnim\b/gi],["litecoin",/litecoin|\bltc\b/gi],["dogecoin",/dogecoin|\bdoge\b/gi],["monero",/monero|\bxmr\b/gi],["xrp",/\b(?:ripple|xrp)\b/gi],["stellar",/\b(?:stellar|xlm)\b/gi],["algorand",/\b(?:algorand|algo)\b/gi]];
+export const METAMASK=["evm","bitcoin","solana","tron"];
+const NETWORK_ORDER="CASE WHEN network='evm' THEN 0 WHEN network IS NULL OR network IN ('bitcoin','solana','tron') THEN 1 ELSE 2 END";
+export function networkOf(name,body=""){
+ const most=(value,min)=>{const [k,n]=networks.map(([k,re])=>[k,(value.match(re)??[]).length]).sort((a,b)=>b[1]-a[1])[0];return n>=min?k:null};
+ return /0x(?:\.{3}|…|[0-9a-f]{40}\b)/i.test(body)?"evm":most(name.replace(/[-_/.]/g," "),1)??most(body,2);
 }
 const coin="BTC|ETH|SOL|LTC|DOGE|XNO|NANO|BAN|BANANO|NIM|USDC|USDT|XRP|TRX|BNB|POL|XDAI|SATS?|SATOSHIS?";
 // Statements such as "no captcha" must not count as a request for one.
@@ -100,13 +111,23 @@ export function pageText(raw){
  return text(entities(raw.replace(/<!--[\s\S]*?-->/g," ").replace(/<(script|style|noscript|svg)\b[\s\S]*?<\/\1\s*>/gi," ")
   .replace(/<(?:input|textarea|meta)\b[^>]*?\b(?:placeholder|content)\s*=\s*"([^"]{1,300})"[^>]*>/gi," $1 ").replace(/<[^>]*>/g," ")),20000);
 }
+// An amount counts only when the page presents it as what one visitor receives. Counters still at zero, codes
+// and totals are left out: no amount is better than a wrong one.
+const payout=/\b(?:get|gets|receive|claim|earn|win|wins|rewards?|payouts?|prizes?|pays?|sends?|gives?|free|daily|every|each|per)\b/i;
+const totals=/\b(?:total|balance|distributed|paid out|sent so far|donat\w*|remaining|price|volume)\b/i;
+export function statedAmount(body){
+ for(const m of body.matchAll(new RegExp("(?<![\\w.,])(?:0|[1-9][\\d,]*)(?:\\.\\d+)?\\s*(?:"+coin+")\\b","gi"))){
+  const value=Number.parseFloat(m[0].replaceAll(",","")),before=body.slice(Math.max(0,m.index-50),m.index),after=body.slice(m.index+m[0].length,m.index+m[0].length+30);
+  if(value>0&&value<1000&&payout.test(before+" "+after)&&!totals.test(before+" "+after))return m[0];
+ }
+ return null;
+}
 // Fail closed: a page becomes a candidate only when it asks for an address and shows none of the obstacles.
 export function assessPool(raw){
  const body=pageText(raw),out=(verdict,reasons,amount=null)=>({verdict,reasons,amount,body});
  if(body.length<80)return out("unverified",["page_unreadable"]);
  const stated=body.replace(denied," "),stops=blockers.filter(([,re])=>re.test(stated)).map(([name])=>name);
- // Large round figures are totals paid by the site, not what one visitor receives.
- const amount=[...body.matchAll(new RegExp("(?<![\\w.,])\\d[\\d,]*(?:\\.\\d+)?\\s*(?:"+coin+")\\b","gi"))].map(m=>m[0]).find(x=>Number.parseFloat(x.replaceAll(",",""))<1000)??null;
+ const amount=statedAmount(body);
  if(stops.length)return out("rejected",stops,amount);
  if(!asksAddress.test(body))return out("unverified",["address_not_mentioned"],amount);
  // Only challenge widgets count in the markup: a word inside a script is not a request.
@@ -167,9 +188,17 @@ export function pageMark(body){
  let h=5381;for(const c of body.replace(/[\d.,:]+/g,""))h=(h*33^c.codePointAt(0))>>>0;
  return h.toString(36);
 }
+// Databases created before the network column gain it on the next cycle, with their rows kept.
+async function poolSchema(db){
+ try{await db.prepare("SELECT network FROM pool_candidates LIMIT 0").all()}
+ catch{
+  await db.prepare(POOL_SCHEMA).run();
+  try{await db.prepare("ALTER TABLE pool_candidates ADD COLUMN network TEXT").run()}catch(e){if(!/duplicate column/i.test(String(e?.message)))throw e}
+ }
+}
 export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),review=routeAgentReview,checks=5,reads=2,known=KNOWN_PAGES,sources=POOL_SOURCES[agent]}={}){
  const db=env.DB;
- await db.prepare(POOL_SCHEMA).run();await db.prepare(SOURCE_SCHEMA).run();
+ await poolSchema(db);await db.prepare(SOURCE_SCHEMA).run();
  // 1. The sources of this agent that have been waiting longest.
  const past=new Map(((await db.prepare("SELECT url,name,read_at,wait_until,reads FROM pool_sources WHERE agent=?").bind(agent).all()).results??[]).map(r=>[r.url,r]));
  const limited=new Set([...past.values()].filter(r=>r.read_at>now).map(r=>r.name));
@@ -189,14 +218,14 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
   .bind(...seen.flatMap((x,i)=>[x.url,agent,x.source,x.retryAt??now,x.retryAt??now+pause[ready[i].kind]*hour,x.rows.length])).run();
  const rows=seen.flatMap(x=>x.rows.map(r=>({...r,source:x.source})));
  if(agent==="Dust & Rewards"&&!past.size)rows.push(...known.map(url=>({url,title:new URL(url).hostname,source:"manuale"})));
- const list=[...new Map(rows.map(r=>[r.url,r])).values()].slice(0,80);
+ const list=[...new Map(rows.map(r=>[r.url,{...r,network:r.network??networkOf(r.url+" "+r.title)}])).values()].slice(0,80);
  let inserted=0;
  if(list.length){
   // json_each keeps the statement within the D1 limit of 100 parameters.
-  const r=await db.prepare(`INSERT INTO pool_candidates(url,title,source,found_by,found_at,verdict,reasons,amount,checked_by,checked_at,next_check_at,rules_version)
+  const r=await db.prepare(`INSERT INTO pool_candidates(url,title,source,found_by,found_at,verdict,reasons,amount,checked_by,checked_at,next_check_at,rules_version,network)
    SELECT json_extract(value,'$.url'),json_extract(value,'$.title'),json_extract(value,'$.source'),?,?,COALESCE(json_extract(value,'$.verdict'),'new'),COALESCE(json_extract(value,'$.reasons'),'[]'),json_extract(value,'$.amount'),
    CASE WHEN json_extract(value,'$.verdict') IS NULL THEN NULL ELSE ? END,CASE WHEN json_extract(value,'$.verdict') IS NULL THEN NULL ELSE ? END,
-   CASE WHEN json_extract(value,'$.verdict') IS NULL THEN 0 ELSE ? END,?
+   CASE WHEN json_extract(value,'$.verdict') IS NULL THEN 0 ELSE ? END,?,json_extract(value,'$.network')
    FROM json_each(?) WHERE (SELECT COUNT(*) FROM pool_candidates)<800
    ON CONFLICT(url) DO UPDATE SET amount=excluded.amount,reasons=excluded.reasons,checked_at=excluded.checked_at WHERE excluded.checked_at IS NOT NULL RETURNING found_at`)
    .bind(agent,now,agent,now,now+365*day,POOL_RULES,JSON.stringify(list)).all();
@@ -204,10 +233,11 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  }
  // 2. Shared checking work. Each row is reserved first, so that two agents never read the same page.
  const due=(await db.prepare(`UPDATE pool_candidates SET next_check_at=?,attempts=attempts+1 WHERE url IN
-  (SELECT url FROM pool_candidates WHERE next_check_at<=? ORDER BY verdict='candidate' DESC,attempts,next_check_at,found_at LIMIT ?) RETURNING url,title,verdict,attempts,ai_provider,page_mark,CASE WHEN ai_provider IS NOT NULL AND verdict<>'candidate' THEN json_object('verdict',verdict,'reasons',json(reasons)) END ai_reason`)
+  (SELECT url FROM pool_candidates WHERE next_check_at<=? ORDER BY verdict='candidate' DESC,${NETWORK_ORDER},attempts,next_check_at,found_at LIMIT ?) RETURNING url,title,verdict,attempts,ai_provider,page_mark,CASE WHEN ai_provider IS NOT NULL AND verdict<>'candidate' THEN json_object('verdict',verdict,'reasons',json(reasons)) END ai_reason`)
   .bind(now+30*minute,now,checks).all()).results??[];
  const done=await Promise.all(due.map(async row=>{
   const x={row,...await check(row,fetcher)};x.mark=x.body?pageMark(x.body):null;
+  x.network=networkOf(row.url+" "+row.title,x.body);
   // An opinion already paid for stays valid until the words of the page change.
   x.known=!!row.ai_provider&&row.page_mark===x.mark;
   if(x.known&&row.ai_reason&&(x.verdict==="candidate"||x.reasons[0]==="address_not_mentioned"))return {...x,...JSON.parse(row.ai_reason)};
@@ -215,7 +245,8 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
   return x.reasons[0]==="page_unavailable"&&row.attempts>6?{...x,verdict:"rejected",reasons:["source_gone"]}:x;
  }));
  // 3. Engine tokens are spent once per version of a page, one page per cycle: first the pages that passed, then the unclear ones.
- const unread=x=>!x.known&&x.body?.length>=200;
+ // No tokens for coins that Mirko could not receive.
+ const unread=x=>!x.known&&x.body?.length>=200&&(!x.network||METAMASK.includes(x.network));
  const doubtful=done.find(x=>x.verdict==="candidate"&&unread(x))??done.find(x=>x.reasons[0]==="address_not_mentioned"&&unread(x))??null;
  let ai={status:"no_candidates",attempts:[],authorizedAction:false};
  if(doubtful){
@@ -228,25 +259,29 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  }
  if(done.length)await db.prepare(`UPDATE pool_candidates SET verdict=json_extract(j.value,'$.verdict'),reasons=json_extract(j.value,'$.reasons'),amount=json_extract(j.value,'$.amount'),
   checked_by=?,checked_at=?,rules_version=?,next_check_at=json_extract(j.value,'$.next'),attempts=json_extract(j.value,'$.attempts'),
-  ai_provider=COALESCE(json_extract(j.value,'$.provider'),ai_provider),ai_note=COALESCE(json_extract(j.value,'$.note'),ai_note),page_mark=COALESCE(json_extract(j.value,'$.mark'),page_mark)
+  ai_provider=COALESCE(json_extract(j.value,'$.provider'),ai_provider),ai_note=COALESCE(json_extract(j.value,'$.note'),ai_note),page_mark=COALESCE(json_extract(j.value,'$.mark'),page_mark),network=COALESCE(json_extract(j.value,'$.network'),network)
   FROM json_each(?) j WHERE pool_candidates.url=json_extract(j.value,'$.url')`)
   .bind(agent,now,POOL_RULES,JSON.stringify(done.map(x=>{
    const attempts=x.verdict==="unverified"?x.row.attempts:1,advised=x===doubtful&&ai.status==="advice";
-   return {url:x.row.url,verdict:x.verdict,reasons:x.reasons,amount:x.amount,attempts,next:x.retryAt??nextPoolCheck(x.verdict,attempts,now),provider:advised?ai.provider:null,note:advised?ai.advice:null,mark:advised?x.mark:null};
+   return {url:x.row.url,verdict:x.verdict,reasons:x.reasons,amount:x.amount,attempts,next:x.retryAt??nextPoolCheck(x.verdict,attempts,now),provider:advised?ai.provider:null,note:advised?ai.advice:null,mark:advised?x.mark:null,network:x.network};
   }))).run();
  const count=v=>done.filter(x=>x.verdict===v).length;
  return {ok:!seen.length&&!done.length||seen.some(x=>x.ok)||done.some(x=>x.body!=null),sources:seen.map(({rows,...x})=>x),
   targetedQuery:"Pool gratuite: "+(seen.map(x=>new URL(x.url).searchParams.get("query")??new URL(x.url).searchParams.get("q")??x.source).join(" · ")||"solo controlli"),ai,
   pools:{listed:list.length,inserted,checked:done.length,candidates:count("candidate"),needsHuman:count("needs_human"),rejected:count("rejected"),unverified:count("unverified")}};
 }
+const rank=r=>r.metamask===false?2:r.network==="evm"?0:1;
 export async function poolSnapshot(db,now=Date.now()){
  try{
   const [counts,rows,pace]=await Promise.all([
    db.prepare("SELECT verdict,reasons,COUNT(*) count,SUM(COALESCE(checked_at>?,0)) recent FROM pool_candidates GROUP BY verdict,reasons").bind(now-hour).all(),
-   db.prepare("SELECT url,title,source,found_by,verdict,reasons,amount,checked_by,checked_at,ai_provider,ai_note FROM pool_candidates WHERE verdict IN ('candidate','needs_human') AND (source<>'arena42' OR checked_at>?) ORDER BY verdict,checked_at DESC LIMIT 40").bind(now-day).all(),
+   db.prepare(`SELECT url,title,source,found_by,verdict,reasons,amount,checked_by,checked_at,ai_provider,ai_note,network FROM pool_candidates WHERE verdict IN ('candidate','needs_human') AND (source<>'arena42' OR checked_at>?) ORDER BY ${NETWORK_ORDER},verdict,checked_at DESC LIMIT 40`).bind(now-day).all(),
    db.prepare("SELECT COUNT(*) searches FROM pool_sources WHERE read_at BETWEEN ? AND ?").bind(now-hour,now).first()
   ]);
   const parse=r=>({...r,reasons:JSON.parse(r.reasons)});
-  return {available:true,pace:{searches:pace?.searches??0,checks:counts.results.reduce((n,r)=>n+r.recent,0)},counts:counts.results.map(parse),rows:rows.results.map(parse)};
+  return {available:true,pace:{searches:pace?.searches??0,checks:counts.results.reduce((n,r)=>n+r.recent,0)},counts:counts.results.map(parse),rows:rows.results.map(r=>{
+   const network=r.network??networkOf(r.url+" "+r.title);
+   return {...parse(r),network,metamask:network?METAMASK.includes(network):null};
+  }).sort((a,b)=>rank(a)-rank(b))};
  }catch{return {available:false,counts:[],rows:[]}}
 }

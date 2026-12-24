@@ -4,7 +4,7 @@ import {DatabaseSync} from "node:sqlite";
 import {readFileSync} from "node:fs";
 import worker from "../src/worker.mjs";
 import {FOCUSES,readFocus,saveFocus} from "../src/focus.mjs";
-import {POOL_SOURCES,assessPool,found,linksFrom,poolBrief,poolCycle,poolSnapshot,poolUrl} from "../src/pool-finder.mjs";
+import {POOL_SOURCES,assessPool,found,linksFrom,networkOf,poolBrief,poolCycle,poolSnapshot,poolUrl,statedAmount} from "../src/pool-finder.mjs";
 import {tick} from "../src/scheduler.mjs";
 const now=Date.parse("2026-12-24T01:00:00Z"),slot=Math.floor(now/300000);
 function db(){
@@ -13,12 +13,12 @@ function db(){
  return {sql,prepare(q){const st=sql.prepare(q);let a=[];return {bind(...x){assert.ok(x.length<=100);a=x;return this},run:async()=>({meta:st.run(...a)}),first:async()=>st.get(...a)??null,all:async()=>({results:st.all(...a)})}},
   async batch(list){const out=[];for(const s of list)out.push(await s.run());return out}};
 }
-const html=body=>"<html><body>"+body+" "+"Nano is a fast and feeless currency. ".repeat(5)+"</body></html>";
-const good=html('<input placeholder="Enter your nano address"><p>Get 0.0001 XNO every day. No captcha, no registration and no deposit required.</p>');
+const html=body=>"<html><body>"+body+" "+"It is a fast and feeless currency. ".repeat(5)+"</body></html>";
+const good=html('<input placeholder="Enter your Ethereum address"><p>Get 0.0001 ETH every day. No captcha, no registration and no deposit required.</p>');
 const verdict=x=>{const {verdict,reasons}=assessPool(html(x));return [verdict,...reasons]};
 test("a pool is a candidate only when it asks for an address and nothing else",()=>{
  const r=assessPool(good);
- assert.deepEqual([r.verdict,r.reasons,r.amount],["candidate",["address_only_stated"],"0.0001 XNO"]);
+ assert.deepEqual([r.verdict,r.reasons,r.amount],["candidate",["address_only_stated"],"0.0001 ETH"]);
  assert.deepEqual(verdict("Enter your wallet address on the Sepolia faucet"),["rejected","testnet"]);
  assert.deepEqual(verdict("Enter your wallet address, then connect your wallet"),["rejected","wallet_access"]);
  assert.deepEqual(verdict("Enter your wallet address. Minimum deposit 5 USDC"),["rejected","requires_spending"]);
@@ -27,6 +27,33 @@ test("a pool is a candidate only when it asks for an address and nothing else",(
  assert.deepEqual(verdict('Paste your nano address <div class="cf-turnstile"></div>'),["needs_human","human_check"]);
  assert.deepEqual(verdict("Welcome to our coin news"),["unverified","address_not_mentioned"]);
  assert.deepEqual(assessPool("<div id=root></div><script>captcha</script>").reasons,["page_unreadable"]);
+});
+test("an amount is shown only when the page states a real payout",()=>{
+ for(const x of ["Paste Claim 000000 Nano","Claim 0 XNO","Claim 0.000 XNO","Block 101217 Nano","Total distributed 103.60 XNO","Block 42 Nano"])assert.equal(statedAmount(x),null,x);
+ assert.equal(statedAmount("Total sent 50 XNO. "+"Fast and feeless. ".repeat(4)+"Claim 0.001 XNO daily"),"0.001 XNO");
+ assert.equal(statedAmount("You receive 10 sats"),"10 sats");
+});
+test("each pool says which network pays and whether MetaMask can receive it",async()=>{
+ for(const [name,body,network] of [["https://nanospace.fun/","","nano"],["https://x.org/ BANANO faucet","","banano"],["https://drop.org/","Paste 0x... address","evm"],["https://faucet.org/polygon","","evm"],["https://x.org/","Bitcoin and more bitcoin, ETH","bitcoin"],["https://x.org/","hello",""],["https://x.org/ USDC faucet","Enter your Solana address. Receive USDC on Solana.","solana"],["https://x.org/ USDC faucet","Receive USDC",""]])assert.equal(networkOf(name,body)??"",network,name);
+ const DB=db();let calls=0;const read=[];
+ const page='<a href="https://nano-faucet.org/">Nano faucet</a><a href="https://eth-faucet.org/">Ethereum faucet</a>';
+ const f=async u=>{if(!/nano-|eth-/.test(u))return new Response(page);read.push(u);return new Response(html(u.includes("eth")?"Get 0.001 ETH free. Enter your wallet address":"Get 0.001 XNO free. Enter your nano address"))};
+ const review=async(e,a,b)=>{calls++;return {...b.parse(JSON.stringify({requirement:"none",quote:"Enter your wallet address"})),provider:"groq",attempts:[]}};
+ const go=at=>poolCycle({DB},"Dust & Rewards",0,{known:[],fetcher:f,now:at,review,checks:1});
+ await go(now);assert.deepEqual(read,["https://eth-faucet.org/"]);
+ await go(now+60000);assert.equal(read[1],"https://nano-faucet.org/");assert.equal(calls,1,"no tokens for coins that cannot be received");
+ assert.deepEqual((await poolSnapshot(DB,now)).rows.map(r=>[r.network,r.metamask]),[["evm",true],["nano",false]]);
+});
+test("an older register gains the network column and compatible pools are never cut from the list",async()=>{
+ const DB=db();
+ DB.sql.exec("DROP TABLE IF EXISTS pool_candidates");
+ DB.sql.exec(readFileSync(new URL("../migrations/0011_agent_focus_pools.sql",import.meta.url),"utf8").replace(",network TEXT",""));
+ const add=(url,title,at)=>DB.sql.prepare("INSERT INTO pool_candidates(url,title,source,found_by,found_at,verdict,checked_at,next_check_at) VALUES(?,?,'x','x',1,'candidate',?,?)").run(url,title,at,now+9e9);
+ add("https://eth-faucet.org/","Ethereum faucet",now-1000);for(let i=0;i<45;i++)add("https://nano-"+i+".org/","Nano faucet",now);
+ await poolCycle({DB},"Test & Earn",0,{now,fetcher:async()=>Response.json({hits:[]})});
+ DB.sql.exec("UPDATE pool_candidates SET network=CASE WHEN url LIKE '%eth%' THEN 'evm' ELSE 'nano' END");
+ const s=await poolSnapshot(DB,now);
+ assert.equal(s.rows.length,40);assert.equal(s.rows[0].url,"https://eth-faucet.org/");
 });
 test("links drop referral codes, insecure addresses, social sites and testnets",()=>{
  assert.equal(poolUrl("https://faucet.example.org/a?r=someone#x"),"https://faucet.example.org/a");
@@ -39,7 +66,7 @@ test("Arena42 credits are not USDC and paid entries are ignored",()=>{
  const read=x=>found("arena",JSON.stringify({data:[row(x)]}),"https://api.arena42.ai");
  assert.deepEqual(read({}),[]);
  assert.deepEqual(read({cryptoPrizePool:"0.5",entryFee:50}),[]);
- assert.deepEqual(read({cryptoPrizePool:"0.5",fundingStatus:"funded"})[0],{url:"https://arena42.ai/competition/1",title:"Cup",verdict:"needs_human",reasons:["agent_registration"],amount:"0.5 USDC"});
+ assert.deepEqual(read({cryptoPrizePool:"0.5",fundingStatus:"funded"})[0],{url:"https://arena42.ai/competition/1",title:"Cup",verdict:"needs_human",reasons:["agent_registration"],amount:"0.5 USDC",network:"evm"});
 });
 const list='<a href="https://good-faucet.org/">Good</a><a href="https://test-faucet.org/">Other faucet</a><a href="https://gone-faucet.org/">Gone</a>';
 function fetcher(log=[]){return async(url,o={})=>{
@@ -51,7 +78,7 @@ function fetcher(log=[]){return async(url,o={})=>{
 }}
 test("agents share the checks and spend one engine call only on a page that passed",async()=>{
  const DB=db();let calls=0;
- const review=async(env,agent,brief)=>{calls++;return {...brief.parse(JSON.stringify({requirement:"none",quote:"Get 0.0001 XNO every day."})),provider:"groq",attempts:[]}};
+ const review=async(env,agent,brief)=>{calls++;return {...brief.parse(JSON.stringify({requirement:"none",quote:"Get 0.0001 ETH every day."})),provider:"groq",attempts:[]}};
  const first=await poolCycle({DB},"Dust & Rewards",slot,{known:[],fetcher:fetcher(),now,review});
  assert.deepEqual(first.pools,{listed:3,inserted:3,checked:3,candidates:1,needsHuman:0,rejected:2,unverified:0});
  assert.equal(calls,1);
@@ -65,9 +92,9 @@ test("agents share the checks and spend one engine call only on a page that pass
 test("an engine can only lower a verdict and must quote the page",async()=>{
  const body=assessPool(good).body,parse=x=>poolBrief({url:"https://good-faucet.org/"},body).parse(JSON.stringify(x));
  assert.throws(()=>parse({requirement:"account",quote:"You must create an account"}),/unsupported_evidence/);
- assert.throws(()=>parse({requirement:"send_money",quote:"Get 0.0001 XNO every day."}),/invalid_response/);
+ assert.throws(()=>parse({requirement:"send_money",quote:"Get 0.0001 ETH every day."}),/invalid_response/);
  const DB=db();
- const r=await poolCycle({DB},"Dust & Rewards",slot,{known:[],fetcher:fetcher(),now,review:async(e,a,b)=>({...b.parse(JSON.stringify({requirement:"deposit",quote:"Nano is a fast and feeless currency."})),provider:"zai",attempts:[]})});
+ const r=await poolCycle({DB},"Dust & Rewards",slot,{known:[],fetcher:fetcher(),now,review:async(e,a,b)=>({...b.parse(JSON.stringify({requirement:"deposit",quote:"It is a fast and feeless currency."})),provider:"zai",attempts:[]})});
  assert.equal(r.pools.candidates,0);assert.equal(r.pools.rejected,3);
 });
 test("a broken source or a refused page never stops the cycle",async()=>{
