@@ -9,8 +9,8 @@ contract Deploy is Script {
         require(block.chainid == 84532 || block.chainid == 31337, "test networks only");
         address owner = vm.envAddress("AIONC_OWNER");
         vm.startBroadcast();
-        token = new AIONC(owner);
+        token = new AIONC(owner, vm.envUint("AIONC_REGISTRY_UNITS"), vm.envBytes32("AIONC_REGISTRY_HASH"));
         vm.stopBroadcast();
-        require(token.totalSupply() == token.GENESIS() && token.balanceOf(owner) == token.GENESIS(), "genesis mismatch");
+        require(token.totalSupply() == vm.envUint("AIONC_REGISTRY_UNITS") && token.balanceOf(owner) == token.totalSupply(), "genesis mismatch");
     }
 }
