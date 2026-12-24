@@ -3,6 +3,7 @@ import {inventory,account} from "../manager/accounting.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 import {parseReview} from "./adviser.mjs";
 import {fit} from "../manager/complementary.mjs";
+import {steady as hasNoDailyLimit} from "../manager/provider-contracts.mjs";
 import {roleScores} from "../manager/team-eval.mjs";
 
 const cache=`CREATE TABLE IF NOT EXISTS ai_review_cache(
@@ -12,20 +13,27 @@ async function digest(brief){
  return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,"0")).join("");
 }
 
+// steady: engines without a published daily limit go first ("only": no others), which saves the counted calls of the rest.
+// turn: with calls in parallel, start from the next steady engine. remember: keep the advice for a day.
 // The same reviewed D1 ceilings apply to the main agents and the optional cognitive manager.
-export async function routeAgentReview(env,agent,brief,{fetcher=fetch,now=Date.now,timeoutMs=45000}={}){
+export async function routeAgentReview(env,agent,brief,{fetcher=fetch,now=Date.now,timeoutMs=45000,steady=false,turn=0,remember=true}={}){
  const attempts=[],finish=(status)=>({status,attempts,authorizedAction:false});
  if(env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes")return finish("disabled");
  if(!brief?.items?.length)return finish("no_candidates");
  const db=env.DB,map=new Map(agentReviewProviders(env,agent,fetcher).map(p=>[p.id.split(":")[0],p]));
  if(!map.size)return finish("local_fallback");
  // The same evidence gets the same advice: do not spend quota on it twice in a day.
- await db.prepare(cache).run();
- const key=await digest(brief),known=await db.prepare("SELECT result FROM ai_review_cache WHERE agent=? AND brief=? AND created_at>?").bind(agent,key,now()-86400000).first();
+ if(remember)await db.prepare(cache).run();
+ const key=remember?await digest(brief):null,known=remember&&await db.prepare("SELECT result FROM ai_review_cache WHERE agent=? AND brief=? AND created_at>?").bind(agent,key,now()-86400000).first();
  if(known)return {...JSON.parse(known.result),attempts:[],reused:true};
  const scores=await roleScores(db),usable=(await inventory(db)).filter(p=>p.eligible);
  const value=p=>(p.successful_calls>0?1:0)+fit(scores,p.provider,"critic",p.remaining/p.cap);
- for(const {provider:name} of usable.sort((a,b)=>value(b)-value(a)||b.score-a.score||a.provider.localeCompare(b.provider))){
+ let order=usable.sort((a,b)=>value(b)-value(a)||b.score-a.score||a.provider.localeCompare(b.provider));
+ if(steady){
+  const free=order.filter(p=>hasNoDailyLimit(p.provider)&&map.has(p.provider)),k=free.length?turn%free.length:0;
+  order=[...free.slice(k),...free.slice(0,k),...(steady==="only"?[]:order.filter(p=>!free.includes(p)))];
+ }
+ for(const {provider:name} of order){
   const provider=map.get(name);
   if(!provider||attempts.length>=2)continue;
   if(!await reserveProvider(env,name,now()))continue;
@@ -43,7 +51,7 @@ export async function routeAgentReview(env,agent,brief,{fetcher=fetch,now=Date.n
    });
    attempts.push({provider:name,status:"advice",elapsedMs:Math.max(0,now()-started)});
    const advice={...result,provider:name,model:provider.id.slice(name.length+1)};
-   try{await db.prepare("INSERT INTO ai_review_cache VALUES(?,?,?,?) ON CONFLICT(agent) DO UPDATE SET brief=excluded.brief,result=excluded.result,created_at=excluded.created_at")
+   if(remember)try{await db.prepare("INSERT INTO ai_review_cache VALUES(?,?,?,?) ON CONFLICT(agent) DO UPDATE SET brief=excluded.brief,result=excluded.result,created_at=excluded.created_at")
     .bind(agent,key,JSON.stringify(advice),now()).run();}catch{}
    return {...advice,attempts};
   }catch(e){

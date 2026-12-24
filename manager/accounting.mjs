@@ -1,4 +1,4 @@
-import {callsLeft} from "./provider-contracts.mjs";
+import {callsLeft,steady} from "./provider-contracts.mjs";
 // One row per UTC day and provider. NULL measurements stay unknown.
 export async function ensureAccounting(db){
  for(const ddl of [
@@ -95,7 +95,7 @@ function evaluateQuota(p,now,day){
   const blocked=p.provider==="openrouter"&&!fresh;
   const eligible=!!(p.enabled===1&&p.zero_cost_verified===1&&reviewed&&!blocked&&p.cooldown_until<=now&&remaining>0&&p.minute_used<p.minute_limit);
   const score=eligible?(p.successful_calls+2)/(p.successful_calls+p.failed_calls+4)*remaining/p.daily_limit/(1+Math.max(0,p.priority)/10):0;
-  return {...p,valid_limits:reviewed,cap,fresh,remaining:blocked?null:remaining,eligible,score};
+  return {...p,daily_unlimited:steady(p.provider),valid_limits:reviewed,cap,fresh,remaining:blocked?null:remaining,eligible,score};
 }
 
 export async function ranked(db){

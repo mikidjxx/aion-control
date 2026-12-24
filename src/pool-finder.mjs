@@ -1,10 +1,11 @@
 import {retryDeadline} from "./source-cooldown.mjs";
 import {routeAgentReview} from "./agent-review-router.mjs";
+import {ideasSchema,takeIdeas,saveFound,proposeSearches} from "./search-ideas.mjs";
 // Focus "pools": free crypto that asks only for a public address. Each agent has its own source, all share
 // one register and the checking work. Pages are only read: no address is ever sent and nothing is claimed.
 // A verdict describes what a page says about itself, never an income.
 const minute=60000,hour=60*minute,day=24*hour;
-export const POOL_CRON="4-59/5 * * * *";
+export const POOL_CRON="* * * * *";
 export const POOL_RULES=1;
 export const POOL_SCHEMA=`CREATE TABLE IF NOT EXISTS pool_candidates(
  url TEXT PRIMARY KEY,title TEXT NOT NULL,source TEXT NOT NULL,found_by TEXT NOT NULL,found_at INTEGER NOT NULL,
@@ -196,15 +197,17 @@ async function poolSchema(db){
   try{await db.prepare("ALTER TABLE pool_candidates ADD COLUMN network TEXT").run()}catch(e){if(!/duplicate column/i.test(String(e?.message)))throw e}
  }
 }
-export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),review=routeAgentReview,checks=5,reads=2,known=KNOWN_PAGES,sources=POOL_SOURCES[agent]}={}){
+export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),review=routeAgentReview,checks=5,reads=2,ideas=3,readings=2,propose=proposeSearches,known=KNOWN_PAGES,sources=POOL_SOURCES[agent]}={}){
  const db=env.DB;
- await poolSchema(db);await db.prepare(SOURCE_SCHEMA).run();
+ await poolSchema(db);await db.prepare(SOURCE_SCHEMA).run();await ideasSchema(db);
  // 1. The sources of this agent that have been waiting longest.
  const past=new Map(((await db.prepare("SELECT url,name,read_at,wait_until,reads FROM pool_sources WHERE agent=?").bind(agent).all()).results??[]).map(r=>[r.url,r]));
  const limited=new Set([...past.values()].filter(r=>r.read_at>now).map(r=>r.name));
  const ready=sources.filter(s=>!limited.has(s.name)&&!(past.get(s.url)?.wait_until>now)).sort((a,b)=>(past.get(a.url)?.read_at??0)-(past.get(b.url)?.read_at??0)).slice(0,reads);
+ // Then the searches proposed by the engines, each read once.
+ if(!limited.has("hackernews"))ready.push(...(await takeIdeas(db,ideas,now)).map(q=>({...hn(q),idea:q})));
  const seen=await Promise.all(ready.map(async source=>{
-  const out={source:source.name,url:source.url,ok:false,rows:[]};
+  const out={source:source.name,url:source.url,ok:false,rows:[],...(source.idea?{idea:source.idea}:{})};
   try{
    const r=await read(source.url,fetcher,1000000);
    if(r.raw!=null){out.rows=found(source.kind,r.raw,source.url);out.ok=true}
@@ -213,9 +216,11 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
   return out;
  }));
  // A rate limit is stored as a future read time: the whole site is left alone until then.
- if(seen.length)await db.prepare("INSERT INTO pool_sources(url,agent,name,read_at,wait_until,found) VALUES "+seen.map(()=>"(?,?,?,?,?,?)").join(",")+
+ const withKind=seen.map((x,i)=>({...x,kind:ready[i].kind})),kept=withKind.filter(x=>!x.idea||x.retryAt);
+ if(kept.length)await db.prepare("INSERT INTO pool_sources(url,agent,name,read_at,wait_until,found) VALUES "+kept.map(()=>"(?,?,?,?,?,?)").join(",")+
   " ON CONFLICT(url) DO UPDATE SET read_at=excluded.read_at,wait_until=excluded.wait_until,reads=reads+1,found=found+excluded.found")
-  .bind(...seen.flatMap((x,i)=>[x.url,agent,x.source,x.retryAt??now,x.retryAt??now+pause[ready[i].kind]*hour,x.rows.length])).run();
+  .bind(...kept.flatMap(x=>[x.url,agent,x.source,x.retryAt??now,x.retryAt??now+pause[x.kind]*hour,x.rows.length])).run();
+ if(seen.some(x=>x.idea))await saveFound(db,seen.filter(x=>x.idea).map(x=>({query:x.idea,found:x.rows.length})));
  const rows=seen.flatMap(x=>x.rows.map(r=>({...r,source:x.source})));
  if(agent==="Dust & Rewards"&&!past.size)rows.push(...known.map(url=>({url,title:new URL(url).hostname,source:"manuale"})));
  const list=[...new Map(rows.map(r=>[r.url,{...r,network:r.network??networkOf(r.url+" "+r.title)}])).values()].slice(0,80);
@@ -226,7 +231,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
    SELECT json_extract(value,'$.url'),json_extract(value,'$.title'),json_extract(value,'$.source'),?,?,COALESCE(json_extract(value,'$.verdict'),'new'),COALESCE(json_extract(value,'$.reasons'),'[]'),json_extract(value,'$.amount'),
    CASE WHEN json_extract(value,'$.verdict') IS NULL THEN NULL ELSE ? END,CASE WHEN json_extract(value,'$.verdict') IS NULL THEN NULL ELSE ? END,
    CASE WHEN json_extract(value,'$.verdict') IS NULL THEN 0 ELSE ? END,?,json_extract(value,'$.network')
-   FROM json_each(?) WHERE (SELECT COUNT(*) FROM pool_candidates)<800
+   FROM json_each(?) WHERE (SELECT COUNT(*) FROM pool_candidates)<2000
    ON CONFLICT(url) DO UPDATE SET amount=excluded.amount,reasons=excluded.reasons,checked_at=excluded.checked_at WHERE excluded.checked_at IS NOT NULL RETURNING found_at`)
    .bind(agent,now,agent,now,now+365*day,POOL_RULES,JSON.stringify(list)).all();
   inserted=(r.results??[]).filter(x=>x.found_at===now).length;
@@ -244,26 +249,31 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
   // After a week without an answer the page is treated as gone.
   return x.reasons[0]==="page_unavailable"&&row.attempts>6?{...x,verdict:"rejected",reasons:["source_gone"]}:x;
  }));
- // 3. Engine tokens are spent once per version of a page, one page per cycle: first the pages that passed, then the unclear ones.
- // No tokens for coins that Mirko could not receive.
+ // 3. Engine tokens are spent once per version of a page: first the pages that passed, then the unclear ones.
+ // No tokens for coins that Mirko could not receive. A page that passed goes to the engine that checks best, an unclear
+ // one to an engine without a daily limit. Any reading left over goes to new searches.
  const unread=x=>!x.known&&x.body?.length>=200&&(!x.network||METAMASK.includes(x.network));
- const doubtful=done.find(x=>x.verdict==="candidate"&&unread(x))??done.find(x=>x.reasons[0]==="address_not_mentioned"&&unread(x))??null;
- let ai={status:"no_candidates",attempts:[],authorizedAction:false};
- if(doubtful){
-  try{ai=await review(env,agent,poolBrief(doubtful.row,doubtful.body))}catch{ai={status:"unavailable",attempts:[],authorizedAction:false}}
-  if(ai.status==="advice"&&ai.requirement==="none"&&doubtful.verdict==="unverified"){doubtful.verdict="needs_human";doubtful.reasons=["engine_opinion"]}
-  else if(ai.status==="advice"&&ai.requirement!=="none"){
-   const reason=requirement[ai.requirement];
-   doubtful.verdict=["human_check","social_task"].includes(reason)?"needs_human":"rejected";doubtful.reasons=[reason];
+ const pages=[...done.filter(x=>x.verdict==="candidate"&&unread(x)),...done.filter(x=>x.reasons[0]==="address_not_mentioned"&&unread(x))].slice(0,readings);
+ const failed={status:"unavailable",attempts:[],authorizedAction:false};
+ const opinions=await Promise.all([...pages.map(async(x,turn)=>{
+  try{x.ai=await review(env,agent,poolBrief(x.row,x.body),{remember:false,...(x.verdict==="candidate"?{}:{steady:true,turn})})}catch{x.ai=failed}
+  if(x.ai.status!=="advice")return x.ai;
+  if(x.ai.requirement==="none"){if(x.verdict==="unverified"){x.verdict="needs_human";x.reasons=["engine_opinion"]}}
+  else{
+   const reason=requirement[x.ai.requirement];
+   x.verdict=["human_check","social_task"].includes(reason)?"needs_human":"rejected";x.reasons=[reason];
   }
- }
+  return x.ai;
+ }),...(pages.length<readings?[propose(env,agent,now).catch(()=>failed)]:[])]);
+ const best=opinions.find(o=>o.status==="advice")??opinions.find(o=>o.attempts?.length)??{status:"no_candidates",authorizedAction:false};
+ const ai={...best,attempts:opinions.flatMap(o=>o.attempts??[])};
  if(done.length)await db.prepare(`UPDATE pool_candidates SET verdict=json_extract(j.value,'$.verdict'),reasons=json_extract(j.value,'$.reasons'),amount=json_extract(j.value,'$.amount'),
   checked_by=?,checked_at=?,rules_version=?,next_check_at=json_extract(j.value,'$.next'),attempts=json_extract(j.value,'$.attempts'),
   ai_provider=COALESCE(json_extract(j.value,'$.provider'),ai_provider),ai_note=COALESCE(json_extract(j.value,'$.note'),ai_note),page_mark=COALESCE(json_extract(j.value,'$.mark'),page_mark),network=COALESCE(json_extract(j.value,'$.network'),network)
   FROM json_each(?) j WHERE pool_candidates.url=json_extract(j.value,'$.url')`)
   .bind(agent,now,POOL_RULES,JSON.stringify(done.map(x=>{
-   const attempts=x.verdict==="unverified"?x.row.attempts:1,advised=x===doubtful&&ai.status==="advice";
-   return {url:x.row.url,verdict:x.verdict,reasons:x.reasons,amount:x.amount,attempts,next:x.retryAt??nextPoolCheck(x.verdict,attempts,now),provider:advised?ai.provider:null,note:advised?ai.advice:null,mark:advised?x.mark:null,network:x.network};
+   const attempts=x.verdict==="unverified"?x.row.attempts:1,advised=x.ai?.status==="advice";
+   return {url:x.row.url,verdict:x.verdict,reasons:x.reasons,amount:x.amount,attempts,next:x.retryAt??nextPoolCheck(x.verdict,attempts,now),provider:advised?x.ai.provider:null,note:advised?x.ai.advice:null,mark:advised?x.mark:null,network:x.network};
   }))).run();
  const count=v=>done.filter(x=>x.verdict===v).length;
  return {ok:!seen.length&&!done.length||seen.some(x=>x.ok)||done.some(x=>x.body!=null),sources:seen.map(({rows,...x})=>x),
@@ -278,8 +288,9 @@ export async function poolSnapshot(db,now=Date.now()){
    db.prepare(`SELECT url,title,source,found_by,verdict,reasons,amount,checked_by,checked_at,ai_provider,ai_note,network FROM pool_candidates WHERE verdict IN ('candidate','needs_human') AND (source<>'arena42' OR checked_at>?) ORDER BY ${NETWORK_ORDER},verdict,checked_at DESC LIMIT 40`).bind(now-day).all(),
    db.prepare("SELECT COUNT(*) searches FROM pool_sources WHERE read_at BETWEEN ? AND ?").bind(now-hour,now).first()
   ]);
+  let ideas=0;try{ideas=(await db.prepare("SELECT COUNT(*) n FROM pool_ideas WHERE read_at BETWEEN ? AND ?").bind(now-hour,now).first()).n}catch{} // Created by the first cycle.
   const parse=r=>({...r,reasons:JSON.parse(r.reasons)});
-  return {available:true,pace:{searches:pace?.searches??0,checks:counts.results.reduce((n,r)=>n+r.recent,0)},counts:counts.results.map(parse),rows:rows.results.map(r=>{
+  return {available:true,pace:{searches:(pace?.searches??0)+ideas,checks:counts.results.reduce((n,r)=>n+r.recent,0)},counts:counts.results.map(parse),rows:rows.results.map(r=>{
    const network=r.network??networkOf(r.url+" "+r.title);
    return {...parse(r),network,metamask:network?METAMASK.includes(network):null};
   }).sort((a,b)=>rank(a)-rank(b))};
