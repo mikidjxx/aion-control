@@ -796,6 +796,11 @@ function teamScores(){
  return '<p>Prove con risposta nota · '+E(c.tasks)+'. Insieme '+pc(c.together)+(c.best?'. Miglior motore da solo, '+E(c.best.engine)+' '+pc(c.best.alone)+' contro '+pc(c.best.together)+' insieme sulle stesse '+E(c.best.tasks)+' prove':'')+(c.tasks<20?'. Poche prove: il confronto è provvisorio':'')+'.</p>'+
   table('Motore|Risposta da solo|Controllo|Sintesi',Object.keys(w.scores).sort().map(n=>[E(n),cell(n,'solver'),cell(n,'critic'),cell(n,'combiner')]))
 }
+function memoryPanel(){
+ const m=d.infrastructure?.memory
+ if(!m)return ''
+ return panel('Memoria comune','<p>Ciò che un motore impara passa agli altri quando trovano un caso simile. Appunti '+E(m.memories)+' · scritti da '+E(m.engines)+' motori · riusati '+E(m.used)+' volte.</p>'+table('Appunto|Scritto da|Riusato',(m.latest||[]).map(x=>[E(x.text),E(x.engine),E(x.used)]),'Nessun appunto ancora: il primo arriva con la prossima pagina letta da un motore'))
+}
 function teamPanel(){
  const roles={planner:'Piano',solver:'Proposta',critic:'Controllo',combiner:'Sintesi',reviewer:'Critica',reviser:'Revisione'},states={reviewed_proposal:'Completato',unreviewed:'Senza critica',review_incomplete:'Revisione incompleta',incomplete:'Incompleto',unavailable:'Nessuna risposta',queued:'Motori insufficienti',running:'In corso',failed:'Fallito'}
  return panel('Lavoro di squadra dei motori','<p>Appena c’è un’opportunità idonea nuova, il motore più adatto prepara il piano e un altro lo controlla. Se il controllo lo respinge, altri motori lo riscrivono insieme. Ogni opportunità si pianifica una volta. Sono proposte, non lavori consegnati.</p>'+teamScores()+((d.infrastructure?.team||[]).map(t=>'<details data-key="team-'+E(t.slot)+'"><summary>'+E(t.title)+'<span class="state '+(t.status==='reviewed_proposal'?'ready':'')+'">'+E(states[t.status]||t.status)+'</span></summary><p>'+fmt(t.created_at,true)+'</p>'+
@@ -829,7 +834,7 @@ function infrastructurePanel(){
     '<p>'+E(p.adapter_path)+'<br>'+E(p.quota_path)+'<br>'+E(p.observer_path)+'</p></details>'
   }).join('')+'</div>')
  }
- return '<div class="split">'+engineComb()+'<div class="stack">'+gauges()+week+'</div></div>'+teamPanel()+usageSummary()+panel('Consumi per infrastruttura',controls+ '<p>Aggiornato alle '+fmt(inv.asOf,true)+' · '+inv.eligible+' idonee in D1. Un motore pronto ha un canale configurato e quota disponibile. Gli esiti di oggi indicano le chiamate effettive. Il trattino indica una misura assente.</p>'+
+ return '<div class="split">'+engineComb()+'<div class="stack">'+gauges()+week+'</div></div>'+memoryPanel()+teamPanel()+usageSummary()+panel('Consumi per infrastruttura',controls+ '<p>Aggiornato alle '+fmt(inv.asOf,true)+' · '+inv.eligible+' idonee in D1. Un motore pronto ha un canale configurato e quota disponibile. Gli esiti di oggi indicano le chiamate effettive. Il trattino indica una misura assente.</p>'+
  table('Fornitore|Prenotate|OK|KO|Token|Neuroni|Costo documentato|Residuo D1 / limite',rows.map(p=>[E(p.provider),p.used,p.ok,p.failed,E(p.tokens??'—'),E(p.neurons??'—'),p.amount_micros==null?'—':E((p.amount_micros/1e6).toLocaleString('it-IT',{maximumFractionDigits:6})+' '+p.currency),p.daily_unlimited?'Nessun tetto':E(p.remaining??'—')+' / '+E(p.reviewed?p.daily_limit:'—')])))+
  group('cloud','Cloud')+group('local','Motori locali')+group('distributed','Rete distribuita')
 }
