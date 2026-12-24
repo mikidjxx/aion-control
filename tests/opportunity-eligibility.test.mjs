@@ -4,7 +4,7 @@ import {DatabaseSync} from "node:sqlite";
 import {readFileSync} from "node:fs";
 import {assessContest,openContest} from "../src/contests.mjs";
 import {publicLeads} from "../src/agent-discovery.mjs";
-import {assessIssue,assessMarketJob,money,rejectByTitle,reviewOpportunities,reviewSnapshot,issueSearch,PLATFORMS} from "../src/opportunity-eligibility.mjs";
+import {assessIssue,assessMarketJob,chooseOpportunity,money,rejectByTitle,reviewOpportunities,reviewSnapshot,issueSearch,PLATFORMS} from "../src/opportunity-eligibility.mjs";
 const now=Date.parse("2026-12-23T23:00:00Z");
 function db(){
  const sql=new DatabaseSync(":memory:");
@@ -155,4 +155,25 @@ test("contests are listed hourly and stop while the agents are on pools",async()
  d.sql.exec("CREATE TABLE agent_focus(id INTEGER,focus TEXT,updated_at TEXT);INSERT INTO agent_focus VALUES(1,'pools','x')");
  await reviewOpportunities(env,{fetcher,now:now+3600000});
  assert.equal(pages,2);
+});
+test("Mirko's discards stay, teach the agents after two from one repository, and can be undone",async()=>{
+ const d=db(),env={DB:d,AION_ELIGIBILITY:"apply"},titles=["Translate docs one","Translate docs two","Translate docs three"];
+ let calls=0;
+ const fetcher=async url=>{calls++;const i=titles.findIndex(t=>decodeURIComponent(url).includes(t));return Response.json({items:i<0?[]:[issue({id:i+1,title:titles[i]+" - 50 USDC",body:"No word about who may apply."})]})};
+ const url=i=>"https://github.com/acme/app/issues/"+i;
+ add(d,"github-issue:1",titles[0],url(1));add(d,"github-issue:2",titles[1],url(2));
+ await reviewOpportunities(env,{fetcher,now});
+ assert.equal((await reviewSnapshot(d)).rows.length,2);
+ assert.equal(await chooseOpportunity(d,"github-issue:9","discarded",now),false);
+ for(const id of ["github-issue:1","github-issue:2"])assert.equal(await chooseOpportunity(d,id,"discarded",now),true);
+ assert.equal(status(d,"github-issue:1"),"rejected");
+ add(d,"github-issue:3",titles[2],url(3));calls=0;
+ await reviewOpportunities(env,{fetcher,now:now+48*3600000+600000});
+ assert.equal(calls,0);assert.equal(status(d,"github-issue:3"),"rejected");
+ const seen=await reviewSnapshot(d);
+ assert.equal(seen.discarded.length,2);assert.equal(seen.rows.length,0);
+ assert.equal(await chooseOpportunity(d,"github-issue:1",null,now),true);
+ assert.equal(status(d,"github-issue:1"),"discovered");assert.equal(status(d,"github-issue:3"),"discovered");assert.equal(status(d,"github-issue:2"),"rejected");
+ await reviewOpportunities(env,{fetcher,now:now+49*3600000+600000});
+ assert.equal((await reviewSnapshot(d)).rows.length,2);
 });
