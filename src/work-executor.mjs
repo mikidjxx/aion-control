@@ -42,6 +42,9 @@ export function buildItem(order,job){
 const includes=(v,id)=>Array.isArray(v)&&v.some(x=>x===id||x?.item_id===id||x?.id===id);
 const total=v=>Array.isArray(v)?v.length:Number(v)||0;
 export function verdictStatus(verdict,id,sent){
+ // The open list can lag behind: these reasons mean someone else answered first, not that the answer was wrong.
+ const own=Array.isArray(verdict?.items)?verdict.items.find(x=>x?.item_id===id):null;
+ if(["item_in_review","item_paid"].includes(own?.reason))return "lost";
  for(const [key,status] of [["accepted","accepted"],["pending_review","in_review"],["failed","failed"]])if(includes(verdict?.[key],id)||total(verdict?.[key])===sent)return status;
  return "submitted";
 }

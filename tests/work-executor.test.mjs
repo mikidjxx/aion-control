@@ -125,3 +125,8 @@ test("a busy register is asked once more after the wait it requests",async()=>{
  calls=0;await assert.rejects(solveCompany({name:"Alfa Beta",market:"IT"},async()=>{calls++;return new Response("",{status:429,headers:{"retry-after":"600"}})}));
  assert.equal(calls,1);
 });
+test("an item someone else already answered is not recorded as a wrong answer",()=>{
+ const v={accepted:0,pending_review:0,failed:2,items:[{item_id:"A",status:"failed",reason:"item_in_review"},{item_id:"B",status:"failed",reason:"no_match"}]};
+ assert.equal(verdictStatus(v,"A",2),"lost");assert.equal(verdictStatus(v,"B",2),"failed");
+ assert.equal(verdictStatus({failed:1,items:[{item_id:"A",status:"capped",reason:"item_paid"}]},"A",1),"lost");
+});
