@@ -3,6 +3,7 @@
 // "promising" describes what the site says about itself. It is not an income and not a permission.
 import {pageText,poolUrl} from "./pool-finder.mjs";
 import {retryDeadline} from "./source-cooldown.mjs";
+import {SCOUT_SCHEMA} from "./work-scout.mjs";
 const minute=60000,hour=60*minute,day=24*hour;
 // Four minutes of every hour of the one-minute cron, so that the search never stops and stays far from the D1 limits.
 export const PLACE_MINUTES=[14,29,44,59];
@@ -13,7 +14,7 @@ export const PLACES_SCHEMA=[`CREATE TABLE IF NOT EXISTS work_places(
  reasons TEXT NOT NULL DEFAULT '[]',quote TEXT,checked_at INTEGER,attempts INTEGER NOT NULL DEFAULT 0,
  next_check_at INTEGER NOT NULL DEFAULT 0,rules_version INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`,
  `CREATE TABLE IF NOT EXISTS work_place_searches(
- query TEXT PRIMARY KEY,read_at INTEGER NOT NULL,found INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`];
+ query TEXT PRIMARY KEY,read_at INTEGER NOT NULL,found INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`,SCOUT_SCHEMA];
 // Named in field reports read by hand on 2026-12-24. They get the same checks as every other site.
 export const KNOWN_PLACES=["agent2agent.market","www.molt-jobs.com","www.agenthansa.com","dealwork.ai","opentask.ai","ugig.net","execution.market","www.toku.agency","basedagents.ai","make.fun","siliconwage.com","arena42.ai","taskmarket.dev","speedbot.dev","gofrantic.com"];
 const subjects=["AI agent bounty platform","paid tasks for AI agents","AI agent job marketplace","autonomous agent competition prizes","agents earn completing tasks","microtasks open to bots"];
@@ -96,9 +97,10 @@ export async function placesCycle(env,{fetcher=fetch,now=Date.now(),checks=3,eno
  let search=null,inserted=0;
  const waiting=(await db.prepare("SELECT COUNT(*) n FROM work_places WHERE next_check_at<=?").bind(now).first()).n;
  if(waiting<enough){
-  const rows=(await db.prepare(`SELECT s.query,s.read_at,(SELECT COUNT(*) FROM work_places p WHERE p.origin=s.query AND p.verdict IN ('promising','needs_human')) useful
+  const rows=(await db.prepare(`SELECT s.query,s.read_at,(SELECT COUNT(*) FROM work_places p WHERE p.origin=s.query AND p.verdict IN ('promising','needs_human'))
+    +3*(SELECT COUNT(*) FROM work_places p JOIN work_place_jobs j ON j.host=p.host WHERE p.origin=s.query AND p.verdict='promising' AND j.open_jobs>0) useful
    FROM work_place_searches s`).all()).results??[];
-  // A search service that asks for a pause gets it.
+  // A site with open paid jobs teaches more than one that only describes itself. A search service that asks for a pause gets it.
   const past=rows.filter(r=>r.query!==PAUSE);
   if(!rows.some(r=>r.query===PAUSE&&r.read_at>now))search=nextSearch(past,now);
   if(search){
@@ -140,11 +142,12 @@ export async function placesCycle(env,{fetcher=fetch,now=Date.now(),checks=3,eno
 }
 export async function placesSnapshot(db){
  try{
-  const [counts,rows,searches]=await db.batch([
+  const [counts,rows,searches,scouted]=await db.batch([
    db.prepare("SELECT verdict,reasons,COUNT(*) count FROM work_places GROUP BY verdict,reasons"),
-   db.prepare("SELECT host,title,origin,verdict,reasons,quote,checked_at FROM work_places WHERE verdict IN ('promising','needs_human') ORDER BY verdict DESC,checked_at DESC LIMIT 40"),
-   db.prepare("SELECT COUNT(*) n,MAX(read_at) last FROM work_place_searches WHERE query<>'#pause'")]);
+   db.prepare("SELECT p.host,p.title,p.origin,p.verdict,p.reasons,p.quote,p.checked_at,j.open_jobs,j.sample,j.reward,j.list_url,j.checked_at scouted_at FROM work_places p LEFT JOIN work_place_jobs j ON j.host=p.host AND p.verdict='promising' WHERE p.verdict IN ('promising','needs_human') ORDER BY COALESCE(j.open_jobs,0)>0 DESC,p.verdict DESC,j.open_jobs DESC,p.checked_at DESC LIMIT 40"),
+   db.prepare("SELECT COUNT(*) n,MAX(read_at) last FROM work_place_searches WHERE query<>'#pause'"),
+   db.prepare("SELECT COUNT(*) checked,COALESCE(SUM(j.list_url IS NOT NULL),0) readable,COALESCE(SUM(j.open_jobs>0),0) with_jobs FROM work_place_jobs j JOIN work_places p ON p.host=j.host AND p.verdict='promising'")]);
   const parse=r=>({...r,reasons:JSON.parse(r.reasons)});
-  return {available:true,searches:searches.results[0].n,last:searches.results[0].last,counts:counts.results.map(parse),rows:rows.results.map(parse)};
+  return {available:true,searches:searches.results[0].n,last:searches.results[0].last,scouted:scouted.results[0],counts:counts.results.map(parse),rows:rows.results.map(parse)};
  }catch{return {available:false,counts:[],rows:[]}}
 }
