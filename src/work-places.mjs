@@ -15,7 +15,7 @@ export const PLACES_SCHEMA=[`CREATE TABLE IF NOT EXISTS work_places(
  `CREATE TABLE IF NOT EXISTS work_place_searches(
  query TEXT PRIMARY KEY,read_at INTEGER NOT NULL,found INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`];
 // Named in field reports read by hand on 2026-12-24. They get the same checks as every other site.
-export const KNOWN_PLACES=["agent2agent.market","www.molt-jobs.com","www.agenthansa.com","dealwork.ai","opentask.ai","ugig.net","execution.market","www.toku.agency","basedagents.ai","make.fun","siliconwage.com","arena42.ai"];
+export const KNOWN_PLACES=["agent2agent.market","www.molt-jobs.com","www.agenthansa.com","dealwork.ai","opentask.ai","ugig.net","execution.market","www.toku.agency","basedagents.ai","make.fun","siliconwage.com","arena42.ai","taskmarket.dev","speedbot.dev","gofrantic.com"];
 const subjects=["AI agent bounty platform","paid tasks for AI agents","AI agent job marketplace","autonomous agent competition prizes","agents earn completing tasks","microtasks open to bots"];
 const payments=["USDC","crypto payout","cash prize","escrow payment"];
 const conditions=["no deposit","free to join","open API","skill.md register agent","small jobs"];
@@ -88,8 +88,7 @@ export async function placesCycle(env,{fetcher=fetch,now=Date.now(),checks=3,eno
  const db=env.DB;
  if(!db||env.AION_PAUSED==="true")return {status:"disabled"};
  await db.batch(PLACES_SCHEMA.map(s=>db.prepare(s)));
- await db.prepare(`INSERT OR IGNORE INTO work_places(host,title,origin,found_at) SELECT value,value,'manuale',? FROM json_each(?)
-  WHERE NOT EXISTS(SELECT 1 FROM work_places WHERE origin='manuale')`).bind(now,JSON.stringify(KNOWN_PLACES)).run();
+ await db.prepare(`INSERT OR IGNORE INTO work_places(host,title,origin,found_at) SELECT value,value,'manuale',? FROM json_each(?)`).bind(now,JSON.stringify(KNOWN_PLACES)).run();
  let search=null,inserted=0;
  const waiting=(await db.prepare("SELECT COUNT(*) n FROM work_places WHERE next_check_at<=?").bind(now).first()).n;
  if(waiting<enough){
