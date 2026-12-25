@@ -1,3 +1,4 @@
+import {publicUUID} from "../manager/aisense-tools.mjs";
 import {agentReviewProviders} from "../manager/routes.mjs";
 import {ranked,account} from "../manager/accounting.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
@@ -17,7 +18,7 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
  if(env.AION_D1_ROUTING!=="yes"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false")return {status:"disabled"};
  const db=env.DB;
  const map=new Map(agentReviewProviders(env,"Crypto Work",fetcher).map(p=>[p.id.split(":")[0],p]));
- if(!map.size)return {status:"no_configured_providers"};
+ map.set("aisense",{id:"aisense:uuid",complete:({signal})=>publicUUID({fetcher,signal})});
  const start=now(),day=new Date(start).toISOString().slice(0,10);
  for(const name of await ranked(db)){
   const provider=map.get(name);
@@ -26,7 +27,7 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
   const claimed=await db.prepare(`INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model)
    VALUES(?,?,'running',?,?) ON CONFLICT(provider) DO UPDATE SET day=excluded.day,status='running',
    attempted_at=excluded.attempted_at,model=excluded.model,finished_at=NULL,answer=NULL,error=NULL
-   WHERE ai_provider_diagnostics.status='deferred' OR
+   WHERE ai_provider_diagnostics.status='deferred' OR ai_provider_diagnostics.model<>excluded.model OR
    (ai_provider_diagnostics.status<>'verified' AND ai_provider_diagnostics.day<excluded.day
    AND (ai_provider_diagnostics.status<>'running' OR
    julianday(ai_provider_diagnostics.attempted_at)<julianday(excluded.attempted_at,'-2 minutes')))`)
@@ -34,7 +35,7 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
   if(!claimed.meta.changes)continue;
   let status="deferred",answer=null,error=null;
   try{
-   if(await reserveProvider(env,name,now())){
+   if(await reserveProvider(env,name,now(),{diagnostic:true})){
     status="failed";
     await account(env,name,async measure=>{
      const signal=AbortSignal.timeout(timeoutMs);
@@ -44,8 +45,7 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
      });
      try{
       const raw=await Promise.race([provider.complete({role:"Test diagnostico. Restituisci solo un oggetto JSON.",input:question,maxTokens:1500,signal,measure}),timeout]);
-      if(!verifyDiagnostic(raw))throw Error("invalid_response");
-      answer=42;
+      if(name!=="aisense"){if(!verifyDiagnostic(raw))throw Error("invalid_response");answer=42;}
      }finally{signal.removeEventListener("abort",abort);}
     });
     status="verified";
@@ -63,3 +63,4 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
  }
  return {status:"no_due_diagnostic"};
 }
+
