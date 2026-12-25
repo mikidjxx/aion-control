@@ -65,7 +65,6 @@
     "AION_BLOCKRUN_MODEL": "nvidia/nemotron-3.5-lightning",
     "AION_GLOBAL_QUOTA_REVIEWED": "yes",
     "AION_SCHEDULER_ENABLED": "yes",
-    "AION_QUANTUM_ENABLED": "false",
     "AION_HORDE_ENABLED": "true",
     "AION_SILICON_SUBMIT": "follow",
     "AION_MOLTJOBS": "false",
