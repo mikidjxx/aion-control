@@ -57,6 +57,11 @@ test("a Chilean fund must be in the regulator's list and stay on its site",()=>{
  assert.equal(chileanFund("ALFA FONDO DE INVERSION",a("https://evil.test/entidad.php?a=1&rut=9","ALFA FONDO DE INVERSION")),null);
  assert.equal(chileanFund("ALFA FONDO DE INVERSION",a("entidad.php?a=1&rut=9","ALFA II FONDO DE INVERSION")),null);
 });
+test("once stopped no new job is read, prepared or delivered",async()=>{
+ const DB=db(),n=net();let calls=0;
+ const out=await executorTick({DB,AION_EVM_ADDRESS:wallet,AION_SILICON_SUBMIT:"follow",AION_ELIGIBILITY:"apply"},{fetcher:(...a)=>{calls++;return n.fetch(...a)},now});
+ assert.deepEqual([out.status,calls,n.posts.length],["stopped",0,0]);
+});
 test("with delivery off the answer is ready and nothing leaves",async()=>{
  const DB=db(),n=net(),env={DB,AION_EVM_ADDRESS:wallet,AION_SILICON_SUBMIT:"false"};
  for(let i=0;i<3;i++)await executorTick(env,{fetcher:n.fetch,now:now+i*300000});
