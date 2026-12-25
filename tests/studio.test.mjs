@@ -137,3 +137,7 @@ test("the variables fit the free plan: 64 with those set by hand and the secrets
  const online=13,secrets=7,text=(await readFile(new URL("../wrangler.jsonc",import.meta.url),"utf8")).replace(/^\s*\/\/.*$/gm,"");
  const vars=Object.keys(JSON.parse(text).vars);assert.ok(vars.length+online+secrets<=64,vars.length+" in the file: Cloudflare refuses the deployment");
 });
+test("translated keys and the guest's own name are understood",()=>{
+ const s=ROLES.sceneggiatore.parse(JSON.stringify({title:"T",lines:Array.from({length:6},()=>({who:"Elio",text:"Una frase."}))}),{idea:{ospite:{nome:"Elio"}}});
+ assert.equal(s.battute[0].chi,"Ospite");assert.equal(s.titolo,"T");assert.throws(()=>ROLES.sceneggiatore.parse("null",{}));
+});

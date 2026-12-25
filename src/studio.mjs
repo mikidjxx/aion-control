@@ -80,7 +80,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
  return {ask,room,elapsed,queries,clock,misses};
 }
 const verdict=raw=>{
- const x=parseObject(raw),v=typeof x?.voto==="number"&&x.voto>=0&&x.voto<=10&&Array.isArray(x.difetti)?x:null;
+ const y=parseObject(raw),x=y&&{voto:y.voto??y.vote??y.score,difetti:y.difetti??y.defects},v=typeof x?.voto==="number"&&x.voto>=0&&x.voto<=10&&Array.isArray(x.difetti)?x:null;
  if(!v)throw Error("invalid_response");
  return {mark:Math.round(v.voto*10)/10,defects:v.difetti.map(d=>word(typeof d==="string"?d:d?.motivo??d?.difetto,200)).filter(Boolean).slice(0,4)};
 };
@@ -92,7 +92,7 @@ export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0}=
  const r=ROLES[id],drafts=[],base=teach(r,knows(roles,id));
  while(drafts.length<rounds&&desk.room(9)){
   const best=pick(drafts),last=drafts.at(-1);
-  const w=await desk.ask(id,base+" "+r.ask,best?{...input,versione_precedente:best.value,difetti_da_correggere:last.value===best.value?best.defects:[...best.defects,...last.defects].slice(0,6)}:input,raw=>r.parse(raw,input),{turn});
+  const w=await desk.ask(id,base+" "+r.ask+" Usa esattamente queste chiavi: "+r.shape,best?{...input,versione_precedente:best.value,difetti_da_correggere:last.value===best.value?best.defects:[...best.defects,...last.defects].slice(0,6)}:input,raw=>r.parse(raw,input),{turn});
   if(!w)break;
   const hard=r.check(w.value,input);
   const c=await desk.ask("controllore","Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8. Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).",{richiesta:r.ask,materiale:input,lavoro:w.value},verdict,{avoid:[w.engine],maxTokens:1500});
@@ -116,7 +116,7 @@ export async function practise(env,roles,id,{desk,session}){
   const marks=[];let seed=session*20+Object.keys(ROLES).indexOf(id),wrong=null,seen=[];
   while(marks.length<6&&(desk.elapsed()<PRACTICE_MS||marks.length<3)&&desk.room(9)){
    const {input,answer}=r.exam(seed++);
-   const w=await desk.ask(id,teach(r,known)+" "+r.ask,{...input,...(wrong?{ultimo_errore:wrong}:{})},raw=>r.parse(raw,input),{turn:session+marks.length});
+   const w=await desk.ask(id,teach(r,known)+" "+r.ask+" Usa esattamente queste chiavi: "+r.shape,{...input,...(wrong?{ultimo_errore:wrong}:{})},raw=>r.parse(raw,input),{turn:session+marks.length});
    if(!w)break;
    const mark=r.mark(w.value,answer);marks.push({mark,engine:w.engine});
    if(mark<10){wrong={risposta:w.value,soluzione:answer};seen.push(wrong)}
@@ -138,7 +138,9 @@ export async function practise(env,roles,id,{desk,session}){
  result.detail={input,first:first.value,best:best.value,defects:first.defects,rounds:drafts.map(d=>({mark:d.mark,engine:d.engine,critic:d.critic,hard:d.hard.length}))};
  if(best!==first&&desk.room(6)){
   const swap=(session+drafts.length)%2===1,[a,b]=swap?[best,first]:[first,best];
-  const c=await desk.ask("controllore","Due versioni dello stesso lavoro, in ordine casuale. Valuta ciascuna da sola, da 0 a 10. Criteri: "+r.criteria+". Chiavi: A, B (numeri).",{richiesta:r.ask,materiale:input,A:a.value,B:b.value},raw=>{const x=parseObject(raw);if(![x?.A,x?.B].every(n=>typeof n==="number"&&n>=0&&n<=10))throw Error("invalid_response");return x},{avoid:[first.engine,best.engine],maxTokens:1200});
+  const compare=avoid=>desk.ask("controllore","Due versioni dello stesso lavoro, in ordine casuale. Valuta ciascuna da sola, da 0 a 10. Criteri: "+r.criteria+". Chiavi: A, B (numeri).",{richiesta:r.ask,materiale:input,A:a.value,B:b.value},raw=>{const x=parseObject(raw);if(![x?.A,x?.B].every(n=>typeof n==="number"&&n>=0&&n<=10))throw Error("invalid_response");return x},{avoid,maxTokens:1200});
+  // With no third engine free, the author of the first draft may judge: nobody tells it which is which, and it gains nothing from progress.
+  const c=await compare([first.engine,best.engine])??(first.engine!==best.engine&&desk.room(6)?await compare([best.engine]):null);
   if(c){result.first=swap?c.value.B:c.value.A;result.last=swap?c.value.A:c.value.B;result.detail.judge=c.engine}
   // With no third engine free, the marks count only if the same critic gave both.
   else if(first.critic&&first.critic===best.critic)Object.assign(result,{first:first.mark,last:best.mark});
