@@ -10,14 +10,41 @@ export const isScout=name=>Object.hasOwn(scoutProviders,name);
 export const MAX_INPUT_BYTES=12000, MAX_OUTPUT_TOKENS=1800;
 // A single optional secret saves Worker bindings. It is an explicit account-level attestation,
 // never a proof of live inference. Individual secrets require their own explicit attestation.
+const validKey=key=>typeof key==="string"&&key.trim()===key&&key.length>0&&key.length<=2048&&!/[\s\x00-\x1f\x7f]/.test(key);
+function packedItem(env,name){
+ if(typeof env.AION_SCOUT_KEYS==="string"&&env.AION_SCOUT_KEYS.length<=5120){
+  try{return JSON.parse(env.AION_SCOUT_KEYS)?.[name]}catch{}
+ }
+}
+function keyState(env,name){
+ const prefix="AION_"+name.toUpperCase(), canonical=env[prefix+"_KEY"],alias=env[name.toUpperCase()+"_API_KEY"],packed=packedItem(env,name);
+ // Never silently fall back to another individual account if an explicit canonical secret exists.
+ const individual=canonical??alias;
+ return {present:validKey(individual)||validKey(packed?.key),individual,packed,confirmed:env[prefix+"_ZERO_SPEND"]==="confirmed"};
+}
 export function scoutKey(env,name){
  if(!isScout(name)||env.AION_D1_ROUTING!=="yes"||env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return null;
- const prefix="AION_"+name.toUpperCase();
- let key=env[prefix+"_ZERO_SPEND"]==="confirmed"?env[prefix+"_KEY"]:null;
- if(!key&&typeof env.AION_SCOUT_KEYS==="string"&&env.AION_SCOUT_KEYS.length<=5120){
-  try{const item=JSON.parse(env.AION_SCOUT_KEYS)?.[name];if(item?.freeOnly===true)key=item.key}catch{}
- }
- return typeof key==="string"&&key.trim()===key&&key.length>0&&key.length<=2048&&!/[\s\x00-\x1f\x7f]/.test(key)?key:null;
+ const {individual,packed,confirmed}=keyState(env,name);
+ if(confirmed&&validKey(individual))return individual;
+ return packed?.freeOnly===true&&validKey(packed.key)?packed.key:null;
+}
+// Metadata only; does not read D1, call a provider or reveal credential values.
+export function scoutCatalog(env,rows=null){
+ const providers=scoutNames.map(name=>{
+  const spec=scoutProviders[name],state=keyState(env,name),row=rows?.find(p=>p.provider===name);
+  const approved=(state.confirmed&&validKey(state.individual))||(state.packed?.freeOnly===true&&validKey(state.packed.key));
+  return {provider:name,type:"model",model:spec.model,source:spec.source,day:spec.day,minute:spec.minute,
+   keyPresent:state.present,freeConfirmed:approved,configured:!!scoutKey(env,name),registered:rows?!!row:null,
+   enabled:row?!!row.enabled:null,ready:row?!!row.ready:null,diagnostic:row?.diagnostic?.status??null,
+   ok:row?.ok??null,failed:row?.failed??null,blocks:row?.blocks??[]};
+ });
+ const sense=rows?.find(p=>p.provider==="aisense");
+ providers.push({provider:"aisense",type:"service",model:"UUID pubblico",source:"https://aisense.no/free-public-apis",day:1,minute:1,
+  keyPresent:null,freeConfirmed:true,configured:true,registered:rows?!!sense:null,enabled:sense?!!sense.enabled:null,
+  ready:sense?!!sense.ready:null,diagnostic:sense?.diagnostic?.status??null,ok:sense?.ok??null,failed:sense?.failed??null,blocks:sense?.blocks??[]});
+ return {providers,candidates:[{provider:"nvidia",name:"NVIDIA",keyPresent:validKey(env.NVIDIA_API_KEY)||validKey(env.AION_NVIDIA_KEY)},
+  {provider:"aihubmix",name:"AIHubMix",keyPresent:validKey(env.AIHUBMIX_API_KEY)||validKey(env.AION_AIHUBMIX_KEY)}],
+  routingActive:env.AION_D1_ROUTING==="yes"&&env.AION_PAUSED!=="true",globalQuotaReviewed:env.AION_GLOBAL_QUOTA_REVIEWED==="yes"};
 }
 export function configuredScoutProviders(env,fetchImpl=fetch){
  if(env.AION_PAUSED==="true")return [];
