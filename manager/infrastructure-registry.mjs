@@ -2,15 +2,21 @@ import {scoutNames} from "./scout-providers.mjs";
 import {ensureAccounting} from "./accounting.mjs";
 const cloud=["cloudflare","openrouter","groq","gemini","cerebras","sambanova","huggingface","together","deepinfra","fireworks","mistral","zai","ovhcloud","requesty","sealion","kilo","inferaft","blockrun","ai_horde"];
 const local=["ollama","llamacpp","vllm","lmstudio","localai","sglang"];
+// Idempotent rollout for existing D1 databases, never changes operator decisions.
+export async function ensureScoutRegistry(db){
+ const rows=scoutNames.map(name=>[name,"cloud","verification_required",0,0]);
+ rows.push(["aisense","service","verification_required",1,1]);
+ await db.prepare("INSERT OR IGNORE INTO ai_infrastructure(provider,infrastructure_type,status,enabled,zero_cost_verified) VALUES "+rows.map(()=>"(?,?,?,?,?)").join(",")).bind(...rows.flat()).run();
+}
 export async function ensureInfrastructure(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS ai_infrastructure(provider TEXT PRIMARY KEY,infrastructure_type TEXT NOT NULL,enabled INTEGER DEFAULT 0,priority INTEGER DEFAULT 5,status TEXT DEFAULT 'pending',zero_cost_verified INTEGER DEFAULT 0,successful_calls INTEGER DEFAULT 0,failed_calls INTEGER DEFAULT 0,last_check_at TEXT,last_error TEXT)").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS ai_provider_limits(provider TEXT PRIMARY KEY REFERENCES ai_infrastructure(provider),daily_limit INTEGER NOT NULL CHECK(daily_limit>0),minute_limit INTEGER NOT NULL CHECK(minute_limit>0 AND minute_limit<=daily_limit),reviewed INTEGER NOT NULL DEFAULT 0 CHECK(reviewed IN (0,1)),evidence_ref TEXT NOT NULL,reviewed_at TEXT NOT NULL)").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS provider_quota(provider TEXT NOT NULL,day TEXT NOT NULL,used INTEGER NOT NULL,minute INTEGER NOT NULL,minute_used INTEGER NOT NULL,PRIMARY KEY(provider,day))").run();
  await ensureAccounting(db);
- const rows=[...cloud,...scoutNames,...local].map(name=>[name,local.includes(name)?"local":name==="ai_horde"?"distributed":"cloud",local.includes(name)?"host_required":"verification_required"]);
+ const rows=[...cloud,...local].map(name=>[name,local.includes(name)?"local":name==="ai_horde"?"distributed":"cloud",local.includes(name)?"host_required":"verification_required"]);
  for(let i=0;i<rows.length;i+=30){const part=rows.slice(i,i+30);await db.prepare("INSERT OR IGNORE INTO ai_infrastructure(provider,infrastructure_type,status) VALUES "+part.map(()=>"(?,?,?)").join(",")).bind(...part.flat()).run();}
  // Public, unauthenticated, no payment channel; never re-enable a manually disabled row.
- await db.prepare("INSERT OR IGNORE INTO ai_infrastructure(provider,infrastructure_type,status,enabled,zero_cost_verified) VALUES('aisense','service','verification_required',1,1)").run();
+ await ensureScoutRegistry(db);
 }
 export async function reviewedLimits(db,name){
  return db.prepare("SELECT l.daily_limit,l.minute_limit FROM ai_provider_limits l JOIN ai_infrastructure i ON i.provider=l.provider WHERE l.provider=? AND l.reviewed=1 AND i.enabled=1 AND i.zero_cost_verified=1").bind(name).first();
