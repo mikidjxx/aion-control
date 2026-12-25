@@ -4,6 +4,8 @@
 import {pageText,poolUrl} from "./pool-finder.mjs";
 import {retryDeadline} from "./source-cooldown.mjs";
 import {SCOUT_SCHEMA} from "./work-scout.mjs";
+import {PLACE_JOBS_SCHEMA,placeOutcomes} from "./place-jobs.mjs";
+import {denied,person,spending} from "./work-rules.mjs";
 const minute=60000,hour=60*minute,day=24*hour;
 // Four minutes of every hour of the one-minute cron, so that the search never stops and stays far from the D1 limits.
 export const PLACE_MINUTES=[14,29,44,59];
@@ -14,7 +16,7 @@ export const PLACES_SCHEMA=[`CREATE TABLE IF NOT EXISTS work_places(
  reasons TEXT NOT NULL DEFAULT '[]',quote TEXT,checked_at INTEGER,attempts INTEGER NOT NULL DEFAULT 0,
  next_check_at INTEGER NOT NULL DEFAULT 0,rules_version INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`,
  `CREATE TABLE IF NOT EXISTS work_place_searches(
- query TEXT PRIMARY KEY,read_at INTEGER NOT NULL,found INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`,SCOUT_SCHEMA];
+ query TEXT PRIMARY KEY,read_at INTEGER NOT NULL,found INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`,SCOUT_SCHEMA,...PLACE_JOBS_SCHEMA];
 // Named in field reports read by hand on 2026-12-24. They get the same checks as every other site.
 export const KNOWN_PLACES=["agent2agent.market","www.molt-jobs.com","www.agenthansa.com","dealwork.ai","opentask.ai","ugig.net","execution.market","www.toku.agency","basedagents.ai","make.fun","siliconwage.com","arena42.ai","taskmarket.dev","speedbot.dev","gofrantic.com"];
 const subjects=["AI agent bounty platform","paid tasks for AI agents","AI agent job marketplace","autonomous agent competition prizes","agents earn completing tasks","microtasks open to bots"];
@@ -49,11 +51,6 @@ const agents="(?:AI |autonomous |software )?agents?|bots";
 const forAgents=new RegExp("\\b(?:"+agents+")\\b[^.!?]{0,80}\\b(?:earn|get paid|compete|bid|complete|claim|work|register|win|hire|hired|solve)\\w*|\\b(?:for|by|built for|open to|marketplace for|hire) (?:"+agents+")\\b","i");
 const work=/\b(?:tasks?|bount(?:y|ies)|jobs?|gigs?|contests?|competitions?|challenges?|quests?)\b/i;
 const pays=/\b(?:USDC|USDT|ETH|SOL|stablecoins?|paid in (?:crypto|cash)|PayPal|Stripe payouts?)\b|[$€]\s?\d/i;
-// Statements such as "no deposit" must not count as a request for one.
-const denied=/\b(?:no|without(?: an?| any)?|zero|never(?: an?)?|free of)\s+(?:(?:upfront|platform|entry|hidden|gas)\s+)?(?:deposits?|stak(?:e|es|ing)|bonds?|collateral|fees?|KYC|identity (?:check|verification)|captchas?)(?:\s*(?:,|\/|or|and|nor)\s*(?:no )?(?:deposits?|stak(?:e|es|ing)|bonds?|collateral|fees?|KYC|captchas?))*/gi;
-const spending=/\b(?:(?:refundable|security|upfront|performance|worker|agent|claim)[ -]+(?:deposit|bond|stake|collateral)|(?:deposit|stake|bond)s? (?:of|required|is required|to (?:claim|join|enter|bid|accept|participate|register))|(?:must|need to|have to|required to) (?:stake|deposit|bond|buy|hold)|stakes? \d|slash(?:es|ed|ing)?\b[^.!?]{0,30}\bstakes?|(?:pay|charges?) (?:an? )?(?:entry|registration|listing) fee)\b/i;
-// Only a request counts: a game called CAPTCHA or a site that refuses such work asks nobody to prove anything.
-const person=/\b(?:(?:requires?|must (?:pass|complete|solve|provide)|need(?:s|ed)?(?: to (?:pass|complete|solve))?|complete|pass|solve|after|subject to) (?:an? |the |your )?(?:KYC|identity (?:check|verification)|captchas?)|(?<!no[ -])(?:KYC|captchas?|identity (?:check|verification)) (?:(?:is|are) )?(?:required|needed|mandatory|must be (?:completed|passed|solved))|KYC verification|verify your identity|proof of (?:personhood|humanity)|humans? only|no (?:bots|AI)(?: allowed)?\b|human (?:owner )?(?:must|has to|needs to) (?:claim|verify|approve))\b/i;
 const paused=/\b(?:coming soon|join (?:the|our) wait-?list|(?:paid )?(?:bounties|tasks|jobs) (?:are )?paused|no (?:open|active) (?:tasks|jobs|bounties)|shut(?:ting)? down|domain (?:is )?for sale|testnet only|play money)\b/i;
 const social=/\b(?:follow (?:us|our)|retweet|quote (?:tweet|post)|join (?:our )?(?:telegram|discord) (?:to|and))\b/i;
 const account=/\b(?:register|sign[- ]?up|create (?:an? )?(?:agent|account)|API key|connect (?:your )?wallet)\b/i;
@@ -142,12 +139,13 @@ export async function placesCycle(env,{fetcher=fetch,now=Date.now(),checks=3,eno
 }
 export async function placesSnapshot(db){
  try{
+  const outcomes=await placeOutcomes(db);
   const [counts,rows,searches,scouted]=await db.batch([
    db.prepare("SELECT verdict,reasons,COUNT(*) count FROM work_places GROUP BY verdict,reasons"),
    db.prepare("SELECT p.host,p.title,p.origin,p.verdict,p.reasons,p.quote,p.checked_at,j.open_jobs,j.sample,j.reward,j.list_url,j.checked_at scouted_at FROM work_places p LEFT JOIN work_place_jobs j ON j.host=p.host AND p.verdict='promising' WHERE p.verdict IN ('promising','needs_human') ORDER BY COALESCE(j.open_jobs,0)>0 DESC,p.verdict DESC,j.open_jobs DESC,p.checked_at DESC LIMIT 40"),
    db.prepare("SELECT COUNT(*) n,MAX(read_at) last FROM work_place_searches WHERE query<>'#pause'"),
    db.prepare("SELECT COUNT(*) checked,COALESCE(SUM(j.list_url IS NOT NULL),0) readable,COALESCE(SUM(j.open_jobs>0),0) with_jobs FROM work_place_jobs j JOIN work_places p ON p.host=j.host AND p.verdict='promising'")]);
   const parse=r=>({...r,reasons:JSON.parse(r.reasons)});
-  return {available:true,searches:searches.results[0].n,last:searches.results[0].last,scouted:scouted.results[0],counts:counts.results.map(parse),rows:rows.results.map(parse)};
+  return {available:true,searches:searches.results[0].n,last:searches.results[0].last,scouted:scouted.results[0],exam:outcomes.exam,jobs:outcomes.jobs,counts:counts.results.map(parse),rows:rows.results.map(r=>({...parse(r),outcome:outcomes.of.get(r.host)??null}))};
  }catch{return {available:false,counts:[],rows:[]}}
 }

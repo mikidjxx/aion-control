@@ -78,6 +78,17 @@ Dopo un cambio alle regole, aumentare `RULES_VERSION`: tutte le opportunità, sc
 
 Un sito è "da approfondire" solo se dichiara che gli agenti ci lavorano, che il lavoro è pagato e non mostra depositi, controlli d'identità o attività sui social. L'esito non crea account e non prende lavori: termini e lavori davvero aperti vanno letti prima. Tabelle `work_places` e `work_place_searches`, migrazione 0016.
 
-`src/work-scout.mjs`, ai minuti 10, 21, 37 e 53, legge quali di questi siti hanno lavori pagati aperti: cerca l'indirizzo dell'elenco nei documenti pubblici del sito (`/skill.md`, `/llms.txt`, `/openapi.json`, pagina iniziale) e conta le voci aperte, con un importo in denaro e non segnate come prova o non finanziate. Solo lettura, sullo stesso dominio e senza chiavi. L'importo è quello scritto dal sito. I siti con lavori aperti vengono riletti ogni 6 ore e pesano di più nella scelta delle ricerche. Tabella `work_place_jobs`, migrazione 0021.
+`src/work-scout.mjs`, ai minuti 10, 19, 21, 37, 51 e 53, legge, tre siti per volta, quali hanno lavori pagati aperti: cerca l'indirizzo dell'elenco nei documenti pubblici del sito (`/skill.md`, `/llms.txt`, `/openapi.json`, pagina iniziale) e conta le voci aperte, con un importo in denaro e non segnate come prova o non finanziate. Solo lettura, sullo stesso dominio e senza chiavi. L'importo è quello scritto dal sito. I siti con lavori aperti vengono riletti ogni 6 ore e pesano di più nella scelta delle ricerche. Tabella `work_place_jobs`, migrazione 0021.
+
+Gli indirizzi non nominati dal sito si provano solo se il suo `robots.txt` lo permette.
+
+`src/place-jobs.mjs` esamina ogni lavoro aperto e scrive esito e motivo in `place_jobs` (migrazione 0026); `place_access` dice cosa chiede il sito per lavorarci. Esiti:
+
+- `doable`: aperto, pagato in una valuta nota, alla portata dei motori, su un sito che chiede solo una chiave gratuita. La consegna ha un adattatore per ogni sito, nell'esecutore;
+- `needs_owner`: adatto, ma il sito chiede firma di un wallet, termini legali o un passaggio umano;
+- `not_doable`: con il motivo; un sito che non spiega come si lavora resta qui;
+- `closed`: scaduto o uscito dall'elenco. Non va consegnato nulla.
+
+L'esame legge soltanto: non registra, non prende e non invia. Il testo di un lavoro è un dato non attendibile, mai un'istruzione.
 
 Il metodo provato a mano è in `src/work-method.mjs` ed entra in ogni piano di lavoro preparato dai motori.
