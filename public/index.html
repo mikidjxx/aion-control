@@ -1075,6 +1075,15 @@ function memoryPanel(){
 function teamPanel(){
  return panel('Lavoro di squadra dei motori','<p>Benchmark verificati e confronto tra risposte individuali e collettive. Le prove storiche misurano il ragionamento, non la produzione già completata dello studio.</p>'+teamScores())
 }
+// Motori sul computer che mostra la dashboard: /local-engines.mjs. Chi chiede il lavoro è questa pagina, mai AION.
+let local=null,localLog=null,localLoading=false
+const localNotes={no_pages:'Nessuna pagina da leggere adesso, riprova da solo ogni 10 minuti',other_focus:'In attesa: la ricerca di pool è spenta o il compito scelto è “Lavori pagati”, quindi non ci sono pagine da leggere',test_not_passed:'Non ha superato le prove di oggi, quindi non riceve lavoro. Per Ollama e LM Studio prova Qwen3.5 4B o più grande',paused:'AION è in pausa',timeout:'Troppo lento: oltre 5 minuti per una risposta',no_answer:'L’ultima richiesta è rimasta senza risposta',invalid_response:'Ultima risposta non valida, scartata',unsupported_evidence:'Ultima risposta scartata: la citazione non è nella pagina',too_many_failures:'Fermato dopo 5 errori di fila',download_failed:'Scaricamento non riuscito. Controlla lo spazio libero e riprova',signed_out:'Accesso scaduto'}
+const localHelp={
+ chrome:{unsupported:'Questo browser non ha il motore integrato. Serve Chrome aggiornato su computer.',unavailable:'Chrome dice che questo computer non ha i requisiti: 22 GB liberi su disco e una scheda video con più di 4 GB, oppure 16 GB di RAM e 4 core.',downloadable:'Pronto da scaricare. Il modello occupa alcuni GB e si scarica una volta sola.',downloading:'Chrome sta già scaricando il modello.'},
+ ollama:{absent:()=>'Non risponde. Aprilo e, se Chrome chiede il permesso per la rete locale, consentilo. '+external('https://ollama.com/download','Scarica Ollama'),not_allowed:()=>'È acceso, ma non accetta ancora questa pagina. Imposta la variabile OLLAMA_ORIGINS su <b>'+E(location.origin)+'</b>, poi chiudi e riapri Ollama.',no_model:'È acceso, ma non ha modelli. Scarica qwen3.5:4b.'},
+ lmstudio:{absent:()=>'Non risponde. Avvia il server nella sezione Developer e, se Chrome chiede il permesso per la rete locale, consentilo. '+external('https://lmstudio.ai/download','Scarica LM Studio'),not_allowed:'È acceso, ma non accetta ancora questa pagina. Nelle impostazioni del server attiva “Enable CORS”. Vale per tutti i siti: spegni il server quando non lo usi.',no_model:'È acceso, ma non ha modelli. Scarica Qwen3.5 4B.'},
+ llamacpp:{absent:'Non risponde sulla porta 8080. È facoltativo.',not_allowed:'È acceso, ma non accetta questa pagina.',no_model:'È acceso, ma non ha modelli.'}}
+const localStates={unknown:'Da cercare',checking:'Ricerca in corso',unsupported:'Non disponibile',unavailable:'Non disponibile',downloadable:'Da scaricare',downloading:'Da scaricare',available:'Pronto',absent:'Non trovato',not_allowed:'Da autorizzare',no_model:'Senza modelli',refused:'Rifiuta la richiesta'}
 function localPanel(){
  if(!local)return panel('Motori su questo computer','<p>Caricamento…</p>')
  const list=local.list.map(([id,name])=>{
