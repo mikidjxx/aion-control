@@ -32,7 +32,8 @@ export function meter(db){
   async batch(list){used.queries++;const results=await db.batch(list.map(s=>s[native]??s));results.forEach(count);return results}};
 }
 export async function saveUsage(db,job,used,now=Date.now()){
- if(!used.queries)return;
+ // Count invocations even when no application query was issued.
+ if(!used.queries)used={...used,queries:0};
  const save=()=>db.prepare(`INSERT INTO usage_daily VALUES(?,?,1,?,?,?,?) ON CONFLICT(day,job) DO UPDATE SET runs=runs+1,queries=queries+excluded.queries,
   max_queries=MAX(max_queries,excluded.max_queries),rows_read=rows_read+excluded.rows_read,rows_written=rows_written+excluded.rows_written`)
   .bind(today(now),job,used.queries+1,used.queries+1,used.rows_read,used.rows_written+1).run();
@@ -62,8 +63,9 @@ export async function nearLimit(db,now=Date.now(),share=.8,plan="free"){
  const {today:t}=await usageSnapshot(db,now,1);
  if(plan==="paid"){
   try{
-   const m=await db.prepare("SELECT COALESCE(SUM(rows_read),0) AS r, COALESCE(SUM(rows_written),0) AS w FROM usage_daily WHERE day>=? AND day<=?").bind(today(now).slice(0,7)+"-01",today(now)).first();
-   if(!m||m.r>=share*25000000000||m.w>=share*50000000)return true;
+   const m=await db.prepare("SELECT COALESCE(SUM(rows_read),0) AS r, COALESCE(SUM(rows_written),0) AS w, COALESCE(SUM(runs),0) AS runs FROM usage_daily WHERE day>=? AND day<=?").bind(today(now).slice(0,7)+"-01",today(now)).first();
+   // 100 ms configured CPU ceiling per counted invocation: conservative estimate, not billed CPU telemetry.
+   if(!m||m.r>=share*25000000000||m.w>=share*50000000||m.runs>=Math.floor(share*30000000/100))return true;
   }catch{return true}
  }
  return !!t&&(t.rows_read>=share*limits.rows_read||t.rows_written>=share*limits.rows_written);
