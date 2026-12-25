@@ -65,6 +65,7 @@
     "AION_BLOCKRUN_MODEL": "nvidia/nemotron-3.5-lightning",
     "AION_GLOBAL_QUOTA_REVIEWED": "yes",
     "AION_SCHEDULER_ENABLED": "yes",
+    "AION_QUANTUM_ENABLED": "false",
     "AION_HORDE_ENABLED": "true",
     "AION_SILICON_SUBMIT": "follow",
     "AION_MOLTJOBS": "false",
@@ -73,8 +74,7 @@
     "AION_POOL_SEARCH": "false",
     "AION_WORK_SEARCH": "false",
     "AION_AIONC": "false",
-    "AION_PAID_API": "false",
-    "AION_STUDIO": "true"
+    "AION_PAID_API": "false"
   },
   "compatibility_flags": [
     "fetch_redirect_error"

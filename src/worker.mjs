@@ -88,7 +88,7 @@ const worker={async scheduled(controller,env){
   // Four other times it reads which of those places have paid jobs open now.
   if(workOn(env)&&SCOUT_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await scoutJobs(env.DB,{now:controller.scheduledTime})}catch{console.warn("work_scout_failed")}return}
   // The anime line goes before the pools. Without an episode to make it trains, unless the pools need the round.
-  if(minuteOf(controller)%5===STUDIO_MINUTE&&env.AION_STUDIO==="true")try{
+  if(minuteOf(controller)%5===STUDIO_MINUTE&&env.AION_STUDIO!=="false")try{
    if((await studioTick(env,{idle:!poolsOn(env)||Math.floor(minuteOf(controller)/5)%3===0})).did!=="nothing")return;
   }catch(e){console.warn("studio_failed",String(e?.message).slice(0,120));return}
   if(!poolsOn(env)||chosen==="paid_work"||!POOL_MINUTES.includes(minuteOf(controller)%5))return;
