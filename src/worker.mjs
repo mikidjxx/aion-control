@@ -13,7 +13,7 @@ import {aioncOn,mintVerifiedPayments,currencySnapshot} from "./aionc-mint.mjs";
 import {walletSnapshot} from "./wallet-monitor.mjs";
 import {radarTick,RADAR_CRON} from "./rewards-radar.mjs";
 import {reviewOpportunities} from "./opportunity-eligibility.mjs";
-import {activeFocus,poolsOn,readFocus} from "./focus.mjs";
+import {plannedFocus,poolsOn,readFocus,workOn} from "./focus.mjs";
 import {POOL_CRON} from "./pool-finder.mjs";
 import {placesCycle,PLACE_MINUTES} from "./work-places.mjs";
 import {scoutJobs,SCOUT_MINUTES} from "./work-scout.mjs";
@@ -61,7 +61,7 @@ export async function learningHour(env,now){
  // Once a day the database counts its rows again: with old figures it reads whole tables of the engines.
  if(new Date(now).getUTCHours()===3)try{await env.DB.batch(COUNTED.map(t=>env.DB.prepare("ANALYZE "+t)))}catch{console.warn("statistics_failed")}
  try{await learnSkills(env.DB,now)}catch{console.warn("skills_failed")}
- try{await updatePlan(env.DB,activeFocus(await readFocus(env.DB),env),now)}catch{console.warn("day_plan_failed")}
+ try{await updatePlan(env.DB,plannedFocus(await readFocus(env.DB),env),now)}catch{console.warn("day_plan_failed")}
 }
 const JOBS={[POOL_CRON]:"pools",[EXECUTOR_CRON]:"executor",[RADAR_CRON]:"radar",[MANAGER_CRON]:"manager"};
 const worker={async scheduled(controller,env){
@@ -81,9 +81,9 @@ const worker={async scheduled(controller,env){
   const tech={[MODEL_MINUTE]:"models",[SERVICE_MINUTE]:"services"}[minuteOf(controller)];
   if(tech){try{await techRound(env,tech,controller.scheduledTime)}catch{console.warn("tech_scout_failed")}return}
   // Four times an hour the run looks for places that pay agents for work, unless only pools were asked for.
-  if(PLACE_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await placesCycle(env,{now:controller.scheduledTime})}catch{console.warn("work_places_failed")}return}
+  if(workOn(env)&&PLACE_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await placesCycle(env,{now:controller.scheduledTime})}catch{console.warn("work_places_failed")}return}
   // Four other times it reads which of those places have paid jobs open now.
-  if(SCOUT_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await scoutJobs(env.DB,{now:controller.scheduledTime})}catch{console.warn("work_scout_failed")}return}
+  if(workOn(env)&&SCOUT_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await scoutJobs(env.DB,{now:controller.scheduledTime})}catch{console.warn("work_scout_failed")}return}
   if(!poolsOn(env)||chosen==="paid_work"||!POOL_MINUTES.includes(minuteOf(controller)%5))return;
   const k=(Math.floor(controller.scheduledTime/300000)*2+POOL_MINUTES.indexOf(minuteOf(controller)%5))%5;
   try{await tick(env,controller.scheduledTime,{agentIndex:k,runKey:"pools-"+k,focus:"pools",...(minuteOf(controller)%5===4?{latest:70000}:{})})}catch{console.warn("pool_round_failed")}
@@ -99,7 +99,7 @@ const worker={async scheduled(controller,env){
  // A run that asked the engines to solve a job has used its queries: the other platform waits for the next one.
  if(heavy)return;
  try{await executorTick(env,{now:controller.scheduledTime})}catch{console.warn("work_executor_failed")}try{await confirmSales(env,{now:controller.scheduledTime})}catch{console.warn("sales_check_failed")}return}
- if(controller.cron===RADAR_CRON){try{await radarTick(env,controller.scheduledTime)}finally{
+ if(controller.cron===RADAR_CRON){try{if(workOn(env)||poolsOn(env))await radarTick(env,controller.scheduledTime)}finally{
  // Runs with the lighter cron: the main one already uses most of its D1 queries.
  try{await reviewOpportunities(env,{now:controller.scheduledTime})}catch{console.warn("eligibility_review_failed")}
  // The checks of the engines run here too: with many engines on, they took the search over the limit.

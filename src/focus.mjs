@@ -16,6 +16,10 @@ export const FOCUSES=Object.freeze({
 export const poolsOn=env=>env?.AION_POOL_SEARCH!=="false";
 // What the chosen task really covers: without the pool search only the other work is left.
 export const activeFocus=(focus,env)=>poolsOn(env)||!["pools","all"].includes(focus)?focus:"paid_work";
+// The search for paid jobs is off too, since nobody completes them any more. Code and register stay: "true" starts it again.
+export const workOn=env=>env?.AION_WORK_SEARCH!=="false";
+// The work the day plan may set goals for. With both searches off there is none, and only past days are closed.
+export const plannedFocus=(focus,env)=>{const f=activeFocus(focus,env);return workOn(env)?f:f==="all"?"pools":f==="paid_work"?"none":f};
 // Until somebody chooses, the agents keep working as before.
 export const DEFAULT_FOCUS="all";
 export const FOCUS_SCHEMA=`CREATE TABLE IF NOT EXISTS agent_focus(
