@@ -132,7 +132,8 @@ test("the workshop gets its job, sends the preview and the finished video is che
  assert.equal((await get("","no")).status,401);assert.equal(await (await get("?episode=1&name=preview")).text(),"QUJD");assert.equal((await get("?episode=1&name=../x")).status,400);
  const snap=await studioSnapshot(s.db,t0);assert.equal(snap.episodes[0].preview,true);assert.equal(snap.roles.length,8);
 });
-test("the variables fit the free plan: 64 with the seven secrets",async()=>{
- const text=(await readFile(new URL("../wrangler.jsonc",import.meta.url),"utf8")).replace(/^\s*\/\/.*$/gm,"");
- const vars=Object.keys(JSON.parse(text).vars);assert.ok(vars.length+7<=64,vars.length+" variables and 7 secrets: Cloudflare refuses the deployment");
+test("the variables fit the free plan: 64 with those set by hand and the secrets",async()=>{
+ // keep_vars keeps every variable already online, so one taken out of the file still counts.
+ const online=13,secrets=7,text=(await readFile(new URL("../wrangler.jsonc",import.meta.url),"utf8")).replace(/^\s*\/\/.*$/gm,"");
+ const vars=Object.keys(JSON.parse(text).vars);assert.ok(vars.length+online+secrets<=64,vars.length+" in the file: Cloudflare refuses the deployment");
 });

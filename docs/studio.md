@@ -33,4 +33,4 @@ Controllore e Analista fanno esercizi con risposta nota, corretti dal codice. I 
 - Il laboratorio non gira su GitHub Actions: le sue condizioni ammettono solo lavori legati al software del repository. Lo avvia Claude nel proprio ambiente, a orari fissi.
 - Non ci sono chiavi salvate: per ogni lavoro si crea un lasciapassare casuale, nel database resta solo la sua impronta e scade entro sei ore.
 - I video finiti stanno nei file del progetto; il cruscotto tiene un'anteprima dei dieci più recenti.
-- `AION_STUDIO=false` spegne tutto. La pausa del cruscotto ferma anche lo studio.
+- La pausa del cruscotto ferma anche lo studio. Lo spegne anche `AION_STUDIO=false`, ma il piano gratuito ammette 64 variabili e sono tutte usate: prima va tolta una vecchia variabile dal pannello di Cloudflare.

@@ -33,7 +33,7 @@ export async function runnerRequest({env,request},options={}){
  await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
  if(x.action==="job"){
   const e=await db.prepare("SELECT id,title,body FROM studio_episodes WHERE stage='render' AND next_at<=? ORDER BY id LIMIT 1").bind(now).first();
-  if(!e||env.AION_PAUSED==="true"||env.AION_STUDIO!=="true")return reply({job:null});
+  if(!e||env.AION_PAUSED==="true"||env.AION_STUDIO==="false")return reply({job:null});
   const b=JSON.parse(e.body);
   return reply({job:{episode:e.id,title:e.title,idea:b.idea,lines:b.copione.battute,scenes:b.tavole.scene,sound:b.suono,edit:b.montaggio,release:b.uscita}});
  }

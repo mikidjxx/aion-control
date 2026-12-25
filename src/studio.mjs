@@ -276,7 +276,7 @@ const roleRows=rows=>Object.fromEntries(rows.map(r=>[r.role,{...r,lessons:json(r
 // One turn of the studio. idle: whether it may train again when nothing else waits.
 export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.now,idle=true,startNow=false}={}){
  const db=env.DB;
- if(!db||env.AION_PAUSED==="true"||env.AION_STUDIO!=="true"||env.AION_D1_ROUTING!=="yes")return {did:"nothing",why:"disabled"};
+ if(!db||env.AION_PAUSED==="true"||env.AION_STUDIO==="false"||env.AION_D1_ROUTING!=="yes")return {did:"nothing",why:"disabled"};
  await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
  const [lock,r,e]=await db.batch([
   db.prepare("UPDATE studio_state SET busy_until=? WHERE id=1 AND busy_until<? RETURNING id").bind(now+200000,now),
