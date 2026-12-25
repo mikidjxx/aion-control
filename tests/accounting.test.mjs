@@ -24,7 +24,7 @@ async function fixture(){
  return {sql,env,DB,enable:()=>sql.exec(`UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1;
  INSERT INTO ai_provider_limits SELECT provider,50,5,1,'test','test' FROM ai_infrastructure`)};
 }
-test("authenticated Worker route, 18 entries, repeatable bootstrap, no secrets",async()=>{
+test("authenticated Worker route, 30 entries, repeatable bootstrap, no secrets",async()=>{
  const {env,DB}=await fixture();
  await ensureInfrastructure(DB);await syncIntegrationKnowledge(DB);
  const req=token=>worker.fetch(new Request("https://example.org/api/infrastructure",{headers:{Authorization:"Bearer "+token}}),env,{waitUntil(){}});
@@ -32,7 +32,7 @@ test("authenticated Worker route, 18 entries, repeatable bootstrap, no secrets",
  const r=await req(env.AION_VIEW_TOKEN);
  assert.equal(r.status,200);
  const snapshot=await r.json();
- assert.equal(snapshot.catalogued,25);assert.equal(snapshot.eligible,0);
+ assert.equal(snapshot.catalogued,30);assert.equal(snapshot.eligible,0);
  assert.equal(snapshot.providers.filter(p=>p.infrastructure_type==="local").length,6);
  assert.ok(snapshot.providers.every(p=>p.adapter_path&&p.tokens===null));
  assert.ok(!JSON.stringify(snapshot).includes("-test"));
@@ -49,9 +49,9 @@ test("atomic account and minute ceilings with stale observation rejection",async
  assert.equal(await reserveProvider(env,"openrouter",now+700000),false);
  assert.equal(await reserveProvider(env,"groq",now+700000),true);
 });
-test("all 18 routes account successes and failures, measured zero differs from null",async()=>{
+test("legacy routes account successes and failures, measured zero differs from null",async()=>{
  const {env,DB,enable}=await fixture();enable();
- for(const p of await inventory(DB)){
+ for(const p of (await inventory(DB)).filter(p=>!isScout(p.provider)&&p.infrastructure_type!=="service")){
   const run=wrapProvider(env,{id:p.provider+":mock",complete:async({measure,fail})=>{
    if(fail)throw Error("test");
    measure({prompt_tokens:2,completion_tokens:3,neurons:0});return "result";
@@ -59,8 +59,8 @@ test("all 18 routes account successes and failures, measured zero differs from n
   await run.complete({});await assert.rejects(run.complete({fail:true}),/test/);
  }
  const rows=await inventory(DB);
- assert.equal(rows.length,25);
- for(const p of rows)assert.deepEqual([p.used,p.ok,p.failed,p.measured,p.tokens,p.neurons,p.successful_calls,p.failed_calls],[2,1,1,1,5,0,1,1]);
+ assert.equal(rows.length,30);
+ for(const p of rows.filter(p=>!isScout(p.provider)&&p.infrastructure_type!=="service"))assert.deepEqual([p.used,p.ok,p.failed,p.measured,p.tokens,p.neurons,p.successful_calls,p.failed_calls],[2,1,1,1,5,0,1,1]);
  assert.ok((await inventory(DB,Date.now()+86400000)).every(p=>!p.used&&!p.ok&&p.tokens===null));
 });
 test("OpenAPI imports only typed metadata, new providers remain disabled",async()=>{
@@ -68,7 +68,7 @@ test("OpenAPI imports only typed metadata, new providers remain disabled",async(
  const raw=JSON.stringify({demo:{openapi:"3.1.0",servers:[{url:"https://invalid.invalid"}],paths:{"/chat/completions":{post:{responses:{200:{headers:{"X-RateLimit-Remaining":{},"x-secret":{}}}}}}}}});
  for(const value of [raw,raw,"broken"])await importDocs(DB,value,Date.now());
  await syncIntegrationKnowledge(DB);
- const rows=await inventory(DB);assert.equal(rows.length,26);
+ const rows=await inventory(DB);assert.equal(rows.length,31);
  const p=rows.find(p=>p.provider==="demo");
  assert.equal(p.enabled,0);assert.equal(p.quota_hint,"X-RateLimit-Remaining");assert.equal(p.eligible,false);
 });
