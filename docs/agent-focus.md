@@ -36,6 +36,19 @@ read again every 2 hours, those for a person every 12, rejected ones every 7 day
   and can be put back. Done means Mirko made the request, not that a payment arrived.
 - Coins that Mirko cannot receive are rejected, so they never ask for an action.
 
+## Value
+
+Mirko asked on 2026-12-25 for opportunities that are really worth it, not cents. `src/coin-value.mjs` turns the stated
+amount into euro with public Coinbase rates (one read every six hours). `worth` in `src/pool-finder.mjs` then rejects:
+
+- `low_value`: under the minimum (5 euro unless Mirko chooses another). When the minimum moves, pages are read again.
+- `value_unknown`: no stated amount, a coin without a known rate, or an "up to" figure outside a prize draw.
+- `implausible_value`: more than 2,000 euro for an address alone, a misread figure or a trap.
+
+This happens before any engine reads the page. Articles, social posts, lists and "about" pages are `not_a_pool`.
+`value_eur` keeps the value, and `claim` the one request the page describes on its own site when the public address is the
+only thing to fill in. Sending it is the job of the separate claim step, never of the search.
+
 ## Automated claims
 
 Mirko asked on 2026-12-24 for rewards that a program could claim. Agents search for services with a claim API or that
