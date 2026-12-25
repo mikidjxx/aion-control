@@ -13,7 +13,7 @@ export async function onRequestGet({env,request}) {
  if(!db)return reply({error:"Database unavailable"},503);
  try{
  const providers=await inventory(db);
- const diagnostics=(await db.prepare("SELECT provider,status,attempted_at,finished_at,answer,error FROM ai_provider_diagnostics").all()).results;
+ const diagnostics=(await db.prepare("SELECT provider,status,model,attempted_at,finished_at,answer,error FROM ai_provider_diagnostics").all()).results;
  const byProvider=new Map(diagnostics.map(r=>[r.provider,r]));
  for(const p of providers){
   p.diagnostic=byProvider.get(p.provider)||null;
