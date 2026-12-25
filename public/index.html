@@ -1191,16 +1191,16 @@ let st,studioAt=0,playing=null,studioBriefDraft='',studioBriefSending=false
 const pictures=new Map(),opened=new Set()
 const stageNames={idea:'Idea',script:'Copione',board:'Scene',sound:'Voce e suono',edit:'Montaggio pianificato',meta:'Testi di uscita',draw:'Disegni',render:'Voci e montaggio',ready:'Pronto',stopped:'Fermo'}
 const stageWork={idea:'cerca l’idea',script:'scrive il copione',board:'immagina le scene',sound:'dirige voci e suoni',edit:'decide i movimenti',meta:'prepara titolo e testo',draw:'disegna le scene',render:'monta il video'}
-const studioErrors={daily_images_used:'Disegni gratuiti di oggi finiti, si riprende dopo la mezzanotte UTC',no_engine:'Motori gratuiti a riposo, si riprova da solo',image_engine_missing:'Motore dei disegni non collegato'}
+const studioErrors={daily_images_used:'Disegni gratuiti di oggi finiti, si riprende dopo la mezzanotte UTC',no_engine:'Motori gratuiti a riposo, si riprova da solo',image_engine_missing:'Motore dei disegni non disponibile: i materiali testuali restano salvati',review_unavailable:'In attesa di un secondo motore per il controllo indipendente'}
 const vote=n=>n==null?'—':(Math.round(n*10)/10).toLocaleString('it-IT')
 const dayOf=x=>new Date(x).toLocaleDateString('it-IT',{timeZone:'Europe/Rome',weekday:'long',day:'numeric',month:'long'})
 const basic=r=>Math.min(st.needed,r.sessions)
-const trained=()=>st.roles.every(r=>r.sessions>=st.needed)
+const trained=()=>st.roles.every(r=>r.production_ready??r.sessions>=st.needed)
 const picture=(e,name,alt)=>'<img data-pic="'+e+'/'+name+'" alt="'+E(alt)+'"'+(pictures.get(e+'/'+name)?.src?' src="'+pictures.get(e+'/'+name).src+'"':'')+'>'
 function studioPage(){
  if(st===undefined)return scoutPanel()+panel('Studio',empty('Lettura in corso…'))
  if(!st?.available)return scoutPanel()+panel('Studio',empty(st===null?'Lettura dello studio non riuscita. Nuovo tentativo automatico.':'Lo studio si apre al primo turno, entro cinque minuti.'))
- return studioHero()+scoutPanel()+studioBriefPanel()+livePanel()+watchPanel()+linePanel()+episodesPanel()+trainingPanel()+toolsPanel()+channelsPanel()
+ return studioHero()+productionPanel()+studioBriefPanel()+livePanel()+linePanel()+episodesPanel()+trainingPanel()+watchPanel()+scoutPanel()+toolsPanel()+channelsPanel()
 }
 function studioBriefPanel(){
  const pending=st.pending_brief;
@@ -1220,10 +1220,10 @@ function studioHero(){
  const e=openEpisode(),done=st.episodes.filter(x=>x.stage==='ready'),sessions=st.roles.reduce((n,r)=>n+basic(r),0),all=st.roles.length*st.needed
  const paused=d.focus?.focus==='paused',cover=(e?.pictures.length?e:done[0]),k=e&&st.stages.indexOf(e.stage)
  const [head,text]=paused?['Studio in pausa','La produzione riprende quando il sistema è nuovamente autorizzato.']:
-  !trained()?['Allenamento dei ruoli',sessions+' sessioni di pratica su '+all+'. Il primo episodio parte quando tutti ne hanno '+st.needed+'.']:
-  e?['Episodio '+e.id+(e.title?' · '+e.title:''),(st.roles.find(r=>r.working)?.name||'Lo studio')+' '+(stageWork[e.stage]||'lavora')+(e.stage==='draw'?': '+e.pictures.length+' disegni su '+(e.script?.length??'—'):'')+'.']:
-  ['Prossimo episodio '+dayOf(st.next_start),done.length?'Intanto i ruoli continuano ad allenarsi.':'Parte al prossimo turno.']
- const part=!trained()?sessions/all:e?(k+(e.stage==='draw'&&e.script?e.pictures.length/e.script.length:0))/(st.stages.length-1):null
+  e?['Episodio '+e.id+(e.title?' · '+e.title:''),st.production?.waiting_for?'In attesa del completamento del learning di '+(st.roles.find(r=>r.id===st.production.waiting_for)?.name||'un ruolo')+'. Il lavoro già approvato resta disponibile.':(st.roles.find(r=>r.assigned)?.name||'Lo studio')+' · '+(stageNames[e.stage]||e.stage)+(e.stage==='draw'?': '+e.pictures.length+' disegni su '+(e.script?.length??'—'):'')+'.']:
+  !st.production?.can_start&&!trained()?['Allenamento e avvio produzione',sessions+' sessioni su '+all+'. Il Ricercatore avvierà il primo episodio appena pronto.']:
+  ['Prossimo episodio '+dayOf(st.next_start),done.length?'Intanto gli altri ruoli continuano ad allenarsi.':'Parte al prossimo turno consentito.']
+ const part=e?(k+(e.stage==='draw'&&e.script?e.pictures.length/e.script.length:0))/(st.stages.length-1):!trained()?sessions/all:null
  return '<section class="hero studio">'+wave()+(cover?.pictures.length?'<div class="cover">'+picture(cover.id,cover.pictures[0],'Prima scena dell’episodio '+cover.id)+'</div>':'')+'<div><div class="cap">'+E(st.series)+'</div><h2>'+E(head)+'</h2><p>'+E(text)+'</p>'+
   (part===null?'':'<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(part*100)+'"><i style="width:'+Math.round(part*100)+'%"></i></div>')+
   (e?.error?'<p>'+E(studioErrors[e.error]||'Rimandato indietro: '+e.error)+'</p>':'')+'<div class="row"><button data-do="reload">'+icon('sync')+'Aggiorna</button></div></div></section>'
@@ -1242,15 +1242,24 @@ function watchPanel(){
  return panel('Monitor IA','<div class="usage"><div><small>Motori pronti adesso</small><b>'+inv.ready+' su '+inv.providers.length+'</b></div><div><small>Risposte utili oggi</small><b>'+ok+'</b></div><div><small>Errori oggi</small><b>'+ko+'</b></div><div><small>Ultimo ciclo</small><b>'+fmt(last?.started_at).slice(0,5)+'</b><small>'+E(last?last.agent+' · '+title(last.status):'Nessuno')+'</small></div></div>'+
   '<ul class="lights">'+used.map(p=>'<li><i class="'+(p.ready?'on':p.failed>p.ok?'ko':'')+'"></i><b>'+E(p.provider)+'</b><small>'+p.ok+' ok · '+p.failed+' errori'+(p.ready?'':' · a riposo')+'</small></li>').join('')+'</ul>',link('pulse','Apri il monitor'))
 }
+function productionPanel(){
+ const episodes=st.episodes||[],rows=episodes.flatMap(e=>Object.entries(e.feedback||{}).map(([stage,f])=>({e,stage,f}))),approved=episodes.reduce((n,e)=>n+Object.keys(e.checks||{}).length,0);
+ const corrections=rows.filter(x=>x.f.lesson).length,versions=rows.reduce((n,x)=>n+Number(x.f.versions||0),0),ready=st.production?.ready??st.roles.filter(r=>r.sessions>=st.needed).length;
+ return panel('Produzione e learning dagli errori','<div class="usage"><div><small>Ruoli pronti</small><b>'+ready+' / '+st.roles.length+'</b></div><div><small>Fasi approvate</small><b>'+approved+'</b></div><div><small>Versioni prodotte</small><b>'+versions+'</b></div><div><small>Correzioni dimostrate</small><b>'+corrections+'</b></div></div>'+
+ '<p>La produzione avanza per ruolo, con controllo indipendente. Le correzioni rimangono nel registro anche fra turni; nessun esito è inventato.</p>'+
+ (rows.length?rows.slice(0,18).map(({e,stage,f})=>'<details data-key="production-'+e.id+'-'+E(stage)+'"><summary>Episodio '+e.id+' · '+E(stageNames[stage]||stage)+'<span class="badge '+(f.accepted?'ok':'warn')+'">'+(f.accepted?'Approvato':'In revisione')+'</span></summary><p>Versioni: '+E(f.versions)+' · Voti registrati: '+vote(f.first_mark)+' → '+vote(f.last_mark)+'</p>'+
+ table('Autore|Revisore|Voto|Difetti',(f.history||[]).map(x=>[E(x.engine),E(x.critic),vote(x.mark),E(x.defects?.join(' · ')||'—')]),'Nessuna bozza valutata')+
+ (f.provider_errors?.length?'<p>Problemi motori: '+E(f.provider_errors.map(x=>x.provider+': '+x.reason).join(' · '))+'</p>':'')+(f.lesson?'<p><b>Lezione verificata:</b> '+E(f.lesson)+'</p>':'')+'</details>').join(''):empty('Nessuna versione di produzione registrata ancora')))
+}
 function linePanel(){
  const icons={ricercatore:'target',sceneggiatore:'task',disegnatore:'spark',voce:'voice',montatore:'film',controllore:'agents',pubblicatore:'next',analista:'growth'}
  return panel('La catena di montaggio','<p>Ogni ruolo passa il lavoro solo dopo un controllo. Chi scrive non controlla mai sé stesso.</p><ol class="roles">'+st.roles.map(r=>{
-  const ready=r.sessions>=st.needed,state=r.working?'Al lavoro':ready?'Pronto':r.sessions?'In allenamento':'Da allenare'
+  const ready=r.production_ready??r.sessions>=st.needed,state=r.working?'Al lavoro':ready&&r.assigned?'Pronto · assegnato':ready?'Pronto per produrre':r.sessions?'In allenamento':'Da allenare'
   return '<li class="'+(r.working?'busy':ready?'done':'')+'"><span class="node" style="--k:'+agentColor(r.name)+'">'+icon(icons[r.id]||'agents')+'</span><a href="#agents/'+names.indexOf(r.name)+'"><b>'+E(r.name)+'</b><small>'+E(r.does)+'</small></a><span class="badge '+(r.working||ready?'ok':'warn')+'">'+state+(ready?'':' '+basic(r)+'/'+st.needed)+'</span></li>'
  }).join('')+'</ol>')
 }
 function episodesPanel(){
- if(!st.episodes.length)return panel('Episodi',empty('Nessun episodio ancora. Il primo parte appena finisce l’allenamento.'))
+ if(!st.episodes.length)return panel('Episodi',empty('Nessun episodio ancora. Il primo parte quando il Ricercatore è pronto.'))
  return panel('Episodi',st.episodes.map(e=>{
   const open=opened.has(e.id),mine=playing?.id===e.id
   return '<article class="episode"><div class="bar"><h3>'+e.id+'. '+E(e.title||'Senza titolo')+'</h3><span class="badge '+(e.stage==='ready'?'ok':e.stage==='stopped'?'bad':'')+'">'+E(stageNames[e.stage]||e.stage)+'</span></div>'+
@@ -1261,6 +1270,9 @@ function episodesPanel(){
    (open?'<div class="strip">'+e.pictures.map(n=>picture(e.id,n,'Scena '+Number(n.slice(1)))).join('')+'</div>':'')+
    (e.report?'<small>'+vote(e.report.seconds)+' secondi · '+e.report.width+'×'+e.report.height+' · '+vote(e.report.megabytes)+' MB</small>':'')+
    (e.script?'<details data-key="script-'+e.id+'"><summary>Copione</summary>'+e.script.map(b=>'<p><b>'+E(b.chi==='Ospite'?e.idea?.ospite?.nome||b.chi:b.chi)+'</b> · '+E(b.testo)+'</p>').join('')+'</details>':'')+
+   (e.storyboard?.length?'<details data-key="board-'+e.id+'"><summary>Storyboard approvato · '+e.storyboard.length+' scene</summary>'+table('Scena|Inquadratura|Personaggi|Disegno previsto',e.storyboard.map((x,i)=>[i+1,E(x.inquadratura),E(x.chi?.join(', ')),E(x.disegno)]))+'</details>':'')+
+   (e.sound_plan?.righe?.length?'<details data-key="sound-'+e.id+'"><summary>Piano voce e suono approvato</summary><p>'+E(e.sound_plan.musica?.atmosfera)+' · '+E(e.sound_plan.musica?.tempo)+' BPM (direzione, non audio renderizzato)</p>'+table('Battuta|Ritmo|Pausa|Effetto',e.sound_plan.righe.map((x,i)=>[i+1,E(x.ritmo),E(x.pausa),E(x.suono)]))+'</details>':'')+
+   (e.edit_plan?.length?'<details data-key="edit-'+e.id+'"><summary>Piano di montaggio approvato</summary>'+table('Scena|Movimento|Effetto|Intensità',e.edit_plan.map((x,i)=>[i+1,E(x.movimento),E(x.effetto),E(x.forza)]))+'</details>':'')+
    (Object.keys(e.checks).length?'<details data-key="checks-'+e.id+'"><summary>Controlli</summary>'+table('Passo|Voto|Fatto da|Controllato da|Versioni',Object.entries(e.checks).map(([k,c])=>[E(stageNames[k]||k),vote(c.voto),E(c.scritto_da),E(c.controllato_da),E(c.versioni)]))+'</details>':'')+
    (e.release?'<details data-key="release-'+e.id+'"><summary>Titolo e testo per la pubblicazione</summary><p><b>'+E(e.release.titolo)+'</b></p><p>'+E(e.release.descrizione)+'</p><p>TikTok · '+E(e.release.didascalia)+'</p><p>'+E(e.release.hashtag.join(' '))+'</p></details>':'')+
    (e.error?'<p class="blockers">'+E(studioErrors[e.error]||e.error)+'</p>':'')+'</article>'
@@ -1276,7 +1288,7 @@ function trainingPanel(){
 function toolsPanel(){
  const best=st.roles.filter(r=>r.engines.length).map(r=>[E(r.name),E(r.engines[0].name)+' · '+vote(r.engines[0].mark),E(r.engines.slice(1).map(x=>x.name+' '+vote(x.mark)).join(' · ')||'—')]),share=Math.min(100,Math.round(100*st.images.used/st.images.limit))
  return panel('Le IA dello studio','<div class="usage"><div><small>Disegni</small><b>FLUX.2 klein</b><small>'+st.images.made+' oggi · '+share+'% della quota gratuita</small><div class="meter"><i style="width:'+share+'%"></i></div></div><div><small>Voci italiane</small><b>Kokoro</b><small>Nel laboratorio di montaggio</small></div><div><small>Musica ed effetti</small><b>Sintesi propria</b><small>Nessun diritto da pagare</small></div></div>'+
-  '<h3 class="space">Chi scrive meglio, per ruolo</h3>'+table('Ruolo|Motore migliore|Altri',best,'I voti arrivano con le prime sessioni'),'<small>Spesa: 0 €</small>')
+  '<h3 class="space">Chi scrive meglio, per ruolo</h3>'+table('Ruolo|Motore migliore|Altri',best,'I voti arrivano con le prime sessioni'),'<small>Quote protette dal Budget Guardian; il rendering richiede un motore disponibile.</small>')
 }
 function channelsPanel(){
  return panel('Canali',['YouTube','TikTok'].map(n=>'<div class="line"><b>'+n+'</b><div></div><span class="badge">Da collegare</span></div>').join('')+'<p class="space">Nessun video è stato pubblicato. Visualizzazioni e iscritti compaiono qui dopo il collegamento.</p>')
