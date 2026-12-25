@@ -25,9 +25,13 @@ Chi scrive non controlla mai il proprio lavoro. Le regole dei ruoli sono in `src
 
 Anche gli altri agenti studiano a turno questi mestieri (`src/deep-study.mjs`): ogni ruolo legge le loro lezioni prima di lavorare.
 
-Prima del primo episodio ogni ruolo fa due sessioni di pratica di almeno un minuto, con uno studio del mestiere in mezzo.
+Ogni ruolo fa due sessioni di pratica, con uno studio del mestiere in mezzo. Il Ricercatore può avviare il primo episodio quando è pronto; ogni passaggio è assegnato al proprietario soltanto quando il suo learning è concluso. Durante un blocco di dipendenza si privilegia l'allenamento del ruolo successivo. Non si sospendono i controlli indipendenti né le quote.
 Alla fine un motore confronta il primo e l'ultimo lavoro senza sapere quale è quale: una correzione diventa regola solo se il lavoro è migliorato.
 Controllore e Analista fanno esercizi con risposta nota, corretti dal codice. I voti decidono anche quale motore lavora per quale ruolo.
+
+## Apprendimento nella produzione
+
+Ogni fase testuale registra le versioni, i voti, chi ha scritto e chi ha controllato, e i difetti. Una bozza respinta resta come materiale di revisione del turno successivo. Una correzione entra nelle lezioni del ruolo solo se elimina un difetto verificato dal codice o migliora un voto dello stesso revisore indipendente, e la versione passa. I voti produttivi aggiornano la scelta dei motori senza aumentare i conteggi di pratica. Mancanza di quota, revisore o binding immagini non equivale a un lavoro bocciato. La home mostra anche storyboard, direzione audio e montaggio approvati prima del render; questi non sono file video o audio generati.
 
 ## Limiti gratuiti
 
@@ -40,7 +44,7 @@ Controllore e Analista fanno esercizi con risposta nota, corretti dal codice. I 
 
 ## Idea di Mirko
 
-Nella home dello studio si può mettere in coda un'idea originale per il prossimo short della serie esistente (15–800 caratteri). Una sola idea in attesa, stessa autenticazione della dashboard. Lo studio la prende al prossimo avvio consentito, anche se sta ancora allenando i ruoli o lavorando a un altro episodio. Non cambia la cadenza di tre giorni, non avvia pubblicazioni automatiche e non modifica le quote. Il ricercatore e lo sceneggiatore ricevono l'idea come materiale narrativo. In caso di successo o arresto rimane nel registro dell'episodio.
+Nella home dello studio si può mettere in coda un'idea originale per il prossimo short della serie esistente (15–800 caratteri). Una sola idea in attesa, stessa autenticazione della dashboard. Lo studio la prende al prossimo avvio consentito, anche se altri ruoli si stanno ancora allenando o lavora a un altro episodio. Non cambia la cadenza di tre giorni, non avvia pubblicazioni automatiche e non modifica le quote. Il ricercatore e lo sceneggiatore ricevono l'idea come materiale narrativo. In caso di successo o arresto rimane nel registro dell'episodio.
 
 La scelta di una serie completamente nuova, la stagione con arco narrativo e memoria dei personaggi e il controllo della fedeltà all'idea con prove reali sono fasi successive.
 

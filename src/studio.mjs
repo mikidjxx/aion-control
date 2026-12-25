@@ -7,7 +7,7 @@ import {deepStudy} from "./deep-study.mjs";
 import {ROLES,SERIES,drawingPrompt} from "./studio-roles.mjs";
 // The anime line (Mirko, 2026-12-25). Eight roles pass an episode along, and nothing moves on without a check by code and by
 // an engine that did not write it. First every role trains: two sessions of practice of at least a minute, with a study
-// of the trade in between. Then one episode is made every three days, and the roles go on training in the time left.
+// of the trade in between. Each role joins production when its own training is complete; others continue training. One episode every three days.
 // Voice, music and editing run in a workshop outside the Worker (studio/workshop.py), which asks for the job through src/studio-runner.mjs.
 export const TRAINING_SESSIONS=2,EVERY=3*86400000,PRACTICE_MS=60000;
 export const IMAGE_MODEL="@cf/black-forest-labs/flux-2-klein-4b",IMAGE_NEURONS=110;
@@ -37,7 +37,7 @@ const word=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
 const json=(v,or)=>{try{return JSON.parse(v)??or}catch{return or}};
 const mean=a=>a.reduce((n,x)=>n+x,0)/a.length;
 const day=now=>new Date(now).toISOString().slice(0,10);
-// One owner-selected idea at a time: it cannot bypass training, the episode cadence or the free quota.
+// One owner-selected idea at a time: it cannot bypass the assigned role's training, cadence or free quota.
 export async function queueStudioBrief(db,idea,now=Date.now()){
  if(typeof idea!=="string")throw Error("Invalid brief");
  idea=idea.replace(/\s+/g," ").trim();
@@ -105,11 +105,13 @@ const teach=(r,known)=>"Sei "+r.name+" in uno studio che produce episodi animati
 // What a role knows beyond its handbook: rules confirmed by practice, then the last lesson of its study.
 const knows=(roles,id)=>[...(roles[id]?.lessons??[]).slice(-5),...(roles[id]?.read??[]).slice(-2)];
 // A piece of work: a draft, a check, and new drafts that answer the check, until it is good enough.
-export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0}={}){
+export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,previous=null}={}){
  const r=ROLES[id],drafts=[],base=teach(r,knows(roles,id));
  while(drafts.length<rounds&&desk.room(9)){
-  const best=pick(drafts),last=drafts.at(-1);
-  const w=await desk.ask(id,base+" "+r.ask+" Usa esattamente queste chiavi: "+r.shape,best?{...input,versione_precedente:best.value,difetti_da_correggere:last.value===best.value?best.defects:[...best.defects,...last.defects].slice(0,6)}:input,raw=>r.parse(raw,input),{turn});
+  const best=pick(drafts)??previous,last=drafts.at(-1)??previous;
+  const includeDraft=best?.value&&JSON.stringify(input).length+JSON.stringify(best.value).length<9000;
+  const revision=best?{...input,...(includeDraft?{versione_precedente:best.value}:{}),difetti_da_correggere:[...new Set([...(best.defects??[]),...(last?.defects??[])])].slice(0,6)}:input;
+  const w=await desk.ask(id,base+" "+r.ask+" Usa esattamente queste chiavi: "+r.shape,revision,raw=>r.parse(raw,input),{turn});
   if(!w)break;
   const hard=r.check(w.value,input);
   const c=await desk.ask("controllore","Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8. Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).",{richiesta:r.ask,materiale:input,lavoro:w.value},verdict,{avoid:[w.engine],maxTokens:1500});
@@ -171,6 +173,7 @@ export async function practise(env,roles,id,{desk,session}){
  return result;
 }
 // Which session comes next: everybody practises, then studies, then practises again; later whoever waited longest.
+export const roleReady=(roles,id)=>(roles[id]?.sessions??0)>=TRAINING_SESSIONS;
 export function nextTraining(roles){
  const ids=Object.keys(ROLES),done=id=>{const r=roles[id];return !r?0:r.sessions>=TRAINING_SESSIONS?3:r.sessions>=1&&r.studied>=1?2:r.sessions>=1?1:0};
  const least=Math.min(...ids.map(done));
@@ -290,25 +293,55 @@ export function materials(stage,b,past=[]){
   edit:{scene:b.tavole?.scene.map((s,i)=>({riga:i+1,disegno:s.disegno,battuta:b.copione.battute[i].testo}))},
   meta:{serie:SERIES.title,idea:b.idea,copione:lines}}[stage];
 }
+const feedbackDraft=d=>({engine:d.engine,critic:d.critic,mark:d.mark,hard:d.hard.slice(0,4).map(x=>word(x,200)),defects:d.defects.slice(0,6).map(x=>word(x,200)),
+ ...(d.value&&JSON.stringify(d.value).length<=10000?{value:d.value}:{})});
+function productionFeedback(old,drafts,best,accepted,at){
+ const review=d=>({engine:d.engine,critic:d.critic,mark:d.mark,hard:d.hard.length,defects:d.defects.slice(0,6).map(x=>word(x,200)),at});
+ const prior=old?.previous??null,history=[...(old?.history??[]),...drafts.map(review)].slice(-12);
+ const n=(old?.versions??0)+drafts.length;
+ // Only a fixed code defect, or higher marks from the same independent reviewer, is evidence of improvement.
+ const earlier=accepted?[prior,...drafts.slice(0,drafts.indexOf(best))].filter(Boolean).find(d=>d.defects?.length&&(
+  (d.hard.length>0&&best.hard.length===0)||(d.critic&&d.critic===best.critic&&d.mark!=null&&best.mark>d.mark&&best.hard.length===0))):null;
+ const lesson=earlier?word("Produzione: correggere e verificare nuovamente "+(earlier.hard.length?earlier.hard:earlier.defects).slice(0,2).join("; ")+". Versione successiva approvata.",220):null;
+ const retry=!accepted?pick([prior,best].filter(Boolean)):null;
+ return {versions:n,history,first_mark:old?.first_mark??drafts.find(d=>d.mark!=null)?.mark??null,
+  last_mark:best?.mark??old?.last_mark??null,accepted,lesson:lesson??old?.lesson??null,
+  ...(retry?{previous:feedbackDraft(retry)}:{})};
+}
 async function advance(env,roles,ep,past,{fetcher,clock}){
- const db=env.DB,b=ep.body,now=clock(),role=OWNER[ep.stage];let step,move=null,error=null,wait=0;
+ const db=env.DB,b=ep.body,now=clock(),role=OWNER[ep.stage];let step,move=null,error=null,wait=0,roleUpdate=null;
  if(ep.stage==="draw"){
   try{step=await drawStage(env,ep,{clock})}catch(e){step={error:word(e?.message,120)||"image_failed",wait:600000}}
   if(step.done)move="render";else{error=step.error??null;wait=step.wait??0}
  }else{
   const desk=await openDesk(env,roles,{fetcher,clock,begun:now}),input=materials(ep.stage,b,past);
-  const {drafts,best}=await make(desk,roles,role,input,{rounds:4,pass:ep.stage==="script"||ep.stage==="idea"?8.5:8});
-  const good=best&&!best.hard.length&&best.mark!=null;
-  step={drafts:drafts.length,mark:best?.mark??null,engine:best?.engine??null};
-  // A score below 7 never passes, even after retries.
-  if(good&&best.mark>=7){
-   b[KEY[ep.stage]]=best.value;(b.controlli??={})[ep.stage]={voto:best.mark,scritto_da:best.engine,controllato_da:best.critic,versioni:drafts.length};
+  const previous=b.feedback?.[ep.stage];
+  const {drafts,best}=await make(desk,roles,role,input,{rounds:4,pass:ep.stage==="script"||ep.stage==="idea"?8.5:8,previous:previous?.previous??null});
+  const good=best&&!best.hard.length&&best.mark!=null&&best.critic&&best.critic!==best.engine;
+  const accepted=!!(good&&best.mark>=7);
+  const feedback=productionFeedback(previous,drafts,best,accepted,clock());
+  feedback.provider_errors=[...(previous?.provider_errors??[]),...desk.misses.map(x=>({provider:x.engine,reason:word(x.why,60),at:clock()}))].slice(-8);
+  (b.feedback??={})[ep.stage]=feedback;
+  step={drafts:drafts.length,mark:best?.mark??null,engine:best?.engine??null,lesson:feedback.lesson,reviewed:drafts.some(d=>d.mark!=null||d.hard.length)};
+  // Persist scores from real work, without inflating the initial practice session count.
+  const was=roles[role],engines={...was.engines};
+  for(const d of drafts)if(d.mark!=null)engines[d.engine]=[...(engines[d.engine]??[]),d.mark].slice(-12);
+  if(drafts.length)roleUpdate=db.prepare("UPDATE studio_roles SET lessons=?,engines=?,updated_at=? WHERE role=?").bind(
+   JSON.stringify([...new Set([...was.lessons,...(feedback.lesson?[feedback.lesson]:[])])].slice(-12)),JSON.stringify(engines),clock(),role);
+  // A score below 7 never passes; neither does a draft without independent review.
+  if(accepted){
+   b[KEY[ep.stage]]=best.value;(b.controlli??={})[ep.stage]={voto:best.mark,scritto_da:best.engine,controllato_da:best.critic,versioni:feedback.versions};
    if(ep.stage==="script")ep.title=best.value.titolo;
    move=STAGES[STAGES.indexOf(ep.stage)+1];
-  }else{error=best?.hard[0]??(best?"Voto "+best.mark+": sotto il minimo":"no_engine");wait=best?120000:600000}
+  }else{
+   error=best?.hard[0]??(best?.mark!=null?"Voto "+best.mark+": sotto il minimo":best?"review_unavailable":"no_engine");
+   wait=step.reviewed&&Object.keys(ROLES).every(id=>roleReady(roles,id))?120000:600000;
+  }
  }
- const tries=move?0:ep.stage==="draw"?ep.tries+(step.made?0:1):ep.tries+1,stage=move??(step.blocked||tries>=12?"stopped":ep.stage);
- await db.prepare("UPDATE studio_episodes SET stage=?,title=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=?").bind(stage,ep.title,JSON.stringify(b),tries,now+wait,error,clock(),ep.id).run();
+ // No engine, no independent review, daily cap or missing image binding is a wait, not failed work.
+ const attempted=ep.stage==="draw"?(!["image_engine_missing","daily_images_used"].includes(error)&&!step.made):step.reviewed;
+ const tries=move?0:ep.tries+(attempted?1:0),stage=move??(step.blocked||tries>=12?"stopped":ep.stage);
+ await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,title=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=?").bind(stage,ep.title,JSON.stringify(b),tries,now+wait,error,clock(),ep.id),...(roleUpdate?[roleUpdate]:[])]);
  return {did:"episode",episode:ep.id,stage:ep.stage,moved:move,role,...step,error};
 }
 const roleRows=rows=>Object.fromEntries(rows.map(r=>[r.role,{...r,lessons:json(r.lessons,[]),engines:json(r.engines,{})}]));
@@ -334,14 +367,14 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   const episodes=e.results.map(x=>({...x,body:json(x.body,{})}));
   // What is being done is written down first, so that the dashboard can show it while it happens.
   const doing=x=>db.prepare("UPDATE studio_state SET note=? WHERE id=1").bind(JSON.stringify({...x,since:clock()})).run();
-  if(next.basic){await doing(next);return await train(env,roles,{fetcher,clock,choice:next})}
   const open=episodes.find(x=>!["ready","stopped"].includes(x.stage));
-  if(open&&open.stage!=="render"&&open.next_at<=now){
+  // An episode may progress with a trained owner even while other roles are still learning.
+  if(open&&open.stage!=="render"&&open.next_at<=now&&roleReady(roles,OWNER[open.stage])){
    await doing({role:OWNER[open.stage],kind:open.stage,episode:open.id});
    return await advance(env,roles,open,episodes.filter(x=>x!==open&&x.body.idea).map(x=>({titolo:x.title??x.body.idea.titolo,perduto:x.body.idea.perduto})),{fetcher,clock});
   }
   // A failed episode must not trigger an immediate costly loop. Manual start can still retry.
-  if(!open&&(startNow||!episodes[0]||now-episodes[0].created_at>=EVERY)){
+  if(!open&&roleReady(roles,"ricercatore")&&(startNow||!episodes[0]||now-episodes[0].created_at>=EVERY)){
    const brief=await db.prepare("SELECT idea,created_at FROM studio_brief WHERE id=1").first();
    // Take the brief and remove it from the queue in one D1 batch, only when an episode can start.
    const [created]=await db.batch([
@@ -349,9 +382,12 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
     ...(brief?[db.prepare("DELETE FROM studio_brief WHERE id=1 AND idea=? AND created_at=?").bind(brief.idea,brief.created_at)]:[])]);
    return {did:"started",episode:created.results[0].id,custom:!!brief};
   }
-  if(!idle)return {did:"nothing",why:"waiting"};
-  await doing(next);
-  return await train(env,roles,{fetcher,clock,choice:next});
+  if(!idle&&!next.basic)return {did:"nothing",why:"waiting"};
+  // When the line waits, advance the next assigned role's training before unrelated extra practice.
+  const owner=open&&OWNER[open.stage],r0=owner&&roles[owner];
+  const choice=owner&&!roleReady(roles,owner)?{role:owner,kind:r0?.sessions>=1&&!(r0.studied>=1)?"study":"practice",basic:true}:next;
+  await doing(choice);
+  return await train(env,roles,{fetcher,clock,choice});
  }finally{await db.prepare("UPDATE studio_state SET busy_until=0 WHERE id=1").run()}
 }
 // --- What the dashboard shows --------------------------------------------------------------------------------------
@@ -367,10 +403,12 @@ export async function studioSnapshot(db,now=Date.now()){
   const roles=roleRows(r.results),media=m.results,last=e.results[0];
   const open=e.results.find(x=>!["ready","stopped"].includes(x.stage));
   return {available:true,series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,pending_brief:q.results[0]??null,
-   roles:Object.entries(ROLES).map(([id,x])=>({id,name:x.name,does:x.does,sessions:roles[id]?.sessions??0,studied:roles[id]?.studied??0,lessons:roles[id]?.lessons??[],
-    engines:Object.entries(roles[id]?.engines??{}).map(([name,a])=>({name,works:a.length,mark:Math.round(mean(a)*10)/10})).sort((a,b)=>b.mark-a.mark),working:now_doing?now_doing.role===id:!!open&&OWNER[open.stage]===id})),doing:now_doing,
-   training:t.results,stages:STAGES,
+   roles:Object.entries(ROLES).map(([id,x])=>({id,name:x.name,does:x.does,sessions:roles[id]?.sessions??0,studied:roles[id]?.studied??0,lessons:roles[id]?.lessons??[],production_ready:roleReady(roles,id),assigned:!!open&&OWNER[open.stage]===id,
+    engines:Object.entries(roles[id]?.engines??{}).map(([name,a])=>({name,works:a.length,mark:Math.round(mean(a)*10)/10})).sort((a,b)=>b.mark-a.mark),working:now_doing?.role===id})),doing:now_doing,
+   training:t.results,stages:STAGES,production:{ready:Object.keys(ROLES).filter(id=>roleReady(roles,id)).length,total:Object.keys(ROLES).length,can_start:roleReady(roles,"ricercatore"),waiting_for:open&&!roleReady(roles,OWNER[open.stage])?OWNER[open.stage]:null},
    episodes:e.results.map(x=>{const b=json(x.body,{});return {id:x.id,stage:x.stage,title:x.title??b.idea?.titolo??null,error:x.error,created_at:x.created_at,updated_at:x.updated_at,brief:b.brief??null,idea:b.idea??null,script:b.copione?.battute??null,checks:b.controlli??{},release:b.uscita??null,report:b.montato??null,
+    storyboard:b.tavole?.scene??null,sound_plan:b.suono??null,edit_plan:b.montaggio?.scene??null,
+    feedback:Object.fromEntries(Object.entries(b.feedback??{}).map(([stage,f])=>[stage,{versions:f.versions,first_mark:f.first_mark,last_mark:f.last_mark,accepted:f.accepted,lesson:f.lesson,history:f.history,provider_errors:f.provider_errors??[]}])),
     pictures:media.filter(p=>p.episode===x.id&&/^s\d\d$/.test(p.name)).map(p=>p.name).sort(),preview:media.some(p=>p.episode===x.id&&p.name==="preview")}}),
    images:{used:Math.round(d.results?.[0]?.neurons??0),limit:DAILY_NEURONS,made:d.results?.[0]?.pictures??0},next_start:open?null:last?last.created_at+EVERY:now,channels:[]};
  }catch{return {available:false}} // Before the first turn of the studio.
