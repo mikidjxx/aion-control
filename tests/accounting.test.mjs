@@ -298,6 +298,8 @@ test("Worker scheduled cycle produces independently verified internal work from 
  });
  const slot=Math.floor(Date.now()/300000);const when=(slot-(slot%5-4+5)%5)*300000;
  await worker.scheduled({cron:"*/5 * * * *",scheduledTime:when},env);
+ // The checks that a session leaves behind run in the minute after it.
+ await worker.scheduled({cron:"* * * * *",scheduledTime:Math.ceil(Date.now()/3600000)*3600000+60000},env);
  assert.ok(requests.some(u=>u.includes("/search/issues")));
  assert.equal(sql.prepare("SELECT COUNT(*) n FROM internal_tasks WHERE status='verified'").get().n,1);
  assert.equal(sql.prepare("SELECT COUNT(*) n FROM payments").get().n,0);

@@ -40,7 +40,7 @@ export async function remember(env,notes,now=Date.now()){
    ON CONFLICT(id) DO UPDATE SET text=excluded.text,engine=excluded.engine,vector=excluded.vector,created_at=excluded.created_at,times=times+1`)
    .bind(now,JSON.stringify(rows.map((n,i)=>({id:clean(n.kind+":"+n.key,200),kind:n.kind,text:n.text,engine:n.engine,vector:vectors[i]})))).run();
   // Room for the newest memories and for those that keep being used.
-  if(Math.floor(now/60000)%10===0)await db.batch([...new Set(rows.map(n=>n.kind))].map(kind=>db.prepare("DELETE FROM ai_shared_memory WHERE kind=?1 AND id NOT IN (SELECT id FROM ai_shared_memory WHERE kind=?1 ORDER BY MAX(created_at,COALESCE(used_at,0)) DESC LIMIT ?2)").bind(kind,room[kind]??keep)));
+  if([0,2].includes(Math.floor(now/60000)%10))await db.batch([...new Set(rows.map(n=>n.kind))].map(kind=>db.prepare("DELETE FROM ai_shared_memory WHERE kind=?1 AND id NOT IN (SELECT id FROM ai_shared_memory WHERE kind=?1 ORDER BY MAX(created_at,COALESCE(used_at,0)) DESC LIMIT ?2)").bind(kind,room[kind]??keep)));
   return rows.length;
  }catch{return 0}
 }

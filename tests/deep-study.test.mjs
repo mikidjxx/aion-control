@@ -16,7 +16,7 @@ async function setup(names=["sealion","cloudflare"]){
 }
 // Engines answer by step; every request moves the clock on, as real work does.
 function world({step=4000,refuse=false,search=200,critic}={}){
- const w={at:start,asked:[],sent:[],n:0};w.clock=()=>w.at;
+ const w={at:start,asked:[],sent:[],n:0};w.clock=()=>w.at;w.sleep=async ms=>{w.at+=ms};
  const answer=(engine,role,input)=>{
   w.at+=step;w.asked.push(engine);const x=JSON.parse(input);
   if(/Controlla i fatti/.test(role)){w.critic??=engine;if(critic==="silent")return "";return JSON.stringify({verdicts:x.fatti.map(f=>({supported:!refuse||/corretto/.test(f.fatto),why:"il testo non lo dice"}))})}
@@ -37,7 +37,7 @@ function world({step=4000,refuse=false,search=200,critic}={}){
 }
 test("a session goes on with useful steps for at least a minute and inside the limits",async()=>{
  const DB=await setup(),w=world(),counted=meter(DB);
- const r=await deepStudy(w.env(counted),"Crypto Work",{begun:start-8000,fetcher:w.fetcher,clock:w.clock});
+ const r=await deepStudy(w.env(counted),"Crypto Work",{begun:start-8000,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
  assert.equal(r.status,"learned",JSON.stringify(r));assert.ok(r.seconds>=60&&r.seconds<=135,String(r.seconds));
  assert.ok(r.rounds>=2);assert.equal(new Set(r.questions).size,r.questions.length,"never the same question twice");
  assert.ok(w.reader!==w.critic,"a different engine checks");
@@ -49,40 +49,45 @@ test("a session goes on with useful steps for at least a minute and inside the l
  assert.ok(DB.sql.prepare("SELECT COUNT(*) n FROM ai_shared_memory WHERE kind='studio'").get().n>=r.rounds);
  // A caller that already used many queries still ends inside the limit.
  const busy=meter(DB),x=world();busy.used.queries=36;
- await deepStudy(x.env(busy),"Node & Network",{begun:start,fetcher:x.fetcher,clock:x.clock});
+ await deepStudy(x.env(busy),"Node & Network",{begun:start,fetcher:x.fetcher,clock:x.clock,sleep:x.sleep});
  assert.ok(busy.used.queries<=47,String(busy.used.queries));
  // The next session takes up the question this one left.
  const next=JSON.parse(DB.sql.prepare("SELECT next FROM agent_study").get().next)[0].question;
- const again=await deepStudy(w.env(DB),"Crypto Work",{begun:w.at-50000,fetcher:w.fetcher,clock:w.clock});
+ const again=await deepStudy(w.env(DB),"Crypto Work",{begun:w.at-50000,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
  assert.equal(again.questions[0],next);
+});
+test("a session followed closely by another begins no step after its latest moment",async()=>{
+ const w=world({step:9000});
+ const r=await deepStudy(w.env(await setup()),"Crypto Work",{area:"pools",begun:start,latest:70000,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
+ assert.ok(r.seconds>=60&&r.seconds<=90,String(r.seconds));
 });
 test("a refused finding is corrected and checked again before it is learned",async()=>{
  const DB=await setup(),w=world({refuse:true});
- const r=await deepStudy(w.env(DB),"Test & Earn",{begun:start-45000,fetcher:w.fetcher,clock:w.clock});
+ const r=await deepStudy(w.env(DB),"Test & Earn",{begun:start-45000,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
  assert.equal(r.rounds,1);assert.equal(r.corrected,1);assert.equal(r.verified,1);assert.equal(r.refused,3);
  assert.deepEqual(DB.sql.prepare("SELECT text FROM ai_shared_memory").all().map(x=>/corretto/.test(x.text)),[true]);
 });
 test("nothing is learned without a second engine, and the session does not wait",async()=>{
  const DB=await setup(["sealion"]),w=world();
- const r=await deepStudy(w.env(DB),"Survey Agent",{begun:start,fetcher:w.fetcher,clock:w.clock});
+ const r=await deepStudy(w.env(DB),"Survey Agent",{begun:start,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
  assert.equal(r.verified,0);assert.equal(r.status,"studied");
  assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name='ai_shared_memory'").get().n,0);
 });
 test("it stops by itself when the search is down, engines are missing or queries run out",async()=>{
- const w=world({search:429});let r=await deepStudy(w.env(await setup()),"Crypto Work",{begun:start,fetcher:w.fetcher,clock:w.clock});
+ const w=world({search:429});let r=await deepStudy(w.env(await setup()),"Crypto Work",{begun:start,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
  assert.equal(r.stop,"search_unavailable");
- r=await deepStudy(w.env(await setup([])),"Crypto Work",{begun:start,fetcher:w.fetcher,clock:w.clock});
+ r=await deepStudy(w.env(await setup([])),"Crypto Work",{begun:start,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
  assert.equal(r.status,"not_started");assert.equal(r.stop,"no_engine");
  const DB=meter(await setup());DB.used.queries=42;
  assert.equal((await deepStudy(w.env(DB),"Crypto Work",{fetcher:w.fetcher})).status,"no_room");
  assert.equal((await deepStudy({...w.env(DB),AION_PAUSED:"true"},"Crypto Work")).status,"disabled");
 });
 test("every outside request counts, redirects included",async()=>{
- const w=world({step:300});let n=8;
+ const w=world({step:300});let n=26;
  const fetcher=async(u,o)=>{n++;const url=new URL(u);
   if(url.hostname.startsWith("site")&&!url.pathname.startsWith("/p/"))return new Response("",{status:302,headers:{Location:url.pathname==="/p"?"/q":"/p/end"}});
   return w.fetcher(u,o)};
- const r=await deepStudy(w.env(await setup()),"Crypto Work",{begun:start,fetched:8,fetcher,clock:w.clock});
+ const r=await deepStudy(w.env(await setup()),"Crypto Work",{begun:start,fetched:26,fetcher,clock:w.clock,sleep:w.sleep});
  assert.ok(n<=50&&n>30,String(n));assert.equal(r.stop,"request_limit");
 });
 test("the daily allowance of an engine also counts the calls of the session itself",async()=>{
@@ -90,7 +95,7 @@ test("the daily allowance of an engine also counts the calls of the session itse
  DB.sql.prepare("INSERT INTO ai_daily_usage VALUES('cloudflare',?,100,0,NULL,6400,100)").run(day);
  DB.sql.prepare("INSERT INTO provider_quota VALUES('cloudflare',?,100,0,0)").run(day);
  const env=w.env(DB),run=env.AI.run;env.AI.run=async(m,i)=>{const r=await run(m,i);return i.text?r:{...r,usage:{total_tokens:100,neurons:70}}};
- await deepStudy(env,"Crypto Work",{begun:start,fetcher:w.fetcher,clock:w.clock});
+ await deepStudy(env,"Crypto Work",{begun:start,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
  const {neurons}=DB.sql.prepare("SELECT neurons FROM ai_daily_usage").get();
  assert.ok(neurons>6400&&neurons<=6900,String(neurons));
 });

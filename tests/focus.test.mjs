@@ -167,7 +167,7 @@ test("comment links are found and an unclear page goes to a person only on an en
  assert.equal((await go(now+13*3600000)).pools.needsHuman,1);assert.equal(calls,1);
  words="now with new rules";await go(now+26*3600000);assert.equal(calls,2,"a changed page is read again");
 });
-test("one agent searches pools every third minute, except when only paid work is chosen",async t=>{
+test("one agent searches pools twice every five minutes, except when only paid work is chosen",async t=>{
  const DB=db(),env={DB};
  t.mock.method(globalThis,"fetch",async()=>Response.json({items:[],data:[],hits:[]}));
  const run=at=>worker.scheduled({cron:"* * * * *",scheduledTime:at},env);
@@ -176,8 +176,8 @@ test("one agent searches pools every third minute, except when only paid work is
  await saveFocus(DB,"all");
  const hour=Math.ceil(now/3600000)*3600000;
  for(let i=0;i<60;i++)if(![9,26,39].includes(i))await run(hour+i*60000);
- assert.equal(count().n,16);assert.equal(count().a,5);
- assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM agent_runs WHERE json_extract(summary,'$.focus')='pools'").get().n,16);
+ assert.equal(count().n,15);assert.equal(count().a,5);
+ assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM agent_runs WHERE json_extract(summary,'$.focus')='pools'").get().n,15);
 });
 
 test("a pool marked as done or discarded stays away until it is put back",async()=>{
@@ -298,7 +298,7 @@ test("the minimum separates what agents do alone from what Mirko sees",async()=>
  const review=async(e,a,b)=>({...b.parse(JSON.stringify({requirement:need,quote:"Enter your wallet address"})),provider:"groq",attempts:[]});
  const say=(amount,more="")=>html("Get "+amount+" free. Enter your wallet address."+more),bodies={"cents-faucet":say("0.00001 ETH"),"good-faucet":say("0.01 ETH"),"human-faucet":say("0.00001 ETH"," Solve the captcha."),"huge-faucet":say("50 ETH")};
  const f=async u=>new Response(bodies[Object.keys(bodies).find(k=>u.includes(k))]??Object.keys(bodies).map(k=>'<a href="https://'+k+'.org/">Ethereum faucet</a>').join(""));
- const go=(at,least)=>poolCycle({DB},"Dust & Rewards",0,{known:[],fetcher:f,now:at,review,prices:rates,least,checks:4});
+ const go=(at,least)=>poolCycle({DB},"Dust & Rewards",0,{known:[],fetcher:f,now:at+120000,review,prices:rates,least,checks:4});
  const rows=()=>Object.fromEntries(DB.sql.prepare("SELECT url,verdict,reasons,round(value_eur,2) eur FROM pool_candidates").all().map(r=>[r.url.slice(8,-12),[r.verdict,JSON.parse(r.reasons).join(),r.eur]]));
  await go(now,5);
  assert.deepEqual(rows(),{cents:["candidate","address_only_stated,low_value",0.02],good:["candidate","address_only_stated",20],human:["rejected","low_value,human_check",0.02],huge:["rejected","implausible_value,address_only_stated",100000]},"agents keep the small ones, a person gets only the big ones");
