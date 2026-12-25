@@ -55,7 +55,7 @@ Restano "serve una persona": occorrono un portafoglio e termini che solo Mirko p
 
 ## Prima di entrare nel registro
 
-Copie, elenchi automatici e richieste di compenso trovati su GitHub non vengono più registrati. Per Silicon Wage il compenso indicato è al massimo il prezzo migliore già pagato per ogni voce ancora aperta, non il fondo residuo.
+Copie, elenchi automatici e richieste di compenso trovati su GitHub non vengono più registrati. Per Silicon Wage il compenso indicato è quello di una sola voce: il prezzo migliore già pagato o, se manca, una parte uguale del fondo residuo.
 
 "Idonea" non autorizza candidature, account, consegne o spese: valgono i controlli già presenti, e la consegna segue `docs/work-executor.md`. Un lavoro già avviato, consegnato o pagato non viene modificato.
 

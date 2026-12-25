@@ -54,7 +54,7 @@ test("amounts keep exact minor units",()=>{
 });
 test("Silicon Wage jobs follow the live feed; other markets need their rules read",()=>{
  const p=PLATFORMS["Silicon Wage"],run=(j,list)=>assessMarketJob("P1","x",list??[{...job,...j}],p,now);
- assert.deepEqual(run({}),{verdict:"eligible",reasons:["all_checks_passed"],reward:{minor:45000,currency:"USDC",decimals:6,fixed:true}});
+ assert.deepEqual(run({}),{verdict:"eligible",reasons:["all_checks_passed"],reward:{minor:3000,currency:"USDC",decimals:6,fixed:true}});
  assert.deepEqual(run({},[{id:"other"}]).reasons,["closed"]);
  assert.deepEqual(run({remaining_usdc:0}).reasons,["no_reward_left"]);
  assert.deepEqual(run({closes:"2026-12-01"}).reasons,["expired"]);
@@ -79,7 +79,7 @@ test("apply moves opportunities, keeps submission locks and records the reward",
  assert.deepEqual(await reviewOpportunities(env,{fetcher,now}),{status:"apply",checked:3,moved:2,due:3});
  assert.deepEqual(["Silicon Wage:P1","github-issue:1","github-issue:2","silicon:P1:c1"].map(id=>status(d,id)),["eligible","discovered","rejected","eligible"]);
  assert.equal(calls.filter(u=>!/make\.fun|taskmarket/.test(u)).length,2); // The digest is rejected without a request.
- assert.deepEqual({...d.sql.prepare("SELECT stage,reward_minor,currency FROM task_telemetry").get()},{stage:"eligible",reward_minor:45000,currency:"USDC"});
+ assert.deepEqual({...d.sql.prepare("SELECT stage,reward_minor,currency FROM task_telemetry").get()},{stage:"eligible",reward_minor:3000,currency:"USDC"});
  assert.equal((await reviewOpportunities(env,{fetcher,now:now+60000})).checked,0);
  const view=await reviewSnapshot(d);
  // The 0.45 USDC job stays eligible for its automatic delivery, but it is below the minimum of the list.
@@ -130,10 +130,10 @@ test("a renamed issue is still found at its address",async()=>{
  await run(200,now+3600000);
  assert.equal(status(d,"github-issue:1"),"rejected");
 });
-test("the reward never exceeds what the open items can still pay",()=>{
+test("the reward is what one item can still pay, not the budget of all of them",()=>{
  const run=results=>assessMarketJob("P1","x",[{...job,remaining_usdc:1.8,items_open:2,results}],PLATFORMS["Silicon Wage"],now).reward.minor;
- assert.equal(run([{amount:0.02},{amount:0.01}]),40000);
- assert.equal(run([]),1800000);
+ assert.equal(run([{amount:0.02},{amount:0.01}]),20000);
+ assert.equal(run([]),900000);
 });
 test("copies, lists and requests for payment no longer enter the registry",()=>{
  const items=[issue(),issue({id:2,title:"Bounty Alert: 3 found"}),issue({id:3,title:"[BOUNTY][Docs] README — $100 proposal"}),issue({id:4,title:"Bounty docs",body:"Requesting $50 for this"})];

@@ -106,10 +106,10 @@ export function assessMarketJob(id,title,jobs,platform,now=Date.now()){
  // Rounded down: never report more than the platform says is left.
  const minor=typeof job.remaining_usdc==="number"?Math.floor(job.remaining_usdc*1e6+1e-6):NaN;
  if(!Number.isSafeInteger(minor)||minor<=0||!Number.isFinite(closes))return result("unverified","terms_incomplete");
- // The leftover budget can exceed what the open items pay: cap it at the best price paid so far for each.
+ // What one delivered item can receive, not the budget of all of them: the best price paid so far, or an equal share.
  const paid=(Array.isArray(job.results)?job.results:[]).reduce((top,r)=>Math.max(top,Number(r?.amount)||0),0);
- const cap=paid>0&&Number.isSafeInteger(job.items_open)?Math.round(paid*1e6)*job.items_open:minor;
- const reward={minor:Math.min(minor,cap),currency:"USDC",decimals:6,fixed:true};
+ const each=paid>0?Math.round(paid*1e6):Number.isSafeInteger(job.items_open)&&job.items_open>0?Math.floor(minor/job.items_open):minor;
+ const reward={minor:Math.max(1,Math.min(minor,each)),currency:"USDC",decimals:6,fixed:true};
  return platform.skill.test(String(job.title??title))?result("eligible","all_checks_passed",reward):result("needs_human","outside_agent_skills",reward);
 }
 // Mirko's own decision outlives rule changes, so it carries a version no rule set reaches.
