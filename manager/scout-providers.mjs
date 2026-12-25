@@ -1,0 +1,42 @@
+// Reviewed, fixed endpoints. No discovered URL, model, credential or paid fallback can enter this adapter.
+export const scoutProviders=Object.freeze({
+ freeagent:Object.freeze({url:"https://api.freeagent.cv/v1/chat/completions",model:"fa-smart",source:"https://freeagent.cv/",official:{minute:60,tokensDay:200000},day:10,minute:2}),
+ talos:Object.freeze({url:"https://talosapi.com/v1/chat/completions",model:"agnes-2.5-flash:free",source:"https://talosapi.com/pricing/free",official:{},day:10,minute:2}),
+ gonka:Object.freeze({url:"https://proxy.gonkabroker.com/v1/chat/completions",model:"deepseek-ai/DeepSeek-V4-Flash-0731",source:"https://gonkabroker.com/free-llm-api/",official:{tokensMonth:1000000},day:2,minute:1}),
+ aether:Object.freeze({url:"https://api.aethercomputee.com/v1/chat/completions",model:"qwen-4-35b",source:"https://aethercomputee.com/docs",official:{minute:5,tokensDay:5000000,tokensMonth:50000000},day:10,minute:2})
+});
+export const scoutNames=Object.freeze(Object.keys(scoutProviders));
+export const isScout=name=>Object.hasOwn(scoutProviders,name);
+export const MAX_INPUT_BYTES=12000, MAX_OUTPUT_TOKENS=1800;
+// A single optional secret saves Worker bindings. It is an explicit account-level attestation,
+// never a proof of live inference. Individual secrets require their own explicit attestation.
+export function scoutKey(env,name){
+ if(!isScout(name)||env.AION_D1_ROUTING!=="yes"||env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return null;
+ const prefix="AION_"+name.toUpperCase();
+ let key=env[prefix+"_ZERO_SPEND"]==="confirmed"?env[prefix+"_KEY"]:null;
+ if(!key&&typeof env.AION_SCOUT_KEYS==="string"&&env.AION_SCOUT_KEYS.length<=5120){
+  try{const item=JSON.parse(env.AION_SCOUT_KEYS)?.[name];if(item?.freeOnly===true)key=item.key}catch{}
+ }
+ return typeof key==="string"&&key.trim()===key&&key.length>0&&key.length<=2048&&!/[\s\x00-\x1f\x7f]/.test(key)?key:null;
+}
+export function configuredScoutProviders(env,fetchImpl=fetch){
+ if(env.AION_PAUSED==="true")return [];
+ return scoutNames.flatMap(name=>{
+  const key=scoutKey(env,name);if(!key)return [];
+  const spec=scoutProviders[name];let left=8;
+  return [{id:name+":"+spec.model,enabled:true,zeroCostVerified:true,capabilities:["analysis","planning","review"],
+   async complete({role,input,signal,measure,maxTokens}){
+    if(left<=0||signal?.aborted)throw Error("Provider unavailable");
+    if(typeof role!=="string"||typeof input!=="string")throw Error("invalid_response");
+    const messages=[{role:"system",content:"Advisory text only. No external actions. "+role},{role:"user",content:input}];
+    if(new TextEncoder().encode(JSON.stringify(messages)).length>MAX_INPUT_BYTES)throw Error("input_too_large");
+    left--;
+    const r=await fetchImpl(spec.url,{method:"POST",redirect:"error",signal,headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},
+     body:JSON.stringify({model:spec.model,messages,stream:false,max_tokens:Number.isSafeInteger(maxTokens)&&maxTokens>0?Math.min(maxTokens,MAX_OUTPUT_TOKENS):1000})});
+    if(!r.ok)throw Error("Provider unavailable: "+r.status);
+    const d=await r.json();measure?.(d.usage);const answer=d.choices?.[0]?.message?.content;
+    if(typeof answer!=="string"||!answer.trim())throw Error("empty_response");
+    return answer;
+   }}];
+ });
+}
