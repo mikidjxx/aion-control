@@ -28,7 +28,8 @@ Ogni ora, al minuto 26, `src/self-care.mjs`:
 
 - nota orologi fermi, troppi avvii falliti, motori che non rispondono e limiti vicini; se rispondono meno di due motori, richiama subito quelli a riposo per errori ripetuti, mai quelli fermi per quota;
 - prova una regolazione alla volta (`src/self-tuning.mjs`): valore nuovo e valore attuale si alternano ogni ora per almeno un giorno. Resta solo se migliora la misura di almeno il 10%, oltre il caso, senza perdere risposte. Se peggiora nettamente si ferma prima. Può cambiare solo i valori scritti in quel file. La prossima prova la sceglie la revisione quotidiana tra quelle ancora aperte (tabella `self_wish`), altrimenti si va in ordine di elenco;
-- riassume ogni giorno finito in `run_daily`. Non cancella nulla.
+- riassume ogni giorno finito in `run_daily`;
+- dopo 31 giorni, tra le 3 e le 6 UTC, cancella dai giorni già riassunti solo gli avvii doppi o senza risultati (`tidyHistory`, conteggio in `history_cleanup`). Restano gli avvii con un risultato, gli errori, i lavori, i pagamenti e ciò che gli agenti hanno imparato.
 
 L'esito è in "Crescita IA", pannello "AION fa da solo".
 
