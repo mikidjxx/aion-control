@@ -8,3 +8,7 @@
 /tasks /#task 301
 /wallets /#wallet 301
 /compute /#pulse 301
+/aionc-candidate.html /#coin 302
+/aionc-check.html /#coin 302
+/aionc-candidate /#coin 302
+/aionc-check /#coin 302

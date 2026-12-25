@@ -71,6 +71,7 @@
     "AION_MOLTJOBS": "true",
     "AION_ADDRESS_CLAIMS": "true",
     "AION_ELIGIBILITY": "apply",
+    "AION_AIONC": "false",
     "AION_PAID_API": "false"
   },
   "compatibility_flags": [
