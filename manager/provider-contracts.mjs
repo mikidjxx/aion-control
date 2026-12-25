@@ -1,7 +1,10 @@
+import {scoutProviders} from "./scout-providers.mjs";
 // What each engine's own pages allow on the free plan, and the lower limits AION keeps. The readable version is
 // docs/contratti-motori.md. The manager copies these limits into D1, so change them here and not in the database.
 // null: no published limit. AION then sets no daily cap and keeps only to the pace per minute (Mirko, 2026-12-24).
 export const contracts=Object.freeze({
+ ...Object.fromEntries(Object.entries(scoutProviders).map(([name,s])=>[name,{official:s.official,aion:{day:s.day,minute:s.minute},source:s.source}])),
+ aisense:{official:{day:5000},aion:{day:1,minute:1},source:"https://aisense.no/free-public-apis"},
  groq:{official:{minute:10,day:100,tokensMinute:8000,tokensDay:200000},aion:{minute:4,day:95,tokensDay:190000,tokensCall:1500},source:"https://console.groq.com/docs/rate-limits"},
  cloudflare:{official:{minute:300,day:null,neuronsDay:10000},aion:{minute:20,day:700,neuronsDay:7000,neuronsCall:10},source:"https://developers.cloudflare.com/workers-ai/platform/pricing/"},
  sealion:{official:{minute:10,day:null},aion:{minute:9,day:null},source:"https://docs.sea-lion.ai/guides/inferencing/api"},
@@ -22,9 +25,10 @@ export const contractsChecked="2026-12-24";
 // Sets limits only. It never enables an engine or confirms that it is free.
 export async function syncContracts(db){
  const rows=Object.entries(contracts).map(([name,c])=>[name,daily(c.aion),c.aion.minute,c.source,contractsChecked]);
- await db.prepare("INSERT INTO ai_provider_limits(provider,daily_limit,minute_limit,reviewed,evidence_ref,reviewed_at) VALUES "+rows.map(()=>"(?,?,?,1,?,?)").join(",")+
+ for(let i=0;i<rows.length;i+=20){const part=rows.slice(i,i+20);
+ await db.prepare("INSERT INTO ai_provider_limits(provider,daily_limit,minute_limit,reviewed,evidence_ref,reviewed_at) VALUES "+part.map(()=>"(?,?,?,1,?,?)").join(",")+
   ` ON CONFLICT(provider) DO UPDATE SET daily_limit=excluded.daily_limit,minute_limit=excluded.minute_limit,reviewed=1,evidence_ref=excluded.evidence_ref,reviewed_at=excluded.reviewed_at
-  WHERE daily_limit<>excluded.daily_limit OR minute_limit<>excluded.minute_limit OR reviewed<>1 OR evidence_ref<>excluded.evidence_ref OR reviewed_at<>excluded.reviewed_at`).bind(...rows.flat()).run();
+  WHERE daily_limit<>excluded.daily_limit OR minute_limit<>excluded.minute_limit OR reviewed<>1 OR evidence_ref<>excluded.evidence_ref OR reviewed_at<>excluded.reviewed_at`).bind(...part.flat()).run();}
 }
 // Calls that the daily token or neuron allowance still covers. Unmeasured calls count as average ones.
 export function callsLeft(p){
@@ -36,3 +40,4 @@ export function callsLeft(p){
  }
  return Math.max(0,left);
 }
+
