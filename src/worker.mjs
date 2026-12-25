@@ -6,6 +6,8 @@ import {importDocs} from "../manager/documentation.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {observeQuota} from "../manager/quota-observer.mjs";
 import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
+import {scoutCatalog} from "../manager/scout-providers.mjs";
+import {syncContracts} from "../manager/provider-contracts.mjs";
 import {runFleetWindow} from "./fleet-window.mjs";
 import {scheduledCycle} from "../manager/scheduled-runtime.mjs";
 import {onRequestGet as bridgeStatus} from "../functions/api/bridge.js";
@@ -55,7 +57,7 @@ const COUNTED=["ai_infrastructure","ai_provider_limits","ai_provider_backoff","a
 export async function learningHour(env,now){
  if(env.AION_D1_ROUTING==="yes"){
   // Tables and catalogue only need an occasional look: they used to take fourteen queries of every five-minute run.
-  try{await ensureInfrastructure(env.DB)}catch{console.warn("infrastructure_init_failed")}
+  try{await ensureInfrastructure(env.DB);await syncContracts(env.DB)}catch{console.warn("infrastructure_init_failed")}
   try{await importDocs(env.DB,env.AION_PROVIDER_OPENAPI,now)}catch{console.warn("documentation_import_failed")}
   try{await syncIntegrationKnowledge(env.DB,now)}catch{console.warn("catalog_sync_failed")}
  }
@@ -161,6 +163,13 @@ export default {
  async fetch(request,env,ctx){
   env=safeAI(env);
   const path=new URL(request.url).pathname,paid=env.AION_CLOUDFLARE_PLAN==="paid";
+  // Authenticated configuration-only inspection remains available during a budget pause.
+  if(path==="/api/provider-catalog"){
+   const headers={"Cache-Control":"no-store"};
+   if(request.method!=="GET")return Response.json({error:"Method not allowed"},{status:405,headers});
+   if(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN)return Response.json({error:"Unauthorized"},{status:401,headers});
+   return Response.json(scoutCatalog(env),{headers});
+  }
   if(path==="/api/budget"){
    const headers={"Cache-Control":"no-store"};
    if(request.method!=="GET")return Response.json({error:"Method not allowed"},{status:405,headers});
@@ -168,7 +177,7 @@ export default {
    return Response.json(paid?await paidBudgetSnapshot(env.DB):{plan:"free",paused:null,reasons:["paid_mode_not_enabled"]},{headers});
   }
   // An unauthenticated liveness check must not consume D1 operations on Paid.
-  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"budget-guard-v2",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
+  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-monitor-v3",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
   // Reject known unauthenticated dashboard routes before touching the database.
   if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
