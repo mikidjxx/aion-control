@@ -207,11 +207,14 @@ async function drawStage(env,ep,{clock,limit=3}){
  if(!freeImages(env))return {wait:3600000,error:"image_engine_missing"};
  const drawn=b.disegni??={},writes=[];let spent=0,made=0,failed=null;
  const refs={};
+ // Whatever happens next, the neurons already used are counted.
+ const spend=()=>db.prepare("INSERT INTO studio_days VALUES(?,?,?) ON CONFLICT(day) DO UPDATE SET neurons=neurons+excluded.neurons,pictures=pictures+excluded.pictures").bind(today,spent,made);
  for(const [name,look,at] of [...Object.entries(CAST).map(([n,l])=>[n,l,0]),["ref-Ospite",b.idea.ospite.nome+", "+b.idea.ospite.aspetto,ep.id]]){
   let data=await readMedia(db,at,name);
   if(!data){
-   if(used+spent+IMAGE_NEURONS>DAILY_NEURONS)return {wait:midnight(clock()),error:"daily_images_used"};
-   data=await draw(env,portrait(look),[],{width:496,height:496,seed:at+7});spent+=IMAGE_NEURONS;made++;await db.batch(writeMedia(db,at,name,data));
+   if(used+spent+IMAGE_NEURONS>DAILY_NEURONS){if(spent)await spend().run();return {made,wait:midnight(clock()),error:"daily_images_used"}}
+   try{data=await draw(env,portrait(look),[],{width:496,height:496,seed:at+7})}catch(e){if(spent)await spend().run();throw e}
+   spent+=IMAGE_NEURONS;made++;await db.batch(writeMedia(db,at,name,data));
   }
   refs[name.slice(4)]=data;
  }
@@ -227,10 +230,11 @@ async function drawStage(env,ep,{clock,limit=3}){
    d.tries++;d.defects=v.defects;
    const mark=v.mark-(v.text?3:0)-(v.body?3:0);
    if(d.mark===null||mark>d.mark){d.mark=mark;writes.push(...writeMedia(db,ep.id,name,image))}
-   if(mark>=7||d.tries>=3)d.done=true;
+   // Letters or a wrong body are a refusal by themselves, whatever the mark.
+   if(mark>=7&&!v.text&&!v.body||d.tries>=3)d.done=true;
   }catch(e){failed=word(e?.message,120)||"image_failed";break}
  }
- writes.push(db.prepare("INSERT INTO studio_days VALUES(?,?,?) ON CONFLICT(day) DO UPDATE SET neurons=neurons+excluded.neurons,pictures=pictures+excluded.pictures").bind(today,spent,made));
+ writes.push(spend());
  await db.batch(writes);
  const left=b.tavole.scene.length-Object.values(drawn).filter(d=>d.done).length;
  return {made,left,done:!left,...(failed?{error:failed,wait:failed==="daily_images_used"?midnight(clock()):600000}:{})};

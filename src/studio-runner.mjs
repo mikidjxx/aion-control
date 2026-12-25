@@ -1,3 +1,4 @@
+import {readFocus} from "./focus.mjs";
 import {studioTick,studioSnapshot,readMedia,writeMedia,STUDIO_SCHEMA} from "./studio.mjs";
 // The workshop that voices and edits runs on GitHub, without any key: GitHub signs a short-lived token that says which
 // repository, branch and workflow is running, and only .github/workflows/studio.yml on main is let in.
@@ -36,6 +37,8 @@ export async function runnerRequest({env,request},options={}){
  if(!await fromWorkshop(request,options))return reply({error:"Unauthorized"},401);
  const db=env.DB,now=options.now??Date.now();let x;
  try{const raw=await request.text();if(raw.length>1500000)return reply({error:"Too large"},413);x=JSON.parse(raw)}catch{return reply({error:"Invalid request"},400)}
+ // The pause chosen in the dashboard stops the workshop too, not only the clocks.
+ if(await readFocus(db)==="paused")env={...env,AION_PAUSED:"true"};
  if(x.action==="step")return reply(await studioTick(env,{idle:x.idle===true,startNow:x.start===true,...(options.fetcher?{fetcher:options.fetcher}:{})}));
  await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
  if(x.action==="job"){

@@ -83,7 +83,7 @@ test("an episode goes through every stage and waits for its editing",async()=>{
 });
 test("bad work does not pass, and a drawing with letters in it is made again",async()=>{
  const s=studio({mark:()=>4});await s.ready();s.trained();await s.tick();const r=await s.tick();assert.equal(r.moved,null);assert.match(r.error,/sotto il minimo/);
- let n=0;const p=studio({ai:{look:()=>n++===0?{voto:9,difetti:["sign"],scritte:true,corpo:false}:{voto:9,difetti:[],scritte:false,corpo:false}}});await p.ready();p.trained();
+ let n=0;const p=studio({ai:{look:()=>n++===0?{voto:10,difetti:["sign"],scritte:true,corpo:false}:{voto:9,difetti:[],scritte:false,corpo:false}}});await p.ready();p.trained();
  const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore};p.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(body),t0,t0);
 
  for(let i=0;i<8;i++)await p.tick();const d=JSON.parse(p.db.sql.prepare("SELECT body FROM studio_episodes").get().body).disegni;assert.equal(d.s01.tries,2);assert.equal(d.s02.tries,1);
@@ -92,6 +92,11 @@ test("drawings stop at the free daily share",async()=>{
  const s=studio();await s.ready();s.trained();s.db.sql.prepare("INSERT INTO studio_days VALUES('2026-12-26',?,0)").run(DAILY_NEURONS-50);
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
  const r=await s.tick();assert.equal(r.error,"daily_images_used");assert.ok(!s.calls.includes(IMAGE_MODEL));assert.ok(s.db.sql.prepare("SELECT next_at FROM studio_episodes").get().next_at>Date.parse("2026-12-27T00:00:00Z"));
+});
+test("portraits made before the free share ends are counted",async()=>{
+ const s=studio();await s.ready();s.trained();s.db.sql.prepare("INSERT INTO studio_days VALUES('2026-12-26',?,0)").run(DAILY_NEURONS-150);
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
+ await s.tick();const d=s.db.sql.prepare("SELECT * FROM studio_days").get();assert.equal(d.pictures,1);assert.equal(d.neurons,DAILY_NEURONS-40);
 });
 test("a pause stops the studio, and two turns never overlap",async()=>{
  const s=studio();await s.ready();s.trained();assert.equal((await studioTick({...s.env,AION_PAUSED:"true"},{now:t0})).did,"nothing");
@@ -124,6 +129,8 @@ test("the workshop gets its job, sends the preview and the finished video is che
  assert.equal((await call({action:"result",episode:1,report:{...fine,seconds:50}})).stage,"render","too short goes back");
  assert.equal((await call({action:"result",episode:1,report:fine})).stage,"ready");assert.equal((await call({action:"result",episode:1,report:fine})).error,"Not waiting for editing");
  assert.equal((await runnerRequest({env:s.env,request:ask("x",{action:"job"})},{fetcher,now:t0})).status,401);
+ s.db.sql.exec("UPDATE studio_episodes SET stage='render',next_at=0;INSERT OR REPLACE INTO agent_focus(id,focus,updated_at) VALUES(1,'paused','x')");
+ assert.equal((await call({action:"job"})).job,null,"the dashboard's pause reaches the workshop");assert.equal((await call({action:"step"})).did,"nothing");
  const get=(q,key="v")=>onRequestGet({env:{...s.env,AION_VIEW_TOKEN:"v"},request:new Request("https://x/api/studio"+q,{headers:{Authorization:"Bearer "+key}})});
  assert.equal((await get("","no")).status,401);assert.equal(await (await get("?episode=1&name=preview")).text(),"QUJD");assert.equal((await get("?episode=1&name=../x")).status,400);
  const snap=await studioSnapshot(s.db,t0);assert.equal(snap.episodes[0].preview,true);assert.equal(snap.roles.length,8);
