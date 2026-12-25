@@ -1,6 +1,6 @@
 import {readChoice} from "./tech-scout.mjs";
 import {SELF_SCHEMA,tuneRound,tuningSnapshot,readState,settingsAt} from "./self-tuning.mjs";
-import {FOCUSES,DEFAULT_FOCUS,readFocus} from "./focus.mjs";
+import {FOCUSES,DEFAULT_FOCUS,activeFocus,readFocus} from "./focus.mjs";
 import {nearLimit} from "./usage-meter.mjs";
 // Once an hour AION looks after itself: it notices faults and repairs those it can, tries one better setting at a time,
 // turns finished days into short summaries, and after a month removes the runs that repeat another one or found nothing. Nothing here spends, delivers, or enables an engine.
@@ -96,7 +96,7 @@ export async function selfCare(env,now=Date.now()){
  if(env.AION_PAUSED==="true")return {status:"paused"};
  await db.batch(SCHEMA.map(s=>db.prepare(s)));
  const [{focus},limited]=[await readControls(db,now),await nearLimit(db,now)];
- for(const [name,work] of [["watch",()=>watch(db,now,{focus,limited})],["tuning",()=>limited?null:tuneRound(db,now)],["summary",()=>summarizeDays(db,now)],["tidy",()=>limited||![3,4,5,6].includes(new Date(now).getUTCHours())?null:tidyHistory(db,now)]])
+ for(const [name,work] of [["watch",()=>watch(db,now,{focus:activeFocus(focus,env),limited})],["tuning",()=>limited?null:tuneRound(db,now)],["summary",()=>summarizeDays(db,now)],["tidy",()=>limited||![3,4,5,6].includes(new Date(now).getUTCHours())?null:tidyHistory(db,now)]])
   try{out[name]=await work()}catch{out[name]={status:"failed"};console.warn("self_care_failed",name)}
  return out;
 }

@@ -1,4 +1,4 @@
-import {FOCUSES,readFocus} from "./focus.mjs";
+import {FOCUSES,poolsOn,readFocus} from "./focus.mjs";
 import {poolCycle} from "./pool-finder.mjs";
 import {eurRates} from "./coin-value.mjs";
 import {readMinimum} from "./opportunity-value.mjs";
@@ -36,6 +36,7 @@ export async function tick(env,time,options={}){
  let manager={selected:jobs[fallback][0],index:fallback,reason:"fallback_rotation",queue:[],externalActions:false,spendAuthorized:false};
  // A pool round already knows its agent: asking the coordinator would only cost reads.
  const round=options.focus==="pools";
+ if(round&&!poolsOn(env))return;
  if(env.AION_PAUSED!=="true"&&!round){try{manager=await planFleet(env.DB,jobs,time)}catch{}}
  if(Number.isInteger(options.agentIndex)&&options.agentIndex>=0&&options.agentIndex<jobs.length)manager={...manager,index:options.agentIndex,selected:jobs[options.agentIndex][0],reason:'bounded_fleet'};
  if(manager.index===null){const managerId=await recordManager(env.DB,time,manager);await finalizeManager(env.DB,managerId,manager,{status:"all_agents_busy"});return;}
@@ -51,7 +52,7 @@ export async function tick(env,time,options={}){
  let managerId;if(!round)try{managerId=await recordManager(env.DB,time,manager)}catch{}
  try{
  const focus=options.focus??await readFocus(env.DB);
- if(focus==="pools"&&env.AION_PAUSED!=="true"){
+ if(focus==="pools"&&poolsOn(env)&&env.AION_PAUSED!=="true"){
   // Every agent works on free pools: its own source, then the shared checks.
   const {ok,ai,...r}=await poolCycle(env,agent,slot,{prices:await eurRates(env.DB).catch(()=>null),least:await readMinimum(env.DB,"pools")}),status=ok?"research_complete":"failed";
   const summary={focus,...r,publicLeads:{unverifiedLeads:r.pools.listed,inserted:r.pools.inserted,authorized:0},optional:{manager:{reason:manager.reason,selected:agent},freeReason:ai},
