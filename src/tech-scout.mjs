@@ -7,6 +7,7 @@ import {routeAgentReview} from "./agent-review-router.mjs";
 import {pageText,poolUrl} from "./pool-finder.mjs";
 import {placeHost} from "./work-places.mjs";
 import {retryDeadline} from "./source-cooldown.mjs";
+import {deepStudy} from "./deep-study.mjs";
 // The agent that keeps AION up to date with free technology. It has two jobs, once an hour each:
 // 1. new free AI models: it gives each one the same exercises, with answers computed here, and AION uses the best three;
 // 2. free services for agents: it searches the web and the lists kept on GitHub, reads the conditions and lists the ones worth connecting.
@@ -212,12 +213,14 @@ export async function serviceRound(env,{fetcher=fetch,now=Date.now(),review=rout
 // --- Shared -----------------------------------------------------------------------------------------------------
 // Each round is a run of the agent in the common history, like those of the others.
 export async function techRound(env,job,now=Date.now(),options={}){
- const db=env.DB,id="tech-"+job+"-"+Math.floor(now/60000),started=new Date(now).toISOString();
+ const begun=Date.now(),db=env.DB,id="tech-"+job+"-"+Math.floor(now/60000),started=new Date(now).toISOString();
  const lock=await db.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,status,summary) VALUES(?,?,?,'running','{}')").bind(id,TECH_AGENT,started).run();
  if(!lock.meta.changes)return {status:"already_done"};
  let result,status;
  try{result=await (job==="models"?modelRound:serviceRound)(env,{...options,now});status=result.ok?"research_complete":"failed"}
  catch(e){result={error:word(e?.message,120)};status="failed"}
+ await db.prepare("UPDATE agent_runs SET summary=? WHERE id=?").bind(JSON.stringify(result),id).run();
+ try{result.study=await deepStudy(env,TECH_AGENT,{begun,spare:2,...(options.fetcher?{fetcher:options.fetcher}:{})})}catch{result.study={status:"unavailable"}}
  await db.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),status,JSON.stringify(result),id).run();
  return {status,...result};
 }

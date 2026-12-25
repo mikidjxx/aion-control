@@ -47,7 +47,7 @@ test("the pause stops every clock, and a new choice starts them again",async t=>
  for(const cron of crons)await worker.scheduled({cron,scheduledTime:now+2*min},{DB,AION_SCHEDULER_ENABLED:"yes"});
  assert.equal(calls,0);
  await saveFocus(DB,"all");
- await worker.scheduled({cron:"* * * * *",scheduledTime:now+2*min},{DB});
+ await worker.scheduled({cron:"* * * * *",scheduledTime:Math.floor(now/(60*min))*60*min+12*min},{DB});
  assert.ok(calls>0);
 });
 test("load is proven only by a whole day of every clock within the limit",async()=>{

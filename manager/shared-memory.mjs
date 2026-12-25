@@ -2,7 +2,8 @@
 // Meaning is compared with embeddings, so different words still match. Memories are data for a prompt, never
 // instructions, and never change a verdict by themselves. Whatever fails here leaves the work as it was.
 export const MEMORY_MODEL="@cf/baai/bge-m3";
-const keep=300;
+// Newest memories kept for each kind. Studies are many, so they get a smaller room and never push out what pages taught.
+const keep=300,room={studio:150};
 const ddl=`CREATE TABLE IF NOT EXISTS ai_shared_memory(
  id TEXT PRIMARY KEY,kind TEXT NOT NULL,text TEXT NOT NULL,engine TEXT NOT NULL,vector TEXT NOT NULL,
  created_at INTEGER NOT NULL,times INTEGER NOT NULL DEFAULT 1,used INTEGER NOT NULL DEFAULT 0,used_at INTEGER) WITHOUT ROWID`;
@@ -39,7 +40,7 @@ export async function remember(env,notes,now=Date.now()){
    ON CONFLICT(id) DO UPDATE SET text=excluded.text,engine=excluded.engine,vector=excluded.vector,created_at=excluded.created_at,times=times+1`)
    .bind(now,JSON.stringify(rows.map((n,i)=>({id:clean(n.kind+":"+n.key,200),kind:n.kind,text:n.text,engine:n.engine,vector:vectors[i]})))).run();
   // Room for the newest memories and for those that keep being used.
-  if(Math.floor(now/60000)%10===0)await db.prepare("DELETE FROM ai_shared_memory WHERE id NOT IN (SELECT id FROM ai_shared_memory ORDER BY MAX(created_at,COALESCE(used_at,0)) DESC LIMIT ?)").bind(keep).run();
+  if(Math.floor(now/60000)%10===0)await db.batch([...new Set(rows.map(n=>n.kind))].map(kind=>db.prepare("DELETE FROM ai_shared_memory WHERE kind=?1 AND id NOT IN (SELECT id FROM ai_shared_memory WHERE kind=?1 ORDER BY MAX(created_at,COALESCE(used_at,0)) DESC LIMIT ?2)").bind(kind,room[kind]??keep)));
   return rows.length;
  }catch{return 0}
 }
@@ -47,7 +48,7 @@ export async function recall(env,about,{kind,limit=3,least=0.55,now=Date.now()}=
  const db=env.AION_DB||env.DB,vectors=db&&about?await embed(env,[clean(about,800)]):null;
  if(!vectors)return [];
  try{
-  const rows=(await db.prepare("SELECT id,text,engine,vector FROM ai_shared_memory WHERE kind=?").bind(kind).all()).results??[],mine=unpack(vectors[0]);
+  const rows=(await db.prepare("SELECT id,text,engine,vector FROM ai_shared_memory WHERE id>=?1||':' AND id<?1||';' AND kind=?1").bind(kind).all()).results??[],mine=unpack(vectors[0]);
   const best=rows.map(r=>({...r,near:similarity(mine,unpack(r.vector))})).filter(r=>r.near>=least).sort((a,b)=>b.near-a.near).slice(0,limit);
   if(best.length)await db.prepare("UPDATE ai_shared_memory SET used=used+1,used_at=? WHERE id IN (SELECT value FROM json_each(?))").bind(now,JSON.stringify(best.map(r=>r.id))).run();
   return best.map(r=>r.text);

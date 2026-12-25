@@ -77,7 +77,7 @@ export async function summarizeDays(db,now){
 // A day more than 30, because the skills read the last 30 days.
 export const KEEP_DAYS=31;
 const got=path=>`COALESCE(json_extract(summary,'$.${path}'),0)`;
-const empty=`(${got("optional.learning.feedback.newLeads")}+${got("learningFeedback.newLeads")}+${got("publicLeads.inserted")}+${got("outcome.newLeads")}+${got("outcome.verifiedReceipts")}+${got("pools.inserted")}+${got("pools.candidates")}+${got("pools.needsHuman")}=0
+const empty=`(${got("optional.learning.feedback.newLeads")}+${got("learningFeedback.newLeads")}+${got("publicLeads.inserted")}+${got("outcome.newLeads")}+${got("outcome.verifiedReceipts")}+${got("pools.inserted")}+${got("pools.candidates")}+${got("pools.needsHuman")}+${got("study.verified")}=0
  AND COALESCE(json_array_length(summary,'$.leads'),0)=0 AND COALESCE(json_extract(summary,'$.optional.freeReason.status'),'')<>'advice' AND json_extract(summary,'$.ai.advice') IS NULL)`;
 export async function tidyHistory(db,now){
  const last=new Date(now-KEEP_DAYS*day).toISOString(),first=new Date(now-(KEEP_DAYS+3)*day).toISOString();

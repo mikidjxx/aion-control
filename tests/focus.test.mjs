@@ -167,16 +167,17 @@ test("comment links are found and an unclear page goes to a person only on an en
  assert.equal((await go(now+13*3600000)).pools.needsHuman,1);assert.equal(calls,1);
  words="now with new rules";await go(now+26*3600000);assert.equal(calls,2,"a changed page is read again");
 });
-test("one agent searches pools every minute, except when only paid work is chosen",async t=>{
+test("one agent searches pools every third minute, except when only paid work is chosen",async t=>{
  const DB=db(),env={DB};
  t.mock.method(globalThis,"fetch",async()=>Response.json({items:[],data:[],hits:[]}));
  const run=at=>worker.scheduled({cron:"* * * * *",scheduledTime:at},env);
  const count=()=>DB.sql.prepare("SELECT COUNT(*) n,COUNT(DISTINCT agent) a FROM agent_runs WHERE id LIKE 'cron-%'").get();
  await saveFocus(DB,"paid_work");await run(now);assert.equal(count().n,0);
  await saveFocus(DB,"all");
- for(let i=1;i<=5;i++)await run(now+i*60000);
- assert.equal(count().n,5);assert.equal(count().a,5);
- assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM agent_runs WHERE json_extract(summary,'$.focus')='pools'").get().n,5);
+ const hour=Math.ceil(now/3600000)*3600000;
+ for(let i=0;i<60;i++)if(![9,26,39].includes(i))await run(hour+i*60000);
+ assert.equal(count().n,16);assert.equal(count().a,5);
+ assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM agent_runs WHERE json_extract(summary,'$.focus')='pools'").get().n,16);
 });
 
 test("a pool marked as done or discarded stays away until it is put back",async()=>{

@@ -108,7 +108,7 @@ test("what only Mirko can do is gathered in one place, without rows they cannot 
 test("ready answers replace the generic halt and the cadence follows the task",()=>{
  const data={opportunities:[{status:"eligible",count:2}],orders:{available:true,mode:"off",counts:[{status:"ready",count:2}],rows:[]}};
  assert.ok(dashboard(data)("blockers()").some(b=>b.name==="2 risposte pronte, nessuna consegnata"));
- assert.equal(dashboard({focus:{focus:"all"}})("cadence()"),"Un agente al minuto");
+ assert.equal(dashboard({focus:{focus:"all"}})("cadence()"),"Un agente ogni 3 minuti");
  assert.equal(dashboard({focus:{focus:"paid_work"}})("cadence()"),"Un agente ogni 5 minuti");
 });
 test("the clock joins the cycles of the same quarter of an hour",()=>{

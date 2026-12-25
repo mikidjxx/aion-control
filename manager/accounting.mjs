@@ -19,43 +19,47 @@ export async function ensureAccounting(db){
 // A pause that a provider asked for keeps its name, so that nobody lifts it early.
 export const REST_AFTER=4;
 const restMinutes=15,restDoublings=4;
+const valid=n=>Number.isSafeInteger(n)&&n>=0;
+export const tokensOf=u=>valid(u?.total_tokens)?u.total_tokens:valid(u?.prompt_tokens)&&valid(u?.completion_tokens)?u.prompt_tokens+u.completion_tokens:null;
+export const neuronsOf=u=>Number.isFinite(u?.neurons)&&u.neurons>=0?u.neurons:null;
+// How long an engine has to be left alone after this error, and why.
+export function restAfter(error){
+ const msg=String(error?.message||"");
+ if(/(?:HTTP |Provider unavailable: )429$/.test(msg))return {backoff:15*60000,reason:"rate_limit"};
+ if(/(?:HTTP |Provider unavailable: )5[0-9]{2}$/.test(msg)||msg==="timeout")return {backoff:5*60000,reason:"temporary_error"};
+ return {backoff:0,reason:"provider_error"};
+}
+// Statements that record the calls of one engine: one call, or all those of a work session together.
+// row: failures after the last useful answer, the only ones that can put the engine to rest.
+export function usageChanges(db,name,{ok=0,failed=0,tokens=null,neurons=null,measured=Number(tokens!==null),backoff=0,reason=null,row=failed}){
+ const now=Date.now(),day=new Date(now).toISOString().slice(0,10);
+ const changes=[
+  db.prepare(`INSERT INTO ai_daily_usage VALUES(?,?,?,?,?,?,?) ON CONFLICT(provider,day) DO UPDATE SET
+   ok=ok+excluded.ok,failed=failed+excluded.failed,measured=measured+excluded.measured,
+   tokens=CASE WHEN excluded.tokens IS NULL THEN tokens ELSE COALESCE(tokens,0)+excluded.tokens END,
+   neurons=CASE WHEN excluded.neurons IS NULL THEN neurons ELSE COALESCE(neurons,0)+excluded.neurons END`)
+   .bind(name,day,ok,failed,tokens,neurons,measured),
+  db.prepare("UPDATE ai_infrastructure SET successful_calls=successful_calls+?,failed_calls=failed_calls+?,last_check_at=?,last_error=? WHERE provider=?")
+   .bind(ok,failed,new Date(now).toISOString(),row?reason:null,name)
+ ];
+ if(backoff)changes.push(db.prepare("INSERT INTO ai_provider_backoff VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET cooldown_until=MAX(cooldown_until,excluded.cooldown_until),reason=CASE WHEN reason='rate_limit' AND cooldown_until>? THEN reason ELSE excluded.reason END").bind(name,now+backoff,reason,now));
+ if(ok)changes.push(db.prepare("DELETE FROM ai_engine_streaks WHERE provider=?").bind(name));
+ if(row)changes.push(
+  db.prepare("INSERT INTO ai_engine_streaks VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET failures=failures+excluded.failures,updated_at=excluded.updated_at").bind(name,row,now),
+  db.prepare(`INSERT INTO ai_provider_backoff SELECT provider,updated_at+${restMinutes*60000}*(1<<MIN(${restDoublings},failures-${REST_AFTER})),'repeated_failures'
+   FROM ai_engine_streaks WHERE provider=? AND failures>=${REST_AFTER}
+   ON CONFLICT(provider) DO UPDATE SET cooldown_until=MAX(cooldown_until,excluded.cooldown_until),reason=CASE WHEN reason='rate_limit' AND cooldown_until>? THEN reason ELSE excluded.reason END`).bind(name,now));
+ return changes;
+}
 export async function account(env,name,execute){
  if(env.AION_D1_ROUTING!=="yes")return execute(()=>{});
- const db=env.AION_DB||env.DB,day=new Date().toISOString().slice(0,10);
- let ok=0,tokens=null,neurons=null,backoff=0,reason="provider_error";
- const valid=n=>Number.isSafeInteger(n)&&n>=0;
- function measure(u){
-  tokens=valid(u?.total_tokens)?u.total_tokens:valid(u?.prompt_tokens)&&valid(u?.completion_tokens)?u.prompt_tokens+u.completion_tokens:null;
-  neurons=Number.isFinite(u?.neurons)&&u.neurons>=0?u.neurons:null;
- }
+ const db=env.AION_DB||env.DB,call={ok:0,failed:1,tokens:null,neurons:null,...restAfter(null)};
  try{
-  const result=await execute(measure);
-  ok=1;
+  const result=await execute(u=>{call.tokens=tokensOf(u);call.neurons=neuronsOf(u)});
+  Object.assign(call,{ok:1,failed:0});
   return result;
- }catch(e){
-  const msg=String(e?.message||"");
-  if(/(?:HTTP |Provider unavailable: )429$/.test(msg)){backoff=15*60000;reason="rate_limit";}
-  else if(/(?:HTTP |Provider unavailable: )5[0-9]{2}$/.test(msg)||msg==="timeout"){backoff=5*60000;reason="temporary_error";}
-  throw e;
- }finally{
-  const changes=[
-   db.prepare(`INSERT INTO ai_daily_usage VALUES(?,?,?,?,?,?,?) ON CONFLICT(provider,day) DO UPDATE SET
-    ok=ok+excluded.ok,failed=failed+excluded.failed,measured=measured+excluded.measured,
-    tokens=CASE WHEN excluded.tokens IS NULL THEN tokens ELSE COALESCE(tokens,0)+excluded.tokens END,
-    neurons=CASE WHEN excluded.neurons IS NULL THEN neurons ELSE COALESCE(neurons,0)+excluded.neurons END`)
-    .bind(name,day,ok,1-ok,tokens,neurons,Number(tokens!==null)),
-   db.prepare("UPDATE ai_infrastructure SET successful_calls=successful_calls+?,failed_calls=failed_calls+?,last_check_at=?,last_error=? WHERE provider=?")
-    .bind(ok,1-ok,new Date().toISOString(),ok?null:reason,name)
-  ];
-  if(backoff)changes.push(db.prepare("INSERT INTO ai_provider_backoff VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET cooldown_until=MAX(cooldown_until,excluded.cooldown_until),reason=CASE WHEN reason='rate_limit' AND cooldown_until>? THEN reason ELSE excluded.reason END").bind(name,Date.now()+backoff,reason,Date.now()));
-  if(ok)changes.push(db.prepare("DELETE FROM ai_engine_streaks WHERE provider=?").bind(name));
-  else changes.push(
-   db.prepare("INSERT INTO ai_engine_streaks VALUES(?,1,?) ON CONFLICT(provider) DO UPDATE SET failures=failures+1,updated_at=excluded.updated_at").bind(name,Date.now()),
-   db.prepare(`INSERT INTO ai_provider_backoff SELECT provider,updated_at+${restMinutes*60000}*(1<<MIN(${restDoublings},failures-${REST_AFTER})),'repeated_failures'
-    FROM ai_engine_streaks WHERE provider=? AND failures>=${REST_AFTER}
-    ON CONFLICT(provider) DO UPDATE SET cooldown_until=MAX(cooldown_until,excluded.cooldown_until),reason=CASE WHEN reason='rate_limit' AND cooldown_until>? THEN reason ELSE excluded.reason END`).bind(name,Date.now()));
-  await db.batch(changes);
- }
+ }catch(e){Object.assign(call,restAfter(e));throw e}
+ finally{await db.batch(usageChanges(db,name,call))}
 }
 
 // A snapshot may already include our earlier calls. Deduct only subsequent reservations.

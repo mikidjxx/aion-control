@@ -23,6 +23,7 @@ import {autonomousPlan,nextStep} from "./autonomy.mjs";
 import {publicReason} from "./public-reasoner.mjs";
 import {discoverMarkets} from "./markets.mjs";
 import {research} from "./knowledge.mjs";
+import {deepStudy} from "./deep-study.mjs";
 const jobs=[
 ["Crypto Work","crypto paid open source bounty",["githubissues","hackernews","github"]],
 ["Node & Network","blockchain node rewards program",["githubissues","github","bitcoin"]],
@@ -39,9 +40,14 @@ export async function tick(env,time,options={}){
  if(Number.isInteger(options.agentIndex)&&options.agentIndex>=0&&options.agentIndex<jobs.length)manager={...manager,index:options.agentIndex,selected:jobs[options.agentIndex][0],reason:'bounded_fleet'};
  if(manager.index===null){const managerId=await recordManager(env.DB,time,manager);await finalizeManager(env.DB,managerId,manager,{status:"all_agents_busy"});return;}
  const [agent,query,sources]=jobs[manager.index];
- const id="cron-"+slot+(options.runKey?"-"+options.runKey:""), started=new Date().toISOString();
+ const begun=Date.now(),id="cron-"+slot+(options.runKey?"-"+options.runKey:""), started=new Date().toISOString();
  const claim=await env.DB.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,status,summary) VALUES(?,?,?,?,?)").bind(id,agent,started,"running","Read-only discovery").run();
  if(!claim.meta.changes)return;
+ // The first part of the work is stored before the study starts, so that nothing is lost if the study is cut short.
+ const study=async(summary,area,spare)=>{
+  await env.DB.prepare("UPDATE agent_runs SET summary=? WHERE id=?").bind(JSON.stringify(summary),id).run();
+  return isolate(()=>deepStudy(env,agent,{area,begun,spare}));
+ };
  let managerId;if(!round)try{managerId=await recordManager(env.DB,time,manager)}catch{}
  try{
  const focus=options.focus??await readFocus(env.DB);
@@ -50,6 +56,7 @@ export async function tick(env,time,options={}){
   const {ok,ai,...r}=await poolCycle(env,agent,slot,{prices:await eurRates(env.DB).catch(()=>null),least:await readMinimum(env.DB,"pools")}),status=ok?"research_complete":"failed";
   const summary={focus,...r,publicLeads:{unverifiedLeads:r.pools.listed,inserted:r.pools.inserted,authorized:0},optional:{manager:{reason:manager.reason,selected:agent},freeReason:ai},
    ai:{provider:ai.provider??"local",status:ai.status,advice:ai.advice??null,authorizedAction:false,credited:false}};
+  summary.study=await study(summary,"pools",round?2:14);
   await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),status,JSON.stringify(summary),id).run();
   await finalizeManager(env.DB,managerId,manager,{status,query:r.targetedQuery,sources:r.sources.map(x=>x.source),newLeads:r.pools.inserted,provider:ai.provider,aiStatus:ai.status}).catch(()=>{});
   return;
@@ -99,8 +106,9 @@ export async function tick(env,time,options={}){
  Object.assign(ai,{provider:best.provider,status:best.status,advice:best.advice,candidateId:execution.candidates[target]?.id??null,source:execution.candidates[target]?.source??null,credited:false});
  if(agent==="Crypto Work"&&best===optional.local&&brief.items.length&&!(optional.freeReason.attempts?.length)&&(env.AION_D1_ROUTING==="yes"||optional.gpu?.status==="disabled"))
   optional.horde=await isolate(()=>publicReason(env,agent,results));
- const summary=JSON.stringify({focus,targetedQuery,publicLeads,revenue,memory:{observations:memory.observations,profile:memory.profile},decision:{...decision,sources:ranked},next:nextStep(results),optional,sources:results.map(r=>({source:r.name,url:r.url,ok:!!r.data,error:r.error||r.status||null,...(r.retryAt?{retryAt:r.retryAt}:{}),...(r.skipped?{skipped:true}:{})})),ai});
- await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),results.some(r=>r.data)?"research_complete":"failed",summary,id).run();
+ const summary={focus,targetedQuery,publicLeads,revenue,memory:{observations:memory.observations,profile:memory.profile},decision:{...decision,sources:ranked},next:nextStep(results),optional,sources:results.map(r=>({source:r.name,url:r.url,ok:!!r.data,error:r.error||r.status||null,...(r.retryAt?{retryAt:r.retryAt}:{}),...(r.skipped?{skipped:true}:{})})),ai};
+ summary.study=await study(summary,"work",14);
+ await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),results.some(r=>r.data)?"research_complete":"failed",JSON.stringify(summary),id).run();
  await finalizeManager(env.DB,managerId,manager,{status:results.some(r=>r.data)?"research_complete":"failed",query:targetedQuery,sources:ranked,newLeads:feedback.newLeads,verifiedReceipts:feedback.verifiedReceipts,provider:ai.provider,aiStatus:ai.status}).catch(()=>{});
  }catch(e){await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),"failed",String(e.message).slice(0,300),id).run();await finalizeManager(env.DB,managerId,manager,{status:"failed",error:String(e.message).slice(0,120)}).catch(()=>{});throw e}
 }

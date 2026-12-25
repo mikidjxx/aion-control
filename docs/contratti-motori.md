@@ -35,7 +35,7 @@ BlockRun è spento dal 25 dicembre: 9 chiamate su 10 respinte (429), perché il 
 
 ## Memoria comune
 
-`manager/shared-memory.mjs` conserva ciò che i motori imparano: che cosa chiede una pagina e quali errori un controllo ha trovato in un piano. Prima di lavorare, un motore riceve fino a tre appunti su casi simili, scritti anche da altri. Gli appunti sono dati e non cambiano da soli un giudizio. Il confronto usa `bge-m3` di Cloudflare, dentro i 10.000 neuroni gratuiti al giorno. Restano al massimo 300 appunti. `AION_SHARED_MEMORY` diverso da `yes` la spegne.
+`manager/shared-memory.mjs` conserva ciò che i motori imparano: che cosa chiede una pagina e quali errori un controllo ha trovato in un piano. Prima di lavorare, un motore riceve fino a tre appunti su casi simili, scritti anche da altri. Gli appunti sono dati e non cambiano da soli un giudizio. Il confronto usa `bge-m3` di Cloudflare, dentro i 10.000 neuroni gratuiti al giorno. Restano al massimo 300 appunti per tipo, 150 per gli studi degli agenti. `AION_SHARED_MEMORY` diverso da `yes` la spegne.
 
 ## Ricerca web
 
@@ -43,7 +43,7 @@ I motori propongono le ricerche e [Keenable](https://docs.keenable.ai/rate-limit
 
 - **Senza chiave:** 1.000 richieste all'ora per indirizzo IP, per valutazione.
 - **Con chiave gratuita** (`KEENABLE_API_KEY`): 100.000 al mese. Finite quelle si ferma, senza addebiti, se non si caricano crediti.
-- **AION:** 2 ricerche al minuto, circa 86.000 al mese. Se Keenable non risponde si passa a Hacker News.
+- **AION:** fino a circa 200 ricerche all'ora tra pool e studio degli agenti. Se Keenable non risponde si passa a Hacker News.
 
 ## Condizioni da rispettare
 
