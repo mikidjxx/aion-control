@@ -87,16 +87,19 @@ export function readChoice(body){
 }
 // --- Services ---------------------------------------------------------------------------------------------------
 const uses={ai_engine:"modelli IA",image:"immagini",voice:"voce",music:"musica e suoni",video:"video e montaggio",publishing:"pubblicazione dei video",search:"ricerca web",page_reader:"lettura di pagine",data:"dati pubblici",memory:"memoria e database",compute:"calcolo e hosting",automation:"automazione",none:"nessun uso"};
-export const SEARCHES=["free text to image API no credit card","free anime image generation API commercial use","open source anime image model commercial license","consistent character image generation open source","free image to video model open source",
+// Two fields: the tools of the video studio, and what improves AION itself (engines, coordination, memory). They alternate.
+const STUDIO=["free text to image API no credit card","free anime image generation API commercial use","open source anime image model commercial license","consistent character image generation open source","free image to video model open source",
  "free Italian text to speech API","open source Italian text to speech commercial use","open source music generation model commercial use","royalty free sound effects API free","open source video editing automation","free automatic subtitles speech to text",
- "free social media scheduling API TikTok YouTube","free image upscaling API","free background removal API","free LLM inference API no credit card","new free AI model API","free vision model API image description","free GPU inference community",
- "free web search API for AI agents","free object storage no credit card"].flatMap(q=>[q,q+" 2026"]);
+ "free social media scheduling API TikTok YouTube","free image upscaling API","free background removal API","free vision model API image description","free object storage no credit card","open source lip sync animation model","free fonts for subtitles commercial use"];
+const STRUCTURE=["free LLM inference API no credit card","OpenAI compatible API free tier","new free AI model API","free web search API for AI agents","free web page to markdown API for LLM","free embeddings API","free reranker API","free vector database free tier",
+ "free serverless hosting free tier no credit card","free browser automation API for agents","free OCR API","open source AI agent framework hosted free","free MCP server remote no key","multi agent orchestration open source","free GPU inference community","free observability for AI agents","long term memory for AI agents open source","free LLM evaluation tool open source"];
+export const SEARCHES=[""," 2026"].flatMap(year=>STUDIO.flatMap((q,i)=>[q,STRUCTURE[i]].map(x=>x+year)));
 // Lists of free services that people keep up to date on GitHub: [repository, branch, headings to read, rows to keep].
 export const LISTS=[
- ["KhairallahA/awesome-free-ai","main",["Free LLM","Image, video & voice","Search & scraping"],/always free/i],
- ["public-apis/public-apis","master",["Machine Learning","Text Analysis","Art & Design","Music","Photography","Video","News"],/\|\s*No\s*\|\s*Yes\s*\|/i], // No key, and https.
+ ["KhairallahA/awesome-free-ai","main",["Free LLM","Embeddings","Image, video & voice","Search & scraping"],/always free/i],
+ ["public-apis/public-apis","master",["Machine Learning","Text Analysis","Open Data","Development","Art & Design","Music","Photography","Video"],/\|\s*No\s*\|\s*Yes\s*\|/i], // No key, and https.
  ["mvalentsev/awesome-free-ai-coding","main",["LLM APIs","Aggregators"],null],
- ["ripienaar/free-for-dev","master",["APIs, Data, and ML","Generative AI","Storage and Media Processing","Font"],null],
+ ["ripienaar/free-for-dev","master",["APIs, Data, and ML","Generative AI","Search","Managed Data Services","Storage and Media Processing","Font"],null],
  ["12britz/awesome-free-models","main",["Free API Providers","Free API Routers","Image & Video Generation","Audio & Speech Models"],null]];
 // Access that is not its owner's to give: other people's keys, shared accounts, copies of paid models.
 const unofficial=/\breverse[- ]engineer(?:ed|ing) (?:\w+ )?(?:api|chatgpt|claude|gemini|gpt)|\bunofficial (?:\w+ )?(?:chatgpt|openai|claude|anthropic|gemini|gpt)|\bgpt4free\b|\baccount (?:pool|sharing)\b/i;
@@ -128,8 +131,8 @@ const noCard=/\b(?:no|without(?: a)?|zero)\s+(?:credit |payment |debit )?cards?(
 const card=/\b(?:credit|debit|payment) cards? (?:is |are )?(?:required|needed)|\b(?:requires?|need|add|enter|provide) (?:an? |your )?(?:valid )?(?:credit|debit|payment) card/i;
 const free=/\bfree\b|\bopen[- ]source\b|\bno cost\b|[$€]\s?0(?![.\d])/i;
 const lasting=/\bfree (?:tier|plan|forever|api|access|usage|quota|models?|requests?|to use)|\bforever free|\balways free|\bopen[- ]source|\bno api key|\bcompletely free|[$€]\s?0\s*(?:\/|per )\s*mo/i;
-// Videos meant to earn money cannot use what is free only for private use.
-const privateOnly=/\b(?:free|licen[cs]ed?|plan|tier)\b[^.\n]{0,60}\b(?:non-?commercial|personal) (?:use|purposes|projects)(?: only)?\b(?! (?:and|or) commercial)|\bno commercial use\b|\bcommercial use (?:is )?(?:not (?:allowed|permitted)|prohibited)/i;
+// Videos meant to earn money cannot use what is free only for private use. Only a stated limit counts, never the mere mention of personal use.
+const privateOnly=/\b(?:only for|solely for|limited to|restricted to) (?:personal|private|non-?commercial)(?! (?:and|or) commercial)|\b(?:personal|private|non-?commercial) (?:use|purposes|projects) only\b|\b(?:no|without|excludes?) commercial use\b|\bcommercial use (?:is )?(?:not (?:allowed|permitted|included)|prohibited)/i;
 export function assessService(body){
  if(body.length<200)return {verdict:"unverified",reason:"page_unreadable"};
  if(unofficial.test(body))return {verdict:"rejected",reason:"unofficial_access"};

@@ -49,7 +49,7 @@ test("a session goes on with useful steps for at least a minute and inside the l
  assert.ok(DB.sql.prepare("SELECT COUNT(*) n FROM ai_shared_memory WHERE kind='mestiere'").get().n>=r.rounds);
  // A caller that already used many queries still ends inside the limit.
  const busy=meter(DB),x=world();busy.used.queries=36;
- await deepStudy(x.env(busy),"Node & Network",{begun:start,fetcher:x.fetcher,clock:x.clock,sleep:x.sleep});
+ await deepStudy(x.env(busy),"Montatore",{begun:start,fetcher:x.fetcher,clock:x.clock,sleep:x.sleep});
  assert.ok(busy.used.queries<=47,String(busy.used.queries));
  // The next session takes up the question this one left.
  const next=JSON.parse(DB.sql.prepare("SELECT next FROM agent_study WHERE area='Sceneggiatore:studio'").get().next)[0].question;

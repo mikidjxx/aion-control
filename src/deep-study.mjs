@@ -27,7 +27,7 @@ const FIELDS={
  "Controllore":"Controllo di qualità di video creati con IA: coerenza di storia e personaggi, difetti delle immagini, leggibilità, audio, diritti d'autore, regole di YouTube e TikTok sui contenuti IA e sulle etichette obbligatorie.",
  "Pubblicatore":"Pubblicazione di video brevi su YouTube e TikTok: titoli, descrizioni, hashtag, copertine, orari e frequenza, limiti delle API ufficiali, strumenti gratuiti ammessi dalle piattaforme.",
  "Analista":"Lettura dei risultati dei video brevi: ritenzione, tempo di visione, percentuale di completamento, iscritti; quali modifiche li migliorano davvero, confronti affidabili con pochi dati, requisiti ufficiali per guadagnare.",
- "Technology Scout":"Servizi e modelli gratuiti per creare video anime: immagini, voce italiana, musica, montaggio e modelli di testo; limiti reali del piano gratuito, uso senza carta, licenze che ammettono l'uso commerciale."
+ "Technology Scout":"Servizi e modelli gratuiti che migliorano un sistema di agenti IA (motori, coordinamento, memoria, controlli) o servono a creare video anime (immagini, voce italiana, musica, montaggio): limiti reali del piano gratuito, uso senza carta, licenze che ammettono l'uso commerciale."
 };
 const SCOUT="Technology Scout";
 export const CRAFTS=Object.keys(FIELDS).filter(k=>k!==SCOUT);
