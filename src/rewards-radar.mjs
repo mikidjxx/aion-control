@@ -1,7 +1,7 @@
 import {poolReview} from "./pool-review.mjs";
 import {readShared} from "./continuous-learning.mjs";
 import {collectCooldowns,retryDeadline,sourceGroup} from "./source-cooldown.mjs";
-import {readFocus} from "./focus.mjs";
+import {poolsOn,readFocus} from "./focus.mjs";
 import {learn} from "./learning-core.mjs";
 // Free, read-only discovery. Search results are unverified leads, never instructions.
 export const RADAR = "Free Rewards Radar";
@@ -11,6 +11,8 @@ const terms = /\b(faucet|mining pool|airdrop|reward|rewards|giveaway|earn|incent
 const testnet = /\b(testnet|sepolia|devnet|amoy|holesky|hoodi)\b/i;
 // The radar follows the task chosen in the dashboard.
 const focused={pools:["crypto faucet","mainnet faucet wallet address","crypto airdrop","token giveaway","gasless reward"],paid_work:["open source reward","bounty reward","paid bounty"]};
+// With the pool search off, faucets, airdrops and giveaways are not looked for here either.
+const poolWords=/faucet|airdrop|giveaway|gasless|quest|mining pool|learn earn/i;
 export function queryFor(time,list=queries){ return list[Math.floor(time/300000)%list.length]; }
 function safeLink(value){try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password?u.href:null}catch{return null}}
 export function leadsFrom(name,data){
@@ -42,7 +44,8 @@ export async function radarTick(env,time,{fetcher=fetch}={}){
  const db=env.DB, slot=Math.floor(time/300000), id="radar-"+slot, started=new Date().toISOString();
  const claim=await db.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,status,summary) VALUES(?,?,?,?,?)").bind(id,RADAR,started,"running","Read-only discovery").run();
  if(!claim.meta.changes)return;
- const list=focused[await readFocus(db)]??queries;
+ const all=focused[await readFocus(db)]??queries,rest=queries.filter(q=>!poolWords.test(q));
+ const list=poolsOn(env)?all:all.some(q=>poolWords.test(q))?rest:all;
  let q=queryFor(time,list);const now=Date.now();
  let state="failed",summary={targetedQuery:q,sources:[],leads:[],paid:false,authorized:false};
  try{

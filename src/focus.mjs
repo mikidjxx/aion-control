@@ -12,6 +12,10 @@ export const FOCUSES=Object.freeze({
  // Everything stops except the dashboard and the record of received payments, until Mirko chooses a task again.
  paused:{label:"Pausa",queries:null}
 });
+// Mirko switched the free-pool search off on 25 December 2026. Code and register stay: "true" starts it again.
+export const poolsOn=env=>env?.AION_POOL_SEARCH!=="false";
+// What the chosen task really covers: without the pool search only the other work is left.
+export const activeFocus=(focus,env)=>poolsOn(env)||!["pools","all"].includes(focus)?focus:"paid_work";
 // Until somebody chooses, the agents keep working as before.
 export const DEFAULT_FOCUS="all";
 export const FOCUS_SCHEMA=`CREATE TABLE IF NOT EXISTS agent_focus(

@@ -1,5 +1,9 @@
 # Task chosen in the dashboard
 
+**The free-pool search is off since 25 December 2026, by Mirko's choice** (`AION_POOL_SEARCH=false` in `wrangler.jsonc`).
+No pool round starts, the radar skips faucets and airdrops, and `pools` cannot be chosen. Code and register stay. To start
+again, set the value to `true` and publish. Everything below describes how it works when it is on.
+
 The panel "Compito degli agenti" stores one of four choices in D1 (`agent_focus`). Every agent and the
 rewards radar read it at the start of each cycle. `POST /api/focus` needs the dashboard token and accepts
 only the listed tasks. To go back, pick another task: nothing is deleted.

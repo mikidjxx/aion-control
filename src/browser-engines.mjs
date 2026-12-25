@@ -1,5 +1,5 @@
 import {DISCARDED,RECEIVABLE,check,nextPoolCheck,pageMark,poolBrief,requirement} from "./pool-finder.mjs";
-import {readFocus} from "./focus.mjs";
+import {activeFocus,readFocus} from "./focus.mjs";
 import {parseObject} from "../manager/complementary.mjs";
 // Engines on Mirko's own computer. The open dashboard asks for one job, runs it on the engine and sends the answer
 // back, so nothing on that computer can be reached from outside and the Worker never calls it.
@@ -57,7 +57,7 @@ export async function claimJob(env,{engine,model},{now=Date.now(),fetcher=fetch}
  const tests=standing(await testsOf(db,engine,model,now));
  if(tests.next>=0)return open("test",String(tests.next),{body:TESTS[tests.next].text});
  if(tests.passed<passMark)return idle("test_not_passed");
- if(await readFocus(db)==="paid_work")return idle("other_focus");
+ if(activeFocus(await readFocus(db),env)==="paid_work")return idle("other_focus");
  for(let tries=0;tries<3;tries++){
   let row;
   // The register does not exist until the first pool cycle.
