@@ -1,23 +1,13 @@
 import {readFocus} from "./focus.mjs";
 import {studioTick,studioSnapshot,readMedia,writeMedia,STUDIO_SCHEMA} from "./studio.mjs";
-// The workshop that voices and edits runs on GitHub, without any key: GitHub signs a short-lived token that says which
-// repository, branch and workflow is running, and only .github/workflows/studio.yml on main is let in.
-export const RUNNER_PATH="/api/studio/runner",AUDIENCE="aion-studio";
-const ISSUER="https://token.actions.githubusercontent.com",REPO="mikidjxx/aion-control",WORKFLOW=REPO+"/.github/workflows/studio.yml@refs/heads/main";
-const plain=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
-const part=s=>JSON.parse(new TextDecoder().decode(plain(s)));
-export async function fromWorkshop(request,{fetcher=fetch,now=Date.now()}={}){
- try{
-  const token=/^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/.exec(request.headers.get("Authorization")??"")?.[1];
-  if(!token||token.length>6000)return false;
-  const [h,p,s]=token.split("."),head=part(h),c=part(p);
-  if(head.alg!=="RS256"||c.iss!==ISSUER||c.aud!==AUDIENCE||c.repository!==REPO||c.workflow_ref!==WORKFLOW||c.ref!=="refs/heads/main"||!["schedule","workflow_dispatch"].includes(c.event_name)||!(c.exp*1000>now)||!((c.nbf??0)*1000<=now+60000))return false;
-  const r=await fetcher(ISSUER+"/.well-known/jwks",{redirect:"error",signal:AbortSignal.timeout(8000)});
-  const jwk=r.ok&&(await r.json()).keys?.find(k=>k.kid===head.kid&&k.kty==="RSA");
-  if(!jwk)return false;
-  const key=await crypto.subtle.importKey("jwk",{kty:"RSA",n:jwk.n,e:jwk.e},{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
-  return await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,plain(s),new TextEncoder().encode(h+"."+p));
- }catch{return false}
+// The workshop that voices and edits runs outside the Worker. It holds no stored key: whoever may write to the database
+// leaves there the SHA-256 of a random pass with its end, a few hours at most, and only that pass opens this door.
+export const RUNNER_PATH="/api/studio/runner",PASS_MS=6*3600000;
+export async function fromWorkshop(request,db,now=Date.now()){
+ const pass=/^Bearer ([0-9a-f]{64})$/.exec(request.headers.get("Authorization")??"")?.[1];
+ if(!pass)return false;
+ const hash=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pass)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+ try{return !!await db.prepare("SELECT 1 ok FROM studio_pass WHERE hash=? AND until>? AND until<=?").bind(hash,now,now+PASS_MS).first()}catch{return false}
 }
 const reply=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
 const word=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
@@ -34,8 +24,8 @@ export function finalCheck(r){
  return out;
 }
 export async function runnerRequest({env,request},options={}){
- if(!await fromWorkshop(request,options))return reply({error:"Unauthorized"},401);
  const db=env.DB,now=options.now??Date.now();let x;
+ if(!await fromWorkshop(request,db,now))return reply({error:"Unauthorized"},401);
  try{const raw=await request.text();if(raw.length>1500000)return reply({error:"Too large"},413);x=JSON.parse(raw)}catch{return reply({error:"Invalid request"},400)}
  // The pause chosen in the dashboard stops the workshop too, not only the clocks.
  if(await readFocus(db)==="paused")env={...env,AION_PAUSED:"true"};
@@ -57,12 +47,12 @@ export async function runnerRequest({env,request},options={}){
   return reply({ok:true});
  }
  if(x.action==="result"){
-  const b=JSON.parse(row.body),r=x.report??{},report=x.error?null:{seconds:num(r.seconds),width:num(r.width),height:num(r.height),loudness:num(r.loudness),peak:num(r.peak),black:num(r.black),silence:num(r.silence),megabytes:num(r.megabytes),run:/^\d{1,15}$/.test(String(r.run))?String(r.run):null};
+  const b=JSON.parse(row.body),r=x.report??{},report=x.error?null:{seconds:num(r.seconds),width:num(r.width),height:num(r.height),loudness:num(r.loudness),peak:num(r.peak),black:num(r.black),silence:num(r.silence),megabytes:num(r.megabytes)};
   const wrong=report?finalCheck(report):[word(x.error,200)||"Montaggio fallito"],tries=row.tries+1;
   if(report)b.montato={...report,difetti:wrong,at:now};
   const stage=!wrong.length?"ready":tries>=4?"stopped":"render";
   await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=?").bind(stage,JSON.stringify(b),stage==="ready"?0:tries,now+(wrong.length?1800000:0),wrong[0]??null,now,episode),
-   // Pictures of the three latest episodes and ten previews are kept: the finished videos stay on GitHub for ninety days.
+   // Pictures of the three latest episodes and ten previews are kept: the finished videos are kept in the project's files.
    db.prepare("DELETE FROM studio_media WHERE episode>0 AND (episode<=?-3 AND name<>'preview' OR episode<=?-10)").bind(episode,episode)]);
   return reply({stage,wrong});
  }

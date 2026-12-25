@@ -8,7 +8,7 @@ import {ROLES,SERIES,drawingPrompt} from "./studio-roles.mjs";
 // The anime line (Mirko, 2026-12-25). Eight roles pass an episode along, and nothing moves on without a check by code and by
 // an engine that did not write it. First every role trains: two sessions of practice of at least a minute, with a study
 // of the trade in between. Then one episode is made every three days, and the roles go on training in the time left.
-// Voice, music and editing run on GitHub (studio/render.py), which asks for the job through src/studio-runner.mjs.
+// Voice, music and editing run in a workshop outside the Worker (studio/workshop.py), which asks for the job through src/studio-runner.mjs.
 export const TRAINING_SESSIONS=2,EVERY=3*86400000,PRACTICE_MS=60000;
 export const IMAGE_MODEL="@cf/black-forest-labs/flux-2-klein-4b",IMAGE_NEURONS=110;
 // Cloudflare gives 10,000 neurons a day; the text engines may use 7,000 of them (manager/provider-contracts.mjs).
@@ -25,6 +25,8 @@ export const STUDIO_SCHEMA=[
  error TEXT,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)`,
  // Pictures and the small preview video, cut in parts because a D1 value holds at most 2 MB. Episode 0 keeps the cast.
  "CREATE TABLE IF NOT EXISTS studio_media(episode INTEGER NOT NULL,name TEXT NOT NULL,part INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(episode,name,part)) WITHOUT ROWID",
+ // The pass of the workshop: only its hash, valid for a few hours (src/studio-runner.mjs).
+ "CREATE TABLE IF NOT EXISTS studio_pass(hash TEXT PRIMARY KEY,until INTEGER NOT NULL) WITHOUT ROWID",
  "CREATE TABLE IF NOT EXISTS studio_days(day TEXT PRIMARY KEY,neurons REAL NOT NULL,pictures INTEGER NOT NULL) WITHOUT ROWID"];
 export const STAGES=["idea","script","board","sound","edit","meta","draw","render","ready"];
 const OWNER={idea:"ricercatore",script:"sceneggiatore",board:"disegnatore",sound:"voce",edit:"montatore",meta:"pubblicatore",draw:"disegnatore",render:"montatore",ready:"pubblicatore"};

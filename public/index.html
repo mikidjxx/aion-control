@@ -720,6 +720,8 @@ const focuses=[
  ['paused','Pausa','Ferma ricerche, motori IA e consegne di lavori fino a una nuova scelta. Il cruscotto resta consultabile.']]
 // Frequenza reale: la ricerca di pool parte due volte ogni 5 minuti, gli altri compiti una. Ogni sessione lavora almeno un minuto, se i motori rispondono.
 const poolsOff=()=>d.focus?.poolSearch===false
+const workOff=()=>d.focus?.workSearch===false
+const workOffNote=()=>workOff()?'<p><b>Ricerca spenta dal 25 dicembre 2026, insieme ai lavori automatici.</b> Ciò che è già nel registro resta qui, ma nessuno lo ricontrolla: i dati possono essere vecchi.</p>':''
 const poolsOn=()=>!poolsOff()&&['pools','all'].includes(d.focus?.focus)
 const cadence=()=>poolsOn()?'Tre sessioni ogni 5 minuti':'Un agente ogni 5 minuti'
 let choosing=''
@@ -813,7 +815,7 @@ function claimsPart(){
  table('Pool|Esito|Importo|Risposta del sito|Inviata',made.map(x=>[external(x.url,x.host),E(claimNames[x.status]||x.status),poolValue({amount:x.amount,value_eur:x.eur}),E(x.reply||'—'),x.sent_at?fmt(x.sent_at,true):'—']),'Nessuna richiesta inviata finora')+
  (left.length?'<details data-key="claims-skipped"><summary>Dove gli agenti si sono fermati: '+left.length+'</summary>'+table('Pool|Motivo|Controllata',left.map(x=>[external(x.url,x.host),E(claimReasons[x.reason]||x.reason||'—'),fmt(x.checked_at,true)]))+'</details>':'')
 }
-const reviewTodo=()=>(d.reviews?.available?d.reviews.rows:[]).filter(x=>x.verdict==='needs_human')
+const reviewTodo=()=>(d.reviews?.available&&!workOff()?d.reviews.rows:[]).filter(x=>x.verdict==='needs_human')
 const todoCount=()=>poolTodo().length+reviewTodo().length
 const reviewDiscard=x=>'<button data-opportunity="'+E(x.id)+'" data-choice="discarded"'+(saving?' disabled':'')+'>'+(saving===x.id?'Salvataggio…':'Scarta')+'</button>'
 function todoPanel(){
@@ -821,7 +823,7 @@ function todoPanel(){
  const item=(tag,name,text,act)=>'<div class="todo"><span class="badge">'+tag+'</span><div><b>'+name+'</b><p>'+text+'</p></div><div class="row">'+act+'</div></div>'
  const rows=[...pools.map(x=>item('Pool',external(x.url,x.title),poolValue(x).replace('<br>',' · ')+' · '+E(poolStep(x).replace(/^./,c=>c.toUpperCase())),copyButton(x.network)+poolChoice(x))),
   ...jobs.map(x=>item('Lavoro',external(x.source_url,x.title),'<b>'+amount(x.reward_minor,x.currency_decimals,x.currency)+'</b> · '+E(x.reasons.map(r=>reviewReasons[r]||r).join(' · ')),reviewDiscard(x)))]
- return panel('Tocca a te',rows.length?rows.slice(0,5).join('')+(all>5?'<p class="space">'+(all===6?'Un’altra':'Altre '+(all-5))+' nella pagina Opportunità.</p>':''):'<p>Niente da fare per te adesso. Gli agenti continuano a cercare.</p>',link('target',all?all+' in attesa':'Opportunità'))
+ return panel('Tocca a te',rows.length?rows.slice(0,5).join('')+(all>5?'<p class="space">'+(all===6?'Un’altra':'Altre '+(all-5))+' nella pagina Opportunità.</p>':''):'<p>Niente da fare per te adesso.'+(poolsOff()&&workOff()?'':' Gli agenti continuano a cercare.')+'</p>',link('target',all?all+' in attesa':'Opportunità'))
 }
 async function chooseOpportunity(id,choice){
  if(saving||!d)return
@@ -900,10 +902,10 @@ function reviewPanel(){
  const v=d.reviews,names={eligible:'Idonee per gli agenti',needs_human:'Serve una persona',rejected:'Scartate',unverified:'Da ricontrollare'}
  if(!v?.available)return panel('Verifica di idoneità','<p>In attesa del primo controllo.</p>')
  const why=r=>r.map(x=>E(reviewReasons[x]||x)).join('<br>'),of=k=>v.counts.filter(x=>x.verdict===k)
- return panel('Verifica di idoneità',
+ return panel('Verifica di idoneità',workOffNote()+
  '<div class="usage">'+[['Superano i filtri',v.rows.length],['Sotto '+(d.minimums?.jobs??20)+' €',v.filtered?.too_small??0],['Pagamento non certo',(v.filtered?.payment_unsure??0)+(v.filtered?.value_unknown??0)],['Chiede una persona',v.filtered?.requires_person??0],['Scartate',sum(of('rejected'))],['Da ricontrollare',sum(of('unverified'))]].map(([label,n])=>'<div><small>'+label+'</small><b>'+n+'</b></div>').join('')+'</div>'+
  minimumControl('jobs')+
- '<p>Restano in elenco solo le offerte aperte, gratuite, che non chiedono una persona reale, con chi paga confermato, un compenso fisso e almeno questo importo per una singola consegna. Quelli più piccoli non compaiono: li svolge AION da solo, dove la consegna automatica è attiva.</p>'+
+ '<p>Restano in elenco solo le offerte aperte, gratuite, che non chiedono una persona reale, con chi paga confermato, un compenso fisso e almeno questo importo per una singola consegna. '+(workOff()?'':'Quelli più piccoli non compaiono: li svolge AION da solo, dove la consegna automatica è attiva.')+'</p>'+
  '<p>Idonea significa che un agente può lavorarci secondo le regole pubblicate. Non è una candidatura inviata né un compenso maturato.</p>'+
  table('Opportunità|Esito|Motivo|Compenso indicato|Controllata',v.rows.map(x=>[external(x.source_url,x.title)+(x.verdict==='needs_human'?reviewDiscard(x):''),E(names[x.verdict]),why(x.reasons),amount(x.reward_minor,x.currency_decimals,x.currency),fmt(x.checked_at,true)]),'Nessuna opportunità supera i filtri adesso')+
  '<details data-key="review-rejected"><summary>Perché le altre sono state scartate</summary>'+table('Motivo|Opportunità',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuna')+'</details>'+
@@ -924,8 +926,8 @@ function placesPanel(){
  const v=d.places;if(!v?.available)return panel('Luoghi che pagano gli agenti IA','<p>In attesa della prima ricerca.</p>')
  const names={needs_human:'Serve una persona',rejected:'Scartati'},of=k=>v.counts.filter(x=>x.verdict===k),why=r=>r.map(x=>E(placeReasons[x]||x)).join('<br>'),e=v.exam||{}
  const boxes=[['Da esaminare',e.waiting??0],['Esaminati',Object.entries(e).reduce((n,[k,c])=>k==='waiting'?n:n+c,0)],['Con lavori adatti',e.doable??0],['Adatti, serve il tuo sì',e.needs_owner??0],...Object.entries(names).map(([k,label])=>[label,sum(of(k))])]
- return panel('Luoghi che pagano gli agenti IA','<div class="usage">'+boxes.map(([label,n])=>'<div><small>'+label+'</small><b>'+n+'</b></div>').join('')+'</div>'+
- '<p>AION cerca nuovi siti quattro volte all’ora e ne esamina fino a 18: legge i lavori aperti, decide se sa farli gratis e scrive il motivo. '+v.searches+' ricerche diverse'+(v.last?', l’ultima '+fmt(v.last,true):'')+'. Un lavoro adatto non è un guadagno.</p>'+
+ return panel('Luoghi che pagano gli agenti IA',workOffNote()+'<div class="usage">'+boxes.map(([label,n])=>'<div><small>'+label+'</small><b>'+n+'</b></div>').join('')+'</div>'+
+ '<p>'+(workOff()?'':'AION cerca nuovi siti quattro volte all’ora e ne esamina fino a 18: legge i lavori aperti, decide se sa farli gratis e scrive il motivo. ')+v.searches+' ricerche diverse'+(v.last?', l’ultima '+fmt(v.last,true):'')+'. Un lavoro adatto non è un guadagno.</p>'+
  (v.jobs?.length?table('Lavoro adatto|Sito|Compenso indicato|Cosa manca',v.jobs.map(x=>[external(x.url,x.title),E(x.host),E(x.amount)+' '+E(x.currency),x.verdict==='doable'?'Consegna automatica da preparare':'Il sito chiede '+E(placeNeeds[x.site_need]||x.site_need)])):'')+
  table('Sito|Cosa ha deciso AION|Lavori aperti|Frase letta|Controllato',v.rows.map(x=>[external('https://'+x.host+'/',x.title),placeOutcome(x),x.outcome?.state==='covered'?'—':x.open_jobs?'<b>'+E(x.open_jobs)+'</b><br><small>'+E(x.sample)+' ('+E(x.reward)+')</small>':x.open_jobs===0?'Nessuno':'—','<small>'+E(x.quote||'')+'</small>',fmt(x.scouted_at||x.checked_at,true)]),'Nessun luogo adatto finora')+
  '<details data-key="places-rejected"><summary>Perché gli altri non vanno bene</summary>'+table('Motivo|Siti',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuno')+'</details>')
@@ -1131,7 +1133,7 @@ function studyNote(x){
 }
 function detail(r){
  const s=r.s,o=s.optional||{},f=s.sources||[],si=o.silicon
- return '<p>'+fmt(r.started_at,true)+' · '+duration(r)+' · '+E(title(r.status))+'</p><p><b>Ricerca</b> · '+E(s.targetedQuery||o.learning?.query)+'</p>'+(s.pools?'<p>Pool elencate '+E(s.pools.listed)+' · Nuove '+E(s.pools.inserted)+' · Pagine controllate '+E(s.pools.checked)+' · Solo indirizzo '+E(s.pools.candidates)+' · Scartate '+E(s.pools.rejected)+'</p>':'')+(s.revenue?'<p>Nuove opportunità '+E(s.revenue.inserted)+' · Idonee '+E(s.revenue.eligible)+' · Consegnate '+E(s.revenue.submitted)+'</p>':'')+
+ return '<p>'+fmt(r.started_at,true)+' · '+duration(r)+' · '+E(title(r.status))+'</p>'+(s.targetedQuery||o.learning?.query?'<p><b>Ricerca</b> · '+E(s.targetedQuery||o.learning?.query)+'</p>':'')+(s.pools?'<p>Pool elencate '+E(s.pools.listed)+' · Nuove '+E(s.pools.inserted)+' · Pagine controllate '+E(s.pools.checked)+' · Solo indirizzo '+E(s.pools.candidates)+' · Scartate '+E(s.pools.rejected)+'</p>':'')+(s.revenue?'<p>Nuove opportunità '+E(s.revenue.inserted)+' · Idonee '+E(s.revenue.eligible)+' · Consegnate '+E(s.revenue.submitted)+'</p>':'')+
  studyNote(s.study)+
  (s.next?.action?'<p>Prossima azione · '+E(s.next.action)+'</p>':'')+(o.learning?'<p>Strategia · '+E(o.learning.reason)+' · Osservazioni '+E(o.learning.observations)+'</p>':'')+
  (o.learning?.sourcePolicy?'<h3 class="space">Apprendimento continuo</h3><p>Memoria condivisa · '+E(o.learning.sourcePolicy.sharedObservations)+' cicli degli altri agenti. Segnalazioni nuove nell’ultimo ciclo · '+E(o.learning.feedback?.newLeads)+' · Ricevute verificate dell’agente · '+E(o.learning.feedback?.verifiedReceipts)+'</p>'+table('Fonte|Osservazioni|Condivise|Affidabilità stimata|Qualità evidenza',o.learning.sourcePolicy.ranking.map(x=>[E(x.source),E(x.attempts),E(x.sharedAttempts),Math.round(100*x.reliability)+'%',Math.round(100*x.quality)+'%']))+'<p class="space">Punteggi adattivi per scegliere le prossime fonti. La qualità stimata non misura probabilità di pagamento.</p>':'')+
@@ -1215,7 +1217,7 @@ function trainingPanel(){
 }
 function toolsPanel(){
  const best=st.roles.filter(r=>r.engines.length).map(r=>[E(r.name),E(r.engines[0].name)+' · '+vote(r.engines[0].mark),E(r.engines.slice(1).map(x=>x.name+' '+vote(x.mark)).join(' · ')||'—')]),share=Math.min(100,Math.round(100*st.images.used/st.images.limit))
- return panel('Le IA dello studio','<div class="usage"><div><small>Disegni</small><b>FLUX.2 klein</b><small>'+st.images.made+' oggi · '+share+'% della quota gratuita</small><div class="meter"><i style="width:'+share+'%"></i></div></div><div><small>Voci italiane</small><b>Kokoro</b><small>Sul laboratorio GitHub</small></div><div><small>Musica ed effetti</small><b>Sintesi propria</b><small>Nessun diritto da pagare</small></div></div>'+
+ return panel('Le IA dello studio','<div class="usage"><div><small>Disegni</small><b>FLUX.2 klein</b><small>'+st.images.made+' oggi · '+share+'% della quota gratuita</small><div class="meter"><i style="width:'+share+'%"></i></div></div><div><small>Voci italiane</small><b>Kokoro</b><small>Nel laboratorio di montaggio</small></div><div><small>Musica ed effetti</small><b>Sintesi propria</b><small>Nessun diritto da pagare</small></div></div>'+
   '<h3 class="space">Chi scrive meglio, per ruolo</h3>'+table('Ruolo|Motore migliore|Altri',best,'I voti arrivano con le prime sessioni'),'<small>Spesa: 0 €</small>')
 }
 function channelsPanel(){

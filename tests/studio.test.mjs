@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {database} from "./helpers/d1.mjs";
@@ -7,7 +8,7 @@ import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {ROLES,checkerTask,analystTask,drawingPrompt} from "../src/studio-roles.mjs";
 import {studioTick,studioSnapshot,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
-import {fromWorkshop,runnerRequest,finalCheck,AUDIENCE} from "../src/studio-runner.mjs";
+import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
 import {onRequestGet} from "../functions/api/studio.js";
 const t0=Date.parse("2026-12-26T10:02:00Z");
 const battute=Array.from({length:14},(_,i)=>({chi:["Nina","Lumo","Ospite"][i%3],testo:"Questa è la battuta numero "+(i+1)+" e parla piano sotto la pioggia di sera"}));
@@ -106,29 +107,24 @@ test("drawings describe the cast in the same words every time",()=>{
  const p=drawingPrompt({inquadratura:"close-up",chi:["Nina","Ospite"],disegno:"She opens a box"},{nome:"Rita",aspetto:"silver hair"});assert.match(p,/teal bob hair/);assert.match(p,/Rita, silver hair/);assert.match(p,/no text/);
  assert.equal(materials("edit",{copione:{battute},tavole:good.disegnatore}).scene.length,14);
 });
-async function signer(){
- const {privateKey,publicKey}=await crypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]);
- const jwk={...await crypto.subtle.exportKey("jwk",publicKey),kid:"k1"},b=x=>Buffer.from(x).toString("base64url");
- const claims={iss:"https://token.actions.githubusercontent.com",aud:AUDIENCE,repository:"mikidjxx/aion-control",ref:"refs/heads/main",event_name:"schedule",workflow_ref:"mikidjxx/aion-control/.github/workflows/studio.yml@refs/heads/main",nbf:t0/1000-10,exp:t0/1000+300};
- const token=async(x={})=>{const m=b(JSON.stringify({alg:"RS256",kid:"k1"}))+"."+b(JSON.stringify({...claims,...x}));return m+"."+b(new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",privateKey,new TextEncoder().encode(m))))};
- return {token,fetcher:async()=>Response.json({keys:[jwk]})};
-}
-const ask=(token,body={})=>new Request("https://x/api/studio/runner",{method:"POST",headers:{Authorization:"Bearer "+token},body:JSON.stringify(body)});
-test("only the studio workflow on main enters the workshop door",async()=>{
- const {token,fetcher}=await signer(),o={fetcher,now:t0};assert.equal(await fromWorkshop(ask(await token()),o),true);
- for(const x of [{repository:"other/aion-control"},{ref:"refs/pull/1/merge"},{event_name:"pull_request"},{aud:"x"},{exp:t0/1000-1},{workflow_ref:"mikidjxx/aion-control/.github/workflows/check.yml@refs/heads/main"}])assert.equal(await fromWorkshop(ask(await token(x)),o),false,JSON.stringify(x));
- const t=await token();assert.equal(await fromWorkshop(ask(t.slice(0,-8)+"AAAAAAAA"),o),false);assert.equal(await fromWorkshop(ask("a.b.c"),o),false);
+const PASS="a1".repeat(32),HASH=createHash("sha256").update(PASS).digest("hex");
+const givePass=(s,until=t0+3600000)=>s.db.sql.prepare("INSERT OR REPLACE INTO studio_pass VALUES(?,?)").run(HASH,until);
+const ask=(pass,body={})=>new Request("https://x/api/studio/runner",{method:"POST",headers:{Authorization:"Bearer "+pass},body:JSON.stringify(body)});
+test("only a pass that is known and still valid opens the workshop door",async()=>{
+ const s=studio();await s.ready();const open=pass=>fromWorkshop(ask(pass),s.db,t0);
+ assert.equal(await open(PASS),false);givePass(s);assert.equal(await open(PASS),true);assert.equal(await open(HASH),false,"the stored hash is no pass");assert.equal(await open("b2".repeat(32)),false);
+ givePass(s,t0);assert.equal(await open(PASS),false,"ended");givePass(s,t0+7*3600000);assert.equal(await open(PASS),false,"too long");
 });
 test("the workshop gets its job, sends the preview and the finished video is checked",async()=>{
- const {token,fetcher}=await signer(),s=studio();await s.ready();const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore,suono:good.voce,montaggio:good.montatore,uscita:good.pubblicatore};
+ const s=studio();await s.ready();givePass(s);const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore,suono:good.voce,montaggio:good.montatore,uscita:good.pubblicatore};
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,title,body,created_at,updated_at) VALUES('render','T',?,?,?)").run(JSON.stringify(body),t0,t0);await s.db.batch(writeMedia(s.db,1,"s01","B".repeat(2000000)));
- const call=async x=>(await runnerRequest({env:s.env,request:ask(await token(),x)},{fetcher,now:t0})).json();
+ const call=async x=>(await runnerRequest({env:s.env,request:ask(PASS,x)},{now:t0})).json();
  assert.equal((await call({action:"job"})).job.lines.length,14);assert.equal((await call({action:"picture",episode:1,name:"s01"})).data.length,2000000);
  assert.equal((await call({action:"preview",episode:1,part:0,data:"QUJD"})).ok,true);
- const fine={seconds:70,width:1080,height:1920,loudness:-14,peak:-1.5,black:0,silence:1,megabytes:12,run:"123"};assert.deepEqual(finalCheck(fine),[]);
+ const fine={seconds:70,width:1080,height:1920,loudness:-14,peak:-1.5,black:0,silence:1,megabytes:12};assert.deepEqual(finalCheck(fine),[]);
  assert.equal((await call({action:"result",episode:1,report:{...fine,seconds:50}})).stage,"render","too short goes back");
  assert.equal((await call({action:"result",episode:1,report:fine})).stage,"ready");assert.equal((await call({action:"result",episode:1,report:fine})).error,"Not waiting for editing");
- assert.equal((await runnerRequest({env:s.env,request:ask("x",{action:"job"})},{fetcher,now:t0})).status,401);
+ assert.equal((await runnerRequest({env:s.env,request:ask("x",{action:"job"})},{now:t0})).status,401);
  s.db.sql.exec("UPDATE studio_episodes SET stage='render',next_at=0;INSERT OR REPLACE INTO agent_focus(id,focus,updated_at) VALUES(1,'paused','x')");
  assert.equal((await call({action:"job"})).job,null,"the dashboard's pause reaches the workshop");assert.equal((await call({action:"step"})).did,"nothing");
  const get=(q,key="v")=>onRequestGet({env:{...s.env,AION_VIEW_TOKEN:"v"},request:new Request("https://x/api/studio"+q,{headers:{Authorization:"Bearer "+key}})});

@@ -13,7 +13,7 @@ Serie originale "Il Tram di Mezzanotte". Un episodio verticale di oltre un minut
 | edit | Montatore | motori di testo | movimenti vari, almeno 7 |
 | meta | Pubblicatore | motori di testo | titolo, descrizione con dichiarazione IA, almeno 7 |
 | draw | Disegnatore | FLUX.2 klein 4B su Workers AI | un modello che vede controlla ogni disegno: scritte e corpi sbagliati si rifanno |
-| render | Voce e suono, Montatore | GitHub Actions: Kokoro, numpy, ffmpeg | durata, formato, volume, nero e silenzi misurati |
+| render | Voce e suono, Montatore | Laboratorio (`studio/`): Kokoro, numpy, ffmpeg | durata, formato, volume, nero e silenzi misurati |
 | ready | Pubblicatore | | in attesa dei canali di Mirko |
 
 Dopo tre giri di correzioni passa la versione migliore che rispetta tutte le regole, con il suo voto nel registro.
@@ -30,6 +30,7 @@ Controllore e Analista fanno esercizi con risposta nota, corretti dal codice. I 
 ## Limiti gratuiti
 
 - Workers AI dà 10.000 neuroni al giorno: 7.000 ai testi, 2.700 ai disegni (circa 110 per disegno). Finita la quota, i disegni riprendono dopo mezzanotte UTC.
-- Il laboratorio su GitHub non ha chiavi: GitHub firma un gettone di pochi minuti e AION accetta solo `studio.yml` sul ramo principale.
-- I video finiti restano 90 giorni su GitHub Actions; il cruscotto tiene un'anteprima dei dieci più recenti.
+- Il laboratorio non gira su GitHub Actions: le sue condizioni ammettono solo lavori legati al software del repository. Lo avvia Claude nel proprio ambiente, a orari fissi.
+- Non ci sono chiavi salvate: per ogni lavoro si crea un lasciapassare casuale, nel database resta solo la sua impronta e scade entro sei ore.
+- I video finiti stanno nei file del progetto; il cruscotto tiene un'anteprima dei dieci più recenti.
 - `AION_STUDIO=false` spegne tutto. La pausa del cruscotto ferma anche lo studio.

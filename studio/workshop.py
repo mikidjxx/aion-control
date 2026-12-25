@@ -1,4 +1,4 @@
-"""The workshop on GitHub: asks AION for an episode to edit, makes it, sends back the preview and the measurements.
+"""The workshop: with the pass in STUDIO_PASS it asks AION for an episode to edit, makes it, sends back the preview and the measurements.
 
 steps N    asks AION to work N turns now (training or episode), one after the other
 waiting    says whether an episode waits for its editing
@@ -17,15 +17,10 @@ def post(url, body, headers, timeout):
         return json.load(r)
 
 
-def token():
-    """A new one for each call: they last a few minutes only."""
-    return post(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=aion-studio", None, {"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]}, 30)["value"]
-
-
 def aion(tries=3, timeout=240, **body):
     for n in range(tries):
         try:
-            return post(AION, json.dumps(body).encode(), {"Authorization": "Bearer " + token(), "Content-Type": "application/json"}, timeout)
+            return post(AION, json.dumps(body).encode(), {"Authorization": "Bearer " + os.environ["STUDIO_PASS"], "Content-Type": "application/json"}, timeout)
         except urllib.error.HTTPError as e:
             if e.code < 500 or n + 1 == tries:
                 raise RuntimeError("AION answered %d: %s" % (e.code, e.read()[:200].decode(errors="replace")))
@@ -69,7 +64,7 @@ def edit():
             aion(action="preview", episode=episode, part=part, data=data[at: at + 900000])
         with open(os.path.join(out, "report.json")) as f:
             report = json.load(f)
-        print(aion(action="result", episode=episode, report={**report, "run": os.environ.get("GITHUB_RUN_ID")}))
+        print(aion(action="result", episode=episode, report=report))
     except Exception as e:
         aion(action="result", episode=episode, error=type(e).__name__ + ": " + str(e)[:150])
         raise
