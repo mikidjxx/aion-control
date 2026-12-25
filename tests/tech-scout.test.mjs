@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import {database} from "./helpers/d1.mjs";
-import {SEARCHES,LISTS,readCatalog,catalogRound,judged,readList,assessService,chooseModels,freeModels,modelRound,nextExam,readChoice,serviceBrief,serviceRound,techRound,techSnapshot,MODEL_MINUTE,SERVICE_MINUTE} from "../src/tech-scout.mjs";
+import {OPEN_TASKS,openRound,readOpen,SEARCHES,LISTS,readCatalog,catalogRound,judged,readList,assessService,chooseModels,freeModels,modelRound,nextExam,readChoice,serviceBrief,serviceRound,techRound,techSnapshot,MODEL_MINUTE,SERVICE_MINUTE} from "../src/tech-scout.mjs";
 import {readControls,CARE_MINUTE} from "../src/self-care.mjs";
 import {SCOUT_MINUTES} from "../src/work-scout.mjs";
 import {PLACE_MINUTES} from "../src/work-places.mjs";
@@ -174,4 +174,17 @@ test("the catalogue of the service in use shows its new free models and those ab
  list=[];assert.equal((await catalogRound(env,now+25*hour)).read,0);assert.equal((await techSnapshot(DB)).catalog.length,2,"a fault empties nothing");
  list=base.slice(1);await catalogRound(env,now+50*hour);assert.deepEqual((await techSnapshot(DB)).catalog.map(m=>m.id),["@cf/x/ending"]);
  assert.equal((await techSnapshot(DB)).searches,0);assert.equal(await catalogRound({DB},now),null);
+});
+test("open models are listed only with a licence that allows earning",async()=>{
+ const open=(id,license,o={})=>({id,likes:100,downloads:5,createdAt:"2026-05-25T14:19:58.000Z",tags:["license:"+license,...(o.tags??[])],...o,...(o.tags?{tags:["license:"+license,...o.tags]}:{})});
+ const list=[open("a/effects","apache-2.0"),open("a/songs","mit"),open("a/private-use","cc-by-nc-4.0"),open("a/own-terms","other"),open("a/unknown","mit",{likes:2}),open("a/closed","mit",{gated:"auto"}),open("a/copy","mit",{tags:["base_model:quantized:b/x"]}),{id:"a/silent"},null];
+ assert.deepEqual(readOpen(list).map(m=>m.id),["a/effects","a/songs"]);assert.deepEqual(readOpen({}),[]);
+ const DB=database(),asked=[];let answer=list;
+ const fetcher=async url=>{if(url.includes("openrouter"))return Response.json({data:[]});asked.push(new URL(url).searchParams.get("pipeline_tag"));return Response.json(answer)};
+ const r=await modelRound({DB},{fetcher,now});assert.deepEqual(r.open,{task:OPEN_TASKS[0],read:2});
+ assert.equal(await openRound({DB},now+hour,fetcher),null,"one task every four hours");
+ answer=[];for(let i=1;i<=OPEN_TASKS.length;i++)await openRound({DB},now+i*4*hour,fetcher);
+ assert.deepEqual(asked,[...OPEN_TASKS,OPEN_TASKS[0]]);assert.equal((await techSnapshot(DB)).open.length,2,"a fault empties nothing");
+ answer=list.slice(1);DB.sql.exec("UPDATE tech_searches SET read_at=0 WHERE query='#open:text-to-audio'");await openRound({DB},now+40*hour,fetcher);
+ assert.deepEqual((await techSnapshot(DB)).open.map(m=>m.id),["a/songs"]);assert.equal((await techSnapshot(DB)).searches,0);
 });

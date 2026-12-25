@@ -12,6 +12,7 @@ import {deepStudy} from "./deep-study.mjs";
 // 1. new free AI models: it gives each one the same exercises, with answers computed here, and AION uses the best three;
 // 2. free services for agents: it searches the web and the lists kept on GitHub, reads the conditions and lists the ones worth connecting.
 // 3. once a day, the catalogue of Workers AI, which AION already has: new models there need no account and no key.
+// 4. every four hours, the open models of Hugging Face for one of the studio's tasks, with a licence that allows earning.
 // It spends nothing, creates no account, installs nothing and sends only its own exercises and searches.
 export const TECH_AGENT="Technology Scout";
 export const MODEL_MINUTE=47,SERVICE_MINUTE=31;
@@ -28,7 +29,14 @@ export const TECH_SCHEMA=[
  // What AION uses now: the free models of OpenRouter in order of preference.
  // The models of Workers AI: paid means that the free plan refuses them, retires is the day they are switched off.
  "CREATE TABLE IF NOT EXISTS tech_catalog(id TEXT PRIMARY KEY,task TEXT,paid INTEGER NOT NULL DEFAULT 0,retires TEXT,born INTEGER NOT NULL,listed INTEGER NOT NULL DEFAULT 1) WITHOUT ROWID",
+ // Open models that the studio's workshop could run itself.
+ "CREATE TABLE IF NOT EXISTS tech_open(id TEXT PRIMARY KEY,task TEXT NOT NULL,license TEXT NOT NULL,likes INTEGER NOT NULL,downloads INTEGER NOT NULL,born INTEGER NOT NULL,found_at INTEGER NOT NULL,listed INTEGER NOT NULL DEFAULT 1) WITHOUT ROWID",
  "CREATE TABLE IF NOT EXISTS tech_choice(id INTEGER PRIMARY KEY CHECK(id=1),models TEXT NOT NULL,updated_at INTEGER NOT NULL)"];
+// One question instead of a statement for each table: the study after the round needs the queries that are left.
+async function prepareTables(db){
+ const names=TECH_SCHEMA.map(s=>/EXISTS (\w+)/.exec(s)[1]),n=(await db.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE type='table' AND name IN (SELECT value FROM json_each(?))").bind(JSON.stringify(names)).all()).results?.[0]?.n;
+ if(n!==names.length)await db.batch(TECH_SCHEMA.map(s=>db.prepare(s)));
+}
 const word=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
 const array=v=>{try{const a=JSON.parse(v);return Array.isArray(a)?a:[]}catch{return []}};
 // --- Models -----------------------------------------------------------------------------------------------------
@@ -78,8 +86,40 @@ export async function catalogRound(env,now){
   db.prepare("UPDATE tech_catalog SET listed=0 WHERE listed=1 AND id NOT IN (SELECT json_extract(value,'$.id') FROM json_each(?))").bind(json)]);
  return {read:rows.length,changed:done.meta?.changes??0};
 }
+// The best free AIs for music and sound effects are open models without a service of their own: a search for services never
+// shows them. Their page declares the task and the licence, so no engine is needed to read them.
+export const OPEN_TASKS=["text-to-audio","text-to-speech","text-to-image","image-to-video","image-to-image","audio-to-audio"];
+const earning=/^(?:apache-2\.0|mit|bsd(?:-[23]-clause)?|cc0-1\.0|cc-by-4\.0|openrail(?:\+\+)?|unlicense)$/;
+export function readOpen(list){
+ return (Array.isArray(list)?list:[]).flatMap(m=>{
+  const tags=(Array.isArray(m?.tags)?m.tags:[]).filter(t=>typeof t==="string"),license=tags.find(t=>t.startsWith("license:"))?.slice(8),born=Date.parse(m?.createdAt);
+  // A copy or a variant may declare a licence that the original does not give. Few likes: nobody has tried it yet.
+  if(!/^[\w.-]+\/[\w.-]+$/.test(m?.id??"")||!earning.test(license??"")||m.gated||m.private||!(m.likes>=20)||!Number.isFinite(born)||tags.some(t=>/^base_model:(?:quantized|adapter|merge|finetune):/.test(t)))return [];
+  return [{id:m.id.slice(0,120),license,likes:Math.trunc(m.likes),downloads:Math.trunc(Number(m.downloads)||0),born}];
+ });
+}
+export async function openRound(env,now,fetcher=fetch){
+ const db=env.DB,names=OPEN_TASKS.map(t=>"#open:"+t),seen=(await db.prepare("SELECT query,read_at FROM tech_searches WHERE query LIKE '#open:%'").all()).results??[];
+ // One task every four hours: each is read again once a day.
+ const last=new Map(seen.map(r=>[r.query,r.read_at])),name=[...names].sort((a,b)=>(last.get(a)??0)-(last.get(b)??0))[0];
+ if(now-Math.max(0,...last.values())<4*hour-10*60000)return null;
+ const task=name.slice(6),claim=db.prepare("INSERT INTO tech_searches VALUES(?,?,0) ON CONFLICT(query) DO UPDATE SET read_at=excluded.read_at").bind(name,now);
+ let rows=[];
+ try{
+  const r=await fetcher("https://huggingface.co/api/models?pipeline_tag="+task+"&sort=trendingScore&limit=60",{redirect:"manual",headers:{Accept:"application/json"},signal:AbortSignal.timeout(8000)});
+  if(r.ok)rows=readOpen(await r.json());
+ }catch{}
+ // An empty answer is a fault: its turn passes and what is known stays.
+ if(!rows.length){await claim.run();return {task,read:0}}
+ const json=JSON.stringify(rows);
+ await db.batch([claim,
+  db.prepare("UPDATE tech_open SET listed=0 WHERE listed=1 AND task=? AND id NOT IN (SELECT json_extract(value,'$.id') FROM json_each(?))").bind(task,json),
+  db.prepare(`INSERT INTO tech_open(id,task,license,likes,downloads,born,found_at) SELECT json_extract(value,'$.id'),?,json_extract(value,'$.license'),json_extract(value,'$.likes'),json_extract(value,'$.downloads'),json_extract(value,'$.born'),? FROM json_each(?) WHERE 1
+   ON CONFLICT(id) DO UPDATE SET listed=1,license=excluded.license,likes=excluded.likes,downloads=excluded.downloads`).bind(task,now,json)]);
+ return {task,read:rows.length};
+}
 export async function modelRound(env,{fetcher=fetch,now=Date.now(),clock=Date.now}={}){
- const db=env.DB;await db.batch(TECH_SCHEMA.map(s=>db.prepare(s)));
+ const db=env.DB;await prepareTables(db);
  const r=await fetcher("https://openrouter.ai/api/v1/models",{redirect:"manual",headers:{Accept:"application/json"},signal:AbortSignal.timeout(8000)});
  const found=r.ok?freeModels(await r.json()):[];
  // An empty or failed catalogue proves nothing about the models already known.
@@ -106,10 +146,11 @@ export async function modelRound(env,{fetcher=fetch,now=Date.now(),clock=Date.no
   await db.prepare("UPDATE tech_models SET marks=?,exams=?,ms=?,last_error=?,examined_at=? WHERE id=?").bind(JSON.stringify(m.marks),m.exams,m.ms,m.last_error,now,m.id).run();
  }
  const catalog=await catalogRound(env,now).catch(()=>({read:0}));
+ const open=await openRound(env,now,fetcher).catch(()=>({read:0}));
  const using=chooseModels(models);
  // An empty choice is stored too: the engine then goes back to its own list, and from there to any free model.
  if(using.length||found.length)await db.prepare("INSERT INTO tech_choice VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET models=excluded.models,updated_at=excluded.updated_at WHERE models<>excluded.models").bind(JSON.stringify(using),now).run();
- return {ok:found.length>0||!!exam,job:"models",listed:found.length,added:before==null?0:models.length-before,exam,using,...(catalog?{catalog}:{})};
+ return {ok:found.length>0||!!exam,job:"models",listed:found.length,added:before==null?0:models.length-before,exam,using,...(catalog?{catalog}:{}),...(open?{open}:{})};
 }
 // Read with the controls of every run. Anything but a list of free models is ignored.
 export function readChoice(body){
@@ -120,10 +161,10 @@ export function readChoice(body){
 const uses={ai_engine:"modelli IA",image:"immagini",voice:"voce",music:"musica e suoni",video:"video e montaggio",publishing:"pubblicazione dei video",search:"ricerca web",page_reader:"lettura di pagine",data:"dati pubblici",memory:"memoria e database",compute:"calcolo e hosting",automation:"automazione",none:"nessun uso"};
 // Two fields: the tools of the video studio, and what improves AION itself (engines, coordination, memory). They alternate.
 const STUDIO=["free text to image API no credit card","free anime image generation API commercial use","open source anime image model commercial license","consistent character image generation open source","free image to video model open source",
- "free Italian text to speech API","open source Italian text to speech commercial use","open source music generation model commercial use","royalty free sound effects API free","open source video editing automation","free automatic subtitles speech to text",
+ "free Italian text to speech API","open source Italian text to speech commercial use","free AI music generator API commercial use","free AI song generator Italian vocals commercial license free plan","royalty free sound effects API free","CC0 sound effects library free download commercial use","open source video editing automation","free automatic subtitles speech to text",
  "free social media scheduling API TikTok YouTube","free image upscaling API","free background removal API","free vision model API image description","free object storage no credit card","open source lip sync animation model","free fonts for subtitles commercial use"];
 const STRUCTURE=["free LLM inference API no credit card","OpenAI compatible API free tier","new free AI model API","free web search API for AI agents","free web page to markdown API for LLM","free embeddings API","free reranker API","free vector database free tier",
- "free serverless hosting free tier no credit card","free browser automation API for agents","free OCR API","open source AI agent framework hosted free","free MCP server remote no key","multi agent orchestration open source","free GPU inference community","free observability for AI agents","long term memory for AI agents open source","free LLM evaluation tool open source"];
+ "free serverless hosting free tier no credit card","free browser automation API for agents","free OCR API","open source AI agent framework hosted free","free MCP server remote no key","multi agent orchestration open source","free GPU inference community","free observability for AI agents","long term memory for AI agents open source","free LLM evaluation tool open source","free cron and background jobs service no credit card","free translation API no key"];
 export const SEARCHES=[""," 2026"].flatMap(year=>STUDIO.flatMap((q,i)=>[q,STRUCTURE[i]].map(x=>x+year)));
 // Lists of free services that people keep up to date on GitHub: [repository, branch, headings to read, rows to keep].
 export const LISTS=[
@@ -195,7 +236,7 @@ export function serviceBrief(row,body){
 }
 export const judged=(x,body="")=>x.use==="none"?["rejected","not_a_service"]:x.free==="no"?["rejected","not_free"]:x.free==="trial"?["rejected","trial_only"]:x.access==="card"?["rejected","card_required"]:x.access==="none"&&perAddress.test(body)?["rejected","ip_limited"]:[x.access==="none"?"ready":"account",null];
 export async function serviceRound(env,{fetcher=fetch,now=Date.now(),review=routeAgentReview,reads=3}={}){
- const db=env.DB;await db.batch(TECH_SCHEMA.map(s=>db.prepare(s)));
+ const db=env.DB;await prepareTables(db);
  const [seen,queue]=await db.batch([db.prepare("SELECT query,read_at FROM tech_searches"),db.prepare("SELECT COUNT(*) n FROM tech_finds WHERE next_check_at<=?").bind(now)]);
  const last=new Map((seen.results??[]).map(r=>[r.query,r.read_at])),oldest=names=>[...names].sort((a,b)=>(last.get(a)??0)-(last.get(b)??0))[0],newest=names=>Math.max(...names.map(n=>last.get(n)??0));
  const query=oldest(SEARCHES),sources=LISTS.map(l=>"github:"+l[0]),source=oldest(sources),room=(queue.results?.[0]?.n??0)<20;
@@ -261,25 +302,28 @@ export async function techRound(env,job,now=Date.now(),options={}){
  const begun=Date.now(),db=env.DB,id="tech-"+job+"-"+Math.floor(now/60000),started=new Date(now).toISOString();
  const lock=await db.prepare("INSERT OR IGNORE INTO agent_runs(id,agent,started_at,status,summary) VALUES(?,?,?,'running','{}')").bind(id,TECH_AGENT,started).run();
  if(!lock.meta.changes)return {status:"already_done"};
- let result,status;
- try{result=await (job==="models"?modelRound:serviceRound)(env,{...options,now});status=result.ok?"research_complete":"failed"}
+ let result,status,asked=0;const send=options.fetcher??((...a)=>fetch(...a)),fetcher=(...a)=>{asked++;return send(...a)};
+ try{result=await (job==="models"?modelRound:serviceRound)(env,{...options,fetcher,now});status=result.ok?"research_complete":"failed"}
  catch(e){result={error:word(e?.message,120)};status="failed"}
  await db.prepare("UPDATE agent_runs SET summary=? WHERE id=?").bind(JSON.stringify(result),id).run();
- try{result.study=await deepStudy(env,TECH_AGENT,{begun,spare:2,...(options.fetcher?{fetcher:options.fetcher}:{})})}catch{result.study={status:"unavailable"}}
+ // The engines' own calls are not in the count: six are set aside for them.
+ try{result.study=await deepStudy(env,TECH_AGENT,{begun,spare:2,fetched:asked+6,...(options.fetcher?{fetcher:options.fetcher}:{})})}catch{result.study={status:"unavailable"}}
  await db.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),status,JSON.stringify(result),id).run();
  return {status,...result};
 }
 export async function techSnapshot(db){
  try{
-  const [models,choice,finds,counts,searches,lists,catalog]=await db.batch([db.prepare("SELECT * FROM tech_models WHERE listed=1"),db.prepare("SELECT models,updated_at FROM tech_choice WHERE id=1"),
+  const [models,choice,finds,counts,searches,lists,catalog,open]=await db.batch([db.prepare("SELECT * FROM tech_models WHERE listed=1"),db.prepare("SELECT models,updated_at FROM tech_choice WHERE id=1"),
    db.prepare("SELECT host,url,title,origin,verdict,use,quote,checked_at FROM tech_finds WHERE verdict IN ('ready','account') ORDER BY verdict DESC,checked_at DESC LIMIT 30"),
    db.prepare("SELECT verdict,reason,COUNT(*) n FROM tech_finds GROUP BY 1,2"),db.prepare("SELECT COUNT(*) n FROM tech_searches WHERE query NOT LIKE '#%' AND query NOT LIKE 'github:%'"),db.prepare("SELECT query,read_at,found FROM tech_searches WHERE query LIKE 'github:%' ORDER BY read_at DESC"),
-   db.prepare("SELECT id,task,paid,retires,born FROM tech_catalog WHERE listed=1 AND (retires IS NOT NULL OR (paid=0 AND born>=(SELECT MAX(born) FROM tech_catalog)-?)) ORDER BY born DESC LIMIT 20").bind(120*day)]);
+   db.prepare("SELECT id,task,paid,retires,born FROM tech_catalog WHERE listed=1 AND (retires IS NOT NULL OR (paid=0 AND born>=(SELECT MAX(born) FROM tech_catalog)-?)) ORDER BY born DESC LIMIT 20").bind(120*day),
+   // The best of every task: the liked ones among the recent.
+   db.prepare("SELECT id,task,license,likes,born FROM (SELECT *,ROW_NUMBER() OVER(PARTITION BY task ORDER BY likes DESC) place FROM tech_open WHERE listed=1 AND born>=(SELECT MAX(born) FROM tech_open)-?) WHERE place<=4 ORDER BY task,place").bind(365*day)]);
   const using=readChoice(choice.results?.[0]?.models)??[];
   return {available:true,using,changed:choice.results?.[0]?.updated_at??null,searches:searches.results[0].n,lists:lists.results.map(l=>({name:l.query.slice(7),at:l.read_at,found:l.found})),counts:counts.results,
    models:models.results.map(m=>{const marks=array(m.marks);return {id:m.id,marks:marks.length,score:marks.length?mean(marks):null,ms:m.ms,error:m.last_error,at:m.examined_at,using:using.includes(m.id)}})
     .sort((a,b)=>Number(b.using)-Number(a.using)||(b.score??-1)-(a.score??-1)),
-   catalog:catalog.results,
+   catalog:catalog.results,open:open.results,
    finds:finds.results.map(f=>({...f,use:uses[f.use]??null}))};
  }catch{return {available:false}} // Before the first round.
 }
