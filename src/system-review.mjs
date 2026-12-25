@@ -71,6 +71,7 @@ export async function dailyReview(env,now=Date.now(),{engines=readyEngines,work=
   JSON.stringify({significato:Object.fromEntries(Object.keys(metrics).map(k=>[k,MEASURES[k]])),misure:metrics,proposte_passate:before.slice(0,6),
    // Fixed words and addresses only: what a page says never reaches the review.
    ...(tech.finds?.length?{servizi_gratuiti_trovati:tech.finds.slice(0,6).map(f=>({sito:f.host,uso:f.use,serve_un_conto:f.verdict==="account"}))}:{}),
+   ...(tech.catalog?.some(m=>!m.retires)?{modelli_nuovi_gia_collegati:tech.catalog.filter(m=>!m.retires).slice(0,6).map(m=>({modello:m.id,compito:m.task}))}:{}),
    ...(choose?{prove_possibili:trials.open.map(x=>({regolazione:x.knob,valore:x.value,significato:KNOBS[x.knob].label,unita:KNOBS[x.knob].unit})),
     prove_concluse:trials.past.map(x=>({regolazione:x.knob,valore:x.value,prima:x.previous,esito:outcomes[x.outcome]}))}:{})})+
   '\nRispondi solo con JSON: {"proposte":[{"misura":"nome","valore":numero,"direzione":"su" oppure "giu","problema":"cosa non va","azione":"cosa cambiare","verifica":"come capire se ha funzionato"}]'+
