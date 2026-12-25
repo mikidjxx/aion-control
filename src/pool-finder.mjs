@@ -145,8 +145,8 @@ export function statedAmount(body){
  const cash=/\b(?:win|prizes?(?: of| worth)?|rewards?(?: of)?|giveaway(?: of)?|get|claim|receive|earn)\b(?: (?:up to|a|an|your|free|worth|share of))*:? ?([$€] ?[1-9][\d,]*(?:\.\d+)?)(?![\d.,]*\s*[kmb]\b)/i.exec(body);
  return cash&&!totals.test(body.slice(cash.index,cash.index+cash[0].length+20))?cash[1]:null;
 }
-// Mirko wants pools that are really worth it. An unknown value is not an opportunity, a tiny one is a waste of time,
-// and an enormous gift for an address alone is a misread figure or a trap.
+// Agents take the small pools on their own, Mirko sees only the big ones: the minimum separates the two.
+// An enormous gift for an address alone is a misread figure or a trap.
 export const MIN_EUR=5,MAX_EUR=2000;
 const draw=/\b(?:draws?|raffles?|giveaways?|lottery|sweepstakes?|prizes?|winners?)\b/i;
 export function worth(amount,rates,min=MIN_EUR,body=""){
@@ -290,7 +290,10 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  const weigh=x=>{
   if(!prices||!["candidate","needs_human"].includes(x.verdict))return x;
   const {eur,reason}=worth(x.amount,prices,least,x.body);
-  return reason?{...x,eur,verdict:"rejected",reasons:[reason]}:{...x,eur};
+  if(!reason)return {...x,eur};
+  // Address only: an agent can claim it whatever it pays. Work for a person must be worth the time.
+  if(x.verdict==="candidate"&&reason!=="implausible_value")return {...x,eur,reasons:[...x.reasons.filter(r=>r!==reason),reason]};
+  return {...x,eur,verdict:"rejected",reasons:[reason]};
  };
  // 1. The sources of this agent that have been waiting longest.
  const past=new Map(((await db.prepare("SELECT url,name,read_at,wait_until,reads FROM pool_sources WHERE agent=?").bind(agent).all()).results??[]).map(r=>[r.url,r]));
@@ -334,7 +337,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  }
  // Mirko can move the minimum at any time: pages now on the other side of it are read again.
  if(prices&&Math.floor(now/60000)%10===0)await db.prepare(`UPDATE pool_candidates SET next_check_at=0 WHERE next_check_at BETWEEN 1 AND ${DISCARDED}-1 AND value_eur IS NOT NULL
-  AND (verdict IN ('candidate','needs_human') AND value_eur<?1 OR verdict='rejected' AND reasons='["low_value"]' AND value_eur>=?1)`).bind(least).run();
+  AND (verdict='needs_human' AND value_eur<?1 OR verdict='rejected' AND reasons='["low_value"]' AND value_eur>=?1)`).bind(least).run();
  // 2. Shared checking work. Each row is reserved first, so that two agents never read the same page.
  const due=(await db.prepare(`UPDATE pool_candidates SET next_check_at=?,attempts=attempts+1 WHERE url IN
   (SELECT url FROM pool_candidates WHERE next_check_at<=? ORDER BY verdict='candidate' DESC,${NETWORK_ORDER},attempts,next_check_at,found_at LIMIT ?) RETURNING url,title,verdict,attempts,ai_provider,page_mark,CASE WHEN ai_provider IS NOT NULL AND verdict<>'candidate' THEN json_object('verdict',verdict,'reasons',json(reasons)) END ai_reason`)
@@ -353,9 +356,8 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
   }
   // Coins that Mirko cannot receive never ask for an action.
   if(x.network&&!canReceive(x.network)&&["candidate","needs_human"].includes(x.verdict))return {...x,verdict:"rejected",reasons:["no_wallet"]};
-  // Weighed before any engine reads it: no tokens for cents.
-  const heavy=weigh(x);if(heavy.verdict==="rejected"&&x.verdict!=="rejected")return heavy;
-  x.eur=heavy.eur;
+  // Weighed before any engine reads it: no tokens for a page that nobody would use.
+  Object.assign(x,weigh(x));
   // After a week without an answer the page is treated as gone.
   return x.reasons[0]==="page_unavailable"&&row.attempts>6?{...x,verdict:"rejected",reasons:["source_gone"]}:x;
  }));
@@ -368,11 +370,12 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  const opinions=await Promise.all([...pages.map(async(x,turn)=>{
   try{x.ai=await review(env,agent,poolBrief(x.row,x.body),{remember:false,...(x.verdict==="candidate"?{}:{steady:true,turn})})}catch{x.ai=failed}
   if(x.ai.status!=="advice")return x.ai;
-  if(x.ai.requirement==="none"){if(x.verdict==="unverified"){x.verdict="needs_human";x.reasons=["engine_opinion"];x.eur=weigh(x).eur}}
+  if(x.ai.requirement==="none"){if(x.verdict==="unverified"){x.verdict="needs_human";x.reasons=["engine_opinion"]}}
   else{
    const reason=requirement[x.ai.requirement];
    x.verdict=["human_check","social_task"].includes(reason)?"needs_human":"rejected";x.reasons=[reason];
   }
+  Object.assign(x,weigh(x));
   return x.ai;
  }),...(pages.length<readings?[propose(env,agent,now,{lessons,learned}).catch(()=>failed)]:[])]);
  // The next engine that meets a similar page knows what this one found.
