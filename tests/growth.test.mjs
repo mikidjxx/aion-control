@@ -20,11 +20,12 @@ test("growth compares measured halves, ignores running cycles and broken summari
  run(10,"failed","{broken");
  run(9,"research_complete",{sources:[source(true),source(false)]});
  run(1,"research_complete",{sources:[source(true),source(false,{skipped:true})],optional:learning(.4)});
+ run(1,"research_complete",{study:{craft:"Montatore"}});
  run(.5,"running",{sources:[source(true)]});
  run(1,"research_complete",{sources:[source(true)]},"AION Manager");
  const g=await growthSnapshot(DB,now);
  assert.equal(g.unit,"hour");
- assert.deepEqual(g.agents.map(r=>[r.agent,r.recent,r.cycles,r.completed,r.asked,r.answered,r.leads,r.quality]),[["Crypto Work",0,2,1,2,1,0,null],["Crypto Work",1,1,1,1,1,1,.4]]);
+ assert.deepEqual(g.agents.map(r=>[r.agent,r.recent,r.cycles,r.completed,r.asked,r.answered,r.leads,r.quality]),[["Archivio lavori",0,2,1,2,1,0,null],["Archivio lavori",1,1,1,1,1,1,.4],["Montatore",1,1,1,0,0,0,null]]);
  assert.equal(g.series.length,3);
  assert.equal(g.tasks,null);assert.equal(g.usage,null);
 });

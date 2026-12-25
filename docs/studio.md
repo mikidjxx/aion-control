@@ -1,5 +1,7 @@
 # Lo studio degli episodi animati
 
+Il cruscotto usa i nomi degli otto mestieri: le cinque postazioni storiche tengono nel registro i nomi vecchi (`seats` in `public/index.html`) e ogni ciclo prende il nome del mestiere studiato.
+
 Serie originale "Il Tram di Mezzanotte". Un episodio verticale di oltre un minuto ogni tre giorni, a costo zero.
 
 ## La catena

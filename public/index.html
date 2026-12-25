@@ -1,19 +1,19 @@
-<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>AION · Centro operativo</title>
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>AION Studio</title>
 <style>
-:root{color-scheme:dark;--ink:#e9f0ff;--muted:#9aacd0;--blue:#7db4ff;--blue-soft:#14264d;--fill:#2b61de;--border:#1f3363;--rule:#182a52;--page:#060c1d;--surface:#0c1730;--raised:#112044;--navy:#081127;--navy-line:#ffffff1f;--glow:#4fdcff;--ok:#4fdba4;--ok-soft:#0d3631;--stop:#ff8a7a;--stop-soft:#3d1722;--stop-fill:#dc3c3d;--warn:#fbc55c;--warn-soft:#38290f;--idle:#1a2a4e;--a0:#338ced;--a1:#e76624;--a2:#00a888;--a3:#d28e05;--a4:#e24d8b;--display:"Chakra Petch",Inter,"Segoe UI",system-ui,sans-serif}
-@font-face{font-family:"Chakra Petch";src:url(/fonts/chakra-petch-600.woff2) format("woff2");font-weight:500 700;font-display:swap}
+:root{color-scheme:dark;--ink:#fff3e0;--muted:#c0b2de;--blue:#6fe3d6;--blue-soft:#2a2154;--fill:#ff9a3d;--on-fill:#221139;--border:#43356f;--rule:#352a5c;--page:#120c27;--surface:#1d1539;--raised:#2a204f;--navy:#160f2e;--navy-line:#ffffff1f;--line:#0a0618;--glow:#ffc35c;--ok:#83e6a4;--ok-soft:#143a33;--stop:#ff9a9a;--stop-soft:#481a33;--stop-fill:#e5405f;--warn:#ffd36b;--warn-soft:#40300f;--idle:#33285a;--a0:#ffad42;--a1:#ff7a8c;--a2:#45cbb8;--a3:#a988ff;--a4:#94cc52;--a5:#58a6ff;--a6:#f28be0;--a7:#d8c08a;--display:"Baloo 2",Inter,"Segoe UI",system-ui,sans-serif}
+@font-face{font-family:"Baloo 2";src:url(/fonts/baloo2-700.woff2) format("woff2");font-weight:500 800;font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(1100px 620px at 78% -120px,#12316b80,transparent) no-repeat,linear-gradient(#7fb0ff0a 1px,transparent 1px) 0 0/100% 44px,linear-gradient(90deg,#7fb0ff0a 1px,transparent 1px) 0 0/44px 100%,var(--page);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,Arial,sans-serif}
+body{margin:0;min-height:100vh;background:radial-gradient(#ffffff0c 1.2px,transparent 1.6px) 0 0/14px 14px,radial-gradient(900px 520px at 88% -140px,#ff9a3d38,transparent) no-repeat,radial-gradient(900px 620px at 10% 0,#5b3fb05c,transparent) no-repeat,var(--page);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,Arial,sans-serif}
 a,button{color:inherit;text-decoration:none;cursor:pointer}
-button,input,select{font:inherit;border:1px solid #2b4378;background:var(--raised);border-radius:8px;padding:9px 13px;color:inherit;max-width:100%}
+button,input,select{font:inherit;border:1px solid #504075;background:var(--raised);border-radius:8px;padding:9px 13px;color:inherit;max-width:100%}
 button,a,.row,.bar,header,nav,form{display:flex;align-items:center;gap:10px}
 button:hover,a:hover{color:var(--blue);background:var(--blue-soft)}
 button:disabled{opacity:.55}
-:focus-visible{outline:3px solid #7fa0ff;outline-offset:2px}
+:focus-visible{outline:3px solid #c5b4ed;outline-offset:2px}
 [hidden],#toggle{display:none!important}
 svg.i{width:19px;height:19px;flex-shrink:0}
 h1,h2,h3,p{margin:0}
-h1,h2,strong,.usage b,.brand{font-family:var(--display);font-weight:600}
+h1,h2,strong,.usage b,.brand{font-family:var(--display);font-weight:700}
 h1{font-size:26px;letter-spacing:0}
 h2{font-size:18px;letter-spacing:.1px}
 h3{font-size:15px}
@@ -25,13 +25,13 @@ strong,td,.usage b{font-variant-numeric:tabular-nums}
 /* Menu */
 aside{width:222px;background:var(--navy);border-right:1px solid var(--border);color:#fff;position:fixed;inset:0 auto 0 0;padding:26px 14px 18px;display:flex;flex-direction:column;overflow:auto;z-index:5}
 aside a:hover,aside button:hover{background:#ffffff14;color:#fff}
-aside small{color:#a9b8dc}
+aside small{color:#d0cae0}
 .brand{font-size:22px;letter-spacing:4px;padding:4px 10px;margin-bottom:12px;border-radius:8px}
 .brand svg{width:35px}
-.cap{font-size:12px;font-weight:600;color:#a9b8dc;margin:16px 12px 6px}
+.cap{font-size:12px;font-weight:600;color:#d0cae0;margin:16px 12px 6px}
 nav{display:grid;gap:3px}
-nav a,aside button{gap:12px;border-radius:8px;padding:10px 12px;color:#d3dcf3;font-weight:500;white-space:nowrap}
-nav .current,nav .current:hover{background:linear-gradient(90deg,#2b61de,#1b3f97);color:#fff;font-weight:600;box-shadow:inset 3px 0 var(--glow)}
+nav a,aside button{gap:12px;border-radius:8px;padding:10px 12px;color:#f3e6d3;font-weight:500;white-space:nowrap}
+nav .current,nav .current:hover{background:var(--fill);color:var(--on-fill);font-weight:700;box-shadow:3px 3px 0 var(--line)}
 aside button{border:0;width:100%;background:none}
 .bottom{margin-top:auto;padding-top:24px}
 .profile{border-top:1px solid var(--navy-line);padding:16px 8px 0;margin-top:8px}
@@ -43,9 +43,10 @@ main{margin-left:222px;padding:0 clamp(18px,2.6vw,44px) 40px;max-width:1640px}
 header,.bar{justify-content:space-between;flex-wrap:wrap}
 header{min-height:82px}
 .row,.bar,form{flex-wrap:wrap}
-.panel,.metric{--c:#4fdcff99;background:linear-gradient(var(--c),var(--c)) 0 0/14px 1px,linear-gradient(var(--c),var(--c)) 0 0/1px 14px,linear-gradient(var(--c),var(--c)) 100% 100%/14px 1px,linear-gradient(var(--c),var(--c)) 100% 100%/1px 14px,linear-gradient(160deg,#0f1d3d,var(--surface) 55%);background-repeat:no-repeat;border:1px solid var(--border);border-radius:4px;padding:20px;min-width:0}
+.panel,.metric{background:linear-gradient(165deg,#251b48,var(--surface) 60%);border:2px solid var(--line);box-shadow:4px 4px 0 var(--line),inset 0 0 0 1px #ffffff12;border-radius:16px;padding:20px;min-width:0}
+.panel>.bar h2:before{content:"";display:inline-block;width:9px;height:20px;margin-right:10px;vertical-align:-3px;background:var(--fill);border-radius:3px;transform:skewX(-14deg)}
 .metric{display:block}
-.metric:hover{border-color:#4a74c9;background-color:var(--raised);color:inherit}
+.metric:hover{border-color:#8974ba;background-color:var(--raised);color:inherit}
 .metric .bar{color:var(--muted);font-weight:550;font-size:13px;flex-wrap:nowrap}
 .grid,.stack,.split{display:grid;gap:16px;min-width:0}
 .stack{grid-template-columns:minmax(0,1fr)}
@@ -54,35 +55,39 @@ header{min-height:82px}
 .two{grid-template-columns:repeat(2,minmax(0,1fr))}
 section>.bar:first-child{margin-bottom:14px}
 .tn{background:var(--blue-soft);color:var(--blue)}
-.t0{background:color-mix(in srgb,var(--a0) 22%,var(--surface));color:color-mix(in srgb,var(--a0) 62%,#fff)}.t1{background:color-mix(in srgb,var(--a1) 22%,var(--surface));color:color-mix(in srgb,var(--a1) 62%,#fff)}.t2{background:color-mix(in srgb,var(--a2) 22%,var(--surface));color:color-mix(in srgb,var(--a2) 62%,#fff)}.t3{background:color-mix(in srgb,var(--a3) 22%,var(--surface));color:color-mix(in srgb,var(--a3) 62%,#fff)}.t4{background:color-mix(in srgb,var(--a4) 22%,var(--surface));color:color-mix(in srgb,var(--a4) 62%,#fff)}
-.badge{display:inline-flex;align-items:center;gap:7px;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600;background:var(--idle);color:#c0cde8;white-space:nowrap}
+.t0{background:color-mix(in srgb,var(--a0) 24%,var(--surface));color:color-mix(in srgb,var(--a0) 70%,#fff)}.t1{background:color-mix(in srgb,var(--a1) 24%,var(--surface));color:color-mix(in srgb,var(--a1) 70%,#fff)}.t2{background:color-mix(in srgb,var(--a2) 24%,var(--surface));color:color-mix(in srgb,var(--a2) 70%,#fff)}.t3{background:color-mix(in srgb,var(--a3) 24%,var(--surface));color:color-mix(in srgb,var(--a3) 70%,#fff)}.t4{background:color-mix(in srgb,var(--a4) 24%,var(--surface));color:color-mix(in srgb,var(--a4) 70%,#fff)}.t5{background:color-mix(in srgb,var(--a5) 24%,var(--surface));color:color-mix(in srgb,var(--a5) 70%,#fff)}.t6{background:color-mix(in srgb,var(--a6) 24%,var(--surface));color:color-mix(in srgb,var(--a6) 70%,#fff)}.t7{background:color-mix(in srgb,var(--a7) 24%,var(--surface));color:color-mix(in srgb,var(--a7) 70%,#fff)}
+.badge{display:inline-flex;align-items:center;gap:7px;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600;background:var(--idle);color:#e8d8c0;white-space:nowrap}
 .ok{background:var(--ok-soft);color:var(--ok)}
 .bad{background:var(--stop-soft);color:var(--stop)}
 .badge:before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
 .action{color:var(--blue);font-size:13px;font-weight:600;border-radius:6px}
-.primary{background:var(--fill);color:#fff;border-color:var(--fill);font-weight:600}
-.primary:hover{background:#3d73ee;color:#fff}
+.primary{background:var(--fill);color:var(--on-fill);border-color:var(--fill);font-weight:600}
+.primary:hover{background:#ffb566;color:var(--on-fill)}
 
 /* Stato generale con AION */
-.hero{position:relative;overflow:hidden;border:1px solid #2a4a8f;border-radius:4px;background:linear-gradient(112deg,#0a1530,#133069);color:#fff;padding:24px 28px;isolation:isolate}
+.hero{position:relative;overflow:hidden;border:2px solid var(--line);box-shadow:5px 5px 0 var(--line);border-radius:20px;background:linear-gradient(180deg,#24124a,#5a2b6e 62%,#c4566b);color:#fff;padding:24px 28px;isolation:isolate}
 .hero.now{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
-.wave{position:absolute;right:0;bottom:0;height:100%;width:67%;z-index:-1;opacity:.85;mask-image:linear-gradient(90deg,transparent,#000 60%)}
+.wave{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.wave .tram{animation:ride 16s ease-in-out infinite alternate}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#1a0d33e0,#1a0d3399 45%,transparent 75%)}
+@keyframes ride{from{transform:translateX(26px)}to{transform:translateX(-46px)}}
 .hero h2{font-size:clamp(23px,2vw,31px);letter-spacing:0;line-height:1.15;margin:0 0 8px}
-.hero p{color:#d6e0fa;line-height:1.6;max-width:62ch}
+.hero p,.hero h2,.hero .cap{text-shadow:0 1px 6px #1a0d33}
+.hero p{color:#f9ebd7;line-height:1.6;max-width:62ch}
 .hero .cap{margin:0 0 8px}
 .hero .row{margin-top:16px}
-.hero a,.hero button{border:1px solid #ffffff4d;background:#ffffff17;color:#fff;border-radius:8px;padding:8px 13px;font-size:13px}
-.hero a:hover,.hero button:hover{background:#ffffff33}
-.hero .assistant{background:#081127d9;border:1px solid var(--navy-line);color:#fff}
+.hero a,.hero button{border:2px solid var(--line);background:#1d1236d9;color:#fff;border-radius:10px;padding:8px 13px;font-size:13px}
+.hero a:hover,.hero button:hover{background:var(--fill);color:var(--on-fill)}
+.hero .assistant{background:#171127d9;border:1px solid var(--navy-line);color:#fff}
 .assistant{display:flex;align-items:center;gap:18px;background:var(--blue-soft);border-radius:12px;padding:14px 18px}
 .assistant>div{flex:1}
-.assistant p{color:#c5d3f0;margin-top:3px}
-.hero .assistant p{color:#d6e0fa}
+.assistant p{color:#f0dfc5;margin-top:3px}
+.hero .assistant p{color:#f9ebd7}
 .hero .assistant button{margin-top:10px}
 #avatar{position:relative;width:65px;flex:none;animation:float 3s ease-in-out infinite}
 .hero #avatar{margin:14px 16px}
-.hero #avatar:before,.hero #avatar:after{content:"";position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid transparent;border-top-color:var(--glow);border-right-color:#4fdcff55;animation:turn 9s linear infinite}
-.hero #avatar:after{width:96px;height:96px;margin:-48px;border:1px dashed #7db4ff88;animation-duration:22s;animation-direction:reverse}
+.hero #avatar:before,.hero #avatar:after{content:"";position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid transparent;border-top-color:var(--glow);border-right-color:#ffb84d55;animation:turn 9s linear infinite}
+.hero #avatar:after{width:96px;height:96px;margin:-48px;border:1px dashed #c4b2ed88;animation-duration:22s;animation-direction:reverse}
 .robot-eyes,.mouth,.robot-arm{transform-box:fill-box;transform-origin:center}
 .robot-eyes{animation:blink 5s infinite}
 .talk .mouth{animation:blink .35s infinite}
@@ -99,13 +104,13 @@ section>.bar:first-child{margin-bottom:14px}
 .chainbox{container-type:inline-size}
 .chain{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .chain li{position:relative;padding:0 8px;text-align:center;min-width:0}
-.chain li:before{content:"";position:absolute;top:17px;left:-50%;width:100%;height:2px;background:#29407a}
+.chain li:before{content:"";position:absolute;top:17px;left:-50%;width:100%;height:2px;background:#4f3f76}
 .chain li:first-child:before{display:none}
-.chain .node{position:relative;z-index:1;width:37px;height:37px;margin:0 auto 9px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px dashed #3f5a96;color:var(--muted);font-weight:700;font-family:var(--display)}
+.chain .node{position:relative;z-index:1;width:37px;height:37px;margin:0 auto 9px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px dashed #6a5893;color:var(--muted);font-weight:700;font-family:var(--display)}
 .chain b{display:block;font-size:13px;line-height:1.3}
 .chain strong{font-size:25px;margin:2px 0}
 .chain small{display:block;line-height:1.35}
-.chain .done .node{background:var(--fill);border:2px solid var(--blue);box-shadow:0 0 18px #4f8dff99;color:#fff}
+.chain .done .node{background:var(--fill);border:2px solid var(--line);color:var(--on-fill)}
 .chain .done:before{background:var(--blue)}
 .stream{display:block;width:100%;height:92px;margin-bottom:10px}
 .stream .particles{animation:flow 2.4s linear infinite}
@@ -130,19 +135,20 @@ section>.bar:first-child{margin-bottom:14px}
 }
 
 /* Studio */
-.hero.studio{display:flex;gap:26px;align-items:center}
+.hero.studio{min-height:230px;display:flex;gap:26px;align-items:center}
 .hero.studio>div:last-child{flex:1;min-width:0}
 .cover{width:132px;flex:none}
-.cover img,.strip img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:#0f1c3b}
-.hero .meter{max-width:420px;margin:14px 0 6px;background:#0a1530}
+.cover img,.strip img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:#241b3a}
+.hero .meter{max-width:420px;margin:14px 0 6px;background:#1c1430}
 .roles{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
-.roles li{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:10px;min-width:0}
+.roles li{display:flex;align-items:center;gap:12px;padding:12px;border:2px solid var(--line);background:var(--raised);border-radius:14px;min-width:0}
+.roles a{color:inherit;flex:1;min-width:0;display:block}
 .roles li>div{flex:1;min-width:0}
 .roles small{display:block;line-height:1.35}
-.roles .node{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;border:2px dashed #3f5a96;color:var(--muted)}
-.roles .done .node{border:2px solid var(--blue);background:var(--fill);color:#fff}
+.roles .node{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;border:2px dashed #6a5893;color:var(--muted)}
+.roles .done .node{border:2px solid var(--line);background:var(--k,var(--fill));color:var(--on-fill)}
 .roles .busy{border-color:var(--glow)}
-.roles .busy .node{border:2px solid var(--glow);color:var(--glow);box-shadow:0 0 18px #4fdcff77}
+.roles .busy .node{border:2px solid var(--glow);color:var(--glow);box-shadow:0 0 18px #ffb84d77}
 .episode{padding:16px 0;border-top:1px solid var(--rule)}
 .episode video{display:block;width:min(100%,360px);aspect-ratio:9/16;margin:14px auto;border-radius:12px;background:#000}
 .learnt>div:first-child{flex:1;min-width:0}
@@ -150,15 +156,25 @@ section>.bar:first-child{margin-bottom:14px}
 .learnt .mark{font-size:15px;white-space:nowrap}
 .strip{display:grid;gap:8px;margin:12px 0;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
 
+.lights{list-style:none;margin:0;padding:0;display:grid;gap:8px 18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.lights li{display:flex;align-items:center;gap:9px;min-width:0}
+.lights small{margin-left:auto;white-space:nowrap}
+.lights i{width:11px;height:11px;flex:none;border-radius:50%;background:#6b5c96;border:2px solid var(--line)}
+.lights .on{background:var(--ok)}
+.lights .ko{background:var(--stop-fill)}
+
+.live{width:12px;height:12px;border-radius:50%;background:var(--stop-fill);animation:blink 1.6s infinite;flex:none}
+.line .mark{white-space:nowrap}
+
 /* Compito scelto */
 .focus{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 12px}
 .focus button{display:block;text-align:left;border-radius:8px;padding:14px 16px;border:1px solid var(--border)}
 .focus button b{display:flex;align-items:center;gap:10px;font-size:15px;margin-bottom:4px}
-.focus button b:before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid #5473b5;flex:none}
+.focus button b:before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid #8777ac;flex:none}
 .focus button small{display:block;line-height:1.45}
-.focus button[aria-checked=true]{background:#14306b;border-color:var(--glow);color:#fff}
-.focus button[aria-checked=true] b:before{border:4px solid var(--glow);background:#081127}
-.focus button[aria-checked=true] small{color:#d6e0fa}
+.focus button[aria-checked=true]{background:#3b2965;border-color:var(--glow);color:#fff}
+.focus button[aria-checked=true] b:before{border:4px solid var(--glow);background:#171127}
+.focus button[aria-checked=true] small{color:#f9ebd7}
 
 /* Cosa blocca adesso */
 .blocks{display:grid}
@@ -200,7 +216,7 @@ td{min-width:98px}
 td:first-child{min-width:176px}
 td .row{flex-wrap:nowrap}
 td a{color:var(--blue)}
-tbody tr:hover{background:#112044}
+tbody tr:hover{background:#291e42}
 .empty{text-align:center;padding:30px 12px;color:var(--muted)}
 .notice{background:var(--warn-soft);color:var(--warn);padding:12px 18px;border-radius:10px;margin-bottom:16px}
 details{border-bottom:1px solid var(--border);padding:13px 0;overflow-wrap:anywhere}
@@ -233,12 +249,12 @@ button.icon{padding:9px}
 .usage b{display:block;font-size:22px;overflow-wrap:anywhere}
 .engines{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));align-items:start}
 .engines details{padding:14px;border:1px solid var(--border);border-radius:10px}
-.engines details[open]{background:var(--raised);border-color:#4a74c9}
+.engines details[open]{background:var(--raised);border-color:#8974ba}
 .engines summary{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
 .engines summary:after{content:"+";color:var(--blue)}
 .engines details[open] summary:after{content:"−"}
 .engines p{overflow-wrap:anywhere}
-.engines progress{width:100%;height:6px;accent-color:#338ced;margin-top:12px}
+.engines progress{width:100%;height:6px;accent-color:#8a6cd0;margin-top:12px}
 .engines.local section{padding:14px;border:1px solid var(--border);border-radius:10px;display:grid;gap:10px;align-content:start}
 .engines.local section>.row{justify-content:space-between}
 .engines.local p{margin:0}
@@ -248,7 +264,7 @@ button.icon{padding:9px}
 .state.ready{background:var(--ok-soft);color:var(--ok)}
 .controlstrip{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .controlstrip button{padding:7px 12px;border-radius:20px;font-size:13px;font-weight:600}
-.controlstrip button[aria-pressed=true]{color:#fff;background:var(--fill);border-color:var(--fill)}
+.controlstrip button[aria-pressed=true]{color:var(--on-fill);background:var(--fill);border-color:var(--fill)}
 .controlnote{background:var(--warn-soft);color:var(--warn);padding:12px 15px;border-radius:8px;margin:12px 0}
 .controlnote.good{background:var(--ok-soft);color:var(--ok)}
 
@@ -273,14 +289,14 @@ button.icon{padding:9px}
 .levels{display:grid;gap:13px;margin-top:14px}
 .levels .bar{margin:0;gap:4px 10px}
 .levels .row{gap:8px}
-.meter{height:7px;border-radius:4px;background:#1b3266;margin:6px 0 3px;overflow:hidden}
-.meter i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#2b61de,var(--glow))}
-.meter.unknown{background:repeating-linear-gradient(135deg,#1b3266 0 5px,transparent 5px 10px)}
+.meter{height:7px;border-radius:4px;background:#3e2e62;margin:6px 0 3px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#7e60c3,var(--glow))}
+.meter.unknown{background:repeating-linear-gradient(135deg,#3e2e62 0 5px,transparent 5px 10px)}
 .slot path{opacity:0}
 .slot:hover path{opacity:.7}
 .gauges{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .gauges svg{max-width:210px}
-#tip{position:fixed;z-index:30;pointer-events:none;max-width:260px;background:#050a19;border:1px solid #4a74c9;border-radius:4px;color:var(--ink);padding:8px 11px;font-size:12px;line-height:1.5;white-space:pre-line;box-shadow:0 8px 24px #0009}
+#tip{position:fixed;z-index:30;pointer-events:none;max-width:260px;background:#100b1a;border:1px solid #8974ba;border-radius:4px;color:var(--ink);padding:8px 11px;font-size:12px;line-height:1.5;white-space:pre-line;box-shadow:0 8px 24px #0009}
 @media(max-width:1120px){
  aside{width:196px;padding-inline:10px}
  main{margin-left:196px;padding-inline:18px}
@@ -292,7 +308,7 @@ button.icon{padding:9px}
  .grid:not(.charts){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:800px){
- aside{display:none;width:250px;box-shadow:0 0 0 100vw #02050fcc}
+ aside{display:none;width:250px;box-shadow:0 0 0 100vw #0a0611cc}
  aside.open{display:flex}
  main{margin:0;padding:0 14px 24px}
  #toggle{display:flex!important}
@@ -301,9 +317,10 @@ button.icon{padding:9px}
  header small{display:none}
  .hero,.login .hero,.login .panel{padding:20px}
  .hero.studio{gap:16px}
+ .hero:after{background:#1a0d3399}
  .cover{width:96px}
  .episode button{min-height:44px}
- .wave{opacity:.28}
+ .wave{opacity:.55}
  .metric{padding:13px}
  .tile{width:30px;height:30px;border-radius:8px}
  .assistant{padding:12px;gap:12px;flex-wrap:wrap}
@@ -324,7 +341,7 @@ button.icon{padding:9px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
 </style>
-<div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><div id="out"></div><small class="foot">AION Control · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
+<div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><div id="out"></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
 <script>
 const $=id=>document.getElementById(id), E=x=>String(x??'—').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const paths={
@@ -344,23 +361,30 @@ const paths={
  sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5m-5 5a9 9 0 0 0 15 6l3-3m0 5v-5h-5',next:'M4 12h16m-6-6 6 6-6 6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',menu:'M3 6h18M3 12h18M3 18h18',
  pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'}
 const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-const pages={home:'Studio',work:'Ricerca lavori',chain:'Catena del lavoro',agents:'Agenti',target:'Opportunità',task:'Attività',log:'Registro',manager:'Manager',growth:'Crescita IA',roadmap:'Roadmap',wallet:'Contabilità',coin:'AIONC',spark:'Faucet',voice:'Assistente',pulse:'Monitor IA'}
-const names=['Crypto Work','Node & Network','Dust & Rewards','Test & Earn','Survey Agent']
-const logo='<svg viewBox="0 0 40 38"><path fill="#355ce5" d="M1 35 17 4q3-5 6 0l16 31H29L20 16 11 35Z"/><path fill="#42c1ed" d="m15 35 5-10 5 10z"/></svg>'
-const avatar='<svg viewBox="0 0 160 190" role="img" aria-label="AION personaggio umano cartoon"><defs><radialGradient id="face" cx="30%" cy="20%" r="80%"><stop stop-color="#ffe9d3"/><stop offset=".65" stop-color="#eab18a"/><stop offset="1" stop-color="#a86649"/></radialGradient><linearGradient id="jacket"><stop stop-color="#5275b0"/><stop offset=".5" stop-color="#263d69"/><stop offset="1" stop-color="#101c37"/></linearGradient><linearGradient id="hair"><stop stop-color="#655044"/><stop offset=".5" stop-color="#302722"/><stop offset="1" stop-color="#181719"/></linearGradient></defs><ellipse cx="80" cy="181" rx="40" ry="6" fill="#0004"/><g class="robot-body"><g class="robot-leg"><rect x="52" y="139" width="25" height="32" rx="10" fill="#26354e"/><rect x="43" y="162" width="35" height="13" rx="6" fill="#f3f5fa"/></g><g class="robot-leg second"><rect x="84" y="139" width="25" height="32" rx="10" fill="#26354e"/><rect x="83" y="162" width="35" height="13" rx="6" fill="#f3f5fa"/></g><g class="robot-arm"><rect x="29" y="100" width="23" height="43" rx="11" fill="url(#jacket)"/><circle cx="40" cy="142" r="10" fill="url(#face)"/></g><g class="robot-arm second"><rect x="108" y="100" width="23" height="43" rx="11" fill="url(#jacket)"/><circle cx="119" cy="142" r="10" fill="url(#face)"/></g><rect x="45" y="94" width="70" height="61" rx="22" fill="url(#jacket)"/><path d="M66 96 L80 111 94 96 87 151 73 151Z" fill="#eaf1ff"/><text x="96" y="121" fill="#a5f8ee" font-size="8" text-anchor="middle" font-weight="bold">AION</text><g class="robot-head"><ellipse cx="33" cy="64" rx="9" ry="13" fill="url(#face)"/><ellipse cx="127" cy="64" rx="9" ry="13" fill="url(#face)"/><rect x="68" y="87" width="24" height="20" rx="9" fill="url(#face)"/><ellipse cx="80" cy="58" rx="48" ry="47" fill="url(#face)"/><path d="M33 53 Q19 10 66 8 Q112 -3 130 30 L126 52 111 31 Q88 43 57 29 L36 55Z" fill="url(#hair)"/><path d="M45 24 Q74 8 106 19" fill="none" stroke="#a48a73" opacity=".35" stroke-width="5" stroke-linecap="round"/><path d="M48 48 Q59 41 70 48 M90 48 Q101 41 112 48" stroke="#49352c" stroke-width="4" fill="none" stroke-linecap="round"/><g class="robot-eyes"><ellipse cx="59" cy="59" rx="12" ry="10" fill="white"/><ellipse cx="101" cy="59" rx="12" ry="10" fill="white"/><circle cx="61" cy="59" r="6" fill="#49382d"/><circle cx="99" cy="59" r="6" fill="#49382d"/><circle cx="63" cy="56" r="2" fill="white"/><circle cx="101" cy="56" r="2" fill="white"/></g><path d="M80 60 L76 72 83 73" fill="none" stroke="#ba805f" stroke-width="2" stroke-linecap="round"/><path class="mouth" d="M65 82 Q80 96 95 82 Q80 87 65 82" fill="#713d36"/><path d="M69 83 Q80 87 91 83" stroke="white" stroke-width="3" fill="none"/></g></g></svg>'
+const pages={home:'Studio',work:'Archivio lavori',chain:'Catena del lavoro',agents:'Agenti',target:'Opportunità',task:'Attività',log:'Registro',manager:'Regia',growth:'Crescita IA',roadmap:'Roadmap',wallet:'Contabilità',coin:'AIONC',spark:'Faucet',voice:'Assistente',pulse:'Monitor IA'}
+// Gli agenti sono i mestieri dello studio. Le cinque postazioni che li ospitano a turno tengono nel registro i nomi di
+// quando cercavano lavori: qui un ciclo prende il nome del mestiere studiato, uno vecchio quello dell’archivio.
+const names=['Ricercatore','Sceneggiatore','Disegnatore','Voce e suono','Montatore','Controllore','Pubblicatore','Analista']
+const seats=['Crypto Work','Node & Network','Dust & Rewards','Test & Earn','Survey Agent'],archive='Archivio lavori'
+const others={'Technology Scout':'Cercatore di nuove IA','AION Manager':'Regista','Free Rewards Radar':'Radar premi'}
+const named=(n,craft)=>names.includes(craft)?craft:seats.includes(n)?archive:others[n]??n
+const seat=n=>seats.includes(n)?'Postazione '+(seats.indexOf(n)+1):named(n)
+const logo='<svg viewBox="0 0 40 38"><path d="M20 1v6" stroke="#fff3e0" stroke-width="3"/><rect x="8" y="7" width="24" height="26" rx="10" fill="#ffb84d" stroke="#fff3e0" stroke-width="2.5"/><path d="M17 15l9 5-9 5z" fill="#221139"/><path d="M14 36h12" stroke="#fff3e0" stroke-width="3" stroke-linecap="round"/></svg>'
+const avatar='<svg viewBox="0 0 160 170" role="img" aria-label="Lumo, lo spirito di lanterna dello studio"><defs><radialGradient id="lumo" cx="45%" cy="40%" r="70%"><stop stop-color="#fff1c4"/><stop offset=".55" stop-color="#ffc35c"/><stop offset="1" stop-color="#f08a2c"/></radialGradient></defs><circle cx="80" cy="92" r="76" fill="#ffb84d" opacity=".16"/><g stroke="#2a1540" stroke-width="5" stroke-linejoin="round"><path d="M34 66L30 16l36 24z" fill="#ffc35c"/><path d="M126 66l12-30-20-16-24 20z" fill="#ffc35c"/><path d="M118 20l20 16-24 6z" fill="#f08a2c"/><path class="robot-arm" d="M128 118q28-4 24-34 -18 4-30 18z" fill="#ffd98f"/><ellipse cx="80" cy="94" rx="54" ry="50" fill="url(#lumo)"/></g><g class="robot-eyes" fill="#2a1540"><ellipse cx="60" cy="88" rx="9" ry="12"/><ellipse cx="100" cy="88" rx="9" ry="12"/><circle cx="63" cy="83" r="3.5" fill="#fff"/><circle cx="103" cy="83" r="3.5" fill="#fff"/></g><g fill="#ff7a8c" opacity=".55"><ellipse cx="44" cy="105" rx="8" ry="5"/><ellipse cx="116" cy="105" rx="8" ry="5"/></g><path d="M76 101h8l-4 5z" fill="#2a1540"/><path class="mouth" d="M70 110q10 9 20 0" fill="none" stroke="#2a1540" stroke-width="4" stroke-linecap="round"/><path d="M42 134q38 20 76 0" fill="none" stroke="#e5405f" stroke-width="8" stroke-linecap="round"/><circle cx="80" cy="150" r="10" fill="#ffd36b" stroke="#2a1540" stroke-width="4"/><path d="M80 150v7" stroke="#2a1540" stroke-width="3"/></svg>'
+// Il porto di Vespera di notte: tetti, canale, lanterne e il tram che passa.
 function wave(){
- let lines=''
- for(let i=0;i<53;i++){
- const y=95+i*2.7
- lines+='<path d="M-20 '+y+' C145 '+(265-i*4)+' 204 '+(-128+i*7)+' 366 '+(70+i*2.4)+' S555 '+(242-i*5)+' 750 '+(6+i*2.9)+'" stroke="url(#flow)" stroke-width="1.15" opacity="'+(.42+.45*Math.cos(i/17)**2)+'"/>'
- }
- return '<svg class="wave" viewBox="0 0 720 220" preserveAspectRatio="none" fill="none"><defs><linearGradient id="flow"><stop stop-color="#3857ed"/><stop offset=".44" stop-color="#698aff"/><stop offset=".73" stop-color="#54efff"/><stop offset="1" stop-color="#8288ff"/></linearGradient><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#ffffff38"/></pattern></defs><rect width="720" height="220" fill="url(#dots)"/>'+lines+'</svg>'
+ let roofs='',lamps='',windows=''
+ for(let i=0;i<19;i++){const w=34+i*13%26,h=26+i*37%58,x=i*41-8;roofs+='<path d="M'+x+' 168V'+(168-h)+(i%3?'h'+w:'l'+w/2+' -13l'+w/2+' 13')+'V168Z"/>';if(i%2)windows+='<rect x="'+(x+9)+'" y="'+(176-h)+'" width="5" height="7"/><rect x="'+(x+20)+'" y="'+(184-h)+'" width="5" height="7"/>'}
+ for(let i=0;i<9;i++){const x=40+i*82,y=58+(i%2?13:0);lamps+='<circle cx="'+x+'" cy="'+y+'" r="15" fill="#ffb84d" opacity=".2"/><path d="M'+x+' '+(y-10)+'v4" stroke="#0a0618" stroke-width="2"/><rect x="'+(x-5)+'" y="'+(y-6)+'" width="10" height="13" rx="4" fill="#ffc35c" stroke="#0a0618" stroke-width="2"/>'}
+ return '<svg class="wave" viewBox="0 0 720 220" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><defs><pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" fill="#ffd9a0" opacity=".28"/></pattern><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="low"><rect width="720" height="220" fill="url(#fade)"/></mask></defs>'+
+ '<circle cx="590" cy="58" r="36" fill="#ffe9bd"/><circle cx="604" cy="50" r="33" fill="#3a1c5c" opacity=".55"/><rect width="720" height="220" fill="url(#dots)" mask="url(#low)"/><g fill="#1d1038">'+roofs+'</g><g fill="#ffc35c" opacity=".75">'+windows+'</g><path d="M0 48Q180 74 360 50T720 52" fill="none" stroke="#0a0618" stroke-width="2"/>'+lamps+
+ '<rect y="168" width="720" height="52" fill="#231446"/><g class="tram"><g fill="#ffb84d" opacity=".32"><rect x="436" y="190" width="160" height="4" rx="2"/><rect x="456" y="201" width="116" height="3" rx="1.5"/></g><path d="M516 112l12-16h22" fill="none" stroke="#0a0618" stroke-width="3"/><rect x="430" y="112" width="172" height="52" rx="13" fill="#1c6f78" stroke="#0a0618" stroke-width="3"/><path d="M431 145h170" stroke="#ffc35c" stroke-width="4"/><g fill="#ffe3a3" stroke="#0a0618" stroke-width="2.5"><rect x="443" y="121" width="27" height="19" rx="4"/><rect x="477" y="121" width="27" height="19" rx="4"/><rect x="511" y="121" width="27" height="19" rx="4"/><rect x="545" y="121" width="42" height="19" rx="4"/></g><path d="M486 140v-8a5 5 0 0 1 10 0v8zM558 140v-8a6 6 0 0 1 12 0v8z" fill="#2a1a4d"/><circle cx="462" cy="165" r="8" fill="#2a1a4d" stroke="#0a0618" stroke-width="3"/><circle cx="570" cy="165" r="8" fill="#2a1a4d" stroke="#0a0618" stroke-width="3"/></g><path d="M0 174H720" stroke="#0a0618" stroke-width="3"/></svg>'
 }
 
 let page='home',token='',d,w,c,g,plan30,planAt=0,growthAt=0,last=0,live=false,epoch=0,busy=false,range=6,filter='',q='',voice=false,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,report='',key='',walletAt=0,fail=0
 const nav=k=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'>'+icon(k)+pages[k]+(k==='target'&&d&&todoCount()?'<span class="count" aria-label="'+todoCount()+' in attesa di te">'+todoCount()+'</span>':'')+'</a>'
 const link=(k,s)=>'<a class="action" href="#'+k+'">'+s+icon('next')+'</a>'
-const labels={research_complete:'Ricerca conclusa',running:'In corso',failed:'Errore',interrupted:'Interrotto',paused:'In pausa',discovered:'Individuata',eligible:'Idonea',submitted:'Consegnata',paid:'Pagata',completed:'Completata',pending:'In attesa',unavailable:'Non disponibile',advice:'Analisi pronta',approved:'Approvata',rejected:'Rifiutata',in_progress:'In lavorazione',accepted:'Accettata',local_fallback:'Regole locali',no_new_exact_match:'Nessuna nuova corrispondenza',review_required:'Da verificare',no_candidates:'Nessun candidato',no_task_details:'Senza dettagli',configured:'Configurato',key_missing:'Chiave assente',available:'Disponibile',simulated:'Simulato',test_failed:'Test fallito',requires_free_plan_verification:'Piano gratuito da verificare',requires_endpoint_verification:'Indirizzo del servizio da verificare',requires_local_host:'Serve un computer locale',protocol_discovery_only:'Solo consultazione',open_source_requires_compatible_host:'Gratuito, serve un server compatibile',account_and_quota_required:'Servono account e quota',open_source_simulator_requires_python_host:'Gratuito, serve un server Python',randomness_only_optional_key:'Solo numeri casuali, chiave facoltativa',local:'Regole locali'}
+const labels={research_complete:'Concluso',running:'In corso',failed:'Errore',interrupted:'Interrotto',paused:'In pausa',discovered:'Individuata',eligible:'Idonea',submitted:'Consegnata',paid:'Pagata',completed:'Completata',pending:'In attesa',unavailable:'Non disponibile',advice:'Analisi pronta',approved:'Approvata',rejected:'Rifiutata',in_progress:'In lavorazione',accepted:'Accettata',local_fallback:'Regole locali',no_new_exact_match:'Nessuna nuova corrispondenza',review_required:'Da verificare',no_candidates:'Nessun candidato',no_task_details:'Senza dettagli',configured:'Configurato',key_missing:'Chiave assente',available:'Disponibile',simulated:'Simulato',test_failed:'Test fallito',requires_free_plan_verification:'Piano gratuito da verificare',requires_endpoint_verification:'Indirizzo del servizio da verificare',requires_local_host:'Serve un computer locale',protocol_discovery_only:'Solo consultazione',open_source_requires_compatible_host:'Gratuito, serve un server compatibile',account_and_quota_required:'Servono account e quota',open_source_simulator_requires_python_host:'Gratuito, serve un server Python',randomness_only_optional_key:'Solo numeri casuali, chiave facoltativa',local:'Regole locali'}
 const title=k=>Object.hasOwn(labels,k)?labels[k]:k
 const errorText=x=>{const t=String(x??'');return /abort|timeout|timed out/i.test(t)?'Tempo scaduto':/\b429\b|rate.?limit/i.test(t)?'Troppe richieste, si riprova':/\b(401|403)\b/.test(t)?'Accesso rifiutato':/\b5\d\d\b/.test(t)?'Servizio non disponibile':t||'Non disponibile'}
 const badge=k=>'<span class="badge '+(['research_complete','paid','completed','advice','eligible','running','approved','accepted'].includes(k)?'ok':['failed','unavailable','rejected'].includes(k)?'bad':'')+'">'+E(title(k))+'</span>'
@@ -379,14 +403,14 @@ function amount(v,n,unit=''){
 const sum=a=>a.reduce((s,x)=>s+Number(x.count),0)
 const tile=(k,i)=>'<span class="tile t'+i+'">'+icon(k)+'</span>'
 const agent=n=>'<span class="row">'+agentIcon(n)+'<b>'+E(n)+'</b></span>'
-function agentIcon(n){let i=names.indexOf(n);return tile(['coin','pulse','spark','task','target'][i]||'agents',i<0?'n':i)}
+function agentIcon(n){let i=names.indexOf(n);return tile(['target','task','spark','voice','film','agents','next','growth'][i]||'agents',i<0?'n':i)}
 const panel=(t,body,act='')=>'<section class="panel"><div class="bar"><h2>'+t+'</h2>'+act+'</div>'+body+'</section>'
 const empty=s=>'<div class="empty">'+s+'</div>'
 const grid=(body,cl='')=>'<div class="grid '+cl+'">'+body+'</div>'
 const metric=(k,t,v,h,i)=>'<a class="metric" href="#'+k+'"><div class="bar">'+t+tile(k,'n')+'</div><strong>'+v+'</strong><small>'+h+'</small></a>'
 const table=(heads,rows,none='Nessun dato registrato')=>rows.length?'<div class="table"><table><thead><tr>'+heads.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':empty(none)
 function external(url,s){try{let u=new URL(url);if(u.protocol==='https:'&&!u.username&&!u.password)return '<a target="_blank" rel="noopener noreferrer" href="'+E(u.href)+'">'+E(s||u.hostname)+' ↗</a>'}catch{}return E(s)}
-const monitored=()=>d.runs.filter(r=>names.includes(r.agent))
+const monitored=()=>d.runs.filter(r=>names.includes(r.agent)||r.agent===archive)
 const found=()=>sum(d.opportunities)
 function summary(){let r=monitored()[0];return (r?r.agent+' · '+title(r.status)+' alle '+fmt(r.started_at)+'. ':'')+haltText()+' Pagamenti verificati: '+sum(d.proof)+'.'}
 // Catena del lavoro. "Arrivate" conta ciò che ha raggiunto almeno quel passo, secondo la fonte più avanzata
@@ -434,7 +458,7 @@ function auditNeeds(){
 const stalled=()=>{const r=monitored()[0];return !r||date(d.asOf)-date(r.started_at)>720000}
 function blockers(){
  const out=[],add=(level,name,text,to,cta)=>out.push({level,name,text,to,cta}),inv=d.infrastructure,r=monitored()[0]
- if(d.focus?.focus==='paused')add('warn','AION è in pausa','Nessuna ricerca e nessuna consegna finché non scegli un compito.','work','Ricerca lavori')
+ if(d.focus?.focus==='paused')add('warn','AION è in pausa','Nessuna ricerca e nessuna consegna finché non scegli un compito.','work','Archivio lavori')
  else if(stalled())add('stop','Gli agenti non partono',r?'Ultimo avvio '+fmt(r.started_at,true)+'. Atteso: '+cadence().toLowerCase()+'.':'Nessun ciclo nel registro.','log','Registro')
  if(!inv)add('unknown','Stato dei motori IA sconosciuto','Il registro delle infrastrutture non ha risposto.','pulse','Monitor IA')
  else{
@@ -471,17 +495,15 @@ function blockersPanel(){
 function chainPage(){
  const {counts,halt}=chain(),need=auditNeeds(),detailed=sum(d.totals),found=counts[0]
  const out=sum(d.opportunities.filter(x=>x.status==='rejected')),lost=sum(d.totals.filter(x=>x.stage==='failed'))
- const by=n=>d.recent.filter(x=>x.agent===n),many=(rows,s)=>rows.filter(x=>x.status===s).length
  return chainPanel()+blockersPanel()+
  panel('Passo per passo',table('Passo|Cosa significa|Arrivate fin qui|Ferme a questo passo',chainInfo.map(([name,what],i)=>['<b>'+(i+1)+'. '+name+'</b>',what,counts[i],i===6?'—':Math.max(0,counts[i]-counts[i+1])]))+
  '<p class="space">Uscite dalla catena · '+out+' rifiutate, '+lost+' fallite. Restano comprese in “Ferme a questo passo”. '+(detailed<found?'Il dettaglio delle attività copre '+detailed+' opportunità su '+found+'.':'')+'</p>',link('target','Opportunità'))+
  (halt===1&&need.total?panel('Perché non diventano idonee','<div class="usage">'+[['Segnalazioni riviste',need.total],['Compenso da verificare',need.verify_reward],['Permesso da verificare',need.verify_permission],['Requisiti da verificare',need.check_scope]].map(([l,v])=>'<div><small>'+l+'</small><b>'+v+'</b></div>').join('')+'</div><p>Dalle ultime 10 revisioni interne. Una revisione non è un’approvazione.</p>',link('task','Compiti interni')):'')+
- panel('Per agente',table('Agente|Trovate|Idonee|Consegnate|Rifiutate|Pagate',names.map(n=>{const x=by(n);return [agent(n),x.length,many(x,'eligible'),many(x,'submitted'),many(x,'rejected'),many(x,'paid')]}))+'<p class="space">Stato attuale delle ultime '+d.recent.length+' opportunità.</p>',link('agents','Agenti'))+workMemoryPanel()
+ workMemoryPanel()
 }
 // Grafici: disegnano solo ciò che arriva dal registro. Senza dati mostrano lo stato vuoto, mai valori di esempio.
 const agentColor=n=>names.includes(n)?'var(--a'+names.indexOf(n)+')':'var(--muted)'
 const legends=(items,extra='')=>'<div class="row legends">'+items.map(([label,color])=>'<span class="legend" style="--k:'+color+'">'+E(label)+'</span>').join('')+extra+'</div>'
-const agentLegend=()=>legends(names.map(n=>[n,agentColor(n)]))
 const polar=(r,deg)=>{const a=(deg-90)*Math.PI/180;return (r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}
 const arc=(r,from,to)=>'M'+polar(r,from)+'A'+r+' '+r+' 0 '+(to-from>180?1:0)+' 1 '+polar(r,to)
 const romeMinutes=x=>{const [h,m]=fmt(x).split(':');return h*60+ +m}
@@ -496,25 +518,25 @@ function streamChart({counts,last}){
  const end=Math.min(6,last+1),[a,up]=edge(-1)
  let back='';for(let i=end;i>0;i--)back+=' C'+(x(i)-50)+' '+(46+half(counts[i]))+' '+(x(i)-50)+' '+(46+half(counts[i-1]))+' '+x(i-1)+' '+(46+half(counts[i-1]))
  const lanes=[-.55,-.2,.2,.55].map(k=>{let p='M0 '+(46+k*half(counts[0]))+' H50';for(let i=1;i<=end;i++)p+=' C'+(x(i)-50)+' '+(46+k*half(counts[i-1]))+' '+(x(i)-50)+' '+(46+k*half(counts[i]))+' '+x(i)+' '+(46+k*half(counts[i]));return '<path d="'+p+'"/>'}).join('')
- return '<svg class="stream" viewBox="0 0 700 92" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="streamfill" gradientUnits="userSpaceOnUse" x1="0" x2="'+x(end)+'"><stop stop-color="#1f57d6" stop-opacity=".25"/><stop offset=".45" stop-color="#2f7df0" stop-opacity=".75"/><stop offset="1" stop-color="'+(last<6?'#dc3c3d':'#0aac23')+'" stop-opacity=".9"/></linearGradient></defs>'+
- (last<6?'<path d="M'+x(last+1)+' 46H700" stroke="#3f5a96" stroke-width="1.5" stroke-dasharray="2 8"/>':'')+
- '<path fill="url(#streamfill)" d="M0 '+a+' H50'+up+' L'+x(end)+' '+(46+half(counts[end]))+back+' H0Z"/><g class="particles" fill="none" stroke="#c9f4ff" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="7 25">'+lanes+'</g></svg>'
+ return '<svg class="stream" viewBox="0 0 700 92" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="streamfill" gradientUnits="userSpaceOnUse" x1="0" x2="'+x(end)+'"><stop stop-color="#714fbe" stop-opacity=".25"/><stop offset=".45" stop-color="#8969d2" stop-opacity=".75"/><stop offset="1" stop-color="'+(last<6?'#dc3c3d':'#0aac23')+'" stop-opacity=".9"/></linearGradient></defs>'+
+ (last<6?'<path d="M'+x(last+1)+' 46H700" stroke="#6a5893" stroke-width="1.5" stroke-dasharray="2 8"/>':'')+
+ '<path fill="url(#streamfill)" d="M0 '+a+' H50'+up+' L'+x(end)+' '+(46+half(counts[end]))+back+' H0Z"/><g class="particles" fill="none" stroke="#f8e8d0" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="7 25">'+lanes+'</g></svg>'
 }
 function cycleClock(){
  const rows=d.history.filter(r=>names.includes(r.agent)),head='Orologio dei cicli · 24 ore'
  if(!rows.length)return panel(head,empty('Nessun ciclo nelle ultime 24 ore'))
  const now=romeMinutes(d.asOf)/4,bad=rows.filter(r=>['failed','interrupted'].includes(r.status)).length,done=rows.filter(r=>r.status==='research_complete').length
- let s='';for(let h=0;h<24;h++)s+='<path d="M'+polar(169,h*15)+'L'+polar(h%6?173:178,h*15)+'" stroke="#4a68a8"/>'
+ let s='';for(let h=0;h<24;h++)s+='<path d="M'+polar(169,h*15)+'L'+polar(h%6?173:178,h*15)+'" stroke="#7968a3"/>'
  for(const h of [0,6,12,18])s+='<text x="'+polar(192,h*15).replace(' ','" y="')+'" text-anchor="middle" dominant-baseline="middle">'+String(h).padStart(2,'0')+'</text>'
  // Un segno ogni quarto d'ora: con un avvio al minuto i singoli cicli si coprirebbero.
  const slots=new Map(),width=900000,end=+date(d.asOf)
  for(const x of rows){const t=Math.floor(date(x.started_at)/width)*width,k=x.agent+t,c=slots.get(k)??{agent:x.agent,t,n:0,ko:0};c.n++;if(['failed','interrupted'].includes(x.status))c.ko++;slots.set(k,c)}
- names.forEach((n,i)=>{const r=158-i*20;s+='<circle r="'+r+'" fill="none" stroke="#172a55" stroke-width="13"/>'+[...slots.values()].filter(x=>x.agent===n&&x.t+width>end-86400000+width).map(x=>{
+ names.forEach((n,i)=>{const r=163-i*12;s+='<circle r="'+r+'" fill="none" stroke="#342753" stroke-width="8"/>'+[...slots.values()].filter(x=>x.agent===n&&x.t+width>end-86400000+width).map(x=>{
   const m=romeMinutes(x.t)/4+1.875
-  return '<path d="'+arc(r,m-1.55,m+1.55)+'" stroke="'+(x.ko?'var(--stop-fill)':agentColor(n))+'" stroke-width="'+(x.ko?17:11)+'" fill="none" data-tip="'+E(n+'\n'+fmt(x.t,true).slice(0,12)+' – '+fmt(x.t+width).slice(0,5)+'\n'+x.n+(x.n===1?' ciclo':' cicli')+(x.ko?', '+x.ko+' con errore':''))+'"/>'+(x.ko?'<path d="M'+polar(r-8,m)+'L'+polar(r+8,m)+'" stroke="#fff" stroke-width="1.5"/>':'')
+  return '<path d="'+arc(r,m-1.55,m+1.55)+'" stroke="'+(x.ko?'var(--stop-fill)':agentColor(n))+'" stroke-width="'+(x.ko?10:7)+'" fill="none" data-tip="'+E(n+'\n'+fmt(x.t,true).slice(0,12)+' – '+fmt(x.t+width).slice(0,5)+'\n'+x.n+(x.n===1?' ciclo':' cicli')+(x.ko?', '+x.ko+' con errore':''))+'"/>'+(x.ko?'<path d="M'+polar(r-5,m)+'L'+polar(r+5,m)+'" stroke="#fff" stroke-width="1.5"/>':'')
  }).join('')})
- return panel(head,'<svg class="viz clock" viewBox="-205 -205 410 410" role="img" aria-label="'+rows.length+' cicli nelle ultime 24 ore, '+done+' conclusi, '+bad+' con errore o interrotti"><defs><linearGradient id="sweep"><stop stop-color="#4fdcff" stop-opacity="0"/><stop offset="1" stop-color="#4fdcff" stop-opacity=".35"/></linearGradient></defs>'+s+
- '<path d="M'+polar(66,now)+'L'+polar(180,now)+'" stroke="#4fdcff" stroke-width="2"/><circle cx="'+polar(180,now).replace(' ','" cy="')+'" r="4" fill="#4fdcff"/><text class="big" text-anchor="middle" y="4">'+rows.length+'</text><text text-anchor="middle" y="24">cicli avviati</text></svg>'+
+ return panel(head,'<svg class="viz clock" viewBox="-205 -205 410 410" role="img" aria-label="'+rows.length+' cicli nelle ultime 24 ore, '+done+' conclusi, '+bad+' con errore o interrotti"><defs><linearGradient id="sweep"><stop stop-color="#ffb84d" stop-opacity="0"/><stop offset="1" stop-color="#ffb84d" stop-opacity=".35"/></linearGradient></defs>'+s+
+ '<path d="M'+polar(66,now)+'L'+polar(180,now)+'" stroke="#ffb84d" stroke-width="2"/><circle cx="'+polar(180,now).replace(' ','" cy="')+'" r="4" fill="#ffb84d"/><text class="big" text-anchor="middle" y="4">'+rows.length+'</text><text text-anchor="middle" y="24">cicli avviati</text></svg>'+
  legends([...names.map(n=>[n,agentColor(n)]),['Errore o interrotto','var(--stop-fill)'],['Adesso','var(--glow)']]),'<small>Un segno ogni 15 minuti, ora di Roma</small>')
 }
 function engineComb(){
@@ -522,28 +544,28 @@ function engineComb(){
  if(!inv)return panel(head,empty('Registro delle infrastrutture non disponibile'),link('pulse','Monitor IA'))
  const kinds={cloud:0,local:1,distributed:2},rows=[...inv.providers].sort((a,b)=>b.ready-a.ready||b.ok+b.failed-a.ok-a.failed||(kinds[a.infrastructure_type]??3)-(kinds[b.infrastructure_type]??3))
  const wide=globalThis.innerWidth<600?3:5,W=100,H=88,hex='M0 -56L48 -28V28L0 56L-48 28V-28Z'
- let i=0,row=0,s='';const looks={ready:['#0d3f3a','var(--ok)','pronto'],err:['#451a26','var(--stop)','errori'],off:['#0f1c3b','#35508c','']}
+ let i=0,row=0,s='';const looks={ready:['#0d3f3a','var(--ok)','pronto'],err:['#451a26','var(--stop)','errori'],off:['#241b3a','#5f4d89','']}
  while(i<rows.length){const n=row%2?wide-1:wide;for(let c=0;c<n&&i<rows.length;c++,i++){
   const p=rows[i],k=p.ready?'ready':p.failed>0?'err':'off',b=p.blocks?.[0]||'',word=k==='off'?({'Credenziali mancanti':'senza chiave','Host mancante':'senza host','Binding AI mancante':'non collegato'})[b]||'da attivare':k==='ready'&&p.ok?p.ok+' risposte':k==='err'?p.failed+' errori':looks[k][2]
   s+='<a href="#pulse" transform="translate('+(W/2+c*W+(row%2?W/2:0))+' '+(60+row*H)+')" aria-label="'+E(p.provider+', '+word)+'" data-tip="'+E(p.provider+' · '+(({cloud:'cloud',local:'motore locale',distributed:'rete distribuita'})[p.infrastructure_type]||'')+'\nOggi: '+p.ok+' risposte, '+p.failed+' errori'+(p.remaining!=null?'\nQuota residua '+p.remaining+' su '+p.daily_limit:'')+(p.blocks?.length?'\n'+p.blocks.join('\n'):''))+'"><path d="'+hex+'" fill="'+looks[k][0]+'" stroke="'+looks[k][1]+'" stroke-width="'+(k==='off'?1:2)+'"/><circle r="4" cy="-32" fill="'+looks[k][1]+'"/><text class="name" text-anchor="middle" y="-3">'+E(p.provider)+'</text><text text-anchor="middle" y="15">'+E(word)+'</text></a>'
  }row++}
  const n=k=>rows.filter(p=>(p.ready?'ready':p.failed>0?'err':'off')===k).length
- return panel(head,'<svg class="viz comb" style="max-width:'+wide*W*1.15+'px" viewBox="0 0 '+wide*W+' '+(row*H+32)+'">'+s+'</svg>'+legends([['Pronti '+n('ready'),'var(--ok)'],['Con errori oggi '+n('err'),'var(--stop)'],['Non attivi '+n('off'),'#35508c']]),page==='pulse'?'<small>Passa sopra un motore per i dettagli</small>':link('pulse','Monitor IA'))
+ return panel(head,'<svg class="viz comb" style="max-width:'+wide*W*1.15+'px" viewBox="0 0 '+wide*W+' '+(row*H+32)+'">'+s+'</svg>'+legends([['Pronti '+n('ready'),'var(--ok)'],['Con errori oggi '+n('err'),'var(--stop)'],['Non attivi '+n('off'),'#5f4d89']]),page==='pulse'?'<small>Passa sopra un motore per i dettagli</small>':link('pulse','Monitor IA'))
 }
 // Colonne sovrapposte: series=[nome,colore], groups=[{label,tip,values}], etichetta ogni "every" colonne.
 function columns(aria,series,groups,every){
  const totals=groups.map(g=>g.values.reduce((a,b)=>a+b,0)),max=Math.max(1,...totals),step=[1,2,5,10,20,25,50,100,250,500,1000].find(x=>max/x<=4)||Math.ceil(max/4),top=Math.ceil(max/step)*step,y=v=>155-v/top*135,w=500/groups.length,bar=Math.min(24,w*.62),peak=totals.indexOf(max)
- let s='';for(let v=0;v<=top;v+=step)s+='<path d="M34 '+y(v)+'H540" stroke="#1d3160"/><text x="27" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>'
+ let s='';for(let v=0;v<=top;v+=step)s+='<path d="M34 '+y(v)+'H540" stroke="#3d2f5d"/><text x="27" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>'
  groups.forEach((g,i)=>{const x=37+i*w+(w-bar)/2;let base=0,b='';g.values.forEach((v,k)=>{if(!v)return;const lo=y(base),hi=y(base+v),gap=base?2:0;base+=v;b+='<rect x="'+x+'" y="'+hi+'" width="'+bar+'" height="'+Math.max(1,lo-hi-gap)+'" rx="'+(base===totals[i]?3:0)+'" fill="'+series[k][1]+'"/>'})
   s+='<g data-tip="'+E(g.label+'\n'+(totals[i]?series.map((z,k)=>g.values[k]?z[0]+' '+g.values[k]:'').filter(Boolean).join('\n'):g.tip||'Nessuna'))+'"><rect x="'+(37+i*w)+'" y="14" width="'+w+'" height="141" fill="transparent"/>'+b+'</g>'+(i===peak&&totals[i]?'<text class="name" x="'+(x+bar/2)+'" y="'+(y(max)-6)+'" text-anchor="middle">'+max+'</text>':'')+(i%every?'':'<text x="'+(x+bar/2)+'" y="180" text-anchor="middle">'+E(g.short||g.label)+'</text>')})
  return '<svg class="chart" viewBox="0 0 564 193" role="img" aria-label="'+E(aria)+'">'+s+'</svg>'
 }
 function discoveryChart(){
- const end=+date(d.asOf),groups=Array.from({length:24},(_,i)=>{const t=end-(23-i)*3600000;return {t,label:fmt(t-3600000).slice(0,5)+' – '+fmt(t).slice(0,5),short:fmt(t-3600000).slice(0,5),tip:'Nessuna opportunità nuova',values:names.map(()=>0)}})
- let n=0;for(const x of d.recent){const i=23-Math.floor((end-date(x.created_at))/3600000),k=names.indexOf(x.agent);if(i>=0&&i<24&&k>=0){groups[i].values[k]++;n++}}
+ const end=+date(d.asOf),groups=Array.from({length:24},(_,i)=>{const t=end-(23-i)*3600000;return {t,label:fmt(t-3600000).slice(0,5)+' – '+fmt(t).slice(0,5),short:fmt(t-3600000).slice(0,5),tip:'Nessuna opportunità nuova',values:[0]}})
+ let n=0;for(const x of d.recent){const i=23-Math.floor((end-date(x.created_at))/3600000),k=0;if(i>=0&&i<24){groups[i].values[k]++;n++}}
  const head='Opportunità trovate · 24 ore'
  if(!n)return panel(head,empty('Nessuna opportunità registrata nelle ultime 24 ore'+(d.recent[0]?'. Ultima '+fmt(d.recent[0].created_at,true):'')),link('target','Opportunità'))
- return panel(head,agentLegend()+columns(n+' opportunità trovate nelle ultime 24 ore, per ora e agente',names.map(x=>[x,agentColor(x)]),groups,4)+'<details data-key="discovery"><summary>Vedi i numeri</summary>'+table('Fascia oraria|'+names.map(E).join('|'),groups.filter(g=>g.values.some(Boolean)).map(g=>[g.label,...g.values]))+'</details>',link('target',n+' nelle 24 ore'))
+ return panel(head,columns(n+' opportunità trovate nelle ultime 24 ore, per ora',[['Trovate','var(--a0)']],groups,4)+'<details data-key="discovery"><summary>Vedi i numeri</summary>'+table('Fascia oraria|Trovate',groups.filter(g=>g.values.some(Boolean)).map(g=>[g.label,...g.values]))+'</details>',link('target',n+' nelle 24 ore'))
 }
 function spark(n){
  const v=d.history.filter(r=>r.agent===n&&r.finished_at&&r.status!=='interrupted').slice(0,24).reverse().map(r=>(date(r.finished_at)-date(r.started_at))/1000)
@@ -554,15 +576,15 @@ function spark(n){
 function sourceHeat(){
  const map=new Map()
  for(const r of monitored())for(const s of r.s?.sources||[]){if(!map.has(s.source))map.set(s.source,{});const c=map.get(s.source)[r.agent]??={ok:0,n:0};c.n++;if(s.ok)c.ok++}
- const all=o=>Object.values(o).reduce((a,c)=>a+c.n,0),shade=x=>x===0?['var(--stop-soft)','var(--stop)']:x<.5?['#0e3d7e','#fff']:x<1?['#1b64be','#fff']:['#6aabf1','#071026']
- const heat=list=>table('Fonte|'+names.map(E).join('|'),list.map(([s,o])=>[E(s),...names.map(n=>{const c=o[n];if(!c)return '<small>—</small>';const [bg,ink]=shade(c.ok/c.n);return '<span style="background:'+bg+';color:'+ink+'" data-tip="'+E(s+' · '+n+'\n'+c.ok+' risposte su '+c.n+' richieste')+'">'+c.ok+'/'+c.n+'</span>'})]),'Nessuna fonte interrogata').replace('class="table"','class="table heat"')
+ const all=o=>Object.values(o).reduce((a,c)=>a+c.n,0),shade=x=>x===0?['var(--stop-soft)','var(--stop)']:x<.5?['#3f2775','#fff']:x<1?['#6140af','#fff']:['#b19ddf','#160f26']
+ const heat=list=>table('Fonte|'+archive,list.map(([s,o])=>[E(s),...[archive].map(n=>{const c=o[n];if(!c)return '<small>—</small>';const [bg,ink]=shade(c.ok/c.n);return '<span style="background:'+bg+';color:'+ink+'" data-tip="'+E(s+' · '+n+'\n'+c.ok+' risposte su '+c.n+' richieste')+'">'+c.ok+'/'+c.n+'</span>'})]),'Nessuna fonte interrogata').replace('class="table"','class="table heat"')
  const list=[...map].sort((a,b)=>all(b[1])-all(a[1]))
  return panel('Risposta delle fonti',heat(list.slice(0,12))+(list.length>12?'<details data-key="heat"><summary>Altre '+(list.length-12)+' fonti</summary>'+heat(list.slice(12))+'</details>':''),'<small>Risposte su richieste, ultimi '+monitored().length+' cicli</small>')
 }
 function gauges(){
  const rows=(d.infrastructure?.providers||[]).filter(p=>p.remaining!=null&&p.daily_limit>0&&!p.daily_unlimited)
  return panel('Quota residua di oggi',rows.length?'<div class="gauges">'+rows.map(p=>{const k=Math.min(1,p.remaining/p.daily_limit),c=k>.25?'var(--a0)':k>0?'var(--warn)':'var(--stop-fill)'
-  return '<svg class="viz" viewBox="-100 -96 200 158" role="img" aria-label="'+E(p.provider)+', '+p.remaining+' richieste residue su '+p.daily_limit+'"><path d="'+arc(78,-120,120)+'" stroke="#1b3266" stroke-width="13" fill="none" stroke-linecap="round"/>'+(k?'<path d="'+arc(78,-120,-120+240*k)+'" stroke="'+c+'" stroke-width="13" fill="none" stroke-linecap="round"/>':'')+Array.from({length:25},(_,i)=>'<path d="M'+polar(62,-120+i*10)+'L'+polar(i%6?65:67,-120+i*10)+'" stroke="#5473b5"/>').join('')+'<text class="big" text-anchor="middle" y="8">'+E(p.remaining)+'</text><text text-anchor="middle" y="27">su '+E(p.daily_limit)+'</text><text class="name" text-anchor="middle" y="56">'+E(p.provider)+'</text></svg>'}).join('')+'</div>':empty('Nessun motore ha una quota misurata'),'<small>Richieste ancora disponibili</small>')
+  return '<svg class="viz" viewBox="-100 -96 200 158" role="img" aria-label="'+E(p.provider)+', '+p.remaining+' richieste residue su '+p.daily_limit+'"><path d="'+arc(78,-120,120)+'" stroke="#3e2e62" stroke-width="13" fill="none" stroke-linecap="round"/>'+(k?'<path d="'+arc(78,-120,-120+240*k)+'" stroke="'+c+'" stroke-width="13" fill="none" stroke-linecap="round"/>':'')+Array.from({length:25},(_,i)=>'<path d="M'+polar(62,-120+i*10)+'L'+polar(i%6?65:67,-120+i*10)+'" stroke="#8777ac"/>').join('')+'<text class="big" text-anchor="middle" y="8">'+E(p.remaining)+'</text><text text-anchor="middle" y="27">su '+E(p.daily_limit)+'</text><text class="name" text-anchor="middle" y="56">'+E(p.provider)+'</text></svg>'}).join('')+'</div>':empty('Nessun motore ha una quota misurata'),'<small>Richieste ancora disponibili</small>')
 }
 function weekChart(){
  const inv=d.infrastructure,rows=new Map((inv.week||[]).map(r=>[r.day,r])),series=[['Risposte','var(--a0)'],['Errori','var(--stop-fill)']]
@@ -574,7 +596,7 @@ function coinChart(){
  const ev=[...c.events].sort((a,b)=>date(a.created_at)-date(b.created_at)),sums=[Number(c.supplyMinor)];for(const e of ev.slice(1).reverse())sums.unshift(sums[0]-Number(e.units))
  const lo=Math.min(sums[0]-Number(ev[0].units),...sums),hi=Math.max(...sums),t0=+date(ev[0].created_at),t1=+date(ev.at(-1).created_at),x=t=>40+(t1>t0?(t-t0)/(t1-t0):1)*500,y=v=>150-(hi>lo?(v-lo)/(hi-lo):1)*120
  let line='M40 '+y(sums[0]);ev.forEach((e,i)=>{if(i)line+='H'+x(+date(e.created_at)).toFixed(1)+'V'+y(sums[i]).toFixed(1)})
- return panel('Crescita del registro interno','<svg class="chart" viewBox="0 0 564 193" role="img" aria-label="Saldo interno AIONC negli ultimi '+ev.length+' movimenti"><path d="M40 150H540M40 90H540M40 30H540" stroke="#1d3160"/><path d="'+line+'V150H40Z" fill="var(--a0)" opacity=".12"/><path d="'+line+'" fill="none" stroke="var(--a0)" stroke-width="2"/>'+ev.map((e,i)=>'<circle cx="'+x(+date(e.created_at)).toFixed(1)+'" cy="'+y(sums[i]).toFixed(1)+'" r="4" fill="var(--a0)" stroke="var(--surface)" stroke-width="1.5" data-tip="'+E(fmt(e.created_at,true)+'\n+'+amount(String(e.units),8)+'AIONC\nTotale '+amount(String(sums[i]),8)+'AIONC')+'"/>').join('')+'<text x="40" y="180">'+fmt(t0,true).slice(0,12)+'</text><text x="540" y="180" text-anchor="end">'+fmt(t1,true).slice(0,12)+'</text><text class="name" x="540" y="20" text-anchor="end">'+amount(String(hi),8)+'AIONC</text></svg><p>La scala parte da '+amount(String(lo),8)+'AIONC, non da zero. Unità interne senza valore monetario.</p>','<small>Ultimi '+ev.length+' movimenti</small>')
+ return panel('Crescita del registro interno','<svg class="chart" viewBox="0 0 564 193" role="img" aria-label="Saldo interno AIONC negli ultimi '+ev.length+' movimenti"><path d="M40 150H540M40 90H540M40 30H540" stroke="#3d2f5d"/><path d="'+line+'V150H40Z" fill="var(--a0)" opacity=".12"/><path d="'+line+'" fill="none" stroke="var(--a0)" stroke-width="2"/>'+ev.map((e,i)=>'<circle cx="'+x(+date(e.created_at)).toFixed(1)+'" cy="'+y(sums[i]).toFixed(1)+'" r="4" fill="var(--a0)" stroke="var(--surface)" stroke-width="1.5" data-tip="'+E(fmt(e.created_at,true)+'\n+'+amount(String(e.units),8)+'AIONC\nTotale '+amount(String(sums[i]),8)+'AIONC')+'"/>').join('')+'<text x="40" y="180">'+fmt(t0,true).slice(0,12)+'</text><text x="540" y="180" text-anchor="end">'+fmt(t1,true).slice(0,12)+'</text><text class="name" x="540" y="20" text-anchor="end">'+amount(String(hi),8)+'AIONC</text></svg><p>La scala parte da '+amount(String(lo),8)+'AIONC, non da zero. Unità interne senza valore monetario.</p>','<small>Ultimi '+ev.length+' movimenti</small>')
 }
 // Crescita: ogni area è una percentuale con un massimo dichiarato. Ciò che il registro non misura resta senza livello.
 const share=(a,b)=>b>0?100*a/b:null
@@ -584,7 +606,7 @@ const half=(rows,recent)=>{
 }
 const learned=n=>d.runs.find(r=>r.agent===n&&r.s?.optional?.learning)?.s.optional.learning
 function growthAreas(){
- const a=half(g.agents,0),b=half(g.agents,1),inv=d.infrastructure?.providers,memory=names.map(learned).filter(Boolean),mean=f=>memory.length?memory.reduce((s,m)=>s+Math.min(100,Number(f(m)||0)),0)/memory.length:null
+ const a=half(g.agents,0),b=half(g.agents,1),inv=d.infrastructure?.providers,memory=[archive].map(learned).filter(Boolean),mean=f=>memory.length?memory.reduce((s,m)=>s+Math.min(100,Number(f(m)||0)),0)/memory.length:null
  const ok=inv?.reduce((n,p)=>n+Number(p.successful_calls||0),0),ko=inv?.reduce((n,p)=>n+Number(p.failed_calls||0),0),{counts,last}=chain()
  return [
   ['Ricerche','Ricerche concluse sui cicli avviati',b.done,a.done],
@@ -603,12 +625,12 @@ const percent=v=>v==null?'—':(v>0&&v<10?v.toFixed(1).replace('.',','):Math.rou
 const change=v=>v==null?'<small>senza storico</small>':Math.abs(v)<1?'<span class="badge">Stabile</span>':'<span class="badge '+(v>0?'ok':'bad')+'">'+(v>0?'▲ +':'▼ −')+Math.abs(v).toFixed(1).replace('.',',')+' punti</span>'
 function radarChart(areas){
  const step=360/areas.length,R=150,pts=areas.map((a,i)=>a.value==null?null:polar(R*a.value/100,i*step))
- let s=[25,50,75,100].map(k=>'<path d="M'+areas.map((_,i)=>polar(R*k/100,i*step)).join('L')+'Z" fill="'+(k===100?'#0f1d3d':'none')+'" stroke="#29407a"/>').reverse().join('')
- areas.forEach((a,i)=>{const [x,y]=polar(R+20,i*step).split(' ');s+='<path d="M0 0L'+polar(R,i*step)+'" stroke="#29407a"'+(a.value==null?' stroke-dasharray="3 5"':'')+'/><text class="name" x="'+x+'" y="'+y+'" text-anchor="'+(Math.abs(x)<12?'middle':x>0?'start':'end')+'">'+a.name+'</text><text x="'+x+'" y="'+(+y+15)+'" text-anchor="'+(Math.abs(x)<12?'middle':x>0?'start':'end')+'">'+(a.value==null?'non misurata':percent(a.value))+'</text>'})
+ let s=[25,50,75,100].map(k=>'<path d="M'+areas.map((_,i)=>polar(R*k/100,i*step)).join('L')+'Z" fill="'+(k===100?'#251b3c':'none')+'" stroke="#4f3f76"/>').reverse().join('')
+ areas.forEach((a,i)=>{const [x,y]=polar(R+20,i*step).split(' ');s+='<path d="M0 0L'+polar(R,i*step)+'" stroke="#4f3f76"'+(a.value==null?' stroke-dasharray="3 5"':'')+'/><text class="name" x="'+x+'" y="'+y+'" text-anchor="'+(Math.abs(x)<12?'middle':x>0?'start':'end')+'">'+a.name+'</text><text x="'+x+'" y="'+(+y+15)+'" text-anchor="'+(Math.abs(x)<12?'middle':x>0?'start':'end')+'">'+(a.value==null?'non misurata':percent(a.value))+'</text>'})
  // Le aree non misurate interrompono il contorno: niente punto a zero.
  let line='',open=false;for(let i=0;i<=areas.length;i++){const p=pts[i%areas.length];line+=p?(open?'L':'M')+p:'';open=!!p}
- s+='<path d="M'+pts.map(p=>p||'0 0').join('L')+'Z" fill="#4fdcff" opacity=".16"/><path d="'+line+'" fill="none" stroke="#4fdcff" stroke-width="2" stroke-linejoin="round"/>'
- areas.forEach((a,i)=>{if(pts[i])s+='<circle cx="'+pts[i].replace(' ','" cy="')+'" r="5" fill="#4fdcff" stroke="var(--surface)" stroke-width="2" data-tip="'+E(a.name+' '+percent(a.value)+'\n'+a.rule)+'"/>'})
+ s+='<path d="M'+pts.map(p=>p||'0 0').join('L')+'Z" fill="#ffb84d" opacity=".16"/><path d="'+line+'" fill="none" stroke="#ffb84d" stroke-width="2" stroke-linejoin="round"/>'
+ areas.forEach((a,i)=>{if(pts[i])s+='<circle cx="'+pts[i].replace(' ','" cy="')+'" r="5" fill="#ffb84d" stroke="var(--surface)" stroke-width="2" data-tip="'+E(a.name+' '+percent(a.value)+'\n'+a.rule)+'"/>'})
  return '<svg class="viz" style="max-width:540px" viewBox="-245 -192 490 392" role="img" aria-label="Livello per area: '+E(areas.map(a=>a.name+' '+(a.value==null?'non misurata':percent(a.value))).join(', '))+'">'+s+'</svg>'
 }
 const bucketDate=b=>date(b.length>10?b+':00:00Z':b+'T12:00:00Z')
@@ -619,7 +641,7 @@ function trendChart(heading,note,buckets,lines,unit){
  if(buckets.length<2||all.length<2)return panel(heading,empty('Storico troppo breve: servono almeno due periodi misurati'))
  const max=Math.max(...all),step=[1,2,5,10,20,25,50,100,250,500,1000].find(x=>max/x<=4)||Math.ceil(max/4),top=unit==='%'&&max>50?100:Math.max(step,Math.ceil(max/step)*step),y=v=>155-v/top*135,x=i=>44+i*(490/(buckets.length-1)),every=Math.ceil(buckets.length/6),w=490/(buckets.length-1)
  const show=v=>v==null?'nessuna misura':unit==='%'?percent(v):v
- let s='';for(let v=0;v<=top;v+=unit==='%'&&top===100?25:step)s+='<path d="M34 '+y(v)+'H540" stroke="#1d3160"/><text x="27" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>'
+ let s='';for(let v=0;v<=top;v+=unit==='%'&&top===100?25:step)s+='<path d="M34 '+y(v)+'H540" stroke="#3d2f5d"/><text x="27" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>'
  for(const [,color,values] of lines){let p='',on=false;values.forEach((v,i)=>{if(v!=null)p+=(on?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);on=v!=null});const end=values.findLastIndex(v=>v!=null);if(end<0)continue
   s+=(lines.length===1&&!values.slice(values.findIndex(v=>v!=null)).includes(null)?'<path d="'+p+'V155H'+x(values.findIndex(v=>v!=null)).toFixed(1)+'Z" fill="'+color+'" opacity=".12"/>':'')+'<path d="'+p+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+x(end)+'" cy="'+y(values[end])+'" r="4.5" fill="'+color+'" stroke="var(--surface)" stroke-width="2"/>'}
  buckets.forEach((b,i)=>{s+='<g class="slot" data-tip="'+E(bucketLabel(b)+'\n'+lines.map(l=>l[0]+': '+show(l[2][i])).join('\n'))+'"><path d="M'+x(i)+' 20V155" stroke="var(--glow)"/><rect x="'+(x(i)-w/2)+'" y="14" width="'+w+'" height="141" fill="transparent"/></g>'+(i%every?'':'<text x="'+x(i)+'" y="180" text-anchor="middle">'+bucketLabel(b)+'</text>')})
@@ -650,7 +672,7 @@ function growthPage(){
  trendChart('Qualità delle prove',per,buckets,[['Qualità media','var(--a0)',g.series.map(r=>r.quality==null?null:100*r.quality)]],'%')+
  (g.tasks?trendChart('Compiti interni verificati','totale progressivo',buckets,[['Verificati','var(--a0)',running(g.tasks,'verified')]],''):panel('Compiti interni verificati',empty('Coda dei compiti non disponibile')))+
  trendChart('Risposte dei motori IA','per giorno UTC',usage.map(r=>r.day),[['Riuscite','var(--a0)',usage.map(r=>Number(r.ok))],['Fallite','var(--stop-fill)',usage.map(r=>Number(r.failed))]],'')+'</div>'+
- carePanel(g.care)+panel('Crescita per agente',table('Agente|Ricerche concluse|Fonti che rispondono|Qualità delle prove|Memoria',names.map(n=>{const m=learned(n);return [agent(n),pair(n,'done'),pair(n,'sources'),pair(n,'quality'),m?E(m.observations)+' cicli propri<br><small>'+E(m.sourcePolicy?.sharedObservations??'—')+' condivisi</small>':'—']})),'<small>Prima metà → seconda metà del periodo</small>')+
+ carePanel(g.care)+panel('Crescita per agente',table('Agente|Studi conclusi|Cicli nel periodo',names.map(n=>[agent(n),pair(n,'done'),g.agents.filter(r=>r.agent===n).reduce((t,r)=>t+Number(r.cycles),0)])),'<small>Prima metà → seconda metà del periodo</small>')+
  panel('Ragionamento dei motori',g.team?.tasks?table('Motore|Prove svolte|Giuste da solo|Giuste in gruppo, stesse prove',g.team.engines.map(e=>[E(e.engine),e.tasks,percent(100*e.alone),percent(100*e.together)])):empty('Nessuna prova misurata'),'<small>'+(g.team?.tasks?g.team.tasks+' prove con risposta nota. Il gruppo ne azzecca '+percent(100*g.team.together):'Prove con risposta nota')+'</small>')+
  panel('Velocità dei motori',g.speed?.length?table('Motore|Risposte utili|Tempo tipico|Le più lente|Errore più frequente',g.speed.map(e=>[E(e.engine),e.answered+' su '+e.calls,seconds(e.median),seconds(e.slow),e.error?E(speedErrors[e.error]||e.error):'—'])):empty('Nessuna risposta nelle ultime 24 ore'),'<small>Ultime 24 ore, richieste degli agenti</small>')
 }
@@ -686,12 +708,12 @@ function showTip(e){
 function shell(){
  const waiting=d?todoCount():0
  document.title=(waiting?'('+waiting+') ':'')+pages[page]+' · AION'
- $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Studio anime</div>'+['home','growth','manager','pulse','voice'].map(nav).join('')+'<div class="cap">Lavori e pool</div>'+['work','chain','agents','target','task','log','wallet','spark'].map(nav).join('')+'<div class="cap">Altro</div>'+['roadmap','coin'].map(nav).join('')+'</nav><div class="bottom">'+(d?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Control</b><br><small>Area privata</small></div></div></div>'
+ $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Studio anime</div>'+['home','agents','pulse','growth','manager','log','voice'].map(nav).join('')+'<div class="cap">Archivio lavori</div>'+['work','chain','target','task','wallet','spark'].map(nav).join('')+'<div class="cap">Altro</div>'+['roadmap','coin'].map(nav).join('')+'</nav><div class="bottom">'+(d?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
  $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Menu" data-do="menu" class="icon">'+icon('menu')+'</button><h1>'+pages[page]+'</h1></div><div class="row">'+(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Live':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
 }
 function login(){
  shell()
- $('out').innerHTML='<div class="login stack"><section class="hero">'+wave()+'<div class="cap">AION CONTROL</div><h2>Centro operativo</h2><p>Guarda gli episodi, segui gli otto ruoli dello studio e controlla ricerche e pagamenti.</p></section>'+panel('Accedi alla dashboard','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Token di visualizzazione" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">Usa il token AION_VIEW_TOKEN del Worker. Resta in memoria solo finché la pagina è aperta. Non serve collegare MetaMask.</p>')+'</div>'
+ $('out').innerHTML='<div class="login stack"><section class="hero">'+wave()+'<div class="cap">AION STUDIO</div><h2>Lo studio anime che lavora da solo</h2><p>Guarda gli episodi, segui gli otto ruoli dello studio e controlla le IA.</p></section>'+panel('Accedi alla dashboard','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Token di visualizzazione" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">Usa il token AION_VIEW_TOKEN del Worker. Resta in memoria solo finché la pagina è aperta. Non serve collegare MetaMask.</p>')+'</div>'
  $('login').onsubmit=e=>{e.preventDefault();if(busy)return;token=e.target.querySelector('input').value.trim();refresh()}
 }
 function graph(){
@@ -700,11 +722,11 @@ function graph(){
  const series=[['Concluse','var(--a0)'],['Errori','var(--stop-fill)']]
  return panel('Andamento ricerche',legends(series)+(a.some(b=>b.values.some(Boolean))?columns('Cicli di ricerca per intervallo',series,a,2):empty('Nessun ciclo concluso in questo periodo')),'<select id="range" aria-label="Periodo">'+[1,6,24].map(h=>'<option value="'+h+'" '+(h===range?'selected':'')+'>Ultim'+(h===1?'a ora':'e '+h+' ore')+'</option>').join('')+'</select>')
 }
-function activity(){return panel('Ultimi cicli',monitored().slice(0,5).map(r=>'<a href="#agents/'+names.indexOf(r.agent)+'" class="line">'+agentIcon(r.agent)+'<div><b>'+E(r.agent)+'</b><small>'+E(title(r.status))+' · '+duration(r)+'</small></div><time>'+fmt(r.started_at)+'</time></a>').join('')||empty('Nessuna esecuzione'),link('log','Registro'))}
+function activity(){return panel('Ultimi cicli',d.runs.filter(r=>names.includes(r.agent)).slice(0,5).map(r=>'<a href="#agents/'+names.indexOf(r.agent)+'" class="line">'+agentIcon(r.agent)+'<div><b>'+E(r.agent)+'</b><small>'+E(title(r.status))+' · '+duration(r)+'</small></div><time>'+fmt(r.started_at)+'</time></a>').join('')||empty('Nessuna esecuzione'),link('log','Registro'))}
 function agentTable(){
- return panel('Stato degli agenti',table('Agente|Ultimo ciclo|Avvio|Durata|Andamento durata|Fonti riuscite|Cicli in 24 h|Dettagli',names.map((n,i)=>{
- const r=d.runs.find(x=>x.agent===n),s=r?.s?.sources||[]
- return [agent(n),r?badge(r.status):'—',fmt(r?.started_at,true),r?duration(r):'—',spark(n),s.length?s.filter(x=>x.ok).length+' / '+s.length:'—',d.history.filter(x=>x.agent===n).length,link('agents/'+i,'Apri')]
+ return panel('Stato degli agenti',table('Agente|Ultimo studio|Avvio|Durata|Andamento durata|Fatti verificati|Studi in 24 h|Dettagli',names.map((n,i)=>{
+ const r=d.runs.find(x=>x.agent===n),h=r??d.history.find(x=>x.agent===n)
+ return [agent(n),h?badge(h.status):'—',fmt(h?.started_at,true),h?duration(h):'—',spark(n),r?.s?.study?.verified??'—',d.history.filter(x=>x.agent===n).length,link('agents/'+i,'Apri')]
  })), '<small>'+cadence()+'</small>')
 }
 function workMemoryPanel(){
@@ -712,7 +734,7 @@ function workMemoryPanel(){
  const rows=memory.states||[],labels={checking:'In verifica',no_match:'Nessuna corrispondenza',error:'Errore temporaneo',prepared:'Bozza preparata',submission_attempted:'Invio tentato'};
  return panel('Memoria dei micro-lavori',table('Esito|Casi|Tentativi|Da riprovare',rows.map(x=>[E(labels[x.status]||x.status),E(x.count),E(x.attempts),E(x.due)]),'Nessun tentativo ancora registrato')+'<p class="space">Una bozza o un invio tentato non sono un incasso. I casi nuovi hanno precedenza sui tentativi già esaminati.</p>');
 }
-// Il compito vale per tutti i cinque agenti dal ciclo successivo. Non autorizza spese, invii o collegamenti di wallet.
+// Il compito vale per tutti gli agenti dal ciclo successivo. Non autorizza spese, invii o collegamenti di wallet.
 const focuses=[
  ['pools','Pool crypto gratuite','Solo pagine che danno crypto gratis chiedendo soltanto un indirizzo pubblico.'],
  ['paid_work','Lavori pagati','Incarichi e premi pubblicati, con compenso indicato.'],
@@ -728,10 +750,9 @@ let choosing=''
 function focusPanel(){
  const f=d.focus,now=focuses.find(x=>x[0]===f?.focus)
  if(!now)return panel('Compito degli agenti',empty('Scelta del compito non disponibile'))
- const working=names.filter(n=>d.runs.some(r=>r.agent===n&&(f.updatedAt?date(r.started_at)>=date(f.updatedAt):r.s?.focus===now[0]))).length
- return panel('Compito degli agenti','<p>Scegli su cosa lavorano tutti gli agenti. Puoi cambiare quando vuoi.</p><div class="focus" role="radiogroup" aria-label="Compito degli agenti">'+
+  return panel('Compito degli agenti','<p>Scegli su cosa lavorano tutti gli agenti. Puoi cambiare quando vuoi.</p><div class="focus" role="radiogroup" aria-label="Compito degli agenti">'+
  focuses.map(([k,name,text])=>'<button role="radio" data-focus="'+k+'" aria-checked="'+(k===now[0])+'"'+(choosing||k==='pools'&&poolsOff()?' disabled':'')+'><b>'+name+'</b><small>'+(choosing===k?'Salvataggio in corso…':poolsOff()&&k==='pools'?'Ricerca spenta dal 25 dicembre 2026. Dati e codice restano.':poolsOff()&&k==='all'?'Ogni agente segue il proprio settore. La ricerca di pool è spenta.':text)+'</small></button>').join('')+'</div>'+
- '<small>'+(f.updatedAt?'Scelto il '+fmt(f.updatedAt,true)+'. ':'')+(now[0]==='paused'?'AION è in pausa: i cicli già partiti si concludono.':working<5?'Passaggio in corso: '+working+' agenti su 5 hanno già lavorato a questo compito.':'Tutti e 5 gli agenti lavorano a questo compito.')+'</small>'+
+ '<small>'+(f.updatedAt?'Scelto il '+fmt(f.updatedAt,true)+'. ':'')+(now[0]==='paused'?'AION è in pausa: i cicli già partiti si concludono.':'Vale dal prossimo ciclo.')+'</small>'+
  (now[0]==='pools'?poolCounts()+poolPace():''),now[0]==='pools'?link('target','Pool trovate'):'')
 }
 const poolNames={candidate:'Chiedono solo l’indirizzo',needs_human:'Serve una tua azione',rejected:'Scartate',unverified:'Da ricontrollare',new:'Da controllare'}
@@ -1120,7 +1141,7 @@ function home(){
  let heading=stalled()?'Verifica pianificazione':r.status==='running'?r.agent+' in esecuzione':r.status==='failed'?'Ultima ricerca fallita':r.status==='paused'?'Ciclo in pausa':(focuses.find(x=>x[0]===d.focus?.focus)?.[1]||'Ricerche in corso')
  let hero='<section class="hero now">'+wave()+'<div><h2>'+E(heading)+'</h2><p>'+(r?'Ultimo avvio alle '+fmt(r.started_at)+' · '+E(r.agent)+'<br>':'')+cadence()+' · Giro completo in '+(poolsOn()?15:25)+' minuti'+sinceVisit()+'</p><div class="row">'+link('agents','Esplora agenti')+'<button data-do="speak">'+icon('voice')+'Ascolta report</button></div></div>'+assistant()+'</section>'
  const inv=d.infrastructure,verified=sum((d.internalTasks?.states||[]).filter(x=>x.status==='verified'))
- return hero+todoPanel()+focusPanel()+chainPanel(link('chain','Dettaglio'))+blockersPanel()+grid(metric('log','Ricerche · 24 h',ok,errors+' errori · '+d.history.length+' avvii',0)+metric('pulse','Motori IA pronti',inv?inv.ready+' / '+inv.providers.length:'—',inv?(inv.successfulToday??0)+' con risposte oggi':'Registro non disponibile',4)+metric('task','Compiti interni verificati',d.internalTasks?.available?verified:'—','Revisioni, non lavori pagati',2)+metric('wallet','Pagamenti verificati',sum(d.proof),'Apri il riepilogo incassi',3))+'<div class="grid two charts">'+cycleClock()+engineComb()+discoveryChart()+graph()+'</div>'+agentTable()+activity()
+ return hero+todoPanel()+focusPanel()+chainPanel(link('chain','Dettaglio'))+blockersPanel()+grid(metric('log','Ricerche · 24 h',ok,errors+' errori · '+d.history.length+' avvii',0)+metric('pulse','Motori IA pronti',inv?inv.ready+' / '+inv.providers.length:'—',inv?(inv.successfulToday??0)+' con risposte oggi':'Registro non disponibile',4)+metric('task','Compiti interni verificati',d.internalTasks?.available?verified:'—','Revisioni, non lavori pagati',2)+metric('wallet','Pagamenti verificati',sum(d.proof),'Apri il riepilogo incassi',3))+'<div class="grid two charts">'+discoveryChart()+sourceHeat()+'</div>'
 }
 
 // Seconda parte della sessione: domande studiate, fatti provati da due motori e lezione lasciata alla sessione seguente.
@@ -1152,7 +1173,7 @@ function detail(r){
 }
 function agents(){
  const id=location.hash.split('/')[1],n=names[id]
- if(!n)return agentTable()+sourceHeat()+panel('Come leggere gli stati','<p>Una ricerca conclusa indica che almeno una fonte ha risposto. Apri un agente per esaminare le fonti e gli eventuali errori. Un incasso richiede una registrazione separata con prova di pagamento.</p>')
+ if(!n)return agentTable()+'<div class="grid two charts">'+cycleClock()+graph()+'</div>'+activity()+panel('Come leggere gli stati','<p>Ogni ciclo è uno studio del mestiere: domande, ricerca sul web e fatti controllati da un secondo motore. Le prove pratiche con i voti sono nella pagina Studio.</p>')
  let rows=d.runs.filter(r=>r.agent===n)
  return link('agents','Tutti gli agenti')+panel(agent(n),rows.length?'<div class="wrap">'+detail(rows[0])+'</div>':empty('Nessun ciclo tra gli ultimi 25'))+panel('Cicli nelle ultime 24 ore',table('Avvio|Esito|Durata',(x=>x.slice(0,40).map(x=>[fmt(x.started_at,true),badge(x.status),duration(x)]))(d.history.filter(x=>x.agent===n))),'<small>Ultimi 40 di '+d.history.filter(x=>x.agent===n).length+'</small>')
 }
@@ -1170,13 +1191,13 @@ const picture=(e,name,alt)=>'<img data-pic="'+e+'/'+name+'" alt="'+E(alt)+'"'+(p
 function studioPage(){
  if(st===undefined)return panel('Studio',empty('Lettura in corso…'))
  if(!st?.available)return panel('Studio',empty(st===null?'Lettura dello studio non riuscita. Nuovo tentativo automatico.':'Lo studio si apre al primo turno, entro cinque minuti.'))
- return studioHero()+linePanel()+episodesPanel()+trainingPanel()+toolsPanel()+channelsPanel()+panel('Lavori e pool','<p>'+(poolsOff()?'La ricerca di pool gratuite è spenta. Quella di lavori':'La ricerca di lavori e pool')+' resta in secondo piano.'+(todoCount()?' '+todoCount()+' in attesa di te.':'')+'</p>',link('work','Apri'))
+ return studioHero()+livePanel()+watchPanel()+linePanel()+episodesPanel()+trainingPanel()+toolsPanel()+channelsPanel()+panel('Archivio lavori','<p>'+(poolsOff()?'La ricerca di pool gratuite è spenta. Quella di lavori':'La ricerca di lavori e pool')+' resta in secondo piano.'+(todoCount()?' '+todoCount()+' in attesa di te.':'')+'</p>',link('work','Apri'))
 }
 const openEpisode=()=>st.episodes.find(e=>!['ready','stopped'].includes(e.stage))
 function studioHero(){
  const e=openEpisode(),done=st.episodes.filter(x=>x.stage==='ready'),sessions=st.roles.reduce((n,r)=>n+basic(r),0),all=st.roles.length*st.needed
  const paused=d.focus?.focus==='paused',cover=(e?.pictures.length?e:done[0]),k=e&&st.stages.indexOf(e.stage)
- const [head,text]=paused?['Studio in pausa','Riprende quando scegli un compito in Ricerca lavori.']:
+ const [head,text]=paused?['Studio in pausa','Riprende quando scegli un compito in Archivio lavori.']:
   !trained()?['Allenamento dei ruoli',sessions+' sessioni di pratica su '+all+'. Il primo episodio parte quando tutti ne hanno '+st.needed+'.']:
   e?['Episodio '+e.id+(e.title?' · '+e.title:''),(st.roles.find(r=>r.working)?.name||'Lo studio')+' '+(stageWork[e.stage]||'lavora')+(e.stage==='draw'?': '+e.pictures.length+' disegni su '+(e.script?.length??'—'):'')+'.']:
   ['Prossimo episodio '+dayOf(st.next_start),done.length?'Intanto i ruoli continuano ad allenarsi.':'Parte al prossimo turno.']
@@ -1185,11 +1206,25 @@ function studioHero(){
   (part===null?'':'<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(part*100)+'"><i style="width:'+Math.round(part*100)+'%"></i></div>')+
   (e?.error?'<p>'+E(studioErrors[e.error]||'Rimandato indietro: '+e.error)+'</p>':'')+'<div class="row"><button data-do="reload">'+icon('sync')+'Aggiorna</button></div></div></section>'
 }
+// Che cosa succede in questo momento, e gli ultimi lavori finiti.
+function livePanel(){
+ const x=st.doing,role=id=>st.roles.find(r=>r.id===id)?.name||id,act=k=>k==='practice'?'si allena con una prova pratica':k==='study'?'studia il mestiere sul web':stageWork[k]||'lavora'
+ const now=x?'<div class="line"><span class="live"></span>'+agentIcon(role(x.role))+'<div><b>'+E(role(x.role))+'</b><small>'+E(act(x.kind))+(x.episode?' · episodio '+x.episode:'')+'</small></div><time>dalle '+fmt(x.since)+'</time></div>':'<p>Nessun ruolo al lavoro in questo istante. Il prossimo turno parte entro cinque minuti.</p>'
+ return panel('In diretta dallo studio',now+'<h3 class="space">Appena finito</h3>'+(st.training.slice(0,5).map(t=>'<div class="line">'+agentIcon(role(t.role))+'<div><b>'+E(role(t.role))+' · '+(t.kind==='study'?'studio':'prova pratica')+'</b><small>'+E(t.lesson||t.rounds+' passaggi in '+secs(t.seconds))+'</small></div><b class="mark">'+(t.last_mark==null?'':vote(t.first_mark)+' → '+vote(t.last_mark))+'</b><time>'+fmt(t.started_at).slice(0,5)+'</time></div>').join('')||empty('Il primo lavoro è in corso')),'<small>Si aggiorna ogni 30 secondi</small>')
+}
+// Il monitoraggio delle IA resta sempre in vista: qui il riassunto, tutto il resto in Monitor IA.
+function watchPanel(){
+ const inv=d.infrastructure,last=monitored()[0]
+ if(!inv)return panel('Monitor IA',empty('Registro dei motori non disponibile'),link('pulse','Apri'))
+ const used=inv.providers.filter(p=>p.enabled&&(p.ok||p.failed||p.ready)).sort((a,b)=>b.ok-a.ok),ok=used.reduce((n,p)=>n+Number(p.ok||0),0),ko=used.reduce((n,p)=>n+Number(p.failed||0),0)
+ return panel('Monitor IA','<div class="usage"><div><small>Motori pronti adesso</small><b>'+inv.ready+' su '+used.length+'</b></div><div><small>Risposte utili oggi</small><b>'+ok+'</b></div><div><small>Errori oggi</small><b>'+ko+'</b></div><div><small>Ultimo ciclo</small><b>'+fmt(last?.started_at).slice(0,5)+'</b><small>'+E(last?last.agent+' · '+title(last.status):'Nessuno')+'</small></div></div>'+
+  '<ul class="lights">'+used.map(p=>'<li><i class="'+(p.ready?'on':p.failed>p.ok?'ko':'')+'"></i><b>'+E(p.provider)+'</b><small>'+p.ok+' ok · '+p.failed+' errori'+(p.ready?'':' · a riposo')+'</small></li>').join('')+'</ul>',link('pulse','Apri il monitor'))
+}
 function linePanel(){
  const icons={ricercatore:'target',sceneggiatore:'task',disegnatore:'spark',voce:'voice',montatore:'film',controllore:'agents',pubblicatore:'next',analista:'growth'}
  return panel('La catena di montaggio','<p>Ogni ruolo passa il lavoro solo dopo un controllo. Chi scrive non controlla mai sé stesso.</p><ol class="roles">'+st.roles.map(r=>{
   const ready=r.sessions>=st.needed,state=r.working?'Al lavoro':ready?'Pronto':r.sessions?'In allenamento':'Da allenare'
-  return '<li class="'+(r.working?'busy':ready?'done':'')+'"><span class="node">'+icon(icons[r.id]||'agents')+'</span><div><b>'+E(r.name)+'</b><small>'+E(r.does)+'</small></div><span class="badge '+(r.working||ready?'ok':'warn')+'">'+state+(ready?'':' '+basic(r)+'/'+st.needed)+'</span></li>'
+  return '<li class="'+(r.working?'busy':ready?'done':'')+'"><span class="node" style="--k:'+agentColor(r.name)+'">'+icon(icons[r.id]||'agents')+'</span><a href="#agents/'+names.indexOf(r.name)+'"><b>'+E(r.name)+'</b><small>'+E(r.does)+'</small></a><span class="badge '+(r.working||ready?'ok':'warn')+'">'+state+(ready?'':' '+basic(r)+'/'+st.needed)+'</span></li>'
  }).join('')+'</ol>')
 }
 function episodesPanel(){
@@ -1294,9 +1329,9 @@ const faucetsList=[['Base Sepolia','base-sepolia'],['Ethereum Sepolia','ethereum
 const techReasons={not_free:'Non è gratis',card_required:'Chiede una carta',trial_only:'Solo prova o credito iniziale',private_use_only:'Uso commerciale non ammesso',region_excluded:'Non disponibile in Italia',ip_limited:'Limite per indirizzo, inadatto ad AION',unofficial_access:'Accesso non ufficiale',not_a_service:'Articolo o elenco, non un servizio',page_unavailable:'Pagina non raggiungibile',page_unreadable:'Pagina non leggibile',engine_unavailable:'In attesa di un motore'}
 function techPanel(){
  const t=d.tech
- if(!t?.available)return panel('Nuove tecnologie gratuite','<p>Il primo giro dell’agente Technology Scout parte entro un’ora.</p>')
+ if(!t?.available)return panel('Nuove tecnologie gratuite','<p>Il primo giro del Cercatore di nuove IA parte entro un’ora.</p>')
  const count=k=>sum(t.counts.filter(x=>x.verdict===k).map(x=>({count:x.n}))),others=t.counts.filter(x=>x.reason).sort((a,b)=>b.n-a.n)
- return panel('Nuove tecnologie gratuite','<p>L’agente Technology Scout cerca due volte all’ora. Mette alla prova i nuovi modelli IA gratuiti con esercizi uguali per tutti, e AION usa i tre migliori. Cerca servizi gratuiti sul web e negli elenchi curati su GitHub e ne legge le condizioni, senza creare conti né installare nulla.</p>'+
+ return panel('Nuove tecnologie gratuite','<p>Il Cercatore di nuove IA cerca due volte all’ora. Mette alla prova i nuovi modelli IA gratuiti con esercizi uguali per tutti, e AION usa i tre migliori. Cerca servizi gratuiti sul web e negli elenchi curati su GitHub e ne legge le condizioni, senza creare conti né installare nulla.</p>'+
  '<div class="usage"><div><small>Modelli gratuiti</small><b>'+t.models.length+'</b></div><div><small>Già provati</small><b>'+t.models.filter(m=>m.marks>=4).length+'</b></div><div><small>Servizi usabili subito</small><b>'+count('ready')+'</b></div><div><small>Servizi con conto</small><b>'+count('account')+'</b></div></div>'+
  table('Modello|Voto|Esercizi|Tempo|Stato',t.models.map(m=>[E(m.id),m.score==null?'—':Math.round(100*m.score)+'%',E(m.marks),seconds(m.ms),m.using?'<span class="badge ok">In uso</span>':m.marks<4?'<span class="badge">In prova</span>':'<span class="badge">Riserva</span>']),'Nessun modello letto finora')+
  table('Servizio|A cosa serve|Accesso|Frase letta|Controllato',t.finds.map(f=>[external(f.url,f.title)+(f.origin?.startsWith('github:')?'<br><small>Da GitHub: '+E(f.origin.slice(7))+'</small>':''),E(f.use||'—'),f.verdict==='ready'?'<span class="badge ok">Senza conto</span>':'<span class="badge warn">Serve un conto</span>','<small>'+E(f.quote||'')+'</small>',fmt(f.checked_at,true)]),'Nessun servizio adatto finora, dopo '+E(t.searches)+' ricerche')+
@@ -1310,9 +1345,9 @@ function managerPage(){
  try{inventory=JSON.parse(d.resources?.summary??'{}')||{}}catch{}
  const resources=inventory.resources??[],mcp=resources.find(x=>x.name==='MCP Registry'),quantum=resources.find(x=>x.name==='Quantum lab'),openrouter=resources.find(x=>x.name==='OpenRouter')
  const reason=({fairness_overdue:'Turno da recuperare',eligible_work_priority:'Priorità a incarichi idonei',radar_evidence_priority:'Segnalazioni dal radar',oldest_cycle_with_bounded_priority:'Ciclo più distante e priorità',fallback_rotation:'Rotazione di riserva'})[m.reason]??m.reason
- const intro=panel('Coordinamento centrale','<p>Il manager sceglie un agente ogni 5 minuti in base a tempo dall’ultimo ciclo, incarichi idonei e segnali del radar. Evita la sospensione prolungata degli agenti e può usare le evidenze condivise. Non può attivare servizi paganti, firmare transazioni o delegare ad agenti esterni.</p>'+
- (d.manager?'<div class="space"><b>Ultima decisione · '+fmt(d.manager.started_at,true)+'</b><p>Agente '+E(m.selected)+' · '+E(reason)+'</p><p>Memoria considerata '+E(m.observations)+' cicli · Segnalazioni nuove dal radar '+E(m.radarNewLeads)+'</p>'+(m.outcome?'<p>Esito del ciclo '+E(title(m.outcome.status))+' · Ricerca '+E(m.outcome.query)+' · Motore '+E(title(m.outcome.provider))+' · '+E(title(m.outcome.aiStatus))+'</p>':'<p>In attesa dell’esito</p>')+'</div>':empty('In attesa della prima decisione online')))
- const queue=panel('Coda degli agenti',table('Agente|Minuti dall’ultimo ciclo|Incarichi idonei|Priorità|Stato precedente',(m.queue??[]).map(x=>[E(x.agent),E(x.ageMinutes),E(x.eligible),E(x.priority),E(title(x.lastStatus))])),'')
+ const intro=panel('Coordinamento centrale','<p>Il regista sceglie una postazione ogni 5 minuti in base a tempo dall’ultimo ciclo, incarichi idonei e segnali del radar. Evita la sospensione prolungata degli agenti e può usare le evidenze condivise. Non può attivare servizi paganti, firmare transazioni o delegare ad agenti esterni.</p>'+
+ (d.manager?'<div class="space"><b>Ultima decisione · '+fmt(d.manager.started_at,true)+'</b><p>'+E(seat(m.selected))+' · '+E(reason)+'</p><p>Memoria considerata '+E(m.observations)+' cicli · Segnalazioni nuove dal radar '+E(m.radarNewLeads)+'</p>'+(m.outcome?'<p>Esito del ciclo '+E(title(m.outcome.status))+' · Ricerca '+E(m.outcome.query)+' · Motore '+E(title(m.outcome.provider))+' · '+E(title(m.outcome.aiStatus))+'</p>':'<p>In attesa dell’esito</p>')+'</div>':empty('In attesa della prima decisione online')))
+ const queue=panel('Turni delle postazioni','<p>Cinque postazioni si alternano. In ogni turno si studia il mestiere dello studio che tocca in quel momento.</p>'+table('Postazione|Minuti dall’ultimo ciclo|Incarichi idonei|Priorità|Stato precedente',(m.queue??[]).map(x=>[E(seat(x.agent)),E(x.ageMinutes),E(x.eligible),E(x.priority),E(title(x.lastStatus))])),'')
  const ai=panel('Risorse e modelli IA',openrouter?'<p>Catalogo OpenRouter · '+E(title(openrouter.status))+' · '+E(openrouter.models?.length??0)+' modelli gratuiti rilevati. La disponibilità del catalogo non garantisce risposte.</p>':'<p>Catalogo non disponibile.</p>')+
  panel('Strumenti MCP scoperti',mcp?'<p>Ultimo inventario '+fmt(inventory.checkedAt,true)+' · '+E(title(mcp.status))+' · Ricerca '+E(mcp.term)+'</p>'+table('Strumento|Descrizione|Accesso remoto',(mcp.servers??[]).map(x=>[E(x.name),E(x.description),x.remote?'Presente, da verificare':'Non indicato']),'Nessuno strumento trovato. Nessuna esecuzione remota autorizzata.'):'<p>In attesa della scansione del registro pubblico.</p>', '<a class="action" href="https://registry.modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">Registro ufficiale</a>')
  const lab=panel('Laboratorio quantistico',quantum?'<p>Simulazione classica locale · '+E(title(quantum.status))+' · Nessun hardware quantistico utilizzato.</p>'+table('Stato del circuito|Probabilità',quantum.labels.map((x,i)=>[E(x),Math.round(quantum.probabilities[i]*100)+'%']))+'<details><summary>Circuito OpenQASM</summary><pre>'+E(quantum.qasm)+'</pre></details>':'<p>In attesa del test del circuito locale.</p>')
@@ -1415,7 +1450,9 @@ async function refresh(force=false){
  next.infrastructure=inventory
  if(id!==epoch)return
  if(!next.history||!next.runs)throw Error('Registro')
- for(let r of next.runs){try{r.s=JSON.parse(r.summary)||{}}catch{r.s={}}}
+ for(let r of next.runs){try{r.s=JSON.parse(r.summary)||{}}catch{r.s={}}r.agent=named(r.agent,r.craft??r.s.study?.craft)}
+ for(const r of next.history)r.agent=named(r.agent,r.craft)
+ for(const x of [...next.recent??[],...next.tasks??[],...next.internalTasks?.recent??[]])x.agent=named(x.agent)
  if(next.historySince&&d){
   const day=date(next.asOf)-86400000,from=date(next.historySince)
   next.history=[...next.history,...d.history.filter(r=>date(r.started_at)<from&&date(r.started_at)>=day)]
