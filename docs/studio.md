@@ -18,7 +18,7 @@ Serie originale "Il Tram di Mezzanotte". Un episodio verticale di oltre un minut
 | render | Voce e suono, Montatore | Laboratorio (`studio/`): Kokoro, numpy, ffmpeg | durata, formato, volume, nero e silenzi misurati |
 | ready | Pubblicatore | | in attesa dei canali di Mirko |
 
-Dopo tre giri di correzioni passa la versione migliore che rispetta tutte le regole, con il suo voto nel registro.
+Dopo le correzioni passa solo una versione con voto almeno 7 e nessun difetto bloccante. Se tre tentativi di disegno falliscono, l'episodio si ferma; non si genera un altro episodio prima della cadenza normale, salvo avvio esplicito. Un errore ambiguo del motore di immagini viene conteggiato prudentemente nella quota. Il controllo finale rifiuta anche misure mancanti o non valide.
 Chi scrive non controlla mai il proprio lavoro. Le regole dei ruoli sono in `src/studio-roles.mjs`, la catena in `src/studio.mjs`.
 
 ## L'allenamento
@@ -36,3 +36,17 @@ Controllore e Analista fanno esercizi con risposta nota, corretti dal codice. I 
 - Non ci sono chiavi salvate: per ogni lavoro si crea un lasciapassare casuale, nel database resta solo la sua impronta e scade entro sei ore.
 - I video finiti stanno nei file del progetto; il cruscotto tiene un'anteprima dei dieci più recenti.
 - La pausa del cruscotto ferma anche lo studio. Lo spegne anche `AION_STUDIO=false`, ma il piano gratuito ammette 64 variabili e sono tutte usate: prima va tolta una vecchia variabile dal pannello di Cloudflare.
+
+
+## Idea di Mirko
+
+Nella home dello studio si può mettere in coda un'idea originale per il prossimo short della serie esistente (15–800 caratteri). Una sola idea in attesa, stessa autenticazione della dashboard. Lo studio la prende al prossimo avvio consentito, anche se sta ancora allenando i ruoli o lavorando a un altro episodio. Non cambia la cadenza di tre giorni, non avvia pubblicazioni automatiche e non modifica le quote. Il ricercatore e lo sceneggiatore ricevono l'idea come materiale narrativo. In caso di successo o arresto rimane nel registro dell'episodio.
+
+La scelta di una serie completamente nuova, la stagione con arco narrativo e memoria dei personaggi e il controllo della fedeltà all'idea con prove reali sono fasi successive.
+
+## Prossime verifiche del pilota
+
+- Completare le due sessioni di ogni ruolo e gli studi intermedi; non confondere test simulati con allenamenti dei motori reali.
+- Produrre un solo episodio completo con disegni accettati, audio verificato e file finale effettivamente disponibile; nessuna pubblicazione prima del consenso.
+- Validare un esecutore di montaggio autonomo rispettando il piano gratuito e i termini del servizio; per ora resta il laboratorio esterno con pass a scadenza.
+- Testare i nuovi motori audio soltanto dopo controllo della licenza di pesi, voci, dipendenze e uso commerciale; mantenere il fallback esistente.
