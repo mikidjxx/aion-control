@@ -13,7 +13,7 @@ import {aioncOn,mintVerifiedPayments,currencySnapshot} from "./aionc-mint.mjs";
 import {walletSnapshot} from "./wallet-monitor.mjs";
 import {radarTick,RADAR_CRON} from "./rewards-radar.mjs";
 import {reviewOpportunities} from "./opportunity-eligibility.mjs";
-import {readFocus} from "./focus.mjs";
+import {activeFocus,poolsOn,readFocus} from "./focus.mjs";
 import {POOL_CRON} from "./pool-finder.mjs";
 import {placesCycle,PLACE_MINUTES} from "./work-places.mjs";
 import {scoutJobs,SCOUT_MINUTES} from "./work-scout.mjs";
@@ -64,7 +64,7 @@ export async function learningHour(env,now){
  // Once a day the database counts its rows again: with old figures it reads whole tables of the engines.
  if(new Date(now).getUTCHours()===3)try{await env.DB.batch(COUNTED.map(t=>env.DB.prepare("ANALYZE "+t)))}catch{console.warn("statistics_failed")}
  try{await learnSkills(env.DB,now)}catch{console.warn("skills_failed")}
- try{await updatePlan(env.DB,await readFocus(env.DB),now)}catch{console.warn("day_plan_failed")}
+ try{await updatePlan(env.DB,activeFocus(await readFocus(env.DB),env),now)}catch{console.warn("day_plan_failed")}
 }
 const JOBS={[POOL_CRON]:"pools",[EXECUTOR_CRON]:"executor",[RADAR_CRON]:"radar",[MANAGER_CRON]:"manager"};
 const worker={async scheduled(controller,env){
@@ -87,11 +87,11 @@ const worker={async scheduled(controller,env){
   if(PLACE_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await placesCycle(env,{now:controller.scheduledTime})}catch{console.warn("work_places_failed")}return}
   // Four other times it reads which of those places have paid jobs open now.
   if(SCOUT_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await scoutJobs(env.DB,{now:controller.scheduledTime})}catch{console.warn("work_scout_failed")}return}
-  // The anime line takes the first of the two pool rounds. With nothing to make, it trains every third time and the pools have the others.
+  // The anime line goes before the pools. Without an episode to make it trains, unless the pools need the round.
   if(minuteOf(controller)%5===STUDIO_MINUTE&&env.AION_STUDIO==="true")try{
-   if((await studioTick(env,{idle:Math.floor(minuteOf(controller)/5)%3===0})).did!=="nothing")return;
+   if((await studioTick(env,{idle:!poolsOn(env)||Math.floor(minuteOf(controller)/5)%3===0})).did!=="nothing")return;
   }catch(e){console.warn("studio_failed",String(e?.message).slice(0,120));return}
-  if(chosen==="paid_work"||!POOL_MINUTES.includes(minuteOf(controller)%5))return;
+  if(!poolsOn(env)||chosen==="paid_work"||!POOL_MINUTES.includes(minuteOf(controller)%5))return;
   const k=(Math.floor(controller.scheduledTime/300000)*2+POOL_MINUTES.indexOf(minuteOf(controller)%5))%5;
   try{await tick(env,controller.scheduledTime,{agentIndex:k,runKey:"pools-"+k,focus:"pools",...(minuteOf(controller)%5===4?{latest:70000}:{})})}catch{console.warn("pool_round_failed")}
   return;

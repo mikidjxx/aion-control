@@ -719,7 +719,8 @@ const focuses=[
  ['all','Tutti i compiti','Ogni agente segue il proprio settore, e la ricerca di pool gratuite continua due volte ogni 5 minuti.'],
  ['paused','Pausa','Ferma ricerche, motori IA e consegne di lavori fino a una nuova scelta. Il cruscotto resta consultabile.']]
 // Frequenza reale: la ricerca di pool parte due volte ogni 5 minuti, gli altri compiti una. Ogni sessione lavora almeno un minuto, se i motori rispondono.
-const poolsOn=()=>['pools','all'].includes(d.focus?.focus)
+const poolsOff=()=>d.focus?.poolSearch===false
+const poolsOn=()=>!poolsOff()&&['pools','all'].includes(d.focus?.focus)
 const cadence=()=>poolsOn()?'Tre sessioni ogni 5 minuti':'Un agente ogni 5 minuti'
 let choosing=''
 function focusPanel(){
@@ -727,7 +728,7 @@ function focusPanel(){
  if(!now)return panel('Compito degli agenti',empty('Scelta del compito non disponibile'))
  const working=names.filter(n=>d.runs.some(r=>r.agent===n&&(f.updatedAt?date(r.started_at)>=date(f.updatedAt):r.s?.focus===now[0]))).length
  return panel('Compito degli agenti','<p>Scegli su cosa lavorano tutti gli agenti. Puoi cambiare quando vuoi.</p><div class="focus" role="radiogroup" aria-label="Compito degli agenti">'+
- focuses.map(([k,name,text])=>'<button role="radio" data-focus="'+k+'" aria-checked="'+(k===now[0])+'"'+(choosing?' disabled':'')+'><b>'+name+'</b><small>'+(choosing===k?'Salvataggio in corso…':text)+'</small></button>').join('')+'</div>'+
+ focuses.map(([k,name,text])=>'<button role="radio" data-focus="'+k+'" aria-checked="'+(k===now[0])+'"'+(choosing||k==='pools'&&poolsOff()?' disabled':'')+'><b>'+name+'</b><small>'+(choosing===k?'Salvataggio in corso…':poolsOff()&&k==='pools'?'Ricerca spenta dal 25 dicembre 2026. Dati e codice restano.':poolsOff()&&k==='all'?'Ogni agente segue il proprio settore. La ricerca di pool è spenta.':text)+'</small></button>').join('')+'</div>'+
  '<small>'+(f.updatedAt?'Scelto il '+fmt(f.updatedAt,true)+'. ':'')+(now[0]==='paused'?'AION è in pausa: i cicli già partiti si concludono.':working<5?'Passaggio in corso: '+working+' agenti su 5 hanno già lavorato a questo compito.':'Tutti e 5 gli agenti lavorano a questo compito.')+'</small>'+
  (now[0]==='pools'?poolCounts()+poolPace():''),now[0]==='pools'?link('target','Pool trovate'):'')
 }
@@ -802,7 +803,7 @@ const poolSmall=()=>poolSum('candidate')-poolRows().filter(x=>x.verdict==='candi
 const siteOf=url=>new URL(url).hostname.replace(/^www\./,'')
 const claimOf=x=>(d.claims?.rows||[]).find(c=>c.host===siteOf(x.url))
 // Una pool che gli agenti possono provare da soli arriva a te solo se hanno dovuto rinunciare.
-const poolTodo=()=>poolRows().filter(x=>x.receivable!==false&&!x.reasons.includes('agent_registration')&&(x.verdict!=='candidate'||!d.claims?.on||claimOf(x)?.status==='skipped'))
+const poolTodo=()=>poolsOff()?[]:poolRows().filter(x=>x.receivable!==false&&!x.reasons.includes('agent_registration')&&(x.verdict!=='candidate'||!d.claims?.on||claimOf(x)?.status==='skipped'))
 const claimNames={sending:'Invio in corso',sent:'Inviata, in attesa del pagamento',refused:'Rifiutata dal sito',paid:'Pagamento arrivato',unpaid:'Nessun pagamento arrivato'}
 const claimReasons={...poolReasons,bots_not_mentioned:'Il sito non dice se ammette richieste automatiche',bots_forbidden:'Il sito vieta le richieste automatiche',no_simple_form:'Non basta incollare l’indirizzo',no_past_payment:'Nessun pagamento passato dimostrato',chain_unavailable:'Rete non raggiungibile, si riprova',other_site:'Rimanda a un altro sito'}
 function claimsPart(){
@@ -856,7 +857,7 @@ const poolBots=x=>{const [text,cls]={allowed:['Ammessa','ok'],api:['Ha un’API,
 function poolPanel(){
  if(!d.pools?.available)return d.focus?.focus==='pools'?panel('Pool gratuite con solo indirizzo','<p>In attesa del primo controllo.</p>'):''
  const why=r=>r.map(x=>E(poolReasons[x]||x)).join('<br>'),of=k=>d.pools.counts.filter(x=>x.verdict===k)
- return panel('Pool gratuite con solo indirizzo',poolCounts()+'<p>L’esito riporta ciò che la pagina dichiara, non un incasso. Qui vedi solo le pool che valgono almeno il minimo scelto. Quelle più piccole che chiedono solo l’indirizzo le provano da soli gli agenti: adesso sono '+poolSmall()+'.</p>'+minimumControl('pools')+
+ return panel('Pool gratuite con solo indirizzo',(poolsOff()?'<p><b>Ricerca spenta dal 25 dicembre 2026, per tua scelta.</b> Le pool già trovate restano qui, ma nessuno le ricontrolla: i dati possono essere vecchi.</p>':'')+poolCounts()+'<p>L’esito riporta ciò che la pagina dichiara, non un incasso. Qui vedi solo le pool che valgono almeno il minimo scelto. Quelle più piccole che chiedono solo l’indirizzo '+(poolsOff()?'sono':'le provano da soli gli agenti: adesso sono')+' '+poolSmall()+'.</p>'+minimumControl('pools')+
  table('Pool|Esito|Motivo|Puoi riceverla?|Importo e valore|Automazione|Controllata da|Controllata',poolRows().map(x=>[external(x.url,x.title)+copyButton(x.network)+poolChoice(x),E(x.receivable===false?'Non puoi riceverla':poolNames[x.verdict]),why(x.reasons.filter(r=>r!=='amount_not_stated'))+(x.verdict==='needs_human'?'<br><b>Cosa fare:</b> '+E(poolStep(x)):'')+(x.ai_note?'<br><small>'+E(x.ai_provider)+' · '+E(x.ai_note)+'</small>':''),E(poolWallet(x)),poolValue(x),poolBots(x),E(x.checked_by),fmt(x.checked_at,true)]),'Nessuna pool vale abbastanza e supera i controlli adesso. Gli agenti continuano a cercare.')+claimsPart()+
  '<details data-key="pool-rejected"><summary>Perché le altre non vanno bene</summary>'+table('Motivo|Pool',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuna')+'</details>'+
  chosenPools('done','Eseguite da te')+chosenPools('discarded','Scartate da te')+poolLessons())
@@ -869,7 +870,7 @@ async function chooseFocus(next){
   if(!r.ok)throw Error(String(r.status))
   const saved=await r.json()
   if(epoch!==id)return
-  d.focus=saved;notice('')
+  d.focus={...d.focus,...saved};notice('')
  }catch(e){
   if(epoch!==id)return
   if(e.message==='401'){choosing='';logout();notice('Accesso scaduto. Riconnettiti.');return}
@@ -968,7 +969,7 @@ function ordersPanel(){
  const n=(...k)=>sum(o.counts.filter(x=>k.includes(x.status)))
  return panel('Lavori svolti dagli agenti',
  '<div class="usage">'+[['Pronte',n('ready')],['Consegnate',n('sending','submitted','in_review')],['Accettate',n('accepted')],['Pagate',n('paid')]].map(([label,v])=>'<div><small>'+label+'</small><b>'+v+'</b></div>').join('')+'</div>'+
- '<p>'+({off:'Consegna disattivata: le risposte restano pronte.',once:'Autorizzato un solo invio, poi la consegna si ferma.',true:'Consegna automatica attiva.'})[o.mode]+' Pagata significa che i fondi sono stati visti sulla blockchain. Voci senza prova sufficiente: '+n('no_proof')+', da riprovare: '+n('error')+'.</p>'+
+ '<p>'+({stopped:'Lavoro automatico fermato: resta solo il controllo dei pagamenti sulle consegne già fatte.',off:'Consegna disattivata: le risposte restano pronte.',once:'Autorizzato un solo invio, poi la consegna si ferma.',true:'Consegna automatica attiva.'})[o.mode]+' Pagata significa che i fondi sono stati visti sulla blockchain. Voci senza prova sufficiente: '+n('no_proof')+', da riprovare: '+n('error')+'.</p>'+
  table('Voce|Stato|Prova|Compenso indicato|Consegnata',o.rows.map(x=>[E(x.name),E(orderLabels[x.status]||x.status),external(x.evidence,x.source)+'<br>'+E(x.proof),x.price_minor?amount(x.price_minor,6,'USDC'):'—',x.submitted_at?fmt(x.submitted_at,true):'—']),'Nessuna risposta dimostrata finora'))
 }
 const moltLabels={working:'In lavorazione',no_proof:'Senza prova sufficiente',ready:'Pronta',applied:'Candidatura inviata',taken:'Presa in carico',sending:'Inviata, risposta mancante',submitted:'Consegnata',accepted:'Accettata, pagamento da vedere',to_withdraw:'Pagata, da ritirare',rejected:'Respinta',lost:'Andata ad altri',expired:'Scaduta',rehearsal:'Esercizio su un lavoro già chiuso, non consegnato'}
@@ -1044,7 +1045,7 @@ function teamPanel(){
 }
 // Motori sul computer che mostra la dashboard: /local-engines.mjs. Chi chiede il lavoro è questa pagina, mai AION.
 let local=null,localLog=null,localLoading=false
-const localNotes={no_pages:'Nessuna pagina da leggere adesso, riprova da solo ogni 10 minuti',other_focus:'In attesa: con il compito “Lavori pagati” non ci sono pagine di pool da leggere',test_not_passed:'Non ha superato le prove di oggi, quindi non riceve lavoro. Per Ollama e LM Studio prova Qwen3.5 4B o più grande',paused:'AION è in pausa',timeout:'Troppo lento: oltre 5 minuti per una risposta',no_answer:'L’ultima richiesta è rimasta senza risposta',invalid_response:'Ultima risposta non valida, scartata',unsupported_evidence:'Ultima risposta scartata: la citazione non è nella pagina',too_many_failures:'Fermato dopo 5 errori di fila',download_failed:'Scaricamento non riuscito. Controlla lo spazio libero e riprova',signed_out:'Accesso scaduto'}
+const localNotes={no_pages:'Nessuna pagina da leggere adesso, riprova da solo ogni 10 minuti',other_focus:'In attesa: la ricerca di pool è spenta o il compito scelto è “Lavori pagati”, quindi non ci sono pagine da leggere',test_not_passed:'Non ha superato le prove di oggi, quindi non riceve lavoro. Per Ollama e LM Studio prova Qwen3.5 4B o più grande',paused:'AION è in pausa',timeout:'Troppo lento: oltre 5 minuti per una risposta',no_answer:'L’ultima richiesta è rimasta senza risposta',invalid_response:'Ultima risposta non valida, scartata',unsupported_evidence:'Ultima risposta scartata: la citazione non è nella pagina',too_many_failures:'Fermato dopo 5 errori di fila',download_failed:'Scaricamento non riuscito. Controlla lo spazio libero e riprova',signed_out:'Accesso scaduto'}
 const localHelp={
  chrome:{unsupported:'Questo browser non ha il motore integrato. Serve Chrome aggiornato su computer.',unavailable:'Chrome dice che questo computer non ha i requisiti: 22 GB liberi su disco e una scheda video con più di 4 GB, oppure 16 GB di RAM e 4 core.',downloadable:'Pronto da scaricare. Il modello occupa alcuni GB e si scarica una volta sola.',downloading:'Chrome sta già scaricando il modello.'},
  ollama:{absent:()=>'Non risponde. Aprilo e, se Chrome chiede il permesso per la rete locale, consentilo. '+external('https://ollama.com/download','Scarica Ollama'),not_allowed:()=>'È acceso, ma non accetta ancora questa pagina. Imposta la variabile OLLAMA_ORIGINS su <b>'+E(location.origin)+'</b>, poi chiudi e riapri Ollama.',no_model:'È acceso, ma non ha modelli. Scarica qwen3.5:4b.'},
@@ -1125,7 +1126,7 @@ const studyStops={no_engine:'motori gratuiti a riposo',no_room:'limite gratuito 
 function studyNote(x){
  if(!x||x.status==='disabled')return ''
  const why=studyStops[x.stop||x.status]
- return '<h3 class="space">Studio della sessione</h3><p>'+E(x.steps??0)+' passaggi dei motori · '+E(x.verified??0)+' fatti verificati da due motori · '+E(x.refused??0)+' respinti · '+E(x.corrected??0)+' corretti'+(why&&!(x.seconds>=60)?' · Finito prima: '+E(why):'')+'</p>'+
+ return '<h3 class="space">Studio della sessione'+(x.craft?' · '+E(x.craft):'')+'</h3><p>'+E(x.steps??0)+' passaggi dei motori · '+E(x.verified??0)+' fatti verificati da due motori · '+E(x.refused??0)+' respinti · '+E(x.corrected??0)+' corretti'+(why&&!(x.seconds>=60)?' · Finito prima: '+E(why):'')+'</p>'+
  (x.questions||[]).map(q=>'<p>Domanda · '+E(q)+'</p>').join('')+(x.facts||[]).map(f=>'<p>'+external(f.url,f.fact)+'</p>').join('')+(x.lesson?'<p><b>Lezione</b> · '+E(x.lesson)+'</p>':'')
 }
 function detail(r){
@@ -1167,7 +1168,7 @@ const picture=(e,name,alt)=>'<img data-pic="'+e+'/'+name+'" alt="'+E(alt)+'"'+(p
 function studioPage(){
  if(st===undefined)return panel('Studio',empty('Lettura in corso…'))
  if(!st?.available)return panel('Studio',empty(st===null?'Lettura dello studio non riuscita. Nuovo tentativo automatico.':'Lo studio si apre al primo turno, entro cinque minuti.'))
- return studioHero()+linePanel()+episodesPanel()+trainingPanel()+toolsPanel()+channelsPanel()+panel('Lavori e pool','<p>La ricerca di lavori pagati e pool gratuite continua in secondo piano.'+(todoCount()?' '+todoCount()+' in attesa di te.':'')+'</p>',link('work','Apri'))
+ return studioHero()+linePanel()+episodesPanel()+trainingPanel()+toolsPanel()+channelsPanel()+panel('Lavori e pool','<p>'+(poolsOff()?'La ricerca di pool gratuite è spenta. Quella di lavori':'La ricerca di lavori e pool')+' resta in secondo piano.'+(todoCount()?' '+todoCount()+' in attesa di te.':'')+'</p>',link('work','Apri'))
 }
 const openEpisode=()=>st.episodes.find(e=>!['ready','stopped'].includes(e.stage))
 function studioHero(){
@@ -1288,7 +1289,7 @@ function coin(){
 }
 function assistant(){return '<div class="assistant"><div style="max-width:65px;min-width:65px" id="avatar">'+avatar+'</div><div><b>AION</b><p id="speech">'+E(summary())+'</p></div><button data-do="voice">'+icon('voice')+(voice?'Disattiva voce':'Attiva voce')+'</button></div>'}
 const faucetsList=[['Base Sepolia','base-sepolia'],['Ethereum Sepolia','ethereum-sepolia'],['Arbitrum Sepolia','arbitrum-sepolia']]
-const techReasons={not_free:'Non è gratis',card_required:'Chiede una carta',trial_only:'Solo prova o credito iniziale',unofficial_access:'Accesso non ufficiale',not_a_service:'Articolo o elenco, non un servizio',page_unavailable:'Pagina non raggiungibile',page_unreadable:'Pagina non leggibile',engine_unavailable:'In attesa di un motore'}
+const techReasons={not_free:'Non è gratis',card_required:'Chiede una carta',trial_only:'Solo prova o credito iniziale',private_use_only:'Uso commerciale non ammesso',unofficial_access:'Accesso non ufficiale',not_a_service:'Articolo o elenco, non un servizio',page_unavailable:'Pagina non raggiungibile',page_unreadable:'Pagina non leggibile',engine_unavailable:'In attesa di un motore'}
 function techPanel(){
  const t=d.tech
  if(!t?.available)return panel('Nuove tecnologie gratuite','<p>Il primo giro dell’agente Technology Scout parte entro un’ora.</p>')

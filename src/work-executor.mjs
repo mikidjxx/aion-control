@@ -147,6 +147,12 @@ export async function executorTick(env,{fetcher=fetch,now=Date.now(),limit=6}={}
  const db=env.DB;
  if(!db||env.AION_PAUSED==="true")return {status:"paused"};
  await db.prepare(ORDERS_SCHEMA).run();
+ // Stopped by Mirko: no new job is read or prepared. Only a delivery made before can still be followed to its payment.
+ if(env.AION_SILICON_SUBMIT==="follow"){
+  let paid=0,errors=0;
+  if(isAddress(env.AION_EVM_ADDRESS))try{paid=await follow(env,fetcher,now)}catch{errors=1}
+  return {status:"stopped",paid,errors};
+ }
  // New jobs enter the register even while the agents work on something else.
  const feed=await json(PLATFORMS[platform].feed,fetcher).catch(()=>null);
  const listed=[{name:platform,url:"https://siliconwage.com/jobs",data:feed}];
@@ -169,6 +175,6 @@ export async function ordersSnapshot(db,env={}){
    db.prepare("SELECT status,COUNT(*) count FROM work_orders GROUP BY status").all(),
    db.prepare("SELECT job_id,name,status,outcome,source,proof,evidence,price_minor,prepared_at,submitted_at,tx FROM work_orders WHERE status NOT IN ('no_proof','error') ORDER BY updated_at DESC LIMIT 40").all()
   ]);
-  return {available:true,mode:deliveryMode(env),counts:counts.results,rows:rows.results.map(({evidence,...r})=>({...r,evidence:JSON.parse(evidence??"null")?.url??null}))};
+  return {available:true,mode:env.AION_SILICON_SUBMIT==="follow"?"stopped":deliveryMode(env),counts:counts.results,rows:rows.results.map(({evidence,...r})=>({...r,evidence:JSON.parse(evidence??"null")?.url??null}))};
  }catch{return {available:false,mode:deliveryMode(env),counts:[],rows:[]}}
 }

@@ -21,6 +21,8 @@ Chi scrive non controlla mai il proprio lavoro. Le regole dei ruoli sono in `src
 
 ## L'allenamento
 
+Anche gli altri agenti studiano a turno questi mestieri (`src/deep-study.mjs`): ogni ruolo legge le loro lezioni prima di lavorare.
+
 Prima del primo episodio ogni ruolo fa due sessioni di pratica di almeno un minuto, con uno studio del mestiere in mezzo.
 Alla fine un motore confronta il primo e l'ultimo lavoro senza sapere quale è quale: una correzione diventa regola solo se il lavoro è migliorato.
 Controllore e Analista fanno esercizi con risposta nota, corretti dal codice. I voti decidono anche quale motore lavora per quale ruolo.

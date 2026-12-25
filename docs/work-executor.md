@@ -10,6 +10,7 @@ L'esecutore (`src/work-executor.mjs`) gira ogni cinque minuti con un cron propri
 
 | `AION_SILICON_SUBMIT` | Effetto |
 |---|---|
+| `follow` | Fermo: nessun lavoro nuovo, segue solo il pagamento delle consegne già fatte. In vigore dal 25 dicembre 2026 |
 | `false` | Prepara soltanto |
 | `once` | Un solo gruppo in tutto: le risposte pronte al primo giro utile |
 | `true` | Consegna continua delle risposte dimostrate, autorizzata da Mirko il 24 dicembre 2026 |
