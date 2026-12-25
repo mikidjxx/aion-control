@@ -78,19 +78,15 @@ export async function pastPayment(raw,fetcher,now){
   const block=await rpc(chain,"eth_getBlockByNumber",[r.blockNumber,false],fetcher);
   if(Number(block?.timestamp)*1000>now-30*day)return chain+":"+tx;
  }
- // Or a paying account named on the page. One that never sent anything, like the one tried on 2026-12-24, proves nothing.
- const payers=[...new Set([...pageText(raw).matchAll(/\b0x[0-9a-f]{40}\b/gi)].map(m=>m[0].toLowerCase()))].slice(0,2);
- for(const account of payers)for(const chain of ["base","ethereum","polygon-bor"]){
-  const [sent,balance,code]=await Promise.all([["eth_getTransactionCount",[account,"latest"]],["eth_getBalance",[account,"latest"]],["eth_getCode",[account,"latest"]]].map(([m,p])=>rpc(chain,m,p,fetcher)));
-  if(code==="0x"&&Number(sent)>=3&&BigInt(balance??0)>0n)return chain+":"+account;
- }
  return null;
 }
-// Native coins or tokens that this transaction moved to the address.
-export async function arrived(ref,address,fetcher){
+// Native coins or tokens that this transaction moved to the address, after the request was sent.
+export async function arrived(ref,address,sentAt,fetcher){
  const [chain,tx]=ref.split(":"),r=await rpc(chain,"eth_getTransactionReceipt",[tx],fetcher);
  if(!r)return null;
  if(r.status!=="0x1")return false;
+ const block=await rpc(chain,"eth_getBlockByNumber",[r.blockNumber,false],fetcher);
+ if(!(Number(block?.timestamp)*1000>=sentAt-minute))return false;
  const t=await rpc(chain,"eth_getTransactionByHash",[tx],fetcher),to="0x"+address.slice(2).toLowerCase().padStart(64,"0");
  return t?.to?.toLowerCase()===address.toLowerCase()&&BigInt(t.value??0)>0n||r.logs.some(l=>l.topics?.[0]==="0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"&&l.topics[2]?.toLowerCase()===to&&BigInt(l.data)>0n);
 }
@@ -108,10 +104,16 @@ export async function decide(row,address,{fetcher=fetch,now=Date.now(),worth=asy
  if(!row.amount&&row.value_eur==null)return {reason:"amount_not_stated"};
  const value=row.value_eur!=null?{usd:row.value_eur,ok:row.value_eur>0}:await worth(row.amount);
  if(!value.ok)return {reason:value.usd==null?"value_unknown":"too_small",usd:value.usd};
- const usd=value.usd;
+ let usd=value.usd;
  try{
   const home=await page(row.url,fetcher),seen=assessPool(home.raw);
   if(seen.verdict!=="candidate")return {reason:seen.reasons[0],usd};
+  // The page can have changed since the pool checks read it: what it offers now decides.
+  if(!seen.amount)return {reason:"amount_not_stated"};
+  if(seen.amount!==row.amount){
+   const today=await worth(seen.amount);usd=today.usd;
+   if(!today.ok)return {reason:today.usd==null?"value_unknown":"too_small",usd};
+  }
   // The rules of the site are often on a page of their own.
   const rules=[...new Set([...home.raw.matchAll(/<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]{0,200}?)<\/a>/gi)].filter(m=>/\b(?:terms|rules|conditions|faq|policy)\b/i.test(m[1]+" "+m[2]))
    .map(m=>{try{return poolUrl(new URL(m[1],home.url).href)}catch{return null}}).filter(u=>u&&hostOf(u)===hostOf(row.url)&&u!==home.url))].slice(0,3);
@@ -131,7 +133,8 @@ export async function claimTick(env,{fetcher=fetch,now=Date.now(),worth}={}){
  const mine=addresses(env),out={status:"ok",checked:0,sent:0,paid:0};
  const wait=await db.prepare("SELECT * FROM address_claims WHERE status='sent' AND next_check_at<=? LIMIT 1").bind(now).first();
  if(wait)try{
-  const got=wait.tx?await arrived(wait.tx,mine.evm,fetcher):null,late=now-wait.sent_at>7*day;
+  const used=wait.tx&&await db.prepare("SELECT 1 n FROM address_claims WHERE status='paid' AND tx=? AND host<>?").bind(wait.tx,wait.host).first();
+  const got=used?false:wait.tx?await arrived(wait.tx,mine.evm,wait.sent_at,fetcher):null,late=now-wait.sent_at>7*day;
   await db.prepare("UPDATE address_claims SET status=?,checked_at=?,next_check_at=? WHERE host=?").bind(got?"paid":got===false||late?"unpaid":"sent",now,now+6*hour,wait.host).run();
   if(got)out.paid++;
  }catch{await db.prepare("UPDATE address_claims SET next_check_at=? WHERE host=?").bind(now+hour,wait.host).run()}

@@ -15,8 +15,8 @@ function world({html=site(),reply=()=>Response.json({tx}),terms=null,old=false,a
  const fetcher=async(u,o={})=>{
   u=String(u);
   if(u.includes("publicnode")){
-   const {method,params}=JSON.parse(o.body),mine=params[0]===tx&&w.paid;
-   return Response.json({result:{eth_getTransactionByHash:{value:"0x1",to:mine?me:"0x"+"0".repeat(40)},eth_getTransactionReceipt:{status:"0x1",blockNumber:"0x1",logs:[]},eth_getBlockByNumber:{timestamp:"0x"+Math.floor((now-(old?90:2)*day)/1000).toString(16)},eth_getTransactionCount:"0x0",eth_getBalance:"0x1",eth_getCode:"0x"}[method]});
+   const {method,params}=JSON.parse(o.body),mine=params[0]===tx&&w.paid,when=mine?now+(w.past?-day:60000):now-(old?90:2)*day;
+   return Response.json({result:{eth_getTransactionByHash:{value:"0x1",to:mine?me:"0x"+"0".repeat(40)},eth_getTransactionReceipt:{status:"0x1",blockNumber:"0x1",logs:[]},eth_getBlockByNumber:{timestamp:"0x"+Math.floor(when/1000).toString(16)},eth_getTransactionCount:"0x9",eth_getBalance:"0x1",eth_getCode:"0x"}[method]});
   }
   if(o.method==="POST"){w.posts.push([u,o.body]);return reply()}
   if(u===url)return new Response(html);
@@ -44,9 +44,15 @@ test("anything unclear or unwanted stops before the address leaves",async()=>{
  const off=world({env:{AION_ADDRESS_CLAIMS:"false"}});assert.equal((await off.tick()).status,"off");
  const pause=world({env:{AION_PAUSED:"true"}});assert.equal((await pause.tick()).status,"off");
 });
-test("a payer that never sent anything is not a proof",async()=>{
+test("an active account named on the page is not a proof",async()=>{
  const w=world({html:site({proof:"<p>Payer 0x"+"9".repeat(40)+"</p>"})});await w.tick();
  assert.equal(w.row().reason,"no_past_payment");
+});
+test("the offer is read again and an older transfer never counts",async()=>{
+ const less=world({html:site().replaceAll("5 USDC","0.01 USDC")});await less.tick();
+ assert.deepEqual([less.row().reason,less.posts.length],["too_small",0]);
+ const w=world();await w.tick();w.paid=true;w.past=true;await w.tick(day);
+ assert.equal(w.row().status,"unpaid");
 });
 test("a refusal or a missing answer is never followed by another request",async()=>{
  for(const [reply,status] of [[()=>new Response("needs funding",{status:503}),"refused"],[()=>{throw Error("timeout")},"sent"]]){
