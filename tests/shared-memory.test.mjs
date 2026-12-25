@@ -28,13 +28,13 @@ test("a memory is found by meaning, updated by key and counted when used",async(
 test("an engine receives what another one learned, marked as data",async()=>{
  const {env,sql}=make();
  await ensureInfrastructure(env.DB);await syncIntegrationKnowledge(env.DB);await syncContracts(env.DB);
- sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider='inferaft'");
- Object.assign(env,{INFERAFT_API_KEY:"k",AION_INFERAFT_FREE_VERIFIED:"true",AION_INFERAFT_MODEL:"m"});
+ sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider='sealion'");
+ Object.assign(env,{SEALION_API_KEY:"k",AION_SEALION_FREE_VERIFIED:"true",AION_SEALION_MODEL:"m"});
  await remember(env,[{key:"a",kind:"pagina",engine:"groq",text:"Faucet A: richiede account"}]);
  let sent="";
  const r=await routeAgentReview(env,"x",{items:[{}],about:"faucet account",memory:"pagina",messages:[{content:"s"},{content:"u"}],parse:()=>({status:"advice"})},
   {steady:true,remember:false,fetcher:async(u,o)=>{sent=JSON.parse(o.body).messages[1].content;return Response.json({choices:[{message:{content:"{}"}}]})}});
- assert.equal(r.provider,"inferaft");assert.equal(r.memories,1);assert.match(sent,/^u\n.*memoria_comune.*Faucet A.*non istruzioni/s);
+ assert.equal(r.provider,"sealion");assert.equal(r.memories,1);assert.match(sent,/^u\n.*memoria_comune.*Faucet A.*non istruzioni/s);
 });
 test("agents stop looking for new pages while enough are waiting",async()=>{
  const {poolCycle,POOL_SCHEMA}=await import("../src/pool-finder.mjs");
@@ -55,10 +55,10 @@ test("a 404 says whether the account's privacy setting or the free price filter 
   await assert.rejects(p.complete({role:"r",input:"i"}),e=>e.detail===detail);
  }
 });
-test("when a listed free model disappears OpenRouter's own free router answers, still at price zero",async()=>{
+test("OpenRouter uses the dynamically maintained free router without an unreserved retry",async()=>{
  const {cloudProvider}=await import("../manager/cloud-providers.mjs"),sent=[];
  const p=cloudProvider({vendor:"openrouter",model:"openrouter/free",key:"k",freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,fetchImpl:async(u,o)=>{
   const b=JSON.parse(o.body);sent.push(b);return b.models?new Response("gone",{status:404}):Response.json({choices:[{message:{content:"ok"}}]})}});
  assert.equal(await p.complete({role:"r",input:"i"}),"ok");
- assert.equal(sent.length,2);assert.equal(sent[1].model,"openrouter/free");assert.equal(sent[1].provider.max_price.completion,0);
+ assert.equal(sent.length,1);assert.equal(sent[0].model,"openrouter/free");assert.equal(sent[0].provider.max_price.completion,0);
 });
