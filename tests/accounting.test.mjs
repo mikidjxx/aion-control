@@ -124,12 +124,12 @@ test("25 configured routes distinguish permission, availability and observed suc
  env.AION_EDGE_MODEL="invalid";
  assert.equal((await inspect()).ready,24);
  env.AION_OPENROUTER_KEY="different";
- assert.equal((await inspect()).ready,22);
+ assert.equal((await inspect()).ready,23);
  assert.ok(!configuredProviders(env).some(p=>p.id.startsWith("openrouter:")));
  env.AION_OPENROUTER_FREE_VERIFIED="true";
- assert.equal((await inspect()).ready,23);
+ assert.equal((await inspect()).ready,24);
  sql.exec("UPDATE ai_provider_limits SET evidence_ref=' ' WHERE provider='groq'");
- assert.equal((await inspect()).ready,22);
+ assert.equal((await inspect()).ready,23);
  env.AION_PAUSED="true";
  assert.equal((await inspect()).ready,0);
  assert.equal((await scheduledCycle(env,Date.now())).status,"paused");
