@@ -1,3 +1,4 @@
+import {readFile} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -130,4 +131,8 @@ test("the workshop gets its job, sends the preview and the finished video is che
  const get=(q,key="v")=>onRequestGet({env:{...s.env,AION_VIEW_TOKEN:"v"},request:new Request("https://x/api/studio"+q,{headers:{Authorization:"Bearer "+key}})});
  assert.equal((await get("","no")).status,401);assert.equal(await (await get("?episode=1&name=preview")).text(),"QUJD");assert.equal((await get("?episode=1&name=../x")).status,400);
  const snap=await studioSnapshot(s.db,t0);assert.equal(snap.episodes[0].preview,true);assert.equal(snap.roles.length,8);
+});
+test("the variables fit the free plan: 64 with the seven secrets",async()=>{
+ const text=(await readFile(new URL("../wrangler.jsonc",import.meta.url),"utf8")).replace(/^\s*\/\/.*$/gm,"");
+ const vars=Object.keys(JSON.parse(text).vars);assert.ok(vars.length+7<=64,vars.length+" variables and 7 secrets: Cloudflare refuses the deployment");
 });
