@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import {database} from "./helpers/d1.mjs";
-import {assessService,chooseModels,freeModels,modelRound,nextExam,readChoice,serviceBrief,serviceRound,techRound,techSnapshot,MODEL_MINUTE,SERVICE_MINUTE} from "../src/tech-scout.mjs";
+import {LISTS,readList,assessService,chooseModels,freeModels,modelRound,nextExam,readChoice,serviceBrief,serviceRound,techRound,techSnapshot,MODEL_MINUTE,SERVICE_MINUTE} from "../src/tech-scout.mjs";
 import {readControls,CARE_MINUTE} from "../src/self-care.mjs";
 import {SCOUT_MINUTES} from "../src/work-scout.mjs";
 import {PLACE_MINUTES} from "../src/work-places.mjs";
@@ -84,8 +84,33 @@ test("a service is useful only when it stays free, asks no card and its page pro
  assert.equal(b.parse(JSON.stringify(ok)).use,"page_reader");
  for(const x of [{quote:"free for everybody always"},{use:"constructor"},{quote:"1,000 requests every month"},{free:"maybe"},{access:"any"}])assert.throws(()=>b.parse(JSON.stringify({...ok,...x})));
 });
+const listed=(...rows)=>"# List\n## Free LLM APIs\n| Service | Kind |\n"+rows.join("\n")+"\n## Guides\n- [Other](https://other.example.com)\n";
+test("lists on GitHub give the official sites and leave out borrowed keys",()=>{
+ const list=LISTS[0],text=listed("| [**Fetchly**](https://fetchly.example.com) | Always free | [proof](https://docs.fetchly.example.com/limits?x=1) |","| [Elsewhere](https://else.example.org/api) | Always free | [proof](https://blog.example.net/a) |",
+  "| [Credit](https://credit.example.org) | One-time credit |","| [Pool](https://pool.example.org) | Always free, with shared API keys |","| [Copy](https://copy.example.org) | Always free unofficial ChatGPT |","| [Groq](https://console.groq.com) | Always free |","| [Local](http://10.0.0.1/) | Always free |");
+ assert.deepEqual(readList(text,list),[{host:"fetchly.example.com",url:"https://docs.fetchly.example.com/limits",title:"Fetchly"},{host:"else.example.org",url:"https://else.example.org/api",title:"Elsewhere"}]);
+ const api="### Development\nAPI | Description | Auth | HTTPS | CORS |\n| [Open](https://open.example.com/docs) | Data | No | Yes | Yes |\n| [Keyed](https://keyed.example.com) | Data | `apiKey` | Yes | No |\n";
+ assert.deepEqual(readList(api,LISTS[1]).map(x=>x.host),["open.example.com"]);
+ assert.equal(assessService("Free tier for everybody. ".repeat(12)+"A reverse-engineered ChatGPT API.").reason,"unofficial_access");
+ assert.equal(assessService("Free tier for everybody. ".repeat(12)+"We detect leaked API keys."),null);
+});
+test("lists and searches take turns, ten new sites at a time",async()=>{
+ const DB=database(),env={DB},asked=[],review=async()=>null;
+ const text=listed(...Array.from({length:14},(_,i)=>`| [S${i}](https://s${i}.example.com) | Always free |`));
+ const fetcher=async url=>{asked.push(url);return url.includes("raw.githubusercontent.com")?new Response(text):url.includes("keenable")?Response.json({results:[{url:"https://found.example.org/",title:"Found"}]}):new Response(page)};
+ const go=h=>{DB.sql.exec("UPDATE tech_finds SET next_check_at=9e15");return serviceRound(env,{fetcher,review,now:now+h*hour})};
+ let r=await serviceRound(env,{fetcher,review,now});assert.equal(r.list,"github:"+LISTS[0][0]);assert.equal(r.added,10);assert.equal(r.read,3);
+ r=await go(1);assert.equal(r.list,undefined);assert.equal(r.added,1);
+ r=await go(2);assert.equal(r.list,"github:"+LISTS[1][0]);
+ r=await go(3);assert.equal(r.list,undefined);assert.ok(r.search);
+ for(const [name] of LISTS.slice(1))DB.sql.prepare("INSERT OR REPLACE INTO tech_searches(query,read_at) VALUES(?,?)").run("github:"+name,now);
+ r=await go(8);assert.equal(r.list,"github:"+LISTS[0][0]);assert.equal(r.added,4,"only the sites not seen before");
+ const s=await techSnapshot(DB);assert.equal(s.lists.length,LISTS.length);assert.equal(s.lists[0].name,LISTS[0][0]);assert.equal(s.lists[0].found,14);
+ assert.ok(asked.every(u=>u.startsWith("https://")));
+});
 test("services are searched, read and judged without an account or a payment",async()=>{
  const DB=database(),env={DB},calls=[];
+ for(const [name] of LISTS)DB.sql.prepare("INSERT INTO tech_searches(query,read_at) VALUES(?,?)").run("github:"+name,now-hour); // Not their turn.
  const fetcher=async(url,o)=>{
   calls.push([o.method??"GET",new URL(url).hostname]);
   if(url.includes("keenable"))return Response.json({results:[{url:"https://fetchly.example.com/pricing?ref=1",title:"Fetchly"},{url:"https://paid.example.org/",title:"Paid"},{url:"https://console.groq.com/docs",title:"Known"},{url:"https://dev.to/a",title:"Article"}]});
