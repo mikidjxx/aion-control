@@ -361,7 +361,7 @@ const paths={
  sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5m-5 5a9 9 0 0 0 15 6l3-3m0 5v-5h-5',next:'M4 12h16m-6-6 6 6-6 6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',menu:'M3 6h18M3 12h18M3 18h18',
  pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'}
 const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-const pages={home:'Studio',work:'Archivio lavori',chain:'Catena del lavoro',agents:'Agenti',target:'Opportunità',task:'Attività',log:'Registro',manager:'Regia',growth:'Crescita IA',roadmap:'Roadmap',wallet:'Contabilità',coin:'AIONC',spark:'Faucet',voice:'Assistente',pulse:'Monitor IA'}
+const pages={home:'Studio',work:'Archivio lavori',chain:'Catena del lavoro',agents:'Agenti',target:'Opportunità',task:'Attività',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',wallet:'Contabilità storica',coin:'AIONC',spark:'Faucet',voice:'Assistente',pulse:'Infrastrutture IA'}
 // Gli agenti sono i mestieri dello studio. Le cinque postazioni che li ospitano a turno tengono nel registro i nomi di
 // quando cercavano lavori: qui un ciclo prende il nome del mestiere studiato, uno vecchio quello dell’archivio.
 const names=['Ricercatore','Sceneggiatore','Disegnatore','Voce e suono','Montatore','Controllore','Pubblicatore','Analista']
@@ -412,7 +412,7 @@ const table=(heads,rows,none='Nessun dato registrato')=>rows.length?'<div class=
 function external(url,s){try{let u=new URL(url);if(u.protocol==='https:'&&!u.username&&!u.password)return '<a target="_blank" rel="noopener noreferrer" href="'+E(u.href)+'">'+E(s||u.hostname)+' ↗</a>'}catch{}return E(s)}
 const monitored=()=>d.runs.filter(r=>names.includes(r.agent)||r.agent===archive)
 const found=()=>sum(d.opportunities)
-function summary(){let r=monitored()[0];return (r?r.agent+' · '+title(r.status)+' alle '+fmt(r.started_at)+'. ':'')+haltText()+' Pagamenti verificati: '+sum(d.proof)+'.'}
+function summary(){let r=d.runs.find(x=>names.includes(x.agent)),inv=d.infrastructure;return (r?r.agent+' · '+title(r.status)+' alle '+fmt(r.started_at)+'. ':'')+(inv?inv.ready+' motori IA pronti; '+(inv.successfulToday??0)+' con risposte oggi.':'Telemetria IA non disponibile.')}
 // Catena del lavoro. "Arrivate" conta ciò che ha raggiunto almeno quel passo, secondo la fonte più avanzata
 // tra opportunità e dettaglio attività. L'ultimo passo conta solo i pagamenti con prova.
 const chainInfo=[
@@ -684,19 +684,17 @@ const jobNames={agents:'Ricerche degli agenti',pools:'Ricerca continua di pool',
 function roadmapPage(){
  if(plan30===undefined)return panel('Roadmap',empty('Lettura della roadmap in corso…'))
  if(plan30===null)return panel('Roadmap',empty('Roadmap non disponibile. Nuovo tentativo automatico.'))
- const {points,skills,plan,usage,reviews}=plan30,many=v=>Number(v).toLocaleString('it-IT'),of=s=>points.filter(p=>p.state===s).length,badge=s=>'<span class="badge '+pointStates[s][0]+'">'+pointStates[s][1]+'</span>'
- const bar=(name,value,limit)=>{const share=100*value/limit;return '<div><div class="bar"><b>'+name+'</b><span>'+many(value)+' su '+many(limit)+'</span></div><div class="meter"><i style="width:'+Math.min(100,share)+'%"></i></div></div>'}
+ const {skills,reviews}=plan30,points=plan30.points.filter(p=>[1,3,4,5,6,7,8,14,15,16,24,29,30].includes(p.n)),many=v=>Number(v).toLocaleString('it-IT'),of=s=>points.filter(p=>p.state===s).length,badge=s=>'<span class="badge '+pointStates[s][0]+'">'+pointStates[s][1]+'</span>'
  const list=points.map(p=>'<div class="line"><span class="badge">'+p.n+'</span><div><b>'+E(p.title)+'</b><small>'+E(p.text)+(p.next?'<br><strong class="next">'+E(p.next)+'</strong>':'')+'</small></div>'+badge(p.state)+'</div>')
  const group=u=>points.map((p,i)=>p.urgency===u?list[i]:'').join('')
- const goals=plan.today.map(g=>[agent(g.agent),goalNames[g.kind]||E(g.kind),g.done+' su '+g.target,g.status==='met'?'<span class="badge ok">Raggiunto</span>':'<span class="badge">In corso</span>',g.helper?'Aiutato da '+E(g.helper):g.extra?'Aiuta con '+g.extra+' in più':'—'])
  const rules=skills.filter(s=>s.status!=='retired').map(s=>['<b>'+E(s.subject)+'</b><br><small>'+skillKinds[s.kind]+'</small>',s.status==='active'?'<span class="badge ok">Attiva</span>':'<span class="badge warn">In prova</span>',s.good+' buone su '+s.samples,E(s.author),s.used_by.length?s.uses+' volte da '+s.used_by.map(E).join(', '):'—','v'+s.version])
  const last=reviews.find(r=>r.status==='done')
- return panel('Roadmap delle 30 priorità','<div class="usage">'+Object.keys(pointStates).map(s=>'<div><small>'+pointStates[s][1]+'</small><b>'+of(s)+'</b></div>').join('')+'</div>','<small>Letta alle '+fmt(plan30.asOf)+'</small>')+
+ return panel('Roadmap cognitiva · priorità attuali','<div class="usage">'+Object.keys(pointStates).map(s=>'<div><small>'+pointStates[s][1]+'</small><b>'+of(s)+'</b></div>').join('')+'</div>','<small>Letta alle '+fmt(plan30.asOf)+'</small>')+
  panel('Critiche',group('critica'))+panel('Alte',group('alta'))+panel('Medie e permanenti',group('media')+group('permanente'))+
- panel('Obiettivi di oggi',table('Responsabile|Obiettivo|Fatto|Stato|Collaborazione',goals,'Il piano nasce al prossimo giro orario'),'<small>Giorno UTC. Nei giorni scorsi: '+plan.past.met+' raggiunti su '+plan.past.goals+'</small>')+
+ scoutPanel()+panel('Produzione studio','<p>Allenamento degli otto ruoli, completamento episodio, controlli qualità e verifica del video finale.</p>',link('home','Avanzamento reale'))+
  panel('Competenze condivise',table('Competenza|Stato|Prove|Trovata da|Usata da altri|Versione',rules,'Le prime competenze arrivano al prossimo giro orario'),'<small>Ricavate dagli esiti verificati</small>')+
- panel('Consumi di oggi',usage.today?'<div class="levels">'+bar('Righe lette dal database',usage.today.rows_read,usage.limits.rows_read)+bar('Righe scritte nel database',usage.today.rows_written,usage.limits.rows_written)+bar('Interrogazioni del ciclo più pesante',usage.today.max_queries,usage.limits.queries_per_run)+'</div><details data-key="usage-jobs"><summary>Vedi per lavoro</summary>'+table('Lavoro|Avvii|Righe lette|Righe scritte|Interrogazioni massime',usage.jobs.map(j=>[jobNames[j.job]||E(j.job),many(j.runs),many(j.rows_read),many(j.rows_written),j.max_queries]))+'</details>':empty('La misura parte al primo ciclo'),'<small>Limiti gratuiti di Cloudflare. Spesa: 0 €</small>')+
- panel('Revisione quotidiana',last?last.proposals.map(p=>'<div class="line"><div class="grow"><b>'+E(p.action)+'</b><small>'+E(p.problem)+'<br>'+E(p.label)+': '+many(p.value)+(p.now!=null&&p.now!==p.value?' → '+many(p.now):'')+'. Verifica: '+E(p.check)+'</small></div></div>').join(''):empty('La prima revisione arriva dopo le 4 UTC'),last?'<small>'+last.day.split('-').reverse().join('/')+' · '+last.engines.map(E).join(', ')+' · proposte, non modifiche automatiche</small>':'')
+ panel('Budget e quote IA','<p>Il Budget Guardian riporta le soglie della modalità Paid e la telemetria disponibile. Le quote dei singoli fornitori sono nel monitor.</p>',link('pulse','Consumi IA'))+
+ panel('Revisione quotidiana',last?'<p>Ultima revisione completata: '+E(last.day)+' · Motori: '+E(last.engines.join(', '))+'</p>':empty('Nessuna revisione completata registrata'))
 }
 function showTip(e){
  const target=e.target.closest?.('[data-tip]'),tip=$('tip')
@@ -706,15 +704,14 @@ function showTip(e){
  tip.style.left=Math.max(8,Math.min(innerWidth-w-8,px+14))+'px';tip.style.top=(py-h-14>8?py-h-14:py+18)+'px'
 }
 function shell(){
- const waiting=d?todoCount():0
- document.title=(waiting?'('+waiting+') ':'')+pages[page]+' · AION'
- $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Studio anime</div>'+['home','agents','pulse','growth','manager','log','voice'].map(nav).join('')+'<div class="cap">Archivio lavori</div>'+['work','chain','target','task','wallet','spark'].map(nav).join('')+'<div class="cap">Altro</div>'+['roadmap','coin'].map(nav).join('')+'</nav><div class="bottom">'+(d?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
+ document.title=pages[page]+' · AION'
+ $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Produzione</div>'+['home','agents','log'].map(nav).join('')+'<div class="cap">Infrastruttura cognitiva</div>'+['pulse','manager','growth','roadmap','voice'].map(nav).join('')+'</nav><div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
  $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Menu" data-do="menu" class="icon">'+icon('menu')+'</button><h1>'+pages[page]+'</h1></div><div class="row">'+(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Live':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
 }
 function login(){
  shell()
- $('out').innerHTML='<div class="login stack"><section class="hero">'+wave()+'<div class="cap">AION STUDIO</div><h2>Lo studio anime che lavora da solo</h2><p>Guarda gli episodi, segui gli otto ruoli dello studio e controlla le IA.</p></section>'+panel('Accedi alla dashboard','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Token di visualizzazione" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">Usa il token AION_VIEW_TOKEN del Worker. Resta in memoria solo finché la pagina è aperta. Non serve collegare MetaMask.</p>')+'</div>'
- $('login').onsubmit=e=>{e.preventDefault();if(busy)return;token=e.target.querySelector('input').value.trim();refresh()}
+ $('out').innerHTML='<div class="login stack"><section class="hero">'+wave()+'<div class="cap">AION STUDIO</div><h2>Lo studio anime che lavora da solo</h2><p>Guarda gli episodi, segui gli otto ruoli dello studio e controlla le IA.</p></section>'+panel('Accedi alla dashboard','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Token di visualizzazione" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">Usa il token AION_VIEW_TOKEN del Worker. Resta in memoria solo finché la pagina è aperta. Non vengono richieste le chiavi dei provider.</p>')+(catalogFallback?scoutPanel(catalogFallback)+'<button data-do="catalog-retry">Riprova accesso al monitor</button>':'')+'</div>'
+ $('login').onsubmit=e=>{e.preventDefault();if(busy)return;catalogFallback=null;token=e.target.querySelector('input').value.trim();refresh()}
 }
 function graph(){
  const buckets=12,ms=range*3600000/buckets,end=+date(d.asOf),a=Array.from({length:buckets},(_,i)=>{const t=end-(buckets-i)*ms;return {label:fmt(t).slice(0,5)+' – '+fmt(t+ms).slice(0,5),short:fmt(t).slice(0,5),tip:'Nessun ciclo concluso',values:[0,0]}})
@@ -1028,9 +1025,27 @@ function usageSummary(){
  '<div class="usage">'+[['Infrastrutture',rows.length],['Pronte',inv.ready??'—'],['Con successi oggi',inv.successfulToday??'—'],['Prenotazioni',total('used')],['Riuscite',total('ok')],['Fallite',total('failed')],['Token rilevati',total('measured')?total('tokens').toLocaleString('it-IT'):'—']].map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')+'</div>'+
  '<p>'+total('measured')+' esiti con token su '+(total('ok')+total('failed'))+'. Le prenotazioni possono includere richieste senza esito. Costi documentati per '+rows.filter(p=>p.amount_micros!=null).length+' infrastrutture su '+rows.length+'. Nessun accredito automatico.</p>',link('pulse','Monitor IA'))
 }
-let engineFilter='all'
+let engineFilter='all',catalogFallback=null;
+const scoutLabels={freeagent:'FreeAgent',talos:'TalosAPI',gonka:'Gonka Broker',aether:'AetherComputee',aisense:'AI SENSE'};
+function scoutPanel(catalog=d?.infrastructure?.scoutCatalog??catalogFallback){
+ if(!catalog)return panel('Nuove IA · integrazioni Regia','<p>FreeAgent, TalosAPI, Gonka Broker, AetherComputee e AI SENSE sono nel catalogo software. Stato delle chiavi e test non ancora letto.</p>',link('pulse','Infrastrutture IA'));
+ const rows=catalog.providers||[],status=p=>{
+  if(p.type==='model'&&!p.keyPresent)return 'Secret mancante';
+  if(p.type==='model'&&!p.freeConfirmed)return 'Gratuità da confermare';
+  if(!catalog.routingActive||p.type==='model'&&!catalog.globalQuotaReviewed)return 'Routing o quota globale da verificare';
+  if(p.registered===null)return 'D1 non letto';
+  if(!p.registered)return 'Da registrare in D1';
+  if(!p.enabled)return 'Da abilitare in D1';
+  if(p.diagnostic==='failed')return 'Test fallito';
+  if(p.diagnostic!=='verified')return 'Test da eseguire';
+  return p.ready?'Operativa · test superato':'Test superato · non disponibile ora';
+ };
+ const cards=rows.map(p=>'<section class="panel" style="padding:14px"><div class="bar"><b>'+E(scoutLabels[p.provider]||p.provider)+'</b><span class="badge '+(p.ready&&p.diagnostic==='verified'?'ok':'warn')+'">'+E(status(p))+'</span></div><p>'+E(p.type==='service'?'Strumento dati pubblici · non un modello IA':p.model)+'</p><small>'+E(p.type==='service'?'Senza conto':p.keyPresent?'Secret rilevato':'Secret non rilevato')+' · '+E(p.day)+' richieste/giorno (pilota AION) · '+E(p.minute)+'/min</small><p>Oggi: '+E(p.ok)+' OK · '+E(p.failed)+' KO</p>'+(p.blocks?.length?'<small>'+E(p.blocks.join(' · '))+'</small>':'')+'<p>'+external(p.source,'Documentazione')+'</p></section>').join('');
+ const pending=(catalog.candidates||[]).map(p=>'<div class="line"><div><b>'+E(p.name)+'</b><small>'+E(p.keyPresent?'Secret rilevato':'Secret non rilevato')+' · adattatore e gratuità ancora da verificare</small></div><span class="badge">Non integrata</span></div>').join('');
+ return panel('Nuove IA · integrazioni Regia','<p>Connettori pubblicati: '+rows.filter(p=>p.type==='model').length+' modelli IA e '+rows.filter(p=>p.type==='service').length+' strumento pubblico. Test verificati: '+(rows.every(p=>p.registered===null)?'non disponibili':rows.filter(p=>p.diagnostic==='verified').length)+'. La presenza di una chiave non autorizza chiamate.</p><div class="grid two">'+cards+'</div>'+(pending?'<h3 class="space">Altre chiavi da integrare</h3>'+pending:''),link('pulse','Monitor completo'));
+}
 const engineViews=[
- ['all','Tutte',()=>true],['ready','Pronte',p=>p.ready],['blocked','Bloccate',p=>!p.ready],
+ ['all','Tutte',()=>true],['new','Nuove integrazioni',p=>Object.hasOwn(scoutLabels,p.provider)],['ready','Pronte',p=>p.ready],['blocked','Bloccate',p=>!p.ready],
  ['errors','Con errori',p=>p.failed>0],['ok','Con risposte',p=>p.ok>0],
  ['hosts','Host mancanti',p=>!p.ready&&p.observation==='host_missing'],
  ['keys','Chiavi mancanti',p=>!p.ready&&['key_missing','credentials_missing'].includes(p.observation)]
@@ -1045,7 +1060,7 @@ function controlRoom(){
  return panel('Centro di controllo','<div class="controlnote '+(inv.ready&&!failed.length?'good':'')+'"><b>'+E(note)+'</b> · '+E(inv.successfulToday??0)+' con risposte oggi</div>'+
  '<p>Manager IA · '+E(issues.join(' · ')||'Requisiti soddisfatti')+'</p>'+
  '<p>'+failed.length+' motori con errori oggi · '+pending+' prenotazioni senza esito registrato</p>'+
- '<div class="row">'+link('pulse','Verifica motori')+link('wallet','Consumi')+'</div>')
+ '<div class="row">'+link('pulse','Verifica motori')+link('pulse','Consumi IA')+'</div>')
 }
 function teamScores(){
  const w=d.infrastructure?.teamwork,c=w?.comparison,pc=x=>x==null?'—':Math.round(100*x)+'%'
@@ -1108,7 +1123,7 @@ async function localStart(){
 async function localHistory(){const id=epoch;try{const x=await api('local-jobs');if(epoch!==id)return;localLog=x;if(d&&page==='pulse')render()}catch{}}
 function infrastructurePanel(){
  const inv=d.infrastructure
- if(!inv)return usageSummary()
+ if(!inv)return scoutPanel()+usageSummary()
  const view=engineViews.find(v=>v[0]===engineFilter)||engineViews[0]
  const rows=inv.providers.filter(view[2])
  const controls='<div class="controlstrip">'+engineViews.map(([id,label,match])=>'<button data-engine="'+id+'" aria-pressed="'+(view[0]===id)+'">'+label+' · '+inv.providers.filter(match).length+'</button>').join('')+'</div>'
@@ -1132,7 +1147,7 @@ function infrastructurePanel(){
     '<p>'+E(p.adapter_path)+'<br>'+E(p.quota_path)+'<br>'+E(p.observer_path)+'</p></details>'
   }).join('')+'</div>')
  }
- return '<div class="split">'+engineComb()+'<div class="stack">'+gauges()+week+'</div></div>'+memoryPanel()+teamPanel()+usageSummary()+panel('Consumi per infrastruttura',controls+ '<p>Aggiornato alle '+fmt(inv.asOf,true)+' · '+inv.eligible+' idonee in D1. Un motore pronto ha un canale configurato e quota disponibile. Gli esiti di oggi indicano le chiamate effettive. Il trattino indica una misura assente.</p>'+
+ return scoutPanel()+'<div class="split">'+engineComb()+'<div class="stack">'+gauges()+week+'</div></div>'+memoryPanel()+teamPanel()+usageSummary()+panel('Consumi per infrastruttura',controls+ '<p>Aggiornato alle '+fmt(inv.asOf,true)+' · '+inv.eligible+' idonee in D1. Un motore pronto ha un canale configurato e quota disponibile. Gli esiti di oggi indicano le chiamate effettive. Il trattino indica una misura assente.</p>'+
  table('Fornitore|Prenotate|OK|KO|Token|Neuroni|Costo documentato|Residuo D1 / limite',rows.map(p=>[E(p.provider),p.used,p.ok,p.failed,E(p.tokens??'—'),E(p.neurons??'—'),p.amount_micros==null?'—':E((p.amount_micros/1e6).toLocaleString('it-IT',{maximumFractionDigits:6})+' '+p.currency),p.daily_unlimited?'Nessun tetto':E(p.remaining??'—')+' / '+E(p.reviewed?p.daily_limit:'—')])))+
  group('cloud','Cloud')+group('local','Motori locali raggiunti da AION (non serve per quelli su questo computer)')+group('distributed','Rete distribuita')+group('service','Strumenti e dati pubblici')
 }
@@ -1189,9 +1204,9 @@ const basic=r=>Math.min(st.needed,r.sessions)
 const trained=()=>st.roles.every(r=>r.sessions>=st.needed)
 const picture=(e,name,alt)=>'<img data-pic="'+e+'/'+name+'" alt="'+E(alt)+'"'+(pictures.get(e+'/'+name)?.src?' src="'+pictures.get(e+'/'+name).src+'"':'')+'>'
 function studioPage(){
- if(st===undefined)return panel('Studio',empty('Lettura in corso…'))
- if(!st?.available)return panel('Studio',empty(st===null?'Lettura dello studio non riuscita. Nuovo tentativo automatico.':'Lo studio si apre al primo turno, entro cinque minuti.'))
- return studioHero()+studioBriefPanel()+livePanel()+watchPanel()+linePanel()+episodesPanel()+trainingPanel()+toolsPanel()+channelsPanel()+panel('Archivio lavori','<p>'+(poolsOff()?'La ricerca di pool gratuite è spenta. Quella di lavori':'La ricerca di lavori e pool')+' resta in secondo piano.'+(todoCount()?' '+todoCount()+' in attesa di te.':'')+'</p>',link('work','Apri'))
+ if(st===undefined)return scoutPanel()+panel('Studio',empty('Lettura in corso…'))
+ if(!st?.available)return scoutPanel()+panel('Studio',empty(st===null?'Lettura dello studio non riuscita. Nuovo tentativo automatico.':'Lo studio si apre al primo turno, entro cinque minuti.'))
+ return studioHero()+scoutPanel()+studioBriefPanel()+livePanel()+watchPanel()+linePanel()+episodesPanel()+trainingPanel()+toolsPanel()+channelsPanel()
 }
 function studioBriefPanel(){
  const pending=st.pending_brief;
@@ -1210,7 +1225,7 @@ const openEpisode=()=>st.episodes.find(e=>!['ready','stopped'].includes(e.stage)
 function studioHero(){
  const e=openEpisode(),done=st.episodes.filter(x=>x.stage==='ready'),sessions=st.roles.reduce((n,r)=>n+basic(r),0),all=st.roles.length*st.needed
  const paused=d.focus?.focus==='paused',cover=(e?.pictures.length?e:done[0]),k=e&&st.stages.indexOf(e.stage)
- const [head,text]=paused?['Studio in pausa','Riprende quando scegli un compito in Archivio lavori.']:
+ const [head,text]=paused?['Studio in pausa','La produzione riprende quando il sistema è nuovamente autorizzato.']:
   !trained()?['Allenamento dei ruoli',sessions+' sessioni di pratica su '+all+'. Il primo episodio parte quando tutti ne hanno '+st.needed+'.']:
   e?['Episodio '+e.id+(e.title?' · '+e.title:''),(st.roles.find(r=>r.working)?.name||'Lo studio')+' '+(stageWork[e.stage]||'lavora')+(e.stage==='draw'?': '+e.pictures.length+' disegni su '+(e.script?.length??'—'):'')+'.']:
   ['Prossimo episodio '+dayOf(st.next_start),done.length?'Intanto i ruoli continuano ad allenarsi.':'Parte al prossimo turno.']
@@ -1230,7 +1245,7 @@ function watchPanel(){
  const inv=d.infrastructure,last=monitored()[0]
  if(!inv)return panel('Monitor IA',empty('Registro dei motori non disponibile'),link('pulse','Apri'))
  const used=inv.providers.filter(p=>p.enabled&&(p.ok||p.failed||p.ready)).sort((a,b)=>b.ok-a.ok),ok=used.reduce((n,p)=>n+Number(p.ok||0),0),ko=used.reduce((n,p)=>n+Number(p.failed||0),0)
- return panel('Monitor IA','<div class="usage"><div><small>Motori pronti adesso</small><b>'+inv.ready+' su '+used.length+'</b></div><div><small>Risposte utili oggi</small><b>'+ok+'</b></div><div><small>Errori oggi</small><b>'+ko+'</b></div><div><small>Ultimo ciclo</small><b>'+fmt(last?.started_at).slice(0,5)+'</b><small>'+E(last?last.agent+' · '+title(last.status):'Nessuno')+'</small></div></div>'+
+ return panel('Monitor IA','<div class="usage"><div><small>Motori pronti adesso</small><b>'+inv.ready+' su '+inv.providers.length+'</b></div><div><small>Risposte utili oggi</small><b>'+ok+'</b></div><div><small>Errori oggi</small><b>'+ko+'</b></div><div><small>Ultimo ciclo</small><b>'+fmt(last?.started_at).slice(0,5)+'</b><small>'+E(last?last.agent+' · '+title(last.status):'Nessuno')+'</small></div></div>'+
   '<ul class="lights">'+used.map(p=>'<li><i class="'+(p.ready?'on':p.failed>p.ok?'ko':'')+'"></i><b>'+E(p.provider)+'</b><small>'+p.ok+' ok · '+p.failed+' errori'+(p.ready?'':' · a riposo')+'</small></li>').join('')+'</ul>',link('pulse','Apri il monitor'))
 }
 function linePanel(){
@@ -1310,7 +1325,7 @@ async function studioData(force=false){
  if(page==='home'&&!watching())render()
 }
 let shown=20
-function items(){return page==='target'?d.recent:page==='log'?d.runs:d.tasks}
+function items(){return page==='target'?d.recent:page==='log'?d.runs.filter(r=>names.includes(r.agent)||['Regista','Cercatore di nuove IA'].includes(r.agent)):d.tasks}
 function filtered(){return items().filter(x=>(!filter||filter===(x.status||x.stage))&&[x.title,x.agent,x.s?.targetedQuery,x.source_url,x.stage,x.status].join(' ').toLowerCase().includes(q.toLowerCase()))}
 function results(){
  const rows=filtered()
@@ -1355,18 +1370,7 @@ function techPanel(){
  '<details data-key="tech-rejected"><summary>Perché gli altri non vanno bene</summary>'+table('Motivo|Servizi',others.map(x=>[E(techReasons[x.reason]||x.reason),E(x.n)]),'Nessuno')+'</details>','<small>Spesa: 0 €</small>')
 }
 function managerPage(){
- let m={},inventory={}
- try{m=JSON.parse(d.manager?.summary??'{}')||{}}catch{}
- try{inventory=JSON.parse(d.resources?.summary??'{}')||{}}catch{}
- const resources=inventory.resources??[],mcp=resources.find(x=>x.name==='MCP Registry'),quantum=resources.find(x=>x.name==='Quantum lab'),openrouter=resources.find(x=>x.name==='OpenRouter')
- const reason=({fairness_overdue:'Turno da recuperare',eligible_work_priority:'Priorità a incarichi idonei',radar_evidence_priority:'Segnalazioni dal radar',oldest_cycle_with_bounded_priority:'Ciclo più distante e priorità',fallback_rotation:'Rotazione di riserva'})[m.reason]??m.reason
- const intro=panel('Coordinamento centrale','<p>Il regista sceglie una postazione ogni 5 minuti in base a tempo dall’ultimo ciclo, incarichi idonei e segnali del radar. Evita la sospensione prolungata degli agenti e può usare le evidenze condivise. Non può attivare servizi paganti, firmare transazioni o delegare ad agenti esterni.</p>'+
- (d.manager?'<div class="space"><b>Ultima decisione · '+fmt(d.manager.started_at,true)+'</b><p>'+E(seat(m.selected))+' · '+E(reason)+'</p><p>Memoria considerata '+E(m.observations)+' cicli · Segnalazioni nuove dal radar '+E(m.radarNewLeads)+'</p>'+(m.outcome?'<p>Esito del ciclo '+E(title(m.outcome.status))+' · Ricerca '+E(m.outcome.query)+' · Motore '+E(title(m.outcome.provider))+' · '+E(title(m.outcome.aiStatus))+'</p>':'<p>In attesa dell’esito</p>')+'</div>':empty('In attesa della prima decisione online')))
- const queue=panel('Turni delle postazioni','<p>Cinque postazioni si alternano. In ogni turno si studia il mestiere dello studio che tocca in quel momento.</p>'+table('Postazione|Minuti dall’ultimo ciclo|Incarichi idonei|Priorità|Stato precedente',(m.queue??[]).map(x=>[E(seat(x.agent)),E(x.ageMinutes),E(x.eligible),E(x.priority),E(title(x.lastStatus))])),'')
- const ai=panel('Risorse e modelli IA',openrouter?'<p>Catalogo OpenRouter · '+E(title(openrouter.status))+' · '+E(openrouter.models?.length??0)+' modelli gratuiti rilevati. La disponibilità del catalogo non garantisce risposte.</p>':'<p>Catalogo non disponibile.</p>')+
- panel('Strumenti MCP scoperti',mcp?'<p>Ultimo inventario '+fmt(inventory.checkedAt,true)+' · '+E(title(mcp.status))+' · Ricerca '+E(mcp.term)+'</p>'+table('Strumento|Descrizione|Accesso remoto',(mcp.servers??[]).map(x=>[E(x.name),E(x.description),x.remote?'Presente, da verificare':'Non indicato']),'Nessuno strumento trovato. Nessuna esecuzione remota autorizzata.'):'<p>In attesa della scansione del registro pubblico.</p>', '<a class="action" href="https://registry.modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">Registro ufficiale</a>')
- const lab=panel('Laboratorio quantistico',quantum?'<p>Simulazione classica locale · '+E(title(quantum.status))+' · Nessun hardware quantistico utilizzato.</p>'+table('Stato del circuito|Probabilità',quantum.labels.map((x,i)=>[E(x),Math.round(quantum.probabilities[i]*100)+'%']))+'<details><summary>Circuito OpenQASM</summary><pre>'+E(quantum.qasm)+'</pre></details>':'<p>In attesa del test del circuito locale.</p>')
- return controlRoom()+techPanel()+intro+internalWorkPanel()+usageSummary()+queue+ai+lab+panel('Tecnologie esterne e condizioni',table('Risorsa|Stato',resources.filter(x=>!['MCP Registry','Quantum lab'].includes(x.name)).map(x=>[x.source?external(x.source,x.name):E(x.name),E(title(x.status))]),'Nessun inventario ancora'))
+ return scoutPanel()+controlRoom()+techPanel()+teamPanel()+memoryPanel()+usageSummary()
 }
 function radarPanel(){
  const rows=d.radar??[], latest=rows[0], found=new Map();
@@ -1392,7 +1396,7 @@ document.addEventListener('click',e=>{
  if(a.claim!=null)localStorage.setItem(id,Date.now());else localStorage.removeItem(id)
  render()
 })
-function voicePage(){return panel('Report vocale','<p>Attiva la voce per ascoltare gli aggiornamenti sui nuovi cicli mentre la pagina è aperta. Puoi anche chiedere un riepilogo con i comandi qui sotto.</p><div class="row space"><button data-do="speak">Riepilogo</button><button data-do="motion">'+(moving?'Ferma avatar':'Muovi avatar')+'</button><button data-do="mic">Microfono</button></div><form class="space" id="ask"><input aria-label="Domanda" placeholder="Agenti, pagamenti, wallet o AIONC"><button>Chiedi</button></form>')}
+function voicePage(){return panel('Report vocale','<p>Attiva la voce per ascoltare gli aggiornamenti sui nuovi cicli mentre la pagina è aperta. Puoi anche chiedere un riepilogo con i comandi qui sotto.</p><div class="row space"><button data-do="speak">Riepilogo</button><button data-do="motion">'+(moving?'Ferma avatar':'Muovi avatar')+'</button><button data-do="mic">Microfono</button></div><form class="space" id="ask"><input aria-label="Domanda" placeholder="Agenti, motori IA o stato dello studio"><button>Chiedi</button></form>')}
 function speak(t){
  if($('speech'))$('speech').textContent=t
  if(!window.speechSynthesis){notice('Sintesi vocale non disponibile nel browser.');return}
@@ -1406,7 +1410,7 @@ function render(){
  const open=[...document.querySelectorAll('details[open]')].map(e=>e.dataset.key).filter(Boolean)
  const slid=[...document.querySelectorAll('.table')].map(e=>e.scrollLeft),place=page+location.hash
  const active=document.activeElement,field=active.id,val=active.value,pos=active.selectionStart
- const view=({home:studioPage,work:home,chain:chainPage,agents,target:list,task:list,log:list,manager:managerPage,growth:growthPage,roadmap:roadmapPage,pulse:()=>localPanel()+infrastructurePanel(),wallet,coin,spark:faucets,voice:voicePage})[page]
+ const view=({home:studioPage,work:home,chain:chainPage,agents,target:list,task:list,log:list,manager:managerPage,growth:growthPage,roadmap:roadmapPage,pulse:()=>infrastructurePanel()+localPanel(),wallet,coin,spark:faucets,voice:voicePage})[page]
  $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','work','home'].includes(page)?'':assistant())+'</div>'
  if(place===drawn)document.querySelectorAll('.table').forEach((e,i)=>{if(slid[i])e.scrollLeft=slid[i]})
  drawn=place;fillPictures()
@@ -1436,7 +1440,7 @@ async function checkBudget(){
  const out=$('budget-result');if(!token){out.textContent='Accedi alla dashboard.';return;}
  out.textContent='Controllo in corso…';try{const b=await api('budget');const fmtNum=n=>n==null?'—':Number(n).toLocaleString('it-IT');out.textContent=b.plan!=='paid'?'Modalità Paid non rilevata.':(b.paused?'Lavori sospesi: '+b.reasons.join(', '):'Entro le soglie interne')+' · D1 '+fmtNum(b.used?.storage_bytes)+' / '+fmtNum(b.limits?.storage_bytes)+' byte · letture '+fmtNum(b.used?.rows_read)+' · scritture '+fmtNum(b.used?.rows_written)+' · invocazioni registrate '+fmtNum(b.used?.requests_estimate)+' · CPU stimata '+fmtNum(b.used?.cpu_ms_estimate)+' ms · '+b.from+' – '+b.to+' UTC';}catch{out.textContent='Dati budget non disponibili.';}
 }
-function logout(){local?.close();local=localLog=null;engineFilter="all";epoch++;sites=undefined;checking='';choosing=saving='';token='';d=w=c=g=plan30=undefined;growthAt=planAt=studioAt=0;st=undefined;playing=null;studioBriefDraft='';studioBriefSending=false;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){catalogFallback=null;local?.close();local=localLog=null;engineFilter="all";epoch++;sites=undefined;checking='';choosing=saving='';token='';d=w=c=g=plan30=undefined;growthAt=planAt=studioAt=0;st=undefined;playing=null;studioBriefDraft='';studioBriefSending=false;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||page!=='growth'||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
@@ -1454,13 +1458,13 @@ async function roadmapData(force=false){
 }
 async function extra(force=false){
  studioData(force);growthData(force);roadmapData(force);readSites()
- if(!d||!['wallet','coin','voice'].includes(page)||(!force&&Date.now()-walletAt<90000))return
+ if(!d||!['wallet','coin'].includes(page)||(!force&&Date.now()-walletAt<90000))return
  walletAt=Date.now();const stamp=walletAt,id=epoch
  const result=await Promise.allSettled([api('wallets'),api('aionc')])
  if(epoch!==id||walletAt!==stamp)return
  if(result.some(x=>x.reason?.message==='401')){logout();notice('Accesso scaduto. Riconnettiti.');return}
  w=result[0].value??null;c=result[1].value??null
- if(['wallet','coin','voice'].includes(page))render()
+ if(['wallet','coin'].includes(page))render()
 }
 let stale=false // C’è un avviso di collegamento da togliere alla prossima lettura riuscita.
 async function refresh(force=false){
@@ -1469,8 +1473,11 @@ async function refresh(force=false){
  if(!d){stale=true;notice('Accesso al registro in corso…')}
  try{
  const [next,inventory]=await Promise.all([api('status?view=dashboard'+(d&&!force?'&since='+encodeURIComponent(new Date(date(d.asOf)-2400000).toISOString()):'')),api('infrastructure').catch(()=>null)])
- next.infrastructure=inventory
  if(id!==epoch)return
+ const catalog=inventory?.scoutCatalog??await api('provider-catalog').catch(()=>null);
+ if(id!==epoch)return
+ catalogFallback=catalog;
+ next.infrastructure=inventory
  if(!next.history||!next.runs)throw Error('Registro')
  for(let r of next.runs){try{r.s=JSON.parse(r.summary)||{}}catch{r.s={}}r.agent=named(r.agent,r.craft??r.s.study?.craft)}
  for(const r of next.history)r.agent=named(r.agent,r.craft)
@@ -1488,8 +1495,10 @@ async function refresh(force=false){
  }catch(e){
  if(epoch!==id)return
  if(e.message==='401'){logout();notice('Token non valido o accesso non configurato.');return}
- live=false;stale=true;fail=Date.now();if(d)shell()
- notice(d?'Aggiornamento fallito. Dati fermi alle '+fmt(last,true)+'. Nuovo tentativo automatico.':'Registro non disponibile. Riprova tra poco.')
+ // Config-only fallback: no D1 operations or external tests when Budget Guardian blocks access.
+ try{const x=await api('provider-catalog');if(epoch!==id)return;catalogFallback=x;}catch{if(epoch!==id)return;}
+ live=false;stale=true;fail=Date.now();if(d){d.infrastructure=null;render()}else login();
+ notice(d?'Aggiornamento fallito. Dati fermi alle '+fmt(last,true)+'. Nuovo tentativo automatico.':catalogFallback?'Registro D1 non disponibile. Il catalogo configurato è consultabile; controlla Budget Guardian.':'Registro non disponibile. Riprova tra poco.')
  }finally{if(epoch===id)busy=false}
 }
 function route(){
@@ -1503,6 +1512,8 @@ document.addEventListener('click',e=>{
  let op=e.target.closest('[data-do]')?.dataset.do
  if(op==='menu')return $('side').classList.toggle('open')
  $('side').classList.remove('open')
+ if(op==='logout')return logout()
+ if(op==='catalog-retry')return refresh(true)
  if(!d)return
  const engine=e.target.closest('[data-engine]')
  if(engine){engineFilter=engine.dataset.engine;render();document.querySelector('[data-engine][aria-pressed=true]')?.focus({preventScroll:true});return}
