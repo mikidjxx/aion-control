@@ -167,7 +167,7 @@ const model=(name,o={},task="Text Generation")=>({name,task:{name:task},created_
 test("the catalogue of the service in use shows its new free models and those about to be switched off",async()=>{
  const [a]=readCatalog([model("@cf/x/new"),model("https://bad"),{}],now);assert.deepEqual(a,{id:"@cf/x/new",task:"Text Generation",paid:0,retires:null,born:Date.parse("2026-10-09T01:37:45.295Z")});
  const DB=database(),base=[model("@cf/x/checker"),model("@cf/x/paid",{require_workers_paid:"true"}),model("@cf/x/old",{created_at:"2024-05-22 19:27:09.781"}),model("@cf/x/ending",{created_at:"2025-05-22 19:27:09.781",planned_deprecation_date:"2026-12-28"}),...Array.from({length:8},(_,i)=>model("@cf/y/m"+i,{created_at:"2024-01-01 00:00:00.000"}))];
- let list=base,asked=0;const env={DB,AI:{models:async()=>{asked++;return list}}},fetcher=async()=>Response.json({data:[entry("n/a:free")]});
+ let list=base,asked=0;const env={DB,AI:{models:async({page})=>{if(page===1)asked++;return list.slice((page-1)*8,page*8)}}},fetcher=async()=>Response.json({data:[entry("n/a:free")]});
  const r=await modelRound(env,{fetcher,now});assert.equal(r.catalog.read,12);
  assert.deepEqual((await techSnapshot(DB)).catalog.map(m=>[m.id,m.retires]),[["@cf/x/checker",null],["@cf/x/ending","2026-12-28"]]);
  assert.equal(await catalogRound(env,now+hour),null);assert.equal(asked,1);

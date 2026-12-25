@@ -63,9 +63,16 @@ export async function catalogRound(env,now){
  if(typeof env.AI?.models!=="function")return null;
  const db=env.DB,turn=await db.prepare("INSERT INTO tech_searches VALUES('#catalog',?,0) ON CONFLICT(query) DO UPDATE SET read_at=excluded.read_at WHERE read_at<=? RETURNING read_at").bind(now,now-day).all();
  if(!turn.results?.length)return null;
- const rows=readCatalog(await env.AI.models({per_page:100}),now);
- // A short answer is a fault, not a catalogue that has been emptied.
- if(rows.length<10)return {read:rows.length,added:0};
+ // Every page, because a model missing from the answer is marked as withdrawn. The pages end with an empty one.
+ const found=new Map();let whole=false;
+ for(let page=1;page<=6&&!whole;page++){
+  const rows=readCatalog(await env.AI.models({per_page:100,page}),now),before=found.size;
+  for(const m of rows)found.set(m.id,m);
+  whole=found.size===before;
+ }
+ const rows=[...found.values()];
+ // A short or unfinished answer is a fault, not a catalogue that has been emptied.
+ if(rows.length<10||!whole)return {read:rows.length,changed:0};
  const json=JSON.stringify(rows),[done]=await db.batch([db.prepare(`INSERT INTO tech_catalog(id,task,paid,retires,born) SELECT json_extract(value,'$.id'),json_extract(value,'$.task'),json_extract(value,'$.paid'),json_extract(value,'$.retires'),json_extract(value,'$.born') FROM json_each(?) WHERE 1
    ON CONFLICT(id) DO UPDATE SET listed=1,paid=excluded.paid,retires=excluded.retires WHERE listed<>1 OR paid<>excluded.paid OR retires IS NOT excluded.retires`).bind(json),
   db.prepare("UPDATE tech_catalog SET listed=0 WHERE listed=1 AND id NOT IN (SELECT json_extract(value,'$.id') FROM json_each(?))").bind(json)]);
