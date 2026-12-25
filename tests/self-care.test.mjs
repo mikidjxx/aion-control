@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import {database} from "./helpers/d1.mjs";
-import {selfCare,readControls,careSnapshot,findFaults} from "../src/self-care.mjs";
+import {selfCare,readControls,careSnapshot,findFaults,tidyHistory} from "../src/self-care.mjs";
 import {KNOBS,armAt,startState,readState,settingsAt,tuneRound,openTrials} from "../src/self-tuning.mjs";
 import {acceptTrial,dailyReview} from "../src/system-review.mjs";
 import {saveFocus} from "../src/focus.mjs";
@@ -60,7 +60,25 @@ test("faults are noticed once, repaired where possible and closed when over",asy
  assert.deepEqual(await selfCare({DB,AION_PAUSED:"true"},later),{status:"paused"});
  assert.deepEqual(findFaults({jobs:[],engines:[]},{focus:"all",limited:true}).map(f=>f.kind),["daily_limit"]);
 });
-test("finished days are summarised once and no run is deleted",async()=>{
+test("after a month only empty or repeated runs go, and only from summarised days",async()=>{
+ const DB=database(),old=start-33*day,put=(id,x,o={})=>DB.sql.prepare("INSERT INTO agent_runs(id,agent,started_at,finished_at,status,summary) VALUES(?,?,?,'x',?,?)")
+  .run(id,o.agent??"Crypto Work",new Date((o.at??old)+(o.n??0)*60000).toISOString(),o.status??"research_complete",typeof x==="string"?x:JSON.stringify(x));
+ const nothing={publicLeads:{inserted:0},optional:{freeReason:{status:"no_candidates"}}};
+ put("cron-1-empty",nothing);put("radar-1",{leads:[],learningFeedback:{newLeads:0}});put("manager-1",{outcome:{newLeads:0}});
+ put("cron-2-a",{optional:{freeReason:{status:"advice"}}});put("cron-2-b",{optional:{freeReason:{status:"advice"}}},{n:5});
+ put("cron-3",{publicLeads:{inserted:2}});put("cron-4-pools-1",{pools:{inserted:0,candidates:1}});put("radar-2",{leads:[{}]});
+ put("cron-5",nothing,{status:"failed"});put("cron-6","broken");put("cron-7","[]");put("resources:1",nothing);put("silicon-single-delivery",nothing);
+ put("cron-8-recent",nothing,{at:start-30*day});put("cron-9-unsummed",nothing,{at:start-32*day});
+ DB.sql.prepare("INSERT INTO run_daily VALUES(?,'Crypto Work','agents',1,1,0,0,0,0,0)").run(new Date(old).toISOString().slice(0,10));
+ DB.sql.prepare("INSERT INTO run_daily VALUES(?,'Crypto Work','agents',1,1,0,0,0,0,0)").run(new Date(start-30*day).toISOString().slice(0,10));
+ const ids=()=>DB.sql.prepare("SELECT id FROM agent_runs ORDER BY id").all().map(x=>x.id),before=ids();
+ await selfCare({DB},start);assert.deepEqual(ids(),before,"not at this hour");
+ assert.deepEqual(await tidyHistory(DB,start),{removed:4});
+ const gone=before.filter(x=>!ids().includes(x));assert.deepEqual(gone,["cron-1-empty","cron-2-a","manager-1","radar-1"]);
+ assert.equal((await careSnapshot(DB)).removed,4);
+ assert.deepEqual(await tidyHistory(DB,start),{removed:0});
+});
+test("finished days are summarised once and no recent run is deleted",async()=>{
  const DB=database(),add=adder(DB),env={DB};
  for(const back of [1,2])for(let i=0;i<5;i++)add(start-back*day+i*60000,[call(1000),call(3000,false)]);
  add(start-60000,[call(1000)]);

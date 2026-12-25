@@ -3,13 +3,14 @@ import {SELF_SCHEMA,tuneRound,tuningSnapshot,readState,settingsAt} from "./self-
 import {FOCUSES,DEFAULT_FOCUS,readFocus} from "./focus.mjs";
 import {nearLimit} from "./usage-meter.mjs";
 // Once an hour AION looks after itself: it notices faults and repairs those it can, tries one better setting at a time,
-// and turns finished days into short summaries. Nothing here spends, delivers, or enables an engine.
+// turns finished days into short summaries, and after a month removes the runs that repeat another one or found nothing. Nothing here spends, delivers, or enables an engine.
 export const CARE_MINUTE=26;
 const hour=3600000,day=24*hour;
 const SCHEMA=[...SELF_SCHEMA,
  `CREATE TABLE IF NOT EXISTS self_events(id TEXT PRIMARY KEY,kind TEXT NOT NULL,opened_at INTEGER NOT NULL,last_seen_at INTEGER NOT NULL,closed_at INTEGER,action TEXT,detail TEXT NOT NULL)`,
  `CREATE TABLE IF NOT EXISTS run_daily(day TEXT NOT NULL,agent TEXT NOT NULL,job TEXT NOT NULL,runs INTEGER NOT NULL,completed INTEGER NOT NULL,failed INTEGER NOT NULL,
-  engine_calls INTEGER NOT NULL,engine_answers INTEGER NOT NULL,engine_seconds REAL NOT NULL,leads INTEGER NOT NULL,PRIMARY KEY(day,agent,job)) WITHOUT ROWID`];
+  engine_calls INTEGER NOT NULL,engine_answers INTEGER NOT NULL,engine_seconds REAL NOT NULL,leads INTEGER NOT NULL,PRIMARY KEY(day,agent,job)) WITHOUT ROWID`,
+ "CREATE TABLE IF NOT EXISTS history_cleanup(day TEXT PRIMARY KEY,removed INTEGER NOT NULL) WITHOUT ROWID"];
 // The task and the settings in use, with one query, at the start of every run.
 export async function readControls(db,now=Date.now()){
  const read=async(...more)=>{
@@ -71,17 +72,35 @@ export async function summarizeDays(db,now){
   FROM agent_runs WHERE started_at>=? AND started_at<date(?,'+1 day') GROUP BY agent,3`).bind(due,due,due).run();
  return due;
 }
+// Mirko, 25 December 2026: after 30 days, delete what is repeated or useless. Everything else stays: runs with a result,
+// failures, plans, jobs, payments, what the agents learned, and any run whose content is not understood here.
+// A day more than 30, because the skills read the last 30 days.
+export const KEEP_DAYS=31;
+const got=path=>`COALESCE(json_extract(summary,'$.${path}'),0)`;
+const empty=`(${got("optional.learning.feedback.newLeads")}+${got("learningFeedback.newLeads")}+${got("publicLeads.inserted")}+${got("outcome.newLeads")}+${got("outcome.verifiedReceipts")}+${got("pools.inserted")}+${got("pools.candidates")}+${got("pools.needsHuman")}=0
+ AND COALESCE(json_array_length(summary,'$.leads'),0)=0 AND COALESCE(json_extract(summary,'$.optional.freeReason.status'),'')<>'advice' AND json_extract(summary,'$.ai.advice') IS NULL)`;
+export async function tidyHistory(db,now){
+ const last=new Date(now-KEEP_DAYS*day).toISOString(),first=new Date(now-(KEEP_DAYS+3)*day).toISOString();
+ // The three days that have just turned old, only runs of the regular clocks and only days already summarised.
+ const r=await db.prepare(`WITH old AS (SELECT id,started_at,summary,ROW_NUMBER() OVER(PARTITION BY agent,summary ORDER BY started_at DESC) copy FROM agent_runs
+   WHERE started_at>=? AND started_at<? AND status='research_complete' AND (id LIKE 'cron-%' OR id LIKE 'radar-%' OR id LIKE 'manager-%')
+   AND substr(started_at,1,10) IN (SELECT day FROM run_daily) AND json_valid(summary) AND json_type(summary)='object')
+  DELETE FROM agent_runs WHERE id IN (SELECT id FROM old WHERE copy>1 OR ${empty} ORDER BY started_at LIMIT 300)`).bind(first,last).run();
+ const removed=r.meta?.changes??0;
+ if(removed)await db.prepare("INSERT INTO history_cleanup VALUES(?,?) ON CONFLICT(day) DO UPDATE SET removed=removed+excluded.removed").bind(new Date(now).toISOString().slice(0,10),removed).run();
+ return {removed};
+}
 export async function selfCare(env,now=Date.now()){
  const db=env.DB,out={};
  if(env.AION_PAUSED==="true")return {status:"paused"};
  await db.batch(SCHEMA.map(s=>db.prepare(s)));
  const [{focus},limited]=[await readControls(db,now),await nearLimit(db,now)];
- for(const [name,work] of [["watch",()=>watch(db,now,{focus,limited})],["tuning",()=>limited?null:tuneRound(db,now)],["summary",()=>summarizeDays(db,now)]])
+ for(const [name,work] of [["watch",()=>watch(db,now,{focus,limited})],["tuning",()=>limited?null:tuneRound(db,now)],["summary",()=>summarizeDays(db,now)],["tidy",()=>limited||![3,4,5,6].includes(new Date(now).getUTCHours())?null:tidyHistory(db,now)]])
   try{out[name]=await work()}catch{out[name]={status:"failed"};console.warn("self_care_failed",name)}
  return out;
 }
 export async function careSnapshot(db){
- const [events,days]=await db.batch([db.prepare("SELECT kind,opened_at,closed_at,action,detail FROM self_events ORDER BY closed_at IS NOT NULL,opened_at DESC LIMIT 8"),
-  db.prepare("SELECT day,SUM(runs) runs,SUM(completed) completed,SUM(engine_calls) calls,SUM(engine_answers) answers,SUM(leads) leads FROM run_daily GROUP BY day ORDER BY day DESC LIMIT 7")]);
- return {events:(events.results??[]).map(e=>({...e,detail:JSON.parse(e.detail)})),days:days.results??[],...await tuningSnapshot(db)};
+ const [events,days,cleanup]=await db.batch([db.prepare("SELECT kind,opened_at,closed_at,action,detail FROM self_events ORDER BY closed_at IS NOT NULL,opened_at DESC LIMIT 8"),
+  db.prepare("SELECT day,SUM(runs) runs,SUM(completed) completed,SUM(engine_calls) calls,SUM(engine_answers) answers,SUM(leads) leads FROM run_daily GROUP BY day ORDER BY day DESC LIMIT 7"),db.prepare("SELECT COALESCE(SUM(removed),0) n FROM history_cleanup")]);
+ return {removed:cleanup.results?.[0]?.n??0,events:(events.results??[]).map(e=>({...e,detail:JSON.parse(e.detail)})),days:days.results??[],...await tuningSnapshot(db)};
 }
