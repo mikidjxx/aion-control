@@ -108,7 +108,7 @@ test("lists and searches take turns, ten new sites at a time",async()=>{
  // An outage of the list, with nothing else to read, is a failure and is shown as one.
  DB.sql.exec("DELETE FROM tech_searches;DELETE FROM tech_finds");
  assert.equal((await techRound(env,"services",now+30*hour,{fetcher:async()=>new Response("",{status:503}),review})).status,"failed");
- DB.sql.prepare("INSERT INTO tech_searches VALUES(?,?,14)").run("github:"+LISTS[0][0],now+31*hour);
+ DB.sql.prepare("INSERT OR REPLACE INTO tech_searches VALUES(?,?,14)").run("github:"+LISTS[0][0],now+31*hour);
  for(const [name] of LISTS.slice(1))DB.sql.prepare("INSERT OR REPLACE INTO tech_searches(query,read_at) VALUES(?,?)").run("github:"+name,now);
  const s=await techSnapshot(DB);assert.equal(s.lists.length,LISTS.length);assert.equal(s.lists[0].name,LISTS[0][0]);assert.equal(s.lists[0].found,14);
  assert.ok(asked.every(u=>u.startsWith("https://")));
