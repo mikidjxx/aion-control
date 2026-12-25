@@ -340,6 +340,9 @@ test("pages in other languages are read with the same care",()=>{
  assert.deepEqual(page("Введите адрес кошелька. Нужна регистрация.").reasons,["account_required"]);
  for(const x of ["Введите адрес кошелька. Без регистрации.","Введите адрес кошелька. Регистрация не требуется.","钱包地址 无需注册。","Dirección de tu wallet, sin registro y sin captcha.","Wallet-Adresse eingeben, ohne Anmeldung."])assert.equal(page(x).verdict,"candidate",x);
  assert.deepEqual(page("Адрес кошелька. Без капчи. Нужна регистрация.").reasons,["account_required"]);
+ for(const x of ["Адрес кошелька. Без капчи, регистрация обязательна.","Адрес кошелька. Без капчи и регистрация обязательна.","钱包地址 无需验证码、注册必填。"])assert.deepEqual(page(x).reasons,["account_required"],x);
+ assert.deepEqual(page("Адрес кошелька. Без регистрации, капча обязательна.").reasons,["human_check"]);
+ assert.equal(page("Dirección de tu wallet, sin registro ni captcha.").verdict,"candidate");
  assert.deepEqual(page("Введите адрес кошелька и подтвердите: я не робот.").reasons,["human_check"]);
  assert.equal(found("web",JSON.stringify({results:[{url:"https://kran.example/",title:"Криптовалютный кран",snippet:""}]}),"https://api.keenable.ai/").length,1);
 });
