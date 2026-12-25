@@ -60,6 +60,15 @@ says in its own words: `allowed`, `api` (an API exists, its terms still have to 
 A ban wins over any permission. On 2026-12-25 Mirko asked agents to paste the public address
 themselves: `src/address-claim.mjs` does it under its own, stricter checks.
 
+## Where agents look
+
+Web searches in ten languages, Hacker News, GitHub, public Mastodon posts, prize registers and lists of pools. A page
+that turns out to be a list is no pool, but its links join the queue while fewer than 60 pages wait. Redirects are
+followed up to four times. When a page cannot be read, `failure` keeps the HTTP status or the error.
+
+A "Login" entry in a menu does not count as a required account when the page has a form with the address as its only
+field, that form does not start a login, and the page does not mention a payout service such as FaucetPay.
+
 ## Learning from Mirko
 
 `src/pool-lessons.mjs` turns Mirko's choices into rules that every cycle follows and the dashboard shows:

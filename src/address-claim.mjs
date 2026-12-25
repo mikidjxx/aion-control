@@ -19,8 +19,11 @@ async function page(url,fetcher){
  let target=url;
  for(let hop=0;;hop++){
   const r=await fetcher(target,{redirect:"manual",headers:{Accept:"text/html,text/plain,application/json","User-Agent":"AION-Control/1.0"},signal:AbortSignal.timeout(8000)});
-  if([301,302,307,308].includes(r.status)&&hop<1){
-   const next=poolUrl(new URL(r.headers.get("location")??"",target).href);
+  if([301,302,307,308].includes(r.status)&&hop<4){
+   // The same steps as the pool checks, but never away from the site.
+   const to=new URL(r.headers.get("location")??"",target);
+   if(to.protocol==="http:")to.protocol="https:";
+   const next=poolUrl(to.href);
    if(!next||hostOf(next)!==hostOf(url))throw Error("other_site");
    target=next;continue;
   }
@@ -92,7 +95,7 @@ export async function decide(row,address,{fetcher=fetch,now=Date.now(),rates=nul
  let eur=null,why=weigh(row.amount);
  if(why)return {reason:why,eur};
  try{
-  const home=await page(row.url,fetcher),seen=assessPool(home.raw);
+  const home=await page(row.url,fetcher),seen=assessPool(home.raw,home.url);
   if(seen.verdict!=="candidate")return {reason:seen.reasons[0],eur};
   // The page can have changed since the pool checks read it: what it offers now decides.
   if((why=weigh(seen.amount,seen.body)))return {reason:why,eur};

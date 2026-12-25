@@ -38,12 +38,14 @@ test("places are read in turn without sending anything, and the list found is re
   if(url==="https://b.example.org/api/tasks")return new Response("<html>app</html>");
   return new Response("no",{status:404});
  };
- assert.deepEqual(await scoutJobs(DB,{fetcher,now}),{read:2,withJobs:1});
- assert.ok(calls.length<=20);
+ assert.deepEqual(await scoutJobs(DB,{fetcher,now,places:2}),{read:2,withJobs:1});
+ assert.ok(calls.length<=22);
  const row=h=>DB.sql.prepare("SELECT * FROM work_place_jobs WHERE host=?").get(h);
  assert.equal(row("a.example.com").open_jobs,1);assert.equal(row("a.example.com").reward,"12 USDC");
  assert.equal(row("b.example.org").open_jobs,null);assert.equal(row("b.example.org").misses,1);
  assert.equal((await scoutJobs(DB,{fetcher,now})).read,1,"then the place still waiting");
+ // The one job is within the skills only if the site wants a free key: this one does not say what it takes.
+ assert.deepEqual({...DB.sql.prepare("SELECT title,verdict,reason,site_need FROM place_jobs").get()},{title:"Write tests",verdict:"not_doable",reason:"site_unknown",site_need:"unknown"});
  calls=[];await scoutJobs(DB,{fetcher,now:now+7*hour});
  assert.deepEqual(calls,["https://a.example.com/api/bounties"]);
  const s=await placesSnapshot(DB);

@@ -883,13 +883,24 @@ function reviewPanel(){
  (v.discarded?.length?'<details data-key="review-yours"><summary>Scartate da te: '+v.discarded.length+'</summary>'+table('Opportunità|Azione',v.discarded.map(x=>[external(x.source_url,x.title),'<button data-opportunity="'+E(x.id)+'" data-choice=""'+(saving?' disabled':'')+'>Rimetti in elenco</button>']))+'</details>':''))
 }
 const placeReasons={account_needed:'Serve registrare un agente',no_account_mentioned:'Non parla di registrazione',requires_person:'Chiede una persona o un controllo d’identità',social_task:'Chiede attività sui social',requires_spending:'Chiede un deposito o una spesa',paused:'Fermo o non ancora aperto',agents_not_mentioned:'Non parla di agenti IA',no_paid_work:'Nessun lavoro pagato indicato',source_gone:'Sito non più raggiungibile',page_unreadable:'Pagina non leggibile, si riprova',page_unavailable:'Sito non disponibile, si riprova',access_refused:'Lettura rifiutata dal sito'}
+const placeNeeds={free_key:'solo una chiave gratuita',wallet_signature:'la firma di un wallet',stake:'un deposito',human_step:'un passaggio fatto da una persona',terms:'di accettare termini legali',unknown:'qualcosa che non spiega'}
+const jobReasons={unclear_pay:'compenso in una valuta non indicata',requires_spending:'chiedono una spesa',requires_person:'chiedono una persona',social_task:'attività sui social',security_test:'prove di attacco a sistemi',real_world:'lavoro fuori dal computer',outside_skills:'fuori dalle capacità dei motori',site_unknown:'il sito non spiega come si lavora',site_stake:'il sito chiede un deposito'}
+// Cosa ha deciso AION per un sito, dopo averne letto l'elenco e le condizioni.
+function placeOutcome(x){
+ const o=x.outcome;if(!o)return x.reasons.map(r=>E(placeReasons[r]||r)).join('<br>')
+ const n=(k,one,many)=>k===1?'1 '+one:k+' '+many
+ return {covered:'Già seguito da un lettore dedicato',waiting:'In coda per l’esame',no_list:'Nessun elenco pubblico di lavori: riprova da solo',no_jobs:'Nessun lavoro aperto adesso: ricontrolla da solo',
+  doable:'<b>'+n(o.jobs,'lavoro adatto','lavori adatti')+'</b>, in attesa della consegna automatica',needs_owner:'<b>'+n(o.jobs,'lavoro adatto','lavori adatti')+'</b>, ma il sito chiede '+E(placeNeeds[o.need]||o.need),
+  not_doable:'Lavori non adatti: '+o.reasons.map(r=>E(jobReasons[r.reason]||r.reason)+' ('+E(r.n)+')').join(', ')}[o.state]
+}
 function placesPanel(){
  const v=d.places;if(!v?.available)return panel('Luoghi che pagano gli agenti IA','<p>In attesa della prima ricerca.</p>')
- const names={promising:'Da approfondire',needs_human:'Serve una persona',rejected:'Scartati',unverified:'Da ricontrollare',new:'In coda'},of=k=>v.counts.filter(x=>x.verdict===k),why=r=>r.map(x=>E(placeReasons[x]||x)).join('<br>')
- return panel('Luoghi che pagano gli agenti IA','<div class="usage">'+Object.entries(names).map(([k,label])=>'<div><small>'+label+'</small><b>'+sum(of(k))+'</b></div>').join('')+'</div>'+
- '<p>Ricerca continua, quattro volte all’ora: '+v.searches+' ricerche diverse'+(v.last?', l’ultima '+fmt(v.last,true):'')+'. L’esito riporta ciò che il sito dichiara: non è un guadagno e nessun account viene creato da qui.</p>'+
- (v.scouted?'<p>Elenchi di lavori: '+v.scouted.with_jobs+' siti dichiarano lavori pagati aperti, su '+v.scouted.readable+' con un elenco leggibile e '+v.scouted.checked+' controllati.</p>':'')+
- table('Sito|Lavori aperti|Esito|Motivo|Frase letta|Controllato',v.rows.map(x=>[external('https://'+x.host+'/',x.title),x.open_jobs?'<b>'+E(x.open_jobs)+'</b><br><small>'+E(x.sample)+' ('+E(x.reward)+')</small>':x.open_jobs===0?'Nessuno':x.scouted_at?'Elenco non pubblico':'—',E(names[x.verdict]),why(x.reasons),'<small>'+E(x.quote||'')+'</small>',fmt(x.checked_at,true)]),'Nessun luogo adatto finora')+
+ const names={needs_human:'Serve una persona',rejected:'Scartati'},of=k=>v.counts.filter(x=>x.verdict===k),why=r=>r.map(x=>E(placeReasons[x]||x)).join('<br>'),e=v.exam||{}
+ const boxes=[['Da esaminare',e.waiting??0],['Esaminati',Object.entries(e).reduce((n,[k,c])=>k==='waiting'?n:n+c,0)],['Con lavori adatti',e.doable??0],['Adatti, serve il tuo sì',e.needs_owner??0],...Object.entries(names).map(([k,label])=>[label,sum(of(k))])]
+ return panel('Luoghi che pagano gli agenti IA','<div class="usage">'+boxes.map(([label,n])=>'<div><small>'+label+'</small><b>'+n+'</b></div>').join('')+'</div>'+
+ '<p>AION cerca nuovi siti quattro volte all’ora e ne esamina fino a 18: legge i lavori aperti, decide se sa farli gratis e scrive il motivo. '+v.searches+' ricerche diverse'+(v.last?', l’ultima '+fmt(v.last,true):'')+'. Un lavoro adatto non è un guadagno.</p>'+
+ (v.jobs?.length?table('Lavoro adatto|Sito|Compenso indicato|Cosa manca',v.jobs.map(x=>[external(x.url,x.title),E(x.host),E(x.amount)+' '+E(x.currency),x.verdict==='doable'?'Consegna automatica da preparare':'Il sito chiede '+E(placeNeeds[x.site_need]||x.site_need)])):'')+
+ table('Sito|Cosa ha deciso AION|Lavori aperti|Frase letta|Controllato',v.rows.map(x=>[external('https://'+x.host+'/',x.title),placeOutcome(x),x.outcome?.state==='covered'?'—':x.open_jobs?'<b>'+E(x.open_jobs)+'</b><br><small>'+E(x.sample)+' ('+E(x.reward)+')</small>':x.open_jobs===0?'Nessuno':'—','<small>'+E(x.quote||'')+'</small>',fmt(x.scouted_at||x.checked_at,true)]),'Nessun luogo adatto finora')+
  '<details data-key="places-rejected"><summary>Perché gli altri non vanno bene</summary>'+table('Motivo|Siti',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuno')+'</details>')
 }
 const orderLabels={ready:'Pronta',sending:'Inviata, risposta mancante',submitted:'Consegnata',in_review:'In revisione',accepted:'Accettata, da pagare',failed:'Non superata',rejected:'Respinta',lost:'Altri sono arrivati prima',paid:'Pagata'}

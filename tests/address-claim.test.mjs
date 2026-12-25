@@ -66,6 +66,11 @@ test("only a transfer above zero proves a past payment",async()=>{
   const w=world();w.logs=logs;await w.tick();assert.equal(w.posts.length,sent);
  }
 });
+test("a login entry in the menu does not stop an address-only form",async()=>{
+ const w=world({html:site({extra:"<nav>Login</nav>",form:'<form method="post" action="/claim"><input name="wallet"><button>Go</button></form>'})});await w.tick();assert.equal(w.posts.length,1);
+ const account=world({html:site({form:'<form method="post"><input name="wallet"><button>Log in</button></form>'})});await account.tick();
+ assert.deepEqual([account.row().reason,account.posts.length],["account_required",0]);
+});
 test("a small or unknown reward is tried once, without a past payment",async()=>{
  for(const amount of ["0.01 USDC","1000 RXY",null]){
   const w=world({amount,html:site({proof:""}).replaceAll("9 USDC",amount??"free coins"),reply:()=>Response.json({hash:tx.split(":").at(-1)})});await w.tick();await w.tick(2*day);

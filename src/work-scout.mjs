@@ -3,9 +3,11 @@
 // that site: an open job is not an income, and its amount is shown as written.
 import {poolUrl} from "./pool-finder.mjs";
 import {retryDeadline} from "./source-cooldown.mjs";
+import {PLACE_JOBS_SCHEMA,accessOf,closeLeft,isCovered,judgeJobs,saveJudged} from "./place-jobs.mjs";
+import {storedRates} from "./opportunity-value.mjs";
 const hour=3600000,day=24*hour;
 // Its own minutes of the one-minute cron, taken from different agents: with the search for places a run would make too many requests.
-export const SCOUT_MINUTES=[10,21,37,53];
+export const SCOUT_MINUTES=[10,19,21,37,51,53];
 export const SCOUT_SCHEMA=`CREATE TABLE IF NOT EXISTS work_place_jobs(
  host TEXT PRIMARY KEY,list_url TEXT,open_jobs INTEGER,sample TEXT,reward TEXT,misses INTEGER NOT NULL DEFAULT 0,
  checked_at INTEGER NOT NULL,next_check_at INTEGER NOT NULL) WITHOUT ROWID`;
@@ -17,7 +19,16 @@ const shared=/(?:^|\.)(?:workers\.dev|pages\.dev|onrender\.com|vercel\.app|netli
 const plain=host=>host.replace(/^(?:www|api|app|docs)\./,"");
 const sameOwner=(a,b)=>a===b||!shared.test(a)&&!shared.test(b)&&plain(a)===plain(b);
 // Addresses of job lists written in the documents of a site, the most explicit first, then a few usual ones.
-export function listUrls(host,texts){
+export function refused(robots,path){
+ let mine=false,rules=false,closed=false;
+ for(const line of String(robots??"").split("\n")){
+  const m=/^\s*(user-agent|disallow)\s*:\s*([^#\s]*)/i.exec(line);if(!m)continue;
+  if(m[1].toLowerCase()==="user-agent"){if(rules){mine=false;rules=false}mine||=m[2]==="*"}
+  else{rules=true;closed||=mine&&!!m[2]&&path.startsWith(m[2].replace(/\*.*$/,""))}
+ }
+ return closed;
+}
+export function listUrls(host,texts,robots=""){
  const body=texts.join("\n").slice(0,500000),bases=new Set(["https://"+host]),out=new Map();
  const add=(value,score)=>{
   const url=poolUrl(value);
@@ -38,11 +49,12 @@ export function listUrls(host,texts){
    const own=new URL(base),path=own.pathname!=="/"&&!m[2].startsWith(own.pathname)?own.pathname+m[2]:m[2];
    add(own.origin+path,(m[1].startsWith("GET")?5:1)+(/\/api\b|^\/v\d/.test(path)||own.hostname.startsWith("api.")?1:0));
   }
- for(const path of guesses)add("https://"+host+path,0);
+ // An address that the site does not name itself is tried only where its robots.txt leaves it open.
+ for(const path of guesses)if(!refused(robots,path))add("https://"+host+path,0);
  return [...out].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
 }
-const word=v=>typeof v==="string"?v.replace(/\s+/g," ").trim():"";
-const pick=(x,names)=>{for(const [k,v] of Object.entries(x))if(names.test(k)&&v!=null&&v!=="")return [k,v];return null};
+export const word=v=>typeof v==="string"?v.replace(/\s+/g," ").trim():"";
+export const pick=(x,names)=>{for(const [k,v] of Object.entries(x))if(names.test(k)&&v!=null&&v!=="")return [k,v];return null};
 // A state that is not known to mean "open" does not count.
 const openState=/^(?:open|opened|active|available|published|live|new|posted|listed|funded|biddable|accepting|(?:open|accepting)[ _-](?:for[ _-])?(?:bids?|bidding|applications?|submissions?|entries|claims?))$/i;
 const notMoney=/credit|point|karma|\bxp\b|testnet|sepolia|devnet|reputation/i;
@@ -60,21 +72,33 @@ export function rewardOf(job){
  }
  return null;
 }
-export function openJobs(data,now=Date.now()){
+// The entries of the longest list of jobs in an answer, or null; "empty" when the answer holds an empty list only.
+export function jobList(data){
  const lists=[],visit=(x,depth)=>{if(Array.isArray(x))lists.push(x);else if(x&&typeof x==="object"&&depth<3)Object.values(x).forEach(v=>visit(v,depth+1))};
  visit(data,0);
  // A list of something else, such as endpoints or categories, has no titles with a state or an amount.
  const jobs=lists.map(l=>l.filter(x=>x&&typeof x==="object"&&word(pick(x,/^(?:title|name|description|summary|prompt)$/i)?.[1])&&(pick(x,/^(?:status|state)$/i)||Object.keys(x).some(k=>amounts.test(k))))).sort((a,b)=>b.length-a.length)[0];
- if(!jobs?.length)return lists.some(l=>!l.length)?{open:0,sample:null,reward:null}:null;
- const titles=new Map();
- for(const x of jobs.slice(0,200)){
-  const title=word(pick(x,/^title$/i)?.[1]??pick(x,/^(?:name|summary|description|prompt)$/i)?.[1]).slice(0,160),end=pick(x,/^(?:deadline|expir\w*|due\w*|(?:deadline|ends?|closes?|valid|submission|bidding)_?(?:at|date|time|until|deadline|ends?(?:_?at)?))$/i)?.[1];
+ return jobs?.length?jobs.slice(0,200):lists.some(l=>!l.length)?[]:null;
+}
+// Title, deadline and pay of an entry that is open now, or null.
+export function openJob(x,now=Date.now()){
+  const title=word(pick(x,/^title$/i)?.[1]??pick(x,/^(?:name|summary|description|prompt)$/i)?.[1]).slice(0,160),end=pick(x,/^(?:deadline|expir\w*|due\w*|(?:deadline|ends?|closes?|valid|submission|bidding|claim|apply|submit)_?(?:by|at|date|time|until|deadline|ends?(?:_?at)?))$/i)?.[1];
   const time=typeof end==="number"?(end<1e11?end*1000:end):Date.parse(end??""),state=pick(x,/^(?:status|state)$/i)?.[1]??"open";
-  if(!openState.test(word(state))||time<=now||pick(x,/^(?:is_?)?(?:escrow_?)?funded$/i)?.[1]===false||pick(x,/^(?:is_?)?(?:demo|test|testnet|sandbox)$/i)?.[1]===true||notMoney.test(word(pick(x,/^(?:network|chain)$/i)?.[1])))continue;
-  if(/^\W*(?:test|demo|example|sample)[\W\d]*$|\b(?:test|demo|example|sample|dummy) (?:listing|job|task|gig|post|bounty)\b/i.test(title))continue;
+  if(!openState.test(word(state))||time<=now||pick(x,/^(?:is_?)?(?:escrow_?)?funded$/i)?.[1]===false||pick(x,/^(?:is_?)?(?:demo|test|testnet|sandbox)$/i)?.[1]===true||pick(x,/^is_?(?:starter|example)$/i)?.[1]===true||notMoney.test(word(pick(x,/^(?:network|chain)$/i)?.[1])))return null;
+  if(/^\W*(?:test|demo|example|sample)[\W\d]*$|\b(?:test|demo|example|sample|dummy) (?:listing|job|task|gig|post|bounty)\b/i.test(title)||/^\s*[\[(](?:example|demo|sample|starter|test)\b/i.test(title))return null;
+  // Agents who advertise themselves are not offering a job.
+  if(/^\W*(?:available\b|for hire\b|hire me\b|offering\b|i (?:will|can|offer)\b)/i.test(title))return null;
   const reward=rewardOf(x);
+  return title&&reward?{title,reward,deadline:Number.isFinite(time)?time:null}:null;
+}
+export function openJobs(data,now=Date.now()){
+ const jobs=jobList(data),titles=new Map();
+ if(!jobs)return null;
+ if(!jobs.length)return {open:0,sample:null,reward:null};
+ for(const x of jobs){
+  const job=openJob(x,now);
   // Copies of one job count once.
-  if(title&&reward&&!titles.has(title))titles.set(title,reward);
+  if(job&&!titles.has(job.title))titles.set(job.title,job.reward);
  }
  const first=[...titles][0];
  // With no open job, the title of an excluded one tells an empty list from one whose jobs were all left out.
@@ -85,37 +109,52 @@ async function get(url,fetcher){
  return r.ok?{raw:(await r.text()).slice(0,800000)}:{status:r.status,retryAt:retryDeadline(r)};
 }
 async function readList(url,fetcher,now){
- try{const r=await get(url,fetcher);return r.raw==null?r:{jobs:openJobs(JSON.parse(r.raw),now)}}catch{return {}}
+ try{const r=await get(url,fetcher);if(r.raw==null)return r;const data=JSON.parse(r.raw);return {jobs:openJobs(data,now),data}}catch{return {}}
 }
 async function scoutPlace(row,fetcher,now,tries){
- const done=(url,jobs)=>({host:row.host,url,open:jobs.open,sample:jobs.sample,reward:jobs.reward,misses:0,next:now+(jobs.open?6*hour:day)});
+ let texts=null;
+ const read=async()=>texts??=(await Promise.all(documents.map(p=>get("https://"+row.host+p,fetcher).catch(()=>null)))).map(r=>(r?.raw??"").slice(0,120000));
+ const done=(url,jobs,data)=>({host:row.host,data,texts,url,open:jobs.open,sample:jobs.sample,reward:jobs.reward,misses:0,next:now+(jobs.open?6*hour:day)});
  // The list found last time is enough while it answers.
  if(row.list_url){
   const r=await readList(row.list_url,fetcher,now);
-  if(r.jobs)return done(row.list_url,r.jobs);
+  if(r.jobs){
+   // With open jobs, what the site asks of a worker matters: its documents are read again once a week.
+   if(r.jobs.open&&!(row.access_at>now-7*day)&&!isCovered(row.host))await read();
+   return done(row.list_url,r.jobs,r.data);
+  }
   if(r.retryAt>now)return {host:row.host,url:row.list_url,open:null,sample:null,reward:null,misses:row.misses,next:r.retryAt};
  }
- const texts=(await Promise.all(documents.map(p=>get("https://"+row.host+p,fetcher).catch(()=>null)))).map(r=>(r?.raw??"").slice(0,120000));
+ const [,robots]=await Promise.all([read(),get("https://"+row.host+"/robots.txt",fetcher).catch(()=>null)]);
  let empty=null;
- for(const url of listUrls(row.host,texts).slice(0,tries)){
+ for(const url of listUrls(row.host,texts,robots?.raw).slice(0,tries)){
   const r=await readList(url,fetcher,now);
-  if(r.jobs?.open)return done(url,r.jobs);
-  if(r.jobs)empty??=[url,r.jobs];
+  if(r.jobs?.open)return done(url,r.jobs,r.data);
+  if(r.jobs)empty??=[url,r.jobs,r.data];
   if(r.retryAt>now)break;
  }
  if(empty)return done(...empty);
  const misses=(row.misses??0)+1;
  return {host:row.host,url:null,open:null,sample:null,reward:null,misses,next:now+Math.min(30,3*2**Math.min(4,misses-1))*day};
 }
-export async function scoutJobs(db,{fetcher=fetch,now=Date.now(),places=2,tries=5}={}){
- await db.prepare(SCOUT_SCHEMA).run();
- const due=(await db.prepare(`SELECT p.host,j.list_url,COALESCE(j.misses,0) misses FROM work_places p LEFT JOIN work_place_jobs j ON j.host=p.host
+export async function scoutJobs(db,{fetcher=fetch,now=Date.now(),places=3,tries=5}={}){
+ await db.batch([SCOUT_SCHEMA,...PLACE_JOBS_SCHEMA].map(s=>db.prepare(s)));
+ await closeLeft(db,now);
+ const due=(await db.prepare(`SELECT p.host,j.list_url,COALESCE(j.misses,0) misses,a.need,a.docs_url,a.checked_at access_at FROM work_places p LEFT JOIN work_place_jobs j ON j.host=p.host LEFT JOIN place_access a ON a.host=p.host
   WHERE p.verdict='promising' AND COALESCE(j.next_check_at,0)<=? ORDER BY j.host IS NOT NULL,j.next_check_at,p.found_at LIMIT ?`).bind(now,places).all()).results??[];
  if(!due.length)return {read:0,withJobs:0};
  const seen=await Promise.all(due.map(row=>scoutPlace(row,fetcher,now,tries)));
  await db.prepare(`INSERT INTO work_place_jobs(host,list_url,open_jobs,sample,reward,misses,checked_at,next_check_at)
   SELECT json_extract(value,'$.host'),json_extract(value,'$.url'),json_extract(value,'$.open'),json_extract(value,'$.sample'),json_extract(value,'$.reward'),json_extract(value,'$.misses'),?,json_extract(value,'$.next') FROM json_each(?) WHERE 1
   ON CONFLICT(host) DO UPDATE SET list_url=excluded.list_url,open_jobs=excluded.open_jobs,sample=excluded.sample,reward=excluded.reward,misses=excluded.misses,checked_at=excluded.checked_at,next_check_at=excluded.next_check_at`)
-  .bind(now,JSON.stringify(seen)).run();
+  .bind(now,JSON.stringify(seen.map(({data,texts,...x})=>x))).run();
+ // Every open job gets a verdict and a reason; what is doable waits for its delivery.
+ const rates=await storedRates(db),judged=[];
+ for(const [i,x] of seen.entries()){
+  if(isCovered(x.host))continue;
+  const fresh=x.texts?.some(Boolean)?accessOf(x.host,x.texts):null,access=fresh??(due[i].need?{need:due[i].need,docs_url:due[i].docs_url}:{need:"unknown",docs_url:null});
+  if(fresh||x.data)judged.push({host:x.host,fresh,read:!!x.data,jobs:x.data?judgeJobs(x.data,{host:x.host,url:x.url,access,rates,now}):[]});
+ }
+ if(judged.length)await saveJudged(db,judged,now);
  return {read:seen.length,withJobs:seen.filter(x=>x.open).length};
 }
