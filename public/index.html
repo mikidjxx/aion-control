@@ -1137,15 +1137,16 @@ function coin(){
 }
 function assistant(){return '<div class="assistant"><div style="max-width:65px;min-width:65px" id="avatar">'+avatar+'</div><div><b>AION</b><p id="speech">'+E(summary())+'</p></div><button data-do="voice">'+icon('voice')+(voice?'Disattiva voce':'Attiva voce')+'</button></div>'}
 const faucetsList=[['Base Sepolia','base-sepolia'],['Ethereum Sepolia','ethereum-sepolia'],['Arbitrum Sepolia','arbitrum-sepolia']]
-const techReasons={not_free:'Non è gratis',card_required:'Chiede una carta',trial_only:'Solo prova o credito iniziale',not_a_service:'Articolo o elenco, non un servizio',page_unavailable:'Pagina non raggiungibile',page_unreadable:'Pagina non leggibile',engine_unavailable:'In attesa di un motore'}
+const techReasons={not_free:'Non è gratis',card_required:'Chiede una carta',trial_only:'Solo prova o credito iniziale',unofficial_access:'Accesso non ufficiale',not_a_service:'Articolo o elenco, non un servizio',page_unavailable:'Pagina non raggiungibile',page_unreadable:'Pagina non leggibile',engine_unavailable:'In attesa di un motore'}
 function techPanel(){
  const t=d.tech
  if(!t?.available)return panel('Nuove tecnologie gratuite','<p>Il primo giro dell’agente Technology Scout parte entro un’ora.</p>')
  const count=k=>sum(t.counts.filter(x=>x.verdict===k).map(x=>({count:x.n}))),others=t.counts.filter(x=>x.reason).sort((a,b)=>b.n-a.n)
- return panel('Nuove tecnologie gratuite','<p>L’agente Technology Scout cerca due volte all’ora. Mette alla prova i nuovi modelli IA gratuiti con esercizi uguali per tutti, e AION usa i tre migliori. Legge le condizioni dei servizi gratuiti, senza creare conti né installare nulla.</p>'+
+ return panel('Nuove tecnologie gratuite','<p>L’agente Technology Scout cerca due volte all’ora. Mette alla prova i nuovi modelli IA gratuiti con esercizi uguali per tutti, e AION usa i tre migliori. Cerca servizi gratuiti sul web e negli elenchi curati su GitHub e ne legge le condizioni, senza creare conti né installare nulla.</p>'+
  '<div class="usage"><div><small>Modelli gratuiti</small><b>'+t.models.length+'</b></div><div><small>Già provati</small><b>'+t.models.filter(m=>m.marks>=4).length+'</b></div><div><small>Servizi usabili subito</small><b>'+count('ready')+'</b></div><div><small>Servizi con conto</small><b>'+count('account')+'</b></div></div>'+
  table('Modello|Voto|Esercizi|Tempo|Stato',t.models.map(m=>[E(m.id),m.score==null?'—':Math.round(100*m.score)+'%',E(m.marks),seconds(m.ms),m.using?'<span class="badge ok">In uso</span>':m.marks<4?'<span class="badge">In prova</span>':'<span class="badge">Riserva</span>']),'Nessun modello letto finora')+
- table('Servizio|A cosa serve|Accesso|Frase letta|Controllato',t.finds.map(f=>[external(f.url,f.title),E(f.use||'—'),f.verdict==='ready'?'<span class="badge ok">Senza conto</span>':'<span class="badge warn">Serve un conto</span>','<small>'+E(f.quote||'')+'</small>',fmt(f.checked_at,true)]),'Nessun servizio adatto finora, dopo '+E(t.searches)+' ricerche')+
+ table('Servizio|A cosa serve|Accesso|Frase letta|Controllato',t.finds.map(f=>[external(f.url,f.title)+(f.origin?.startsWith('github:')?'<br><small>Da GitHub: '+E(f.origin.slice(7))+'</small>':''),E(f.use||'—'),f.verdict==='ready'?'<span class="badge ok">Senza conto</span>':'<span class="badge warn">Serve un conto</span>','<small>'+E(f.quote||'')+'</small>',fmt(f.checked_at,true)]),'Nessun servizio adatto finora, dopo '+E(t.searches)+' ricerche')+
+ table('Elenco su GitHub|Siti nuovi presi|Letto',(t.lists??[]).map(l=>[external('https://github.com/'+l.name,l.name),E(l.found),fmt(l.at,true)]),'Nessun elenco letto finora')+
  '<details data-key="tech-rejected"><summary>Perché gli altri non vanno bene</summary>'+table('Motivo|Servizi',others.map(x=>[E(techReasons[x.reason]||x.reason),E(x.n)]),'Nessuno')+'</details>','<small>Spesa: 0 €</small>')
 }
 function managerPage(){

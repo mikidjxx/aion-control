@@ -9,7 +9,7 @@ import {placeHost} from "./work-places.mjs";
 import {retryDeadline} from "./source-cooldown.mjs";
 // The agent that keeps AION up to date with free technology. It has two jobs, once an hour each:
 // 1. new free AI models: it gives each one the same exercises, with answers computed here, and AION uses the best three;
-// 2. free services for agents: it searches the web, reads the conditions and lists the ones worth connecting.
+// 2. free services for agents: it searches the web and the lists kept on GitHub, reads the conditions and lists the ones worth connecting.
 // It spends nothing, creates no account, installs nothing and sends only its own exercises and searches.
 export const TECH_AGENT="Technology Scout";
 export const MODEL_MINUTE=47,SERVICE_MINUTE=31;
@@ -89,6 +89,37 @@ const uses={ai_engine:"modelli IA",search:"ricerca web",page_reader:"lettura di 
 export const SEARCHES=["free LLM inference API no credit card","OpenAI compatible API free tier","new free AI model API","free web search API for AI agents","free web page to markdown API for LLM","free embeddings API","free reranker API",
  "free public data API no key","free vector database free tier","free serverless hosting free tier no credit card","free browser automation API for agents","free speech to text API","free OCR API","open source AI agent framework hosted free",
  "free MCP server remote no key","free cron and webhook service","free workflow automation for AI agents","free GPU inference community","free translation API no key","free observability for AI agents"].flatMap(q=>[q,q+" 2026"]);
+// Lists of free services that people keep up to date on GitHub: [repository, branch, headings to read, rows to keep].
+export const LISTS=[
+ ["KhairallahA/awesome-free-ai","main",["Free LLM","Embeddings","Search & scraping"],/always free/i],
+ ["public-apis/public-apis","master",["Machine Learning","Text Analysis","Open Data","Development","News","Science & Math"],/\|\s*No\s*\|\s*Yes\s*\|/i], // No key, and https.
+ ["mvalentsev/awesome-free-ai-coding","main",["LLM APIs","Aggregators"],null],
+ ["ripienaar/free-for-dev","master",["APIs, Data, and ML","Generative AI","Search","Managed Data Services"],null],
+ ["12britz/awesome-free-models","main",["Free API Providers","Free API Routers"],null]];
+// Access that is not its owner's to give: other people's keys, shared accounts, copies of paid models.
+const unofficial=/\breverse[- ]engineer(?:ed|ing) (?:\w+ )?(?:api|chatgpt|claude|gemini|gpt)|\bunofficial (?:\w+ )?(?:chatgpt|openai|claude|anthropic|gemini|gpt)|\bgpt4free\b|\baccount (?:pool|sharing)\b/i;
+// Only for the lines of a list: a serious service may write about leaked keys on its own page.
+const borrowed=/\b(?:shared|leaked|stolen|cracked|scraped|pooled) (?:\w+ )?(?:api[- ]?)?(?:keys?|accounts?|tokens?)\b/i;
+const site=host=>host.split(".").slice(-2).join(".");
+export function readList(text,[,,headings,keep]){
+ const rows=new Map();
+ // Cut at the headings first: these files are long and most of them is not needed.
+ for(const part of text.split(/^(?=#{2,4} )/m)){
+  const title=part.slice(0,part.indexOf("\n"));
+  if(!headings.some(h=>title.includes(h)))continue;
+  for(const line of part.split("\n")){
+   if(!/^\s*(?:[-*]|\||#{3,4} )/.test(line)||keep&&!keep.test(line)||unofficial.test(line)||borrowed.test(line))continue;
+   const links=[...line.matchAll(/\[([^\]]{1,120})\]\((https:\/\/[^)\s]+)\)/g)],first=links[0];
+   if(!first||/^!/.test(first[1]))continue;
+   const host=placeHost(first[2]);
+   if(!host||known.test(host)||rows.has(host))continue;
+   // The page that proves the free plan is the better one to read, when it is of the same service.
+   const proof=links.find(l=>l[1]==="proof"&&placeHost(l[2])&&site(new URL(l[2]).hostname)===site(host)),at=new URL((proof??first)[2]),url=at.origin+at.pathname;
+   if(url.length<=300)rows.set(host,{host,url,title:word(first[1].replace(/[*`]/g,""),160)||host});
+  }
+ }
+ return [...rows.values()];
+}
 // Already in use or already ruled out with their own terms read by a person.
 const known=/(?:^|\.)(?:openrouter\.ai|groq\.com|cloudflare\.com|workers\.dev|z\.ai|kilo\.ai|requesty\.ai|sea-lion\.ai|inferaft\.com|aihorde\.net|stablehorde\.net|keenable\.ai|ovhcloud\.com|ovh\.net|mistral\.ai|cerebras\.ai|sambanova\.ai|huggingface\.co|nvidia\.com|cohere\.com|llm7\.io|runcrate\.ai|google\.com|google\.dev|agentmail\.to|github\.com|reddit\.com|youtube\.com)$/i;
 const noCard=/\b(?:no|without(?: a)?|zero)\s+(?:credit |payment |debit )?cards?(?:\s+(?:is |are )?(?:required|needed|necessary))?|\bcredit cards? (?:is |are )?not (?:required|needed)/gi;
@@ -97,6 +128,7 @@ const free=/\bfree\b|\bopen[- ]source\b|\bno cost\b|[$€]\s?0(?![.\d])/i;
 const lasting=/\bfree (?:tier|plan|forever|api|access|usage|quota|models?|requests?|to use)|\bforever free|\balways free|\bopen[- ]source|\bno api key|\bcompletely free|[$€]\s?0\s*(?:\/|per )\s*mo/i;
 export function assessService(body){
  if(body.length<200)return {verdict:"unverified",reason:"page_unreadable"};
+ if(unofficial.test(body))return {verdict:"rejected",reason:"unofficial_access"};
  if(!free.test(body))return {verdict:"rejected",reason:"not_free"};
  if(card.test(body.replace(noCard," ")))return {verdict:"rejected",reason:"card_required"};
  if(!lasting.test(body))return {verdict:"rejected",reason:"trial_only"};
@@ -116,18 +148,34 @@ export function serviceBrief(row,body){
   }};
 }
 const judged=x=>x.use==="none"?["rejected","not_a_service"]:x.free==="no"?["rejected","not_free"]:x.free==="trial"?["rejected","trial_only"]:x.access==="card"?["rejected","card_required"]:[x.access==="none"?"ready":"account",null];
-export async function serviceRound(env,{fetcher=fetch,now=Date.now(),review=routeAgentReview,reads=2}={}){
+export async function serviceRound(env,{fetcher=fetch,now=Date.now(),review=routeAgentReview,reads=3}={}){
  const db=env.DB;await db.batch(TECH_SCHEMA.map(s=>db.prepare(s)));
  const [seen,queue]=await db.batch([db.prepare("SELECT query,read_at FROM tech_searches"),db.prepare("SELECT COUNT(*) n FROM tech_finds WHERE next_check_at<=?").bind(now)]);
- const last=new Map((seen.results??[]).map(r=>[r.query,r.read_at])),query=[...SEARCHES].sort((a,b)=>(last.get(a)??0)-(last.get(b)??0))[0];
+ const last=new Map((seen.results??[]).map(r=>[r.query,r.read_at])),oldest=names=>[...names].sort((a,b)=>(last.get(a)??0)-(last.get(b)??0))[0],newest=names=>Math.max(...names.map(n=>last.get(n)??0));
+ const query=oldest(SEARCHES),sources=LISTS.map(l=>"github:"+l[0]),source=oldest(sources),room=(queue.results?.[0]?.n??0)<20;
+ // Lists and searches take turns. Without an open search, such as during a pause, the lists go on.
+ const canSearch=!((last.get("#pause")??0)>now)&&!(now-(last.get(query)??0)<3*day),canRead=!(now-(last.get(source)??0)<6*hour);
  let search=null,added=0,pause=null;
- if((queue.results?.[0]?.n??0)<20&&!((last.get("#pause")??0)>now)&&!(now-(last.get(query)??0)<3*day)){
+ // Only sites never seen before, ten at a time, so that every source gets its turn.
+ const insert=async(rows,origin)=>rows.length?(await db.prepare("INSERT OR IGNORE INTO tech_finds(host,url,title,origin,found_at) SELECT json_extract(value,'$.host'),json_extract(value,'$.url'),json_extract(value,'$.title'),?,? FROM json_each(?) WHERE json_extract(value,'$.host') NOT IN (SELECT host FROM tech_finds) AND (SELECT COUNT(*) FROM tech_finds)<1500 LIMIT 10").bind(origin,now,JSON.stringify(rows)).run()).meta.changes??0:0;
+ let listed=null;
+ if(room&&canRead&&(!canSearch||newest(sources)<=newest(SEARCHES))){
+  const list=LISTS[sources.indexOf(source)];listed=source;
+  let rows=[];
+  try{
+   const r=await fetcher("https://raw.githubusercontent.com/"+list[0]+"/"+list[1]+"/README.md",{redirect:"manual",signal:AbortSignal.timeout(8000)});
+   if(r.ok)rows=readList((await r.text()).slice(0,800000),list);
+  }catch{} // Its turn passes, and it is read again later.
+  if(!rows.length)console.warn("tech_list_empty",source);
+  added=await insert(rows,source);
+  await db.prepare("INSERT INTO tech_searches VALUES(?,?,?) ON CONFLICT(query) DO UPDATE SET read_at=excluded.read_at,found=found+excluded.found").bind(source,now,added).run();
+ }else if(room&&canSearch){
   const key=env.KEENABLE_API_KEY;search=query;
   try{
    const r=await fetcher("https://api.keenable.ai/v1/search"+(key?"":"/public"),{method:"POST",redirect:"manual",body:JSON.stringify({query}),headers:{"Content-Type":"application/json",...(key?{"X-API-Key":key}:{"X-Keenable-Title":"Read-only research agent"})},signal:AbortSignal.timeout(8000)});
    if(!r.ok){pause=retryDeadline(r,now)??now+hour;throw Error("HTTP "+r.status)}
    const rows=((await r.json()).results??[]).flatMap(x=>{const host=placeHost(x?.url);return host&&!known.test(host)?[{host,url:new URL(x.url).origin+new URL(x.url).pathname,title:word(x.title,160)||host}]:[]}).filter(x=>x.url.length<=300).slice(0,10);
-   if(rows.length)added=(await db.prepare("INSERT OR IGNORE INTO tech_finds(host,url,title,origin,found_at) SELECT json_extract(value,'$.host'),json_extract(value,'$.url'),json_extract(value,'$.title'),?,? FROM json_each(?) WHERE (SELECT COUNT(*) FROM tech_finds)<1500").bind(query,now,JSON.stringify(rows)).run()).meta.changes??0;
+   added=await insert(rows,query);
   }catch{if(!pause)pause=now+hour}
   await db.prepare("INSERT INTO tech_searches VALUES(?,?,?) ON CONFLICT(query) DO UPDATE SET read_at=excluded.read_at,found=found+excluded.found").bind(pause?"#pause":query,pause??now,added).run();
  }
@@ -159,7 +207,7 @@ export async function serviceRound(env,{fetcher=fetch,now=Date.now(),review=rout
  }));
  if(done.length)await db.prepare(`UPDATE tech_finds SET verdict=json_extract(j.value,'$.verdict'),reason=json_extract(j.value,'$.reason'),use=json_extract(j.value,'$.use'),quote=json_extract(j.value,'$.quote'),engine=json_extract(j.value,'$.engine'),
   attempts=json_extract(j.value,'$.attempts'),next_check_at=json_extract(j.value,'$.next'),checked_at=? FROM json_each(?) j WHERE tech_finds.host=json_extract(j.value,'$.host')`).bind(now,JSON.stringify(done)).run();
- return {ok:!!search&&!pause||done.some(x=>x.reason!=="page_unavailable"),job:"services",search,added,read:done.length,useful:done.filter(x=>["ready","account"].includes(x.verdict)).length};
+ return {ok:!!listed||!!search&&!pause||done.some(x=>x.reason!=="page_unavailable"),job:"services",...(listed?{list:listed}:{search}),added,read:done.length,useful:done.filter(x=>["ready","account"].includes(x.verdict)).length};
 }
 // --- Shared -----------------------------------------------------------------------------------------------------
 // Each round is a run of the agent in the common history, like those of the others.
@@ -175,11 +223,11 @@ export async function techRound(env,job,now=Date.now(),options={}){
 }
 export async function techSnapshot(db){
  try{
-  const [models,choice,finds,counts,searches]=await db.batch([db.prepare("SELECT * FROM tech_models WHERE listed=1"),db.prepare("SELECT models,updated_at FROM tech_choice WHERE id=1"),
-   db.prepare("SELECT host,url,title,verdict,use,quote,checked_at FROM tech_finds WHERE verdict IN ('ready','account') ORDER BY verdict DESC,checked_at DESC LIMIT 30"),
-   db.prepare("SELECT verdict,reason,COUNT(*) n FROM tech_finds GROUP BY 1,2"),db.prepare("SELECT COUNT(*) n FROM tech_searches WHERE query<>'#pause'")]);
+  const [models,choice,finds,counts,searches,lists]=await db.batch([db.prepare("SELECT * FROM tech_models WHERE listed=1"),db.prepare("SELECT models,updated_at FROM tech_choice WHERE id=1"),
+   db.prepare("SELECT host,url,title,origin,verdict,use,quote,checked_at FROM tech_finds WHERE verdict IN ('ready','account') ORDER BY verdict DESC,checked_at DESC LIMIT 30"),
+   db.prepare("SELECT verdict,reason,COUNT(*) n FROM tech_finds GROUP BY 1,2"),db.prepare("SELECT COUNT(*) n FROM tech_searches WHERE query<>'#pause' AND query NOT LIKE 'github:%'"),db.prepare("SELECT query,read_at,found FROM tech_searches WHERE query LIKE 'github:%' ORDER BY read_at DESC")]);
   const using=readChoice(choice.results?.[0]?.models)??[];
-  return {available:true,using,changed:choice.results?.[0]?.updated_at??null,searches:searches.results[0].n,counts:counts.results,
+  return {available:true,using,changed:choice.results?.[0]?.updated_at??null,searches:searches.results[0].n,lists:lists.results.map(l=>({name:l.query.slice(7),at:l.read_at,found:l.found})),counts:counts.results,
    models:models.results.map(m=>{const marks=array(m.marks);return {id:m.id,marks:marks.length,score:marks.length?mean(marks):null,ms:m.ms,error:m.last_error,at:m.examined_at,using:using.includes(m.id)}})
     .sort((a,b)=>Number(b.using)-Number(a.using)||(b.score??-1)-(a.score??-1)),
    finds:finds.results.map(f=>({...f,use:uses[f.use]??null}))};
