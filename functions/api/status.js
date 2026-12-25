@@ -5,6 +5,7 @@ import {poolSnapshot} from "../../src/pool-finder.mjs";
 import {placesSnapshot} from "../../src/work-places.mjs";
 import {ordersSnapshot} from "../../src/work-executor.mjs";
 import {moltSnapshot} from "../../src/moltjobs.mjs";
+import {claimSnapshot} from "../../src/address-claim.mjs";
 import {workSnapshot} from "../../src/work-memory.mjs";
 // Public receiving addresses that Mirko confirmed, so the dashboard can offer them to copy. Read only.
 const receiving=env=>Object.fromEntries([["evm",env.AION_EVM_ADDRESS,/^0x[0-9a-f]{40}$/i],["solana",env.AION_SOL_ADDRESS,/^[1-9A-HJ-NP-Za-km-z]{32,44}$/],["dogecoin",env.AION_DOGE_ADDRESS,/^D[1-9A-HJ-NP-Za-km-z]{33}$/]].filter(([,v,ok])=>ok.test(v??"")).map(x=>x.slice(0,2)));
@@ -19,7 +20,7 @@ export async function onRequestGet({env,request}) {
  // An open page already has the older cycles: it asks only for those after "since", so D1 reads stay low.
  const asked=Date.parse(new URL(request.url).searchParams.get("since")??""),dayAgo=Date.now()-day;
  const partial=asked>dayAgo,since=new Date(partial?asked:dayAgo).toISOString();
- const [payments, runs, opportunities, tasks, totals, recent, history, proof, radar, manager, resources, workMemory,internalTasks,reviews,focus,pools,orders,places,molt]=await Promise.all([
+ const [payments, runs, opportunities, tasks, totals, recent, history, proof, radar, manager, resources, workMemory,internalTasks,reviews,focus,pools,orders,places,molt,claims]=await Promise.all([
  env.DB.prepare("SELECT currency, SUM(amount_minor) AS total_minor, COUNT(*) AS count FROM payments GROUP BY currency").all(),
  env.DB.prepare("SELECT agent, status, started_at, finished_at, summary FROM agent_runs WHERE agent NOT IN ('Free Rewards Radar','AION Manager') ORDER BY started_at DESC LIMIT 25").all(),
  env.DB.prepare("SELECT status, COUNT(*) AS count FROM opportunities GROUP BY status").all(),
@@ -34,8 +35,8 @@ export async function onRequestGet({env,request}) {
  full && env.DB.prepare("SELECT agent,status,started_at,finished_at,summary FROM agent_runs WHERE agent=? ORDER BY started_at DESC LIMIT 12").bind("Free Rewards Radar").all(),
  full && env.DB.prepare("SELECT agent,status,started_at,finished_at,summary FROM agent_runs WHERE agent=? ORDER BY started_at DESC LIMIT 1").bind("AION Manager").first(),
  full && env.DB.prepare("SELECT agent,status,started_at,finished_at,summary FROM agent_runs WHERE agent=? AND status='research_complete' ORDER BY started_at DESC LIMIT 1").bind("Resource Manager").first(),
- workSnapshot(env.DB),full&&internalTaskSnapshot(env.DB),full&&reviewSnapshot(env.DB),full&&focusState(env.DB),full&&poolSnapshot(env.DB),full&&ordersSnapshot(env.DB,env),full&&placesSnapshot(env.DB),full&&moltSnapshot(env.DB,env)
+ workSnapshot(env.DB),full&&internalTaskSnapshot(env.DB),full&&reviewSnapshot(env.DB),full&&focusState(env.DB),full&&poolSnapshot(env.DB),full&&ordersSnapshot(env.DB,env),full&&placesSnapshot(env.DB),full&&moltSnapshot(env.DB,env),full&&claimSnapshot(env.DB,env)
  ]);
- return Response.json({...(full?{asOf:new Date().toISOString(),recent:recent.results,history:history.results,historySince:partial?since:null,addresses:receiving(env),proof:proof.results,radar:radar.results,manager,resources,internalTasks,reviews,focus,pools,orders,places,molt}:{}),workMemory,paymentVerification:"ledger_evidence_reference_not_live_chain_check",verifiedPayments:proof.results.length?proof.results.map(p=>p.currency+" "+p.total_minor+" unità minime").join(" / "):"Nessun pagamento con riferimento e data di verifica",message:"Registro D1 raggiungibile. "+runs.results.length+" esecuzioni recenti registrate.",tasks:tasks.results,totals:totals.results,runs:runs.results,opportunities:opportunities.results,payments:payments.results,agentsConfigured:5},{headers});
+ return Response.json({...(full?{asOf:new Date().toISOString(),recent:recent.results,history:history.results,historySince:partial?since:null,addresses:receiving(env),proof:proof.results,radar:radar.results,manager,resources,internalTasks,reviews,focus,pools,orders,places,molt,claims}:{}),workMemory,paymentVerification:"ledger_evidence_reference_not_live_chain_check",verifiedPayments:proof.results.length?proof.results.map(p=>p.currency+" "+p.total_minor+" unità minime").join(" / "):"Nessun pagamento con riferimento e data di verifica",message:"Registro D1 raggiungibile. "+runs.results.length+" esecuzioni recenti registrate.",tasks:tasks.results,totals:totals.results,runs:runs.results,opportunities:opportunities.results,payments:payments.results,agentsConfigured:5},{headers});
  }catch{return Response.json({verifiedPayments:null,message:"Registro non disponibile."},{status:503,headers});}
 }

@@ -29,6 +29,7 @@ import {dailyReview} from "./system-review.mjs";
 import {selfCare,readControls,CARE_MINUTE} from "./self-care.mjs";
 import {executorTick,EXECUTOR_CRON} from "./work-executor.mjs";
 import {moltTick} from "./moltjobs.mjs";
+import {claimTick} from "./address-claim.mjs";
 import {paidSiteCheck,confirmSales,PAID_PATH} from "./paid-api.mjs";
 import {onRequestGet as localEngines,onRequestPost as localJob} from "../functions/api/local-jobs.js";
 import {tick} from "./scheduler.mjs";
@@ -84,6 +85,8 @@ const worker={async scheduled(controller,env){
  if(controller.cron===EXECUTOR_CRON){
  let heavy=false;
  try{heavy=(await moltTick(env,{now:controller.scheduledTime})).heavy}catch{console.warn("moltjobs_failed")}
+ // Four times an hour a page that asks only for an address is judged, and used if it passes every check.
+ if(!heavy&&Math.floor(controller.scheduledTime/60000)%15===3)try{await claimTick(env,{now:controller.scheduledTime})}catch{console.warn("address_claim_failed")}
  // A run that asked the engines to solve a job has used its queries: the other platform waits for the next one.
  if(heavy)return;
  try{await executorTick(env,{now:controller.scheduledTime})}catch{console.warn("work_executor_failed")}try{await confirmSales(env,{now:controller.scheduledTime})}catch{console.warn("sales_check_failed")}return}
