@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {database} from "./helpers/d1.mjs";
-import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
+import {ensureInfrastructure,ensureScoutRegistry} from "../manager/infrastructure-registry.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
-import {configuredScoutProviders,scoutProviders,scoutKey} from "../manager/scout-providers.mjs";
+import {configuredScoutProviders,scoutProviders,scoutKey,scoutCatalog} from "../manager/scout-providers.mjs";
 import {configuredProviders,agentReviewProviders} from "../manager/routes.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 import {account} from "../manager/accounting.mjs";
@@ -66,4 +66,35 @@ test("a real diagnostic path records successful arithmetic before production use
  const r=await runProviderDiagnostic(env,{fetcher:async()=>Response.json({choices:[{message:{content:'{"answer":42}'}}],usage:{total_tokens:12}})});
  assert.equal(r.provider,"freeagent");assert.equal(r.status,"verified");assert.equal(r.answer,42);
  assert.equal(await reserveProvider(env,"freeagent",Date.now()+1000),true);
+});
+
+import worker from "../src/worker.mjs";
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
+test("catalog distinguishes configured keys from live approval and can be read with D1 unavailable",async()=>{
+ const env={...base,AION_CLOUDFLARE_PLAN:"paid",AION_VIEW_TOKEN:"view-only",TALOS_API_KEY:"test-secret-value",NVIDIA_API_KEY:"candidate-secret-value",
+  DB:{prepare(){throw Error("D1 must not be used")}}};
+ assert.equal(scoutKey(env,"talos"),null);
+ assert.equal(scoutKey({...env,AION_TALOS_ZERO_SPEND:"confirmed"},"talos"),"test-secret-value");
+ const req=(token,method="GET")=>worker.fetch(new Request("https://example.test/api/provider-catalog",{method,headers:{Authorization:"Bearer "+token}}),env,{waitUntil(){}});
+ assert.equal((await req("wrong")).status,401);
+ assert.equal((await req("view-only","POST")).status,405);
+ const response=await req("view-only"),body=await response.json();
+ assert.equal(response.status,200);assert.equal(response.headers.get("Cache-Control"),"no-store");
+ assert.equal(body.providers.length,5);const talos=body.providers.find(p=>p.provider==="talos");
+ assert.equal(talos.keyPresent,true);assert.equal(talos.freeConfirmed,false);assert.equal(talos.registered,null);assert.equal(talos.ready,null);
+ assert.equal(body.candidates.find(p=>p.provider==="nvidia").keyPresent,true);
+ assert.ok(!JSON.stringify(body).includes("secret-value"));
+ const db=await setup();
+ db.sql.exec("DELETE FROM ai_provider_limits WHERE provider='talos'; DELETE FROM ai_infrastructure WHERE provider='talos'; UPDATE ai_infrastructure SET enabled=0 WHERE provider='aisense'");
+ await ensureScoutRegistry(db);await ensureScoutRegistry(db);await syncContracts(db);
+ assert.equal(db.sql.prepare("SELECT enabled FROM ai_infrastructure WHERE provider='talos'").get().enabled,0);
+ assert.equal(db.sql.prepare("SELECT enabled FROM ai_infrastructure WHERE provider='aisense'").get().enabled,0);
+ const missing=scoutCatalog(env,[]);
+ assert.equal(missing.providers.find(p=>p.provider==="talos").registered,false);
+ const script=readFileSync(new URL("../public/index.html",import.meta.url),"utf8").split("<script>")[1].split("</script>")[0];
+ new Function(script);
+ const html=runInNewContext(script.split("document.addEventListener('click'")[0]+"\nscoutPanel(catalog)",{catalog:body,matchMedia:()=>({matches:false})});
+ for(const name of ["FreeAgent","TalosAPI","Gonka Broker","AetherComputee","AI SENSE","NVIDIA","AIHubMix","Gratuità da confermare","Secret mancante"])assert.ok(html.includes(name),name);
+ assert.ok(!html.includes("Operativa · test superato"));assert.ok(!html.includes("secret-value"));
 });
