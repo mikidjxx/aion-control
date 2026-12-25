@@ -4,6 +4,7 @@ Decisioni in vigore, dalla più recente. Date in ora italiana, dicembre 2026.
 
 | Data | Decisione | Motivo |
 |---|---|---|
+| 25 | AIONC in pausa, nessun nuovo lavoro sul token | Scelta di Mirko: per ora non è realizzabile |
 | 24 | Pausa dal cruscotto e statistiche D1 aggiornate ogni giorno | Un comando di arresto senza entrare in Cloudflare; le letture stavano per superare il limite gratuito |
 | 24 | Vecchie pagine del cruscotto sostituite da rinvii | Mostravano gli stessi dati, con meno dettagli |
 | 24 | Una regola di esclusione vale solo se provata su quella fonte | Evitare di scartare fonti buone per errori altrui |

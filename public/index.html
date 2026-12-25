@@ -629,7 +629,7 @@ function growthPage(){
  panel('Velocità dei motori',g.speed?.length?table('Motore|Risposte utili|Tempo tipico|Le più lente|Errore più frequente',g.speed.map(e=>[E(e.engine),e.answered+' su '+e.calls,seconds(e.median),seconds(e.slow),e.error?E(speedErrors[e.error]||e.error):'—'])):empty('Nessuna risposta nelle ultime 24 ore'),'<small>Ultime 24 ore, richieste degli agenti</small>')
 }
 // Le trenta priorità di Mirko. Stati e numeri arrivano dal server, che li ricava dal registro.
-const pointStates={on:['ok','Funziona'],partial:['','In corso'],you:['warn','Aspetta te'],closed:['','Deciso']}
+const pointStates={on:['ok','Funziona'],partial:['','In corso'],you:['warn','Aspetta te'],paused:['','In pausa'],closed:['','Deciso']}
 const goalNames={pools_found:'Pool trovate',pools_checked:'Pool controllate',offers_found:'Offerte trovate'}
 const skillKinds={good_search:'Ricerca che funziona',weak_search:'Ricerca inutile, sospesa',avoid_repo:'Fonte di annunci falsi, evitata'}
 const jobNames={agents:'Ricerche degli agenti',pools:'Ricerca continua di pool',manager:'Manager dei motori',radar:'Radar e controllo opportunità',executor:'Lavori e pagamenti',learning:'Lezioni e piano',review:'Revisione quotidiana',care:'Cura di sé',dashboard:'Cruscotto'}
