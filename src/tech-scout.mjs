@@ -89,12 +89,12 @@ export async function catalogRound(env,now){
 // The best free AIs for music and sound effects are open models without a service of their own: a search for services never
 // shows them. Their page declares the task and the licence, so no engine is needed to read them.
 export const OPEN_TASKS=["text-to-audio","text-to-speech","text-to-image","image-to-video","image-to-image","audio-to-audio"];
-const earning=/^(?:apache-2\.0|mit|bsd(?:-[23]-clause)?|cc0-1\.0|cc-by-4\.0|openrail(?:\+\+)?|unlicense)$/;
+const earning=/^(?:apache-2\.0|mit|bsd(?:-[23]-clause)?|cc0-1\.0|cc-by-4\.0|openrail(?:\+\+)?|unlicense|other)$/; // "other" is a licence of its own: a person reads it first.
 export function readOpen(list){
  return (Array.isArray(list)?list:[]).flatMap(m=>{
   const tags=(Array.isArray(m?.tags)?m.tags:[]).filter(t=>typeof t==="string"),license=tags.find(t=>t.startsWith("license:"))?.slice(8),born=Date.parse(m?.createdAt);
   // Whether the access is free is said only when asked for. A copy or a variant may declare a licence that the original does not give. Few likes: nobody has tried it yet.
-  if(!/^[\w.-]+\/[\w.-]+$/.test(m?.id??"")||!earning.test(license??"")||m.gated!==false||!(m.likes>=20)||!Number.isFinite(born)||tags.some(t=>/^base_model:(?:quantized|adapter|merge|finetune):/.test(t)))return [];
+  if(!/^[\w.-]+\/[\w.-]+$/.test(m?.id??"")||!earning.test(license??"")||m.gated!==false||!(m.likes>=20)||!Number.isFinite(born)||tags.some(t=>/^base_model:(?:quantized|adapter|merge):/.test(t)))return [];
   return [{id:m.id.slice(0,120),license,likes:Math.trunc(m.likes),downloads:Math.trunc(Number(m.downloads)||0),born}];
  });
 }
