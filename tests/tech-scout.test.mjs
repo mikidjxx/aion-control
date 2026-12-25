@@ -79,6 +79,7 @@ test("a service is useful only when it stays free, asks no card and its page pro
  assert.equal(assessService(page),null);
  const say=x=>assessService("A useful API for agents. ".repeat(12)+x)?.reason??null;
  assert.equal(say("Plans start at $20."),"not_free");assert.equal(say("Free plan. A credit card is required to start."),"card_required");
+ assert.equal(say("Free plan for personal use only."),"private_use_only");assert.equal(say("Free tier. Personal and commercial use allowed."),null);
  assert.equal(say("Start your free trial today."),"trial_only");assert.equal(say("Free tier, no credit card needed."),null);assert.equal(say("Open-source and $0 / month."),null);
  const b=serviceBrief({host:"f.dev",title:"F"},"The free plan includes 1,000 requests every month, forever."),ok={free:"permanent",access:"none",use:"page_reader",quote:"free plan includes 1,000 requests every month"};
  assert.equal(b.parse(JSON.stringify(ok)).use,"page_reader");
@@ -89,7 +90,7 @@ test("lists on GitHub give the official sites and leave out borrowed keys",()=>{
  const list=LISTS[0],text=listed("| [**Fetchly**](https://fetchly.example.com) | Always free | [proof](https://docs.fetchly.example.com/limits?x=1) |","| [Elsewhere](https://else.example.org/api) | Always free | [proof](https://blog.example.net/a) |",
   "| [Credit](https://credit.example.org) | One-time credit |","| [Pool](https://pool.example.org) | Always free, with shared API keys |","| [Copy](https://copy.example.org) | Always free unofficial ChatGPT |","| [Groq](https://console.groq.com) | Always free |","| [Local](http://10.0.0.1/) | Always free |");
  assert.deepEqual(readList(text,list),[{host:"fetchly.example.com",url:"https://docs.fetchly.example.com/limits",title:"Fetchly"},{host:"else.example.org",url:"https://else.example.org/api",title:"Elsewhere"}]);
- const api="### Development\nAPI | Description | Auth | HTTPS | CORS |\n| [Open](https://open.example.com/docs) | Data | No | Yes | Yes |\n| [Keyed](https://keyed.example.com) | Data | `apiKey` | Yes | No |\n";
+ const api="### Music\nAPI | Description | Auth | HTTPS | CORS |\n| [Open](https://open.example.com/docs) | Data | No | Yes | Yes |\n| [Keyed](https://keyed.example.com) | Data | `apiKey` | Yes | No |\n";
  assert.deepEqual(readList(api,LISTS[1]).map(x=>x.host),["open.example.com"]);
  assert.equal(assessService("Free tier for everybody. ".repeat(12)+"A reverse-engineered ChatGPT API.").reason,"unofficial_access");
  assert.equal(assessService("Free tier for everybody. ".repeat(12)+"We detect leaked API keys."),null);
