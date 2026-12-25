@@ -76,6 +76,15 @@ test("it stops by itself when the search is down, engines are missing or queries
  assert.equal((await deepStudy(w.env(DB),"Crypto Work",{fetcher:w.fetcher})).status,"no_room");
  assert.equal((await deepStudy({...w.env(DB),AION_PAUSED:"true"},"Crypto Work")).status,"disabled");
 });
+test("the daily allowance of an engine also counts the calls of the session itself",async()=>{
+ const DB=await setup(["cloudflare"]),w=world(),day=new Date().toISOString().slice(0,10);
+ DB.sql.prepare("INSERT INTO ai_daily_usage VALUES('cloudflare',?,100,0,NULL,6400,100)").run(day);
+ DB.sql.prepare("INSERT INTO provider_quota VALUES('cloudflare',?,100,0,0)").run(day);
+ const env=w.env(DB),run=env.AI.run;env.AI.run=async(m,i)=>{const r=await run(m,i);return i.text?r:{...r,usage:{total_tokens:100,neurons:70}}};
+ await deepStudy(env,"Crypto Work",{begun:start,fetcher:w.fetcher,clock:w.clock});
+ const {neurons}=DB.sql.prepare("SELECT neurons FROM ai_daily_usage").get();
+ assert.ok(neurons>6400&&neurons<=6900,String(neurons));
+});
 test("invented quotes and incomplete checks are refused",()=>{
  assert.throws(()=>findingOf(JSON.stringify({useful:true,fact:"Un fatto inventato di sana pianta.",quote:"words that are not on the page"}),quote),/unsupported_evidence/);
  assert.equal(findingOf('{"useful":false}',quote),null);

@@ -1,6 +1,6 @@
 import {agentReviewProviders} from "../manager/routes.mjs";
 import {inventory,usageChanges,restAfter,tokensOf,neuronsOf} from "../manager/accounting.mjs";
-import {steady} from "../manager/provider-contracts.mjs";
+import {steady,callsLeft} from "../manager/provider-contracts.mjs";
 import {fit,parseObject} from "../manager/complementary.mjs";
 import {roleScores} from "../manager/team-eval.mjs";
 import {remember} from "../manager/shared-memory.mjs";
@@ -11,7 +11,7 @@ import {pageText,poolUrl} from "./pool-finder.mjs";
 // lesson to the next session. It takes up another question until the session has lasted a minute (Mirko, 2026-12-25).
 // It never waits to fill the time: when engines, pages or free limits run out, the session ends earlier and says why.
 export const SESSION_MS=60000;
-const LATEST_MS=120000,QUERY_LIMIT=49,FETCH_LIMIT=30,ROUNDS=4,PAGES=4;
+const LATEST_MS=120000,QUERY_LIMIT=49,FETCH_LIMIT=30,ROUNDS=4,PAGES=4,SPARED_CALLS=5;
 export const STUDY_SCHEMA=`CREATE TABLE IF NOT EXISTS agent_study(
  area TEXT PRIMARY KEY,next TEXT,asked TEXT NOT NULL DEFAULT '[]',lessons TEXT NOT NULL DEFAULT '[]',sessions INTEGER NOT NULL DEFAULT 0,
  verified INTEGER NOT NULL DEFAULT 0,refused INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL) WITHOUT ROWID`;
@@ -78,7 +78,13 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
  const engines=(await inventory(db,clock())).filter(p=>p.eligible&&answering(p)&&["sealion","cloudflare","ai_horde","zai","inferaft","kilo"].includes(p.provider)),scores=await roleScores(db);own+=2;
  const calls=new Map(),held=new Map(),out_of=new Set();
  // Several calls are reserved with one query. A reservation is valid only in its own minute, like the limit it respects.
+ // The daily tokens and neurons also count what this session has used so far. The last calls stay for real work.
+ const affordable=p=>{
+  const c=calls.get(p.provider)??{ok:0,failed:0,tokens:null,neurons:null,measured:0},add=(a,b)=>a==null&&b==null?null:(a??0)+(b??0);
+  return callsLeft({...p,used:p.used+c.ok+c.failed,tokens:add(p.tokens,c.tokens),neurons:add(p.neurons,c.neurons),measured:p.measured+c.measured})>SPARED_CALLS;
+ };
  async function reserve(p){
+  if(!affordable(p))return false;
   const minute=Math.floor(clock()/60000),h=held.get(p.provider);
   if(h?.minute===minute&&h.left>0){h.left--;return true}
   if(!room(1))return false;
