@@ -3,6 +3,7 @@ import {roleScores} from "../manager/team-eval.mjs";
 import {readyEngines} from "../manager/scheduled-runtime.mjs";
 import {today} from "./usage-meter.mjs";
 import {systemFacts} from "./system-facts.mjs";
+import {techSnapshot} from "./tech-scout.mjs";
 import {KNOBS,trialChoices,saveWish} from "./self-tuning.mjs";
 // Once a day the best measured engine reads AION's own numbers and proposes improvements; a second engine checks them.
 // A proposal must quote a real measurement, or it is dropped. Proposals are advice: nothing here changes code or settings.
@@ -62,11 +63,14 @@ export async function dailyReview(env,now=Date.now(),{engines=readyEngines,work=
  const before=past.filter(r=>r.day!==day).flatMap(r=>JSON.parse(r.proposals).map(p=>({giorno:r.day,misura:p.measure,valore_allora:p.value,valore_ora:metrics[p.measure]??null,azione:p.action})));
  // Without the tuning tables, which the hourly self-care creates, the review does the rest of its work.
  const trials=await trialChoices(db,now).catch(()=>({open:[],past:[]})),choose=trials.open.length>0;
+ const tech=await techSnapshot(db);
  const task="AION è un sistema di agenti che cerca lavori pagati e pool crypto gratuite, a costo zero. Qui sotto ci sono le sue misure di oggi e le proposte dei giorni scorsi. "+
   "Trova al massimo 3 debolezze che le misure dimostrano e proponi per ognuna un miglioramento tecnico concreto. Vietato proporre spese, abbonamenti, depositi, account nuovi o aggirare controlli. "+
   "Non ripetere una proposta passata se la sua misura è migliorata. Ogni proposta usa una misura diversa e ne copia nome e valore esatti. "+
   (choose?"Scegli anche la prossima prova tra quelle in prove_possibili, copiandone regolazione e valore esatti: quella che, viste le misure e le prove concluse, ha più probabilità di aiutare.":"")+"\n"+
   JSON.stringify({significato:Object.fromEntries(Object.keys(metrics).map(k=>[k,MEASURES[k]])),misure:metrics,proposte_passate:before.slice(0,6),
+   // Fixed words and addresses only: what a page says never reaches the review.
+   ...(tech.finds?.length?{servizi_gratuiti_trovati:tech.finds.slice(0,6).map(f=>({sito:f.host,uso:f.use,serve_un_conto:f.verdict==="account"}))}:{}),
    ...(choose?{prove_possibili:trials.open.map(x=>({regolazione:x.knob,valore:x.value,significato:KNOBS[x.knob].label,unita:KNOBS[x.knob].unit})),
     prove_concluse:trials.past.map(x=>({regolazione:x.knob,valore:x.value,prima:x.previous,esito:outcomes[x.outcome]}))}:{})})+
   '\nRispondi solo con JSON: {"proposte":[{"misura":"nome","valore":numero,"direzione":"su" oppure "giu","problema":"cosa non va","azione":"cosa cambiare","verifica":"come capire se ha funzionato"}]'+

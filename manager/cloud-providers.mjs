@@ -3,6 +3,7 @@ export const freeVendors=Object.freeze(Object.keys(endpoints));
 // Both document anonymous calls to free models, limited per IP address: OVHcloud 2 per minute and model,
 // Kilo 200 per hour. Without an account nothing can be billed.
 export const keyless=Object.freeze(["ovhcloud","kilo"]);
+// Used until the Technology Scout has measured better ones (src/tech-scout.mjs).
 // The free router often lands on a saturated model. Name general-purpose free models so a 429 moves on to
 // the next one. OpenRouter accepts at most three; every entry must end in ":free".
 export const openrouterFree=Object.freeze(["nvidia/nemotron-3-ultra-550b-a55b:free","z-ai/glm-5.3:free","prime-intellect/intellect-4:free"]);
@@ -24,7 +25,7 @@ async function refusal(r){
  if(/blocked by policy|not (?:approved|allowed)/i.test(text))return "model_blocked";
  return "unknown_refusal";
 }
-export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDataOnly=false,maxRequests=0,fetchImpl=fetch}){
+export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDataOnly=false,maxRequests=0,fetchImpl=fetch,freeModels=null}){
  if(!Object.hasOwn(endpoints,vendor)||typeof model!=="string"||!model||!Number.isSafeInteger(maxRequests)||maxRequests<0)throw Error("Invalid configuration");
  const enabled=(!!key||keyless.includes(vendor))&&freePlanConfirmed===true&&publicDataOnly===true&&maxRequests>0&&(!["openrouter","kilo"].includes(vendor)||model.endsWith(":free")||(vendor==="openrouter"&&model==="openrouter/free"));
  let remaining=maxRequests;
@@ -33,7 +34,7 @@ export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDa
  remaining--;
  const body={model,messages:[{role:"system",content:"Advisory analysis only. No external actions. Role: "+role},{role:"user",content:input}],max_tokens:Math.min(maxTokens||1000,1800)};
  if(vendor==="openrouter"){
-  if(model==="openrouter/free"){delete body.model;body.models=[...openrouterFree];}
+  if(model==="openrouter/free"){delete body.model;body.models=freeModels?.length&&freeModels.every(m=>m.endsWith(":free"))?freeModels.slice(0,3):[...openrouterFree];}
   body.provider={max_price:{prompt:0,completion:0}};
   // Free models often reason first; keep that short so the answer fits in max_tokens.
   body.reasoning={effort:"low",exclude:true};

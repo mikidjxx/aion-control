@@ -17,6 +17,7 @@ import {readFocus} from "./focus.mjs";
 import {POOL_CRON} from "./pool-finder.mjs";
 import {placesCycle,PLACE_MINUTES} from "./work-places.mjs";
 import {scoutJobs,SCOUT_MINUTES} from "./work-scout.mjs";
+import {techRound,MODEL_MINUTE,SERVICE_MINUTE} from "./tech-scout.mjs";
 import {onRequestGet as focus,onRequestPost as chooseFocus} from "../functions/api/focus.js";
 import {onRequestPost as choosePool} from "../functions/api/pools.js";
 import {onRequestGet as sites,onRequestPost as checkSite} from "../functions/api/sites.js";
@@ -62,8 +63,8 @@ export async function learningHour(env,now){
 const JOBS={[POOL_CRON]:"pools",[EXECUTOR_CRON]:"executor",[RADAR_CRON]:"radar",[MANAGER_CRON]:"manager"};
 const worker={async scheduled(controller,env){
  // Mirko's pause from the dashboard works like the Worker's own setting, for every clock.
- const {focus:chosen,tuning}=await readControls(env.DB,controller.scheduledTime);
- env={...env,AION_TUNING:tuning};
+ const {focus:chosen,tuning,models}=await readControls(env.DB,controller.scheduledTime);
+ env={...env,AION_TUNING:tuning,AION_FREE_MODELS:models};
  if(chosen==="paused")env={...env,AION_PAUSED:"true"};
  // Free pools are searched again and again: one agent every minute, in turn. "All tasks" includes them.
  // They have their own cron because D1 allows few queries per run.
@@ -72,6 +73,9 @@ const worker={async scheduled(controller,env){
   if(minuteOf(controller)===CARE_MINUTE){try{await selfCare(env,controller.scheduledTime)}catch{console.warn("self_care_failed")}return}
   if(minuteOf(controller)===REVIEW_MINUTE){try{await dailyReview(env,controller.scheduledTime)}catch{console.warn("daily_review_failed")}return}
   if(env.AION_PAUSED==="true"||await nearLimit(env.DB,controller.scheduledTime))return;
+  // Twice an hour the Technology Scout works, whatever the task: once on new free models, once on free services.
+  const tech={[MODEL_MINUTE]:"models",[SERVICE_MINUTE]:"services"}[minuteOf(controller)];
+  if(tech){try{await techRound(env,tech,controller.scheduledTime)}catch{console.warn("tech_scout_failed")}return}
   // Four times an hour the run looks for places that pay agents for work, unless only pools were asked for.
   if(PLACE_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await placesCycle(env,{now:controller.scheduledTime})}catch{console.warn("work_places_failed")}return}
   // Four other times it reads which of those places have paid jobs open now.

@@ -1137,6 +1137,17 @@ function coin(){
 }
 function assistant(){return '<div class="assistant"><div style="max-width:65px;min-width:65px" id="avatar">'+avatar+'</div><div><b>AION</b><p id="speech">'+E(summary())+'</p></div><button data-do="voice">'+icon('voice')+(voice?'Disattiva voce':'Attiva voce')+'</button></div>'}
 const faucetsList=[['Base Sepolia','base-sepolia'],['Ethereum Sepolia','ethereum-sepolia'],['Arbitrum Sepolia','arbitrum-sepolia']]
+const techReasons={not_free:'Non è gratis',card_required:'Chiede una carta',trial_only:'Solo prova o credito iniziale',not_a_service:'Articolo o elenco, non un servizio',page_unavailable:'Pagina non raggiungibile',page_unreadable:'Pagina non leggibile',engine_unavailable:'In attesa di un motore'}
+function techPanel(){
+ const t=d.tech
+ if(!t?.available)return panel('Nuove tecnologie gratuite','<p>Il primo giro dell’agente Technology Scout parte entro un’ora.</p>')
+ const count=k=>sum(t.counts.filter(x=>x.verdict===k).map(x=>({count:x.n}))),others=t.counts.filter(x=>x.reason).sort((a,b)=>b.n-a.n)
+ return panel('Nuove tecnologie gratuite','<p>L’agente Technology Scout cerca due volte all’ora. Mette alla prova i nuovi modelli IA gratuiti con esercizi uguali per tutti, e AION usa i tre migliori. Legge le condizioni dei servizi gratuiti, senza creare conti né installare nulla.</p>'+
+ '<div class="usage"><div><small>Modelli gratuiti</small><b>'+t.models.length+'</b></div><div><small>Già provati</small><b>'+t.models.filter(m=>m.marks>=4).length+'</b></div><div><small>Servizi usabili subito</small><b>'+count('ready')+'</b></div><div><small>Servizi con conto</small><b>'+count('account')+'</b></div></div>'+
+ table('Modello|Voto|Esercizi|Tempo|Stato',t.models.map(m=>[E(m.id),m.score==null?'—':Math.round(100*m.score)+'%',E(m.marks),seconds(m.ms),m.using?'<span class="badge ok">In uso</span>':m.marks<4?'<span class="badge">In prova</span>':'<span class="badge">Riserva</span>']),'Nessun modello letto finora')+
+ table('Servizio|A cosa serve|Accesso|Frase letta|Controllato',t.finds.map(f=>[external(f.url,f.title),E(f.use||'—'),f.verdict==='ready'?'<span class="badge ok">Senza conto</span>':'<span class="badge warn">Serve un conto</span>','<small>'+E(f.quote||'')+'</small>',fmt(f.checked_at,true)]),'Nessun servizio adatto finora, dopo '+E(t.searches)+' ricerche')+
+ '<details data-key="tech-rejected"><summary>Perché gli altri non vanno bene</summary>'+table('Motivo|Servizi',others.map(x=>[E(techReasons[x.reason]||x.reason),E(x.n)]),'Nessuno')+'</details>','<small>Spesa: 0 €</small>')
+}
 function managerPage(){
  let m={},inventory={}
  try{m=JSON.parse(d.manager?.summary??'{}')||{}}catch{}
@@ -1149,7 +1160,7 @@ function managerPage(){
  const ai=panel('Risorse e modelli IA',openrouter?'<p>Catalogo OpenRouter · '+E(title(openrouter.status))+' · '+E(openrouter.models?.length??0)+' modelli gratuiti rilevati. La disponibilità del catalogo non garantisce risposte.</p>':'<p>Catalogo non disponibile.</p>')+
  panel('Strumenti MCP scoperti',mcp?'<p>Ultimo inventario '+fmt(inventory.checkedAt,true)+' · '+E(title(mcp.status))+' · Ricerca '+E(mcp.term)+'</p>'+table('Strumento|Descrizione|Accesso remoto',(mcp.servers??[]).map(x=>[E(x.name),E(x.description),x.remote?'Presente, da verificare':'Non indicato']),'Nessuno strumento trovato. Nessuna esecuzione remota autorizzata.'):'<p>In attesa della scansione del registro pubblico.</p>', '<a class="action" href="https://registry.modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">Registro ufficiale</a>')
  const lab=panel('Laboratorio quantistico',quantum?'<p>Simulazione classica locale · '+E(title(quantum.status))+' · Nessun hardware quantistico utilizzato.</p>'+table('Stato del circuito|Probabilità',quantum.labels.map((x,i)=>[E(x),Math.round(quantum.probabilities[i]*100)+'%']))+'<details><summary>Circuito OpenQASM</summary><pre>'+E(quantum.qasm)+'</pre></details>':'<p>In attesa del test del circuito locale.</p>')
- return controlRoom()+intro+internalWorkPanel()+usageSummary()+queue+ai+lab+panel('Tecnologie esterne e condizioni',table('Risorsa|Stato',resources.filter(x=>!['MCP Registry','Quantum lab'].includes(x.name)).map(x=>[x.source?external(x.source,x.name):E(x.name),E(title(x.status))]),'Nessun inventario ancora'))
+ return controlRoom()+techPanel()+intro+internalWorkPanel()+usageSummary()+queue+ai+lab+panel('Tecnologie esterne e condizioni',table('Risorsa|Stato',resources.filter(x=>!['MCP Registry','Quantum lab'].includes(x.name)).map(x=>[x.source?external(x.source,x.name):E(x.name),E(title(x.status))]),'Nessun inventario ancora'))
 }
 function radarPanel(){
  const rows=d.radar??[], latest=rows[0], found=new Map();

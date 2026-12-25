@@ -8,7 +8,7 @@ Un solo Worker Cloudflare (`src/worker.mjs`) serve il cruscotto (`public/`), le 
 |---|---|---|
 | Ogni 5 minuti | Un agente cerca, poi compiti interni e registro AIONC | `src/scheduler.mjs`, `src/internal-tasks.mjs`, `src/aionc-mint.mjs` |
 | Ogni 5 minuti, dal minuto 2 | Radar, idoneità delle offerte, quote e diagnosi dei motori | `src/rewards-radar.mjs`, `src/opportunity-eligibility.mjs` |
-| Ogni minuto | Pool gratuite. Alcuni minuti sono riservati ai siti che pagano agenti e ai loro lavori aperti, alle lezioni (9), alla cura di sé (26) e alla revisione (39) | `src/pool-finder.mjs`, `src/work-places.mjs`, `src/work-scout.mjs`, `src/shared-skills.mjs`, `src/system-review.mjs`, `src/self-care.mjs` |
+| Ogni minuto | Pool gratuite. Alcuni minuti sono riservati ai siti che pagano agenti e ai loro lavori aperti, alle lezioni (9), alla cura di sé (26), alle nuove tecnologie (31 e 47) e alla revisione (39) | `src/pool-finder.mjs`, `src/work-places.mjs`, `src/work-scout.mjs`, `src/shared-skills.mjs`, `src/system-review.mjs`, `src/self-care.mjs`, `src/tech-scout.mjs` |
 | Ogni 5 minuti, dal minuto 3 | Esecuzione dei lavori, consegna e controllo dei pagamenti | `src/work-executor.mjs` |
 | Ogni 5 minuti, dal minuto 4 | Manager dei motori IA | `manager/scheduled-runtime.mjs` |
 
@@ -41,3 +41,12 @@ Il pannello "Compito degli agenti" salva la scelta in `agent_focus`, letta a ogn
 50 interrogazioni D1 per avvio, 5 milioni di righe lette e 100.000 scritte al giorno. All'80% le ricerche si fermano fino a mezzanotte UTC. Una volta al giorno il Worker aggiorna le statistiche delle tabelle piccole dei motori: con statistiche vecchie D1 le legge per intero a ogni scelta.
 
 `agent_runs` non ha ancora una scadenza e cresce di circa 5 MB al giorno. Il limite gratuito è 500 MB per database.
+
+## Technology Scout
+
+`src/tech-scout.mjs` è l'agente che cerca nuove tecnologie gratuite, con qualunque compito scelto e sempre a costo zero.
+
+- **Modelli (minuto 47):** legge il catalogo pubblico di OpenRouter, tiene solo i modelli con suffisso `:free` e prezzo zero, e dà a uno di loro un esercizio con risposta calcolata dal programma. Gli esercizi sono uguali per tutti. Dopo quattro esercizi un modello può entrare tra i tre che AION usa (`tech_choice`). Un modello tolto dal catalogo gratuito esce subito. Le ultime 15 chiamate gratuite del giorno restano al lavoro vero.
+- **Servizi (minuto 31):** fa una ricerca sul web e legge le condizioni di due siti. Servono una parte gratis senza scadenza, nessuna carta e una frase della pagina che lo dimostra, copiata da un motore IA e ricontrollata dal programma. Non crea conti e non collega nulla: i servizi trovati vanno alla revisione quotidiana e al cruscotto.
+
+Tabelle `tech_models`, `tech_choice`, `tech_finds` e `tech_searches`, migrazione 0025.

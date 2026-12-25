@@ -17,7 +17,7 @@ export function configuredProviders(env,fetchImpl=fetch){
  const prefix="AION_"+vendor.toUpperCase();
  if(vendor==="openrouter"&&env.OPENROUTER_API_KEY&&env.OPENROUTER_API_KEY!==env.AION_OPENROUTER_KEY)continue;
  if(env[prefix+"_ZERO_SPEND"]==="confirmed"&&(keyless.includes(vendor)||present(env[prefix+"_KEY"]))&&present(env[prefix+"_MODEL"])){
- const p=cloudProvider({vendor,model:env[prefix+"_MODEL"],key:env[prefix+"_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:8,fetchImpl});
+ const p=cloudProvider({vendor,model:env[prefix+"_MODEL"],key:env[prefix+"_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:8,fetchImpl,freeModels:env.AION_FREE_MODELS});
  if(p.enabled)providers.push(p);
  }
  }
@@ -39,7 +39,7 @@ export function agentReviewProviders(env,agent,fetchImpl=fetch){
  for(const [vendor,model] of [["groq","openai/gpt-oss-120b"],["gemini","gemini-2.5-flash-lite"],["openrouter","openrouter/free"],["zai","glm-4.7-flash"],...["requesty","sealion","ovhcloud","kilo","inferaft"].map(v=>[v,env["AION_"+v.toUpperCase()+"_MODEL"]])]){
   const k=vendor.toUpperCase();
   if(present(model)&&(keyless.includes(vendor)||present(env[k+"_API_KEY"]))&&env["AION_"+k+"_FREE_VERIFIED"]==="true")
-   map.set(vendor,cloudProvider({vendor,model,key:env[k+"_API_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,fetchImpl}));
+   map.set(vendor,cloudProvider({vendor,model,key:env[k+"_API_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,fetchImpl,freeModels:env.AION_FREE_MODELS}));
  }
  const model=(env.AION_CF_SPECIALISTS==="true"&&specialists[agent])||env.AION_AI_MODEL||specialists["Crypto Work"];
  if(typeof env.AI?.run==="function"&&env.AION_CF_FREE_VERIFIED==="true"&&typeof model==="string"&&model.startsWith("@cf/"))
