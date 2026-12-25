@@ -32,17 +32,20 @@ const wallet=/address|wallet|recipient/i;
 // The one request that carries the address: a plain form with a single field, or an endpoint that the page documents.
 export function requestFor(raw,base,address){
  const own=u=>{try{const x=new URL(u,base);return x.protocol==="https:"&&!x.port&&!x.username&&x.hostname===new URL(base).hostname?x.href:null}catch{return null}};
+ let personal=false;
  const forms=[...raw.matchAll(/<form\b([^>]*)>([\s\S]*?)<\/form\s*>/gi)].flatMap(m=>{
   const a=attributes(m[1]),fields=[...m[2].matchAll(/<(input|textarea|select)\b([^>]*)>/gi)].map(f=>({...attributes(f[2]),tag:f[1].toLowerCase()}));
   const open=fields.filter(f=>!["hidden","submit","button","reset"].includes((f.type??"text").toLowerCase()));
   // Anything else to fill in, a tick box included, is a statement that only a person can make.
-  if(open.length!==1||!open[0].name||!wallet.test([open[0].name,open[0].id,open[0].placeholder].join(" ")))return [];
+  const asks=f=>f.name&&wallet.test([f.name,f.id,f.placeholder].join(" "));
+  if(open.length!==1||!asks(open[0])){personal||=open.some(asks);return []}
   const url=own(a.action||base);
   if(!url||(a.method??"").toLowerCase()!=="post")return [];
   const body=new URLSearchParams(fields.filter(f=>f.type?.toLowerCase()==="hidden"&&f.name).map(f=>[f.name,f.value??""]));
   body.set(open[0].name,address);
   return [{url,type:"application/x-www-form-urlencoded",body:body.toString()}];
  });
+ if(personal)return null;
  if(forms.length===1)return forms[0];
  const body=pageText(raw),end=/\bPOST\s+(https:\/\/[^\s"'<>`]+|\/[\w./-]{2,120})/.exec(body),key=/["'](address|wallet|walletAddress|wallet_address|recipient)["']\s*:/.exec(body);
  const url=end&&own(end[1]);
@@ -55,11 +58,13 @@ async function rpc(chain,method,params,fetcher){
  return (await r.json()).result;
 }
 const linked=raw=>[...raw.matchAll(/https:\/\/(?:www\.)?([a-z.]+)\/tx\/(0x[0-9a-f]{64})/gi)].map(m=>({chain:chains[m[1].toLowerCase()],tx:m[2]})).filter(x=>x.chain);
+// An approval or any other event moves nothing: only a token transfer above zero does.
+const moved=(l,to)=>l.topics?.[0]==="0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"&&l.topics.length===3&&/^0x[0-9a-f]{1,64}$/i.test(l.data??"")&&BigInt(l.data)>0n&&(!to||l.topics[2].toLowerCase()===to);
 // A payment that the site shows and the chain confirms, not older than a month.
 export async function pastPayment(raw,fetcher,now){
  for(const {chain,tx} of linked(raw).slice(0,3)){
   const t=await rpc(chain,"eth_getTransactionByHash",[tx],fetcher),r=t&&await rpc(chain,"eth_getTransactionReceipt",[tx],fetcher);
-  if(r?.status!=="0x1"||!(BigInt(t.value??0)>0n||r.logs?.length))continue;
+  if(r?.status!=="0x1"||!(BigInt(t.value??0)>0n||r.logs?.some(l=>moved(l))))continue;
   const block=await rpc(chain,"eth_getBlockByNumber",[r.blockNumber,false],fetcher);
   if(Number(block?.timestamp)*1000>now-30*day)return chain+":"+tx;
  }
@@ -73,15 +78,7 @@ export async function arrived(ref,address,sentAt,fetcher){
  const block=await rpc(chain,"eth_getBlockByNumber",[r.blockNumber,false],fetcher);
  if(!(Number(block?.timestamp)*1000>=sentAt-minute))return false;
  const t=await rpc(chain,"eth_getTransactionByHash",[tx],fetcher),to="0x"+address.slice(2).toLowerCase().padStart(64,"0");
- return t?.to?.toLowerCase()===address.toLowerCase()&&BigInt(t.value??0)>0n||r.logs.some(l=>l.topics?.[0]==="0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"&&l.topics[2]?.toLowerCase()===to&&BigInt(l.data)>0n);
-}
-// The pool checks can already have read the request. It is used only on the site's own host.
-function described(row,base,address){
- let c;try{c=JSON.parse(row.claim??"null")}catch{return null}
- if(!c||c.method!=="POST"||!/^\w{1,40}$/.test(c.field??""))return null;
- const url=poolUrl(c.url);
- if(!url||new URL(url).hostname!==new URL(base).hostname)return null;
- return /json/i.test(c.type??"")?{url,type:"application/json",body:JSON.stringify({[c.field]:address})}:{url,type:"application/x-www-form-urlencoded",body:new URLSearchParams({[c.field]:address}).toString()};
+ return t?.to?.toLowerCase()===address.toLowerCase()&&BigInt(t.value??0)>0n||r.logs.some(l=>moved(l,to));
 }
 // Every reason not to send, checked at the source right before sending. The cheap ones come first.
 export async function decide(row,address,{fetcher=fetch,now=Date.now(),rates=null,least}={}){
@@ -97,10 +94,14 @@ export async function decide(row,address,{fetcher=fetch,now=Date.now(),rates=nul
   // The rules of the site are often on a page of their own.
   const rules=[...new Set([...home.raw.matchAll(/<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]{0,200}?)<\/a>/gi)].filter(m=>/\b(?:terms|rules|conditions|faq|policy)\b/i.test(m[1]+" "+m[2]))
    .map(m=>{try{return poolUrl(new URL(m[1],home.url).href)}catch{return null}}).filter(u=>u&&hostOf(u)===hostOf(row.url)&&u!==home.url))].slice(0,3);
-  const texts=[seen.body,...await Promise.all(rules.map(async u=>pageText((await page(u,fetcher)).raw)))],policies=texts.map(t=>botsPolicy(t)?.state);
+  const read=await Promise.all(rules.map(async u=>assessPool((await page(u,fetcher)).raw))),policies=[seen,...read].map(({body})=>body).map(t=>botsPolicy(t)?.state);
   if(policies.includes("forbidden"))return {reason:"bots_forbidden",eur};
   if(!policies.some(p=>p==="allowed"||p==="api"))return {reason:"bots_not_mentioned",eur};
-  const request=requestFor(home.raw,home.url,address)??described(row,home.url,address);
+  // What the rules ask counts as much as what the page asks: a deposit, an account or a human check.
+  const stop=read.find(r=>["rejected","needs_human"].includes(r.verdict));
+  if(stop)return {reason:stop.reasons[0],eur};
+  // Only the page as it is now can describe the request: a form that changed is not filled in from memory.
+  const request=requestFor(home.raw,home.url,address);
   if(!request)return {reason:"no_simple_form",eur};
   const proof=await pastPayment(home.raw,fetcher,now);
   return proof?{request,proof,eur}:{reason:"no_past_payment",eur};
@@ -119,7 +120,8 @@ export async function claimTick(env,{fetcher=fetch,now=Date.now()}={}){
   if(got)out.paid++;
  }catch{await db.prepare("UPDATE address_claims SET next_check_at=? WHERE host=?").bind(now+hour,wait.host).run()}
  // Only pages that the pool checks accepted and that Mirko has neither done nor discarded.
- const rows=(await db.prepare("SELECT * FROM pool_candidates WHERE verdict='candidate' AND choice IS NULL ORDER BY amount IS NULL,checked_at DESC LIMIT 60").all()).results;
+ // Early discards were stored only as a check date that never comes.
+ const rows=(await db.prepare("SELECT * FROM pool_candidates WHERE verdict='candidate' AND choice IS NULL AND next_check_at<9000000000000000 ORDER BY amount IS NULL,checked_at DESC LIMIT 60").all()).results;
  const known=new Map((await db.prepare("SELECT host,url,amount,status,next_check_at FROM address_claims").all()).results.map(r=>[r.host,r]));
  const row=rows.find(r=>{const k=known.get(hostOf(r.url));return !k||k.status==="skipped"&&(k.next_check_at<=now||!k.amount&&r.amount)});
  if(!row)return out;
