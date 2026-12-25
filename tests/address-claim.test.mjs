@@ -2,21 +2,22 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {DatabaseSync} from "node:sqlite";
 import {readFileSync} from "node:fs";
-import {claimTick,requestFor,usdValue,arrived} from "../src/address-claim.mjs";
+import {claimTick,requestFor} from "../src/address-claim.mjs";
 import {POOL_SCHEMA} from "../src/pool-finder.mjs";
 const now=Date.parse("2026-12-25T01:03:00Z"),me="0x"+"ab".repeat(20),tx="0x"+"3".repeat(64),day=86400000,url="https://drop.example.org/";
-const words="This page pays free USDC on Base to everybody once. Enter your wallet address below and receive 5 USDC. ".repeat(3);
+const words="This page pays free USDC on Base to everybody once. Enter your wallet address below and receive 9 USDC. ".repeat(3);
 const site=({extra="",form='<form method="post" action="/claim"><input type="hidden" name="t" value="1"><input name="wallet" placeholder="Wallet address"><button>Go</button></form>',proof='<a href="https://basescan.org/tx/'+tx+'">last</a>',bots="Bots are welcome."}={})=>"<html><body><p>"+words+bots+"</p>"+form+proof+extra+"</body></html>";
-function world({html=site(),reply=()=>Response.json({tx}),terms=null,old=false,amount="5 USDC",network="evm",env={}}={}){
+function world({html=site(),reply=()=>Response.json({tx}),terms=null,old=false,amount="9 USDC",network="evm",env={}}={}){
  const sql=new DatabaseSync(":memory:");sql.exec(POOL_SCHEMA);sql.exec(readFileSync(new URL("../migrations/0023_address_claims.sql",import.meta.url),"utf8"));
  sql.prepare("INSERT INTO pool_candidates(url,title,source,found_by,found_at,verdict,amount,network,checked_at) VALUES(?,'x','x','x',1,'candidate',?,?,1)").run(url,amount,network);
  const DB={prepare(q){let a=[];return {bind(...x){a=x;return this},run:async()=>({meta:sql.prepare(q).run(...a)}),first:async()=>sql.prepare(q).get(...a)??null,all:async()=>({results:sql.prepare(q).all(...a)})}}};
  const w={posts:[],paid:false,sql};
  const fetcher=async(u,o={})=>{
   u=String(u);
+  if(u.includes("coinbase"))return Response.json({data:{currency:"EUR",rates:{USDC:"1.1",BTC:"0.00001",ETH:"0.0003"}}});
   if(u.includes("publicnode")){
-   const {method,params}=JSON.parse(o.body),mine=params[0]===tx&&w.paid,when=mine?now+(w.past?-day:60000):now-(old?90:2)*day;
-   return Response.json({result:{eth_getTransactionByHash:{value:"0x1",to:mine?me:"0x"+"0".repeat(40)},eth_getTransactionReceipt:{status:"0x1",blockNumber:"0x1",logs:[]},eth_getBlockByNumber:{timestamp:"0x"+Math.floor(when/1000).toString(16)},eth_getTransactionCount:"0x9",eth_getBalance:"0x1",eth_getCode:"0x"}[method]});
+   const {method,params}=JSON.parse(o.body),mine=params[0]===tx&&w.paid,when=params[0]==="0x2"?now+(w.past?-day:60000):now-(old?90:2)*day;
+   return Response.json({result:{eth_getTransactionByHash:{value:"0x1",to:mine?me:"0x"+"0".repeat(40)},eth_getTransactionReceipt:{status:"0x1",blockNumber:mine?"0x2":"0x1",logs:[]},eth_getBlockByNumber:{timestamp:"0x"+Math.floor(when/1000).toString(16)},eth_getTransactionCount:"0x9",eth_getBalance:"0x1",eth_getCode:"0x"}[method]});
   }
   if(o.method==="POST"){w.posts.push([u,o.body]);return reply()}
   if(u===url)return new Response(html);
@@ -38,7 +39,7 @@ test("a page that passes every check gets the address once and is paid only when
 test("anything unclear or unwanted stops before the address leaves",async()=>{
  const cases={bots_not_mentioned:{html:site({bots:""})},bots_forbidden:{html:site({extra:'<a href="/terms">Terms</a>'}),terms:"<p>Bots are not allowed here.</p>"},page_unavailable:{html:site({extra:'<a href="/terms">Terms</a>'})},
   human_check:{html:site({extra:'<div class="h-captcha"></div>'})},no_past_payment:{html:site({proof:""})},no_simple_form:{html:site({form:'<form method="post"><input name="wallet"><input type="checkbox" name="agree"></form>'})},
-  too_small:{amount:"0.01 USDC"},amount_not_stated:{amount:null},no_wallet:{network:"nano"}};
+  low_value:{amount:"0.01 USDC"},value_unknown:{amount:"1000 RXY"},amount_not_stated:{amount:null},no_wallet:{network:"nano"}};
  for(const [reason,options] of Object.entries(cases)){const w=world(options);await w.tick();assert.equal(w.posts.length,0,reason);assert.equal(w.row().reason,reason)}
  const late=world({old:true});await late.tick();assert.equal(late.row().reason,"no_past_payment");
  const off=world({env:{AION_ADDRESS_CLAIMS:"false"}});assert.equal((await off.tick()).status,"off");
@@ -49,8 +50,8 @@ test("an active account named on the page is not a proof",async()=>{
  assert.equal(w.row().reason,"no_past_payment");
 });
 test("the offer is read again and an older transfer never counts",async()=>{
- const less=world({html:site().replaceAll("5 USDC","0.01 USDC")});await less.tick();
- assert.deepEqual([less.row().reason,less.posts.length],["too_small",0]);
+ const less=world({html:site().replaceAll("9 USDC","0.01 USDC")});await less.tick();
+ assert.deepEqual([less.row().reason,less.posts.length],["low_value",0]);
  const w=world();await w.tick();w.paid=true;w.past=true;await w.tick(day);
  assert.equal(w.row().status,"unpaid");
 });
@@ -64,10 +65,4 @@ test("the address goes only to the page's own host",()=>{
  assert.equal(requestFor('<form method="post" action="https://evil.example/x"><input name="address"></form>',url,me),null);
  assert.equal(requestFor('<form method="post" action="http://drop.example.org/x"><input name="address"></form>',url,me),null);
  assert.equal(requestFor('<p>POST /api/claim with JSON {"address": "0x..."}</p>',url,me).url,url+"api/claim");
-});
-test("values come from stable coins or a live price, never from a guess",async()=>{
- assert.equal(await usdValue("5 USDC"),5);
- assert.equal(await usdValue("0.001 ETH",async()=>Response.json({data:{amount:"3000"}})),3);
- assert.equal(await usdValue("1000 RXY"),null);
- assert.equal(await usdValue("1 ETH",async()=>{throw Error("x")}),null);
 });

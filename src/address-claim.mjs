@@ -2,33 +2,17 @@
 // "i lavori dove c'è da incollare i wallet li faccia da soli", and not for cents.
 // It fails closed: a site that is silent about programs, hides a human check, costs something or has never been seen
 // paying gets nothing. One request per site, never repeated. No key, signature or wallet connection exists here.
-import {assessPool,botsPolicy,pageText,poolUrl} from "./pool-finder.mjs";
+import {eurRates} from "./coin-value.mjs";
+import {worth,assessPool,botsPolicy,pageText,poolUrl} from "./pool-finder.mjs";
 const minute=60000,hour=60*minute,day=24*hour;
 export const CLAIM_SCHEMA=`CREATE TABLE IF NOT EXISTS address_claims(
- host TEXT PRIMARY KEY,url TEXT NOT NULL,network TEXT,amount TEXT,usd REAL,
+ host TEXT PRIMARY KEY,url TEXT NOT NULL,network TEXT,amount TEXT,eur REAL,
  status TEXT NOT NULL CHECK(status IN ('skipped','sending','sent','refused','paid','unpaid')),
  reason TEXT,reply TEXT,tx TEXT,proof TEXT,checked_at INTEGER NOT NULL,next_check_at INTEGER NOT NULL,sent_at INTEGER) WITHOUT ROWID`;
-// Used only until the pool checks give a value in euro: from then on they apply the minimum chosen by Mirko.
-export const LEAST_USD=1;
 const addresses=env=>({evm:/^0x[0-9a-f]{40}$/i.test(env.AION_EVM_ADDRESS??"")?env.AION_EVM_ADDRESS:null,
  solana:/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(env.AION_SOL_ADDRESS??"")?env.AION_SOL_ADDRESS:null,
  dogecoin:/^D[1-9A-HJ-NP-Za-km-z]{33}$/.test(env.AION_DOGE_ADDRESS??"")?env.AION_DOGE_ADDRESS:null});
 const hostOf=url=>new URL(url).hostname.replace(/^www\./,"");
-const stable=/^(?:USDC|USDT|XDAI)$/;
-export async function usdValue(amount,fetcher=fetch){
- const m=/^([\d.,]+)\s*([a-z]+)$/i.exec(String(amount??"").trim());
- if(!m)return null;
- let n=Number(m[1].replaceAll(",","")),coin=m[2].toUpperCase();
- if(/^SAT/.test(coin)){n/=1e8;coin="BTC"}
- if(!(n>0))return null;
- if(stable.test(coin))return n;
- if(!/^(?:BTC|ETH|SOL|LTC|DOGE|BNB|POL|XRP)$/.test(coin))return null;
- try{
-  const r=await fetcher("https://api.coinbase.com/v2/prices/"+coin+"-USD/spot",{signal:AbortSignal.timeout(8000)});
-  const price=Number((await r.json())?.data?.amount);
-  return r.ok&&price>0?n*price:null;
- }catch{return null}
-}
 async function page(url,fetcher){
  let target=url;
  for(let hop=0;;hop++){
@@ -99,34 +83,29 @@ function described(row,base,address){
  return /json/i.test(c.type??"")?{url,type:"application/json",body:JSON.stringify({[c.field]:address})}:{url,type:"application/x-www-form-urlencoded",body:new URLSearchParams({[c.field]:address}).toString()};
 }
 // Every reason not to send, checked at the source right before sending. The cheap ones come first.
-export async function decide(row,address,{fetcher=fetch,now=Date.now(),worth=async a=>{const usd=await usdValue(a,fetcher);return {usd,ok:usd>=LEAST_USD}}}={}){
+export async function decide(row,address,{fetcher=fetch,now=Date.now(),rates=null,least}={}){
  if(!address)return {reason:"no_wallet"};
- if(!row.amount&&row.value_eur==null)return {reason:"amount_not_stated"};
- const value=row.value_eur!=null?{usd:row.value_eur,ok:row.value_eur>0}:await worth(row.amount);
- if(!value.ok)return {reason:value.usd==null?"value_unknown":"too_small",usd:value.usd};
- let usd=value.usd;
+ const weigh=(a,body)=>{if(!a)return "amount_not_stated";const w=worth(a,rates,least,body);eur=w.eur;return w.reason};
+ let eur=null,why=weigh(row.amount);
+ if(why)return {reason:why,eur};
  try{
   const home=await page(row.url,fetcher),seen=assessPool(home.raw);
-  if(seen.verdict!=="candidate")return {reason:seen.reasons[0],usd};
+  if(seen.verdict!=="candidate")return {reason:seen.reasons[0],eur};
   // The page can have changed since the pool checks read it: what it offers now decides.
-  if(!seen.amount)return {reason:"amount_not_stated"};
-  if(seen.amount!==row.amount){
-   const today=await worth(seen.amount);usd=today.usd;
-   if(!today.ok)return {reason:today.usd==null?"value_unknown":"too_small",usd};
-  }
+  if((why=weigh(seen.amount,seen.body)))return {reason:why,eur};
   // The rules of the site are often on a page of their own.
   const rules=[...new Set([...home.raw.matchAll(/<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]{0,200}?)<\/a>/gi)].filter(m=>/\b(?:terms|rules|conditions|faq|policy)\b/i.test(m[1]+" "+m[2]))
    .map(m=>{try{return poolUrl(new URL(m[1],home.url).href)}catch{return null}}).filter(u=>u&&hostOf(u)===hostOf(row.url)&&u!==home.url))].slice(0,3);
   const texts=[seen.body,...await Promise.all(rules.map(async u=>pageText((await page(u,fetcher)).raw)))],policies=texts.map(t=>botsPolicy(t)?.state);
-  if(policies.includes("forbidden"))return {reason:"bots_forbidden",usd};
-  if(!policies.some(p=>p==="allowed"||p==="api"))return {reason:"bots_not_mentioned",usd};
+  if(policies.includes("forbidden"))return {reason:"bots_forbidden",eur};
+  if(!policies.some(p=>p==="allowed"||p==="api"))return {reason:"bots_not_mentioned",eur};
   const request=requestFor(home.raw,home.url,address)??described(row,home.url,address);
-  if(!request)return {reason:"no_simple_form",usd};
+  if(!request)return {reason:"no_simple_form",eur};
   const proof=await pastPayment(home.raw,fetcher,now);
-  return proof?{request,proof,usd}:{reason:"no_past_payment",usd};
- }catch(e){return {reason:["other_site","page_unavailable","chain_unavailable"].includes(e.message)?e.message:"page_unavailable",usd}}
+  return proof?{request,proof,eur}:{reason:"no_past_payment",eur};
+ }catch(e){return {reason:["other_site","page_unavailable","chain_unavailable"].includes(e.message)?e.message:"page_unavailable",eur}}
 }
-export async function claimTick(env,{fetcher=fetch,now=Date.now(),worth}={}){
+export async function claimTick(env,{fetcher=fetch,now=Date.now()}={}){
  const db=env.DB;
  if(!db||env.AION_PAUSED==="true"||env.AION_ADDRESS_CLAIMS!=="true")return {status:"off"};
  await db.prepare(CLAIM_SCHEMA).run();
@@ -143,11 +122,11 @@ export async function claimTick(env,{fetcher=fetch,now=Date.now(),worth}={}){
  const known=new Map((await db.prepare("SELECT host,url,amount,status,next_check_at FROM address_claims").all()).results.map(r=>[r.host,r]));
  const row=rows.find(r=>{const k=known.get(hostOf(r.url));return !k||k.status==="skipped"&&(k.next_check_at<=now||!k.amount&&r.amount)});
  if(!row)return out;
- const host=hostOf(row.url),address=mine[row.network]??null,d=await decide(row,address,{fetcher,now,...(worth?{worth}:{})});
+ const host=hostOf(row.url),address=mine[row.network]??null,d=await decide(row,address,{fetcher,now,rates:await eurRates(db,{now,fetcher})});
  out.checked=1;
- await db.prepare(`INSERT INTO address_claims(host,url,network,amount,usd,status,reason,proof,checked_at,next_check_at) VALUES(?,?,?,?,?,'skipped',?,?,?,?)
-  ON CONFLICT(host) DO UPDATE SET url=excluded.url,network=excluded.network,amount=excluded.amount,usd=excluded.usd,reason=excluded.reason,proof=excluded.proof,checked_at=excluded.checked_at,next_check_at=excluded.next_check_at WHERE address_claims.status='skipped'`)
-  .bind(host,row.url,row.network??null,row.amount??null,d.usd??null,d.reason??null,d.proof??null,now,now+day).run();
+ await db.prepare(`INSERT INTO address_claims(host,url,network,amount,eur,status,reason,proof,checked_at,next_check_at) VALUES(?,?,?,?,?,'skipped',?,?,?,?)
+  ON CONFLICT(host) DO UPDATE SET url=excluded.url,network=excluded.network,amount=excluded.amount,eur=excluded.eur,reason=excluded.reason,proof=excluded.proof,checked_at=excluded.checked_at,next_check_at=excluded.next_check_at WHERE address_claims.status='skipped'`)
+  .bind(host,row.url,row.network??null,row.amount??null,d.eur??null,d.reason??null,d.proof??null,now,now+day).run();
  if(!d.request)return {...out,reason:d.reason};
  // Reserved before the request leaves: whatever happens next, this site never gets a second one.
  if((await db.prepare("UPDATE address_claims SET status='sending',sent_at=? WHERE host=? AND status='skipped'").bind(now,host).run()).meta.changes!==1)return out;
@@ -167,6 +146,6 @@ export async function claimTick(env,{fetcher=fetch,now=Date.now(),worth}={}){
 }
 export async function claimSnapshot(db,env={}){
  const on=env.AION_ADDRESS_CLAIMS==="true";
- try{return {available:true,on,rows:(await db.prepare("SELECT host,url,amount,usd,status,reason,reply,tx,sent_at,checked_at FROM address_claims ORDER BY status='skipped',checked_at DESC LIMIT 40").all()).results}}
+ try{return {available:true,on,rows:(await db.prepare("SELECT host,url,amount,eur,status,reason,reply,tx,sent_at,checked_at FROM address_claims ORDER BY status='skipped',checked_at DESC LIMIT 40").all()).results}}
  catch{return {available:false,on,rows:[]}}
 }
