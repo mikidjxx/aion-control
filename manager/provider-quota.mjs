@@ -1,17 +1,19 @@
+import {productionBlock} from "./provider-contracts.mjs";
 import {isScout,scoutKey,scoutProviders} from "./scout-providers.mjs";
 import {quotaState,account} from "./accounting.mjs";
 // Explicit reviewed limits only; atomic reservations shared across runtimes.
-export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=false}={}){
+export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=false,keepDaily=0}={}){
+ if(!Number.isSafeInteger(keepDaily)||keepDaily<0)return false;
  const name=provider.toLowerCase(), prefix="AION_"+name.toUpperCase();
  const db=env.AION_DB||env.DB;
- if(!db||env.AION_PAUSED==="true")return false;
+ if(!db||env.AION_PAUSED==="true"||productionBlock(name))return false;
  const registry=env.AION_D1_ROUTING==="yes";
  if(isScout(name)&&(!registry||!scoutKey(env,name)))return false;
  if(name==="aisense"&&(!registry||!diagnostic))return false;
  const limits=registry?await quotaState(db,name,now):null;
  if(registry&&!limits?.eligible)return false;
  const ceiling=isScout(name)?scoutProviders[name]:null;
- const daily=Math.min(Number(registry?limits.cap:env[prefix+"_DAILY_LIMIT"]),ceiling?.day??Infinity), minute=Math.min(Number(registry?limits.minute_limit:env[prefix+"_MINUTE_LIMIT"]),ceiling?.minute??Infinity);
+ const daily=Math.min(Number(registry?limits.cap:env[prefix+"_DAILY_LIMIT"]),ceiling?.day??Infinity,registry?limits.used+limits.remaining:Infinity)-keepDaily, minute=Math.min(Number(registry?limits.minute_limit:env[prefix+"_MINUTE_LIMIT"]),ceiling?.minute??Infinity);
  if((!registry&&env[prefix+"_QUOTA_REVIEWED"]!=="yes")||!Number.isSafeInteger(daily)||daily<1||daily>100000||!Number.isSafeInteger(minute)||minute<1||(!registry&&minute>daily))return false;
  const day=new Date(now).toISOString().slice(0,10), slot=Math.floor(now/60000);
  if(!registry)await db.prepare("CREATE TABLE IF NOT EXISTS provider_quota (provider TEXT NOT NULL, day TEXT NOT NULL, used INTEGER NOT NULL, minute INTEGER NOT NULL, minute_used INTEGER NOT NULL, PRIMARY KEY(provider,day))").run();
@@ -24,7 +26,7 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
  AND l.daily_limit>=? AND l.minute_limit>=? AND COALESCE(f.cooldown_until,0)<=?
  ) AND (?=0 OR EXISTS(SELECT 1 FROM ai_provider_diagnostics d WHERE d.provider=? AND d.status='verified' AND d.model=?)) AND (?<>'openrouter' OR EXISTS(SELECT 1 FROM ai_quota_observations o JOIN ai_observation_base b USING(provider)
  WHERE o.provider=? AND o.checked_at=? AND b.checked_at=o.checked_at AND b.local_used=? AND o.remaining=?))`:"VALUES(?,?,1,?,1)";
- const args=registry?[name,day,slot,name,daily,minute,now,Number(isScout(name)&&!diagnostic),name,isScout(name)?scoutProviders[name].model:"",name,name,limits.checked_at??null,limits.local_used??null,limits.observed_remaining??null]:[name,day,slot];
+ const args=registry?[name,day,slot,name,daily+keepDaily,minute,now,Number(isScout(name)&&!diagnostic),name,isScout(name)?scoutProviders[name].model:"",name,name,limits.checked_at??null,limits.local_used??null,limits.observed_remaining??null]:[name,day,slot];
  const r=await db.prepare("INSERT INTO provider_quota(provider,day,used,minute,minute_used) "+guard+" ON CONFLICT(provider,day) DO UPDATE SET used=used+1,minute=excluded.minute,minute_used=CASE WHEN minute=excluded.minute THEN minute_used+1 ELSE 1 END WHERE used<? AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used<?))").bind(...args,daily,minute).run();
  return r.meta?.changes===1;
 }

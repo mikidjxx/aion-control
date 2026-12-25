@@ -25,7 +25,7 @@ const good={
 function studio({mark=()=>9,ai=null,draft=(_id,value)=>value}={}){
  const db=database();let clock=t0;const calls=[],inputs=[];
  const env={DB:db,AION_STUDIO:"true",AION_D1_ROUTING:"yes",AION_GLOBAL_QUOTA_REVIEWED:"yes",AION_EDGE_ZERO_SPEND:"confirmed",AION_EDGE_MODEL:"@cf/google/gemma-4-26b-a4b-it",
-  GROQ_API_KEY:"k",AION_GROQ_FREE_VERIFIED:"true",SEALION_API_KEY:"k",AION_SEALION_FREE_VERIFIED:"true",AION_SEALION_MODEL:"s",INFERAFT_API_KEY:"k",AION_INFERAFT_FREE_VERIFIED:"true",AION_INFERAFT_MODEL:"i",
+  GROQ_API_KEY:"k",AION_GROQ_FREE_VERIFIED:"true",SEALION_API_KEY:"k",AION_SEALION_FREE_VERIFIED:"true",AION_SEALION_MODEL:"s",REQUESTY_API_KEY:"k",AION_REQUESTY_FREE_VERIFIED:"true",AION_REQUESTY_MODEL:"google/gemma-4-31b-it",
   AI:{run:async(model,x)=>{calls.push(model);if(model===IMAGE_MODEL)return ai?.draw?ai.draw(x):{image:"iVBO"+"RAAA".repeat(750)};return {response:JSON.stringify(ai?.look?.()??{voto:9,difetti:[],scritte:false,corpo:false}),usage:{neurons:12}}}}};
  const fetcher=async(url,init)=>{
   clock+=13000;const q=JSON.parse(init?.body??"{}"),sys=q.messages?.[0].content??"",data=q.messages?JSON.parse(q.messages[1].content):null;let a;calls.push(new URL(url).hostname);
@@ -34,7 +34,7 @@ function studio({mark=()=>9,ai=null,draft=(_id,value)=>value}={}){
   else {const id=Object.keys(ROLES).find(id=>sys.includes(ROLES[id].ask));inputs.push({id,data});a=draft(id,good[id],data)}
   return Response.json({choices:[{message:{content:JSON.stringify(a)}}],usage:{total_tokens:900}});
  };
- const ready=async()=>{await ensureInfrastructure(db);await ensureAccounting(db);await syncIntegrationKnowledge(db);await syncContracts(db);db.sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider IN ('groq','sealion','inferaft')");for(const s of STUDIO_SCHEMA)await db.prepare(s).run()};
+ const ready=async()=>{await ensureInfrastructure(db);await ensureAccounting(db);await syncIntegrationKnowledge(db);await syncContracts(db);db.sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider IN ('groq','sealion','requesty')");for(const s of STUDIO_SCHEMA)await db.prepare(s).run()};
  const trained=()=>{for(const id of Object.keys(ROLES))db.sql.prepare("INSERT INTO studio_roles VALUES(?,2,1,'[]','{}',?)").run(id,t0)};
  return {db,env,calls,inputs,fetcher,ready,trained,tick:(x={})=>studioTick(env,{fetcher,clock:()=>clock,now:clock,...x}),later:ms=>{clock+=ms},time:()=>clock};
 }

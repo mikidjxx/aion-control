@@ -1029,17 +1029,19 @@ function scoutPanel(catalog=d?.infrastructure?.scoutCatalog??catalogFallback){
  if(!catalog)return panel('Nuove IA · integrazioni Regia','<p>FreeAgent, TalosAPI, Gonka Broker, AetherComputee e AI SENSE sono nel catalogo software. Stato delle chiavi e test non ancora letto.</p>',link('pulse','Infrastrutture IA'));
  const rows=catalog.providers||[],status=p=>{
   if(p.type==='model'&&!p.keyPresent)return 'Secret mancante';
+  if(p.aliasConflict)return 'Secret alternativi in conflitto';
   if(p.type==='model'&&!p.freeConfirmed)return 'Gratuità da confermare';
   if(!catalog.routingActive||p.type==='model'&&!catalog.globalQuotaReviewed)return 'Routing o quota globale da verificare';
   if(p.registered===null)return 'D1 non letto';
   if(!p.registered)return 'Da registrare in D1';
-  if(!p.enabled)return 'Da abilitare in D1';
+  if(!p.enabled)return p.registration==='verification_required'&&p.configured?'Attivazione automatica in attesa':'Disabilitata in D1';
   if(p.diagnostic==='failed')return 'Test fallito';
+  if(p.diagnostic==='model_changed')return 'Modello aggiornato · nuovo test';
   if(p.diagnostic!=='verified')return 'Test da eseguire';
   return p.ready?'Operativa · test superato':'Test superato · non disponibile ora';
  };
- const cards=rows.map(p=>'<section class="panel" style="padding:14px"><div class="bar"><b>'+E(scoutLabels[p.provider]||p.provider)+'</b><span class="badge '+(p.ready&&p.diagnostic==='verified'?'ok':'warn')+'">'+E(status(p))+'</span></div><p>'+E(p.type==='service'?'Strumento dati pubblici · non un modello IA':p.model)+'</p><small>'+E(p.type==='service'?'Senza conto':p.keyPresent?'Secret rilevato':'Secret non rilevato')+' · '+E(p.day)+' richieste/giorno (pilota AION) · '+E(p.minute)+'/min</small><p>Oggi: '+E(p.ok)+' OK · '+E(p.failed)+' KO</p>'+(p.blocks?.length?'<small>'+E(p.blocks.join(' · '))+'</small>':'')+'<p>'+external(p.source,'Documentazione')+'</p></section>').join('');
- const pending=(catalog.candidates||[]).map(p=>'<div class="line"><div><b>'+E(p.name)+'</b><small>'+E(p.keyPresent?'Secret rilevato':'Secret non rilevato')+' · adattatore e gratuità ancora da verificare</small></div><span class="badge">Non integrata</span></div>').join('');
+ const cards=rows.map(p=>'<section class="panel" style="padding:14px"><div class="bar"><b>'+E(scoutLabels[p.provider]||p.provider)+'</b><span class="badge '+(p.ready&&p.diagnostic==='verified'?'ok':'warn')+'">'+E(status(p))+'</span></div><p>'+E(p.type==='service'?'Strumento dati pubblici · non un modello IA':p.model)+'</p><small>'+E(p.type==='service'?'Senza conto':p.keyPresent?'Secret rilevato':'Secret non rilevato')+' · '+E(p.day)+' richieste/giorno (pilota AION) · '+E(p.minute)+'/min</small><p>Oggi: '+E(p.ok)+' OK · '+E(p.failed)+' KO</p>'+(p.diagnosticError?'<p><small>Ultimo errore: '+E(p.diagnosticError)+'</small></p>':'')+(p.type==='model'&&!p.freeConfirmed&&p.confirmationName?'<p><small>'+E(p.confirmationName)+' = confirmed (solo conto a spesa zero)</small></p>':'')+(p.type==='model'&&!p.keyPresent&&p.credentialNames?'<p><small>'+E(p.credentialNames.join(' / '))+'</small></p>':'')+(p.blocks?.length?'<small>'+E(p.blocks.join(' · '))+'</small>':'')+'<p>'+external(p.source,'Documentazione')+'</p></section>').join('');
+ const pending=(catalog.candidates||[]).map(p=>'<div class="line"><div><b>'+E(p.name)+'</b><small>'+E(p.keyPresent?'Secret rilevato':'Secret non rilevato')+ ' · '+E(p.reason||'adattatore e gratuità ancora da verificare')+'</small></div><span class="badge">Non integrata</span></div>').join('');
  return panel('Nuove IA · integrazioni Regia','<p>Connettori pubblicati: '+rows.filter(p=>p.type==='model').length+' modelli IA e '+rows.filter(p=>p.type==='service').length+' strumento pubblico. Test verificati: '+(rows.every(p=>p.registered===null)?'non disponibili':rows.filter(p=>p.diagnostic==='verified').length)+'. La presenza di una chiave non autorizza chiamate.</p><div class="grid two">'+cards+'</div>'+(pending?'<h3 class="space">Altre chiavi da integrare</h3>'+pending:''),link('pulse','Monitor completo'));
 }
 const engineViews=[

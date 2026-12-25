@@ -1,3 +1,4 @@
+import {isScout,scoutDiagnosticVerified} from "./scout-providers.mjs";
 import {scheduledSlot} from "./scheduler-policy.mjs";
 import {wrapProvider} from "./provider-quota.mjs";
 import {inventory} from "./accounting.mjs";
@@ -22,7 +23,7 @@ export async function readyEngines(env){
  if(env.AION_D1_ROUTING==="yes"){
   await ensureScoutRegistry(db);
   await syncContracts(db);
-  rows=(await inventory(db)).filter(p=>p.eligible);
+  rows=(await inventory(db)).filter(p=>p.eligible&&(!isScout(p.provider)||scoutDiagnosticVerified(p)));
   const names=new Set(rows.map(p=>p.provider));
   providers=providers.filter(p=>names.has(p.id.split(":")[0]));
  }

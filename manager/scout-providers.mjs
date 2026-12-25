@@ -3,7 +3,7 @@ export const scoutProviders=Object.freeze({
  freeagent:Object.freeze({url:"https://api.freeagent.cv/v1/chat/completions",model:"fa-smart",source:"https://freeagent.cv/",official:{minute:60,tokensDay:200000},day:10,minute:2}),
  talos:Object.freeze({url:"https://talosapi.com/v1/chat/completions",model:"agnes-2.5-flash:free",source:"https://talosapi.com/pricing/free",official:{},day:10,minute:2}),
  gonka:Object.freeze({url:"https://proxy.gonkabroker.com/v1/chat/completions",model:"deepseek-ai/DeepSeek-V4-Flash-0731",source:"https://gonkabroker.com/free-llm-api/",official:{tokensMonth:1000000},day:2,minute:1}),
- aether:Object.freeze({url:"https://api.aethercomputee.com/v1/chat/completions",model:"qwen-4-35b",source:"https://aethercomputee.com/docs",official:{minute:5,tokensDay:5000000,tokensMonth:50000000},day:10,minute:2})
+ aether:Object.freeze({url:"https://api.aethercomputee.com/v1/chat/completions",model:"qwen-4-35b",source:"https://aethercomputee.com/docs",official:{minute:5,tokensDay:5000000,tokensMonth:50000000},day:60,minute:2})
 });
 export const scoutNames=Object.freeze(Object.keys(scoutProviders));
 export const isScout=name=>Object.hasOwn(scoutProviders,name);
@@ -16,11 +16,21 @@ function packedItem(env,name){
   try{return JSON.parse(env.AION_SCOUT_KEYS)?.[name]}catch{}
  }
 }
+const extraAliases={talos:["TALOSAPI_API_KEY"],gonka:["GONKABROKER_API_KEY","GONKA_BROKER_API_KEY"],aether:["AETHERCOMPUTEE_API_KEY"]};
 function keyState(env,name){
- const prefix="AION_"+name.toUpperCase(), canonical=env[prefix+"_KEY"],alias=env[name.toUpperCase()+"_API_KEY"],packed=packedItem(env,name);
- // Never silently fall back to another individual account if an explicit canonical secret exists.
- const individual=canonical??alias;
- return {present:validKey(individual)||validKey(packed?.key),individual,packed,confirmed:env[prefix+"_ZERO_SPEND"]==="confirmed"};
+ const prefix="AION_"+name.toUpperCase(),canonical=env[prefix+"_KEY"],packed=packedItem(env,name);
+ const names=[prefix+"_KEY",name.toUpperCase()+"_API_KEY",...(extraAliases[name]??[])];
+ const aliases=[...new Set(names.slice(1).map(n=>env[n]).filter(validKey))];
+ const aliasConflict=canonical==null&&aliases.length>1;
+ const individual=canonical??(aliasConflict?null:aliases[0]);
+ return {present:validKey(canonical)||aliases.length>0||validKey(packed?.key),individual,packed,aliasConflict,names,confirmationName:prefix+"_ZERO_SPEND",confirmed:env[prefix+"_ZERO_SPEND"]==="confirmed"};
+}
+export function scoutCredentialState(env,name){
+ const s=keyState(env,name);
+ return {keyPresent:s.present,aliasConflict:s.aliasConflict,freeConfirmed:(s.confirmed&&validKey(s.individual))||(s.packed?.freeOnly===true&&validKey(s.packed.key))};
+}
+export function scoutDiagnosticVerified(p){
+ return isScout(p.provider)&&(p.diagnostic?.status??p.diagnostic_status)==="verified"&&(p.diagnostic?.model??p.diagnostic_model)===scoutProviders[p.provider].model;
 }
 export function scoutKey(env,name){
  if(!isScout(name)||env.AION_D1_ROUTING!=="yes"||env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return null;
@@ -34,16 +44,16 @@ export function scoutCatalog(env,rows=null){
   const spec=scoutProviders[name],state=keyState(env,name),row=rows?.find(p=>p.provider===name);
   const approved=(state.confirmed&&validKey(state.individual))||(state.packed?.freeOnly===true&&validKey(state.packed.key));
   return {provider:name,type:"model",model:spec.model,source:spec.source,day:spec.day,minute:spec.minute,
-   keyPresent:state.present,freeConfirmed:approved,configured:!!scoutKey(env,name),registered:rows?!!row:null,
-   enabled:row?!!row.enabled:null,ready:row?!!row.ready:null,diagnostic:row?.diagnostic?.status??null,
+   keyPresent:state.present,freeConfirmed:approved,aliasConflict:state.aliasConflict&&!approved,credentialNames:state.names,confirmationName:state.confirmationName,configured:!!scoutKey(env,name),registered:rows?!!row:null,
+   enabled:row?!!row.enabled:null,ready:row?!!row.ready:null,registration:row?.status??null,diagnostic:scoutDiagnosticVerified(row??{})?"verified":row?.diagnostic?.status==="verified"?"model_changed":row?.diagnostic?.status??null,diagnosticError:row?.diagnostic?.error??null,
    ok:row?.ok??null,failed:row?.failed??null,blocks:row?.blocks??[]};
  });
  const sense=rows?.find(p=>p.provider==="aisense");
  providers.push({provider:"aisense",type:"service",model:"UUID pubblico",source:"https://aisense.no/free-public-apis",day:1,minute:1,
   keyPresent:null,freeConfirmed:true,configured:true,registered:rows?!!sense:null,enabled:sense?!!sense.enabled:null,
   ready:sense?!!sense.ready:null,diagnostic:sense?.diagnostic?.status??null,ok:sense?.ok??null,failed:sense?.failed??null,blocks:sense?.blocks??[]});
- return {providers,candidates:[{provider:"nvidia",name:"NVIDIA",keyPresent:validKey(env.NVIDIA_API_KEY)||validKey(env.AION_NVIDIA_KEY)},
-  {provider:"aihubmix",name:"AIHubMix",keyPresent:validKey(env.AIHUBMIX_API_KEY)||validKey(env.AION_AIHUBMIX_KEY)}],
+ return {providers,candidates:[{provider:"nvidia",name:"NVIDIA",reason:"API di sviluppo/test: licenza di produzione da verificare",keyPresent:validKey(env.NVIDIA_API_KEY)||validKey(env.AION_NVIDIA_KEY)},
+  {provider:"aihubmix",name:"AIHubMix",reason:"Quota gratuita effettiva non verificata; nessun acquisto autorizzato",keyPresent:validKey(env.AIHUBMIX_API_KEY)||validKey(env.AION_AIHUBMIX_KEY)}],
   routingActive:env.AION_D1_ROUTING==="yes"&&env.AION_PAUSED!=="true",globalQuotaReviewed:env.AION_GLOBAL_QUOTA_REVIEWED==="yes"};
 }
 export function configuredScoutProviders(env,fetchImpl=fetch){

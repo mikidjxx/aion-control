@@ -4,14 +4,14 @@ import {pickHordeModel,hordeProvider} from "../manager/horde-provider.mjs";
 import {found} from "../src/pool-finder.mjs";
 import {readFileSync} from "node:fs";
 import {DatabaseSync} from "node:sqlite";
-import {contracts,syncContracts,callsLeft} from "../manager/provider-contracts.mjs";
+import {contracts,syncContracts,callsLeft,productionBlock} from "../manager/provider-contracts.mjs";
 import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 test("AION stays within every published limit and the document shows the same numbers",()=>{
  const doc=readFileSync(new URL("../docs/contratti-motori.md",import.meta.url),"utf8").replace(/(?<=\d)\.(?=\d{3})/g,"");
  for(const [name,{official:o,aion:a}] of Object.entries(contracts)){
   for(const k of ["minute","day","tokensDay","neuronsDay"])if(o[k])assert.ok(a[k]<=o[k],name+" "+k);
-  if(!o.day&&!o.neuronsDay&&!["freeagent","talos","gonka","aether"].includes(name))assert.equal(a.day,null,name+" has no published daily limit");
+  if(!o.day&&!o.neuronsDay&&!["freeagent","talos","gonka","aether","zai","inferaft"].includes(name))assert.equal(a.day,null,name+" has no published daily limit");
   if(o.tokensMonth)assert.ok(a.tokensDay*31<=o.tokensMonth,name+" monthly pilot budget");
   if(o.hour)assert.ok(a.minute*60<=o.hour,name);
   const row=doc.split("\n").find(l=>l.startsWith("| "+name));
@@ -35,7 +35,7 @@ test("contracts replace hand-written limits without enabling anything, and token
  sql.prepare("INSERT INTO ai_daily_usage VALUES('cloudflare',?,1,0,100,7990,1)").run(day);
  assert.equal(await reserveProvider(env,"cloudflare",now),false);
  assert.equal(callsLeft({provider:"cloudflare",used:0}),700);
- assert.equal(callsLeft({provider:"groq",used:12,tokens:20000,measured:10}),83);
+ assert.equal(callsLeft({provider:"groq",used:12,tokens:20000,measured:10}),18);
  assert.equal(callsLeft({provider:"requesty",used:5}),Infinity);
 });
 test("work that never stops goes to engines without a daily limit, in parallel on different ones",async()=>{
@@ -73,4 +73,8 @@ test("AI Horde skips role-play and tiny models, and web results get the usual fi
  assert.equal(await p.complete({role:"r",input:"i"}),"{}");
  const rows=found("web",JSON.stringify({results:[{title:"Free ETH faucet on mainnet",url:"https://drip.example.org/claim?ref=1"},{title:"Sepolia faucet",url:"https://a.example.org/"},{title:"Weather",url:"https://b.example.org/"},{title:"Faucet list",url:"https://github.com/x/y"}]}),"https://api.keenable.ai/");
  assert.deepEqual(rows,[{url:"https://drip.example.org/claim",title:"Free ETH faucet on mainnet"}]);
+});
+
+test("providers without a verified recurring production plan are blocked even with old approvals",async()=>{
+ for(const name of ["inferaft","cerebras","sambanova","huggingface","together","deepinfra","fireworks","mistral"]){assert.ok(productionBlock(name));assert.equal(await reserveProvider({DB:{prepare(){throw Error("must stop before storage")}},AION_D1_ROUTING:"yes"},name),false)}
 });

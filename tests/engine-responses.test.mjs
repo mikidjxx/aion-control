@@ -55,11 +55,14 @@ test("migrations apply twice and the busiest query uses an index",()=>{
 });
 const reply=[],send=(vendor,model,key)=>cloudProvider({vendor,model,key,freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,
  fetchImpl:async(url,o)=>{reply[0]={url,headers:o.headers,body:JSON.parse(o.body)};return Response.json(chat("ok"))}});
-test("OpenRouter names up to three free models and never allows a paid price",async()=>{
+test("OpenRouter uses its own free router by default and optional pinned free models only",async()=>{
  assert.equal(await send("openrouter","openrouter/free","fake").complete(args),"ok");
  const {body}=reply[0];
- assert.equal("model" in body,false);
- assert.ok(body.models.length>1&&body.models.length<=3&&body.models.every(m=>m.endsWith(":free")));
+ assert.equal(body.model,"openrouter/free");
+ assert.ok(!body.models);
+ let selected;
+ const p=cloudProvider({vendor:"openrouter",model:"openrouter/free",key:"fake",freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,freeModels:["a:free","b:free","c:free","d:free"],fetchImpl:async(u,o)=>{selected=JSON.parse(o.body);return Response.json(chat("ok"))}});
+ assert.equal(await p.complete(args),"ok");assert.deepEqual(selected.models,["a:free","b:free","c:free"]);assert.equal(selected.provider.max_price.completion,0);
  assert.deepEqual(body.provider,{max_price:{prompt:0,completion:0}});
 });
 test("OVHcloud works without a key and sends none; other vendors still need one",async()=>{
