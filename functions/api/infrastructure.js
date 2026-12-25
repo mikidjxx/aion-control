@@ -1,4 +1,4 @@
-import {isScout,scoutProviders} from "../../manager/scout-providers.mjs";
+import {isScout,scoutProviders,scoutCatalog} from "../../manager/scout-providers.mjs";
 import {readiness} from "../../manager/routes.mjs";
 import {inventory} from "../../manager/accounting.mjs";
 import {recentTeamRuns} from "../../manager/team-plan.mjs";
@@ -28,7 +28,8 @@ export async function onRequestGet({env,request}) {
  const week=await db.prepare(`SELECT day,SUM(ok) ok,SUM(failed) failed,SUM(tokens) tokens,SUM(measured) measured
  FROM ai_daily_usage WHERE day BETWEEN date('now','-6 days') AND date('now') GROUP BY day ORDER BY day DESC`).all();
  const team=await recentTeamRuns(db),teamwork={scores:await roleScores(db),comparison:await teamComparison(db)};
- return reply({team,teamwork,memory:await memorySnapshot(db),week:week.results,...readiness(env,providers),asOf:new Date().toISOString(),catalogued:providers.length,eligible:providers.filter(p=>p.eligible).length,providers,verification:"Eligibility is configuration evidence, not live inference verification."});
+ const resolved=readiness(env,providers);
+ return reply({team,teamwork,memory:await memorySnapshot(db),week:week.results,...resolved,scoutCatalog:scoutCatalog(env,providers),asOf:new Date().toISOString(),catalogued:providers.length,eligible:providers.filter(p=>p.eligible).length,providers,verification:"Eligibility is configuration evidence, not live inference verification."});
  }catch{return reply({error:"Infrastructure inventory unavailable"},503);}
 }
 

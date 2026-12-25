@@ -61,7 +61,9 @@ test("growth shows unmeasured areas without a level and says when history is sho
  assert.ok(areas["Qualità prove"].change<0);
  assert.equal(areas.Memoria.value,null);
  assert.equal(areas.Competenze.value,null);
- assert.equal(areas.Incassi.value,0);
+ assert.equal(areas["Team IA"].value,null);
+ assert.equal(areas.Incassi,undefined);
+ assert.equal(areas.Lavoro,undefined);
  const page=run("growthPage()");
  assert.match(page,/Storico troppo breve/);
  assert.ok(!/undefined|NaN/.test(page));
@@ -119,5 +121,5 @@ test("the clock joins the cycles of the same quarter of an hour",()=>{
 test("every cycle takes the name of the craft it studied, and the AI monitor is on the first page",()=>{
  const run=dashboard({infrastructure:{ready:1,providers:[{provider:"groq",enabled:1,ready:true,ok:5,failed:1},{provider:"kilo",enabled:0,ready:false,ok:0,failed:0}]}});
  assert.deepEqual(run("[named('Crypto Work','Montatore'),named('Survey Agent'),named('Technology Scout'),seat('Test & Earn')]"),["Montatore","Archivio lavori","Cercatore di nuove IA","Postazione 4"]);
- assert.match(run("watchPanel()"),/1 su 1[^]*groq[^]*5 ok · 1 errori/);assert.ok(!/kilo/.test(run("watchPanel()")));
+ assert.match(run("watchPanel()"),/1 su 2[^]*groq[^]*5 ok · 1 errori/);assert.ok(!/kilo/.test(run("watchPanel()")));
 });
