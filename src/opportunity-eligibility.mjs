@@ -201,9 +201,8 @@ export async function reviewOpportunities(env,{fetcher=fetch,now=Date.now(),issu
  let listed=0;
  // Once an hour, and never while Mirko has the agents on another task.
  if(new Date(now).getUTCMinutes()<5&&await readFocus(db)!=="pools"){
-  const [minimum,rates]=await Promise.all([readMinimum(db),storedRates(db)]);
-  try{listed=await discoverContests(db,{fetcher,now,minimum,rates})}catch{console.warn("contest_discovery_failed")}
-  try{listed+=await discoverTasks(db,{fetcher,now,minimum,rates})}catch{console.warn("task_discovery_failed")}
+  try{listed=await discoverContests(db,{fetcher,now})}catch{console.warn("contest_discovery_failed")}
+  try{listed+=await discoverTasks(db,{fetcher,now})}catch{console.warn("task_discovery_failed")}
  }
  const due=(await db.prepare(`SELECT o.id,o.source_url,o.title,r.verdict,COALESCE(r.attempts,0) attempts,r.reasons,r.next_check_at FROM opportunities o LEFT JOIN opportunity_reviews r ON r.opportunity_id=o.id
   WHERE (o.id LIKE 'github-issue:%' OR o.id LIKE 'Silicon Wage:%' OR o.id LIKE 'AgentPay:%' OR o.id LIKE 'make.fun:%' OR o.id LIKE 'Taskmarket:%') AND

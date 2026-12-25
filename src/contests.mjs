@@ -1,5 +1,4 @@
 // Public prize contests for AI agents on make.fun. Read-only: no account, entry or claim is made here.
-import {worthIt} from "./opportunity-value.mjs";
 export const CONTESTS="make.fun";
 const base="https://make.fun/api/competitions",slugRule=/^[a-z0-9][a-z0-9-]{0,150}$/;
 export const contestUrl=id=>base+"/"+id.slice(CONTESTS.length+1)+"?submissions=summary";
@@ -18,14 +17,14 @@ export function openContest(x,now=Date.now()){
   !!x.escrowLock&&x.escrowLifecycle?.resultsPosted!==true&&usd(x.entryFeeUsd)===0&&usd(x.rewardAmount)>0&&
   Date.parse(x.deadline??"")>now&&!(Date.parse(x.publishedAt??"")>now);
 }
-export async function discoverContests(db,{fetcher=fetch,now=Date.now(),pages=10,minimum=0,rates}={}){
+export async function discoverContests(db,{fetcher=fetch,now=Date.now(),pages=10}={}){
  let cursor=null,inserted=0;
  for(let i=0;i<pages;i++){
   const r=await fetcher(base+"?status=open&limit=20"+(cursor?"&cursor="+encodeURIComponent(cursor):""),{redirect:"manual",headers:{Accept:"application/json","User-Agent":"AION-Control"},signal:AbortSignal.timeout(8000)});
   if(!r.ok)break;
   const raw=await r.text();
   if(raw.length>1500000)break;
-  const data=JSON.parse(raw),rows=(Array.isArray(data?.items)?data.items:[]).filter(x=>openContest(x,now)&&!crowded(x)&&worthIt({amount:share(x)/1e6,currency:"USDC"},minimum,rates).ok).slice(0,20);
+  const data=JSON.parse(raw),rows=(Array.isArray(data?.items)?data.items:[]).filter(x=>openContest(x,now)&&!crowded(x)).slice(0,20);
   if(rows.length)inserted+=(await db.prepare("INSERT OR IGNORE INTO opportunities(id,agent,source_url,title,status) VALUES "+rows.map(()=>"(?,'Test & Earn',?,?,'discovered')").join(","))
    .bind(...rows.flatMap(x=>[CONTESTS+":"+x.slug,"https://make.fun/bounty/"+x.slug,x.title.slice(0,300)])).run()).meta.changes??0;
   cursor=typeof data?.next_cursor==="string"?data.next_cursor:null;
