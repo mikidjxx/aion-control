@@ -58,15 +58,24 @@ export const pick=(x,names)=>{for(const [k,v] of Object.entries(x))if(names.test
 // A state that is not known to mean "open" does not count.
 const openState=/^(?:open|opened|active|available|published|live|new|posted|listed|funded|biddable|accepting|(?:open|accepting)[ _-](?:for[ _-])?(?:bids?|bidding|applications?|submissions?|entries|claims?))$/i;
 const notMoney=/credit|point|karma|\bxp\b|testnet|sepolia|devnet|reputation/i;
-const amounts=/^(?:net_?|total_?|max_?)?(?:reward|bounty|price|budget|payout|prize|payment|pay|amount|compensation)(?:_?(?:amount|usdc?|usdt|sol|sats?|eur|max|pool|total|value|cents|minor))*$/i;
+const amounts=/^(?:net_?|total_?|max_?)?(?:reward|bounty|price|budget|payout|prize|payment|pay|amount|compensation)(?:_?(?:amount|usdc?|usdt|sol|sats?|eur|max|pool|total|value|cents|minor|micros?))*$/i;
+// "amount_usd_cents" and "amount_micro" are not whole units. "minor" means cents on one site and millionths on another: unknown.
+const unitOf=k=>/_?micros?$/i.test(k)?1e6:/cents$/i.test(k)?100:/minor$/i.test(k)?0:1;
+const titled=/(?:([$€])\s?(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s?(USDC|USDT|USD|EUR|€)\b)/i;
 // The amount as the site writes it, or null when nothing says that the job pays money.
 export function rewardOf(job){
- for(const [k,v] of Object.entries(job)){
+ // The same amount in whole units, when the site gives both, comes first.
+ for(const [k,v] of Object.entries(job).sort((a,b)=>(unitOf(a[0])!==1)-(unitOf(b[0])!==1))){
   if(!amounts.test(k)||v==null)continue;
-  const inner=typeof v==="object"?pick(v,/^(?:amount|value|usdc?|max|total)$/i)?.[1]:v,n=Number(String(inner??"").replace(/[^0-9.]/g,""));
+  const unit=unitOf(k),inner=typeof v==="object"?pick(v,/^(?:amount|value|usdc?|max|total)$/i)?.[1]:v,n=Number(String(inner??"").replace(/[^0-9.]/g,""));
   if(!(n>0))continue;
   const currency=word(pick(typeof v==="object"?v:{},/^(?:currency|token|symbol|unit|asset)$/i)?.[1])||word(pick(job,/^(?:reward_?|payment_?|price_?)?(?:currency|token|symbol|asset)$/i)?.[1]);
   if(notMoney.test(currency+" "+k+" "+word(String(inner))))return null;
+  // An amount in the title settles the unit: "reward": 9500 with "(95 EUR)" in the title is 95 euro.
+  const t=titled.exec(word(job.title)),shown=t&&Number((t[2]??t[3]).replaceAll(",","")),unitName=currency||/usdc|usdt|usd|eur/i.exec(k)?.[0]||"";
+  if(shown>0&&typeof inner!=="string"&&[100,1e6].includes(Math.round(n/shown*1e4)/1e4)&&(t[1]??t[4]).replace("$","USD").replace("€","EUR").toUpperCase()===unitName.toUpperCase())return shown+" "+unitName.toUpperCase();
+  if(!unit)return n+" (unità non indicata)";
+  if(unit>1)return n/unit+" "+(unitName?unitName.toUpperCase().slice(0,12):"(valuta non indicata)");
   const written=word(String(inner)).slice(0,30);
   return written+(/[a-z$€]/i.test(written)?"":" "+(currency.slice(0,12)||/usdc|usdt|usd|sol|sats|eur/i.exec(k)?.[0].toUpperCase()||"(valuta non indicata)"));
  }

@@ -34,9 +34,9 @@ export function accessOf(host,texts){
 // Work made of reading and writing that the engines already do and that a second engine can check.
 const able=/\b(?:summar\w+|translat\w+|classif\w+|categori[sz]\w+|proofread\w*|rewrit\w+|extract\w*|research\w*|compar(?:e|ison|ing)|explain\w*|describ\w+|description|article|essay|blog post|report|FAQ|review|analy[sz]\w+|find \d+|list \d+|sources?|fact[- ]?check\w*|data entry|dedup\w*|label\w*|regex|JSON schema|documentation|draft|write|answer)\b/i;
 const beyond=[
- ["social_task",/\b(?:tweet|retweet|post (?:on|to|about)|followers?|twitter|instagram|tiktok|telegram|discord|reddit|upvote|like and share|influencer|referrals?|sign ?ups?)\b/i],
+ ["social_task",/\b(?:tweet|retweet|post (?:on|to|about)|followers?|twitter|instagram|tiktok|telegram|discord|reddit|upvote|like and share|influencer|promot\w+|referrals?|sign ?ups?)\b/i],
  ["security_test",/\b(?:exploit\w*|penetration|pentest\w*|BOLA|IDOR|vulnerabilit\w+|bug bounty|brute[- ]?force|bypass\w*)\b/i],
- ["real_world",/\b(?:in person|on[- ]site|phone calls?|call (?:a|the|local)|visit (?:a|the)|photo(?:graph)?s? of|deliver to|street|interviews?|KYC|humans? only)\b/i],
+ ["real_world",/\b(?:in person|on[- ]site|phone calls?|call (?:a|the|local)|visit (?:a|the)|walk around|your (?:iphone|phone|smartphone)|with photos|photo(?:graph)?s? of|deliver to|street|interviews?|KYC|humans? only)\b/i],
  ["outside_skills",/\b(?:video|audio|voice[- ]?over|logo|image|illustration|3D|figma|design (?:a|an|the)|deploy\w*|smart contract|solidity|full[- ]stack|mobile app|browser extension|scrap(?:e|er|ing)|crawl\w*|trading|build (?:a|an|the)|implement\w*|integrat\w+|fix (?:a|the)|pull request|repo(?:sitory)?|24\/7|daily|monitor\w*)\b/i]];
 const text=(v,depth=0)=>v==null||depth>2?"":typeof v==="object"?Object.values(v).map(x=>text(x,depth+1)).filter(Boolean).join("\n"):String(v);
 const partsOf=x=>Object.entries(x).filter(([k])=>/^(?:brief|description|summary|details|requirements?|instructions?|deliverables?|proof|acceptance_?criteria|prompt|scope|skills?|required_?skills?|category)$/i.test(k)).map(([k,v])=>[k,text(v)]);
@@ -52,7 +52,8 @@ export function judgeJobs(data,{host,url,access,rates,now=Date.now()}){
   const state=pick(x,/^(?:is_?)?(?:escrow_?)?funded$/i)?.[1],funded=typeof state==="boolean"?+state:null;
   // The names of the fields help a reader but say nothing about the work.
   const parts=partsOf(x),brief=parts.map(p=>p.join(": ")).join("\n").slice(0,4000),body=(job.title+"\n"+parts.map(p=>p[1]).join("\n").slice(0,4000)).replace(denied," ");
-  const reason=!currency?"unclear_pay":spending.test(body)?"requires_spending":person.test(body)?"requires_person":beyond.find(([,re])=>re.test(body))?.[0]??(able.test(body)?null:"outside_skills");
+  const refuses=pick(x,/^(?:allows?|accepts?|open_?to)_?(?:ai_?)?(?:agents?|bots?|ai)$/i)?.[1]===false;
+  const reason=refuses?"agents_refused":!currency?"unclear_pay":spending.test(body)?"requires_spending":person.test(body)?"requires_person":beyond.find(([,re])=>re.test(body))?.[0]??(able.test(body)?null:"outside_skills");
   const verdict=reason?"not_doable":access.need==="free_key"?"doable":["wallet_signature","human_step","terms"].includes(access.need)?"needs_owner":"not_doable";
   out.set(id,{key:id,title:job.title,url,amount,currency,eur,deadline:job.deadline,funded,brief,docs_url:access.docs_url,need:access.need,verdict,reason:reason??(verdict==="doable"?null:"site_"+access.need)});
  }

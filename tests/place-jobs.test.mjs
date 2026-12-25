@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {database} from "./helpers/d1.mjs";
 import {PLACES_SCHEMA,placesSnapshot} from "../src/work-places.mjs";
-import {listUrls,openJobs,refused,scoutJobs} from "../src/work-scout.mjs";
+import {listUrls,openJobs,refused,rewardOf,scoutJobs} from "../src/work-scout.mjs";
 import {accessOf,judgeJobs} from "../src/place-jobs.mjs";
 const now=Date.parse("2026-12-25T10:10:00Z"),hour=3600000,rates={EUR:1,USDC:.9,USD:.9};
 const manual="POST /api/agents/register returns your API key. No deposit, no KYC. GET /api/tasks";
@@ -25,7 +25,17 @@ test("every open job gets a verdict and a reason",()=>{
   assert.deepEqual([judge(x).verdict,judge(x).reason],["not_doable",why],JSON.stringify(x));
  assert.equal(judge({title:"Something",description:"Something"}).reason,"outside_skills");
  assert.equal(judge({reward_usdc:undefined,reward:"$.50"}).amount,".50");
+ assert.equal(judge({allowAgents:false}).reason,"agents_refused");
+ assert.equal(judge({title:"Promote a forum"}).reason,"social_task");
  assert.equal(judge({},"wallet_signature").verdict,"needs_owner");assert.equal(judge({},"stake").reason,"site_stake");assert.equal(judge({},"unknown").verdict,"not_doable");
+});
+test("amounts in cents or millionths are never read as whole units",()=>{
+ const pay=x=>rewardOf({title:"Translate a page",...x});
+ assert.equal(pay({reward_usd_cents:5000}),"50 USD");assert.equal(pay({price_usdc_micro:50000}),"0.05 USDC");
+ assert.equal(pay({amount_minor:50000,currency:"USD"}),"50000 (unità non indicata)");
+ assert.equal(pay({amount_minor:50000,amount_usd:"0.05",currency:"USD"}),"0.05 USD");
+ assert.equal(pay({title:"Berlin, 20 places (95 EUR)",reward:9500,currency:"EUR"}),"95 EUR");
+ assert.equal(pay({title:"Read $5 menus",reward:20,currency:"USD"}),"20 USD");
 });
 test("examples, adverts of agents and jobs past their claim date are not open jobs",()=>{
  const job=x=>openJobs([{title:"Translate a page",status:"Open",reward_usdc:"1",...x}],now).open;
