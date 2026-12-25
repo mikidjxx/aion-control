@@ -1,3 +1,4 @@
+import {productionBlock} from "../manager/provider-contracts.mjs";
 import {scoutProviders,isScout} from "../manager/scout-providers.mjs";
 import {saveFocus} from "../src/focus.mjs";
 import test from "node:test";
@@ -51,7 +52,7 @@ test("atomic account and minute ceilings with stale observation rejection",async
 });
 test("legacy routes account successes and failures, measured zero differs from null",async()=>{
  const {env,DB,enable}=await fixture();enable();
- for(const p of (await inventory(DB)).filter(p=>!isScout(p.provider)&&p.infrastructure_type!=="service")){
+ for(const p of (await inventory(DB)).filter(p=>!isScout(p.provider)&&p.infrastructure_type!=="service"&&!productionBlock(p.provider))){
   const run=wrapProvider(env,{id:p.provider+":mock",complete:async({measure,fail})=>{
    if(fail)throw Error("test");
    measure({prompt_tokens:2,completion_tokens:3,neurons:0});return "result";
@@ -60,7 +61,7 @@ test("legacy routes account successes and failures, measured zero differs from n
  }
  const rows=await inventory(DB);
  assert.equal(rows.length,30);
- for(const p of rows.filter(p=>!isScout(p.provider)&&p.infrastructure_type!=="service"))assert.deepEqual([p.used,p.ok,p.failed,p.measured,p.tokens,p.neurons,p.successful_calls,p.failed_calls],[2,1,1,1,5,0,1,1]);
+ for(const p of rows.filter(p=>!isScout(p.provider)&&p.infrastructure_type!=="service"&&!productionBlock(p.provider)))assert.deepEqual([p.used,p.ok,p.failed,p.measured,p.tokens,p.neurons,p.successful_calls,p.failed_calls],[2,1,1,1,5,0,1,1]);
  assert.ok((await inventory(DB,Date.now()+86400000)).every(p=>!p.used&&!p.ok&&p.tokens===null));
 });
 test("OpenAPI imports only typed metadata, new providers remain disabled",async()=>{
@@ -108,7 +109,7 @@ test("costs need evidence and never disclose its reference",async()=>{
 
 import {scheduledCycle,configuredProviders} from "../manager/scheduled-runtime.mjs";
 import {readiness} from "../manager/routes.mjs";
-test("25 configured routes distinguish permission, availability and observed success",async()=>{
+test("configured routes distinguish permission, reviewed production terms, availability and observed success",async()=>{
  const {env,enable,DB,sql}=await fixture();enable();
  Object.assign(env,{AION_SCHEDULER_ENABLED:"yes",AION_GLOBAL_QUOTA_REVIEWED:"yes",AION_HORDE_ENABLED:"true",
   AI:{run(){}},AION_EDGE_MODEL:"@cf/test",AION_EDGE_ZERO_SPEND:"confirmed"});
@@ -117,20 +118,20 @@ test("25 configured routes distinguish permission, availability and observed suc
   const k="AION_"+n.toUpperCase();
   env[k+"_KEY"]="secret-test";env[k+"_HOST"]={fetch(){}};
   if(n==="blockrun")delete env[k+"_KEY"];
-  env[k+"_MODEL"]=n==="blockrun"?"nvidia/nemotron-3.5-lightning":n==="openrouter"?"openrouter/free":n==="kilo"?"mock:free":"mock";
+  env[k+"_MODEL"]=n==="blockrun"?"nvidia/nemotron-3.5-lightning":n==="openrouter"?"openrouter/free":n==="kilo"?"mock:free":n==="requesty"?"google/gemma-4-31b-it":"mock";
   env[k+"_ZERO_SPEND"]=env[k+"_COMPATIBILITY"]="confirmed";
  }
  const inspect=async()=>readiness(env,await inventory(DB));
- assert.deepEqual(await inspect(),{ready:25,successfulToday:0,managerIssues:[],routingActive:true});
+ assert.deepEqual(await inspect(),{ready:17,successfulToday:0,managerIssues:[],routingActive:true});
  env.AION_EDGE_MODEL="invalid";
- assert.equal((await inspect()).ready,24);
+ assert.equal((await inspect()).ready,16);
  env.AION_OPENROUTER_KEY="different";
- assert.equal((await inspect()).ready,23);
+ assert.equal((await inspect()).ready,15);
  assert.ok(!configuredProviders(env).some(p=>p.id.startsWith("openrouter:")));
  env.AION_OPENROUTER_FREE_VERIFIED="true";
- assert.equal((await inspect()).ready,24);
+ assert.equal((await inspect()).ready,16);
  sql.exec("UPDATE ai_provider_limits SET evidence_ref=' ' WHERE provider='groq'");
- assert.equal((await inspect()).ready,23);
+ assert.equal((await inspect()).ready,15);
  env.AION_PAUSED="true";
  assert.equal((await inspect()).ready,0);
  assert.equal((await scheduledCycle(env,Date.now())).status,"paused");
@@ -175,7 +176,7 @@ test("all direct adapters can serve the agents through the same quota gate; Hord
   const k="AION_"+n.toUpperCase();
   env[k+"_KEY"]=n==="openrouter"?env.OPENROUTER_API_KEY:"mock-secret";env[k+"_HOST"]={fetch:async()=>Response.json({usage:{total_tokens:13},choices:[{message:{content:reply}}]})};
   if(n==="blockrun")delete env[k+"_KEY"];
-  env[k+"_MODEL"]=n==="blockrun"?"nvidia/nemotron-3.5-lightning":n==="openrouter"?"openrouter/free":n==="kilo"?"mock:free":"mock";
+  env[k+"_MODEL"]=n==="blockrun"?"nvidia/nemotron-3.5-lightning":n==="openrouter"?"openrouter/free":n==="kilo"?"mock:free":n==="requesty"?"google/gemma-4-31b-it":"mock";
   env[k+"_ZERO_SPEND"]=env[k+"_COMPATIBILITY"]="confirmed";
  }
  sql.exec("UPDATE ai_infrastructure SET enabled=0");
@@ -189,7 +190,7 @@ test("all direct adapters can serve the agents through the same quota gate; Hord
   if(isScout(name))sql.prepare("INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model) VALUES(?,?,'verified',?,?)").run(name,new Date().toISOString().slice(0,10),new Date().toISOString(),scoutProviders[name].model);
   if(requested)sql.exec("DELETE FROM ai_review_cache");
   const r=await routeAgentReview(env,"Crypto Work",reviewBrief,{fetcher});
-  assert.equal(r.provider,name);assert.equal(r.status,"advice");
+  if(productionBlock(name)){assert.equal(r.status,"local_fallback");assert.equal(await reserveProvider(env,name),false)}else{assert.equal(r.provider,name);assert.equal(r.status,"advice")}
   sql.prepare("UPDATE ai_infrastructure SET enabled=0 WHERE provider=?").run(name);
  }
  sql.exec("UPDATE ai_infrastructure SET enabled=1 WHERE provider='ai_horde'");
@@ -197,12 +198,12 @@ test("all direct adapters can serve the agents through the same quota gate; Hord
  assert.equal(h.status,"advice");
  assert.ok(requested>0);
  const snapshot=await inventory(DB);
- assert.equal(snapshot.filter(p=>p.used===1&&p.ok===1&&p.tokens===13).length,29);
+ assert.equal(snapshot.filter(p=>p.used===1&&p.ok===1&&p.tokens===13).length,21);
 });
 test("429 backs off, falls through and does not retry the same engine",async()=>{
  const {env,enable,DB,sql}=await fixture();enable();
  sql.exec("UPDATE ai_infrastructure SET enabled=0 WHERE provider NOT IN ('groq','gemini')");
- sql.exec("UPDATE ai_infrastructure SET priority=1 WHERE provider='groq'");
+ sql.exec("UPDATE ai_infrastructure SET priority=1 WHERE provider='groq'; UPDATE ai_provider_limits SET daily_limit=20 WHERE provider='groq'");
  Object.assign(env,{GROQ_API_KEY:"fake",GEMINI_API_KEY:"fake",AION_GROQ_FREE_VERIFIED:"true",AION_GEMINI_FREE_VERIFIED:"true"});
  let groq=0,gemini=0;
  const fetcher=async url=>{
@@ -340,7 +341,7 @@ test("initial provider diagnostic sends one reviewed free-only request and verif
  const fetcher=async(url,options)=>{
   calls++;assert.match(url,/openrouter\.ai/);
   const body=JSON.parse(options.body);
-  assert.ok(body.models.length&&body.models.every(m=>m.endsWith(":free")));
+  assert.equal(body.model,"openrouter/free");
   assert.deepEqual(body.provider.max_price,{prompt:0,completion:0});
   assert.match(body.messages[1].content,/19 \+ 23/);
   return Response.json({usage:{total_tokens:24},choices:[{message:{content:'{"answer":42}'}}]});
