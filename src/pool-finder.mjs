@@ -220,7 +220,7 @@ export function botsPolicy(body){
 export function assessPool(raw,url=null){
  const body=pageText(raw),out=(verdict,reasons,amount=null)=>({verdict,reasons,amount,body});
  if(body.length<80)return out("unverified",["page_unreadable"]);
- const words=openForm(raw,url)?pageText(raw.replace(/<a\b[^>]*>([\s\S]{0,200}?)<\/a>/gi,(all,label)=>menuEntry.test(pageText(label))?" ":all)):body;
+ const words=openForm(raw,url)?pageText(raw.replace(/<(a|button|nav|li)\b[^>]*>([\s\S]{0,200}?)<\/\1>/gi,(all,tag,label)=>menuEntry.test(pageText(label))?" ":all)):body;
  const stated=words.replace(denied," ").replace(deniedElsewhere," "),stops=blockers.filter(([,re])=>re.test(stated)).map(([name])=>name);
  const amount=statedAmount(body);
  if(stops.length)return out("rejected",stops,amount);
