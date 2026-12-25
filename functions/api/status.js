@@ -1,5 +1,6 @@
 import {internalTaskSnapshot} from "../../src/internal-tasks.mjs";
 import {reviewSnapshot} from "../../src/opportunity-eligibility.mjs";
+import {readMinimums} from "../../src/opportunity-value.mjs";
 import {focusState} from "../../src/focus.mjs";
 import {poolSnapshot} from "../../src/pool-finder.mjs";
 import {placesSnapshot} from "../../src/work-places.mjs";
@@ -19,7 +20,7 @@ export async function onRequestGet({env,request}) {
  // An open page already has the older cycles: it asks only for those after "since", so D1 reads stay low.
  const asked=Date.parse(new URL(request.url).searchParams.get("since")??""),dayAgo=Date.now()-day;
  const partial=asked>dayAgo,since=new Date(partial?asked:dayAgo).toISOString();
- const [payments, runs, opportunities, tasks, totals, recent, history, proof, radar, manager, resources, workMemory,internalTasks,reviews,focus,pools,orders,places,molt]=await Promise.all([
+ const [payments, runs, opportunities, tasks, totals, recent, history, proof, radar, manager, resources, workMemory,internalTasks,reviews,focus,pools,orders,places,molt,minimums]=await Promise.all([
  env.DB.prepare("SELECT currency, SUM(amount_minor) AS total_minor, COUNT(*) AS count FROM payments GROUP BY currency").all(),
  env.DB.prepare("SELECT agent, status, started_at, finished_at, summary FROM agent_runs WHERE agent NOT IN ('Free Rewards Radar','AION Manager') ORDER BY started_at DESC LIMIT 25").all(),
  env.DB.prepare("SELECT status, COUNT(*) AS count FROM opportunities GROUP BY status").all(),
@@ -34,8 +35,8 @@ export async function onRequestGet({env,request}) {
  full && env.DB.prepare("SELECT agent,status,started_at,finished_at,summary FROM agent_runs WHERE agent=? ORDER BY started_at DESC LIMIT 12").bind("Free Rewards Radar").all(),
  full && env.DB.prepare("SELECT agent,status,started_at,finished_at,summary FROM agent_runs WHERE agent=? ORDER BY started_at DESC LIMIT 1").bind("AION Manager").first(),
  full && env.DB.prepare("SELECT agent,status,started_at,finished_at,summary FROM agent_runs WHERE agent=? AND status='research_complete' ORDER BY started_at DESC LIMIT 1").bind("Resource Manager").first(),
- workSnapshot(env.DB),full&&internalTaskSnapshot(env.DB),full&&reviewSnapshot(env.DB),full&&focusState(env.DB),full&&poolSnapshot(env.DB),full&&ordersSnapshot(env.DB,env),full&&placesSnapshot(env.DB),full&&moltSnapshot(env.DB,env)
+ workSnapshot(env.DB),full&&internalTaskSnapshot(env.DB),full&&reviewSnapshot(env.DB),full&&focusState(env.DB),full&&poolSnapshot(env.DB),full&&ordersSnapshot(env.DB,env),full&&placesSnapshot(env.DB),full&&moltSnapshot(env.DB,env),full&&readMinimums(env.DB)
  ]);
- return Response.json({...(full?{asOf:new Date().toISOString(),recent:recent.results,history:history.results,historySince:partial?since:null,addresses:receiving(env),proof:proof.results,radar:radar.results,manager,resources,internalTasks,reviews,focus,pools,orders,places,molt}:{}),workMemory,paymentVerification:"ledger_evidence_reference_not_live_chain_check",verifiedPayments:proof.results.length?proof.results.map(p=>p.currency+" "+p.total_minor+" unità minime").join(" / "):"Nessun pagamento con riferimento e data di verifica",message:"Registro D1 raggiungibile. "+runs.results.length+" esecuzioni recenti registrate.",tasks:tasks.results,totals:totals.results,runs:runs.results,opportunities:opportunities.results,payments:payments.results,agentsConfigured:5},{headers});
+ return Response.json({...(full?{asOf:new Date().toISOString(),recent:recent.results,history:history.results,historySince:partial?since:null,addresses:receiving(env),proof:proof.results,radar:radar.results,manager,resources,internalTasks,reviews,focus,pools,orders,places,molt,minimums}:{}),workMemory,paymentVerification:"ledger_evidence_reference_not_live_chain_check",verifiedPayments:proof.results.length?proof.results.map(p=>p.currency+" "+p.total_minor+" unità minime").join(" / "):"Nessun pagamento con riferimento e data di verifica",message:"Registro D1 raggiungibile. "+runs.results.length+" esecuzioni recenti registrate.",tasks:tasks.results,totals:totals.results,runs:runs.results,opportunities:opportunities.results,payments:payments.results,agentsConfigured:5},{headers});
  }catch{return Response.json({verifiedPayments:null,message:"Registro non disponibile."},{status:503,headers});}
 }

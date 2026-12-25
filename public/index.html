@@ -837,14 +837,33 @@ async function chooseFocus(next){
  render();document.querySelector('[data-focus][aria-checked=true]')?.focus({preventScroll:true})
 }
 const reviewReasons={all_checks_passed:'Tutti i controlli superati',closed:'Chiusa alla fonte',expired:'Scaduta',assigned:'Già assegnata ad altri',mirror:'Copia di un altro annuncio',digest:'Elenco automatico, non un incarico',proposal:'Richiesta di compenso, non un’offerta',invalid:'Annuncio non valido',no_reward:'Nessun compenso in valuta reale',no_reward_left:'Fondi esauriti',requires_spending:'Chiede una spesa o un deposito',source_gone:'Annuncio rimosso',payer_not_confirmed:'Chi paga non è confermato',reward_not_fixed:'Compenso non fisso',requires_person:'Richiede una persona reale',agents_not_authorized:'Non dice se accetta agenti IA',outside_agent_skills:'Fuori dalle capacità degli agenti',platform_not_reviewed:'Regole della piattaforma da leggere',source_unreadable:'Fonte non leggibile, si riprova',rate_limited:'Limite di richieste, si riprova',terms_incomplete:'Dati incompleti, si riprova',prize_contest:'Concorso: paga solo i vincitori',crowded:'Troppi concorrenti per i posti pagati',verification_needed:'Serve un agente verificato dalla piattaforma',no_open_work:'Nessun lavoro rimasto da assegnare',account_needed:'Serve un account, da autorizzare',your_choice:'Scartata da te',your_repo:'Progetto che hai già scartato due volte'}
+// Il minimo scelto da Mirko: cambia solo ciò che si vede e si pianifica, e si può sempre rimettere.
+const minimumControl=kind=>'<p class="space"><label>Mostra solo da <select data-minimum="'+kind+'"'+(saving?' disabled':'')+'>'+[1,5,20,50,100,250].map(n=>'<option value="'+n+'"'+(n===d.minimums?.[kind]?' selected':'')+'>'+n+' €</option>').join('')+'</select> in su</label></p>'
+async function chooseMinimum(kind,eur){
+ if(saving||!d)return
+ const stamp=epoch;saving='minimum';render()
+ try{
+  const r=await fetch('/api/minimum',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({kind,eur}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
+  if(!r.ok)throw Error(String(r.status))
+  if(epoch!==stamp)return
+  d.minimums={...d.minimums,[kind]:eur};notice('Minimo salvato: '+eur+' €.')
+ }catch(e){
+  if(epoch!==stamp)return
+  if(e.message==='401'){saving='';logout();notice('Accesso scaduto. Riconnettiti.');return}
+  notice('Minimo non salvato. Riprova tra poco.')
+ }finally{if(epoch===stamp)saving=''}
+ render();refresh(true)
+}
 function reviewPanel(){
  const v=d.reviews,names={eligible:'Idonee per gli agenti',needs_human:'Serve una persona',rejected:'Scartate',unverified:'Da ricontrollare'}
  if(!v?.available)return panel('Verifica di idoneità','<p>In attesa del primo controllo.</p>')
  const why=r=>r.map(x=>E(reviewReasons[x]||x)).join('<br>'),of=k=>v.counts.filter(x=>x.verdict===k)
  return panel('Verifica di idoneità',
- '<div class="usage">'+Object.entries(names).map(([k,label])=>'<div><small>'+label+'</small><b>'+sum(of(k))+'</b></div>').join('')+'</div>'+
+ '<div class="usage">'+[['Superano i filtri',v.rows.length],['Sotto '+(d.minimums?.jobs??20)+' €',v.filtered?.too_small??0],['Pagamento non certo',(v.filtered?.payment_unsure??0)+(v.filtered?.value_unknown??0)],['Chiede una persona',v.filtered?.requires_person??0],['Scartate',sum(of('rejected'))],['Da ricontrollare',sum(of('unverified'))]].map(([label,n])=>'<div><small>'+label+'</small><b>'+n+'</b></div>').join('')+'</div>'+
+ minimumControl('jobs')+
+ '<p>Restano in elenco solo le offerte aperte, gratuite, che non chiedono una persona reale, con chi paga confermato, un compenso fisso e almeno questo importo per una singola consegna. I lavori piccoli che AION consegna già da solo continuano, senza comparire qui.</p>'+
  '<p>Idonea significa che un agente può lavorarci secondo le regole pubblicate. Non è una candidatura inviata né un compenso maturato.</p>'+
- table('Opportunità|Esito|Motivo|Compenso indicato|Controllata',v.rows.map(x=>[external(x.source_url,x.title)+(x.verdict==='needs_human'?reviewDiscard(x):''),E(names[x.verdict]),why(x.reasons),amount(x.reward_minor,x.currency_decimals,x.currency),fmt(x.checked_at,true)]),'Nessuna opportunità idonea o da affidare a una persona')+
+ table('Opportunità|Esito|Motivo|Compenso indicato|Controllata',v.rows.map(x=>[external(x.source_url,x.title)+(x.verdict==='needs_human'?reviewDiscard(x):''),E(names[x.verdict]),why(x.reasons),amount(x.reward_minor,x.currency_decimals,x.currency),fmt(x.checked_at,true)]),'Nessuna opportunità supera i filtri adesso')+
  '<details data-key="review-rejected"><summary>Perché le altre sono state scartate</summary>'+table('Motivo|Opportunità',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuna')+'</details>'+
  (v.discarded?.length?'<details data-key="review-yours"><summary>Scartate da te: '+v.discarded.length+'</summary>'+table('Opportunità|Azione',v.discarded.map(x=>[external(x.source_url,x.title),'<button data-opportunity="'+E(x.id)+'" data-choice=""'+(saving?' disabled':'')+'>Rimetti in elenco</button>']))+'</details>':''))
 }
@@ -1283,7 +1302,7 @@ document.addEventListener('click',e=>{
 for(const type of ['pointermove','pointerdown','focusin'])document.addEventListener(type,showTip)
 document.addEventListener('scroll',()=>{$('tip').hidden=true},{passive:true})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('side').classList.contains('open')){$('side').classList.remove('open');$('toggle')?.focus()}})
-document.addEventListener('change',e=>{const id=e.target.dataset?.localModel;if(id)local?.choose(id,e.target.value)})
+document.addEventListener('change',e=>{const kind=e.target.dataset?.minimum;if(kind)chooseMinimum(kind,+e.target.value);const id=e.target.dataset?.localModel;if(id)local?.choose(id,e.target.value)})
 window.onhashchange=route
 window.onpagehide=markSeen
 document.addEventListener('visibilitychange',()=>{if(document.hidden)markSeen();if(!document.hidden&&d)refresh()})
