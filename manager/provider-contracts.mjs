@@ -3,7 +3,7 @@ import {scoutProviders} from "./scout-providers.mjs";
 // docs/contratti-motori.md. The manager copies these limits into D1, so change them here and not in the database.
 // null: no published limit. AION then sets no daily cap and keeps only to the pace per minute (Mirko, 2026-12-24).
 export const contracts=Object.freeze({
- ...Object.fromEntries(Object.entries(scoutProviders).map(([name,s])=>[name,{official:s.official,aion:{day:s.day,minute:s.minute},source:s.source}])),
+ ...Object.fromEntries(Object.entries(scoutProviders).map(([name,s])=>[name,{official:s.official,aion:{day:s.day,minute:s.minute,...(name==='freeagent'?{tokensDay:150000,tokensCall:14000}:name==='gonka'?{tokensDay:29000,tokensCall:14000}:name==='aether'?{tokensDay:150000,tokensCall:14000}:{})},source:s.source}])),
  aisense:{official:{day:5000},aion:{day:1,minute:1},source:"https://aisense.no/free-public-apis"},
  groq:{official:{minute:10,day:100,tokensMinute:8000,tokensDay:200000},aion:{minute:4,day:95,tokensDay:190000,tokensCall:1500},source:"https://console.groq.com/docs/rate-limits"},
  cloudflare:{official:{minute:300,day:null,neuronsDay:10000},aion:{minute:20,day:700,neuronsDay:7000,neuronsCall:10},source:"https://developers.cloudflare.com/workers-ai/platform/pricing/"},
