@@ -125,6 +125,7 @@ const coin="BTC|ETH|SOL|LTC|DOGE|XNO|NANO|BAN|BANANO|NIM|USDC|USDT|XRP|TRX|BNB|P
 // A menu with a "Login" entry is no obstacle when the page itself has a form for the address alone. The button of
 // that form decides, and a site that pays into another service still needs an account there.
 const menuAccount=/\b(?:sign[- ]?up|register(?: now| here)?|log[- ]?in|sign in)\b/gi;
+const menuEntry=/^\W*(?:sign[- ]?up|register|log[- ]?in|sign in)(?: (?:now|here))?\W*$/i;
 function openForm(raw,url){
  if(!url||/faucet ?pay|micro ?wallet|coin ?pot|cwallet/i.test(raw))return false;
  const request=claimRequest(raw,url);
@@ -132,6 +133,7 @@ function openForm(raw,url){
 }
 // Statements such as "no captcha" must not count as a request for one.
 const denied=/\b(?:no|without(?: an?| any)?|zero|never|don['’]t (?:need|require)(?: an?| any)?)\s+(?:need (?:for|to) (?:an? )?)?(?:captchas?|kyc|deposits?|registrations?|register|sign[- ]?ups?|sign up|accounts?|log[- ]?ins?|emails?|connect(?:ing)? (?:your |a )?wallet|wallet connect(?:ion)?|private keys?|seed phrases?)(?:\s*(?:,|\/|or|and|nor)\s*(?:an? )?(?:captchas?|kyc|deposits?|registrations?|sign[- ]?ups?|accounts?|log[- ]?ins?|emails?|private keys?|seed phrases?))*(?:\s+(?:is |are )?(?:required|needed|necessary))?/gi;
+const deniedElsewhere=/(?<![\p{L}])(?:(?:sin|sem|sans|ohne|senza|tanpa|без)\s+(?:necesidad de |precisar de |bisogno di )?(?:(?:registr|cadastr|inscri|anmeld|einlogg|cuenta|conta|compte|konto|account|daftar|login|captcha|капч|регистрац|аккаунт|dep[oó]sito|einzahlung|депозит)\p{L}*)(?:\s*(?:,|\/|y|e|et|und|и|dan|ni|o|или)\s*(?:sin |sem |sans |ohne |senza |tanpa |без )?(?:registr|cadastr|inscri|anmeld|cuenta|conta|compte|konto|account|login|captcha|капч|регистрац|аккаунт|dep[oó]sito|einzahlung|депозит)\p{L}*)*)|(?:регистрация|капча) не (?:нужна|требуется)|(?:无需|不需要|免|无)(?:注册|登录|验证码)(?:[、和或及/]?(?:注册|登录|验证码))*/giu;
 const blockers=[
  ["testnet",/\b(?:testnet\d*|signet|sepolia|devnet|amoy|holesky|hoodi|fuji|test tokens?|test network|no (?:real|monetary) value)\b/i],
  ["wallet_access",/\b(?:seed phrase|private key|recovery phrase|connect (?:your |a )?wallet|wallet connect|sign (?:a |the )?(?:message|transaction))\b|conectar? (?:tu |sua? )?(?:wallet|billetera|carteira)|connecte[rz] (?:votre )?(?:wallet|portefeuille)|collega (?:il )?(?:tuo )?(?:wallet|portafoglio)|wallet verbinden|подключи[а-я]* кошел|连接钱包/i],
@@ -218,7 +220,8 @@ export function botsPolicy(body){
 export function assessPool(raw,url=null){
  const body=pageText(raw),out=(verdict,reasons,amount=null)=>({verdict,reasons,amount,body});
  if(body.length<80)return out("unverified",["page_unreadable"]);
- const said=body.replace(denied," "),stated=openForm(raw,url)?said.replace(menuAccount," "):said,stops=blockers.filter(([,re])=>re.test(stated)).map(([name])=>name);
+ const words=openForm(raw,url)?pageText(raw.replace(/<a\b[^>]*>([\s\S]{0,200}?)<\/a>/gi,(all,label)=>menuEntry.test(pageText(label))?" ":all)):body;
+ const stated=words.replace(denied," ").replace(deniedElsewhere," "),stops=blockers.filter(([,re])=>re.test(stated)).map(([name])=>name);
  const amount=statedAmount(body);
  if(stops.length)return out("rejected",stops,amount);
  if(!asksAddress.test(body))return out("unverified",["address_not_mentioned"],amount);

@@ -330,6 +330,7 @@ test("a login entry in the menu is no obstacle to a form that asks only for the 
  assert.deepEqual(page(open,"Payments go to FaucetPay.").reasons,["account_required"]);
  assert.deepEqual(page(open,"Create an account first.").reasons,["account_required"]);
  assert.deepEqual(page("").reasons,["account_required"]);
+ for(const rule of ["You must register before using this faucet.","Log in to claim.","<b>Sign up</b> is required."])assert.deepEqual(page(open,rule).reasons,["account_required"],rule);
  assert.deepEqual(page(open,"Solve the captcha.").reasons,["human_check"]);
 });
 test("pages in other languages are read with the same care",()=>{
@@ -337,6 +338,8 @@ test("pages in other languages are read with the same care",()=>{
  assert.equal(page("Introduce la dirección de tu wallet y recibe POL gratis.").verdict,"candidate");
  assert.deepEqual(page("Introduce la dirección de tu wallet. Regístrate primero.").reasons,["account_required"]);
  assert.deepEqual(page("Введите адрес кошелька. Нужна регистрация.").reasons,["account_required"]);
+ for(const x of ["Введите адрес кошелька. Без регистрации.","Введите адрес кошелька. Регистрация не требуется.","钱包地址 无需注册。","Dirección de tu wallet, sin registro y sin captcha.","Wallet-Adresse eingeben, ohne Anmeldung."])assert.equal(page(x).verdict,"candidate",x);
+ assert.deepEqual(page("Адрес кошелька. Без капчи. Нужна регистрация.").reasons,["account_required"]);
  assert.deepEqual(page("Введите адрес кошелька и подтвердите: я не робот.").reasons,["human_check"]);
  assert.equal(found("web",JSON.stringify({results:[{url:"https://kran.example/",title:"Криптовалютный кран",snippet:""}]}),"https://api.keenable.ai/").length,1);
 });
