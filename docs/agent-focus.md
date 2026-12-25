@@ -38,13 +38,16 @@ read again every 2 hours, those for a person every 12, rejected ones every 7 day
 
 ## Value
 
-Mirko asked on 2026-12-25 for opportunities that are really worth it, not cents. `src/coin-value.mjs` turns the stated
-amount into euro with public Coinbase rates (one read every six hours). `worth` in `src/pool-finder.mjs` then rejects:
+On 2026-12-25 Mirko asked agents to do the small pools alone and to show only the big ones. `src/coin-value.mjs` turns the
+stated amount into euro with public Coinbase rates (one read every six hours). The minimum (5 euro unless Mirko chooses
+another in the dashboard, `readMinimum(db,"pools")`) then decides who takes a pool, not whether it counts:
 
-- `low_value`: under the minimum (5 euro unless Mirko chooses another in the dashboard, `readMinimum(db,"pools")`). When the minimum moves, pages are read again.
-- `value_unknown`: no stated amount, a coin without a known rate, or an "up to" figure outside a prize draw.
-- `implausible_value`: more than 2,000 euro for an address alone, a misread figure or a trap.
+- A page that asks only for the address stays a candidate at any value, known or not. Agents try the small ones, the
+  dashboard lists those at or above the minimum. `low_value` and `value_unknown` are notes on such a row.
+- A page that needs a person is rejected with the same reasons when it is small: nobody would do it.
+- `implausible_value`, more than 2,000 euro for an address alone, is always rejected: a misread figure or a trap.
 
+When the minimum moves, the pages for a person on the other side of it are read again.
 This happens before any engine reads the page. Articles, social posts, lists and "about" pages are `not_a_pool`.
 `value_eur` keeps the value, and `claim` the one request the page describes on its own site when the public address is the
 only thing to fill in. Sending it is the job of the separate claim step, never of the search.

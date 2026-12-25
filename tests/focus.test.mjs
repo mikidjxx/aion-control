@@ -288,20 +288,22 @@ test("coins are converted to euro and an unknown coin is never guessed",async()=
  assert.equal((await eurRates(DB,{now:now+7*3600000,fetcher:get(false)})).ETH,1,"the last copy survives an outage");
  assert.equal(await eurRates(DB,{now:now+8*86400000,fetcher:get(false)}),null);
 });
-test("only pools worth the minimum pass, before any engine reads them",async()=>{
+test("the minimum separates what agents do alone from what Mirko sees",async()=>{
  const why=(amount,body="")=>worth(amount,rates,5,body).reason;
  assert.equal(why("0.0001 ETH"),"low_value");assert.equal(why("10 USDC"),null);assert.equal(why(null),"value_unknown");assert.equal(why("5 BTC"),"implausible_value");
  assert.equal(why("50 USDC","Claim up to 50 USDC every hour"),"value_unknown");assert.equal(why(statedAmount("Claim up to $ 50 every hour"),"Claim up to $ 50 every hour"),"value_unknown");assert.equal(why(statedAmount("Win 1,000 USDC")),null);assert.equal(why("50 USDC","Weekly draw: win up to 50 USDC"),null);
  assert.equal(statedAmount("Win up to $1,500 in Doge"),"$1,500");for(const x of ["Plans from $20 a month","Get $5M in funding","Total prizes paid out so far"])assert.equal(statedAmount(x),null,x);
- const DB=db();let calls=0;
- const review=async(e,a,b)=>{calls++;return {...b.parse(JSON.stringify({requirement:"none",quote:"Enter your wallet address"})),provider:"groq",attempts:[]}};
- const f=async u=>new Response(/cents-|good-/.test(u)?html("Get "+(u.includes("good")?"0.01":"0.00001")+" ETH free. Enter your wallet address."):'<a href="https://cents-faucet.org/">Ethereum faucet</a><a href="https://good-faucet.org/">Ethereum faucet</a>');
- const go=(at,least)=>poolCycle({DB},"Dust & Rewards",0,{known:[],fetcher:f,now:at,review,prices:rates,least});
- await go(now,5);assert.equal(calls,1);
- const rows=()=>DB.sql.prepare("SELECT verdict,reasons,round(value_eur,2) eur FROM pool_candidates ORDER BY url").all().map(r=>[r.verdict,r.reasons,r.eur]);
- assert.deepEqual(rows(),[["rejected",'["low_value"]',0.02],["candidate",'["address_only_stated"]',20]]);
- await go(now+600000,50);assert.deepEqual(rows()[1],["rejected",'["low_value"]',20],"a higher minimum is applied at once");
- await go(now+1200000,5);assert.equal(rows()[1][0],"candidate","and so is a lower one");
+ const DB=db();let need="none";
+ const review=async(e,a,b)=>({...b.parse(JSON.stringify({requirement:need,quote:"Enter your wallet address"})),provider:"groq",attempts:[]});
+ const say=(amount,more="")=>html("Get "+amount+" free. Enter your wallet address."+more),bodies={"cents-faucet":say("0.00001 ETH"),"good-faucet":say("0.01 ETH"),"human-faucet":say("0.00001 ETH"," Solve the captcha."),"huge-faucet":say("50 ETH")};
+ const f=async u=>new Response(bodies[Object.keys(bodies).find(k=>u.includes(k))]??Object.keys(bodies).map(k=>'<a href="https://'+k+'.org/">Ethereum faucet</a>').join(""));
+ const go=(at,least)=>poolCycle({DB},"Dust & Rewards",0,{known:[],fetcher:f,now:at,review,prices:rates,least,checks:4});
+ const rows=()=>Object.fromEntries(DB.sql.prepare("SELECT url,verdict,reasons,round(value_eur,2) eur FROM pool_candidates").all().map(r=>[r.url.slice(8,-12),[r.verdict,JSON.parse(r.reasons).at(-1),r.eur]]));
+ await go(now,5);
+ assert.deepEqual(rows(),{cents:["candidate","low_value",0.02],good:["candidate","address_only_stated",20],human:["rejected","low_value",0.02],huge:["rejected","implausible_value",100000]},"agents keep the small ones, a person gets only the big ones");
+ await go(now+600000,.01);assert.deepEqual(rows().human.slice(0,2),["needs_human","human_check"],"a lower minimum is applied at once");
+ await go(now+1200000,5);assert.equal(rows().human[0],"rejected","and so is a higher one");
+ bodies["cents-faucet"]+=" New words for everybody.";need="captcha";await go(now+4*3600000,5);assert.deepEqual(rows().cents.slice(0,2),["rejected","low_value"],"a hidden human check leaves a small pool to nobody");
 });
 test("articles, posts and lists are not pools",()=>{
  for(const [u,t] of [["https://peakd.com/crypto/@someone/free-sites","Sites"],["https://teapaw.org/a/status/12","Post"],["https://claimcheck.io/about","About"],["https://list.org/btc","FreeCrypto Faucetlist"],["https://x.org/","Top 4 Best Ethereum Faucets"]])assert.ok(aboutPools(u,t),u);

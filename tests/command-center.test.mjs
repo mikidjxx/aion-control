@@ -78,14 +78,15 @@ test("eligibility panel separates agent work, human work and rejections",()=>{
 });
 test("the task selector shows the active choice and the pools without calling them income",()=>{
  const runs=["Crypto Work","Test & Earn"].map(agent=>({agent,status:"research_complete",started_at:at(3),finished_at:at(2),s:{focus:"pools"}}));
- const run=dashboard({runs,focus:{focus:"pools",updatedAt:null},pools:{available:true,counts:[{verdict:"candidate",reasons:["address_only_stated"],count:1},{verdict:"rejected",reasons:["testnet"],count:4}],
-  rows:[{url:"https://faucet.example.org/",title:"<b>Pool</b>",verdict:"candidate",reasons:["address_only_stated"],checked_by:"Test & Earn",checked_at:now,network:"evm",receivable:true},{url:"https://nano.example.org/",title:"N",verdict:"needs_human",reasons:["human_check"],network:"nano",receivable:false,checked_by:"x",checked_at:now}]}});
+ const run=dashboard({runs,focus:{focus:"pools",updatedAt:null},pools:{available:true,counts:[{verdict:"candidate",reasons:["address_only_stated"],count:1},{verdict:"candidate",reasons:["address_only_stated","low_value"],count:7},{verdict:"rejected",reasons:["testnet"],count:4}],
+  rows:[{url:"https://faucet.example.org/",title:"<b>Pool</b>",verdict:"candidate",reasons:["address_only_stated"],checked_by:"Test & Earn",checked_at:now,network:"evm",receivable:true,amount:"20 USDC",value_eur:18.7},{url:"https://small.example.org/",title:"Piccola",verdict:"candidate",reasons:["address_only_stated","low_value"],amount:"0.1 DOGE",value_eur:.005,network:"dogecoin",receivable:true,checked_by:"x",checked_at:now},{url:"https://nano.example.org/",title:"N",verdict:"needs_human",reasons:["human_check"],network:"nano",receivable:false,value_eur:9,checked_by:"x",checked_at:now}]}});
  const view=run("focusPanel()");
  assert.equal(view.match(/aria-checked="true"/g).length,1);
  assert.match(view,/data-focus="pools" aria-checked="true"/);
  assert.match(view,/2 agenti su 5/);
  assert.match(run("poolPanel()"),/&#60;b&#62;Pool/);
  assert.match(run("poolPanel()"),/non un incasso/);
+ assert.match(run("poolPanel()"),/circa 18,70/);assert.match(run("poolPanel()"),/adesso sono 7\./);assert.ok(!/Piccola/.test(run("poolPanel()")),"small pools are left to the agents");
  assert.match(run("poolPanel()"),/Importo non dichiarato/);
  assert.match(run("poolPanel()"),/non hai un wallet per Nano/);
  assert.equal(run("poolPanel()").match(/data-choice="done"/g).length,2);
@@ -94,7 +95,7 @@ test("the task selector shows the active choice and the pools without calling th
  assert.match(dashboard({})("focusPanel()"),/non disponibile/);
 });
 test("what only Mirko can do is gathered in one place, without rows they cannot receive",()=>{
- const pool=(url,network,receivable,reasons=["human_check"])=>({url,title:url,verdict:"needs_human",reasons,checked_by:"Test & Earn",checked_at:now,network,receivable});
+ const pool=(url,network,receivable,reasons=["human_check"])=>({url,title:url,verdict:"needs_human",reasons,checked_by:"Test & Earn",checked_at:now,network,receivable,value_eur:10});
  const run=dashboard({addresses:{evm:"0x"+"a".repeat(40)},pools:{available:true,counts:[],choices:[],rows:[pool("https://a.org/","evm",true),pool("https://b.org/","nano",false),pool("https://c.org/","evm",true,["agent_registration"])]},
   reviews:{available:true,counts:[],discarded:[{id:"github-issue:2",title:"Vecchia",source_url:"https://github.com/o/r/issues/2"}],rows:[{id:"github-issue:1",title:"<i>Lavoro</i>",source_url:"https://github.com/o/r/issues/1",verdict:"needs_human",reasons:["agents_not_authorized"],reward_minor:66000,currency:"USD",currency_decimals:2,checked_at:now}]}});
  assert.equal(run("todoCount()"),2);
