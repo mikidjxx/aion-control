@@ -4,7 +4,7 @@ import {cloudProvider,openrouterFree} from "../manager/cloud-providers.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 import {quotaState} from "../manager/accounting.mjs";
 import {routeAgentReview} from "./agent-review-router.mjs";
-import {pageText} from "./pool-finder.mjs";
+import {pageText,poolUrl} from "./pool-finder.mjs";
 import {placeHost} from "./work-places.mjs";
 import {retryDeadline} from "./source-cooldown.mjs";
 // The agent that keeps AION up to date with free technology. It has two jobs, once an hour each:
@@ -75,7 +75,8 @@ export async function modelRound(env,{fetcher=fetch,now=Date.now(),clock=Date.no
   await db.prepare("UPDATE tech_models SET marks=?,exams=?,ms=?,last_error=?,examined_at=? WHERE id=?").bind(JSON.stringify(m.marks),m.exams,m.ms,m.last_error,now,m.id).run();
  }
  const using=chooseModels(models);
- if(using.length)await db.prepare("INSERT INTO tech_choice VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET models=excluded.models,updated_at=excluded.updated_at WHERE models<>excluded.models").bind(JSON.stringify(using),now).run();
+ // An empty choice is stored too: the engine then goes back to its own list, and from there to any free model.
+ if(using.length||found.length)await db.prepare("INSERT INTO tech_choice VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET models=excluded.models,updated_at=excluded.updated_at WHERE models<>excluded.models").bind(JSON.stringify(using),now).run();
  return {ok:found.length>0||!!exam,job:"models",listed:found.length,added:before==null?0:models.length-before,exam,using};
 }
 // Read with the controls of every run. Anything but a list of free models is ignored.
@@ -140,7 +141,14 @@ export async function serviceRound(env,{fetcher=fetch,now=Date.now(),review=rout
   };
   let body;
   try{
-   const r=await fetcher(row.url,{redirect:"manual",headers:{Accept:"text/html,text/markdown,text/plain","User-Agent":"AION-Control/1.0 (read-only technology search)"},signal:AbortSignal.timeout(8000)});
+   const read=url=>fetcher(url,{redirect:"manual",headers:{Accept:"text/html,text/markdown,text/plain","User-Agent":"AION-Control/1.0 (read-only technology search)"},signal:AbortSignal.timeout(8000)});
+   let r=await read(row.url);
+   // Two moves at most, such as to the address with a final slash, and only to a public https page.
+   for(let hop=0,at=row.url;hop<2&&[301,302,303,307,308].includes(r.status);hop++){
+    let next=null;try{next=poolUrl(new URL(r.headers.get("location")??"",at).href)}catch{}
+    if(!next||next===at)break;
+    r=await read(at=next);
+   }
    if(!r.ok)return out([404,410].includes(r.status)?"rejected":"unverified","page_unavailable");
    body=pageText((await r.text()).slice(0,400000));
   }catch{return out("unverified","page_unavailable")}

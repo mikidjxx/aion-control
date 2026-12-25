@@ -68,6 +68,9 @@ test("a new free model is examined, adopted by the engines and never paid for",a
  // A broken catalogue changes nothing.
  observe(now+14*hour);await modelRound(env,{fetcher:async()=>new Response("",{status:500}),now:now+14*hour});
  assert.deepEqual((await readControls(DB,now)).models,["n/smart:free"]);
+ // When the last chosen model is no longer free and nothing replaces it, the engine goes back to its own list.
+ observe(now+15*hour);r=await modelRound(env,{fetcher:async(u,o)=>u.endsWith("/models")?Response.json({data:[entry("n/other:free")]}):fetcher(u,o),now:now+15*hour});
+ assert.deepEqual(r.using,[]);assert.equal((await readControls(DB,now)).models,null);
  // Without a fresh view of the allowance there is no exam.
  const n=sent.length;await modelRound(env,{fetcher,now:now+3*day});assert.equal(sent.length,n);
 });
@@ -86,6 +89,8 @@ test("services are searched, read and judged without an account or a payment",as
  const fetcher=async(url,o)=>{
   calls.push([o.method??"GET",new URL(url).hostname]);
   if(url.includes("keenable"))return Response.json({results:[{url:"https://fetchly.example.com/pricing?ref=1",title:"Fetchly"},{url:"https://paid.example.org/",title:"Paid"},{url:"https://console.groq.com/docs",title:"Known"},{url:"https://dev.to/a",title:"Article"}]});
+  if(url==="https://fetchly.example.com/pricing")return new Response("",{status:301,headers:{Location:"/pricing/"}});
+  if(url.includes("loop"))return new Response("",{status:302,headers:{Location:"http://10.0.0.1/"}});
   return new Response(url.includes("paid")?"<p>"+"Costs $30 for each team. ".repeat(20)+"</p>":page);
  };
  const review=async(env,agent,brief,o)=>{assert.equal(o.steady,true);return {provider:"sealion",...brief.parse(JSON.stringify({free:"permanent",access:"account",use:"page_reader",quote:"The free plan includes 1,000 requests every month"}))}};
