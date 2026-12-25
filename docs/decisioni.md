@@ -4,6 +4,7 @@ Decisioni in vigore, dalla più recente. Date in ora italiana, dicembre 2026.
 
 | Data | Decisione | Motivo |
 |---|---|---|
+| 25 | AION diventa uno studio di episodi animati: 8 ruoli in catena, un episodio ogni 3 giorni, allenamento prima del primo video ([come funziona](studio.md)) | Scelta di Mirko: pool e microlavori non hanno portato incassi. Restano accesi in secondo piano |
 | 25 | Ogni sessione di un agente lavora almeno un minuto, con passaggi utili e mai con attese; giri sulle pool due volte ogni cinque minuti | Richiesta di Mirko; il ritmo rispetta i motori gratuiti |
 | 25 | AIONC in pausa, nessun nuovo lavoro sul token | Scelta di Mirko: per ora non è realizzabile |
 | 24 | Pausa dal cruscotto e statistiche D1 aggiornate ogni giorno | Un comando di arresto senza entrare in Cloudflare; le letture stavano per superare il limite gratuito |

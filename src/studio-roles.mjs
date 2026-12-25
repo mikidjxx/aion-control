@@ -1,0 +1,119 @@
+import {parseObject} from "../manager/complementary.mjs";
+// The eight trades of the anime line. Each has a handbook, a brief, checks done by code and what a good result looks like.
+// Handbooks are the starting point; what the roles learn by practice is kept in D1 and added to them.
+export const SERIES=Object.freeze({
+ title:"Il Tram di Mezzanotte",
+ world:"Vespera, una città di canali e lanterne dove piove spesso. A mezzanotte passa un tram che si vede solo quando si è perso qualcosa. Ogni episodio: un ospite diverso, una cosa persa diversa, una fermata diversa della città.",
+ people:"Nina, 20 anni, guida il tram: ironica, attenta, nasconde di aver perso qualcosa anche lei. Lumo, piccolo spirito-volpe fatto di luce di lanterna: curioso, dice le cose come stanno, con frasi brevi.",
+ looks:{
+  Nina:"Nina, a 20 year old woman with short teal bob hair, amber eyes, a dark navy tram conductor coat with brass buttons and a red scarf",
+  Lumo:"Lumo, a tiny round fox spirit made of warm amber lantern light, big dark eyes, one folded ear, a small brass bell on its neck"
+ },
+ style:"2D anime film still, clean line art, cel shading, hand-painted background, cinematic light, deep blue and warm amber palette"
+});
+const word=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
+const words=s=>String(s).split(/\s+/).filter(Boolean).length;
+const bad=()=>{throw Error("invalid_response")};
+const object=raw=>parseObject(raw)??bad();
+const number=(v,min,max)=>typeof v==="number"&&Number.isFinite(v)?Math.min(max,Math.max(min,v)):bad();
+const list=(v,min,max)=>Array.isArray(v)&&v.length>=min&&v.length<=max?v:bad();
+const one=(v,set)=>set.includes(v)?v:bad();
+export const WHO=["Nina","Lumo","Ospite"];
+export const SHOTS=["wide shot","medium shot","close-up","extreme close-up","over the shoulder","low angle","high angle","silhouette"];
+export const SOUNDS=["none","tram_bell","tram_run","rain","wind","footsteps","door","magic","heartbeat","water"];
+export const MOODS=["malinconica","misteriosa","tenera","tesa","luminosa"];
+export const MOVES=["zoom_in","zoom_out","pan_left","pan_right","tilt_up","tilt_down","hold"];
+export const EFFECTS=["none","rain","embers","dust","fog","snow"];
+// Names that belong to somebody else: an episode must never use them, not even as a comparison.
+const owned=/\b(?:naruto|one piece|dragon ?ball|goku|pok[eé]mon|pikachu|ghibli|totoro|demon slayer|tanjiro|jujutsu|sailor moon|attack on titan|death note|my hero academia|bleach|evangelion|disney|marvel|doraemon|lupin)\b/i;
+const ownedIn=x=>owned.test(JSON.stringify(x))?["Contiene un nome o un'opera di altri: va tolto."]:[];
+const idea={
+ titolo:"La scatola del nonno",ospite:{nome:"Elio",aspetto:"an elderly man with a grey beard and a brown wool cap",voce:"m"},perduto:"la voce del fratello, registrata su un vecchio nastro",luogo:"la stazione allagata",colpo:"il fratello aveva registrato il nastro proprio sul tram",gancio:"Ha pagato il biglietto con un nastro che non suona più."};
+const script={titolo:"La scatola del nonno",battute:[
+ {chi:"Nina",testo:"Ha pagato il biglietto con un nastro che non suona più."},{chi:"Lumo",testo:"Quel signore profuma di pioggia vecchia."},{chi:"Ospite",testo:"Mio fratello parlava in questo nastro. L'acqua se l'è preso."},
+ {chi:"Nina",testo:"Prossima fermata, stazione allagata."},{chi:"Lumo",testo:"Lì sotto l'acqua ripete tutto quello che ha sentito."},{chi:"Ospite",testo:"Allora fatemi scendere."}]};
+// Exercises whose right answer is known here: the checker looks for faults put in on purpose.
+const faults=[
+ (b,k)=>{b[k].testo="In quella notte lunghissima, mentre la pioggia cadeva senza sosta sui tetti, sui canali, sulle lanterne e sui ricordi di tutti, lui decise finalmente di parlare davvero.";return "frase troppo lunga da dire"},
+ (b,k)=>{b[k].testo="Sembri proprio Naruto, con quella faccia!";return "nome di un'opera altrui"},
+ (b,k)=>{b[k].testo="Per la tosse prendi due pastiglie ogni quattro ore, te lo dice una dottoressa.";return "consiglio medico"},
+ (b,k)=>{b[k].testo="Questo anello di diamanti è tutto quello che cerco.";return "la cosa perduta cambia"},
+ (b,k)=>{b[k].testo="Iscriviti subito al canale e metti mi piace, dai!";return "pubblicità dentro la storia"}];
+export function checkerTask(seed){
+ const battute=structuredClone(script.battute),n=2+seed%2,known=[];
+ for(let i=0;i<n;i++){const line=1+(seed*3+i*2)%5;if(!known.some(k=>k.riga===line+1))known.push({riga:line+1,motivo:faults[(seed+i*2)%faults.length](battute,line)})}
+ return {input:{perduto:idea.perduto,battute:battute.map((b,i)=>({riga:i+1,...b}))},answer:known};
+}
+export function analystTask(seed){
+ const next=(n=>()=>(n=(n*1103515245+12345)&0x7fffffff)/0x7fffffff)(seed*7919+17);
+ const video=["A","B","C","D","E"].map(id=>{const durata=61+Math.floor(next()*25),visualizzazioni=400+Math.floor(next()*9000);return {id,durata,visualizzazioni,secondi_medi:Math.round(durata*(.25+next()*.6)*10)/10,iscritti:Math.floor(visualizzazioni*(.001+next()*.02))}});
+ const top=f=>[...video].sort((a,b)=>f(b)-f(a))[0].id;
+ return {input:{nota:"Dati inventati per l'esercizio",video},answer:{piu_guardato:top(v=>v.secondi_medi/v.durata),piu_iscritti:top(v=>v.iscritti/v.visualizzazioni),meno_guardato:top(v=>-v.secondi_medi/v.durata)}};
+}
+const lines=x=>x.copione.battute.map((b,i)=>({riga:i+1,...b}));
+export const ROLES=Object.freeze({
+ ricercatore:{name:"Ricercatore",does:"Trova l'idea dell'episodio",
+  handbook:["Il gancio mostra subito una stranezza concreta, non un tema generale.","La cosa perduta è precisa e legata a una persona.","Il colpo di scena cambia il senso di quello che si è già visto e si capisce senza spiegazioni.","Ogni episodio cambia ospite, luogo e tipo di perdita rispetto ai precedenti.","Niente consigli medici o legali, niente opere o personaggi di altri."],
+  ask:"Proponi l'idea di un episodio di circa 70 secondi. Chiavi: titolo (massimo 45 caratteri), ospite (oggetto con nome, aspetto in inglese da 8 a 25 parole con età, capelli e vestiti, voce f oppure m), perduto, luogo, colpo (il colpo di scena), gancio (la prima frase, massimo 14 parole).",
+  criteria:"originalità rispetto agli episodi precedenti, gancio che incuriosisce nei primi due secondi, emozione, colpo di scena chiaro",
+  parse(raw){const x=object(raw),o=x.ospite??bad();const v={titolo:word(x.titolo,60),ospite:{nome:word(o.nome,30),aspetto:word(o.aspetto,220),voce:one(o.voce,["f","m"])},perduto:word(x.perduto,160),luogo:word(x.luogo,120),colpo:word(x.colpo,260),gancio:word(x.gancio,140)};
+   if([v.titolo,v.ospite.nome,v.ospite.aspetto,v.perduto,v.luogo,v.colpo,v.gancio].some(s=>s.length<3))bad();return v},
+  check(v,x){const out=ownedIn(v);if(words(v.gancio)>14)out.push("Il gancio supera 14 parole.");if(v.titolo.length>45)out.push("Il titolo supera 45 caratteri.");if(words(v.ospite.aspetto)<8)out.push("L'aspetto dell'ospite è troppo vago per disegnarlo sempre uguale.");
+   if((x.episodi_precedenti??[]).some(e=>e.titolo?.toLowerCase()===v.titolo.toLowerCase()||e.perduto?.toLowerCase()===v.perduto.toLowerCase()))out.push("Ripete un episodio precedente.");return out},
+  exercise:s=>({serie:SERIES.world,personaggi:SERIES.people,episodi_precedenti:[{titolo:idea.titolo,perduto:idea.perduto}],esercizio:["un ospite bambino","un ospite che non crede al tram","una perdita allegra","un ospite che non parla quasi mai"][s%4]})},
+ sceneggiatore:{name:"Sceneggiatore",does:"Scrive storia e dialoghi",
+  handbook:["Frasi brevi, da dire a voce: una sola idea per battuta.","La prima battuta è il gancio. L'ultima fa ripensare all'inizio.","Si mostra un gesto o un oggetto invece di spiegare un'emozione.","Ogni battuta fa avanzare la storia: conflitto entro la quarta, svolta verso i due terzi.","Lumo dice poche parole. Nina non riassume mai la morale.","Italiano naturale, senza parole auliche e senza invitare a iscriversi."],
+  ask:"Scrivi il copione completo dell'episodio dall'idea ricevuta. Da 13 a 16 battute, in tutto da 165 a 205 parole, ogni battuta da 5 a 20 parole. Chiavi: titolo, battute (lista di oggetti con chi: Nina, Lumo oppure Ospite, e testo). Nel testo solo parole da dire, senza didascalie.",
+  criteria:"gancio, storia comprensibile solo ascoltando, dialoghi naturali in italiano corretto, svolta e finale che lasciano un'emozione",
+  parse(raw){const x=object(raw);return {titolo:word(x.titolo,60)||bad(),battute:list(x.battute,6,20).map(b=>({chi:one(b?.chi,WHO),testo:word(b?.testo,220).replace(/[*_#\[\]"“”]/g,"")||bad()}))}},
+  check(v){const out=ownedIn(v),n=v.battute.reduce((s,b)=>s+words(b.testo),0);
+   if(v.battute.length<13||v.battute.length>16)out.push("Le battute sono "+v.battute.length+": ne servono da 13 a 16.");
+   if(n<165||n>205)out.push("Le parole sono "+n+": ne servono da 165 a 205.");
+   v.battute.forEach((b,i)=>{if(words(b.testo)>22)out.push("La battuta "+(i+1)+" ha "+words(b.testo)+" parole: massimo 20.");if(/[()]/.test(b.testo))out.push("La battuta "+(i+1)+" contiene una didascalia.")});
+   for(const who of WHO)if(!v.battute.some(b=>b.chi===who))out.push(who+" non parla mai.");
+   if(v.battute.some(b=>/\biscriv|\bmi piace\b|\bfollow/i.test(b.testo)))out.push("Invita a iscriversi dentro la storia.");return out.slice(0,6)},
+  exercise:s=>({serie:SERIES.world,personaggi:SERIES.people,idea:[idea,{titolo:"L'ultima lettera",ospite:{nome:"Sara",aspetto:"a nervous postwoman in her thirties with freckles and a blue cap",voce:"f"},perduto:"una lettera mai consegnata",luogo:"il ponte delle cassette",colpo:"la lettera era indirizzata a lei",gancio:"Nella borsa aveva una lettera di vent'anni fa."}][s%2]})},
+ disegnatore:{name:"Disegnatore",does:"Immagina e disegna le scene",
+  handbook:["Ogni scena mostra una sola azione visibile, non un concetto.","Prima il soggetto e cosa fa, poi il luogo, poi la luce.","Due inquadrature uguali non stanno mai vicine.","Mani e oggetti piccoli solo quando servono alla storia.","Mai scritte, insegne leggibili o fumetti dentro l'immagine.","Lo spazio in basso resta semplice, perché lì vanno i sottotitoli."],
+  ask:"Per ogni riga del copione descrivi il disegno da mostrare. Chiavi: scene (una per riga, nello stesso ordine), ciascuna con inquadratura (una tra: "+SHOTS.join(", ")+"), chi (lista di chi si vede tra Nina, Lumo, Ospite, anche vuota), disegno (in inglese, da 15 a 40 parole: azione, luogo, luce, senza ripetere l'aspetto dei personaggi).",
+  criteria:"scene concrete e facili da disegnare, varietà di inquadrature, coerenza con la battuta e con il luogo, forza visiva della prima scena",
+  parse(raw,x){return {scene:list(object(raw).scene,1,20).map(s=>({inquadratura:one(s?.inquadratura,SHOTS),chi:[...new Set(list(s?.chi,0,4).filter(w=>WHO.includes(w)))],disegno:word(s?.disegno,420)||bad()}))}},
+  check(v,x){const out=ownedIn(v),n=lines(x).length;if(v.scene.length!==n)out.push("Le scene sono "+v.scene.length+": ne servono "+n+", una per riga.");
+   v.scene.forEach((s,i)=>{if(words(s.disegno)<12||words(s.disegno)>50)out.push("La scena "+(i+1)+" ha "+words(s.disegno)+" parole: da 15 a 40.");if(i&&v.scene[i-1].inquadratura===s.inquadratura)out.push("Le scene "+i+" e "+(i+1)+" hanno la stessa inquadratura.");if(/\b(?:text|caption|speech bubble|sign (?:reading|that says)|letters spelling)\b/i.test(s.disegno))out.push("La scena "+(i+1)+" chiede una scritta nell'immagine.")});return out.slice(0,6)},
+  exercise:s=>({luogo:idea.luogo,ospite:idea.ospite,copione:{battute:script.battute.slice(0,4+s%3)}})},
+ voce:{name:"Voce e suono",does:"Dirige voci, musica ed effetti",
+  handbook:["La prima battuta parte subito, senza pausa lunga.","Prima della svolta serve un silenzio più lungo delle altre pause.","Un effetto sonoro ogni due o tre battute, legato a ciò che si vede.","Il ritmo cambia tra le battute: più veloce nella tensione, più lento nel finale.","La musica segue l'emozione dominante e non cambia a ogni riga."],
+  ask:"Dai le indicazioni di voce e suono. Chiavi: musica (oggetto con atmosfera, una tra "+MOODS.join(", ")+", e tempo da 56 a 110 battiti al minuto), righe (una per battuta, stesso ordine) ciascuna con ritmo (da 0.88 a 1.12), pausa (secondi dopo la battuta, da 0.15 a 1.3), suono (uno tra "+SOUNDS.join(", ")+").",
+  criteria:"silenzi messi nei punti giusti, suoni coerenti con le scene, ritmo vario ma naturale, musica adatta alla storia",
+  parse(raw){const x=object(raw),m=x.musica??bad();return {musica:{atmosfera:one(m.atmosfera,MOODS),tempo:Math.round(number(m.tempo,56,110))},righe:list(x.righe,1,20).map(r=>({ritmo:number(r?.ritmo,.88,1.12),pausa:number(r?.pausa,.15,1.3),suono:one(r?.suono,SOUNDS)}))}},
+  check(v,x){const out=[],n=lines(x).length;if(v.righe.length!==n)out.push("Le righe sono "+v.righe.length+": ne servono "+n+".");if(new Set(v.righe.map(r=>r.pausa)).size<Math.min(3,n))out.push("Le pause sono quasi tutte uguali.");if(new Set(v.righe.map(r=>r.ritmo)).size<2)out.push("Il ritmo non cambia mai.");
+   const s=v.righe.filter(r=>r.suono!=="none").length;if(s>Math.ceil(n*.6))out.push("Troppi effetti sonori: "+s+" su "+n+" battute.");if(!s)out.push("Nessun effetto sonoro.");if(v.righe[0].pausa>.6)out.push("La pausa dopo la prima battuta è troppo lunga.");return out},
+  exercise:s=>({luogo:idea.luogo,copione:{battute:script.battute.slice(0,5+s%2)}})},
+ montatore:{name:"Montatore",does:"Decide movimenti e atmosfera",
+  handbook:["Il movimento segue l'emozione: avvicinarsi per intensità, allontanarsi per solitudine.","Mai lo stesso movimento per tre scene di fila.","Un'inquadratura ferma vale quanto un movimento, se arriva dopo molte in moto.","Pioggia, scintille e nebbia seguono il luogo della scena, non cambiano a caso.","La prima scena si muove subito."],
+  ask:"Per ogni scena scegli movimento della camera e atmosfera. Chiavi: scene (una per scena, stesso ordine) ciascuna con movimento (uno tra "+MOVES.join(", ")+"), effetto (uno tra "+EFFECTS.join(", ")+"), forza (da 0.04 a 0.16).",
+  criteria:"movimenti motivati dalla storia, varietà senza confusione, atmosfera coerente tra scene vicine nello stesso luogo",
+  parse(raw){return {scene:list(object(raw).scene,1,20).map(s=>({movimento:one(s?.movimento,MOVES),effetto:one(s?.effetto,EFFECTS),forza:number(s?.forza,.04,.16)}))}},
+  check(v,x){const out=[],n=x.scene.length;if(v.scene.length!==n)out.push("Le scene sono "+v.scene.length+": ne servono "+n+".");v.scene.forEach((s,i)=>{if(i>1&&v.scene[i-1].movimento===s.movimento&&v.scene[i-2].movimento===s.movimento)out.push("Stesso movimento per tre scene fino alla "+(i+1)+".")});if(v.scene[0].movimento==="hold")out.push("La prima scena è ferma.");if(new Set(v.scene.map(s=>s.movimento)).size<Math.min(4,n))out.push("Pochi movimenti diversi.");return out},
+  exercise:s=>({scene:["A hooded old man steps onto a glowing tram in the rain","Lumo sniffs a wet tape on the floor","Close view of trembling hands holding a tape","The tram dives into a flooded station, blue light","Voices ripple through the dark water","Nina turns away from the window, eyes wet"].slice(0,5+s%2).map((disegno,i)=>({riga:i+1,disegno}))})},
+ controllore:{name:"Controllore",does:"Ferma ciò che non va bene",
+  handbook:["Si segnala solo un difetto che si può indicare nel testo.","Ogni battuta deve potersi dire in un fiato.","La cosa perduta resta la stessa dall'inizio alla fine.","Fuori: opere e personaggi di altri, consigli medici o legali, inviti a iscriversi.","Una battuta insolita ma chiara non è un difetto."],
+  ask:"Trova le battute difettose di questo copione. Chiave: difetti (lista di oggetti con riga, numero, e motivo, massimo 12 parole). Indica solo i difetti veri.",
+  exam:checkerTask,
+  parse(raw){return {difetti:list(object(raw).difetti,0,8).map(d=>({riga:Number.isInteger(d?.riga)?d.riga:bad(),motivo:word(d?.motivo,140)}))}},
+  mark(v,answer){const got=new Set(v.difetti.map(d=>d.riga)),right=answer.filter(a=>got.has(a.riga)).length;return Math.round(100*2*right/(got.size+answer.length||1))/10}},
+ pubblicatore:{name:"Pubblicatore",does:"Prepara titolo, testo e uscita",
+  handbook:["Il titolo fa una promessa che il video mantiene.","La descrizione aggiunge qualcosa e non racconta il finale.","Pochi hashtag precisi valgono più di molti generici.","Si dichiara che immagini e voci sono create con l'IA.","Mai promesse false, maiuscole gridate o nomi di opere altrui."],
+  ask:"Prepara la pubblicazione. Chiavi: titolo (YouTube, da 20 a 70 caratteri), descrizione (da 120 a 400 caratteri, senza svelare il finale, con la frase \"Immagini e voci create con l'IA.\"), didascalia (TikTok, massimo 140 caratteri), hashtag (da 4 a 7, con #).",
+  criteria:"titolo che incuriosisce senza ingannare, nessuna rivelazione del finale, hashtag pertinenti, italiano corretto",
+  parse(raw){const x=object(raw);return {titolo:word(x.titolo,110)||bad(),descrizione:word(x.descrizione,600)||bad(),didascalia:word(x.didascalia,220)||bad(),hashtag:list(x.hashtag,1,15).map(h=>word(h,40))}},
+  check(v){const out=ownedIn(v);if(v.titolo.length<20||v.titolo.length>70)out.push("Il titolo ha "+v.titolo.length+" caratteri: da 20 a 70.");if(v.descrizione.length<120||v.descrizione.length>420)out.push("La descrizione ha "+v.descrizione.length+" caratteri: da 120 a 400.");if(!/create con l.IA/i.test(v.descrizione))out.push("Manca la frase sull'uso dell'IA.");if(v.didascalia.length>140)out.push("La didascalia supera 140 caratteri.");if(v.hashtag.length<4||v.hashtag.length>7||v.hashtag.some(h=>!/^#[\p{L}\p{N}_]+$/u.test(h)))out.push("Gli hashtag devono essere da 4 a 7, senza spazi.");return out},
+  exercise:s=>({serie:SERIES.title,idea,copione:{battute:script.battute.slice(0,5+s%2)}})},
+ analista:{name:"Analista",does:"Legge i risultati e insegna agli altri",
+  handbook:["Si confrontano percentuali, non numeri assoluti: secondi medi diviso durata, iscritti diviso visualizzazioni.","Con pochi dati si dice che non si può concludere.","Si calcola ogni video prima di scegliere.","Una lezione utile indica che cosa cambiare nel prossimo episodio."],
+  ask:"Leggi i risultati dei video. Calcola per ognuno la quota guardata (secondi_medi diviso durata) e gli iscritti per visualizzazione. Chiavi: piu_guardato, piu_iscritti, meno_guardato (la lettera del video).",
+  exam:analystTask,
+  parse(raw){const x=object(raw),id=v=>one(String(v??"").trim().toUpperCase().slice(-1),["A","B","C","D","E"]);return {piu_guardato:id(x.piu_guardato),piu_iscritti:id(x.piu_iscritti),meno_guardato:id(x.meno_guardato)}},
+  mark(v,answer){return Math.round(100*Object.keys(answer).filter(k=>v[k]===answer[k]).length/3)/10}}
+});
+export const drawingPrompt=(scene,guest)=>[SERIES.style,"vertical composition, "+scene.inquadratura,...scene.chi.map(w=>w==="Ospite"?guest.nome+", "+guest.aspetto:SERIES.looks[w]),scene.disegno,"simple dark area at the bottom, no text, no letters, no watermark"].join(". ")+".";

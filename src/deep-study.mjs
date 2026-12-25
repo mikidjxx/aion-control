@@ -23,7 +23,16 @@ const FIELDS={
  "Dust & Rewards":"Premi non riscossi e piccoli saldi recuperabili senza spese: regole ufficiali, scadenze, costi, truffe da evitare.",
  "Test & Earn":"Test di software e segnalazioni di errori pagati: programmi aperti, regole sull'uso di IA e automazione, che cosa rende accettata una segnalazione.",
  "Survey Agent":"Compiti di dati, valutazione e ricerca pagati che ammettono risposte di macchine: condizioni, verifiche richieste, pagamenti provati.",
- "Technology Scout":"Servizi e modelli IA gratuiti per agenti: limiti reali del piano gratuito, uso senza carta, condizioni sull'uso automatico."
+ "Technology Scout":"Servizi e modelli IA gratuiti per agenti: limiti reali del piano gratuito, uso senza carta, condizioni sull'uso automatico.",
+ // The eight trades of the anime line (src/studio.mjs).
+ Ricercatore:"Che cosa fa funzionare i video brevi verticali con storie animate originali su TikTok e YouTube Shorts: ganci, formati, serie a episodi, dati pubblicati.",
+ Sceneggiatore:"Scrivere storie di circa un minuto da ascoltare: gancio, conflitto, svolta, dialoghi naturali, finale che resta.",
+ Disegnatore:"Inquadrature e composizione dell'animazione giapponese, storyboard verticali, istruzioni per immagini con personaggi sempre uguali.",
+ "Voce e suono":"Direzione delle voci e sonorizzazione di brevi animazioni: ritmo, silenzi, effetti, musica sotto il dialogo, volume per i social.",
+ Montatore:"Montaggio di video verticali brevi: durata delle inquadrature, movimenti di camera su immagini ferme, sottotitoli leggibili, attenzione dello spettatore.",
+ Controllore:"Regole di YouTube e TikTok su contenuti creati con IA, contenuti ripetitivi, diritti d'autore e sicurezza, che un video deve rispettare per restare online e guadagnare.",
+ Pubblicatore:"Titoli, descrizioni, hashtag, orari e frequenza di pubblicazione per serie brevi su YouTube Shorts e TikTok, con dichiarazione dei contenuti IA.",
+ Analista:"Leggere le statistiche di YouTube Shorts e TikTok: quota guardata, prime battute, iscritti per visualizzazione, come trarne correzioni."
 };
 const word=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
 const array=v=>{try{const a=JSON.parse(v);return Array.isArray(a)?a:[]}catch{return []}};

@@ -72,7 +72,8 @@
     "AION_ADDRESS_CLAIMS": "true",
     "AION_ELIGIBILITY": "apply",
     "AION_AIONC": "false",
-    "AION_PAID_API": "false"
+    "AION_PAID_API": "false",
+    "AION_STUDIO": "true"
   },
   "compatibility_flags": [
     "fetch_redirect_error"
