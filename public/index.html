@@ -1102,7 +1102,7 @@ const studyStops={no_engine:'motori gratuiti a riposo',no_room:'limite gratuito 
 function studyNote(x){
  if(!x||x.status==='disabled')return ''
  const why=studyStops[x.stop||x.status]
- return '<h3 class="space">Studio della sessione</h3><p>'+E(x.steps??0)+' passaggi dei motori · '+E(x.verified??0)+' fatti verificati da due motori · '+E(x.refused??0)+' respinti · '+E(x.corrected??0)+' corretti'+(why&&!(x.seconds>=60)?' · Finito prima: '+E(why):'')+'</p>'+
+ return '<h3 class="space">Studio della sessione'+(x.craft?' · '+E(x.craft):'')+'</h3><p>'+E(x.steps??0)+' passaggi dei motori · '+E(x.verified??0)+' fatti verificati da due motori · '+E(x.refused??0)+' respinti · '+E(x.corrected??0)+' corretti'+(why&&!(x.seconds>=60)?' · Finito prima: '+E(why):'')+'</p>'+
  (x.questions||[]).map(q=>'<p>Domanda · '+E(q)+'</p>').join('')+(x.facts||[]).map(f=>'<p>'+external(f.url,f.fact)+'</p>').join('')+(x.lesson?'<p><b>Lezione</b> · '+E(x.lesson)+'</p>':'')
 }
 function detail(r){
@@ -1161,7 +1161,7 @@ function coin(){
 }
 function assistant(){return '<div class="assistant"><div style="max-width:65px;min-width:65px" id="avatar">'+avatar+'</div><div><b>AION</b><p id="speech">'+E(summary())+'</p></div><button data-do="voice">'+icon('voice')+(voice?'Disattiva voce':'Attiva voce')+'</button></div>'}
 const faucetsList=[['Base Sepolia','base-sepolia'],['Ethereum Sepolia','ethereum-sepolia'],['Arbitrum Sepolia','arbitrum-sepolia']]
-const techReasons={not_free:'Non è gratis',card_required:'Chiede una carta',trial_only:'Solo prova o credito iniziale',unofficial_access:'Accesso non ufficiale',not_a_service:'Articolo o elenco, non un servizio',page_unavailable:'Pagina non raggiungibile',page_unreadable:'Pagina non leggibile',engine_unavailable:'In attesa di un motore'}
+const techReasons={not_free:'Non è gratis',card_required:'Chiede una carta',trial_only:'Solo prova o credito iniziale',private_use_only:'Uso commerciale non ammesso',unofficial_access:'Accesso non ufficiale',not_a_service:'Articolo o elenco, non un servizio',page_unavailable:'Pagina non raggiungibile',page_unreadable:'Pagina non leggibile',engine_unavailable:'In attesa di un motore'}
 function techPanel(){
  const t=d.tech
  if(!t?.available)return panel('Nuove tecnologie gratuite','<p>Il primo giro dell’agente Technology Scout parte entro un’ora.</p>')
