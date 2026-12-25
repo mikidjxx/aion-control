@@ -293,7 +293,8 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
   if(!reason)return {...x,eur};
   // Address only: an agent can claim it whatever it pays. Work for a person must be worth the time.
   if(x.verdict==="candidate"&&reason!=="implausible_value")return {...x,eur,reasons:[...x.reasons.filter(r=>r!==reason),reason]};
-  return {...x,eur,verdict:"rejected",reasons:[reason]};
+  // The requirement stays next to the value: it still holds if the minimum changes.
+  return {...x,eur,verdict:"rejected",reasons:[reason,...x.reasons.filter(r=>r!==reason)]};
  };
  // 1. The sources of this agent that have been waiting longest.
  const past=new Map(((await db.prepare("SELECT url,name,read_at,wait_until,reads FROM pool_sources WHERE agent=?").bind(agent).all()).results??[]).map(r=>[r.url,r]));
@@ -337,7 +338,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  }
  // Mirko can move the minimum at any time: pages now on the other side of it are read again.
  if(prices&&Math.floor(now/60000)%10===0)await db.prepare(`UPDATE pool_candidates SET next_check_at=0 WHERE next_check_at BETWEEN 1 AND ${DISCARDED}-1 AND value_eur IS NOT NULL
-  AND (verdict='needs_human' AND value_eur<?1 OR verdict='rejected' AND reasons='["low_value"]' AND value_eur>=?1)`).bind(least).run();
+  AND (verdict='needs_human' AND value_eur<?1 OR verdict='rejected' AND reasons LIKE '["low_value"%' AND value_eur>=?1)`).bind(least).run();
  // 2. Shared checking work. Each row is reserved first, so that two agents never read the same page.
  const due=(await db.prepare(`UPDATE pool_candidates SET next_check_at=?,attempts=attempts+1 WHERE url IN
   (SELECT url FROM pool_candidates WHERE next_check_at<=? ORDER BY verdict='candidate' DESC,${NETWORK_ORDER},attempts,next_check_at,found_at LIMIT ?) RETURNING url,title,verdict,attempts,ai_provider,page_mark,CASE WHEN ai_provider IS NOT NULL AND verdict<>'candidate' THEN json_object('verdict',verdict,'reasons',json(reasons)) END ai_reason`)
@@ -352,7 +353,9 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
   x.known=!!row.ai_provider&&row.page_mark===x.mark;
   if(x.known&&row.ai_reason&&(x.verdict==="candidate"||x.reasons[0]==="address_not_mentioned")){
    const opinion=JSON.parse(row.ai_reason);
-   if(!["low_value","value_unknown","implausible_value"].includes(opinion.reasons[0]))return weigh({...x,...opinion});
+   const rest=opinion.reasons.filter(r=>!["low_value","value_unknown","implausible_value"].includes(r)),forPerson=rest.some(r=>["human_check","social_task","engine_opinion"].includes(r));
+   if(rest.length===opinion.reasons.length)return weigh({...x,...opinion});
+   if(forPerson)return weigh({...x,verdict:"needs_human",reasons:rest});
   }
   // Coins that Mirko cannot receive never ask for an action.
   if(x.network&&!canReceive(x.network)&&["candidate","needs_human"].includes(x.verdict))return {...x,verdict:"rejected",reasons:["no_wallet"]};
