@@ -364,3 +364,13 @@ test("a list of pools becomes a source, redirects are followed and failures leav
  assert.equal(row("https://moving-faucet.org/").verdict,"candidate");
  assert.equal(row("https://busy-faucet.org/").failure,"503");assert.equal(row("https://moving-faucet.org/").failure,null);
 });
+test("pages due for another reading do not stop the search for new ones",async()=>{
+ const DB=db(),review=async()=>({status:"unavailable",attempts:[],authorizedAction:false}),log=[];
+ await poolCycle({DB},"Test & Earn",slot,{fetcher:async()=>Response.json({hits:[]}),now,review});
+ const add=DB.sql.prepare("INSERT INTO pool_candidates(url,title,source,found_by,found_at,verdict,next_check_at) VALUES(?,'x','x','x',1,?,1)");
+ for(let i=0;i<40;i++)add.run("https://old"+i+".example/","unverified");
+ const go=async at=>{log.length=0;return poolCycle({DB},"Test & Earn",slot,{fetcher:async u=>{log.push(u);return u.includes("algolia")?Response.json({hits:[]}):new Response("",{status:503})},now:at,review})};
+ const first=await go(now+60000);assert.equal(first.pools.checked,3);assert.ok(log.some(u=>u.includes("algolia")));
+ for(let i=0;i<20;i++)add.run("https://new"+i+".example/","new");
+ const busy=await go(now+120000);assert.equal(busy.pools.checked,5);assert.ok(!log.some(u=>u.includes("algolia")));
+});
