@@ -321,3 +321,40 @@ test("a claim request is taken only from the page itself and only with the addre
  assert.deepEqual(claimRequest(api({wallet_address:"0x...",handle:"@you (optional)"}),u),{method:"POST",url:"https://pool.org/api/gas",field:"wallet_address",type:"json"});
  assert.equal(claimRequest(api({wallet_address:"0x...",private_key:"..."}),u),null);
 });
+test("a login entry in the menu is no obstacle to a form that asks only for the address",()=>{
+ const page=(form,extra="")=>assessPool('<nav><a href="/login">Login</a> <a href="/signup">Sign up</a></nav><h1>Polygon faucet</h1><p>Get 0.01 POL every day on Polygon mainnet. Enter your wallet address and press the button, the payment is sent at once to the address you give. The project is run by volunteers who refill the balance every week from their own pocket. '+extra+'</p>'+form,"https://drip.example/");
+ const open='<form method="post" action="/claim"><input name="address" placeholder="0x..."><button>Claim</button></form>';
+ assert.equal(page(open).verdict,"candidate");
+ assert.deepEqual(page(open.replace("Claim<","Login<")).reasons,["account_required"]);
+ assert.deepEqual(page(open.replace("Claim<","Start earning<")).reasons,["account_required"]);
+ assert.deepEqual(page(open,"Payments go to FaucetPay.").reasons,["account_required"]);
+ assert.deepEqual(page(open,"Create an account first.").reasons,["account_required"]);
+ assert.deepEqual(page("").reasons,["account_required"]);
+ assert.deepEqual(page(open,"Solve the captcha.").reasons,["human_check"]);
+});
+test("pages in other languages are read with the same care",()=>{
+ const page=x=>assessPool("<p>"+x+" "+"Texto de la página sobre el servicio y sus pagos en la red Polygon. ".repeat(4)+"</p>");
+ assert.equal(page("Introduce la dirección de tu wallet y recibe POL gratis.").verdict,"candidate");
+ assert.deepEqual(page("Introduce la dirección de tu wallet. Regístrate primero.").reasons,["account_required"]);
+ assert.deepEqual(page("Введите адрес кошелька. Нужна регистрация.").reasons,["account_required"]);
+ assert.deepEqual(page("Введите адрес кошелька и подтвердите: я не робот.").reasons,["human_check"]);
+ assert.equal(found("web",JSON.stringify({results:[{url:"https://kran.example/",title:"Криптовалютный кран",snippet:""}]}),"https://api.keenable.ai/").length,1);
+});
+test("public posts give the links they contain",()=>{
+ const raw=JSON.stringify([{content:'<p>New <a href="https://drip.example/faucet">drip.example/faucet</a></p>'},{content:"<p>nothing</p>"},{}]);
+ assert.deepEqual(found("social",raw,"https://mastodon.social/x").map(x=>x.url),["https://drip.example/faucet"]);
+});
+test("a list of pools becomes a source, redirects are followed and failures leave their cause",async()=>{
+ const DB=db(),review=async()=>({status:"unavailable",attempts:[],authorizedAction:false}),log=[];
+ const pages={"https://directory.example/":()=>new Response("<title>Faucet list</title>"+"<p>Sign up for the best offers of the week.</p>".repeat(4)+'<a href="https://good-faucet.org/">Visit</a>'),
+  "https://moving-faucet.org/":()=>new Response("",{status:301,headers:{location:"http://moving-faucet.org/en"}}),"https://moving-faucet.org/en":()=>new Response("",{status:302,headers:{location:"/en/home"}}),"https://moving-faucet.org/en/home":()=>new Response(good),
+  "https://busy-faucet.org/":()=>new Response("",{status:503})};
+ const fetcher=async u=>{log.push(u);return pages[u]?.()??Response.json({hits:[]})};
+ await poolCycle({DB},"Dust & Rewards",slot,{known:["https://directory.example/","https://moving-faucet.org/","https://busy-faucet.org/"],sources:[],fetcher,now,review,reads:0});
+ // The title comes from whoever linked the page.
+ const row=u=>DB.sql.prepare("SELECT * FROM pool_candidates WHERE url=?").get(u);
+ assert.equal(row("https://directory.example/").verdict,"rejected");
+ assert.equal(row("https://good-faucet.org/").source,"directory.example");assert.equal(row("https://good-faucet.org/").origin,"https://directory.example/");
+ assert.equal(row("https://moving-faucet.org/").verdict,"candidate");
+ assert.equal(row("https://busy-faucet.org/").failure,"503");assert.equal(row("https://moving-faucet.org/").failure,null);
+});

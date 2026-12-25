@@ -17,7 +17,7 @@ export const POOL_SCHEMA=`CREATE TABLE IF NOT EXISTS pool_candidates(
  verdict TEXT NOT NULL DEFAULT 'new' CHECK(verdict IN ('new','candidate','needs_human','rejected','unverified')),
  reasons TEXT NOT NULL DEFAULT '[]',amount TEXT,checked_by TEXT,checked_at INTEGER,attempts INTEGER NOT NULL DEFAULT 0,
  next_check_at INTEGER NOT NULL DEFAULT 0,rules_version INTEGER NOT NULL DEFAULT 0,ai_provider TEXT,ai_note TEXT,page_mark TEXT,network TEXT,
- choice TEXT,choice_reason TEXT,choice_at INTEGER,origin TEXT,bots TEXT,value_eur REAL,claim TEXT)`;
+ choice TEXT,choice_reason TEXT,choice_at INTEGER,origin TEXT,bots TEXT,value_eur REAL,claim TEXT,failure TEXT)`;
 // When each source was last read, so that every cycle takes the ones waiting longest.
 export const SOURCE_SCHEMA=`CREATE TABLE IF NOT EXISTS pool_sources(
  url TEXT PRIMARY KEY,agent TEXT NOT NULL,name TEXT NOT NULL,read_at INTEGER NOT NULL,wait_until INTEGER NOT NULL,
@@ -28,6 +28,8 @@ const hn=q=>({name:"hackernews",kind:"hn",url:"https://hn.algolia.com/api/v1/sea
 const web=(q,key)=>({name:"keenable",kind:"web",url:"https://api.keenable.ai/v1/search"+(key?"":"/public")+"?query="+encodeURIComponent(q),
  init:{method:"POST",headers:{"Content-Type":"application/json",...(key?{"X-API-Key":key}:{"X-Keenable-Title":"Read-only research agent"})},body:JSON.stringify({query:q})}});
 const repos=q=>({name:"github",kind:"repos",url:"https://api.github.com/search/repositories?per_page=20&sort=updated&q="+encodeURIComponent(q)});
+// Public posts under a hashtag, read without an account.
+const social=tag=>({name:"mastodon",kind:"social",url:"https://mastodon.social/api/v1/timelines/tag/"+tag+"?limit=40"});
 const list=url=>({name:new URL(url).hostname.replace(/^www\./,""),kind:"list",url});
 // Mirko receives on Ethereum-compatible networks, Solana and Dogecoin: these come first, then the other coins it can hold.
 const coins=["ethereum","polygon","bnb","arbitrum","optimism","base chain","gnosis","avalanche","celo","usdc","bitcoin","solana","tron","dogecoin"];
@@ -37,17 +39,25 @@ export const POOL_SOURCES={
   ...["AI agent prize pool USDC","agent competition USDC free","free USDC wallet address","gasless claim free tokens","base chain free claim"].map(hn)],
  "Node & Network":[...coins.map(c=>repos(c+" faucet")),...["evm faucet mainnet","crypto giveaway app","crypto raffle","faucet api mainnet"].map(repos),
   // Services that say in their own words that a program may claim.
-  ...["crypto faucet API automated claims allowed direct to wallet address","faucet bots allowed mainnet no captcha wallet address","crypto rewards for AI agents claim API public address free","free mainnet faucet for developers API claim address no account","dogecoin faucet API bots welcome direct payout"].map(q=>web(q))],
+  ...["crypto faucet API automated claims allowed direct to wallet address","faucet bots allowed mainnet no captcha wallet address","crypto rewards for AI agents claim API public address free","free mainnet faucet for developers API claim address no account","dogecoin faucet API bots welcome direct payout",
+   "community token faucet mainnet paste address","new layer 2 mainnet faucet free gas drip address","agent faucet mainnet POST address llms.txt","open source mainnet faucet instance enter address","validator community mainnet dust faucet address"].map(q=>web(q))],
  "Dust & Rewards":["https://cryptofaucets.cash/","https://tapcrypto.co/direct-faucets/","https://freecrypto.lootrover.com/faucet-directory/","https://cryptofaucets.eti.pw/",
   "https://cryptofaucetlists.weebly.com/","https://cryptoaddicted.biz/high-paying-crypto-faucets-list/","https://multi-faucet.com/blog/best-crypto-faucets-2026-tested","https://coinworldstory.com/best-crypto-faucets-in-2025/",
-  "https://coincodex.com/article/37018/best-crypto-faucets","https://swapspace.co/blog/best-crypto-faucets","https://wakeuptocrypto.com/faucets/crypto-faucets-without-captcha/"].map(list),
+  "https://coincodex.com/article/37018/best-crypto-faucets","https://swapspace.co/blog/best-crypto-faucets","https://wakeuptocrypto.com/faucets/crypto-faucets-without-captcha/",
+  ...["ethereum","solana","dogecoin","polygon","bitcoin","tron"].map(c=>"https://faucetmonitor.com/"+c),"https://landofcrypto.com/solana-faucets","https://landofcrypto.com/dogecoin-faucets","https://landofcrypto.com/ethereum-faucets"].map(list)
+  .concat(["cryptofaucet","faucet","cryptogiveaway","airdrop","freecrypto","freebitcoin","solana","dogecoin"].map(social)),
  "Test & Earn":["crypto faucet","mainnet faucet","faucet no captcha","evm faucet","layer 2 mainnet faucet","free gas claim","claim free tokens","gas refuel free","solana mainnet faucet","solana free claim","solana airdrop claim",...coins.map(c=>c+" faucet")].map(hn),
  "Survey Agent":["free crypto prize pool","free crypto draw","crypto raffle free entry","crypto lottery free",...coins.flatMap(c=>["free "+c,c+" giveaway"])].map(hn).concat([
   // Prizes and draws, where an address alone can bring more than cents.
-  "crypto giveaway enter wallet address no purchase necessary prize paid","free USDC draw wallet address only winner paid on chain","free ETH prize draw enter public address weekly winner","solana giveaway submit wallet address winners paid","AI agent challenge USDC prize submit wallet address free"].map(q=>web(q)))
+  "crypto giveaway enter wallet address no purchase necessary prize paid","free USDC draw wallet address only winner paid on chain","free ETH prize draw enter public address weekly winner","solana giveaway submit wallet address winners paid","AI agent challenge USDC prize submit wallet address free",
+  // The same rewards on pages in other languages.
+  "faucet gratis dirección wallet sin registro sin captcha","sorteo cripto gratis dirección wallet premio","faucet grátis endereço carteira sem cadastro","sorteio cripto grátis endereço carteira",
+  "faucet gratuit adresse portefeuille sans inscription","concours crypto gratuit adresse wallet","krypto faucet kostenlos wallet adresse ohne anmeldung","krypto gewinnspiel wallet adresse kostenlos",
+  "faucet gratis indirizzo wallet senza registrazione","estrazione gratuita crypto indirizzo wallet premio","бесплатный криптовалютный кран адрес кошелька без регистрации","розыгрыш криптовалюты бесплатно адрес кошелька",
+  "faucet kripto gratis alamat wallet tanpa daftar","免费 加密货币 水龙头 钱包地址 无需注册"].map(q=>web(q)))
 };
 // A source is read again after a pause, so that repeated rounds bring new pages and never press on a site.
-const pause={web:12,hn:2,repos:3,arena:2,links:12,list:6};
+const pause={web:12,hn:2,repos:3,arena:2,links:12,list:6,social:6};
 // Found by hand on 2026-12-24. They get the same checks as every other page.
 export const KNOWN_PAGES=["https://stakely.io/faucet/gnosis-chain-xdai","https://faucet.blockxs.com/"];
 const text=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
@@ -63,7 +73,7 @@ export function poolUrl(value){
   return href.length<=300?href:null;
  }catch{return null}
 }
-const relevant=/faucet|free[-_ ]?(?:nano|xno|btc|bitcoin|ltc|crypto|coin|sats)|get[-_ ]?(?:nano|xno|free)|(?:nano|xno|sats?)[-_ ]?(?:drop|button|space)|airdrop|giveaway|raffle|prize|free draw/i;
+const relevant=/faucet|free[-_ ]?(?:nano|xno|btc|bitcoin|ltc|crypto|coin|sats)|get[-_ ]?(?:nano|xno|free)|(?:nano|xno|sats?)[-_ ]?(?:drop|button|space)|airdrop|giveaway|raffle|prize|free draw|sorteo|sorteio|concours|gewinnspiel|verlosung|estrazione|(?:бесплатн|крипто)[а-я]* кран|кран[а-я]* (?:крипто|биткоин)|розыгрыш|раздач|水龙头|空投|抽奖/i;
 const testnet=/\b(?:testnet\d*|signet|sepolia|devnet|amoy|holesky|hoodi|fuji|goerli)\b/i;
 export function linksFrom(raw,base,loose=false){
  const own=new URL(base).hostname,out=new Map();
@@ -80,6 +90,7 @@ export function linksFrom(raw,base,loose=false){
 export function found(kind,raw,base){
  if(kind==="links"||kind==="list")return linksFrom(raw,base,kind==="list");
  const data=JSON.parse(raw);
+ if(kind==="social")return (Array.isArray(data)?data:[]).flatMap(x=>linksFrom(String(x?.content??""),base)).slice(0,40);
  if(kind==="web")return (data.results??[]).flatMap(x=>{
   const url=poolUrl(x?.url),title=text(x?.title,160),about=title+" "+(x?.url??"")+" "+text(x?.snippet,400);
   return url&&relevant.test(about)&&!testnet.test(title+" "+url)?[{url,title:title||new URL(url).hostname}]:[];
@@ -111,23 +122,31 @@ export function networkOf(name,body=""){
  return /0x(?:\.{3}|…|[0-9a-f]{40}\b)/i.test(body)?"evm":most(name.replace(/[-_/.]/g," "),1)??most(body,2);
 }
 const coin="BTC|ETH|SOL|LTC|DOGE|XNO|NANO|BAN|BANANO|NIM|USDC|USDT|XRP|TRX|BNB|POL|XDAI|SATS?|SATOSHIS?";
+// A menu with a "Login" entry is no obstacle when the page itself has a form for the address alone. The button of
+// that form decides, and a site that pays into another service still needs an account there.
+const menuAccount=/\b(?:sign[- ]?up|register(?: now| here)?|log[- ]?in|sign in)\b/gi;
+function openForm(raw,url){
+ if(!url||/faucet ?pay|micro ?wallet|coin ?pot|cwallet/i.test(raw))return false;
+ const request=claimRequest(raw,url);
+ return request?.type==="form"&&![...raw.matchAll(/<form\b[\s\S]*?<\/form>/gi)].some(m=>m[0].match(menuAccount)||/\b(?:start|account|dashboard|continue)\b/i.test(m[0]));
+}
 // Statements such as "no captcha" must not count as a request for one.
 const denied=/\b(?:no|without(?: an?| any)?|zero|never|don['’]t (?:need|require)(?: an?| any)?)\s+(?:need (?:for|to) (?:an? )?)?(?:captchas?|kyc|deposits?|registrations?|register|sign[- ]?ups?|sign up|accounts?|log[- ]?ins?|emails?|connect(?:ing)? (?:your |a )?wallet|wallet connect(?:ion)?|private keys?|seed phrases?)(?:\s*(?:,|\/|or|and|nor)\s*(?:an? )?(?:captchas?|kyc|deposits?|registrations?|sign[- ]?ups?|accounts?|log[- ]?ins?|emails?|private keys?|seed phrases?))*(?:\s+(?:is |are )?(?:required|needed|necessary))?/gi;
 const blockers=[
  ["testnet",/\b(?:testnet\d*|signet|sepolia|devnet|amoy|holesky|hoodi|fuji|test tokens?|test network|no (?:real|monetary) value)\b/i],
- ["wallet_access",/\b(?:seed phrase|private key|recovery phrase|connect (?:your |a )?wallet|wallet connect|sign (?:a |the )?(?:message|transaction))\b/i],
- ["requires_spending",/\b(?:deposit (?:is )?required|minimum deposit|make a deposit|upfront fee|must (?:stake|hold)|buy (?:a )?tickets?|ticket price|entry fee|minimum balance)\b/i],
+ ["wallet_access",/\b(?:seed phrase|private key|recovery phrase|connect (?:your |a )?wallet|wallet connect|sign (?:a |the )?(?:message|transaction))\b|conectar? (?:tu |sua? )?(?:wallet|billetera|carteira)|connecte[rz] (?:votre )?(?:wallet|portefeuille)|collega (?:il )?(?:tuo )?(?:wallet|portafoglio)|wallet verbinden|подключи[а-я]* кошел|连接钱包/i],
+ ["requires_spending",/\b(?:deposit (?:is )?required|minimum deposit|make a deposit|dep[oó]sito m[ií]nimo|deposito minimo|mindesteinzahlung|d[eé]p[oô]t minimum|минимальный депозит|upfront fee|must (?:stake|hold)|buy (?:a )?tickets?|ticket price|entry fee|minimum balance)\b/i],
  ["gambling",/\b(?:casino|wager(?:ing)?|sportsbook|place (?:your |a )?bets?|slots|roulette)\b/i],
  ["miner_required",/\b(?:stratum|hashrate|asic|mining pool)\b/i],
  ["gas_only",/\b(?:only for gas|gas fees only|need gas (?:to operate|for)|not free money)\b/i],
  ["closed",/\b(?:faucet (?:is |has been )?(?:closed|disabled|offline|empty|discontinued|shut ?down)|no longer (?:available|active)|domain (?:is )?for sale|out of funds)\b/i],
  // Five dollars or more before a first payout takes months of claims a few cents at a time.
  ["high_minimum",/\b(?:min(?:imum)?\.?|threshold|(?:withdraw(?:al)?s?|cash ?out) (?:from|at|starts? at|after|once you (?:reach|have)))\b[^.!?$]{0,40}\$\s?(?:[5-9]|[1-9]\d+)\b|\$\s?(?:[5-9]|[1-9]\d+)(?:\.\d+)?\s+(?:min(?:imum)?|threshold)\b/i],
- ["account_required",/\b(?:sign[- ]?up|register(?: now| here)?|create (?:an? |your )?(?:free )?account|log[- ]?in|sign in|forgot (?:your )?password|email address|verified email|faucetpay account|(?:to|into|via|through) (?:your |a )?faucetpay)\b/i]
+ ["account_required",/\b(?:sign[- ]?up|register(?: now| here)?|create (?:an? |your )?(?:free )?account|log[- ]?in|sign in|forgot (?:your )?password|email address|verified email|faucetpay account|(?:to|into|via|through) (?:your |a )?faucetpay)\b|reg[ií]strate|crea(?:r)? (?:una |tu )?cuenta|iniciar sesi[oó]n|cadastre-se|criar conta|inscrivez-vous|cr[eé]er un compte|se connecter|konto erstellen|registrieren|anmelden|einloggen|registrati|crea (?:un )?account|accedi|регистрац|зарегистр|войти|注册|登录|daftar sekarang|buat akun/i]
 ];
-const humanCheck=/\b(?:h-?captcha|re-?captcha|captcha|turnstile|kyc|prove (?:you are|you['’]re) human|i['’]?m not a robot)\b/i;
+const humanCheck=/\b(?:h-?captcha|re-?captcha|captcha|turnstile|kyc|prove (?:you are|you['’]re) human|i['’]?m not a robot)\b|не робот|капч|验证码|no soy un robot|n[aã]o sou um rob[oô]|je ne suis pas un robot|non sono un robot|kein roboter/i;
 const socialTask=/\b(?:retweet|post (?:a |the )?(?:public )?tweet|follow (?:us|our)|join (?:our )?(?:telegram|discord) (?:to|and)|complete (?:the )?offers?|watch(?:ing)? (?:videos?|ads|streams?))\b/i;
-const asksAddress=new RegExp("\\b(?:(?:enter|paste|insert|type|provide|input)[^.!?]{0,40}\\baddress|your (?:(?:public|receiving|receive|wallet|"+coin+") )*address|(?:wallet|nano|bitcoin|litecoin|ethereum|solana|banano|nimiq) address|address only|only (?:an? |your )?(?:wallet |public )?address)\\b","i");
+const asksAddress=new RegExp("\\b(?:(?:enter|paste|insert|type|provide|input)[^.!?]{0,40}\\baddress|your (?:(?:public|receiving|receive|wallet|"+coin+") )*address|(?:wallet|nano|bitcoin|litecoin|ethereum|solana|banano|nimiq) address|address only|only (?:an? |your )?(?:wallet |public )?address)\\b|direcci[oó]n (?:de (?:tu |su )?)?(?:wallet|billetera|monedero|p[uú]blica)|endere[cç]o (?:da (?:sua )?)?(?:wallet|carteira)|adresse (?:de (?:votre )?)?(?:wallet|portefeuille)|wallet-?adresse|indirizzo (?:del (?:tuo )?)?(?:wallet|portafoglio|pubblico)|адрес[а-я]* (?:вашего )?кошел|钱包地址|alamat (?:wallet|dompet)","i");
 export function pageText(raw){
  return text(entities(raw.replace(/<!--[\s\S]*?-->/g," ").replace(/<(script|style|noscript|svg)\b[\s\S]*?<\/\1\s*>/gi," ")
   .replace(/<(?:input|textarea|meta)\b[^>]*?\b(?:placeholder|content)\s*=\s*"([^"]{1,300})"[^>]*>/gi," $1 ").replace(/<[^>]*>/g," ")),20000);
@@ -159,6 +178,8 @@ export function worth(amount,rates,min=MIN_EUR,body=""){
 // Articles, social posts and lists talk about pools without being one.
 const infoPath=/\/(?:blog|blogs|news|articles?|press[-_]release|wiki|status|docs?|review|reviews|compare|category|tag)(?:\/|$)|\/@[^/]+\/|\/(?:about|faq|policy|privacy|terms|how-it-works)(?:\.\w+)?\/?$/i;
 const listTitle=/\b(?:top|best)\b[^|]{0,30}\b(?:faucets|sites|websites|airdrops|giveaways|apps)\b|\bfaucet ?lists?\b|\bdirectory\b|\bhow to\b|\bscam\b|\breview\b/i;
+// A page that lists pools is no pool, but its links lead to some.
+const directory=/\bfaucet ?(?:lists?|monitor|directory|rotator)\b|\b(?:lists? of|best|top)\b[^|]{0,40}\b(?:faucets|giveaways|raffles|airdrops)\b/i;
 const articleMark=/<meta\b[^>]*\bproperty=["']og:type["'][^>]*\bcontent=["']article["']|<meta\b[^>]*\bcontent=["']article["'][^>]*\bproperty=["']og:type["']|"@type"\s*:\s*"(?:\w*Article|BlogPosting|SocialMediaPosting)"/i;
 export const aboutPools=(url,title="",raw="")=>infoPath.test(new URL(url).pathname)||listTitle.test(title)||articleMark.test(raw);
 // The one request that the page itself describes: on its own site, with the public address as the only thing to fill in.
@@ -194,10 +215,10 @@ export function botsPolicy(body){
  return null;
 }
 // Fail closed: a page becomes a candidate only when it asks for an address and shows none of the obstacles.
-export function assessPool(raw){
+export function assessPool(raw,url=null){
  const body=pageText(raw),out=(verdict,reasons,amount=null)=>({verdict,reasons,amount,body});
  if(body.length<80)return out("unverified",["page_unreadable"]);
- const stated=body.replace(denied," "),stops=blockers.filter(([,re])=>re.test(stated)).map(([name])=>name);
+ const said=body.replace(denied," "),stated=openForm(raw,url)?said.replace(menuAccount," "):said,stops=blockers.filter(([,re])=>re.test(stated)).map(([name])=>name);
  const amount=statedAmount(body);
  if(stops.length)return out("rejected",stops,amount);
  if(!asksAddress.test(body))return out("unverified",["address_not_mentioned"],amount);
@@ -211,9 +232,12 @@ async function read(url,fetcher,max=300000,init={}){
  let target=url;
  for(let hop=0;;hop++){
   const r=await fetcher(target,{...init,redirect:"manual",headers:{Accept:"text/html,application/json,text/plain","User-Agent":"AION-Control/1.0 (read-only pool check)",...init.headers},signal:AbortSignal.timeout(8000)});
-  if([301,302,307,308].includes(r.status)&&hop<1){
-   const next=poolUrl(new URL(r.headers.get("location")??"",target).href);
-   if(!next)return {status:"redirect"};
+  if([301,302,307,308].includes(r.status)&&hop<4){
+   const to=new URL(r.headers.get("location")??"",target);
+   // An old http link of the same site is read over https, which most sites answer.
+   if(to.protocol==="http:")to.protocol="https:";
+   const next=poolUrl(to.href);
+   if(!next||next===poolUrl(target))return {status:"redirect"};
    target=next;continue;
   }
   if(!r.ok)return {status:r.status,retryAt:retryDeadline(r)};
@@ -228,14 +252,14 @@ export async function check(row,fetcher){
  try{
   const r=await read(row.url,fetcher);
   if(r.raw!=null){
-   const x=assessPool(r.raw);
+   const x={...assessPool(r.raw,row.url),links:directory.test(row.title+" "+new URL(row.url).hostname.replace(/[-.]/g," ")+" "+(/<title[^>]*>([^<]{1,200})/i.exec(r.raw)?.[1]??""))?linksFrom(r.raw,row.url,true):[]};
    if(x.verdict!=="rejected"&&x.reasons[0]!=="page_unreadable"&&aboutPools(row.url,row.title,r.raw))return {...x,verdict:"rejected",reasons:["not_a_pool"]};
    return {...x,claim:claimRequest(r.raw,row.url)};
   }
   if([404,410].includes(r.status))return {verdict:"rejected",reasons:["source_gone"],amount:null};
   // A refusal is respected and only tried again later, never worked around.
-  return {verdict:"unverified",reasons:[r.status===403?"access_refused":"page_unavailable"],amount:null,retryAt:r.retryAt};
- }catch{return {verdict:"unverified",reasons:["page_unavailable"],amount:null}}
+  return {verdict:"unverified",reasons:[r.status===403?"access_refused":"page_unavailable"],amount:null,retryAt:r.retryAt,failure:String(r.status)};
+ }catch(e){return {verdict:"unverified",reasons:["page_unavailable"],amount:null,failure:text(e?.name==="TimeoutError"?"timeout":e?.message??"error",80)}}
 }
 export function nextPoolCheck(verdict,attempts,now){
  if(verdict==="rejected")return now+7*day;
@@ -267,10 +291,10 @@ export function pageMark(body){
 }
 // Databases created before these columns gain them on the next use, with their rows kept.
 async function poolSchema(db){
- try{await db.prepare("SELECT network,choice,choice_reason,choice_at,origin,bots,value_eur,claim FROM pool_candidates LIMIT 0").all()}
+ try{await db.prepare("SELECT network,choice,choice_reason,choice_at,origin,bots,value_eur,claim,failure FROM pool_candidates LIMIT 0").all()}
  catch{
   await db.prepare(POOL_SCHEMA).run();
-  for(const column of ["network TEXT","choice TEXT","choice_reason TEXT","choice_at INTEGER","origin TEXT","bots TEXT","value_eur REAL","claim TEXT"])
+  for(const column of ["network TEXT","choice TEXT","choice_reason TEXT","choice_at INTEGER","origin TEXT","bots TEXT","value_eur REAL","claim TEXT","failure TEXT"])
    try{await db.prepare("ALTER TABLE pool_candidates ADD COLUMN "+column).run()}catch(e){if(!/duplicate column/i.test(String(e?.message)))throw e}
  }
 }
@@ -323,6 +347,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  if(seen.some(x=>x.idea))await saveFound(db,seen.filter(x=>x.idea).map(x=>({query:x.idea,found:x.rows.length})));
  const rows=seen.flatMap(x=>x.rows.map(r=>({...weigh(r),source:x.source,origin:x.idea??x.url})));
  if(agent==="Dust & Rewards"&&!past.size)rows.push(...known.map(url=>({url,title:new URL(url).hostname,source:"manuale"})));
+ const add=async rows=>{
  const list=[...new Map(rows.map(r=>[r.url,{...r,network:r.network??networkOf(r.url+" "+r.title)}])).values()].filter(r=>!unwantedSite(lessons,r.url)&&!knownSite(learned,r.url)).slice(0,80);
  let inserted=0;
  if(list.length){
@@ -336,6 +361,9 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
    .bind(agent,now,agent,now,now+365*day,POOL_RULES,JSON.stringify(list)).all();
   inserted=(r.results??[]).filter(x=>x.found_at===now).length;
  }
+ return {listed:list.length,inserted};
+ };
+ const added=await add(rows);
  // Mirko can move the minimum at any time: pages now on the other side of it are read again.
  if(prices&&Math.floor(now/60000)%10===0)await db.prepare(`UPDATE pool_candidates SET next_check_at=0 WHERE next_check_at BETWEEN 1 AND ${DISCARDED}-1 AND value_eur IS NOT NULL
   AND (verdict='needs_human' AND value_eur<?1 OR verdict='rejected' AND reasons LIKE '["low_value"%' AND value_eur>=?1)`).bind(least).run();
@@ -370,6 +398,11 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  // one to an engine without a daily limit. Any reading left over goes to new searches.
  const unread=x=>!x.known&&x.body?.length>=200&&(!x.network||canReceive(x.network));
  const pages=[...done.filter(x=>x.verdict==="candidate"&&unread(x)),...done.filter(x=>x.reasons[0]==="address_not_mentioned"&&unread(x)&&(!prices||!worth(x.amount,prices,least,x.body).reason))].slice(0,readings);
+ // Lists of pools met on the way lead to more of them, as long as the queue is short.
+ if(waiting<60){
+  const more=await add(done.flatMap(x=>(x.links??[]).map(l=>({...l,source:new URL(x.row.url).hostname.replace(/^www\./,""),origin:x.row.url}))));
+  added.listed+=more.listed;added.inserted+=more.inserted;
+ }
  const failed={status:"unavailable",attempts:[],authorizedAction:false};
  const opinions=await Promise.all([...pages.map(async(x,turn)=>{
   try{x.ai=await review(env,agent,poolBrief(x.row,x.body),{remember:false,...(x.verdict==="candidate"?{}:{steady:true,turn})})}catch{x.ai=failed}
@@ -390,16 +423,16 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  const ai={...best,attempts:opinions.flatMap(o=>o.attempts??[])};
  if(done.length)await db.prepare(`UPDATE pool_candidates SET verdict=json_extract(j.value,'$.verdict'),reasons=json_extract(j.value,'$.reasons'),amount=json_extract(j.value,'$.amount'),
   checked_by=?,checked_at=?,rules_version=?,next_check_at=json_extract(j.value,'$.next'),attempts=json_extract(j.value,'$.attempts'),
-  ai_provider=COALESCE(json_extract(j.value,'$.provider'),ai_provider),ai_note=COALESCE(json_extract(j.value,'$.note'),ai_note),page_mark=COALESCE(json_extract(j.value,'$.mark'),page_mark),network=COALESCE(json_extract(j.value,'$.network'),network),bots=json_extract(j.value,'$.bots'),value_eur=json_extract(j.value,'$.eur'),claim=json_extract(j.value,'$.claim')
+  ai_provider=COALESCE(json_extract(j.value,'$.provider'),ai_provider),ai_note=COALESCE(json_extract(j.value,'$.note'),ai_note),page_mark=COALESCE(json_extract(j.value,'$.mark'),page_mark),network=COALESCE(json_extract(j.value,'$.network'),network),bots=json_extract(j.value,'$.bots'),value_eur=json_extract(j.value,'$.eur'),claim=json_extract(j.value,'$.claim'),failure=json_extract(j.value,'$.failure')
   FROM json_each(?) j WHERE pool_candidates.url=json_extract(j.value,'$.url') AND pool_candidates.next_check_at<${DISCARDED}`)
   .bind(agent,now,POOL_RULES,JSON.stringify(done.map(x=>{
    const attempts=x.verdict==="unverified"?x.row.attempts:1,advised=x.ai?.status==="advice";
-   return {url:x.row.url,verdict:x.verdict,reasons:x.reasons,amount:x.amount,attempts,next:x.retryAt??nextPoolCheck(x.verdict,attempts,now),provider:advised?x.ai.provider:null,note:advised?x.ai.advice:null,mark:advised?x.mark:null,network:x.network,bots:x.body?JSON.stringify(botsPolicy(x.body)):null,eur:x.eur??null,claim:x.verdict==="candidate"&&x.claim?JSON.stringify(x.claim):null};
+   return {url:x.row.url,verdict:x.verdict,reasons:x.reasons,amount:x.amount,attempts,next:x.retryAt??nextPoolCheck(x.verdict,attempts,now),provider:advised?x.ai.provider:null,note:advised?x.ai.advice:null,mark:advised?x.mark:null,network:x.network,bots:x.body?JSON.stringify(botsPolicy(x.body)):null,eur:x.eur??null,claim:x.verdict==="candidate"&&x.claim?JSON.stringify(x.claim):null,failure:x.failure??null};
   }))).run();
  const count=v=>done.filter(x=>x.verdict===v).length;
  return {ok:!seen.length||seen.some(x=>x.ok)||done.some(x=>x.body!=null),sources:seen.map(({rows,...x})=>x),
   targetedQuery:"Pool gratuite: "+(seen.map(x=>new URL(x.url).searchParams.get("query")??new URL(x.url).searchParams.get("q")??x.source).join(" · ")||"solo controlli"),ai,
-  pools:{listed:list.length,inserted,checked:done.length,candidates:count("candidate"),needsHuman:count("needs_human"),rejected:count("rejected"),unverified:count("unverified")}};
+  pools:{...added,checked:done.length,candidates:count("candidate"),needsHuman:count("needs_human"),rejected:count("rejected"),unverified:count("unverified")}};
 }
 const rank=r=>r.receivable===false?2:["evm","solana","dogecoin"].includes(r.network)?0:1;
 // Done or discarded by Mirko: the row stays, so agents never add it again, and its next check never comes.
