@@ -33,3 +33,15 @@ Quando non c'è lavoro risolve in tutto tre lavori già chiusi per esercizio, se
 `src/vault.mjs`: il Worker crea una coppia di chiavi e pubblica in `worker_vault` solo quella pubblica. La chiave API arriva già cifrata, mai in chiaro. Se cambia `AION_VIEW_TOKEN`, cancellare la riga e ripetere il passaggio.
 
 Taskmarket resta in sola lettura: chiede un portafoglio e termini accettati da Mirko, e i lavori letti il 24 dicembre 2026 pagavano 0,01 dollari al vincitore con 18-43 consegne ciascuno.
+
+# Pagine che chiedono solo l'indirizzo
+
+`src/address-claim.mjs` è l'unico punto da cui AION inserisce da sola l'indirizzo pubblico di Mirko, come da lui richiesto il 25 dicembre 2026. Quattro volte all'ora prende una pagina `candidate` da `pool_candidates` e invia solo se, rileggendola in quel momento:
+
+1. il valore è dichiarato e supera il minimo;
+2. la pagina o le sue regole permettono i programmi o pubblicano un'API. Un divieto vince sempre e il silenzio non è un permesso;
+3. non ci sono controlli umani, account, spese, collegamenti del portafoglio o caselle da accettare;
+4. l'unico dato richiesto è l'indirizzo, sullo stesso sito;
+5. la blockchain mostra che il sito ha già pagato qualcuno.
+
+Ogni sito riceve al massimo una richiesta, anche se non risponde. Tabella `address_claims`; "paid" solo dopo aver visto il trasferimento. `AION_ADDRESS_CLAIMS` diverso da `true` spegne tutto.
