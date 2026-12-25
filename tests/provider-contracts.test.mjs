@@ -56,6 +56,12 @@ test("work that never stops goes to engines without a daily limit, in parallel o
  const brief={items:[{}],messages:[{content:"a"},{content:"b"}],parse:()=>({status:"advice"})};
  const both=await Promise.all([0,1].map(turn=>review(env,"x",brief,{steady:true,turn,remember:false})));
  assert.deepEqual(both.map(r=>r.provider).sort(),["kilo","sealion"]);
+ // An engine that mostly fails today takes no turns, but it stays as a reserve.
+ sql.exec("INSERT INTO ai_daily_usage(provider,day,ok,failed,measured) VALUES('kilo',date('now'),1,9,0) ON CONFLICT(provider,day) DO UPDATE SET ok=1,failed=9");
+ for(const turn of [0,1,2])assert.equal((await review(env,"x",brief,{steady:true,turn,remember:false})).provider,"sealion");
+ sql.exec("UPDATE ai_infrastructure SET enabled=0 WHERE provider='sealion'");
+ assert.equal((await review(env,"x",brief,{steady:true,turn:0,remember:false})).provider,"kilo");
+ sql.exec("UPDATE ai_infrastructure SET enabled=1 WHERE provider='sealion'");
  // The same searches are not proposed twice.
  assert.equal((await proposeSearches(env,"Crypto Work",now,{review})).status,"unavailable");
 });
