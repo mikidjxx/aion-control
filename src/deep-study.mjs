@@ -71,6 +71,8 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
  const db=env.DB,key=agent+":"+area,first=db.used?.queries??0;let own=0;
  const queries=()=>db.used?.queries??first+own,room=n=>queries()+n+spare+4<=QUERY_LIMIT; // Four stay for the closing writes.
  const elapsed=()=>clock()-begun;let fetches=fetched;
+ // Every outside request is counted where it leaves, redirects and the polls of slow engines included.
+ const go=async(...a)=>{if(fetches>=FETCH_LIMIT+3)throw Error("request_limit");fetches++;return fetcher(...a)};
  if(!room(3))return {...out,status:"no_room"};
  // 1. What earlier sessions left, and the engines that may work now.
  const past=(await db.batch([db.prepare(STUDY_SCHEMA),db.prepare("SELECT next,asked,lessons FROM agent_study WHERE area=?").bind(key)]))[1].results?.[0];own++;
@@ -109,9 +111,9 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
   let tries=0;
   for(const p of order){
    if(tries>=2||elapsed()>LATEST_MS||fetches>=FETCH_LIMIT)break;
-   const provider=agentReviewProviders(env,agent,fetcher).find(x=>x.id.split(":")[0]===p.provider);
+   const provider=agentReviewProviders(env,agent,go).find(x=>x.id.split(":")[0]===p.provider);
    if(!provider||!await reserve(p))continue;
-   tries++;out.steps++;if(p.provider!=="cloudflare")fetches++; // Cloudflare's own engine is not an outside request.
+   tries++;out.steps++;
    const c=calls.get(p.provider)??{ok:0,failed:0,row:0,tokens:null,neurons:null,measured:0,backoff:0,reason:null};calls.set(p.provider,c);
    const controller=new AbortController();let timer;
    try{
@@ -140,10 +142,9 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
    }
    const {question}=plan,searches=queriesOf(plan);asked.push(question);out.questions.push(question);out.rounds++;
    // 3. The web, through the search service AION already uses.
-   fetches+=searches.length;
    const results=(await Promise.all(searches.map(async q=>{
     try{
-     const r=await fetcher("https://api.keenable.ai/v1/search"+(env.KEENABLE_API_KEY?"":"/public")+"?query="+encodeURIComponent(q),{method:"POST",headers:{"Content-Type":"application/json",...(env.KEENABLE_API_KEY?{"X-API-Key":env.KEENABLE_API_KEY}:{"X-Keenable-Title":"Read-only research agent"})},body:JSON.stringify({query:q}),signal:AbortSignal.timeout(8000)});
+     const r=await go("https://api.keenable.ai/v1/search"+(env.KEENABLE_API_KEY?"":"/public")+"?query="+encodeURIComponent(q),{method:"POST",headers:{"Content-Type":"application/json",...(env.KEENABLE_API_KEY?{"X-API-Key":env.KEENABLE_API_KEY}:{"X-Keenable-Title":"Read-only research agent"})},body:JSON.stringify({query:q}),signal:AbortSignal.timeout(8000)});
      if(!r.ok){searchDown=true;return []}
      return (await r.json()).results??[];
     }catch{searchDown=true;return []}
@@ -155,8 +156,8 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
    const round=[];
    for(const link of links){
     if(elapsed()>LATEST_MS||fetches>=FETCH_LIMIT-3)break;
-    read.add(link.url);fetches++;
-    let body="";try{body=await page(link.url,fetcher)}catch{}
+    read.add(link.url);
+    let body="";try{body=await page(link.url,go)}catch{}
     if(body.length<300)continue;
     const text=body.slice(0,3500);
     const r=await ask("reader","Leggi il testo di una pagina e trova il fatto più utile per rispondere alla domanda, diverso da quelli già trovati. Se la pagina non aiuta, rispondi {\"useful\":false}. Altrimenti chiavi: useful (true), fact (una frase in italiano, solo ciò che il testo dice), quote (da 20 a 300 caratteri copiati alla lettera dal testo, che dimostrano il fatto).",{domanda:question,gia_trovati:round.map(f=>f.fact),pagina:link.url,testo:text},raw=>findingOf(raw,text));
