@@ -28,8 +28,7 @@ test("a task always waits for a person and shows the share of one entry",()=>{
 });
 test("tasks are listed and reviewed in the hourly pass",async()=>{
  const d=database(),fetcher=async url=>url.includes("taskmarket.dev/api/tasks?")?Response.json({tasks:[task(),task({id:"0x"+"cd".repeat(32),submissionCount:174}),task({id:"bad"})],hasMore:false}):url.includes("taskmarket")?Response.json(task()):Response.json({items:[]});
- assert.equal((await reviewOpportunities({DB:d,AION_ELIGIBILITY:"apply"},{fetcher,now})).listed,undefined); // 2 dollars are below the default minimum.
- await saveMinimum(d,"jobs",1);
+ await saveMinimum(d,"jobs",250); // The minimum hides small jobs from the list, never from the registry.
  assert.equal((await reviewOpportunities({DB:d,AION_ELIGIBILITY:"apply"},{fetcher,now})).listed,1);
  const row=d.sql.prepare("SELECT o.title,o.source_url,r.verdict,r.reward_minor FROM opportunities o JOIN opportunity_reviews r ON r.opportunity_id=o.id").get();
  assert.deepEqual({...row},{title:"Find a bird species with no recordings (2 USDC)",source_url:"https://taskmarket.dev/tasks/"+hex,verdict:"needs_human",reward_minor:2000000});

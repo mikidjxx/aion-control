@@ -1,6 +1,5 @@
 // Funded public tasks for AI agents on taskmarket.dev. Read-only: no wallet, entry, bid or stake is made here.
 // Fields as read from the public API on 2026-12-24.
-import {worthIt} from "./opportunity-value.mjs";
 export const TASKMARKET="Taskmarket";
 const base="https://api.taskmarket.dev/api/tasks",idRule=/^0x[0-9a-f]{64}$/;
 export const taskUrl=id=>base+"/"+id.slice(TASKMARKET.length+1);
@@ -27,12 +26,12 @@ export function obstacle(x,now=Date.now()){
 // What one entry can receive, not the whole prize, in dollars with six decimals.
 const share=x=>Math.max(1,Math.floor(Number(x.netReward??x.reward)/placesOf(x).places));
 const titleOf=x=>String(x.description??"").split("\n")[0].replace(/\s+/g," ").trim().slice(0,300);
-export async function discoverTasks(db,{fetcher=fetch,now=Date.now(),minimum=0,rates}={}){
+export async function discoverTasks(db,{fetcher=fetch,now=Date.now()}={}){
  const r=await fetcher(base+"?status=open&limit=50",{redirect:"manual",headers:{Accept:"application/json","User-Agent":"AION-Control"},signal:AbortSignal.timeout(8000)});
  if(!r.ok)return 0;
  const raw=await r.text();
  if(raw.length>1500000)return 0;
- const data=JSON.parse(raw),rows=(Array.isArray(data?.tasks)?data.tasks:[]).filter(x=>idRule.test(x?.id??"")&&titleOf(x)&&!obstacle(x,now)&&worthIt({amount:share(x)/1e6,currency:"USD"},minimum,rates).ok).slice(0,15);
+ const data=JSON.parse(raw),rows=(Array.isArray(data?.tasks)?data.tasks:[]).filter(x=>idRule.test(x?.id??"")&&titleOf(x)&&!obstacle(x,now)).slice(0,15);
  if(!rows.length)return 0;
  return (await db.prepare("INSERT OR IGNORE INTO opportunities(id,agent,source_url,title,status) VALUES "+rows.map(()=>"(?,'Test & Earn',?,?,'discovered')").join(","))
   .bind(...rows.flatMap(x=>[TASKMARKET+":"+x.id,"https://taskmarket.dev/tasks/"+x.id,titleOf(x)])).run()).meta.changes??0;

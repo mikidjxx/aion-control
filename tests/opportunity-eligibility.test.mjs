@@ -157,10 +157,10 @@ test("only free, funded and open contests are kept, always for a person",()=>{
 test("contests are listed hourly and stop while the agents are on pools",async()=>{
  const d=db(),env={DB:d,AION_ELIGIBILITY:"apply"};let pages=0;
  const fetcher=async url=>url.includes("taskmarket")?Response.json({tasks:[]}):url.includes("?status=open")?(pages++,Response.json(url.includes("cursor=")?{items:[contest({slug:"b",rewardAmount:250,paidPlaces:2}),contest({slug:"many",rewardAmount:250,paidPlaces:50})]}:{items:[contest({rewardAmount:100}),contest({slug:"small"}),contest({slug:"paid",entryFeeUsd:"1.00"})],next_cursor:"n"})):Response.json(contest({slug:new URL(url).pathname.split("/").pop()}));
- assert.equal((await reviewOpportunities(env,{fetcher,now})).listed,2);
+ assert.equal((await reviewOpportunities(env,{fetcher,now})).listed,4);
  assert.equal(pages,2);
- assert.deepEqual(d.sql.prepare("SELECT id,status FROM opportunities ORDER BY id").all().map(r=>r.id+" "+r.status),["make.fun:b discovered","make.fun:first-to-pass discovered"]);
- assert.equal(d.sql.prepare("SELECT COUNT(*) n FROM opportunity_reviews WHERE verdict='needs_human'").get().n,2);
+ assert.deepEqual(d.sql.prepare("SELECT id,status FROM opportunities ORDER BY id").all().map(r=>r.id+" "+r.status),["b","first-to-pass","many","small"].map(x=>"make.fun:"+x+" discovered"));
+ assert.equal(d.sql.prepare("SELECT COUNT(*) n FROM opportunity_reviews WHERE verdict='needs_human'").get().n,4);
  d.sql.exec("CREATE TABLE agent_focus(id INTEGER,focus TEXT,updated_at TEXT);INSERT INTO agent_focus VALUES(1,'pools','x')");
  await reviewOpportunities(env,{fetcher,now:now+3600000});
  assert.equal(pages,2);

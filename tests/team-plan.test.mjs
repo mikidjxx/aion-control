@@ -18,7 +18,7 @@ function database(){
 const engine=(id,seen,fail)=>({id,enabled:true,zeroCostVerified:true,capabilities:["analysis"],complete:async({role,input})=>{seen.push([role,id,input]);if(fail)throw Error("Provider unavailable: 429");return role+" by "+id;}});
 test("the best engine plans, another checks, and each opportunity is planned once",async()=>{
  const {db,add}=database(),seen=[];
- add("cents",12000,6);add("small",30000000,6);add("best",180000000,6);add("hidden",9000000,6,"rejected");
+ add("small",12000,6);add("best",180000000,6);add("hidden",9000000,6,"rejected");
  const providers=["a","b","c","d"].map(id=>engine(id,seen));
  const r=await teamPlan({db,providers,slot:24});
  assert.equal(r.status,"reviewed_proposal");assert.equal(r.opportunity,"best");
