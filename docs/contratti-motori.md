@@ -11,6 +11,7 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 | sealion | 10 al minuto, limite giornaliero non pubblicato | 9 al minuto, senza tetto al giorno | [SEA-LION](https://docs.sea-lion.ai/guides/inferencing/api) |
 | requesty | 20 al minuto, 200 al giorno | 18 al minuto, 180 al giorno | [Requesty](https://docs.requesty.ai/features/free-models) |
 | kilo | 200 all'ora per indirizzo IP | 3 al minuto, senza tetto al giorno | [Kilo](https://kilo.ai/docs/gateway/usage-and-billing) |
+| blockrun | 10 al minuto e 100 all'ora per indirizzo IP, secondo un elenco indipendente; il fornitore dice solo che il piano è limitato | 1 al minuto, senza tetto al giorno | [BlockRun](https://blockrun.ai/free) |
 | zai | non pubblicato: visibile solo nell'account | 2 al minuto, senza tetto al giorno | [prezzi](https://docs.z.ai/guides/overview/pricing), [limiti dell'account](https://z.ai/manage-apikey/rate-limits) |
 | inferaft (da attivare) | 5.000.000 di token al giorno, 2 richieste insieme, fino al 30 marzo 2027 | 6 al minuto, senza tetto al giorno, 4.500.000 token al giorno | [Inferaft](https://inferaft.com/pricing) |
 | ai_horde | non pubblicato: decide la coda dei volontari | 2 al minuto, senza tetto al giorno | [AI Horde](https://github.com/db0/AI-Horde) |
@@ -22,6 +23,7 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 - **Groq:** il vincolo vero sono gli 8.000 token al minuto, circa 4 chiamate.
 - **Cloudflare:** contano i neuroni, non le chiamate. Sotto i 10.000 al giorno non si paga nulla; le chiamate di AION si fermano a 7.000 e il resto copre la memoria comune, circa 1.400 al giorno.
 - **Kilo:** 3 al minuto fanno al massimo 180 all'ora, sotto i 200 consentiti.
+- **BlockRun:** 1 al minuto fa al massimo 60 all'ora. AION può nominare solo i modelli gratuiti dell'elenco nel codice e non ha un portafoglio, quindi una richiesta a pagamento verrebbe rifiutata.
 - **Requesty:** resta un margine perché una chiamata può provare un secondo modello gratuito.
 - **SEA-LION, Kilo, Z.ai, OVHcloud:** il fornitore non pubblica un limite giornaliero, quindi AION non ne mette uno. Lavorano ogni minuto e contano solo i limiti al minuto.
 - **AI Horde:** i modelli girano sui computer di volontari, che possono leggere i testi. Riceve solo testi pubblici e propone ricerche; non partecipa al lavoro del manager.

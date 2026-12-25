@@ -36,7 +36,7 @@ export function agentReviewProviders(env,agent,fetchImpl=fetch){
  const map=new Map();
  if(env.AION_GLOBAL_QUOTA_REVIEWED==="yes")
   for(const p of configuredProviders(env,fetchImpl))map.set(p.id.split(":")[0],p);
- for(const [vendor,model] of [["groq","openai/gpt-oss-120b"],["gemini","gemini-2.5-flash-lite"],["openrouter","openrouter/free"],["zai","glm-4.7-flash"],...["requesty","sealion","ovhcloud","kilo","inferaft"].map(v=>[v,env["AION_"+v.toUpperCase()+"_MODEL"]])]){
+ for(const [vendor,model] of [["groq","openai/gpt-oss-120b"],["gemini","gemini-2.5-flash-lite"],["openrouter","openrouter/free"],["zai","glm-4.7-flash"],...["requesty","sealion","ovhcloud","kilo","inferaft","blockrun"].map(v=>[v,env["AION_"+v.toUpperCase()+"_MODEL"]])]){
   const k=vendor.toUpperCase();
   if(present(model)&&(keyless.includes(vendor)||present(env[k+"_API_KEY"]))&&env["AION_"+k+"_FREE_VERIFIED"]==="true")
    map.set(vendor,cloudProvider({vendor,model,key:env[k+"_API_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,fetchImpl,freeModels:env.AION_FREE_MODELS}));

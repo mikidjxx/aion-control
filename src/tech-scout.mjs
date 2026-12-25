@@ -121,7 +121,7 @@ export function readList(text,[,,headings,keep]){
  return [...rows.values()];
 }
 // Already in use or already ruled out with their own terms read by a person.
-const known=/(?:^|\.)(?:openrouter\.ai|groq\.com|cloudflare\.com|workers\.dev|z\.ai|kilo\.ai|requesty\.ai|sea-lion\.ai|inferaft\.com|aihorde\.net|stablehorde\.net|keenable\.ai|ovhcloud\.com|ovh\.net|mistral\.ai|cerebras\.ai|sambanova\.ai|huggingface\.co|nvidia\.com|cohere\.com|llm7\.io|runcrate\.ai|google\.com|google\.dev|agentmail\.to|github\.com|reddit\.com|youtube\.com)$/i;
+const known=/(?:^|\.)(?:openrouter\.ai|groq\.com|cloudflare\.com|workers\.dev|z\.ai|kilo\.ai|blockrun\.ai|requesty\.ai|sea-lion\.ai|inferaft\.com|aihorde\.net|stablehorde\.net|keenable\.ai|ovhcloud\.com|ovh\.net|mistral\.ai|cerebras\.ai|sambanova\.ai|huggingface\.co|nvidia\.com|cohere\.com|llm7\.io|runcrate\.ai|google\.com|google\.dev|agentmail\.to|github\.com|reddit\.com|youtube\.com)$/i;
 const noCard=/\b(?:no|without(?: a)?|zero)\s+(?:credit |payment |debit )?cards?(?:\s+(?:is |are )?(?:required|needed|necessary))?|\bcredit cards? (?:is |are )?not (?:required|needed)/gi;
 const card=/\b(?:credit|debit|payment) cards? (?:is |are )?(?:required|needed)|\b(?:requires?|need|add|enter|provide) (?:an? |your )?(?:valid )?(?:credit|debit|payment) card/i;
 const free=/\bfree\b|\bopen[- ]source\b|\bno cost\b|[$€]\s?0(?![.\d])/i;
@@ -158,7 +158,7 @@ export async function serviceRound(env,{fetcher=fetch,now=Date.now(),review=rout
  let search=null,added=0,pause=null;
  // Only sites never seen before, ten at a time, so that every source gets its turn.
  const insert=async(rows,origin)=>rows.length?(await db.prepare("INSERT OR IGNORE INTO tech_finds(host,url,title,origin,found_at) SELECT json_extract(value,'$.host'),json_extract(value,'$.url'),json_extract(value,'$.title'),?,? FROM json_each(?) WHERE json_extract(value,'$.host') NOT IN (SELECT host FROM tech_finds) AND (SELECT COUNT(*) FROM tech_finds)<1500 LIMIT 10").bind(origin,now,JSON.stringify(rows)).run()).meta.changes??0:0;
- let listed=null;
+ let listed=null,listRead=false;
  if(room&&canRead&&(!canSearch||newest(sources)<=newest(SEARCHES))){
   const list=LISTS[sources.indexOf(source)];listed=source;
   let rows=[];
@@ -166,7 +166,7 @@ export async function serviceRound(env,{fetcher=fetch,now=Date.now(),review=rout
    const r=await fetcher("https://raw.githubusercontent.com/"+list[0]+"/"+list[1]+"/README.md",{redirect:"manual",signal:AbortSignal.timeout(8000)});
    if(r.ok)rows=readList((await r.text()).slice(0,800000),list);
   }catch{} // Its turn passes, and it is read again later.
-  if(!rows.length)console.warn("tech_list_empty",source);
+  listRead=rows.length>0;if(!listRead)console.warn("tech_list_empty",source);
   added=await insert(rows,source);
   await db.prepare("INSERT INTO tech_searches VALUES(?,?,?) ON CONFLICT(query) DO UPDATE SET read_at=excluded.read_at,found=found+excluded.found").bind(source,now,added).run();
  }else if(room&&canSearch){
@@ -207,7 +207,7 @@ export async function serviceRound(env,{fetcher=fetch,now=Date.now(),review=rout
  }));
  if(done.length)await db.prepare(`UPDATE tech_finds SET verdict=json_extract(j.value,'$.verdict'),reason=json_extract(j.value,'$.reason'),use=json_extract(j.value,'$.use'),quote=json_extract(j.value,'$.quote'),engine=json_extract(j.value,'$.engine'),
   attempts=json_extract(j.value,'$.attempts'),next_check_at=json_extract(j.value,'$.next'),checked_at=? FROM json_each(?) j WHERE tech_finds.host=json_extract(j.value,'$.host')`).bind(now,JSON.stringify(done)).run();
- return {ok:!!listed||!!search&&!pause||done.some(x=>x.reason!=="page_unavailable"),job:"services",...(listed?{list:listed}:{search}),added,read:done.length,useful:done.filter(x=>["ready","account"].includes(x.verdict)).length};
+ return {ok:listRead||!!search&&!pause||done.some(x=>x.reason!=="page_unavailable"),job:"services",...(listed?{list:listed}:{search}),added,read:done.length,useful:done.filter(x=>["ready","account"].includes(x.verdict)).length};
 }
 // --- Shared -----------------------------------------------------------------------------------------------------
 // Each round is a run of the agent in the common history, like those of the others.

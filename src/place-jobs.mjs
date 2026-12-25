@@ -21,7 +21,9 @@ const manuals=["/skill.md","/llms.txt","/openapi.json","/"];
 // What registration takes, from the documents of the site in the order they were read. The first obstacle wins; silence is "unknown".
 export function accessOf(host,texts){
  const i=texts.findIndex(t=>register.test(t)),docs_url="https://"+host+manuals[i<0?Math.max(0,texts.findIndex(Boolean)):i];
- const body=texts.map(t=>/^\s*</.test(t)?t.replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi," ").replace(/<[^>]+>/g," "):t).join("\n").replace(/[^\S\n]+/g," ").replace(denied," ");
+ const body=texts.map(t=>/^\s*</.test(t)?t.replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi," ").replace(/<[^>]+>/g," "):t).join("\n").replace(/[^\S\n]+/g," ").replace(denied," ")
+  // Advice to keep a key secret is not a request to use one.
+  .replace(/\b(?:never|do not|don['’]t)\b[^.!?\n]{0,80}\bprivate key[^.!?\n]*/gi," ");
  for(const [need,re] of [["stake",spending],["wallet_signature",wallet],["human_step",person],["human_step",human],["terms",terms]]){
   const m=body.match(re);
   if(m)return {need,docs_url,quote:body.slice(Math.max(0,m.index-60),m.index+m[0].length+80).replace(/\s+/g," ").trim().slice(0,220)};

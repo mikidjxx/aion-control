@@ -141,7 +141,7 @@ export async function scoutJobs(db,{fetcher=fetch,now=Date.now(),places=3,tries=
  await db.batch([SCOUT_SCHEMA,...PLACE_JOBS_SCHEMA].map(s=>db.prepare(s)));
  await closeLeft(db,now);
  const due=(await db.prepare(`SELECT p.host,j.list_url,COALESCE(j.misses,0) misses,a.need,a.docs_url,a.checked_at access_at FROM work_places p LEFT JOIN work_place_jobs j ON j.host=p.host LEFT JOIN place_access a ON a.host=p.host
-  WHERE p.verdict='promising' AND COALESCE(j.next_check_at,0)<=? ORDER BY j.host IS NOT NULL,j.next_check_at,p.found_at LIMIT ?`).bind(now,places).all()).results??[];
+  WHERE p.verdict='promising' AND COALESCE(j.next_check_at,0)<=? ORDER BY COALESCE(j.open_jobs,0)=0,j.host IS NOT NULL,j.next_check_at,p.found_at LIMIT ?`).bind(now,places).all()).results??[];
  if(!due.length)return {read:0,withJobs:0};
  const seen=await Promise.all(due.map(row=>scoutPlace(row,fetcher,now,tries)));
  await db.prepare(`INSERT INTO work_place_jobs(host,list_url,open_jobs,sample,reward,misses,checked_at,next_check_at)

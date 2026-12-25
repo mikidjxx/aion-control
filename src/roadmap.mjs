@@ -1,7 +1,7 @@
 import {FREE} from "./usage-meter.mjs";
 import {miningVerdict} from "./mining-check.mjs";
 // Mirko's thirty priorities, with the state read from the registry every time.
-// on: works and is measured. partial: something is still missing. you: the next step belongs to Mirko. closed: decided, nothing to do.
+// on: works and is measured. partial: something is still missing. you: the next step belongs to Mirko. paused: Mirko stopped it for now. closed: decided, nothing to do.
 // A point that needs a measurement is never "on" without one.
 const n=v=>Number(v)||0,it=v=>n(v).toLocaleString("it-IT",{maximumFractionDigits:1}),pct=(a,b)=>b?it(100*a/b)+"%":"—";
 const point=(state,text,next=null)=>({state,text,next});
@@ -34,8 +34,8 @@ export const POINTS=[
  ["Cruscotto","alta",()=>point("on","Centro operativo con catena del lavoro, scelta del compito, azioni di Mirko e questa roadmap.")],
  ["Consumi, prestazioni, costi e ricavi","alta",f=>point(f.usage.today?"on":"partial",f.usage.today?"Consumi misurati per ogni lavoro. Costi: 0 €. Ricavi verificati: "+it(f.paid?.n)+".":"La misura parte al primo ciclo.")],
  ["Sicurezza, segreti e autorizzazioni","alta",()=>point("on","Nessun segreto trovato nella storia del codice, blocco dei segreti attivo su GitHub, dati privati solo con token, pagine protette da contenuti esterni.")],
- ["AIONC come progetto separato","media",()=>point("you","In pausa dal 25 dicembre 2026 per tua scelta. Contratto pronto e provato su rete di prova.","Da te: dire quando riprendere. Per la rete reale servono poi un avvocato e la tua firma.")],
- ["Emissione e trasferimento di 50 AIONC","media",()=>point("you","Sulla rete di prova Base Sepolia: oltre 50 AIONC emessi e un trasferimento riuscito, senza valore. Sulla rete reale: nessuno. In pausa.","Da te: riprendere il punto 25, poi la firma e il costo di rete.")],
+ ["AIONC come progetto separato","media",()=>point("paused","In pausa per tua scelta dal 25 dicembre 2026. Il contratto provato sulla rete di prova resta com’è.")],
+ ["Emissione e trasferimento di 50 AIONC","media",()=>point("paused","In pausa per tua scelta dal 25 dicembre 2026. Emissione e trasferimento sono riusciti sulla rete di prova, senza valore. Sulla rete reale non c’è nulla.")],
  ["Primo centesimo reale verificabile","alta",f=>point(n(f.paid?.n)?"on":"partial",n(f.paid?.n)?it(f.paid.n)+" pagamenti con prova.":"Nessun pagamento con prova. Non è ancora entrato nulla.",n(f.paid?.n)?null:"Da una piattaforma: un lavoro accettato. Oppure un cliente, ma la vendita automatica è spenta e nessuno contatta clienti, come hai scelto.")],
  ["Scalabilità economica e operativa","alta",f=>{const last=fullDay(f);return point(last&&n(f.paid?.n)?"on":"partial","Operativa: "+(last?"ieri letto il "+pct(last.rows_read,FREE.rows_read)+" e scritto il "+pct(last.rows_written,FREE.rows_written)+" dei limiti gratuiti":"il margine si misura su una giornata intera")+". All’80% le ricerche si fermano da sole. Economica: i costi sono zero, quindi ogni incasso è guadagno, ma "+(n(f.paid?.n)?"i pagamenti sono "+it(f.paid.n):"non ce n’è ancora uno")+".",n(f.paid?.n)?null:"Dipende dal punto 27.")}],
  ["Revisione generale con modelli avanzati","alta",(f,r)=>point(r.some(x=>x.status==="done")?"on":"partial",r.some(x=>x.status==="done")?"Ultima revisione: "+r.find(x=>x.status==="done").day.split("-").reverse().join("/")+", con "+r.find(x=>x.status==="done").engines.join(" e ")+".":"Una al giorno, dopo le 4 UTC, con un motore che propone e uno che controlla.")],

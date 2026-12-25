@@ -7,6 +7,7 @@ Il piano è quello di Mirko del 23 dicembre 2026. Lo stato non è scritto qui: l
 | Funziona | Attivo. Se il punto richiede una misura, la misura c'è |
 | In corso | Manca ancora qualcosa, indicato nel punto |
 | Aspetta te | Il prossimo passo è una decisione o una firma di Mirko |
+| In pausa | Fermato da Mirko, riparte solo se lo chiede |
 | Deciso | Verificato, niente da fare |
 
 ## Cosa gira

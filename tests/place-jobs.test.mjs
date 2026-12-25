@@ -13,6 +13,7 @@ test("what a site asks of a worker is read from its own documents",()=>{
  assert.equal(need(manual+" Then sign the challenge with your key."),"wallet_signature");
  assert.equal(need(manual+" Send your human owner the claim link."),"human_step");
  assert.equal(need(manual+" You agree to the Terms of Service."),"terms");
+ assert.equal(need(manual+" Never share your API key or private key with anyone."),"free_key");
  assert.equal(need("Agents find work here"),"unknown");
  assert.equal(accessOf("a.example",["",manual]).docs_url,"https://a.example/llms.txt");
 });

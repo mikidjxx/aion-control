@@ -63,6 +63,10 @@ test("load is proven only by a whole day of every clock within the limit",async(
  assert.equal(await state({...DAILY_RUNS,executor:200,dashboard:9000}),"partial");
  assert.equal(await state(DAILY_RUNS,54),"partial");assert.equal(await state(DAILY_RUNS,40,52),"partial");
 });
+test("the token's points are paused, not waiting for Mirko",()=>{
+ const points=roadmap({day:"2026-12-26",skills:[],plan:{today:[]},usage:{today:null,days:[]}});
+ for(const n of [25,26])assert.deepEqual([points[n-1].state,points[n-1].next],["paused",null]);
+});
 test("engine speed counts answers, typical time and the most frequent failure",async()=>{
  const DB=database(),attempt=(provider,status,elapsedMs,error)=>({provider,status,elapsedMs,error});
  const add=(id,at,attempts)=>DB.sql.prepare("INSERT INTO agent_runs VALUES(?,'Crypto Work',?,?,'research_complete',?)").run(id,iso(at),iso(at),JSON.stringify({optional:{freeReason:{attempts}}}));

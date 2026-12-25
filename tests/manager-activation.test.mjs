@@ -13,12 +13,17 @@ test("Groq limits reasoning and uses its own token parameter",async()=>{
  assert.equal(body.reasoning_effort,"low");assert.equal(body.include_reasoning,false);
  assert.equal(body.max_completion_tokens,1500);assert.equal("max_tokens" in body,false);
 });
+test("BlockRun is called without a key and only for its free models",async()=>{
+ const make=(model,key)=>cloudProvider({vendor:"blockrun",model,key,freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,fetchImpl:async(url,o)=>{sent=[url,o.headers.Authorization];return Response.json({choices:[{message:{content:"ok"}}]})}});let sent;
+ assert.equal(await make(vars.AION_BLOCKRUN_MODEL).complete({role:"t",input:"x"}),"ok");assert.deepEqual(sent,["https://blockrun.ai/api/v1/chat/completions",undefined]);
+ assert.equal(make("openai/gpt-6").enabled,false);assert.equal(make(vars.AION_BLOCKRUN_MODEL,"brk_x").enabled,false);
+});
 test("deployed configuration lists every engine whose single secret exists",()=>{
  const env={...vars,AI:{run(){}}},ids=e=>configuredProviders(e).map(p=>p.id.split(":")[0]);
- assert.deepEqual(ids(env),["cloudflare","ovhcloud","kilo"]);
- assert.deepEqual(ids({...env,GROQ_API_KEY:"fake"}),["cloudflare","groq","ovhcloud","kilo"]);
+ assert.deepEqual(ids(env),["cloudflare","ovhcloud","kilo","blockrun"]);
+ assert.deepEqual(ids({...env,GROQ_API_KEY:"fake"}),["cloudflare","groq","ovhcloud","kilo","blockrun"]);
  const all={...env,GROQ_API_KEY:"fake",OPENROUTER_API_KEY:"fake",AION_OPENROUTER_MODEL:"openrouter/free",ZAI_API_KEY:"fake",REQUESTY_API_KEY:"fake",SEALION_API_KEY:"fake"};
- assert.deepEqual(ids(all),["cloudflare","groq","openrouter","zai","ovhcloud","requesty","sealion","kilo"]);
+ assert.deepEqual(ids(all),["cloudflare","groq","openrouter","zai","ovhcloud","requesty","sealion","kilo","blockrun"]);
  assert.ok(agentReviewProviders({...env,GROQ_API_KEY:"fake"},"Crypto Work").some(p=>p.id==="groq:openai/gpt-oss-120b"));
 });
 import {DatabaseSync} from "node:sqlite";
