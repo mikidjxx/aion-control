@@ -14,7 +14,9 @@ export const IMAGE_MODEL="@cf/black-forest-labs/flux-2-klein-4b",IMAGE_NEURONS=1
 // Cloudflare gives 10,000 neurons a day; the text engines may use 7,000 of them (manager/provider-contracts.mjs).
 export const DAILY_NEURONS=2700;
 const QUERY_LIMIT=47,CHUNK=900000,WIDTH=768,HEIGHT=1360;
+export const BRIEF_SCHEMA="CREATE TABLE IF NOT EXISTS studio_brief(id INTEGER PRIMARY KEY CHECK(id=1),idea TEXT NOT NULL,created_at INTEGER NOT NULL)";
 export const STUDIO_SCHEMA=[
+ BRIEF_SCHEMA,
  "CREATE TABLE IF NOT EXISTS studio_state(id INTEGER PRIMARY KEY CHECK(id=1),busy_until INTEGER NOT NULL DEFAULT 0,note TEXT)",
  "INSERT OR IGNORE INTO studio_state(id) VALUES(1)",
  `CREATE TABLE IF NOT EXISTS studio_roles(role TEXT PRIMARY KEY,sessions INTEGER NOT NULL DEFAULT 0,studied INTEGER NOT NULL DEFAULT 0,lessons TEXT NOT NULL DEFAULT '[]',
@@ -35,6 +37,18 @@ const word=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
 const json=(v,or)=>{try{return JSON.parse(v)??or}catch{return or}};
 const mean=a=>a.reduce((n,x)=>n+x,0)/a.length;
 const day=now=>new Date(now).toISOString().slice(0,10);
+// One owner-selected idea at a time: it cannot bypass training, the episode cadence or the free quota.
+export async function queueStudioBrief(db,idea,now=Date.now()){
+ if(typeof idea!=="string")throw Error("Invalid brief");
+ idea=idea.replace(/\s+/g," ").trim();
+ if(idea.length<15||idea.length>800)throw Error("Invalid brief");
+ await db.prepare(BRIEF_SCHEMA).run();
+ const inserted=await db.prepare("INSERT OR IGNORE INTO studio_brief VALUES(1,?,?) RETURNING idea,created_at").bind(idea,now).first();
+ if(inserted)return inserted;
+ const existing=await db.prepare("SELECT idea,created_at FROM studio_brief WHERE id=1").first();
+ if(existing?.idea===idea)return existing;
+ throw Error("Brief already queued");
+}
 // --- Engines -----------------------------------------------------------------------------------------------------
 // Where each engine starts from; the marks it earns in every trade then decide who writes what.
 // The same Cloudflare allowance runs a second, unrelated model: with few engines awake there is still somebody to check.
@@ -210,13 +224,13 @@ export async function inspect(env,image,wanted){
  const r=await env.AI.run(model,{messages:[{role:"system",content:"Controlli i disegni di uno studio di animazione. Rispondi con un solo oggetto JSON: voto (da 0 a 10), difetti (lista di massimo 3 frasi brevi in inglese), scritte (true se ci sono lettere o parole leggibili), corpo (true se ci sono errori evidenti di anatomia: arti in più, visi deformi, mani fuse). 8 vuol dire pronto per il pubblico."},
   {role:"user",content:[{type:"text",text:"Il disegno doveva mostrare: "+wanted},{type:"image_url",image_url:{url:"data:"+mimeOf(image)+";base64,"+image}}]}],max_tokens:400,stream:false,...edgeOptions(model)});
  const x=parseObject(edgeText(r));
- if(typeof x?.voto!=="number"||!Array.isArray(x.difetti))throw Error("invalid_response");
+ if(typeof x?.voto!=="number"||!Number.isFinite(x.voto)||x.voto<0||x.voto>10||!Array.isArray(x.difetti)||typeof x.scritte!=="boolean"||typeof x.corpo!=="boolean")throw Error("invalid_response");
  return {mark:Math.max(0,Math.min(10,x.voto)),defects:x.difetti.map(d=>word(d,160)).slice(0,3),text:x.scritte===true,body:x.corpo===true,neurons:neuronsOf(r?.usage)??40};
 }
 const CAST={"ref-Nina":SERIES.looks.Nina,"ref-Lumo":SERIES.looks.Lumo};
 export const portrait=look=>SERIES.style+". Character reference sheet, single full-body character facing the viewer, plain light grey background. "+look+". No text.";
 const sceneName=i=>"s"+String(i+1).padStart(2,"0");
-// A few pictures per run, each one looked at before it is accepted. The third attempt keeps the best of the three.
+// A few pictures per run. A scene passes only with an explicit positive verdict; three failures stop the episode.
 async function drawStage(env,ep,{clock,limit=3}){
  const db=env.DB,b=ep.body,today=day(clock()),used=(await db.prepare("SELECT neurons FROM studio_days WHERE day=?").bind(today).first())?.neurons??0;
  if(!freeImages(env))return {wait:3600000,error:"image_engine_missing"};
@@ -228,38 +242,50 @@ async function drawStage(env,ep,{clock,limit=3}){
   let data=await readMedia(db,at,name);
   if(!data){
    if(used+spent+IMAGE_NEURONS>DAILY_NEURONS){if(spent)await spend().run();return {made,wait:midnight(clock()),error:"daily_images_used"}}
-   try{data=await draw(env,portrait(look),[],{width:496,height:496,seed:at+7})}catch(e){if(spent)await spend().run();throw e}
-   spent+=IMAGE_NEURONS;made++;await db.batch(writeMedia(db,at,name,data));
+   // Even an ambiguous server error may have consumed the free quota.
+   spent+=IMAGE_NEURONS;
+   try{data=await draw(env,portrait(look),[],{width:496,height:496,seed:at+7})}catch(e){await spend().run();throw e}
+   made++;await db.batch(writeMedia(db,at,name,data));
   }
   refs[name.slice(4)]=data;
  }
  for(const [i,s] of b.tavole.scene.entries()){
-  const name=sceneName(i),d=drawn[name]??={tries:0,mark:null};
-  if(d.done||made>=limit)continue;
+  const name=sceneName(i);
+  // Old records may say "done" without a successful quality check. Never trust that flag alone.
+  if(drawn[name]?.done&&!drawn[name]?.approved)drawn[name]={tries:0,mark:null};
+  const d=drawn[name]??={tries:0,mark:null};
+  if(d.done&&d.approved||made>=limit)continue;
+  if(d.tries>=3){failed="image_quality_failed:"+name;break}
   if(used+spent+2*IMAGE_NEURONS>DAILY_NEURONS){failed="daily_images_used";break}
   try{
+   d.tries++;
    const fix=d.defects?.length?" Avoid these mistakes: "+d.defects.join("; ")+".":"";
-   const image=await draw(env,drawingPrompt(s,b.idea.ospite)+(s.chi.length?" Keep the same characters as in the reference images.":"")+fix,s.chi.map(w=>refs[w]),{seed:ep.id*1000+i*10+d.tries});
-   spent+=IMAGE_NEURONS;made++;
-   const v=await inspect(env,image,s.inquadratura+", "+s.chi.join(" and ")+". "+s.disegno);spent+=v.neurons;
-   d.tries++;d.defects=v.defects;
+   spent+=IMAGE_NEURONS;
+   const image=await draw(env,drawingPrompt(s,b.idea.ospite)+(s.chi.length?" Keep the same characters as in the reference images.":"")+fix,s.chi.map(w=>refs[w]),{seed:ep.id*1000+i*10+d.tries-1});
+   made++;
+   spent+=IMAGE_NEURONS; // Conservative reservation if the vision call fails.
+   const v=await inspect(env,image,drawingPrompt(s,b.idea.ospite));spent+=v.neurons-IMAGE_NEURONS;
+   d.defects=v.defects;
    const mark=v.mark-(v.text?3:0)-(v.body?3:0);
-   if(d.mark===null||mark>d.mark){d.mark=mark;writes.push(...writeMedia(db,ep.id,name,image))}
-   // Letters or a wrong body are a refusal by themselves, whatever the mark.
-   if(mark>=7&&!v.text&&!v.body||d.tries>=3)d.done=true;
-  }catch(e){failed=word(e?.message,120)||"image_failed";break}
+   d.mark=mark;
+   // Do not store rejected drawings as production assets, even on the last attempt.
+   d.approved=mark>=7&&!v.text&&!v.body;
+   if(d.approved){d.done=true;writes.push(...writeMedia(db,ep.id,name,image))}
+   else if(d.tries>=3){failed="image_quality_failed:"+name;break}
+  }catch(e){failed=d.tries>=3?"image_quality_failed:"+name:word(e?.message,120)||"image_failed";break}
  }
  writes.push(spend());
  await db.batch(writes);
- const left=b.tavole.scene.length-Object.values(drawn).filter(d=>d.done).length;
- return {made,left,done:!left,...(failed?{error:failed,wait:failed==="daily_images_used"?midnight(clock()):600000}:{})};
+ const left=b.tavole.scene.length-Object.values(drawn).filter(d=>d.done&&d.approved).length;
+ return {made,left,done:!left,blocked:!!failed?.startsWith("image_quality_failed:"),...(failed?{error:failed,wait:failed==="daily_images_used"?midnight(clock()):600000}:{})};
 }
 const midnight=now=>86400000-now%86400000+60000;
 // --- The line ----------------------------------------------------------------------------------------------------
 // What each role receives from the ones before it, and nothing more.
 export function materials(stage,b,past=[]){
  const lines=b.copione&&{titolo:b.copione.titolo,battute:b.copione.battute};
- return {idea:{serie:SERIES.world,personaggi:SERIES.people,episodi_precedenti:past},script:{serie:SERIES.world,personaggi:SERIES.people,idea:b.idea},
+ const brief=b.brief?.idea?{idea_di_mirko:b.brief.idea}:{};
+ return {idea:{serie:SERIES.world,personaggi:SERIES.people,episodi_precedenti:past,...brief},script:{serie:SERIES.world,personaggi:SERIES.people,idea:b.idea,...brief},
   board:{luogo:b.idea?.luogo,ospite:b.idea?.ospite,copione:lines},sound:{luogo:b.idea?.luogo,copione:lines},
   edit:{scene:b.tavole?.scene.map((s,i)=>({riga:i+1,disegno:s.disegno,battuta:b.copione.battute[i].testo}))},
   meta:{serie:SERIES.title,idea:b.idea,copione:lines}}[stage];
@@ -274,14 +300,14 @@ async function advance(env,roles,ep,past,{fetcher,clock}){
   const {drafts,best}=await make(desk,roles,role,input,{rounds:4,pass:ep.stage==="script"||ep.stage==="idea"?8.5:8});
   const good=best&&!best.hard.length&&best.mark!=null;
   step={drafts:drafts.length,mark:best?.mark??null,engine:best?.engine??null};
-  // 7 is the least a piece needs to pass; after three rounds of work the best correct one goes on.
-  if(good&&(best.mark>=7||ep.tries>=2)){
+  // A score below 7 never passes, even after retries.
+  if(good&&best.mark>=7){
    b[KEY[ep.stage]]=best.value;(b.controlli??={})[ep.stage]={voto:best.mark,scritto_da:best.engine,controllato_da:best.critic,versioni:drafts.length};
    if(ep.stage==="script")ep.title=best.value.titolo;
    move=STAGES[STAGES.indexOf(ep.stage)+1];
   }else{error=best?.hard[0]??(best?"Voto "+best.mark+": sotto il minimo":"no_engine");wait=best?120000:600000}
  }
- const tries=move?0:ep.stage==="draw"?ep.tries+(step.made?0:1):ep.tries+1,stage=move??(tries>=12?"stopped":ep.stage);
+ const tries=move?0:ep.stage==="draw"?ep.tries+(step.made?0:1):ep.tries+1,stage=move??(step.blocked||tries>=12?"stopped":ep.stage);
  await db.prepare("UPDATE studio_episodes SET stage=?,title=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=?").bind(stage,ep.title,JSON.stringify(b),tries,now+wait,error,clock(),ep.id).run();
  return {did:"episode",episode:ep.id,stage:ep.stage,moved:move,role,...step,error};
 }
@@ -314,10 +340,14 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
    await doing({role:OWNER[open.stage],kind:open.stage,episode:open.id});
    return await advance(env,roles,open,episodes.filter(x=>x!==open&&x.body.idea).map(x=>({titolo:x.title??x.body.idea.titolo,perduto:x.body.idea.perduto})),{fetcher,clock});
   }
-  // A stopped episode does not hold back the next one.
-  if(!open&&(startNow||!episodes[0]||episodes[0].stage==="stopped"||now-episodes[0].created_at>=EVERY)){
-   const id=(await db.prepare("INSERT INTO studio_episodes(stage,created_at,updated_at) VALUES('idea',?,?) RETURNING id").bind(now,now).first()).id;
-   return {did:"started",episode:id};
+  // A failed episode must not trigger an immediate costly loop. Manual start can still retry.
+  if(!open&&(startNow||!episodes[0]||now-episodes[0].created_at>=EVERY)){
+   const brief=await db.prepare("SELECT idea,created_at FROM studio_brief WHERE id=1").first();
+   // Take the brief and remove it from the queue in one D1 batch, only when an episode can start.
+   const [created]=await db.batch([
+    db.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('idea',?,?,?) RETURNING id").bind(JSON.stringify(brief?{brief}:{}),now,now),
+    ...(brief?[db.prepare("DELETE FROM studio_brief WHERE id=1 AND idea=? AND created_at=?").bind(brief.idea,brief.created_at)]:[])]);
+   return {did:"started",episode:created.results[0].id,custom:!!brief};
   }
   if(!idle)return {did:"nothing",why:"waiting"};
   await doing(next);
@@ -327,21 +357,22 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
 // --- What the dashboard shows --------------------------------------------------------------------------------------
 export async function studioSnapshot(db,now=Date.now()){
  try{
-  const [r,t,e,d,m,s]=await db.batch([db.prepare("SELECT * FROM studio_roles"),
+  const [r,t,e,d,m,s,q]=await db.batch([db.prepare("SELECT * FROM studio_roles"),
    db.prepare("SELECT id,role,kind,started_at,seconds,rounds,first_mark,last_mark,json_extract(detail,'$.lesson') lesson,json_extract(detail,'$.counts') counts FROM studio_training ORDER BY id DESC LIMIT 60"),
    db.prepare("SELECT * FROM studio_episodes ORDER BY id DESC LIMIT 10"),
    db.prepare("SELECT neurons,pictures FROM studio_days WHERE day=?").bind(day(now)),
    db.prepare("SELECT DISTINCT episode,name FROM studio_media WHERE part=0 AND name NOT LIKE 'ref-%'"),
-   db.prepare("SELECT busy_until,note FROM studio_state")]);
+   db.prepare("SELECT busy_until,note FROM studio_state"),db.prepare("SELECT idea,created_at FROM studio_brief WHERE id=1")]);
   const now_doing=s.results?.[0]?.busy_until>now?json(s.results[0].note,null):null;
-  const roles=roleRows(r.results),media=m.results,last=e.results.find(x=>x.stage!=="stopped");
+  const roles=roleRows(r.results),media=m.results,last=e.results[0];
   const open=e.results.find(x=>!["ready","stopped"].includes(x.stage));
-  return {available:true,series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
+  return {available:true,series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,pending_brief:q.results[0]??null,
    roles:Object.entries(ROLES).map(([id,x])=>({id,name:x.name,does:x.does,sessions:roles[id]?.sessions??0,studied:roles[id]?.studied??0,lessons:roles[id]?.lessons??[],
     engines:Object.entries(roles[id]?.engines??{}).map(([name,a])=>({name,works:a.length,mark:Math.round(mean(a)*10)/10})).sort((a,b)=>b.mark-a.mark),working:now_doing?now_doing.role===id:!!open&&OWNER[open.stage]===id})),doing:now_doing,
    training:t.results,stages:STAGES,
-   episodes:e.results.map(x=>{const b=json(x.body,{});return {id:x.id,stage:x.stage,title:x.title??b.idea?.titolo??null,error:x.error,created_at:x.created_at,updated_at:x.updated_at,idea:b.idea??null,script:b.copione?.battute??null,checks:b.controlli??{},release:b.uscita??null,report:b.montato??null,
+   episodes:e.results.map(x=>{const b=json(x.body,{});return {id:x.id,stage:x.stage,title:x.title??b.idea?.titolo??null,error:x.error,created_at:x.created_at,updated_at:x.updated_at,brief:b.brief??null,idea:b.idea??null,script:b.copione?.battute??null,checks:b.controlli??{},release:b.uscita??null,report:b.montato??null,
     pictures:media.filter(p=>p.episode===x.id&&/^s\d\d$/.test(p.name)).map(p=>p.name).sort(),preview:media.some(p=>p.episode===x.id&&p.name==="preview")}}),
    images:{used:Math.round(d.results?.[0]?.neurons??0),limit:DAILY_NEURONS,made:d.results?.[0]?.pictures??0},next_start:open?null:last?last.created_at+EVERY:now,channels:[]};
  }catch{return {available:false}} // Before the first turn of the studio.
 }
+

@@ -10,7 +10,7 @@ import {syncContracts} from "../manager/provider-contracts.mjs";
 import {ROLES,checkerTask,analystTask,drawingPrompt} from "../src/studio-roles.mjs";
 import {studioTick,studioSnapshot,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
 import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
-import {onRequestGet} from "../functions/api/studio.js";
+import {onRequestGet,onRequestPost} from "../functions/api/studio.js";
 const t0=Date.parse("2026-12-26T10:02:00Z");
 const battute=Array.from({length:14},(_,i)=>({chi:["Nina","Lumo","Ospite"][i%3],testo:"Questa è la battuta numero "+(i+1)+" e parla piano sotto la pioggia di sera"}));
 const good={
@@ -140,4 +140,66 @@ test("the variables fit the free plan: 64 with those set by hand and the secrets
 test("translated keys and the guest's own name are understood",()=>{
  const s=ROLES.sceneggiatore.parse(JSON.stringify({title:"T",lines:Array.from({length:6},()=>({who:"Elio",text:"Una frase."}))}),{idea:{ospite:{nome:"Elio"}}});
  assert.equal(s.battute[0].chi,"Ospite");assert.equal(s.titolo,"T");assert.throws(()=>ROLES.sceneggiatore.parse("null",{}));
+});
+
+
+test("the text minimum is mandatory after previous failures",async()=>{
+ const s=studio({mark:()=>6});await s.ready();s.trained();await s.tick();
+ s.db.sql.exec("UPDATE studio_episodes SET tries=2");
+ const r=await s.tick();assert.equal(r.moved,null);assert.match(r.error,/sotto il minimo/);
+ assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes").get().stage,"idea");
+});
+test("three images with hard faults stop the episode, not approve it or restart it immediately",async()=>{
+ const s=studio({ai:{look:()=>({voto:10,difetti:["extra hand"],scritte:false,corpo:true})}});await s.ready();s.trained();
+ const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(body),t0,t0);
+ for(let i=0;i<8;i++){const r=await s.tick({idle:false});s.later(600000);if(r.error?.startsWith("image_quality_failed"))break}
+ const e=s.db.sql.prepare("SELECT * FROM studio_episodes").get(),b=JSON.parse(e.body);
+ assert.equal(e.stage,"stopped");assert.equal(b.disegni.s01.tries,3);assert.equal(b.disegni.s01.approved,false);
+ assert.equal(await readMedia(s.db,e.id,"s01"),null);assert.equal((await s.tick({idle:false})).why,"waiting");
+});
+test("a vision answer missing hard-fault fields cannot approve a drawing",async()=>{
+ const s=studio({ai:{look:()=>({voto:10,difetti:[]})}});await s.ready();s.trained();
+ const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(body),t0,t0);
+ await s.tick();const r=await s.tick();
+ assert.equal(r.error,"invalid_response");assert.equal(await readMedia(s.db,1,"s01"),null);
+ assert.ok(s.db.sql.prepare("SELECT neurons FROM studio_days").get().neurons>=5*110,"ambiguous inspection still reserves quota");
+});
+test("an incomplete or nonphysical report is not ready",()=>{
+ const fine={seconds:70,width:1080,height:1920,loudness:-14,peak:-1.5,black:0,silence:1,megabytes:12};
+ for(const k of Object.keys(fine))assert.notEqual(finalCheck({...fine,[k]:null}).length,0,k);
+ for(const k of ["black","silence","megabytes"])assert.notEqual(finalCheck({...fine,[k]:-1}).length,0,k);
+});
+test("an owner brief requires authentication, is bounded and cannot overwrite a pending choice",async()=>{
+ const s=studio();await s.ready();
+ const submit=(idea,token="v")=>onRequestPost({env:{...s.env,AION_VIEW_TOKEN:"v"},request:new Request("https://x/api/studio",{method:"POST",headers:{Authorization:"Bearer "+token},body:JSON.stringify({idea})})});
+ assert.equal((await submit("Un ricordo perduto nella città","bad")).status,401);
+ assert.equal((await submit("troppo breve")).status,400);
+ assert.equal((await submit("x".repeat(801))).status,400);
+ const idea="Un orologiaio ha perso il ricordo di una promessa.";
+ assert.equal((await submit(idea)).status,202);
+ assert.equal((await submit(idea)).status,202,"a repeated request is idempotent while queued");
+ assert.equal((await submit("Una seconda idea da mettere in coda")).status,409);
+ assert.equal((await studioSnapshot(s.db,t0)).pending_brief.idea,idea);
+ const tick=await s.tick({idle:false});assert.equal(tick.did,"training","the idea cannot bypass training");
+ assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_episodes").get().n,0);
+ assert.equal((await studioSnapshot(s.db,t0)).pending_brief.idea,idea);
+});
+test("the owner brief is consumed once, with the episode, only when the cadence allows",async()=>{
+ const s=studio();await s.ready();s.trained();
+ const idea="Un orologiaio ha perso il ricordo di una promessa.";
+ const req=new Request("https://x/api/studio",{method:"POST",headers:{Authorization:"Bearer v"},body:JSON.stringify({idea})});
+ assert.equal((await onRequestPost({env:{...s.env,AION_VIEW_TOKEN:"v"},request:req})).status,202);
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,created_at,updated_at) VALUES('ready',?,?)").run(t0,t0);
+ assert.equal((await s.tick({idle:false})).why,"waiting");
+ s.later(EVERY);
+ assert.equal((await s.tick({idle:false})).custom,true);
+ const snapshot=await studioSnapshot(s.db,s.time()),ep=snapshot.episodes[0];
+ assert.equal(snapshot.pending_brief,null);assert.equal(ep.brief.idea,idea);
+ const body=JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes WHERE id=?").get(ep.id).body);
+ assert.equal(materials("idea",body).idea_di_mirko,idea);
+ assert.equal(materials("script",body).idea_di_mirko,idea);
+ assert.equal((await s.tick({idle:false})).did,"episode");
+ assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_episodes").get().n,2);
 });

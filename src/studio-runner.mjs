@@ -18,9 +18,10 @@ export function finalCheck(r){
  if(!(r.seconds>=61&&r.seconds<=120))out.push("Durata "+r.seconds+" s: serve oltre un minuto");
  if(r.width!==1080||r.height!==1920)out.push("Formato "+r.width+"x"+r.height+" invece di 1080x1920");
  if(!(r.loudness>=-17&&r.loudness<=-12))out.push("Volume "+r.loudness+" LUFS fuori misura");
- if(!(r.peak<=-0.5))out.push("Picchi audio troppo alti");
- if(!(r.black<=1.5))out.push("Schermo nero per "+r.black+" s");
- if(!(r.silence<=3))out.push("Silenzio per "+r.silence+" s");
+ if(!Number.isFinite(r.peak)||r.peak>-.5||r.peak< -100)out.push("Picchi audio assenti o fuori misura");
+ if(!Number.isFinite(r.black)||r.black<0||r.black>1.5)out.push("Schermo nero: misura assente o fuori limite");
+ if(!Number.isFinite(r.silence)||r.silence<0||r.silence>3)out.push("Silenzio: misura assente o fuori limite");
+ if(!Number.isFinite(r.megabytes)||r.megabytes<=0)out.push("Dimensione file assente o non valida");
  return out;
 }
 export async function runnerRequest({env,request},options={}){
@@ -58,3 +59,4 @@ export async function runnerRequest({env,request},options={}){
  }
  return reply({error:"Invalid request"},400);
 }
+

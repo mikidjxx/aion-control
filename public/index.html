@@ -5,7 +5,7 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(#ffffff0c 1.2px,transparent 1.6px) 0 0/14px 14px,radial-gradient(900px 520px at 88% -140px,#ff9a3d38,transparent) no-repeat,radial-gradient(900px 620px at 10% 0,#5b3fb05c,transparent) no-repeat,var(--page);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,Arial,sans-serif}
 a,button{color:inherit;text-decoration:none;cursor:pointer}
-button,input,select{font:inherit;border:1px solid #504075;background:var(--raised);border-radius:8px;padding:9px 13px;color:inherit;max-width:100%}
+button,input,select,textarea{font:inherit;border:1px solid #504075;background:var(--raised);border-radius:8px;padding:9px 13px;color:inherit;max-width:100%}
 button,a,.row,.bar,header,nav,form{display:flex;align-items:center;gap:10px}
 button:hover,a:hover{color:var(--blue);background:var(--blue-soft)}
 button:disabled{opacity:.55}
@@ -1178,7 +1178,7 @@ function agents(){
  return link('agents','Tutti gli agenti')+panel(agent(n),rows.length?'<div class="wrap">'+detail(rows[0])+'</div>':empty('Nessun ciclo tra gli ultimi 25'))+panel('Cicli nelle ultime 24 ore',table('Avvio|Esito|Durata',(x=>x.slice(0,40).map(x=>[fmt(x.started_at,true),badge(x.status),duration(x)]))(d.history.filter(x=>x.agent===n))),'<small>Ultimi 40 di '+d.history.filter(x=>x.agent===n).length+'</small>')
 }
 // Lo studio: la catena degli otto ruoli, gli allenamenti e gli episodi. Solo dati del registro.
-let st,studioAt=0,playing=null
+let st,studioAt=0,playing=null,studioBriefDraft='',studioBriefSending=false
 const pictures=new Map(),opened=new Set()
 const stageNames={idea:'Idea',script:'Copione',board:'Scene',sound:'Voce e suono',edit:'Montaggio pianificato',meta:'Testi di uscita',draw:'Disegni',render:'Voci e montaggio',ready:'Pronto',stopped:'Fermo'}
 const stageWork={idea:'cerca l’idea',script:'scrive il copione',board:'immagina le scene',sound:'dirige voci e suoni',edit:'decide i movimenti',meta:'prepara titolo e testo',draw:'disegna le scene',render:'monta il video'}
@@ -1191,7 +1191,20 @@ const picture=(e,name,alt)=>'<img data-pic="'+e+'/'+name+'" alt="'+E(alt)+'"'+(p
 function studioPage(){
  if(st===undefined)return panel('Studio',empty('Lettura in corso…'))
  if(!st?.available)return panel('Studio',empty(st===null?'Lettura dello studio non riuscita. Nuovo tentativo automatico.':'Lo studio si apre al primo turno, entro cinque minuti.'))
- return studioHero()+livePanel()+watchPanel()+linePanel()+episodesPanel()+trainingPanel()+toolsPanel()+channelsPanel()+panel('Archivio lavori','<p>'+(poolsOff()?'La ricerca di pool gratuite è spenta. Quella di lavori':'La ricerca di lavori e pool')+' resta in secondo piano.'+(todoCount()?' '+todoCount()+' in attesa di te.':'')+'</p>',link('work','Apri'))
+ return studioHero()+studioBriefPanel()+livePanel()+watchPanel()+linePanel()+episodesPanel()+trainingPanel()+toolsPanel()+channelsPanel()+panel('Archivio lavori','<p>'+(poolsOff()?'La ricerca di pool gratuite è spenta. Quella di lavori':'La ricerca di lavori e pool')+' resta in secondo piano.'+(todoCount()?' '+todoCount()+' in attesa di te.':'')+'</p>',link('work','Apri'))
+}
+function studioBriefPanel(){
+ const pending=st.pending_brief;
+ if(pending)return panel('La tua prossima storia','<p>'+E(pending.idea)+'</p><small>In coda. Verrà sviluppata quando lo studio potrà iniziare il prossimo episodio.</small>');
+ return panel('Proponi la storia del prossimo short','<form id="studio-brief" class="stack"><label for="studio-brief-text">La tua idea per Il Tram di Mezzanotte</label><textarea id="studio-brief-text" rows="3" minlength="15" maxlength="800" required placeholder="Es. una ragazza sale perché ha perso il ricordo di una promessa…">'+E(studioBriefDraft)+'</textarea><div class="row"><button class="primary" type="submit" '+(studioBriefSending?'disabled':'')+'>'+(studioBriefSending?'Salvataggio…':'Metti in coda')+'</button></div><small>Uno short nella serie esistente. Gli allenamenti, la cadenza e le quote gratuite restano invariati.</small></form>');
+}
+async function submitStudioBrief(){
+ if(studioBriefSending)return;const id=epoch,idea=studioBriefDraft.trim();studioBriefSending=true;render();
+ try{const r=await fetch('/api/studio',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({idea}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)});
+  if(epoch!==id)return;if(r.status===401){logout();notice('Accesso scaduto. Riconnettiti.');return}if(!r.ok)throw Error(r.status===409?'Esiste già un’idea in coda.':r.status===400?'Scrivi un’idea da 15 a 800 caratteri.':'Salvataggio non riuscito. Riprova.');
+  const x=await r.json();if(epoch!==id)return;st.pending_brief=x.queued;studioBriefDraft='';notice('Idea accodata.');
+ }catch(e){if(epoch===id)notice(e.message||'Salvataggio non riuscito.')}
+ finally{if(epoch===id){studioBriefSending=false;if(page==='home')render();studioData(true)}}
 }
 const openEpisode=()=>st.episodes.find(e=>!['ready','stopped'].includes(e.stage))
 function studioHero(){
@@ -1232,6 +1245,7 @@ function episodesPanel(){
  return panel('Episodi',st.episodes.map(e=>{
   const open=opened.has(e.id),mine=playing?.id===e.id
   return '<article class="episode"><div class="bar"><h3>'+e.id+'. '+E(e.title||'Senza titolo')+'</h3><span class="badge '+(e.stage==='ready'?'ok':e.stage==='stopped'?'bad':'')+'">'+E(stageNames[e.stage]||e.stage)+'</span></div>'+
+   (e.brief?'<p><small>Idea di Mirko · '+E(e.brief.idea)+'</small></p>':'')+
    (e.idea?'<p>'+E(e.idea.gancio)+'</p>':'')+
    (mine?playing.src?'<video controls playsinline autoplay src="'+playing.src+'"></video>':'<p>'+(playing.error?'Anteprima non riuscita. Riprova.':'Carico l’anteprima…')+'</p>':'')+
    '<div class="row space">'+(e.preview&&!(mine&&playing.src)?'<button class="primary" data-episode="'+e.id+'" data-show="video">'+icon('film')+'Guarda</button>':'')+(e.pictures.length?'<button data-episode="'+e.id+'" data-show="pictures">'+(open?'Chiudi i disegni':'Vedi '+e.pictures.length+' disegni')+'</button>':'')+'</div>'+
@@ -1401,6 +1415,9 @@ function render(){
  if($('q'))$('q').oninput=e=>{q=e.target.value;shown=20;$('results').innerHTML=results()}
  if($('filter'))$('filter').onchange=e=>{filter=e.target.value;shown=20;$('results').innerHTML=results()}
  if($('range'))$('range').onchange=e=>{range=+e.target.value;render()}
+ if($('studio-brief'))$('studio-brief').onsubmit=e=>{e.preventDefault();submitStudioBrief()}
+ if($('studio-brief-text'))$('studio-brief-text').oninput=e=>{studioBriefDraft=e.target.value}
+ if(field==='studio-brief-text'&&$('studio-brief-text')){$('studio-brief-text').focus({preventScroll:true});$('studio-brief-text').setSelectionRange(pos,pos)}
  if($('site'))$('site').onsubmit=e=>{e.preventDefault();checkSite($('site-url').value)}
  if(field==='site-url'&&$('site-url')){$('site-url').value=val;$('site-url').focus({preventScroll:true});$('site-url').setSelectionRange(pos,pos)}
  if($('ask'))$('ask').onsubmit=e=>{e.preventDefault();ask(e.target.querySelector('input').value)}
@@ -1415,7 +1432,7 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){local?.close();local=localLog=null;engineFilter="all";epoch++;sites=undefined;checking='';choosing=saving='';token='';d=w=c=g=plan30=undefined;growthAt=planAt=studioAt=0;st=undefined;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){local?.close();local=localLog=null;engineFilter="all";epoch++;sites=undefined;checking='';choosing=saving='';token='';d=w=c=g=plan30=undefined;growthAt=planAt=studioAt=0;st=undefined;playing=null;studioBriefDraft='';studioBriefSending=false;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||page!=='growth'||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return

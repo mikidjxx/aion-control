@@ -1,6 +1,6 @@
 # AION Control
 
-Cinque agenti e più motori IA gratuiti che cercano lavori pagati e crypto gratuite, svolgono ciò che è permesso e verificano gli incassi. Obiettivo: il primo pagamento reale verificato, senza spese.
+Studio di otto ruoli e motori IA gratuiti per storie originali in stile anime. Obiettivo: un episodio verticale di oltre un minuto ogni tre giorni, senza spese. Le ricerche di lavori pagati e pool crypto restano archiviate e spente. Vedi [lo studio](docs/studio.md).
 
 - Cruscotto: https://aion-control.mikistassi97.workers.dev (serve il token di accesso)
 - Come è fatto: [docs/architettura.md](docs/architettura.md)
@@ -21,3 +21,4 @@ Cinque agenti e più motori IA gratuiti che cercano lavori pagati e crypto gratu
 - Nessuna chiave o credenziale nel repository, nei registri o nel database.
 - Nessun aggiramento di CAPTCHA, verifiche d'identità o condizioni dei siti, nessuna identità fittizia.
 - Un incasso esiste solo con la prova del pagamento. Stime, bozze e AIONC non sono ricavi.
+
