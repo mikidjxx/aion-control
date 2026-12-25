@@ -147,12 +147,19 @@ const worker={async scheduled(controller,env){
  }
  return env.ASSETS.fetch(request);
 }};
+// Paid Workers AI stays fail-closed until account-level neuron telemetry is integrated.
+function safeAI(env){
+ if(env.AION_CLOUDFLARE_PLAN!=="paid")return env;
+ return {...env,AI:undefined,AION_AI_ENABLED:"false",AION_CF_FREE_VERIFIED:"false"};
+}
 export default {
  scheduled(controller,env){
+  env=safeAI(env);
   const special={[LEARNING_MINUTE]:"learning",[REVIEW_MINUTE]:"review",[CARE_MINUTE]:"care"}[minuteOf(controller)];
   return metered(env,special??JOBS[controller.cron]??"agents",counted=>worker.scheduled(controller,counted),controller.scheduledTime);
  },
  fetch(request,env,ctx){
+  env=safeAI(env);
   // Public health checks are not counted: they would let anybody write to the registry.
   const path=new URL(request.url).pathname;
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
