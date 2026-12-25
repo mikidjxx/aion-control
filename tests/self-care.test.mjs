@@ -67,7 +67,7 @@ test("after a month only empty or repeated runs go, and only from summarised day
  put("cron-1-empty",nothing);put("radar-1",{leads:[],learningFeedback:{newLeads:0}});put("manager-1",{outcome:{newLeads:0}});
  put("cron-2-a",{optional:{freeReason:{status:"advice"}}});put("cron-2-b",{optional:{freeReason:{status:"advice"}}},{n:5});
  put("cron-3",{publicLeads:{inserted:2}});put("cron-4-pools-1",{pools:{inserted:0,candidates:1}});put("radar-2",{leads:[{}]});
- put("cron-5",nothing,{status:"failed"});put("cron-6","broken");put("cron-7","[]");put("resources:1",nothing);put("silicon-single-delivery",nothing);
+ put("cron-5",nothing,{status:"failed"});put("manager-2",{outcome:{status:"failed",newLeads:0,error:"x"}});put("manager-3",{outcome:{status:"failed",newLeads:0,error:"x"}},{n:5});put("cron-6","broken");put("cron-7","[]");put("resources:1",nothing);put("silicon-single-delivery",nothing);
  put("cron-8-recent",nothing,{at:start-30*day});put("cron-9-unsummed",nothing,{at:start-32*day});
  DB.sql.prepare("INSERT INTO run_daily VALUES(?,'Crypto Work','agents',1,1,0,0,0,0,0)").run(new Date(old).toISOString().slice(0,10));
  DB.sql.prepare("INSERT INTO run_daily VALUES(?,'Crypto Work','agents',1,1,0,0,0,0,0)").run(new Date(start-30*day).toISOString().slice(0,10));

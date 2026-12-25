@@ -84,7 +84,8 @@ export async function tidyHistory(db,now){
  // The three days that have just turned old, only runs of the regular clocks and only days already summarised.
  const r=await db.prepare(`WITH old AS (SELECT id,started_at,summary,ROW_NUMBER() OVER(PARTITION BY agent,summary ORDER BY started_at DESC) copy FROM agent_runs
    WHERE started_at>=? AND started_at<? AND status='research_complete' AND (id LIKE 'cron-%' OR id LIKE 'radar-%' OR id LIKE 'manager-%')
-   AND substr(started_at,1,10) IN (SELECT day FROM run_daily) AND json_valid(summary) AND json_type(summary)='object')
+   AND substr(started_at,1,10) IN (SELECT day FROM run_daily) AND json_valid(summary) AND json_type(summary)='object'
+   AND COALESCE(json_extract(summary,'$.outcome.status'),'') NOT IN ('failed','interrupted') AND json_extract(summary,'$.outcome.error') IS NULL)
   DELETE FROM agent_runs WHERE id IN (SELECT id FROM old WHERE copy>1 OR ${empty} ORDER BY started_at LIMIT 300)`).bind(first,last).run();
  const removed=r.meta?.changes??0;
  if(removed)await db.prepare("INSERT INTO history_cleanup VALUES(?,?) ON CONFLICT(day) DO UPDATE SET removed=removed+excluded.removed").bind(new Date(now).toISOString().slice(0,10),removed).run();
