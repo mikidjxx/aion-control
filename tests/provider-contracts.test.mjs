@@ -33,7 +33,7 @@ test("contracts replace hand-written limits without enabling anything, and token
  assert.equal(await reserveProvider(env,"cloudflare",now),true);
  sql.prepare("INSERT INTO ai_daily_usage VALUES('cloudflare',?,1,0,100,7990,1)").run(day);
  assert.equal(await reserveProvider(env,"cloudflare",now),false);
- assert.equal(callsLeft({provider:"cloudflare",used:0}),400);
+ assert.equal(callsLeft({provider:"cloudflare",used:0}),700);
  assert.equal(callsLeft({provider:"groq",used:12,tokens:20000,measured:10}),83);
  assert.equal(callsLeft({provider:"requesty",used:5}),Infinity);
 });

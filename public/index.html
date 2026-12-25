@@ -690,11 +690,11 @@ function workMemoryPanel(){
 const focuses=[
  ['pools','Pool crypto gratuite','Solo pagine che danno crypto gratis chiedendo soltanto un indirizzo pubblico.'],
  ['paid_work','Lavori pagati','Incarichi e premi pubblicati, con compenso indicato.'],
- ['all','Tutti i compiti','Ogni agente segue il proprio settore, e la ricerca di pool gratuite continua ogni 3 minuti.'],
+ ['all','Tutti i compiti','Ogni agente segue il proprio settore, e la ricerca di pool gratuite continua due volte ogni 5 minuti.'],
  ['paused','Pausa','Ferma ricerche, motori IA e consegne di lavori fino a una nuova scelta. Il cruscotto resta consultabile.']]
-// Frequenza reale: la ricerca di pool parte ogni 3 minuti, gli altri compiti ogni 5. Ogni sessione lavora almeno un minuto, se i motori rispondono.
+// Frequenza reale: la ricerca di pool parte due volte ogni 5 minuti, gli altri compiti una. Ogni sessione lavora almeno un minuto, se i motori rispondono.
 const poolsOn=()=>['pools','all'].includes(d.focus?.focus)
-const cadence=()=>poolsOn()?'Un agente ogni 3 minuti':'Un agente ogni 5 minuti'
+const cadence=()=>poolsOn()?'Tre sessioni ogni 5 minuti':'Un agente ogni 5 minuti'
 let choosing=''
 function focusPanel(){
  const f=d.focus,now=focuses.find(x=>x[0]===f?.focus)

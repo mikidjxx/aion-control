@@ -6,9 +6,9 @@ Un solo Worker Cloudflare (`src/worker.mjs`) serve il cruscotto (`public/`), le 
 
 | Quando | Cosa fa | Codice |
 |---|---|---|
-| Ogni 5 minuti | Un agente cerca, poi compiti interni. Il registro AIONC è in pausa | `src/scheduler.mjs`, `src/internal-tasks.mjs`, `src/aionc-mint.mjs` |
+| Ogni 5 minuti | Un agente cerca e studia. Il registro AIONC è in pausa | `src/scheduler.mjs`, `src/internal-tasks.mjs`, `src/aionc-mint.mjs` |
 | Ogni 5 minuti, dal minuto 2 | Radar, idoneità delle offerte, quote e diagnosi dei motori | `src/rewards-radar.mjs`, `src/opportunity-eligibility.mjs` |
-| Ogni minuto | Pool gratuite, un agente ogni 3 minuti. Alcuni minuti sono riservati ai siti che pagano agenti e ai loro lavori aperti, alle lezioni (9), alla cura di sé (26), alle nuove tecnologie (31 e 47) e alla revisione (39) | `src/pool-finder.mjs`, `src/work-places.mjs`, `src/work-scout.mjs`, `src/shared-skills.mjs`, `src/system-review.mjs`, `src/self-care.mjs`, `src/tech-scout.mjs` |
+| Ogni minuto | Pool gratuite ai minuti 2 e 4 di ogni cinque, compiti interni al minuto 1. Alcuni minuti sono riservati ai siti che pagano agenti e ai loro lavori aperti, alle lezioni (9), alla cura di sé (26), alle nuove tecnologie (31 e 47) e alla revisione (39) | `src/pool-finder.mjs`, `src/work-places.mjs`, `src/work-scout.mjs`, `src/shared-skills.mjs`, `src/system-review.mjs`, `src/self-care.mjs`, `src/tech-scout.mjs` |
 | Ogni 5 minuti, dal minuto 3 | Esecuzione dei lavori, consegna e controllo dei pagamenti | `src/work-executor.mjs` |
 | Ogni 5 minuti, dal minuto 4 | Manager dei motori IA | `manager/scheduled-runtime.mjs` |
 
@@ -26,7 +26,7 @@ Il manager sceglie per qualità misurata, affidabilità, velocità e quota resid
 
 Dopo la ricerca, ogni agente continua a studiare il proprio campo (`src/deep-study.mjs`) finché la sessione non dura almeno 60 secondi: domanda, ricerca web, lettura delle pagine, controllo di ogni fatto da parte di un motore diverso, correzione di ciò che è stato respinto, lezione e domanda successiva. Nella memoria comune entrano solo i fatti con una citazione esatta confermati da un secondo motore; li ricevono le scelte delle offerte e le nuove ricerche. Il filo dello studio è in `agent_study`.
 
-Non aspetta mai per riempire il tempo. Finisce prima se i motori sono a riposo, se la ricerca web non risponde o se si avvicinano i limiti gratuiti: 50 interrogazioni D1 e 50 richieste esterne per avvio. Lo studio usa al massimo 6 chiamate al minuto di SEA-LION, che ne ammette 10 in sessanta secondi qualsiasi, e tiene per gli altri lavori una parte delle chiamate giornaliere di Cloudflare e Groq. Per lo stesso motivo, i giri sulle pool partono ogni 3 minuti invece di ogni minuto.
+Non aspetta mai per riempire il tempo: lascia solo lo spazio tra due chiamate allo stesso motore che il piano gratuito richiede (SEA-LION ammette 10 chiamate in sessanta secondi qualsiasi, lo studio ne usa al massimo 6, una ogni 10 secondi). Finisce prima se i motori sono a riposo, se la ricerca web non risponde o se si avvicinano i limiti gratuiti: 50 interrogazioni D1 e 50 richieste esterne per avvio. I motori senza tetto giornaliero scrivono, quelli con le chiamate contate controllano. Le sessioni non partono insieme: una al minuto 0 di ogni cinque, i giri sulle pool ai minuti 2 e 4.
 
 ## AION fa da solo
 

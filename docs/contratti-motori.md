@@ -7,7 +7,7 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 | Motore | Limite del fornitore | Limite di AION | Fonte |
 |---|---|---|---|
 | groq | 10 al minuto, 100 al giorno, 8.000 token al minuto, 200.000 token al giorno | 4 al minuto, 95 al giorno, 190.000 token al giorno | [Groq](https://console.groq.com/docs/rate-limits) |
-| cloudflare | 300 al minuto, 10.000 neuroni al giorno | 20 al minuto, 400 al giorno, 7.000 neuroni al giorno | [neuroni](https://developers.cloudflare.com/workers-ai/platform/pricing/), [richieste](https://developers.cloudflare.com/workers-ai/platform/limits/) |
+| cloudflare | 300 al minuto, 10.000 neuroni al giorno | 20 al minuto, 700 al giorno, 7.000 neuroni al giorno | [neuroni](https://developers.cloudflare.com/workers-ai/platform/pricing/), [richieste](https://developers.cloudflare.com/workers-ai/platform/limits/) |
 | sealion | 10 al minuto, limite giornaliero non pubblicato | 9 al minuto, senza tetto al giorno | [SEA-LION](https://docs.sea-lion.ai/guides/inferencing/api) |
 | requesty | 20 al minuto, 200 al giorno | 18 al minuto, 180 al giorno | [Requesty](https://docs.requesty.ai/features/free-models) |
 | kilo | 200 all'ora per indirizzo IP | 3 al minuto, senza tetto al giorno | [Kilo](https://kilo.ai/docs/gateway/usage-and-billing) |

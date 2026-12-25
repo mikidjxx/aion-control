@@ -42,7 +42,9 @@ import {onRequestGet as health} from "../functions/api/health.js";
 // Three times an hour one pool round gives way: at minute 9 for the lessons and the plan of the day, at minute 26 for
 // AION's care of itself, at minute 39 for the daily review.
 export const LEARNING_MINUTE=9,REVIEW_MINUTE=39;
-export const POOL_EVERY=3;
+// Every agent session works for at least a minute, so two never start together: the main one at minute 0 of five, the pool
+// rounds at 2 and 4. The checks the sessions leave behind run in between, with queries of their own.
+export const POOL_MINUTES=[2,4],TASK_MINUTE=1;
 const minuteOf=c=>c.cron===POOL_CRON?Math.floor(c.scheduledTime/60000)%60:null;
 // The fifth and last cron of the free plan: a sixth would make the deployment fail.
 export const MANAGER_CRON="4-59/5 * * * *";
@@ -68,12 +70,12 @@ const worker={async scheduled(controller,env){
  env={...env,AION_TUNING:tuning,AION_FREE_MODELS:models};
  if(chosen==="paused")env={...env,AION_PAUSED:"true"};
  // Free pools are searched again and again: one agent at a time, in turn. "All tasks" includes them.
- // They have their own cron because D1 allows few queries per run. Since every round now works for at least a minute,
- // it starts every third minute: more would only push the free engines over their pace.
+ // They have their own cron because D1 allows few queries per run.
  if(controller.cron===POOL_CRON){
   if(minuteOf(controller)===LEARNING_MINUTE)return learningHour(env,controller.scheduledTime);
   if(minuteOf(controller)===CARE_MINUTE){try{await selfCare(env,controller.scheduledTime)}catch{console.warn("self_care_failed")}return}
   if(minuteOf(controller)===REVIEW_MINUTE){try{await dailyReview(env,controller.scheduledTime)}catch{console.warn("daily_review_failed")}return}
+  if(minuteOf(controller)%5===TASK_MINUTE&&!SCOUT_MINUTES.includes(minuteOf(controller))&&minuteOf(controller)!==SERVICE_MINUTE){try{await drainInternalTasks(env)}catch{console.warn("task_queue_drain_failed")}return}
   if(env.AION_PAUSED==="true"||await nearLimit(env.DB,controller.scheduledTime))return;
   // Twice an hour the Technology Scout works, whatever the task: once on new free models, once on free services.
   const tech={[MODEL_MINUTE]:"models",[SERVICE_MINUTE]:"services"}[minuteOf(controller)];
@@ -82,9 +84,8 @@ const worker={async scheduled(controller,env){
   if(PLACE_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await placesCycle(env,{now:controller.scheduledTime})}catch{console.warn("work_places_failed")}return}
   // Four other times it reads which of those places have paid jobs open now.
   if(SCOUT_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await scoutJobs(env.DB,{now:controller.scheduledTime})}catch{console.warn("work_scout_failed")}return}
-  if(chosen==="paid_work"||minuteOf(controller)%POOL_EVERY)return;
-  // The hour shifts the order, so that the reserved minutes do not always cost the same agent its turn.
-  const k=(minuteOf(controller)/POOL_EVERY+Math.floor(controller.scheduledTime/3600000))%5;
+  if(chosen==="paid_work"||!POOL_MINUTES.includes(minuteOf(controller)%5))return;
+  const k=(Math.floor(controller.scheduledTime/300000)*2+POOL_MINUTES.indexOf(minuteOf(controller)%5))%5;
   try{await tick(env,controller.scheduledTime,{agentIndex:k,runKey:"pools-"+k,focus:"pools"})}catch{console.warn("pool_round_failed")}
   return;
  }
@@ -109,9 +110,7 @@ const worker={async scheduled(controller,env){
  }return}
  try{await recoverInterruptedRuns(env.DB)}catch{console.warn("run_recovery_failed")}
  // Near a daily limit only the searches stop: queued checks, deliveries and payments go on.
- try{if(await nearLimit(env.DB,controller.scheduledTime))console.warn("daily_limit_near");else if(env.AION_FLEET_WINDOW==="true"&&env.AION_PAUSED!=="true")await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime)}finally{
-  try{await drainInternalTasks(env)}catch{console.warn("task_queue_drain_failed")}
- }
+ if(await nearLimit(env.DB,controller.scheduledTime))console.warn("daily_limit_near");else if(env.AION_FLEET_WINDOW==="true"&&env.AION_PAUSED!=="true")await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime);
  if(aioncOn(env))await mintVerifiedPayments(env.DB)},async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
  if(path.startsWith("/api/")){

@@ -308,7 +308,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  await poolSchema(db);await ideasSchema(db,[SOURCE_SCHEMA]);
  // The register has room for about 2,000 pages. Once an hour rejected ones leave after three days, or sooner when there are
  // more than that. Counting them at every insert read the whole table every minute. Mirko's choices always stay.
- if(Math.floor(now/60000)%60===0)await db.batch([
+ if(Math.floor(now/60000)%60===2)await db.batch([
   db.prepare("DELETE FROM pool_candidates WHERE verdict='rejected' AND checked_at<?").bind(now-3*day),
   db.prepare("DELETE FROM pool_candidates WHERE url IN (SELECT url FROM pool_candidates WHERE verdict='rejected' AND choice IS NULL ORDER BY checked_at DESC LIMIT -1 OFFSET 2000)")]);
  // Mirko's choices guide every cycle.
@@ -371,7 +371,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  };
  const added=await add(rows);
  // Mirko can move the minimum at any time: pages now on the other side of it are read again.
- if(prices&&Math.floor(now/60000)%10===0)await db.prepare(`UPDATE pool_candidates SET next_check_at=0 WHERE next_check_at BETWEEN 1 AND ${DISCARDED}-1 AND value_eur IS NOT NULL
+ if(prices&&Math.floor(now/60000)%10===2)await db.prepare(`UPDATE pool_candidates SET next_check_at=0 WHERE next_check_at BETWEEN 1 AND ${DISCARDED}-1 AND value_eur IS NOT NULL
   AND (verdict='needs_human' AND value_eur<?1 OR verdict='rejected' AND reasons LIKE '["low_value"%' AND value_eur>=?1)`).bind(least).run();
  // 2. Shared checking work. Each row is reserved first, so that two agents never read the same page.
  const due=(await db.prepare(`UPDATE pool_candidates SET next_check_at=?,attempts=attempts+1 WHERE url IN
