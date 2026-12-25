@@ -351,7 +351,8 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
   x.network=networkOf(row.url+" "+row.title,x.body);
   // An opinion already paid for stays valid until the words of the page change.
   x.known=!!row.ai_provider&&row.page_mark===x.mark;
-  if(x.known&&row.ai_reason&&(x.verdict==="candidate"||x.reasons[0]==="address_not_mentioned")){
+  // A coin that Mirko excluded in the meantime is judged by the rule below, not by an older opinion.
+  if(x.known&&row.ai_reason&&(!x.network||canReceive(x.network))&&(x.verdict==="candidate"||x.reasons[0]==="address_not_mentioned")){
    const opinion=JSON.parse(row.ai_reason);
    const rest=opinion.reasons.filter(r=>!["low_value","value_unknown","implausible_value"].includes(r)),forPerson=rest.some(r=>["human_check","social_task","engine_opinion"].includes(r));
    if(rest.length===opinion.reasons.length)return weigh({...x,...opinion});
