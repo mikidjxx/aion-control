@@ -72,7 +72,7 @@ test("finished days are summarised once and no run is deleted",async()=>{
 });
 test("the task is read together with the settings, also before the tables exist, and the panel shows both",async()=>{
  const DB=database();DB.sql.exec("DROP TABLE self_tuning");
- assert.deepEqual(await readControls(DB,start),{focus:"all",tuning:startState().values});
+ assert.deepEqual(await readControls(DB,start),{focus:"all",tuning:startState().values,models:null});
  await saveFocus(DB,"pools");await selfCare({DB},start);
  const c=await readControls(DB,start);assert.equal(c.focus,"pools");assert.ok(KNOBS.review_timeout.values.includes(c.tuning.review_timeout));
  const care=await careSnapshot(DB);assert.equal(care.experiments[0].outcome,"running");

@@ -1,0 +1,115 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
+import {database} from "./helpers/d1.mjs";
+import {assessService,chooseModels,freeModels,modelRound,nextExam,readChoice,serviceBrief,serviceRound,techRound,techSnapshot,MODEL_MINUTE,SERVICE_MINUTE} from "../src/tech-scout.mjs";
+import {readControls,CARE_MINUTE} from "../src/self-care.mjs";
+import {SCOUT_MINUTES} from "../src/work-scout.mjs";
+import {PLACE_MINUTES} from "../src/work-places.mjs";
+import worker,{LEARNING_MINUTE,REVIEW_MINUTE} from "../src/worker.mjs";
+import {agentReviewProviders} from "../manager/routes.mjs";
+import {openrouterFree} from "../manager/cloud-providers.mjs";
+import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
+import {syncContracts} from "../manager/provider-contracts.mjs";
+import {evalTask} from "../manager/team-eval.mjs";
+const now=Date.parse("2026-12-25T10:47:00Z"),hour=3600000,day=24*hour;
+const entry=(id,x={})=>({id,context_length:64000,pricing:{prompt:"0",completion:"0"},architecture:{output_modalities:["text"]},...x});
+const row=(id,marks=[],x={})=>({id,listed:1,marks,ms:1000,examined_at:marks.length?now-2*day:null,found_at:1,...x});
+test("only models that cost nothing enter the register",()=>{
+ const list=[entry("a/good:free"),entry("a/paid"),entry("a/hidden:free",{pricing:{prompt:"0.1",completion:"0"}}),entry("a/noprice:free",{pricing:undefined}),entry("~a/alias:free"),entry("a/image:free",{architecture:{output_modalities:["image"]}}),entry("a/short:free",{context_length:4000})];
+ assert.deepEqual(freeModels({data:list}).map(m=>m.id),["a/good:free"]);assert.deepEqual(freeModels({}),[]);
+ assert.deepEqual(readChoice('["a/good:free","a/paid","x"]'),["a/good:free"]);assert.equal(readChoice("broken"),null);assert.equal(readChoice('["a/paid"]'),null);
+});
+test("the best measured models are used, and one that left the free list goes at once",()=>{
+ const [d1,d2,d3]=openrouterFree,models=[row(d1),row(d2),row(d3,[0,0]),row("n/best:free",[1,1,1,.5]),row("n/quick:free",[1,1,1]),row("n/bad:free",[0,.5,0,.5]),row("n/absent:free",[1,null,null,null])];
+ assert.deepEqual(chooseModels(models),["n/best:free",d1,d2],"three exercises are not enough, silence counts as zero");
+ models[0].listed=0;assert.deepEqual(chooseModels(models),["n/best:free",d2]);
+ assert.deepEqual(chooseModels([]),[...openrouterFree]);
+ assert.equal(nextExam([row("n/x:free"),row(d1)],now).id,d1,"the ones in use come first");
+ assert.equal(nextExam([row("n/x:free",[0,0]),row("n/y:free",[1,1,1,1],{examined_at:now-hour})],now),null);
+ assert.equal(nextExam([row("n/x:free",[0,0],{examined_at:now-15*day})],now).id,"n/x:free");
+});
+async function live(){
+ const DB=database();await ensureInfrastructure(DB);await syncContracts(DB);
+ DB.sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1,status='active' WHERE provider='openrouter'");
+ const observe=t=>{
+  const used=DB.sql.prepare("SELECT used FROM provider_quota WHERE provider='openrouter' AND day=?").get(new Date(t).toISOString().slice(0,10))?.used??0,at=new Date(t-1000).toISOString();
+  DB.sql.prepare("INSERT OR REPLACE INTO ai_quota_observations(provider,status,checked_at,used,daily_limit,remaining) VALUES('openrouter','observed',?,?,50,?)").run(at,used,50-used);
+  DB.sql.prepare("INSERT OR REPLACE INTO ai_observation_base(provider,checked_at,local_used) VALUES('openrouter',?,?)").run(at,used);
+ };
+ return {DB,observe,env:{DB,AION_D1_ROUTING:"yes",AION_GLOBAL_QUOTA_REVIEWED:"yes",AION_OPENROUTER_FREE_VERIFIED:"true",OPENROUTER_API_KEY:"k"}};
+}
+test("a new free model is examined, adopted by the engines and never paid for",async()=>{
+ const {DB,observe,env}=await live(),sent=[];
+ // "n/smart" always answers right, the others never answer.
+ const answers=new Map();
+ const fetcher=async(url,o)=>{
+  if(url.endsWith("/models"))return Response.json({data:[entry("n/smart:free"),entry("n/silent:free")]});
+  const b=JSON.parse(o.body);sent.push(b);
+  assert.deepEqual(b.provider.max_price,{prompt:0,completion:0});assert.match(b.model,/:free$/);
+  return b.model==="n/smart:free"?Response.json({choices:[{message:{content:answers.get(b.messages[1].content)??"{}"}}]}):new Response("",{status:429});
+ };
+ // The right answers, found by asking the exercise itself for its score.
+ const solve=t=>{for(const m of t.prompt.matchAll(/Testo: ([\s\S]*?)\nRispondi/g))for(const q of m[1].split(/(?<=\.) /))for(const r of ["none","account","deposit","wallet_connection","captcha","social","closed"])if(t.score({requirement:r,quote:q})===1)return JSON.stringify({requirement:r,quote:q});return null};
+ for(let e=0;e<12;e++){const t=evalTask(1000003+Math.floor(now/(28*day))*100+e,e),a=solve(t);if(a)answers.set(t.prompt,a)}
+ let r;
+ for(let i=0;i<12;i++){const t=now+i*hour;observe(t);r=await modelRound(env,{fetcher,now:t})}
+ assert.equal(sent.length,DB.sql.prepare("SELECT SUM(exams) n FROM tech_models").get().n);assert.ok(sent.length>=4);
+ const silent=DB.sql.prepare("SELECT * FROM tech_models WHERE id='n/silent:free'").get();
+ assert.equal(silent.exams,2,"two silences are enough");assert.equal(silent.last_error,"Provider unavailable: 429");
+ assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM ai_provider_backoff WHERE provider='openrouter'").get().n,0,"a failing new model never stops the engine");
+ DB.sql.exec("UPDATE tech_models SET marks='[1,1,1,1]' WHERE id='n/smart:free'");observe(now+13*hour);
+ r=await modelRound(env,{fetcher,now:now+13*hour});assert.deepEqual(r.using,["n/smart:free"]);
+ const {models}=await readControls(DB,now);assert.deepEqual(models,["n/smart:free"]);
+ const p=agentReviewProviders({...env,AION_FREE_MODELS:models},"Crypto Work",async(u,o)=>{sent.push(JSON.parse(o.body));return Response.json({choices:[{message:{content:"ok"}}]})}).find(p=>p.id.startsWith("openrouter"));
+ await p.complete({role:"r",input:"i"});assert.deepEqual(sent.at(-1).models,["n/smart:free"]);
+ const s=await techSnapshot(DB);assert.equal(s.models[0].using,true);assert.equal(s.models[0].id,"n/smart:free");
+ // A broken catalogue changes nothing.
+ observe(now+14*hour);await modelRound(env,{fetcher:async()=>new Response("",{status:500}),now:now+14*hour});
+ assert.deepEqual((await readControls(DB,now)).models,["n/smart:free"]);
+ // Without a fresh view of the allowance there is no exam.
+ const n=sent.length;await modelRound(env,{fetcher,now:now+3*day});assert.equal(sent.length,n);
+});
+const page="<h1>Fetchly</h1><p>Turn any page into clean text with one HTTP request for your agents. "+"Simple and fast. ".repeat(12)+"The free plan includes 1,000 requests every month, forever. No credit card required.</p>";
+test("a service is useful only when it stays free, asks no card and its page proves it",()=>{
+ assert.equal(assessService(page),null);
+ const say=x=>assessService("A useful API for agents. ".repeat(12)+x)?.reason??null;
+ assert.equal(say("Plans start at $20."),"not_free");assert.equal(say("Free plan. A credit card is required to start."),"card_required");
+ assert.equal(say("Start your free trial today."),"trial_only");assert.equal(say("Free tier, no credit card needed."),null);assert.equal(say("Open-source and $0 / month."),null);
+ const b=serviceBrief({host:"f.dev",title:"F"},"The free plan includes 1,000 requests every month, forever."),ok={free:"permanent",access:"none",use:"page_reader",quote:"free plan includes 1,000 requests every month"};
+ assert.equal(b.parse(JSON.stringify(ok)).use,"page_reader");
+ for(const x of [{quote:"free for everybody always"},{use:"constructor"},{quote:"1,000 requests every month"},{free:"maybe"},{access:"any"}])assert.throws(()=>b.parse(JSON.stringify({...ok,...x})));
+});
+test("services are searched, read and judged without an account or a payment",async()=>{
+ const DB=database(),env={DB},calls=[];
+ const fetcher=async(url,o)=>{
+  calls.push([o.method??"GET",new URL(url).hostname]);
+  if(url.includes("keenable"))return Response.json({results:[{url:"https://fetchly.example.com/pricing?ref=1",title:"Fetchly"},{url:"https://paid.example.org/",title:"Paid"},{url:"https://console.groq.com/docs",title:"Known"},{url:"https://dev.to/a",title:"Article"}]});
+  return new Response(url.includes("paid")?"<p>"+"Costs $30 for each team. ".repeat(20)+"</p>":page);
+ };
+ const review=async(env,agent,brief,o)=>{assert.equal(o.steady,true);return {provider:"sealion",...brief.parse(JSON.stringify({free:"permanent",access:"account",use:"page_reader",quote:"The free plan includes 1,000 requests every month"}))}};
+ const r=await techRound(env,"services",now,{fetcher,review});
+ assert.equal(r.status,"research_complete");assert.equal(r.added,2);assert.equal(r.read,2);assert.equal(r.useful,1);
+ assert.equal((await techRound(env,"services",now,{fetcher,review})).status,"already_done");
+ assert.deepEqual([...new Set(calls.filter(c=>c[0]!=="GET").map(c=>c[1]))],["api.keenable.ai"]);
+ const s=await techSnapshot(DB);assert.equal(s.finds.length,1);assert.equal(s.finds[0].url,"https://fetchly.example.com/pricing");assert.equal(s.finds[0].verdict,"account");assert.equal(s.finds[0].use,"lettura di pagine");
+ assert.equal(DB.sql.prepare("SELECT reason FROM tech_finds WHERE host='paid.example.org'").get().reason,"not_free");
+ assert.equal(DB.sql.prepare("SELECT agent FROM agent_runs WHERE id LIKE 'tech-%'").get().agent,"Technology Scout");
+ const script=readFileSync(new URL("../public/index.html",import.meta.url),"utf8").split("<script>")[1].split("</script>")[0].split("document.addEventListener('click'")[0];
+ DB.sql.exec("INSERT INTO tech_models(id,found_at) VALUES('n/new:free',1)");
+ const html=runInNewContext(script+"\nconst out=[];for(const t of tech){d={tech:t};out.push(techPanel())}out",{tech:[await techSnapshot(DB),{available:false},undefined],matchMedia:()=>({matches:false})});
+ assert.match(html[0],/n\/new:free[\s\S]*In prova[\s\S]*Fetchly[\s\S]*Serve un conto/);assert.ok(!/undefined|NaN/.test(html.join("")));
+ // A refused search is paused and not used up.
+ const refuse=async()=>new Response("",{status:429,headers:{"Retry-After":"7200"}});
+ assert.equal((await serviceRound(env,{fetcher:refuse,review,now:now+hour})).added,0);
+ assert.equal((await techSnapshot(DB)).searches,1);assert.equal((await serviceRound(env,{fetcher:refuse,review,now:now+2*hour})).search,null);
+});
+test("the scout has its own minutes and works with every task, but not in a pause",async t=>{
+ const all=[...PLACE_MINUTES,...SCOUT_MINUTES,LEARNING_MINUTE,REVIEW_MINUTE,CARE_MINUTE,MODEL_MINUTE,SERVICE_MINUTE];assert.equal(new Set(all).size,all.length);
+ t.mock.method(globalThis,"fetch",async()=>Response.json({data:[entry("n/a:free")]}));
+ const DB=database(),run=()=>worker.scheduled({cron:"* * * * *",scheduledTime:now},{DB}),n=()=>DB.sql.prepare("SELECT COUNT(*) n FROM agent_runs WHERE id LIKE 'tech-%'").get().n;
+ const focus=f=>DB.sql.prepare("INSERT OR REPLACE INTO agent_focus(id,focus,updated_at) VALUES(1,?,'x')").run(f);
+ DB.sql.exec("CREATE TABLE IF NOT EXISTS agent_focus(id INTEGER PRIMARY KEY,focus TEXT,updated_at TEXT)");
+ focus("paused");await run();assert.equal(n(),0);focus("paid_work");await run();assert.equal(n(),1);
+});

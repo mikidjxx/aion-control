@@ -1,3 +1,4 @@
+import {readChoice} from "./tech-scout.mjs";
 import {SELF_SCHEMA,tuneRound,tuningSnapshot,readState,settingsAt} from "./self-tuning.mjs";
 import {FOCUSES,DEFAULT_FOCUS,readFocus} from "./focus.mjs";
 import {nearLimit} from "./usage-meter.mjs";
@@ -11,11 +12,14 @@ const SCHEMA=[...SELF_SCHEMA,
   engine_calls INTEGER NOT NULL,engine_answers INTEGER NOT NULL,engine_seconds REAL NOT NULL,leads INTEGER NOT NULL,PRIMARY KEY(day,agent,job)) WITHOUT ROWID`];
 // The task and the settings in use, with one query, at the start of every run.
 export async function readControls(db,now=Date.now()){
- try{
-  const [f,t]=await db.batch([db.prepare("SELECT focus FROM agent_focus WHERE id=1"),db.prepare("SELECT body FROM self_tuning WHERE id=1")]);
+ const read=async(...more)=>{
+  const [f,t,m]=await db.batch(["SELECT focus FROM agent_focus WHERE id=1","SELECT body FROM self_tuning WHERE id=1",...more].map(s=>db.prepare(s)));
   const focus=f.results?.[0]?.focus;
-  return {focus:Object.hasOwn(FOCUSES,focus)?focus:DEFAULT_FOCUS,tuning:settingsAt(readState(t.results?.[0]?.body),now)};
- }catch{return {focus:await readFocus(db),tuning:settingsAt(readState(null),now)}} // One of the tables does not exist yet.
+  return {focus:Object.hasOwn(FOCUSES,focus)?focus:DEFAULT_FOCUS,tuning:settingsAt(readState(t.results?.[0]?.body),now),models:readChoice(m?.results?.[0]?.models)};
+ };
+ // The table of the chosen models appears with the first round of the Technology Scout.
+ try{return await read("SELECT models FROM tech_choice WHERE id=1")}catch{}
+ try{return await read()}catch{return {focus:await readFocus(db),tuning:settingsAt(readState(null),now),models:null}} // One of the tables does not exist yet.
 }
 const job="CASE WHEN id LIKE 'cron-%-pools-%' THEN 'pools' WHEN id LIKE 'cron-%' THEN 'agents' WHEN id LIKE 'radar-%' THEN 'radar' WHEN id LIKE 'manager-%' THEN 'manager' ELSE 'other' END";
 const summary="CASE WHEN json_valid(summary) THEN summary ELSE '{}' END";
