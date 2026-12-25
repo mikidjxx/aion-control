@@ -298,12 +298,13 @@ test("the minimum separates what agents do alone from what Mirko sees",async()=>
  const say=(amount,more="")=>html("Get "+amount+" free. Enter your wallet address."+more),bodies={"cents-faucet":say("0.00001 ETH"),"good-faucet":say("0.01 ETH"),"human-faucet":say("0.00001 ETH"," Solve the captcha."),"huge-faucet":say("50 ETH")};
  const f=async u=>new Response(bodies[Object.keys(bodies).find(k=>u.includes(k))]??Object.keys(bodies).map(k=>'<a href="https://'+k+'.org/">Ethereum faucet</a>').join(""));
  const go=(at,least)=>poolCycle({DB},"Dust & Rewards",0,{known:[],fetcher:f,now:at,review,prices:rates,least,checks:4});
- const rows=()=>Object.fromEntries(DB.sql.prepare("SELECT url,verdict,reasons,round(value_eur,2) eur FROM pool_candidates").all().map(r=>[r.url.slice(8,-12),[r.verdict,JSON.parse(r.reasons).at(-1),r.eur]]));
+ const rows=()=>Object.fromEntries(DB.sql.prepare("SELECT url,verdict,reasons,round(value_eur,2) eur FROM pool_candidates").all().map(r=>[r.url.slice(8,-12),[r.verdict,JSON.parse(r.reasons).join(),r.eur]]));
  await go(now,5);
- assert.deepEqual(rows(),{cents:["candidate","low_value",0.02],good:["candidate","address_only_stated",20],human:["rejected","low_value",0.02],huge:["rejected","implausible_value",100000]},"agents keep the small ones, a person gets only the big ones");
+ assert.deepEqual(rows(),{cents:["candidate","address_only_stated,low_value",0.02],good:["candidate","address_only_stated",20],human:["rejected","low_value,human_check",0.02],huge:["rejected","implausible_value,address_only_stated",100000]},"agents keep the small ones, a person gets only the big ones");
  await go(now+600000,.01);assert.deepEqual(rows().human.slice(0,2),["needs_human","human_check"],"a lower minimum is applied at once");
  await go(now+1200000,5);assert.equal(rows().human[0],"rejected","and so is a higher one");
- bodies["cents-faucet"]+=" New words for everybody.";need="captcha";await go(now+4*3600000,5);assert.deepEqual(rows().cents.slice(0,2),["rejected","low_value"],"a hidden human check leaves a small pool to nobody");
+ bodies["cents-faucet"]+=" New words for everybody.";need="captcha";await go(now+4*3600000,5);assert.deepEqual(rows().cents.slice(0,2),["rejected","low_value,human_check"],"a hidden human check leaves a small pool to nobody");
+ need="none";await go(now+8*86400000+420000,5);assert.deepEqual(rows().cents.slice(0,2),["rejected","low_value,human_check"],"and it is remembered while the page stays the same");
 });
 test("articles, posts and lists are not pools",()=>{
  for(const [u,t] of [["https://peakd.com/crypto/@someone/free-sites","Sites"],["https://teapaw.org/a/status/12","Post"],["https://claimcheck.io/about","About"],["https://list.org/btc","FreeCrypto Faucetlist"],["https://x.org/","Top 4 Best Ethereum Faucets"]])assert.ok(aboutPools(u,t),u);
