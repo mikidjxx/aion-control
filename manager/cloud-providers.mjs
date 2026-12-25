@@ -1,8 +1,11 @@
-const endpoints={groq:"https://api.groq.com/openai/v1/chat/completions",openrouter:"https://openrouter.ai/api/v1/chat/completions",gemini:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",zai:"https://api.z.ai/api/paas/v4/chat/completions",ovhcloud:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",requesty:"https://router.requesty.ai/v1/chat/completions",sealion:"https://api.sea-lion.ai/v1/chat/completions",kilo:"https://ai-gateway.kilo.ai/api/v1/chat/completions",inferaft:"https://inferaft.com/v1/chat/completions"};
+const endpoints={groq:"https://api.groq.com/openai/v1/chat/completions",openrouter:"https://openrouter.ai/api/v1/chat/completions",gemini:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",zai:"https://api.z.ai/api/paas/v4/chat/completions",ovhcloud:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",requesty:"https://router.requesty.ai/v1/chat/completions",sealion:"https://api.sea-lion.ai/v1/chat/completions",kilo:"https://ai-gateway.kilo.ai/api/v1/chat/completions",inferaft:"https://inferaft.com/v1/chat/completions",blockrun:"https://blockrun.ai/api/v1/chat/completions"};
 export const freeVendors=Object.freeze(Object.keys(endpoints));
-// Both document anonymous calls to free models, limited per IP address: OVHcloud 2 per minute and model,
-// Kilo 200 per hour. Without an account nothing can be billed.
-export const keyless=Object.freeze(["ovhcloud","kilo"]);
+// They document anonymous calls to free models, limited per IP address: OVHcloud 2 per minute and model,
+// Kilo 200 per hour, BlockRun 100 per hour. Without an account nothing can be billed.
+export const keyless=Object.freeze(["ovhcloud","kilo","blockrun"]);
+// The models BlockRun gives without key or wallet (https://blockrun.ai/free, 2026-12-25). A busy one is answered by another
+// free one. Any other name is refused here, because it would ask for a payment.
+export const blockrunFree=Object.freeze(["nvidia/nemotron-3.5-lightning","nvidia/nemotron-3-ultra-550b","nvidia/nemotron-3-super-120b","nvidia/nemotron-3.5-bolt","nvidia/minimax-m3.1-flash","stepfun/step-5-preview"]);
 // Used until the Technology Scout has measured better ones (src/tech-scout.mjs).
 // The free router often lands on a saturated model. Name general-purpose free models so a 429 moves on to
 // the next one. OpenRouter accepts at most three; every entry must end in ":free".
@@ -27,7 +30,7 @@ async function refusal(r){
 }
 export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDataOnly=false,maxRequests=0,fetchImpl=fetch,freeModels=null}){
  if(!Object.hasOwn(endpoints,vendor)||typeof model!=="string"||!model||!Number.isSafeInteger(maxRequests)||maxRequests<0)throw Error("Invalid configuration");
- const enabled=(!!key||keyless.includes(vendor))&&freePlanConfirmed===true&&publicDataOnly===true&&maxRequests>0&&(!["openrouter","kilo"].includes(vendor)||model.endsWith(":free")||(vendor==="openrouter"&&model==="openrouter/free"));
+ const enabled=(!!key||keyless.includes(vendor))&&freePlanConfirmed===true&&publicDataOnly===true&&maxRequests>0&&(vendor!=="blockrun"||blockrunFree.includes(model)&&!key)&&(!["openrouter","kilo"].includes(vendor)||model.endsWith(":free")||(vendor==="openrouter"&&model==="openrouter/free"));
  let remaining=maxRequests;
  return {id:vendor+":"+model,enabled,zeroCostVerified:enabled,capabilities:["analysis","planning","review"],async complete({measure,role,input,signal,maxTokens}){
  if(!enabled||remaining<=0)throw Error("Provider disabled or session quota exhausted");
