@@ -3,8 +3,9 @@ import {routeAgentReview} from "./agent-review-router.mjs";
 // its earlier ones found something. An idea is only words to search for: the pages found get the usual checks.
 export const IDEAS_SCHEMA=`CREATE TABLE IF NOT EXISTS pool_ideas(
  query TEXT PRIMARY KEY,engine TEXT NOT NULL,created_at INTEGER NOT NULL,read_at INTEGER,found INTEGER) WITHOUT ROWID`;
-export async function ideasSchema(db){
- await db.prepare(IDEAS_SCHEMA).run();
+// One batch counts as one query, so the caller's own tables can be created with this one.
+export async function ideasSchema(db,others=[]){
+ await db.batch([...others,IDEAS_SCHEMA].map(sql=>db.prepare(sql)));
  await db.prepare("CREATE INDEX IF NOT EXISTS pool_ideas_read ON pool_ideas(read_at,created_at)").run();
 }
 // Reserved while read, so that two agents never search for the same words.

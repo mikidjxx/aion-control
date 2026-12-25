@@ -44,6 +44,7 @@ test("a session goes on with useful steps for at least a minute and inside the l
  assert.ok(counted.used.queries<=30,String(counted.used.queries));
  assert.ok(w.sent.every(([h,m])=>m==="GET"||["api.keenable.ai","api.sea-lion.ai"].includes(h)));
  const usage=DB.sql.prepare("SELECT SUM(ok) ok,SUM(failed) failed,SUM(measured) measured FROM ai_daily_usage").get();
+ assert.equal(DB.sql.prepare("SELECT SUM(used) n FROM provider_quota").get().n,r.steps,"unused reservations are given back");
  assert.equal(usage.ok,r.steps);assert.equal(usage.failed,0);assert.equal(usage.measured,r.steps);
  assert.ok(DB.sql.prepare("SELECT COUNT(*) n FROM ai_shared_memory WHERE kind='studio'").get().n>=r.rounds);
  // A caller that already used many queries still ends inside the limit.
@@ -86,6 +87,7 @@ test("the daily allowance of an engine also counts the calls of the session itse
  assert.ok(neurons>6400&&neurons<=6900,String(neurons));
 });
 test("invented quotes and incomplete checks are refused",()=>{
+ assert.equal(findingOf(JSON.stringify({useful:true,fact:"La pagina non contiene informazioni sul compenso.",quote}),quote),null);
  assert.throws(()=>findingOf(JSON.stringify({useful:true,fact:"Un fatto inventato di sana pianta.",quote:"words that are not on the page"}),quote),/unsupported_evidence/);
  assert.equal(findingOf('{"useful":false}',quote),null);
  assert.throws(()=>verdictsOf('{"verdicts":[{"supported":true}]}',2),/invalid_response/);

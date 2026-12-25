@@ -305,7 +305,7 @@ async function poolSchema(db){
 }
 export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),review=routeAgentReview,checks=3,enough=15,reads=2,ideas=2,readings=2,propose=proposeSearches,known=KNOWN_PAGES,sources=POOL_SOURCES[agent],prices=null,least=MIN_EUR}={}){
  const db=env.DB;
- await poolSchema(db);await db.prepare(SOURCE_SCHEMA).run();await ideasSchema(db);
+ await poolSchema(db);await ideasSchema(db,[SOURCE_SCHEMA]);
  // The register has room for about 2,000 pages. Once an hour rejected ones leave after three days, or sooner when there are
  // more than that. Counting them at every insert read the whole table every minute. Mirko's choices always stay.
  if(Math.floor(now/60000)%60===0)await db.batch([
