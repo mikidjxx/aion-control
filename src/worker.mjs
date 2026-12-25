@@ -79,7 +79,7 @@ const worker={async scheduled(controller,env){
   if(minuteOf(controller)===CARE_MINUTE){try{await selfCare(env,controller.scheduledTime)}catch{console.warn("self_care_failed")}return}
   if(minuteOf(controller)===REVIEW_MINUTE){try{await dailyReview(env,controller.scheduledTime)}catch{console.warn("daily_review_failed")}return}
   if(minuteOf(controller)%5===TASK_MINUTE&&!SCOUT_MINUTES.includes(minuteOf(controller))&&minuteOf(controller)!==SERVICE_MINUTE){try{await drainInternalTasks(env)}catch{console.warn("task_queue_drain_failed")}return}
-  if(env.AION_PAUSED==="true"||await nearLimit(env.DB,controller.scheduledTime))return;
+  if(env.AION_PAUSED==="true"||await nearLimit(env.DB,controller.scheduledTime,.8,env.AION_CLOUDFLARE_PLAN))return;
   // Twice an hour the Technology Scout works, whatever the task: once on new free models, once on free services.
   const tech={[MODEL_MINUTE]:"models",[SERVICE_MINUTE]:"services"}[minuteOf(controller)];
   if(tech){try{await techRound(env,tech,controller.scheduledTime)}catch{console.warn("tech_scout_failed")}return}
@@ -117,7 +117,7 @@ const worker={async scheduled(controller,env){
  }return}
  try{await recoverInterruptedRuns(env.DB)}catch{console.warn("run_recovery_failed")}
  // Near a daily limit only the searches stop: queued checks, deliveries and payments go on.
- if(await nearLimit(env.DB,controller.scheduledTime))console.warn("daily_limit_near");else if(env.AION_FLEET_WINDOW==="true"&&env.AION_PAUSED!=="true")await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime);
+ if(await nearLimit(env.DB,controller.scheduledTime,.8,env.AION_CLOUDFLARE_PLAN))console.warn("daily_limit_near");else if(env.AION_FLEET_WINDOW==="true"&&env.AION_PAUSED!=="true")await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime);
  if(aioncOn(env))await mintVerifiedPayments(env.DB)},async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
  if(path.startsWith("/api/")){
