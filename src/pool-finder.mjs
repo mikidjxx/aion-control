@@ -139,12 +139,11 @@ const totals=/\b(?:total|balance|distributed|paid out|sent so far|donat\w*|remai
 export function statedAmount(body){
  for(const m of body.matchAll(new RegExp("(?<![\\w.,])(?:0|[1-9][\\d,]*)(?:\\.\\d+)?\\s*(?:"+coin+")\\b","gi"))){
   const value=Number.parseFloat(m[0].replaceAll(",","")),before=body.slice(Math.max(0,m.index-50),m.index),after=body.slice(m.index+m[0].length,m.index+m[0].length+30);
-  const most=/sat/i.test(m[0])?1e6:1000;
-  if(value>0&&value<most&&payout.test(before+" "+after)&&!totals.test(before+" "+after))return m[0];
+  if(value>0&&value<1e6&&payout.test(before+" "+after)&&!totals.test(before+" "+after))return m[0];
  }
  // Money signs also mark prices, so they count only right after a word about winning or receiving.
  const cash=/\b(?:win|prizes?(?: of| worth)?|rewards?(?: of)?|giveaway(?: of)?|get|claim|receive|earn)\b(?: (?:up to|a|an|your|free|worth|share of))*:? ?([$€] ?[1-9][\d,]*(?:\.\d+)?)(?![\d.,]*\s*[kmb]\b)/i.exec(body);
- return cash&&!totals.test(body.slice(cash.index,cash.index+cash[0].length+20))?cash[1].replace(" ",""):null;
+ return cash&&!totals.test(body.slice(cash.index,cash.index+cash[0].length+20))?cash[1]:null;
 }
 // Mirko wants pools that are really worth it. An unknown value is not an opportunity, a tiny one is a waste of time,
 // and an enormous gift for an address alone is a misread figure or a trap.

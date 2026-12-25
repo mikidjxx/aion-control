@@ -22,13 +22,13 @@ read again every 2 hours, those for a person every 12, rejected ones every 7 day
 
 ## Pool rules
 
-- Pages are only read. No address is sent, nothing is claimed, CAPTCHAs and refusals are never worked around.
+- The search only reads pages: it sends no address and claims nothing. CAPTCHAs and refusals are never worked around.
 - Rejected: test tokens, wallet connection or signature, deposit or purchase, gambling, mining hardware,
   gas-only faucets, account required, closed. A human check or social task is left to a person.
 - Engines read up to two new pages per cycle: those that passed the rules, or a readable one that never mentions an
   address. It must quote the page. It can lower a verdict or ask a person to look, never promote to candidate.
   A page is judged again only when its words change.
-- A page that passes is a declaration by that site, not an income. Sending an address needs Mirko's yes.
+- A page that passes is a declaration by that site, not an income. Only the claim step (`src/address-claim.mjs`) sends an address.
 - Mirko uses MetaMask, and has a Dogecoin wallet, so Ethereum-compatible networks, Solana and Dogecoin are searched and checked first. Each row says whether
   Mirko can receive that coin; the others use no engine tokens.
 - An amount is shown only when the page presents it as a payout, otherwise it is "not stated".
@@ -41,7 +41,7 @@ read again every 2 hours, those for a person every 12, rejected ones every 7 day
 Mirko asked on 2026-12-25 for opportunities that are really worth it, not cents. `src/coin-value.mjs` turns the stated
 amount into euro with public Coinbase rates (one read every six hours). `worth` in `src/pool-finder.mjs` then rejects:
 
-- `low_value`: under the minimum (5 euro unless Mirko chooses another). When the minimum moves, pages are read again.
+- `low_value`: under the minimum (5 euro unless Mirko chooses another in the dashboard, `readMinimum(db,"pools")`). When the minimum moves, pages are read again.
 - `value_unknown`: no stated amount, a coin without a known rate, or an "up to" figure outside a prize draw.
 - `implausible_value`: more than 2,000 euro for an address alone, a misread figure or a trap.
 
@@ -54,7 +54,8 @@ only thing to fill in. Sending it is the job of the separate claim step, never o
 Mirko asked on 2026-12-24 for rewards that a program could claim. Agents search for services with a claim API or that
 welcome bots, and one of every three searches proposed by an engine is about them. Each checked page records what it
 says in its own words: `allowed`, `api` (an API exists, its terms still have to be read), `forbidden`, or nothing.
-A ban wins over any permission. Nothing is claimed automatically: each site needs Mirko's yes first.
+A ban wins over any permission. On 2026-12-25 Mirko asked agents to paste the public address
+themselves: `src/address-claim.mjs` does it under its own, stricter checks.
 
 ## Learning from Mirko
 

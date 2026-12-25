@@ -759,7 +759,7 @@ const poolLessons=()=>{
   ...(l.done.length+l.discarded.length?['I motori ricevono '+l.done.length+' pool eseguite e '+l.discarded.length+' scartate come esempi quando propongono nuove ricerche.']:[])]
  return resultLessons()+'<h3 class="space">Cosa hanno imparato gli agenti da te</h3>'+(lines.length?lines.map(x=>'<p>'+x+'</p>').join(''):'<p>Ancora niente. Segna le pool come eseguite o scartate, meglio se con un motivo.</p>')
 }
-// Indirizzi pubblici per ricevere: si copiano da qui, AION non li inserisce in nessun sito.
+// Indirizzi pubblici per ricevere: si copiano da qui. Gli agenti li inseriscono da soli solo nelle pool elencate in “Richieste fatte dagli agenti”.
 const addressNames={evm:'Ethereum e reti compatibili',solana:'Solana',dogecoin:'Dogecoin'}
 const copyButton=(network,label='Copia indirizzo')=>d.addresses?.[network]?'<button data-copy="'+network+'">'+label+'</button>':''
 async function copyAddress(network){
@@ -770,7 +770,20 @@ async function copyAddress(network){
 const addressPanel=()=>{const rows=Object.entries(d.addresses||{});return panel('I tuoi indirizzi per ricevere',table('Rete|Indirizzo pubblico|',rows.map(([k,v])=>[E(addressNames[k]),'<code class="wrap">'+E(v)+'</code>',copyButton(k,'Copia')]),'Nessun indirizzo configurato')+'<p class="space">Servono solo a ricevere. Non inserire mai la frase segreta o la chiave privata.</p>')}
 // Ciò che gli agenti non possono fare al posto tuo.
 const poolValue=x=>(x.amount?E(x.amount):'Importo non dichiarato')+(x.value_eur==null?'':'<br><b>circa '+new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(x.value_eur)+'</b>')
-const poolTodo=()=>(d.pools?.available?d.pools.rows:[]).filter(x=>x.receivable!==false&&!x.reasons.includes('agent_registration'))
+const poolRows=()=>(d.pools?.available?d.pools.rows:[]).filter(x=>x.value_eur==null||x.value_eur>=(d.minimums?.pools??5))
+const siteOf=url=>new URL(url).hostname.replace(/^www\./,'')
+const claimOf=x=>(d.claims?.rows||[]).find(c=>c.host===siteOf(x.url))
+// Una pool che gli agenti possono provare da soli arriva a te solo se hanno dovuto rinunciare.
+const poolTodo=()=>poolRows().filter(x=>x.receivable!==false&&!x.reasons.includes('agent_registration')&&(x.verdict!=='candidate'||!d.claims?.on||claimOf(x)?.status==='skipped'))
+const claimNames={sending:'Invio in corso',sent:'Inviata, in attesa del pagamento',refused:'Rifiutata dal sito',paid:'Pagamento arrivato',unpaid:'Nessun pagamento arrivato'}
+const claimReasons={...poolReasons,bots_not_mentioned:'Il sito non dice se ammette richieste automatiche',bots_forbidden:'Il sito vieta le richieste automatiche',no_simple_form:'Non basta incollare l’indirizzo',no_past_payment:'Nessun pagamento passato dimostrato',chain_unavailable:'Rete non raggiungibile, si riprova',other_site:'Rimanda a un altro sito'}
+function claimsPart(){
+ const c=d.claims;if(!c)return ''
+ const made=c.rows.filter(x=>x.status!=='skipped'),left=c.rows.filter(x=>x.status==='skipped')
+ return '<h3 class="space">Richieste fatte dagli agenti</h3><p>'+(c.on?'Gli agenti incollano da soli il tuo indirizzo pubblico, una volta per sito, solo se il sito ammette richieste automatiche e ha già pagato qualcuno. Mai spese, firme o controlli “non sono un robot”.':'L’invio automatico dell’indirizzo è spento.')+'</p>'+
+ table('Pool|Esito|Importo|Risposta del sito|Inviata',made.map(x=>[external(x.url,x.host),E(claimNames[x.status]||x.status),poolValue({amount:x.amount,value_eur:x.eur}),E(x.reply||'—'),x.sent_at?fmt(x.sent_at,true):'—']),'Nessuna richiesta inviata finora')+
+ (left.length?'<details data-key="claims-skipped"><summary>Dove gli agenti si sono fermati: '+left.length+'</summary>'+table('Pool|Motivo|Controllata',left.map(x=>[external(x.url,x.host),E(claimReasons[x.reason]||x.reason||'—'),fmt(x.checked_at,true)]))+'</details>':'')
+}
 const reviewTodo=()=>(d.reviews?.available?d.reviews.rows:[]).filter(x=>x.verdict==='needs_human')
 const todoCount=()=>poolTodo().length+reviewTodo().length
 const reviewDiscard=x=>'<button data-opportunity="'+E(x.id)+'" data-choice="discarded"'+(saving?' disabled':'')+'>'+(saving===x.id?'Salvataggio…':'Scarta')+'</button>'
@@ -809,14 +822,14 @@ function sinceVisit(){
  const cycles=d.history.filter(r=>after(r.started_at)).length,fresh=d.recent.filter(x=>after(x.created_at)).length,good=poolTodo().filter(x=>after(x.checked_at)).length
  return '<br>'+(from===seen?'Dalla tua ultima visita, '+fmt(seen,true).slice(0,12):'Nelle ultime 24 ore')+': '+cycles+' ricerche, '+fresh+' opportunità nuove, '+good+' pool da vedere.'
 }
-// Solo ciò che la pagina dichiara. Anche con un permesso, ogni richiesta con il tuo indirizzo aspetta il tuo sì.
+// Solo ciò che la pagina dichiara. L’invio dell’indirizzo ha controlli propri, più severi.
 const poolBots=x=>{const [text,cls]={allowed:['Ammessa','ok'],api:['Ha un’API, regole da leggere',''],forbidden:['Vietata','bad']}[x.bots?.state]||['Non dichiarata','']
  return '<span class="badge '+cls+'">'+text+'</span>'+(x.bots?'<br><small>“'+E(x.bots.quote)+'”</small>':'')}
 function poolPanel(){
  if(!d.pools?.available)return d.focus?.focus==='pools'?panel('Pool gratuite con solo indirizzo','<p>In attesa del primo controllo.</p>'):''
  const why=r=>r.map(x=>E(poolReasons[x]||x)).join('<br>'),of=k=>d.pools.counts.filter(x=>x.verdict===k)
- return panel('Pool gratuite con solo indirizzo',poolCounts()+'<p>L’esito riporta ciò che la pagina dichiara, non un incasso. Nessun indirizzo viene inviato e nessun premio viene richiesto.</p>'+
- table('Pool|Esito|Motivo|Puoi riceverla?|Importo e valore|Automazione|Controllata da|Controllata',d.pools.rows.map(x=>[external(x.url,x.title)+copyButton(x.network)+poolChoice(x),E(x.receivable===false?'Non puoi riceverla':poolNames[x.verdict]),why(x.reasons.filter(r=>r!=='amount_not_stated'))+(x.verdict==='needs_human'?'<br><b>Cosa fare:</b> '+E(poolStep(x)):'')+(x.ai_note?'<br><small>'+E(x.ai_provider)+' · '+E(x.ai_note)+'</small>':''),E(poolWallet(x)),poolValue(x),poolBots(x),E(x.checked_by),fmt(x.checked_at,true)]),'Nessuna pool vale abbastanza e supera i controlli adesso. Gli agenti continuano a cercare.')+
+ return panel('Pool gratuite con solo indirizzo',poolCounts()+'<p>L’esito riporta ciò che la pagina dichiara, non un incasso. Restano solo le pool che dichiarano almeno questo valore: importi ignoti, centesimi e cifre non credibili sono scartati.</p>'+minimumControl('pools')+
+ table('Pool|Esito|Motivo|Puoi riceverla?|Importo e valore|Automazione|Controllata da|Controllata',poolRows().map(x=>[external(x.url,x.title)+copyButton(x.network)+poolChoice(x),E(x.receivable===false?'Non puoi riceverla':poolNames[x.verdict]),why(x.reasons.filter(r=>r!=='amount_not_stated'))+(x.verdict==='needs_human'?'<br><b>Cosa fare:</b> '+E(poolStep(x)):'')+(x.ai_note?'<br><small>'+E(x.ai_provider)+' · '+E(x.ai_note)+'</small>':''),E(poolWallet(x)),poolValue(x),poolBots(x),E(x.checked_by),fmt(x.checked_at,true)]),'Nessuna pool vale abbastanza e supera i controlli adesso. Gli agenti continuano a cercare.')+claimsPart()+
  '<details data-key="pool-rejected"><summary>Perché le altre non vanno bene</summary>'+table('Motivo|Pool',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuna')+'</details>'+
  chosenPools('done','Eseguite da te')+chosenPools('discarded','Scartate da te')+poolLessons())
 }

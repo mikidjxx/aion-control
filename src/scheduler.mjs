@@ -1,6 +1,7 @@
 import {FOCUSES,readFocus} from "./focus.mjs";
 import {poolCycle} from "./pool-finder.mjs";
 import {eurRates} from "./coin-value.mjs";
+import {readMinimum} from "./opportunity-value.mjs";
 import {enqueueEvidenceAudit} from "./internal-tasks.mjs";
 import {routeAgentReview} from "./agent-review-router.mjs";
 import {resolvePrimary} from "./primary-evidence.mjs";
@@ -46,7 +47,7 @@ export async function tick(env,time,options={}){
  const focus=options.focus??await readFocus(env.DB);
  if(focus==="pools"&&env.AION_PAUSED!=="true"){
   // Every agent works on free pools: its own source, then the shared checks.
-  const {ok,ai,...r}=await poolCycle(env,agent,slot,{prices:await eurRates(env.DB).catch(()=>null)}),status=ok?"research_complete":"failed";
+  const {ok,ai,...r}=await poolCycle(env,agent,slot,{prices:await eurRates(env.DB).catch(()=>null),least:await readMinimum(env.DB,"pools")}),status=ok?"research_complete":"failed";
   const summary={focus,...r,publicLeads:{unverifiedLeads:r.pools.listed,inserted:r.pools.inserted,authorized:0},optional:{manager:{reason:manager.reason,selected:agent},freeReason:ai},
    ai:{provider:ai.provider??"local",status:ai.status,advice:ai.advice??null,authorizedAction:false,credited:false}};
   await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),status,JSON.stringify(summary),id).run();

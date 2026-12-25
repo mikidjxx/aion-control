@@ -291,7 +291,7 @@ test("coins are converted to euro and an unknown coin is never guessed",async()=
 test("only pools worth the minimum pass, before any engine reads them",async()=>{
  const why=(amount,body="")=>worth(amount,rates,5,body).reason;
  assert.equal(why("0.0001 ETH"),"low_value");assert.equal(why("10 USDC"),null);assert.equal(why(null),"value_unknown");assert.equal(why("5 BTC"),"implausible_value");
- assert.equal(why("50 USDC","Claim up to 50 USDC every hour"),"value_unknown");assert.equal(why("50 USDC","Weekly draw: win up to 50 USDC"),null);
+ assert.equal(why("50 USDC","Claim up to 50 USDC every hour"),"value_unknown");assert.equal(why(statedAmount("Claim up to $ 50 every hour"),"Claim up to $ 50 every hour"),"value_unknown");assert.equal(why(statedAmount("Win 1,000 USDC")),null);assert.equal(why("50 USDC","Weekly draw: win up to 50 USDC"),null);
  assert.equal(statedAmount("Win up to $1,500 in Doge"),"$1,500");for(const x of ["Plans from $20 a month","Get $5M in funding","Total prizes paid out so far"])assert.equal(statedAmount(x),null,x);
  const DB=db();let calls=0;
  const review=async(e,a,b)=>{calls++;return {...b.parse(JSON.stringify({requirement:"none",quote:"Enter your wallet address"})),provider:"groq",attempts:[]}};
