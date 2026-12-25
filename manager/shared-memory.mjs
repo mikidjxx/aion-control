@@ -3,7 +3,7 @@
 // instructions, and never change a verdict by themselves. Whatever fails here leaves the work as it was.
 export const MEMORY_MODEL="@cf/baai/bge-m3";
 // Newest memories kept for each kind. Studies are many, so they get a smaller room and never push out what pages taught.
-const keep=300,room={studio:150};
+const keep=300,room={studio:150,mestiere:320};
 const ddl=`CREATE TABLE IF NOT EXISTS ai_shared_memory(
  id TEXT PRIMARY KEY,kind TEXT NOT NULL,text TEXT NOT NULL,engine TEXT NOT NULL,vector TEXT NOT NULL,
  created_at INTEGER NOT NULL,times INTEGER NOT NULL DEFAULT 1,used INTEGER NOT NULL DEFAULT 0,used_at INTEGER) WITHOUT ROWID`;

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {database} from "./helpers/d1.mjs";
-import {deepStudy,findingOf,verdictsOf} from "../src/deep-study.mjs";
+import {CRAFTS,craftAt,deepStudy,findingOf,verdictsOf} from "../src/deep-study.mjs";
 import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {ensureAccounting} from "../manager/accounting.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
@@ -37,7 +37,7 @@ function world({step=4000,refuse=false,search=200,critic}={}){
 }
 test("a session goes on with useful steps for at least a minute and inside the limits",async()=>{
  const DB=await setup(),w=world(),counted=meter(DB);
- const r=await deepStudy(w.env(counted),"Crypto Work",{begun:start-8000,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
+ const r=await deepStudy(w.env(counted),"Sceneggiatore",{area:"studio",begun:start-8000,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
  assert.equal(r.status,"learned",JSON.stringify(r));assert.ok(r.seconds>=60&&r.seconds<=135,String(r.seconds));
  assert.ok(r.rounds>=2);assert.equal(new Set(r.questions).size,r.questions.length,"never the same question twice");
  assert.ok(w.reader!==w.critic,"a different engine checks");
@@ -46,19 +46,29 @@ test("a session goes on with useful steps for at least a minute and inside the l
  const usage=DB.sql.prepare("SELECT SUM(ok) ok,SUM(failed) failed,SUM(measured) measured FROM ai_daily_usage").get();
  assert.equal(DB.sql.prepare("SELECT SUM(used) n FROM provider_quota").get().n,r.steps,"unused reservations are given back");
  assert.equal(usage.ok,r.steps);assert.equal(usage.failed,0);assert.equal(usage.measured,r.steps);
- assert.ok(DB.sql.prepare("SELECT COUNT(*) n FROM ai_shared_memory WHERE kind='studio'").get().n>=r.rounds);
+ assert.ok(DB.sql.prepare("SELECT COUNT(*) n FROM ai_shared_memory WHERE kind='mestiere'").get().n>=r.rounds);
  // A caller that already used many queries still ends inside the limit.
  const busy=meter(DB),x=world();busy.used.queries=36;
- await deepStudy(x.env(busy),"Node & Network",{begun:start,fetcher:x.fetcher,clock:x.clock,sleep:x.sleep});
+ await deepStudy(x.env(busy),"Montatore",{begun:start,fetcher:x.fetcher,clock:x.clock,sleep:x.sleep});
  assert.ok(busy.used.queries<=47,String(busy.used.queries));
  // The next session takes up the question this one left.
- const next=JSON.parse(DB.sql.prepare("SELECT next FROM agent_study").get().next)[0].question;
- const again=await deepStudy(w.env(DB),"Crypto Work",{begun:w.at-50000,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
+ const next=JSON.parse(DB.sql.prepare("SELECT next FROM agent_study WHERE area='Sceneggiatore:studio'").get().next)[0].question;
+ const again=await deepStudy(w.env(DB),"Sceneggiatore",{begun:w.at-50000,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
  assert.equal(again.questions[0],next);
+});
+test("agents study the crafts of the studio in turn, and each fact names its role",async()=>{
+ const turns=[];for(let five=0;five<8;five++)for(const m of [0,2,4])turns.push(craftAt((five*5+m)*60000));
+ for(const c of CRAFTS)assert.equal(turns.filter(x=>x===c).length,3,c);
+ assert.ok(turns.every((c,i)=>c!==turns[i+1]));
+ const DB=await setup(),w=world(),r=await deepStudy(w.env(DB),"Crypto Work",{begun:start,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
+ assert.equal(r.craft,craftAt(start));assert.equal(DB.sql.prepare("SELECT area FROM agent_study").get().area,r.craft+":studio");
+ assert.ok(DB.sql.prepare("SELECT text FROM ai_shared_memory").all().every(x=>x.text.startsWith(r.craft+": ")));
+ await deepStudy(w.env(DB),"Technology Scout",{begun:w.at,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
+ assert.ok(DB.sql.prepare("SELECT 1 FROM agent_study WHERE area='Technology Scout:work'").get());
 });
 test("a session followed closely by another begins no step after its latest moment",async()=>{
  const w=world({step:9000});
- const r=await deepStudy(w.env(await setup()),"Crypto Work",{area:"pools",begun:start,latest:70000,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
+ const r=await deepStudy(w.env(await setup()),"Crypto Work",{begun:start,latest:70000,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
  assert.ok(r.seconds>=60&&r.seconds<=90,String(r.seconds));
 });
 test("a refused finding is corrected and checked again before it is learned",async()=>{

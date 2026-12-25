@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import {database} from "./helpers/d1.mjs";
-import {LISTS,readList,assessService,chooseModels,freeModels,modelRound,nextExam,readChoice,serviceBrief,serviceRound,techRound,techSnapshot,MODEL_MINUTE,SERVICE_MINUTE} from "../src/tech-scout.mjs";
+import {SEARCHES,LISTS,readList,assessService,chooseModels,freeModels,modelRound,nextExam,readChoice,serviceBrief,serviceRound,techRound,techSnapshot,MODEL_MINUTE,SERVICE_MINUTE} from "../src/tech-scout.mjs";
 import {readControls,CARE_MINUTE} from "../src/self-care.mjs";
 import {SCOUT_MINUTES} from "../src/work-scout.mjs";
 import {PLACE_MINUTES} from "../src/work-places.mjs";
@@ -79,6 +79,7 @@ test("a service is useful only when it stays free, asks no card and its page pro
  assert.equal(assessService(page),null);
  const say=x=>assessService("A useful API for agents. ".repeat(12)+x)?.reason??null;
  assert.equal(say("Plans start at $20."),"not_free");assert.equal(say("Free plan. A credit card is required to start."),"card_required");
+ assert.equal(say("Free plan for personal use only."),"private_use_only");assert.equal(say("Free plan, commercial use not allowed."),"private_use_only");assert.equal(say("Free plan for commercial and personal use."),null);assert.equal(say("Free tier. Personal and commercial use allowed."),null);
  assert.equal(say("Start your free trial today."),"trial_only");assert.equal(say("Free tier, no credit card needed."),null);assert.equal(say("Open-source and $0 / month."),null);
  const b=serviceBrief({host:"f.dev",title:"F"},"The free plan includes 1,000 requests every month, forever."),ok={free:"permanent",access:"none",use:"page_reader",quote:"free plan includes 1,000 requests every month"};
  assert.equal(b.parse(JSON.stringify(ok)).use,"page_reader");
@@ -89,7 +90,7 @@ test("lists on GitHub give the official sites and leave out borrowed keys",()=>{
  const list=LISTS[0],text=listed("| [**Fetchly**](https://fetchly.example.com) | Always free | [proof](https://docs.fetchly.example.com/limits?x=1) |","| [Elsewhere](https://else.example.org/api) | Always free | [proof](https://blog.example.net/a) |",
   "| [Credit](https://credit.example.org) | One-time credit |","| [Pool](https://pool.example.org) | Always free, with shared API keys |","| [Copy](https://copy.example.org) | Always free unofficial ChatGPT |","| [Groq](https://console.groq.com) | Always free |","| [Local](http://10.0.0.1/) | Always free |");
  assert.deepEqual(readList(text,list),[{host:"fetchly.example.com",url:"https://docs.fetchly.example.com/limits",title:"Fetchly"},{host:"else.example.org",url:"https://else.example.org/api",title:"Elsewhere"}]);
- const api="### Development\nAPI | Description | Auth | HTTPS | CORS |\n| [Open](https://open.example.com/docs) | Data | No | Yes | Yes |\n| [Keyed](https://keyed.example.com) | Data | `apiKey` | Yes | No |\n";
+ const api="### Music\nAPI | Description | Auth | HTTPS | CORS |\n| [Open](https://open.example.com/docs) | Data | No | Yes | Yes |\n| [Keyed](https://keyed.example.com) | Data | `apiKey` | Yes | No |\n";
  assert.deepEqual(readList(api,LISTS[1]).map(x=>x.host),["open.example.com"]);
  assert.equal(assessService("Free tier for everybody. ".repeat(12)+"A reverse-engineered ChatGPT API.").reason,"unofficial_access");
  assert.equal(assessService("Free tier for everybody. ".repeat(12)+"We detect leaked API keys."),null);
@@ -147,4 +148,8 @@ test("the scout has its own minutes and works with every task, but not in a paus
  const focus=f=>DB.sql.prepare("INSERT OR REPLACE INTO agent_focus(id,focus,updated_at) VALUES(1,?,'x')").run(f);
  DB.sql.exec("CREATE TABLE IF NOT EXISTS agent_focus(id INTEGER PRIMARY KEY,focus TEXT,updated_at TEXT)");
  focus("paused");await run();assert.equal(n(),0);focus("paid_work");await run();assert.equal(n(),1);
+});
+test("searches alternate between the studio and AION's own structure",()=>{
+ assert.equal(new Set(SEARCHES).size,SEARCHES.length);assert.ok(SEARCHES.every(q=>typeof q==="string"&&!/undefined/.test(q)));
+ assert.match(SEARCHES[0],/image/);assert.match(SEARCHES[1],/LLM/);
 });
