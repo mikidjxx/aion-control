@@ -6,8 +6,8 @@ const agents=["Crypto Work","Node & Network","Dust & Rewards","Test & Earn","Sur
 const days=14,hourlyBelow=3*86400000;
 const list=agents.map(a=>"'"+a+"'").join(",");
 const json="CASE WHEN json_valid(summary) THEN summary ELSE '{}' END";
-// Closed cycles only. Sources and evidence quality are read from each cycle summary.
-const cycles=`SELECT agent,started_at,status,
+// Closed cycles only, under the craft of the studio they worked on; the older ones looked for jobs. Sources and evidence quality are read from each cycle summary.
+const cycles=`SELECT COALESCE(json_extract(${json},'$.study.craft'),'Archivio lavori') agent,started_at,status,
  (SELECT COUNT(*) FROM json_each(${json},'$.sources') WHERE json_extract(value,'$.skipped') IS NOT 1) asked,
  (SELECT COUNT(*) FROM json_each(${json},'$.sources') WHERE json_extract(value,'$.ok')=1) answered,
  (SELECT AVG(json_extract(value,'$.quality')) FROM json_each(${json},'$.optional.learning.feedback.sources') WHERE json_extract(value,'$.ok')=1) quality,

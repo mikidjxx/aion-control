@@ -29,7 +29,7 @@ export async function onRequestGet({env,request}) {
  env.DB.prepare("SELECT t.*,o.agent,o.title FROM task_telemetry t JOIN opportunities o ON o.id=t.task_id ORDER BY t.last_update_at DESC LIMIT 50").all(),
  env.DB.prepare("SELECT stage,currency,currency_decimals,COUNT(*) AS count,SUM(reward_minor) AS reward_minor,SUM(cost_minor) AS cost_minor FROM task_telemetry GROUP BY stage,currency,currency_decimals").all(),
  full && env.DB.prepare("SELECT agent,title,status,source_url,created_at FROM opportunities ORDER BY created_at DESC LIMIT 200").all(),
- full && env.DB.prepare(`SELECT agent,status,started_at,finished_at FROM agent_runs
+ full && env.DB.prepare(`SELECT agent,status,started_at,finished_at,CASE WHEN json_valid(summary) THEN json_extract(summary,'$.study.craft') END craft FROM agent_runs
  WHERE started_at >= ?
  AND agent IN ('Crypto Work','Node & Network','Dust & Rewards','Test & Earn','Survey Agent')
  ORDER BY started_at DESC LIMIT 2500`).bind(since).all(),

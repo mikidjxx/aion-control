@@ -131,7 +131,7 @@ export async function practise(env,roles,id,{desk,session}){
   if(seen.length&&desk.room(6)){const l=await desk.ask(id,"Dagli errori di un esercizio ricava una regola pratica di una frase, valida per ogni caso e non solo per questo. Chiave: lezione.",{mestiere:r.name,errori:seen.slice(0,3)},lessonOf,{maxTokens:900});result.lesson=l?.value??null}
   return result;
  }
- const input=r.exercise(session),{drafts,best}=await make(desk,roles,id,input,{rounds:5,least:PRACTICE_MS,pass:9.5,turn:session});
+ const input=r.exercise(session),{drafts,best}=await make(desk,roles,id,input,{rounds:9,least:PRACTICE_MS,pass:9.5,turn:session});
  if(!drafts.length)return result;
  const first=drafts[0];
  Object.assign(result,{rounds:drafts.length,marks:drafts.filter(d=>d.mark!=null).map(d=>({mark:d.mark,engine:d.engine}))});
@@ -173,7 +173,7 @@ async function train(env,roles,{fetcher,clock,choice}){
  const seconds=Math.round((clock()-begun)/1000),now=clock();
  const engines={...was.engines};for(const m of res.marks??[])engines[m.engine]=[...(engines[m.engine]??[]),m.mark].slice(-12);
  // A session cut short by engines at rest is kept in the history, but it does not count.
- const counts=res.ok&&seconds>=45;
+ const counts=res.ok&&(seconds>=45||res.rounds>=5);
  await db.batch([
   db.prepare("INSERT INTO studio_training(role,kind,started_at,seconds,rounds,first_mark,last_mark,detail) VALUES(?,?,?,?,?,?,?,?)").bind(role,kind,begun,seconds,res.rounds,res.first,res.last,JSON.stringify({...res.detail,lesson:res.lesson,counts}).slice(0,60000)),
   db.prepare(`INSERT INTO studio_roles VALUES(?,?,?,?,?,?) ON CONFLICT(role) DO UPDATE SET sessions=excluded.sessions,studied=excluded.studied,lessons=excluded.lessons,engines=excluded.engines,updated_at=excluded.updated_at`)
@@ -302,32 +302,39 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
    }
   }catch{} // No study yet.
   const episodes=e.results.map(x=>({...x,body:json(x.body,{})}));
-  if(next.basic)return await train(env,roles,{fetcher,clock,choice:next});
+  // What is being done is written down first, so that the dashboard can show it while it happens.
+  const doing=x=>db.prepare("UPDATE studio_state SET note=? WHERE id=1").bind(JSON.stringify({...x,since:clock()})).run();
+  if(next.basic){await doing(next);return await train(env,roles,{fetcher,clock,choice:next})}
   const open=episodes.find(x=>!["ready","stopped"].includes(x.stage));
-  if(open&&open.stage!=="render"&&open.next_at<=now)
+  if(open&&open.stage!=="render"&&open.next_at<=now){
+   await doing({role:OWNER[open.stage],kind:open.stage,episode:open.id});
    return await advance(env,roles,open,episodes.filter(x=>x!==open&&x.body.idea).map(x=>({titolo:x.title??x.body.idea.titolo,perduto:x.body.idea.perduto})),{fetcher,clock});
+  }
   // A stopped episode does not hold back the next one.
   if(!open&&(startNow||!episodes[0]||episodes[0].stage==="stopped"||now-episodes[0].created_at>=EVERY)){
    const id=(await db.prepare("INSERT INTO studio_episodes(stage,created_at,updated_at) VALUES('idea',?,?) RETURNING id").bind(now,now).first()).id;
    return {did:"started",episode:id};
   }
   if(!idle)return {did:"nothing",why:"waiting"};
+  await doing(next);
   return await train(env,roles,{fetcher,clock,choice:next});
  }finally{await db.prepare("UPDATE studio_state SET busy_until=0 WHERE id=1").run()}
 }
 // --- What the dashboard shows --------------------------------------------------------------------------------------
 export async function studioSnapshot(db,now=Date.now()){
  try{
-  const [r,t,e,d,m]=await db.batch([db.prepare("SELECT * FROM studio_roles"),
+  const [r,t,e,d,m,s]=await db.batch([db.prepare("SELECT * FROM studio_roles"),
    db.prepare("SELECT id,role,kind,started_at,seconds,rounds,first_mark,last_mark,json_extract(detail,'$.lesson') lesson,json_extract(detail,'$.counts') counts FROM studio_training ORDER BY id DESC LIMIT 60"),
    db.prepare("SELECT * FROM studio_episodes ORDER BY id DESC LIMIT 10"),
    db.prepare("SELECT neurons,pictures FROM studio_days WHERE day=?").bind(day(now)),
-   db.prepare("SELECT DISTINCT episode,name FROM studio_media WHERE part=0 AND name NOT LIKE 'ref-%'")]);
+   db.prepare("SELECT DISTINCT episode,name FROM studio_media WHERE part=0 AND name NOT LIKE 'ref-%'"),
+   db.prepare("SELECT busy_until,note FROM studio_state")]);
+  const now_doing=s.results?.[0]?.busy_until>now?json(s.results[0].note,null):null;
   const roles=roleRows(r.results),media=m.results,last=e.results.find(x=>x.stage!=="stopped");
   const open=e.results.find(x=>!["ready","stopped"].includes(x.stage));
   return {available:true,series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
    roles:Object.entries(ROLES).map(([id,x])=>({id,name:x.name,does:x.does,sessions:roles[id]?.sessions??0,studied:roles[id]?.studied??0,lessons:roles[id]?.lessons??[],
-    engines:Object.entries(roles[id]?.engines??{}).map(([name,a])=>({name,works:a.length,mark:Math.round(mean(a)*10)/10})).sort((a,b)=>b.mark-a.mark),working:!!open&&OWNER[open.stage]===id})),
+    engines:Object.entries(roles[id]?.engines??{}).map(([name,a])=>({name,works:a.length,mark:Math.round(mean(a)*10)/10})).sort((a,b)=>b.mark-a.mark),working:now_doing?now_doing.role===id:!!open&&OWNER[open.stage]===id})),doing:now_doing,
    training:t.results,stages:STAGES,
    episodes:e.results.map(x=>{const b=json(x.body,{});return {id:x.id,stage:x.stage,title:x.title??b.idea?.titolo??null,error:x.error,created_at:x.created_at,updated_at:x.updated_at,idea:b.idea??null,script:b.copione?.battute??null,checks:b.controlli??{},release:b.uscita??null,report:b.montato??null,
     pictures:media.filter(p=>p.episode===x.id&&/^s\d\d$/.test(p.name)).map(p=>p.name).sort(),preview:media.some(p=>p.episode===x.id&&p.name==="preview")}}),
