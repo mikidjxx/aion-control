@@ -77,6 +77,14 @@ test("it stops by itself when the search is down, engines are missing or queries
  assert.equal((await deepStudy(w.env(DB),"Crypto Work",{fetcher:w.fetcher})).status,"no_room");
  assert.equal((await deepStudy({...w.env(DB),AION_PAUSED:"true"},"Crypto Work")).status,"disabled");
 });
+test("every outside request counts, redirects included",async()=>{
+ const w=world({step:300});let n=8;
+ const fetcher=async(u,o)=>{n++;const url=new URL(u);
+  if(url.hostname.startsWith("site")&&!url.pathname.startsWith("/p/"))return new Response("",{status:302,headers:{Location:url.pathname==="/p"?"/q":"/p/end"}});
+  return w.fetcher(u,o)};
+ const r=await deepStudy(w.env(await setup()),"Crypto Work",{begun:start,fetched:8,fetcher,clock:w.clock});
+ assert.ok(n<=50&&n>30,String(n));assert.equal(r.stop,"request_limit");
+});
 test("the daily allowance of an engine also counts the calls of the session itself",async()=>{
  const DB=await setup(["cloudflare"]),w=world(),day=new Date().toISOString().slice(0,10);
  DB.sql.prepare("INSERT INTO ai_daily_usage VALUES('cloudflare',?,100,0,NULL,6400,100)").run(day);

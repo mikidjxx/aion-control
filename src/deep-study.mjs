@@ -11,7 +11,7 @@ import {pageText,poolUrl} from "./pool-finder.mjs";
 // lesson to the next session. It takes up another question until the session has lasted a minute (Mirko, 2026-12-25).
 // It never waits to fill the time: when engines, pages or free limits run out, the session ends earlier and says why.
 export const SESSION_MS=60000;
-const LATEST_MS=120000,QUERY_LIMIT=49,FETCH_LIMIT=30,ROUNDS=4,PAGES=4,SPARED_CALLS=5,RESERVED_CALLS=80;
+const LATEST_MS=120000,QUERY_LIMIT=49,FETCH_LIMIT=46,ROUNDS=4,PAGES=4,SPARED_CALLS=5,RESERVED_CALLS=80,PACE=6;
 export const STUDY_SCHEMA=`CREATE TABLE IF NOT EXISTS agent_study(
  area TEXT PRIMARY KEY,next TEXT,asked TEXT NOT NULL DEFAULT '[]',lessons TEXT NOT NULL DEFAULT '[]',sessions INTEGER NOT NULL DEFAULT 0,
  verified INTEGER NOT NULL DEFAULT 0,refused INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL) WITHOUT ROWID`;
@@ -63,19 +63,21 @@ async function page(url,fetcher){
  }
  return "";
 }
-// begun: when the whole session started. spare: queries the caller still needs afterwards.
-export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,fetcher=fetch,clock=Date.now,target=SESSION_MS}={}){
+// begun: when the whole session started. spare: queries the caller still needs afterwards. fetched: outside requests it already made.
+export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,fetched=12,fetcher=fetch,clock=Date.now,target=SESSION_MS}={}){
  const out={status:"disabled",steps:0,rounds:0,verified:0,refused:0,corrected:0,questions:[],engines:{}};
  const field=area==="pools"?FREE_CRYPTO:FIELDS[agent];
  if(!field||env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes"||!env.DB)return out;
  const db=env.DB,key=agent+":"+area,first=db.used?.queries??0;let own=0;
  const queries=()=>db.used?.queries??first+own,room=n=>queries()+n+spare+4<=QUERY_LIMIT; // Four stay for the closing writes.
- const elapsed=()=>clock()-begun;let fetches=0;
+ const elapsed=()=>clock()-begun;let fetches=fetched;
+ // Every outside request is counted where it leaves, redirects and the polls of slow engines included.
+ const go=async(...a)=>{if(fetches>=FETCH_LIMIT+3)throw Error("request_limit");fetches++;return fetcher(...a)};
  if(!room(3))return {...out,status:"no_room"};
  // 1. What earlier sessions left, and the engines that may work now.
  const past=(await db.batch([db.prepare(STUDY_SCHEMA),db.prepare("SELECT next,asked,lessons FROM agent_study WHERE area=?").bind(key)]))[1].results?.[0];own++;
  const asked=array(past?.asked),lessons=array(past?.lessons);
- const engines=(await inventory(db,clock())).filter(p=>p.eligible&&answering(p)&&["sealion","cloudflare","ai_horde","zai","inferaft","kilo"].includes(p.provider)),scores=await roleScores(db);own+=2;
+ const engines=(await inventory(db,clock())).filter(p=>p.eligible&&answering(p)&&["sealion","cloudflare","ai_horde","zai","inferaft","kilo","groq"].includes(p.provider)),scores=await roleScores(db);own+=2;
  const calls=new Map(),held=new Map(),out_of=new Set();
  // Several calls are reserved with one query. A reservation is valid only in its own minute, like the limit it respects.
  // The daily tokens and neurons also count what this session has used so far. The last calls stay for real work.
@@ -84,7 +86,9 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
   return callsLeft({...p,used:p.used+c.ok+c.failed,tokens:add(p.tokens,c.tokens),neurons:add(p.neurons,c.neurons),measured:p.measured+c.measured})>SPARED_CALLS;
  };
  // Engines with few calls a day are needed elsewhere too: the study leaves them a part of the day.
- const limit=p=>steady(p.provider)?p.cap:Math.max(0,p.cap-RESERVED_CALLS);
+ const limit=p=>steady(p.provider)?p.cap:Math.max(0,p.cap-Math.min(RESERVED_CALLS,Math.ceil(p.cap*.6)));
+ // A provider counts any sixty seconds, not the minutes of the clock, so a study keeps well below the pace per minute.
+ const pace=p=>p.minute_limit>=6?Math.min(p.minute_limit,Math.max(PACE,Math.floor(p.minute_limit/2))):p.minute_limit;
  async function reserve(p){
   if(!affordable(p))return false;
   const minute=Math.floor(clock()/60000),h=held.get(p.provider);
@@ -95,7 +99,7 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
    SELECT 1 FROM ai_infrastructure i JOIN ai_provider_limits l USING(provider) LEFT JOIN ai_provider_backoff f USING(provider)
    WHERE i.provider=?1 AND i.enabled=1 AND i.zero_cost_verified=1 AND l.reviewed=1 AND l.daily_limit>=?5 AND l.minute_limit>=?6 AND COALESCE(f.cooldown_until,0)<=?7)
    ON CONFLICT(provider,day) DO UPDATE SET used=used+?3,minute=excluded.minute,minute_used=CASE WHEN minute=excluded.minute THEN minute_used+?3 ELSE ?3 END
-   WHERE used+?3<=?5 AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used+?3<=?6))`).bind(p.provider,day,n,minute,limit(p),p.minute_limit,clock()).run();
+   WHERE used+?3<=?5 AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used+?3<=?6))`).bind(p.provider,day,n,minute,limit(p),pace(p),clock()).run();
   if(r.meta?.changes!==1)return false;
   held.set(p.provider,{minute,left:n-1,day,unused:h?.day===day?h.unused+h.left:0});
   return true;
@@ -103,13 +107,13 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
  // One step of one engine. Whoever wrote something never checks it: engines without a daily limit write, so that the
  // counted calls of the others are left for the checks.
  async function ask(role,instruction,input,parse,avoid){
-  const order=engines.filter(p=>p.provider!==avoid&&!out_of.has(p.provider)).sort((a,b)=>(role==="critic"?0:Number(steady(b.provider))-Number(steady(a.provider)))||fit(scores,b.provider,role,b.remaining/b.cap)*(b.ok+1)/(b.ok+b.failed+2)-fit(scores,a.provider,role,a.remaining/a.cap)*(a.ok+1)/(a.ok+a.failed+2)||a.provider.localeCompare(b.provider));
+  const order=engines.filter(p=>p.provider!==avoid&&(p.provider!=="groq"||role==="critic")&&!out_of.has(p.provider)).sort((a,b)=>(role==="critic"?0:Number(steady(b.provider))-Number(steady(a.provider)))||fit(scores,b.provider,role,b.remaining/b.cap)*(b.ok+1)/(b.ok+b.failed+2)-fit(scores,a.provider,role,a.remaining/a.cap)*(a.ok+1)/(a.ok+a.failed+2)||a.provider.localeCompare(b.provider));
   let tries=0;
   for(const p of order){
    if(tries>=2||elapsed()>LATEST_MS||fetches>=FETCH_LIMIT)break;
-   const provider=agentReviewProviders(env,agent,fetcher).find(x=>x.id.split(":")[0]===p.provider);
+   const provider=agentReviewProviders(env,agent,go).find(x=>x.id.split(":")[0]===p.provider);
    if(!provider||!await reserve(p))continue;
-   tries++;fetches++;out.steps++;
+   tries++;out.steps++;
    const c=calls.get(p.provider)??{ok:0,failed:0,row:0,tokens:null,neurons:null,measured:0,backoff:0,reason:null};calls.set(p.provider,c);
    const controller=new AbortController();let timer;
    try{
@@ -138,10 +142,9 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
    }
    const {question}=plan,searches=queriesOf(plan);asked.push(question);out.questions.push(question);out.rounds++;
    // 3. The web, through the search service AION already uses.
-   fetches+=searches.length;
    const results=(await Promise.all(searches.map(async q=>{
     try{
-     const r=await fetcher("https://api.keenable.ai/v1/search"+(env.KEENABLE_API_KEY?"":"/public")+"?query="+encodeURIComponent(q),{method:"POST",headers:{"Content-Type":"application/json",...(env.KEENABLE_API_KEY?{"X-API-Key":env.KEENABLE_API_KEY}:{"X-Keenable-Title":"Read-only research agent"})},body:JSON.stringify({query:q}),signal:AbortSignal.timeout(8000)});
+     const r=await go("https://api.keenable.ai/v1/search"+(env.KEENABLE_API_KEY?"":"/public")+"?query="+encodeURIComponent(q),{method:"POST",headers:{"Content-Type":"application/json",...(env.KEENABLE_API_KEY?{"X-API-Key":env.KEENABLE_API_KEY}:{"X-Keenable-Title":"Read-only research agent"})},body:JSON.stringify({query:q}),signal:AbortSignal.timeout(8000)});
      if(!r.ok){searchDown=true;return []}
      return (await r.json()).results??[];
     }catch{searchDown=true;return []}
@@ -153,8 +156,8 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
    const round=[];
    for(const link of links){
     if(elapsed()>LATEST_MS||fetches>=FETCH_LIMIT-3)break;
-    read.add(link.url);fetches++;
-    let body="";try{body=await page(link.url,fetcher)}catch{}
+    read.add(link.url);
+    let body="";try{body=await page(link.url,go)}catch{}
     if(body.length<300)continue;
     const text=body.slice(0,3500);
     const r=await ask("reader","Leggi il testo di una pagina e trova il fatto più utile per rispondere alla domanda, diverso da quelli già trovati. Se la pagina non aiuta, rispondi {\"useful\":false}. Altrimenti chiavi: useful (true), fact (una frase in italiano, solo ciò che il testo dice), quote (da 20 a 300 caratteri copiati alla lettera dal testo, che dimostrano il fatto).",{domanda:question,gia_trovati:round.map(f=>f.fact),pagina:link.url,testo:text},raw=>findingOf(raw,text));
