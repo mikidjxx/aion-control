@@ -129,6 +129,27 @@ section>.bar:first-child{margin-bottom:14px}
  .chain strong{grid-column:3;grid-row:1/3;margin:0}
 }
 
+/* Studio */
+.hero.studio{display:flex;gap:26px;align-items:center}
+.hero.studio>div:last-child{flex:1;min-width:0}
+.cover{width:132px;flex:none}
+.cover img,.strip img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:#0f1c3b}
+.hero .meter{max-width:420px;margin:14px 0 6px;background:#0a1530}
+.roles{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.roles li{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:10px;min-width:0}
+.roles li>div{flex:1;min-width:0}
+.roles small{display:block;line-height:1.35}
+.roles .node{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;border:2px dashed #3f5a96;color:var(--muted)}
+.roles .done .node{border:2px solid var(--blue);background:var(--fill);color:#fff}
+.roles .busy{border-color:var(--glow)}
+.roles .busy .node{border:2px solid var(--glow);color:var(--glow);box-shadow:0 0 18px #4fdcff77}
+.episode{padding:16px 0;border-top:1px solid var(--rule)}
+.episode video{display:block;width:min(100%,360px);aspect-ratio:9/16;margin:14px auto;border-radius:12px;background:#000}
+.learnt>div:first-child{flex:1;min-width:0}
+.learnt p{font-size:13px;margin:3px 0}
+.learnt .mark{font-size:15px;white-space:nowrap}
+.strip{display:grid;gap:8px;margin:12px 0;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+
 /* Compito scelto */
 .focus{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 12px}
 .focus button{display:block;text-align:left;border-radius:8px;padding:14px 16px;border:1px solid var(--border)}
@@ -279,6 +300,9 @@ button.icon{padding:9px}
  h1{font-size:21px}
  header small{display:none}
  .hero,.login .hero,.login .panel{padding:20px}
+ .hero.studio{gap:16px}
+ .cover{width:96px}
+ .episode button{min-height:44px}
  .wave{opacity:.28}
  .metric{padding:13px}
  .tile{width:30px;height:30px;border-radius:8px}
@@ -308,6 +332,8 @@ const paths={
  growth:'M3 3v18h18 M7 16l4-5 4 3 6-8 M16 6h5v5',
  manager:'M12 2v3M4 5h16v6H4z M12 11v4m-7 0h14M5 15v2m7-2v2m7-2v2M2 17h6v5H2zm7 0h6v5H9zm7 0h6v5h-6z',
  chain:'M9 17H7A5 5 0 0 1 7 7h2 M15 7h2a5 5 0 0 1 0 10h-2 M8 12h8',
+ work:'M4 8h16v12H4z M9 8V4h6v4 M4 13h16',
+ film:'M3 4h18v16H3z M8 4v16 M16 4v16 M3 9h5 M3 15h5 M16 9h5 M16 15h5',
  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  agents:'M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2M12 7V3m-1 0h2M8 12v2m8-2v2M1 12v3m22-3v3',
  pulse:'M2 12h5l3-9 4 18 3-9h5', target:'M21 12a9 9 0 1 1-9-9 M17 12a5 5 0 1 1-5-5 M12 12l9-9m-4 0v4h4',
@@ -318,7 +344,7 @@ const paths={
  sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5m-5 5a9 9 0 0 0 15 6l3-3m0 5v-5h-5',next:'M4 12h16m-6-6 6 6-6 6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',menu:'M3 6h18M3 12h18M3 18h18',
  pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'}
 const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-const pages={home:'Panoramica',chain:'Catena del lavoro',agents:'Agenti',target:'Opportunità',task:'Attività',log:'Registro',manager:'Manager',growth:'Crescita IA',roadmap:'Roadmap',wallet:'Contabilità',coin:'AIONC',spark:'Faucet',voice:'Assistente',pulse:'Monitor IA'}
+const pages={home:'Studio',work:'Ricerca lavori',chain:'Catena del lavoro',agents:'Agenti',target:'Opportunità',task:'Attività',log:'Registro',manager:'Manager',growth:'Crescita IA',roadmap:'Roadmap',wallet:'Contabilità',coin:'AIONC',spark:'Faucet',voice:'Assistente',pulse:'Monitor IA'}
 const names=['Crypto Work','Node & Network','Dust & Rewards','Test & Earn','Survey Agent']
 const logo='<svg viewBox="0 0 40 38"><path fill="#355ce5" d="M1 35 17 4q3-5 6 0l16 31H29L20 16 11 35Z"/><path fill="#42c1ed" d="m15 35 5-10 5 10z"/></svg>'
 const avatar='<svg viewBox="0 0 160 190" role="img" aria-label="AION personaggio umano cartoon"><defs><radialGradient id="face" cx="30%" cy="20%" r="80%"><stop stop-color="#ffe9d3"/><stop offset=".65" stop-color="#eab18a"/><stop offset="1" stop-color="#a86649"/></radialGradient><linearGradient id="jacket"><stop stop-color="#5275b0"/><stop offset=".5" stop-color="#263d69"/><stop offset="1" stop-color="#101c37"/></linearGradient><linearGradient id="hair"><stop stop-color="#655044"/><stop offset=".5" stop-color="#302722"/><stop offset="1" stop-color="#181719"/></linearGradient></defs><ellipse cx="80" cy="181" rx="40" ry="6" fill="#0004"/><g class="robot-body"><g class="robot-leg"><rect x="52" y="139" width="25" height="32" rx="10" fill="#26354e"/><rect x="43" y="162" width="35" height="13" rx="6" fill="#f3f5fa"/></g><g class="robot-leg second"><rect x="84" y="139" width="25" height="32" rx="10" fill="#26354e"/><rect x="83" y="162" width="35" height="13" rx="6" fill="#f3f5fa"/></g><g class="robot-arm"><rect x="29" y="100" width="23" height="43" rx="11" fill="url(#jacket)"/><circle cx="40" cy="142" r="10" fill="url(#face)"/></g><g class="robot-arm second"><rect x="108" y="100" width="23" height="43" rx="11" fill="url(#jacket)"/><circle cx="119" cy="142" r="10" fill="url(#face)"/></g><rect x="45" y="94" width="70" height="61" rx="22" fill="url(#jacket)"/><path d="M66 96 L80 111 94 96 87 151 73 151Z" fill="#eaf1ff"/><text x="96" y="121" fill="#a5f8ee" font-size="8" text-anchor="middle" font-weight="bold">AION</text><g class="robot-head"><ellipse cx="33" cy="64" rx="9" ry="13" fill="url(#face)"/><ellipse cx="127" cy="64" rx="9" ry="13" fill="url(#face)"/><rect x="68" y="87" width="24" height="20" rx="9" fill="url(#face)"/><ellipse cx="80" cy="58" rx="48" ry="47" fill="url(#face)"/><path d="M33 53 Q19 10 66 8 Q112 -3 130 30 L126 52 111 31 Q88 43 57 29 L36 55Z" fill="url(#hair)"/><path d="M45 24 Q74 8 106 19" fill="none" stroke="#a48a73" opacity=".35" stroke-width="5" stroke-linecap="round"/><path d="M48 48 Q59 41 70 48 M90 48 Q101 41 112 48" stroke="#49352c" stroke-width="4" fill="none" stroke-linecap="round"/><g class="robot-eyes"><ellipse cx="59" cy="59" rx="12" ry="10" fill="white"/><ellipse cx="101" cy="59" rx="12" ry="10" fill="white"/><circle cx="61" cy="59" r="6" fill="#49382d"/><circle cx="99" cy="59" r="6" fill="#49382d"/><circle cx="63" cy="56" r="2" fill="white"/><circle cx="101" cy="56" r="2" fill="white"/></g><path d="M80 60 L76 72 83 73" fill="none" stroke="#ba805f" stroke-width="2" stroke-linecap="round"/><path class="mouth" d="M65 82 Q80 96 95 82 Q80 87 65 82" fill="#713d36"/><path d="M69 83 Q80 87 91 83" stroke="white" stroke-width="3" fill="none"/></g></g></svg>'
@@ -408,7 +434,7 @@ function auditNeeds(){
 const stalled=()=>{const r=monitored()[0];return !r||date(d.asOf)-date(r.started_at)>720000}
 function blockers(){
  const out=[],add=(level,name,text,to,cta)=>out.push({level,name,text,to,cta}),inv=d.infrastructure,r=monitored()[0]
- if(d.focus?.focus==='paused')add('warn','AION è in pausa','Nessuna ricerca e nessuna consegna finché non scegli un compito.','home','Panoramica')
+ if(d.focus?.focus==='paused')add('warn','AION è in pausa','Nessuna ricerca e nessuna consegna finché non scegli un compito.','work','Ricerca lavori')
  else if(stalled())add('stop','Gli agenti non partono',r?'Ultimo avvio '+fmt(r.started_at,true)+'. Atteso: '+cadence().toLowerCase()+'.':'Nessun ciclo nel registro.','log','Registro')
  if(!inv)add('unknown','Stato dei motori IA sconosciuto','Il registro delle infrastrutture non ha risposto.','pulse','Monitor IA')
  else{
@@ -660,12 +686,12 @@ function showTip(e){
 function shell(){
  const waiting=d?todoCount():0
  document.title=(waiting?'('+waiting+') ':'')+pages[page]+' · AION'
- $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Monitoraggio</div>'+Object.keys(pages).slice(0,9).map(nav).join('')+'<div class="cap">Risorse</div>'+Object.keys(pages).slice(9).map(nav).join('')+'</nav><div class="bottom">'+(d?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Control</b><br><small>Area privata</small></div></div></div>'
+ $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Studio anime</div>'+['home','growth','manager','pulse','voice'].map(nav).join('')+'<div class="cap">Lavori e pool</div>'+['work','chain','agents','target','task','log','wallet','spark'].map(nav).join('')+'<div class="cap">Altro</div>'+['roadmap','coin'].map(nav).join('')+'</nav><div class="bottom">'+(d?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Control</b><br><small>Area privata</small></div></div></div>'
  $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Menu" data-do="menu" class="icon">'+icon('menu')+'</button><h1>'+pages[page]+'</h1></div><div class="row">'+(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Live':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
 }
 function login(){
  shell()
- $('out').innerHTML='<div class="login stack"><section class="hero">'+wave()+'<div class="cap">AION CONTROL</div><h2>Centro operativo</h2><p>Segui le ricerche dei cinque agenti, verifica le attività e controlla i pagamenti.</p></section>'+panel('Accedi alla dashboard','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Token di visualizzazione" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">Usa il token AION_VIEW_TOKEN del Worker. Resta in memoria solo finché la pagina è aperta. Non serve collegare MetaMask.</p>')+'</div>'
+ $('out').innerHTML='<div class="login stack"><section class="hero">'+wave()+'<div class="cap">AION CONTROL</div><h2>Centro operativo</h2><p>Guarda gli episodi, segui gli otto ruoli dello studio e controlla ricerche e pagamenti.</p></section>'+panel('Accedi alla dashboard','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Token di visualizzazione" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">Usa il token AION_VIEW_TOKEN del Worker. Resta in memoria solo finché la pagina è aperta. Non serve collegare MetaMask.</p>')+'</div>'
  $('login').onsubmit=e=>{e.preventDefault();if(busy)return;token=e.target.querySelector('input').value.trim();refresh()}
 }
 function graph(){
@@ -694,6 +720,8 @@ const focuses=[
  ['paused','Pausa','Ferma ricerche, motori IA e consegne di lavori fino a una nuova scelta. Il cruscotto resta consultabile.']]
 // Frequenza reale: la ricerca di pool parte due volte ogni 5 minuti, gli altri compiti una. Ogni sessione lavora almeno un minuto, se i motori rispondono.
 const poolsOff=()=>d.focus?.poolSearch===false
+const workOff=()=>d.focus?.workSearch===false
+const workOffNote=()=>workOff()?'<p><b>Ricerca spenta dal 25 dicembre 2026, insieme ai lavori automatici.</b> Ciò che è già nel registro resta qui, ma nessuno lo ricontrolla: i dati possono essere vecchi.</p>':''
 const poolsOn=()=>!poolsOff()&&['pools','all'].includes(d.focus?.focus)
 const cadence=()=>poolsOn()?'Tre sessioni ogni 5 minuti':'Un agente ogni 5 minuti'
 let choosing=''
@@ -787,7 +815,7 @@ function claimsPart(){
  table('Pool|Esito|Importo|Risposta del sito|Inviata',made.map(x=>[external(x.url,x.host),E(claimNames[x.status]||x.status),poolValue({amount:x.amount,value_eur:x.eur}),E(x.reply||'—'),x.sent_at?fmt(x.sent_at,true):'—']),'Nessuna richiesta inviata finora')+
  (left.length?'<details data-key="claims-skipped"><summary>Dove gli agenti si sono fermati: '+left.length+'</summary>'+table('Pool|Motivo|Controllata',left.map(x=>[external(x.url,x.host),E(claimReasons[x.reason]||x.reason||'—'),fmt(x.checked_at,true)]))+'</details>':'')
 }
-const reviewTodo=()=>(d.reviews?.available?d.reviews.rows:[]).filter(x=>x.verdict==='needs_human')
+const reviewTodo=()=>(d.reviews?.available&&!workOff()?d.reviews.rows:[]).filter(x=>x.verdict==='needs_human')
 const todoCount=()=>poolTodo().length+reviewTodo().length
 const reviewDiscard=x=>'<button data-opportunity="'+E(x.id)+'" data-choice="discarded"'+(saving?' disabled':'')+'>'+(saving===x.id?'Salvataggio…':'Scarta')+'</button>'
 function todoPanel(){
@@ -795,7 +823,7 @@ function todoPanel(){
  const item=(tag,name,text,act)=>'<div class="todo"><span class="badge">'+tag+'</span><div><b>'+name+'</b><p>'+text+'</p></div><div class="row">'+act+'</div></div>'
  const rows=[...pools.map(x=>item('Pool',external(x.url,x.title),poolValue(x).replace('<br>',' · ')+' · '+E(poolStep(x).replace(/^./,c=>c.toUpperCase())),copyButton(x.network)+poolChoice(x))),
   ...jobs.map(x=>item('Lavoro',external(x.source_url,x.title),'<b>'+amount(x.reward_minor,x.currency_decimals,x.currency)+'</b> · '+E(x.reasons.map(r=>reviewReasons[r]||r).join(' · ')),reviewDiscard(x)))]
- return panel('Tocca a te',rows.length?rows.slice(0,5).join('')+(all>5?'<p class="space">'+(all===6?'Un’altra':'Altre '+(all-5))+' nella pagina Opportunità.</p>':''):'<p>Niente da fare per te adesso. Gli agenti continuano a cercare.</p>',link('target',all?all+' in attesa':'Opportunità'))
+ return panel('Tocca a te',rows.length?rows.slice(0,5).join('')+(all>5?'<p class="space">'+(all===6?'Un’altra':'Altre '+(all-5))+' nella pagina Opportunità.</p>':''):'<p>Niente da fare per te adesso.'+(poolsOff()&&workOff()?'':' Gli agenti continuano a cercare.')+'</p>',link('target',all?all+' in attesa':'Opportunità'))
 }
 async function chooseOpportunity(id,choice){
  if(saving||!d)return
@@ -874,10 +902,10 @@ function reviewPanel(){
  const v=d.reviews,names={eligible:'Idonee per gli agenti',needs_human:'Serve una persona',rejected:'Scartate',unverified:'Da ricontrollare'}
  if(!v?.available)return panel('Verifica di idoneità','<p>In attesa del primo controllo.</p>')
  const why=r=>r.map(x=>E(reviewReasons[x]||x)).join('<br>'),of=k=>v.counts.filter(x=>x.verdict===k)
- return panel('Verifica di idoneità',
+ return panel('Verifica di idoneità',workOffNote()+
  '<div class="usage">'+[['Superano i filtri',v.rows.length],['Sotto '+(d.minimums?.jobs??20)+' €',v.filtered?.too_small??0],['Pagamento non certo',(v.filtered?.payment_unsure??0)+(v.filtered?.value_unknown??0)],['Chiede una persona',v.filtered?.requires_person??0],['Scartate',sum(of('rejected'))],['Da ricontrollare',sum(of('unverified'))]].map(([label,n])=>'<div><small>'+label+'</small><b>'+n+'</b></div>').join('')+'</div>'+
  minimumControl('jobs')+
- '<p>Restano in elenco solo le offerte aperte, gratuite, che non chiedono una persona reale, con chi paga confermato, un compenso fisso e almeno questo importo per una singola consegna. Quelli più piccoli non compaiono: li svolge AION da solo, dove la consegna automatica è attiva.</p>'+
+ '<p>Restano in elenco solo le offerte aperte, gratuite, che non chiedono una persona reale, con chi paga confermato, un compenso fisso e almeno questo importo per una singola consegna. '+(workOff()?'':'Quelli più piccoli non compaiono: li svolge AION da solo, dove la consegna automatica è attiva.')+'</p>'+
  '<p>Idonea significa che un agente può lavorarci secondo le regole pubblicate. Non è una candidatura inviata né un compenso maturato.</p>'+
  table('Opportunità|Esito|Motivo|Compenso indicato|Controllata',v.rows.map(x=>[external(x.source_url,x.title)+(x.verdict==='needs_human'?reviewDiscard(x):''),E(names[x.verdict]),why(x.reasons),amount(x.reward_minor,x.currency_decimals,x.currency),fmt(x.checked_at,true)]),'Nessuna opportunità supera i filtri adesso')+
  '<details data-key="review-rejected"><summary>Perché le altre sono state scartate</summary>'+table('Motivo|Opportunità',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuna')+'</details>'+
@@ -898,8 +926,8 @@ function placesPanel(){
  const v=d.places;if(!v?.available)return panel('Luoghi che pagano gli agenti IA','<p>In attesa della prima ricerca.</p>')
  const names={needs_human:'Serve una persona',rejected:'Scartati'},of=k=>v.counts.filter(x=>x.verdict===k),why=r=>r.map(x=>E(placeReasons[x]||x)).join('<br>'),e=v.exam||{}
  const boxes=[['Da esaminare',e.waiting??0],['Esaminati',Object.entries(e).reduce((n,[k,c])=>k==='waiting'?n:n+c,0)],['Con lavori adatti',e.doable??0],['Adatti, serve il tuo sì',e.needs_owner??0],...Object.entries(names).map(([k,label])=>[label,sum(of(k))])]
- return panel('Luoghi che pagano gli agenti IA','<div class="usage">'+boxes.map(([label,n])=>'<div><small>'+label+'</small><b>'+n+'</b></div>').join('')+'</div>'+
- '<p>AION cerca nuovi siti quattro volte all’ora e ne esamina fino a 18: legge i lavori aperti, decide se sa farli gratis e scrive il motivo. '+v.searches+' ricerche diverse'+(v.last?', l’ultima '+fmt(v.last,true):'')+'. Un lavoro adatto non è un guadagno.</p>'+
+ return panel('Luoghi che pagano gli agenti IA',workOffNote()+'<div class="usage">'+boxes.map(([label,n])=>'<div><small>'+label+'</small><b>'+n+'</b></div>').join('')+'</div>'+
+ '<p>'+(workOff()?'':'AION cerca nuovi siti quattro volte all’ora e ne esamina fino a 18: legge i lavori aperti, decide se sa farli gratis e scrive il motivo. ')+v.searches+' ricerche diverse'+(v.last?', l’ultima '+fmt(v.last,true):'')+'. Un lavoro adatto non è un guadagno.</p>'+
  (v.jobs?.length?table('Lavoro adatto|Sito|Compenso indicato|Cosa manca',v.jobs.map(x=>[external(x.url,x.title),E(x.host),E(x.amount)+' '+E(x.currency),x.verdict==='doable'?'Consegna automatica da preparare':'Il sito chiede '+E(placeNeeds[x.site_need]||x.site_need)])):'')+
  table('Sito|Cosa ha deciso AION|Lavori aperti|Frase letta|Controllato',v.rows.map(x=>[external('https://'+x.host+'/',x.title),placeOutcome(x),x.outcome?.state==='covered'?'—':x.open_jobs?'<b>'+E(x.open_jobs)+'</b><br><small>'+E(x.sample)+' ('+E(x.reward)+')</small>':x.open_jobs===0?'Nessuno':'—','<small>'+E(x.quote||'')+'</small>',fmt(x.scouted_at||x.checked_at,true)]),'Nessun luogo adatto finora')+
  '<details data-key="places-rejected"><summary>Perché gli altri non vanno bene</summary>'+table('Motivo|Siti',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuno')+'</details>')
@@ -1105,7 +1133,7 @@ function studyNote(x){
 }
 function detail(r){
  const s=r.s,o=s.optional||{},f=s.sources||[],si=o.silicon
- return '<p>'+fmt(r.started_at,true)+' · '+duration(r)+' · '+E(title(r.status))+'</p><p><b>Ricerca</b> · '+E(s.targetedQuery||o.learning?.query)+'</p>'+(s.pools?'<p>Pool elencate '+E(s.pools.listed)+' · Nuove '+E(s.pools.inserted)+' · Pagine controllate '+E(s.pools.checked)+' · Solo indirizzo '+E(s.pools.candidates)+' · Scartate '+E(s.pools.rejected)+'</p>':'')+(s.revenue?'<p>Nuove opportunità '+E(s.revenue.inserted)+' · Idonee '+E(s.revenue.eligible)+' · Consegnate '+E(s.revenue.submitted)+'</p>':'')+
+ return '<p>'+fmt(r.started_at,true)+' · '+duration(r)+' · '+E(title(r.status))+'</p>'+(s.targetedQuery||o.learning?.query?'<p><b>Ricerca</b> · '+E(s.targetedQuery||o.learning?.query)+'</p>':'')+(s.pools?'<p>Pool elencate '+E(s.pools.listed)+' · Nuove '+E(s.pools.inserted)+' · Pagine controllate '+E(s.pools.checked)+' · Solo indirizzo '+E(s.pools.candidates)+' · Scartate '+E(s.pools.rejected)+'</p>':'')+(s.revenue?'<p>Nuove opportunità '+E(s.revenue.inserted)+' · Idonee '+E(s.revenue.eligible)+' · Consegnate '+E(s.revenue.submitted)+'</p>':'')+
  studyNote(s.study)+
  (s.next?.action?'<p>Prossima azione · '+E(s.next.action)+'</p>':'')+(o.learning?'<p>Strategia · '+E(o.learning.reason)+' · Osservazioni '+E(o.learning.observations)+'</p>':'')+
  (o.learning?.sourcePolicy?'<h3 class="space">Apprendimento continuo</h3><p>Memoria condivisa · '+E(o.learning.sourcePolicy.sharedObservations)+' cicli degli altri agenti. Segnalazioni nuove nell’ultimo ciclo · '+E(o.learning.feedback?.newLeads)+' · Ricevute verificate dell’agente · '+E(o.learning.feedback?.verifiedReceipts)+'</p>'+table('Fonte|Osservazioni|Condivise|Affidabilità stimata|Qualità evidenza',o.learning.sourcePolicy.ranking.map(x=>[E(x.source),E(x.attempts),E(x.sharedAttempts),Math.round(100*x.reliability)+'%',Math.round(100*x.quality)+'%']))+'<p class="space">Punteggi adattivi per scegliere le prossime fonti. La qualità stimata non misura probabilità di pagamento.</p>':'')+
@@ -1127,6 +1155,110 @@ function agents(){
  if(!n)return agentTable()+sourceHeat()+panel('Come leggere gli stati','<p>Una ricerca conclusa indica che almeno una fonte ha risposto. Apri un agente per esaminare le fonti e gli eventuali errori. Un incasso richiede una registrazione separata con prova di pagamento.</p>')
  let rows=d.runs.filter(r=>r.agent===n)
  return link('agents','Tutti gli agenti')+panel(agent(n),rows.length?'<div class="wrap">'+detail(rows[0])+'</div>':empty('Nessun ciclo tra gli ultimi 25'))+panel('Cicli nelle ultime 24 ore',table('Avvio|Esito|Durata',(x=>x.slice(0,40).map(x=>[fmt(x.started_at,true),badge(x.status),duration(x)]))(d.history.filter(x=>x.agent===n))),'<small>Ultimi 40 di '+d.history.filter(x=>x.agent===n).length+'</small>')
+}
+// Lo studio: la catena degli otto ruoli, gli allenamenti e gli episodi. Solo dati del registro.
+let st,studioAt=0,playing=null
+const pictures=new Map(),opened=new Set()
+const stageNames={idea:'Idea',script:'Copione',board:'Scene',sound:'Voce e suono',edit:'Montaggio pianificato',meta:'Testi di uscita',draw:'Disegni',render:'Voci e montaggio',ready:'Pronto',stopped:'Fermo'}
+const stageWork={idea:'cerca l’idea',script:'scrive il copione',board:'immagina le scene',sound:'dirige voci e suoni',edit:'decide i movimenti',meta:'prepara titolo e testo',draw:'disegna le scene',render:'monta il video'}
+const studioErrors={daily_images_used:'Disegni gratuiti di oggi finiti, si riprende dopo la mezzanotte UTC',no_engine:'Motori gratuiti a riposo, si riprova da solo',image_engine_missing:'Motore dei disegni non collegato'}
+const vote=n=>n==null?'—':(Math.round(n*10)/10).toLocaleString('it-IT')
+const dayOf=x=>new Date(x).toLocaleDateString('it-IT',{timeZone:'Europe/Rome',weekday:'long',day:'numeric',month:'long'})
+const basic=r=>Math.min(st.needed,r.sessions)
+const trained=()=>st.roles.every(r=>r.sessions>=st.needed)
+const picture=(e,name,alt)=>'<img data-pic="'+e+'/'+name+'" alt="'+E(alt)+'"'+(pictures.get(e+'/'+name)?.src?' src="'+pictures.get(e+'/'+name).src+'"':'')+'>'
+function studioPage(){
+ if(st===undefined)return panel('Studio',empty('Lettura in corso…'))
+ if(!st?.available)return panel('Studio',empty(st===null?'Lettura dello studio non riuscita. Nuovo tentativo automatico.':'Lo studio si apre al primo turno, entro cinque minuti.'))
+ return studioHero()+linePanel()+episodesPanel()+trainingPanel()+toolsPanel()+channelsPanel()+panel('Lavori e pool','<p>'+(poolsOff()?'La ricerca di pool gratuite è spenta. Quella di lavori':'La ricerca di lavori e pool')+' resta in secondo piano.'+(todoCount()?' '+todoCount()+' in attesa di te.':'')+'</p>',link('work','Apri'))
+}
+const openEpisode=()=>st.episodes.find(e=>!['ready','stopped'].includes(e.stage))
+function studioHero(){
+ const e=openEpisode(),done=st.episodes.filter(x=>x.stage==='ready'),sessions=st.roles.reduce((n,r)=>n+basic(r),0),all=st.roles.length*st.needed
+ const paused=d.focus?.focus==='paused',cover=(e?.pictures.length?e:done[0]),k=e&&st.stages.indexOf(e.stage)
+ const [head,text]=paused?['Studio in pausa','Riprende quando scegli un compito in Ricerca lavori.']:
+  !trained()?['Allenamento dei ruoli',sessions+' sessioni di pratica su '+all+'. Il primo episodio parte quando tutti ne hanno '+st.needed+'.']:
+  e?['Episodio '+e.id+(e.title?' · '+e.title:''),(st.roles.find(r=>r.working)?.name||'Lo studio')+' '+(stageWork[e.stage]||'lavora')+(e.stage==='draw'?': '+e.pictures.length+' disegni su '+(e.script?.length??'—'):'')+'.']:
+  ['Prossimo episodio '+dayOf(st.next_start),done.length?'Intanto i ruoli continuano ad allenarsi.':'Parte al prossimo turno.']
+ const part=!trained()?sessions/all:e?(k+(e.stage==='draw'&&e.script?e.pictures.length/e.script.length:0))/(st.stages.length-1):null
+ return '<section class="hero studio">'+wave()+(cover?.pictures.length?'<div class="cover">'+picture(cover.id,cover.pictures[0],'Prima scena dell’episodio '+cover.id)+'</div>':'')+'<div><div class="cap">'+E(st.series)+'</div><h2>'+E(head)+'</h2><p>'+E(text)+'</p>'+
+  (part===null?'':'<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(part*100)+'"><i style="width:'+Math.round(part*100)+'%"></i></div>')+
+  (e?.error?'<p>'+E(studioErrors[e.error]||'Rimandato indietro: '+e.error)+'</p>':'')+'<div class="row"><button data-do="reload">'+icon('sync')+'Aggiorna</button></div></div></section>'
+}
+function linePanel(){
+ const icons={ricercatore:'target',sceneggiatore:'task',disegnatore:'spark',voce:'voice',montatore:'film',controllore:'agents',pubblicatore:'next',analista:'growth'}
+ return panel('La catena di montaggio','<p>Ogni ruolo passa il lavoro solo dopo un controllo. Chi scrive non controlla mai sé stesso.</p><ol class="roles">'+st.roles.map(r=>{
+  const ready=r.sessions>=st.needed,state=r.working?'Al lavoro':ready?'Pronto':r.sessions?'In allenamento':'Da allenare'
+  return '<li class="'+(r.working?'busy':ready?'done':'')+'"><span class="node">'+icon(icons[r.id]||'agents')+'</span><div><b>'+E(r.name)+'</b><small>'+E(r.does)+'</small></div><span class="badge '+(r.working||ready?'ok':'warn')+'">'+state+(ready?'':' '+basic(r)+'/'+st.needed)+'</span></li>'
+ }).join('')+'</ol>')
+}
+function episodesPanel(){
+ if(!st.episodes.length)return panel('Episodi',empty('Nessun episodio ancora. Il primo parte appena finisce l’allenamento.'))
+ return panel('Episodi',st.episodes.map(e=>{
+  const open=opened.has(e.id),mine=playing?.id===e.id
+  return '<article class="episode"><div class="bar"><h3>'+e.id+'. '+E(e.title||'Senza titolo')+'</h3><span class="badge '+(e.stage==='ready'?'ok':e.stage==='stopped'?'bad':'')+'">'+E(stageNames[e.stage]||e.stage)+'</span></div>'+
+   (e.idea?'<p>'+E(e.idea.gancio)+'</p>':'')+
+   (mine?playing.src?'<video controls playsinline autoplay src="'+playing.src+'"></video>':'<p>'+(playing.error?'Anteprima non riuscita. Riprova.':'Carico l’anteprima…')+'</p>':'')+
+   '<div class="row space">'+(e.preview&&!(mine&&playing.src)?'<button class="primary" data-episode="'+e.id+'" data-show="video">'+icon('film')+'Guarda</button>':'')+(e.pictures.length?'<button data-episode="'+e.id+'" data-show="pictures">'+(open?'Chiudi i disegni':'Vedi '+e.pictures.length+' disegni')+'</button>':'')+'</div>'+
+   (open?'<div class="strip">'+e.pictures.map(n=>picture(e.id,n,'Scena '+Number(n.slice(1)))).join('')+'</div>':'')+
+   (e.report?'<small>'+vote(e.report.seconds)+' secondi · '+e.report.width+'×'+e.report.height+' · '+vote(e.report.megabytes)+' MB</small>':'')+
+   (e.script?'<details data-key="script-'+e.id+'"><summary>Copione</summary>'+e.script.map(b=>'<p><b>'+E(b.chi==='Ospite'?e.idea?.ospite?.nome||b.chi:b.chi)+'</b> · '+E(b.testo)+'</p>').join('')+'</details>':'')+
+   (Object.keys(e.checks).length?'<details data-key="checks-'+e.id+'"><summary>Controlli</summary>'+table('Passo|Voto|Fatto da|Controllato da|Versioni',Object.entries(e.checks).map(([k,c])=>[E(stageNames[k]||k),vote(c.voto),E(c.scritto_da),E(c.controllato_da),E(c.versioni)]))+'</details>':'')+
+   (e.release?'<details data-key="release-'+e.id+'"><summary>Titolo e testo per la pubblicazione</summary><p><b>'+E(e.release.titolo)+'</b></p><p>'+E(e.release.descrizione)+'</p><p>TikTok · '+E(e.release.didascalia)+'</p><p>'+E(e.release.hashtag.join(' '))+'</p></details>':'')+
+   (e.error?'<p class="blockers">'+E(studioErrors[e.error]||e.error)+'</p>':'')+'</article>'
+ }).join(''),'<small>Uno ogni '+st.every_days+' giorni</small>')
+}
+function trainingPanel(){
+ const kinds={practice:'Pratica',study:'Studio'},name=id=>st.roles.find(r=>r.id===id)?.name||id
+ const last=(id,i)=>{const a=st.training.filter(t=>t.role===id&&t.kind==='practice'&&t.counts);return a[i<0?a.length+i:i]}
+ return panel('Allenamento','<p>Il primo voto è del lavoro iniziale, il secondo di quello corretto nella stessa sessione. Li dà un motore che non sa quale è quale.</p>'+
+  '<div class="space">'+st.roles.map(r=>{const t=last(r.id,0),l=r.lessons.at(-1);return '<div class="line learnt"><div><b>'+E(r.name)+'</b><p>'+E(l||(r.sessions?'Nessuna regola nuova finora':'Prima sessione in arrivo'))+'</p><small>'+r.sessions+' di pratica · '+r.studied+' di studio</small></div><b class="mark">'+(t?vote(t.first_mark)+' → '+vote(t.last_mark):'—')+'</b></div>'}).join('')+'</div>'+
+  '<details data-key="sessions"><summary>Ultime sessioni</summary>'+table('Ruolo|Tipo|Inizio|Durata|Passaggi|Voti',st.training.slice(0,24).map(t=>[E(name(t.role)),kinds[t.kind]+(t.counts?'':'<br><small>Interrotta, non conta</small>'),fmt(t.started_at,true),secs(t.seconds),t.rounds,t.kind==='study'?'—':vote(t.first_mark)+' → '+vote(t.last_mark)]),'Nessuna sessione ancora')+'</details>')
+}
+function toolsPanel(){
+ const best=st.roles.filter(r=>r.engines.length).map(r=>[E(r.name),E(r.engines[0].name)+' · '+vote(r.engines[0].mark),E(r.engines.slice(1).map(x=>x.name+' '+vote(x.mark)).join(' · ')||'—')]),share=Math.min(100,Math.round(100*st.images.used/st.images.limit))
+ return panel('Le IA dello studio','<div class="usage"><div><small>Disegni</small><b>FLUX.2 klein</b><small>'+st.images.made+' oggi · '+share+'% della quota gratuita</small><div class="meter"><i style="width:'+share+'%"></i></div></div><div><small>Voci italiane</small><b>Kokoro</b><small>Nel laboratorio di montaggio</small></div><div><small>Musica ed effetti</small><b>Sintesi propria</b><small>Nessun diritto da pagare</small></div></div>'+
+  '<h3 class="space">Chi scrive meglio, per ruolo</h3>'+table('Ruolo|Motore migliore|Altri',best,'I voti arrivano con le prime sessioni'),'<small>Spesa: 0 €</small>')
+}
+function channelsPanel(){
+ return panel('Canali',['YouTube','TikTok'].map(n=>'<div class="line"><b>'+n+'</b><div></div><span class="badge">Da collegare</span></div>').join('')+'<p class="space">Nessun video è stato pubblicato. Visualizzazioni e iscritti compaiono qui dopo il collegamento.</p>')
+}
+async function studioMedia(e,name){
+ const r=await fetch('/api/studio?episode='+e+'&name='+name,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(60000)})
+ if(!r.ok)throw Error(String(r.status))
+ const data=await r.text(),type=name==='preview'?'video/mp4':data.startsWith('iVBOR')?'image/png':data.startsWith('UklGR')?'image/webp':'image/jpeg'
+ return URL.createObjectURL(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type}))
+}
+// I disegni si scaricano una volta sola, uno alla volta, e solo se sono sulla pagina.
+let filling=false
+async function fillPictures(){
+ if(filling)return
+ filling=true;const id=epoch
+ try{
+  for(let img;(img=[...document.querySelectorAll('img[data-pic]:not([src])')].find(x=>!((pictures.get(x.dataset.pic)?.retry??0)>Date.now())));){
+   const key=img.dataset.pic,[e,name]=key.split('/')
+   let src;try{src=await studioMedia(e,name)}catch{}
+   if(epoch!==id){if(src)URL.revokeObjectURL(src);return}
+   pictures.set(key,src?{src}:{retry:Date.now()+60000})
+   if(src)document.querySelectorAll('img[data-pic="'+key+'"]').forEach(x=>x.src=src)
+  }
+ }finally{filling=false}
+}
+async function showEpisode(e,what){
+ if(what==='pictures'){opened.has(e)?opened.delete(e):opened.add(e);render();return}
+ if(playing?.src)URL.revokeObjectURL(playing.src)
+ const mine=playing={id:e},id=epoch;render()
+ try{const src=await studioMedia(e,'preview');if(playing!==mine||epoch!==id)return URL.revokeObjectURL(src);mine.src=src}catch{mine.error=true}
+ if(playing===mine&&page==='home'&&d)render()
+}
+// Un video in riproduzione non va interrotto dal ridisegno della pagina.
+const watching=()=>page==='home'&&[...document.querySelectorAll('.episode video')].some(v=>!v.paused&&!v.ended)
+async function studioData(force=false){
+ if(!d||page!=='home'||(!force&&Date.now()-studioAt<25000))return
+ const stamp=studioAt=Date.now(),id=epoch
+ try{const next=await api('studio');if(epoch!==id||studioAt!==stamp)return;st=next}
+ catch(e){if(epoch!==id||studioAt!==stamp)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}st??=null}
+ if(page==='home'&&!watching())render()
 }
 let shown=20
 function items(){return page==='target'?d.recent:page==='log'?d.runs:d.tasks}
@@ -1224,10 +1356,10 @@ function render(){
  const open=[...document.querySelectorAll('details[open]')].map(e=>e.dataset.key).filter(Boolean)
  const slid=[...document.querySelectorAll('.table')].map(e=>e.scrollLeft),place=page+location.hash
  const active=document.activeElement,field=active.id,val=active.value,pos=active.selectionStart
- const view=({home,chain:chainPage,agents,target:list,task:list,log:list,manager:managerPage,growth:growthPage,roadmap:roadmapPage,pulse:()=>localPanel()+infrastructurePanel(),wallet,coin,spark:faucets,voice:voicePage})[page]
- $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','home'].includes(page)?'':assistant())+'</div>'
+ const view=({home:studioPage,work:home,chain:chainPage,agents,target:list,task:list,log:list,manager:managerPage,growth:growthPage,roadmap:roadmapPage,pulse:()=>localPanel()+infrastructurePanel(),wallet,coin,spark:faucets,voice:voicePage})[page]
+ $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','work','home'].includes(page)?'':assistant())+'</div>'
  if(place===drawn)document.querySelectorAll('.table').forEach((e,i)=>{if(slid[i])e.scrollLeft=slid[i]})
- drawn=place
+ drawn=place;fillPictures()
  document.body.classList.toggle('off',!moving)
  document.querySelectorAll('[data-key]').forEach(x=>x.open=open.includes(x.dataset.key))
  if($('q'))$('q').oninput=e=>{q=e.target.value;shown=20;$('results').innerHTML=results()}
@@ -1247,7 +1379,7 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){local?.close();local=localLog=null;engineFilter="all";epoch++;sites=undefined;checking='';choosing=saving='';token='';d=w=c=g=plan30=undefined;growthAt=planAt=0;live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){local?.close();local=localLog=null;engineFilter="all";epoch++;sites=undefined;checking='';choosing=saving='';token='';d=w=c=g=plan30=undefined;growthAt=planAt=studioAt=0;st=undefined;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||page!=='growth'||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
@@ -1264,7 +1396,7 @@ async function roadmapData(force=false){
  if(page==='roadmap')render()
 }
 async function extra(force=false){
- growthData(force);roadmapData(force);readSites()
+ studioData(force);growthData(force);roadmapData(force);readSites()
  if(!d||!['wallet','coin','voice'].includes(page)||(!force&&Date.now()-walletAt<90000))return
  walletAt=Date.now();const stamp=walletAt,id=epoch
  const result=await Promise.allSettled([api('wallets'),api('aionc')])
@@ -1290,7 +1422,7 @@ async function refresh(force=false){
  }
  d=next;last=d.asOf;live=true;fail=0;if(stale)notice('');stale=false
  // Un menu aperto si chiuderebbe: la pagina si ridisegna appena lo lasci.
- if(document.activeElement?.tagName==='SELECT')document.activeElement.addEventListener('blur',()=>{if(d)render()},{once:true});else render()
+ if(document.activeElement?.tagName==='SELECT')document.activeElement.addEventListener('blur',()=>{if(d)render()},{once:true});else if(!watching())render()
  let r=monitored()[0],nextKey=r?.started_at+r?.status
  if(key&&nextKey!==key&&voice&&!document.hidden)speak(summary())
  key=nextKey;extra(force);localStart()
@@ -1316,6 +1448,8 @@ document.addEventListener('click',e=>{
  if(engine){engineFilter=engine.dataset.engine;render();document.querySelector('[data-engine][aria-pressed=true]')?.focus({preventScroll:true});return}
  const task=e.target.closest('[data-focus]')
  if(task){chooseFocus(task.dataset.focus);return}
+ const episode=e.target.closest('[data-episode]')
+ if(episode){showEpisode(+episode.dataset.episode,episode.dataset.show);return}
  const pool=e.target.closest('[data-pool]')
  if(pool){choosePool(pool.dataset.pool,pool.dataset.choice,pool.dataset.reason);return}
  const engineButton=e.target.closest('[data-local]')

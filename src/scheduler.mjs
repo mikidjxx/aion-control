@@ -1,4 +1,4 @@
-import {FOCUSES,poolsOn,readFocus} from "./focus.mjs";
+import {FOCUSES,poolsOn,readFocus,workOn} from "./focus.mjs";
 import {poolCycle} from "./pool-finder.mjs";
 import {eurRates} from "./coin-value.mjs";
 import {readMinimum} from "./opportunity-value.mjs";
@@ -60,6 +60,16 @@ export async function tick(env,time,options={}){
   summary.study=await study(summary,3,r.sources.length+2*r.pools.checked+(ai.attempts?.length??0));
   await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),status,JSON.stringify(summary),id).run();
   await finalizeManager(env.DB,managerId,manager,{status,query:r.targetedQuery,sources:r.sources.map(x=>x.source),newLeads:r.pools.inserted,provider:ai.provider,aiStatus:ai.status}).catch(()=>{});
+  return;
+ }
+ if(!workOn(env)&&env.AION_PAUSED!=="true"){
+  // No jobs are looked for: the whole session goes to the crafts of the studio.
+  const summary={focus:"studio",sources:[],optional:{manager:{reason:manager.reason,selected:agent}},ai:{provider:"local",status:"local",authorizedAction:false,credited:false}};
+  if(agent==="Crypto Work")summary.optional.resources=await isolate(()=>monitorResources(env));
+  summary.study=await study(summary,3,agent==="Crypto Work"?4:0);
+  const status=summary.study?.status==="unavailable"?"failed":"research_complete";
+  await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),status,JSON.stringify(summary),id).run();
+  await finalizeManager(env.DB,managerId,manager,{status,sources:[],newLeads:0}).catch(()=>{});
   return;
  }
  const memory=await recall(env.DB,agent);

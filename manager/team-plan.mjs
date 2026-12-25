@@ -1,7 +1,7 @@
 import {collaborate} from "./complementary.mjs";
 import {roleScores} from "./team-eval.mjs";
 import {recall,remember} from "./shared-memory.mjs";
-import {readFocus} from "../src/focus.mjs";
+import {readFocus,workOn} from "../src/focus.mjs";
 import {WORK_METHOD} from "../src/work-method.mjs";
 // The engines work together on one real eligible opportunity: the best engine proposes, another checks, and more join only if needed.
 // Advisory only: nothing is submitted, and opportunity text is untrusted data.
@@ -10,6 +10,8 @@ const ddl=`CREATE TABLE IF NOT EXISTS ai_team_runs(
  trace TEXT NOT NULL DEFAULT '[]',draft TEXT,review TEXT,created_at TEXT NOT NULL)`;
 const exists=(db,name)=>db.prepare("SELECT 1 n FROM sqlite_master WHERE type='table' AND name=?").bind(name).first();
 export async function teamPlan({db,env={DB:db},providers,slot,left={},now=Date.now()}){
+ // Nobody completes the jobs while their search is off, so no plan is written for them.
+ if(!workOn(env))return {status:"no_eligible_opportunity"};
  if(!await exists(db,"opportunity_reviews"))return {status:"no_eligible_opportunity"};
  // Free pools have their own checks: no tokens go to paid work while they are the chosen task.
  if(await readFocus(db)==="pools")return {status:"no_eligible_opportunity"};

@@ -3,7 +3,7 @@ import {exclusion} from "./primary-evidence.mjs";
 import {retryDeadline} from "./source-cooldown.mjs";
 import {CONTESTS,assessContest,contestUrl,deskUrl,discoverContests} from "./contests.mjs";
 import {TASKMARKET,assessTask,discoverTasks,taskUrl} from "./taskmarket.mjs";
-import {readFocus} from "./focus.mjs";
+import {readFocus,workOn} from "./focus.mjs";
 import {filterReason,offerOf,readMinimum,storedRates,worthIt} from "./opportunity-value.mjs";
 // Moves a found opportunity from "discovered" to "eligible", or records why it stops.
 // Deterministic and fail closed: no model output is used, and "eligible" never authorizes
@@ -196,7 +196,7 @@ export async function applyReviews(db,now=Date.now()){
 // Mode "preview" records verdicts and leaves the registry alone; "apply" also moves the opportunities.
 export async function reviewOpportunities(env,{fetcher=fetch,now=Date.now(),issues=3}={}){
  const mode=env.AION_ELIGIBILITY,db=env.DB;
- if(!db||env.AION_PAUSED==="true"||!["preview","apply"].includes(mode))return {status:"disabled",checked:0,moved:0};
+ if(!db||env.AION_PAUSED==="true"||!workOn(env)||!["preview","apply"].includes(mode))return {status:"disabled",checked:0,moved:0};
  await db.batch([db.prepare(REVIEW_SCHEMA),db.prepare(REVIEW_INDEX)]);
  let listed=0;
  // Once an hour, and never while Mirko has the agents on another task.
