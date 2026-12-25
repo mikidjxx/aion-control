@@ -1,11 +1,12 @@
 // The only place where AION enters Mirko's public address on a site by itself. Mirko asked for it on 2026-12-25:
-// "i lavori dove c'è da incollare i wallet li faccia da soli", and not for cents.
-// It fails closed: a site that is silent about programs, hides a human check, costs something or has never been seen
-// paying gets nothing. One request per site, never repeated. No key, signature or wallet connection exists here.
+// "i lavori dove c'è da incollare i wallet li faccia da soli", the ones worth a few cents included.
+// It fails closed: a site that is silent about programs, hides a human check or costs something gets nothing, and so
+// does a large prize without a payment on chain. A small one is simply tried once. One request per site, never repeated. No key, signature or wallet connection exists here.
 import {eurRates} from "./coin-value.mjs";
-import {readMinimum} from "./opportunity-value.mjs";
 import {worth,assessPool,botsPolicy,pageText,poolUrl} from "./pool-finder.mjs";
 const minute=60000,hour=60*minute,day=24*hour;
+// From this value on, a promise needs the proof that the site has paid somebody before.
+const PROOF_FROM_EUR=5;
 export const CLAIM_SCHEMA=`CREATE TABLE IF NOT EXISTS address_claims(
  host TEXT PRIMARY KEY,url TEXT NOT NULL,network TEXT,amount TEXT,eur REAL,
  status TEXT NOT NULL CHECK(status IN ('skipped','sending','sent','refused','paid','unpaid')),
@@ -70,6 +71,9 @@ export async function pastPayment(raw,fetcher,now){
  }
  return null;
 }
+// The chain of a bare transaction hash, when the page names only one.
+const names={base:"base",polygon:"polygon-bor",arbitrum:"arbitrum-one",optimism:"optimism",gnosis:"gnosis",bnb:"bsc",bsc:"bsc",ethereum:"ethereum"};
+const chainNamed=body=>{const found=new Set(Object.keys(names).filter(n=>new RegExp("\\b"+n+"\\b","i").test(body)).map(n=>names[n]));return found.size===1?[...found][0]:null};
 // Native coins or tokens that this transaction moved to the address, after the request was sent.
 export async function arrived(ref,address,sentAt,fetcher){
  const [chain,tx]=ref.split(":"),r=await rpc(chain,"eth_getTransactionReceipt",[tx],fetcher);
@@ -81,9 +85,10 @@ export async function arrived(ref,address,sentAt,fetcher){
  return t?.to?.toLowerCase()===address.toLowerCase()&&BigInt(t.value??0)>0n||r.logs.some(l=>moved(l,to));
 }
 // Every reason not to send, checked at the source right before sending. The cheap ones come first.
-export async function decide(row,address,{fetcher=fetch,now=Date.now(),rates=null,least}={}){
+export async function decide(row,address,{fetcher=fetch,now=Date.now(),rates=null}={}){
  if(!address)return {reason:"no_wallet"};
- const weigh=(a,body)=>{if(!a)return "amount_not_stated";const w=worth(a,rates,least,body);eur=w.eur;return w.reason};
+ // A small or unknown value is no obstacle: trying costs nothing. An absurd one is.
+ const weigh=(a,body)=>{const w=a?worth(a,rates,0,body):{eur:null};eur=w.eur;return w.reason==="implausible_value"?w.reason:null};
  let eur=null,why=weigh(row.amount);
  if(why)return {reason:why,eur};
  try{
@@ -104,7 +109,8 @@ export async function decide(row,address,{fetcher=fetch,now=Date.now(),rates=nul
   const request=requestFor(home.raw,home.url,address);
   if(!request)return {reason:"no_simple_form",eur};
   const proof=await pastPayment(home.raw,fetcher,now);
-  return proof?{request,proof,eur}:{reason:"no_past_payment",eur};
+  if(!proof&&eur>=PROOF_FROM_EUR)return {reason:"no_past_payment",eur};
+  return {request,proof,eur,chain:proof?.split(":")[0]??chainNamed(seen.body)};
  }catch(e){return {reason:["other_site","page_unavailable","chain_unavailable"].includes(e.message)?e.message:"page_unavailable",eur}}
 }
 export async function claimTick(env,{fetcher=fetch,now=Date.now()}={}){
@@ -116,16 +122,16 @@ export async function claimTick(env,{fetcher=fetch,now=Date.now()}={}){
  if(wait)try{
   const used=wait.tx&&await db.prepare("SELECT 1 n FROM address_claims WHERE status='paid' AND tx=? AND host<>?").bind(wait.tx,wait.host).first();
   const got=used?false:wait.tx?await arrived(wait.tx,mine.evm,wait.sent_at,fetcher):null,late=now-wait.sent_at>7*day;
-  await db.prepare("UPDATE address_claims SET status=?,checked_at=?,next_check_at=? WHERE host=?").bind(got?"paid":got===false||late?"unpaid":"sent",now,now+6*hour,wait.host).run();
+  await db.prepare("UPDATE address_claims SET status=?,reason=?,checked_at=?,next_check_at=? WHERE host=?").bind(got?"paid":got===false||late?"unpaid":"sent",wait.tx?null:"no_transaction_shown",now,now+6*hour,wait.host).run();
   if(got)out.paid++;
  }catch{await db.prepare("UPDATE address_claims SET next_check_at=? WHERE host=?").bind(now+hour,wait.host).run()}
  // Only pages that the pool checks accepted and that Mirko has neither done nor discarded.
  // Early discards were stored only as a check date that never comes.
- const rows=(await db.prepare("SELECT * FROM pool_candidates WHERE verdict='candidate' AND choice IS NULL AND next_check_at<9000000000000000 ORDER BY amount IS NULL,checked_at DESC LIMIT 60").all()).results;
+ const rows=(await db.prepare("SELECT url,network,amount FROM pool_candidates WHERE verdict='candidate' AND choice IS NULL AND next_check_at<9000000000000000 ORDER BY value_eur IS NULL,value_eur DESC,checked_at DESC LIMIT 500").all()).results;
  const known=new Map((await db.prepare("SELECT host,url,amount,status,next_check_at FROM address_claims").all()).results.map(r=>[r.host,r]));
  const row=rows.find(r=>{const k=known.get(hostOf(r.url));return !k||k.status==="skipped"&&(k.next_check_at<=now||!k.amount&&r.amount)});
  if(!row)return out;
- const host=hostOf(row.url),address=mine[row.network]??null,d=await decide(row,address,{fetcher,now,rates:await eurRates(db,{now,fetcher}),least:await readMinimum(db,"pools")});
+ const host=hostOf(row.url),address=mine[row.network]??null,d=await decide(row,address,{fetcher,now,rates:await eurRates(db,{now,fetcher})});
  out.checked=1;
  await db.prepare(`INSERT INTO address_claims(host,url,network,amount,eur,status,reason,proof,checked_at,next_check_at) VALUES(?,?,?,?,?,'skipped',?,?,?,?)
   ON CONFLICT(host) DO UPDATE SET url=excluded.url,network=excluded.network,amount=excluded.amount,eur=excluded.eur,reason=excluded.reason,proof=excluded.proof,checked_at=excluded.checked_at,next_check_at=excluded.next_check_at WHERE address_claims.status='skipped'`)
@@ -141,7 +147,7 @@ export async function claimTick(env,{fetcher=fetch,now=Date.now()}={}){
   if(r.status>=400)status="refused";
   else{
    const hit=linked(raw)[0],bare=/0x[0-9a-f]{64}/i.exec(raw)?.[0];
-   tx=hit?hit.chain+":"+hit.tx:bare?d.proof.split(":")[0]+":"+bare:null;
+   tx=hit?hit.chain+":"+hit.tx:bare&&d.chain?d.chain+":"+bare:null;
   }
  }catch{reply="nessuna risposta";out.sent=1}
  await db.prepare("UPDATE address_claims SET status=?,reply=?,tx=?,next_check_at=? WHERE host=?").bind(status,reply,tx,now+15*minute,host).run();

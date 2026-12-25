@@ -39,7 +39,7 @@ test("a page that passes every check gets the address once and is paid only when
 test("anything unclear or unwanted stops before the address leaves",async()=>{
  const cases={bots_not_mentioned:{html:site({bots:""})},bots_forbidden:{html:site({extra:'<a href="/terms">Terms</a>'}),terms:"<p>Bots are not allowed here.</p>"},page_unavailable:{html:site({extra:'<a href="/terms">Terms</a>'})},
   human_check:{html:site({extra:'<div class="h-captcha"></div>'})},no_past_payment:{html:site({proof:""})},no_simple_form:{html:site({form:'<form method="post"><input name="wallet"><input type="checkbox" name="agree"></form>'})},
-  low_value:{amount:"0.01 USDC"},value_unknown:{amount:"1000 RXY"},amount_not_stated:{amount:null},no_wallet:{network:"nano"}};
+  implausible_value:{amount:"900000 USDC"},no_wallet:{network:"nano"}};
  for(const [reason,options] of Object.entries(cases)){const w=world(options);await w.tick();assert.equal(w.posts.length,0,reason);assert.equal(w.row().reason,reason)}
  const late=world({old:true});await late.tick();assert.equal(late.row().reason,"no_past_payment");
  const off=world({env:{AION_ADDRESS_CLAIMS:"false"}});assert.equal((await off.tick()).status,"off");
@@ -66,13 +66,21 @@ test("only a transfer above zero proves a past payment",async()=>{
   const w=world();w.logs=logs;await w.tick();assert.equal(w.posts.length,sent);
  }
 });
+test("a small or unknown reward is tried once, without a past payment",async()=>{
+ for(const amount of ["0.01 USDC","1000 RXY",null]){
+  const w=world({amount,html:site({proof:""}).replaceAll("9 USDC",amount??"free coins"),reply:()=>Response.json({hash:tx.split(":").at(-1)})});await w.tick();await w.tick(2*day);
+  assert.equal(w.posts.length,1,amount);
+  // The page names one chain, so a bare hash can still be verified.
+  assert.match(w.row().tx,/^base:0x/);
+ }
+});
 test("an active account named on the page is not a proof",async()=>{
  const w=world({html:site({proof:"<p>Payer 0x"+"9".repeat(40)+"</p>"})});await w.tick();
  assert.equal(w.row().reason,"no_past_payment");
 });
 test("the offer is read again and an older transfer never counts",async()=>{
- const less=world({html:site().replaceAll("9 USDC","0.01 USDC")});await less.tick();
- assert.deepEqual([less.row().reason,less.posts.length],["low_value",0]);
+ const more=world({html:site().replaceAll("9 USDC","900000 USDC")});await more.tick();
+ assert.deepEqual([more.row().reason,more.posts.length],["implausible_value",0]);
  const w=world();await w.tick();w.paid=true;w.past=true;await w.tick(day);
  assert.equal(w.row().status,"unpaid");
 });
