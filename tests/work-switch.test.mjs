@@ -7,6 +7,8 @@ import {POOL_CRON} from "../src/pool-finder.mjs";
 import {PLACE_MINUTES} from "../src/work-places.mjs";
 import {SCOUT_MINUTES} from "../src/work-scout.mjs";
 import {reviewOpportunities} from "../src/opportunity-eligibility.mjs";
+import {RADAR_CRON} from "../src/rewards-radar.mjs";
+import {findFaults} from "../src/self-care.mjs";
 import {tick} from "../src/scheduler.mjs";
 import {teamPlan} from "../manager/team-plan.mjs";
 import {database} from "./helpers/d1.mjs";
@@ -27,6 +29,16 @@ test("with the switch off no offer is reviewed, planned or added",async()=>{
   assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM agent_runs WHERE status='research_complete' AND id LIKE 'cron-%'").get().n,1);
   return DB.sql.prepare("SELECT COUNT(*) n FROM opportunities").get().n};
  assert.equal(await added(off),0);assert.ok(await added({})>0);
+});
+test("with the switch off a session goes straight to the study, and the radar and its fault stay quiet",async()=>{
+ const DB=database(),asked=await offline(()=>Response.json({}),()=>tick({DB,...off},Date.UTC(2026,11,25,20),{agentIndex:1}));
+ assert.deepEqual(asked,[]);
+ const run=JSON.parse(DB.sql.prepare("SELECT summary FROM agent_runs WHERE id LIKE 'cron-%'").get().summary);
+ assert.equal(run.focus,"studio");assert.ok(run.study);
+ const radar=async env=>{const DB=database();await offline(()=>Response.json({items:[],hits:[]}),()=>worker.scheduled({cron:RADAR_CRON,scheduledTime:Date.UTC(2026,11,25,20,7)},{DB,...env}));return DB.sql.prepare("SELECT COUNT(*) n FROM agent_runs WHERE id LIKE 'radar-%'").get().n};
+ assert.equal(await radar(off),0);assert.equal(await radar({AION_WORK_SEARCH:"false"}),1);
+ const faults=radar=>findFaults({jobs:[{job:"agents",runs:9}],engines:[]},{focus:"paid_work",limited:false,radar}).length;
+ assert.equal(faults(false),0);assert.equal(faults(true),1);
 });
 test("goals are set only for searches that are on",()=>{
  assert.deepEqual(["all","paid_work","pools","paused"].map(f=>plannedFocus(f,off)),["none","none","none","paused"]);

@@ -1,6 +1,6 @@
 import {readChoice} from "./tech-scout.mjs";
 import {SELF_SCHEMA,tuneRound,tuningSnapshot,readState,settingsAt} from "./self-tuning.mjs";
-import {FOCUSES,DEFAULT_FOCUS,activeFocus,readFocus} from "./focus.mjs";
+import {FOCUSES,DEFAULT_FOCUS,activeFocus,poolsOn,readFocus,workOn} from "./focus.mjs";
 import {nearLimit} from "./usage-meter.mjs";
 // Once an hour AION looks after itself: it notices faults and repairs those it can, tries one better setting at a time,
 // turns finished days into short summaries, and after a month removes the runs that repeat another one or found nothing. Nothing here spends, delivers, or enables an engine.
@@ -25,11 +25,11 @@ export async function readControls(db,now=Date.now()){
 const job="CASE WHEN id LIKE 'cron-%-pools-%' THEN 'pools' WHEN id LIKE 'cron-%' THEN 'agents' WHEN id LIKE 'radar-%' THEN 'radar' WHEN id LIKE 'manager-%' THEN 'manager' ELSE 'other' END";
 const summary="CASE WHEN json_valid(summary) THEN summary ELSE '{}' END";
 const attempts="json_each("+summary+",'$.optional.freeReason.attempts')";
-export function findFaults({jobs,engines},{focus,limited}){
+export function findFaults({jobs,engines},{focus,limited,radar=true}){
  const faults=[],n=(name,key)=>Number(jobs.find(j=>j.job===name)?.[key])||0;
  // Searches stop by themselves near a daily limit: that is not a fault.
  if(limited)faults.push({kind:"daily_limit",detail:{}});
- else for(const name of ["agents","radar",...(focus==="paid_work"?[]:["pools"])])if(!n(name,"runs"))faults.push({kind:"clock_stopped",key:name,detail:{job:name}});
+ else for(const name of ["agents",...(radar?["radar"]:[]),...(focus==="paid_work"?[]:["pools"])])if(!n(name,"runs"))faults.push({kind:"clock_stopped",key:name,detail:{job:name}});
  for(const name of ["agents","pools","radar"]){
   const runs=n(name,"runs"),failed=n(name,"failed");
   if(runs>=6&&failed/runs>=.25)faults.push({kind:"many_failures",key:name,detail:{job:name,runs,failed}});
@@ -38,14 +38,14 @@ export function findFaults({jobs,engines},{focus,limited}){
  if(calls>=6&&working<2)faults.push({kind:"engines_down",detail:{calls,working}});
  return faults;
 }
-export async function watch(db,now,{focus,limited}){
+export async function watch(db,now,{focus,limited,radar}){
  const since=new Date(now-hour).toISOString();
  const [jobs,engines,open]=await db.batch([
   db.prepare(`SELECT ${job} job,COUNT(*) runs,SUM(status IN ('failed','interrupted')) failed FROM agent_runs WHERE started_at>=? GROUP BY 1`).bind(since),
   db.prepare(`SELECT json_extract(j.value,'$.provider') engine,COUNT(*) calls,SUM(json_extract(j.value,'$.status')='advice') answers
    FROM agent_runs,${attempts} j WHERE started_at>=? GROUP BY 1`).bind(since),
   db.prepare("SELECT id,kind,opened_at,action FROM self_events WHERE closed_at IS NULL")]);
- const faults=findFaults({jobs:jobs.results??[],engines:engines.results??[]},{focus,limited}),known=open.results??[],writes=[],seen=new Set();
+ const faults=findFaults({jobs:jobs.results??[],engines:engines.results??[]},{focus,limited,radar}),known=open.results??[],writes=[],seen=new Set();
  for(const f of faults){
   const name=f.kind+(f.key?":"+f.key:""),old=known.find(e=>e.id.startsWith(name+"@"));
   let action=old?.action??null;
@@ -96,7 +96,7 @@ export async function selfCare(env,now=Date.now()){
  if(env.AION_PAUSED==="true")return {status:"paused"};
  await db.batch(SCHEMA.map(s=>db.prepare(s)));
  const [{focus},limited]=[await readControls(db,now),await nearLimit(db,now)];
- for(const [name,work] of [["watch",()=>watch(db,now,{focus:activeFocus(focus,env),limited})],["tuning",()=>limited?null:tuneRound(db,now)],["summary",()=>summarizeDays(db,now)],["tidy",()=>limited||![3,4,5,6].includes(new Date(now).getUTCHours())?null:tidyHistory(db,now)]])
+ for(const [name,work] of [["watch",()=>watch(db,now,{focus:activeFocus(focus,env),limited,radar:workOn(env)||poolsOn(env)})],["tuning",()=>limited?null:tuneRound(db,now)],["summary",()=>summarizeDays(db,now)],["tidy",()=>limited||![3,4,5,6].includes(new Date(now).getUTCHours())?null:tidyHistory(db,now)]])
   try{out[name]=await work()}catch{out[name]={status:"failed"};console.warn("self_care_failed",name)}
  return out;
 }

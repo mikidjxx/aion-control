@@ -1,6 +1,6 @@
 # Da "scoperta" a "idonea"
 
-**Spenta dal 25 dicembre 2026, per scelta di Mirko** (`AION_WORK_SEARCH=false` in `wrangler.jsonc`). Non partono più la ricerca dei siti, la lettura dei loro lavori, la verifica di idoneità e i piani dei motori, e gli agenti non aggiungono nuove opportunità. Codice e tabelle restano. Per riprendere, impostare `true` e pubblicare. Il resto della pagina descrive il funzionamento da accesa.
+**Spenta dal 25 dicembre 2026, per scelta di Mirko** (`AION_WORK_SEARCH=false` in `wrangler.jsonc`). Non partono più la ricerca dei siti, la lettura dei loro lavori, la verifica di idoneità, i piani dei motori e il radar (che resta acceso se si riaccendono le pool). Le sessioni degli agenti saltano la ricerca di lavori e vanno tutte allo studio dei mestieri anime. Codice e tabelle restano. Per riprendere, impostare `true` e pubblicare. Il resto della pagina descrive il funzionamento da accesa.
 
 Il passaggio gira ogni cinque minuti insieme al radar, controlla al massimo dieci opportunità (tre annunci GitHub, letti con la ricerca perché ha una quota separata) e salva esito e motivi in `opportunity_reviews`. Le regole sono fisse: nessun modello IA decide.
 

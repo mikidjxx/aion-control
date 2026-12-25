@@ -62,6 +62,16 @@ export async function tick(env,time,options={}){
   await finalizeManager(env.DB,managerId,manager,{status,query:r.targetedQuery,sources:r.sources.map(x=>x.source),newLeads:r.pools.inserted,provider:ai.provider,aiStatus:ai.status}).catch(()=>{});
   return;
  }
+ if(!workOn(env)&&env.AION_PAUSED!=="true"){
+  // No jobs are looked for: the whole session goes to the crafts of the studio.
+  const summary={focus:"studio",sources:[],optional:{manager:{reason:manager.reason,selected:agent}},ai:{provider:"local",status:"local",authorizedAction:false,credited:false}};
+  if(agent==="Crypto Work")summary.optional.resources=await isolate(()=>monitorResources(env));
+  summary.study=await study(summary,3,agent==="Crypto Work"?4:0);
+  const status=summary.study?.status==="unavailable"?"failed":"research_complete";
+  await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),status,JSON.stringify(summary),id).run();
+  await finalizeManager(env.DB,managerId,manager,{status,sources:[],newLeads:0}).catch(()=>{});
+  return;
+ }
  const memory=await recall(env.DB,agent);
  const decision=autonomousPlan({sources,history:memory.history,paused:env.AION_PAUSED==="true",slot});
  if(decision.action==="idle"){await env.DB.prepare("UPDATE agent_runs SET finished_at=?,status=?,summary=? WHERE id=?").bind(new Date().toISOString(),"paused",JSON.stringify(decision),id).run();await finalizeManager(env.DB,managerId,manager,{status:"paused"}).catch(()=>{});return;}
@@ -83,9 +93,8 @@ export async function tick(env,time,options={}){
  const results=await research(targetedQuery,ranked,{page,cooldowns:sourcePolicy.cooldowns,metrics:scan,width:env.AION_SERIAL_SCAN==="true"?1:3});
  if(agent==='Crypto Work'||agent==='Test & Earn')results.push(...await discoverMarkets());
  const primary=await resolvePrimary(results,{shared});
- // With the job search off nothing new enters the register of opportunities.
- const revenue=workOn(env)?await persistCandidates(env.DB,agent,results):{discovered:0,inserted:0,eligible:0,submitted:0,credited:false};
- const publicLeads=workOn(env)?await savePublicLeads(env.DB,agent,results,skills.avoid):{unverifiedLeads:0,inserted:0,avoided:0,authorized:0};
+ const revenue=await persistCandidates(env.DB,agent,results);
+ const publicLeads=await savePublicLeads(env.DB,agent,results,skills.avoid);
  const ai={status:"local",authorizedAction:false};
  const execution=reviewEvidence(results);
  let auditQueued=false;

@@ -99,7 +99,7 @@ const worker={async scheduled(controller,env){
  // A run that asked the engines to solve a job has used its queries: the other platform waits for the next one.
  if(heavy)return;
  try{await executorTick(env,{now:controller.scheduledTime})}catch{console.warn("work_executor_failed")}try{await confirmSales(env,{now:controller.scheduledTime})}catch{console.warn("sales_check_failed")}return}
- if(controller.cron===RADAR_CRON){try{await radarTick(env,controller.scheduledTime)}finally{
+ if(controller.cron===RADAR_CRON){try{if(workOn(env)||poolsOn(env))await radarTick(env,controller.scheduledTime)}finally{
  // Runs with the lighter cron: the main one already uses most of its D1 queries.
  try{await reviewOpportunities(env,{now:controller.scheduledTime})}catch{console.warn("eligibility_review_failed")}
  // The checks of the engines run here too: with many engines on, they took the search over the limit.
