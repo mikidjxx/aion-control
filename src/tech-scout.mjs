@@ -93,8 +93,8 @@ const earning=/^(?:apache-2\.0|mit|bsd(?:-[23]-clause)?|cc0-1\.0|cc-by-4\.0|open
 export function readOpen(list){
  return (Array.isArray(list)?list:[]).flatMap(m=>{
   const tags=(Array.isArray(m?.tags)?m.tags:[]).filter(t=>typeof t==="string"),license=tags.find(t=>t.startsWith("license:"))?.slice(8),born=Date.parse(m?.createdAt);
-  // A copy or a variant may declare a licence that the original does not give. Few likes: nobody has tried it yet.
-  if(!/^[\w.-]+\/[\w.-]+$/.test(m?.id??"")||!earning.test(license??"")||m.gated||m.private||!(m.likes>=20)||!Number.isFinite(born)||tags.some(t=>/^base_model:(?:quantized|adapter|merge|finetune):/.test(t)))return [];
+  // Whether the access is free is said only when asked for. A copy or a variant may declare a licence that the original does not give. Few likes: nobody has tried it yet.
+  if(!/^[\w.-]+\/[\w.-]+$/.test(m?.id??"")||!earning.test(license??"")||m.gated!==false||!(m.likes>=20)||!Number.isFinite(born)||tags.some(t=>/^base_model:(?:quantized|adapter|merge|finetune):/.test(t)))return [];
   return [{id:m.id.slice(0,120),license,likes:Math.trunc(m.likes),downloads:Math.trunc(Number(m.downloads)||0),born}];
  });
 }
@@ -106,7 +106,7 @@ export async function openRound(env,now,fetcher=fetch){
  const task=name.slice(6),claim=db.prepare("INSERT INTO tech_searches VALUES(?,?,0) ON CONFLICT(query) DO UPDATE SET read_at=excluded.read_at").bind(name,now);
  let rows=[];
  try{
-  const r=await fetcher("https://huggingface.co/api/models?pipeline_tag="+task+"&sort=trendingScore&limit=60",{redirect:"manual",headers:{Accept:"application/json"},signal:AbortSignal.timeout(8000)});
+  const r=await fetcher("https://huggingface.co/api/models?pipeline_tag="+task+"&sort=trendingScore&limit=60"+["gated","tags","likes","downloads","createdAt"].map(x=>"&expand[]="+x).join(""),{redirect:"manual",headers:{Accept:"application/json"},signal:AbortSignal.timeout(8000)});
   if(r.ok)rows=readOpen(await r.json());
  }catch{}
  // An empty answer is a fault: its turn passes and what is known stays.

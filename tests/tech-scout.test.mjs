@@ -176,11 +176,11 @@ test("the catalogue of the service in use shows its new free models and those ab
  assert.equal((await techSnapshot(DB)).searches,0);assert.equal(await catalogRound({DB},now),null);
 });
 test("open models are listed only with a licence that allows earning",async()=>{
- const open=(id,license,o={})=>({id,likes:100,downloads:5,createdAt:"2026-05-25T14:19:58.000Z",tags:["license:"+license,...(o.tags??[])],...o,...(o.tags?{tags:["license:"+license,...o.tags]}:{})});
- const list=[open("a/effects","apache-2.0"),open("a/songs","mit"),open("a/private-use","cc-by-nc-4.0"),open("a/own-terms","other"),open("a/unknown","mit",{likes:2}),open("a/closed","mit",{gated:"auto"}),open("a/copy","mit",{tags:["base_model:quantized:b/x"]}),{id:"a/silent"},null];
+ const open=(id,license,o={})=>({id,gated:false,likes:100,downloads:5,createdAt:"2026-05-25T14:19:58.000Z",tags:["license:"+license,...(o.tags??[])],...o,...(o.tags?{tags:["license:"+license,...o.tags]}:{})});
+ const list=[open("a/effects","apache-2.0"),open("a/songs","mit"),open("a/private-use","cc-by-nc-4.0"),open("a/own-terms","other"),open("a/unknown","mit",{likes:2}),open("a/closed","mit",{gated:"auto"}),open("a/unsaid","mit",{gated:undefined}),open("a/copy","mit",{tags:["base_model:quantized:b/x"]}),{id:"a/silent"},null];
  assert.deepEqual(readOpen(list).map(m=>m.id),["a/effects","a/songs"]);assert.deepEqual(readOpen({}),[]);
  const DB=database(),asked=[];let answer=list;
- const fetcher=async url=>{if(url.includes("openrouter"))return Response.json({data:[]});asked.push(new URL(url).searchParams.get("pipeline_tag"));return Response.json(answer)};
+ const fetcher=async url=>{if(url.includes("openrouter"))return Response.json({data:[]});assert.ok(new URL(url).searchParams.getAll("expand[]").includes("gated"));asked.push(new URL(url).searchParams.get("pipeline_tag"));return Response.json(answer)};
  const r=await modelRound({DB},{fetcher,now});assert.deepEqual(r.open,{task:OPEN_TASKS[0],read:2});
  assert.equal(await openRound({DB},now+hour,fetcher),null,"one task every four hours");
  answer=[];for(let i=1;i<=OPEN_TASKS.length;i++)await openRound({DB},now+i*4*hour,fetcher);
