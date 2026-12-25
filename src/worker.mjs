@@ -43,7 +43,7 @@ import {onRequestGet as health} from "../functions/api/health.js";
 // AION's care of itself, at minute 39 for the daily review.
 export const LEARNING_MINUTE=9,REVIEW_MINUTE=39;
 // Every agent session works for at least a minute, so two never start together: the main one at minute 0 of five, the pool
-// rounds at 2 and 4. The checks the sessions leave behind run in between, with queries of their own.
+// rounds at 2 and 4, where the second one ends before the next main session begins to study. The checks the sessions leave behind run in between, with queries of their own.
 export const POOL_MINUTES=[2,4],TASK_MINUTE=1;
 const minuteOf=c=>c.cron===POOL_CRON?Math.floor(c.scheduledTime/60000)%60:null;
 // The fifth and last cron of the free plan: a sixth would make the deployment fail.
@@ -86,7 +86,7 @@ const worker={async scheduled(controller,env){
   if(SCOUT_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await scoutJobs(env.DB,{now:controller.scheduledTime})}catch{console.warn("work_scout_failed")}return}
   if(chosen==="paid_work"||!POOL_MINUTES.includes(minuteOf(controller)%5))return;
   const k=(Math.floor(controller.scheduledTime/300000)*2+POOL_MINUTES.indexOf(minuteOf(controller)%5))%5;
-  try{await tick(env,controller.scheduledTime,{agentIndex:k,runKey:"pools-"+k,focus:"pools"})}catch{console.warn("pool_round_failed")}
+  try{await tick(env,controller.scheduledTime,{agentIndex:k,runKey:"pools-"+k,focus:"pools",...(minuteOf(controller)%5===4?{latest:70000}:{})})}catch{console.warn("pool_round_failed")}
   return;
  }
  // The engines' manager has a run of its own: together with a search it needed more queries than one run may use.

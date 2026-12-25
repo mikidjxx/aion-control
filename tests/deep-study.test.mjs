@@ -56,6 +56,11 @@ test("a session goes on with useful steps for at least a minute and inside the l
  const again=await deepStudy(w.env(DB),"Crypto Work",{begun:w.at-50000,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
  assert.equal(again.questions[0],next);
 });
+test("a session followed closely by another begins no step after its latest moment",async()=>{
+ const w=world({step:9000});
+ const r=await deepStudy(w.env(await setup()),"Crypto Work",{area:"pools",begun:start,latest:70000,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
+ assert.ok(r.seconds>=60&&r.seconds<=90,String(r.seconds));
+});
 test("a refused finding is corrected and checked again before it is learned",async()=>{
  const DB=await setup(),w=world({refuse:true});
  const r=await deepStudy(w.env(DB),"Test & Earn",{begun:start-45000,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});

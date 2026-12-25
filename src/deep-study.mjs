@@ -12,7 +12,7 @@ import {pageText,poolUrl} from "./pool-finder.mjs";
 // It never waits to fill the time. It only leaves room between two calls to an engine whose free plan asks for it, while
 // there is a step to do. When engines, pages or free limits run out, the session ends earlier and says why.
 export const SESSION_MS=60000;
-const LATEST_MS=120000,QUERY_LIMIT=49,FETCH_LIMIT=46,ROUNDS=4,PAGES=4,SPARED_CALLS=5,RESERVED_CALLS=80,PACE=6,LONGEST_PAUSE_MS=12000;
+const QUERY_LIMIT=49,FETCH_LIMIT=46,ROUNDS=4,PAGES=4,SPARED_CALLS=5,RESERVED_CALLS=80,PACE=6,LONGEST_PAUSE_MS=12000;
 export const STUDY_SCHEMA=`CREATE TABLE IF NOT EXISTS agent_study(
  area TEXT PRIMARY KEY,next TEXT,asked TEXT NOT NULL DEFAULT '[]',lessons TEXT NOT NULL DEFAULT '[]',sessions INTEGER NOT NULL DEFAULT 0,
  verified INTEGER NOT NULL DEFAULT 0,refused INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL) WITHOUT ROWID`;
@@ -65,7 +65,8 @@ async function page(url,fetcher){
  return "";
 }
 // begun: when the whole session started. spare: queries the caller still needs afterwards. fetched: outside requests it already made.
-export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,fetched=12,fetcher=fetch,clock=Date.now,sleep=ms=>new Promise(r=>setTimeout(r,ms)),target=SESSION_MS}={}){
+// latest: no step begins later than this, so that the session leaves the engines to the next one.
+export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,fetched=12,fetcher=fetch,clock=Date.now,sleep=ms=>new Promise(r=>setTimeout(r,ms)),target=SESSION_MS,latest=120000}={}){
  const out={status:"disabled",steps:0,rounds:0,paced:0,verified:0,refused:0,corrected:0,questions:[],engines:{}};
  const field=area==="pools"?FREE_CRYPTO:FIELDS[agent];
  if(!field||env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes"||!env.DB)return out;
@@ -113,7 +114,7 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
   const order=engines.filter(p=>p.provider!==avoid&&(p.provider!=="groq"||role==="critic")&&!out_of.has(p.provider)).sort((a,b)=>(role==="critic"?0:Number(steady(b.provider))-Number(steady(a.provider)))||fit(scores,b.provider,role,b.remaining/b.cap)*(b.ok+1)/(b.ok+b.failed+2)-fit(scores,a.provider,role,a.remaining/a.cap)*(a.ok+1)/(a.ok+a.failed+2)||a.provider.localeCompare(b.provider));
   let tries=0;
   for(const p of order){
-   if(tries>=2||elapsed()>LATEST_MS||fetches>=FETCH_LIMIT)break;
+   if(tries>=2||elapsed()>latest||fetches>=FETCH_LIMIT)break;
    const provider=agentReviewProviders(env,agent,go).find(x=>x.id.split(":")[0]===p.provider);
    if(!provider)continue;
    const gap=pause(p);
@@ -163,7 +164,7 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
    // 4. One page after the other: each reading knows what the earlier ones already found.
    const round=[];
    for(const link of links){
-    if(elapsed()>LATEST_MS||fetches>=FETCH_LIMIT-3)break;
+    if(elapsed()>latest||fetches>=FETCH_LIMIT-3)break;
     read.add(link.url);
     let body="";try{body=await page(link.url,go)}catch{}
     if(body.length<300)continue;
@@ -184,7 +185,7 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
    };
    const good=round.length?await check(round):[],wrong=round.filter(f=>f.checked&&!good.includes(f));
    // 6. What was refused is corrected once, with the reason, and checked again.
-   if(wrong.length&&elapsed()<LATEST_MS){
+   if(wrong.length&&elapsed()<latest){
     const f=wrong[0],r=await ask("solver","Un controllo ha respinto questo fatto. Riscrivilo dicendo solo ciò che il testo prova, oppure rispondi {\"useful\":false}. Chiavi: useful (true), fact (una frase in italiano), quote (da 20 a 300 caratteri copiati alla lettera dal testo).",{fatto:f.fact,motivo:f.why,testo:f.context},raw=>findingOf(raw,f.context));
     if(r?.value){const again=await check([{...f,...r.value,engine:r.engine,checked:false}]);out.corrected+=again.length;good.push(...again)}
    }

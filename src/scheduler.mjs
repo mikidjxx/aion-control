@@ -46,7 +46,7 @@ export async function tick(env,time,options={}){
  // The first part of the work is stored before the study starts, so that nothing is lost if the study is cut short.
  const study=async(summary,area,spare,fetched)=>{
   await env.DB.prepare("UPDATE agent_runs SET summary=? WHERE id=?").bind(JSON.stringify(summary),id).run();
-  return isolate(()=>deepStudy(env,agent,{area,begun,spare,fetched}));
+  return isolate(()=>deepStudy(env,agent,{area,begun,spare,fetched,latest:options.latest}));
  };
  let managerId;if(!round)try{managerId=await recordManager(env.DB,time,manager)}catch{}
  try{
