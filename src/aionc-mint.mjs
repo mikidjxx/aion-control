@@ -1,3 +1,5 @@
+// Mirko paused everything about AIONC on 25 December 2026. Set AION_AIONC to "true" to start again.
+export const aioncOn=env=>env.AION_AIONC==="true";
 export async function mintVerifiedPayments(db){
  const activity=await db.prepare(`INSERT OR IGNORE INTO aionc_ledger(id,account,units,reason)
  SELECT 'activity:'||id,'owner',1000000,'productive_agent_cycle'

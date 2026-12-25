@@ -1,7 +1,9 @@
 // Read-only monitoring; balances are not earnings.
+import {aioncOn} from "./aionc-mint.mjs";
 export async function walletSnapshot(env){
  const out=[];
  const baseTest=(async()=>{
+ if(!aioncOn(env))return {network:'Base Sepolia',error:'AIONC in pausa'};
  const owner=env.AION_EVM_ADDRESS;
  if(!/^0x[0-9a-f]{40}$/i.test(owner))return {network:'Base Sepolia',error:'Conto non configurato'};
  const to='0x85374646Fad7B2F17809D6405269569d28357Cb8';

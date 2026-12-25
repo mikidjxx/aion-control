@@ -6,7 +6,7 @@ Un solo Worker Cloudflare (`src/worker.mjs`) serve il cruscotto (`public/`), le 
 
 | Quando | Cosa fa | Codice |
 |---|---|---|
-| Ogni 5 minuti | Un agente cerca, poi compiti interni e registro AIONC | `src/scheduler.mjs`, `src/internal-tasks.mjs`, `src/aionc-mint.mjs` |
+| Ogni 5 minuti | Un agente cerca, poi compiti interni. Il registro AIONC è in pausa | `src/scheduler.mjs`, `src/internal-tasks.mjs`, `src/aionc-mint.mjs` |
 | Ogni 5 minuti, dal minuto 2 | Radar, idoneità delle offerte, quote e diagnosi dei motori | `src/rewards-radar.mjs`, `src/opportunity-eligibility.mjs` |
 | Ogni minuto | Pool gratuite. Alcuni minuti sono riservati ai siti che pagano agenti e ai loro lavori aperti, alle lezioni (9), alla cura di sé (26), alle nuove tecnologie (31 e 47) e alla revisione (39) | `src/pool-finder.mjs`, `src/work-places.mjs`, `src/work-scout.mjs`, `src/shared-skills.mjs`, `src/system-review.mjs`, `src/self-care.mjs`, `src/tech-scout.mjs` |
 | Ogni 5 minuti, dal minuto 3 | Esecuzione dei lavori, consegna e controllo dei pagamenti | `src/work-executor.mjs` |

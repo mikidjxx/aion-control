@@ -1,5 +1,7 @@
 # AIONC release candidate
 
+> Paused by Mirko on 25 December 2026. To resume: set `AION_AIONC` to `"true"` in `wrangler.jsonc` and remove the `/aionc-*` lines from `public/_redirects`. Search cycles older than two days are not credited afterwards; verified payments are.
+
 A mineable ERC-20. Not audited, not on any real network. No price, redemption, return or liquidity is promised.
 
 There are two contracts in this repository:
