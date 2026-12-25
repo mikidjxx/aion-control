@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import {database} from "./helpers/d1.mjs";
-import {SEARCHES,LISTS,readList,assessService,chooseModels,freeModels,modelRound,nextExam,readChoice,serviceBrief,serviceRound,techRound,techSnapshot,MODEL_MINUTE,SERVICE_MINUTE} from "../src/tech-scout.mjs";
+import {SEARCHES,LISTS,readCatalog,catalogRound,judged,readList,assessService,chooseModels,freeModels,modelRound,nextExam,readChoice,serviceBrief,serviceRound,techRound,techSnapshot,MODEL_MINUTE,SERVICE_MINUTE} from "../src/tech-scout.mjs";
 import {readControls,CARE_MINUTE} from "../src/self-care.mjs";
 import {SCOUT_MINUTES} from "../src/work-scout.mjs";
 import {PLACE_MINUTES} from "../src/work-places.mjs";
@@ -152,4 +152,26 @@ test("the scout has its own minutes and works with every task, but not in a paus
 test("searches alternate between the studio and AION's own structure",()=>{
  assert.equal(new Set(SEARCHES).size,SEARCHES.length);assert.ok(SEARCHES.every(q=>typeof q==="string"&&!/undefined/.test(q)));
  assert.match(SEARCHES[0],/image/);assert.match(SEARCHES[1],/LLM/);
+});
+test("reasons learned by hand: research only, no commercial licence, not in Europe, a limit per address",()=>{
+ const say=x=>assessService("Free tier, no card. ".repeat(12)+x)?.reason??null;
+ for(const x of ["An API that is free for the research community.","For evaluation purposes only.","Only for your own internal, personal, non-commercial use.","Starter: everything in Free, plus Commercial License."])assert.equal(say(x),"private_use_only",x);
+ for(const x of ["Free for research and commercial use.","Our research team is in Milan.","Everything in Free, plus priority support."])assert.equal(say(x),null,x);
+ for(const x of ["The service is not available in the European Union.","The free plan is not available to users in the EEA.","Only available in the United States."])assert.equal(say(x),"region_excluded",x);
+ for(const x of ["Available in the EU.","Some models are not available in the EU.","Data centers in Europe and the US."])assert.equal(say(x),null,x);
+ const x={use:"data",free:"permanent",access:"none"};
+ assert.deepEqual(judged(x,"Free 5000 requests / IP / day"),["rejected","ip_limited"]);assert.deepEqual(judged(x,"100 requests per IP."),["rejected","ip_limited"]);
+ assert.deepEqual(judged(x,"5000 requests a day. Zip and script files."),["ready",null]);assert.deepEqual(judged({...x,access:"account"},"100 requests per IP."),["account",null]);
+});
+const model=(name,o={},task="Text Generation")=>({name,task:{name:task},created_at:o.created_at??"2026-10-09 01:37:45.295",properties:Object.entries(o).filter(([k])=>k!=="created_at").map(([property_id,value])=>({property_id,value}))});
+test("the catalogue of the service in use shows its new free models and those about to be switched off",async()=>{
+ const [a]=readCatalog([model("@cf/x/new"),model("https://bad"),{}],now);assert.deepEqual(a,{id:"@cf/x/new",task:"Text Generation",paid:0,retires:null,born:Date.parse("2026-10-09T01:37:45.295Z")});
+ const DB=database(),base=[model("@cf/x/checker"),model("@cf/x/paid",{require_workers_paid:"true"}),model("@cf/x/old",{created_at:"2024-05-22 19:27:09.781"}),model("@cf/x/ending",{created_at:"2025-05-22 19:27:09.781",planned_deprecation_date:"2026-12-28"}),...Array.from({length:8},(_,i)=>model("@cf/y/m"+i,{created_at:"2024-01-01 00:00:00.000"}))];
+ let list=base,asked=0;const env={DB,AI:{models:async({page})=>{if(page===1)asked++;return list.slice((page-1)*8,page*8)}}},fetcher=async()=>Response.json({data:[entry("n/a:free")]});
+ const r=await modelRound(env,{fetcher,now});assert.equal(r.catalog.read,12);
+ assert.deepEqual((await techSnapshot(DB)).catalog.map(m=>[m.id,m.retires]),[["@cf/x/checker",null],["@cf/x/ending","2026-12-28"]]);
+ assert.equal(await catalogRound(env,now+hour),null);assert.equal(asked,1);
+ list=[];assert.equal((await catalogRound(env,now+25*hour)).read,0);assert.equal((await techSnapshot(DB)).catalog.length,2,"a fault empties nothing");
+ list=base.slice(1);await catalogRound(env,now+50*hour);assert.deepEqual((await techSnapshot(DB)).catalog.map(m=>m.id),["@cf/x/ending"]);
+ assert.equal((await techSnapshot(DB)).searches,0);assert.equal(await catalogRound({DB},now),null);
 });

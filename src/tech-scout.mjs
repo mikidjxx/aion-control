@@ -8,9 +8,10 @@ import {pageText,poolUrl} from "./pool-finder.mjs";
 import {placeHost} from "./work-places.mjs";
 import {retryDeadline} from "./source-cooldown.mjs";
 import {deepStudy} from "./deep-study.mjs";
-// The agent that keeps AION up to date with free technology. It has two jobs, once an hour each:
+// The agent that keeps AION up to date with free technology. It has two jobs, once an hour each, and a daily one:
 // 1. new free AI models: it gives each one the same exercises, with answers computed here, and AION uses the best three;
 // 2. free services for agents: it searches the web and the lists kept on GitHub, reads the conditions and lists the ones worth connecting.
+// 3. once a day, the catalogue of Workers AI, which AION already has: new models there need no account and no key.
 // It spends nothing, creates no account, installs nothing and sends only its own exercises and searches.
 export const TECH_AGENT="Technology Scout";
 export const MODEL_MINUTE=47,SERVICE_MINUTE=31;
@@ -25,6 +26,8 @@ export const TECH_SCHEMA=[
  use TEXT,reason TEXT,quote TEXT,engine TEXT,checked_at INTEGER,attempts INTEGER NOT NULL DEFAULT 0,next_check_at INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`,
  "CREATE TABLE IF NOT EXISTS tech_searches(query TEXT PRIMARY KEY,read_at INTEGER NOT NULL,found INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID",
  // What AION uses now: the free models of OpenRouter in order of preference.
+ // The models of Workers AI: paid means that the free plan refuses them, retires is the day they are switched off.
+ "CREATE TABLE IF NOT EXISTS tech_catalog(id TEXT PRIMARY KEY,task TEXT,paid INTEGER NOT NULL DEFAULT 0,retires TEXT,born INTEGER NOT NULL,listed INTEGER NOT NULL DEFAULT 1) WITHOUT ROWID",
  "CREATE TABLE IF NOT EXISTS tech_choice(id INTEGER PRIMARY KEY CHECK(id=1),models TEXT NOT NULL,updated_at INTEGER NOT NULL)"];
 const word=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
 const array=v=>{try{const a=JSON.parse(v);return Array.isArray(a)?a:[]}catch{return []}};
@@ -47,6 +50,33 @@ export function nextExam(models,now){
  const open=models.filter(m=>m.listed&&(m.examined_at==null||now-m.examined_at>=(hopeless(m)?14*day:m.marks.length<4?hour/2:day)));
  // The models in use today are measured first, then the ones with fewer exercises, then the oldest result.
  return open.sort((a,b)=>Math.min(4,a.marks.length)-Math.min(4,b.marks.length)||Number(openrouterFree.includes(b.id))-Number(openrouterFree.includes(a.id))||(a.examined_at??0)-(b.examined_at??0)||b.found_at-a.found_at)[0]??null;
+}
+// The best finds of 25 December 2026 (Clef, which checks pictures and texts) had been in a service in use for months: no
+// search shows them, because services in use are skipped. The catalogue itself says which models the free plan refuses.
+export function readCatalog(list,now){
+ return (Array.isArray(list)?list:Array.isArray(list?.result)?list.result:[]).filter(m=>/^@cf\/[\w.-]+\/[\w.-]+$/.test(m?.name??"")).map(m=>{
+  const has=id=>(Array.isArray(m.properties)?m.properties:[]).find(p=>p?.property_id===id)?.value,born=Date.parse(String(m.created_at??"").replace(" ","T").replace(/(?<=\d)$/,"Z"));
+  return {id:m.name.slice(0,120),task:word(m.task?.name,60),paid:String(has("require_workers_paid"))==="true"?1:0,retires:/^\d{4}-\d{2}-\d{2}/.exec(String(has("planned_deprecation_date")??""))?.[0]??null,born:Number.isFinite(born)?born:now};
+ });
+}
+export async function catalogRound(env,now){
+ if(typeof env.AI?.models!=="function")return null;
+ const db=env.DB,turn=await db.prepare("INSERT INTO tech_searches VALUES('#catalog',?,0) ON CONFLICT(query) DO UPDATE SET read_at=excluded.read_at WHERE read_at<=? RETURNING read_at").bind(now,now-day).all();
+ if(!turn.results?.length)return null;
+ // Every page, because a model missing from the answer is marked as withdrawn. The pages end with an empty one.
+ const found=new Map();let whole=false;
+ for(let page=1;page<=6&&!whole;page++){
+  const rows=readCatalog(await env.AI.models({per_page:100,page}),now),before=found.size;
+  for(const m of rows)found.set(m.id,m);
+  whole=found.size===before;
+ }
+ const rows=[...found.values()];
+ // A short or unfinished answer is a fault, not a catalogue that has been emptied.
+ if(rows.length<10||!whole)return {read:rows.length,changed:0};
+ const json=JSON.stringify(rows),[done]=await db.batch([db.prepare(`INSERT INTO tech_catalog(id,task,paid,retires,born) SELECT json_extract(value,'$.id'),json_extract(value,'$.task'),json_extract(value,'$.paid'),json_extract(value,'$.retires'),json_extract(value,'$.born') FROM json_each(?) WHERE 1
+   ON CONFLICT(id) DO UPDATE SET listed=1,paid=excluded.paid,retires=excluded.retires WHERE listed<>1 OR paid<>excluded.paid OR retires IS NOT excluded.retires`).bind(json),
+  db.prepare("UPDATE tech_catalog SET listed=0 WHERE listed=1 AND id NOT IN (SELECT json_extract(value,'$.id') FROM json_each(?))").bind(json)]);
+ return {read:rows.length,changed:done.meta?.changes??0};
 }
 export async function modelRound(env,{fetcher=fetch,now=Date.now(),clock=Date.now}={}){
  const db=env.DB;await db.batch(TECH_SCHEMA.map(s=>db.prepare(s)));
@@ -75,10 +105,11 @@ export async function modelRound(env,{fetcher=fetch,now=Date.now(),clock=Date.no
   Object.assign(m,{marks:[...m.marks,exam.points].slice(-8),exams:m.exams+1,ms:exam.points==null?m.ms:Math.max(0,clock()-started),last_error:exam.error,examined_at:now});
   await db.prepare("UPDATE tech_models SET marks=?,exams=?,ms=?,last_error=?,examined_at=? WHERE id=?").bind(JSON.stringify(m.marks),m.exams,m.ms,m.last_error,now,m.id).run();
  }
+ const catalog=await catalogRound(env,now).catch(()=>({read:0}));
  const using=chooseModels(models);
  // An empty choice is stored too: the engine then goes back to its own list, and from there to any free model.
  if(using.length||found.length)await db.prepare("INSERT INTO tech_choice VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET models=excluded.models,updated_at=excluded.updated_at WHERE models<>excluded.models").bind(JSON.stringify(using),now).run();
- return {ok:found.length>0||!!exam,job:"models",listed:found.length,added:before==null?0:models.length-before,exam,using};
+ return {ok:found.length>0||!!exam,job:"models",listed:found.length,added:before==null?0:models.length-before,exam,using,...(catalog?{catalog}:{})};
 }
 // Read with the controls of every run. Anything but a list of free models is ignored.
 export function readChoice(body){
@@ -100,7 +131,8 @@ export const LISTS=[
  ["public-apis/public-apis","master",["Machine Learning","Text Analysis","Open Data","Development","Art & Design","Music","Photography","Video"],/\|\s*No\s*\|\s*Yes\s*\|/i], // No key, and https.
  ["mvalentsev/awesome-free-ai-coding","main",["LLM APIs","Aggregators"],null],
  ["ripienaar/free-for-dev","master",["APIs, Data, and ML","Generative AI","Search","Managed Data Services","Storage and Media Processing","Font"],null],
- ["12britz/awesome-free-models","main",["Free API Providers","Free API Routers","Image & Video Generation","Audio & Speech Models"],null]];
+ ["12britz/awesome-free-models","main",["Free API Providers","Free API Routers","Image & Video Generation","Audio & Speech Models"],null],
+ ["amardeeplakshkar/awesome-free-llm-apis","main",["### ["],null]]; // Each heading is a provider with a lasting free plan.
 // Access that is not its owner's to give: other people's keys, shared accounts, copies of paid models.
 const unofficial=/\breverse[- ]engineer(?:ed|ing) (?:\w+ )?(?:api|chatgpt|claude|gemini|gpt)|\bunofficial (?:\w+ )?(?:chatgpt|openai|claude|anthropic|gemini|gpt)|\bgpt4free\b|\baccount (?:pool|sharing)\b/i;
 // Only for the lines of a list: a serious service may write about leaked keys on its own page.
@@ -126,19 +158,25 @@ export function readList(text,[,,headings,keep]){
  return [...rows.values()];
 }
 // Already in use or already ruled out with their own terms read by a person.
-const known=/(?:^|\.)(?:openrouter\.ai|groq\.com|cloudflare\.com|workers\.dev|z\.ai|kilo\.ai|blockrun\.ai|requesty\.ai|sea-lion\.ai|inferaft\.com|aihorde\.net|stablehorde\.net|keenable\.ai|ovhcloud\.com|ovh\.net|mistral\.ai|cerebras\.ai|sambanova\.ai|huggingface\.co|nvidia\.com|cohere\.com|llm7\.io|runcrate\.ai|google\.com|google\.dev|agentmail\.to|github\.com|reddit\.com|youtube\.com)$/i;
+const known=/(?:^|\.)(?:openrouter\.ai|groq\.com|cloudflare\.com|workers\.dev|z\.ai|kilo\.ai|blockrun\.ai|requesty\.ai|sea-lion\.ai|inferaft\.com|aihorde\.net|stablehorde\.net|keenable\.ai|ovhcloud\.com|ovh\.net|mistral\.ai|cerebras\.ai|sambanova\.ai|huggingface\.co|nvidia\.com|cohere\.com|llm7\.io|runcrate\.ai|google\.com|google\.dev|agentmail\.to|kaggle\.com|elevenlabs\.io|freeinference\.org|pollinations\.ai|puter\.com|github\.com|reddit\.com|youtube\.com)$/i;
 const noCard=/\b(?:no|without(?: a)?|zero)\s+(?:credit |payment |debit )?cards?(?:\s+(?:is |are )?(?:required|needed|necessary))?|\bcredit cards? (?:is |are )?not (?:required|needed)/gi;
 const card=/\b(?:credit|debit|payment) cards? (?:is |are )?(?:required|needed)|\b(?:requires?|need|add|enter|provide) (?:an? |your )?(?:valid )?(?:credit|debit|payment) card/i;
 const free=/\bfree\b|\bopen[- ]source\b|\bno cost\b|[$€]\s?0(?![.\d])/i;
 const lasting=/\bfree (?:tier|plan|forever|api|access|usage|quota|models?|requests?|to use)|\bforever free|\balways free|\bopen[- ]source|\bno api key|\bcompletely free|[$€]\s?0\s*(?:\/|per )\s*mo/i;
 // Videos meant to earn money cannot use what is free only for private use. Only a stated limit counts, never the mere mention of personal use.
-const privateOnly=/\b(?:only for|solely for|limited to|restricted to) (?:personal|private|non-?commercial)(?! (?:and|or) commercial)|\b(?:personal|private|non-?commercial) (?:use|purposes|projects) only\b|\b(?:no|without|excludes?) commercial use\b|\bcommercial use (?:is )?(?:not (?:allowed|permitted|included)|prohibited)/i;
+const privateOnly=/\b(?:only for|solely for|limited to|restricted to) (?:personal|private|non-?commercial)(?! (?:and|or) commercial)|\b(?:personal|private|non-?commercial) (?:use|purposes|projects) only\b|\b(?:no|without|excludes?) commercial use\b|\bcommercial use (?:is )?(?:not (?:allowed|permitted|included)|prohibited)|\bpersonal,? (?:and )?non-?commercial use\b|\bfree for (?:the )?(?:research|academic|educational)\b(?! (?:and|or) commercial)|\b(?:research|academic|evaluation|testing|prototyping)(?: (?:use|purposes))? only\b|\beverything in (?:the )?free(?: plan)?,? plus:? (?:a )?commercial licen[cs]e/i;
+// AION works from Italy. A limit that concerns only some models or functions does not count.
+const region=/\b(?:not (?:currently |yet )?(?:available|offered|supported)|unavailable|prohibited) (?:to (?:users|residents|customers) )?(?:in|for|within) (?:the )?(?:EU\b|EEA\b|European (?:Union|Economic Area)|Europe\b|Italy\b)|\b(?:only available|available only) (?:to (?:users|residents|customers) )?(?:in|within) (?:the )?(?:US\b|USA\b|United States|(?:mainland )?China\b)/gi;
+const excluded=body=>[...body.matchAll(region)].some(m=>!/\b(?:models?|features?|functions?|some|certain|voices?)\b[^.!?]*$/i.test(body.slice(Math.max(0,m.index-80),m.index)));
+// Without an account the quota belongs to the IP address, and Cloudflare's addresses are shared: BlockRun refused 9 calls out of 10.
+const perAddress=/(?:\bper|\bby|\beach|\/)\s*(?:client |source |unique )?IP\b/i;
 export function assessService(body){
  if(body.length<200)return {verdict:"unverified",reason:"page_unreadable"};
  if(unofficial.test(body))return {verdict:"rejected",reason:"unofficial_access"};
  if(!free.test(body))return {verdict:"rejected",reason:"not_free"};
  if(card.test(body.replace(noCard," ")))return {verdict:"rejected",reason:"card_required"};
  if(privateOnly.test(body))return {verdict:"rejected",reason:"private_use_only"};
+ if(excluded(body))return {verdict:"rejected",reason:"region_excluded"};
  if(!lasting.test(body))return {verdict:"rejected",reason:"trial_only"};
  return null;
 }
@@ -155,7 +193,7 @@ export function serviceBrief(row,body){
    return {status:"advice",free:x.free,access:x.access,use:x.use,quote:quote.slice(0,200),authorizedAction:false};
   }};
 }
-const judged=x=>x.use==="none"?["rejected","not_a_service"]:x.free==="no"?["rejected","not_free"]:x.free==="trial"?["rejected","trial_only"]:x.access==="card"?["rejected","card_required"]:[x.access==="none"?"ready":"account",null];
+export const judged=(x,body="")=>x.use==="none"?["rejected","not_a_service"]:x.free==="no"?["rejected","not_free"]:x.free==="trial"?["rejected","trial_only"]:x.access==="card"?["rejected","card_required"]:x.access==="none"&&perAddress.test(body)?["rejected","ip_limited"]:[x.access==="none"?"ready":"account",null];
 export async function serviceRound(env,{fetcher=fetch,now=Date.now(),review=routeAgentReview,reads=3}={}){
  const db=env.DB;await db.batch(TECH_SCHEMA.map(s=>db.prepare(s)));
  const [seen,queue]=await db.batch([db.prepare("SELECT query,read_at FROM tech_searches"),db.prepare("SELECT COUNT(*) n FROM tech_finds WHERE next_check_at<=?").bind(now)]);
@@ -211,7 +249,7 @@ export async function serviceRound(env,{fetcher=fetch,now=Date.now(),review=rout
   const rule=assessService(body);
   if(rule)return out(rule.verdict,rule.reason);
   const x=await review(env,TECH_AGENT,serviceBrief(row,body),{remember:false,steady:true,turn}).catch(()=>null);
-  return x?.status==="advice"?out(...judged(x),x):out("unverified","engine_unavailable");
+  return x?.status==="advice"?out(...judged(x,body),x):out("unverified","engine_unavailable");
  }));
  if(done.length)await db.prepare(`UPDATE tech_finds SET verdict=json_extract(j.value,'$.verdict'),reason=json_extract(j.value,'$.reason'),use=json_extract(j.value,'$.use'),quote=json_extract(j.value,'$.quote'),engine=json_extract(j.value,'$.engine'),
   attempts=json_extract(j.value,'$.attempts'),next_check_at=json_extract(j.value,'$.next'),checked_at=? FROM json_each(?) j WHERE tech_finds.host=json_extract(j.value,'$.host')`).bind(now,JSON.stringify(done)).run();
@@ -233,13 +271,15 @@ export async function techRound(env,job,now=Date.now(),options={}){
 }
 export async function techSnapshot(db){
  try{
-  const [models,choice,finds,counts,searches,lists]=await db.batch([db.prepare("SELECT * FROM tech_models WHERE listed=1"),db.prepare("SELECT models,updated_at FROM tech_choice WHERE id=1"),
+  const [models,choice,finds,counts,searches,lists,catalog]=await db.batch([db.prepare("SELECT * FROM tech_models WHERE listed=1"),db.prepare("SELECT models,updated_at FROM tech_choice WHERE id=1"),
    db.prepare("SELECT host,url,title,origin,verdict,use,quote,checked_at FROM tech_finds WHERE verdict IN ('ready','account') ORDER BY verdict DESC,checked_at DESC LIMIT 30"),
-   db.prepare("SELECT verdict,reason,COUNT(*) n FROM tech_finds GROUP BY 1,2"),db.prepare("SELECT COUNT(*) n FROM tech_searches WHERE query<>'#pause' AND query NOT LIKE 'github:%'"),db.prepare("SELECT query,read_at,found FROM tech_searches WHERE query LIKE 'github:%' ORDER BY read_at DESC")]);
+   db.prepare("SELECT verdict,reason,COUNT(*) n FROM tech_finds GROUP BY 1,2"),db.prepare("SELECT COUNT(*) n FROM tech_searches WHERE query NOT LIKE '#%' AND query NOT LIKE 'github:%'"),db.prepare("SELECT query,read_at,found FROM tech_searches WHERE query LIKE 'github:%' ORDER BY read_at DESC"),
+   db.prepare("SELECT id,task,paid,retires,born FROM tech_catalog WHERE listed=1 AND (retires IS NOT NULL OR (paid=0 AND born>=(SELECT MAX(born) FROM tech_catalog)-?)) ORDER BY born DESC LIMIT 20").bind(120*day)]);
   const using=readChoice(choice.results?.[0]?.models)??[];
   return {available:true,using,changed:choice.results?.[0]?.updated_at??null,searches:searches.results[0].n,lists:lists.results.map(l=>({name:l.query.slice(7),at:l.read_at,found:l.found})),counts:counts.results,
    models:models.results.map(m=>{const marks=array(m.marks);return {id:m.id,marks:marks.length,score:marks.length?mean(marks):null,ms:m.ms,error:m.last_error,at:m.examined_at,using:using.includes(m.id)}})
     .sort((a,b)=>Number(b.using)-Number(a.using)||(b.score??-1)-(a.score??-1)),
+   catalog:catalog.results,
    finds:finds.results.map(f=>({...f,use:uses[f.use]??null}))};
  }catch{return {available:false}} // Before the first round.
 }
