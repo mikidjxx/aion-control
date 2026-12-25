@@ -1,4 +1,5 @@
-import {scoutNames} from "./scout-providers.mjs";
+import {syncContracts} from "./provider-contracts.mjs";
+import {scoutNames,scoutKey} from "./scout-providers.mjs";
 import {ensureAccounting} from "./accounting.mjs";
 const cloud=["cloudflare","openrouter","groq","gemini","cerebras","sambanova","huggingface","together","deepinfra","fireworks","mistral","zai","ovhcloud","requesty","sealion","kilo","inferaft","blockrun","ai_horde"];
 const local=["ollama","llamacpp","vllm","lmstudio","localai","sglang"];
@@ -25,3 +26,19 @@ export async function recordProvider(db,name,ok,error=null){
  await db.prepare("UPDATE ai_infrastructure SET successful_calls=successful_calls+?,failed_calls=failed_calls+?,last_check_at=?,last_error=? WHERE provider=?").bind(ok?1:0,ok?0:1,new Date().toISOString(),ok?null:String(error||"provider_error").slice(0,80),name).run();
 }
 
+
+ // Enroll only virgin rows for accounts explicitly attested free-only. A manually stopped or previously tested row stays stopped.
+export async function activateAttestedScouts(env){
+ const db=env.AION_DB||env.DB;
+ if(!db||env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes"||env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return 0;
+ const names=scoutNames.filter(n=>!!scoutKey(env,n));
+ if(!names.length)return 0;
+ await ensureScoutRegistry(db);
+ await syncContracts(db);
+ const r=await db.prepare(`UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1,status='diagnostic_pending'
+ WHERE provider IN (${names.map(()=>"?").join(",")}) AND status='verification_required' AND enabled=0 AND zero_cost_verified=0
+ AND successful_calls=0 AND failed_calls=0 AND last_check_at IS NULL
+ AND NOT EXISTS(SELECT 1 FROM ai_provider_diagnostics d WHERE d.provider=ai_infrastructure.provider)
+ AND EXISTS(SELECT 1 FROM ai_provider_limits l WHERE l.provider=ai_infrastructure.provider AND l.reviewed=1 AND length(trim(l.evidence_ref))>0 AND length(trim(l.reviewed_at))>0)`).bind(...names).run();
+ return r.meta?.changes??0;
+}
