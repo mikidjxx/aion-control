@@ -606,8 +606,8 @@ const half=(rows,recent)=>{
 }
 const learned=n=>d.runs.find(r=>r.agent===n&&r.s?.optional?.learning)?.s.optional.learning
 function growthAreas(){
- const a=half(g.agents,0),b=half(g.agents,1),inv=d.infrastructure?.providers,memory=[archive].map(learned).filter(Boolean),mean=f=>memory.length?memory.reduce((s,m)=>s+Math.min(100,Number(f(m)||0)),0)/memory.length:null
- const ok=inv?.reduce((n,p)=>n+Number(p.successful_calls||0),0),ko=inv?.reduce((n,p)=>n+Number(p.failed_calls||0),0),{counts,last}=chain()
+ const current=g.agents.filter(r=>names.includes(r.agent)),a=half(current,0),b=half(current,1),inv=d.infrastructure?.providers,memory=names.map(learned).filter(Boolean),mean=f=>memory.length?memory.reduce((s,m)=>s+Math.min(100,Number(f(m)||0)),0)/memory.length:null
+ const ok=inv?.reduce((n,p)=>n+Number(p.successful_calls||0),0),ko=inv?.reduce((n,p)=>n+Number(p.failed_calls||0),0) 
  return [
   ['Ricerche','Ricerche concluse sui cicli avviati',b.done,a.done],
   ['Fonti','Fonti che rispondono sulle richieste fatte',b.sources,a.sources],
@@ -616,8 +616,7 @@ function growthAreas(){
   ['Condivisione','Cicli degli altri agenti usati, massimo 100',mean(m=>m.sourcePolicy?.sharedObservations)],
   ['Motori IA','Motori che hanno risposto almeno una volta',inv?share(inv.filter(p=>p.successful_calls>0).length,inv.length):null],
   ['Risposte IA','Chiamate riuscite sul totale storico',inv?share(ok,ok+ko):null],
-  ['Lavoro','Passi della catena raggiunti su 7',share(last+1,7)],
-  ['Incassi','Incassi provati sulle opportunità trovate',share(counts[6],counts[0])],
+  ['Team IA','Benchmark del gruppo con risposta nota',g.team?.tasks?100*g.team.together:null],
   ['Competenze','Regole imparate e già dimostrate, sul totale di quelle in prova o attive',g.skills?share(g.skills.active,g.skills.total):null]
  ].map(([name,rule,value,before])=>({name,rule,value,change:value!=null&&before!=null?value-before:null}))
 }
@@ -668,11 +667,10 @@ function growthPage(){
  const pair=(n,k)=>{const f=i=>half(g.agents.filter(r=>r.agent===n),i)[k],x=f(0),y=f(1);return percent(x)+' → <b>'+percent(y)+'</b> '+change(x!=null&&y!=null?y-x:null)}
  const usage=g.usage||[]
  return '<div class="split growth">'+panel('Livello per area',radarChart(areas)+'<p class="space">Storico dal '+fmt(g.first,true)+'. Il confronto è tra la prima e la seconda metà del periodo, divise il '+fmt(g.middle,true)+'. Conserva al massimo '+g.days+' giorni.</p>','<small>100% è il massimo indicato per ogni area</small>')+panel('Cosa cresce e cosa no','<p>Aree misurate: '+measured+' su '+areas.length+'. In crescita: '+up+'. In calo: '+down+'.</p><div class="levels">'+areas.map(a=>'<div><div class="bar"><b>'+a.name+'</b><span class="row">'+(a.value==null?'<span class="badge">Non misurata</span>':change(a.change)+'<b>'+percent(a.value)+'</b>')+'</span></div><div class="meter'+(a.value==null?' unknown':'')+'"><i style="width:'+(a.value??0)+'%"></i></div><small>'+a.rule+'</small></div>').join('')+'</div>')+'</div>'+
- '<div class="grid two charts">'+trendChart('Affidabilità nel tempo',per,buckets,[['Ricerche concluse','var(--a0)',g.series.map(r=>share(r.completed,r.cycles))],['Fonti che rispondono','var(--a1)',g.series.map(r=>share(r.answered,r.asked))]],'%')+
- trendChart('Qualità delle prove',per,buckets,[['Qualità media','var(--a0)',g.series.map(r=>r.quality==null?null:100*r.quality)]],'%')+
- (g.tasks?trendChart('Compiti interni verificati','totale progressivo',buckets,[['Verificati','var(--a0)',running(g.tasks,'verified')]],''):panel('Compiti interni verificati',empty('Coda dei compiti non disponibile')))+
+ '<div class="grid two charts">'+trendChart('Affidabilità storica dei cicli',per,buckets,[['Ricerche concluse','var(--a0)',g.series.map(r=>share(r.completed,r.cycles))],['Fonti che rispondono','var(--a1)',g.series.map(r=>share(r.answered,r.asked))]],'%')+
+ trendChart('Qualità storica delle prove',per,buckets,[['Qualità media','var(--a0)',g.series.map(r=>r.quality==null?null:100*r.quality)]],'%')+
  trendChart('Risposte dei motori IA','per giorno UTC',usage.map(r=>r.day),[['Riuscite','var(--a0)',usage.map(r=>Number(r.ok))],['Fallite','var(--stop-fill)',usage.map(r=>Number(r.failed))]],'')+'</div>'+
- carePanel(g.care)+panel('Crescita per agente',table('Agente|Studi conclusi|Cicli nel periodo',names.map(n=>[agent(n),pair(n,'done'),g.agents.filter(r=>r.agent===n).reduce((t,r)=>t+Number(r.cycles),0)])),'<small>Prima metà → seconda metà del periodo</small>')+
+ panel('Crescita per agente',table('Agente|Studi conclusi|Cicli nel periodo',names.map(n=>[agent(n),pair(n,'done'),g.agents.filter(r=>r.agent===n).reduce((t,r)=>t+Number(r.cycles),0)])),'<small>Prima metà → seconda metà del periodo</small>')+
  panel('Ragionamento dei motori',g.team?.tasks?table('Motore|Prove svolte|Giuste da solo|Giuste in gruppo, stesse prove',g.team.engines.map(e=>[E(e.engine),e.tasks,percent(100*e.alone),percent(100*e.together)])):empty('Nessuna prova misurata'),'<small>'+(g.team?.tasks?g.team.tasks+' prove con risposta nota. Il gruppo ne azzecca '+percent(100*g.team.together):'Prove con risposta nota')+'</small>')+
  panel('Velocità dei motori',g.speed?.length?table('Motore|Risposte utili|Tempo tipico|Le più lente|Errore più frequente',g.speed.map(e=>[E(e.engine),e.answered+' su '+e.calls,seconds(e.median),seconds(e.slow),e.error?E(speedErrors[e.error]||e.error):'—'])):empty('Nessuna risposta nelle ultime 24 ore'),'<small>Ultime 24 ore, richieste degli agenti</small>')
 }
@@ -1075,21 +1073,8 @@ function memoryPanel(){
  return panel('Memoria comune','<p>Ciò che un motore impara passa agli altri quando trovano un caso simile. Appunti '+E(m.memories)+' · scritti da '+E(m.engines)+' motori · riusati '+E(m.used)+' volte.</p>'+table('Appunto|Scritto da|Riusato',(m.latest||[]).map(x=>[E(x.text),E(x.engine),E(x.used)]),'Nessun appunto ancora: il primo arriva con la prossima pagina letta da un motore'))
 }
 function teamPanel(){
- const roles={planner:'Piano',solver:'Proposta',critic:'Controllo',combiner:'Sintesi',reviewer:'Critica',reviser:'Revisione'},states={reviewed_proposal:'Completato',unreviewed:'Senza critica',review_incomplete:'Revisione incompleta',incomplete:'Incompleto',unavailable:'Nessuna risposta',queued:'Motori insufficienti',running:'In corso',failed:'Fallito'}
- return panel('Lavoro di squadra dei motori','<p>Appena c’è un’opportunità idonea nuova, il motore più adatto prepara il piano e un altro lo controlla. Se il controllo lo respinge, altri motori lo riscrivono insieme. Ogni opportunità si pianifica una volta. Sono proposte, non lavori consegnati.</p>'+teamScores()+((d.infrastructure?.team||[]).map(t=>'<details data-key="team-'+E(t.slot)+'"><summary>'+E(t.title)+'<span class="state '+(t.status==='reviewed_proposal'?'ready':'')+'">'+E(states[t.status]||t.status)+'</span></summary><p>'+fmt(t.created_at,true)+'</p>'+
-  table('Ruolo|Motore|Esito|Secondi',(t.trace||[]).map(x=>[E(roles[x.role]||x.role),E(x.provider),E(x.status==='ok'?'Risposta':x.error||'Fallito'),E((x.ms/1000).toFixed(1))]))+
-  (t.trace||[]).filter(x=>x.text).map(x=>'<h3 class="space">Risposta di '+E(x.provider)+'</h3><p style="white-space:pre-wrap">'+E(x.text)+'</p>').join('')+
-  (t.draft?'<h3 class="space">Proposta comune</h3><p style="white-space:pre-wrap">'+E(t.draft)+'</p>':'')+(t.review?'<h3 class="space">Critica</h3><p style="white-space:pre-wrap">'+E(t.review)+'</p>':'')+'</details>').join('')||'<p>Nessun ciclo ancora eseguito.</p>'))
+ return panel('Lavoro di squadra dei motori','<p>Benchmark verificati e confronto tra risposte individuali e collettive. Le prove storiche misurano il ragionamento, non la produzione già completata dello studio.</p>'+teamScores())
 }
-// Motori sul computer che mostra la dashboard: /local-engines.mjs. Chi chiede il lavoro è questa pagina, mai AION.
-let local=null,localLog=null,localLoading=false
-const localNotes={no_pages:'Nessuna pagina da leggere adesso, riprova da solo ogni 10 minuti',other_focus:'In attesa: la ricerca di pool è spenta o il compito scelto è “Lavori pagati”, quindi non ci sono pagine da leggere',test_not_passed:'Non ha superato le prove di oggi, quindi non riceve lavoro. Per Ollama e LM Studio prova Qwen3.5 4B o più grande',paused:'AION è in pausa',timeout:'Troppo lento: oltre 5 minuti per una risposta',no_answer:'L’ultima richiesta è rimasta senza risposta',invalid_response:'Ultima risposta non valida, scartata',unsupported_evidence:'Ultima risposta scartata: la citazione non è nella pagina',too_many_failures:'Fermato dopo 5 errori di fila',download_failed:'Scaricamento non riuscito. Controlla lo spazio libero e riprova',signed_out:'Accesso scaduto'}
-const localHelp={
- chrome:{unsupported:'Questo browser non ha il motore integrato. Serve Chrome aggiornato su computer.',unavailable:'Chrome dice che questo computer non ha i requisiti: 22 GB liberi su disco e una scheda video con più di 4 GB, oppure 16 GB di RAM e 4 core.',downloadable:'Pronto da scaricare. Il modello occupa alcuni GB e si scarica una volta sola.',downloading:'Chrome sta già scaricando il modello.'},
- ollama:{absent:()=>'Non risponde. Aprilo e, se Chrome chiede il permesso per la rete locale, consentilo. '+external('https://ollama.com/download','Scarica Ollama'),not_allowed:()=>'È acceso, ma non accetta ancora questa pagina. Imposta la variabile OLLAMA_ORIGINS su <b>'+E(location.origin)+'</b>, poi chiudi e riapri Ollama.',no_model:'È acceso, ma non ha modelli. Scarica qwen3.5:4b.'},
- lmstudio:{absent:()=>'Non risponde. Avvia il server nella sezione Developer e, se Chrome chiede il permesso per la rete locale, consentilo. '+external('https://lmstudio.ai/download','Scarica LM Studio'),not_allowed:'È acceso, ma non accetta ancora questa pagina. Nelle impostazioni del server attiva “Enable CORS”. Vale per tutti i siti: spegni il server quando non lo usi.',no_model:'È acceso, ma non ha modelli. Scarica Qwen3.5 4B.'},
- llamacpp:{absent:'Non risponde sulla porta 8080. È facoltativo.',not_allowed:'È acceso, ma non accetta questa pagina.',no_model:'È acceso, ma non ha modelli.'}}
-const localStates={unknown:'Da cercare',checking:'Ricerca in corso',unsupported:'Non disponibile',unavailable:'Non disponibile',downloadable:'Da scaricare',downloading:'Da scaricare',available:'Pronto',absent:'Non trovato',not_allowed:'Da autorizzare',no_model:'Senza modelli',refused:'Rifiuta la richiesta'}
 function localPanel(){
  if(!local)return panel('Motori su questo computer','<p>Caricamento…</p>')
  const list=local.list.map(([id,name])=>{
