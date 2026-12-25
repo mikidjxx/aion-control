@@ -35,6 +35,10 @@ test("amounts in cents or millionths are never read as whole units",()=>{
  assert.equal(pay({amount_minor:50000,currency:"USD"}),"50000 (unità non indicata)");
  assert.equal(pay({amount_minor:50000,amount_usd:"0.05",currency:"USD"}),"0.05 USD");
  assert.equal(pay({title:"Berlin, 20 places (95 EUR)",reward:9500,currency:"EUR"}),"95 EUR");
+ assert.equal(pay({title:"Write a report on the $5 subscription",reward_usd:500}),"500 USD");
+ assert.equal(pay({title:"Write a report on the $5 subscription",reward:500,currency:"USD"}),"500 USD");
+ assert.equal(pay({title:"Compare two plans ($5)",reward_usd:500}),"500 USD");
+ assert.equal(pay({reward_cents:"500 USD"}),"5 USD");
  assert.equal(pay({title:"Read $5 menus",reward:20,currency:"USD"}),"20 USD");
 });
 test("examples, adverts of agents and jobs past their claim date are not open jobs",()=>{

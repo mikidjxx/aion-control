@@ -61,7 +61,8 @@ const notMoney=/credit|point|karma|\bxp\b|testnet|sepolia|devnet|reputation/i;
 const amounts=/^(?:net_?|total_?|max_?)?(?:reward|bounty|price|budget|payout|prize|payment|pay|amount|compensation)(?:_?(?:amount|usdc?|usdt|sol|sats?|eur|max|pool|total|value|cents|minor|micros?))*$/i;
 // "amount_usd_cents" and "amount_micro" are not whole units. "minor" means cents on one site and millionths on another: unknown.
 const unitOf=k=>/_?micros?$/i.test(k)?1e6:/cents$/i.test(k)?100:/minor$/i.test(k)?0:1;
-const titled=/(?:([$€])\s?(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s?(USDC|USDT|USD|EUR|€)\b)/i;
+// Only an amount in brackets that closes the title is the pay: "(95 EUR)". Other prices in a title may be about anything.
+const titled=/\((?:([$€])\s?(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s?(USDC|USDT|USD|EUR|€))\)\s*$/i;
 // The amount as the site writes it, or null when nothing says that the job pays money.
 export function rewardOf(job){
  // The same amount in whole units, when the site gives both, comes first.
@@ -72,8 +73,8 @@ export function rewardOf(job){
   const currency=word(pick(typeof v==="object"?v:{},/^(?:currency|token|symbol|unit|asset)$/i)?.[1])||word(pick(job,/^(?:reward_?|payment_?|price_?)?(?:currency|token|symbol|asset)$/i)?.[1]);
   if(notMoney.test(currency+" "+k+" "+word(String(inner))))return null;
   // An amount in the title settles the unit: "reward": 9500 with "(95 EUR)" in the title is 95 euro.
-  const t=titled.exec(word(job.title)),shown=t&&Number((t[2]??t[3]).replaceAll(",","")),unitName=currency||/usdc|usdt|usd|eur/i.exec(k)?.[0]||"";
-  if(shown>0&&typeof inner!=="string"&&[100,1e6].includes(Math.round(n/shown*1e4)/1e4)&&(t[1]??t[4]).replace("$","USD").replace("€","EUR").toUpperCase()===unitName.toUpperCase())return shown+" "+unitName.toUpperCase();
+  const t=titled.exec(word(job.title)),shown=t&&Number((t[2]??t[3]).replaceAll(",","")),named=/usdc|usdt|usd|eur/i,unitName=currency||named.exec(k)?.[0]||named.exec(String(inner))?.[0]||"";
+  if(shown>0&&(!unit||unit===1&&!named.test(k))&&typeof inner!=="string"&&[100,1e6].includes(Math.round(n/shown*1e4)/1e4)&&(t[1]??t[4]).replace("$","USD").replace("€","EUR").toUpperCase()===unitName.toUpperCase())return shown+" "+unitName.toUpperCase();
   if(!unit)return n+" (unità non indicata)";
   if(unit>1)return n/unit+" "+(unitName?unitName.toUpperCase().slice(0,12):"(valuta non indicata)");
   const written=word(String(inner)).slice(0,30);
