@@ -18,7 +18,7 @@ function database(){
 const engine=(id,seen,fail)=>({id,enabled:true,zeroCostVerified:true,capabilities:["analysis"],complete:async({role,input})=>{seen.push([role,id,input]);if(fail)throw Error("Provider unavailable: 429");return role+" by "+id;}});
 test("the best engine plans, another checks, and each opportunity is planned once",async()=>{
  const {db,add}=database(),seen=[];
- add("small",12000,6);add("best",1800000,6);add("hidden",9000000,6,"rejected");
+ add("cents",12000,6);add("small",30000000,6);add("best",180000000,6);add("hidden",9000000,6,"rejected");
  const providers=["a","b","c","d"].map(id=>engine(id,seen));
  const r=await teamPlan({db,providers,slot:24});
  assert.equal(r.status,"reviewed_proposal");assert.equal(r.opportunity,"best");
@@ -35,7 +35,7 @@ test("the best engine plans, another checks, and each opportunity is planned onc
 });
 test("an opportunity nobody could plan is tried twice a day, not forever",async()=>{
  const {db,add}=database(),seen=[],down=["a","b"].map(id=>engine(id,seen,true)),now=Date.now();
- add("x",1,0);
+ add("x",100,0);
  for(const slot of [1,2])assert.equal((await teamPlan({db,providers:down,slot,now})).status,"unavailable");
  assert.equal((await teamPlan({db,providers:down,slot:3,now})).status,"no_eligible_opportunity");
  assert.equal((await teamPlan({db,providers:down,slot:4,now:now+90000000})).status,"unavailable");
@@ -54,7 +54,7 @@ test("without eligible opportunities nothing is sent",async()=>{
 
 test("no engine plans paid work while free pools are the chosen task",async()=>{
  const {db,add}=database(),seen=[],providers=["a","b","c"].map(id=>engine(id,seen));
- add("best",1800000,6);
+ add("best",180000000,6);
  await saveFocus(db,"pools");
  assert.equal((await teamPlan({db,providers,slot:1})).status,"no_eligible_opportunity");assert.equal(seen.length,0);
  await saveFocus(db,"paid_work");

@@ -1,3 +1,4 @@
+import {offerOf,readMinimum,storedRates,worthIt} from "../src/opportunity-value.mjs";
 import {collaborate} from "./complementary.mjs";
 import {roleScores} from "./team-eval.mjs";
 import {recall,remember} from "./shared-memory.mjs";
@@ -15,12 +16,14 @@ export async function teamPlan({db,env={DB:db},providers,slot,left={},now=Date.n
  if(await readFocus(db)==="pools")return {status:"no_eligible_opportunity"};
  await db.prepare(ddl).run();
  // Best reward first. An opportunity with a finished plan is not planned again; a failed one gets two tries a day.
- const o=await db.prepare(`SELECT o.id,o.title,o.source_url,o.agent,r.reward_minor,r.currency,r.currency_decimals
+ const offers=(await db.prepare(`SELECT o.id,o.title,o.source_url,o.agent,r.reward_minor,r.currency,r.currency_decimals
   FROM opportunities o JOIN opportunity_reviews r ON r.opportunity_id=o.id
   WHERE o.status='eligible' AND r.verdict='eligible'
   AND NOT EXISTS(SELECT 1 FROM ai_team_runs t WHERE t.opportunity_id=o.id AND t.draft IS NOT NULL)
   AND (SELECT COUNT(*) FROM ai_team_runs t WHERE t.opportunity_id=o.id AND t.created_at>?)<2
-  ORDER BY COALESCE(r.reward_minor/CASE r.currency_decimals WHEN 0 THEN 1.0 WHEN 2 THEN 1e2 WHEN 6 THEN 1e6 WHEN 8 THEN 1e8 ELSE 1e18 END,0) DESC,o.id LIMIT 1`).bind(new Date(now-86400000).toISOString()).first();
+  ORDER BY COALESCE(r.reward_minor/CASE r.currency_decimals WHEN 0 THEN 1.0 WHEN 2 THEN 1e2 WHEN 6 THEN 1e6 WHEN 8 THEN 1e8 ELSE 1e18 END,0) DESC,o.id LIMIT 50`).bind(new Date(now-86400000).toISOString()).all()).results??[];
+ // No tokens for work worth cents: small jobs with a proven method are done without a plan.
+ const [minimum,rates]=await Promise.all([readMinimum(db),storedRates(db)]),o=offers.find(x=>worthIt(offerOf(x),minimum,rates).ok);
  if(!o)return {status:"no_eligible_opportunity"};
  const claim=await db.prepare("INSERT OR IGNORE INTO ai_team_runs(slot,opportunity_id,title,status,created_at) VALUES(?,?,?,'running',?)")
   .bind(slot,o.id,String(o.title).slice(0,200),new Date(now).toISOString()).run();

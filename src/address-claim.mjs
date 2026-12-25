@@ -3,6 +3,7 @@
 // It fails closed: a site that is silent about programs, hides a human check, costs something or has never been seen
 // paying gets nothing. One request per site, never repeated. No key, signature or wallet connection exists here.
 import {eurRates} from "./coin-value.mjs";
+import {readMinimum} from "./opportunity-value.mjs";
 import {worth,assessPool,botsPolicy,pageText,poolUrl} from "./pool-finder.mjs";
 const minute=60000,hour=60*minute,day=24*hour;
 export const CLAIM_SCHEMA=`CREATE TABLE IF NOT EXISTS address_claims(
@@ -122,7 +123,7 @@ export async function claimTick(env,{fetcher=fetch,now=Date.now()}={}){
  const known=new Map((await db.prepare("SELECT host,url,amount,status,next_check_at FROM address_claims").all()).results.map(r=>[r.host,r]));
  const row=rows.find(r=>{const k=known.get(hostOf(r.url));return !k||k.status==="skipped"&&(k.next_check_at<=now||!k.amount&&r.amount)});
  if(!row)return out;
- const host=hostOf(row.url),address=mine[row.network]??null,d=await decide(row,address,{fetcher,now,rates:await eurRates(db,{now,fetcher})});
+ const host=hostOf(row.url),address=mine[row.network]??null,d=await decide(row,address,{fetcher,now,rates:await eurRates(db,{now,fetcher}),least:await readMinimum(db,"pools")});
  out.checked=1;
  await db.prepare(`INSERT INTO address_claims(host,url,network,amount,eur,status,reason,proof,checked_at,next_check_at) VALUES(?,?,?,?,?,'skipped',?,?,?,?)
   ON CONFLICT(host) DO UPDATE SET url=excluded.url,network=excluded.network,amount=excluded.amount,eur=excluded.eur,reason=excluded.reason,proof=excluded.proof,checked_at=excluded.checked_at,next_check_at=excluded.next_check_at WHERE address_claims.status='skipped'`)

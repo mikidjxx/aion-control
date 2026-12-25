@@ -21,6 +21,7 @@ import {onRequestGet as focus,onRequestPost as chooseFocus} from "../functions/a
 import {onRequestPost as choosePool} from "../functions/api/pools.js";
 import {onRequestGet as sites,onRequestPost as checkSite} from "../functions/api/sites.js";
 import {onRequestPost as chooseOpportunity} from "../functions/api/opportunities.js";
+import {onRequestPost as chooseMinimum} from "../functions/api/minimum.js";
 import {onRequestGet as roadmap} from "../functions/api/roadmap.js";
 import {metered,nearLimit} from "./usage-meter.mjs";
 import {learnSkills} from "./shared-skills.mjs";
@@ -111,6 +112,7 @@ const worker={async scheduled(controller,env){
  if(path==="/api/pools"&&request.method==="POST")return choosePool({env,request});
  if(path==="/api/sites"&&request.method==="POST")return checkSite({env,request});
  if(path===CHECK_PATH&&request.method==="POST"){try{return await aioncSiteCheck({env,request})}catch{return Response.json({error:"Backend unavailable"},{status:503})}}
+ if(path==="/api/minimum"&&request.method==="POST")return chooseMinimum({env,request});
  if(path==="/api/opportunities"&&request.method==="POST")return chooseOpportunity({env,request});
  if(path==="/api/local-jobs"&&request.method==="POST")return localJob({env,request});
  if(request.method!=="GET")return new Response("Method not allowed",{status:405});
