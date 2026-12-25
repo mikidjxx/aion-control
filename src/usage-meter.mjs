@@ -3,6 +3,9 @@
 // Limits: https://developers.cloudflare.com/d1/platform/limits/ and /d1/platform/pricing/ (read 2026-12-24).
 export const FREE=Object.freeze({rows_read:5000000,rows_written:100000,queries_per_run:50});
 // Runs of each clock in a whole day. Three minutes of every hour belong to the lessons, the self-care and the review instead of the pools.
+// Conservative daily pacing for the Paid plan; 31 days remain below 80% of included D1 rows.
+// This is an application guard, not an account-wide billing cap.
+export const PAID=Object.freeze({rows_read:Math.floor(25000000000/31),rows_written:Math.floor(50000000/31),queries_per_run:50});
 export const DAILY_RUNS=Object.freeze({agents:288,radar:288,executor:288,manager:288,pools:1368});
 export const USAGE_SCHEMA=`CREATE TABLE IF NOT EXISTS usage_daily(
  day TEXT NOT NULL,job TEXT NOT NULL,runs INTEGER NOT NULL,queries INTEGER NOT NULL,max_queries INTEGER NOT NULL,
@@ -54,7 +57,14 @@ export async function usageSnapshot(db,now=Date.now(),days=7){
  }catch{return {limits:FREE,jobs:[],today:null,days:[]}} // Nothing has been measured yet.
 }
 // Beyond 80% of a daily allowance the repeated searches stop until midnight UTC; deliveries and payments go on.
-export async function nearLimit(db,now=Date.now(),share=.8){
+export async function nearLimit(db,now=Date.now(),share=.8,plan="free"){
+ const limits=plan==="paid"?PAID:FREE;
  const {today:t}=await usageSnapshot(db,now,1);
- return !!t&&(t.rows_read>=share*FREE.rows_read||t.rows_written>=share*FREE.rows_written);
+ if(plan==="paid"){
+  try{
+   const m=await db.prepare("SELECT COALESCE(SUM(rows_read),0) AS r, COALESCE(SUM(rows_written),0) AS w FROM usage_daily WHERE day>=? AND day<=?").bind(today(now).slice(0,7)+"-01",today(now)).first();
+   if(!m||m.r>=share*25000000000||m.w>=share*50000000)return true;
+  }catch{return true}
+ }
+ return !!t&&(t.rows_read>=share*limits.rows_read||t.rows_written>=share*limits.rows_written);
 }
