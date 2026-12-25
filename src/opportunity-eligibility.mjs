@@ -4,6 +4,7 @@ import {retryDeadline} from "./source-cooldown.mjs";
 import {CONTESTS,assessContest,contestUrl,deskUrl,discoverContests} from "./contests.mjs";
 import {TASKMARKET,assessTask,discoverTasks,taskUrl} from "./taskmarket.mjs";
 import {readFocus} from "./focus.mjs";
+import {filterReason,offerOf,readMinimum,storedRates,worthIt} from "./opportunity-value.mjs";
 // Moves a found opportunity from "discovered" to "eligible", or records why it stops.
 // Deterministic and fail closed: no model output is used, and "eligible" never authorizes
 // a claim, an account, a submission or a payment. Those keep their own gates.
@@ -47,7 +48,7 @@ export function offeredReward(title,labels,body){
 // Decided on the recorded title alone, without spending a request on the source.
 export function rejectByTitle(title){
  if(/\[bounty\s+\$\d+\].+?#\d+\s+[—-]/i.test(title))return "mirror";
- if(/\bbounty alert\b|\bbounty-watch\b|\blead watch\b|\bnew opportunit/i.test(title))return "digest";
+ if(/\b(?:bounty|reward|eligibility|opportunit(?:y|ies)) tracker\b|\bbounty alert\b|\bbounty-watch\b|\blead watch\b|\bpaid tasks\b|\bnew opportunit/i.test(title))return "digest";
  if(/\bproposal\b|\bbounty claim\b/i.test(title)&&!/\bcall for\b/i.test(title))return "proposal";
  return null;
 }
@@ -200,8 +201,9 @@ export async function reviewOpportunities(env,{fetcher=fetch,now=Date.now(),issu
  let listed=0;
  // Once an hour, and never while Mirko has the agents on another task.
  if(new Date(now).getUTCMinutes()<5&&await readFocus(db)!=="pools"){
-  try{listed=await discoverContests(db,{fetcher,now})}catch{console.warn("contest_discovery_failed")}
-  try{listed+=await discoverTasks(db,{fetcher,now})}catch{console.warn("task_discovery_failed")}
+  const [minimum,rates]=await Promise.all([readMinimum(db),storedRates(db)]);
+  try{listed=await discoverContests(db,{fetcher,now,minimum,rates})}catch{console.warn("contest_discovery_failed")}
+  try{listed+=await discoverTasks(db,{fetcher,now,minimum,rates})}catch{console.warn("task_discovery_failed")}
  }
  const due=(await db.prepare(`SELECT o.id,o.source_url,o.title,r.verdict,COALESCE(r.attempts,0) attempts,r.reasons,r.next_check_at FROM opportunities o LEFT JOIN opportunity_reviews r ON r.opportunity_id=o.id
   WHERE (o.id LIKE 'github-issue:%' OR o.id LIKE 'Silicon Wage:%' OR o.id LIKE 'AgentPay:%' OR o.id LIKE 'make.fun:%' OR o.id LIKE 'Taskmarket:%') AND
@@ -258,12 +260,17 @@ export async function reviewOpportunities(env,{fetcher=fetch,now=Date.now(),issu
 }
 export async function reviewSnapshot(db){
  try{
-  const [counts,rows,discarded]=await Promise.all([
+  const [counts,found,discarded,minimum,rates]=await Promise.all([
    db.prepare("SELECT verdict,reasons,COUNT(*) count FROM opportunity_reviews GROUP BY verdict,reasons").all(),
-   db.prepare("SELECT o.id,o.agent,o.title,o.source_url,o.status,r.verdict,r.reasons,r.reward_minor,r.currency,r.currency_decimals,r.checked_at FROM opportunity_reviews r JOIN opportunities o ON o.id=r.opportunity_id WHERE r.verdict IN ('eligible','needs_human') ORDER BY r.verdict,r.checked_at DESC LIMIT 60").all(),
-   db.prepare("SELECT o.id,o.title,o.source_url,r.checked_at FROM opportunity_reviews r JOIN opportunities o ON o.id=r.opportunity_id WHERE r.reasons=? ORDER BY r.checked_at DESC LIMIT 60").bind(YOURS).all()
+   db.prepare("SELECT o.id,o.agent,o.title,o.source_url,o.status,r.verdict,r.reasons,r.reward_minor,r.currency,r.currency_decimals,r.checked_at FROM opportunity_reviews r JOIN opportunities o ON o.id=r.opportunity_id WHERE r.verdict IN ('eligible','needs_human') ORDER BY r.verdict,r.checked_at DESC LIMIT 500").all(),
+   db.prepare("SELECT o.id,o.title,o.source_url,r.checked_at FROM opportunity_reviews r JOIN opportunities o ON o.id=r.opportunity_id WHERE r.reasons=? ORDER BY r.checked_at DESC LIMIT 60").bind(YOURS).all(),
+   readMinimum(db),storedRates(db)
   ]);
   const parse=r=>({...r,reasons:JSON.parse(r.reasons)});
-  return {available:true,counts:counts.results.map(parse),rows:rows.results.map(parse),discarded:discarded.results};
- }catch{return {available:false,counts:[],rows:[],discarded:[]}}
+  // The value filter works on the list, not on the verdicts: another minimum shows its offers at once.
+  const filtered={too_small:0,value_unknown:0,payment_unsure:0,requires_person:0},rows=[];
+  for(const row of found.results.map(parse)){const why=filterReason(row,minimum,rates);if(why)filtered[why]++;else rows.push(row)}
+  rows.sort((a,b)=>a.verdict.localeCompare(b.verdict)||worthIt(offerOf(b),0,rates).eur-worthIt(offerOf(a),0,rates).eur);
+  return {available:true,counts:counts.results.map(parse),rows:rows.slice(0,60),filtered,discarded:discarded.results};
+ }catch{return {available:false,counts:[],rows:[],filtered:{},discarded:[]}}
 }

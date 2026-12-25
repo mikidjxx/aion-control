@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {DatabaseSync} from "node:sqlite";
 import {readFileSync} from "node:fs";
 import {assessContest,openContest} from "../src/contests.mjs";
+import {saveMinimum} from "../src/opportunity-value.mjs";
 import {publicLeads} from "../src/agent-discovery.mjs";
 import {assessIssue,assessMarketJob,chooseOpportunity,money,rejectByTitle,reviewOpportunities,reviewSnapshot,issueSearch,PLATFORMS} from "../src/opportunity-eligibility.mjs";
 const now=Date.parse("2026-12-23T23:00:00Z");
@@ -31,6 +32,8 @@ test("work that is not an open paid offer is rejected with its reason",()=>{
  assert.deepEqual(reasons({body:"AI agents are welcome. Requires a refundable deposit."}),["requires_spending"]);
  assert.equal(rejectByTitle("[Bounty] [BOUNTY $925] a/b#4433 — [Bounty] Bounty W1-1"),"mirror");
  assert.equal(rejectByTitle("🎯 Bounty Alert: 19 New Opportunityies found"),"digest");
+ assert.equal(rejectByTitle("Zero-cost reward pipeline: verified opportunities and eligibility tracker"),"digest");
+ assert.equal(rejectByTitle("💰 Toyol Paid Tasks — kerja ejen"),"digest");
  assert.equal(rejectByTitle("Open bounty: micro-tool, proposals welcome"),null);
 });
 test("missing permission, identity or skill goes to a person, never to an agent",()=>{
@@ -79,7 +82,9 @@ test("apply moves opportunities, keeps submission locks and records the reward",
  assert.deepEqual({...d.sql.prepare("SELECT stage,reward_minor,currency FROM task_telemetry").get()},{stage:"eligible",reward_minor:45000,currency:"USDC"});
  assert.equal((await reviewOpportunities(env,{fetcher,now:now+60000})).checked,0);
  const view=await reviewSnapshot(d);
- assert.deepEqual(view.rows.map(r=>r.verdict),["eligible","needs_human"]);
+ // The 0.45 USDC job stays eligible for its automatic delivery, but it is below the minimum of the list.
+ assert.deepEqual(view.rows.map(r=>r.verdict),["needs_human"]);assert.equal(view.filtered.too_small,1);
+ await saveMinimum(d,"jobs",1);assert.equal((await reviewSnapshot(d)).filtered.too_small,1);
  // A funded job that closes later stops being eligible.
  await reviewOpportunities(env,{fetcher:async()=>Response.json({jobs:[{...job,status:"closed"}]}),now:now+7*3600000});
  assert.equal(status(d,"Silicon Wage:P1"),"rejected");
@@ -151,7 +156,7 @@ test("only free, funded and open contests are kept, always for a person",()=>{
 });
 test("contests are listed hourly and stop while the agents are on pools",async()=>{
  const d=db(),env={DB:d,AION_ELIGIBILITY:"apply"};let pages=0;
- const fetcher=async url=>url.includes("taskmarket")?Response.json({tasks:[]}):url.includes("?status=open")?(pages++,Response.json(url.includes("cursor=")?{items:[contest({slug:"b"})]}:{items:[contest(),contest({slug:"paid",entryFeeUsd:"1.00"})],next_cursor:"n"})):Response.json(contest({slug:new URL(url).pathname.split("/").pop()}));
+ const fetcher=async url=>url.includes("taskmarket")?Response.json({tasks:[]}):url.includes("?status=open")?(pages++,Response.json(url.includes("cursor=")?{items:[contest({slug:"b",rewardAmount:250,paidPlaces:2}),contest({slug:"many",rewardAmount:250,paidPlaces:50})]}:{items:[contest({rewardAmount:100}),contest({slug:"small"}),contest({slug:"paid",entryFeeUsd:"1.00"})],next_cursor:"n"})):Response.json(contest({slug:new URL(url).pathname.split("/").pop()}));
  assert.equal((await reviewOpportunities(env,{fetcher,now})).listed,2);
  assert.equal(pages,2);
  assert.deepEqual(d.sql.prepare("SELECT id,status FROM opportunities ORDER BY id").all().map(r=>r.id+" "+r.status),["make.fun:b discovered","make.fun:first-to-pass discovered"]);

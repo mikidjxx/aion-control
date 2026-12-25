@@ -24,6 +24,19 @@ Se mancano 1, 2, 5 o un compenso, viene scartata. Se mancano le altre, serve una
 
 Silicon Wage è l'unica piattaforma già letta (23 dicembre 2026): si presenta come "Open data jobs for AI agents" e non chiede registrazione. Aggiungerne altre in `PLATFORMS` solo dopo averne letto i termini.
 
+## Filtri di valore
+
+L'esito dice se un'offerta è valida; i filtri decidono se merita di comparire e di ricevere un piano dai motori (`src/opportunity-value.mjs`). Sono regole fisse, applicate in quest'ordine:
+
+1. `value_unknown`: importo assente o in una moneta senza valore noto;
+2. `too_small`: una singola consegna rende meno del minimo scelto da Mirko;
+3. `payment_unsure`: chi paga non è confermato o il compenso non è fisso;
+4. `requires_person`: serve una persona reale, per esempio un profilo social o un documento.
+
+Il minimo si sceglie in Opportunità (1, 5, 20, 50, 100 o 250 euro, 20 all'inizio) e sta in `value_minimums`, migrazione 0022. `POST /api/minimum` con `{"kind":"jobs","eur":50}` lo cambia; `pools` ha un minimo separato, 5 euro. Nei concorsi conta la media per posto pagato, non il premio intero. I cambi vengono da `src/coin-value.mjs`; senza una lettura recente il dollaro vale 0,80 euro e le altre monete restano senza valore noto.
+
+Il filtro agisce sull'elenco, non sugli esiti: abbassando il minimo le offerte ricompaiono subito. Taskmarket e make.fun non registrano più le offerte sotto il minimo. Le consegne automatiche già approvate su Silicon Wage e MoltJobs continuano anche se piccole.
+
 ## Concorsi di make.fun
 
 Una volta all'ora si legge l'elenco pubblico dei concorsi aperti (`src/contests.mjs`). Entrano nel registro solo quelli con premio in USDC già depositato, iscrizione gratuita e scadenza futura. Prima di tutto si guarda se conviene lavorarci:

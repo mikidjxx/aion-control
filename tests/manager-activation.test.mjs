@@ -33,7 +33,7 @@ test("a real scheduled cycle uses only engines that already answered and stores 
  sql.exec(`UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1,successful_calls=(provider IN ('cloudflare','groq','zai')) WHERE provider IN ('cloudflare','groq','zai','ovhcloud','kilo');
  INSERT INTO ai_provider_limits SELECT provider,50,5,1,'test','test' FROM ai_infrastructure;
  INSERT INTO opportunities(id,agent,source_url,title,status) VALUES('o','Test & Earn','https://example.org','Task','eligible');
- INSERT INTO opportunity_reviews(opportunity_id,verdict,reasons,rules_version,checked_at,next_check_at) VALUES('o','eligible','[]',1,0,0)`);
+ INSERT INTO opportunity_reviews(opportunity_id,verdict,reasons,reward_minor,currency,currency_decimals,rules_version,checked_at,next_check_at) VALUES('o','eligible','[]',9000,'USD',2,1,0,0)`);
  const hosts=[];let accept=true;
  t.mock.method(globalThis,"fetch",async(url,o)=>{hosts.push(new URL(url).host);return Response.json({choices:[{message:{content:/You check/.test(o.body)?JSON.stringify({verdicts:{A:accept},notes:"n"}):"ok"}}]})});
  const env={...vars,DB,GROQ_API_KEY:"fake",ZAI_API_KEY:"fake",AI:{run:async(m,b)=>({response:/You check/.test(b.messages[0].content)?JSON.stringify({verdicts:{A:accept},notes:"n"}):"ok"})}};
