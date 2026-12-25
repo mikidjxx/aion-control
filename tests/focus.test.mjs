@@ -305,6 +305,8 @@ test("the minimum separates what agents do alone from what Mirko sees",async()=>
  await go(now+1200000,5);assert.equal(rows().human[0],"rejected","and so is a higher one");
  bodies["cents-faucet"]+=" New words for everybody.";need="captcha";await go(now+4*3600000,5);assert.deepEqual(rows().cents.slice(0,2),["rejected","low_value,human_check"],"a hidden human check leaves a small pool to nobody");
  need="none";await go(now+8*86400000+420000,5);assert.deepEqual(rows().cents.slice(0,2),["rejected","low_value,human_check"],"and it is remembered while the page stays the same");
+ DB.sql.prepare("UPDATE pool_candidates SET choice='discarded',choice_reason='no_wallet',next_check_at=9e15,network='evm' WHERE url LIKE '%good-%'").run();DB.sql.exec("UPDATE pool_candidates SET next_check_at=0 WHERE url LIKE '%cents-%'");
+ await go(now+8*86400000+480000,.01);assert.deepEqual(rows().cents.slice(0,2),["rejected","no_wallet"],"a coin excluded by Mirko does not come back");
 });
 test("articles, posts and lists are not pools",()=>{
  for(const [u,t] of [["https://peakd.com/crypto/@someone/free-sites","Sites"],["https://teapaw.org/a/status/12","Post"],["https://claimcheck.io/about","About"],["https://list.org/btc","FreeCrypto Faucetlist"],["https://x.org/","Top 4 Best Ethereum Faucets"]])assert.ok(aboutPools(u,t),u);
