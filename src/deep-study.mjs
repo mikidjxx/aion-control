@@ -11,7 +11,7 @@ import {pageText,poolUrl} from "./pool-finder.mjs";
 // lesson to the next session. It takes up another question until the session has lasted a minute (Mirko, 2026-12-25).
 // It never waits to fill the time: when engines, pages or free limits run out, the session ends earlier and says why.
 export const SESSION_MS=60000;
-const LATEST_MS=120000,QUERY_LIMIT=49,FETCH_LIMIT=30,ROUNDS=4,PAGES=4,SPARED_CALLS=5;
+const LATEST_MS=120000,QUERY_LIMIT=49,FETCH_LIMIT=30,ROUNDS=4,PAGES=4,SPARED_CALLS=5,RESERVED_CALLS=80;
 export const STUDY_SCHEMA=`CREATE TABLE IF NOT EXISTS agent_study(
  area TEXT PRIMARY KEY,next TEXT,asked TEXT NOT NULL DEFAULT '[]',lessons TEXT NOT NULL DEFAULT '[]',sessions INTEGER NOT NULL DEFAULT 0,
  verified INTEGER NOT NULL DEFAULT 0,refused INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL) WITHOUT ROWID`;
@@ -40,6 +40,7 @@ export function findingOf(raw,body){
  if(x.useful===false)return null;
  const fact=word(x.fact,300),quote=word(x.quote,300);
  if(fact.length<20||quote.length<20)throw Error("invalid_response");
+ if(/\bnon (?:contiene|menziona|fornisce|specifica|riporta|include|cita|parla)\b/i.test(fact)&&/\b(?:pagina|testo|articolo|documento)\b/i.test(fact))return null; // What a page leaves out teaches nothing.
  if(!body.includes(quote))throw Error("unsupported_evidence");
  return {fact,quote};
 }
@@ -57,7 +58,7 @@ async function page(url,fetcher){
   const reader=r.body?.getReader();if(!reader)return "";
   // The start of a page is enough, and reading more would cost processor time.
   const decoder=new TextDecoder();let raw="",size=0;
-  for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;raw+=decoder.decode(value,{stream:true});if(size>=120000){await reader.cancel();break}}
+  for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;raw+=decoder.decode(value,{stream:true});if(size>=80000){await reader.cancel();break}}
   return pageText(raw);
  }
  return "";
@@ -70,10 +71,9 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
  const db=env.DB,key=agent+":"+area,first=db.used?.queries??0;let own=0;
  const queries=()=>db.used?.queries??first+own,room=n=>queries()+n+spare+4<=QUERY_LIMIT; // Four stay for the closing writes.
  const elapsed=()=>clock()-begun;let fetches=0;
- if(!room(4))return {...out,status:"no_room"};
+ if(!room(3))return {...out,status:"no_room"};
  // 1. What earlier sessions left, and the engines that may work now.
- await db.prepare(STUDY_SCHEMA).run();own++;
- const past=await db.prepare("SELECT next,asked,lessons FROM agent_study WHERE area=?").bind(key).first();own++;
+ const past=(await db.batch([db.prepare(STUDY_SCHEMA),db.prepare("SELECT next,asked,lessons FROM agent_study WHERE area=?").bind(key)]))[1].results?.[0];own++;
  const asked=array(past?.asked),lessons=array(past?.lessons);
  const engines=(await inventory(db,clock())).filter(p=>p.eligible&&answering(p)&&["sealion","cloudflare","ai_horde","zai","inferaft","kilo"].includes(p.provider)),scores=await roleScores(db);own+=2;
  const calls=new Map(),held=new Map(),out_of=new Set();
@@ -83,24 +83,27 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
   const c=calls.get(p.provider)??{ok:0,failed:0,tokens:null,neurons:null,measured:0},add=(a,b)=>a==null&&b==null?null:(a??0)+(b??0);
   return callsLeft({...p,used:p.used+c.ok+c.failed,tokens:add(p.tokens,c.tokens),neurons:add(p.neurons,c.neurons),measured:p.measured+c.measured})>SPARED_CALLS;
  };
+ // Engines with few calls a day are needed elsewhere too: the study leaves them a part of the day.
+ const limit=p=>steady(p.provider)?p.cap:Math.max(0,p.cap-RESERVED_CALLS);
  async function reserve(p){
   if(!affordable(p))return false;
   const minute=Math.floor(clock()/60000),h=held.get(p.provider);
   if(h?.minute===minute&&h.left>0){h.left--;return true}
   if(!room(1))return false;
-  const n=steady(p.provider)&&p.minute_limit>=6?3:1,day=new Date(clock()).toISOString().slice(0,10);own++;
+  const n=p.minute_limit>=6?3:1,day=new Date(clock()).toISOString().slice(0,10);own++;
   const r=await db.prepare(`INSERT INTO provider_quota(provider,day,used,minute,minute_used) SELECT ?1,?2,?3,?4,?3 WHERE EXISTS(
    SELECT 1 FROM ai_infrastructure i JOIN ai_provider_limits l USING(provider) LEFT JOIN ai_provider_backoff f USING(provider)
    WHERE i.provider=?1 AND i.enabled=1 AND i.zero_cost_verified=1 AND l.reviewed=1 AND l.daily_limit>=?5 AND l.minute_limit>=?6 AND COALESCE(f.cooldown_until,0)<=?7)
    ON CONFLICT(provider,day) DO UPDATE SET used=used+?3,minute=excluded.minute,minute_used=CASE WHEN minute=excluded.minute THEN minute_used+?3 ELSE ?3 END
-   WHERE used+?3<=?5 AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used+?3<=?6))`).bind(p.provider,day,n,minute,p.cap,p.minute_limit,clock()).run();
+   WHERE used+?3<=?5 AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used+?3<=?6))`).bind(p.provider,day,n,minute,limit(p),p.minute_limit,clock()).run();
   if(r.meta?.changes!==1)return false;
-  held.set(p.provider,{minute,left:n-1});
+  held.set(p.provider,{minute,left:n-1,day,unused:h?.day===day?h.unused+h.left:0});
   return true;
  }
- // One step of one engine. Whoever wrote something never checks it.
+ // One step of one engine. Whoever wrote something never checks it: engines without a daily limit write, so that the
+ // counted calls of the others are left for the checks.
  async function ask(role,instruction,input,parse,avoid){
-  const order=engines.filter(p=>p.provider!==avoid&&!out_of.has(p.provider)).sort((a,b)=>fit(scores,b.provider,role,b.remaining/b.cap)*(b.ok+1)/(b.ok+b.failed+2)-fit(scores,a.provider,role,a.remaining/a.cap)*(a.ok+1)/(a.ok+a.failed+2)||a.provider.localeCompare(b.provider));
+  const order=engines.filter(p=>p.provider!==avoid&&!out_of.has(p.provider)).sort((a,b)=>(role==="critic"?0:Number(steady(b.provider))-Number(steady(a.provider)))||fit(scores,b.provider,role,b.remaining/b.cap)*(b.ok+1)/(b.ok+b.failed+2)-fit(scores,a.provider,role,a.remaining/a.cap)*(a.ok+1)/(a.ok+a.failed+2)||a.provider.localeCompare(b.provider));
   let tries=0;
   for(const p of order){
    if(tries>=2||elapsed()>LATEST_MS||fetches>=FETCH_LIMIT)break;
@@ -123,13 +126,14 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
   }
   return null;
  }
+ const halt=()=>!room(1)?"query_limit":fetches>=FETCH_LIMIT?"request_limit":"no_engine";
  const read=new Set(),facts=[];let plan=array(past?.next)[0]??null,stop=null,searchDown=false;
  try{
   while(!stop&&elapsed()<target&&out.rounds<ROUNDS){
    // 2. The question: left by the previous round or session, otherwise a new one.
    if(!plan||!queriesOf(plan).length||asked.includes(plan.question)){
     const r=await ask("solver","Sei un agente che studia il proprio campo per lavorare meglio. Proponi una domanda concreta e utile, diversa da quelle già studiate, a cui una pagina web può rispondere, e due ricerche web da 3 a 8 parole, almeno una in inglese. Chiavi: question, searches.",{campo:field,gia_studiate:asked.slice(-12),lezioni:lessons.slice(-5)},planOf);
-    if(!r){stop="no_engine";break}
+    if(!r){stop=halt();break}
     plan=r.value;
    }
    const {question}=plan,searches=queriesOf(plan);asked.push(question);out.questions.push(question);out.rounds++;
@@ -176,17 +180,19 @@ export async function deepStudy(env,agent,{area="work",begun=Date.now(),spare=4,
    out.verified+=good.length;out.refused+=wrong.length;facts.push(...good.map(f=>({...f,question})));
    // 7. The lesson, and the question it leads to.
    const last=await ask("solver","Chiudi uno studio. Dai fatti verificati ricava una lezione pratica per il prossimo lavoro; se non ci sono fatti, spiega come cercare meglio. Poi proponi la domanda successiva, diversa da quelle già studiate, con due ricerche web da 3 a 8 parole, almeno una in inglese. Chiavi: lesson (una frase in italiano), question, searches.",{campo:field,domanda:question,fatti:good.map(f=>f.fact),respinti:wrong.map(f=>f.why),gia_studiate:asked.slice(-12)},raw=>({lesson:word(parsed(raw).lesson,240),...planOf(raw)}));
-   if(!last){stop="no_engine";break}
+   if(!last){stop=halt();break}
    // A lesson without a verified fact is only advice on searching, and says so.
    if(last.value.lesson.length>=20)lessons.push((good.length?"":"Ricerca: ")+last.value.lesson);
    plan={question:last.value.question,searches:last.value.searches};
-   if(!room(1))stop="query_limit";else if(fetches>=FETCH_LIMIT-6)stop="request_limit";
+   if(!room(3))stop="query_limit";else if(fetches>=FETCH_LIMIT-6)stop="request_limit";
   }
  }finally{
   // 8. Everything is saved, also after an error: verified facts for all engines, the thread of the study for the next session.
   const now=clock(),kept=[...lessons].slice(-10);
   if(facts.length)await remember(env,facts.map(f=>({key:f.url,kind:"studio",engine:f.engine,text:f.fact+" ("+new URL(f.url).hostname+")"})),now).catch(()=>0);
   await db.batch([...[...calls].flatMap(([name,c])=>usageChanges(db,name,c)),
+   // Reserved calls that were not made go back to the daily count.
+   ...[...held].filter(([,h])=>h.unused+h.left>0).map(([name,h])=>db.prepare("UPDATE provider_quota SET used=MAX(0,used-?) WHERE provider=? AND day=?").bind(h.unused+h.left,name,h.day)),
    db.prepare(`INSERT INTO agent_study VALUES(?,?,?,?,1,?,?,?) ON CONFLICT(area) DO UPDATE SET next=excluded.next,asked=excluded.asked,lessons=excluded.lessons,
     sessions=sessions+1,verified=verified+excluded.verified,refused=refused+excluded.refused,updated_at=excluded.updated_at`)
     .bind(key,JSON.stringify(plan?[plan]:[]),JSON.stringify(asked.slice(-30)),JSON.stringify(kept),out.verified,out.refused,now)]);
