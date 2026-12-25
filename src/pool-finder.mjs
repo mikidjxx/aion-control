@@ -3,6 +3,7 @@ import {routeAgentReview} from "./agent-review-router.mjs";
 import {remember} from "../manager/shared-memory.mjs";
 import {ideasSchema,takeIdeas,saveFound,proposeSearches} from "./search-ideas.mjs";
 import {knownSite,outcomes,readOutcomes} from "./pool-outcomes.mjs";
+import {euroOf} from "./coin-value.mjs";
 import {CHOICE_REASONS,lessonsFrom,unwantedSite} from "./pool-lessons.mjs";
 export {CHOICE_REASONS};
 // Focus "pools": free crypto that asks only for a public address. Each agent has its own source, all share
@@ -16,7 +17,7 @@ export const POOL_SCHEMA=`CREATE TABLE IF NOT EXISTS pool_candidates(
  verdict TEXT NOT NULL DEFAULT 'new' CHECK(verdict IN ('new','candidate','needs_human','rejected','unverified')),
  reasons TEXT NOT NULL DEFAULT '[]',amount TEXT,checked_by TEXT,checked_at INTEGER,attempts INTEGER NOT NULL DEFAULT 0,
  next_check_at INTEGER NOT NULL DEFAULT 0,rules_version INTEGER NOT NULL DEFAULT 0,ai_provider TEXT,ai_note TEXT,page_mark TEXT,network TEXT,
- choice TEXT,choice_reason TEXT,choice_at INTEGER,origin TEXT,bots TEXT)`;
+ choice TEXT,choice_reason TEXT,choice_at INTEGER,origin TEXT,bots TEXT,value_eur REAL,claim TEXT)`;
 // When each source was last read, so that every cycle takes the ones waiting longest.
 export const SOURCE_SCHEMA=`CREATE TABLE IF NOT EXISTS pool_sources(
  url TEXT PRIMARY KEY,agent TEXT NOT NULL,name TEXT NOT NULL,read_at INTEGER NOT NULL,wait_until INTEGER NOT NULL,
@@ -41,7 +42,9 @@ export const POOL_SOURCES={
   "https://cryptofaucetlists.weebly.com/","https://cryptoaddicted.biz/high-paying-crypto-faucets-list/","https://multi-faucet.com/blog/best-crypto-faucets-2026-tested","https://coinworldstory.com/best-crypto-faucets-in-2025/",
   "https://coincodex.com/article/37018/best-crypto-faucets","https://swapspace.co/blog/best-crypto-faucets","https://wakeuptocrypto.com/faucets/crypto-faucets-without-captcha/"].map(list),
  "Test & Earn":["crypto faucet","mainnet faucet","faucet no captcha","evm faucet","layer 2 mainnet faucet","free gas claim","claim free tokens","gas refuel free","solana mainnet faucet","solana free claim","solana airdrop claim",...coins.map(c=>c+" faucet")].map(hn),
- "Survey Agent":["free crypto prize pool","free crypto draw","crypto raffle free entry","crypto lottery free",...coins.flatMap(c=>["free "+c,c+" giveaway"])].map(hn)
+ "Survey Agent":["free crypto prize pool","free crypto draw","crypto raffle free entry","crypto lottery free",...coins.flatMap(c=>["free "+c,c+" giveaway"])].map(hn).concat([
+  // Prizes and draws, where an address alone can bring more than cents.
+  "crypto giveaway enter wallet address no purchase necessary prize paid","free USDC draw wallet address only winner paid on chain","free ETH prize draw enter public address weekly winner","solana giveaway submit wallet address winners paid","AI agent challenge USDC prize submit wallet address free"].map(q=>web(q)))
 };
 // A source is read again after a pause, so that repeated rounds bring new pages and never press on a site.
 const pause={web:12,hn:2,repos:3,arena:2,links:12,list:6};
@@ -136,9 +139,46 @@ const totals=/\b(?:total|balance|distributed|paid out|sent so far|donat\w*|remai
 export function statedAmount(body){
  for(const m of body.matchAll(new RegExp("(?<![\\w.,])(?:0|[1-9][\\d,]*)(?:\\.\\d+)?\\s*(?:"+coin+")\\b","gi"))){
   const value=Number.parseFloat(m[0].replaceAll(",","")),before=body.slice(Math.max(0,m.index-50),m.index),after=body.slice(m.index+m[0].length,m.index+m[0].length+30);
-  if(value>0&&value<1000&&payout.test(before+" "+after)&&!totals.test(before+" "+after))return m[0];
+  const most=/sat/i.test(m[0])?1e6:1000;
+  if(value>0&&value<most&&payout.test(before+" "+after)&&!totals.test(before+" "+after))return m[0];
  }
- return null;
+ // Money signs also mark prices, so they count only right after a word about winning or receiving.
+ const cash=/\b(?:win|prizes?(?: of| worth)?|rewards?(?: of)?|giveaway(?: of)?|get|claim|receive|earn)\b(?: (?:up to|a|an|your|free|worth|share of))*:? ?([$€] ?[1-9][\d,]*(?:\.\d+)?)(?![\d.,]*\s*[kmb]\b)/i.exec(body);
+ return cash&&!totals.test(body.slice(cash.index,cash.index+cash[0].length+20))?cash[1].replace(" ",""):null;
+}
+// Mirko wants pools that are really worth it. An unknown value is not an opportunity, a tiny one is a waste of time,
+// and an enormous gift for an address alone is a misread figure or a trap.
+export const MIN_EUR=5,MAX_EUR=2000;
+const draw=/\b(?:draws?|raffles?|giveaways?|lottery|sweepstakes?|prizes?|winners?)\b/i;
+export function worth(amount,rates,min=MIN_EUR,body=""){
+ const eur=amount?euroOf(amount,rates):null,at=amount?body.indexOf(amount):-1;
+ if(eur==null)return {eur:null,reason:"value_unknown"};
+ // "Up to" is the most one can hope for: only a draw with a stated prize pays it to somebody.
+ if(at>0&&/\bup to\s*$/i.test(body.slice(Math.max(0,at-12),at))&&!draw.test(body))return {eur:null,reason:"value_unknown"};
+ return {eur,reason:eur<min?"low_value":eur>MAX_EUR?"implausible_value":null};
+}
+// Articles, social posts and lists talk about pools without being one.
+const infoPath=/\/(?:blog|blogs|news|articles?|press[-_]release|wiki|status|docs?|review|reviews|compare|category|tag)(?:\/|$)|\/@[^/]+\/|\/(?:about|faq|policy|privacy|terms|how-it-works)(?:\.\w+)?\/?$/i;
+const listTitle=/\b(?:top|best)\b[^|]{0,30}\b(?:faucets|sites|websites|airdrops|giveaways|apps)\b|\bfaucet ?lists?\b|\bdirectory\b|\bhow to\b|\bscam\b|\breview\b/i;
+const articleMark=/<meta\b[^>]*\bproperty=["']og:type["'][^>]*\bcontent=["']article["']|<meta\b[^>]*\bcontent=["']article["'][^>]*\bproperty=["']og:type["']|"@type"\s*:\s*"(?:\w*Article|BlogPosting|SocialMediaPosting)"/i;
+export const aboutPools=(url,title="",raw="")=>infoPath.test(new URL(url).pathname)||listTitle.test(title)||articleMark.test(raw);
+// The one request that the page itself describes: on its own site, with the public address as the only thing to fill in.
+// Anything else to provide, even a hidden value, means that no program should send it.
+const addressField=/^(?:to|recipient|(?:(?:your|user|public|payout|receiving|receiver|recipient|eth|evm|sol|doge)[-_ ]?)?(?:wallet|address)(?:[-_ ]?address)?)$/i;
+export function claimRequest(raw,url){
+ const base=new URL(url),own=path=>{try{const u=new URL(entities(path),base);return u.protocol==="https:"&&u.hostname===base.hostname&&!u.username&&!u.port?u.href:null}catch{return null}};
+ const forms=[...raw.matchAll(/<form\b([^>]*)>([\s\S]*?)<\/form>/gi)].flatMap(([,head,inside])=>{
+  const attr=(tag,name)=>new RegExp("\\b"+name+"\\s*=\\s*[\"']([^\"']*)[\"']","i").exec(tag)?.[1]??"";
+  const fields=[...inside.matchAll(/<(?:input|select|textarea)\b[^>]*>/gi)].map(m=>m[0]).filter(t=>!/^(?:submit|button|reset|image)$/i.test(attr(t,"type")));
+  const target=own(attr(head,"action")||url),name=fields.length===1?attr(fields[0],"name"):"";
+  return target&&addressField.test(name)&&!/^(?:hidden|password|email|file|checkbox)$/i.test(attr(fields[0],"type"))?[{method:/^post$/i.test(attr(head,"method"))?"POST":"GET",url:target,field:name,type:"form"}]:[];
+ });
+ if(forms.length)return forms.length===1?forms[0]:null;
+ const words=pageText(raw),at=words.search(/["']?\b(?:method["']?\s*:\s*["'])?POST\b/);
+ if(at<0)return null;
+ const near=words.slice(at,at+400),path=/(?<![\w<])(?:https:\/\/[\w.-]+)?\/[\w./-]{2,120}/.exec(near)?.[0],sent=/\{([^{}]{3,200})\}/.exec(near.slice(near.indexOf(path)))?.[1];
+ const target=path&&own(path),fields=[...(sent??"").matchAll(/["']?([\w-]+)["']?\s*:\s*["']([^"']*)["']/g)].filter(m=>!/\boptional\b/i.test(m[2])).map(m=>m[1]);
+ return target&&fields.length===1&&addressField.test(fields[0])?{method:"POST",url:target,field:fields[0],type:"json"}:null;
 }
 // Whether a program may claim here, only as far as the page says it. A ban always wins, silence is not a permission,
 // and a permission found here still needs Mirko's yes before anything is sent.
@@ -188,7 +228,11 @@ async function read(url,fetcher,max=300000,init={}){
 export async function check(row,fetcher){
  try{
   const r=await read(row.url,fetcher);
-  if(r.raw!=null)return assessPool(r.raw);
+  if(r.raw!=null){
+   const x=assessPool(r.raw);
+   if(x.verdict!=="rejected"&&x.reasons[0]!=="page_unreadable"&&aboutPools(row.url,row.title,r.raw))return {...x,verdict:"rejected",reasons:["not_a_pool"]};
+   return {...x,claim:claimRequest(r.raw,row.url)};
+  }
   if([404,410].includes(r.status))return {verdict:"rejected",reasons:["source_gone"],amount:null};
   // A refusal is respected and only tried again later, never worked around.
   return {verdict:"unverified",reasons:[r.status===403?"access_refused":"page_unavailable"],amount:null,retryAt:r.retryAt};
@@ -224,14 +268,14 @@ export function pageMark(body){
 }
 // Databases created before these columns gain them on the next use, with their rows kept.
 async function poolSchema(db){
- try{await db.prepare("SELECT network,choice,choice_reason,choice_at,origin,bots FROM pool_candidates LIMIT 0").all()}
+ try{await db.prepare("SELECT network,choice,choice_reason,choice_at,origin,bots,value_eur,claim FROM pool_candidates LIMIT 0").all()}
  catch{
   await db.prepare(POOL_SCHEMA).run();
-  for(const column of ["network TEXT","choice TEXT","choice_reason TEXT","choice_at INTEGER","origin TEXT","bots TEXT"])
+  for(const column of ["network TEXT","choice TEXT","choice_reason TEXT","choice_at INTEGER","origin TEXT","bots TEXT","value_eur REAL","claim TEXT"])
    try{await db.prepare("ALTER TABLE pool_candidates ADD COLUMN "+column).run()}catch(e){if(!/duplicate column/i.test(String(e?.message)))throw e}
  }
 }
-export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),review=routeAgentReview,checks=3,enough=15,reads=2,ideas=2,readings=2,propose=proposeSearches,known=KNOWN_PAGES,sources=POOL_SOURCES[agent]}={}){
+export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),review=routeAgentReview,checks=3,enough=15,reads=2,ideas=2,readings=2,propose=proposeSearches,known=KNOWN_PAGES,sources=POOL_SOURCES[agent],prices=null,least=MIN_EUR}={}){
  const db=env.DB;
  await poolSchema(db);await db.prepare(SOURCE_SCHEMA).run();await ideasSchema(db);
  // The register has room for about 2,000 pages. Once an hour rejected ones leave after three days, or sooner when there are
@@ -243,6 +287,12 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  const lessons=lessonsFrom(await chosen(db)),canReceive=network=>RECEIVABLE.includes(network)&&!lessons.networks.includes(network);
  // So do the results of the checks: what brought usable pools and what never did.
  const learned=await outcomes(db,now);
+ // Without rates nothing can be weighed: pages keep their verdict, and the missing value stops any claim.
+ const weigh=x=>{
+  if(!prices||!["candidate","needs_human"].includes(x.verdict))return x;
+  const {eur,reason}=worth(x.amount,prices,least,x.body);
+  return reason?{...x,eur,verdict:"rejected",reasons:[reason]}:{...x,eur};
+ };
  // 1. The sources of this agent that have been waiting longest.
  const past=new Map(((await db.prepare("SELECT url,name,read_at,wait_until,reads FROM pool_sources WHERE agent=?").bind(agent).all()).results??[]).map(r=>[r.url,r]));
  // A new page costs about three written rows and a check four, and D1 allows 100,000 a day for free. So agents look for
@@ -268,21 +318,24 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
   " ON CONFLICT(url) DO UPDATE SET read_at=excluded.read_at,wait_until=excluded.wait_until,reads=reads+1,found=found+excluded.found")
   .bind(...kept.flatMap(x=>[x.url,agent,x.source,x.retryAt??now,x.retryAt??now+pause[x.kind]*(learned.tired.includes(x.url)?4:1)*hour,x.rows.length])).run();
  if(seen.some(x=>x.idea))await saveFound(db,seen.filter(x=>x.idea).map(x=>({query:x.idea,found:x.rows.length})));
- const rows=seen.flatMap(x=>x.rows.map(r=>({...r,source:x.source,origin:x.idea??x.url})));
+ const rows=seen.flatMap(x=>x.rows.map(r=>({...weigh(r),source:x.source,origin:x.idea??x.url})));
  if(agent==="Dust & Rewards"&&!past.size)rows.push(...known.map(url=>({url,title:new URL(url).hostname,source:"manuale"})));
  const list=[...new Map(rows.map(r=>[r.url,{...r,network:r.network??networkOf(r.url+" "+r.title)}])).values()].filter(r=>!unwantedSite(lessons,r.url)&&!knownSite(learned,r.url)).slice(0,80);
  let inserted=0;
  if(list.length){
   // json_each keeps the statement within the D1 limit of 100 parameters.
-  const r=await db.prepare(`INSERT INTO pool_candidates(url,title,source,found_by,found_at,verdict,reasons,amount,checked_by,checked_at,next_check_at,rules_version,network,origin)
+  const r=await db.prepare(`INSERT INTO pool_candidates(url,title,source,found_by,found_at,verdict,reasons,amount,checked_by,checked_at,next_check_at,rules_version,network,origin,value_eur)
    SELECT json_extract(value,'$.url'),json_extract(value,'$.title'),json_extract(value,'$.source'),?,?,COALESCE(json_extract(value,'$.verdict'),'new'),COALESCE(json_extract(value,'$.reasons'),'[]'),json_extract(value,'$.amount'),
    CASE WHEN json_extract(value,'$.verdict') IS NULL THEN NULL ELSE ? END,CASE WHEN json_extract(value,'$.verdict') IS NULL THEN NULL ELSE ? END,
-   CASE WHEN json_extract(value,'$.verdict') IS NULL THEN 0 ELSE ? END,?,json_extract(value,'$.network'),json_extract(value,'$.origin')
+   CASE WHEN json_extract(value,'$.verdict') IS NULL THEN 0 ELSE ? END,?,json_extract(value,'$.network'),json_extract(value,'$.origin'),json_extract(value,'$.eur')
    FROM json_each(?) WHERE 1
-   ON CONFLICT(url) DO UPDATE SET amount=excluded.amount,reasons=excluded.reasons,checked_at=excluded.checked_at WHERE excluded.checked_at IS NOT NULL RETURNING found_at`)
+   ON CONFLICT(url) DO UPDATE SET amount=excluded.amount,verdict=excluded.verdict,value_eur=excluded.value_eur,reasons=excluded.reasons,checked_at=excluded.checked_at WHERE excluded.checked_at IS NOT NULL RETURNING found_at`)
    .bind(agent,now,agent,now,now+365*day,POOL_RULES,JSON.stringify(list)).all();
   inserted=(r.results??[]).filter(x=>x.found_at===now).length;
  }
+ // Mirko can move the minimum at any time: pages now on the other side of it are read again.
+ if(prices&&Math.floor(now/60000)%10===0)await db.prepare(`UPDATE pool_candidates SET next_check_at=0 WHERE next_check_at BETWEEN 1 AND ${DISCARDED}-1 AND value_eur IS NOT NULL
+  AND (verdict IN ('candidate','needs_human') AND value_eur<?1 OR verdict='rejected' AND reasons='["low_value"]' AND value_eur>=?1)`).bind(least).run();
  // 2. Shared checking work. Each row is reserved first, so that two agents never read the same page.
  const due=(await db.prepare(`UPDATE pool_candidates SET next_check_at=?,attempts=attempts+1 WHERE url IN
   (SELECT url FROM pool_candidates WHERE next_check_at<=? ORDER BY verdict='candidate' DESC,${NETWORK_ORDER},attempts,next_check_at,found_at LIMIT ?) RETURNING url,title,verdict,attempts,ai_provider,page_mark,CASE WHEN ai_provider IS NOT NULL AND verdict<>'candidate' THEN json_object('verdict',verdict,'reasons',json(reasons)) END ai_reason`)
@@ -295,9 +348,15 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
   x.network=networkOf(row.url+" "+row.title,x.body);
   // An opinion already paid for stays valid until the words of the page change.
   x.known=!!row.ai_provider&&row.page_mark===x.mark;
-  if(x.known&&row.ai_reason&&(x.verdict==="candidate"||x.reasons[0]==="address_not_mentioned"))return {...x,...JSON.parse(row.ai_reason)};
+  if(x.known&&row.ai_reason&&(x.verdict==="candidate"||x.reasons[0]==="address_not_mentioned")){
+   const opinion=JSON.parse(row.ai_reason);
+   if(!["low_value","value_unknown","implausible_value"].includes(opinion.reasons[0]))return weigh({...x,...opinion});
+  }
   // Coins that Mirko cannot receive never ask for an action.
   if(x.network&&!canReceive(x.network)&&["candidate","needs_human"].includes(x.verdict))return {...x,verdict:"rejected",reasons:["no_wallet"]};
+  // Weighed before any engine reads it: no tokens for cents.
+  const heavy=weigh(x);if(heavy.verdict==="rejected"&&x.verdict!=="rejected")return heavy;
+  x.eur=heavy.eur;
   // After a week without an answer the page is treated as gone.
   return x.reasons[0]==="page_unavailable"&&row.attempts>6?{...x,verdict:"rejected",reasons:["source_gone"]}:x;
  }));
@@ -305,12 +364,12 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  // No tokens for coins that Mirko could not receive. A page that passed goes to the engine that checks best, an unclear
  // one to an engine without a daily limit. Any reading left over goes to new searches.
  const unread=x=>!x.known&&x.body?.length>=200&&(!x.network||canReceive(x.network));
- const pages=[...done.filter(x=>x.verdict==="candidate"&&unread(x)),...done.filter(x=>x.reasons[0]==="address_not_mentioned"&&unread(x))].slice(0,readings);
+ const pages=[...done.filter(x=>x.verdict==="candidate"&&unread(x)),...done.filter(x=>x.reasons[0]==="address_not_mentioned"&&unread(x)&&(!prices||!worth(x.amount,prices,least,x.body).reason))].slice(0,readings);
  const failed={status:"unavailable",attempts:[],authorizedAction:false};
  const opinions=await Promise.all([...pages.map(async(x,turn)=>{
   try{x.ai=await review(env,agent,poolBrief(x.row,x.body),{remember:false,...(x.verdict==="candidate"?{}:{steady:true,turn})})}catch{x.ai=failed}
   if(x.ai.status!=="advice")return x.ai;
-  if(x.ai.requirement==="none"){if(x.verdict==="unverified"){x.verdict="needs_human";x.reasons=["engine_opinion"]}}
+  if(x.ai.requirement==="none"){if(x.verdict==="unverified"){x.verdict="needs_human";x.reasons=["engine_opinion"];x.eur=weigh(x).eur}}
   else{
    const reason=requirement[x.ai.requirement];
    x.verdict=["human_check","social_task"].includes(reason)?"needs_human":"rejected";x.reasons=[reason];
@@ -325,11 +384,11 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  const ai={...best,attempts:opinions.flatMap(o=>o.attempts??[])};
  if(done.length)await db.prepare(`UPDATE pool_candidates SET verdict=json_extract(j.value,'$.verdict'),reasons=json_extract(j.value,'$.reasons'),amount=json_extract(j.value,'$.amount'),
   checked_by=?,checked_at=?,rules_version=?,next_check_at=json_extract(j.value,'$.next'),attempts=json_extract(j.value,'$.attempts'),
-  ai_provider=COALESCE(json_extract(j.value,'$.provider'),ai_provider),ai_note=COALESCE(json_extract(j.value,'$.note'),ai_note),page_mark=COALESCE(json_extract(j.value,'$.mark'),page_mark),network=COALESCE(json_extract(j.value,'$.network'),network),bots=json_extract(j.value,'$.bots')
+  ai_provider=COALESCE(json_extract(j.value,'$.provider'),ai_provider),ai_note=COALESCE(json_extract(j.value,'$.note'),ai_note),page_mark=COALESCE(json_extract(j.value,'$.mark'),page_mark),network=COALESCE(json_extract(j.value,'$.network'),network),bots=json_extract(j.value,'$.bots'),value_eur=json_extract(j.value,'$.eur'),claim=json_extract(j.value,'$.claim')
   FROM json_each(?) j WHERE pool_candidates.url=json_extract(j.value,'$.url') AND pool_candidates.next_check_at<${DISCARDED}`)
   .bind(agent,now,POOL_RULES,JSON.stringify(done.map(x=>{
    const attempts=x.verdict==="unverified"?x.row.attempts:1,advised=x.ai?.status==="advice";
-   return {url:x.row.url,verdict:x.verdict,reasons:x.reasons,amount:x.amount,attempts,next:x.retryAt??nextPoolCheck(x.verdict,attempts,now),provider:advised?x.ai.provider:null,note:advised?x.ai.advice:null,mark:advised?x.mark:null,network:x.network,bots:x.body?JSON.stringify(botsPolicy(x.body)):null};
+   return {url:x.row.url,verdict:x.verdict,reasons:x.reasons,amount:x.amount,attempts,next:x.retryAt??nextPoolCheck(x.verdict,attempts,now),provider:advised?x.ai.provider:null,note:advised?x.ai.advice:null,mark:advised?x.mark:null,network:x.network,bots:x.body?JSON.stringify(botsPolicy(x.body)):null,eur:x.eur??null,claim:x.verdict==="candidate"&&x.claim?JSON.stringify(x.claim):null};
   }))).run();
  const count=v=>done.filter(x=>x.verdict===v).length;
  return {ok:!seen.length||seen.some(x=>x.ok)||done.some(x=>x.body!=null),sources:seen.map(({rows,...x})=>x),
@@ -349,7 +408,7 @@ export async function poolSnapshot(db,now=Date.now()){
  try{
   const [counts,rows,pace,choices,learned]=await Promise.all([
    db.prepare(`SELECT verdict,reasons,COUNT(*) count,SUM(COALESCE(checked_at>?,0)) recent FROM pool_candidates WHERE next_check_at<${DISCARDED} GROUP BY verdict,reasons`).bind(now-hour).all(),
-   db.prepare(`SELECT url,title,source,found_by,verdict,reasons,amount,checked_by,checked_at,ai_provider,ai_note,network,bots FROM pool_candidates WHERE verdict IN ('candidate','needs_human') AND next_check_at<${DISCARDED} AND (source<>'arena42' OR checked_at>?) ORDER BY ${NETWORK_ORDER},verdict,checked_at DESC LIMIT 40`).bind(now-day).all(),
+   db.prepare(`SELECT url,title,source,found_by,verdict,reasons,amount,checked_by,checked_at,ai_provider,ai_note,network,bots,value_eur,claim IS NOT NULL ready FROM pool_candidates WHERE verdict IN ('candidate','needs_human') AND next_check_at<${DISCARDED} AND (source<>'arena42' OR checked_at>?) ORDER BY COALESCE(value_eur,0) DESC,${NETWORK_ORDER},verdict,checked_at DESC LIMIT 40`).bind(now-day).all(),
    db.prepare("SELECT COUNT(*) searches FROM pool_sources WHERE read_at BETWEEN ? AND ?").bind(now-hour,now).first(),
    chosen(db),readOutcomes(db)
   ]);
@@ -358,6 +417,6 @@ export async function poolSnapshot(db,now=Date.now()){
   return {available:true,pace:{searches:(pace?.searches??0)+ideas,checks:counts.results.reduce((n,r)=>n+r.recent,0)},choices,lessons:lessonsFrom(choices),learned:{...learned,queries:learned.queries.filter(q=>q.good).slice(0,5),tired:learned.tired.length},counts:counts.results.map(parse),rows:rows.results.map(r=>{
    const network=r.network??networkOf(r.url+" "+r.title);
    return {...parse(r),bots:JSON.parse(r.bots??"null"),network,receivable:network?RECEIVABLE.includes(network):null};
-  }).sort((a,b)=>rank(a)-rank(b))};
+  }).sort((a,b)=>rank(a)-rank(b)||(b.value_eur??0)-(a.value_eur??0))};
  }catch{return {available:false,counts:[],rows:[]}}
 }

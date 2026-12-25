@@ -4,7 +4,8 @@ import {DatabaseSync} from "node:sqlite";
 import {readFileSync} from "node:fs";
 import worker from "../src/worker.mjs";
 import {FOCUSES,readFocus,saveFocus} from "../src/focus.mjs";
-import {POOL_SOURCES,botsPolicy,choosePool,assessPool,found,linksFrom,networkOf,poolBrief,poolCycle,poolSnapshot,poolUrl,statedAmount} from "../src/pool-finder.mjs";
+import {ratesFrom,eurRates,euroOf} from "../src/coin-value.mjs";
+import {aboutPools,claimRequest,worth,POOL_SOURCES,botsPolicy,choosePool,assessPool,found,linksFrom,networkOf,poolBrief,poolCycle,poolSnapshot,poolUrl,statedAmount} from "../src/pool-finder.mjs";
 import {lessonsFrom} from "../src/pool-lessons.mjs";
 import {ideasBrief} from "../src/search-ideas.mjs";
 import {outcomesFrom} from "../src/pool-outcomes.mjs";
@@ -274,4 +275,44 @@ test("automation is reported only as the page states it, and a ban wins",async()
  await poolCycle({DB},"Dust & Rewards",0,{known:[],now,review,fetcher:async u=>new Response(u.includes("bot-faucet")?html("Get 0.1 ETH free. Enter your wallet address. Bots are welcome."):'<a href="https://bot-faucet.org/">Ethereum faucet</a>')});
  const [row]=(await poolSnapshot(DB,now)).rows;
  assert.equal(row.bots.state,"allowed");assert.match(row.bots.quote,/Bots are welcome/);
+});
+
+const rates=ratesFrom({data:{currency:"EUR",rates:{USD:"1.1",USDC:"1.1",BTC:"0.00001",ETH:"0.0005",DOGE:"5"}}});
+test("coins are converted to euro and an unknown coin is never guessed",async()=>{
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+" "+b);
+ near(euroOf("0.5 USDC",rates),0.5/1.1);near(euroOf("$1,100",rates),1000);near(euroOf("€20",rates),20);near(euroOf("1000 sats",rates),1);near(euroOf({amount:"0.01",currency:"eth"},rates),20);
+ for(const x of ["1000 RXY","2 XCL","many ETH",null,{amount:"x",currency:"ETH"}])assert.equal(euroOf(x,rates),null);
+ assert.equal(euroOf("1 ETH",null),null);assert.equal(ratesFrom({}),null);
+ const DB=db();let reads=0;const get=ok=>async()=>{reads++;return ok?Response.json({data:{currency:"EUR",rates:{USDC:"1",BTC:"1",ETH:"1"}}}):new Response("",{status:500})};
+ assert.equal((await eurRates(DB,{now,fetcher:get(true)})).ETH,1);await eurRates(DB,{now:now+3600000,fetcher:get(true)});assert.equal(reads,1);
+ assert.equal((await eurRates(DB,{now:now+7*3600000,fetcher:get(false)})).ETH,1,"the last copy survives an outage");
+ assert.equal(await eurRates(DB,{now:now+8*86400000,fetcher:get(false)}),null);
+});
+test("only pools worth the minimum pass, before any engine reads them",async()=>{
+ const why=(amount,body="")=>worth(amount,rates,5,body).reason;
+ assert.equal(why("0.0001 ETH"),"low_value");assert.equal(why("10 USDC"),null);assert.equal(why(null),"value_unknown");assert.equal(why("5 BTC"),"implausible_value");
+ assert.equal(why("50 USDC","Claim up to 50 USDC every hour"),"value_unknown");assert.equal(why("50 USDC","Weekly draw: win up to 50 USDC"),null);
+ assert.equal(statedAmount("Win up to $1,500 in Doge"),"$1,500");for(const x of ["Plans from $20 a month","Get $5M in funding","Total prizes paid out so far"])assert.equal(statedAmount(x),null,x);
+ const DB=db();let calls=0;
+ const review=async(e,a,b)=>{calls++;return {...b.parse(JSON.stringify({requirement:"none",quote:"Enter your wallet address"})),provider:"groq",attempts:[]}};
+ const f=async u=>new Response(/cents-|good-/.test(u)?html("Get "+(u.includes("good")?"0.01":"0.00001")+" ETH free. Enter your wallet address."):'<a href="https://cents-faucet.org/">Ethereum faucet</a><a href="https://good-faucet.org/">Ethereum faucet</a>');
+ const go=(at,least)=>poolCycle({DB},"Dust & Rewards",0,{known:[],fetcher:f,now:at,review,prices:rates,least});
+ await go(now,5);assert.equal(calls,1);
+ const rows=()=>DB.sql.prepare("SELECT verdict,reasons,round(value_eur,2) eur FROM pool_candidates ORDER BY url").all().map(r=>[r.verdict,r.reasons,r.eur]);
+ assert.deepEqual(rows(),[["rejected",'["low_value"]',0.02],["candidate",'["address_only_stated"]',20]]);
+ await go(now+600000,50);assert.deepEqual(rows()[1],["rejected",'["low_value"]',20],"a higher minimum is applied at once");
+ await go(now+1200000,5);assert.equal(rows()[1][0],"candidate","and so is a lower one");
+});
+test("articles, posts and lists are not pools",()=>{
+ for(const [u,t] of [["https://peakd.com/crypto/@someone/free-sites","Sites"],["https://teapaw.org/a/status/12","Post"],["https://claimcheck.io/about","About"],["https://list.org/btc","FreeCrypto Faucetlist"],["https://x.org/","Top 4 Best Ethereum Faucets"]])assert.ok(aboutPools(u,t),u);
+ assert.ok(aboutPools("https://x.org/","Faucet",'<script type="application/ld+json">{"@type":"NewsArticle"}</script>'));
+ for(const u of ["https://hypefaucet.xyz/","https://moltask.com/api/gas-station"])assert.ok(!aboutPools(u,"Hype Faucet"),u);
+});
+test("a claim request is taken only from the page itself and only with the address",()=>{
+ const u="https://pool.org/faucet",form=x=>'<form method="post" action="/claim">'+x+'<button type="submit">Go</button></form>',ok='<input type="text" name="address">';
+ assert.deepEqual(claimRequest(form(ok),u),{method:"POST",url:"https://pool.org/claim",field:"address",type:"form"});
+ for(const x of [form(ok+'<input type="hidden" name="csrf" value="1">'),form(ok+'<input name="email">'),form(ok).replace("/claim","https://other.org/claim"),form('<input type="password" name="wallet">'),form(ok)+form(ok),"Paste your address"])assert.equal(claimRequest(x,u),null,x);
+ const api=body=>JSON.stringify({how_to_request:{method:"POST",path:"/api/gas",body}});
+ assert.deepEqual(claimRequest(api({wallet_address:"0x...",handle:"@you (optional)"}),u),{method:"POST",url:"https://pool.org/api/gas",field:"wallet_address",type:"json"});
+ assert.equal(claimRequest(api({wallet_address:"0x...",private_key:"..."}),u),null);
 });
