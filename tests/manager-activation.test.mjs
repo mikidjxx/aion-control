@@ -41,7 +41,7 @@ test("a real scheduled cycle uses only engines that already answered and stores 
  INSERT INTO opportunity_reviews(opportunity_id,verdict,reasons,reward_minor,currency,currency_decimals,rules_version,checked_at,next_check_at) VALUES('o','eligible','[]',9000,'USD',2,1,0,0)`);
  const hosts=[];let accept=true;
  t.mock.method(globalThis,"fetch",async(url,o)=>{hosts.push(new URL(url).host);return Response.json({choices:[{message:{content:/You check/.test(o.body)?JSON.stringify({verdicts:{A:accept},notes:"n"}):"ok"}}]})});
- const env={...vars,DB,GROQ_API_KEY:"fake",ZAI_API_KEY:"fake",AI:{run:async(m,b)=>({response:/You check/.test(b.messages[0].content)?JSON.stringify({verdicts:{A:accept},notes:"n"}):"ok"})}};
+ const env={...vars,AION_WORK_SEARCH:"true",DB,GROQ_API_KEY:"fake",ZAI_API_KEY:"fake",AI:{run:async(m,b)=>({response:/You check/.test(b.messages[0].content)?JSON.stringify({verdicts:{A:accept},notes:"n"}):"ok"})}};
  const minute=n=>{sql.exec("UPDATE provider_quota SET minute_used=0");return scheduledCycle(env,Date.now()+n)};
  const r=await minute(0);
  assert.equal(r.status,"reviewed_proposal");

@@ -1,4 +1,4 @@
-import {FOCUSES,poolsOn,readFocus} from "./focus.mjs";
+import {FOCUSES,poolsOn,readFocus,workOn} from "./focus.mjs";
 import {poolCycle} from "./pool-finder.mjs";
 import {eurRates} from "./coin-value.mjs";
 import {readMinimum} from "./opportunity-value.mjs";
@@ -83,8 +83,9 @@ export async function tick(env,time,options={}){
  const results=await research(targetedQuery,ranked,{page,cooldowns:sourcePolicy.cooldowns,metrics:scan,width:env.AION_SERIAL_SCAN==="true"?1:3});
  if(agent==='Crypto Work'||agent==='Test & Earn')results.push(...await discoverMarkets());
  const primary=await resolvePrimary(results,{shared});
- const revenue=await persistCandidates(env.DB,agent,results);
- const publicLeads=await savePublicLeads(env.DB,agent,results,skills.avoid);
+ // With the job search off nothing new enters the register of opportunities.
+ const revenue=workOn(env)?await persistCandidates(env.DB,agent,results):{discovered:0,inserted:0,eligible:0,submitted:0,credited:false};
+ const publicLeads=workOn(env)?await savePublicLeads(env.DB,agent,results,skills.avoid):{unverifiedLeads:0,inserted:0,avoided:0,authorized:0};
  const ai={status:"local",authorizedAction:false};
  const execution=reviewEvidence(results);
  let auditQueued=false;
