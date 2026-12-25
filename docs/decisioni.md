@@ -14,6 +14,7 @@ Decisioni in vigore, dalla più recente. Date in ora italiana, dicembre 2026.
 | 24 | Consegna automatica su Silicon Wage e, con il conto di AION, su MoltJobs | Richiesta di Mirko: "devi automatizzare la consegna delle task in automatico". Nessuna spesa e nessun nuovo invio del suo indirizzo |
 | 24 | Vendita automatica del controllo di accessibilità spenta (`AION_PAID_API=false`) | Scelta di Mirko |
 | 25 | Dopo 30 giorni si cancellano solo gli avvii doppi o inutili | Risposta di Mirko; il resto dello storico resta |
+| 25 | AIONC in pausa (`AION_AIONC=false`) | Scelta di Mirko: per ora irrealizzabile. Codice, contratto di prova e registro restano ([come riprendere](../aionc/README.md)) |
 | 24 | AIONC solo sulla rete di prova | La rete reale richiede la firma di Mirko e un parere legale |
 | 24 | Motori scelti per risultato misurato, senza turni fissi | Richiesta di Mirko: lavoro continuo, senza sprechi |
 | 24 | Nessun gateway esterno, il manager fa da instradatore | Diversi motori non sarebbero supportati senza funzioni in prova |

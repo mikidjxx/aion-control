@@ -9,7 +9,7 @@ import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {runFleetWindow} from "./fleet-window.mjs";
 import {scheduledCycle} from "../manager/scheduled-runtime.mjs";
 import {onRequestGet as bridgeStatus} from "../functions/api/bridge.js";
-import {mintVerifiedPayments,currencySnapshot} from "./aionc-mint.mjs";
+import {aioncOn,mintVerifiedPayments,currencySnapshot} from "./aionc-mint.mjs";
 import {walletSnapshot} from "./wallet-monitor.mjs";
 import {radarTick,RADAR_CRON} from "./rewards-radar.mjs";
 import {reviewOpportunities} from "./opportunity-eligibility.mjs";
@@ -109,18 +109,18 @@ const worker={async scheduled(controller,env){
  try{if(await nearLimit(env.DB,controller.scheduledTime))console.warn("daily_limit_near");else if(env.AION_FLEET_WINDOW==="true"&&env.AION_PAUSED!=="true")await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime)}finally{
   try{await drainInternalTasks(env)}catch{console.warn("task_queue_drain_failed")}
  }
- await mintVerifiedPayments(env.DB)},async fetch(request,env,ctx){
+ if(aioncOn(env))await mintVerifiedPayments(env.DB)},async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
  if(path.startsWith("/api/")){
  if(path==="/api/focus"&&request.method==="POST")return chooseFocus({env,request});
  if(path==="/api/pools"&&request.method==="POST")return choosePool({env,request});
  if(path==="/api/sites"&&request.method==="POST")return checkSite({env,request});
- if(path===CHECK_PATH&&request.method==="POST"){try{return await aioncSiteCheck({env,request})}catch{return Response.json({error:"Backend unavailable"},{status:503})}}
+ if(path===CHECK_PATH&&request.method==="POST"){if(!aioncOn(env))return Response.json({error:"paused"},{status:404,headers:{"Cache-Control":"no-store"}});try{return await aioncSiteCheck({env,request})}catch{return Response.json({error:"Backend unavailable"},{status:503})}}
  if(path==="/api/minimum"&&request.method==="POST")return chooseMinimum({env,request});
  if(path==="/api/opportunities"&&request.method==="POST")return chooseOpportunity({env,request});
  if(path==="/api/local-jobs"&&request.method==="POST")return localJob({env,request});
  if(request.method!=="GET")return new Response("Method not allowed",{status:405});
- const handler=path==="/api/infrastructure"?infrastructure:path==="/api/aionc"?async ({env})=>Response.json(await currencySnapshot(env.DB),{headers:{"Cache-Control":"no-store"}}):path==="/api/status"?status:path==="/api/growth"?growth:path==="/api/roadmap"?roadmap:path==="/api/focus"?focus:path==="/api/sites"?sites:path==="/api/local-jobs"?localEngines:path==="/api/health"?health:path==="/api/bridge"?args=>bridgeStatus({...args,env:{...args.env,AION_DB:args.env.DB}}):path==="/api/wallets"?async ({env})=>Response.json(await walletSnapshot(env),{headers:{"Cache-Control":"no-store"}}):null;
+ const handler=path==="/api/infrastructure"?infrastructure:path==="/api/aionc"?async ({env})=>Response.json({...await currencySnapshot(env.DB),paused:!aioncOn(env)},{headers:{"Cache-Control":"no-store"}}):path==="/api/status"?status:path==="/api/growth"?growth:path==="/api/roadmap"?roadmap:path==="/api/focus"?focus:path==="/api/sites"?sites:path==="/api/local-jobs"?localEngines:path==="/api/health"?health:path==="/api/bridge"?args=>bridgeStatus({...args,env:{...args.env,AION_DB:args.env.DB}}):path==="/api/wallets"?async ({env})=>Response.json(await walletSnapshot(env),{headers:{"Cache-Control":"no-store"}}):null;
  if(path===PAID_PATH)return paidSiteCheck({env,request});
  if(!handler)return new Response("Not found",{status:404});
  // Do not expose operational telemetry until authentication is configured.

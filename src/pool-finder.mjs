@@ -62,8 +62,8 @@ const pause={web:12,hn:2,repos:3,arena:2,links:12,list:6,social:6};
 export const KNOWN_PAGES=["https://stakely.io/faucet/gnosis-chain-xdai","https://faucet.blockxs.com/"];
 const text=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
 const entities=s=>s.replace(/&#(x[0-9a-f]{1,5}|\d{1,6});/gi,(m,n)=>{try{return String.fromCodePoint(n[0].toLowerCase()==="x"?parseInt(n.slice(1),16):+n)}catch{return " "}}).replace(/&amp;/g,"&").replace(/&(?:nbsp|#160);/g," ").replace(/&(?:quot|#34);/g,'"').replace(/&(?:#0?39|apos);/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">");
-// Social networks, code hosts, shops and wallets are not pools.
-const notPools=/(?:^|\.)(?:github\.com|githubusercontent\.com|gitlab\.com|github\.io|google\.\w+|youtube\.com|youtu\.be|twitter\.com|x\.com|t\.me|telegram\.org|discord\.(?:gg|com)|facebook\.com|instagram\.com|reddit\.com|medium\.com|linkedin\.com|wikipedia\.org|ycombinator\.com|algolia\.com|arstechnica\.com|nytimes\.com|bloomberg\.com|apple\.com|metamask\.io)$/i;
+// Social networks, code hosts, shops and wallets are not pools. faucetlist.top only forwards, and refuses programs.
+const notPools=/(?:^|\.)(?:github\.com|githubusercontent\.com|gitlab\.com|github\.io|google\.\w+|youtube\.com|youtu\.be|twitter\.com|x\.com|t\.me|telegram\.org|discord\.(?:gg|com)|facebook\.com|instagram\.com|reddit\.com|medium\.com|linkedin\.com|wikipedia\.org|ycombinator\.com|algolia\.com|faucetlist\.top|arstechnica\.com|nytimes\.com|bloomberg\.com|apple\.com|metamask\.io)$/i;
 // Without the query string: directory links often carry somebody's referral code.
 export function poolUrl(value){
  try{
@@ -329,7 +329,8 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  const past=new Map(((await db.prepare("SELECT url,name,read_at,wait_until,reads FROM pool_sources WHERE agent=?").bind(agent).all()).results??[]).map(r=>[r.url,r]));
  // A new page costs about three written rows and a check four, and D1 allows 100,000 a day for free. So agents look for
  // new pages only when few are waiting: the queue stays full and nothing is written for nothing.
- const waiting=(await db.prepare("SELECT COUNT(*) n FROM pool_candidates WHERE next_check_at<=?").bind(now).first()).n,search=waiting<enough;
+ // Pages read before and due again do not hold the search back.
+ const {n:waiting,fresh}=await db.prepare("SELECT COUNT(*) n,COALESCE(SUM(verdict='new'),0) fresh FROM pool_candidates WHERE next_check_at<=?").bind(now).first(),search=fresh<enough;
  const limited=new Set([...past.values()].filter(r=>r.read_at>now).map(r=>r.name));
  const ready=(search?sources:[]).filter(s=>!limited.has(s.name)&&!(past.get(s.url)?.wait_until>now)).sort((a,b)=>(past.get(a.url)?.read_at??0)-(past.get(b.url)?.read_at??0)).slice(0,reads);
  // Then the searches proposed by the engines, each read once.
@@ -375,7 +376,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  // 2. Shared checking work. Each row is reserved first, so that two agents never read the same page.
  const due=(await db.prepare(`UPDATE pool_candidates SET next_check_at=?,attempts=attempts+1 WHERE url IN
   (SELECT url FROM pool_candidates WHERE next_check_at<=? ORDER BY verdict='candidate' DESC,${NETWORK_ORDER},attempts,next_check_at,found_at LIMIT ?) RETURNING url,title,verdict,attempts,ai_provider,page_mark,CASE WHEN ai_provider IS NOT NULL AND verdict<>'candidate' THEN json_object('verdict',verdict,'reasons',json(reasons)) END ai_reason`)
-  .bind(now+30*minute,now,checks).all()).results??[];
+  .bind(now+30*minute,now,search||waiting<30?checks:checks+2).all()).results??[];
  const done=await Promise.all(due.map(async row=>{
   if(unwantedSite(lessons,row.url))return {row,verdict:"rejected",reasons:["your_choice"],amount:null};
   // Waiting pages of a site that only ever failed cost no request.
@@ -404,7 +405,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  const unread=x=>!x.known&&x.body?.length>=200&&(!x.network||canReceive(x.network));
  const pages=[...done.filter(x=>x.verdict==="candidate"&&unread(x)),...done.filter(x=>x.reasons[0]==="address_not_mentioned"&&unread(x)&&(!prices||!worth(x.amount,prices,least,x.body).reason))].slice(0,readings);
  // Lists of pools met on the way lead to more of them, as long as the queue is short.
- if(waiting<60){
+ if(fresh<60){
   const more=await add(done.flatMap(x=>(x.links??[]).map(l=>({...l,source:new URL(x.row.url).hostname.replace(/^www\./,""),origin:x.row.url}))));
   added.listed+=more.listed;added.inserted+=more.inserted;
  }
