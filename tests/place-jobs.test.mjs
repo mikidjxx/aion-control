@@ -22,6 +22,8 @@ test("every open job gets a verdict and a reason",()=>{
  assert.deepEqual([j.verdict,j.reason,j.amount,j.currency,j.eur,j.funded,j.brief],["doable",null,"0.50","USDC",.45,1,"brief: Five bullets"]);
  for(const [x,why] of [[{reward_usdc:undefined,reward:"1000"},"unclear_pay"],[{brief:"A refundable deposit is required"},"requires_spending"],[{title:"Write a tweet thread"},"social_task"],[{title:"BOLA test assistant"},"security_test"],[{title:"Summarize a phone call"},"real_world"],[{title:"Review and deploy it"},"outside_skills"],[{title:"Something"},"outside_skills"]])
   assert.deepEqual([judge(x).verdict,judge(x).reason],["not_doable",why],JSON.stringify(x));
+ assert.equal(judge({title:"Something",description:"Something"}).reason,"outside_skills");
+ assert.equal(judge({reward_usdc:undefined,reward:"$.50"}).amount,".50");
  assert.equal(judge({},"wallet_signature").verdict,"needs_owner");assert.equal(judge({},"stake").reason,"site_stake");assert.equal(judge({},"unknown").verdict,"not_doable");
 });
 test("examples, adverts of agents and jobs past their claim date are not open jobs",()=>{
@@ -46,7 +48,14 @@ test("a doable job waits for its delivery and is closed when it leaves the list"
  assert.equal(s.exam.doable,1);assert.equal(s.exam.covered,1);assert.equal(s.jobs[0].title,"Summarize a page");assert.deepEqual(s.rows.find(r=>r.host==="a.example").outcome,{state:"doable",jobs:2,need:"free_key",reasons:[]});
  list=list.slice(1);await scoutJobs(DB,{fetcher,now:now+7*hour});
  assert.deepEqual(rows(),["a.example j1 closed","a.example j2 doable"]);
+ // More than twenty: nothing keeps an old verdict.
+ const j2=list[0];list=[...Array.from({length:20},(_,i)=>({...j2,id:"n"+i,title:"Translate page number "+i,reward_usdc:"9"})),{...j2,title:"Post on twitter"}];
+ await scoutJobs(DB,{fetcher,now:now+13.5*hour});assert.ok(rows().includes("a.example j2 closed"));
+ list=[j2];await scoutJobs(DB,{fetcher,now:now+20*hour});DB.sql.exec("DELETE FROM place_jobs WHERE job_key LIKE 'n%'");
  // A site that does not answer closes nothing.
- await scoutJobs(DB,{fetcher:async()=>new Response("",{status:500}),now:now+14*hour});
+ await scoutJobs(DB,{fetcher:async()=>new Response("",{status:500}),now:now+27*hour});
  assert.deepEqual(rows(),["a.example j1 closed","a.example j2 doable"]);
+ // A place that fails a later check offers nothing.
+ DB.sql.exec("UPDATE work_places SET verdict='rejected'");assert.deepEqual((await placesSnapshot(DB)).jobs,[]);
+ await scoutJobs(DB,{fetcher,now:now+28*hour});assert.deepEqual(rows(),["a.example j1 closed","a.example j2 closed"]);
 });

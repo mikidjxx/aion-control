@@ -37,7 +37,7 @@ const beyond=[
  ["real_world",/\b(?:in person|on[- ]site|phone calls?|call (?:a|the|local)|visit (?:a|the)|photo(?:graph)?s? of|deliver to|street|interviews?|KYC|humans? only)\b/i],
  ["outside_skills",/\b(?:video|audio|voice[- ]?over|logo|image|illustration|3D|figma|design (?:a|an|the)|deploy\w*|smart contract|solidity|full[- ]stack|mobile app|browser extension|scrap(?:e|er|ing)|crawl\w*|trading|build (?:a|an|the)|implement\w*|integrat\w+|fix (?:a|the)|pull request|repo(?:sitory)?|24\/7|daily|monitor\w*)\b/i]];
 const text=(v,depth=0)=>v==null||depth>2?"":typeof v==="object"?Object.values(v).map(x=>text(x,depth+1)).filter(Boolean).join("\n"):String(v);
-const briefOf=x=>Object.entries(x).filter(([k])=>/^(?:brief|description|summary|details|requirements?|instructions?|deliverables?|proof|acceptance_?criteria|prompt|scope|skills?|required_?skills?|category)$/i.test(k)).map(([k,v])=>k+": "+text(v)).join("\n").slice(0,4000);
+const partsOf=x=>Object.entries(x).filter(([k])=>/^(?:brief|description|summary|details|requirements?|instructions?|deliverables?|proof|acceptance_?criteria|prompt|scope|skills?|required_?skills?|category)$/i.test(k)).map(([k,v])=>[k,text(v)]);
 const known=/\b(USDC|USDT|DAI|USD|EUR|ETH|SOL|BTC|POL|DOGE|sats?)\b/i;
 export function judgeJobs(data,{host,url,access,rates,now=Date.now()}){
  const out=new Map();
@@ -45,10 +45,11 @@ export function judgeJobs(data,{host,url,access,rates,now=Date.now()}){
   const job=openJob(x,now);if(!job)continue;
   const id=word(String(pick(x,/^(?:id|_id|uuid|slug|job_?id|task_?id|bounty_?id)$/i)?.[1]??"")).slice(0,120)||job.title.slice(0,120);
   if(out.has(id))continue;
-  const currency=/[$]/.test(job.reward)?"USD":/€/.test(job.reward)?"EUR":(known.exec(job.reward)?.[1]??null)?.toUpperCase()??null,amount=/\d[\d,]*(?:\.\d+)?/.exec(job.reward)?.[0].replaceAll(",","")??null;
+  const currency=/[$]/.test(job.reward)?"USD":/€/.test(job.reward)?"EUR":(known.exec(job.reward)?.[1]??null)?.toUpperCase()??null,amount=/\d[\d,]*(?:\.\d+)?|\.\d+/.exec(job.reward)?.[0].replaceAll(",","")??null;
   const eur=currency&&amount?euroOf({amount,currency},rates):null;
   const state=pick(x,/^(?:is_?)?(?:escrow_?)?funded$/i)?.[1],funded=typeof state==="boolean"?+state:null;
-  const brief=briefOf(x),body=(job.title+"\n"+brief).replace(denied," ");
+  // The names of the fields help a reader but say nothing about the work.
+  const parts=partsOf(x),brief=parts.map(p=>p.join(": ")).join("\n").slice(0,4000),body=(job.title+"\n"+parts.map(p=>p[1]).join("\n").slice(0,4000)).replace(denied," ");
   const reason=!currency?"unclear_pay":spending.test(body)?"requires_spending":person.test(body)?"requires_person":beyond.find(([,re])=>re.test(body))?.[0]??(able.test(body)?null:"outside_skills");
   const verdict=reason?"not_doable":access.need==="free_key"?"doable":["wallet_signature","human_step","terms"].includes(access.need)?"needs_owner":"not_doable";
   out.set(id,{key:id,title:job.title,url,amount,currency,eur,deadline:job.deadline,funded,brief,docs_url:access.docs_url,need:access.need,verdict,reason:reason??(verdict==="doable"?null:"site_"+access.need)});
@@ -56,8 +57,11 @@ export function judgeJobs(data,{host,url,access,rates,now=Date.now()}){
  const order={doable:0,needs_owner:1,not_doable:2};
  return [...out.values()].sort((a,b)=>order[a.verdict]-order[b.verdict]||(b.eur??0)-(a.eur??0));
 }
+// A place that failed a later check has no work to offer, whatever its list said before.
+export const closeLeft=(db,now=Date.now())=>db.prepare("UPDATE place_jobs SET verdict='closed',reason='place_left',checked_at=? WHERE verdict<>'closed' AND host NOT IN (SELECT host FROM work_places WHERE verdict='promising')").bind(now).run();
 export async function saveJudged(db,places,now=Date.now()){
- const read=places.filter(p=>p.read),fresh=places.filter(p=>p.fresh),list=[];
+ // Twenty for each place, the best first. The others are not kept, so that no old verdict outlives a new reading.
+ const read=places.filter(p=>p.read).map(p=>({...p,jobs:p.jobs.slice(0,20)})),fresh=places.filter(p=>p.fresh),list=[];
  if(fresh.length)list.push(db.prepare(`INSERT INTO place_access(host,need,quote,docs_url,checked_at) SELECT json_extract(value,'$.host'),json_extract(value,'$.need'),json_extract(value,'$.quote'),json_extract(value,'$.docs_url'),? FROM json_each(?) WHERE 1
   ON CONFLICT(host) DO UPDATE SET need=excluded.need,quote=excluded.quote,docs_url=excluded.docs_url,checked_at=excluded.checked_at`).bind(now,JSON.stringify(fresh.map(p=>({host:p.host,...p.fresh})))));
  if(read.length){
@@ -65,7 +69,7 @@ export async function saveJudged(db,places,now=Date.now()){
   list.push(db.prepare(`UPDATE place_jobs SET verdict='closed',reason='closed',checked_at=? WHERE verdict<>'closed' AND host IN (SELECT json_extract(value,'$.host') FROM json_each(?))
    AND NOT EXISTS(SELECT 1 FROM json_each(?) j WHERE json_extract(j.value,'$[0]')=place_jobs.host AND json_extract(j.value,'$[1]')=place_jobs.job_key)`)
    .bind(now,JSON.stringify(read.map(p=>({host:p.host}))),JSON.stringify(read.flatMap(p=>p.jobs.map(j=>[p.host,j.key])))));
-  const rows=read.flatMap(p=>p.jobs.slice(0,20).map(j=>({host:p.host,...j})));
+  const rows=read.flatMap(p=>p.jobs.map(j=>({host:p.host,...j})));
   if(rows.length)list.push(db.prepare(`INSERT INTO place_jobs(host,job_key,title,url,amount,currency,eur,deadline,funded,brief,docs_url,site_need,verdict,reason,found_at,checked_at)
    SELECT ${["host","key","title","url","amount","currency","eur","deadline","funded","brief","docs_url","need","verdict","reason"].map(k=>`json_extract(value,'$.${k}')`).join(",")},?,? FROM json_each(?) WHERE 1
    ON CONFLICT(host,job_key) DO UPDATE SET ${["title","url","amount","currency","eur","deadline","funded","brief","docs_url","site_need","verdict","reason","checked_at"].map(k=>k+"=excluded."+k).join(",")}`).bind(now,now,JSON.stringify(rows)));
@@ -79,7 +83,7 @@ export async function placeOutcomes(db,now=Date.now()){
  const of=new Map(),exam={waiting:0,covered:0,no_list:0,no_jobs:0,not_doable:0,needs_owner:0,doable:0};
  const [places,jobs]=await db.batch([
   db.prepare("SELECT p.host,j.host scouted,j.list_url,j.open_jobs,a.need FROM work_places p LEFT JOIN work_place_jobs j ON j.host=p.host LEFT JOIN place_access a ON a.host=p.host WHERE p.verdict='promising'"),
-  db.prepare("SELECT host,title,url,amount,currency,eur,site_need,verdict,reason,checked_at FROM place_jobs WHERE verdict<>'closed' AND COALESCE(deadline,9e15)>? ORDER BY eur DESC LIMIT 1000").bind(now)]);
+  db.prepare("SELECT host,title,url,amount,currency,eur,site_need,verdict,reason,checked_at FROM place_jobs WHERE verdict<>'closed' AND host IN (SELECT host FROM work_places WHERE verdict='promising') AND COALESCE(deadline,9e15)>? ORDER BY eur DESC LIMIT 1000").bind(now)]);
  for(const p of places.results){
   const mine=jobs.results.filter(j=>j.host===p.host),count=v=>mine.filter(j=>j.verdict===v).length;
   const state=isCovered(p.host)?"covered":!p.scouted?"waiting":!p.list_url?"no_list":count("doable")?"doable":count("needs_owner")?"needs_owner":mine.length?"not_doable":p.open_jobs?"waiting":"no_jobs";
