@@ -4,6 +4,7 @@ Decisioni in vigore, dalla più recente. Date in ora italiana, dicembre 2026.
 
 | Data | Decisione | Motivo |
 |---|---|---|
+| 25 | AION diventa uno studio di episodi animati: 8 ruoli in catena, un episodio ogni 3 giorni, allenamento prima del primo video ([come funziona](studio.md)) | Scelta di Mirko: pool e microlavori non hanno portato incassi. |
 | 25 | Fermato il completamento automatico dei lavori: Silicon Wage, MoltJobs e invio dell'indirizzo | Scelta di Mirko, per la nuova prospettiva di AION. Codice e dati restano. Per riprendere: `AION_SILICON_SUBMIT`, `AION_MOLTJOBS` e `AION_ADDRESS_CLAIMS` a `true` in `wrangler.jsonc` |
 | 25 | Spente ricerca ed esame dei lavori pagati (`AION_WORK_SEARCH=false`) | Conseguenza dello stop ai lavori deciso da Mirko: nessuno li completa più. Codice e tabelle restano ([come riprendere](opportunity-eligibility.md)) |
 | 25 | Spenta la ricerca di pool gratuite (`AION_POOL_SEARCH=false`) | Scelta di Mirko: le IA lavorano allo studio anime e le pool non hanno reso nulla. Codice e dati restano ([come riprendere](agent-focus.md)) |

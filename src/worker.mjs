@@ -17,6 +17,9 @@ import {plannedFocus,poolsOn,readFocus,workOn} from "./focus.mjs";
 import {POOL_CRON} from "./pool-finder.mjs";
 import {placesCycle,PLACE_MINUTES} from "./work-places.mjs";
 import {scoutJobs,SCOUT_MINUTES} from "./work-scout.mjs";
+import {studioTick} from "./studio.mjs";
+import {runnerRequest,RUNNER_PATH} from "./studio-runner.mjs";
+import {onRequestGet as studio} from "../functions/api/studio.js";
 import {techRound,MODEL_MINUTE,SERVICE_MINUTE} from "./tech-scout.mjs";
 import {onRequestGet as focus,onRequestPost as chooseFocus} from "../functions/api/focus.js";
 import {onRequestPost as choosePool} from "../functions/api/pools.js";
@@ -44,7 +47,7 @@ import {onRequestGet as health} from "../functions/api/health.js";
 export const LEARNING_MINUTE=9,REVIEW_MINUTE=39;
 // Every agent session works for at least a minute, so two never start together: the main one at minute 0 of five, the pool
 // rounds at 2 and 4, where the second one ends before the next main session begins to study. The checks the sessions leave behind run in between, with queries of their own.
-export const POOL_MINUTES=[2,4],TASK_MINUTE=1;
+export const POOL_MINUTES=[2,4],TASK_MINUTE=1,STUDIO_MINUTE=2;
 const minuteOf=c=>c.cron===POOL_CRON?Math.floor(c.scheduledTime/60000)%60:null;
 // The fifth and last cron of the free plan: a sixth would make the deployment fail.
 export const MANAGER_CRON="4-59/5 * * * *";
@@ -84,6 +87,10 @@ const worker={async scheduled(controller,env){
   if(workOn(env)&&PLACE_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await placesCycle(env,{now:controller.scheduledTime})}catch{console.warn("work_places_failed")}return}
   // Four other times it reads which of those places have paid jobs open now.
   if(workOn(env)&&SCOUT_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await scoutJobs(env.DB,{now:controller.scheduledTime})}catch{console.warn("work_scout_failed")}return}
+  // The anime line goes before the pools. Without an episode to make it trains, unless the pools need the round.
+  if(minuteOf(controller)%5===STUDIO_MINUTE&&env.AION_STUDIO==="true")try{
+   if((await studioTick(env,{idle:!poolsOn(env)||Math.floor(minuteOf(controller)/5)%3===0})).did!=="nothing")return;
+  }catch(e){console.warn("studio_failed",String(e?.message).slice(0,120));return}
   if(!poolsOn(env)||chosen==="paid_work"||!POOL_MINUTES.includes(minuteOf(controller)%5))return;
   const k=(Math.floor(controller.scheduledTime/300000)*2+POOL_MINUTES.indexOf(minuteOf(controller)%5))%5;
   try{await tick(env,controller.scheduledTime,{agentIndex:k,runKey:"pools-"+k,focus:"pools",...(minuteOf(controller)%5===4?{latest:70000}:{})})}catch{console.warn("pool_round_failed")}
@@ -114,6 +121,7 @@ const worker={async scheduled(controller,env){
  if(aioncOn(env))await mintVerifiedPayments(env.DB)},async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
  if(path.startsWith("/api/")){
+ if(path===RUNNER_PATH&&request.method==="POST")return runnerRequest({env,request});
  if(path==="/api/focus"&&request.method==="POST")return chooseFocus({env,request});
  if(path==="/api/pools"&&request.method==="POST")return choosePool({env,request});
  if(path==="/api/sites"&&request.method==="POST")return checkSite({env,request});
@@ -122,7 +130,7 @@ const worker={async scheduled(controller,env){
  if(path==="/api/opportunities"&&request.method==="POST")return chooseOpportunity({env,request});
  if(path==="/api/local-jobs"&&request.method==="POST")return localJob({env,request});
  if(request.method!=="GET")return new Response("Method not allowed",{status:405});
- const handler=path==="/api/infrastructure"?infrastructure:path==="/api/aionc"?async ({env})=>Response.json({...await currencySnapshot(env.DB),paused:!aioncOn(env)},{headers:{"Cache-Control":"no-store"}}):path==="/api/status"?status:path==="/api/growth"?growth:path==="/api/roadmap"?roadmap:path==="/api/focus"?focus:path==="/api/sites"?sites:path==="/api/local-jobs"?localEngines:path==="/api/health"?health:path==="/api/bridge"?args=>bridgeStatus({...args,env:{...args.env,AION_DB:args.env.DB}}):path==="/api/wallets"?async ({env})=>Response.json(await walletSnapshot(env),{headers:{"Cache-Control":"no-store"}}):null;
+ const handler=path==="/api/infrastructure"?infrastructure:path==="/api/aionc"?async ({env})=>Response.json({...await currencySnapshot(env.DB),paused:!aioncOn(env)},{headers:{"Cache-Control":"no-store"}}):path==="/api/status"?status:path==="/api/growth"?growth:path==="/api/studio"?studio:path==="/api/roadmap"?roadmap:path==="/api/focus"?focus:path==="/api/sites"?sites:path==="/api/local-jobs"?localEngines:path==="/api/health"?health:path==="/api/bridge"?args=>bridgeStatus({...args,env:{...args.env,AION_DB:args.env.DB}}):path==="/api/wallets"?async ({env})=>Response.json(await walletSnapshot(env),{headers:{"Cache-Control":"no-store"}}):null;
  if(path===PAID_PATH)return paidSiteCheck({env,request});
  if(!handler)return new Response("Not found",{status:404});
  // Do not expose operational telemetry until authentication is configured.

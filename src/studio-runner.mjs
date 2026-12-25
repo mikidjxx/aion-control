@@ -1,0 +1,60 @@
+import {readFocus} from "./focus.mjs";
+import {studioTick,studioSnapshot,readMedia,writeMedia,STUDIO_SCHEMA} from "./studio.mjs";
+// The workshop that voices and edits runs outside the Worker. It holds no stored key: whoever may write to the database
+// leaves there the SHA-256 of a random pass with its end, a few hours at most, and only that pass opens this door.
+export const RUNNER_PATH="/api/studio/runner",PASS_MS=6*3600000;
+export async function fromWorkshop(request,db,now=Date.now()){
+ const pass=/^Bearer ([0-9a-f]{64})$/.exec(request.headers.get("Authorization")??"")?.[1];
+ if(!pass)return false;
+ const hash=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pass)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+ try{return !!await db.prepare("SELECT 1 ok FROM studio_pass WHERE hash=? AND until>? AND until<=?").bind(hash,now,now+PASS_MS).first()}catch{return false}
+}
+const reply=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
+const word=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
+const num=v=>typeof v==="number"&&Number.isFinite(v)?Math.round(v*100)/100:null;
+// The last check of the Controllore, on the finished file. Each line says what is wrong.
+export function finalCheck(r){
+ const out=[];
+ if(!(r.seconds>=61&&r.seconds<=120))out.push("Durata "+r.seconds+" s: serve oltre un minuto");
+ if(r.width!==1080||r.height!==1920)out.push("Formato "+r.width+"x"+r.height+" invece di 1080x1920");
+ if(!(r.loudness>=-17&&r.loudness<=-12))out.push("Volume "+r.loudness+" LUFS fuori misura");
+ if(!(r.peak<=-0.5))out.push("Picchi audio troppo alti");
+ if(!(r.black<=1.5))out.push("Schermo nero per "+r.black+" s");
+ if(!(r.silence<=3))out.push("Silenzio per "+r.silence+" s");
+ return out;
+}
+export async function runnerRequest({env,request},options={}){
+ const db=env.DB,now=options.now??Date.now();let x;
+ if(!await fromWorkshop(request,db,now))return reply({error:"Unauthorized"},401);
+ try{const raw=await request.text();if(raw.length>1500000)return reply({error:"Too large"},413);x=JSON.parse(raw)}catch{return reply({error:"Invalid request"},400)}
+ // The pause chosen in the dashboard stops the workshop too, not only the clocks.
+ if(await readFocus(db)==="paused")env={...env,AION_PAUSED:"true"};
+ if(x.action==="step")return reply(await studioTick(env,{idle:x.idle===true,startNow:x.start===true,...(options.fetcher?{fetcher:options.fetcher}:{})}));
+ await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
+ if(x.action==="job"){
+  const e=await db.prepare("SELECT id,title,body FROM studio_episodes WHERE stage='render' AND next_at<=? ORDER BY id LIMIT 1").bind(now).first();
+  if(!e||env.AION_PAUSED==="true"||env.AION_STUDIO!=="true")return reply({job:null});
+  const b=JSON.parse(e.body);
+  return reply({job:{episode:e.id,title:e.title,idea:b.idea,lines:b.copione.battute,scenes:b.tavole.scene,sound:b.suono,edit:b.montaggio,release:b.uscita}});
+ }
+ const episode=Number.isInteger(x.episode)?x.episode:-1,row=await db.prepare("SELECT id,stage,body,tries FROM studio_episodes WHERE id=?").bind(episode).first();
+ if(!row)return reply({error:"Unknown episode"},404);
+ if(x.action==="picture"&&/^s\d\d$/.test(x.name??"")){const data=await readMedia(db,episode,x.name);return data?reply({data}):reply({error:"No picture"},404)}
+ // The rest writes: only while this episode waits for its editing.
+ if(row.stage!=="render")return reply({error:"Not waiting for editing"},409);
+ if(x.action==="preview"&&Number.isInteger(x.part)&&x.part>=0&&x.part<16&&typeof x.data==="string"&&/^[A-Za-z0-9+/=]{1,900000}$/.test(x.data)){
+  await db.batch([...(x.part===0?[db.prepare("DELETE FROM studio_media WHERE episode=? AND name='preview'").bind(episode)]:[]),db.prepare("INSERT OR REPLACE INTO studio_media VALUES(?,?,?,?)").bind(episode,"preview",x.part,x.data)]);
+  return reply({ok:true});
+ }
+ if(x.action==="result"){
+  const b=JSON.parse(row.body),r=x.report??{},report=x.error?null:{seconds:num(r.seconds),width:num(r.width),height:num(r.height),loudness:num(r.loudness),peak:num(r.peak),black:num(r.black),silence:num(r.silence),megabytes:num(r.megabytes)};
+  const wrong=report?finalCheck(report):[word(x.error,200)||"Montaggio fallito"],tries=row.tries+1;
+  if(report)b.montato={...report,difetti:wrong,at:now};
+  const stage=!wrong.length?"ready":tries>=4?"stopped":"render";
+  await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=?").bind(stage,JSON.stringify(b),stage==="ready"?0:tries,now+(wrong.length?1800000:0),wrong[0]??null,now,episode),
+   // Pictures of the three latest episodes and ten previews are kept: the finished videos are kept in the project's files.
+   db.prepare("DELETE FROM studio_media WHERE episode>0 AND (episode<=?-3 AND name<>'preview' OR episode<=?-10)").bind(episode,episode)]);
+  return reply({stage,wrong});
+ }
+ return reply({error:"Invalid request"},400);
+}
