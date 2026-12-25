@@ -690,11 +690,11 @@ function workMemoryPanel(){
 const focuses=[
  ['pools','Pool crypto gratuite','Solo pagine che danno crypto gratis chiedendo soltanto un indirizzo pubblico.'],
  ['paid_work','Lavori pagati','Incarichi e premi pubblicati, con compenso indicato.'],
- ['all','Tutti i compiti','Ogni agente segue il proprio settore, e la ricerca di pool gratuite continua ogni minuto.'],
+ ['all','Tutti i compiti','Ogni agente segue il proprio settore, e la ricerca di pool gratuite continua ogni 3 minuti.'],
  ['paused','Pausa','Ferma ricerche, motori IA e consegne di lavori fino a una nuova scelta. Il cruscotto resta consultabile.']]
-// Frequenza reale: la ricerca di pool ha un avvio al minuto, gli altri compiti uno ogni 5 minuti.
+// Frequenza reale: la ricerca di pool parte ogni 3 minuti, gli altri compiti ogni 5. Ogni sessione lavora almeno un minuto, se i motori rispondono.
 const poolsOn=()=>['pools','all'].includes(d.focus?.focus)
-const cadence=()=>poolsOn()?'Un agente al minuto':'Un agente ogni 5 minuti'
+const cadence=()=>poolsOn()?'Un agente ogni 3 minuti':'Un agente ogni 5 minuti'
 let choosing=''
 function focusPanel(){
  const f=d.focus,now=focuses.find(x=>x[0]===f?.focus)
@@ -1089,14 +1089,23 @@ function infrastructurePanel(){
 function home(){
  let r=monitored()[0],ok=d.history.filter(r=>r.status==='research_complete').length,errors=d.history.filter(r=>['failed','interrupted'].includes(r.status)).length
  let heading=stalled()?'Verifica pianificazione':r.status==='running'?r.agent+' in esecuzione':r.status==='failed'?'Ultima ricerca fallita':r.status==='paused'?'Ciclo in pausa':(focuses.find(x=>x[0]===d.focus?.focus)?.[1]||'Ricerche in corso')
- let hero='<section class="hero now">'+wave()+'<div><h2>'+E(heading)+'</h2><p>'+(r?'Ultimo avvio alle '+fmt(r.started_at)+' · '+E(r.agent)+'<br>':'')+cadence()+' · Giro completo in '+(poolsOn()?5:25)+' minuti'+sinceVisit()+'</p><div class="row">'+link('agents','Esplora agenti')+'<button data-do="speak">'+icon('voice')+'Ascolta report</button></div></div>'+assistant()+'</section>'
+ let hero='<section class="hero now">'+wave()+'<div><h2>'+E(heading)+'</h2><p>'+(r?'Ultimo avvio alle '+fmt(r.started_at)+' · '+E(r.agent)+'<br>':'')+cadence()+' · Giro completo in '+(poolsOn()?15:25)+' minuti'+sinceVisit()+'</p><div class="row">'+link('agents','Esplora agenti')+'<button data-do="speak">'+icon('voice')+'Ascolta report</button></div></div>'+assistant()+'</section>'
  const inv=d.infrastructure,verified=sum((d.internalTasks?.states||[]).filter(x=>x.status==='verified'))
  return hero+todoPanel()+focusPanel()+chainPanel(link('chain','Dettaglio'))+blockersPanel()+grid(metric('log','Ricerche · 24 h',ok,errors+' errori · '+d.history.length+' avvii',0)+metric('pulse','Motori IA pronti',inv?inv.ready+' / '+inv.providers.length:'—',inv?(inv.successfulToday??0)+' con risposte oggi':'Registro non disponibile',4)+metric('task','Compiti interni verificati',d.internalTasks?.available?verified:'—','Revisioni, non lavori pagati',2)+metric('wallet','Pagamenti verificati',sum(d.proof),'Apri il riepilogo incassi',3))+'<div class="grid two charts">'+cycleClock()+engineComb()+discoveryChart()+graph()+'</div>'+agentTable()+activity()
 }
 
+// Seconda parte della sessione: domande studiate, fatti provati da due motori e lezione lasciata alla sessione seguente.
+const studyStops={no_engine:'motori gratuiti a riposo',no_room:'limite gratuito di interrogazioni',query_limit:'limite gratuito di interrogazioni',request_limit:'limite gratuito di richieste',search_unavailable:'ricerca web non disponibile'}
+function studyNote(x){
+ if(!x||x.status==='disabled')return ''
+ const why=studyStops[x.stop||x.status]
+ return '<h3 class="space">Studio della sessione</h3><p>'+E(x.steps??0)+' passaggi dei motori · '+E(x.verified??0)+' fatti verificati da due motori · '+E(x.refused??0)+' respinti · '+E(x.corrected??0)+' corretti'+(why&&!(x.seconds>=60)?' · Finito prima: '+E(why):'')+'</p>'+
+ (x.questions||[]).map(q=>'<p>Domanda · '+E(q)+'</p>').join('')+(x.facts||[]).map(f=>'<p>'+external(f.url,f.fact)+'</p>').join('')+(x.lesson?'<p><b>Lezione</b> · '+E(x.lesson)+'</p>':'')
+}
 function detail(r){
  const s=r.s,o=s.optional||{},f=s.sources||[],si=o.silicon
  return '<p>'+fmt(r.started_at,true)+' · '+duration(r)+' · '+E(title(r.status))+'</p><p><b>Ricerca</b> · '+E(s.targetedQuery||o.learning?.query)+'</p>'+(s.pools?'<p>Pool elencate '+E(s.pools.listed)+' · Nuove '+E(s.pools.inserted)+' · Pagine controllate '+E(s.pools.checked)+' · Solo indirizzo '+E(s.pools.candidates)+' · Scartate '+E(s.pools.rejected)+'</p>':'')+(s.revenue?'<p>Nuove opportunità '+E(s.revenue.inserted)+' · Idonee '+E(s.revenue.eligible)+' · Consegnate '+E(s.revenue.submitted)+'</p>':'')+
+ studyNote(s.study)+
  (s.next?.action?'<p>Prossima azione · '+E(s.next.action)+'</p>':'')+(o.learning?'<p>Strategia · '+E(o.learning.reason)+' · Osservazioni '+E(o.learning.observations)+'</p>':'')+
  (o.learning?.sourcePolicy?'<h3 class="space">Apprendimento continuo</h3><p>Memoria condivisa · '+E(o.learning.sourcePolicy.sharedObservations)+' cicli degli altri agenti. Segnalazioni nuove nell’ultimo ciclo · '+E(o.learning.feedback?.newLeads)+' · Ricevute verificate dell’agente · '+E(o.learning.feedback?.verifiedReceipts)+'</p>'+table('Fonte|Osservazioni|Condivise|Affidabilità stimata|Qualità evidenza',o.learning.sourcePolicy.ranking.map(x=>[E(x.source),E(x.attempts),E(x.sharedAttempts),Math.round(100*x.reliability)+'%',Math.round(100*x.quality)+'%']))+'<p class="space">Punteggi adattivi per scegliere le prossime fonti. La qualità stimata non misura probabilità di pagamento.</p>':'')+
  (o.learning?.sourcePolicy?.blockedSources?.length?'<p>Fonti in attesa per limite API · '+o.learning.sourcePolicy.blockedSources.map(x=>E(x.source)+' fino alle '+fmt(x.retryAt,true)).join(' · ')+'</p>':'')+

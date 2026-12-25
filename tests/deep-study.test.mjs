@@ -1,0 +1,83 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {database} from "./helpers/d1.mjs";
+import {deepStudy,findingOf,verdictsOf} from "../src/deep-study.mjs";
+import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
+import {ensureAccounting} from "../manager/accounting.mjs";
+import {syncContracts} from "../manager/provider-contracts.mjs";
+import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
+import {meter} from "../src/usage-meter.mjs";
+const start=Date.now(),quote="The programme pays 20 USDC for each accepted report";
+const html="<html><body><p>"+quote+", and agents may take part.</p><p>"+"Rules and terms of the programme. ".repeat(20)+"</p></body></html>";
+async function setup(names=["sealion","cloudflare"]){
+ const DB=database();await ensureInfrastructure(DB);await ensureAccounting(DB);await syncIntegrationKnowledge(DB);await syncContracts(DB);
+ DB.sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1,status='active' WHERE provider IN ("+names.map(n=>"'"+n+"'")+")");
+ return DB;
+}
+// Engines answer by step; every request moves the clock on, as real work does.
+function world({step=4000,refuse=false,search=200,critic}={}){
+ const w={at:start,asked:[],sent:[],n:0};w.clock=()=>w.at;
+ const answer=(engine,role,input)=>{
+  w.at+=step;w.asked.push(engine);const x=JSON.parse(input);
+  if(/Controlla i fatti/.test(role)){w.critic??=engine;if(critic==="silent")return "";return JSON.stringify({verdicts:x.fatti.map(f=>({supported:!refuse||/corretto/.test(f.fatto),why:"il testo non lo dice"}))})}
+  if(/Un controllo ha respinto/.test(role))return JSON.stringify({useful:true,fact:"Fatto corretto secondo il testo della pagina.",quote});
+  if(/Leggi il testo/.test(role)){w.reader??=engine;return JSON.stringify({useful:true,fact:"Il programma paga 20 USDC per ogni segnalazione accettata.",quote})}
+  const q="Domanda numero "+ ++w.n+" sul campo";
+  return JSON.stringify({lesson:"Cercare prima i programmi che dichiarano il compenso.",question:q,searches:["paid agent programme "+w.n,"programmi pagati agenti "+w.n]});
+ };
+ w.fetcher=async(u,o={})=>{
+  const url=new URL(u);w.sent.push([url.hostname,o.method??"GET"]);
+  if(url.hostname==="api.keenable.ai"){w.at+=500;return search===200?Response.json({results:Array.from({length:3},(_,i)=>({url:"https://site"+w.n+i+".example.org/p",title:"Pagina"}))}):new Response("",{status:search})}
+  if(/sea-?lion/.test(url.hostname)){const b=JSON.parse(o.body);return Response.json({choices:[{message:{content:answer("sealion",b.messages[0].content,b.messages[1].content)}}],usage:{total_tokens:100}})}
+  w.at+=500;return new Response(html,{headers:{"Content-Type":"text/html"}});
+ };
+ w.env=DB=>({DB,AION_D1_ROUTING:"yes",AION_SHARED_MEMORY:"yes",AION_CF_FREE_VERIFIED:"true",AION_AI_MODEL:"@cf/openai/gpt-oss-20b",SEALION_API_KEY:"t",AION_SEALION_MODEL:"m",AION_SEALION_FREE_VERIFIED:"true",
+  AI:{run:async(model,input)=>input.text?{data:input.text.map(()=>[1,.5,-.2])}:{choices:[{message:{content:answer("cloudflare",input.messages[0].content,input.messages[1].content)}}],usage:{total_tokens:100}}}});
+ return w;
+}
+test("a session goes on with useful steps for at least a minute and inside the limits",async()=>{
+ const DB=await setup(),w=world(),counted=meter(DB);
+ const r=await deepStudy(w.env(counted),"Crypto Work",{begun:start-8000,fetcher:w.fetcher,clock:w.clock});
+ assert.equal(r.status,"learned",JSON.stringify(r));assert.ok(r.seconds>=60&&r.seconds<=135,String(r.seconds));
+ assert.ok(r.rounds>=2);assert.equal(new Set(r.questions).size,r.questions.length,"never the same question twice");
+ assert.ok(w.reader!==w.critic,"a different engine checks");
+ assert.ok(counted.used.queries<=30,String(counted.used.queries));
+ assert.ok(w.sent.every(([h,m])=>m==="GET"||["api.keenable.ai","api.sea-lion.ai"].includes(h)));
+ const usage=DB.sql.prepare("SELECT SUM(ok) ok,SUM(failed) failed,SUM(measured) measured FROM ai_daily_usage").get();
+ assert.equal(usage.ok,r.steps);assert.equal(usage.failed,0);assert.equal(usage.measured,r.steps);
+ assert.ok(DB.sql.prepare("SELECT COUNT(*) n FROM ai_shared_memory WHERE kind='studio'").get().n>=r.rounds);
+ // A caller that already used many queries still ends inside the limit.
+ const busy=meter(DB),x=world();busy.used.queries=36;
+ await deepStudy(x.env(busy),"Node & Network",{begun:start,fetcher:x.fetcher,clock:x.clock});
+ assert.ok(busy.used.queries<=47,String(busy.used.queries));
+ // The next session takes up the question this one left.
+ const next=JSON.parse(DB.sql.prepare("SELECT next FROM agent_study").get().next)[0].question;
+ const again=await deepStudy(w.env(DB),"Crypto Work",{begun:w.at-50000,fetcher:w.fetcher,clock:w.clock});
+ assert.equal(again.questions[0],next);
+});
+test("a refused finding is corrected and checked again before it is learned",async()=>{
+ const DB=await setup(),w=world({refuse:true});
+ const r=await deepStudy(w.env(DB),"Test & Earn",{begun:start-45000,fetcher:w.fetcher,clock:w.clock});
+ assert.equal(r.rounds,1);assert.equal(r.corrected,1);assert.equal(r.verified,1);assert.equal(r.refused,3);
+ assert.deepEqual(DB.sql.prepare("SELECT text FROM ai_shared_memory").all().map(x=>/corretto/.test(x.text)),[true]);
+});
+test("nothing is learned without a second engine, and the session does not wait",async()=>{
+ const DB=await setup(["sealion"]),w=world();
+ const r=await deepStudy(w.env(DB),"Survey Agent",{begun:start,fetcher:w.fetcher,clock:w.clock});
+ assert.equal(r.verified,0);assert.equal(r.status,"studied");
+ assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name='ai_shared_memory'").get().n,0);
+});
+test("it stops by itself when the search is down, engines are missing or queries run out",async()=>{
+ const w=world({search:429});let r=await deepStudy(w.env(await setup()),"Crypto Work",{begun:start,fetcher:w.fetcher,clock:w.clock});
+ assert.equal(r.stop,"search_unavailable");
+ r=await deepStudy(w.env(await setup([])),"Crypto Work",{begun:start,fetcher:w.fetcher,clock:w.clock});
+ assert.equal(r.status,"not_started");assert.equal(r.stop,"no_engine");
+ const DB=meter(await setup());DB.used.queries=42;
+ assert.equal((await deepStudy(w.env(DB),"Crypto Work",{fetcher:w.fetcher})).status,"no_room");
+ assert.equal((await deepStudy({...w.env(DB),AION_PAUSED:"true"},"Crypto Work")).status,"disabled");
+});
+test("invented quotes and incomplete checks are refused",()=>{
+ assert.throws(()=>findingOf(JSON.stringify({useful:true,fact:"Un fatto inventato di sana pianta.",quote:"words that are not on the page"}),quote),/unsupported_evidence/);
+ assert.equal(findingOf('{"useful":false}',quote),null);
+ assert.throws(()=>verdictsOf('{"verdicts":[{"supported":true}]}',2),/invalid_response/);
+});
