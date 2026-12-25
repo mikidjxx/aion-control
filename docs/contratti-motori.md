@@ -18,6 +18,10 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 | openrouter | 20 al minuto, 50 al giorno | 18 al minuto, 50 al giorno | [OpenRouter](https://openrouter.ai/docs/api-reference/limits) |
 | ovhcloud (spento) | 2 al minuto per IP e modello | 2 al minuto, senza tetto al giorno | [OVHcloud](https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities) |
 
+I lavori continui vanno a turno ai motori senza tetto giornaliero. Chi oggi risponde a meno del 60% delle chiamate, contate dalla quarta in poi, perde il turno e resta di riserva fino al giorno dopo.
+
+BlockRun è spento dal 25 dicembre: 9 chiamate su 10 respinte (429), perché il suo limite vale per indirizzo IP e quelli di Cloudflare sono condivisi.
+
 ## Perché AION resta sotto il limite
 
 - **Groq:** il vincolo vero sono gli 8.000 token al minuto, circa 4 chiamate.
