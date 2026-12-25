@@ -1,3 +1,4 @@
+import {configuredScoutProviders,isScout,scoutKey} from "./scout-providers.mjs";
 import {specialists} from "../src/adviser.mjs";
 import {localProviders} from "./local-provider.mjs";
 import {cloudProvider,freeVendors,keyless} from "./cloud-providers.mjs";
@@ -27,6 +28,7 @@ export function configuredProviders(env,fetchImpl=fetch){
   const p=alternativeProvider({vendor,model:env[prefix+"_MODEL"],key:env[prefix+"_KEY"],hardZeroSpend:true,compatibilityVerified:true,publicDataOnly:true,maxRequests:8,fetchImpl});
   if(p.enabled)providers.push(p);
  }
+ providers.push(...configuredScoutProviders(env,fetchImpl));
  return providers;
 }
 
@@ -63,6 +65,7 @@ export function readiness(env,rows){
   const n=p.provider,k=n.toUpperCase(),routes=[],blocks=[];
   const pool=freeVendors.includes(n)&&(keyless.includes(n)||present(env[k+"_API_KEY"]))&&env["AION_"+k+"_FREE_VERIFIED"]==="true";
   if(pool)routes.push("Pool");
+  if(n==="aisense")routes.push("Strumenti pubblici");
   if(n==="cloudflare"&&typeof env.AI?.run==="function"&&env.AION_CF_FREE_VERIFIED==="true")routes.push("GPU");
   if(agentRoutes.has(n)&&!routes.length)routes.push("Ricerca");
   if(manager.has(n)&&!issues.length)routes.push("Manager");
@@ -79,7 +82,10 @@ export function readiness(env,rows){
   if(p.remaining===0)blocks.push("Quota giornaliera esaurita");
   if(p.valid_limits&&p.minute_used>=p.minute_limit)blocks.push("Quota del minuto esaurita");
   if(!routes.length)blocks.push(...(manager.has(n)?issues:["Configurazione incompleta"]));
-  p.ready=active&&p.eligible&&routes.length>0;
+  const needsTest=(isScout(n)||n==="aisense")&&p.diagnostic?.status!=="verified";
+  if(needsTest)blocks.push("Test reale da completare");
+  if(isScout(n)&&!scoutKey(env,n))blocks.push("Secret o conferma gratuita mancante");
+  p.ready=active&&p.eligible&&routes.length>0&&!needsTest;
   p.routes=routes;
   p.blocks=blocks;
   p.managerIssues=manager.has(n)?issues:[];
@@ -88,3 +94,4 @@ export function readiness(env,rows){
  }
  return {managerIssues:issues,routingActive:active,ready:rows.filter(p=>p.ready).length,successfulToday:rows.filter(p=>p.ok>0).length};
 }
+

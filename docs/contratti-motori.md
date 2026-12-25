@@ -6,6 +6,11 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 
 | Motore | Limite del fornitore | Limite di AION | Fonte |
 |---|---|---|---|
+| freeagent | 60 al minuto, 200.000 token al giorno dichiarati | 2 al minuto, 10 al giorno, 150.000 token al giorno | [FreeAgent](https://freeagent.cv/) |
+| talos | modelli gratuiti soggetti a disponibilità | 2 al minuto, 10 al giorno | [Talos](https://talosapi.com/pricing/free) |
+| gonka | almeno 1.000.000 token al mese, verifica account | 1 al minuto, 2 al giorno, 29.000 token al giorno | [Gonka](https://gonkabroker.com/free-llm-api/) |
+| aether | 5 al minuto; quota gratuita da riscattare manualmente | 2 al minuto, 10 al giorno, 150.000 token al giorno | [Aether](https://aethercomputee.com/docs) |
+| aisense | 5.000 richieste al giorno/IP | 1 al minuto, 1 al giorno (solo diagnostica) | [AI SENSE](https://aisense.no/free-public-apis) |
 | groq | 10 al minuto, 100 al giorno, 8.000 token al minuto, 200.000 token al giorno | 4 al minuto, 95 al giorno, 190.000 token al giorno | [Groq](https://console.groq.com/docs/rate-limits) |
 | cloudflare | 300 al minuto, 10.000 neuroni al giorno | 20 al minuto, 700 al giorno, 7.000 neuroni al giorno | [neuroni](https://developers.cloudflare.com/workers-ai/platform/pricing/), [richieste](https://developers.cloudflare.com/workers-ai/platform/limits/) |
 | sealion | 10 al minuto, limite giornaliero non pubblicato | 9 al minuto, senza tetto al giorno | [SEA-LION](https://docs.sea-lion.ai/guides/inferencing/api) |

@@ -1,3 +1,4 @@
+import {isScout} from "./scout-providers.mjs";
 import {callsLeft,steady} from "./provider-contracts.mjs";
 // One row per UTC day and provider. NULL measurements stay unknown.
 export async function ensureAccounting(db){
@@ -58,7 +59,11 @@ export async function account(env,name,execute){
   const result=await execute(u=>{call.tokens=tokensOf(u);call.neurons=neuronsOf(u)});
   Object.assign(call,{ok:1,failed:0});
   return result;
- }catch(e){Object.assign(call,restAfter(e));throw e}
+ }catch(e){Object.assign(call,restAfter(e));
+  if(isScout(name)&&e?.message==="Provider unavailable: 402"){
+   await db.prepare("UPDATE ai_infrastructure SET enabled=0,zero_cost_verified=0,status='billing_blocked' WHERE provider=?").bind(name).run();
+  }
+  throw e}
  finally{await db.batch(usageChanges(db,name,call))}
 }
 
@@ -117,3 +122,4 @@ function evaluateQuota(p,now,day){
 export async function ranked(db){
  return (await inventory(db)).filter(p=>p.eligible).sort((a,b)=>b.score-a.score||a.provider.localeCompare(b.provider)).map(p=>p.provider);
 }
+

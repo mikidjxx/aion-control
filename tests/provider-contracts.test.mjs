@@ -11,7 +11,8 @@ test("AION stays within every published limit and the document shows the same nu
  const doc=readFileSync(new URL("../docs/contratti-motori.md",import.meta.url),"utf8").replace(/(?<=\d)\.(?=\d{3})/g,"");
  for(const [name,{official:o,aion:a}] of Object.entries(contracts)){
   for(const k of ["minute","day","tokensDay","neuronsDay"])if(o[k])assert.ok(a[k]<=o[k],name+" "+k);
-  if(!o.day&&!o.neuronsDay)assert.equal(a.day,null,name+" has no published daily limit");
+  if(!o.day&&!o.neuronsDay&&!["freeagent","talos","gonka","aether"].includes(name))assert.equal(a.day,null,name+" has no published daily limit");
+  if(o.tokensMonth)assert.ok(a.tokensDay*31<=o.tokensMonth,name+" monthly pilot budget");
   if(o.hour)assert.ok(a.minute*60<=o.hour,name);
   const row=doc.split("\n").find(l=>l.startsWith("| "+name));
   assert.ok(row?.includes(a.minute+" al minuto, "+(a.day??"senza tetto")+" al giorno"),name);
@@ -25,7 +26,7 @@ test("contracts replace hand-written limits without enabling anything, and token
  await syncContracts(DB);await syncContracts(DB);
  const row=sql.prepare("SELECT daily_limit d,minute_limit m FROM ai_provider_limits WHERE provider='sealion'").get();
  assert.equal(row.d,9*1440);assert.equal(row.m,9);
- assert.equal(sql.prepare("SELECT COUNT(*) n FROM ai_infrastructure WHERE enabled=1").get().n,0);
+ assert.equal(sql.prepare("SELECT COUNT(*) n FROM ai_infrastructure WHERE enabled=1 AND infrastructure_type<>\'service\'").get().n,0);
  sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider IN ('sealion','cloudflare')");
  const env={DB,AION_D1_ROUTING:"yes"},now=Date.now(),day=new Date(now).toISOString().slice(0,10);
  for(let i=0;i<9;i++)assert.equal(await reserveProvider(env,"sealion",now),true);
