@@ -1,3 +1,4 @@
+import {scoutProviders,isScout} from "../manager/scout-providers.mjs";
 import {saveFocus} from "../src/focus.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -90,7 +91,7 @@ test("dashboard, accounting and manager render the same inventory",async()=>{
  const data={infrastructure,proof:[],payments:[],totals:[],runs:[],history:[],tasks:[],recent:[],opportunities:[],radar:[]};
  const views=runInNewContext(script.split("document.addEventListener('click'")[0]+"\nd=data;[infrastructurePanel(),wallet(),managerPage()]",{data,matchMedia:()=>({matches:false})});
  for(const view of views)assert.match(view,/Contabilità IA/);
- assert.equal(views[0].split('data-key="engine-').length-1,25);
+ assert.equal(views[0].split('data-key="engine-').length-1,30);
  assert.ok(!views[0].includes("undefined"));
 });
 test("costs need evidence and never disclose its reference",async()=>{
@@ -165,7 +166,7 @@ import {ensureInternalTasks,enqueueEvidenceAudit,drainInternalTasks,internalTask
 import {persistCandidates} from "../src/opportunity-store.mjs";
 const reviewBrief=buildBrief("Crypto Work",{candidates:[{source:"githubissues",title:"Public bounty",evidenceExcerpt:"Reward is stated in the public listing",amountMention:true,explicitPermission:false}]});
 const reply=JSON.stringify({ref:"C1",quote:"Reward is stated in the public listing",step:"verify_permission"});
-test("all 22 direct adapters can serve the agents through the same quota gate; Horde remains an auxiliary route",async()=>{
+test("all direct adapters can serve the agents through the same quota gate; Horde remains an auxiliary route",async()=>{
  const {env,enable,DB,sql}=await fixture();enable();
  Object.assign(env,{AION_GLOBAL_QUOTA_REVIEWED:"yes",AION_HORDE_ENABLED:"true",
   AI:{run:async()=>({response:reply,usage:{total_tokens:13}})},AION_EDGE_MODEL:"@cf/test",AION_EDGE_ZERO_SPEND:"confirmed"});
@@ -178,13 +179,14 @@ test("all 22 direct adapters can serve the agents through the same quota gate; H
   env[k+"_ZERO_SPEND"]=env[k+"_COMPATIBILITY"]="confirmed";
  }
  sql.exec("UPDATE ai_infrastructure SET enabled=0");
- const names=(await inventory(DB)).map(p=>p.provider);
+ const names=(await inventory(DB)).filter(p=>p.infrastructure_type!=="service").map(p=>p.provider);
  let requested=0;
  const fetcher=async(url,options)=>{
   requested++;assert.ok(!options.body.includes("mock-secret"));return Response.json({usage:{total_tokens:13},choices:[{message:{content:reply}}]});
  };
  for(const name of names.filter(n=>n!=="ai_horde")){
   sql.prepare("UPDATE ai_infrastructure SET enabled=1 WHERE provider=?").run(name);
+  if(isScout(name))sql.prepare("INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model) VALUES(?,?,'verified',?,?)").run(name,new Date().toISOString().slice(0,10),new Date().toISOString(),scoutProviders[name].model);
   if(requested)sql.exec("DELETE FROM ai_review_cache");
   const r=await routeAgentReview(env,"Crypto Work",reviewBrief,{fetcher});
   assert.equal(r.provider,name);assert.equal(r.status,"advice");
@@ -195,7 +197,7 @@ test("all 22 direct adapters can serve the agents through the same quota gate; H
  assert.equal(h.status,"advice");
  assert.ok(requested>0);
  const snapshot=await inventory(DB);
- assert.equal(snapshot.filter(p=>p.used===1&&p.ok===1&&p.tokens===13).length,25);
+ assert.equal(snapshot.filter(p=>p.used===1&&p.ok===1&&p.tokens===13).length,29);
 });
 test("429 backs off, falls through and does not retry the same engine",async()=>{
  const {env,enable,DB,sql}=await fixture();enable();
@@ -332,7 +334,7 @@ test("stale research records are closed without crediting revenue or interruptin
 });
 import {runProviderDiagnostic,verifyDiagnostic} from "../src/provider-diagnostics.mjs";
 test("initial provider diagnostic sends one reviewed free-only request and verifies actual answer",async()=>{
- const {env,enable,DB,sql}=await fixture();enable();
+ const {env,enable,DB,sql}=await fixture();enable();sql.exec("UPDATE ai_infrastructure SET enabled=0 WHERE provider=\'aisense\'");
  env.AION_OPENROUTER_FREE_VERIFIED="true";
  let calls=0;
  const fetcher=async(url,options)=>{
@@ -352,7 +354,7 @@ test("initial provider diagnostic sends one reviewed free-only request and verif
  assert.equal(calls,1);
 });
 test("diagnostic rejects wrong answer and remains within quota even after invalid response",async()=>{
- const {env,enable,DB}=await fixture();enable();env.AION_OPENROUTER_FREE_VERIFIED="true";
+ const {env,enable,DB,sql}=await fixture();enable();sql.exec("UPDATE ai_infrastructure SET enabled=0 WHERE provider=\'aisense\'");env.AION_OPENROUTER_FREE_VERIFIED="true";
  let calls=0;
  const fetcher=async()=>{calls++;return Response.json({choices:[{message:{content:'{"answer":41}'}}]});};
  assert.equal((await runProviderDiagnostic(env,{fetcher})).status,"failed");
