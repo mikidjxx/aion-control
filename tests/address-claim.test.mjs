@@ -17,7 +17,7 @@ function world({html=site(),reply=()=>Response.json({tx}),terms=null,old=false,a
   if(u.includes("coinbase"))return Response.json({data:{currency:"EUR",rates:{USDC:"1.1",BTC:"0.00001",ETH:"0.0003"}}});
   if(u.includes("publicnode")){
    const {method,params}=JSON.parse(o.body),mine=params[0]===tx&&w.paid,when=params[0]==="0x2"?now+(w.past?-day:60000):now-(old?90:2)*day;
-   return Response.json({result:{eth_getTransactionByHash:{value:"0x1",to:mine?me:"0x"+"0".repeat(40)},eth_getTransactionReceipt:{status:"0x1",blockNumber:mine?"0x2":"0x1",logs:[]},eth_getBlockByNumber:{timestamp:"0x"+Math.floor(when/1000).toString(16)},eth_getTransactionCount:"0x9",eth_getBalance:"0x1",eth_getCode:"0x"}[method]});
+   return Response.json({result:{eth_getTransactionByHash:{value:w.logs?"0x0":"0x1",to:mine?me:"0x"+"0".repeat(40)},eth_getTransactionReceipt:{status:"0x1",blockNumber:mine?"0x2":"0x1",logs:w.logs??[]},eth_getBlockByNumber:{timestamp:"0x"+Math.floor(when/1000).toString(16)},eth_getTransactionCount:"0x9",eth_getBalance:"0x1",eth_getCode:"0x"}[method]});
   }
   if(o.method==="POST"){w.posts.push([u,o.body]);return reply()}
   if(u===url)return new Response(html);
@@ -44,6 +44,27 @@ test("anything unclear or unwanted stops before the address leaves",async()=>{
  const late=world({old:true});await late.tick();assert.equal(late.row().reason,"no_past_payment");
  const off=world({env:{AION_ADDRESS_CLAIMS:"false"}});assert.equal((await off.tick()).status,"off");
  const pause=world({env:{AION_PAUSED:"true"}});assert.equal((await pause.tick()).status,"off");
+});
+test("a page that Mirko discarded is never used",async()=>{
+ for(const change of ["next_check_at=9000000000000000","choice='discarded'"]){
+  const w=world();w.sql.exec("UPDATE pool_candidates SET "+change);await w.tick();
+  assert.equal(w.posts.length,0);assert.equal(w.row(),undefined);
+ }
+});
+test("the live page and its rules decide, not an earlier reading",async()=>{
+ const linked=extra=>({html:site({extra:'<a href="/terms">Terms</a>'}),terms:"<p>"+"General rules of this page. ".repeat(6)+extra+"</p>"});
+ const deposit=world(linked("A minimum deposit is required to receive the reward."));await deposit.tick();
+ assert.deepEqual([deposit.row().reason,deposit.posts.length],["requires_spending",0]);
+ const fine=world(linked(""));await fine.tick();assert.equal(fine.posts.length,1);
+ const tick=world({html:site({form:'<form method="post"><input name="wallet"><input type="checkbox" name="agree" required></form><p>POST /api/claim with JSON {"address": "0x..."}</p>'})});
+ tick.sql.exec(`UPDATE pool_candidates SET claim='{"method":"POST","url":"${url}claim","field":"wallet","type":"form"}'`);await tick.tick();
+ assert.deepEqual([tick.row().reason,tick.posts.length],["no_simple_form",0]);
+});
+test("only a transfer above zero proves a past payment",async()=>{
+ const transfer="0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",log=(topic,data)=>({topics:[topic,"0x1","0x2"],data});
+ for(const [logs,sent] of [[[log("0x8c5be1e5","0x5")],0],[[log(transfer,"0x0")],0],[[log(transfer,"0x")],0],[[log(transfer,"0x5")],1]]){
+  const w=world();w.logs=logs;await w.tick();assert.equal(w.posts.length,sent);
+ }
 });
 test("an active account named on the page is not a proof",async()=>{
  const w=world({html:site({proof:"<p>Payer 0x"+"9".repeat(40)+"</p>"})});await w.tick();
