@@ -341,7 +341,7 @@ button.icon{padding:9px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
 </style>
-<div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><div id="out"></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
+<div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><details class="panel" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:700">Budget Guardian · protezione costi</summary><p style="margin:12px 0">Obiettivo: nessuna eccedenza rispetto al canone Workers Paid. Soglie interne, non un tetto di fatturazione garantito.</p><div class="grid two"><div><small>CPU mensile stimata: soglia</small><strong>24 milioni ms</strong><small>240.000 invocazioni registrate × 100 ms</small></div><div><small>D1 mensile: soglie</small><strong>20 mld / 40 mln</strong><small>Letture / scritture</small></div></div><p style="margin-top:12px">Attivazione subordinata ad AION_CLOUDFLARE_PLAN=paid. Telemetria ufficiale, consumo Workers AI e test in produzione ancora da verificare.</p></details><div id="out"></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
 <script>
 const $=id=>document.getElementById(id), E=x=>String(x??'—').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const paths={
