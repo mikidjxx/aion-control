@@ -7,6 +7,7 @@ Reviewed public documentation 2026-12-23; not account-specific approval. Current
 - Z.ai: `glm-4.7-flash` is listed as free (https://docs.z.ai/guides/overview/pricing). Needs an account and the Worker secret `ZAI_API_KEY`. Do not add credit or switch to a paid model.
 - SEA-LION (AI Singapore, its own hosting): `aisingapore/Qwen-SEA-LION-v5-27B`, free trial key, 10 requests/minute, Google sign-in (https://docs.sea-lion.ai/guides/inferencing/api). No daily limit or price is published, so AION caps itself. Needs the Worker secret `SEALION_API_KEY`.
 - Requesty: `nvidia/nemotron-3-ultra-550b-a55b` and other free models, 200 requests/day, zero balance and no payment method (https://docs.requesty.ai/features/free-models). Needs the Worker secret `REQUESTY_API_KEY`. Some free models may keep prompts: public data only.
+- BlockRun: free models without key, account or wallet (`blockrunFree`). Same shared-address caveat as OVHcloud.
 - Kilo gateway: `:free` models without an account, 200 requests/hour per IP. Same shared-address caveat as OVHcloud.
 - Inferaft: `deepseek-v4.1-flash`, needs the Worker secret `INFERAFT_API_KEY`. Under congestion it answers 429 and the manager waits.
 - AI Horde: anonymous and slow, public text only, used by the agents and not by the manager.

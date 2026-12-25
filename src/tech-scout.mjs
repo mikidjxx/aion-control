@@ -121,7 +121,7 @@ export function readList(text,[,,headings,keep]){
  return [...rows.values()];
 }
 // Already in use or already ruled out with their own terms read by a person.
-const known=/(?:^|\.)(?:openrouter\.ai|groq\.com|cloudflare\.com|workers\.dev|z\.ai|kilo\.ai|requesty\.ai|sea-lion\.ai|inferaft\.com|aihorde\.net|stablehorde\.net|keenable\.ai|ovhcloud\.com|ovh\.net|mistral\.ai|cerebras\.ai|sambanova\.ai|huggingface\.co|nvidia\.com|cohere\.com|llm7\.io|runcrate\.ai|google\.com|google\.dev|agentmail\.to|github\.com|reddit\.com|youtube\.com)$/i;
+const known=/(?:^|\.)(?:openrouter\.ai|groq\.com|cloudflare\.com|workers\.dev|z\.ai|kilo\.ai|blockrun\.ai|requesty\.ai|sea-lion\.ai|inferaft\.com|aihorde\.net|stablehorde\.net|keenable\.ai|ovhcloud\.com|ovh\.net|mistral\.ai|cerebras\.ai|sambanova\.ai|huggingface\.co|nvidia\.com|cohere\.com|llm7\.io|runcrate\.ai|google\.com|google\.dev|agentmail\.to|github\.com|reddit\.com|youtube\.com)$/i;
 const noCard=/\b(?:no|without(?: a)?|zero)\s+(?:credit |payment |debit )?cards?(?:\s+(?:is |are )?(?:required|needed|necessary))?|\bcredit cards? (?:is |are )?not (?:required|needed)/gi;
 const card=/\b(?:credit|debit|payment) cards? (?:is |are )?(?:required|needed)|\b(?:requires?|need|add|enter|provide) (?:an? |your )?(?:valid )?(?:credit|debit|payment) card/i;
 const free=/\bfree\b|\bopen[- ]source\b|\bno cost\b|[$€]\s?0(?![.\d])/i;
