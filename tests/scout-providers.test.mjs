@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {database} from "./helpers/d1.mjs";
-import {ensureInfrastructure,ensureScoutRegistry} from "../manager/infrastructure-registry.mjs";
+import {ensureInfrastructure,ensureScoutRegistry,activateAttestedScouts} from "../manager/infrastructure-registry.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {configuredScoutProviders,scoutProviders,scoutKey,scoutCatalog} from "../manager/scout-providers.mjs";
@@ -97,4 +97,36 @@ test("catalog distinguishes configured keys from live approval and can be read w
  const html=runInNewContext(script.split("document.addEventListener('click'")[0]+"\nscoutPanel(catalog)",{catalog:body,matchMedia:()=>({matches:false})});
  for(const name of ["FreeAgent","TalosAPI","Gonka Broker","AetherComputee","AI SENSE","NVIDIA","AIHubMix","Gratuità da confermare","Secret mancante"])assert.ok(html.includes(name),name);
  assert.ok(!html.includes("Operativa · test superato"));assert.ok(!html.includes("secret-value"));
+});
+
+test("confirmed accounts enroll automatically but only a successful diagnostic unlocks production",async()=>{
+ const db=await setup();
+ const env={...base,DB:db,TALOSAPI_API_KEY:"fake-token",AION_TALOS_ZERO_SPEND:"confirmed"};
+ assert.equal(await activateAttestedScouts({...env,AION_TALOS_ZERO_SPEND:"no"}),0);
+ assert.equal(await activateAttestedScouts(env),1);
+ assert.equal(await activateAttestedScouts(env),0);
+ assert.equal(db.sql.prepare("SELECT status FROM ai_infrastructure WHERE provider='talos'").get().status,"diagnostic_pending");
+ assert.equal(await reserveProvider(env,"talos",now),false);
+ const r=await runProviderDiagnostic(env,{now:()=>now,fetcher:async(url)=>{assert.equal(url,scoutProviders.talos.url);return Response.json({choices:[{message:{content:'{"answer":42}'}}],usage:{total_tokens:12}})}});
+ assert.equal(r.provider,"talos");assert.equal(r.status,"verified");
+ assert.equal(db.sql.prepare("SELECT status FROM ai_infrastructure WHERE provider='talos'").get().status,"diagnostic_verified");
+ assert.equal(await reserveProvider(env,"talos",now),true);
+ db.sql.exec("UPDATE ai_infrastructure SET enabled=0,zero_cost_verified=0 WHERE provider='talos'");
+ assert.equal(await activateAttestedScouts(env),0);
+ assert.equal(await reserveProvider(env,"talos",now+60000),false);
+});
+test("conflicting key aliases never guess which account to use",()=>{
+ const env={...base,TALOS_API_KEY:"fake-a",TALOSAPI_API_KEY:"fake-b",AION_TALOS_ZERO_SPEND:"confirmed"};
+ assert.equal(scoutKey(env,"talos"),null);
+ assert.equal(scoutCatalog(env).providers.find(p=>p.provider==="talos").aliasConflict,true);
+ assert.equal(scoutKey({...env,AION_TALOS_KEY:"explicit-key"},"talos"),"explicit-key");
+});
+test("pilot learning reserves production capacity atomically",async()=>{
+ const db=await setup("gonka"),env={DB:db,...envFor("gonka")};
+ const t=Date.UTC(2026,11,26,10);
+ db.sql.prepare("INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model) VALUES(?,?,'verified',?,?)").run("gonka",new Date(t).toISOString().slice(0,10),new Date(t).toISOString(),scoutProviders.gonka.model);
+ assert.equal(await reserveProvider(env,"gonka",t,{keepDaily:1}),true);
+ assert.equal(await reserveProvider(env,"gonka",t+60000,{keepDaily:1}),false);
+ assert.equal(await reserveProvider(env,"gonka",t+60000),true);
+ assert.equal(await reserveProvider(env,"gonka",t+120000),false);
 });
