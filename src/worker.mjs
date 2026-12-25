@@ -69,6 +69,10 @@ export async function learningHour(env,now){
 const JOBS={[POOL_CRON]:"pools",[EXECUTOR_CRON]:"executor",[RADAR_CRON]:"radar",[MANAGER_CRON]:"manager"};
 const worker={async scheduled(controller,env){
  // Mirko's pause from the dashboard works like the Worker's own setting, for every clock.
+ // Paid-plan D1 budget gate applies to every scheduled workload, including manager and studio.
+ if(env.AION_CLOUDFLARE_PLAN==="paid"&&await nearLimit(env.DB,controller.scheduledTime,.8,"paid")){
+  console.warn("budget_guard_d1_paused");return;
+ }
  const {focus:chosen,tuning,models}=await readControls(env.DB,controller.scheduledTime);
  env={...env,AION_TUNING:tuning,AION_FREE_MODELS:models};
  if(chosen==="paused")env={...env,AION_PAUSED:"true"};
