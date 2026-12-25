@@ -26,7 +26,7 @@ Il manager sceglie per qualità misurata, affidabilità, velocità e quota resid
 
 Dopo la ricerca, ogni agente continua a studiare il proprio campo (`src/deep-study.mjs`) finché la sessione non dura almeno 60 secondi: domanda, ricerca web, lettura delle pagine, controllo di ogni fatto da parte di un motore diverso, correzione di ciò che è stato respinto, lezione e domanda successiva. Nella memoria comune entrano solo i fatti con una citazione esatta confermati da un secondo motore; li ricevono le scelte delle offerte e le nuove ricerche. Il filo dello studio è in `agent_study`.
 
-Non aspetta mai per riempire il tempo. Finisce prima se i motori sono a riposo, se la ricerca web non risponde o se si avvicinano i limiti gratuiti: 50 interrogazioni D1 e 50 richieste esterne per avvio. Per non superare il ritmo dei motori gratuiti (SEA-LION: 10 chiamate al minuto), i giri sulle pool partono ogni 3 minuti invece di ogni minuto.
+Non aspetta mai per riempire il tempo. Finisce prima se i motori sono a riposo, se la ricerca web non risponde o se si avvicinano i limiti gratuiti: 50 interrogazioni D1 e 50 richieste esterne per avvio. Lo studio usa al massimo 6 chiamate al minuto di SEA-LION, che ne ammette 10 in sessanta secondi qualsiasi, e tiene per gli altri lavori una parte delle chiamate giornaliere di Cloudflare e Groq. Per lo stesso motivo, i giri sulle pool partono ogni 3 minuti invece di ogni minuto.
 
 ## AION fa da solo
 
