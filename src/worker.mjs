@@ -27,7 +27,7 @@ import {onRequestGet as sites,onRequestPost as checkSite} from "../functions/api
 import {onRequestPost as chooseOpportunity} from "../functions/api/opportunities.js";
 import {onRequestPost as chooseMinimum} from "../functions/api/minimum.js";
 import {onRequestGet as roadmap} from "../functions/api/roadmap.js";
-import {metered,nearLimit} from "./usage-meter.mjs";
+import {metered,nearLimit,paidBudgetSnapshot} from "./usage-meter.mjs";
 import {learnSkills} from "./shared-skills.mjs";
 import {updatePlan} from "./day-plan.mjs";
 import {dailyReview} from "./system-review.mjs";
@@ -71,7 +71,7 @@ const worker={async scheduled(controller,env){
  // Mirko's pause from the dashboard works like the Worker's own setting, for every clock.
  // Paid-plan D1 budget gate applies to every scheduled workload, including manager and studio.
  if(env.AION_CLOUDFLARE_PLAN==="paid"&&await nearLimit(env.DB,controller.scheduledTime,.8,"paid")){
-  console.warn("budget_guard_d1_paused");return;
+  console.warn("budget_guard_workloads_paused");return;
  }
  const {focus:chosen,tuning,models}=await readControls(env.DB,controller.scheduledTime);
  env={...env,AION_TUNING:tuning,AION_FREE_MODELS:models};
@@ -83,7 +83,7 @@ const worker={async scheduled(controller,env){
   if(minuteOf(controller)===CARE_MINUTE){try{await selfCare(env,controller.scheduledTime)}catch{console.warn("self_care_failed")}return}
   if(minuteOf(controller)===REVIEW_MINUTE){try{await dailyReview(env,controller.scheduledTime)}catch{console.warn("daily_review_failed")}return}
   if(minuteOf(controller)%5===TASK_MINUTE&&!SCOUT_MINUTES.includes(minuteOf(controller))&&minuteOf(controller)!==SERVICE_MINUTE){try{await drainInternalTasks(env)}catch{console.warn("task_queue_drain_failed")}return}
-  if(env.AION_PAUSED==="true"||await nearLimit(env.DB,controller.scheduledTime,.8,env.AION_CLOUDFLARE_PLAN))return;
+  if(env.AION_PAUSED==="true"||(env.AION_CLOUDFLARE_PLAN!=="paid"&&await nearLimit(env.DB,controller.scheduledTime)))return;
   // Twice an hour the Technology Scout works, whatever the task: once on new free models, once on free services.
   const tech={[MODEL_MINUTE]:"models",[SERVICE_MINUTE]:"services"}[minuteOf(controller)];
   if(tech){try{await techRound(env,tech,controller.scheduledTime)}catch{console.warn("tech_scout_failed")}return}
@@ -121,7 +121,7 @@ const worker={async scheduled(controller,env){
  }return}
  try{await recoverInterruptedRuns(env.DB)}catch{console.warn("run_recovery_failed")}
  // Near a daily limit only the searches stop: queued checks, deliveries and payments go on.
- if(await nearLimit(env.DB,controller.scheduledTime,.8,env.AION_CLOUDFLARE_PLAN))console.warn("daily_limit_near");else if(env.AION_FLEET_WINDOW==="true"&&env.AION_PAUSED!=="true")await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime);
+ if(env.AION_CLOUDFLARE_PLAN!=="paid"&&await nearLimit(env.DB,controller.scheduledTime))console.warn("daily_limit_near");else if(env.AION_FLEET_WINDOW==="true"&&env.AION_PAUSED!=="true")await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime);
  if(aioncOn(env))await mintVerifiedPayments(env.DB)},async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
  if(path.startsWith("/api/")){
@@ -158,12 +158,31 @@ export default {
   const special={[LEARNING_MINUTE]:"learning",[REVIEW_MINUTE]:"review",[CARE_MINUTE]:"care"}[minuteOf(controller)];
   return metered(env,special??JOBS[controller.cron]??"agents",counted=>worker.scheduled(controller,counted),controller.scheduledTime);
  },
- fetch(request,env,ctx){
+ async fetch(request,env,ctx){
   env=safeAI(env);
-  // Public health checks are not counted: they would let anybody write to the registry.
-  const path=new URL(request.url).pathname;
+  const path=new URL(request.url).pathname,paid=env.AION_CLOUDFLARE_PLAN==="paid";
+  if(path==="/api/budget"){
+   const headers={"Cache-Control":"no-store"};
+   if(request.method!=="GET")return Response.json({error:"Method not allowed"},{status:405,headers});
+   if(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN)return Response.json({error:"Unauthorized"},{status:401,headers});
+   return Response.json(paid?await paidBudgetSnapshot(env.DB):{plan:"free",paused:null,reasons:["paid_mode_not_enabled"]},{headers});
+  }
+  // An unauthenticated liveness check must not consume D1 operations on Paid.
+  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"budget-guard-v2",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
-  return metered(env,"dashboard",counted=>worker.fetch(request,counted,ctx));
+  // Reject known unauthenticated dashboard routes before touching the database.
+  if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
+  return metered(env,"dashboard",async counted=>{
+   if(paid){
+    const b=await paidBudgetSnapshot(counted.DB);
+    if(b.paused){
+     // A paused or unauthenticated endpoint must not create one accounting write per rejected request.
+     if(counted.DB?.used)counted.DB.used.skipSave=true;
+     return Response.json({error:"budget_guard_paused",reasons:b.reasons},{status:503,headers:{"Cache-Control":"no-store"}});
+    }
+   }
+   return worker.fetch(request,counted,ctx);
+  });
  }
 };
 
