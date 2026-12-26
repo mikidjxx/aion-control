@@ -91,7 +91,7 @@ test("dashboard, accounting and manager render the same inventory",async()=>{
  new Function(script);
  const data={infrastructure,proof:[],payments:[],totals:[],runs:[],history:[],tasks:[],recent:[],opportunities:[],radar:[]};
  const views=runInNewContext(script.split("document.addEventListener('click'")[0]+"\nd=data;[infrastructurePanel(),managerPage()]",{data,matchMedia:()=>({matches:false})});
- for(const view of views)assert.match(view,/Contabilità IA/);
+ assert.match(views[0],/Contabilità IA/);assert.match(views[1],/Regia dei motori/);
  assert.equal(views[0].split('data-key="engine-').length-1,30);
  assert.ok(!views[0].includes("undefined"));
 });
@@ -374,6 +374,20 @@ test("diagnostic makes no call while paused or before explicit D1 activation",as
  assert.ok((await inventory(DB)).every(p=>p.used===0));
 });
 import {account,REST_AFTER} from "../manager/accounting.mjs";
+test("the exact fault is stored without a provider's own words, and a saved key is told apart from permission",async()=>{
+ const {env,DB,enable}=await fixture();enable();
+ const row=async n=>(await inventory(DB)).find(p=>p.provider===n);
+ for(const [message,stored] of [["Provider unavailable: 503","http_503"],["empty_response","empty_response"],["Bad key sk-secret at https://x","provider_error"]]){
+  await assert.rejects(account(env,"groq",async()=>{throw Error(message)}));assert.equal((await row("groq")).last_error,stored);
+ }
+ await account(env,"groq",async()=>"ok");assert.equal((await row("groq")).last_error,null);
+ Object.assign(env,{GEMINI_API_KEY:"secret-test",AION_CLOUDFLARE_PLAN:"paid"});
+ const rows=await inventory(DB);readiness(env,rows);const of=n=>rows.find(p=>p.provider===n);
+ assert.equal(of("gemini").keyPresent,true);assert.equal(of("gemini").ready,false);
+ assert.equal(of("mistral").keyPresent,false);assert.equal(of("kilo").keyPresent,null);
+ assert.equal(of("cloudflare").costGuard,true);assert.match(of("cloudflare").reason,/protezione costi/);
+ assert.ok(!JSON.stringify(rows).includes("secret-test"));
+});
 test("an engine that keeps giving empty answers rests longer each time, and one good answer clears the count",async()=>{
  const {env,DB,sql,enable}=await fixture();enable();
  const fail=()=>assert.rejects(account(env,"kilo",async()=>{throw Error("empty_response")}));

@@ -30,9 +30,14 @@ export function restAfter(error){
  if(/(?:HTTP |Provider unavailable: )5[0-9]{2}$/.test(msg)||msg==="timeout")return {backoff:5*60000,reason:"temporary_error"};
  return {backoff:0,reason:"provider_error"};
 }
+// The exact fault, for the dashboard. Only known shapes are kept: a provider's own text never reaches the database.
+export function faultOf(error){
+ const msg=String(error?.message||""),http=/^(?:HTTP |Provider unavailable: )([1-5][0-9]{2})$/.exec(msg)?.[1];
+ return http?"http_"+http:/^[a-z][a-z_]{2,39}$/.test(msg)?msg:"provider_error";
+}
 // Statements that record the calls of one engine: one call, or all those of a work session together.
 // row: failures after the last useful answer, the only ones that can put the engine to rest.
-export function usageChanges(db,name,{ok=0,failed=0,tokens=null,neurons=null,measured=Number(tokens!==null),backoff=0,reason=null,row=failed}){
+export function usageChanges(db,name,{ok=0,failed=0,tokens=null,neurons=null,measured=Number(tokens!==null),backoff=0,reason=null,fault=reason,row=failed}){
  const now=Date.now(),day=new Date(now).toISOString().slice(0,10);
  const changes=[
   db.prepare(`INSERT INTO ai_daily_usage VALUES(?,?,?,?,?,?,?) ON CONFLICT(provider,day) DO UPDATE SET
@@ -41,7 +46,7 @@ export function usageChanges(db,name,{ok=0,failed=0,tokens=null,neurons=null,mea
    neurons=CASE WHEN excluded.neurons IS NULL THEN neurons ELSE COALESCE(neurons,0)+excluded.neurons END`)
    .bind(name,day,ok,failed,tokens,neurons,measured),
   db.prepare("UPDATE ai_infrastructure SET successful_calls=successful_calls+?,failed_calls=failed_calls+?,last_check_at=?,last_error=? WHERE provider=?")
-   .bind(ok,failed,new Date(now).toISOString(),row?reason:null,name)
+   .bind(ok,failed,new Date(now).toISOString(),row?fault:null,name)
  ];
  if(backoff)changes.push(db.prepare("INSERT INTO ai_provider_backoff VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET cooldown_until=MAX(cooldown_until,excluded.cooldown_until),reason=CASE WHEN reason='rate_limit' AND cooldown_until>? THEN reason ELSE excluded.reason END").bind(name,now+backoff,reason,now));
  if(ok)changes.push(db.prepare("DELETE FROM ai_engine_streaks WHERE provider=?").bind(name));
@@ -54,12 +59,12 @@ export function usageChanges(db,name,{ok=0,failed=0,tokens=null,neurons=null,mea
 }
 export async function account(env,name,execute){
  if(env.AION_D1_ROUTING!=="yes")return execute(()=>{});
- const db=env.AION_DB||env.DB,call={ok:0,failed:1,tokens:null,neurons:null,...restAfter(null)};
+ const db=env.AION_DB||env.DB,call={ok:0,failed:1,tokens:null,neurons:null,...restAfter(null),fault:"provider_error"};
  try{
   const result=await execute(u=>{call.tokens=tokensOf(u);call.neurons=neuronsOf(u)});
   Object.assign(call,{ok:1,failed:0});
   return result;
- }catch(e){Object.assign(call,restAfter(e));
+ }catch(e){Object.assign(call,restAfter(e),{fault:faultOf(e)});
   if(/^(?:Provider unavailable: |HTTP )402$/.test(e?.message??"")){
    await db.prepare("UPDATE ai_infrastructure SET enabled=0,zero_cost_verified=0,status='billing_blocked' WHERE provider=?").bind(name).run();
   }
@@ -71,7 +76,7 @@ export async function account(env,name,execute){
 export async function inventory(db,now=Date.now()){
  const iso=new Date(now).toISOString(),day=iso.slice(0,10);
  const {results}=await db.prepare(`SELECT i.provider,i.infrastructure_type,i.priority,i.enabled,i.status,i.zero_cost_verified,
-  i.successful_calls,i.failed_calls,i.last_check_at,l.daily_limit,l.minute_limit,l.reviewed,CASE WHEN length(trim(l.evidence_ref))>0 AND length(trim(l.reviewed_at))>0 THEN 1 ELSE 0 END has_review,
+  i.successful_calls,i.failed_calls,i.last_check_at,i.last_error,l.daily_limit,l.minute_limit,l.reviewed,CASE WHEN length(trim(l.evidence_ref))>0 AND length(trim(l.reviewed_at))>0 THEN 1 ELSE 0 END has_review,
   COALESCE(q.used,0) used,CASE WHEN q.minute=? THEN q.minute_used ELSE 0 END minute_used,
   o.status observation,o.checked_at,o.used observed_used,o.daily_limit observed_limit,o.remaining observed_remaining,b.local_used,
   COALESCE(a.ok,0) ok,COALESCE(a.failed,0) failed,a.tokens,a.neurons,COALESCE(a.measured,0) measured,

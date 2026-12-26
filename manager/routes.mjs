@@ -52,6 +52,17 @@ export function agentReviewProviders(env,agent,fetchImpl=fetch){
  return [...map.values()];
 }
 
+// Is the credential stored? null: this engine needs none. Never says that the engine answers, and never returns a value.
+function keyStored(env,p){
+ const n=p.provider,k=n.toUpperCase();
+ if(p.infrastructure_type==="local"||keyless.includes(n)||["cloudflare","ai_horde","aisense"].includes(n))return null;
+ return isScout(n)?scoutCredentialState(env,n).keyPresent:present(env[k+"_API_KEY"])||present(env["AION_"+k+"_KEY"]);
+}
+const costGuard="Workers AI in pausa: protezione costi separati del piano Paid";
+// What really stops an engine comes before what merely follows from it.
+const first=["Sistema in pausa","Routing D1 disattivato",costGuard,"policy","Secret mancante","Credenziali mancanti","Host mancante","Disabilitato in D1","Quota giornaliera esaurita","Attesa per errore temporaneo","Test reale da completare"];
+const mainReason=p=>first.map(x=>x==="policy"?p.policy_block:x).find(x=>x&&p.blocks.includes(x))??p.blocks[0]??null;
+
 // Resolve routes without making a request or returning credentials.
 export function readiness(env,rows){
  const manager=new Set(configuredProviders(env).map(p=>p.id.split(":")[0]));
@@ -81,16 +92,19 @@ export function readiness(env,rows){
   if(!p.valid_limits)blocks.push("Limiti da verificare");
   if(n==="openrouter"&&!p.fresh)blocks.push("Quota account da aggiornare");
   if(p.cooldown_until> Date.now())blocks.push("Attesa per errore temporaneo");
-  if(p.remaining===0)blocks.push("Quota giornaliera esaurita");
+  if(p.remaining===0&&!p.policy_block)blocks.push("Quota giornaliera esaurita");
   if(p.valid_limits&&p.minute_used>=p.minute_limit)blocks.push("Quota del minuto esaurita");
   if(!routes.length)blocks.push(...(manager.has(n)?issues:["Configurazione incompleta"]));
   const needsTest=isScout(n)?!scoutDiagnosticVerified(p):n==="aisense"&&(p.diagnostic?.status??p.diagnostic_status)!=="verified";
   if(needsTest)blocks.push("Test reale da completare");
   if(isScout(n)&&!scoutKey(env,n)){const s=scoutCredentialState(env,n);blocks.push(!s.keyPresent?"Secret mancante":s.aliasConflict?"Secret alternativi in conflitto":!s.freeConfirmed?"Conferma conto gratuito mancante":"Routing o quota globale da verificare");}
-  if(n==="cloudflare"&&env.AION_CLOUDFLARE_PLAN==="paid")blocks.push("Workers AI in pausa: protezione costi separati del piano Paid");
+  if(n==="cloudflare"&&env.AION_CLOUDFLARE_PLAN==="paid")blocks.push(costGuard);
   p.ready=active&&p.eligible&&routes.length>0&&!needsTest;
   p.routes=routes;
   p.blocks=blocks;
+  p.reason=mainReason(p);
+  p.keyPresent=keyStored(env,p);
+  p.costGuard=blocks.includes(costGuard);
   p.managerIssues=manager.has(n)?issues:[];
   if(n==="openrouter"&&env.OPENROUTER_API_KEY&&env.AION_OPENROUTER_KEY&&env.OPENROUTER_API_KEY!==env.AION_OPENROUTER_KEY)
    p.managerIssues=["Chiavi OpenRouter diverse tra manager e pool"];
