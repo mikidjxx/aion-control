@@ -1,6 +1,6 @@
 import {readFocus} from "./focus.mjs";
 import {seriesOf} from "./studio-roles.mjs";
-import {studioTick,studioSnapshot,readMedia,writeMedia,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
+import {storyFailed,storyWorked,studioTick,studioSnapshot,readMedia,writeMedia,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
 import {TRACK_SCHEMA,nextTrack,trackPart,closeTrack} from "./tracks.mjs";
 // The workshop that voices and edits runs outside the Worker. It holds no stored key: whoever may write to the database
 // leaves there the SHA-256 of a random pass with its end, a few hours at most, and only that pass opens this door.
@@ -59,7 +59,8 @@ export async function runnerRequest({env,request},options={}){
   const wrong=report?finalCheck(report):[word(x.error,200)||"Montaggio fallito"],tries=row.tries+1;
   if(report)b.montato={...report,difetti:wrong,at:now};
   const stage=!wrong.length?"ready":tries>=4?"stopped":"render";
-  await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=?").bind(stage,JSON.stringify(b),stage==="ready"?0:tries,now+(wrong.length?1800000:0),wrong[0]??null,now,episode),
+  await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage='render'").bind(stage,JSON.stringify(b),stage==="ready"?0:tries,now+(wrong.length?1800000:0),wrong[0]??null,now,episode),
+   ...(b.storia&&stage==="stopped"?[storyFailed(db,b.storia,wrong[0],now)]:b.storia&&stage==="ready"?[storyWorked(db,b.storia)]:[]),
    // Mirko's track is used once, when the video that holds it is accepted. A file that cannot be read is put aside.
    ...(Number.isInteger(x.track)&&(x.track_played===false||report&&!wrong.length)?closeTrack(db,x.track,episode,x.track_played!==false):[]),
    // Pictures of the three latest episodes and ten previews are kept: the finished videos are kept in the project's files.

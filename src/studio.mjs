@@ -349,12 +349,14 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
  // No engine, no independent review, daily cap or missing image binding is a wait, not failed work.
  const attempted=ep.stage==="draw"?(!["image_engine_missing","daily_images_used"].includes(error)&&!step.made):step.reviewed;
  const tries=move?0:ep.tries+(attempted?1:0),stage=move??(step.blocked||tries>=12?"stopped":ep.stage);
- await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,title=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=?").bind(stage,ep.title,JSON.stringify(b),tries,now+wait,error,clock(),ep.id),...(roleUpdate?[roleUpdate]:[]),
-  // A failed episode of one of Mirko's stories gives its number back: the story tries again later, three times at most.
-  ...(stage==="stopped"&&story?[db.prepare("UPDATE studio_stories SET made=made-1,tries=tries+1,next_at=?,error=?,stage=CASE WHEN tries>=2 THEN 'stopped' ELSE stage END,updated_at=? WHERE id=? AND stage='active' AND made>0").bind(now+RETRY,error,clock(),story.id)]:
-   move==="render"&&story?[db.prepare("UPDATE studio_stories SET tries=0,error=NULL WHERE id=?").bind(story.id)]:[])]);
+ // Stopped by Mirko in the meantime: it stays stopped.
+ await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,title=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage=?").bind(stage,ep.title,JSON.stringify(b),tries,now+wait,error,clock(),ep.id,ep.stage),...(roleUpdate?[roleUpdate]:[]),
+  ...(stage==="stopped"&&story?[storyFailed(db,story.id,error,clock())]:[])]);
  return {did:"episode",episode:ep.id,stage:ep.stage,moved:move,role,...step,error};
 }
+// A failed episode of one of Mirko's stories gives its number back: the story tries again later, three times in a row at most.
+export const storyFailed=(db,id,error,now)=>db.prepare("UPDATE studio_stories SET made=made-1,tries=tries+1,next_at=?,error=?,stage=CASE WHEN tries>=2 THEN 'stopped' ELSE stage END,updated_at=? WHERE id=? AND stage='active' AND made>0").bind(now+RETRY,error,now,id);
+export const storyWorked=(db,id)=>db.prepare("UPDATE studio_stories SET tries=0,error=NULL WHERE id=?").bind(id);
 // The plan of a story: written by the Sceneggiatore, checked like every other work.
 async function planStory(env,roles,story,{fetcher,clock}){
  const now=clock(),desk=await openDesk(env,roles,{fetcher,clock,begun:now});
