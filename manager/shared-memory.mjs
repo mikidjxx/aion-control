@@ -3,7 +3,7 @@
 // instructions, and never change a verdict by themselves. Whatever fails here leaves the work as it was.
 export const MEMORY_MODEL="@cf/baai/bge-m3";
 // Newest memories kept for each kind. Studies are many, so they get a smaller room and never push out what pages taught.
-const keep=300,room={studio:150,mestiere:320};
+const keep=300,room={studio:150,mestiere:320,tecnica:320};
 const ddl=`CREATE TABLE IF NOT EXISTS ai_shared_memory(
  id TEXT PRIMARY KEY,kind TEXT NOT NULL,text TEXT NOT NULL,engine TEXT NOT NULL,vector TEXT NOT NULL,
  created_at INTEGER NOT NULL,times INTEGER NOT NULL DEFAULT 1,used INTEGER NOT NULL DEFAULT 0,used_at INTEGER) WITHOUT ROWID`;
@@ -60,6 +60,12 @@ export async function recall(env,about,{kind,limit=3,least=0.55,now=Date.now()}=
   if(best.length)await db.prepare("UPDATE ai_shared_memory SET used=used+1,used_at=? WHERE id IN (SELECT value FROM json_each(?))").bind(now,JSON.stringify(best.map(r=>r.id))).run();
   return best.map(r=>r.text);
  }catch{return []} // Nothing has been remembered yet.
+}
+// The techniques of one role take turns: the ones that waited longest come first.
+export async function techniques(env,role,limit=3,now=Date.now()){
+ const db=env.AION_DB||env.DB;if(!db||env.AION_SHARED_MEMORY!=="yes")return [];
+ try{return ((await db.prepare(`UPDATE ai_shared_memory SET used=used+1,used_at=?1 WHERE id IN (SELECT id FROM ai_shared_memory WHERE kind='tecnica' AND substr(text,1,length(?2))=?2 ORDER BY COALESCE(used_at,0),created_at DESC LIMIT ?3) RETURNING text`).bind(now,role+": ",limit).all()).results??[]).map(r=>r.text.slice(role.length+2))}
+ catch{return []} // Nothing has been remembered yet.
 }
 export async function memorySnapshot(db){
  try{

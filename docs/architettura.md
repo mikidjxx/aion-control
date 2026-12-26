@@ -28,6 +28,8 @@ Dopo la ricerca, ogni agente studia a turno uno degli otto mestieri dello studio
 
 Se nessun altro motore è sveglio, i fatti scritti da SEA-LION li controlla un altro dei suoi modelli, scelto dall'elenco permesso alla nostra chiave (prima di un'altra famiglia, poi un'altra versione); usa le stesse 10 chiamate al minuto e non scrive mai. Senza gli embedding di Workers AI la memoria comune salva comunque i fatti e li ritrova dalle parole in comune.
 
+Un ruolo studia a partire dai difetti che il Controllore ha trovato nelle sue ultime prove, così le domande non si allontanano dal lavoro; i fatti trovati in questo modo sono salvati come `tecnica`. Circa metà delle prove pratiche ne riceve tre: il confronto dei primi voti, con e senza, dice se aiutano. Gli episodi non li usano finché il confronto non lo dimostra.
+
 Non aspetta mai per riempire il tempo: lascia solo lo spazio tra due chiamate allo stesso motore che il piano gratuito richiede (SEA-LION ammette 10 chiamate in sessanta secondi qualsiasi, lo studio ne usa al massimo 6, una ogni 10 secondi). Finisce prima se i motori sono a riposo, se la ricerca web non risponde o se si avvicinano i limiti gratuiti: 50 interrogazioni D1 e 50 richieste esterne per avvio. I motori senza tetto giornaliero scrivono, quelli con le chiamate contate controllano. Le sessioni non partono insieme: una al minuto 0 di ogni cinque, i giri sulle pool ai minuti 2 e 4.
 
 ## AION fa da solo

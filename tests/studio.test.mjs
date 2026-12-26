@@ -350,3 +350,20 @@ test("no new workshop job during learning or studio pause",async()=>{
  await setStudioControl(s.db,"paused",t0);assert.equal(await job(),null);
  await setStudioControl(s.db,"production",t0);assert.ok(await job());
 });
+test("half of the practice sessions work with techniques from the studies, episodes with none",async()=>{
+ const {remember}=await import("../manager/shared-memory.mjs");
+ const run=async later=>{
+  const s=studio({mark:n=>n<4?5:9.6});s.env.AION_SHARED_MEMORY="yes";await s.ready();s.env.AI=undefined;
+  await remember(s.env,[...[1,2,3,4].map(i=>({key:"r"+i,kind:"tecnica",engine:"sealion",text:"Ricercatore: tecnica numero "+i+" per aprire con un mistero"})),{key:"x",kind:"tecnica",engine:"sealion",text:"Montatore: una tecnica di un altro mestiere"}]);
+  s.later(later-s.time());await s.tick();return s;
+ };
+ const even=Math.ceil(t0/600000)*600000,a=await run(even),b=await run(even+300000);
+ const notes=s=>JSON.parse(s.db.sql.prepare("SELECT detail FROM studio_training").get().detail).notes;
+ assert.equal(notes(a).length,3);assert.ok(notes(a).every(x=>x.startsWith("tecnica numero")));assert.deepEqual(notes(b),[]);
+ const work=s=>s.inputs.filter(x=>x.id==="ricercatore");
+ assert.ok(work(a).every(x=>x.data.appunti_verificati.length===3));assert.ok(work(b).length&&work(b).every(x=>!x.data.appunti_verificati));
+ assert.equal(a.db.sql.prepare("SELECT SUM(used) n FROM ai_shared_memory").get().n,3);
+ // The next session gets the one that has not been tried yet.
+ const {techniques}=await import("../manager/shared-memory.mjs");assert.deepEqual((await techniques(a.env,"Ricercatore",1,even+1)).map(x=>x.slice(0,16)).length,1);
+ assert.equal(a.db.sql.prepare("SELECT COUNT(*) n FROM ai_shared_memory WHERE used=0 AND text LIKE 'Ricercatore%'").get().n,0);
+});

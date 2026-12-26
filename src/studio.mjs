@@ -6,6 +6,7 @@ import {cloudProvider,SEALION_SECOND,sealionSecond} from "../manager/cloud-provi
 import {edgeProvider,edgeText,edgeOptions} from "../manager/edge-provider.mjs";
 import {parseObject} from "../manager/complementary.mjs";
 import {deepStudy} from "./deep-study.mjs";
+import {techniques} from "../manager/shared-memory.mjs";
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,fill,seriesOf} from "./studio-roles.mjs";
 // The anime line (Mirko, 2026-12-25). Eight roles pass an episode along, and nothing moves on without a check by code and by
 // an engine that did not write it. First every role trains: two sessions of practice of at least a minute, with a study
@@ -118,14 +119,15 @@ const teach=(r,known)=>"Sei "+r.name+" in uno studio che produce episodi animati
 // What a role knows beyond its handbook: rules confirmed by practice, then the last lesson of its study.
 const knows=(roles,id)=>[...(roles[id]?.lessons??[]).slice(-5),...(roles[id]?.read??[]).slice(-2)];
 // A piece of work: a draft, a check, and new drafts that answer the check, until it is good enough.
-export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,previous=null,brief=null,attempt=0}={}){
- const r={...ROLES[id],...brief},ask=fill(r.ask,input),shape=fill(r.shape,input),drafts=[],base=teach(r,knows(roles,id));
+export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,previous=null,brief=null,attempt=0,notes=[]}={}){
+ const r={...ROLES[id],...brief},ask=fill(r.ask,input),shape=fill(r.shape,input),drafts=[],base=teach(r,knows(roles,id))+(notes.length?" Applica le tecniche in appunti_verificati quando servono a questo lavoro.":"");
  while(drafts.length<rounds&&desk.room(9)){
   const best=pick(drafts)??previous,last=drafts.at(-1)??previous;
   const includeDraft=best?.value&&JSON.stringify(input).length+JSON.stringify(best.value).length<9000;
   // The same words would bring back the same draft: the number of the version makes every request a new one.
   const revision=best?{...input,...(includeDraft?{versione_precedente:best.value}:{}),versione_numero:attempt+drafts.length+1,difetti_da_correggere:[...new Set([...(best.defects??[]),...(last?.defects??[])])].slice(0,6)}:input;
-  const w=await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,revision,raw=>r.parse(raw,input),{turn});
+  const given=notes.length?{...revision,appunti_verificati:notes}:revision;
+  const w=await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,given,raw=>r.parse(raw,input),{turn});
   if(!w)break;
   const hard=r.check(w.value,input);
   const c=await desk.ask("controllore","Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Giudica solo ciò che la richiesta lascia scegliere"+(r.fixed?": "+r.fixed:"")+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8. Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).",{richiesta:ask,materiale:input,lavoro:w.value},verdict,{avoid:[w.engine],maxTokens:1500});
@@ -143,7 +145,7 @@ export const pick=drafts=>[...drafts].reverse().sort((a,b)=>rank(b)-rank(a))[0]?
 const lessonOf=raw=>{const s=word(parseObject(raw)?.lezione,220);if(s.length<20)throw Error("invalid_response");return s};
 // --- Training ----------------------------------------------------------------------------------------------------
 // One session of practice. The first and the last work are compared at the end by an engine that is not told which is which.
-export async function practise(env,roles,id,{desk,session}){
+export async function practise(env,roles,id,{desk,session,notes=[]}){
  const r=ROLES[id],known=knows(roles,id),result={rounds:0,first:null,last:null,lesson:null,detail:{}};
  if(r.exam){
   // Trades with a right answer: new exercises until the minute is over, the solution is shown after each mistake.
@@ -165,11 +167,11 @@ export async function practise(env,roles,id,{desk,session}){
   if(seen.length&&desk.room(6)){const l=await desk.ask(id,"Dagli errori di un esercizio ricava una regola pratica di una frase, valida per ogni caso e non solo per questo. Chiave: lezione.",{mestiere:r.name,errori:seen.slice(0,3)},lessonOf,{maxTokens:900});result.lesson=l?.value??null}
   return result;
  }
- const input=r.exercise(session),{drafts,best}=await make(desk,roles,id,input,{rounds:9,least:PRACTICE_MS,pass:9.5,turn:session});
+ const input=r.exercise(session),{drafts,best}=await make(desk,roles,id,input,{rounds:9,least:PRACTICE_MS,pass:9.5,turn:session,notes});
  if(!drafts.length)return result;
  const first=drafts[0];
  Object.assign(result,{rounds:drafts.length,marks:drafts.filter(d=>d.mark!=null).map(d=>({mark:d.mark,engine:d.engine}))});
- result.detail={input,first:first.value,best:best.value,defects:first.defects,rounds:drafts.map(d=>({mark:d.mark,engine:d.engine,critic:d.critic,hard:d.hard.length}))};
+ result.detail={input,notes,first:first.value,best:best.value,defects:first.defects,rounds:drafts.map(d=>({mark:d.mark,engine:d.engine,critic:d.critic,hard:d.hard.length}))};
  if(best!==first&&desk.room(6)){
   const swap=(session+drafts.length)%2===1,[a,b]=swap?[best,first]:[first,best];
   const compare=avoid=>desk.ask("controllore","Due versioni dello stesso lavoro, in ordine casuale. Valuta ciascuna da sola, da 0 a 10. Criteri: "+r.criteria+". Rispondi solo con i due voti: "+'{"A":numero,"B":numero}.',{richiesta:fill(r.ask,input),materiale:input,A:a.value,B:b.value},raw=>{const y=parseObject(raw),num=v=>typeof v==="number"?v:v?.voto??v?.valutazione??v?.score,x={A:num(y?.A),B:num(y?.B)};if(![x?.A,x?.B].every(n=>typeof n==="number"&&n>=0&&n<=10))throw Error("invalid_response");return x},{avoid,maxTokens:1200});
@@ -204,7 +206,9 @@ async function train(env,roles,{fetcher,clock,choice}){
   res={rounds:s.steps,first:null,last:null,lesson:s.verified&&s.lesson?.startsWith("Ricerca:")===false?s.lesson:null,ok:s.rounds>0,detail:{questions:s.questions,verified:s.verified,facts:s.facts,stop:s.stop??null}};
  }else{
   const desk=await openDesk(env,roles,{fetcher,clock,begun,training:true});
-  res=await practise(env,roles,role,{desk,session:was.sessions});if(desk.misses.length)res.detail.misses=desk.misses;res.ok=res.rounds>=2&&res.first!=null&&res.last!=null;
+  // Half of the sessions, by the clock, work with techniques from the studies: the first marks of the two halves say if they help.
+  const notes=!r.exam&&Math.floor(begun/300000)%2===0?await techniques(env,r.name,3,begun):[];
+  res=await practise(env,roles,role,{desk,session:was.sessions,notes});if(desk.misses.length)res.detail.misses=desk.misses;res.ok=res.rounds>=2&&res.first!=null&&res.last!=null;
  }
  const seconds=Math.round((clock()-begun)/1000),now=clock();
  const engines={...was.engines};for(const m of res.marks??[])engines[m.engine]=[...(engines[m.engine]??[]),m.mark].slice(-12);
