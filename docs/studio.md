@@ -68,3 +68,5 @@ Il primo episodio di una storia parte appena il Ricercatore è pronto; gli altri
 ## Tracce dalla console musicale
 
 Mirko può offrire una traccia da "Console musicale", pagina "Le mie tracce" (`/api/tracks`, `src/tracks.mjs`). Il laboratorio prende la più vecchia in attesa, una per episodio, al posto della musica calcolata e sempre abbassata sotto le voci. La traccia è segnata come usata solo se il video supera il controllo finale; se il file non si legge, l'episodio usa la musica di sempre.
+
+La musica fatta apposta per l'episodio (ACE Music, da citare nella descrizione con il link ad acemusic.ai) va in `drawings/<episodio>/music.wav`; quella scelta da Mirko nella console ha la precedenza. Gli effetti di MOSS-SoundEffect vanno in una cartella indicata da `EFFECTS`, un file `<nome>.wav` per ogni suono.
