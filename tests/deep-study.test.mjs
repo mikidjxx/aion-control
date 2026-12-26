@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {database} from "./helpers/d1.mjs";
-import {CRAFTS,craftAt,deepStudy,findingOf,verdictsOf} from "../src/deep-study.mjs";
+import {CRAFTS,craftAt,deepStudy,defectsOf,proven,findingOf,verdictsOf} from "../src/deep-study.mjs";
 import {pickSecond} from "../manager/cloud-providers.mjs";
 import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {ensureAccounting} from "../manager/accounting.mjs";
@@ -151,4 +151,17 @@ test("invented quotes and incomplete checks are refused",()=>{
  assert.throws(()=>findingOf(JSON.stringify({useful:true,fact:"Un fatto inventato di sana pianta.",quote:"words that are not on the page"}),quote),/unsupported_evidence/);
  assert.equal(findingOf('{"useful":false}',quote),null);
  assert.throws(()=>verdictsOf('{"verdicts":[{"supported":true}]}',2),/invalid_response/);
+});
+test("a role studies what its latest practice got wrong, and keeps the answers as techniques",async()=>{
+ const DB=await setup(),w=world(),bad="Il gancio descrive un'azione invece di promettere un mistero.",seen=[];
+ assert.deepEqual(defectsOf([{defects:JSON.stringify(["Le parole sono 97: ne servono da 165 a 205.","Troppi effetti sonori: 5 su 5 battute.",bad,bad])},{defects:null},{defects:"broken"}]),[bad]);
+ DB.sql.prepare("INSERT INTO studio_training(role,kind,started_at,seconds,rounds,detail) VALUES('ricercatore','practice',1,60,2,?)").run(JSON.stringify({defects:[bad]}));
+ DB.sql.exec("CREATE TABLE IF NOT EXISTS agent_study(area TEXT PRIMARY KEY,next TEXT,asked TEXT NOT NULL DEFAULT '[]',lessons TEXT NOT NULL DEFAULT '[]',sessions INTEGER NOT NULL DEFAULT 0,verified INTEGER NOT NULL DEFAULT 0,refused INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL) WITHOUT ROWID");
+ DB.sql.prepare("INSERT INTO agent_study VALUES('Ricercatore:studio',?,'[]','[]',1,0,0,0)").run(JSON.stringify([{question:"Quale battito cardiaco è sicuro per chi guarda?",searches:["safe heart rate viewers"]}]));
+ const fetcher=async(u,o)=>{if(/sea-?lion/.test(String(u))&&o?.body)seen.push(JSON.parse(o.body).messages);return w.fetcher(u,o)};
+ const r=await deepStudy(w.env(DB),"Ricercatore",{begun:start,fetcher,clock:w.clock,sleep:w.sleep});
+ assert.equal(r.status,"learned");assert.equal(r.from_defects,1);assert.ok(!r.questions.some(q=>/cardiaco/.test(q)),"a question that drifted away is dropped");
+ assert.match(r.lesson,/^Tecnica: /);assert.deepEqual([r.lesson,"Ricerca: x",null,"Mostra un gesto."].map(proven),[false,false,false,true],"on trial: the roles do not get it as a rule");
+ const first=seen.find(m=>/Proponi una domanda/.test(m[0].content));assert.deepEqual(JSON.parse(first[1].content).difetti_recenti,[bad]);
+ assert.ok(DB.sql.prepare("SELECT kind,text FROM ai_shared_memory").all().every(x=>x.kind==="tecnica"&&x.text.startsWith("Ricercatore: ")));
 });
