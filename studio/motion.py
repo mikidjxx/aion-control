@@ -56,9 +56,19 @@ def keep_colours(film, still):
     return np.stack(out)
 
 
-def keep_drawing(film, still, ref=6):
+def settled(film):
+    """The model redraws light and colours in the first frames: the frame from which they
+    stay nearly as they are. No later than needed: what that frame already shows, such as an open mouth, is not added again."""
+    soft = [cv2.GaussianBlur(cv2.resize(f, (120, 208), interpolation=cv2.INTER_AREA), (0, 0), 6).astype(np.float32) for f in film]
+    apart = [np.abs(f - np.mean(soft[len(soft) // 2:], 0)).mean() for f in soft]
+    limit = np.median(apart[len(apart) // 2:]) + 8
+    return next((k for k in range(6, 16) if apart[k] <= limit), 16)
+
+
+def keep_drawing(film, still, ref=0):
     """The film gives the movement, the drawing gives lines and colours: the full-size drawing is bent along the optical flow
     of the film, and only what the flow cannot explain (an opening mouth, smoke, sparks) is added from the film itself."""
+    ref = ref or settled(film)
     (h, w), (H2, W2) = film[0].shape[:2], still.shape[:2]
     gray = lambda f: cv2.cvtColor(f, cv2.COLOR_RGB2GRAY)
     grid = lambda a, b: np.meshgrid(np.arange(a, dtype=np.float32), np.arange(b, dtype=np.float32))
@@ -76,7 +86,7 @@ def keep_drawing(film, still, ref=6):
     for k in range(1, len(film)):
         f = cv2.GaussianBlur(flow.calc(gray(film[k]), gray(base), None), (0, 0), 2) * min(1, k / ref)
         new = cv2.GaussianBlur(film[k].astype(np.float32) - bend(base, small, f).astype(np.float32), (0, 0), 1.2)
-        new *= np.clip((np.abs(new).max(2, keepdims=True) - 12) / 25, 0, 1) * bend(alike, small, f)[..., None] * (min(1, k / ref) if k > 2 else 0)
+        new *= np.clip((np.abs(new).max(2, keepdims=True) - 12) / 25, 0, 1) * bend(alike, small, f)[..., None] * min(1, k / ref) ** 2
         full = (cv2.resize(f, (W2, H2)) * [W2 / w, H2 / h]).astype(np.float32)
         out.append(np.clip(bend(still, large, full) + cv2.resize(new, (W2, H2)), 0, 255).astype(np.uint8))
     return np.stack(out)
