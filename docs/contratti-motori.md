@@ -12,7 +12,7 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 | gonka | almeno 1.000.000 token al mese, verifica account | 1 al minuto, 2 al giorno, 29.000 token al giorno | [Gonka](https://gonkabroker.com/free-llm-api/) |
 | aether | 5 al minuto, 5M token/giorno da riscattare manualmente, 50M/mese | 2 al minuto, 60 al giorno, 900.000 token al giorno | [Aether](https://aethercomputee.com/docs) |
 | aisense | 5.000 richieste al giorno/IP | 1 al minuto, 1 al giorno (solo diagnostica) | [AI SENSE](https://aisense.no/free-public-apis) |
-| groq | 10 al minuto, 100 al giorno, 8.000 token al minuto, 200.000 token al giorno | 3 al minuto, 90 al giorno, 180.000 token al giorno (al massimo 8.000 per chiamata; una chiamata senza misura conta 1.500) | [Groq](https://console.groq.com/docs/rate-limits) |
+| groq | 10 al minuto, 100 al giorno, 8.000 token al minuto, 200.000 token al giorno | 1 al minuto, 90 al giorno, 180.000 token al giorno (al massimo 8.000 per chiamata; una chiamata senza misura conta 1.500) | [Groq](https://console.groq.com/docs/rate-limits) |
 | cloudflare | 300 al minuto, 10.000 neuroni al giorno | 20 al minuto, 700 al giorno, 7.000 neuroni al giorno | [neuroni](https://developers.cloudflare.com/workers-ai/platform/pricing/), [richieste](https://developers.cloudflare.com/workers-ai/platform/limits/) |
 | sealion | 10 al minuto, limite giornaliero non pubblicato | 9 al minuto, senza tetto al giorno | [SEA-LION](https://docs.sea-lion.ai/guides/inferencing/api) |
 | requesty | 20 al minuto, 200 al giorno | 10 al minuto, 180 al giorno | [Requesty](https://docs.requesty.ai/features/free-models) |
@@ -30,7 +30,7 @@ BlockRun è spento dal 25 dicembre: 9 chiamate su 10 respinte (429), perché il 
 
 ## Perché AION resta sotto il limite
 
-- **Groq:** una chiamata pesa al massimo 8.000 (byte UTF-8 delle istruzioni e input + token di output), in media circa 1.500 token. Una chiamata senza misura conta quanto la media.
+- **Groq:** una sola chiamata al minuto, che pesa al massimo 8.000 (byte UTF-8 delle istruzioni e input + token di output), in media circa 1.500 token. Una chiamata senza misura conta quanto la media.
 - **Cloudflare:** contano i neuroni, non le chiamate. Sotto i 10.000 al giorno non si paga nulla; sul piano Paid il binding resta bloccato perché oltre la quota l'inferenza è fatturata separatamente.
 - **Kilo:** 3 al minuto fanno al massimo 180 all'ora, sotto i 200 consentiti.
 - **BlockRun:** 1 al minuto fa al massimo 60 all'ora. AION può nominare solo i modelli gratuiti dell'elenco nel codice e non ha un portafoglio, quindi una richiesta a pagamento verrebbe rifiutata.

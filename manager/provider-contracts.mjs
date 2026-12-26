@@ -10,7 +10,7 @@ export const contracts=Object.freeze({
  aisense:{official:{day:5000},aion:{day:1,minute:1},source:"https://aisense.no/free-public-apis"},
  // tokensCall is what a call without a measure is assumed to cost (measured average: 1,500). With the 8,000 a single call may
  // reach at most, nine failed calls closed the engine for the day with 14 calls and 79,000 tokens still free.
- groq:{official:{minute:10,day:100,tokensMinute:8000,tokensDay:200000},aion:{minute:3,day:90,tokensDay:180000,tokensCall:1500},source:"https://console.groq.com/docs/rate-limits"},
+ groq:{official:{minute:10,day:100,tokensMinute:8000,tokensDay:200000},aion:{minute:1,day:90,tokensDay:180000,tokensCall:1500},source:"https://console.groq.com/docs/rate-limits"},
  cloudflare:{official:{minute:300,day:null,neuronsDay:10000},aion:{minute:20,day:700,neuronsDay:7000,neuronsCall:10},source:"https://developers.cloudflare.com/workers-ai/platform/pricing/"},
  sealion:{official:{minute:10,day:null},aion:{minute:9,day:null},source:"https://docs.sea-lion.ai/guides/inferencing/api"},
  requesty:{official:{minute:20,day:200},aion:{minute:10,day:180},source:"https://docs.requesty.ai/features/free-models"},
