@@ -292,7 +292,7 @@ button.icon{padding:9px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
 </style>
-<div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><details class="panel" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:700">Budget Guardian · protezione costi</summary><p style="margin:12px 0">Obiettivo: nessuna eccedenza rispetto al canone Workers Paid. Soglie interne, non un tetto di fatturazione garantito.</p><div class="grid two"><div><small>CPU mensile stimata: soglia</small><strong>24 milioni ms</strong><small>240.000 invocazioni registrate × 100 ms / finestra 32 giorni</small></div><div><small>D1 mensile: soglie</small><strong>20 mld / 40 mln</strong><small>Letture / scritture</small></div></div><p style="margin-top:12px">Soglia di archiviazione D1: 4 GB. Stop dei lavori e delle API operative se la telemetria D1 è mancante o supera le soglie. Workers AI rimane disattivato in Paid. I contatori di AION non equivalgono a quelli di fatturazione Cloudflare.</p><button id="budget-check" type="button">Aggiorna stato budget</button><p id="budget-result" role="status">Accedi per verificare lo stato effettivo.</p></details><div id="out"></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
+<div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><details class="panel" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:700">Budget Guardian · protezione costi</summary><p style="margin:12px 0">Obiettivo: nessuna eccedenza rispetto al canone Workers Paid. Soglie interne, non un tetto di fatturazione garantito.</p><div class="grid two"><div><small>CPU mensile stimata: soglia</small><strong>24 milioni ms</strong><small>240.000 invocazioni registrate × 100 ms / finestra 32 giorni</small></div><div><small>D1 mensile: soglie</small><strong>20 mld / 40 mln</strong><small>Letture / scritture</small></div></div><p style="margin-top:12px">Soglia di archiviazione D1: 4 GB. Stop dei lavori e delle API operative se la telemetria D1 è mancante o supera le soglie. Workers AI rimane disattivato in Paid. I contatori di AION non equivalgono a quelli di fatturazione Cloudflare.</p><button id="budget-check" type="button">Aggiorna stato budget</button><p id="budget-result" role="status">Accedi per verificare lo stato effettivo.</p></details><div id="out"></div><div id="music" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
 <script>
 const $=id=>document.getElementById(id), E=x=>String(x??'—').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const paths={
@@ -305,11 +305,12 @@ const paths={
  agents:'M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2M12 7V3m-1 0h2M8 12v2m8-2v2M1 12v3m22-3v3',
  pulse:'M2 12h5l3-9 4 18 3-9h5', target:'M21 12a9 9 0 1 1-9-9 M17 12a5 5 0 1 1-5-5 M12 12l9-9m-4 0v4h4',
  task:'M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 14l3 3 5-6',
+ music:'M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M9 9l12-2',
  voice:'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4',log:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',
  sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5m-5 5a9 9 0 0 0 15 6l3-3m0 5v-5h-5',next:'M4 12h16m-6-6 6 6-6 6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',menu:'M3 6h18M3 12h18M3 18h18',
  pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'}
 const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-const pages={home:'Studio',activity:'Attività in diretta',control:'Pannello di controllo',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',voice:'Assistente',pulse:'Infrastrutture IA'}
+const pages={home:'Studio',activity:'Attività in diretta',control:'Pannello di controllo',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',voice:'Assistente',pulse:'Infrastrutture IA'}
 // Gli agenti sono i mestieri dello studio. Le cinque postazioni che li ospitano a turno tengono nel registro i nomi di
 // quando cercavano lavori: qui un ciclo prende il nome del mestiere studiato, uno senza mestiere «Ciclo precedente».
 const names=['Ricercatore','Sceneggiatore','Disegnatore','Voce e suono','Montatore','Controllore','Pubblicatore','Analista']
@@ -527,10 +528,11 @@ function showTip(e){
 }
 function shell(){
  document.title=pages[page]+' · AION'
- $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Produzione</div>'+['home','activity','control','archive','agents','log'].map(nav).join('')+'<div class="cap">Infrastruttura cognitiva</div>'+['pulse','manager','growth','roadmap','voice'].map(nav).join('')+'</nav><div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
+ $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Produzione</div>'+['home','activity','control','archive','music','agents','log'].map(nav).join('')+'<div class="cap">Infrastruttura cognitiva</div>'+['pulse','manager','growth','roadmap','voice'].map(nav).join('')+'</nav><div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
  $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Menu" data-do="menu" class="icon">'+icon('menu')+'</button><h1>'+pages[page]+'</h1></div><div class="row">'+(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Live':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
 }
 function login(){
+ music?.stop();$('music').hidden=true;$('out').hidden=false
  shell()
  $('out').innerHTML='<div class="login stack"><section class="hero">'+wave()+'<div class="cap">AION STUDIO</div><h2>Lo studio anime che lavora da solo</h2><p>Guarda gli episodi, segui gli otto ruoli dello studio e controlla le IA.</p></section>'+panel('Accedi alla dashboard','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Token di visualizzazione" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">Usa il token AION_VIEW_TOKEN del Worker. Resta in memoria solo finché la pagina è aperta. Non vengono richieste le chiavi dei provider.</p>')+(catalogFallback?scoutPanel(catalogFallback)+'<button data-do="catalog-retry">Riprova accesso al monitor</button>':'')+'</div>'
  $('login').onsubmit=e=>{e.preventDefault();if(busy)return;catalogFallback=null;token=e.target.querySelector('input').value.trim();refresh()}
@@ -908,7 +910,7 @@ async function showEpisode(e,what){
  if(playing===mine&&page==='home'&&d)render()
 }
 // Un video in riproduzione non va interrotto dal ridisegno della pagina.
-const studioPages=['home','activity','control','archive','growth','voice']
+const studioPages=['home','activity','control','archive','growth','voice','music']
 const writing=()=>['TEXTAREA','SELECT'].includes(document.activeElement?.tagName)
 const watching=()=>[...document.querySelectorAll('.episode video')].some(v=>!v.paused&&!v.ended)
 async function studioData(force=false){
@@ -951,9 +953,23 @@ function speak(t){
  speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.onstart=()=>document.body.classList.add('talk');u.onend=u.onerror=()=>document.body.classList.remove('talk');speechSynthesis.speak(u)
 }
 let drawn=''
+// La console musicale vive fuori da #out: il ridisegno della pagina e il cambio di pagina non fermano la musica.
+let music,musicLoading
+function musicPage(){
+ const here=page==='music'&&!!(d||catalogFallback)
+ $('music').hidden=!here;$('out').hidden=here
+ if(music){music.show(here);music.update()}
+ if(!here||music||musicLoading)return
+ musicLoading=true;$('music').innerHTML=panel('Console musicale',empty('Accordo gli strumenti…'))
+ import('/musica/app.mjs').then(m=>m.start($('music'),{studio:()=>st,moving:()=>moving,request:async(path,init={})=>{const r=await fetch(path,{...init,headers:{...init.headers,Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error(String(r.status));return r}}))
+ .then(m=>{music=m;musicPage()}).catch(()=>{$('music').innerHTML=panel('Console musicale',empty('Questo browser non riesce ad aprire la console. Aggiornalo o prova con Chrome.'))}).finally(()=>{musicLoading=false})
+}
 function render(){
  $('tip').hidden=true
  shell()
+ musicPage()
+ document.body.classList.toggle('off',!moving)
+ if(page==='music')return
  const open=[...document.querySelectorAll('details[open]')].map(e=>e.dataset.key).filter(Boolean)
  const slid=[...document.querySelectorAll('.table')].map(e=>e.scrollLeft),place=page+location.hash
  const active=document.activeElement,field=active.id,val=active.value,pos=active.selectionStart
