@@ -72,3 +72,7 @@ test("OVHcloud works without a key and sends none; other vendors still need one"
  assert.equal(await send("zai","glm-4.7-flash","fake").complete(args),"ok");
  assert.deepEqual(reply[0].body.thinking,{type:"disabled"});
 });
+test("Nemotron answers without reasoning first, other free models keep it short",async()=>{
+ await send("kilo","nvidia/nemotron-3.5-super-vl:free").complete(args);assert.deepEqual(reply[0].body.reasoning,{enabled:false});
+ await send("kilo","liquid/lfm-3-1.7b:free").complete(args);assert.deepEqual(reply[0].body.reasoning,{effort:"low",exclude:true});
+});
