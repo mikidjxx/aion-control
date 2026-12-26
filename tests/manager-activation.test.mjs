@@ -57,7 +57,9 @@ test("a real scheduled cycle uses only engines that already answered and stores 
  accept=false;
  sql.exec("DELETE FROM ai_team_runs");
  const wide=await minute(0);
- assert.deepEqual(wide.trace.map(x=>x.role),["solver","critic","solver","combiner"]);
+ // An engine that has used its one call of the minute hands the combination to the next one, without a request.
+ assert.deepEqual(wide.trace.filter(x=>x.status==="ok").map(x=>x.role),["solver","critic","solver","combiner"]);
+ assert.ok(wide.trace.every(x=>x.status==="ok"||x.error==="Provider quota unavailable"));
  assert.equal(wide.engines,3);
  sql.close();
 });
