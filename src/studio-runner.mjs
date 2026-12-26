@@ -1,5 +1,4 @@
 import {readFocus} from "./focus.mjs";
-import {seriesOf} from "./studio-roles.mjs";
 import {studioTick,studioSnapshot,readMedia,writeMedia,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
 // The workshop that voices and edits runs outside the Worker. It holds no stored key: whoever may write to the database
 // leaves there the SHA-256 of a random pass with its end, a few hours at most, and only that pass opens this door.
@@ -38,9 +37,8 @@ export async function runnerRequest({env,request},options={}){
   if(mode==="learning"||mode==="paused")return reply({job:null});
   const e=await db.prepare("SELECT id,title,body FROM studio_episodes WHERE stage='render' AND next_at<=? ORDER BY id LIMIT 1").bind(now).first();
   if(!e||env.AION_PAUSED==="true"||env.AION_STUDIO==="false")return reply({job:null});
-  const b=JSON.parse(e.body),s=b.storia?await db.prepare("SELECT id,kind,total,plan FROM studio_stories WHERE id=?").bind(b.storia).first():null;
-  const series=seriesOf(s?.plan?{...s,plan:JSON.parse(s.plan)}:null);
-  return reply({job:{episode:e.id,series:series.title,label:s?.kind==="short"?series.title:series.title+" · "+(s?b.numero:e.id),cast:series.cast,title:e.title,idea:b.idea,lines:b.copione.battute,scenes:b.tavole.scene,sound:b.suono,edit:b.montaggio,release:b.uscita}});
+  const b=JSON.parse(e.body);
+  return reply({job:{episode:e.id,title:e.title,idea:b.idea,lines:b.copione.battute,scenes:b.tavole.scene,sound:b.suono,edit:b.montaggio,release:b.uscita}});
  }
  const episode=Number.isInteger(x.episode)?x.episode:-1,row=await db.prepare("SELECT id,stage,body,tries FROM studio_episodes WHERE id=?").bind(episode).first();
  if(!row)return reply({error:"Unknown episode"},404);
@@ -63,3 +61,4 @@ export async function runnerRequest({env,request},options={}){
  }
  return reply({error:"Invalid request"},400);
 }
+

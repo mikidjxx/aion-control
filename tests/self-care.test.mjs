@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
 import {database} from "./helpers/d1.mjs";
 import {selfCare,readControls,careSnapshot,findFaults,tidyHistory} from "../src/self-care.mjs";
 import {KNOBS,armAt,startState,readState,settingsAt,tuneRound,openTrials} from "../src/self-tuning.mjs";
@@ -86,12 +88,15 @@ test("finished days are summarised once and no recent run is deleted",async()=>{
  assert.deepEqual(rows.map(r=>[r.day,r.job,r.runs,r.engine_calls,r.engine_answers,r.engine_seconds]),[["2026-12-24","pools",5,10,5,20],["2026-12-25","pools",5,10,5,20]]);
  assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM agent_runs").get().n,before);
 });
-test("the task is read together with the settings, also before the tables exist",async()=>{
+test("the task is read together with the settings, also before the tables exist, and the panel shows both",async()=>{
  const DB=database();DB.sql.exec("DROP TABLE self_tuning");
  assert.deepEqual(await readControls(DB,start),{focus:"all",tuning:startState().values,models:null});
  await saveFocus(DB,"pools");await selfCare({DB},start);
  const c=await readControls(DB,start);assert.equal(c.focus,"pools");assert.ok(KNOBS.review_timeout.values.includes(c.tuning.review_timeout));
  const care=await careSnapshot(DB);assert.equal(care.experiments[0].outcome,"running");
+ const script=readFileSync(new URL("../public/index.html",import.meta.url),"utf8").split("<script>")[1].split("</script>")[0];
+ const html=runInNewContext(script.split("document.addEventListener('click'")[0]+"\n[carePanel(care),carePanel(null)]",{care,matchMedia:()=>({matches:false})});
+ assert.match(html[0],/Attesa massima[\s\S]*In prova/);assert.ok(!/undefined|NaN/.test(html.join("")));
 });
 test("the daily review picks the next trial from the list, without touching the one in progress",async()=>{
  const DB=database(),env={DB,AION_TUNING:{}},now=start+5*hour;

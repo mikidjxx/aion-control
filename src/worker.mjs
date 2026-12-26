@@ -21,7 +21,7 @@ import {placesCycle,PLACE_MINUTES} from "./work-places.mjs";
 import {scoutJobs,SCOUT_MINUTES} from "./work-scout.mjs";
 import {studioTick} from "./studio.mjs";
 import {runnerRequest,RUNNER_PATH} from "./studio-runner.mjs";
-import {onRequestGet as studio,onRequestPost as studioIdea,onControlGet as studioControl,onControlPost as chooseStudioControl} from "../functions/api/studio.js";
+import {onRequestGet as studio,onRequestPost as chooseStudioBrief,onControlGet as studioControl,onControlPost as chooseStudioControl} from "../functions/api/studio.js";
 import {techRound,MODEL_MINUTE,SERVICE_MINUTE} from "./tech-scout.mjs";
 import {onRequestGet as focus,onRequestPost as chooseFocus} from "../functions/api/focus.js";
 import {onRequestPost as choosePool} from "../functions/api/pools.js";
@@ -129,7 +129,7 @@ const worker={async scheduled(controller,env){
  if(path.startsWith("/api/")){
  if(path===RUNNER_PATH&&request.method==="POST")return runnerRequest({env,request});
  if(path==="/api/studio/control"&&request.method==="POST")return chooseStudioControl({env,request});
- if(path==="/api/studio"&&request.method==="POST")return studioIdea({env,request});
+ if(path==="/api/studio"&&request.method==="POST")return chooseStudioBrief({env,request});
  if(path==="/api/focus"&&request.method==="POST")return chooseFocus({env,request});
  if(path==="/api/pools"&&request.method==="POST")return choosePool({env,request});
  if(path==="/api/sites"&&request.method==="POST")return checkSite({env,request});
@@ -195,3 +195,4 @@ export default {
   });
  }
 };
+

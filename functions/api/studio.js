@@ -1,27 +1,28 @@
-import {studioSnapshot,readMedia,addStory,stopStory,setStudioControl,readStudioControl} from "../../src/studio.mjs";
-// Same access as the dashboard: the state of the studio, a drawing or the preview of an episode.
-// The only things a request can change are the ideas of Mirko's, a new one or one to stop, and the way the studio works.
+import {studioSnapshot,readMedia,queueStudioBrief,setStudioControl,readStudioControl} from "../../src/studio.mjs";
+// Same access as the dashboard, read only: the state of the studio, a drawing or the preview of an episode.
 const headers={"Cache-Control":"no-store"};
 export async function onRequestGet({env,request}){
  if(!env.AION_VIEW_TOKEN||request?.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN)return Response.json({error:"Unauthorized"},{status:401,headers});
  const q=new URL(request.url).searchParams,name=q.get("name"),episode=Number(q.get("episode"));
  if(!name)return Response.json(await studioSnapshot(env.DB),{headers});
- if(!/^(?:s\d\d|preview|ref-(?:Nina|Lumo|Ospite|[1-3]))$/.test(name)||!Number.isInteger(episode))return Response.json({error:"Invalid request"},{status:400,headers});
+ if(!/^(?:s\d\d|preview|ref-(?:Nina|Lumo|Ospite))$/.test(name)||!Number.isInteger(episode)||episode<0)return Response.json({error:"Invalid request"},{status:400,headers});
  const data=await readMedia(env.DB,episode,name);
  if(!data)return Response.json({error:"Not found"},{status:404,headers});
  // Base64 is sent as it is stored: decoding megabytes here would use up the processor time of the free plan.
  return new Response(data,{headers:{"Content-Type":"text/plain","Cache-Control":"private, max-age=3600"}});
 }
+
+
+// Owner action, using the same authenticated dashboard channel as other choices.
 export async function onRequestPost({env,request}){
- const reply=(body,status=200)=>Response.json(body,{status,headers});
- if(!env.AION_VIEW_TOKEN||request?.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN)return reply({error:"Unauthorized"},401);
- let x;
- try{const raw=await request.text();if(raw.length<=8000)x=JSON.parse(raw)}catch{}
- try{
-  if(x?.stop!==undefined)await stopStory(env.DB,x.stop);else await addStory(env.DB,x??{});
-  return reply(await studioSnapshot(env.DB));
- }catch(e){return e?.message==="Invalid idea"?reply({error:"Invalid idea"},400):e?.message==="Too many ideas"?reply({error:"Too many ideas"},409):reply({error:"Idea not saved"},503)}
+ if(!env.AION_VIEW_TOKEN||request?.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN)return Response.json({error:"Unauthorized"},{status:401,headers});
+ let idea;
+ try{const raw=await request.text();if(raw.length>4096)throw Error("Invalid brief");idea=JSON.parse(raw)?.idea}catch{return Response.json({error:"Invalid brief"},{status:400,headers})}
+ try{return Response.json({queued:await queueStudioBrief(env.DB,idea)},{headers,status:202})}
+ catch(e){const status=e.message==="Invalid brief"?400:e.message==="Brief already queued"?409:503;
+  return Response.json({error:status===503?"Brief not saved":e.message},{status,headers})}
 }
+
 export async function onControlGet({env,request}){
  if(!env.AION_VIEW_TOKEN||request?.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN)return Response.json({error:"Unauthorized"},{status:401,headers});
  try{return Response.json(await readStudioControl(env.DB),{headers})}catch{return Response.json({error:"Control unavailable"},{status:503,headers})}

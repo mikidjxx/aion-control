@@ -34,26 +34,12 @@ def reverb(x, seconds=2.4, wet=0.3):
 
 
 # --- Voices ---------------------------------------------------------------------------------------------------------
-# Kokoro has one Italian woman and one Italian man. Everybody else is one of them at another pitch.
-OWN = {"Nina": ("if_sara", 1.0), "Lumo": ("if_sara", 1.2)}
-GUESTS = {"f": ("if_sara", 0.91), "m": ("im_nicola", 0.98)}
-PITCHES = {"f": ("if_sara", [1.0, 0.91, 1.16, 0.85]), "m": ("im_nicola", [0.98, 0.9, 1.1, 0.84])}
+# Kokoro has one Italian woman and one Italian man. Lumo and women guests are the same voice at another pitch.
+CAST = {"Nina": ("if_sara", 1.0), "Lumo": ("if_sara", 1.2), "f": ("if_sara", 0.91), "m": ("im_nicola", 0.98)}
 
 
-def voices(cast, guest):
-    """Who speaks with which voice. The cast of a story keeps its order, so each one sounds the same in every episode."""
-    if not cast:
-        return {**OWN, "Ospite": GUESTS[guest]}
-    out, used = {}, {"f": 0, "m": 0}
-    for name, kind in [(c["nome"], c["voce"]) for c in cast] + [("Ospite", guest)]:
-        voice, pitches = PITCHES[kind]
-        out[name] = (voice, pitches[used[kind]])
-        used[kind] += 1
-    return out
-
-
-def speak(engine, voice_pitch, text, pace):
-    voice, pitch = voice_pitch
+def speak(engine, who, guest, text, pace):
+    voice, pitch = CAST[guest if who == "Ospite" else who]
     audio, rate = engine.create(text, voice=voice, speed=float(np.clip(pace / pitch, 0.5, 2.0)), lang="it")
     up, down = SR * 100, int(round(rate * pitch * 100))
     g = np.gcd(up, down)

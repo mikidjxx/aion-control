@@ -14,12 +14,8 @@ import sound  # noqa: E402
 
 W, H, FPS, CROSS = 1080, 1920, 30, 9
 TAIL = 2.6  # Seconds of the closing title.
-GUEST, FIXED = (160, 220, 255), [(255, 255, 255), (255, 205, 110), (190, 240, 170)]
-
-
-def colour(job, who):
-    names = [c["nome"] for c in job.get("cast") or [{"nome": "Nina"}, {"nome": "Lumo"}]]
-    return FIXED[names.index(who)] if who in names else GUEST
+COLOURS = {"Nina": (255, 255, 255), "Lumo": (255, 205, 110), "Ospite": (160, 220, 255)}
+SERIES = "Il Tram di Mezzanotte"
 
 
 def run(*args):
@@ -39,8 +35,7 @@ def font(size, weight=800):
 def timeline(job, engine):
     """The pauses stretch, up to double, when the voices alone would leave the video under 62 seconds."""
     rows = job["sound"]["righe"]
-    voices = sound.voices(job.get("cast"), job["idea"]["ospite"]["voce"])
-    said = [sound.speak(engine, voices[l["chi"]], l["testo"], r["ritmo"]) for l, r in zip(job["lines"], rows)]
+    said = [sound.speak(engine, l["chi"], job["idea"]["ospite"]["voce"], l["testo"], r["ritmo"]) for l, r in zip(job["lines"], rows)]
     spoken = sum(len(x) for x in said) / sound.SR
     pauses = [max(0.15, r["pausa"]) for r in rows]
     stretch = min(2.0, max(1.0, (62.5 - TAIL - 0.35 - spoken) / sum(pauses)))
@@ -183,7 +178,7 @@ class Scene:
 def segment(task):
     """One scene, encoded alone. Its first frames blend with the end of the one before."""
     cv2.setNumThreads(1)
-    i, folder, out, scenes, edits, line, tint, total, label, closing, only = task
+    i, folder, out, scenes, edits, line, total, label, only = task
     a, b, said, end = scenes[i]
     first, last = round(a * FPS), round((b if i + 1 < len(scenes) else total) * FPS)
     n = last - first
@@ -193,9 +188,9 @@ def segment(task):
         pa, pb = scenes[i - 1][:2]
         pn = round(pb * FPS) - round(pa * FPS)
         before = (Scene(os.path.join(folder, "s%02d" % i), edits[i - 1], i - 1, pn), pn)
-    subs = [(caption(x, tint), s, e) for x, s, e in chunks(line["testo"], said, end)]
+    subs = [(caption(x, COLOURS[line["chi"]]), s, e) for x, s, e in chunks(line["testo"], said, end)]
     small = caption(label, (255, 226, 170), 46) if i == 0 else None
-    big = caption(closing, (255, 214, 130), 104, 860) if i + 1 == len(scenes) else None
+    big = caption(SERIES, (255, 214, 130), 104, 860) if i + 1 == len(scenes) else None
     sink = None
     path = os.path.join(out, "seg%02d.mp4" % i)
     if only is None:
@@ -243,8 +238,8 @@ def main(folder, out, sheet=False):
     engine = Kokoro(os.path.join(models, "kokoro-v1.0.onnx"), os.path.join(models, "voices-v1.0.bin"))
     voices, scenes, total = timeline(job, engine)
     edits, rows = job["edit"]["scene"], job["sound"]["righe"]
-    label = job["label"]
-    tasks = [(i, folder, out, scenes, edits, line, colour(job, line["chi"]), total, label, job["series"], (0.02, 0.5) if sheet else None) for i, line in enumerate(job["lines"])]
+    label = SERIES + " · " + str(job["episode"])
+    tasks = [(i, folder, out, scenes, edits, line, total, label, (0.02, 0.5) if sheet else None) for i, line in enumerate(job["lines"])]
     if not sheet:
         wet = [(s[0], s[1]) for s, e in zip(scenes, edits) if e["effetto"] == "rain"]
         audio = sound.mix(voices, job["sound"]["musica"], rows, total, wet)
