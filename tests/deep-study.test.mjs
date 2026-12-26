@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {database} from "./helpers/d1.mjs";
-import {CRAFTS,craftAt,deepStudy,defectsOf,findingOf,verdictsOf} from "../src/deep-study.mjs";
+import {CRAFTS,craftAt,deepStudy,defectsOf,proven,findingOf,verdictsOf} from "../src/deep-study.mjs";
 import {pickSecond} from "../manager/cloud-providers.mjs";
 import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {ensureAccounting} from "../manager/accounting.mjs";
@@ -161,6 +161,7 @@ test("a role studies what its latest practice got wrong, and keeps the answers a
  const fetcher=async(u,o)=>{if(/sea-?lion/.test(String(u))&&o?.body)seen.push(JSON.parse(o.body).messages);return w.fetcher(u,o)};
  const r=await deepStudy(w.env(DB),"Ricercatore",{begun:start,fetcher,clock:w.clock,sleep:w.sleep});
  assert.equal(r.status,"learned");assert.equal(r.from_defects,1);assert.ok(!r.questions.some(q=>/cardiaco/.test(q)),"a question that drifted away is dropped");
+ assert.match(r.lesson,/^Tecnica: /);assert.deepEqual([r.lesson,"Ricerca: x",null,"Mostra un gesto."].map(proven),[false,false,false,true],"on trial: the roles do not get it as a rule");
  const first=seen.find(m=>/Proponi una domanda/.test(m[0].content));assert.deepEqual(JSON.parse(first[1].content).difetti_recenti,[bad]);
  assert.ok(DB.sql.prepare("SELECT kind,text FROM ai_shared_memory").all().every(x=>x.kind==="tecnica"&&x.text.startsWith("Ricercatore: ")));
 });

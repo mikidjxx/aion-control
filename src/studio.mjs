@@ -5,7 +5,7 @@ import {reserveProvider} from "../manager/provider-quota.mjs";
 import {cloudProvider,SEALION_SECOND,sealionSecond} from "../manager/cloud-providers.mjs";
 import {edgeProvider,edgeText,edgeOptions} from "../manager/edge-provider.mjs";
 import {parseObject} from "../manager/complementary.mjs";
-import {deepStudy} from "./deep-study.mjs";
+import {deepStudy,proven} from "./deep-study.mjs";
 import {techniques} from "../manager/shared-memory.mjs";
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,fill,seriesOf} from "./studio-roles.mjs";
 // The anime line (Mirko, 2026-12-25). Eight roles pass an episode along, and nothing moves on without a check by code and by
@@ -203,7 +203,7 @@ async function train(env,roles,{fetcher,clock,choice}){
  let res;
  if(kind==="study"){
   const s=await deepStudy(env,r.name,{area:"studio",begun,spare:4,fetched:0,fetcher,clock});
-  res={rounds:s.steps,first:null,last:null,lesson:s.verified&&s.lesson?.startsWith("Ricerca:")===false?s.lesson:null,ok:s.rounds>0,detail:{questions:s.questions,verified:s.verified,facts:s.facts,stop:s.stop??null}};
+  res={rounds:s.steps,first:null,last:null,lesson:s.verified&&proven(s.lesson)?s.lesson:null,ok:s.rounds>0,detail:{questions:s.questions,verified:s.verified,facts:s.facts,stop:s.stop??null}};
  }else{
   const desk=await openDesk(env,roles,{fetcher,clock,begun,training:true});
   // Half of the sessions, by the clock, work with techniques from the studies: the first marks of the two halves say if they help.
@@ -414,11 +414,11 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   const mode=c.results[0]?.mode??"auto";
   if(mode==="paused")return {did:"nothing",why:"studio_paused"};
   const roles=roleRows(r.results),next=nextTraining(roles);
-  // The studies of every agent leave lessons for the roles too (src/deep-study.mjs). Advice on searching is of no use here.
+  // The studies of every agent leave lessons for the roles too (src/deep-study.mjs). Advice on searching is of no use here, and techniques are still on trial.
   try{
    for(const x of (await db.prepare("SELECT area,lessons FROM agent_study WHERE area LIKE '%:studio'").all()).results){
     const id=Object.keys(ROLES).find(k=>ROLES[k].name+":studio"===x.area);
-    if(roles[id])roles[id].read=json(x.lessons,[]).filter(l=>!l.startsWith("Ricerca:"));
+    if(roles[id])roles[id].read=json(x.lessons,[]).filter(proven);
    }
   }catch{} // No study yet.
   const episodes=e.results.map(x=>({...x,body:json(x.body,{})}));
