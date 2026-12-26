@@ -167,7 +167,7 @@ export function seriesOf(story){
  if(!p)return {title:SERIES.title,world:SERIES.world,people:SERIES.people,style:SERIES.style,looks:SERIES.looks,cast:null,
   portraits:Object.entries(SERIES.looks).map(([name,look])=>({name,look,episode:0,media:"ref-"+name}))};
  const looks=Object.fromEntries(p.protagonisti.map(x=>[x.nome,x.nome+", "+x.aspetto]));
- return {title:p.titolo,world:p.mondo,people:p.protagonisti.map(x=>x.nome+": "+x.carattere).join(" "),style:STYLE+p.colori,looks,cast:p.protagonisti.map(x=>({nome:x.nome,voce:x.voce})),
+ return {title:p.titolo,world:p.mondo,people:p.protagonisti.map(x=>x.nome+": "+x.carattere).join(" "),style:STYLE+p.colori,looks,cast:p.protagonisti.map(x=>({nome:x.nome,voce:x.voce,...(/\b1\d[- ]years?\b|\b(?:boy|girl|child)\b/i.test(x.aspetto)?{giovane:true}:{})})),
   // Kept apart from the episodes, under the story's number below zero.
   portraits:p.protagonisti.map((x,i)=>({name:x.nome,look:looks[x.nome],episode:-story.id,media:"ref-"+(i+1)}))};
 }
