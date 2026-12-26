@@ -5,7 +5,7 @@ import {fit,parseObject} from "../manager/complementary.mjs";
 import {roleScores} from "../manager/team-eval.mjs";
 import {remember} from "../manager/shared-memory.mjs";
 import {answering} from "./agent-review-router.mjs";
-import {cloudProvider,SEALION_SECOND,SEALION_SECOND_MODEL} from "../manager/cloud-providers.mjs";
+import {cloudProvider,SEALION_SECOND,sealionSecond} from "../manager/cloud-providers.mjs";
 import {pageText,poolUrl} from "./pool-finder.mjs";
 // The second part of a work session. After its search an agent goes on studying its own field: it asks a question, searches
 // the web, reads the pages, has every finding checked by a different engine, corrects what was refused, and leaves the
@@ -131,7 +131,12 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
    // One other engine is tried first; the last try belongs to the second model.
    if(tries>=1&&!p.quota&&order.at(-1).quota)continue;
    const name=p.quota??p.provider;
-   const provider=p.quota?cloudProvider({vendor:"sealion",model:SEALION_SECOND_MODEL,key:env.SEALION_API_KEY,freePlanConfirmed:env.AION_SEALION_FREE_VERIFIED==="true",publicDataOnly:true,maxRequests:1,fetchImpl:go}):agentReviewProviders(env,agent,go).find(x=>x.id.split(":")[0]===p.provider);
+   // Which second model this key may use is asked once a session, only when it is needed.
+   if(p.quota&&!out.second.model){
+    try{out.second.model=await sealionSecond(env.SEALION_API_KEY,env.AION_SEALION_MODEL,go)}catch(e){out.second.error=/^Provider unavailable: \d{3}$/.test(e?.message)?e.message:"models_unavailable"}
+    if(!out.second.model){out.second.error??="no_second_model";out_of.add(p.provider);continue}
+   }
+   const provider=p.quota?cloudProvider({vendor:"sealion",model:out.second.model,key:env.SEALION_API_KEY,freePlanConfirmed:env.AION_SEALION_FREE_VERIFIED==="true",publicDataOnly:true,maxRequests:1,fetchImpl:go}):agentReviewProviders(env,agent,go).find(x=>x.id.split(":")[0]===p.provider);
    if(!provider)continue;
    const gap=pause(p.quota?main:p);
    if(gap>LONGEST_PAUSE_MS)continue;
@@ -149,7 +154,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
     c.ok++;c.row=0;if(p.quota)out.second.ok++;
     return {value,engine:p.provider};
    }catch(e){
-    const rest=restAfter(e);c.failed++;
+    const rest=restAfter(e);c.failed++;if(/ 402$/.test(e?.message??"")){c.bill=true;out_of.add(name);if(name==="sealion")out_of.add(SEALION_SECOND)}
     // A fault of the second model must not send the first one to rest; only the limit they share does.
     if(p.quota){
      out_of.add(p.provider);out.second.failed++;out.second.error=/^(?:Provider unavailable: \d{3}|timeout|empty_response|invalid_response)$/.test(e?.message)?e.message:"provider_error";
@@ -226,13 +231,15 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
   const now=clock(),kept=[...lessons].slice(-10);
   if(facts.length)await remember(env,facts.map(f=>({key:craft+":"+f.url,kind:"mestiere",engine:f.engine,text:craft+": "+f.fact+" ("+new URL(f.url).hostname+")"})),now).catch(()=>0);
   await db.batch([...[...calls].flatMap(([name,c])=>usageChanges(db,name,c)),
+   // An engine that asks for a payment is switched off, as everywhere else in AION.
+   ...[...calls].filter(([,c])=>c.bill).map(([name])=>db.prepare("UPDATE ai_infrastructure SET enabled=0,zero_cost_verified=0,status='billing_blocked' WHERE provider=?").bind(name)),
    // Reserved calls that were not made go back to the daily count.
    ...[...held].filter(([,h])=>h.unused+h.left>0).map(([name,h])=>db.prepare("UPDATE provider_quota SET used=MAX(0,used-?) WHERE provider=? AND day=?").bind(h.unused+h.left,name,h.day)),
    db.prepare(`INSERT INTO agent_study VALUES(?,?,?,?,1,?,?,?) ON CONFLICT(area) DO UPDATE SET next=excluded.next,asked=excluded.asked,lessons=excluded.lessons,
     sessions=sessions+1,verified=verified+excluded.verified,refused=refused+excluded.refused,updated_at=excluded.updated_at`)
     .bind(key,JSON.stringify(plan?[plan]:[]),JSON.stringify(asked.slice(-30)),JSON.stringify(kept),out.verified,out.refused,now)]);
  }
- if(!out.second.ok&&!out.second.failed)delete out.second;
+ if(!out.second.model&&!out.second.error)delete out.second;
  return {...out,craft,status:out.verified?"learned":out.rounds?"studied":"not_started",...(stop?{stop}:{}),questions:out.questions.slice(0,ROUNDS),
   lesson:lessons.at(-1)??null,facts:facts.slice(0,4).map(f=>({fact:word(f.fact,160),url:f.url,by:f.engine,checked_by:f.critic})),
   engines:Object.fromEntries([...calls].map(([n,c])=>[n,{ok:c.ok,failed:c.failed}])),paced:Math.round(out.paced/1000),seconds:Math.round(elapsed()/1000)};
