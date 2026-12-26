@@ -1,6 +1,7 @@
 import test from "node:test";
+import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
-import {STYLES,PARTS,STEPS,BANDS,TARGETS,song,surprise,setKey,cleanSong,inScale,arrange,eventsOf,stepTime,noteName,hz,midiOf,bandLevels,judge,correction,spectrum,loudness,findBeat,wav,peakOf,likeness} from "../public/musica/theory.mjs";
+import {late,fitLoop,STYLES,PARTS,STEPS,BANDS,TARGETS,song,surprise,setKey,cleanSong,inScale,arrange,eventsOf,stepTime,noteName,hz,midiOf,bandLevels,judge,correction,spectrum,loudness,findBeat,wav,peakOf,likeness} from "../public/musica/theory.mjs";
 const rate=48000,tone=(f,seconds,level=1)=>Float32Array.from({length:seconds*rate},(_,i)=>level*Math.sin(2*Math.PI*f*i/rate));
 test("every ready-made pattern stays in its scale and inside the grid",()=>{
  for(const s of [...Object.keys(STYLES).map(song),...Array.from({length:60},(_,i)=>surprise(i*7919))]){
@@ -50,6 +51,18 @@ test("the beat of a click track is found, with its start",()=>{
   const off=Math.abs(r.first-first)%(60/r.bpm);assert.ok(Math.min(off,60/r.bpm-off)<.025,bpm+" first "+r.first);
  }
  assert.equal(findBeat([new Float32Array(20*rate)],rate),null);
+});
+test("opposite sides keep their energy, and match the same sound on one side",()=>{
+ const x=tone(1000,2),sum=a=>a.reduce((n,v)=>n+v,0),one=sum(spectrum([x]));
+ for(const pair of [[x,x],[x,x.map(v=>-v)]])assert.ok(Math.abs(sum(spectrum(pair))/one-1)<1e-6);
+ assert.ok(Math.abs(sum(spectrum([x,new Float32Array(x.length)]))/one-.5)<1e-6);
+});
+test("swing delays the off-beats only, the same live and in the finished song",()=>{
+ assert.equal(late(0,.3,78),0);assert.ok(late(2,.3,78)>.05);assert.equal(late(2,0,78),0);
+ const engine=readFileSync(new URL("../public/musica/engine.mjs",import.meta.url),"utf8");assert.match(engine,/late\(step,song\.swing,song\.bpm\)/);
+});
+test("a loop never runs past the end of the track",()=>{
+ assert.deepEqual(fitLoop(2,4,10,.5),[2,4]);assert.deepEqual(fitLoop(9.25,11.25,10,.5),[7.75,9.75]);assert.deepEqual(fitLoop(0,4,1,.5),[0,1]);assert.deepEqual(fitLoop(0,0,1,.5),[0,0]);
 });
 test("the WAV file has a correct header",()=>{
  const v=new DataView(wav([Float32Array.of(0,1,-1),Float32Array.of(0,2,-2)],rate));

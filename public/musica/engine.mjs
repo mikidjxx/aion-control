@@ -1,4 +1,4 @@
-import {hz,stepTime,STEPS,BAR,PARTS,arrange,eventsOf,late,loudness,peakOf,song as ready,random} from "./theory.mjs";
+import {fitLoop,hz,stepTime,STEPS,BAR,PARTS,arrange,eventsOf,late,loudness,peakOf,song as ready,random} from "./theory.mjs";
 // Tutti i suoni sono calcolati qui: nessun campione di altri, quindi nessun diritto da pagare.
 const TAU=2*Math.PI;
 function drum(kit,row,rate){
@@ -136,7 +136,7 @@ export async function engine(){
   while(playing&&next<now+ahead){
    const turn=step%BAR===0&&Object.keys(want).length;
    if(turn){for(const [p,i] of Object.entries(want))song.parts[p].on=i;want={}}
-   for(const [p,x] of Object.entries(song.parts))if(x.on>=0)for(const e of x.slots[x.on])if(e.s===step)playNote(ctx,sounds,parts[p],p,x.sound,e.n,next+late(song.swing,step,song.bpm),e.l*stepTime(song.bpm),e.v);
+   for(const [p,x] of Object.entries(song.parts))if(x.on>=0)for(const e of x.slots[x.on])if(e.s===step)playNote(ctx,sounds,parts[p],p,x.sound,e.n,next+late(step,song.swing,song.bpm),e.l*stepTime(song.bpm),e.v);
    heard.push({step,time:next});if(heard.length>400)heard.shift();
    if(turn)say("slots");
    next+=stepTime(song.bpm);step=(step+1)%STEPS;
@@ -162,7 +162,7 @@ export async function engine(){
    },
    play(){x.playing=true;if(x.pos>=x.seconds-.05)x.seek(0);send({do:"play"})},stop(){x.playing=false;send({do:"stop"})},
    seek(pos,more={}){pos=Math.max(0,Math.min(x.seconds,pos));x.pos=pos;x.at=ctx.currentTime;send({do:"jump",pos,...more})},
-   setRate(r){x.rate=r;send({do:"rate",rate:r})},setLoop(from,to){x.loop=to>from?[from,to]:null;send({do:"loop",from,to})},hold(pos){send({do:"hold",pos})},
+   setRate(r){x.rate=r;send({do:"rate",rate:r})},setLoop(from,to){[from,to]=fitLoop(from,to,x.seconds,60/(x.bpm||120));x.loop=to>from?[from,to]:null;send({do:"loop",from,to})},hold(pos){send({do:"hold",pos})},
    now(t=ctx.currentTime){return x.playing?x.pos+(t-x.at)*x.rate:x.pos},
    beat(t){return x.bpm?(x.now(t)-x.first)*x.bpm/60:0},
    eq(k,v){glide(bands[k].gain,v<=-.98?-40:v*(v<0?24:9))},

@@ -55,7 +55,9 @@ def edit():
         return
     episode, folder, out = job["episode"], "job", "out"
     os.makedirs(folder, exist_ok=True)
-    used = {}
+    used, path = {}, os.path.join(folder, "track")
+    if os.path.exists(path):
+        os.remove(path)  # Left by an earlier episode: it was used there.
     try:
         for i in range(len(job["lines"])):
             name = "s%02d" % (i + 1)
@@ -65,7 +67,6 @@ def edit():
             # Mirko's own music, offered from the console, takes the place of the computed one.
             used = {"track": job["track"]["id"]}
             data = "".join(aion(action="track", episode=episode, track=used["track"], part=p)["data"] for p in range(job["track"]["parts"]))
-            path = os.path.join(folder, "track")
             with open(path, "wb") as f:
                 f.write(base64.b64decode(data))
             used["track_played"] = playable(path)
