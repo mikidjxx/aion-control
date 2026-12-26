@@ -27,29 +27,36 @@ export function similarity(a,b){
  for(let i=0;i<a.length;i++){const p=a[i]-128,q=b[i]-128;dot+=p*q;x+=p*p;y+=q*q;}
  return x&&y?dot/Math.sqrt(x*y):0;
 }
+// Without embeddings (the engine that makes them is switched off or resting) shared words decide: less exact, never empty.
+const wordsOf=s=>new Set(String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[a-z0-9]{4,}/g)??[]);
+const LEAST_SHARED=.25;
+export function shared(about,text){
+ const a=wordsOf(about),b=wordsOf(text);let n=0;
+ for(const w of a)if(b.has(w))n++;
+ return n<2&&a.size>2?0:n/(Math.min(a.size,b.size)||1);
+}
 // Notes: {key,kind,text,engine}. The same key updates its memory instead of adding another.
 export async function remember(env,notes,now=Date.now()){
  const db=env.AION_DB||env.DB,rows=notes.map(n=>({...n,text:clean(n.text,500)})).filter(n=>n.key&&n.text.length>=12);
- if(!db||!rows.length)return 0;
+ if(!db||!rows.length||env.AION_SHARED_MEMORY!=="yes")return 0;
  const vectors=await embed(env,rows.map(n=>n.text));
- if(!vectors)return 0;
  try{
   await db.prepare(ddl).run();
   await db.prepare(`INSERT INTO ai_shared_memory(id,kind,text,engine,vector,created_at)
    SELECT json_extract(value,'$.id'),json_extract(value,'$.kind'),json_extract(value,'$.text'),json_extract(value,'$.engine'),json_extract(value,'$.vector'),? FROM json_each(?) WHERE true
-   ON CONFLICT(id) DO UPDATE SET text=excluded.text,engine=excluded.engine,vector=excluded.vector,created_at=excluded.created_at,times=times+1`)
-   .bind(now,JSON.stringify(rows.map((n,i)=>({id:clean(n.kind+":"+n.key,200),kind:n.kind,text:n.text,engine:n.engine,vector:vectors[i]})))).run();
+   ON CONFLICT(id) DO UPDATE SET text=excluded.text,engine=excluded.engine,vector=CASE WHEN excluded.vector='' AND text=excluded.text THEN vector ELSE excluded.vector END,created_at=excluded.created_at,times=times+1`)
+   .bind(now,JSON.stringify(rows.map((n,i)=>({id:clean(n.kind+":"+n.key,200),kind:n.kind,text:n.text,engine:n.engine,vector:vectors?.[i]??""})))).run();
   // Room for the newest memories and for those that keep being used.
   if([0,2].includes(Math.floor(now/60000)%10))await db.batch([...new Set(rows.map(n=>n.kind))].map(kind=>db.prepare("DELETE FROM ai_shared_memory WHERE kind=?1 AND id NOT IN (SELECT id FROM ai_shared_memory WHERE kind=?1 ORDER BY MAX(created_at,COALESCE(used_at,0)) DESC LIMIT ?2)").bind(kind,room[kind]??keep)));
   return rows.length;
  }catch{return 0}
 }
 export async function recall(env,about,{kind,limit=3,least=0.55,now=Date.now()}={}){
- const db=env.AION_DB||env.DB,vectors=db&&about?await embed(env,[clean(about,800)]):null;
- if(!vectors)return [];
+ const db=env.AION_DB||env.DB,on=db&&about&&env.AION_SHARED_MEMORY==="yes",vectors=on?await embed(env,[clean(about,800)]):null;
+ if(!on)return [];
  try{
-  const rows=(await db.prepare("SELECT id,text,engine,vector FROM ai_shared_memory WHERE id>=?1||':' AND id<?1||';' AND kind=?1").bind(kind).all()).results??[],mine=unpack(vectors[0]);
-  const best=rows.map(r=>({...r,near:similarity(mine,unpack(r.vector))})).filter(r=>r.near>=least).sort((a,b)=>b.near-a.near).slice(0,limit);
+  const rows=(await db.prepare("SELECT id,text,engine,vector FROM ai_shared_memory WHERE id>=?1||':' AND id<?1||';' AND kind=?1").bind(kind).all()).results??[],mine=vectors?unpack(vectors[0]):null;
+  const best=rows.map(r=>mine&&r.vector?{...r,near:similarity(mine,unpack(r.vector)),least}:{...r,near:shared(about,r.text),least:LEAST_SHARED}).filter(r=>r.near>=r.least).sort((a,b)=>b.near-a.near).slice(0,limit);
   if(best.length)await db.prepare("UPDATE ai_shared_memory SET used=used+1,used_at=? WHERE id IN (SELECT value FROM json_each(?))").bind(now,JSON.stringify(best.map(r=>r.id))).run();
   return best.map(r=>r.text);
  }catch{return []} // Nothing has been remembered yet.

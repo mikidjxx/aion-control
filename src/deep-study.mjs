@@ -5,6 +5,7 @@ import {fit,parseObject} from "../manager/complementary.mjs";
 import {roleScores} from "../manager/team-eval.mjs";
 import {remember} from "../manager/shared-memory.mjs";
 import {answering} from "./agent-review-router.mjs";
+import {cloudProvider,SEALION_SECOND,SEALION_SECOND_MODEL} from "../manager/cloud-providers.mjs";
 import {pageText,poolUrl} from "./pool-finder.mjs";
 // The second part of a work session. After its search an agent goes on studying its own field: it asks a question, searches
 // the web, reads the pages, has every finding checked by a different engine, corrects what was refused, and leaves the
@@ -76,7 +77,7 @@ async function page(url,fetcher){
 // begun: when the whole session started. spare: queries the caller still needs afterwards. fetched: outside requests it already made.
 // latest: no step begins later than this, so that the session leaves the engines to the next one.
 export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,fetcher=fetch,clock=Date.now,sleep=ms=>new Promise(r=>setTimeout(r,ms)),target=SESSION_MS,latest=120000}={}){
- const out={status:"disabled",steps:0,rounds:0,paced:0,verified:0,refused:0,corrected:0,questions:[],engines:{}};
+ const out={status:"disabled",steps:0,rounds:0,paced:0,verified:0,refused:0,corrected:0,questions:[],engines:{},second:{ok:0,failed:0}};
  // A role of the studio and the Technology Scout study their own field, every other agent the craft whose turn it is.
  const craft=Object.hasOwn(FIELDS,agent)?agent:craftAt(begun),field=FIELDS[craft];
  if(env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes"||!env.DB)return out;
@@ -90,6 +91,8 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
  const past=(await db.batch([db.prepare(STUDY_SCHEMA),db.prepare("SELECT next,asked,lessons FROM agent_study WHERE area=?").bind(key)]))[1].results?.[0];own++;
  const asked=array(past?.asked),lessons=array(past?.lessons);
  const engines=(await inventory(db,clock())).filter(p=>p.eligible&&answering(p)&&["sealion","cloudflare","ai_horde","zai","inferaft","kilo","groq"].includes(p.provider)),scores=await roleScores(db);own+=2;
+ // When no other engine is awake, the second model of SEA-LION checks what the first one wrote. It never writes.
+ const main=engines.find(p=>p.provider==="sealion"),second=main?{...main,provider:SEALION_SECOND,quota:"sealion"}:null;
  const calls=new Map(),held=new Map(),out_of=new Set();
  // Several calls are reserved with one query. A reservation is valid only in its own minute, like the limit it respects.
  // The daily tokens and neurons also count what this session has used so far. The last calls stay for real work.
@@ -121,29 +124,39 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
  // One step of one engine. Whoever wrote something never checks it: engines without a daily limit write, so that the
  // counted calls of the others are left for the checks.
  async function ask(role,instruction,input,parse,avoid){
-  const order=engines.filter(p=>p.provider!==avoid&&(p.provider!=="groq"||role==="critic")&&!out_of.has(p.provider)).sort((a,b)=>(role==="critic"?0:Number(steady(b.provider))-Number(steady(a.provider)))||fit(scores,b.provider,role,b.remaining/b.cap)*(b.ok+1)/(b.ok+b.failed+2)-fit(scores,a.provider,role,a.remaining/a.cap)*(a.ok+1)/(a.ok+a.failed+2)||a.provider.localeCompare(b.provider));
+  const order=[...engines.filter(p=>p.provider!==avoid&&(p.provider!=="groq"||role==="critic")&&!out_of.has(p.provider)).sort((a,b)=>(role==="critic"?0:Number(steady(b.provider))-Number(steady(a.provider)))||fit(scores,b.provider,role,b.remaining/b.cap)*(b.ok+1)/(b.ok+b.failed+2)-fit(scores,a.provider,role,a.remaining/a.cap)*(a.ok+1)/(a.ok+a.failed+2)||a.provider.localeCompare(b.provider)),...(role==="critic"&&second&&!out_of.has(SEALION_SECOND)?[second]:[])];
   let tries=0;
   for(const p of order){
    if(tries>=2||elapsed()>latest||fetches>=FETCH_LIMIT)break;
-   const provider=agentReviewProviders(env,agent,go).find(x=>x.id.split(":")[0]===p.provider);
+   // One other engine is tried first; the last try belongs to the second model.
+   if(tries>=1&&!p.quota&&order.at(-1).quota)continue;
+   const name=p.quota??p.provider;
+   const provider=p.quota?cloudProvider({vendor:"sealion",model:SEALION_SECOND_MODEL,key:env.SEALION_API_KEY,freePlanConfirmed:env.AION_SEALION_FREE_VERIFIED==="true",publicDataOnly:true,maxRequests:1,fetchImpl:go}):agentReviewProviders(env,agent,go).find(x=>x.id.split(":")[0]===p.provider);
    if(!provider)continue;
-   const gap=pause(p);
+   const gap=pause(p.quota?main:p);
    if(gap>LONGEST_PAUSE_MS)continue;
    if(gap){out.paced+=gap;await sleep(gap)}
-   if(!await reserve(p))continue;
-   called.set(p.provider,clock());
+   if(!await reserve(p.quota?main:p))continue;
+   called.set(name,clock());
    tries++;out.steps++;
-   const c=calls.get(p.provider)??{ok:0,failed:0,row:0,tokens:null,neurons:null,measured:0,backoff:0,reason:null};calls.set(p.provider,c);
+   const c=calls.get(name)??{ok:0,failed:0,row:0,tokens:null,neurons:null,measured:0,backoff:0,reason:null};calls.set(name,c);
    const controller=new AbortController();let timer;
    try{
     const raw=await Promise.race([provider.complete({role:DATA+instruction,input:JSON.stringify(input),maxTokens:700,signal:controller.signal,measure:u=>{
      const t=tokensOf(u),n=neuronsOf(u);if(t!==null){c.tokens=(c.tokens??0)+t;c.measured++}if(n!==null)c.neurons=(c.neurons??0)+n}}),
      new Promise((_,no)=>{timer=setTimeout(()=>{no(Error("timeout"));controller.abort()},25000)})]);
     const value=parse(raw);
-    c.ok++;c.row=0;
+    c.ok++;c.row=0;if(p.quota)out.second.ok++;
     return {value,engine:p.provider};
    }catch(e){
-    const rest=restAfter(e);c.failed++;c.row++;c.reason=rest.reason;c.backoff=Math.max(c.backoff,rest.backoff);
+    const rest=restAfter(e);c.failed++;
+    // A fault of the second model must not send the first one to rest; only the limit they share does.
+    if(p.quota){
+     out_of.add(p.provider);out.second.failed++;out.second.error=/^(?:Provider unavailable: \d{3}|timeout|empty_response|invalid_response)$/.test(e?.message)?e.message:"provider_error";
+     if(rest.reason==="rate_limit"){c.backoff=Math.max(c.backoff,rest.backoff);c.reason=rest.reason;out_of.add("sealion")}
+     continue;
+    }
+    c.row++;c.reason=rest.reason;c.backoff=Math.max(c.backoff,rest.backoff);
     if(rest.backoff||c.row>=2)out_of.add(p.provider);
    }finally{clearTimeout(timer)}
   }
@@ -219,6 +232,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
     sessions=sessions+1,verified=verified+excluded.verified,refused=refused+excluded.refused,updated_at=excluded.updated_at`)
     .bind(key,JSON.stringify(plan?[plan]:[]),JSON.stringify(asked.slice(-30)),JSON.stringify(kept),out.verified,out.refused,now)]);
  }
+ if(!out.second.ok&&!out.second.failed)delete out.second;
  return {...out,craft,status:out.verified?"learned":out.rounds?"studied":"not_started",...(stop?{stop}:{}),questions:out.questions.slice(0,ROUNDS),
   lesson:lessons.at(-1)??null,facts:facts.slice(0,4).map(f=>({fact:word(f.fact,160),url:f.url,by:f.engine,checked_by:f.critic})),
   engines:Object.fromEntries([...calls].map(([n,c])=>[n,{ok:c.ok,failed:c.failed}])),paced:Math.round(out.paced/1000),seconds:Math.round(elapsed()/1000)};
