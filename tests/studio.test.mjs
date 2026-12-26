@@ -367,3 +367,18 @@ test("half of the practice sessions work with techniques from the studies, episo
  const {techniques}=await import("../manager/shared-memory.mjs");assert.deepEqual((await techniques(a.env,"Ricercatore",1,even+1)).map(x=>x.slice(0,16)).length,1);
  assert.equal(a.db.sql.prepare("SELECT COUNT(*) n FROM ai_shared_memory WHERE used=0 AND text LIKE 'Ricercatore%'").get().n,0);
 });
+test("a close-up describes the face, not trousers and boots",()=>{
+ const guest={nome:"Rita",aspetto:"silver hair, grey coat, long trousers, leather boots"},scene={chi:["Ospite"],disegno:"She looks up"};
+ const near=drawingPrompt({...scene,inquadratura:"extreme close-up"},guest),far=drawingPrompt({...scene,inquadratura:"wide shot"},guest);
+ assert.match(near,/Rita, silver hair, grey coat\. /);assert.match(near,/faces large/);assert.doesNotMatch(near,/trousers|boots/);
+ assert.match(far,/long trousers, leather boots/);assert.doesNotMatch(far,/faces large/);
+ assert.doesNotMatch(drawingPrompt({inquadratura:"close-up",chi:[],disegno:"A crystal"},null),/faces large/);
+});
+test("every episode of Mirko's season goes before the studio's own season, not only the first",async()=>{
+ const s=studio();await s.ready();s.trained();
+ await s.tick();await s.tick();assert.equal((await s.tick()).story,1,"the studio's own season is under way");
+ await post(s,idea);assert.equal((await s.tick()).did,"plan");assert.deepEqual(await s.tick(),{did:"started",episode:2,story:2});
+ assert.equal((await s.tick({idle:false})).episode,2,"Mirko's episode is worked on first");
+ s.db.sql.exec("UPDATE studio_episodes SET stage='ready'");s.later(EVERY);
+ assert.deepEqual(await s.tick({idle:false}),{did:"started",episode:3,story:2});
+});

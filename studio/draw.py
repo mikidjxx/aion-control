@@ -32,6 +32,8 @@ def main(model, folder, again):
             began, n = time.time(), tries.get(t["name"], 0)
             seed = job["episode"] * 100000 + sum(map(ord, t["name"])) * 10 + n
             refs = [Image.open(path(r)).convert("RGB") for r in t["refs"]]
+            if "close-up" in t["prompt"]:  # a whole figure as reference would give a whole figure: show only head and shoulders
+                refs = [r.crop((r.width // 4, 0, r.width * 3 // 4, r.height // 2)).resize(r.size, Image.LANCZOS) for r in refs]
             painter(prompt_embeds=t["words"], image=refs or None, width=t["size"][0], height=t["size"][1], num_inference_steps=4,
                     generator=torch.Generator().manual_seed(seed)).images[0].save(path(t["name"]))
             tries[t["name"]] = n + 1

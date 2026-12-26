@@ -383,6 +383,8 @@ async function planStory(env,roles,story,{fetcher,clock}){
  return {did:"plan",story:story.id,drafts:drafts.length,mark:best?.mark??null,moved:good?"active":null,error};
 }
 const toldBefore=async db=>{const {results}=await db.prepare("SELECT json_extract(plan,'$.titolo') t FROM studio_stories WHERE plan IS NOT NULL ORDER BY id DESC LIMIT 5").all();return results.length?" Diversa da: "+results.map(x=>x.t).join(", ")+".":""};
+// The studio's own seasons are known by how their idea begins; they come after every story of Mirko's.
+const ownStory=s=>s.idea.startsWith(OWN_SEASON.idea.split(":")[0]+":");
 const storyRows=rows=>rows.map(s=>({...s,plan:json(s.plan,null)}));
 // Mirko's idea is written down here; the next turn of the studio takes it before anything else.
 export async function addStory(db,{idea,kind,episodes},now=Date.now()){
@@ -424,8 +426,9 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   const episodes=e.results.map(x=>({...x,body:json(x.body,{})}));
   // What is being done is written down first, so that the dashboard can show it while it happens.
   const doing=x=>db.prepare("UPDATE studio_state SET note=? WHERE id=1").bind(JSON.stringify({...x,since:clock()})).run();
-  const stories=storyRows(q.results),story=id=>stories.find(x=>x.id===id&&x.plan)??null,trained=x=>roleReady(roles,OWNER[x.stage]);
-  const open=episodes.filter(x=>!["ready","stopped"].includes(x.stage)),waiting=open.filter(x=>x.stage!=="render").sort((a,b)=>!!b.body.storia-!!a.body.storia||a.id-b.id);
+  const stories=storyRows(q.results).sort((a,b)=>ownStory(a)-ownStory(b)||a.id-b.id),story=id=>stories.find(x=>x.id===id&&x.plan)??null,trained=x=>roleReady(roles,OWNER[x.stage]);
+  const rank=x=>{const s=stories.find(y=>y.id===x.body.storia);return s?+ownStory(s):2};
+  const open=episodes.filter(x=>!["ready","stopped"].includes(x.stage)),waiting=open.filter(x=>x.stage!=="render").sort((a,b)=>rank(a)-rank(b)||a.id-b.id);
   if(mode!=="learning"){
    // An idea of Mirko's gets its plan at once; its episodes wait for the training of each role, like all the others.
    const plan=stories.find(x=>x.stage==="plan"&&x.next_at<=now);
