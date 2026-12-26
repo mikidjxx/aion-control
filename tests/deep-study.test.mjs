@@ -93,6 +93,11 @@ test("with SEA-LION alone its second model checks, and both share one limit",asy
  const y=world({critic:"cloudflare-silent"}),e=y.env(await setup());e.AI={run:async()=>{throw Error("down")}};
  assert.equal((await deepStudy(e,"Montatore",{begun:start,fetcher:y.fetcher,clock:y.clock,sleep:y.sleep})).status,"learned");
 });
+test("a request for payment by either model switches the engine off",async()=>{
+ const DB=await setup(["sealion"]),w=world({llama:402});
+ await deepStudy(w.env(DB),"Montatore",{begun:start,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
+ assert.equal(w.llama,1);assert.deepEqual({...DB.sql.prepare("SELECT enabled,status FROM ai_infrastructure WHERE provider='sealion'").get()},{enabled:0,status:"billing_blocked"});
+});
 test("a limit reached by the first model stops the second one too",async()=>{
  const DB=await setup(),w=world({critic:"silent"});w.limited=true;
  await deepStudy(w.env(DB),"Montatore",{begun:start,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});

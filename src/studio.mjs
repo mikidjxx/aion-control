@@ -93,8 +93,8 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
      const signal=AbortSignal.timeout(45000);let stop;
      const late=new Promise((_,no)=>{stop=()=>no(Error("timeout"));signal.addEventListener("abort",stop,{once:true})});
      try{said=await Promise.race([provider.complete({role:DATA+instruction,input:JSON.stringify(input),maxTokens,signal,measure}),late]);return parse(said)}
-     // A fault of the second model must not send the first one to rest; only the limit they share does.
-     catch(e){fault=e;throw second&&!/429$/.test(e?.message)?Error("second_model"):e}
+     // A fault of the second model must not send the first one to rest; only the limit they share, or a request for payment, does.
+     catch(e){fault=e;throw second&&!/(?:402|429)$/.test(e?.message)?Error("second_model"):e}
      finally{signal.removeEventListener("abort",stop)}
     });
     return {value,engine:p.provider};
