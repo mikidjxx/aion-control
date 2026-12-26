@@ -124,6 +124,23 @@ test("only a pass that is known and still valid opens the workshop door",async()
  assert.equal(await open(PASS),false);givePass(s);assert.equal(await open(PASS),true);assert.equal(await open(HASH),false,"the stored hash is no pass");assert.equal(await open("b2".repeat(32)),false);
  givePass(s,t0);assert.equal(await open(PASS),false,"ended");givePass(s,t0+7*3600000);assert.equal(await open(PASS),false,"too long");
 });
+test("the workshop draws when AION cannot, and only accepted drawings go on",async()=>{
+ const s=studio();await s.ready();givePass(s);const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore};
+ const call=async x=>(await runnerRequest({env:s.env,request:ask(PASS,x)},{now:t0})).json();
+ assert.equal((await call({action:"drawing"})).job,null);
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,title,body,created_at,updated_at) VALUES('draw','T',?,?,?)").run(JSON.stringify(body),t0,t0);
+ const {job}=await call({action:"drawing"});assert.equal(job.scenes.length,14);assert.ok(job.portraits.some(p=>p.name==="Ospite"));assert.match(job.scenes[0].prompt,/no black bars/);
+ const data="A".repeat(5000);
+ assert.equal((await call({action:"drawn",episode:1,name:"s99",data})).error,"Invalid picture");assert.equal((await call({action:"portrait",episode:1,who:"Nina"})).error,"No portrait");
+ assert.equal((await call({action:"drawn",episode:1,who:"Nina",data})).ok,true);assert.equal((await call({action:"portrait",episode:1,who:"Nina"})).data,data);
+ const checks=job.scenes.map(x=>({name:x.name,mark:8,text:false,body:false}));
+ assert.equal((await call({action:"drawings",episode:1,by:"chi guarda",checks})).wrong.length,14,"no picture, no approval");
+ for(const x of job.scenes)await call({action:"drawn",episode:1,name:x.name,data});
+ assert.deepEqual((await call({action:"drawings",episode:1,by:"chi guarda",checks:checks.map((c,i)=>i===3?{...c,text:true}:c)})).wrong,["s04"]);
+ assert.equal((await call({action:"drawings",episode:1,checks})).error,"Not accepted","somebody must have looked");
+ assert.equal((await call({action:"drawings",episode:1,by:"chi guarda",checks})).stage,"render");assert.equal((await call({action:"job"})).job.scenes.length,14);
+ assert.equal((await call({action:"drawn",episode:1,name:"s01",data})).error,"Not waiting for drawings");
+});
 test("the workshop gets its job, sends the preview and the finished video is checked",async()=>{
  const s=studio();await s.ready();givePass(s);const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore,suono:good.voce,montaggio:good.montatore,uscita:good.pubblicatore};
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,title,body,created_at,updated_at) VALUES('render','T',?,?,?)").run(JSON.stringify(body),t0,t0);await s.db.batch(writeMedia(s.db,1,"s01","B".repeat(2000000)));

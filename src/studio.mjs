@@ -244,8 +244,11 @@ export async function inspect(env,image,wanted){
  if(typeof x?.voto!=="number"||!Number.isFinite(x.voto)||x.voto<0||x.voto>10||!Array.isArray(x.difetti)||typeof x.scritte!=="boolean"||typeof x.corpo!=="boolean")throw Error("invalid_response");
  return {mark:Math.max(0,Math.min(10,x.voto)),defects:x.difetti.map(d=>word(d,160)).slice(0,3),text:x.scritte===true,body:x.corpo===true,neurons:neuronsOf(r?.usage)??40};
 }
+// The characters an episode may show, each with the place where its portrait is kept.
+export const portraitsOf=(series,ep)=>[...series.portraits,{name:"Ospite",look:ep.body.idea.ospite.nome+", "+ep.body.idea.ospite.aspetto,episode:ep.id,media:"ref-Ospite"}];
+export const scenePrompt=(scene,guest,series)=>drawingPrompt(scene,guest,series)+(scene.chi.length?" Keep the same characters as in the reference images.":"");
 export const portrait=(look,style=SERIES.style)=>style+". Character reference sheet, single full-body character facing the viewer, plain light grey background. "+look+". No text.";
-const sceneName=i=>"s"+String(i+1).padStart(2,"0");
+export const sceneName=i=>"s"+String(i+1).padStart(2,"0");
 // A few pictures per run. A scene passes only with an explicit positive verdict; three failures stop the episode.
 async function drawStage(env,ep,series,{clock,limit=3}){
  const db=env.DB,b=ep.body,today=day(clock()),used=(await db.prepare("SELECT neurons FROM studio_days WHERE day=?").bind(today).first())?.neurons??0;
@@ -254,7 +257,7 @@ async function drawStage(env,ep,series,{clock,limit=3}){
  const refs={};
  // Whatever happens next, the neurons already used are counted.
  const spend=()=>db.prepare("INSERT INTO studio_days VALUES(?,?,?) ON CONFLICT(day) DO UPDATE SET neurons=neurons+excluded.neurons,pictures=pictures+excluded.pictures").bind(today,spent,made);
- for(const {name,look,episode:at,media} of [...series.portraits,{name:"Ospite",look:b.idea.ospite.nome+", "+b.idea.ospite.aspetto,episode:ep.id,media:"ref-Ospite"}]){
+ for(const {name,look,episode:at,media} of portraitsOf(series,ep)){
   let data=await readMedia(db,at,media);
   if(!data){
    if(used+spent+IMAGE_NEURONS>DAILY_NEURONS){if(spent)await spend().run();return {made,wait:midnight(clock()),error:"daily_images_used"}}
@@ -277,7 +280,7 @@ async function drawStage(env,ep,series,{clock,limit=3}){
    d.tries++;
    const fix=d.defects?.length?" Avoid these mistakes: "+d.defects.join("; ")+".":"";
    spent+=IMAGE_NEURONS;
-   const image=await draw(env,drawingPrompt(s,b.idea.ospite,series)+(s.chi.length?" Keep the same characters as in the reference images.":"")+fix,s.chi.map(w=>refs[w]),{seed:ep.id*1000+i*10+d.tries-1});
+   const image=await draw(env,scenePrompt(s,b.idea.ospite,series)+fix,s.chi.map(w=>refs[w]),{seed:ep.id*1000+i*10+d.tries-1});
    made++;
    spent+=IMAGE_NEURONS; // Conservative reservation if the vision call fails.
    const v=await inspect(env,image,drawingPrompt(s,b.idea.ospite,series));spent+=v.neurons-IMAGE_NEURONS;

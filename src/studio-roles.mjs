@@ -9,7 +9,8 @@ export const SERIES=Object.freeze({
   Nina:"Nina, a 20 year old woman with short teal bob hair, amber eyes, a dark navy tram conductor coat with brass buttons and a red scarf",
   Lumo:"Lumo, a tiny round fox spirit made of warm amber lantern light, big dark eyes, one folded ear, a small brass bell on its neck"
  },
- style:"2D anime film still, clean line art, cel shading, hand-painted background, cinematic light, deep blue and warm amber palette"
+ setting:"Late at night, dark blue sky, rainy city of stone canals and warm lanterns",
+ style:"2D anime illustration, clean line art, cel shading, hand-painted background, cinematic light, deep blue and warm amber palette"
 });
 const word=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
 const words=s=>String(s).split(/\s+/).filter(Boolean).length;
@@ -163,4 +164,4 @@ export function seriesOf(story){
   // Kept apart from the episodes, under the story's number below zero.
   portraits:p.protagonisti.map((x,i)=>({name:x.nome,look:looks[x.nome],episode:-story.id,media:"ref-"+(i+1)}))};
 }
-export const drawingPrompt=(scene,guest,series=SERIES)=>[series.style,"vertical composition, "+scene.inquadratura,...scene.chi.map(w=>w==="Ospite"?guest.nome+", "+guest.aspetto:series.looks[w]),scene.disegno,"simple dark area at the bottom, no text, no letters, no watermark"].join(". ")+".";
+export const drawingPrompt=(scene,guest,series=SERIES)=>[series.style,"vertical composition, "+scene.inquadratura,...scene.chi.map(w=>w==="Ospite"?guest.nome+", "+guest.aspetto:series.looks[w]),scene.disegno,...(series.setting?[series.setting]:[]),"the picture fills the whole frame to every edge, no black bars, main subject in the upper two thirds, no text, no letters, no watermark"].join(". ")+".";
