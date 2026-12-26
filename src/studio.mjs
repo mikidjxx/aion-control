@@ -137,9 +137,9 @@ export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,p
  }
  return {drafts,best:pick(drafts)};
 }
-// The best draft: first the ones that respect every rule, then the higher mark.
+// The best draft: first the ones that respect every rule, then the higher mark; between equals the latest, which had more corrections.
 const rank=d=>d.hard.length?-d.hard.length:d.mark==null?0:1+d.mark;
-export const pick=drafts=>[...drafts].sort((a,b)=>rank(b)-rank(a))[0]??null;
+export const pick=drafts=>[...drafts].reverse().sort((a,b)=>rank(b)-rank(a))[0]??null;
 const lessonOf=raw=>{const s=word(parseObject(raw)?.lezione,220);if(s.length<20)throw Error("invalid_response");return s};
 // --- Training ----------------------------------------------------------------------------------------------------
 // One session of practice. The first and the last work are compared at the end by an engine that is not told which is which.
