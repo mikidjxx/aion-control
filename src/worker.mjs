@@ -21,7 +21,7 @@ import {placesCycle,PLACE_MINUTES} from "./work-places.mjs";
 import {scoutJobs,SCOUT_MINUTES} from "./work-scout.mjs";
 import {studioTick} from "./studio.mjs";
 import {runnerRequest,RUNNER_PATH} from "./studio-runner.mjs";
-import {onRequestGet as studio,onRequestPost as chooseStudioBrief} from "../functions/api/studio.js";
+import {onRequestGet as studio,onRequestPost as chooseStudioBrief,onControlGet as studioControl,onControlPost as chooseStudioControl} from "../functions/api/studio.js";
 import {techRound,MODEL_MINUTE,SERVICE_MINUTE} from "./tech-scout.mjs";
 import {onRequestGet as focus,onRequestPost as chooseFocus} from "../functions/api/focus.js";
 import {onRequestPost as choosePool} from "../functions/api/pools.js";
@@ -128,6 +128,7 @@ const worker={async scheduled(controller,env){
  const path=new URL(request.url).pathname;
  if(path.startsWith("/api/")){
  if(path===RUNNER_PATH&&request.method==="POST")return runnerRequest({env,request});
+ if(path==="/api/studio/control"&&request.method==="POST")return chooseStudioControl({env,request});
  if(path==="/api/studio"&&request.method==="POST")return chooseStudioBrief({env,request});
  if(path==="/api/focus"&&request.method==="POST")return chooseFocus({env,request});
  if(path==="/api/pools"&&request.method==="POST")return choosePool({env,request});
@@ -137,7 +138,7 @@ const worker={async scheduled(controller,env){
  if(path==="/api/opportunities"&&request.method==="POST")return chooseOpportunity({env,request});
  if(path==="/api/local-jobs"&&request.method==="POST")return localJob({env,request});
  if(request.method!=="GET")return new Response("Method not allowed",{status:405});
- const handler=path==="/api/infrastructure"?infrastructure:path==="/api/aionc"?async ({env})=>Response.json({...await currencySnapshot(env.DB),paused:!aioncOn(env)},{headers:{"Cache-Control":"no-store"}}):path==="/api/status"?status:path==="/api/growth"?growth:path==="/api/studio"?studio:path==="/api/roadmap"?roadmap:path==="/api/focus"?focus:path==="/api/sites"?sites:path==="/api/local-jobs"?localEngines:path==="/api/health"?health:path==="/api/bridge"?args=>bridgeStatus({...args,env:{...args.env,AION_DB:args.env.DB}}):path==="/api/wallets"?async ({env})=>Response.json(await walletSnapshot(env),{headers:{"Cache-Control":"no-store"}}):null;
+ const handler=path==="/api/infrastructure"?infrastructure:path==="/api/aionc"?async ({env})=>Response.json({...await currencySnapshot(env.DB),paused:!aioncOn(env)},{headers:{"Cache-Control":"no-store"}}):path==="/api/status"?status:path==="/api/growth"?growth:path==="/api/studio/control"?studioControl:path==="/api/studio"?studio:path==="/api/roadmap"?roadmap:path==="/api/focus"?focus:path==="/api/sites"?sites:path==="/api/local-jobs"?localEngines:path==="/api/health"?health:path==="/api/bridge"?args=>bridgeStatus({...args,env:{...args.env,AION_DB:args.env.DB}}):path==="/api/wallets"?async ({env})=>Response.json(await walletSnapshot(env),{headers:{"Cache-Control":"no-store"}}):null;
  if(path===PAID_PATH)return paidSiteCheck({env,request});
  if(!handler)return new Response("Not found",{status:404});
  // Do not expose operational telemetry until authentication is configured.
@@ -177,10 +178,10 @@ export default {
    return Response.json(paid?await paidBudgetSnapshot(env.DB):{plan:"free",paused:null,reasons:["paid_mode_not_enabled"]},{headers});
   }
   // An unauthenticated liveness check must not consume D1 operations on Paid.
-  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"ai-quota-routing-v6",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
+  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v7",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
   // Reject known unauthenticated dashboard routes before touching the database.
-  if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
+  if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure","/api/studio/control"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   return metered(env,"dashboard",async counted=>{
    if(paid){
     const b=await paidBudgetSnapshot(counted.DB);
