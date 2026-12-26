@@ -6,7 +6,7 @@ sketch     asks for the episode that waits for its drawings; draw.py makes them
 deliver F  sends the drawings with the verdicts in F, one per scene
 edit       edits the episode that waits, if there is one
 """
-import base64, json, os, subprocess, sys, time, urllib.error, urllib.request
+import base64, json, os, shutil, subprocess, sys, time, urllib.error, urllib.request
 
 AION = "https://aion-control.mikistassi97.workers.dev/api/studio/runner"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -104,6 +104,12 @@ def edit():
             name = "s%02d" % (i + 1)
             with open(os.path.join(folder, name), "wb") as f:
                 f.write(base64.b64decode(aion(action="picture", episode=episode, name=name)["data"]))
+            # The clips of motion.py stay in this workshop, beside the drawings they come from.
+            clip = os.path.join("drawings", str(episode), name + ".mp4")
+            if os.path.exists(os.path.join(folder, name + ".mp4")):
+                os.remove(os.path.join(folder, name + ".mp4"))
+            if os.path.exists(clip):
+                shutil.copy(clip, os.path.join(folder, name + ".mp4"))
         if job.get("track"):
             # Mirko's own music, offered from the console, takes the place of the computed one.
             used = {"track": job["track"]["id"]}

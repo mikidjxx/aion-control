@@ -30,12 +30,12 @@ const cast=x=>[...(x?.nomi??FIXED),"Ospite"];
 // The same trade serves every story: only the names of its characters change in the brief.
 export const fill=(text,x)=>text.replaceAll("{NOMI}",cast(x).slice(0,-1).join(", ")).replaceAll("{PRIMO}",cast(x)[0]);
 export const SHOTS=["wide shot","medium shot","close-up","extreme close-up","over the shoulder","low angle","high angle","silhouette"];
-export const SOUNDS=["none","tram_bell","tram_run","rain","wind","footsteps","door","magic","heartbeat","water"];
-export const MOODS=["malinconica","misteriosa","tenera","tesa","luminosa"];
+export const SOUNDS=["none","tram_bell","tram_run","rain","wind","footsteps","door","magic","heartbeat","water","sword","impact","roar","thunder","explosion"];
+export const MOODS=["malinconica","misteriosa","tenera","tesa","luminosa","epica"];
 export const MOVES=["zoom_in","zoom_out","pan_left","pan_right","tilt_up","tilt_down","hold"];
 export const EFFECTS=["none","rain","embers","dust","fog","snow"];
 // Names that belong to somebody else: an episode must never use them, not even as a comparison.
-const owned=/\b(?:naruto|one piece|dragon ?ball|goku|pok[eé]mon|pikachu|ghibli|totoro|demon slayer|tanjiro|jujutsu|sailor moon|attack on titan|death note|my hero academia|bleach|evangelion|disney|marvel|doraemon|lupin)\b/i;
+const owned=/\b(?:naruto|one piece|dragon ?ball|goku|pok[eé]mon|pikachu|ghibli|totoro|demon slayer|tanjiro|jujutsu|sailor moon|attack on titan|death note|my hero academia|bleach|evangelion|disney|marvel|doraemon|lupin|solo level+ing|(?:sung )?jin-?woo|igris)\b/i;
 const ownedIn=x=>owned.test(JSON.stringify(x))?["Contiene un nome o un'opera di altri: va tolto."]:[];
 const idea={
  titolo:"La scatola del nonno",ospite:{nome:"Elio",aspetto:"an elderly man with a grey beard and a brown wool cap",voce:"m"},perduto:"la voce del fratello, registrata su un vecchio nastro",luogo:"la stazione allagata",colpo:"il fratello aveva registrato il nastro proprio sul tram",gancio:"Ha pagato il biglietto con un nastro che non suona più."};
@@ -63,7 +63,7 @@ export function analystTask(seed){
 const lines=x=>x.copione.battute.map((b,i)=>({riga:i+1,...b}));
 export const ROLES=Object.freeze({
  ricercatore:{name:"Ricercatore",does:"Trova l'idea dell'episodio",
-  handbook:["Il gancio mostra subito una stranezza concreta, non un tema generale.","Ciò che è perduto, cercato o a rischio è preciso e legato a una persona.","Il colpo di scena cambia il senso di quello che si è già visto e si capisce senza spiegazioni.","Ogni episodio cambia ospite, luogo e tipo di perdita rispetto ai precedenti.","Niente consigli medici o legali, niente opere o personaggi di altri."],
+  handbook:["Un'avventura ha un obiettivo chiaro, un pericolo che si vede e qualcosa da perdere se si fallisce.","L'ospite è un alleato, un rivale o un nemico che costringe l'eroe a scegliere.","Il gancio mostra subito una stranezza concreta, non un tema generale.","Ciò che è perduto, cercato o a rischio è preciso e legato a una persona.","Il colpo di scena cambia il senso di quello che si è già visto e si capisce senza spiegazioni.","Ogni episodio cambia ospite, luogo e tipo di perdita rispetto ai precedenti.","Niente consigli medici o legali, niente opere o personaggi di altri."],
   shape:'{"titolo":"...","ospite":{"nome":"...","aspetto":"in English","voce":"f"},"perduto":"...","luogo":"...","colpo":"...","gancio":"..."}',
   ask:"Proponi l'idea di un episodio di circa 70 secondi. Chiavi: titolo (massimo 45 caratteri), ospite (oggetto con nome, aspetto in inglese da 8 a 25 parole con età, capelli e vestiti, voce f oppure m), perduto (la cosa precisa che qualcuno ha perso, cerca o rischia), luogo, colpo (il colpo di scena), gancio (la prima frase, massimo 14 parole). Se ricevi una trama per questo episodio, seguila e tieni conto di ciò che è già successo.",
   criteria:"originalità rispetto agli episodi precedenti, gancio che incuriosisce nei primi due secondi, emozione, colpo di scena chiaro",
@@ -73,10 +73,10 @@ export const ROLES=Object.freeze({
    if((x.episodi_precedenti??[]).some(e=>e.titolo?.toLowerCase()===v.titolo.toLowerCase()||e.perduto?.toLowerCase()===v.perduto.toLowerCase()))out.push("Ripete un episodio precedente.");return out},
   exercise:s=>({serie:SERIES.world,personaggi:SERIES.people,episodi_precedenti:[{titolo:idea.titolo,perduto:idea.perduto}],esercizio:["un ospite bambino","un ospite che non crede al tram","una perdita allegra","un ospite che non parla quasi mai"][s%4]})},
  sceneggiatore:{name:"Sceneggiatore",does:"Scrive storia e dialoghi",
-  handbook:["Frasi brevi, da dire a voce: una sola idea per battuta.","La prima battuta è il gancio. L'ultima fa ripensare all'inizio.","Si mostra un gesto o un oggetto invece di spiegare un'emozione.","Ogni battuta fa avanzare la storia: conflitto entro la quarta, svolta verso i due terzi.","Chi accompagna il protagonista dice poche parole. Nessuno riassume la morale.","Italiano naturale, senza parole auliche e senza invitare a iscriversi."],
+  handbook:["Il pericolo arriva entro la terza battuta e cresce fino alla svolta.","L'eroe agisce e sceglie: non vince mai per caso, e ogni nuovo potere costa qualcosa.","In una stagione l'episodio si chiude su una domanda o una minaccia nuova; l'ultimo invece chiude il filo.","Frasi brevi, da dire a voce: una sola idea per battuta.","La prima battuta è il gancio. L'ultima fa ripensare all'inizio.","Si mostra un gesto o un oggetto invece di spiegare un'emozione.","Ogni battuta fa avanzare la storia: conflitto entro la quarta, svolta verso i due terzi.","Chi accompagna il protagonista dice poche parole. Nessuno riassume la morale.","Italiano naturale, senza parole auliche e senza invitare a iscriversi."],
   shape:'{"titolo":"...","battute":[{"chi":"{PRIMO}","testo":"..."},{"chi":"Ospite","testo":"..."}],"riassunto":"..."}',
   ask:"Scrivi il copione completo dell'episodio dall'idea ricevuta. Servono 14 o 15 battute di 11-15 parole l'una, in tutto da 165 a 205 parole: conta le parole, perché un copione corto non basta per un minuto. Chiavi: titolo, battute (lista di oggetti con chi: sempre e solo {NOMI} oppure Ospite, mai il nome dell'ospite, e testo), riassunto (massimo 40 parole: che cosa succede e che cosa cambia per i protagonisti, finale compreso). Nel testo solo parole da dire, senza didascalie.",
-  criteria:"gancio, storia comprensibile solo ascoltando, dialoghi naturali in italiano corretto, svolta e finale che lasciano un'emozione",
+  criteria:"gancio, pericolo concreto e azione, eroe che cresce, storia comprensibile solo ascoltando, dialoghi naturali in italiano corretto, svolta e finale che lasciano un'emozione",
   parse(raw,given){const x=object(raw),guest=given?.idea?.ospite?.nome,who=c=>c===guest||c==="Ospite ("+guest+")"?"Ospite":c;return {titolo:word(x.titolo,60)||bad(),riassunto:word(x.riassunto,400),battute:list(x.battute,4,24).map(b=>({chi:one(who(b?.chi),cast(given)),testo:word(b?.testo,220).replace(/[*_#\[\]"“”]/g,"")||bad()}))}},
   check(v,x){const out=ownedIn(v),n=v.battute.reduce((s,b)=>s+words(b.testo),0);
    if(v.battute.length<13||v.battute.length>16)out.push("Le battute sono "+v.battute.length+": ne servono da 13 a 16.");
@@ -89,14 +89,15 @@ export const ROLES=Object.freeze({
    if(v.battute.some(b=>/\biscriv|\bmi piace\b|\bfollow/i.test(b.testo)))out.push("Invita a iscriversi dentro la storia.");return out.slice(0,6)},
   exercise:s=>({serie:SERIES.world,personaggi:SERIES.people,idea:[idea,{titolo:"L'ultima lettera",ospite:{nome:"Sara",aspetto:"a nervous postwoman in her thirties with freckles and a blue cap",voce:"f"},perduto:"una lettera mai consegnata",luogo:"il ponte delle cassette",colpo:"la lettera era indirizzata a lei",gancio:"Nella borsa aveva una lettera di vent'anni fa."}][s%2]})},
  disegnatore:{name:"Disegnatore",does:"Immagina e disegna le scene",
-  handbook:["Chi parla è nella sua scena, oppure la scena è vuota: chi ascolta al suo posto si vede solo ogni tanto.","Ogni scena mostra una sola azione visibile, non un concetto.","Prima il soggetto e cosa fa, poi il luogo, poi la luce.","Due inquadrature uguali non stanno mai vicine.","Mani e oggetti piccoli solo quando servono alla storia.","Mai scritte, insegne leggibili o fumetti dentro l'immagine.","Lo spazio in basso resta semplice, perché lì vanno i sottotitoli."],
-  shape:'{"scene":[{"inquadratura":"wide shot","chi":["{PRIMO}"],"disegno":"in English"}]}',
-  ask:"Per ogni riga del copione descrivi il disegno da mostrare. Chiavi: scene (una per riga, nello stesso ordine), ciascuna con inquadratura (una tra: "+SHOTS.join(", ")+"), chi (lista di chi si vede tra {NOMI}, Ospite, anche vuota), disegno (in inglese, da 15 a 40 parole: azione, luogo, luce, senza ripetere l'aspetto dei personaggi).",
+  handbook:["Chi parla è nella sua scena, oppure la scena è vuota: chi ascolta al suo posto si vede solo ogni tanto.","Almeno metà delle scene mostra un'azione in corso: corsa, salto, scontro, crollo, fuga. Mai figure ferme in posa.","Ogni scena mostra una sola azione visibile, non un concetto.","Prima il soggetto e cosa fa, poi il luogo, poi la luce.","Due inquadrature uguali non stanno mai vicine.","Mani e oggetti piccoli solo quando servono alla storia.","Mai scritte, insegne leggibili o fumetti dentro l'immagine.","Lo spazio in basso resta semplice, perché lì vanno i sottotitoli."],
+  shape:'{"scene":[{"inquadratura":"wide shot","chi":["{PRIMO}"],"disegno":"in English","moto":"in English"}]}',
+  ask:"Per ogni riga del copione descrivi il disegno da mostrare. Chiavi: scene (una per riga, nello stesso ordine), ciascuna con inquadratura (una tra: "+SHOTS.join(", ")+"), chi (lista di chi si vede tra {NOMI}, Ospite, anche vuota), disegno (in inglese, da 15 a 40 parole: azione, luogo, luce, senza ripetere l'aspetto dei personaggi), moto (in inglese, da 8 a 25 parole: come si muovono in tre secondi il personaggio, i vestiti, le creature e la luce di quel disegno).",
   criteria:"scene concrete e facili da disegnare, varietà di inquadrature, coerenza con la battuta e con il luogo, forza visiva della prima scena",
-  parse(raw,x){return {scene:list(object(raw).scene,1,20).map(s=>({inquadratura:one(s?.inquadratura,SHOTS),chi:[...new Set(list(s?.chi,0,4).filter(w=>cast(x).includes(w)))],disegno:word(s?.disegno,420)||bad()}))}},
+  parse(raw,x){return {scene:list(object(raw).scene,1,20).map(s=>({inquadratura:one(s?.inquadratura,SHOTS),chi:[...new Set(list(s?.chi,0,4).filter(w=>cast(x).includes(w)))],disegno:word(s?.disegno,420)||bad(),moto:word(s?.moto??s?.motion,260)}))}},
   check(v,x){const out=ownedIn(v),n=lines(x).length;if(v.scene.length!==n)out.push("Le scene sono "+v.scene.length+": ne servono "+n+", una per riga.");
    // A list shifted by one line shows a face while another one speaks.
    const other=v.scene.flatMap((s,i)=>s.chi.length&&lines(x)[i]&&!s.chi.includes(lines(x)[i].chi)?[i+1]:[]);if(other.length>Math.max(1,Math.floor(n/4)))out.push("Nelle scene "+other.join(", ")+" non si vede chi parla: ogni scena segue la riga con lo stesso numero.");
+   const still=v.scene.flatMap((s,i)=>words(s.moto)<6?[i+1]:[]);if(still.length)out.push("Manca il moto nelle scene "+still.join(", ")+": che cosa si muove e come.");
    v.scene.forEach((s,i)=>{if(words(s.disegno)<12||words(s.disegno)>50)out.push("La scena "+(i+1)+" ha "+words(s.disegno)+" parole: da 15 a 40.");if(i&&v.scene[i-1].inquadratura===s.inquadratura)out.push("Le scene "+i+" e "+(i+1)+" hanno la stessa inquadratura.");if(/\b(?:text|caption|speech bubble|sign (?:reading|that says)|letters spelling)\b/i.test(s.disegno))out.push("La scena "+(i+1)+" chiede una scritta nell'immagine.")});return out.slice(0,6)},
   exercise:s=>({luogo:idea.luogo,ospite:idea.ospite,copione:{battute:script.battute.slice(0,4+s%3)}})},
  voce:{name:"Voce e suono",does:"Dirige voci, musica ed effetti",
@@ -141,12 +142,14 @@ export const ROLES=Object.freeze({
   mark(v,answer){return Math.round(100*Object.keys(answer).filter(k=>v[k]===answer[k]).length/3)/10}}
 });
 // --- Stories that start from an idea of Mirko's --------------------------------------------------------------------
+// When nothing of Mirko's is waiting the studio plans a season of its own, in the genre Mirko chose on 26 December 2026.
+export const OWN_SEASON=Object.freeze({kind:"season",episodes:8,idea:"Un'avventura a episodi con il ritmo dei grandi fumetti d'azione: un protagonista debole, che nessuno prende sul serio, entra in luoghi pericolosi, supera prove sempre più dure e cresce in modo visibile, ma ogni potere ha un prezzo. Un mistero più grande lega gli episodi e ognuno si chiude sul più bello. Mondo, regole, creature, poteri e nomi sono del tutto originali."});
 // A plan comes before the episodes: the world, the characters that stay the same and what happens in each one.
 export const PLAN=Object.freeze({
  shape:'{"titolo":"...","mondo":"...","protagonisti":[{"nome":"...","carattere":"...","aspetto":"in English","voce":"f"}],"colori":"in English","filo":"...","episodi":["..."]}',
- ask:"Trasforma l'idea ricevuta nel progetto di una storia animata originale, rispettando ciò che l'idea chiede. Se cita opere, marchi o personaggi di altri, tieni solo l'atmosfera e inventa tutto il resto. Chiavi: titolo (massimo 40 caratteri), mondo (luogo, regole e tono, da 25 a 70 parole), protagonisti (da 1 a 3, ciascuno con nome di una sola parola, carattere, aspetto in inglese da 10 a 30 parole con età, capelli, vestiti e colori, voce f oppure m), colori (in inglese, massimo 8 parole, la tavolozza dei disegni), filo (la trama generale con inizio, svolta e finale, massimo 90 parole), episodi (lista di trame, tante quante chiede il numero ricevuto, ciascuna da 20 a 50 parole). Ogni episodio ha una storia completa, un ospite, un luogo e un problema diversi, e fa avanzare il filo. Adatta a un pubblico di tutte le età.",
- criteria:"fedeltà all'idea ricevuta, originalità, personaggi riconoscibili, episodi davvero diversi tra loro, filo che cresce fino al finale",
- parse(raw){const x=object(raw),text=e=>word(typeof e==="string"?e:e?.trama??e?.testo,420)||bad();
+ ask:"Trasforma l'idea ricevuta nel progetto di una storia animata originale, rispettando ciò che l'idea chiede. Se cita opere, marchi o personaggi di altri, tieni solo l'atmosfera e inventa tutto il resto. Chiavi: titolo (massimo 40 caratteri), mondo (luogo, regole e tono, da 25 a 70 parole), protagonisti (da 1 a 3, ciascuno con nome di una sola parola, carattere, aspetto in inglese da 10 a 30 parole con età, capelli, vestiti e colori, voce f oppure m), colori (in inglese, massimo 8 parole, la tavolozza dei disegni), filo (la trama generale con inizio, svolta e finale, massimo 90 parole), episodi (lista di trame, tante quante chiede il numero ricevuto, ciascuna da 25 a 60 parole). Ogni episodio ha una storia completa, un ospite, un luogo e un problema diversi, e fa avanzare il filo. Il genere è l'avventura: un protagonista che parte debole, un obiettivo chiaro, pericoli sempre più grandi e una crescita che si vede (una capacità nuova alla volta, sempre con un prezzo). In una stagione ogni trama dice obiettivo, pericolo, che cosa l'eroe conquista o perde e con quale sorpresa si chiude; le sorprese preparano l'episodio seguente e l'ultimo chiude il filo. Se l'idea ricevuta chiede un altro genere, vale l'idea. Adatta a un pubblico di tutte le età: scontri sì, sangue no.",
+ criteria:"fedeltà all'idea ricevuta, originalità, personaggi riconoscibili, pericoli e crescita dell'eroe, episodi davvero diversi tra loro, sorprese finali che fanno aspettare il seguito, filo che cresce fino al finale",
+ parse(raw){const x=object(raw),text=e=>word(typeof e==="string"?e:e?.trama??e?.testo,480)||bad();
   return {titolo:word(x.titolo,60)||bad(),mondo:word(x.mondo,700)||bad(),protagonisti:list(x.protagonisti??x.personaggi,1,6).map(p=>({nome:word(p?.nome,24)||bad(),carattere:word(p?.carattere,200),aspetto:word(p?.aspetto,260)||bad(),voce:one(String(p?.voce??"").trim().toLowerCase()[0],["f","m"])})),colori:word(x.colori,90)||bad(),filo:word(x.filo,900)||bad(),episodi:list(x.episodi,1,20).map(text)}},
  check(v,x){const out=ownedIn(v),names=v.protagonisti.map(p=>p.nome.toLowerCase());
   if(v.titolo.length>40)out.push("Il titolo supera 40 caratteri.");
@@ -156,7 +159,7 @@ export const PLAN=Object.freeze({
   if(v.episodi.length!==x.episodi)out.push("Gli episodi sono "+v.episodi.length+": ne servono "+x.episodi+".");
   if(new Set(v.episodi).size<v.episodi.length)out.push("Due episodi hanno la stessa trama.");return out}
 });
-const STYLE="2D anime film still, clean line art, cel shading, hand-painted background, cinematic light, ";
+const STYLE="2D anime illustration, clean line art, cel shading, hand-painted background, cinematic light, ";
 // The series as every role receives it: the studio's own one, or the one planned from an idea.
 export function seriesOf(story){
  const p=story?.plan;

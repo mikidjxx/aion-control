@@ -43,6 +43,15 @@ Ogni fase testuale registra le versioni, i voti, chi ha scritto e chi ha control
 - La pausa del cruscotto ferma anche lo studio. Lo spegne anche `AION_STUDIO=false`, ma il piano gratuito ammette 64 variabili e sono tutte usate: prima va tolta una vecchia variabile dal pannello di Cloudflare.
 
 
+## Avventura a episodi
+
+Dal 26 dicembre 2026, per scelta di Mirko, lo studio racconta avventure in stagioni: un eroe che parte debole, pericoli crescenti, una crescita che si vede e ha un prezzo, un finale sospeso (tranne l'ultimo). Quando nessuna idea di Mirko aspetta, lo studio progetta da solo una stagione di 8 episodi (`OWN_SEASON`), una alla volta e diversa dalle precedenti. Mondo, nomi e trama sono originali.
+
+## Scene che si muovono
+
+Il Disegnatore scrive anche il `moto` di ogni scena. Nel laboratorio `studio/motion.py` anima i disegni con FastWan 2.2 TI2V 5B (Apache 2.0) sul solo processore; `render.py` usa `sNN.mp4` al posto del disegno quando c'è, altrimenti muove la camera sul disegno fermo.
+Gli effetti registrati con MOSS-SoundEffect (Apache 2.0) si leggono dalla cartella in `EFFECTS`; senza cartella si calcolano.
+
 ## Idea di Mirko
 
 Nella home si scrive un'idea (10–1500 caratteri) e si sceglie short singolo o stagione da 3 a 12 episodi: `studio_stories`, stessa autenticazione della dashboard, al massimo dieci in attesa. Al turno successivo lo Sceneggiatore ne fa un progetto controllato da un altro motore: mondo, da 1 a 3 protagonisti con aspetto e voce fissi, tavolozza, filo e trama di ogni episodio. Le storie di Mirko passano davanti agli episodi dello studio; ogni episodio riceve la propria trama e il riassunto dei precedenti, così la stagione ricorda ciò che è successo. I ritratti dei protagonisti si disegnano una volta e restano sotto il numero della storia, negativo.

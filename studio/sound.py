@@ -1,4 +1,6 @@
-"""Voices, music and sound effects of an episode. Everything but the voices is computed here, so no rights are owed to anybody."""
+"""Voices, music and sound effects of an episode. Without other files everything but the voices is computed here."""
+import os
+import subprocess
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve, resample_poly
 
@@ -71,6 +73,7 @@ MOODS = {
     "misteriosa": (50, [(0, 3, 7, 14), (1, 5, 8, 12), (0, 3, 7, 10), (-2, 2, 5, 12)], 0.55),
     "tenera": (60, [(0, 4, 7, 14), (-3, 0, 4, 7), (-7, -3, 0, 4), (-5, -1, 2, 7)], 0.8),
     "tesa": (52, [(0, 3, 7, 8), (0, 3, 6, 10), (1, 5, 8, 13), (-1, 2, 5, 8)], 0.6),
+    "epica": (50, [(0, 7, 12, 15), (-4, 3, 8, 12), (3, 7, 10, 15), (-2, 5, 10, 14)], 0.95),
     "luminosa": (62, [(0, 4, 7, 11), (-5, -1, 2, 6), (-3, 0, 4, 7), (-7, -3, 0, 4)], 1.0),
 }
 
@@ -118,7 +121,25 @@ def music(mood, tempo, seconds, turn):
 
 
 # --- Effects --------------------------------------------------------------------------------------------------------
+RECORDED = os.environ.get("EFFECTS", "")  # Folder of effects made by MOSS-SoundEffect v2.0 (Apache 2.0), one file for each name.
+
+
 def effect(name):
+    path = os.path.join(RECORDED, name + ".wav")
+    if RECORDED and os.path.exists(path):
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True)
+        x = np.frombuffer(r.stdout, "<f4").astype(np.float64)[: 4 * SR]
+        return fade(x * 0.05 / max(1e-6, np.sqrt(np.mean(x[np.abs(x) > 0.01] ** 2) if (np.abs(x) > 0.01).any() else 1)), 0.01, 0.8)
+    if name in ("impact", "explosion", "thunder", "roar", "sword"):
+        n = t({"impact": 0.9, "sword": 0.8}.get(name, 2.6))
+        noise = rng.standard_normal(len(n))
+        if name == "sword":
+            ring = sum(np.sin(2 * np.pi * f * n) * a for f, a in ((2900, 1), (4350, .6), (6120, .4)))
+            return reverb((ring * np.exp(-n * 7) * 0.5 + band(noise, 3000, 9000) * np.exp(-n * 16)) * 0.09, 0.9, 0.3)
+        low = {"impact": 220, "explosion": 420, "thunder": 160, "roar": 380}[name]
+        shape = np.exp(-n * (9 if name == "impact" else 1.6)) if name != "roar" else np.sin(np.pi * n / n[-1]) ** 0.7 * (1 + 0.5 * np.sin(2 * np.pi * 27 * n))
+        x = lowpass(noise, low) * shape
+        return reverb(fade(x * 0.06 / np.sqrt(np.mean(x ** 2)), 0.005, 0.5), 1.6, 0.35)
     if name == "tram_bell":
         x = np.zeros(int(2.4 * SR))
         for at in (0, 0.42):

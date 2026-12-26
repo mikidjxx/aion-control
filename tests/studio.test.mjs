@@ -16,7 +16,7 @@ const battute=Array.from({length:14},(_,i)=>({chi:["Nina","Lumo","Ospite"][i%3],
 const good={
  ricercatore:{titolo:"Il guanto spaiato",ospite:{nome:"Rita",aspetto:"a tall woman in her fifties with silver hair and a green raincoat",voce:"f"},perduto:"un guanto rosso",luogo:"il mercato sull'acqua",colpo:"il guanto era di Nina",gancio:"Cercava un guanto, uno solo."},
  sceneggiatore:{titolo:"Il guanto spaiato",battute},
- disegnatore:{scene:battute.map((b,i)=>({inquadratura:["wide shot","close-up","low angle"][i%3],chi:[b.chi],disegno:"She walks slowly along the wet market pier while lantern light trembles on dark water behind her "+i}))},
+ disegnatore:{scene:battute.map((b,i)=>({inquadratura:["wide shot","close-up","low angle"][i%3],chi:[b.chi],disegno:"She walks slowly along the wet market pier while lantern light trembles on dark water behind her "+i,moto:"Her coat flaps in the wind while the lantern flame flickers and rain falls"}))},
  voce:{musica:{atmosfera:"tenera",tempo:72},righe:battute.map((_,i)=>({ritmo:i%2?1:.95,pausa:.2+i%4/5,suono:i%4?"none":"rain"}))},
  montatore:{scene:battute.map((_,i)=>({movimento:["zoom_in","pan_left","zoom_out","tilt_up"][i%4],effetto:"rain",forza:.08}))},
  pubblicatore:{titolo:"Il guanto che nessuno reclama",descrizione:"Una donna sale sul tram di mezzanotte con una mano nuda. Nina sa bene dove portarla, e forse sa anche il perché. Immagini e voci create con l'IA.",didascalia:"Un guanto, un tram, una domanda.",hashtag:["#anime","#storiebrevi","#tram","#cortometraggio"]}
@@ -39,7 +39,8 @@ function studio({mark=()=>9,ai=null,draft=(_id,value)=>value}={}){
  };
  const ready=async()=>{await ensureInfrastructure(db);await ensureAccounting(db);await syncIntegrationKnowledge(db);await syncContracts(db);db.sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider IN ('groq','sealion','requesty')");for(const s of STUDIO_SCHEMA)await db.prepare(s).run()};
  const trained=()=>{for(const id of Object.keys(ROLES))db.sql.prepare("INSERT INTO studio_roles VALUES(?,2,1,'[]','{}',?)").run(id,t0)};
- return {db,env,calls,inputs,fetcher,ready,trained,tick:(x={})=>studioTick(env,{fetcher,clock:()=>clock,now:clock,...x}),later:ms=>{clock+=ms},time:()=>clock};
+ const begin=()=>{db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('idea','{}',?,?)").run(clock,clock)};
+ return {db,env,calls,inputs,fetcher,ready,trained,begin,tick:(x={})=>studioTick(env,{fetcher,clock:()=>clock,now:clock,...x}),later:ms=>{clock+=ms},time:()=>clock};
 }
 test("every role accepts good work and names what is wrong",()=>{
  const x={copione:{battute},scene:battute,episodi_precedenti:[]};
@@ -82,7 +83,7 @@ test("the best draft respects the rules first",()=>{
 });
 test("an episode goes through every stage and waits for its editing",async()=>{
  const s=studio();await s.ready();s.trained();
- assert.equal((await s.tick()).did,"started");
+ s.begin();
  const seen=[];for(let i=0;i<20;i++){const r=await s.tick();if(r.did!=="episode")break;seen.push(r.stage);s.later(60000)}
  assert.deepEqual([...new Set(seen)],STAGES.slice(0,7));
  const e=s.db.sql.prepare("SELECT * FROM studio_episodes").get(),b=JSON.parse(e.body);assert.equal(e.stage,"render");assert.equal(e.title,"Il guanto spaiato");assert.equal(Object.keys(b.disegni).length,14);
@@ -90,7 +91,7 @@ test("an episode goes through every stage and waits for its editing",async()=>{
  assert.ok(await readMedia(s.db,e.id,"s14"));assert.ok(await readMedia(s.db,0,"ref-Nina"),"the cast is kept for the next episodes");
  assert.equal((await s.tick({idle:false})).did,"nothing","it waits for the workshop");
  s.db.sql.exec("UPDATE studio_episodes SET stage='ready'");assert.equal((await s.tick({idle:false})).did,"nothing");
- s.later(EVERY);assert.equal((await s.tick({idle:false})).did,"started","one every three days");
+ s.later(EVERY);assert.equal((await s.tick({idle:false})).did,"season","after three days a season follows");
 });
 test("bad work does not pass, and a drawing with letters in it is made again",async()=>{
  const s=studio({mark:()=>4});await s.ready();s.trained();await s.tick();const r=await s.tick();assert.equal(r.moved,null);assert.match(r.error,/sotto il minimo/);
@@ -132,12 +133,21 @@ test("a corrected draft never asks twice with the same words, and the critic kno
  const mine=asked.filter(x=>x.id==="voce").map(x=>JSON.stringify(x.input));assert.equal(new Set(mine).size,4);
  assert.match(asked.find(x=>x.id==="controllore").system,/una sola per tutto l'episodio/);
 });
+test("with nothing of Mirko's waiting the studio plans an adventure season of its own, one at a time",async()=>{
+ const s=studio();await s.ready();s.trained();
+ assert.deepEqual(await s.tick(),{did:"season",story:1});assert.equal((await s.tick()).did,"plan");
+ const row=s.db.sql.prepare("SELECT * FROM studio_stories").get();assert.equal(row.total,8);assert.match(row.idea,/avventura a episodi/);
+ const first=await s.tick();assert.equal(first.did,"started");assert.equal(first.story,1);
+ s.db.sql.exec("UPDATE studio_episodes SET stage='ready'");s.later(EVERY);assert.equal((await s.tick()).did,"started");assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_stories").get().n,1);
+ s.db.sql.exec("UPDATE studio_episodes SET stage='ready';UPDATE studio_stories SET made=8");s.later(EVERY);assert.equal((await s.tick()).did,"season");
+ assert.match(s.db.sql.prepare("SELECT idea FROM studio_stories WHERE id=2").get().idea,/Diversa da: L'ultimo minuto/);
+});
 test("the workshop draws when AION cannot, and only accepted drawings go on",async()=>{
  const s=studio();await s.ready();givePass(s);const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore};
  const call=async x=>(await runnerRequest({env:s.env,request:ask(PASS,x)},{now:t0})).json();
  assert.equal((await call({action:"drawing"})).job,null);
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,title,body,created_at,updated_at) VALUES('draw','T',?,?,?)").run(JSON.stringify(body),t0,t0);
- const {job}=await call({action:"drawing"});assert.equal(job.scenes.length,14);assert.ok(job.portraits.some(p=>p.name==="Ospite"));assert.match(job.scenes[0].prompt,/no black bars/);
+ const {job}=await call({action:"drawing"});assert.equal(job.scenes.length,14);assert.ok(job.portraits.some(p=>p.name==="Ospite"));assert.match(job.scenes[0].prompt,/no black bars/);assert.match(job.scenes[0].motion,/coat flaps/);
  const data="A".repeat(5000);
  assert.equal((await call({action:"drawn",episode:1,name:"s99",data})).error,"Invalid picture");assert.equal((await call({action:"portrait",episode:1,who:"Nina"})).error,"No portrait");
  assert.equal((await call({action:"drawn",episode:1,who:"Nina",data})).ok,true);assert.equal((await call({action:"portrait",episode:1,who:"Nina"})).data,data);
@@ -200,7 +210,7 @@ test("an idea gets its plan at once, then a season remembers what it told and go
  assert.equal(m.stagione.episodio,2);assert.match(m.trama_di_questo_episodio,/numero 2/);assert.deepEqual(m.gia_successo,["Mira trova una lancetta."]);
  const snap=await studioSnapshot(s.db,s.time());assert.equal(snap.stories[0].made,2);assert.equal(snap.stories[0].people[0].drawn,true);assert.equal(snap.episodes[0].story,1);
  await post(s,{stop:1});assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes WHERE id=3").get().stage,"stopped");assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes WHERE id=2").get().stage,"ready");
- s.later(EVERY);assert.deepEqual(await s.tick({idle:false}),{did:"started",episode:4},"then the studio chooses by itself again");
+ s.later(EVERY);assert.deepEqual(await s.tick({idle:false}),{did:"season",story:2},"then the studio plans a season of its own");
 });
 test("editing that fails for good gives the story its episode back, and a story stopped during a turn stays stopped",async()=>{
  const s=studio();await s.ready();s.trained();givePass(s,s.time()+3600000);
@@ -226,7 +236,7 @@ test("a plan with somebody else's characters or the wrong number of episodes goe
  const series=seriesOf({id:7,plan:PLAN.parse(JSON.stringify(plan(3)))});assert.equal(series.portraits[1].episode,-7);assert.match(drawingPrompt({inquadratura:"close-up",chi:["Mira"],disegno:"x"},null,series),/teal and gold[^]*black braid/);
 });
 test("the text minimum is mandatory after previous failures",async()=>{
- const s=studio({mark:()=>6});await s.ready();s.trained();await s.tick();
+ const s=studio({mark:()=>6});await s.ready();s.trained();s.begin();
  s.db.sql.exec("UPDATE studio_episodes SET tries=2");
  const r=await s.tick();assert.equal(r.moved,null);assert.match(r.error,/sotto il minimo/);
  assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes").get().stage,"idea");
@@ -257,7 +267,7 @@ test("an incomplete or nonphysical report is not ready",()=>{
 test("production begins as soon as the researcher is trained, unfinished roles continue learning",async()=>{
  const s=studio();await s.ready();
  s.db.sql.prepare("INSERT INTO studio_roles VALUES(?,2,1,'[]','{}',?)").run("ricercatore",t0);
- assert.equal((await s.tick()).did,"started","do not wait for all eight");
+ s.begin();
  const r=await s.tick();assert.equal(r.stage,"idea");assert.equal(r.moved,"script");
  let snap=await studioSnapshot(s.db,s.time());assert.equal(snap.production.ready,1);assert.equal(snap.production.waiting_for,"sceneggiatore");
  assert.ok(snap.episodes[0].idea);assert.equal(snap.episodes[0].feedback.idea.accepted,true);
@@ -268,7 +278,7 @@ test("production begins as soon as the researcher is trained, unfinished roles c
 test("a rejected real draft survives its turn, is corrected next turn, and verified improvement becomes a lesson",async()=>{
  let faulty=true;
  const s=studio({draft:(id,value)=>id==="ricercatore"&&faulty?{...value,titolo:"Titolo molto lungo ".repeat(4)}:value});await s.ready();s.trained();
- await s.tick();const bad=await s.tick();
+ s.begin();const bad=await s.tick();
  assert.equal(bad.moved,null);assert.match(bad.error,/titolo supera/i);assert.equal(bad.reviewed,true);
  let b=JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body);
  assert.ok(b.feedback.idea.previous.defects.some(x=>x.includes("titolo")));assert.equal(b.feedback.idea.accepted,false);assert.equal(b.idea,undefined);
@@ -284,13 +294,13 @@ test("a rejected real draft survives its turn, is corrected next turn, and verif
 test("with only SEA-LION awake its second model checks, never writes, and shares its quota",async()=>{
  const seen=[],s=studio();await s.ready();s.trained();s.db.sql.exec("UPDATE ai_infrastructure SET enabled=0 WHERE provider<>'sealion'");
  const base=s.env,spy=async(url,init)=>{if(String(url).endsWith("/v1/models"))return Response.json({data:[{id:"s"},{id:"aisingapore/Llama-SEA-LION-v3.5-70B-R"}]});const q=JSON.parse(init.body);seen.push([q.model,/Valuta il lavoro/.test(q.messages[0].content)]);return s.fetcher(url,init)};
- await studioTick(base,{now:s.time(),clock:s.time,fetcher:spy});const r=await studioTick(base,{now:s.time(),clock:s.time,fetcher:spy});assert.equal(r.moved,"script");
+ s.begin();const r=await studioTick(base,{now:s.time(),clock:s.time,fetcher:spy});assert.equal(r.moved,"script");
  assert.ok(seen.length>1&&seen.every(([m,checks])=>/Llama/.test(m)===checks));
  const b=JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body);assert.deepEqual([b.controlli.idea.scritto_da,b.controlli.idea.controllato_da],["sealion","sealion-second"]);
  assert.equal(s.db.sql.prepare("SELECT SUM(used) n FROM provider_quota WHERE provider='sealion'").get().n,seen.length);
 });
 test("missing engines are a wait, not twelve rejected versions",async()=>{
- const s=studio();await s.ready();s.trained();await s.tick();
+ const s=studio();await s.ready();s.trained();s.begin();
  s.db.sql.exec("UPDATE ai_infrastructure SET enabled=0");
  for(let i=0;i<13;i++){const result=await s.tick({idle:false});assert.equal(result.error,"no_engine");s.later(600001)}
  const row=s.db.sql.prepare("SELECT stage,tries FROM studio_episodes").get();assert.equal(row.stage,"idea");assert.equal(row.tries,0);
@@ -322,7 +332,7 @@ test("production waits for untrained roles, pause preserves the episode, resume 
  const s=studio();await s.ready();await setStudioControl(s.db,"production",t0);
  assert.equal((await s.tick()).why,"role_not_ready");assert.equal(s.calls.length,0);
  assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_training").get().n,0);
- s.trained();assert.equal((await s.tick()).did,"started");
+ s.trained();s.begin();
  await setStudioControl(s.db,"paused",t0+1);const before=s.db.sql.prepare("SELECT * FROM studio_episodes").get();
  assert.equal((await s.tick()).why,"studio_paused");assert.equal(s.calls.length,0);
  assert.deepEqual(s.db.sql.prepare("SELECT * FROM studio_episodes").get(),before);

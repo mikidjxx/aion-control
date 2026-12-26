@@ -6,7 +6,7 @@ import {cloudProvider,SEALION_SECOND,sealionSecond} from "../manager/cloud-provi
 import {edgeProvider,edgeText,edgeOptions} from "../manager/edge-provider.mjs";
 import {parseObject} from "../manager/complementary.mjs";
 import {deepStudy} from "./deep-study.mjs";
-import {ROLES,SERIES,PLAN,drawingPrompt,fill,seriesOf} from "./studio-roles.mjs";
+import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,fill,seriesOf} from "./studio-roles.mjs";
 // The anime line (Mirko, 2026-12-25). Eight roles pass an episode along, and nothing moves on without a check by code and by
 // an engine that did not write it. First every role trains: two sessions of practice of at least a minute, with a study
 // of the trade in between. Each role joins production when its own training is complete; others continue training. One episode every three days.
@@ -378,6 +378,7 @@ async function planStory(env,roles,story,{fetcher,clock}){
  await env.DB.prepare("UPDATE studio_stories SET stage=?,plan=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage='plan'").bind(good?"active":tries>=12?"stopped":"plan",good?JSON.stringify({...best.value,voto:best.mark}):null,tries,good?0:now+(best?120000:600000),error,clock(),story.id).run();
  return {did:"plan",story:story.id,drafts:drafts.length,mark:best?.mark??null,moved:good?"active":null,error};
 }
+const toldBefore=async db=>{const {results}=await db.prepare("SELECT json_extract(plan,'$.titolo') t FROM studio_stories WHERE plan IS NOT NULL ORDER BY id DESC LIMIT 5").all();return results.length?" Diversa da: "+results.map(x=>x.t).join(", ")+".":""};
 const storyRows=rows=>rows.map(s=>({...s,plan:json(s.plan,null)}));
 // Mirko's idea is written down here; the next turn of the studio takes it before anything else.
 export async function addStory(db,{idea,kind,episodes},now=Date.now()){
@@ -444,7 +445,11 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
     return await advance(env,roles,work,episodes.filter(x=>x!==work&&x.body.idea&&(x.body.storia??null)===(work.body.storia??null)&&!(work.body.storia&&x.stage==="stopped")).reverse().map(x=>({titolo:x.title??x.body.idea.titolo,perduto:x.body.idea.perduto,riassunto:x.body.riassunto})),story(work.body.storia),{fetcher,clock});
    }
    // A failed episode must not trigger an immediate costly loop. Manual start can still retry.
-   if(!open.length&&roleReady(roles,"ricercatore")&&(startNow||!episodes[0]||now-episodes[0].created_at>=(episodes[0].stage==="stopped"?RETRY:EVERY)))return await start(stories.find(next_of));
+   if(!open.length&&roleReady(roles,"ricercatore")&&(startNow||!episodes[0]||now-episodes[0].created_at>=(episodes[0].stage==="stopped"?RETRY:EVERY))){
+    const next=stories.find(next_of);if(next)return await start(next);
+    // Nothing of Mirko's is waiting: a new season of the studio's own, unless one is still under way.
+    if(!stories.some(x=>x.stage==="plan"||x.made<x.total)){const id=await addStory(db,{...OWN_SEASON,idea:OWN_SEASON.idea+await toldBefore(db)},now);return {did:"season",story:id}}
+   }
   }
   const held=waiting[0]&&!trained(waiting[0])?OWNER[waiting[0].stage]:null;
   if(mode==="production")return {did:"nothing",why:held||!open.length&&!roleReady(roles,"ricercatore")?"role_not_ready":"waiting"};
