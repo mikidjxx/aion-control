@@ -46,11 +46,12 @@ def voices(cast, guest):
     """Who speaks with which voice. The cast of a story keeps its order, so each one sounds the same in every episode."""
     if not cast:
         return {**OWN, "Ospite": GUESTS[guest]}
-    out, used = {}, {"f": 0, "m": 0}
-    for name, kind in [(c["nome"], c["voce"]) for c in cast] + [("Ospite", guest)]:
-        voice, pitches = PITCHES[kind]
-        out[name] = (voice, pitches[used[kind]])
-        used[kind] += 1
+    out, free = {}, {kind: list(pitches) for kind, (_, pitches) in PITCHES.items()}
+    for name, kind, young in [(c["nome"], c["voce"], c.get("giovane")) for c in cast] + [("Ospite", guest, False)]:
+        # A boy or a girl takes the highest voice left, the others the first one in the list.
+        pitch = max(free[kind]) if young else free[kind][0]
+        free[kind].remove(pitch)
+        out[name] = (PITCHES[kind][0], pitch)
     return out
 
 
