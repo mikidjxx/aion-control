@@ -243,10 +243,10 @@ test("a rejected real draft survives its turn, is corrected next turn, and verif
 });
 test("with only SEA-LION awake its second model checks, never writes, and shares its quota",async()=>{
  const seen=[],s=studio();await s.ready();s.trained();s.db.sql.exec("UPDATE ai_infrastructure SET enabled=0 WHERE provider<>'sealion'");
- const base=s.env,spy=async(url,init)=>{const q=JSON.parse(init.body);seen.push([q.model,/Valuta il lavoro/.test(q.messages[0].content)]);return s.fetcher(url,init)};
+ const base=s.env,spy=async(url,init)=>{if(String(url).endsWith("/v1/models"))return Response.json({data:[{id:"s"},{id:"aisingapore/Llama-SEA-LION-v3.5-70B-R"}]});const q=JSON.parse(init.body);seen.push([q.model,/Valuta il lavoro/.test(q.messages[0].content)]);return s.fetcher(url,init)};
  await studioTick(base,{now:s.time(),clock:s.time,fetcher:spy});const r=await studioTick(base,{now:s.time(),clock:s.time,fetcher:spy});assert.equal(r.moved,"script");
  assert.ok(seen.length>1&&seen.every(([m,checks])=>/Llama/.test(m)===checks));
- const b=JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body);assert.deepEqual([b.controlli.idea.scritto_da,b.controlli.idea.controllato_da],["sealion","sealion-llama"]);
+ const b=JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body);assert.deepEqual([b.controlli.idea.scritto_da,b.controlli.idea.controllato_da],["sealion","sealion-second"]);
  assert.equal(s.db.sql.prepare("SELECT SUM(used) n FROM provider_quota WHERE provider='sealion'").get().n,seen.length);
 });
 test("missing engines are a wait, not twelve rejected versions",async()=>{

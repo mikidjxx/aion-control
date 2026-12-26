@@ -13,9 +13,20 @@ export const openrouterFree=Object.freeze(["nvidia/nemotron-3-ultra-550b-a55b:fr
 // Requesty's own free models, tried in order when one is missing from its catalog. All cost zero, and an
 // account without credit cannot be billed.
 export const requestyFree=Object.freeze(["nvidia/nemotron-3-ultra-550b-a55b","google/gemma-4-31b-it","nvidia/nemotron-3.5-lightning-30b-a3b"]);
-// The free SEA-LION key also serves a model of another family (Llama instead of Qwen), so what one writes the other can check.
-// Both use the same ten calls a minute: a call to it is reserved and counted as "sealion".
-export const SEALION_SECOND="sealion-llama",SEALION_SECOND_MODEL="aisingapore/Llama-SEA-LION-v3.5-70B-R";
+// The free SEA-LION key may serve other chat models too, so what one writes another can check. The set changes over time and
+// depends on the key, so its own list decides: another family first, then another version.
+// They share ten calls a minute: a call to the second model is reserved and counted as "sealion".
+export const SEALION_SECOND="sealion-second";
+const familyOf=id=>id.toLowerCase().match(/qwen|llama|gemma|apertus|mistral/)?.[0]??id;
+export function pickSecond(ids,first){
+ const chat=ids.filter(id=>typeof id==="string"&&/sea-lion/i.test(id)&&!/guard|embed|bert|rerank|vision|audio/i.test(id)&&id!==first);
+ return chat.find(id=>familyOf(id)!==familyOf(first??""))??chat[0]??null;
+}
+export async function sealionSecond(key,first,fetchImpl=fetch){
+ const r=await fetchImpl("https://api.sea-lion.ai/v1/models",{redirect:"error",headers:{Authorization:"Bearer "+key},signal:AbortSignal.timeout(8000)});
+ if(!r.ok)throw Error("Provider unavailable: "+r.status);
+ return pickSecond(((await r.json()).data??[]).map(x=>x?.id),first);
+}
 // Why an engine refused a call, as one of a few fixed words: its own text is never stored or shown.
 async function refusal(r){
  if(![401,403,404].includes(r.status))return null;
@@ -48,7 +59,7 @@ export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDa
  // More room than the default (tried with 2,800 tokens) turned its few empty answers into many 45-second timeouts.
  if(vendor==="kilo")body.reasoning={effort:"low",exclude:true};
  if(vendor==="requesty")body.reasoning_effort="low";
- if(vendor==="sealion")body.chat_template_kwargs=model===SEALION_SECOND_MODEL?{thinking_mode:"off"}:{enable_thinking:false};
+ if(vendor==="sealion")body.chat_template_kwargs=/llama/i.test(model)?{thinking_mode:"off"}:{enable_thinking:false};
  if(vendor==="zai")body.thinking={type:"disabled"};
  if(vendor==="groq"){
   body.max_completion_tokens=body.max_tokens;delete body.max_tokens;
@@ -60,7 +71,7 @@ export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDa
  const r=await send();
  if(!r.ok)throw Object.assign(Error("Provider unavailable: "+r.status),{detail:await refusal(r)});
  const data=await r.json();measure?.(data.usage);let output=data.choices?.[0]?.message?.content;
- if(model===SEALION_SECOND_MODEL&&typeof output==="string")output=output.replace(/^[\s\S]*<\/think>/,"").trim();
+ if(vendor==="sealion"&&typeof output==="string")output=output.replace(/^[\s\S]*<\/think>/,"").trim();
  if(output==null||output==="")throw Error("empty_response");
  if(typeof output!=="string")throw Error("Invalid response");return output;
  }};
