@@ -8,7 +8,7 @@ import {ensureAccounting} from "../manager/accounting.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {ROLES,PLAN,fill,seriesOf,checkerTask,analystTask,drawingPrompt} from "../src/studio-roles.mjs";
-import {stopStory,studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
+import {practise,stopStory,studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
 import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
 import {onRequestGet,onRequestPost,onControlGet,onControlPost} from "../functions/api/studio.js";
 const t0=Date.parse("2026-12-26T10:02:00Z");
@@ -70,6 +70,11 @@ test("a practice session lasts a minute, is judged blind and leaves a rule only 
  const one=JSON.parse(s.db.sql.prepare("SELECT detail FROM studio_training").get().detail);
  for(const d of one.rounds)assert.notEqual(d.engine,d.critic,"nobody checks their own work");
  assert.equal(!!r.lesson,r.last>r.first);
+});
+test("a long session without room for the blind comparison still counts, with the marks of one critic",async()=>{
+ const draft={...good.voce,righe:good.voce.righe.slice(0,5).map((x,i)=>({...x,suono:i?"none":"rain"}))};let n=0,room=true;const marks=[5,7,6];
+ const desk={room:()=>room,elapsed:()=>0,ask:async role=>{if(role!=="controllore")return {value:draft,engine:"sealion"};const mark=marks[n++];if(n===marks.length)room=false;return {value:{mark,defects:["x"]},engine:"sealion-second"}}};
+ const r=await practise({},{},"voce",{desk,session:0});assert.deepEqual([r.rounds,r.first,r.last],[3,5,7]);
 });
 test("the best draft respects the rules first",()=>{
  const d=(mark,hard=[])=>({mark,hard});assert.equal(pick([d(9,["x"]),d(6),d(7)]).mark,7);assert.equal(pick([d(9,["x"]),d(null)]).mark,null);assert.equal(pick([]),null);
