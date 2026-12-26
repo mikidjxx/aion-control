@@ -8,9 +8,9 @@ import {ensureAccounting} from "../manager/accounting.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {ROLES,checkerTask,analystTask,drawingPrompt} from "../src/studio-roles.mjs";
-import {studioTick,studioSnapshot,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
+import {studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
 import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
-import {onRequestGet,onRequestPost} from "../functions/api/studio.js";
+import {onRequestGet,onRequestPost,onControlGet,onControlPost} from "../functions/api/studio.js";
 const t0=Date.parse("2026-12-26T10:02:00Z");
 const battute=Array.from({length:14},(_,i)=>({chi:["Nina","Lumo","Ospite"][i%3],testo:"Questa è la battuta numero "+(i+1)+" e parla piano sotto la pioggia di sera"}));
 const good={
@@ -132,10 +132,10 @@ test("the workshop gets its job, sends the preview and the finished video is che
  assert.equal((await get("","no")).status,401);assert.equal(await (await get("?episode=1&name=preview")).text(),"QUJD");assert.equal((await get("?episode=1&name=../x")).status,400);
  const snap=await studioSnapshot(s.db,t0);assert.equal(snap.episodes[0].preview,true);assert.equal(snap.roles.length,8);
 });
-test("the variables fit the free plan: 64 with those set by hand and the secrets",async()=>{
- // keep_vars keeps every variable already online, so one taken out of the file still counts.
- const online=13,secrets=7,text=(await readFile(new URL("../wrangler.jsonc",import.meta.url),"utf8")).replace(/^\s*\/\/.*$/gm,"");
- const vars=Object.keys(JSON.parse(text).vars);assert.ok(vars.length+online+secrets<=64,vars.length+" in the file: Cloudflare refuses the deployment");
+test("the variables fit the paid plan: 128 including manually configured bindings",async()=>{
+ // Cloudflare Workers Paid supports 128 text/secret bindings (Free: 64). Snapshot on 2026-12-26: 23 distinct manual-only names. keep_vars preserves them.
+ const manualOnly=23,text=(await readFile(new URL("../wrangler.jsonc",import.meta.url),"utf8")).replace(/^\s*\/\/.*$/gm,"");
+ const vars=Object.keys(JSON.parse(text).vars);assert.ok(vars.length+manualOnly<=128,vars.length+" configured + "+manualOnly+" observed manual-only bindings");
 });
 test("translated keys and the guest's own name are understood",()=>{
  const s=ROLES.sceneggiatore.parse(JSON.stringify({title:"T",lines:Array.from({length:6},()=>({who:"Elio",text:"Una frase."}))}),{idea:{ospite:{nome:"Elio"}}});
@@ -236,4 +236,48 @@ test("missing engines are a wait, not twelve rejected versions",async()=>{
  s.db.sql.exec("UPDATE ai_infrastructure SET enabled=0");
  for(let i=0;i<13;i++){const result=await s.tick({idle:false});assert.equal(result.error,"no_engine");s.later(600001)}
  const row=s.db.sql.prepare("SELECT stage,tries FROM studio_episodes").get();assert.equal(row.stage,"idea");assert.equal(row.tries,0);
+});
+
+test("studio mode requires authorization, validates commands and persists the selection",async()=>{
+ const s=studio();const env={...s.env,AION_VIEW_TOKEN:"v"};
+ const request=(body,token="v")=>new Request("https://x/api/studio/control",{method:body===undefined?"GET":"POST",headers:{Authorization:"Bearer "+token},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ assert.equal((await onControlGet({env,request:request(undefined,"bad")})).status,401);
+ assert.equal((await onControlPost({env,request:request({mode:"learning"},"bad")})).status,401);
+ assert.equal((await readStudioControl(s.db)).mode,"auto");
+ assert.equal((await onControlPost({env,request:request({mode:"unlimited"})})).status,400);
+ assert.equal((await onControlPost({env,request:request({mode:"learning",quota:100000})})).status,400);
+ assert.equal((await onControlPost({env,request:request({mode:"learning"})})).status,200);
+ const saved=await (await onControlGet({env,request:request()})).json();assert.equal(saved.mode,"learning");
+ assert.equal((await setStudioControl(s.db,"learning",saved.updated_at+100)).updated_at,saved.updated_at);
+ await s.ready();assert.equal((await studioSnapshot(s.db,t0)).control.mode,"learning");
+});
+test("learning mode continues training all trained roles and never starts or advances an episode",async()=>{
+ const s=studio();await s.ready();s.trained();await setStudioControl(s.db,"learning",t0);
+ const result=await s.tick({idle:false,startNow:true});assert.equal(result.did,"training");
+ assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_episodes").get().n,0);
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('idea','{}',?,?)").run(t0,t0);
+ const before=s.db.sql.prepare("SELECT * FROM studio_episodes").get();s.later(300000);
+ assert.equal((await s.tick()).did,"training");
+ assert.deepEqual(s.db.sql.prepare("SELECT * FROM studio_episodes").get(),before);
+});
+test("production waits for untrained roles, pause preserves the episode, resume advances",async()=>{
+ const s=studio();await s.ready();await setStudioControl(s.db,"production",t0);
+ assert.equal((await s.tick()).why,"role_not_ready");assert.equal(s.calls.length,0);
+ assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_training").get().n,0);
+ s.trained();assert.equal((await s.tick()).did,"started");
+ await setStudioControl(s.db,"paused",t0+1);const before=s.db.sql.prepare("SELECT * FROM studio_episodes").get();
+ assert.equal((await s.tick()).why,"studio_paused");assert.equal(s.calls.length,0);
+ assert.deepEqual(s.db.sql.prepare("SELECT * FROM studio_episodes").get(),before);
+ await setStudioControl(s.db,"production",t0+2);
+ assert.equal((await s.tick()).moved,"script");
+ assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_training").get().n,0);
+});
+test("no new workshop job during learning or studio pause",async()=>{
+ const s=studio();await s.ready();givePass(s);
+ const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore,suono:good.voce,montaggio:good.montatore,uscita:good.pubblicatore};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,title,body,created_at,updated_at) VALUES('render','T',?,?,?)").run(JSON.stringify(body),t0,t0);
+ const job=async()=>(await (await runnerRequest({env:s.env,request:ask(PASS,{action:"job"})},{now:t0})).json()).job;
+ assert.ok(await job());await setStudioControl(s.db,"learning",t0);assert.equal(await job(),null);
+ await setStudioControl(s.db,"paused",t0);assert.equal(await job(),null);
+ await setStudioControl(s.db,"production",t0);assert.ok(await job());
 });
