@@ -23,7 +23,15 @@ test("a memory is found by meaning, updated by key and counted when used",async(
  assert.equal(s.memories,2);assert.equal(s.used,1);assert.equal(sql.prepare("SELECT times FROM ai_shared_memory WHERE id='pagina:a'").get().times,2);
  assert.ok(similarity(...[[1,-.5,0],[1,-.5,0]].map(v=>Uint8Array.from(atob(pack(v)),c=>c.charCodeAt(0))))>0.999);
  assert.deepEqual(await recall({...env,AION_SHARED_MEMORY:"no"},"faucet",{kind:"pagina"}),[]);
- assert.deepEqual(await recall({...env,AI:{run:async()=>{throw Error("down")}}},"faucet",{kind:"pagina"}),[]);
+ // Without embeddings shared words decide, and what is learned meanwhile is kept.
+ const down={...env,AI:undefined};
+ assert.deepEqual(await recall(down,"richiede un account il faucet?",{kind:"pagina"}),["Faucet A: richiede un account"]);
+ assert.deepEqual(await recall(down,"mixaggio della musica nei video",{kind:"pagina"}),[]);
+ assert.equal(await remember(down,[{key:"m",kind:"mestiere",engine:"sealion",text:"Montatore: i sottotitoli restano leggibili con due righe"},]),1);
+ await remember(down,[{key:"a",kind:"pagina",engine:"sealion",text:"Faucet A: richiede un account"}]);
+ assert.notEqual(sql.prepare("SELECT vector FROM ai_shared_memory WHERE id='pagina:a'").get().vector,"","a vector is not lost");
+ assert.deepEqual(await recall(env,"quante righe hanno i sottotitoli leggibili",{kind:"mestiere"}),["Montatore: i sottotitoli restano leggibili con due righe"]);
+ assert.equal(await remember({...down,AION_SHARED_MEMORY:"no"},[{key:"z",kind:"pagina",engine:"x",text:"non va salvato mai"}]),0);
 });
 test("an engine receives what another one learned, marked as data",async()=>{
  const {env,sql}=make();

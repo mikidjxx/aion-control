@@ -15,7 +15,7 @@ async function setup(names=["sealion","cloudflare"]){
  return DB;
 }
 // Engines answer by step; every request moves the clock on, as real work does.
-function world({step=4000,refuse=false,search=200,critic}={}){
+function world({step=4000,refuse=false,search=200,critic,llama=200}={}){
  const w={at:start,asked:[],sent:[],n:0};w.clock=()=>w.at;w.sleep=async ms=>{w.at+=ms};
  const answer=(engine,role,input)=>{
   w.at+=step;w.asked.push(engine);const x=JSON.parse(input);
@@ -28,7 +28,8 @@ function world({step=4000,refuse=false,search=200,critic}={}){
  w.fetcher=async(u,o={})=>{
   const url=new URL(u);w.sent.push([url.hostname,o.method??"GET"]);
   if(url.hostname==="api.keenable.ai"){w.at+=500;return search===200?Response.json({results:Array.from({length:3},(_,i)=>({url:"https://site"+w.n+i+".example.org/p",title:"Pagina"}))}):new Response("",{status:search})}
-  if(/sea-?lion/.test(url.hostname)){const b=JSON.parse(o.body);return Response.json({choices:[{message:{content:answer("sealion",b.messages[0].content,b.messages[1].content)}}],usage:{total_tokens:100}})}
+  if(/sea-?lion/.test(url.hostname)){const b=JSON.parse(o.body),two=/Llama/.test(b.model);if(!two&&w.limited)return new Response("",{status:429});if(two){w.llama=(w.llama??0)+1;if(llama!==200)return new Response("",{status:llama})}
+   return Response.json({choices:[{message:{content:(two?"<think>vediamo</think>":"")+answer(two?"sealion-llama":"sealion",b.messages[0].content,b.messages[1].content)}}],usage:{total_tokens:100}})}
   w.at+=500;return new Response(html,{headers:{"Content-Type":"text/html"}});
  };
  w.env=DB=>({DB,AION_D1_ROUTING:"yes",AION_SHARED_MEMORY:"yes",AION_CF_FREE_VERIFIED:"true",AION_AI_MODEL:"@cf/openai/gpt-oss-20b",SEALION_API_KEY:"t",AION_SEALION_MODEL:"m",AION_SEALION_FREE_VERIFIED:"true",
@@ -77,10 +78,31 @@ test("a refused finding is corrected and checked again before it is learned",asy
  assert.equal(r.rounds,1);assert.equal(r.corrected,1);assert.equal(r.verified,1);assert.equal(r.refused,3);
  assert.deepEqual(DB.sql.prepare("SELECT text FROM ai_shared_memory").all().map(x=>/corretto/.test(x.text)),[true]);
 });
-test("nothing is learned without a second engine, and the session does not wait",async()=>{
+test("with SEA-LION alone its second model checks, and both share one limit",async()=>{
  const DB=await setup(["sealion"]),w=world();
+ const r=await deepStudy(w.env(DB),"Montatore",{begun:start,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
+ assert.equal(r.status,"learned",JSON.stringify(r));assert.equal(w.critic,"sealion-llama");assert.equal(r.second.ok,w.llama);
+ assert.ok(r.facts.every(f=>f.by==="sealion"&&f.checked_by==="sealion-llama"));
+ assert.deepEqual(DB.sql.prepare("SELECT provider,used FROM provider_quota").all().map(x=>({...x})),[{provider:"sealion",used:r.steps}]);
+ // Another engine that is awake checks first.
+ const x=world();await deepStudy(x.env(await setup()),"Montatore",{begun:start,fetcher:x.fetcher,clock:x.clock,sleep:x.sleep});
+ assert.equal(x.critic,"cloudflare");assert.equal(x.llama,undefined);
+ // If the first check fails, the second model takes over in the same session.
+ const y=world({critic:"cloudflare-silent"}),e=y.env(await setup());e.AI={run:async()=>{throw Error("down")}};
+ assert.equal((await deepStudy(e,"Montatore",{begun:start,fetcher:y.fetcher,clock:y.clock,sleep:y.sleep})).status,"learned");
+});
+test("a limit reached by the first model stops the second one too",async()=>{
+ const DB=await setup(),w=world({critic:"silent"});w.limited=true;
+ await deepStudy(w.env(DB),"Montatore",{begun:start,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
+ assert.ok(w.asked.length>0);assert.equal(w.llama,undefined);
+ assert.equal(DB.sql.prepare("SELECT reason FROM ai_provider_backoff WHERE provider='sealion'").get().reason,"rate_limit");
+});
+test("nothing is learned without a second opinion, and the first model is not sent to rest",async()=>{
+ const DB=await setup(["sealion"]),w=world({llama:404});
  const r=await deepStudy(w.env(DB),"Survey Agent",{begun:start,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
- assert.equal(r.verified,0);assert.equal(r.status,"studied");
+ assert.equal(r.verified,0);assert.equal(r.status,"studied");assert.equal(w.llama,1);
+ assert.deepEqual(r.second,{ok:0,failed:1,error:"Provider unavailable: 404"});
+ assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM ai_provider_backoff").get().n,0);assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM ai_engine_streaks").get().n,0);
  assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name='ai_shared_memory'").get().n,0);
 });
 test("it stops by itself when the search is down, engines are missing or queries run out",async()=>{
