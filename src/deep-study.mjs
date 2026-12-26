@@ -154,7 +154,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
     c.ok++;c.row=0;if(p.quota)out.second.ok++;
     return {value,engine:p.provider};
    }catch(e){
-    const rest=restAfter(e);c.failed++;if(/ 402$/.test(e?.message??"")){c.bill=true;out_of.add(name);out_of.add(SEALION_SECOND)}
+    const rest=restAfter(e);c.failed++;if(/ 402$/.test(e?.message??"")){c.bill=true;out_of.add(name);if(name==="sealion")out_of.add(SEALION_SECOND)}
     // A fault of the second model must not send the first one to rest; only the limit they share does.
     if(p.quota){
      out_of.add(p.provider);out.second.failed++;out.second.error=/^(?:Provider unavailable: \d{3}|timeout|empty_response|invalid_response)$/.test(e?.message)?e.message:"provider_error";
