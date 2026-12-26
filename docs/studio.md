@@ -44,9 +44,9 @@ Ogni fase testuale registra le versioni, i voti, chi ha scritto e chi ha control
 
 ## Idea di Mirko
 
-Nella home dello studio si può mettere in coda un'idea originale per il prossimo short della serie esistente (15–800 caratteri). Una sola idea in attesa, stessa autenticazione della dashboard. Lo studio la prende al prossimo avvio consentito, anche se altri ruoli si stanno ancora allenando o lavora a un altro episodio. Non cambia la cadenza di tre giorni, non avvia pubblicazioni automatiche e non modifica le quote. Il ricercatore e lo sceneggiatore ricevono l'idea come materiale narrativo. In caso di successo o arresto rimane nel registro dell'episodio.
+Nella home si scrive un'idea (10–1500 caratteri) e si sceglie short singolo o stagione da 3 a 12 episodi: `studio_stories`, stessa autenticazione della dashboard, al massimo dieci in attesa. Al turno successivo lo Sceneggiatore ne fa un progetto controllato da un altro motore: mondo, da 1 a 3 protagonisti con aspetto e voce fissi, tavolozza, filo e trama di ogni episodio. Le storie di Mirko passano davanti agli episodi dello studio; ogni episodio riceve la propria trama e il riassunto dei precedenti, così la stagione ricorda ciò che è successo. I ritratti dei protagonisti si disegnano una volta e restano sotto il numero della storia, negativo.
 
-La scelta di una serie completamente nuova, la stagione con arco narrativo e memoria dei personaggi e il controllo della fedeltà all'idea con prove reali sono fasi successive.
+Il primo episodio di una storia parte appena il Ricercatore è pronto; gli altri seguono la cadenza di tre giorni. Un episodio fallito restituisce il proprio numero e si rifà dopo sei ore, al massimo tre volte di seguito. Nessuna modalità cambia quote, controlli o Budget Guardian, e niente viene pubblicato da solo. La coda `studio_brief` della versione precedente non è più usata.
 
 ## Prossime verifiche del pilota
 

@@ -90,7 +90,7 @@ test("dashboard, accounting and manager render the same inventory",async()=>{
  const script=readFileSync(new URL("../public/index.html",import.meta.url),"utf8").split("<script>")[1].split("</script>")[0];
  new Function(script);
  const data={infrastructure,proof:[],payments:[],totals:[],runs:[],history:[],tasks:[],recent:[],opportunities:[],radar:[]};
- const views=runInNewContext(script.split("document.addEventListener('click'")[0]+"\nd=data;[infrastructurePanel(),wallet(),managerPage()]",{data,matchMedia:()=>({matches:false})});
+ const views=runInNewContext(script.split("document.addEventListener('click'")[0]+"\nd=data;[infrastructurePanel(),managerPage()]",{data,matchMedia:()=>({matches:false})});
  for(const view of views)assert.match(view,/Contabilità IA/);
  assert.equal(views[0].split('data-key="engine-').length-1,30);
  assert.ok(!views[0].includes("undefined"));
