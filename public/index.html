@@ -559,7 +559,7 @@ function shell(){
 function login(){
  music?.stop();$('music').hidden=true;$('out').hidden=false
  shell()
- $('out').innerHTML='<div class="login stack"><section class="hero">'+wave()+'<div class="cap">AION STUDIO</div><h2>Lo studio anime che lavora da solo</h2><p>Guarda gli episodi, segui gli otto ruoli dello studio e controlla le IA.</p></section>'+panel('Accedi alla dashboard','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Token di visualizzazione" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">Usa il token AION_VIEW_TOKEN del Worker. Resta in memoria solo finché la pagina è aperta. Non vengono richieste le chiavi dei provider.</p>')+(catalogFallback?scoutPanel(catalogFallback)+'<button data-do="catalog-retry">Riprova accesso al monitor</button>':'')+'</div>'
+ $('out').innerHTML='<div class="login stack"><section class="hero">'+wave()+'<div class="cap">AION STUDIO</div><h2>Lo studio anime che lavora da solo</h2><p>Guarda gli episodi, segui gli otto ruoli dello studio e controlla le IA.</p></section>'+panel('Accedi alla dashboard','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Token di visualizzazione" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">Usa il token AION_VIEW_TOKEN del Worker. Resta in memoria solo finché la pagina è aperta. Non vengono richieste le chiavi dei provider.</p>')+(token&&guard?.paused?guardPanel():'')+(catalogFallback?scoutPanel(catalogFallback)+'<button data-do="catalog-retry">Riprova accesso al monitor</button>':'')+'</div>'
  $('login').onsubmit=e=>{e.preventDefault();if(busy)return;catalogFallback=null;token=e.target.querySelector('input').value.trim();refresh()}
 }
 function graph(){
@@ -640,7 +640,10 @@ async function guardData(force=false){
  const stamp=guardAt=Date.now(),id=epoch
  let next=null;try{next=await api('budget')}catch{}
  if(epoch!==id||guardAt!==stamp)return
- guard=next??null;strip();if(d&&page==='control'&&!writing())render()
+ guard=next??null;strip();
+ // Se la protezione ha fermato tutto non si entra: il motivo e le misure si vedono già qui.
+ if(!d&&guard?.paused)login()
+ if(d&&page==='control'&&!writing())render()
 }
 const guardReasons={telemetry_unavailable:'misure non disponibili',storage_unverified:'spazio del database non misurato',storage_limit:'spazio del database',rows_read_limit:'letture del mese',rows_written_limit:'scritture del mese',requests_limit:'avvii del mese',cpu_estimate_limit:'calcolo del mese',daily_d1_limit:'letture o scritture di oggi'}
 const guardWhy=()=>(guard?.reasons||[]).map(x=>guardReasons[x]||x).join(', ')
