@@ -1,5 +1,5 @@
 import {agentReviewProviders} from "../manager/routes.mjs";
-import {inventory,usageChanges,restAfter,tokensOf,neuronsOf} from "../manager/accounting.mjs";
+import {inventory,usageChanges,restAfter,faultOf,tokensOf,neuronsOf} from "../manager/accounting.mjs";
 import {steady,callsLeft} from "../manager/provider-contracts.mjs";
 import {fit,parseObject} from "../manager/complementary.mjs";
 import {roleScores} from "../manager/team-eval.mjs";
@@ -144,7 +144,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
    if(!await reserve(p.quota?main:p))continue;
    called.set(name,clock());
    tries++;out.steps++;
-   const c=calls.get(name)??{ok:0,failed:0,row:0,tokens:null,neurons:null,measured:0,backoff:0,reason:null};calls.set(name,c);
+   const c=calls.get(name)??{ok:0,failed:0,row:0,tokens:null,neurons:null,measured:0,backoff:0,reason:null,fault:null};calls.set(name,c);
    const controller=new AbortController();let timer;
    try{
     const raw=await Promise.race([provider.complete({role:DATA+instruction,input:JSON.stringify(input),maxTokens:700,signal:controller.signal,measure:u=>{
@@ -161,7 +161,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
      if(rest.reason==="rate_limit"){c.backoff=Math.max(c.backoff,rest.backoff);c.reason=rest.reason;out_of.add("sealion")}
      continue;
     }
-    c.row++;c.reason=rest.reason;c.backoff=Math.max(c.backoff,rest.backoff);
+    c.row++;c.reason=rest.reason;c.fault=faultOf(e);c.backoff=Math.max(c.backoff,rest.backoff);
     if(rest.backoff||c.row>=2)out_of.add(p.provider);
    }finally{clearTimeout(timer)}
   }

@@ -17,10 +17,10 @@ function dashboard(data){
  return code=>JSON.parse(vm.runInContext("d=data;JSON.stringify("+code+")",context));
 }
 test("blockers come from the registry and disappear when solved",()=>{
- const providers=[{provider:"openrouter",successful_calls:0,failed_calls:2,failed:2,blocks:[]},{provider:"groq",successful_calls:0,failed_calls:0,failed:0,blocks:["Credenziali mancanti"]}];
+ const providers=[{provider:"openrouter",enabled:1,successful_calls:0,failed_calls:2,failed:2,blocks:[]},{provider:"groq",successful_calls:0,failed_calls:0,failed:0,blocks:["Credenziali mancanti"]}];
  const blocked=dashboard({infrastructure:{ready:0,routingActive:true,managerIssues:["Servono due motori idonei per il manager"],providers}})("blockers()");
  assert.deepEqual(blocked.map(b=>b.level),["stop","warn"]);
- assert.match(blocked[0].text,/0 motori pronti su 2 · chiamate fallite in totale: 2 · 1 senza credenziali/);
+ assert.match(blocked[0].text,/0 motori pronti su 1 accesi · chiamate fallite in totale: 2 · 1 senza credenziali/);
  assert.deepEqual(dashboard({})("blockers()"),[]);
 });
 test("missing inventory and stale agents are reported, not hidden",()=>{
@@ -61,7 +61,32 @@ test("the clock joins the cycles of the same quarter of an hour",()=>{
 test("every cycle takes the name of the craft it studied, and the AI monitor is on the first page",()=>{
  const run=dashboard({infrastructure:{ready:1,providers:[{provider:"groq",enabled:1,ready:true,ok:5,failed:1},{provider:"kilo",enabled:0,ready:false,ok:0,failed:0}]}});
  assert.deepEqual(run("[named('Crypto Work','Montatore'),named('Survey Agent'),named('Technology Scout')]"),["Montatore","Ciclo precedente","Cercatore di nuove IA"]);
- assert.match(run("watchPanel()"),/1 su 2[^]*groq[^]*5 ok · 1 errori/);assert.ok(!/kilo/.test(run("watchPanel()")));
+ assert.match(run("watchPanel()"),/1 su 1[^]*Groq[^]*5 ok · 1 errori/);assert.ok(!/kilo/i.test(run("watchPanel()")));
+});
+test("the control centre tells a saved key from an engine that answers, and names the real reason",()=>{
+ const later=Date.now()+3600000,p=x=>({infrastructure_type:"cloud",enabled:1,ready:false,ok:0,failed:0,blocks:[],...x});
+ const run=dashboard({tech:{available:false},infrastructure:{ready:1,asOf:at(0),week:[],routingActive:true,providers:[
+  p({provider:"groq",ready:true,ok:5,keyPresent:true}),
+  p({provider:"requesty",failed:5,keyPresent:true,cooldown_until:later,last_error:"http_503",blocks:["Attesa per errore temporaneo"]}),
+  p({provider:"cloudflare",failed:10,keyPresent:null,costGuard:true,reason:"Workers AI in pausa: protezione costi separati del piano Paid",blocks:["Attesa per errore temporaneo"]}),
+  p({provider:"gonka",enabled:0,keyPresent:false,reason:"Secret mancante"})],
+  scoutCatalog:{candidates:[{provider:"nvidia",name:"NVIDIA",keyPresent:true,reason:"licenza da verificare"}]}}});
+ const rows=Object.fromEntries(run("enginePanel()").match(/<tr>[^]*?<\/tr>/g).slice(1).map(r=>[r.match(/<b>(.*?)<\/b>/)[1],r]));
+ assert.match(rows.Groq,/Risponde[^]*Salvata/);
+ assert.match(rows.Requesty,/Non risponde[^]*riprova alle[^]*servizio non disponibile \(503\)[^]*Salvata/);
+ assert.match(rows["Workers AI"],/Spenta[^]*canone Cloudflare[^]*Non serve/);
+ assert.match(rows["Gonka Broker"],/Spenta[^]*Assente/);
+ assert.match(rows.NVIDIA,/Spenta[^]*licenza da verificare[^]*Salvata/);
+ assert.equal(run("awake()+'/'+fleet().length"),"1/2");
+ const page=run("controlPage()");assert.ok(!/undefined|NaN|\[object/.test(page));assert.match(page,/Costi e consumi/);assert.match(page,/data-focus/);
+});
+test("the cost guard is read by itself and says what stopped the work",()=>{
+ const limits={rows_read:100,rows_written:100,requests:100,cpu_ms:100,storage_bytes:4e9,daily_read:10,daily_written:10},used={rows_read:20,rows_written:10,requests_estimate:5,cpu_ms_estimate:5,storage_bytes:2e7,daily_read:9,daily_written:1};
+ const see=(x,code)=>dashboard({})("(guard="+JSON.stringify({plan:"paid",limits,used,reasons:[],paused:false,...x})+","+code+")");
+ assert.match(see({},"guardPanel()"),/Sotto le soglie[^]*9 su 10/);assert.equal(see({},"guardPeak()"),90);
+ assert.match(see({paused:true,reasons:["daily_d1_limit"]},"guardPanel()"),/Lavori sospesi/);assert.match(see({paused:true,reasons:["daily_d1_limit"]},"guardWhy()"),/di oggi/);
+ assert.match(see({used:null,paused:true,reasons:["telemetry_unavailable"]},"guardPanel()"),/Misure non disponibili/);
+ assert.match(dashboard({})("guardPanel()"),/Lettura in corso/);
 });
 const story={id:4,kind:"season",idea:"Una <b>orologiaia</b>",total:3,stage:"active",made:1,error:null,created_at:now,people:[{name:"Mira",episode:-4,media:"ref-1",drawn:false}],
  plan:{titolo:"L'ultimo minuto",mondo:"Una città di orologi",protagonisti:[{nome:"Mira",carattere:"testarda"}],filo:"Un filo",episodi:["a","b","c"]}};

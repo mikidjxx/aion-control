@@ -95,7 +95,7 @@ test("catalog distinguishes configured keys from live approval and can be read w
  const script=readFileSync(new URL("../public/index.html",import.meta.url),"utf8").split("<script>")[1].split("</script>")[0];
  new Function(script);
  const html=runInNewContext(script.split("document.addEventListener('click'")[0]+"\nscoutPanel(catalog)",{catalog:body,matchMedia:()=>({matches:false})});
- for(const name of ["FreeAgent","TalosAPI","Gonka Broker","AetherComputee","AI SENSE","NVIDIA","AIHubMix","Gratuità da confermare","Secret mancante"])assert.ok(html.includes(name),name);
+ for(const name of ["FreeAgent","TalosAPI","Gonka Broker","AetherComputee","AI SENSE","NVIDIA","AIHubMix","Gratuità da confermare","Chiave assente"])assert.ok(html.includes(name),name);
  assert.ok(!html.includes("Operativa · test superato"));assert.ok(!html.includes("secret-value"));
 });
 
