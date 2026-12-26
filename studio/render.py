@@ -226,6 +226,15 @@ def segment(task):
     return stills
 
 
+def track(folder):
+    """The music offered by Mirko, if workshop.py left it here: two sides at the rate of the mix."""
+    path = os.path.join(folder, "track")
+    if not os.path.exists(path):
+        return None
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "2", "-ar", str(sound.SR), "-"], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, "<f4").reshape(-1, 2).astype(np.float64)
+
+
 def measure(path):
     info = json.loads(run("ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=width,height", "-select_streams", "v", "-of", "json", path))
     log = run("ffmpeg", "-hide_banner", "-nostats", "-i", path, "-vf", "scale=270:-2,blackdetect=d=0.3:pix_th=0.06", "-af", "silencedetect=n=-48dB:d=0.8,ebur128=peak=true", "-f", "null", "-")
@@ -247,7 +256,7 @@ def main(folder, out, sheet=False):
     tasks = [(i, folder, out, scenes, edits, line, colour(job, line["chi"]), total, label, job["series"], (0.02, 0.5) if sheet else None) for i, line in enumerate(job["lines"])]
     if not sheet:
         wet = [(s[0], s[1]) for s, e in zip(scenes, edits) if e["effetto"] == "rain"]
-        audio = sound.mix(voices, job["sound"]["musica"], rows, total, wet)
+        audio = sound.mix(voices, job["sound"]["musica"], rows, total, wet, track(folder))
         raw = os.path.join(out, "mix.wav")
         with wave.open(raw, "wb") as w:
             w.setnchannels(2); w.setsampwidth(2); w.setframerate(sound.SR); w.writeframes((np.clip(audio, -1, 1) * 32767).astype("<i2").tobytes())

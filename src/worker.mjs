@@ -1,3 +1,4 @@
+import {tracksRequest} from "./tracks.mjs";
 import {runProviderDiagnostic} from "./provider-diagnostics.mjs";
 import {recoverInterruptedRuns} from "./run-recovery.mjs";
 import {ensureInternalTasks,drainInternalTasks} from "./internal-tasks.mjs";
@@ -129,6 +130,7 @@ const worker={async scheduled(controller,env){
  if(path.startsWith("/api/")){
  if(path===RUNNER_PATH&&request.method==="POST")return runnerRequest({env,request});
  if(path==="/api/studio/control"&&request.method==="POST")return chooseStudioControl({env,request});
+ if(path==="/api/tracks"&&["GET","POST"].includes(request.method))try{return await tracksRequest({env,request})}catch{return Response.json({error:"Backend unavailable"},{status:503})}
  if(path==="/api/studio"&&request.method==="POST")return studioIdea({env,request});
  if(path==="/api/focus"&&request.method==="POST")return chooseFocus({env,request});
  if(path==="/api/pools"&&request.method==="POST")return choosePool({env,request});
@@ -181,7 +183,7 @@ export default {
   if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v7",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
   // Reject known unauthenticated dashboard routes before touching the database.
-  if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure","/api/studio/control"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
+  if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure","/api/studio/control","/api/tracks"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   return metered(env,"dashboard",async counted=>{
    if(paid){
     const b=await paidBudgetSnapshot(counted.DB);
