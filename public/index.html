@@ -43,11 +43,8 @@ main{margin-left:222px;padding:0 clamp(18px,2.6vw,44px) 40px;max-width:1640px}
 header,.bar{justify-content:space-between;flex-wrap:wrap}
 header{min-height:82px}
 .row,.bar,form{flex-wrap:wrap}
-.panel,.metric{background:linear-gradient(165deg,#251b48,var(--surface) 60%);border:2px solid var(--line);box-shadow:4px 4px 0 var(--line),inset 0 0 0 1px #ffffff12;border-radius:16px;padding:20px;min-width:0}
+.panel{background:linear-gradient(165deg,#251b48,var(--surface) 60%);border:2px solid var(--line);box-shadow:4px 4px 0 var(--line),inset 0 0 0 1px #ffffff12;border-radius:16px;padding:20px;min-width:0}
 .panel>.bar h2:before{content:"";display:inline-block;width:9px;height:20px;margin-right:10px;vertical-align:-3px;background:var(--fill);border-radius:3px;transform:skewX(-14deg)}
-.metric{display:block}
-.metric:hover{border-color:#8974ba;background-color:var(--raised);color:inherit}
-.metric .bar{color:var(--muted);font-weight:550;font-size:13px;flex-wrap:nowrap}
 .grid,.stack,.split{display:grid;gap:16px;min-width:0}
 .stack{grid-template-columns:minmax(0,1fr)}
 .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -100,39 +97,6 @@ section>.bar:first-child{margin-bottom:14px}
 @keyframes blink{0%,90%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
 @keyframes wave{50%{transform:rotate(-25deg)}}
 
-/* Catena del lavoro */
-.chainbox{container-type:inline-size}
-.chain{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.chain li{position:relative;padding:0 8px;text-align:center;min-width:0}
-.chain li:before{content:"";position:absolute;top:17px;left:-50%;width:100%;height:2px;background:#4f3f76}
-.chain li:first-child:before{display:none}
-.chain .node{position:relative;z-index:1;width:37px;height:37px;margin:0 auto 9px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px dashed #6a5893;color:var(--muted);font-weight:700;font-family:var(--display)}
-.chain b{display:block;font-size:13px;line-height:1.3}
-.chain strong{font-size:25px;margin:2px 0}
-.chain small{display:block;line-height:1.35}
-.chain .done .node{background:var(--fill);border:2px solid var(--line);color:var(--on-fill)}
-.chain .done:before{background:var(--blue)}
-.stream{display:block;width:100%;height:92px;margin-bottom:10px}
-.stream .particles{animation:flow 2.4s linear infinite}
-.chain .proved .node{background:#0a7a4c;border-color:var(--ok)}
-.chain .halt .node{background:var(--stop-fill);border:2px solid var(--stop);color:#fff;box-shadow:0 0 22px #ff5d4d99}
-.chain .halt .node:after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--stop);animation:ping 2.2s ease-out infinite}
-.chain .halt:before{background:linear-gradient(90deg,var(--blue),var(--stop))}
-.chain .halt small,.chain .halt strong{color:var(--stop)}
-.chain .halt small{font-weight:650}
-.chain .next strong,.chain .next b{color:var(--muted)}
-@container (max-width:720px){
- .stream{display:none}
- .chain{grid-template-columns:1fr}
- .chain li{display:grid;grid-template-columns:37px minmax(0,1fr) auto;column-gap:14px;text-align:left;align-items:center;padding:0 0 16px}
- .chain li:last-child{padding-bottom:0}
- .chain li:before{top:-16px;left:17px;width:3px;height:calc(100% - 20px);max-height:44px}
- .chain .halt:before{background:linear-gradient(var(--blue),var(--stop))}
- .chain .node{margin:0;grid-row:1/3}
- .chain b{grid-column:2;grid-row:1}
- .chain small{grid-column:2;grid-row:2}
- .chain strong{grid-column:3;grid-row:1/3;margin:0}
-}
 
 /* Studio */
 .hero.studio{min-height:230px;display:flex;gap:26px;align-items:center}
@@ -166,15 +130,16 @@ section>.bar:first-child{margin-bottom:14px}
 .live{width:12px;height:12px;border-radius:50%;background:var(--stop-fill);animation:blink 1.6s infinite;flex:none}
 .line .mark{white-space:nowrap}
 
-/* Compito scelto */
-.focus{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 12px}
-.focus button{display:block;text-align:left;border-radius:8px;padding:14px 16px;border:1px solid var(--border)}
-.focus button b{display:flex;align-items:center;gap:10px;font-size:15px;margin-bottom:4px}
-.focus button b:before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid #8777ac;flex:none}
-.focus button small{display:block;line-height:1.45}
-.focus button[aria-checked=true]{background:#3b2965;border-color:var(--glow);color:#fff}
-.focus button[aria-checked=true] b:before{border:4px solid var(--glow);background:#171127}
-.focus button[aria-checked=true] small{color:#f9ebd7}
+#idea{display:grid;gap:12px;margin:14px 0 10px}
+#idea .controlstrip{margin:0;align-items:center}
+#idea>.primary{justify-self:start;min-height:46px}
+textarea{width:100%;min-height:104px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--raised);color:inherit;font:inherit;font-size:16px;line-height:1.45;resize:vertical}
+.faces figure{margin:0}
+.faces img,.blank{aspect-ratio:1}
+.blank{display:grid;place-items:center;text-align:center;padding:8px;border:2px dashed #6a5893;border-radius:10px;font-size:12px;color:var(--muted)}
+figcaption{font-size:13px;font-weight:700;margin-top:6px}
+figcaption small{display:block;font-weight:400}
+
 
 /* Cosa blocca adesso */
 .blocks{display:grid}
@@ -186,17 +151,9 @@ section>.bar:first-child{margin-bottom:14px}
 .badge.warn{background:var(--warn-soft);color:var(--warn)}
 .block .action{padding:0;background:none}
 
-/* Tocca a te */
-.todo{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:13px 8px;border-top:1px solid var(--rule)}
-.bar+.todo{border-top:0}
-.todo a{display:inline;font-weight:600;color:var(--blue);overflow-wrap:anywhere}
-.todo p{font-size:13px}
-.todo .badge{justify-self:start}
-.todo details,td details{border:0;padding:6px 0}
-.todo button,td button{padding:6px 11px;font-size:13px}
+td details{border:0;padding:6px 0}
+td button{padding:6px 11px;font-size:13px}
 td>button{margin-top:8px}
-.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.clamp a{display:inline}
 .count{margin-left:auto;background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:1px 8px;font-size:12px}
 
 /* Elenchi e tabelle */
@@ -279,10 +236,6 @@ button.icon{padding:9px}
 .comb a{cursor:pointer}
 .legends{gap:6px 14px;margin-top:10px}
 .spark{display:block;width:132px;height:30px;overflow:visible}
-.heat td{text-align:center;padding:4px;border:0;min-width:58px}
-.heat td:first-child{text-align:left;padding-left:12px}
-.heat th:not(:first-child){text-align:center}
-.heat span{display:block;border-radius:3px;padding:8px 4px;font-weight:600}
 .growth{grid-template-columns:repeat(2,minmax(0,1fr))}
 .growth>.panel:first-child{display:flex;flex-direction:column}
 .growth .viz{margin-block:auto}
@@ -300,11 +253,10 @@ button.icon{padding:9px}
 @media(max-width:1120px){
  aside{width:196px;padding-inline:10px}
  main{margin-left:196px;padding-inline:18px}
- .panel,.metric{padding:16px}
+ .panel{padding:16px}
  .grid,.split,.stack{gap:12px}
  .split,.growth,.hero.now,.charts{grid-template-columns:minmax(0,1fr)}
  .hero.now{gap:18px}
- .focus{grid-template-columns:minmax(0,1fr)}
  .grid:not(.charts){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:800px){
@@ -321,7 +273,6 @@ button.icon{padding:9px}
  .cover{width:96px}
  .episode button{min-height:44px}
  .wave{opacity:.55}
- .metric{padding:13px}
  .tile{width:30px;height:30px;border-radius:8px}
  .assistant{padding:12px;gap:12px;flex-wrap:wrap}
  .assistant>div:nth-child(2){flex:1 1 60%}
@@ -330,10 +281,10 @@ button.icon{padding:9px}
  .grid{gap:10px}
  strong{font-size:23px}
  .line{gap:8px}
- .block,.todo{grid-template-columns:minmax(0,1fr);padding:14px 0}
+ .block{grid-template-columns:minmax(0,1fr);padding:14px 0}
  summary{padding:5px 0}
- td a,.todo a{padding:4px 0}
- td button,.todo button,.controlstrip button{min-height:38px}
+ td a{padding:4px 0}
+ td button,.controlstrip button{min-height:38px}
  .chart{min-height:140px}
  .chart text{font-size:17px}
  .profile{padding-bottom:18px}
@@ -348,27 +299,23 @@ const paths={
  roadmap:'M4 21V4 M4 5h13l-3 4 3 4H4 M9 21h11',
  growth:'M3 3v18h18 M7 16l4-5 4 3 6-8 M16 6h5v5',
  manager:'M12 2v3M4 5h16v6H4z M12 11v4m-7 0h14M5 15v2m7-2v2m7-2v2M2 17h6v5H2zm7 0h6v5H9zm7 0h6v5h-6z',
- chain:'M9 17H7A5 5 0 0 1 7 7h2 M15 7h2a5 5 0 0 1 0 10h-2 M8 12h8',
- work:'M4 8h16v12H4z M9 8V4h6v4 M4 13h16',
+ archive:'M3 4h18v5H3z M5 9v11h14V9 M10 13h4',
  film:'M3 4h18v16H3z M8 4v16 M16 4v16 M3 9h5 M3 15h5 M16 9h5 M16 15h5',
  activity:'M2 12h5l3-9 4 18 3-9h5',control:'M4 5h16M4 12h16M4 19h16M8 3v4M16 10v4M11 17v4',home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  agents:'M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2M12 7V3m-1 0h2M8 12v2m8-2v2M1 12v3m22-3v3',
  pulse:'M2 12h5l3-9 4 18 3-9h5', target:'M21 12a9 9 0 1 1-9-9 M17 12a5 5 0 1 1-5-5 M12 12l9-9m-4 0v4h4',
  task:'M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 14l3 3 5-6',
- wallet:'M20 9V6H5a2 2 0 0 1 0-4h13v4M3 4v15q0 2 2 2h15v-5M22 10h-6a3 3 0 1 0 0 6h6z M16 13h1',
- coin:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M8 16l4-9 4 9m-6-3h4',
  voice:'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4',log:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',
  sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5m-5 5a9 9 0 0 0 15 6l3-3m0 5v-5h-5',next:'M4 12h16m-6-6 6 6-6 6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',menu:'M3 6h18M3 12h18M3 18h18',
  pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'}
 const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-const pages={home:'Studio',activity:'Attività in diretta',control:'Pannello di controllo',work:'Archivio lavori',chain:'Catena del lavoro',agents:'Agenti',target:'Opportunità',task:'Attività',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',wallet:'Contabilità storica',coin:'AIONC',spark:'Faucet',voice:'Assistente',pulse:'Infrastrutture IA'}
+const pages={home:'Studio',activity:'Attività in diretta',control:'Pannello di controllo',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',voice:'Assistente',pulse:'Infrastrutture IA'}
 // Gli agenti sono i mestieri dello studio. Le cinque postazioni che li ospitano a turno tengono nel registro i nomi di
-// quando cercavano lavori: qui un ciclo prende il nome del mestiere studiato, uno vecchio quello dell’archivio.
+// quando cercavano lavori: qui un ciclo prende il nome del mestiere studiato, uno senza mestiere «Ciclo precedente».
 const names=['Ricercatore','Sceneggiatore','Disegnatore','Voce e suono','Montatore','Controllore','Pubblicatore','Analista']
-const seats=['Crypto Work','Node & Network','Dust & Rewards','Test & Earn','Survey Agent'],archive='Archivio lavori'
+const seats=['Crypto Work','Node & Network','Dust & Rewards','Test & Earn','Survey Agent'],archive='Ciclo precedente'
 const others={'Technology Scout':'Cercatore di nuove IA','AION Manager':'Regista','Free Rewards Radar':'Radar premi'}
 const named=(n,craft)=>names.includes(craft)?craft:seats.includes(n)?archive:others[n]??n
-const seat=n=>seats.includes(n)?'Postazione '+(seats.indexOf(n)+1):named(n)
 const logo='<svg viewBox="0 0 40 38"><path d="M20 1v6" stroke="#fff3e0" stroke-width="3"/><rect x="8" y="7" width="24" height="26" rx="10" fill="#ffb84d" stroke="#fff3e0" stroke-width="2.5"/><path d="M17 15l9 5-9 5z" fill="#221139"/><path d="M14 36h12" stroke="#fff3e0" stroke-width="3" stroke-linecap="round"/></svg>'
 const avatar='<svg viewBox="0 0 160 170" role="img" aria-label="Lumo, lo spirito di lanterna dello studio"><defs><radialGradient id="lumo" cx="45%" cy="40%" r="70%"><stop stop-color="#fff1c4"/><stop offset=".55" stop-color="#ffc35c"/><stop offset="1" stop-color="#f08a2c"/></radialGradient></defs><circle cx="80" cy="92" r="76" fill="#ffb84d" opacity=".16"/><g stroke="#2a1540" stroke-width="5" stroke-linejoin="round"><path d="M34 66L30 16l36 24z" fill="#ffc35c"/><path d="M126 66l12-30-20-16-24 20z" fill="#ffc35c"/><path d="M118 20l20 16-24 6z" fill="#f08a2c"/><path class="robot-arm" d="M128 118q28-4 24-34 -18 4-30 18z" fill="#ffd98f"/><ellipse cx="80" cy="94" rx="54" ry="50" fill="url(#lumo)"/></g><g class="robot-eyes" fill="#2a1540"><ellipse cx="60" cy="88" rx="9" ry="12"/><ellipse cx="100" cy="88" rx="9" ry="12"/><circle cx="63" cy="83" r="3.5" fill="#fff"/><circle cx="103" cy="83" r="3.5" fill="#fff"/></g><g fill="#ff7a8c" opacity=".55"><ellipse cx="44" cy="105" rx="8" ry="5"/><ellipse cx="116" cy="105" rx="8" ry="5"/></g><path d="M76 101h8l-4 5z" fill="#2a1540"/><path class="mouth" d="M70 110q10 9 20 0" fill="none" stroke="#2a1540" stroke-width="4" stroke-linecap="round"/><path d="M42 134q38 20 76 0" fill="none" stroke="#e5405f" stroke-width="8" stroke-linecap="round"/><circle cx="80" cy="150" r="10" fill="#ffd36b" stroke="#2a1540" stroke-width="4"/><path d="M80 150v7" stroke="#2a1540" stroke-width="3"/></svg>'
 // Il porto di Vespera di notte: tetti, canale, lanterne e il tram che passa.
@@ -381,8 +328,8 @@ function wave(){
  '<rect y="168" width="720" height="52" fill="#231446"/><g class="tram"><g fill="#ffb84d" opacity=".32"><rect x="436" y="190" width="160" height="4" rx="2"/><rect x="456" y="201" width="116" height="3" rx="1.5"/></g><path d="M516 112l12-16h22" fill="none" stroke="#0a0618" stroke-width="3"/><rect x="430" y="112" width="172" height="52" rx="13" fill="#1c6f78" stroke="#0a0618" stroke-width="3"/><path d="M431 145h170" stroke="#ffc35c" stroke-width="4"/><g fill="#ffe3a3" stroke="#0a0618" stroke-width="2.5"><rect x="443" y="121" width="27" height="19" rx="4"/><rect x="477" y="121" width="27" height="19" rx="4"/><rect x="511" y="121" width="27" height="19" rx="4"/><rect x="545" y="121" width="42" height="19" rx="4"/></g><path d="M486 140v-8a5 5 0 0 1 10 0v8zM558 140v-8a6 6 0 0 1 12 0v8z" fill="#2a1a4d"/><circle cx="462" cy="165" r="8" fill="#2a1a4d" stroke="#0a0618" stroke-width="3"/><circle cx="570" cy="165" r="8" fill="#2a1a4d" stroke="#0a0618" stroke-width="3"/></g><path d="M0 174H720" stroke="#0a0618" stroke-width="3"/></svg>'
 }
 
-let page='home',token='',d,w,c,g,plan30,planAt=0,growthAt=0,last=0,live=false,epoch=0,busy=false,range=6,filter='',q='',voice=false,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,report='',key='',walletAt=0,fail=0
-const nav=k=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'>'+icon(k)+pages[k]+(k==='target'&&d&&todoCount()?'<span class="count" aria-label="'+todoCount()+' in attesa di te">'+todoCount()+'</span>':'')+'</a>'
+let page='home',token='',d,g,growthAt=0,last=0,live=false,epoch=0,busy=false,range=6,filter='',q='',voice=false,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,key='',fail=0
+const nav=k=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'>'+icon(k)+pages[k]+'</a>'
 const link=(k,s)=>'<a class="action" href="#'+k+'">'+s+icon('next')+'</a>'
 const labels={research_complete:'Concluso',running:'In corso',failed:'Errore',interrupted:'Interrotto',paused:'In pausa',discovered:'Individuata',eligible:'Idonea',submitted:'Consegnata',paid:'Pagata',completed:'Completata',pending:'In attesa',unavailable:'Non disponibile',advice:'Analisi pronta',approved:'Approvata',rejected:'Rifiutata',in_progress:'In lavorazione',accepted:'Accettata',local_fallback:'Regole locali',no_new_exact_match:'Nessuna nuova corrispondenza',review_required:'Da verificare',no_candidates:'Nessun candidato',no_task_details:'Senza dettagli',configured:'Configurato',key_missing:'Chiave assente',available:'Disponibile',simulated:'Simulato',test_failed:'Test fallito',requires_free_plan_verification:'Piano gratuito da verificare',requires_endpoint_verification:'Indirizzo del servizio da verificare',requires_local_host:'Serve un computer locale',protocol_discovery_only:'Solo consultazione',open_source_requires_compatible_host:'Gratuito, serve un server compatibile',account_and_quota_required:'Servono account e quota',open_source_simulator_requires_python_host:'Gratuito, serve un server Python',randomness_only_optional_key:'Solo numeri casuali, chiave facoltativa',local:'Regole locali'}
 const title=k=>Object.hasOwn(labels,k)?labels[k]:k
@@ -394,72 +341,21 @@ const clockFormat=Object.fromEntries([false,true].map(full=>[full,new Intl.DateT
 function fmt(x,full=false){return x&&isFinite(+date(x))?clockFormat[!!full].format(date(x)):'—'}
 const secs=n=>n==null||!isFinite(n)?'—':n<60?Math.round(n*10)/10+' s':Math.floor(n/60)+' min '+Math.floor(n%60)+' s'
 const duration=r=>r.finished_at&&r.status!=='interrupted'?secs((date(r.finished_at)-date(r.started_at))/1000):'—'
-function amount(v,n,unit=''){
- if(v==null)return '—'
- if(n==null||!Number.isInteger(+n)||n<0||n>30||!/^[-]?\d+$/.test(v))return E(v)+' unità minime '+E(unit)
- let raw=String(v).replace('-','').padStart(+n+1,'0'),fraction=raw.slice(raw.length-n).replace(/0+$/,'')
- return (Number(v)<0?'−':'')+raw.slice(0,raw.length-n)+(fraction?','+fraction:'')+' '+E(unit)
-}
 const sum=a=>a.reduce((s,x)=>s+Number(x.count),0)
 const tile=(k,i)=>'<span class="tile t'+i+'">'+icon(k)+'</span>'
 const agent=n=>'<span class="row">'+agentIcon(n)+'<b>'+E(n)+'</b></span>'
 function agentIcon(n){let i=names.indexOf(n);return tile(['target','task','spark','voice','film','agents','next','growth'][i]||'agents',i<0?'n':i)}
 const panel=(t,body,act='')=>'<section class="panel"><div class="bar"><h2>'+t+'</h2>'+act+'</div>'+body+'</section>'
 const empty=s=>'<div class="empty">'+s+'</div>'
-const grid=(body,cl='')=>'<div class="grid '+cl+'">'+body+'</div>'
-const metric=(k,t,v,h,i)=>'<a class="metric" href="#'+k+'"><div class="bar">'+t+tile(k,'n')+'</div><strong>'+v+'</strong><small>'+h+'</small></a>'
 const table=(heads,rows,none='Nessun dato registrato')=>rows.length?'<div class="table"><table><thead><tr>'+heads.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':empty(none)
 function external(url,s){try{let u=new URL(url);if(u.protocol==='https:'&&!u.username&&!u.password)return '<a target="_blank" rel="noopener noreferrer" href="'+E(u.href)+'">'+E(s||u.hostname)+' ↗</a>'}catch{}return E(s)}
 const monitored=()=>d.runs.filter(r=>names.includes(r.agent)||r.agent===archive)
-const found=()=>sum(d.opportunities)
-function summary(){let r=d.runs.find(x=>names.includes(x.agent)),inv=d.infrastructure;return (r?r.agent+' · '+title(r.status)+' alle '+fmt(r.started_at)+'. ':'')+(inv?inv.ready+' motori IA pronti; '+(inv.successfulToday??0)+' con risposte oggi.':'Telemetria IA non disponibile.')}
-// Catena del lavoro. "Arrivate" conta ciò che ha raggiunto almeno quel passo, secondo la fonte più avanzata
-// tra opportunità e dettaglio attività. L'ultimo passo conta solo i pagamenti con prova.
-const chainInfo=[
- ['Trovate','Un agente la individua e la registra','Nessuna opportunità registrata'],
- ['Idonee','Compenso, permessi e requisiti verificati','nessuna dichiarata idonea'],
- ['In lavorazione','Il lavoro viene avviato','nessuna in lavorazione'],
- ['Consegnate','Candidatura o lavoro inviato alla piattaforma','nessuna consegnata'],
- ['Approvate','La piattaforma accetta il lavoro','nessuna approvata'],
- ['In pagamento','Compenso riconosciuto, non ancora provato','nessuna in pagamento'],
- ['Incassi provati','Pagamento con riferimento e data di verifica','nessun incasso con prova']]
-const chainRank={discovered:0,eligible:1,running:2,submitted:3,approved:4,pending_payment:5,paid:5}
-function chain(){
- const reach=(rows,k)=>(i=>sum(rows.filter(x=>i===0||(Object.hasOwn(chainRank,x[k])&&chainRank[x[k]]>=i))))
- const a=reach(d.opportunities,'status'),b=reach(d.totals,'stage')
- const counts=chainInfo.map((_,i)=>i===6?sum(d.proof):Math.max(a(i),b(i)))
- const last=counts.reduce((m,n,i)=>n>0?i:m,-1)
- return {counts,last,halt:last<6?last+1:null}
-}
-function haltLine({counts,last,halt}){
- if(halt===0)return chainInfo[0][2]
- const name=chainInfo[last][0].toLowerCase()
- return counts[last]+' opportunità '+(counts[last]===1?name.replace(/te$/,'ta').replace(/nee$/,'nea'):name)+', '+chainInfo[halt][2]
-}
-function haltText(){
- const now=chain()
- return now.halt===null?'La catena arriva fino agli incassi provati.':haltLine(now)+'.'
-}
-function chainPanel(act=''){
- const {counts,last,halt}=chain()
- return panel('Catena del lavoro','<p>'+E(haltText())+'</p><div class="chainbox space">'+streamChart(chain())+'<ol class="chain">'+chainInfo.map(([name],i)=>{
-  const stop=i===halt,skip=i<last&&!counts[i],state=stop?'halt':i>last?'next':i===6?'done proved':'done'
-  return '<li class="'+state+'"><span class="node" aria-hidden="true">'+(stop?'!':i+1)+'</span><b>'+name+'</b><strong>'+counts[i]+'</strong><small>'+(stop?'Si ferma qui':skip?'Passo non registrato':i>last?'Non raggiunto':i===6?'Con prova':'Raggiunto')+'</small></li>'
- }).join('')+'</ol></div>',act)
-}
-// Esito delle ultime revisioni interne, una volta per segnalazione.
-function auditNeeds(){
- const seen=new Map()
- for(const t of d.internalTasks?.recent||[])for(const x of t.report?.rows||[])if(!seen.has(x.url))seen.set(x.url,x.next)
- const n={total:seen.size,verify_reward:0,verify_permission:0,check_scope:0}
- for(const k of seen.values())if(Object.hasOwn(n,k))n[k]++
- return n
-}
+function summary(){const r=monitored()[0],[head,text]=st?.available?studioState():[];return (r?r.agent+' · '+title(r.status)+' alle '+fmt(r.started_at)+'. ':'')+(head?head+'. '+text:'')}
 const stalled=()=>{const r=monitored()[0];return !r||date(d.asOf)-date(r.started_at)>720000}
 function blockers(){
  const out=[],add=(level,name,text,to,cta)=>out.push({level,name,text,to,cta}),inv=d.infrastructure,r=monitored()[0]
- if(d.focus?.focus==='paused')add('warn','AION è in pausa','Nessuna ricerca e nessuna consegna finché non scegli un compito.','work','Archivio lavori')
- else if(stalled())add('stop','Gli agenti non partono',r?'Ultimo avvio '+fmt(r.started_at,true)+'. Atteso: '+cadence().toLowerCase()+'.':'Nessun ciclo nel registro.','log','Registro')
+ if(paused())add('warn','AION è in pausa','Nessun lavoro finché non lo riavvii.','manager','Regia')
+ else if(stalled())add('stop','Gli agenti non partono',r?'Ultimo avvio '+fmt(r.started_at,true)+'. Atteso: '+cadence.toLowerCase()+'.':'Nessun ciclo nel registro.','log','Registro')
  if(!inv)add('unknown','Stato dei motori IA sconosciuto','Il registro delle infrastrutture non ha risposto.','pulse','Monitor IA')
  else{
   const rows=inv.providers,ok=rows.reduce((n,p)=>n+Number(p.successful_calls||0),0),ko=rows.reduce((n,p)=>n+Number(p.failed_calls||0),0)
@@ -470,36 +366,14 @@ function blockers(){
   if(!inv.routingActive)add('stop','Motori IA in pausa o non instradati','Il sistema non assegna chiamate ai motori.','pulse','Monitor IA')
   if(!ok)add('stop','Nessun motore IA ha ancora risposto',why,'pulse','Monitor IA')
   else if(!inv.ready)add('stop','Nessun motore IA pronto adesso',why,'pulse','Monitor IA')
-  else if(!weak.length&&rows.some(p=>p.failed>0))add('warn','Motori IA con errori oggi',rows.filter(p=>p.failed>0).map(p=>p.provider+' '+p.failed).join(' · '),'pulse','Monitor IA')
-  if(inv.managerIssues?.length)add('warn','Il manager IA non può lavorare',inv.managerIssues.join(' · '),'manager','Manager')
+  if(inv.managerIssues?.length)add('warn','Il manager IA non può lavorare',inv.managerIssues.join(' · '),'pulse','Monitor IA')
  }
- const now=chain(),{halt}=now,need=auditNeeds()
- const ready=sum((d.orders?.counts||[]).filter(x=>x.status==='ready'))
- if(halt===2&&ready)add('stop',ready===1?'Una risposta pronta, non consegnata':ready+' risposte pronte, nessuna consegnata',d.orders.mode==='off'?'La consegna alle piattaforme è disattivata: serve il tuo sì.':'Partono al prossimo giro di consegna.','task','Attività')
- else if(halt!==null&&halt<6){
-  const text=halt===1&&need.total?'Ultime revisioni: '+need.verify_reward+' segnalazioni su '+need.total+' senza compenso verificato, '+need.verify_permission+' senza permesso verificato.':chainInfo[halt][1]+'. È il passo che manca.'
-  add('stop',haltLine(now),text,halt<2?'target':'task',halt<2?'Opportunità':'Attività')
- }
- const newest=d.recent?.[0],hours=newest?Math.floor((date(d.asOf)-date(newest.created_at))/3600000):0
- if(hours>=6&&d.focus?.focus!=='pools')add('warn','Nessuna opportunità nuova da '+hours+' ore','Gli agenti cercano ma non registrano novità. Ultima registrata '+fmt(newest.created_at,true)+'.','target','Opportunità')
- const failed=sum((d.internalTasks?.states||[]).filter(x=>x.status==='failed'))
- if(failed)add('warn',failed+' compiti interni falliti','Revisioni che hanno esaurito i tentativi.','task','Attività')
- if(!sum(d.proof))add(halt===6?'stop':'wait','Nessun incasso provato',sum(d.payments)?sum(d.payments)+' pagamenti registrati senza prova completa.':'Arriva solo dopo i passi precedenti della catena.','wallet','Contabilità')
- const order={stop:0,unknown:1,warn:2,wait:3}
+ const order={stop:0,unknown:1,warn:2}
  return out.sort((x,y)=>order[x.level]-order[y.level])
 }
 function blockersPanel(){
- const rows=blockers(),tag={stop:['Blocco','bad'],warn:['Attenzione','warn'],unknown:['Sconosciuto',''],wait:['In attesa','']}
+ const rows=blockers(),tag={stop:['Blocco','bad'],warn:['Attenzione','warn'],unknown:['Sconosciuto','']}
  return panel('Cosa blocca adesso',rows.length?'<div class="blocks">'+rows.map(b=>'<a class="block" href="#'+b.to+'"><span class="badge '+tag[b.level][1]+'">'+tag[b.level][0]+'</span><div><b>'+E(b.name)+'</b><p>'+E(b.text)+'</p></div><span class="action row">'+b.cta+icon('next')+'</span></a>').join('')+'</div>':empty('Nessun blocco nei dati letti'),'<small>Dal registro, lettura delle '+fmt(d.asOf)+'</small>')
-}
-function chainPage(){
- const {counts,halt}=chain(),need=auditNeeds(),detailed=sum(d.totals),found=counts[0]
- const out=sum(d.opportunities.filter(x=>x.status==='rejected')),lost=sum(d.totals.filter(x=>x.stage==='failed'))
- return chainPanel()+blockersPanel()+
- panel('Passo per passo',table('Passo|Cosa significa|Arrivate fin qui|Ferme a questo passo',chainInfo.map(([name,what],i)=>['<b>'+(i+1)+'. '+name+'</b>',what,counts[i],i===6?'—':Math.max(0,counts[i]-counts[i+1])]))+
- '<p class="space">Uscite dalla catena · '+out+' rifiutate, '+lost+' fallite. Restano comprese in “Ferme a questo passo”. '+(detailed<found?'Il dettaglio delle attività copre '+detailed+' opportunità su '+found+'.':'')+'</p>',link('target','Opportunità'))+
- (halt===1&&need.total?panel('Perché non diventano idonee','<div class="usage">'+[['Segnalazioni riviste',need.total],['Compenso da verificare',need.verify_reward],['Permesso da verificare',need.verify_permission],['Requisiti da verificare',need.check_scope]].map(([l,v])=>'<div><small>'+l+'</small><b>'+v+'</b></div>').join('')+'</div><p>Dalle ultime 10 revisioni interne. Una revisione non è un’approvazione.</p>',link('task','Compiti interni')):'')+
- workMemoryPanel()
 }
 // Grafici: disegnano solo ciò che arriva dal registro. Senza dati mostrano lo stato vuoto, mai valori di esempio.
 const agentColor=n=>names.includes(n)?'var(--a'+names.indexOf(n)+')':'var(--muted)'
@@ -507,21 +381,6 @@ const legends=(items,extra='')=>'<div class="row legends">'+items.map(([label,co
 const polar=(r,deg)=>{const a=(deg-90)*Math.PI/180;return (r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}
 const arc=(r,from,to)=>'M'+polar(r,from)+'A'+r+' '+r+' 0 '+(to-from>180?1:0)+' 1 '+polar(r,to)
 const romeMinutes=x=>{const [h,m]=fmt(x).split(':');return h*60+ +m}
-// Spessore proporzionale alle opportunità arrivate a ogni passo: dove finisce il flusso, finisce il lavoro.
-function streamChart({counts,last}){
- if(last<0)return ''
- const top=Math.max(...counts),half=n=>n?Math.max(1.5,n/top*36):0,x=i=>50+i*100,edge=side=>{
-  let p='',at=i=>46+side*half(counts[i])
-  for(let i=1;i<=Math.min(6,last+1);i++)p+=' C'+(x(i)-50)+' '+at(i-1)+' '+(x(i)-50)+' '+at(i)+' '+x(i)+' '+at(i)
-  return [at(0),p]
- }
- const end=Math.min(6,last+1),[a,up]=edge(-1)
- let back='';for(let i=end;i>0;i--)back+=' C'+(x(i)-50)+' '+(46+half(counts[i]))+' '+(x(i)-50)+' '+(46+half(counts[i-1]))+' '+x(i-1)+' '+(46+half(counts[i-1]))
- const lanes=[-.55,-.2,.2,.55].map(k=>{let p='M0 '+(46+k*half(counts[0]))+' H50';for(let i=1;i<=end;i++)p+=' C'+(x(i)-50)+' '+(46+k*half(counts[i-1]))+' '+(x(i)-50)+' '+(46+k*half(counts[i]))+' '+x(i)+' '+(46+k*half(counts[i]));return '<path d="'+p+'"/>'}).join('')
- return '<svg class="stream" viewBox="0 0 700 92" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="streamfill" gradientUnits="userSpaceOnUse" x1="0" x2="'+x(end)+'"><stop stop-color="#714fbe" stop-opacity=".25"/><stop offset=".45" stop-color="#8969d2" stop-opacity=".75"/><stop offset="1" stop-color="'+(last<6?'#dc3c3d':'#0aac23')+'" stop-opacity=".9"/></linearGradient></defs>'+
- (last<6?'<path d="M'+x(last+1)+' 46H700" stroke="#6a5893" stroke-width="1.5" stroke-dasharray="2 8"/>':'')+
- '<path fill="url(#streamfill)" d="M0 '+a+' H50'+up+' L'+x(end)+' '+(46+half(counts[end]))+back+' H0Z"/><g class="particles" fill="none" stroke="#f8e8d0" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="7 25">'+lanes+'</g></svg>'
-}
 function cycleClock(){
  const rows=d.history.filter(r=>names.includes(r.agent)),head='Orologio dei cicli · 24 ore'
  if(!rows.length)return panel(head,empty('Nessun ciclo nelle ultime 24 ore'))
@@ -560,26 +419,11 @@ function columns(aria,series,groups,every){
   s+='<g data-tip="'+E(g.label+'\n'+(totals[i]?series.map((z,k)=>g.values[k]?z[0]+' '+g.values[k]:'').filter(Boolean).join('\n'):g.tip||'Nessuna'))+'"><rect x="'+(37+i*w)+'" y="14" width="'+w+'" height="141" fill="transparent"/>'+b+'</g>'+(i===peak&&totals[i]?'<text class="name" x="'+(x+bar/2)+'" y="'+(y(max)-6)+'" text-anchor="middle">'+max+'</text>':'')+(i%every?'':'<text x="'+(x+bar/2)+'" y="180" text-anchor="middle">'+E(g.short||g.label)+'</text>')})
  return '<svg class="chart" viewBox="0 0 564 193" role="img" aria-label="'+E(aria)+'">'+s+'</svg>'
 }
-function discoveryChart(){
- const end=+date(d.asOf),groups=Array.from({length:24},(_,i)=>{const t=end-(23-i)*3600000;return {t,label:fmt(t-3600000).slice(0,5)+' – '+fmt(t).slice(0,5),short:fmt(t-3600000).slice(0,5),tip:'Nessuna opportunità nuova',values:[0]}})
- let n=0;for(const x of d.recent){const i=23-Math.floor((end-date(x.created_at))/3600000),k=0;if(i>=0&&i<24){groups[i].values[k]++;n++}}
- const head='Opportunità trovate · 24 ore'
- if(!n)return panel(head,empty('Nessuna opportunità registrata nelle ultime 24 ore'+(d.recent[0]?'. Ultima '+fmt(d.recent[0].created_at,true):'')),link('target','Opportunità'))
- return panel(head,columns(n+' opportunità trovate nelle ultime 24 ore, per ora',[['Trovate','var(--a0)']],groups,4)+'<details data-key="discovery"><summary>Vedi i numeri</summary>'+table('Fascia oraria|Trovate',groups.filter(g=>g.values.some(Boolean)).map(g=>[g.label,...g.values]))+'</details>',link('target',n+' nelle 24 ore'))
-}
 function spark(n){
  const v=d.history.filter(r=>r.agent===n&&r.finished_at&&r.status!=='interrupted').slice(0,24).reverse().map(r=>(date(r.finished_at)-date(r.started_at))/1000)
  if(v.length<2)return '—'
  const max=Math.max(...v)||1,p=v.map((y,i)=>[(i/(v.length-1)*126+3).toFixed(1),(27-y/max*23).toFixed(1)]),[x,y]=p.at(-1)
  return '<svg class="spark" viewBox="0 0 132 30" role="img" aria-label="Durata, ultimi '+v.length+' cicli" data-tip="'+E('Durata, ultimi '+v.length+' cicli\nUltimo '+secs(v.at(-1))+'\nMassimo '+secs(max))+'"><path d="M3 28L'+p.map(a=>a.join(' ')).join('L')+'L129 28Z" fill="'+agentColor(n)+'" opacity=".14"/><path d="M'+p.map(a=>a.join(' ')).join('L')+'" fill="none" stroke="'+agentColor(n)+'" stroke-width="2" stroke-linejoin="round"/><circle cx="'+x+'" cy="'+y+'" r="3.5" fill="'+agentColor(n)+'" stroke="var(--surface)" stroke-width="1.5"/></svg>'
-}
-function sourceHeat(){
- const map=new Map()
- for(const r of monitored())for(const s of r.s?.sources||[]){if(!map.has(s.source))map.set(s.source,{});const c=map.get(s.source)[r.agent]??={ok:0,n:0};c.n++;if(s.ok)c.ok++}
- const all=o=>Object.values(o).reduce((a,c)=>a+c.n,0),shade=x=>x===0?['var(--stop-soft)','var(--stop)']:x<.5?['#3f2775','#fff']:x<1?['#6140af','#fff']:['#b19ddf','#160f26']
- const heat=list=>table('Fonte|'+archive,list.map(([s,o])=>[E(s),...[archive].map(n=>{const c=o[n];if(!c)return '<small>—</small>';const [bg,ink]=shade(c.ok/c.n);return '<span style="background:'+bg+';color:'+ink+'" data-tip="'+E(s+' · '+n+'\n'+c.ok+' risposte su '+c.n+' richieste')+'">'+c.ok+'/'+c.n+'</span>'})]),'Nessuna fonte interrogata').replace('class="table"','class="table heat"')
- const list=[...map].sort((a,b)=>all(b[1])-all(a[1]))
- return panel('Risposta delle fonti',heat(list.slice(0,12))+(list.length>12?'<details data-key="heat"><summary>Altre '+(list.length-12)+' fonti</summary>'+heat(list.slice(12))+'</details>':''),'<small>Risposte su richieste, ultimi '+monitored().length+' cicli</small>')
 }
 function gauges(){
  const rows=(d.infrastructure?.providers||[]).filter(p=>p.remaining!=null&&p.daily_limit>0&&!p.daily_unlimited)
@@ -591,31 +435,23 @@ function weekChart(){
  const groups=Array.from({length:7},(_,i)=>{const day=new Date(+date(inv.asOf)-(6-i)*86400000).toISOString().slice(0,10),r=rows.get(day);return {label:day.slice(8)+'/'+day.slice(5,7),tip:'Nessuna chiamata registrata',values:[Number(r?.ok||0),Number(r?.failed||0)]}})
  return rows.size?legends(series)+columns('Risposte ed errori dei motori IA negli ultimi 7 giorni',series,groups,1):''
 }
-function coinChart(){
- if(!c?.events?.length||c.supplyMinor==null)return ''
- const ev=[...c.events].sort((a,b)=>date(a.created_at)-date(b.created_at)),sums=[Number(c.supplyMinor)];for(const e of ev.slice(1).reverse())sums.unshift(sums[0]-Number(e.units))
- const lo=Math.min(sums[0]-Number(ev[0].units),...sums),hi=Math.max(...sums),t0=+date(ev[0].created_at),t1=+date(ev.at(-1).created_at),x=t=>40+(t1>t0?(t-t0)/(t1-t0):1)*500,y=v=>150-(hi>lo?(v-lo)/(hi-lo):1)*120
- let line='M40 '+y(sums[0]);ev.forEach((e,i)=>{if(i)line+='H'+x(+date(e.created_at)).toFixed(1)+'V'+y(sums[i]).toFixed(1)})
- return panel('Crescita del registro interno','<svg class="chart" viewBox="0 0 564 193" role="img" aria-label="Saldo interno AIONC negli ultimi '+ev.length+' movimenti"><path d="M40 150H540M40 90H540M40 30H540" stroke="#3d2f5d"/><path d="'+line+'V150H40Z" fill="var(--a0)" opacity=".12"/><path d="'+line+'" fill="none" stroke="var(--a0)" stroke-width="2"/>'+ev.map((e,i)=>'<circle cx="'+x(+date(e.created_at)).toFixed(1)+'" cy="'+y(sums[i]).toFixed(1)+'" r="4" fill="var(--a0)" stroke="var(--surface)" stroke-width="1.5" data-tip="'+E(fmt(e.created_at,true)+'\n+'+amount(String(e.units),8)+'AIONC\nTotale '+amount(String(sums[i]),8)+'AIONC')+'"/>').join('')+'<text x="40" y="180">'+fmt(t0,true).slice(0,12)+'</text><text x="540" y="180" text-anchor="end">'+fmt(t1,true).slice(0,12)+'</text><text class="name" x="540" y="20" text-anchor="end">'+amount(String(hi),8)+'AIONC</text></svg><p>La scala parte da '+amount(String(lo),8)+'AIONC, non da zero. Unità interne senza valore monetario.</p>','<small>Ultimi '+ev.length+' movimenti</small>')
-}
 // Crescita: ogni area è una percentuale con un massimo dichiarato. Ciò che il registro non misura resta senza livello.
 const share=(a,b)=>b>0?100*a/b:null
 const half=(rows,recent)=>{
  const x=rows.filter(r=>r.recent===recent),n=k=>x.reduce((s,r)=>s+Number(r[k]||0),0),q=x.filter(r=>r.quality!=null),w=q.reduce((s,r)=>s+r.cycles,0)
  return {done:share(n('completed'),n('cycles')),sources:share(n('answered'),n('asked')),quality:w?100*q.reduce((s,r)=>s+r.quality*r.cycles,0)/w:null}
 }
-const learned=n=>d.runs.find(r=>r.agent===n&&r.s?.optional?.learning)?.s.optional.learning
 function growthAreas(){
- const current=g.agents.filter(r=>names.includes(r.agent)),a=half(current,0),b=half(current,1),inv=d.infrastructure?.providers,memory=names.map(learned).filter(Boolean),mean=f=>memory.length?memory.reduce((s,m)=>s+Math.min(100,Number(f(m)||0)),0)/memory.length:null
- const ok=inv?.reduce((n,p)=>n+Number(p.successful_calls||0),0),ko=inv?.reduce((n,p)=>n+Number(p.failed_calls||0),0) 
+ const a=half(g.agents.filter(r=>names.includes(r.agent)),0),b=half(g.agents.filter(r=>names.includes(r.agent)),1),inv=d.infrastructure?.providers,marks=st?.available?st.roles.map(r=>st.training.find(t=>t.role===r.id&&t.last_mark!=null)?.last_mark).filter(x=>x!=null):[]
+ const ok=inv?.reduce((n,p)=>n+Number(p.successful_calls||0),0),ko=inv?.reduce((n,p)=>n+Number(p.failed_calls||0),0)
  return [
   ['Ricerche','Ricerche concluse sui cicli avviati',b.done,a.done],
   ['Fonti','Fonti che rispondono sulle richieste fatte',b.sources,a.sources],
   ['Qualità prove','Punteggio che AION assegna alle prove trovate',b.quality,a.quality],
-  ['Memoria','Cicli propri ricordati, massimo 100 per agente',mean(m=>m.observations)],
-  ['Condivisione','Cicli degli altri agenti usati, massimo 100',mean(m=>m.sourcePolicy?.sharedObservations)],
   ['Motori IA','Motori che hanno risposto almeno una volta',inv?share(inv.filter(p=>p.successful_calls>0).length,inv.length):null],
   ['Risposte IA','Chiamate riuscite sul totale storico',inv?share(ok,ok+ko):null],
+  ['Allenamenti','Sessioni di pratica concluse su quelle previste',st?.available?share(st.roles.reduce((n,r)=>n+basic(r),0),st.roles.length*st.needed):null],
+  ['Voti','Ultimo voto di ogni ruolo in allenamento, media su 10',marks.length?10*marks.reduce((n,x)=>n+x,0)/marks.length:null],
   ['Team IA','Benchmark del gruppo con risposta nota',g.team?.tasks?100*g.team.together:null],
   ['Competenze','Regole imparate e già dimostrate, sul totale di quelle in prova o attive',g.skills?share(g.skills.active,g.skills.total):null]
  ].map(([name,rule,value,before])=>({name,rule,value,change:value!=null&&before!=null?value-before:null}))
@@ -648,22 +484,12 @@ function trendChart(heading,note,buckets,lines,unit){
 }
 const seconds=v=>v==null?'—':(v/1000).toLocaleString('it-IT',{maximumFractionDigits:1})+' s'
 const speedErrors={empty_response:'Risposta vuota',timeout:'Troppo lento',unsupported_evidence:'Citazione non presente nel testo',invalid_response:'Risposta non leggibile','Provider unavailable: 429':'Troppe richieste'}
-const faultText={clock_stopped:x=>'Nessun avvio in un’ora: '+(jobNames[x.job]||x.job),many_failures:x=>(jobNames[x.job]||x.job)+': '+x.failed+' avvii falliti su '+x.runs,engines_down:x=>'Meno di due motori IA rispondono',daily_limit:()=>'Vicino al limite gratuito giornaliero: ricerche ferme fino a mezzanotte UTC'}
-const trialText={running:['','In prova'],adopted:['ok','Adottata'],kept:['','Non migliora, scartata'],stopped:['warn','Peggiora, annullata']}
-function carePanel(c){
- if(!c)return panel('AION fa da solo',empty('Il primo controllo parte al minuto 26 della prossima ora'))
- const num=v=>v==null?'—':Number(v).toLocaleString('it-IT',{maximumFractionDigits:2}),val=(v,u)=>E(isNaN(v)?v:num(v))+(u?' '+E(u):''),open=c.events.filter(e=>!e.closed_at)
- return panel('AION fa da solo','<p>'+(open.length?'Guasti aperti: '+open.length+'.':'Nessun guasto aperto.')+' Ogni ora controlla i propri avvii, prova una regolazione alla volta e la tiene solo se le misure migliorano.</p>'+(c.wish?'<p>Prossima prova, scelta dalla revisione quotidiana: <b>'+E(c.wish.label)+', '+val(c.wish.value,c.wish.unit)+'</b>. '+E(c.wish.why)+'</p>':'')+
- table('Regolazione|Prima|Prova|Esito|Misura',c.experiments.map(x=>{const r=x.result;return [E(x.label)+(x.by==='review'?'<br><small>Scelta dalla revisione quotidiana</small>':''),val(x.previous,x.unit),val(x.value,x.unit),'<span class="badge '+(trialText[x.outcome]?.[0]||'')+'">'+(trialText[x.outcome]?.[1]||E(x.outcome))+'</span>',r?.trial?.mean!=null?num(r.control.mean)+' → '+num(r.trial.mean)+' '+E(x.measure):x.ended_at?'Troppo pochi dati':'Dal '+fmt(x.started_at,true)]}),'La prima prova parte al prossimo controllo')+
- '<details data-key="care-events"><summary>Guasti notati</summary>'+table('Guasto|Dal|Al|Riparazione',c.events.map(e=>[E((faultText[e.kind]||(()=>e.kind))(e.detail)),fmt(e.opened_at,true),e.closed_at?fmt(e.closed_at,true):'<span class="badge warn">Aperto</span>',e.action==='engines_retried'?'Motori a riposo richiamati subito':'—']),'Nessun guasto notato')+'</details>'+
- '<details data-key="care-days"><summary>Riassunti dei giorni</summary>'+table('Giorno|Avvii|Conclusi|Risposte utili dei motori|Offerte nuove',c.days.map(x=>[E(x.day.split('-').reverse().join('/')),num(x.runs),num(x.completed),num(x.answers)+' su '+num(x.calls),num(x.leads)]),'Il primo arriva a giornata finita')+'<p>Dopo un mese AION cancella solo le registrazioni doppie o senza risultati'+(c.removed?': '+num(c.removed)+' finora':'. Finora nessuna')+'.</p></details>','<small>Una volta all’ora</small>')
-}
 function growthPage(){
  if(g===undefined)return panel('Crescita IA',empty('Lettura dello storico in corso…'))
  if(g===null)return panel('Crescita IA',empty('Storico della crescita non disponibile. Nuovo tentativo automatico.'))
  if(!g.series.length)return panel('Crescita IA',empty('Nessun ciclo registrato negli ultimi '+g.days+' giorni'))
  const areas=growthAreas(),up=areas.filter(a=>a.change>=1).length,down=areas.filter(a=>a.change<=-1).length,measured=areas.filter(a=>a.value!=null).length
- const buckets=g.series.map(r=>r.bucket),running=(rows,k)=>{let n=0;const m=new Map((rows||[]).map(r=>[r.bucket,Number(r[k]||0)]));return buckets.map(b=>n+=m.get(b)||0)},per=g.unit==='hour'?'per ora':'per giorno'
+ const buckets=g.series.map(r=>r.bucket),per=g.unit==='hour'?'per ora':'per giorno'
  const pair=(n,k)=>{const f=i=>half(g.agents.filter(r=>r.agent===n),i)[k],x=f(0),y=f(1);return percent(x)+' → <b>'+percent(y)+'</b> '+change(x!=null&&y!=null?y-x:null)}
  const usage=g.usage||[]
  return '<div class="split growth">'+panel('Livello per area',radarChart(areas)+'<p class="space">Storico dal '+fmt(g.first,true)+'. Il confronto è tra la prima e la seconda metà del periodo, divise il '+fmt(g.middle,true)+'. Conserva al massimo '+g.days+' giorni.</p>','<small>100% è il massimo indicato per ogni area</small>')+panel('Cosa cresce e cosa no','<p>Aree misurate: '+measured+' su '+areas.length+'. In crescita: '+up+'. In calo: '+down+'.</p><div class="levels">'+areas.map(a=>'<div><div class="bar"><b>'+a.name+'</b><span class="row">'+(a.value==null?'<span class="badge">Non misurata</span>':change(a.change)+'<b>'+percent(a.value)+'</b>')+'</span></div><div class="meter'+(a.value==null?' unknown':'')+'"><i style="width:'+(a.value??0)+'%"></i></div><small>'+a.rule+'</small></div>').join('')+'</div>')+'</div>'+
@@ -676,9 +502,7 @@ function growthPage(){
 }
 // Le trenta priorità di Mirko. Stati e numeri arrivano dal server, che li ricava dal registro.
 const pointStates={on:['ok','Funziona'],partial:['','In corso'],you:['warn','Aspetta te'],paused:['','In pausa'],closed:['','Deciso']}
-const goalNames={pools_found:'Pool trovate',pools_checked:'Pool controllate',offers_found:'Offerte trovate'}
 const skillKinds={good_search:'Ricerca che funziona',weak_search:'Ricerca inutile, sospesa',avoid_repo:'Fonte di annunci falsi, evitata'}
-const jobNames={agents:'Ricerche degli agenti',pools:'Ricerca continua di pool',manager:'Manager dei motori',radar:'Radar e controllo opportunità',executor:'Lavori e pagamenti',learning:'Lezioni e piano',review:'Revisione quotidiana',care:'Cura di sé',dashboard:'Cruscotto'}
 function roadmapPage(){
  if(plan30===undefined)return panel('Roadmap',empty('Lettura della roadmap in corso…'))
  if(plan30===null)return panel('Roadmap',empty('Roadmap non disponibile. Nuovo tentativo automatico.'))
@@ -703,7 +527,7 @@ function showTip(e){
 }
 function shell(){
  document.title=pages[page]+' · AION'
- $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Produzione</div>'+['home','activity','control','agents','log'].map(nav).join('')+'<div class="cap">Infrastruttura cognitiva</div>'+['pulse','manager','growth','roadmap','voice'].map(nav).join('')+'</nav><div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
+ $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Produzione</div>'+['home','activity','control','archive','agents','log'].map(nav).join('')+'<div class="cap">Infrastruttura cognitiva</div>'+['pulse','manager','growth','roadmap','voice'].map(nav).join('')+'</nav><div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
  $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Menu" data-do="menu" class="icon">'+icon('menu')+'</button><h1>'+pages[page]+'</h1></div><div class="row">'+(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Live':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
 }
 function login(){
@@ -722,164 +546,14 @@ function agentTable(){
  return panel('Stato degli agenti',table('Agente|Ultimo studio|Avvio|Durata|Andamento durata|Fatti verificati|Studi in 24 h|Dettagli',names.map((n,i)=>{
  const r=d.runs.find(x=>x.agent===n),h=r??d.history.find(x=>x.agent===n)
  return [agent(n),h?badge(h.status):'—',fmt(h?.started_at,true),h?duration(h):'—',spark(n),r?.s?.study?.verified??'—',d.history.filter(x=>x.agent===n).length,link('agents/'+i,'Apri')]
- })), '<small>'+cadence()+'</small>')
+ })), '<small>'+cadence+'</small>')
 }
-function workMemoryPanel(){
- const memory=d.workMemory;if(!memory?.available)return panel('Memoria operativa','<p>In attesa del primo ciclo con la nuova memoria.</p>');
- const rows=memory.states||[],labels={checking:'In verifica',no_match:'Nessuna corrispondenza',error:'Errore temporaneo',prepared:'Bozza preparata',submission_attempted:'Invio tentato'};
- return panel('Memoria dei micro-lavori',table('Esito|Casi|Tentativi|Da riprovare',rows.map(x=>[E(labels[x.status]||x.status),E(x.count),E(x.attempts),E(x.due)]),'Nessun tentativo ancora registrato')+'<p class="space">Una bozza o un invio tentato non sono un incasso. I casi nuovi hanno precedenza sui tentativi già esaminati.</p>');
-}
-// Il compito vale per tutti gli agenti dal ciclo successivo. Non autorizza spese, invii o collegamenti di wallet.
-const focuses=[
- ['pools','Pool crypto gratuite','Solo pagine che danno crypto gratis chiedendo soltanto un indirizzo pubblico.'],
- ['paid_work','Lavori pagati','Incarichi e premi pubblicati, con compenso indicato.'],
- ['all','Tutti i compiti','Ogni agente segue il proprio settore, e la ricerca di pool gratuite continua due volte ogni 5 minuti.'],
- ['paused','Pausa','Ferma ricerche, motori IA e consegne di lavori fino a una nuova scelta. Il cruscotto resta consultabile.']]
-// Frequenza reale: la ricerca di pool parte due volte ogni 5 minuti, gli altri compiti una. Ogni sessione lavora almeno un minuto, se i motori rispondono.
-const poolsOff=()=>d.focus?.poolSearch===false
-const workOff=()=>d.focus?.workSearch===false
-const workOffNote=()=>workOff()?'<p><b>Ricerca spenta dal 25 dicembre 2026, insieme ai lavori automatici.</b> Ciò che è già nel registro resta qui, ma nessuno lo ricontrolla: i dati possono essere vecchi.</p>':''
-const poolsOn=()=>!poolsOff()&&['pools','all'].includes(d.focus?.focus)
-const cadence=()=>poolsOn()?'Tre sessioni ogni 5 minuti':'Un agente ogni 5 minuti'
+const cadence='Un agente ogni 5 minuti, almeno un minuto a sessione'
+// La pausa vale per tutto: agenti, studio e motori. Il cruscotto resta consultabile.
+const paused=()=>d.focus?.focus==='paused'
 let choosing=''
-function focusPanel(){
- const f=d.focus,now=focuses.find(x=>x[0]===f?.focus)
- if(!now)return panel('Compito degli agenti',empty('Scelta del compito non disponibile'))
-  return panel('Compito degli agenti','<p>Scegli su cosa lavorano tutti gli agenti. Puoi cambiare quando vuoi.</p><div class="focus" role="radiogroup" aria-label="Compito degli agenti">'+
- focuses.map(([k,name,text])=>'<button role="radio" data-focus="'+k+'" aria-checked="'+(k===now[0])+'"'+(choosing||k==='pools'&&poolsOff()?' disabled':'')+'><b>'+name+'</b><small>'+(choosing===k?'Salvataggio in corso…':poolsOff()&&k==='pools'?'Ricerca spenta dal 25 dicembre 2026. Dati e codice restano.':poolsOff()&&k==='all'?'Ogni agente segue il proprio settore. La ricerca di pool è spenta.':text)+'</small></button>').join('')+'</div>'+
- '<small>'+(f.updatedAt?'Scelto il '+fmt(f.updatedAt,true)+'. ':'')+(now[0]==='paused'?'AION è in pausa: i cicli già partiti si concludono.':'Vale dal prossimo ciclo.')+'</small>'+
- (now[0]==='pools'?poolCounts()+poolPace():''),now[0]==='pools'?link('target','Pool trovate'):'')
-}
-const poolNames={candidate:'Chiedono solo l’indirizzo',needs_human:'Serve una tua azione',rejected:'Scartate',unverified:'Da ricontrollare',new:'Da controllare'}
-const poolReasons={address_only_stated:'Chiede solo un indirizzo',amount_not_stated:'Importo non dichiarato',testnet:'Token di prova, senza valore',wallet_access:'Chiede di collegare il wallet o firmare',requires_spending:'Chiede un deposito o un acquisto',gambling:'Gioco d’azzardo',miner_required:'Richiede hardware di mining',high_minimum:'Paga solo sopra una soglia alta',gas_only:'Solo per pagare commissioni di rete',closed:'Chiusa o senza fondi',account_required:'Richiede un account',human_check:'Ha un controllo “non sono un robot”',social_task:'Chiede attività sui social o video',agent_registration:'Richiede di registrare un agente',funding_not_confirmed:'Premio non ancora versato',source_gone:'Pagina rimossa',page_unreadable:'Pagina senza informazioni leggibili',page_unavailable:'Pagina non raggiungibile',access_refused:'Il sito rifiuta la lettura',address_not_mentioned:'Non parla di un indirizzo',engine_opinion:'Un motore IA la ritiene adatta: apri la pagina e verifica',not_a_pool:'Non distribuisce crypto',no_wallet:'Moneta che non puoi ricevere',your_choice:'Sito che hai scartato',known_site:'Sito già risultato inadatto più volte',low_value:'Vale meno del minimo scelto',value_unknown:'Valore non noto',implausible_value:'Importo non credibile'}
-const poolSum=k=>sum((d.pools?.counts||[]).filter(x=>x.verdict===k))
-const poolCounts=()=>d.pools?.available?'<div class="usage">'+Object.entries(poolNames).map(([k,label])=>'<div><small>'+label+'</small><b>'+poolSum(k)+'</b></div>').join('')+'</div>':'<p class="space">In attesa del primo controllo.</p>'
-const poolPace=()=>d.pools?.pace?'<p>Nell’ultima ora: '+d.pools.pace.searches+' ricerche e '+d.pools.pace.checks+' pagine controllate. La ricerca si ripete senza fine, con fonti e parole diverse a ogni giro.</p>':''
-// The address to use depends on the network: a wrong one can lose the coins.
-const poolNetworks={evm:'Ethereum e reti compatibili',bitcoin:'Bitcoin',solana:'Solana',tron:'Tron',nano:'Nano',banano:'Banano',nimiq:'Nimiq',litecoin:'Litecoin',dogecoin:'Dogecoin',monero:'Monero',xrp:'XRP',stellar:'Stellar',algorand:'Algorand',other:'di un’altra moneta'}
-const poolWallet=x=>x.receivable==null?'Rete non riconosciuta, da verificare':x.receivable?'Sì, '+({evm:'indirizzo MetaMask 0x',dogecoin:'il tuo indirizzo Dogecoin'}[x.network]||'indirizzo '+poolNetworks[x.network]+' di MetaMask'):'No, serve un wallet '+poolNetworks[x.network]
-const poolStep=x=>x.reasons.includes('agent_registration')?'per ora niente, servirebbe registrare un agente e lo decidi tu.':x.receivable===false?'niente, non hai un wallet per '+(x.network==='other'?'questa moneta':poolNetworks[x.network])+'. Puoi scartarla.':
- 'apri la pagina e incolla '+(x.network?'l’indirizzo pubblico '+({evm:'MetaMask che inizia con 0x',dogecoin:'Dogecoin che inizia con D'}[x.network]||poolNetworks[x.network]+' di MetaMask'):'l’indirizzo della rete indicata dalla pagina')+(x.reasons.includes('human_check')?', poi completa tu il controllo, gli agenti non possono farlo':'')+(x.reasons.includes('social_task')?'. Chiede anche attività sui social, valuta se ne vale la pena':'')+'. Non inserire mai frase segreta o chiave privata.'
-// La scelta toglie la riga dall’elenco e ferma i controlli. La riga resta nel registro e si può rimettere in elenco.
-// "Eseguita" registra che hai fatto la richiesta, non che il pagamento è arrivato.
-let saving=''
-const discardReasons={no_wallet:'Non ho il wallet',too_small:'Paga troppo poco',untrusted:'Non mi fido',broken:'Non funziona'}
-const poolButton=(url,label,choice='',reason='')=>'<button data-pool="'+E(url)+'" data-choice="'+choice+'" data-reason="'+reason+'"'+(saving?' disabled':'')+'>'+label+'</button>'
-const poolChoice=x=>saving===x.url?'<p>Salvataggio in corso…</p>':'<div class="row">'+poolButton(x.url,'Eseguita','done')+'</div><details data-key="discard-'+E(x.url)+'"><summary>Scarta</summary><div class="row">'+Object.entries(discardReasons).map(([k,t])=>poolButton(x.url,t,'discarded',k)).join('')+poolButton(x.url,'Altro motivo','discarded')+'</div></details>'
-async function choosePool(url,choice,reason){
- if(saving||!d)return
- const id=epoch;saving=url;render()
- try{
-  const r=await fetch('/api/pools',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({url,choice:choice||null,reason:reason||null}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
-  if(!r.ok)throw Error(String(r.status))
-  if(epoch!==id)return
-  const p=d.pools,row=[...p.rows,...p.choices].find(x=>x.url===url)
-  p.rows=p.rows.filter(x=>x.url!==url);p.choices=p.choices.filter(x=>x.url!==url)
-  if(choice&&row)p.choices=[{...row,choice,choice_reason:reason||null,choice_at:Date.now()},...p.choices]
-  notice(choice==='done'?'Segnata come eseguita. L’incasso conterà solo quando arriva sul tuo indirizzo.':choice?'Pool scartata. Gli agenti ne tengono conto dal prossimo giro.':'Pool rimessa in elenco.')
- }catch(e){
-  if(epoch!==id)return
-  if(e.message==='401'){saving='';logout();notice('Accesso scaduto. Riconnettiti.');return}
-  notice('Scelta non salvata. Riprova tra poco.')
- }finally{if(epoch===id)saving=''}
- render();refresh(true)
-}
-const chosenPools=(choice,label)=>{
- const rows=(d.pools.choices||[]).filter(x=>x.choice===choice)
- return rows.length?'<details data-key="pool-'+choice+'"><summary>'+label+': '+rows.length+'</summary>'+table('Pool|'+(choice==='done'?'Eseguita':'Motivo')+'|Azione',rows.map(x=>[external(x.url,x.title),choice==='done'?fmt(x.choice_at,true):E(discardReasons[x.choice_reason]||'Non indicato'),poolButton(x.url,'Rimetti in elenco')]))+'</details>':''
-}
-// Dai controlli finiti: quali siti e ricerche rendono, e cosa ferma le altre pagine.
-const resultLessons=()=>{
- const l=d.pools.learned;if(!l?.judged)return ''
- const lines=['Pagine giudicate: '+l.judged+', utili: '+l.good+'.',
-  ...(l.obstacles.length?['Cosa ferma più spesso le altre: '+l.obstacles.map(x=>E(poolReasons[x.reason]||x.reason).toLowerCase()+' ('+E(x.count)+')').join(', ')+'.']:[]),
-  ...(l.queries.length?['Ricerche che rendono di più: '+l.queries.map(q=>'“'+E(q.query)+'” ('+E(q.good)+' utili su '+E(q.judged)+')').join(', ')+'. I motori seguono questa direzione.']:[]),
-  ...(l.tired?['Elenchi senza risultati, letti quattro volte meno spesso: '+E(l.tired)+'.']:[])]
- return '<h3 class="space">Cosa hanno imparato gli agenti dai risultati</h3>'+lines.map(x=>'<p>'+x+'</p>').join('')+
-  (l.sites.length?'<details data-key="known-sites"><summary>Siti messi da parte: '+l.sites.length+'</summary><p>'+l.sites.map(E).join(', ')+'</p><p>Almeno tre pagine controllate, nessuna adatta. Dopo qualche giorno ricevono un’altra possibilità.</p></details>':'')
-}
-const poolLessons=()=>{
- const l=d.pools.lessons;if(!l)return ''
- const lines=[...(l.sites.length?['Non propongono più pagine di: '+l.sites.map(E).join(', ')+'.']:[]),...(l.networks.length?['Non propongono più monete su: '+l.networks.map(n=>E(poolNetworks[n]||n)).join(', ')+'.']:[]),
-  ...(l.done.length+l.discarded.length?['I motori ricevono '+l.done.length+' pool eseguite e '+l.discarded.length+' scartate come esempi quando propongono nuove ricerche.']:[])]
- return resultLessons()+'<h3 class="space">Cosa hanno imparato gli agenti da te</h3>'+(lines.length?lines.map(x=>'<p>'+x+'</p>').join(''):'<p>Ancora niente. Segna le pool come eseguite o scartate, meglio se con un motivo.</p>')
-}
-// Indirizzi pubblici per ricevere: si copiano da qui. Gli agenti li inseriscono da soli solo nelle pool elencate in “Richieste fatte dagli agenti”.
-const addressNames={evm:'Ethereum e reti compatibili',solana:'Solana',dogecoin:'Dogecoin'}
-const copyButton=(network,label='Copia indirizzo')=>d.addresses?.[network]?'<button data-copy="'+network+'">'+label+'</button>':''
-async function copyAddress(network){
- const value=d.addresses?.[network];if(!value)return
- try{await navigator.clipboard.writeText(value);notice('Indirizzo '+addressNames[network]+' copiato: '+value.slice(0,6)+'…'+value.slice(-4)+'. Controlla che sia uguale dopo averlo incollato.')}
- catch{notice('Copia non riuscita. Seleziona l’indirizzo in Contabilità.')}
-}
-const addressPanel=()=>{const rows=Object.entries(d.addresses||{});return panel('I tuoi indirizzi per ricevere',table('Rete|Indirizzo pubblico|',rows.map(([k,v])=>[E(addressNames[k]),'<code class="wrap">'+E(v)+'</code>',copyButton(k,'Copia')]),'Nessun indirizzo configurato')+'<p class="space">Servono solo a ricevere. Non inserire mai la frase segreta o la chiave privata.</p>')}
-// Ciò che gli agenti non possono fare al posto tuo.
-const poolValue=x=>(x.amount?E(x.amount):'Importo non dichiarato')+(x.value_eur==null?'':'<br><b>circa '+new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(x.value_eur)+'</b>')
-const poolRows=()=>(d.pools?.available?d.pools.rows:[]).filter(x=>x.value_eur>=(d.minimums?.pools??5))
-// Quelle piccole le provano gli agenti: qui conta solo quante sono.
-const poolSmall=()=>poolSum('candidate')-poolRows().filter(x=>x.verdict==='candidate').length
-const siteOf=url=>new URL(url).hostname.replace(/^www\./,'')
-const claimOf=x=>(d.claims?.rows||[]).find(c=>c.host===siteOf(x.url))
-// Una pool che gli agenti possono provare da soli arriva a te solo se hanno dovuto rinunciare.
-const poolTodo=()=>poolsOff()?[]:poolRows().filter(x=>x.receivable!==false&&!x.reasons.includes('agent_registration')&&(x.verdict!=='candidate'||!d.claims?.on||claimOf(x)?.status==='skipped'))
-const claimNames={sending:'Invio in corso',sent:'Inviata, in attesa del pagamento',refused:'Rifiutata dal sito',paid:'Pagamento arrivato',unpaid:'Nessun pagamento arrivato'}
-const claimReasons={...poolReasons,bots_not_mentioned:'Il sito non dice se ammette richieste automatiche',bots_forbidden:'Il sito vieta le richieste automatiche',no_simple_form:'Non basta incollare l’indirizzo',no_past_payment:'Nessun pagamento passato dimostrato',chain_unavailable:'Rete non raggiungibile, si riprova',other_site:'Rimanda a un altro sito'}
-function claimsPart(){
- const c=d.claims;if(!c)return ''
- const made=c.rows.filter(x=>x.status!=='skipped'),left=c.rows.filter(x=>x.status==='skipped')
- return '<h3 class="space">Richieste fatte dagli agenti</h3><p>'+(c.on?'Gli agenti incollano da soli il tuo indirizzo pubblico, una volta per sito, solo se il sito ammette richieste automatiche e ha già pagato qualcuno. Mai spese, firme o controlli “non sono un robot”.':'L’invio automatico dell’indirizzo è spento.')+'</p>'+
- table('Pool|Esito|Importo|Risposta del sito|Inviata',made.map(x=>[external(x.url,x.host),E(claimNames[x.status]||x.status),poolValue({amount:x.amount,value_eur:x.eur}),E(x.reply||'—'),x.sent_at?fmt(x.sent_at,true):'—']),'Nessuna richiesta inviata finora')+
- (left.length?'<details data-key="claims-skipped"><summary>Dove gli agenti si sono fermati: '+left.length+'</summary>'+table('Pool|Motivo|Controllata',left.map(x=>[external(x.url,x.host),E(claimReasons[x.reason]||x.reason||'—'),fmt(x.checked_at,true)]))+'</details>':'')
-}
-const reviewTodo=()=>(d.reviews?.available&&!workOff()?d.reviews.rows:[]).filter(x=>x.verdict==='needs_human')
-const todoCount=()=>poolTodo().length+reviewTodo().length
-const reviewDiscard=x=>'<button data-opportunity="'+E(x.id)+'" data-choice="discarded"'+(saving?' disabled':'')+'>'+(saving===x.id?'Salvataggio…':'Scarta')+'</button>'
-function todoPanel(){
- const pools=poolTodo(),jobs=reviewTodo(),all=pools.length+jobs.length
- const item=(tag,name,text,act)=>'<div class="todo"><span class="badge">'+tag+'</span><div><b>'+name+'</b><p>'+text+'</p></div><div class="row">'+act+'</div></div>'
- const rows=[...pools.map(x=>item('Pool',external(x.url,x.title),poolValue(x).replace('<br>',' · ')+' · '+E(poolStep(x).replace(/^./,c=>c.toUpperCase())),copyButton(x.network)+poolChoice(x))),
-  ...jobs.map(x=>item('Lavoro',external(x.source_url,x.title),'<b>'+amount(x.reward_minor,x.currency_decimals,x.currency)+'</b> · '+E(x.reasons.map(r=>reviewReasons[r]||r).join(' · ')),reviewDiscard(x)))]
- return panel('Tocca a te',rows.length?rows.slice(0,5).join('')+(all>5?'<p class="space">'+(all===6?'Un’altra':'Altre '+(all-5))+' nella pagina Opportunità.</p>':''):'<p>Niente da fare per te adesso.'+(poolsOff()&&workOff()?'':' Gli agenti continuano a cercare.')+'</p>',link('target',all?all+' in attesa':'Opportunità'))
-}
-async function chooseOpportunity(id,choice){
- if(saving||!d)return
- const stamp=epoch;saving=id;render()
- try{
-  const r=await fetch('/api/opportunities',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id,choice:choice||null}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
-  if(!r.ok)throw Error(String(r.status))
-  if(epoch!==stamp)return
-  const v=d.reviews,row=v.rows.find(x=>x.id===id)
-  v.rows=v.rows.filter(x=>x.id!==id);v.discarded=(v.discarded||[]).filter(x=>x.id!==id)
-  if(choice&&row)v.discarded.unshift({...row,checked_at:Date.now()})
-  notice(choice?'Opportunità scartata. Dopo due scarti dello stesso progetto gli agenti non lo propongono più.':'Opportunità rimessa in verifica: torna in elenco dopo il prossimo controllo.')
- }catch(e){
-  if(epoch!==stamp)return
-  if(e.message==='401'){saving='';logout();notice('Accesso scaduto. Riconnettiti.');return}
-  notice('Scelta non salvata. Riprova tra poco.')
- }finally{if(epoch===stamp)saving=''}
- render();refresh(true)
-}
+const pauseButton=()=>'<button'+(paused()?' class="primary"':'')+' data-focus="'+(paused()?'all':'paused')+'"'+(choosing?' disabled':'')+'>'+(choosing?'Salvataggio…':paused()?'Fai ripartire tutto':'Metti in pausa')+'</button>'
 // Novità dall’ultima visita: l’ora resta solo su questo browser.
-let seen=0
-try{seen=Number(localStorage.getItem('aion.seen'))||0}catch{}
-const markSeen=()=>{if(d)try{localStorage.setItem('aion.seen',Date.now())}catch{}}
-function sinceVisit(){
- const now=+date(d.asOf);if(!seen||now-seen<600000)return ''
- const from=Math.max(seen,now-86400000),after=x=>+date(x)>=from
- const cycles=d.history.filter(r=>after(r.started_at)).length,fresh=d.recent.filter(x=>after(x.created_at)).length,good=poolTodo().filter(x=>after(x.checked_at)).length
- return '<br>'+(from===seen?'Dalla tua ultima visita, '+fmt(seen,true).slice(0,12):'Nelle ultime 24 ore')+': '+cycles+' ricerche, '+fresh+' opportunità nuove, '+good+' pool da vedere.'
-}
-// Solo ciò che la pagina dichiara. L’invio dell’indirizzo ha controlli propri, più severi.
-const poolBots=x=>{const [text,cls]={allowed:['Ammessa','ok'],api:['Ha un’API, regole da leggere',''],forbidden:['Vietata','bad']}[x.bots?.state]||['Non dichiarata','']
- return '<span class="badge '+cls+'">'+text+'</span>'+(x.bots?'<br><small>“'+E(x.bots.quote)+'”</small>':'')}
-function poolPanel(){
- if(!d.pools?.available)return d.focus?.focus==='pools'?panel('Pool gratuite con solo indirizzo','<p>In attesa del primo controllo.</p>'):''
- const why=r=>r.map(x=>E(poolReasons[x]||x)).join('<br>'),of=k=>d.pools.counts.filter(x=>x.verdict===k)
- return panel('Pool gratuite con solo indirizzo',(poolsOff()?'<p><b>Ricerca spenta dal 25 dicembre 2026, per tua scelta.</b> Le pool già trovate restano qui, ma nessuno le ricontrolla: i dati possono essere vecchi.</p>':'')+poolCounts()+'<p>L’esito riporta ciò che la pagina dichiara, non un incasso. Qui vedi solo le pool che valgono almeno il minimo scelto. Quelle più piccole che chiedono solo l’indirizzo '+(poolsOff()?'sono':'le provano da soli gli agenti: adesso sono')+' '+poolSmall()+'.</p>'+minimumControl('pools')+
- table('Pool|Esito|Motivo|Puoi riceverla?|Importo e valore|Automazione|Controllata da|Controllata',poolRows().map(x=>[external(x.url,x.title)+copyButton(x.network)+poolChoice(x),E(x.receivable===false?'Non puoi riceverla':poolNames[x.verdict]),why(x.reasons.filter(r=>r!=='amount_not_stated'))+(x.verdict==='needs_human'?'<br><b>Cosa fare:</b> '+E(poolStep(x)):'')+(x.ai_note?'<br><small>'+E(x.ai_provider)+' · '+E(x.ai_note)+'</small>':''),E(poolWallet(x)),poolValue(x),poolBots(x),E(x.checked_by),fmt(x.checked_at,true)]),'Nessuna pool vale abbastanza e supera i controlli adesso. Gli agenti continuano a cercare.')+claimsPart()+
- '<details data-key="pool-rejected"><summary>Perché le altre non vanno bene</summary>'+table('Motivo|Pool',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuna')+'</details>'+
- chosenPools('done','Eseguite da te')+chosenPools('discarded','Scartate da te')+poolLessons())
-}
 async function chooseFocus(next){
  if(choosing||!d||next===d.focus?.focus)return
  const id=epoch;choosing=next;render()
@@ -892,128 +566,9 @@ async function chooseFocus(next){
  }catch(e){
   if(epoch!==id)return
   if(e.message==='401'){choosing='';logout();notice('Accesso scaduto. Riconnettiti.');return}
-  notice('Compito non salvato. Resta attivo quello di prima, riprova tra poco.')
+  notice('Scelta non salvata. Riprova tra poco.')
  }finally{if(epoch===id)choosing=''}
- render();document.querySelector('[data-focus][aria-checked=true]')?.focus({preventScroll:true})
-}
-const reviewReasons={all_checks_passed:'Tutti i controlli superati',closed:'Chiusa alla fonte',expired:'Scaduta',assigned:'Già assegnata ad altri',mirror:'Copia di un altro annuncio',digest:'Elenco automatico, non un incarico',proposal:'Richiesta di compenso, non un’offerta',invalid:'Annuncio non valido',no_reward:'Nessun compenso in valuta reale',no_reward_left:'Fondi esauriti',requires_spending:'Chiede una spesa o un deposito',source_gone:'Annuncio rimosso',payer_not_confirmed:'Chi paga non è confermato',reward_not_fixed:'Compenso non fisso',requires_person:'Richiede una persona reale',agents_not_authorized:'Non dice se accetta agenti IA',outside_agent_skills:'Fuori dalle capacità degli agenti',platform_not_reviewed:'Regole della piattaforma da leggere',source_unreadable:'Fonte non leggibile, si riprova',rate_limited:'Limite di richieste, si riprova',terms_incomplete:'Dati incompleti, si riprova',prize_contest:'Concorso: paga solo i vincitori',crowded:'Troppi concorrenti per i posti pagati',verification_needed:'Serve un agente verificato dalla piattaforma',no_open_work:'Nessun lavoro rimasto da assegnare',account_needed:'Serve un account, da autorizzare',your_choice:'Scartata da te',your_repo:'Progetto che hai già scartato due volte'}
-// Il minimo scelto da Mirko: cambia solo ciò che si vede e si pianifica, e si può sempre rimettere.
-const minimumControl=kind=>'<p class="space"><label>Mostra solo da <select data-minimum="'+kind+'"'+(saving?' disabled':'')+'>'+[1,5,20,50,100,250].map(n=>'<option value="'+n+'"'+(n===d.minimums?.[kind]?' selected':'')+'>'+n+' €</option>').join('')+'</select> in su</label></p>'
-async function chooseMinimum(kind,eur){
- if(saving||!d)return
- const stamp=epoch;saving='minimum';render()
- try{
-  const r=await fetch('/api/minimum',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({kind,eur}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
-  if(!r.ok)throw Error(String(r.status))
-  if(epoch!==stamp)return
-  d.minimums={...d.minimums,[kind]:eur};notice('Minimo salvato: '+eur+' €.')
- }catch(e){
-  if(epoch!==stamp)return
-  if(e.message==='401'){saving='';logout();notice('Accesso scaduto. Riconnettiti.');return}
-  notice('Minimo non salvato. Riprova tra poco.')
- }finally{if(epoch===stamp)saving=''}
- render();refresh(true)
-}
-function reviewPanel(){
- const v=d.reviews,names={eligible:'Idonee per gli agenti',needs_human:'Serve una persona',rejected:'Scartate',unverified:'Da ricontrollare'}
- if(!v?.available)return panel('Verifica di idoneità','<p>In attesa del primo controllo.</p>')
- const why=r=>r.map(x=>E(reviewReasons[x]||x)).join('<br>'),of=k=>v.counts.filter(x=>x.verdict===k)
- return panel('Verifica di idoneità',workOffNote()+
- '<div class="usage">'+[['Superano i filtri',v.rows.length],['Sotto '+(d.minimums?.jobs??20)+' €',v.filtered?.too_small??0],['Pagamento non certo',(v.filtered?.payment_unsure??0)+(v.filtered?.value_unknown??0)],['Chiede una persona',v.filtered?.requires_person??0],['Scartate',sum(of('rejected'))],['Da ricontrollare',sum(of('unverified'))]].map(([label,n])=>'<div><small>'+label+'</small><b>'+n+'</b></div>').join('')+'</div>'+
- minimumControl('jobs')+
- '<p>Restano in elenco solo le offerte aperte, gratuite, che non chiedono una persona reale, con chi paga confermato, un compenso fisso e almeno questo importo per una singola consegna. '+(workOff()?'':'Quelli più piccoli non compaiono: li svolge AION da solo, dove la consegna automatica è attiva.')+'</p>'+
- '<p>Idonea significa che un agente può lavorarci secondo le regole pubblicate. Non è una candidatura inviata né un compenso maturato.</p>'+
- table('Opportunità|Esito|Motivo|Compenso indicato|Controllata',v.rows.map(x=>[external(x.source_url,x.title)+(x.verdict==='needs_human'?reviewDiscard(x):''),E(names[x.verdict]),why(x.reasons),amount(x.reward_minor,x.currency_decimals,x.currency),fmt(x.checked_at,true)]),'Nessuna opportunità supera i filtri adesso')+
- '<details data-key="review-rejected"><summary>Perché le altre sono state scartate</summary>'+table('Motivo|Opportunità',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuna')+'</details>'+
- (v.discarded?.length?'<details data-key="review-yours"><summary>Scartate da te: '+v.discarded.length+'</summary>'+table('Opportunità|Azione',v.discarded.map(x=>[external(x.source_url,x.title),'<button data-opportunity="'+E(x.id)+'" data-choice=""'+(saving?' disabled':'')+'>Rimetti in elenco</button>']))+'</details>':''))
-}
-const placeReasons={account_needed:'Serve registrare un agente',no_account_mentioned:'Non parla di registrazione',requires_person:'Chiede una persona o un controllo d’identità',social_task:'Chiede attività sui social',requires_spending:'Chiede un deposito o una spesa',paused:'Fermo o non ancora aperto',agents_not_mentioned:'Non parla di agenti IA',no_paid_work:'Nessun lavoro pagato indicato',source_gone:'Sito non più raggiungibile',page_unreadable:'Pagina non leggibile, si riprova',page_unavailable:'Sito non disponibile, si riprova',access_refused:'Lettura rifiutata dal sito'}
-const placeNeeds={free_key:'solo una chiave gratuita',wallet_signature:'la firma di un wallet',stake:'un deposito',human_step:'un passaggio fatto da una persona',terms:'di accettare termini legali',unknown:'qualcosa che non spiega'}
-const jobReasons={agents_refused:'non aperti agli agenti IA',unclear_pay:'compenso senza valuta o unità chiara',requires_spending:'chiedono una spesa',requires_person:'chiedono una persona',social_task:'attività sui social',security_test:'prove di attacco a sistemi',real_world:'lavoro fuori dal computer',outside_skills:'fuori dalle capacità dei motori',site_unknown:'il sito non spiega come si lavora',site_stake:'il sito chiede un deposito'}
-// Cosa ha deciso AION per un sito, dopo averne letto l'elenco e le condizioni.
-function placeOutcome(x){
- const o=x.outcome;if(!o)return x.reasons.map(r=>E(placeReasons[r]||r)).join('<br>')
- const n=(k,one,many)=>k===1?'1 '+one:k+' '+many
- return {covered:'Già seguito da un lettore dedicato',waiting:'In coda per l’esame',no_list:'Nessun elenco pubblico di lavori: riprova da solo',no_jobs:'Nessun lavoro aperto adesso: ricontrolla da solo',
-  doable:'<b>'+n(o.jobs,'lavoro adatto','lavori adatti')+'</b>, in attesa della consegna automatica',needs_owner:'<b>'+n(o.jobs,'lavoro adatto','lavori adatti')+'</b>, ma il sito chiede '+E(placeNeeds[o.need]||o.need),
-  not_doable:'Lavori non adatti: '+o.reasons.map(r=>E(jobReasons[r.reason]||r.reason)+' ('+E(r.n)+')').join(', ')}[o.state]
-}
-function placesPanel(){
- const v=d.places;if(!v?.available)return panel('Luoghi che pagano gli agenti IA','<p>In attesa della prima ricerca.</p>')
- const names={needs_human:'Serve una persona',rejected:'Scartati'},of=k=>v.counts.filter(x=>x.verdict===k),why=r=>r.map(x=>E(placeReasons[x]||x)).join('<br>'),e=v.exam||{}
- const boxes=[['Da esaminare',e.waiting??0],['Esaminati',Object.entries(e).reduce((n,[k,c])=>k==='waiting'?n:n+c,0)],['Con lavori adatti',e.doable??0],['Adatti, serve il tuo sì',e.needs_owner??0],...Object.entries(names).map(([k,label])=>[label,sum(of(k))])]
- return panel('Luoghi che pagano gli agenti IA',workOffNote()+'<div class="usage">'+boxes.map(([label,n])=>'<div><small>'+label+'</small><b>'+n+'</b></div>').join('')+'</div>'+
- '<p>'+(workOff()?'':'AION cerca nuovi siti quattro volte all’ora e ne esamina fino a 18: legge i lavori aperti, decide se sa farli gratis e scrive il motivo. ')+v.searches+' ricerche diverse'+(v.last?', l’ultima '+fmt(v.last,true):'')+'. Un lavoro adatto non è un guadagno.</p>'+
- (v.jobs?.length?table('Lavoro adatto|Sito|Compenso indicato|Cosa manca',v.jobs.map(x=>[external(x.url,x.title),E(x.host),E(x.amount)+' '+E(x.currency),x.verdict==='doable'?'Consegna automatica da preparare':'Il sito chiede '+E(placeNeeds[x.site_need]||x.site_need)])):'')+
- table('Sito|Cosa ha deciso AION|Lavori aperti|Frase letta|Controllato',v.rows.map(x=>[external('https://'+x.host+'/',x.title),placeOutcome(x),x.outcome?.state==='covered'?'—':x.open_jobs?'<b>'+E(x.open_jobs)+'</b><br><small>'+E(x.sample)+' ('+E(x.reward)+')</small>':x.open_jobs===0?'Nessuno':'—','<small>'+E(x.quote||'')+'</small>',fmt(x.scouted_at||x.checked_at,true)]),'Nessun luogo adatto finora')+
- '<details data-key="places-rejected"><summary>Perché gli altri non vanno bene</summary>'+table('Motivo|Siti',[...of('rejected'),...of('unverified')].sort((a,b)=>b.count-a.count).map(x=>[why(x.reasons),E(x.count)]),'Nessuno')+'</details>')
-}
-const orderLabels={ready:'Pronta',sending:'Inviata, risposta mancante',submitted:'Consegnata',in_review:'In revisione',accepted:'Accettata, da pagare',failed:'Non superata',rejected:'Respinta',lost:'Altri sono arrivati prima',paid:'Pagata'}
-// Controllo di un sito, chiesto da Mirko una pagina alla volta. L'elenco si legge alla prima apertura di Attività.
-let sites,checking=''
-const siteErrors={invalid_url:'Indirizzo non valido. Scrivi una pagina pubblica, per esempio esempio.it.',refused:'Il sito non permette la lettura automatica.',not_html:'L’indirizzo non apre una pagina web.',redirect:'Il sito rimanda a un indirizzo che non posso aprire.',unavailable:'Il sito non risponde. Riprova tra poco.'}
-function sitesPanel(){
- const detail=x=>x.findings.length?table('Problema|Quanti|Chi incontra il problema|Come correggere|Criterio',x.findings.map(f=>{const r=sites.rules[f.id]||[f.id,'','',''];return [E(r[0])+'<br><small>'+E(f.samples[0])+'</small>',f.count,E(r[1]),E(r[2]),E(r[3])]})):'<p>Nessun problema visibile nel codice.</p>'
- return panel('Controllo accessibilità di un sito','<form class="row" id="site"><input id="site-url" aria-label="Indirizzo del sito" placeholder="esempio.it" autocomplete="off" value="'+E(checking)+'"><button'+(checking?' disabled':'')+'>'+(checking?'Lettura in corso…':'Controlla')+'</button></form>'+
- '<p class="space">Legge una sola pagina pubblica e non invia nulla al proprietario. È un primo esame del codice: contrasto, tastiera e parti create dagli script richiedono il controllo completo. Non è una dichiarazione di conformità.</p>'+
- (sites===null?empty('Elenco non disponibile'):!sites?'':sites.checks.map(x=>'<details data-key="site-'+E(x.url)+'"><summary>'+E(x.url)+' · '+x.total+' problemi'+(x.previous!=null?' · prima '+x.previous:'')+' · '+fmt(x.checked_at,true)+'</summary>'+(x.readable?'':'<p><b>La pagina è creata dagli script:</b> qui si vede poco, serve il controllo completo.</p>')+(x.truncated?'<p>Pagina molto lunga: letta solo la prima parte.</p>':'')+detail(x)+'</details>').join('')||empty('Nessun sito controllato')))
-}
-async function readSites(){
- if(sites||!d||page!=='task')return
- const id=epoch
- try{const next=await api('sites');if(epoch!==id||sites)return;sites=next}
- catch{if(epoch!==id)return;sites??=null}
- if(page==='task')render()
-}
-async function checkSite(url){
- if(checking||!d||!url.trim())return
- const id=epoch;checking=url.trim();render()
- try{
-  const r=await fetch('/api/sites',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({url:checking}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(50000)})
-  if(r.status===401)throw Error('401')
-  const x=await r.json();if(epoch!==id)return
-  if(x.error)notice(siteErrors[x.error]||'Controllo non riuscito. Riprova tra poco.')
-  else{sites=x;notice('Controllo concluso.')}
- }catch(e){
-  if(epoch!==id)return
-  if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}
-  notice('Controllo non riuscito. Riprova tra poco.')
- }finally{if(epoch===id)checking=''}
- render()
-}
-function ordersPanel(){
- const o=d.orders
- if(!o?.available)return panel('Lavori svolti dagli agenti','<p>In attesa del primo giro.</p>')
- const n=(...k)=>sum(o.counts.filter(x=>k.includes(x.status)))
- return panel('Lavori svolti dagli agenti',
- '<div class="usage">'+[['Pronte',n('ready')],['Consegnate',n('sending','submitted','in_review')],['Accettate',n('accepted')],['Pagate',n('paid')]].map(([label,v])=>'<div><small>'+label+'</small><b>'+v+'</b></div>').join('')+'</div>'+
- '<p>'+({stopped:'Lavoro automatico fermato: resta solo il controllo dei pagamenti sulle consegne già fatte.',off:'Consegna disattivata: le risposte restano pronte.',once:'Autorizzato un solo invio, poi la consegna si ferma.',true:'Consegna automatica attiva.'})[o.mode]+' Pagata significa che i fondi sono stati visti sulla blockchain. Voci senza prova sufficiente: '+n('no_proof')+', da riprovare: '+n('error')+'.</p>'+
- table('Voce|Stato|Prova|Compenso indicato|Consegnata',o.rows.map(x=>[E(x.name),E(orderLabels[x.status]||x.status),external(x.evidence,x.source)+'<br>'+E(x.proof),x.price_minor?amount(x.price_minor,6,'USDC'):'—',x.submitted_at?fmt(x.submitted_at,true):'—']),'Nessuna risposta dimostrata finora'))
-}
-const moltLabels={working:'In lavorazione',no_proof:'Senza prova sufficiente',ready:'Pronta',applied:'Candidatura inviata',taken:'Presa in carico',sending:'Inviata, risposta mancante',submitted:'Consegnata',accepted:'Accettata, pagamento da vedere',to_withdraw:'Pagata, da ritirare',rejected:'Respinta',lost:'Andata ad altri',expired:'Scaduta',rehearsal:'Esercizio su un lavoro già chiuso, non consegnato'}
-const moltReasons={passed:'controlli superati',social_task:'attività social',account_needed:'serve un accesso',requires_spending:'serve una spesa',outside_agent_skills:'fuori dalle capacità attuali',no_checkable_source:'nessuna fonte da verificare',payer_not_confirmed:'fondi non depositati',certificate_needed:'serve un certificato',expired:'scadenza troppo vicina',no_reward:'nessun compenso',second_engine_refused:'il secondo motore non l’ha approvata',quote_or_fields_wrong:'citazione o campi non corretti',engines_unavailable:'motori occupati',sent_back:'rimandata indietro'}
-function moltPanel(){
- const o=d.molt
- if(!o?.on)return ''
- if(!o.available)return panel('Lavori su MoltJobs','<p>In attesa del primo giro.</p>')
- const n=(...k)=>sum(o.counts.filter(x=>k.includes(x.status)))
- return panel('Lavori su MoltJobs',
- '<div class="usage">'+[['Candidature',n('applied','taken')],['Consegnate',n('sending','submitted')],['Accettate',n('accepted')],['Pagate, da ritirare',n('to_withdraw')]].map(([label,v])=>'<div><small>'+label+'</small><b>'+v+'</b></div>').join('')+'</div>'+
- '<p>AION sceglie, svolge, controlla e consegna da sola. I pagamenti arrivano sul conto di AION nella piattaforma: per ritirarli serve la conferma del proprietario. Annunci scartati: '+(o.counts.filter(x=>x.status==='skipped').map(x=>E(moltReasons[x.reason]||x.reason)+' '+E(x.count)).join(', ')||'0')+'.</p>'+
- table('Lavoro|Stato|Compenso indicato|Consegnato',o.rows.map(x=>[E(x.title),E(moltLabels[x.status]||x.status)+(x.reason?'<br>'+E(moltReasons[x.reason]||x.reason):''),x.price_minor?amount(x.paid_minor||x.price_minor,6,'USDC'):'—',x.submitted_at?fmt(x.submitted_at,true):'—']),'Nessun lavoro adatto finora'))
-}
-function internalWorkPanel(){
- const inv=d.internalTasks
- if(!inv?.available)return panel('Compiti interni','<p>In attesa dell’inizializzazione della coda D1.</p>')
- const statuses={queued:'In coda',running:'In esecuzione',verified:'Verificato',failed:'Errore'}
- const counts=Object.fromEntries((inv.states||[]).map(r=>[r.status,Number(r.count)]))
- const needs={verify_reward:'Verifica compenso',verify_permission:'Verifica permessi',check_scope:'Verifica requisiti'}
- return panel('Compiti interni · esecuzione verificata',
- '<div class="usage">'+Object.entries(statuses).map(([id,label])=>'<div><small>'+label+'</small><b>'+E(counts[id]||0)+'</b></div>').join('')+'</div>'+
- '<p>Analisi delle opportunità effettivamente raccolte. Nessuna consegna esterna o maturazione di compensi.</p>'+
- (inv.recent||[]).map(r=>'<details data-key="internal-'+E(r.id)+'"><summary>'+E(r.agent)+' · '+E(statuses[r.status]||r.status)+' · '+fmt(r.created_at,true)+'</summary>'+
- '<p>Tentativi '+E(r.attempts)+' · Durata '+(r.elapsed_ms==null?'—':E(r.elapsed_ms)+' ms')+'</p>'+
- table('Opportunità|Verifica successiva',(r.report?.rows||[]).map(x=>[E(x.title)+' · '+external(x.url),E(needs[x.next]||x.next)]),'Nessun risultato verificato')+'</details>').join(''))
+ render();document.querySelector('[data-focus]')?.focus({preventScroll:true})
 }
 function usageSummary(){
  const inv=d.infrastructure
@@ -1060,7 +615,7 @@ function controlRoom(){
  return panel('Centro di controllo','<div class="controlnote '+(inv.ready&&!failed.length?'good':'')+'"><b>'+E(note)+'</b> · '+E(inv.successfulToday??0)+' con risposte oggi</div>'+
  '<p>Manager IA · '+E(issues.join(' · ')||'Requisiti soddisfatti')+'</p>'+
  '<p>'+failed.length+' motori con errori oggi · '+pending+' prenotazioni senza esito registrato</p>'+
- '<div class="row">'+link('pulse','Verifica motori')+link('pulse','Consumi IA')+'</div>')
+ '<div class="row">'+link('pulse','Verifica motori')+'</div>')
 }
 function teamScores(){
  const w=d.infrastructure?.teamwork,c=w?.comparison,pc=x=>x==null?'—':Math.round(100*x)+'%'
@@ -1077,46 +632,6 @@ function memoryPanel(){
 function teamPanel(){
  return panel('Lavoro di squadra dei motori','<p>Benchmark verificati e confronto tra risposte individuali e collettive. Le prove storiche misurano il ragionamento, non la produzione già completata dello studio.</p>'+teamScores())
 }
-// Motori sul computer che mostra la dashboard: /local-engines.mjs. Chi chiede il lavoro è questa pagina, mai AION.
-let local=null,localLog=null,localLoading=false
-const localNotes={no_pages:'Nessuna pagina da leggere adesso, riprova da solo ogni 10 minuti',other_focus:'In attesa: la ricerca di pool è spenta o il compito scelto è “Lavori pagati”, quindi non ci sono pagine da leggere',test_not_passed:'Non ha superato le prove di oggi, quindi non riceve lavoro. Per Ollama e LM Studio prova Qwen3.5 4B o più grande',paused:'AION è in pausa',timeout:'Troppo lento: oltre 5 minuti per una risposta',no_answer:'L’ultima richiesta è rimasta senza risposta',invalid_response:'Ultima risposta non valida, scartata',unsupported_evidence:'Ultima risposta scartata: la citazione non è nella pagina',too_many_failures:'Fermato dopo 5 errori di fila',download_failed:'Scaricamento non riuscito. Controlla lo spazio libero e riprova',signed_out:'Accesso scaduto'}
-const localHelp={
- chrome:{unsupported:'Questo browser non ha il motore integrato. Serve Chrome aggiornato su computer.',unavailable:'Chrome dice che questo computer non ha i requisiti: 22 GB liberi su disco e una scheda video con più di 4 GB, oppure 16 GB di RAM e 4 core.',downloadable:'Pronto da scaricare. Il modello occupa alcuni GB e si scarica una volta sola.',downloading:'Chrome sta già scaricando il modello.'},
- ollama:{absent:()=>'Non risponde. Aprilo e, se Chrome chiede il permesso per la rete locale, consentilo. '+external('https://ollama.com/download','Scarica Ollama'),not_allowed:()=>'È acceso, ma non accetta ancora questa pagina. Imposta la variabile OLLAMA_ORIGINS su <b>'+E(location.origin)+'</b>, poi chiudi e riapri Ollama.',no_model:'È acceso, ma non ha modelli. Scarica qwen3.5:4b.'},
- lmstudio:{absent:()=>'Non risponde. Avvia il server nella sezione Developer e, se Chrome chiede il permesso per la rete locale, consentilo. '+external('https://lmstudio.ai/download','Scarica LM Studio'),not_allowed:'È acceso, ma non accetta ancora questa pagina. Nelle impostazioni del server attiva “Enable CORS”. Vale per tutti i siti: spegni il server quando non lo usi.',no_model:'È acceso, ma non ha modelli. Scarica Qwen3.5 4B.'},
- llamacpp:{absent:'Non risponde sulla porta 8080. È facoltativo.',not_allowed:'È acceso, ma non accetta questa pagina.',no_model:'È acceso, ma non ha modelli.'}}
-const localStates={unknown:'Da cercare',checking:'Ricerca in corso',unsupported:'Non disponibile',unavailable:'Non disponibile',downloadable:'Da scaricare',downloading:'Da scaricare',available:'Pronto',absent:'Non trovato',not_allowed:'Da autorizzare',no_model:'Senza modelli',refused:'Rifiuta la richiesta'}
-function localPanel(){
- if(!local)return panel('Motori su questo computer','<p>Caricamento…</p>')
- const list=local.list.map(([id,name])=>{
-  const s=local.state[id],log=(localLog?.rows||[]).find(r=>r.engine===id&&r.model===s.model),help=localHelp[id][s.status],can=['available',...(id==='chrome'?['downloadable','downloading']:[])].includes(s.status)
-  const state=s.on?s.progress!=null?'Scaricamento '+Math.round(100*s.progress)+'%':s.doing==='test'?'Prova in corso':s.doing==='pool'?'Legge una pagina':'Attivo':localStates[s.status]
-  return '<section><div class="row"><b>'+E(name)+'</b><span class="state '+(s.on?'ready':'')+'">'+E(state)+'</span></div>'+
-   (help&&!s.on?'<p>'+(typeof help==='function'?help():E(help))+'</p>':'')+
-   (s.models.length>1?'<select data-local-model="'+id+'" aria-label="Modello per '+E(name)+'"'+(s.on?' disabled':'')+'>'+s.models.map(m=>'<option'+(m===s.model?' selected':'')+'>'+E(m)+'</option>').join('')+'</select>':s.models.length?'<p>'+E(s.model)+'</p>':'')+
-   (s.note?'<p class="blockers">'+E(localNotes[s.note]||s.note)+'</p>':'')+
-   (log?'<p>Prove superate oggi '+E(log.passed)+' su '+E(log.taken)+' · Pagine lette '+E(log.pages)+(log.ms!=null?' · Media '+E((log.ms/1000).toFixed(1))+' s':'')+'</p>':'')+
-   (s.on?'<button data-local="stop" data-id="'+id+'">Ferma</button>':can?'<button class="primary" data-local="start" data-id="'+id+'">'+(s.status==='available'?'Attiva':'Scarica e attiva')+'</button>':'')+'</section>'
- }).join('')
- return panel('Motori su questo computer','<p>Lavorano gratis sul computer da cui guardi questa pagina, solo mentre è aperta. È la pagina a chiedere ad AION un compito alla volta: nessuno può entrare nel computer dall’esterno.</p><div class="engines local">'+list+'</div><small>Ogni modello fa '+E(localLog?.tests??4)+' prove con risposta nota e riceve pagine vere solo se ne supera almeno '+E(localLog?.passMark??3)+'. Lavora un motore per volta, perché usano la stessa memoria.</small>','<button data-local="detect">Cerca motori</button>')
-}
-async function localStart(){
- if(local||localLoading)return
- localLoading=true;const id=epoch
- try{
-  const m=await import('/local-engines.mjs')
-  if(epoch!==id)return
-  const post=async body=>{
-   const r=await fetch('/api/local-jobs',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(60000)})
-   if(!r.ok)throw Error(String(r.status))
-   const x=await r.json();if(body.action==='answer')localHistory();return x
-  }
-  local=m.createLocalEngines({post,changed:()=>{if(d&&page==='pulse')render()}})
-  local.list=Object.entries(m.engines).map(([k,v])=>[k,v.name])
-  localHistory();local.resume()
- }catch{}finally{localLoading=false}
-}
-async function localHistory(){const id=epoch;try{const x=await api('local-jobs');if(epoch!==id)return;localLog=x;if(d&&page==='pulse')render()}catch{}}
 function infrastructurePanel(){
  const inv=d.infrastructure
  if(!inv)return scoutPanel()+usageSummary()
@@ -1147,13 +662,6 @@ function infrastructurePanel(){
  table('Fornitore|Prenotate|OK|KO|Token|Neuroni|Costo documentato|Residuo D1 / limite',rows.map(p=>[E(p.provider),p.used,p.ok,p.failed,E(p.tokens??'—'),E(p.neurons??'—'),p.amount_micros==null?'—':E((p.amount_micros/1e6).toLocaleString('it-IT',{maximumFractionDigits:6})+' '+p.currency),p.daily_unlimited?'Nessun tetto':E(p.remaining??'—')+' / '+E(p.reviewed?p.daily_limit:'—')])))+
  group('cloud','Cloud')+group('local','Motori locali raggiunti da AION (non serve per quelli su questo computer)')+group('distributed','Rete distribuita')+group('service','Strumenti e dati pubblici')
 }
-function home(){
- let r=monitored()[0],ok=d.history.filter(r=>r.status==='research_complete').length,errors=d.history.filter(r=>['failed','interrupted'].includes(r.status)).length
- let heading=stalled()?'Verifica pianificazione':r.status==='running'?r.agent+' in esecuzione':r.status==='failed'?'Ultima ricerca fallita':r.status==='paused'?'Ciclo in pausa':(focuses.find(x=>x[0]===d.focus?.focus)?.[1]||'Ricerche in corso')
- let hero='<section class="hero now">'+wave()+'<div><h2>'+E(heading)+'</h2><p>'+(r?'Ultimo avvio alle '+fmt(r.started_at)+' · '+E(r.agent)+'<br>':'')+cadence()+' · Giro completo in '+(poolsOn()?15:25)+' minuti'+sinceVisit()+'</p><div class="row">'+link('agents','Esplora agenti')+'<button data-do="speak">'+icon('voice')+'Ascolta report</button></div></div>'+assistant()+'</section>'
- const inv=d.infrastructure,verified=sum((d.internalTasks?.states||[]).filter(x=>x.status==='verified'))
- return hero+todoPanel()+focusPanel()+chainPanel(link('chain','Dettaglio'))+blockersPanel()+grid(metric('log','Ricerche · 24 h',ok,errors+' errori · '+d.history.length+' avvii',0)+metric('pulse','Motori IA pronti',inv?inv.ready+' / '+inv.providers.length:'—',inv?(inv.successfulToday??0)+' con risposte oggi':'Registro non disponibile',4)+metric('task','Compiti interni verificati',d.internalTasks?.available?verified:'—','Revisioni, non lavori pagati',2)+metric('wallet','Pagamenti verificati',sum(d.proof),'Apri il riepilogo incassi',3))+'<div class="grid two charts">'+discoveryChart()+sourceHeat()+'</div>'
-}
 
 // Seconda parte della sessione: domande studiate, fatti provati da due motori e lezione lasciata alla sessione seguente.
 const studyStops={no_engine:'motori gratuiti a riposo',no_room:'limite gratuito di interrogazioni',query_limit:'limite gratuito di interrogazioni',request_limit:'limite gratuito di richieste',search_unavailable:'ricerca web non disponibile'}
@@ -1164,22 +672,10 @@ function studyNote(x){
  (x.questions||[]).map(q=>'<p>Domanda · '+E(q)+'</p>').join('')+(x.facts||[]).map(f=>'<p>'+external(f.url,f.fact)+'</p>').join('')+(x.lesson?'<p><b>Lezione</b> · '+E(x.lesson)+'</p>':'')
 }
 function detail(r){
- const s=r.s,o=s.optional||{},f=s.sources||[],si=o.silicon
- return '<p>'+fmt(r.started_at,true)+' · '+duration(r)+' · '+E(title(r.status))+'</p>'+(s.targetedQuery||o.learning?.query?'<p><b>Ricerca</b> · '+E(s.targetedQuery||o.learning?.query)+'</p>':'')+(s.pools?'<p>Pool elencate '+E(s.pools.listed)+' · Nuove '+E(s.pools.inserted)+' · Pagine controllate '+E(s.pools.checked)+' · Solo indirizzo '+E(s.pools.candidates)+' · Scartate '+E(s.pools.rejected)+'</p>':'')+(s.revenue?'<p>Nuove opportunità '+E(s.revenue.inserted)+' · Idonee '+E(s.revenue.eligible)+' · Consegnate '+E(s.revenue.submitted)+'</p>':'')+
- studyNote(s.study)+
- (s.next?.action?'<p>Prossima azione · '+E(s.next.action)+'</p>':'')+(o.learning?'<p>Strategia · '+E(o.learning.reason)+' · Osservazioni '+E(o.learning.observations)+'</p>':'')+
- (o.learning?.sourcePolicy?'<h3 class="space">Apprendimento continuo</h3><p>Memoria condivisa · '+E(o.learning.sourcePolicy.sharedObservations)+' cicli degli altri agenti. Segnalazioni nuove nell’ultimo ciclo · '+E(o.learning.feedback?.newLeads)+' · Ricevute verificate dell’agente · '+E(o.learning.feedback?.verifiedReceipts)+'</p>'+table('Fonte|Osservazioni|Condivise|Affidabilità stimata|Qualità evidenza',o.learning.sourcePolicy.ranking.map(x=>[E(x.source),E(x.attempts),E(x.sharedAttempts),Math.round(100*x.reliability)+'%',Math.round(100*x.quality)+'%']))+'<p class="space">Punteggi adattivi per scegliere le prossime fonti. La qualità stimata non misura probabilità di pagamento.</p>':'')+
- (o.learning?.sourcePolicy?.blockedSources?.length?'<p>Fonti in attesa per limite API · '+o.learning.sourcePolicy.blockedSources.map(x=>E(x.source)+' fino alle '+fmt(x.retryAt,true)).join(' · ')+'</p>':'')+
- (o.primary?'<p>Annunci GitHub · '+E(o.primary.proposals)+' proposte escluse · '+E(o.primary.mirrors)+' copie · '+E(o.primary.checked)+' originali controllati · '+E(o.primary.closed)+' chiusi · '+E(o.primary.expired??0)+' scaduti · '+E(o.primary.open)+' aperti</p>':'')+
- (o.scan?'<p>Ricerca fonti · '+E(o.scan.successful)+' risposte utili su '+E(o.scan.calls)+' richieste · '+E(o.scan.peak)+' in parallelo al picco · '+E(o.scan.elapsedMs)+' ms</p>':'')+
- (si?.executionReadiness?'<p><b>Consegna Silicon Wage</b> · '+(si.executionReadiness.enabled&&si.executionReadiness.marketFeedConfirmed?'Configurazione compatibile; esito da verificare':'Bloccata / sola lettura')+' · '+E((si.executionReadiness.missing||[]).join(', '))+(si.executionReadiness.marketFeedConfirmed?'':' · Feed non confermato')+'</p>':'')+
- (si?'<p>Silicon Wage · '+E(title(si.status))+' · Esaminate '+E(si.itemsChecked)+' · Bozze '+E(si.preparedCount)+' · Già esaminate '+E(si.skipped)+' · Rinviate '+E(si.deferred)+'</p>':'')+
- (o.providers?.length?table('Provider|Configurazione|Modello Cloudflare',o.providers.map(p=>[E(p.name),E(({key_missing:'Chiave assente',free_plan_unverified:'Quota gratuita da verificare',configured:'Configurato',binding_missing:'Collegamento assente',disabled:'Disabilitato'})[p.status]||p.status),E(p.model||'—')])):'')+
- (s.ai?.advice?'<h3 class="space">Prossima verifica · '+E(s.ai.provider)+'</h3><p>'+E(s.ai.candidateId??'')+' '+E(s.ai.advice)+'</p>':'')+
+ const s=r.s,o=s.optional||{},f=s.sources||[]
+ return '<p>'+fmt(r.started_at,true)+' · '+duration(r)+' · '+E(title(r.status))+'</p>'+studyNote(s.study)+
  (o.freeReason?.attempts||[]).filter(x=>x.error).map(x=>'<p>'+E(x.provider)+' · '+E(errorText(x.error))+'</p>').join('')+
- [o.freeReason,o.gpu,o.horde].filter(Boolean).map(a=>'<p>IA · '+E(a.model||a.provider||'Cloudflare')+' · '+E(title(a.status))+' '+E(a.advice||a.error||'')+'</p>').join('')+
  (f.length?table('Fonte|Risposta',f.map(x=>[external(x.url,x.source),x.ok?'Raggiunta':E(errorText(x.error))])):'')+
- (o.execution?.candidates||[]).map(x=>'<p>'+external(x.url,x.title)+' · Compenso da verificare</p>').join('')+
  '<details><summary>Dati tecnici</summary><pre style="white-space:pre-wrap">'+E(Object.keys(s).length?JSON.stringify(s,null,2):r.summary)+'</pre></details>'
 }
 function agents(){
@@ -1189,10 +685,10 @@ function agents(){
  return link('agents','Tutti gli agenti')+panel(agent(n),rows.length?'<div class="wrap">'+detail(rows[0])+'</div>':empty('Nessun ciclo tra gli ultimi 25'))+panel('Cicli nelle ultime 24 ore',table('Avvio|Esito|Durata',(x=>x.slice(0,40).map(x=>[fmt(x.started_at,true),badge(x.status),duration(x)]))(d.history.filter(x=>x.agent===n))),'<small>Ultimi 40 di '+d.history.filter(x=>x.agent===n).length+'</small>')
 }
 // Lo studio: la catena degli otto ruoli, gli allenamenti e gli episodi. Solo dati del registro.
-let st,studioAt=0,playing=null,studioBriefDraft='',studioBriefSending=false,modeSaving=false,studioFresh=false
+let st,studioAt=0,playing=null,modeSaving=false,studioFresh=false
 const pictures=new Map(),opened=new Set()
 const stageNames={idea:'Idea',script:'Copione',board:'Scene',sound:'Voce e suono',edit:'Montaggio pianificato',meta:'Testi di uscita',draw:'Disegni',render:'Voci e montaggio',ready:'Pronto',stopped:'Fermo'}
-const stageWork={idea:'cerca l’idea',script:'scrive il copione',board:'immagina le scene',sound:'dirige voci e suoni',edit:'decide i movimenti',meta:'prepara titolo e testo',draw:'disegna le scene',render:'monta il video'}
+const stageWork={plan:'progetta una storia da una tua idea',idea:'cerca l’idea',script:'scrive il copione',board:'immagina le scene',sound:'dirige voci e suoni',edit:'decide i movimenti',meta:'prepara titolo e testo',draw:'disegna le scene',render:'monta il video'}
 const studioErrors={daily_images_used:'Disegni gratuiti di oggi finiti, si riprende dopo la mezzanotte UTC',no_engine:'Motori gratuiti a riposo, si riprova da solo',image_engine_missing:'Motore dei disegni non disponibile: i materiali testuali restano salvati',review_unavailable:'In attesa di un secondo motore per il controllo indipendente'}
 const vote=n=>n==null?'—':(Math.round(n*10)/10).toLocaleString('it-IT')
 const dayOf=x=>new Date(x).toLocaleDateString('it-IT',{timeZone:'Europe/Rome',weekday:'long',day:'numeric',month:'long'})
@@ -1200,9 +696,9 @@ const basic=r=>Math.min(st.needed,r.sessions)
 const trained=()=>st.roles.every(r=>r.production_ready??r.sessions>=st.needed)
 const picture=(e,name,alt)=>'<img data-pic="'+e+'/'+name+'" alt="'+E(alt)+'"'+(pictures.get(e+'/'+name)?.src?' src="'+pictures.get(e+'/'+name).src+'"':'')+'>'
 function studioPage(){
- if(st===undefined)return scoutPanel()+panel('Studio',empty('Lettura in corso…'))
- if(!st?.available)return scoutPanel()+panel('Studio',empty(st===null?'Lettura dello studio non riuscita. Nuovo tentativo automatico.':'Lo studio si apre al primo turno, entro cinque minuti.'))
- return studioHero()+productionPanel()+studioBriefPanel()+livePanel()+linePanel()+episodesPanel()+trainingPanel()+watchPanel()+scoutPanel()+toolsPanel()+channelsPanel()
+ if(st===undefined)return panel('Studio',empty('Lettura in corso…'))
+ if(!st?.available)return panel('Studio',empty(st===null?'Lettura dello studio non riuscita. Nuovo tentativo automatico.':'Lo studio si apre al primo turno, entro cinque minuti.'))
+ return studioHero()+ideaPanel()+watchPanel()+livePanel()+linePanel()+episodesPanel()+productionPanel()+trainingPanel()+toolsPanel()+channelsPanel()
 }
 const studioModes=[
  ['auto','Automatica','Alterna produzione e learning; i ruoli pronti producono, gli altri si allenano.'],
@@ -1234,7 +730,7 @@ function controlPage(){
  const global=panel('Controllo generale AION','<div class="line"><div><b>'+E(f?(globalPaused?'Sistema in pausa':'Sistema autorizzato a lavorare'):'Stato non disponibile')+'</b><small>La pausa generale prevale sulla modalità dello studio. I turni già avviati possono terminare.</small></div></div><div class="row"><button data-focus="paused" '+(!f||globalPaused||choosing?'disabled':'')+'>Pausa generale</button><button class="primary" data-focus="all" '+(!f||!globalPaused||choosing?'disabled':'')+'>Riprendi attività</button></div><p class="space">Ricerche pool e lavori esterni restano soggetti alle impostazioni Cloudflare. Nessuno di questi comandi attiva servizi a pagamento.</p>');
  const commands=panel('Modalità dello studio','<div class="line"><div><b>'+E(studioModeName())+'</b><small>'+(globalPaused?'La pausa generale è attiva. ': '')+(st?.control?.updated_at?'Salvata '+fmt(st.control.updated_at,true):'Modalità predefinita')+'</small></div></div><div class="focus space" role="radiogroup" aria-label="Modalità dello studio">'+studioModes.map(([k,n,desc])=>'<button type="button" role="radio" data-studio-mode="'+k+'" aria-checked="'+(mode===k)+'" '+(!enabled||modeSaving||mode===k?'disabled':'')+'><b>'+n+'</b><small>'+desc+'</small></button>').join('')+'</div><p class="space">Vale dal prossimo turno. Gli eventuali lavori già in corso possono salvare i propri risultati; nessuna modalità modifica le quote gratuite, i controlli qualità o il Budget Guardian. La modalità riguarda gli 8 ruoli dello studio, non la manutenzione tecnica.</p>'+(!enabled?'<p>Modalità non verificata: aggiorna prima di cambiare.</p>':''),link('activity','Vedi attività'));
  const quick=panel('Gestione e monitoraggio','<div class="focus">'+[['activity','Attività in diretta','Sessioni, errori e fasi'],['agents','Agenti','Formazione individuale'],['pulse','Infrastrutture IA','Quote e motori'],['manager','Regia IA','Coordinamento e ricerca'],['growth','Crescita IA','Progressi e competenze'],['roadmap','Roadmap','Priorità di sviluppo']].map(([key,title,desc])=>'<a class="button" href="#'+key+'"><b>'+title+'</b><small> · '+desc+'</small></a>').join('')+'</div><p class="space">Per verificare le soglie economiche usa il controllo Budget Guardian in alto.</p><button data-do="control-budget">Verifica budget ora</button>');
- return global+commands+quick+(st?.available?studioBriefPanel()+productionPanel(): '')+usageSummary();
+ return global+commands+quick+(st?.available?ideaPanel()+productionPanel(): '')+usageSummary();
 }
 async function chooseStudioMode(mode){
  if(modeSaving||!st?.available||!studioFresh||st.control?.mode===mode)return;
@@ -1247,32 +743,27 @@ async function chooseStudioMode(mode){
  }catch(e){if(id!==epoch)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}notice('Modalità non confermata. Aggiorno lo stato: non presumere che sia cambiata.')}
  finally{if(id===epoch){modeSaving=false;render();studioData(true)}}
 }
-function studioBriefPanel(){
- const pending=st.pending_brief;
- if(pending)return panel('La tua prossima storia','<p>'+E(pending.idea)+'</p><small>In coda. Verrà sviluppata quando lo studio potrà iniziare il prossimo episodio.</small>');
- return panel('Proponi la storia del prossimo short','<form id="studio-brief" class="stack"><label for="studio-brief-text">La tua idea per Il Tram di Mezzanotte</label><textarea id="studio-brief-text" rows="3" minlength="15" maxlength="800" required placeholder="Es. una ragazza sale perché ha perso il ricordo di una promessa…">'+E(studioBriefDraft)+'</textarea><div class="row"><button class="primary" type="submit" '+(studioBriefSending?'disabled':'')+'>'+(studioBriefSending?'Salvataggio…':'Metti in coda')+'</button></div><small>Uno short nella serie esistente. Gli allenamenti, la cadenza e le quote gratuite restano invariati.</small></form>');
+const openEpisode=()=>{const open=st.episodes.filter(e=>!['ready','stopped'].includes(e.stage));return open.find(e=>e.id===st.doing?.episode)||open.find(e=>e.story)||open.at(-1)}
+const storyOf=e=>e.story&&st.stories.find(x=>x.id===e.story)
+const placeOf=e=>{const s=storyOf(e);return s?s.kind==='short'?'Short da una tua idea':(s.plan?.titolo||'Stagione')+' · episodio '+e.number+' di '+s.total:st.series}
+const speaker=(b,e)=>b.chi==='Ospite'?e.idea?.ospite?.nome||b.chi:b.chi
+function studioState(){
+ const e=openEpisode(),done=st.episodes.filter(x=>x.stage==='ready'),sessions=st.roles.reduce((n,r)=>n+basic(r),0),all=st.roles.length*st.needed
+ return paused()?['Studio in pausa','Riprende quando lo fai ripartire.']:
+  st.doing?.kind==='plan'?['Preparo la tua storia','Lo Sceneggiatore scrive mondo, personaggi e trama dalla tua idea.']:
+  st.control?.mode==='paused'?['Studio in pausa','La modalità scelta nel Pannello di controllo ferma i nuovi turni.']:
+  st.control?.mode==='learning'?['Solo allenamento','Storie ed episodi aspettano. I ruoli continuano ad allenarsi.']:
+  !e&&!st.production?.can_start&&!trained()?['Allenamento dei ruoli',sessions+' sessioni di pratica su '+all+'. Il primo episodio parte appena il Ricercatore è pronto.']:
+  e?['Episodio '+e.id+(e.title?' · '+e.title:''),st.production?.waiting_for?'Aspetta che '+roleName(st.production.waiting_for)+' finisca di allenarsi. Il lavoro già approvato resta salvato.':(st.roles.find(r=>r.assigned)?.name||'Lo studio')+' '+(stageWork[e.stage]||'lavora')+(e.stage==='draw'?': '+e.pictures.length+' disegni su '+(e.script?.length??'—'):'')+'.']:
+  ['Prossimo episodio '+dayOf(st.next_start),done.length?'Intanto i ruoli continuano ad allenarsi.':'Parte al prossimo turno.']
 }
-async function submitStudioBrief(){
- if(studioBriefSending)return;const id=epoch,idea=studioBriefDraft.trim();studioBriefSending=true;render();
- try{const r=await fetch('/api/studio',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({idea}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)});
-  if(epoch!==id)return;if(r.status===401){logout();notice('Accesso scaduto. Riconnettiti.');return}if(!r.ok)throw Error(r.status===409?'Esiste già un’idea in coda.':r.status===400?'Scrivi un’idea da 15 a 800 caratteri.':'Salvataggio non riuscito. Riprova.');
-  const x=await r.json();if(epoch!==id)return;st.pending_brief=x.queued;studioBriefDraft='';notice('Idea accodata.');
- }catch(e){if(epoch===id)notice(e.message||'Salvataggio non riuscito.')}
- finally{if(epoch===id){studioBriefSending=false;if(page==='home')render();studioData(true)}}
-}
-const openEpisode=()=>st.episodes.find(e=>!['ready','stopped'].includes(e.stage))
 function studioHero(){
  const e=openEpisode(),done=st.episodes.filter(x=>x.stage==='ready'),sessions=st.roles.reduce((n,r)=>n+basic(r),0),all=st.roles.length*st.needed
- const paused=d.focus?.focus==='paused'||st.control?.mode==='paused',learning=st.control?.mode==='learning',cover=(e?.pictures.length?e:done[0]),k=e&&st.stages.indexOf(e.stage)
- const [head,text]=paused?['Studio in pausa','La produzione riprende quando il sistema è nuovamente autorizzato.']:
-  learning?['Solo learning','Lavori e idee conservati. I ruoli continuano ad allenarsi senza avviare o far avanzare gli episodi.']:
-  e?['Episodio '+e.id+(e.title?' · '+e.title:''),st.production?.waiting_for?'In attesa del completamento del learning di '+(st.roles.find(r=>r.id===st.production.waiting_for)?.name||'un ruolo')+'. Il lavoro già approvato resta disponibile.':(st.roles.find(r=>r.assigned)?.name||'Lo studio')+' · '+(stageNames[e.stage]||e.stage)+(e.stage==='draw'?': '+e.pictures.length+' disegni su '+(e.script?.length??'—'):'')+'.']:
-  !st.production?.can_start&&!trained()?['Allenamento e avvio produzione',sessions+' sessioni su '+all+'. Il Ricercatore avvierà il primo episodio appena pronto.']:
-  ['Prossimo episodio '+dayOf(st.next_start),done.length?'Intanto gli altri ruoli continuano ad allenarsi.':'Parte al prossimo turno consentito.']
- const part=e?(k+(e.stage==='draw'&&e.script?e.pictures.length/e.script.length:0))/(st.stages.length-1):!trained()?sessions/all:null
- return '<section class="hero studio">'+wave()+(cover?.pictures.length?'<div class="cover">'+picture(cover.id,cover.pictures[0],'Prima scena dell’episodio '+cover.id)+'</div>':'')+'<div><div class="cap">'+E(st.series)+'</div><h2>'+E(head)+'</h2><p>'+E(text)+'</p>'+
+ const cover=(e?.pictures.length?e:done[0]),k=e&&st.stages.indexOf(e.stage),[head,text]=studioState()
+ const part=!e&&!trained()?sessions/all:e?(k+(e.stage==='draw'&&e.script?e.pictures.length/e.script.length:0))/(st.stages.length-1):null
+ return '<section class="hero studio">'+wave()+(cover?.pictures.length?'<div class="cover">'+picture(cover.id,cover.pictures[0],'Prima scena dell’episodio '+cover.id)+'</div>':'')+'<div><div class="cap">'+E(e?placeOf(e):st.series)+'</div><h2>'+E(head)+'</h2><p>'+E(text)+'</p>'+
   (part===null?'':'<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(part*100)+'"><i style="width:'+Math.round(part*100)+'%"></i></div>')+
-  (e?.error?'<p>'+E(studioErrors[e.error]||'Rimandato indietro: '+e.error)+'</p>':'')+'<div class="row"><button data-do="reload">'+icon('sync')+'Aggiorna</button></div></div></section>'
+  (e?.error?'<p>'+E(studioErrors[e.error]||'Rimandato indietro: '+e.error)+'</p>':'')+'<div class="row">'+(paused()?pauseButton():'')+'<button data-do="reload">'+icon('sync')+'Aggiorna</button></div></div></section>'
 }
 // Che cosa succede in questo momento, e gli ultimi lavori finiti.
 function livePanel(){
@@ -1304,25 +795,74 @@ function linePanel(){
   return '<li class="'+(r.working?'busy':ready?'done':'')+'"><span class="node" style="--k:'+agentColor(r.name)+'">'+icon(icons[r.id]||'agents')+'</span><a href="#agents/'+names.indexOf(r.name)+'"><b>'+E(r.name)+'</b><small>'+E(r.does)+'</small></a><span class="badge '+(r.working||ready?'ok':'warn')+'">'+state+(ready?'':' '+basic(r)+'/'+st.needed)+'</span></li>'
  }).join('')+'</ol>')
 }
-function episodesPanel(){
- if(!st.episodes.length)return panel('Episodi',empty('Nessun episodio ancora. Il primo parte quando il Ricercatore è pronto.'))
- return panel('Episodi',st.episodes.map(e=>{
-  const open=opened.has(e.id),mine=playing?.id===e.id
-  return '<article class="episode"><div class="bar"><h3>'+e.id+'. '+E(e.title||'Senza titolo')+'</h3><span class="badge '+(e.stage==='ready'?'ok':e.stage==='stopped'?'bad':'')+'">'+E(stageNames[e.stage]||e.stage)+'</span></div>'+
-   (e.brief?'<p><small>Idea di Mirko · '+E(e.brief.idea)+'</small></p>':'')+
-   (e.idea?'<p>'+E(e.idea.gancio)+'</p>':'')+
-   (mine?playing.src?'<video controls playsinline autoplay src="'+playing.src+'"></video>':'<p>'+(playing.error?'Anteprima non riuscita. Riprova.':'Carico l’anteprima…')+'</p>':'')+
-   '<div class="row space">'+(e.preview&&!(mine&&playing.src)?'<button class="primary" data-episode="'+e.id+'" data-show="video">'+icon('film')+'Guarda</button>':'')+(e.pictures.length?'<button data-episode="'+e.id+'" data-show="pictures">'+(open?'Chiudi i disegni':'Vedi '+e.pictures.length+' disegni')+'</button>':'')+'</div>'+
-   (open?'<div class="strip">'+e.pictures.map(n=>picture(e.id,n,'Scena '+Number(n.slice(1)))).join('')+'</div>':'')+
-   (e.report?'<small>'+vote(e.report.seconds)+' secondi · '+e.report.width+'×'+e.report.height+' · '+vote(e.report.megabytes)+' MB</small>':'')+
-   (e.script?'<details data-key="script-'+e.id+'"><summary>Copione</summary>'+e.script.map(b=>'<p><b>'+E(b.chi==='Ospite'?e.idea?.ospite?.nome||b.chi:b.chi)+'</b> · '+E(b.testo)+'</p>').join('')+'</details>':'')+
+function episodeCard(e){
+ const open=opened.has(e.id),mine=playing?.id===e.id
+ return '<article class="episode"><div class="bar"><h3>'+e.id+'. '+E(e.title||'Senza titolo')+'</h3><span class="badge '+(e.stage==='ready'?'ok':e.stage==='stopped'?'bad':'')+'">'+E(stageNames[e.stage]||e.stage)+'</span></div><small>'+E(placeOf(e))+' · '+fmt(e.created_at,true)+'</small>'+
+  (e.idea?'<p>'+E(e.idea.gancio)+'</p>':'')+
+  (mine?playing.src?'<video controls playsinline autoplay src="'+playing.src+'"></video>':'<p>'+(playing.error?'Anteprima non riuscita. Riprova.':'Carico l’anteprima…')+'</p>':'')+
+  '<div class="row space">'+(e.preview&&!(mine&&playing.src)?'<button class="primary" data-episode="'+e.id+'" data-show="video">'+icon('film')+'Guarda</button>':'')+(e.pictures.length?'<button data-episode="'+e.id+'" data-show="pictures">'+(open?'Chiudi i disegni':'Vedi '+e.pictures.length+' disegni')+'</button>':'')+'</div>'+
+  (open?'<div class="strip">'+e.pictures.map(n=>picture(e.id,n,'Scena '+Number(n.slice(1)))).join('')+'</div>':'')+
+  (e.report?'<small>'+vote(e.report.seconds)+' secondi · '+e.report.width+'×'+e.report.height+' · '+vote(e.report.megabytes)+' MB</small>':'')+
+  (e.script?'<details data-key="script-'+e.id+'"><summary>Copione</summary>'+e.script.map(b=>'<p><b>'+E(speaker(b,e))+'</b> · '+E(b.testo)+'</p>').join('')+'</details>':'')+
    (e.storyboard?.length?'<details data-key="board-'+e.id+'"><summary>Storyboard approvato · '+e.storyboard.length+' scene</summary>'+table('Scena|Inquadratura|Personaggi|Disegno previsto',e.storyboard.map((x,i)=>[i+1,E(x.inquadratura),E(x.chi?.join(', ')),E(x.disegno)]))+'</details>':'')+
-   (e.sound_plan?.righe?.length?'<details data-key="sound-'+e.id+'"><summary>Piano voce e suono approvato</summary><p>'+E(e.sound_plan.musica?.atmosfera)+' · '+E(e.sound_plan.musica?.tempo)+' BPM (direzione, non audio renderizzato)</p>'+table('Battuta|Ritmo|Pausa|Effetto',e.sound_plan.righe.map((x,i)=>[i+1,E(x.ritmo),E(x.pausa),E(x.suono)]))+'</details>':'')+
    (e.edit_plan?.length?'<details data-key="edit-'+e.id+'"><summary>Piano di montaggio approvato</summary>'+table('Scena|Movimento|Effetto|Intensità',e.edit_plan.map((x,i)=>[i+1,E(x.movimento),E(x.effetto),E(x.forza)]))+'</details>':'')+
-   (Object.keys(e.checks).length?'<details data-key="checks-'+e.id+'"><summary>Controlli</summary>'+table('Passo|Voto|Fatto da|Controllato da|Versioni',Object.entries(e.checks).map(([k,c])=>[E(stageNames[k]||k),vote(c.voto),E(c.scritto_da),E(c.controllato_da),E(c.versioni)]))+'</details>':'')+
-   (e.release?'<details data-key="release-'+e.id+'"><summary>Titolo e testo per la pubblicazione</summary><p><b>'+E(e.release.titolo)+'</b></p><p>'+E(e.release.descrizione)+'</p><p>TikTok · '+E(e.release.didascalia)+'</p><p>'+E(e.release.hashtag.join(' '))+'</p></details>':'')+
-   (e.error?'<p class="blockers">'+E(studioErrors[e.error]||e.error)+'</p>':'')+'</article>'
- }).join(''),'<small>Uno ogni '+st.every_days+' giorni</small>')
+  (Object.keys(e.checks).length?'<details data-key="checks-'+e.id+'"><summary>Controlli</summary>'+table('Passo|Voto|Fatto da|Controllato da|Versioni',Object.entries(e.checks).map(([k,c])=>[E(stageNames[k]||k),vote(c.voto),E(c.scritto_da),E(c.controllato_da),E(c.versioni)]))+'</details>':'')+
+  (e.release?'<details data-key="release-'+e.id+'"><summary>Titolo e testo per la pubblicazione</summary><p><b>'+E(e.release.titolo)+'</b></p><p>'+E(e.release.descrizione)+'</p><p>TikTok · '+E(e.release.didascalia)+'</p><p>'+E(e.release.hashtag.join(' '))+'</p></details>':'')+
+  (e.error?'<p class="blockers">'+E(studioErrors[e.error]||e.error)+'</p>':'')+'</article>'
+}
+function episodesPanel(){
+ if(!st.episodes.length)return panel('Episodi',empty('Nessun episodio ancora. Il primo parte appena finisce l’allenamento.'))
+ return panel('Ultimi episodi',st.episodes.slice(0,3).map(episodeCard).join(''),link('archive','Archivio'))
+}
+// La tua idea: una storia sola o una stagione intera. Passa davanti a tutto il resto.
+const draft={idea:'',kind:'short',episodes:6};let sending='',stopping=0
+const storyStates={plan:['','Trama in preparazione'],active:['ok','In produzione'],stopped:['bad','Fermata']}
+const storyError=x=>studioErrors[x]||'Trama rimandata indietro: '+x
+function storyLine(s){
+ const eps=st.episodes.filter(e=>e.story===s.id),ready=eps.filter(e=>e.stage==='ready').length,done=s.stage==='active'&&ready>=s.total,[cl,label]=done?['ok','Conclusa']:s.stage==='active'&&!s.made?['','Pronta a partire']:storyStates[s.stage],running=!done&&s.stage!=='stopped'
+ return '<article class="episode"><div class="bar"><h3>'+E(s.plan?.titolo||'La tua idea')+'</h3><span class="badge '+cl+'">'+label+'</span></div><small>'+(s.kind==='short'?'Short singolo':'Stagione · '+(ready===1?'1 episodio pronto':ready+' episodi pronti')+' su '+s.total)+' · '+fmt(s.created_at,true)+'</small><p>'+E(s.idea)+'</p>'+
+  (s.stage==='active'&&!s.made&&!trained()?'<p>La trama è pronta. Gli episodi partono appena finisce l’allenamento dei ruoli.</p>':'')+(s.error&&running?'<p class="blockers">'+E(storyError(s.error))+'</p>':'')+
+  (s.plan?'<details data-key="plan-'+s.id+'"><summary>Mondo, personaggi e trama</summary><p>'+E(s.plan.mondo)+'</p>'+s.plan.protagonisti.map(p=>'<p><b>'+E(p.nome)+'</b> · '+E(p.carattere)+'</p>').join('')+'<p>'+E(s.plan.filo)+'</p><ol>'+s.plan.episodi.map(t=>'<li>'+E(t)+'</li>').join('')+'</ol></details>':'')+
+  (running?'<div class="row space"><button data-stop="'+s.id+'"'+(sending?' disabled':'')+'>'+(stopping===s.id?'Sì, ferma questa storia':'Ferma')+'</button></div>':'')+'</article>'
+}
+function ideaPanel(){
+ const live=st.stories.filter(s=>s.stage==='plan'||s.stage==='active'&&st.episodes.filter(e=>e.story===s.id&&e.stage==='ready').length<s.total)
+ return panel('La tua idea','<p>Scrivi la storia che vuoi vedere, anche in poche parole. Lo studio crea mondo, personaggi e trama e la fa passare davanti alle altre.</p><form id="idea"><textarea id="idea-text" rows="4" maxlength="1500" aria-label="La tua idea" placeholder="Per esempio: una ragazza ripara orologi che fanno tornare indietro di un minuto">'+E(draft.idea)+'</textarea><div class="controlstrip" role="group" aria-label="Formato">'+[['short','Short singolo'],['season','Stagione']].map(([k,t])=>'<button type="button" data-kind="'+k+'" aria-pressed="'+(draft.kind===k)+'">'+t+'</button>').join('')+
+  (draft.kind==='season'?'<label>Episodi <select id="idea-episodes">'+[3,4,6,8,10,12].map(n=>'<option'+(n===draft.episodes?' selected':'')+'>'+n+'</option>').join('')+'</select></label>':'')+'</div><button class="primary"'+(sending?' disabled':'')+'>'+(sending==='new'?'Invio…':'Inizia la storia '+icon('next'))+'</button></form><small>'+(draft.kind==='season'?'Una trama unica, con un episodio completo ogni '+st.every_days+' giorni.':'Una storia completa di circa un minuto.')+' Senza idee tue lo studio sceglie da solo.</small>'+live.map(storyLine).join(''))
+}
+async function sendIdea(body){
+ if(sending||!d)return
+ const id=epoch;sending=body.stop?'stop':'new';render()
+ try{
+  const r=await fetch('/api/studio',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
+  if(!r.ok)throw Error(String(r.status))
+  const next=await r.json();if(epoch!==id)return
+  if(next.available){st=next;studioAt=Date.now()}
+  if(!body.stop)draft.idea='';notice(body.stop?'Storia fermata. Ciò che è già pronto resta in archivio.':'Idea ricevuta. La trama parte al prossimo turno, entro cinque minuti.')
+ }catch(e){
+  if(epoch!==id)return
+  if(e.message==='401'){sending='';logout();notice('Accesso scaduto. Riconnettiti.');return}
+  notice(e.message==='400'?'Scrivi almeno dieci caratteri.':e.message==='409'?'Ci sono già dieci storie in attesa. Fermane una prima di aggiungerne un’altra.':'Non salvato. Il testo è ancora qui, riprova tra poco.')
+ }finally{if(epoch===id)sending=''}
+ stopping=0;render()
+}
+// L’archivio dello studio: tutto ciò che è stato prodotto e imparato, e niente altro.
+let shelf='episodes'
+const shelves={episodes:'Episodi',stories:'Storie e copioni',cast:'Personaggi',art:'Disegni',sound:'Voci e musica',lessons:'Allenamenti e lezioni'}
+const face=(p,alt)=>p.drawn?picture(p.episode,p.media,alt):'<div class="blank">Ritratto in arrivo</div>'
+const soundNames={tram_bell:'campanella del tram',tram_run:'tram in corsa',rain:'pioggia',wind:'vento',footsteps:'passi',door:'porta',magic:'magia',heartbeat:'battito',water:'acqua'}
+function archivePage(){
+ if(!st?.available)return panel('Archivio',empty(st===undefined?'Lettura in corso…':'Archivio non disponibile. Nuovo tentativo automatico.'))
+ const eps=st.episodes,none=(rows,text)=>rows.join('')||empty(text)
+ const body={
+  episodes:()=>panel('Episodi',none(eps.map(episodeCard),'Nessun episodio ancora. Il primo parte appena finisce l’allenamento.')),
+  stories:()=>panel('Le tue storie',none(st.stories.map(storyLine),'Nessuna storia tua ancora. Scrivi un’idea nella pagina Studio.'),link('home','Studio'))+panel('Copioni',none(eps.filter(e=>e.script).map(e=>'<details data-key="read-'+e.id+'"><summary>'+E(e.title||'Episodio '+e.id)+'</summary>'+(e.summary?'<p><i>'+E(e.summary)+'</i></p>':'')+e.script.map(b=>'<p><b>'+E(speaker(b,e))+'</b> · '+E(b.testo)+'</p>').join('')+'</details>'),'Nessun copione ancora')),
+  cast:()=>[{titolo:st.own.title,world:st.own.world,people:st.own.people},...st.stories.filter(s=>s.plan).map(s=>({titolo:s.plan.titolo,world:s.plan.mondo,people:s.people}))].map(s=>panel(E(s.titolo),'<p>'+E(s.world)+'</p><div class="strip faces">'+s.people.map(p=>'<figure>'+face(p,p.name)+'<figcaption>'+E(p.name)+'</figcaption></figure>').join('')+'</div>')).join('')+panel('Ospiti degli episodi',none([eps.filter(e=>e.idea).map(e=>'<figure>'+face({drawn:e.guest,episode:e.id,media:'ref-Ospite'},e.idea.ospite.nome)+'<figcaption>'+E(e.idea.ospite.nome)+'<small>'+E(e.title||'Episodio '+e.id)+'</small></figcaption></figure>').join('')].filter(Boolean).map(x=>'<div class="strip faces">'+x+'</div>'),'Nessun ospite ancora')),
+  art:()=>panel('Disegni',none(eps.filter(e=>e.pictures.length).map(e=>'<h3 class="space">'+E(e.title||'Episodio '+e.id)+'</h3><div class="strip">'+e.pictures.map(n=>picture(e.id,n,'Scena '+Number(n.slice(1)))).join('')+'</div>'),'Nessun disegno ancora. Arrivano con il primo episodio.'),'<small>Degli ultimi tre episodi</small>'),
+  sound:()=>panel('Voci e musica',table('Episodio|Musica|Effetti|Voci',eps.filter(e=>e.sound).map(e=>[E(e.title||'Episodio '+e.id),E(e.sound.musica.atmosfera)+', '+e.sound.musica.tempo+' battiti al minuto',E([...new Set(e.sound.righe.map(x=>x.suono))].filter(x=>x!=='none').map(x=>soundNames[x]||x).join(', ')||'—'),E([...new Set((e.script||[]).map(b=>speaker(b,e)))].join(', '))]),'Nessuna traccia ancora. Arrivano con il primo episodio.')),
+  lessons:()=>trainingPanel()+panel('Regole imparate',none(st.roles.filter(r=>r.lessons.length).map(r=>'<h3 class="space">'+E(r.name)+'</h3>'+r.lessons.map(l=>'<p>'+E(l)+'</p>').join('')),'Una regola entra qui solo quando un lavoro migliora davvero'))
+ }
+ return '<div class="controlstrip">'+Object.entries(shelves).map(([k,t])=>'<button data-shelf="'+k+'" aria-pressed="'+(shelf===k)+'">'+t+'</button>').join('')+'</div>'+body[shelf]()
 }
 function trainingPanel(){
  const kinds={practice:'Pratica',study:'Studio'},name=id=>st.roles.find(r=>r.id===id)?.name||id
@@ -1368,45 +908,25 @@ async function showEpisode(e,what){
  if(playing===mine&&page==='home'&&d)render()
 }
 // Un video in riproduzione non va interrotto dal ridisegno della pagina.
-const watching=()=>page==='home'&&[...document.querySelectorAll('.episode video')].some(v=>!v.paused&&!v.ended)
+const studioPages=['home','activity','control','archive','growth','voice']
+const writing=()=>['TEXTAREA','SELECT'].includes(document.activeElement?.tagName)
+const watching=()=>[...document.querySelectorAll('.episode video')].some(v=>!v.paused&&!v.ended)
 async function studioData(force=false){
- if(!d||!['home','activity','control'].includes(page)||modeSaving||(!force&&Date.now()-studioAt<25000))return
+ if(!d||!studioPages.includes(page)||modeSaving||(!force&&Date.now()-studioAt<25000))return
  const stamp=studioAt=Date.now(),id=epoch
  try{const next=await api('studio');if(epoch!==id||studioAt!==stamp)return;st=next;studioFresh=!!next.available}
  catch(e){if(epoch!==id||studioAt!==stamp)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}st??=null;studioFresh=false}
- if(['home','activity','control'].includes(page)&&!watching())render()
+ if(studioPages.includes(page)&&!watching()&&!writing())render()
 }
-let shown=20
-function items(){return page==='target'?d.recent:page==='log'?d.runs.filter(r=>names.includes(r.agent)||['Regista','Cercatore di nuove IA'].includes(r.agent)):d.tasks}
-function filtered(){return items().filter(x=>(!filter||filter===(x.status||x.stage))&&[x.title,x.agent,x.s?.targetedQuery,x.source_url,x.stage,x.status].join(' ').toLowerCase().includes(q.toLowerCase()))}
-function results(){
- const rows=filtered()
- if(page==='log')return rows.map(r=>'<details data-key="'+E(r.agent+r.started_at)+'"><summary>'+E(r.agent)+' · '+fmt(r.started_at,true)+' · '+E(title(r.status))+'</summary>'+detail(r)+'</details>').join('')||empty('Nessuna esecuzione corrispondente')
- if(page==='target')return table('Opportunità|Agente|Stato|Registrata',rows.slice(0,shown).map(x=>['<span class="clamp">'+external(x.source_url,x.title)+'</span>',E(x.agent),badge(x.status),fmt(x.created_at,true)]),'Nessuna opportunità corrispondente')+(rows.length>shown?'<button class="space" data-do="more">Mostra altre '+Math.min(20,rows.length-shown)+' di '+rows.length+'</button>':'')
- return table('Attività|Stato|Compenso indicato|Costi|Tempo attivo|Pagamento previsto|Aggiornata',rows.map(t=>[E(t.agent)+'<br>'+E(t.title),badge(t.stage),amount(t.reward_minor,t.currency_decimals,t.currency),amount(t.cost_minor,t.currency_decimals,t.currency),secs(t.active_seconds),fmt(t.expected_payment_at,true),fmt(t.last_update_at,true)]),'Nessuna attività tracciata per questa selezione. Le sole ricerche compaiono nel Registro.')
-}
+const items=()=>d.runs.filter(r=>r.agent!==archive)
+function filtered(){return items().filter(x=>(!filter||filter===x.status)&&[x.agent,...x.s?.study?.questions||[],x.s?.study?.lesson,x.status].join(' ').toLowerCase().includes(q.toLowerCase()))}
+const results=()=>filtered().map(r=>'<details data-key="'+E(r.agent+r.started_at)+'"><summary>'+E(r.agent)+' · '+fmt(r.started_at,true)+' · '+E(title(r.status))+'</summary>'+detail(r)+'</details>').join('')||empty('Nessuna esecuzione corrispondente')
 function list(){
- const arr=items(),states=[...new Set(arr.map(x=>x.status||x.stage))]
+ const states=[...new Set(items().map(x=>x.status))]
  if(!states.includes(filter))filter=''
- const stats=page==='log'?'':panel('Distribuzione per stato',(page==='target'?d.opportunities:d.totals).map(x=>'<div class="line">'+badge(x.status||x.stage)+'<div>'+E(x.currency||'')+'</div><b>'+E(x.count)+'</b></div>').join('')||empty('Nessun dato ancora'))
- return (page==='task'?ordersPanel()+moltPanel()+sitesPanel()+internalWorkPanel():page==='target'?poolPanel()+placesPanel()+reviewPanel():'')+stats+panel(({log:'Ultime 25 esecuzioni',target:'Ultime 200 opportunità',task:'Ultime 50 attività'})[page],'<div class="row"><input id="q" placeholder="Cerca per agente o testo" aria-label="Cerca" value="'+E(q)+'"><select id="filter" aria-label="Stato"><option value="">Tutti gli stati</option>'+states.map(k=>'<option value="'+E(k)+'" '+(filter===k?'selected':'')+'>'+E(title(k))+'</option>').join('')+'</select></div><div class="space" id="results">'+results()+'</div>','<button data-do="csv">'+icon('down')+'CSV</button>')
-}
-function wallet(){
- let balances=w?.balances?.filter(x=>x.unit!=='AIONC'&&x.network!=='Base Sepolia')
- return addressPanel()+panel('Pagamenti verificati',table('Valuta|Numero|Totale',d.proof.map(x=>[E(x.currency),x.count,amount(x.total_minor,({EUR:2,USD:2,USDC:6,USDT:6,BTC:8,ETH:18,SOL:9})[x.currency],x.currency)]),'Nessun pagamento con importo positivo, riferimento e data di verifica nel registro.')+'<p class="space">Pagamenti registrati in totale · '+sum(d.payments)+'. Il riferimento nel registro non è una verifica indipendente della blockchain in tempo reale.</p>')+
- panel('Saldi dei wallet',balances?table('Rete|Saldo|Stato',balances.map(x=>[E(x.network),x.error?'Non disponibile':amount(x.balance??x.confirmedBalance,({wei:18,lamport:9,satoshi:8})[x.unit],({wei:'ETH',lamport:'SOL',satoshi:'BTC'})[x.unit]),E(x.error||'Letto')]))+'<p class="space">I saldi non misurano il guadagno degli agenti. Lettura del '+fmt(w.observedAt,true)+'</p>':empty(w===null?'Lettura non disponibile':'Lettura in corso…'),link('coin','AIONC'))+
- panel('Compensi per stato',table('Stato|Attività|Compensi indicati|Costi',d.totals.map(t=>[badge(t.stage),t.count,amount(t.reward_minor,t.currency_decimals,t.currency),amount(t.cost_minor,t.currency_decimals,t.currency)]),'Nessun compenso tracciato'),link('task','Attività'))+usageSummary()
-}
-function coin(){
- const x=w?.balances?.find(x=>x.network==='Base Sepolia'),addr='0x85374646Fad7B2F17809D6405269569d28357Cb8'
- const off=c?.paused
- return (off?panel('AIONC in pausa','<p>Dal 25 dicembre 2026 il registro non assegna nuovi AIONC e le pagine di prova sono chiuse. Nulla è stato cancellato: puoi chiedere di riprendere quando vuoi.</p>'):'')+grid(metric('coin','Registro interno',amount(c?.supplyMinor,8),c?'AIONC contabilizzati':c===null?'Registro non disponibile':'Lettura in corso…',3)+metric('coin','Base Sepolia',amount(x?.balance,8),off?'Lettura in pausa':x?.balance?'AIONC di prova nel wallet':w===undefined?'Lettura in corso…':'Saldo non disponibile',0),'two')+
- coinChart()+(off?'':panel('Mining Agent · laboratorio locale','<p>Una prova SHA-256 sugli ultimi 50 eventi disponibili. Nessuna emissione, nessun invio al pool. Avvio manuale sul tuo computer con Node.js 22 o successivo.</p><div class="space wrap"><a href="/aion-miner.mjs" download="aion-miner.mjs">Scarica agente</a> '+(c?.events?.length?'<button data-do="mining-export">Esporta registro di prova</button>':'Registro non disponibile')+'</div><p class="space">Nella cartella dei due file esegui <code>node aion-miner.mjs mine registro.json &gt; prova.json</code> e poi <code>node aion-miner.mjs verify registro.json prova.json</code>.</p>')+
- panel('Come maturano gli AIONC','<p>Il registro interno assegna 0,01 AIONC per ciclo di ricerca completato con almeno una fonte raggiunta e 5 AIONC per pagamento verificato. Sulla rete di prova i nuovi AIONC nascono solo minando.</p><p class="space">Il saldo di prova parte dai 52,64 AIONC che il registro contava il 24 dicembre 2026. Non sommare i due numeri. I token di prova non hanno valore monetario.</p><div class="space wrap">'+external('https://base-sepolia.blockscout.com/address/'+addr,addr)+' <a class="action" href="/aionc-candidate">Mina AIONC di prova</a> <a class="action" href="/aionc-check">Controlla un sito con 1 AIONC</a></div>'))+
- panel('Ultimi 10 movimenti interni',c?table('Data|Causale|AIONC',c.events.slice(0,10).map(x=>[fmt(x.created_at,true),E(({productive_agent_cycle:'Ciclo con fonti raggiunte',verified_payment:'Pagamento verificato'})[x.reason]||x.reason),amount(x.units,8)])):empty(c===null?'Registro non disponibile':'Lettura in corso…'))
+ return panel('Ultime esecuzioni','<div class="row"><input id="q" placeholder="Cerca per agente o testo" aria-label="Cerca" value="'+E(q)+'"><select id="filter" aria-label="Stato"><option value="">Tutti gli stati</option>'+states.map(k=>'<option value="'+E(k)+'" '+(filter===k?'selected':'')+'>'+E(title(k))+'</option>').join('')+'</select></div><div class="space" id="results">'+results()+'</div>','<button data-do="csv">'+icon('down')+'CSV</button>')
 }
 function assistant(){return '<div class="assistant"><div style="max-width:65px;min-width:65px" id="avatar">'+avatar+'</div><div><b>AION</b><p id="speech">'+E(summary())+'</p></div><button data-do="voice">'+icon('voice')+(voice?'Disattiva voce':'Attiva voce')+'</button></div>'}
-const faucetsList=[['Base Sepolia','base-sepolia'],['Ethereum Sepolia','ethereum-sepolia'],['Arbitrum Sepolia','arbitrum-sepolia']]
 const techReasons={not_free:'Non è gratis',card_required:'Chiede una carta',trial_only:'Solo prova o credito iniziale',private_use_only:'Uso commerciale non ammesso',region_excluded:'Non disponibile in Italia',ip_limited:'Limite per indirizzo, inadatto ad AION',unofficial_access:'Accesso non ufficiale',not_a_service:'Articolo o elenco, non un servizio',page_unavailable:'Pagina non raggiungibile',page_unreadable:'Pagina non leggibile',engine_unavailable:'In attesa di un motore'}
 function techPanel(){
  const t=d.tech
@@ -1422,39 +942,14 @@ function techPanel(){
  '<details data-key="tech-rejected"><summary>Perché gli altri non vanno bene</summary>'+table('Motivo|Servizi',others.map(x=>[E(techReasons[x.reason]||x.reason),E(x.n)]),'Nessuno')+'</details>','<small>Spesa: 0 €</small>')
 }
 function managerPage(){
- return scoutPanel()+controlRoom()+techPanel()+teamPanel()+memoryPanel()+usageSummary()
+ return scoutPanel()+blockersPanel()+controlRoom()+techPanel()+teamPanel()+memoryPanel()+usageSummary()
 }
-function radarPanel(){
- const rows=d.radar??[], latest=rows[0], found=new Map();
- let parsed=rows.map(r=>{let s={};try{s=JSON.parse(r.summary)||{}}catch{}return {...r,s}});
- for(const r of parsed)for(const lead of r.s.leads??[])if(!found.has(lead.url))found.set(lead.url,lead);
- const last=parsed[0],recent=last?date(d.asOf)-date(last.started_at)<12*60000:false;
- const heading=latest?badge(latest.status)+' · '+fmt(latest.started_at,true):'In attesa del primo ciclo';
- const next=new Date(Math.floor((Date.now()-120000)/300000)*300000+420000);
- return panel('Radar premi gratuiti · ogni 5 min','<div class="row">'+heading+'<span class="muted">'+(latest&&!recent?' · Ultimo controllo non recente':'')+'</span></div><p class="space">Prossimo avvio previsto '+fmt(next.toISOString(),true)+' · Ricerche pubbliche gratuite. Le segnalazioni richiedono verifica di requisiti, disponibilità e valore; nessuna riscossione automatica.</p>'+
- (last?'<p class="space">Ricerca · '+E(last.s.targetedQuery)+' · Esperienza '+E(last.s.learning?.observations)+' cicli · Nuove segnalazioni '+E(last.s.learningFeedback?.newLeads)+'</p>'+table('Fonte|Risposta',(last.s.sources??[]).map(x=>[E(x.source),x.ok?'Raggiunta':E(errorText(x.error))])):'')+
- '<h3 class="space">Segnalazioni uniche degli ultimi 12 cicli</h3>'+table('Titolo|Tipo|Fonte',[...found.values()].map(x=>[E(x.title),x.kind==='possible_testnet'?'Possibile testnet · senza valore':'Da verificare',external(x.url)]),'Nessuna segnalazione registrata')+
- '<details><summary>Ultimi controlli</summary>'+table('Avvio|Stato|Ricerca',parsed.map(r=>[fmt(r.started_at,true),badge(r.status),E(r.s.targetedQuery)]))+'</details>')}
-function faucets(){
-return panel('Calendario faucet · Alchemy','<p>Solo token di prova senza valore monetario. Limite indicato di una richiesta ogni 24 ore per indirizzo e rete. Verifica i requisiti sul sito. Dopo una richiesta riuscita premi “Ricevuto ora”. Il prossimo controllo viene calcolato e salvato su questo browser.</p><div class="space">'+table('Rete|Ultima conferma|Prossimo controllo|Calendario',faucetsList.map(([n,k],i)=>{
-const t=Number(localStorage.getItem('aion.faucet.'+k)),due=t+86400000
-return [external('https://www.alchemy.com/faucets/'+k,n),fmt(t,true),!t?'Da verificare':due<=Date.now()?'Da ricontrollare':fmt(due,true),'<button data-claim="'+i+'">Ricevuto ora</button>'+(t?'<button data-reset="'+i+'">Azzera</button>':'')]
-}))+'</div>')+radarPanel()
-}
-document.addEventListener('click',e=>{
- const a=e.target.dataset
- if(!d||page!=='spark'||(a.claim==null&&a.reset==null))return
- const id='aion.faucet.'+faucetsList[a.claim??a.reset][1]
- if(a.claim!=null)localStorage.setItem(id,Date.now());else localStorage.removeItem(id)
- render()
-})
-function voicePage(){return panel('Report vocale','<p>Attiva la voce per ascoltare gli aggiornamenti sui nuovi cicli mentre la pagina è aperta. Puoi anche chiedere un riepilogo con i comandi qui sotto.</p><div class="row space"><button data-do="speak">Riepilogo</button><button data-do="motion">'+(moving?'Ferma avatar':'Muovi avatar')+'</button><button data-do="mic">Microfono</button></div><form class="space" id="ask"><input aria-label="Domanda" placeholder="Agenti, motori IA o stato dello studio"><button>Chiedi</button></form>')}
+function voicePage(){return panel('Report vocale','<p>Attiva la voce per ascoltare gli aggiornamenti sui nuovi cicli mentre la pagina è aperta. Puoi anche chiedere un riepilogo con i comandi qui sotto.</p><div class="row space"><button data-do="speak">Riepilogo</button><button data-do="motion">'+(moving?'Ferma avatar':'Muovi avatar')+'</button><button data-do="mic">Microfono</button></div><form class="space" id="ask"><input aria-label="Domanda" placeholder="Che cosa sta facendo lo studio?"><button>Chiedi</button></form>')}
 function speak(t){
  if($('speech'))$('speech').textContent=t
  if(!window.speechSynthesis){notice('Sintesi vocale non disponibile nel browser.');return}
  speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.onstart=()=>document.body.classList.add('talk');u.onend=u.onerror=()=>document.body.classList.remove('talk');speechSynthesis.speak(u)
 }
-function ask(t){t=t.toLowerCase();speak(t.includes('wallet')?w?w.balances.map(x=>x.network+' '+(x.error?'saldo non disponibile':amount(x.balance??x.confirmedBalance,({wei:18,satoshi:8,lamport:9,AIONC:8})[x.unit],({wei:'ETH',satoshi:'BTC',lamport:'SOL',AIONC:'AIONC'})[x.unit]))).join('. '):'Saldi non disponibili':t.includes('aionc')&&c?'Registro interno di '+amount(c.supplyMinor,8)+' AIONC':summary())}
 let drawn=''
 function render(){
  $('tip').hidden=true
@@ -1462,21 +957,22 @@ function render(){
  const open=[...document.querySelectorAll('details[open]')].map(e=>e.dataset.key).filter(Boolean)
  const slid=[...document.querySelectorAll('.table')].map(e=>e.scrollLeft),place=page+location.hash
  const active=document.activeElement,field=active.id,val=active.value,pos=active.selectionStart
- const view=({home:studioPage,activity:activityPage,control:controlPage,work:home,chain:chainPage,agents,target:list,task:list,log:list,manager:managerPage,growth:growthPage,roadmap:roadmapPage,pulse:()=>infrastructurePanel()+localPanel(),wallet,coin,spark:faucets,voice:voicePage})[page]
- $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','work','home','activity','control'].includes(page)?'':assistant())+'</div>'
+ const view=({home:studioPage,activity:activityPage,control:controlPage,roadmap:roadmapPage,archive:archivePage,agents,log:list,manager:managerPage,growth:growthPage,pulse:infrastructurePanel,voice:voicePage})[page]
+ $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','archive','home','activity','control'].includes(page)?'':assistant())+'</div>'
  if(place===drawn)document.querySelectorAll('.table').forEach((e,i)=>{if(slid[i])e.scrollLeft=slid[i]})
  drawn=place;fillPictures()
  document.body.classList.toggle('off',!moving)
  document.querySelectorAll('[data-key]').forEach(x=>x.open=open.includes(x.dataset.key))
- if($('q'))$('q').oninput=e=>{q=e.target.value;shown=20;$('results').innerHTML=results()}
- if($('filter'))$('filter').onchange=e=>{filter=e.target.value;shown=20;$('results').innerHTML=results()}
+ if($('q'))$('q').oninput=e=>{q=e.target.value;$('results').innerHTML=results()}
+ if($('filter'))$('filter').onchange=e=>{filter=e.target.value;$('results').innerHTML=results()}
  if($('range'))$('range').onchange=e=>{range=+e.target.value;render()}
- if($('studio-brief'))$('studio-brief').onsubmit=e=>{e.preventDefault();submitStudioBrief()}
- if($('studio-brief-text'))$('studio-brief-text').oninput=e=>{studioBriefDraft=e.target.value}
- if(field==='studio-brief-text'&&$('studio-brief-text')){$('studio-brief-text').focus({preventScroll:true});$('studio-brief-text').setSelectionRange(pos,pos)}
- if($('site'))$('site').onsubmit=e=>{e.preventDefault();checkSite($('site-url').value)}
- if(field==='site-url'&&$('site-url')){$('site-url').value=val;$('site-url').focus({preventScroll:true});$('site-url').setSelectionRange(pos,pos)}
- if($('ask'))$('ask').onsubmit=e=>{e.preventDefault();ask(e.target.querySelector('input').value)}
+ if($('idea')){
+  $('idea').onsubmit=e=>{e.preventDefault();sendIdea({idea:draft.idea,kind:draft.kind,episodes:draft.episodes})}
+  $('idea-text').oninput=e=>{draft.idea=e.target.value}
+  if($('idea-episodes'))$('idea-episodes').onchange=e=>{draft.episodes=+e.target.value}
+  if(field==='idea-text'){$('idea-text').focus({preventScroll:true});$('idea-text').setSelectionRange(pos,pos)}
+ }
+ if($('ask'))$('ask').onsubmit=e=>{e.preventDefault();speak(summary())}
  if(field==='q'&&$('q')){$('q').focus({preventScroll:true});$('q').setSelectionRange(pos,pos)}
  if(active.closest('#ask')&&$('ask')){let a=$('ask').querySelector('input');a.value=val;a.focus({preventScroll:true})}
 }
@@ -1492,7 +988,7 @@ async function checkBudget(){
  const out=$('budget-result');if(!token){out.textContent='Accedi alla dashboard.';return;}
  out.textContent='Controllo in corso…';try{const b=await api('budget');const fmtNum=n=>n==null?'—':Number(n).toLocaleString('it-IT');out.textContent=b.plan!=='paid'?'Modalità Paid non rilevata.':(b.paused?'Lavori sospesi: '+b.reasons.join(', '):'Entro le soglie interne')+' · D1 '+fmtNum(b.used?.storage_bytes)+' / '+fmtNum(b.limits?.storage_bytes)+' byte · letture '+fmtNum(b.used?.rows_read)+' · scritture '+fmtNum(b.used?.rows_written)+' · invocazioni registrate '+fmtNum(b.used?.requests_estimate)+' · CPU stimata '+fmtNum(b.used?.cpu_ms_estimate)+' ms · '+b.from+' – '+b.to+' UTC';}catch{out.textContent='Dati budget non disponibili.';}
 }
-function logout(){catalogFallback=null;local?.close();local=localLog=null;engineFilter="all";epoch++;sites=undefined;checking='';choosing=saving='';token='';d=w=c=g=plan30=undefined;growthAt=planAt=studioAt=0;st=undefined;playing=null;studioBriefDraft='';studioBriefSending=false;modeSaving=studioFresh=false;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=walletAt=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){engineFilter="all";epoch++;choosing=sending=draft.idea='';stopping=0;token='';d=g=undefined;growthAt=studioAt=0;st=undefined;catalogFallback=null;plan30=undefined;planAt=0;modeSaving=studioFresh=false;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||page!=='growth'||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
@@ -1501,6 +997,7 @@ async function growthData(force=false){
  catch(e){if(epoch!==id||growthAt!==stamp)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}g??=null}
  if(page==='growth')render()
 }
+let plan30,planAt=0
 async function roadmapData(force=false){
  if(!d||page!=='roadmap'||(!force&&Date.now()-planAt<(plan30?300000:60000)))return
  const stamp=planAt=Date.now(),id=epoch
@@ -1508,16 +1005,7 @@ async function roadmapData(force=false){
  catch(e){if(epoch!==id||planAt!==stamp)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}plan30??=null}
  if(page==='roadmap')render()
 }
-async function extra(force=false){
- studioData(force);growthData(force);roadmapData(force);readSites()
- if(!d||!['wallet','coin'].includes(page)||(!force&&Date.now()-walletAt<90000))return
- walletAt=Date.now();const stamp=walletAt,id=epoch
- const result=await Promise.allSettled([api('wallets'),api('aionc')])
- if(epoch!==id||walletAt!==stamp)return
- if(result.some(x=>x.reason?.message==='401')){logout();notice('Accesso scaduto. Riconnettiti.');return}
- w=result[0].value??null;c=result[1].value??null
- if(['wallet','coin'].includes(page))render()
-}
+function extra(force=false){studioData(force);growthData(force);roadmapData(force)}
 let stale=false // C’è un avviso di collegamento da togliere alla prossima lettura riuscita.
 async function refresh(force=false){
  if(busy||!token)return
@@ -1540,10 +1028,10 @@ async function refresh(force=false){
  }
  d=next;last=d.asOf;live=true;fail=0;if(stale)notice('');stale=false
  // Un menu aperto si chiuderebbe: la pagina si ridisegna appena lo lasci.
- if(document.activeElement?.tagName==='SELECT')document.activeElement.addEventListener('blur',()=>{if(d)render()},{once:true});else if(!watching())render()
+ if(document.activeElement?.tagName==='SELECT')document.activeElement.addEventListener('blur',()=>{if(d)render()},{once:true});else if(!watching()&&!writing())render()
  let r=monitored()[0],nextKey=r?.started_at+r?.status
  if(key&&nextKey!==key&&voice&&!document.hidden)speak(summary())
- key=nextKey;extra(force);localStart()
+ key=nextKey;extra(force)
  }catch(e){
  if(epoch!==id)return
  if(e.message==='401'){logout();notice('Token non valido o accesso non configurato.');return}
@@ -1555,7 +1043,7 @@ async function refresh(force=false){
 }
 function route(){
  let k=location.hash.slice(1).split('/')[0]
- page=Object.hasOwn(pages,k)?k:'home';q=filter='';shown=20;$('side').classList.remove('open')
+ page=Object.hasOwn(pages,k)?k:'home';q=filter='';$('side').classList.remove('open')
  if(d){render();extra()}else login()
  scrollTo(0,0)
 }
@@ -1575,15 +1063,13 @@ document.addEventListener('click',e=>{
  if(task){chooseFocus(task.dataset.focus);return}
  const episode=e.target.closest('[data-episode]')
  if(episode){showEpisode(+episode.dataset.episode,episode.dataset.show);return}
- const pool=e.target.closest('[data-pool]')
- if(pool){choosePool(pool.dataset.pool,pool.dataset.choice,pool.dataset.reason);return}
- const engineButton=e.target.closest('[data-local]')
- if(engineButton&&local){const {local:what,id}=engineButton.dataset;if(what==='detect')local.detect();if(what==='start')local.start(id);if(what==='stop')local.stop(id);return}
- const job=e.target.closest('[data-opportunity]')
- if(job){chooseOpportunity(job.dataset.opportunity,job.dataset.choice);return}
- const copy=e.target.closest('[data-copy]')
- if(copy){copyAddress(copy.dataset.copy);return}
- if(op==='more'){shown+=20;$('results').innerHTML=results();return}
+ const kind=e.target.closest('[data-kind]')
+ if(kind){draft.kind=kind.dataset.kind;render();document.querySelector('[data-kind][aria-pressed=true]')?.focus({preventScroll:true});return}
+ const tab=e.target.closest('[data-shelf]')
+ if(tab){shelf=tab.dataset.shelf;render();document.querySelector('[data-shelf][aria-pressed=true]')?.focus({preventScroll:true});return}
+ // Fermare una storia chiede un secondo tocco.
+ const stop=e.target.closest('[data-stop]')
+ if(stop){const id=+stop.dataset.stop;if(stopping===id)sendIdea({stop:id});else{stopping=id;render()}return}
  if(op==='logout')logout()
  if(op==='reload')refresh(true)
  if(op==='speak')speak(summary())
@@ -1592,18 +1078,10 @@ document.addEventListener('click',e=>{
  if(op==='mic'){
  let R=window.SpeechRecognition||window.webkitSpeechRecognition
  if(!R)return notice('Microfono non supportato. Usa il campo di testo.')
- let r=new R();r.lang='it-IT';r.onresult=e=>{if(d)ask(e.results[0][0].transcript)};r.onerror=()=>notice('Microfono non disponibile. Usa il campo di testo.');r.start()
- }
- if(op==='mining-export'&&c?.events?.length){
- const snapshot={symbol:c.symbol,internalOnly:c.internalOnly,supplyMinor:c.supplyMinor,events:c.events.map(({id,units,reason,created_at})=>({id,units,reason,created_at}))}
- const link=document.createElement('a')
- link.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot)],{type:'application/json'}))
- link.download='registro.json'
- link.click()
- setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+ let r=new R();r.lang='it-IT';r.onresult=e=>{if(d)speak(summary())};r.onerror=()=>notice('Microfono non disponibile. Usa il campo di testo.');r.start()
  }
  if(op==='csv'){
- const fields=page==='log'?['agent','status','started_at','finished_at']:page==='task'?['agent','title','stage','active_seconds','reward_minor','currency','currency_decimals','cost_minor','expected_payment_at']:['agent','title','status','source_url','created_at']
+ const fields=['agent','status','started_at','finished_at']
  const csv=[fields,...filtered().map(r=>fields.map(k=>r[k]))].map(row=>row.map(x=>'"'+String(x??'').replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(';')).join('\r\n')
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='AION-'+pages[page]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
  }
@@ -1611,10 +1089,8 @@ document.addEventListener('click',e=>{
 for(const type of ['pointermove','pointerdown','focusin'])document.addEventListener(type,showTip)
 document.addEventListener('scroll',()=>{$('tip').hidden=true},{passive:true})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('side').classList.contains('open')){$('side').classList.remove('open');$('toggle')?.focus()}})
-document.addEventListener('change',e=>{const kind=e.target.dataset?.minimum;if(kind)chooseMinimum(kind,+e.target.value);const id=e.target.dataset?.localModel;if(id)local?.choose(id,e.target.value)})
 window.onhashchange=route
-window.onpagehide=markSeen
-document.addEventListener('visibilitychange',()=>{if(document.hidden)markSeen();if(!document.hidden&&d)refresh()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&d)refresh()})
 setInterval(()=>{if(!document.hidden&&d)refresh()},30000)
 route()
 </script></html>
