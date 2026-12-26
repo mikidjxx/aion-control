@@ -8,7 +8,7 @@ import {ensureAccounting} from "../manager/accounting.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {ROLES,PLAN,fill,seriesOf,checkerTask,analystTask,drawingPrompt} from "../src/studio-roles.mjs";
-import {studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
+import {stopStory,studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
 import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
 import {onRequestGet,onRequestPost,onControlGet,onControlPost} from "../functions/api/studio.js";
 const t0=Date.parse("2026-12-26T10:02:00Z");
@@ -171,6 +171,16 @@ test("an idea gets its plan at once, then a season remembers what it told and go
  const snap=await studioSnapshot(s.db,s.time());assert.equal(snap.stories[0].made,2);assert.equal(snap.stories[0].people[0].drawn,true);assert.equal(snap.episodes[0].story,1);
  await post(s,{stop:1});assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes WHERE id=3").get().stage,"stopped");assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes WHERE id=2").get().stage,"ready");
  s.later(EVERY);assert.deepEqual(await s.tick({idle:false}),{did:"started",episode:4},"then the studio chooses by itself again");
+});
+test("editing that fails for good gives the story its episode back, and a story stopped during a turn stays stopped",async()=>{
+ const s=studio();await s.ready();s.trained();givePass(s,s.time()+3600000);
+ s.db.sql.prepare("INSERT INTO studio_stories(kind,idea,total,stage,plan,made,created_at,updated_at) VALUES('short','Una idea',1,'active',?,1,?,?)").run(JSON.stringify(PLAN.parse(JSON.stringify(plan(1)))),t0,t0);
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,tries,created_at,updated_at) VALUES('render',?,3,?,?)").run(JSON.stringify({storia:1,numero:1}),t0,t0);
+ await runnerRequest({env:s.env,request:ask(PASS,{action:"result",episode:1,error:"rotto"})},{now:s.time()});
+ const story=()=>({...s.db.sql.prepare("SELECT stage,made,tries FROM studio_stories").get()});assert.deepEqual(story(),{stage:"active",made:0,tries:1});
+ s.later(6*3600000);assert.deepEqual(await s.tick({idle:false}),{did:"started",episode:2,story:1});
+ let once=true;await studioTick(s.env,{now:s.time(),clock:s.time,idle:false,fetcher:async(...a)=>{if(once){once=false;await stopStory(s.db,1,s.time())}return s.fetcher(...a)}});
+ assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes WHERE id=2").get().stage,"stopped");assert.equal(story().stage,"stopped");
 });
 test("a failed episode of Mirko's story is made again later, and only three times",async()=>{
  const s=studio({mark:()=>6});await s.ready();s.trained();
