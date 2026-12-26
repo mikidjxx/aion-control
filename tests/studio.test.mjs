@@ -48,6 +48,7 @@ test("every role accepts good work and names what is wrong",()=>{
  assert.throws(()=>ROLES.sceneggiatore.parse("no",x),/invalid_response/);
  assert.match(ROLES.sceneggiatore.check({titolo:"x",battute:[...battute.slice(1),{chi:"Nina",testo:"Sembri Naruto"}]}).join(" "),/altri/);
  assert.match(ROLES.disegnatore.check({scene:good.disegnatore.scene.slice(1)},x).join(" "),/ne servono 14/);
+ assert.match(ROLES.ricercatore.check(good.ricercatore,{nomi:[good.ricercatore.ospite.nome]}).join(" "),/uno dei protagonisti/);
  const shifted=good.disegnatore.scene.map((s,i,a)=>({...s,chi:a[(i+1)%a.length].chi}));assert.match(ROLES.disegnatore.check({scene:shifted},x).join(" "),/non si vede chi parla/);
  assert.match(ROLES.pubblicatore.check({...good.pubblicatore,descrizione:"x".repeat(200)}).join(" "),/uso dell'IA/);
  assert.match(ROLES.ricercatore.check(good.ricercatore,{episodi_precedenti:[{titolo:"altro",perduto:"Un guanto rosso"}]}).join(" "),/Ripete/);
