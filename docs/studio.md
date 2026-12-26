@@ -54,3 +54,7 @@ Il primo episodio di una storia parte appena il Ricercatore è pronto; gli altri
 - Produrre un solo episodio completo con disegni accettati, audio verificato e file finale effettivamente disponibile; nessuna pubblicazione prima del consenso.
 - Validare un esecutore di montaggio autonomo rispettando il piano gratuito e i termini del servizio; per ora resta il laboratorio esterno con pass a scadenza.
 - Testare i nuovi motori audio soltanto dopo controllo della licenza di pesi, voci, dipendenze e uso commerciale; mantenere il fallback esistente.
+
+## Tracce dalla console musicale
+
+Mirko può offrire una traccia da "Console musicale", pagina "Le mie tracce" (`/api/tracks`, `src/tracks.mjs`). Il laboratorio prende la più vecchia in attesa, una per episodio, al posto della musica calcolata e sempre abbassata sotto le voci. La traccia è segnata come usata solo se il video supera il controllo finale; se il file non si legge, l'episodio usa la musica di sempre.

@@ -1,6 +1,7 @@
 import {readFocus} from "./focus.mjs";
 import {seriesOf} from "./studio-roles.mjs";
 import {studioTick,studioSnapshot,readMedia,writeMedia,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
+import {TRACK_SCHEMA,nextTrack,trackPart,closeTrack} from "./tracks.mjs";
 // The workshop that voices and edits runs outside the Worker. It holds no stored key: whoever may write to the database
 // leaves there the SHA-256 of a random pass with its end, a few hours at most, and only that pass opens this door.
 export const RUNNER_PATH="/api/studio/runner",PASS_MS=6*3600000;
@@ -32,7 +33,7 @@ export async function runnerRequest({env,request},options={}){
  // The pause chosen in the dashboard stops the workshop too, not only the clocks.
  if(await readFocus(db)==="paused")env={...env,AION_PAUSED:"true"};
  if(x.action==="step")return reply(await studioTick(env,{idle:x.idle===true,startNow:x.start===true,...(options.fetcher?{fetcher:options.fetcher}:{})}));
- await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
+ await db.batch([...STUDIO_SCHEMA,...TRACK_SCHEMA].map(s=>db.prepare(s)));
  if(x.action==="job"){
   const {mode}=await readStudioControl(db);
   if(mode==="learning"||mode==="paused")return reply({job:null});
@@ -40,11 +41,13 @@ export async function runnerRequest({env,request},options={}){
   if(!e||env.AION_PAUSED==="true"||env.AION_STUDIO==="false")return reply({job:null});
   const b=JSON.parse(e.body),s=b.storia?await db.prepare("SELECT id,kind,total,plan FROM studio_stories WHERE id=?").bind(b.storia).first():null;
   const series=seriesOf(s?.plan?{...s,plan:JSON.parse(s.plan)}:null);
-  return reply({job:{episode:e.id,series:series.title,label:s?.kind==="short"?series.title:series.title+" · "+(s?b.numero:e.id),cast:series.cast,title:e.title,idea:b.idea,lines:b.copione.battute,scenes:b.tavole.scene,sound:b.suono,edit:b.montaggio,release:b.uscita}});
+  const track=await nextTrack(db);
+  return reply({job:{...(track?{track}:{}),episode:e.id,series:series.title,label:s?.kind==="short"?series.title:series.title+" · "+(s?b.numero:e.id),cast:series.cast,title:e.title,idea:b.idea,lines:b.copione.battute,scenes:b.tavole.scene,sound:b.suono,edit:b.montaggio,release:b.uscita}});
  }
  const episode=Number.isInteger(x.episode)?x.episode:-1,row=await db.prepare("SELECT id,stage,body,tries FROM studio_episodes WHERE id=?").bind(episode).first();
  if(!row)return reply({error:"Unknown episode"},404);
  if(x.action==="picture"&&/^s\d\d$/.test(x.name??"")){const data=await readMedia(db,episode,x.name);return data?reply({data}):reply({error:"No picture"},404)}
+ if(x.action==="track"&&Number.isInteger(x.track)&&Number.isInteger(x.part)){const data=await trackPart(db,x.track,x.part);return data?reply({data}):reply({error:"No track"},404)}
  // The rest writes: only while this episode waits for its editing.
  if(row.stage!=="render")return reply({error:"Not waiting for editing"},409);
  if(x.action==="preview"&&Number.isInteger(x.part)&&x.part>=0&&x.part<16&&typeof x.data==="string"&&/^[A-Za-z0-9+/=]{1,900000}$/.test(x.data)){
@@ -57,6 +60,8 @@ export async function runnerRequest({env,request},options={}){
   if(report)b.montato={...report,difetti:wrong,at:now};
   const stage=!wrong.length?"ready":tries>=4?"stopped":"render";
   await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=?").bind(stage,JSON.stringify(b),stage==="ready"?0:tries,now+(wrong.length?1800000:0),wrong[0]??null,now,episode),
+   // Mirko's track is used once, when the video that holds it is accepted. A file that cannot be read is put aside.
+   ...(Number.isInteger(x.track)&&(x.track_played===false||report&&!wrong.length)?closeTrack(db,x.track,episode,x.track_played!==false):[]),
    // Pictures of the three latest episodes and ten previews are kept: the finished videos are kept in the project's files.
    db.prepare("DELETE FROM studio_media WHERE episode>0 AND (episode<=?-3 AND name<>'preview' OR episode<=?-10)").bind(episode,episode)]);
   return reply({stage,wrong});

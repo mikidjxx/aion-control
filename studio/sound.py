@@ -178,7 +178,20 @@ def effect(name):
     return np.zeros(1)
 
 
-def mix(voices, sound, rows, seconds, wet):
+def own(x, seconds):
+    """Mirko's track (samples, 2 sides), as long as the episode: a shorter one starts again under its own end, and the level is that of music()."""
+    x = x * 0.065 / max(1e-6, np.sqrt(np.mean(x ** 2)))
+    loud = np.flatnonzero(np.abs(x).max(1) > 0.01)
+    x = x[loud[0]: loud[-1] + 1]  # Silence at the ends would leave a hole where the track starts again.
+    total, over = int(seconds * SR), min(int(1.5 * SR), len(x) // 4)
+    out = x[:total]
+    while len(out) < total:
+        k = np.linspace(0, 1, over)[:, None]
+        out = np.concatenate([out[:-over], out[-over:] * np.sqrt(1 - k) + x[:over] * np.sqrt(k), x[over:]])[:total]
+    return np.stack([fade(out[:, c], 0.4, 2.2) for c in (0, 1)], 1)
+
+
+def mix(voices, sound, rows, seconds, wet, track=None):
     """voices: (start, samples). rows: effect of each line. wet: seconds in which it rains on screen."""
     total = int(seconds * SR)
     voice, other = np.zeros(total), np.zeros(total)
@@ -196,13 +209,14 @@ def mix(voices, sound, rows, seconds, wet):
         n = t(max(0.5, end - start))
         put(other, fade(band(rng.standard_normal(len(n)), 700, 6500), 0.8, 0.8), start, 0.012)
     turn = voices[int(len(voices) * 0.66)][0]
-    tune = music(sound["atmosfera"], sound["tempo"], seconds, turn)
+    tune = music(sound["atmosfera"], sound["tempo"], seconds, turn) if track is None else None
+    sides = (tune, np.roll(tune, 420)) if track is None else own(track, seconds).T
     # The music steps back while somebody speaks.
     level = np.convolve(np.abs(voice)[::480], np.ones(35) / 35, "same")
     duck = np.interp(np.arange(total), np.arange(len(level)) * 480, 1 - 0.62 * np.clip(level / 0.03, 0, 1))
     voice = voice + 0.07 * (reverb(voice, 0.7, 1.0) - voice)
-    left = voice + other + tune * 0.75 * duck
+    left = voice + other + sides[0] * 0.75 * duck
     # A few milliseconds between the two sides give the music and the effects some width.
-    right = voice + np.roll(other, 260) + np.roll(tune, 420) * 0.75 * duck
+    right = voice + np.roll(other, 260) + sides[1] * 0.75 * duck
     out = np.stack([left, right], 1)
     return np.tanh(out * 1.1) / 1.1

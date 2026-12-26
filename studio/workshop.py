@@ -43,6 +43,11 @@ def steps(count, start):
         time.sleep(45 if r.get("why") == "busy" or r["did"] == "error" else 3)
 
 
+def playable(path):
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "s16le", "-ac", "1", "-ar", "8000", "-"], capture_output=True)
+    return r.returncode == 0 and len(r.stdout) > 8000 * 2 * 5 and any(r.stdout)
+
+
 def edit():
     job = aion(action="job")["job"]
     if not job:
@@ -50,11 +55,22 @@ def edit():
         return
     episode, folder, out = job["episode"], "job", "out"
     os.makedirs(folder, exist_ok=True)
+    used = {}
     try:
         for i in range(len(job["lines"])):
             name = "s%02d" % (i + 1)
             with open(os.path.join(folder, name), "wb") as f:
                 f.write(base64.b64decode(aion(action="picture", episode=episode, name=name)["data"]))
+        if job.get("track"):
+            # Mirko's own music, offered from the console, takes the place of the computed one.
+            used = {"track": job["track"]["id"]}
+            data = "".join(aion(action="track", episode=episode, track=used["track"], part=p)["data"] for p in range(job["track"]["parts"]))
+            path = os.path.join(folder, "track")
+            with open(path, "wb") as f:
+                f.write(base64.b64decode(data))
+            used["track_played"] = playable(path)
+            if not used["track_played"]:
+                os.remove(path)
         with open(os.path.join(folder, "job.json"), "w") as f:
             json.dump(job, f, ensure_ascii=False)
         subprocess.run([sys.executable, os.path.join(HERE, "render.py"), folder, out], check=True)
@@ -64,9 +80,9 @@ def edit():
             aion(action="preview", episode=episode, part=part, data=data[at: at + 900000])
         with open(os.path.join(out, "report.json")) as f:
             report = json.load(f)
-        print(aion(action="result", episode=episode, report=report))
+        print(aion(action="result", episode=episode, report=report, **used))
     except Exception as e:
-        aion(action="result", episode=episode, error=type(e).__name__ + ": " + str(e)[:150])
+        aion(action="result", episode=episode, error=type(e).__name__ + ": " + str(e)[:150], **used)
         raise
 
 

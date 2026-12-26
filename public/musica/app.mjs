@@ -1,5 +1,6 @@
 import {NOTES,LETTERS,SCALES,PARTS,DRUMS,STYLES,STEPS,BAR,BANDS,TARGETS,song as ready,surprise,setKey,cleanSong,scaleNotes,inScale,noteName,hz,midiOf,bandLevels,judge,correction,spectrum,loudness,peakOf,likeness,findBeat,wav,clock} from "./theory.mjs";
 import {engine,renderSong,SHOTS,EQ} from "./engine.mjs";
+import {opus,base64} from "./opus.mjs";
 import {drawSky} from "./sky.mjs";
 const E=x=>String(x??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),it=(n,d=1)=>Number(n).toLocaleString("it-IT",{maximumFractionDigits:d});
 const TABS={gioca:"Gioca",componi:"Componi",dj:"DJ",frequenze:"Frequenze",tracce:"Le mie tracce"};
@@ -49,9 +50,10 @@ export async function start(root,bridge){
     '<details data-mk="eq"'+(slow.eq?" open":"")+'><summary>Regola le fasce a mano</summary><div class="mz-eq">'+BANDS.map((b,i)=>slide("eq",b.name,-12,12,.5,eq[i],'data-i="'+i+'"',(eq[i]>0?"+":"")+it(eq[i])+" dB")).join("")+"</div></details>")+
    box("Valuta un brano intero",'<p>Volume, equilibrio, velocità e nota più presente. Il file resta sul tuo dispositivo.</p><div class="mz-fields"><label>Brano '+sourceSelect("measure","")+'</label><label class="mz-file">oppure un file <input type="file" accept="audio/*,video/mp4" data-m="measurefile"></label></div><div id="mz-report">'+reportView()+"</div>")+
    box("Ascolta una frequenza",'<p>Tieni premuto e scorri: a sinistra i suoni gravi, a destra gli acuti.</p><div class="mz-tone" id="mz-tone" role="slider" tabindex="0" aria-label="Frequenza di prova" aria-valuemin="30" aria-valuemax="15000" aria-valuenow="440"><span id="mz-tonename">La4 · 440 Hz</span></div>'),
-  tracce:()=>box("Il brano aperto",'<div class="mz-fields"><label>Titolo <input data-m="title" maxlength="60" value="'+E(au.song.title)+'"></label><label>Durata <select id="mz-long">'+opt([[30,"30 secondi"],[60,"1 minuto"],[75,"1 minuto e un quarto"],[120,"2 minuti"],[180,"3 minuti"]],75)+'</select></label></div><label class="mz-check"><input type="checkbox" id="mz-auto" checked> Fai crescere il brano da solo: inizio, pieno, respiro, finale</label><div class="mz-chips"><button class="primary" data-m="keep">Salva il brano</button><button data-m="export">Scarica l’audio (WAV)</button></div><div id="mz-offer"></div>')+
+  tracce:()=>box("Il brano aperto",'<div class="mz-fields"><label>Titolo <input data-m="title" maxlength="60" value="'+E(au.song.title)+'"></label><label>Durata <select id="mz-long">'+opt([[30,"30 secondi"],[60,"1 minuto"],[75,"1 minuto e un quarto"],[120,"2 minuti"],[180,"3 minuti"]],75)+'</select></label></div><label class="mz-check"><input type="checkbox" id="mz-auto" checked> Fai crescere il brano da solo: inizio, pieno, respiro, finale</label><div class="mz-chips"><button class="primary" data-m="keep">Salva il brano</button><button data-m="export">Scarica l’audio (WAV)</button></div>')+
+   box("Per i video dello studio",'<p>La traccia più vecchia in attesa va sotto le voci del prossimo episodio, a volume ridotto. Offri solo musica tua: un brano di altri può far bloccare il video.</p><div class="mz-chips"><button class="primary" data-m="offer">Offri il brano aperto</button></div><div id="mz-offer"></div>')+
    box("Brani salvati",songs.map((s,i)=>'<div class="line"><div class="grow"><b>'+E(s.title)+"</b><small>"+NOTES[s.root]+" "+SCALES[s.scale][0].split(/[ ,]/)[0].toLowerCase()+" · "+s.bpm+' battiti</small></div><button data-m="open" data-i="'+i+'">Apri</button><button data-m="drop" data-i="'+i+'" aria-label="Cancella '+E(s.title)+'">Cancella</button></div>').join("")||'<div class="empty">Nessun brano salvato. Crea qualcosa in Gioca o Componi e premi Salva.</div>')+
-   box("Registrazioni",sounds.map(s=>'<div class="line mz-take"><div class="grow"><b>'+E(s.title)+"</b><small>"+clock(s.seconds)+'</small></div><button data-m="hear" data-i="'+s.id+'">Ascolta</button><button data-m="take" data-i="'+s.id+'">Scarica</button><button data-m="erase" data-i="'+s.id+'" aria-label="Cancella '+E(s.title)+'">Cancella</button></div>').join("")||'<div class="empty">Premi Registra in alto: tutto quello che senti finisce qui.</div>','<small>Brani e registrazioni restano in questo browser</small>')
+   box("Registrazioni",sounds.map(s=>'<div class="line mz-take"><div class="grow"><b>'+E(s.title)+"</b><small>"+clock(s.seconds)+'</small></div><button data-m="hear" data-i="'+s.id+'">Ascolta</button><button data-m="take" data-i="'+s.id+'">Scarica</button><button data-m="offertake" data-i="'+s.id+'">Offri</button><button data-m="erase" data-i="'+s.id+'" aria-label="Cancella '+E(s.title)+'">Cancella</button></div>').join("")||'<div class="empty">Premi Registra in alto: tutto quello che senti finisce qui.</div>','<small>Brani e registrazioni restano in questo browser</small>')
  };
  const pickSound=p=>'<select data-m="sound" data-p="'+p+'" aria-label="Suono: '+PARTS[p].name+'">'+opt(Object.entries(PARTS[p].sounds),au.song.parts[p].sound)+"</select>";
  const episodes=()=>(bridge.studio()?.episodes??[]).filter(e=>e.preview);
@@ -88,7 +90,7 @@ export async function start(root,bridge){
   root.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
   body.innerHTML=pages[tab]();drawGrid();marks();lastStep=-1;
   if(tab==="frequenze"){verdictAt=0;showVerdict()}
-  if(tab==="tracce")bridge.offer?.($("mz-offer"),{busy:()=>busy,make:makeAudio,tell});
+  if(tab==="tracce"){showOffered();if(!offered)readOffered()}
   if(tab==="dj")for(const i of [0,1]){waveform(i);if(!au.decks[i].name&&!board[i].from)load(i,"base:"+["notte","festa"][i])}
  }
  // Ciò che cambia spesso si aggiorna senza ridisegnare la pagina.
@@ -135,6 +137,30 @@ export async function start(root,bridge){
   for(let k=0;k<n;k++){const p=d.peaks[Math.floor(k/n*d.peaks.length)],tall=Math.max(2,p*h*.92);g.fillStyle=k/n<at?i?"#45cbb8":"#ff9a3d":"#6a5893";g.fillRect(k*3,(h-tall)/2,2,tall)}
   d.cues.forEach((x,k)=>{if(x==null)return;g.fillStyle="#fff3e0";g.fillRect(x/d.seconds*w,0,2,h);g.font="700 11px sans-serif";g.fillText(k+1,x/d.seconds*w+4,11)});
   g.fillStyle="#fff";g.fillRect(at*w-1,0,2,h);
+ }
+ // --- Tracce per lo studio -----------------------------------------------------------------------------------------
+ let offered=null;
+ const ask=async x=>(await bridge.request("/api/tracks",x?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(x)}:{})).json();
+ async function readOffered(){try{offered=(await ask()).tracks}catch{offered=undefined}showOffered();if(offered===undefined)offered=null}
+ function showOffered(){
+  const el=$("mz-offer");if(!el)return;const states={waiting:["In attesa","warn"],used:["Usata","ok"],refused:["Non leggibile","bad"]};
+  el.innerHTML=offered===null?'<div class="empty">Lettura in corso…</div>':offered===undefined?'<div class="empty">Lettura non riuscita. Riapri questa pagina per riprovare.</div>':offered.map(t=>'<div class="line"><div class="grow"><b>'+E(t.title)+"</b><small>"+clock(t.seconds)+(t.episode?" · episodio "+t.episode:"")+'</small></div><span class="badge '+states[t.state][1]+'">'+states[t.state][0]+"</span>"+(t.state==="used"?"":'<button data-m="withdraw" data-i="'+t.id+'">Togli</button>')+"</div>").join("")||'<div class="empty">Nessuna traccia offerta: lo studio usa la sua musica.</div>';
+ }
+ async function give(b,title,bpm,make){
+  if(busy)return;busy="x";const was=b.textContent;b.disabled=true;b.textContent="Preparo…";let id;
+  try{
+   let a=await make();
+   // Un episodio dura al massimo due minuti: il resto non servirebbe. La forma è sempre stereo a 48 kHz.
+   const c=new OfflineAudioContext(2,Math.round(Math.min(120,a.duration)*48000),48000),s=c.createBufferSource(),g=c.createGain(),end=c.length/48000;s.buffer=a;s.connect(g).connect(c.destination);if(a.duration>120){g.gain.setValueAtTime(1,end-3);g.gain.linearRampToValueAtTime(0,end)}s.start();a=await c.startRendering();
+   if(a.duration<10)return tell("Troppo corta: servono almeno 10 secondi.");
+   let bytes=await opus(channels(a)).catch(()=>null);
+   if(!bytes){const small=new OfflineAudioContext(1,Math.round(Math.min(105,a.duration)*24000),24000),x=small.createBufferSource();x.buffer=a;x.connect(small.destination);x.start();a=await small.startRendering();bytes=new Uint8Array(wav(channels(a),24000))}
+   const data=base64(bytes),parts=Math.ceil(data.length/900000);
+   ({id}=await ask({title,bpm,seconds:Math.round(a.duration*10)/10,parts}));
+   for(let part=0;part<parts;part++){b.textContent="Invio "+Math.round((part+1)/parts*100)+"%";await ask({id,part,data:data.slice(part*900000,(part+1)*900000)})}
+   id=null;await readOffered();tell("Offerta allo studio: "+title+".");
+  }catch(e){if(id)ask({id,remove:true}).catch(()=>{});tell(e.message==="409"?"Ci sono già 5 tracce in attesa: togline una.":e.message==="long"?"La registrazione supera i 10 minuti.":"Traccia non inviata. Riprova.")}
+  finally{busy="";if(b.isConnected){b.disabled=false;b.textContent=was}}
  }
  // --- Frequenze ----------------------------------------------------------------------------------------------------
  const bins=new Float32Array(au.seen.frequencyBinCount),power=new Float64Array(bins.length);
@@ -209,6 +235,9 @@ export async function start(root,bridge){
    if(tab==="tracce")draw();
   },
   hear(b){const s=sounds.find(x=>x.id===+b.dataset.i),line=b.closest(".line");if(line.querySelector("audio"))return;const a=document.createElement("audio");a.controls=true;a.src=URL.createObjectURL(s.blob);line.append(a);a.play().catch(()=>{})},
+  offer(b){return give(b,au.song.title,au.song.bpm,()=>makeAudio(Math.min(120,+$("mz-long").value),$("mz-auto").checked))},
+  offertake(b){const s=sounds.find(x=>x.id===+b.dataset.i);return give(b,s.title,null,async()=>decode(await s.blob.arrayBuffer()))},
+  async withdraw(b){try{offered=(await ask({id:+b.dataset.i,remove:true})).tracks}catch{tell("Traccia non tolta. Riprova.")}showOffered()},
   async take(b){const s=sounds.find(x=>x.id===+b.dataset.i);try{const a=await decode(await s.blob.arrayBuffer());save(new Blob([wav(channels(a),a.sampleRate)],{type:"audio/wav"}),s.title+".wav")}catch{save(s.blob,s.title+(s.blob.type.includes("mp4")?".m4a":".webm"))}},
   async erase(b){const id=+b.dataset.i;await store("readwrite",s=>s.delete(id)).catch(()=>{});sounds=sounds.filter(s=>s.id!==id);draw()}
  };

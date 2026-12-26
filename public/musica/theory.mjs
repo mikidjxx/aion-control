@@ -111,7 +111,7 @@ export function arrange(s,seconds,auto=true){
  const on=Object.keys(PARTS).filter(p=>s.parts[p].on>=0),count=Math.max(1,Math.round(seconds/(STEPS*stepTime(s.bpm))));
  return Array.from({length:count},(_,i)=>{
   if(!auto||count<4)return on;
-  const want=i===0?["chords"]:i===count-1?["chords","lead"]:i===1?["chords","bass","drums"]:count>=7&&i===Math.floor(count*.55)?["chords","lead"]:["drums","bass","chords","lead"];
+  const want=i===0?["chords","lead"]:i===count-1?["chords","lead"]:i===1?["chords","bass","drums"]:count>=7&&i===Math.floor(count*.55)?["chords","lead"]:["drums","bass","chords","lead"];
   const got=on.filter(p=>want.includes(p));return got.length?got:on;
  });
 }
