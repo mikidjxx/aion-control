@@ -3,19 +3,21 @@ import {scoutProviders} from "./scout-providers.mjs";
 // docs/contratti-motori.md. The manager copies these limits into D1, so change them here and not in the database.
 // null means no public daily limit found, never a promise of unlimited service. D1 still enforces a finite local maximum.
 // Paid/trial-only, evaluation-only or contradictory plans are suspended until re-reviewed.
-export const productionBlocks=Object.freeze({inferaft:"Documentazione contraddittoria: FAQ senza piano gratuito; quota del conto da confermare",cerebras:"Solo crediti di prova a scadenza, non quota ricorrente",sambanova:"SambaCloud Preview: valutazione, non produzione",huggingface:"Inference Providers senza crediti mensili per utenti Free",together:"API richiede acquisto di crediti",deepinfra:"Nessun piano gratuito ricorrente verificato",fireworks:"Inferenza a consumo; credito ricorrente non verificato",mistral:"Piano Free senza API di inferenza"});
+export const productionBlocks=Object.freeze({cerebras:"Solo crediti di prova a scadenza, non quota ricorrente",sambanova:"SambaCloud Preview: valutazione, non produzione",huggingface:"Inference Providers senza crediti mensili per utenti Free",together:"API richiede acquisto di crediti",deepinfra:"Nessun piano gratuito ricorrente verificato",fireworks:"Inferenza a consumo; credito ricorrente non verificato",mistral:"Piano Free senza API di inferenza"});
 export const productionBlock=name=>productionBlocks[name]??null;
 export const contracts=Object.freeze({
- ...Object.fromEntries(Object.entries(scoutProviders).map(([name,s])=>[name,{official:s.official,aion:{day:s.day,minute:s.minute,...(name==='freeagent'?{tokensDay:150000,tokensCall:14000}:name==='gonka'?{tokensDay:29000,tokensCall:14000}:name==='aether'?{tokensDay:900000,tokensCall:14000}:{})},source:s.source}])),
+ ...Object.fromEntries(Object.entries(scoutProviders).map(([name,s])=>[name,{official:s.official,aion:{day:s.day,minute:s.minute,...(name==='freeagent'?{tokensDay:150000,tokensCall:14000}:name==='gonka'?{tokensDay:29000,tokensCall:14000}:name==='aether'?{tokensDay:900000,tokensCall:14000}:name==='clod'?{tokensDay:180000,tokensCall:2500}:{})},source:s.source}])),
  aisense:{official:{day:5000},aion:{day:1,minute:1},source:"https://aisense.no/free-public-apis"},
- groq:{official:{minute:10,day:100,tokensMinute:8000,tokensDay:200000},aion:{minute:1,day:90,tokensDay:180000,tokensCall:8000},source:"https://console.groq.com/docs/rate-limits"},
+ // tokensCall is what a call without a measure is assumed to cost (measured average: 1,500). With the 8,000 a single call may
+ // reach at most, nine failed calls closed the engine for the day with 14 calls and 79,000 tokens still free.
+ groq:{official:{minute:10,day:100,tokensMinute:8000,tokensDay:200000},aion:{minute:3,day:90,tokensDay:180000,tokensCall:1500},source:"https://console.groq.com/docs/rate-limits"},
  cloudflare:{official:{minute:300,day:null,neuronsDay:10000},aion:{minute:20,day:700,neuronsDay:7000,neuronsCall:10},source:"https://developers.cloudflare.com/workers-ai/platform/pricing/"},
  sealion:{official:{minute:10,day:null},aion:{minute:9,day:null},source:"https://docs.sea-lion.ai/guides/inferencing/api"},
  requesty:{official:{minute:20,day:200},aion:{minute:10,day:180},source:"https://docs.requesty.ai/features/free-models"},
  kilo:{official:{minute:null,hour:200,day:null},aion:{minute:3,day:null},source:"https://kilo.ai/docs/gateway/usage-and-billing"},
  blockrun:{official:{minute:10,hour:100,day:null},aion:{minute:1,day:null},source:"https://blockrun.ai/free"},
  zai:{official:{minute:null,day:null},aion:{minute:1,day:60},source:"https://docs.z.ai/guides/overview/pricing"},
- inferaft:{official:{minute:null,day:null,concurrent:2},aion:{minute:1,day:10},source:"https://inferaft.com/pricing"},
+ inferaft:{official:{minute:null,day:null,concurrent:2,tokensDay:5000000},aion:{minute:4,day:1000,tokensDay:4500000,tokensCall:2000},source:"https://inferaft.com/pricing"},
  ai_horde:{official:{minute:null,day:null},aion:{minute:2,day:null},source:"https://github.com/db0/AI-Horde"},
  openrouter:{official:{minute:20,day:50},aion:{minute:10,day:45},source:"https://openrouter.ai/docs/api-reference/limits"},
  ovhcloud:{official:{minute:2,day:null},aion:{minute:1,day:null},source:"https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities"}

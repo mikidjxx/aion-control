@@ -35,7 +35,7 @@ test("contracts replace hand-written limits without enabling anything, and token
  sql.prepare("INSERT INTO ai_daily_usage VALUES('cloudflare',?,1,0,100,7990,1)").run(day);
  assert.equal(await reserveProvider(env,"cloudflare",now),false);
  assert.equal(callsLeft({provider:"cloudflare",used:0}),700);
- assert.equal(callsLeft({provider:"groq",used:12,tokens:20000,measured:10}),18);
+ assert.equal(callsLeft({provider:"groq",used:12,tokens:20000,measured:10}),78);
  assert.equal(callsLeft({provider:"requesty",used:5}),Infinity);
 });
 test("work that never stops goes to engines without a daily limit, in parallel on different ones",async()=>{
@@ -76,5 +76,5 @@ test("AI Horde skips role-play and tiny models, and web results get the usual fi
 });
 
 test("providers without a verified recurring production plan are blocked even with old approvals",async()=>{
- for(const name of ["inferaft","cerebras","sambanova","huggingface","together","deepinfra","fireworks","mistral"]){assert.ok(productionBlock(name));assert.equal(await reserveProvider({DB:{prepare(){throw Error("must stop before storage")}},AION_D1_ROUTING:"yes"},name),false)}
+ for(const name of ["cerebras","sambanova","huggingface","together","deepinfra","fireworks","mistral"]){assert.ok(productionBlock(name));assert.equal(await reserveProvider({DB:{prepare(){throw Error("must stop before storage")}},AION_D1_ROUTING:"yes"},name),false)}
 });

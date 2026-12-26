@@ -14,7 +14,8 @@ export function verifyDiagnostic(raw){
   return result!==null&&typeof result==="object"&&!Array.isArray(result)&&Object.keys(result).length===1&&result.answer===42;
  }catch{return false;}
 }
-// Once per approved provider; failed or interrupted attempts may be retried on a later UTC day.
+// Once per approved provider; failed or interrupted attempts may be retried on a later UTC day, and after three hours
+// when the provider itself was unavailable (5xx, 429, timeout).
 // A durable claim prevents two cron deliveries from sending the same test.
 export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,timeoutMs=45000}={}){
  if(env.AION_D1_ROUTING!=="yes"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false")return {status:"disabled"};
@@ -34,6 +35,8 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
    VALUES(?,?,'running',?,?) ON CONFLICT(provider) DO UPDATE SET day=excluded.day,status='running',
    attempted_at=excluded.attempted_at,model=excluded.model,finished_at=NULL,answer=NULL,error=NULL
    WHERE ai_provider_diagnostics.status='deferred' OR ai_provider_diagnostics.model<>excluded.model OR
+   (ai_provider_diagnostics.status='failed' AND (ai_provider_diagnostics.error='timeout' OR ai_provider_diagnostics.error LIKE 'Provider unavailable: 5%' OR ai_provider_diagnostics.error LIKE 'Provider unavailable: 429%')
+   AND julianday(ai_provider_diagnostics.attempted_at)<julianday(excluded.attempted_at,'-3 hours')) OR
    (ai_provider_diagnostics.status<>'verified' AND ai_provider_diagnostics.day<excluded.day
    AND (ai_provider_diagnostics.status<>'running' OR
    julianday(ai_provider_diagnostics.attempted_at)<julianday(excluded.attempted_at,'-2 minutes')))`)
