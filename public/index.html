@@ -606,11 +606,12 @@ const faults={rate_limit:'troppe richieste',http_429:'troppe richieste (429)',ht
 const faultWord=x=>!x?'':Object.hasOwn(faults,x)?faults[x]:/^http_5\d\d$/.test(x)?'servizio non disponibile ('+x.slice(5)+')':String(x).replace('Provider unavailable: ','errore ')
 const inUse=p=>!!p.enabled&&!p.costGuard&&!p.policy_block&&p.infrastructure_type!=='service'
 const fleet=()=>(d.infrastructure?.providers||[]).filter(inUse)
-const awake=()=>fleet().filter(p=>p.ready).length
+// Chi oggi ha dato solo errori non conta tra le pronte, anche se ha ancora quota.
+const awake=()=>fleet().filter(p=>p.ready&&(p.ok||!p.failed)).length
 const answers=()=>{const a=d.infrastructure?.providers||[],n=k=>a.reduce((t,p)=>t+Number(p[k]||0),0);return {ok:n('ok'),ko:n('failed'),tokens:n('tokens'),measured:n('measured')}}
 function engineState(p){
  if(!inUse(p)&&p.infrastructure_type!=='service'||!p.enabled)return ['','Spenta']
- if(p.ready)return !p.ok&&!p.failed?['ok','Pronta']:p.failed>p.ok?['warn','Risponde a fatica']:['ok','Risponde']
+ if(p.ready)return !p.ok&&!p.failed?['ok','Pronta']:!p.ok?['warn','Da riprovare']:p.failed>p.ok?['warn','Risponde a fatica']:['ok','Risponde']
  return p.ok?['warn','A riposo']:p.failed?['bad','Non risponde']:['warn','In attesa']
 }
 function engineWhy(p){
