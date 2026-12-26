@@ -1,9 +1,11 @@
 // Reviewed, fixed endpoints. No discovered URL, model, credential or paid fallback can enter this adapter.
 export const scoutProviders=Object.freeze({
  freeagent:Object.freeze({url:"https://api.freeagent.cv/v1/chat/completions",model:"fa-smart",source:"https://freeagent.cv/",official:{minute:60,tokensDay:200000},day:10,minute:2}),
- talos:Object.freeze({url:"https://talosapi.com/v1/chat/completions",model:"agnes-2.5-flash:free",source:"https://talosapi.com/pricing/free",official:{},day:10,minute:2}),
+ talos:Object.freeze({url:"https://talosapi.com/v1/chat/completions",model:"llama-3.3-70b:free",source:"https://talosapi.com/pricing/free",official:{},day:10,minute:2}),
  gonka:Object.freeze({url:"https://proxy.gonkabroker.com/v1/chat/completions",model:"deepseek-ai/DeepSeek-V4-Flash-0731",source:"https://gonkabroker.com/free-llm-api/",official:{tokensMonth:1000000},day:2,minute:1}),
- aether:Object.freeze({url:"https://api.aethercomputee.com/v1/chat/completions",model:"qwen-4-35b",source:"https://aethercomputee.com/docs",official:{minute:5,tokensDay:5000000,tokensMonth:50000000},day:60,minute:2})
+ aether:Object.freeze({url:"https://api.aethercomputee.com/v1/chat/completions",model:"qwen-4-35b",source:"https://aethercomputee.com/docs",official:{minute:5,tokensDay:5000000,tokensMonth:50000000},day:60,minute:2}),
+ // Three free models share 50 requests and 200,000 tokens a day; past the limit it answers with an error, never a paid reply.
+ clod:Object.freeze({url:"https://api.clod.io/v1/chat/completions",model:"clod/gemma-4-31b-it",source:"https://clod.io/pricing",official:{day:50,tokensDay:200000},day:45,minute:3})
 });
 export const scoutNames=Object.freeze(Object.keys(scoutProviders));
 export const isScout=name=>Object.hasOwn(scoutProviders,name);
@@ -52,8 +54,10 @@ export function scoutCatalog(env,rows=null){
  providers.push({provider:"aisense",type:"service",model:"UUID pubblico",source:"https://aisense.no/free-public-apis",day:1,minute:1,
   keyPresent:null,freeConfirmed:true,configured:true,registered:rows?!!sense:null,enabled:sense?!!sense.enabled:null,
   ready:sense?!!sense.ready:null,diagnostic:sense?.diagnostic?.status??null,ok:sense?.ok??null,failed:sense?.failed??null,blocks:sense?.blocks??[]});
- return {providers,candidates:[{provider:"nvidia",name:"NVIDIA",reason:"API di sviluppo/test: licenza di produzione da verificare",keyPresent:validKey(env.NVIDIA_API_KEY)||validKey(env.AION_NVIDIA_KEY)},
-  {provider:"aihubmix",name:"AIHubMix",reason:"Quota gratuita effettiva non verificata; nessun acquisto autorizzato",keyPresent:validKey(env.AIHUBMIX_API_KEY)||validKey(env.AION_AIHUBMIX_KEY)}],
+ return {providers,candidates:[{provider:"nvidia",name:"NVIDIA",reason:"API gratuita solo per sviluppo e prove: per produrre serve una licenza a pagamento",keyPresent:validKey(env.NVIDIA_API_KEY)||validKey(env.AION_NVIDIA_KEY)},
+  {provider:"aihubmix",name:"AIHubMix",reason:"10 prove in tutto, poi serve una ricarica di almeno 1 dollaro; nessun acquisto autorizzato",keyPresent:validKey(env.AIHUBMIX_API_KEY)||validKey(env.AION_AIHUBMIX_KEY)},
+  {provider:"gemini",name:"Gemini",reason:"In Europa i termini di Google chiedono il servizio a pagamento",keyPresent:validKey(env.GEMINI_API_KEY)||validKey(env.AION_GEMINI_KEY)},
+  {provider:"sambanova",name:"SambaNova",reason:"Piano gratuito solo per valutazione, non per produrre",keyPresent:validKey(env.SAMBANOVA_API_KEY)||validKey(env.AION_SAMBANOVA_KEY)}],
   routingActive:env.AION_D1_ROUTING==="yes"&&env.AION_PAUSED!=="true",globalQuotaReviewed:env.AION_GLOBAL_QUOTA_REVIEWED==="yes"};
 }
 export function configuredScoutProviders(env,fetchImpl=fetch){

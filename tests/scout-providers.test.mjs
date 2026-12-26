@@ -81,7 +81,7 @@ test("catalog distinguishes configured keys from live approval and can be read w
  assert.equal((await req("view-only","POST")).status,405);
  const response=await req("view-only"),body=await response.json();
  assert.equal(response.status,200);assert.equal(response.headers.get("Cache-Control"),"no-store");
- assert.equal(body.providers.length,5);const talos=body.providers.find(p=>p.provider==="talos");
+ assert.equal(body.providers.length,6);const talos=body.providers.find(p=>p.provider==="talos");
  assert.equal(talos.keyPresent,true);assert.equal(talos.freeConfirmed,false);assert.equal(talos.registered,null);assert.equal(talos.ready,null);
  assert.equal(body.candidates.find(p=>p.provider==="nvidia").keyPresent,true);
  assert.ok(!JSON.stringify(body).includes("secret-value"));
@@ -129,4 +129,23 @@ test("pilot learning reserves production capacity atomically",async()=>{
  assert.equal(await reserveProvider(env,"gonka",t+60000,{keepDaily:1}),false);
  assert.equal(await reserveProvider(env,"gonka",t+60000),true);
  assert.equal(await reserveProvider(env,"gonka",t+120000),false);
+});
+test("CLOD calls one free model with its own key and keeps under the published free quota",async()=>{
+ const env={...base,CLOD_API_KEY:"fake-token",AION_CLOD_ZERO_SPEND:"confirmed"};let body;
+ const p=configuredScoutProviders(env,async(url,o)=>{assert.equal(url,"https://api.clod.io/v1/chat/completions");body=JSON.parse(o.body);return Response.json({choices:[{message:{content:"ok"}}]})}).find(p=>p.id.startsWith("clod:"));
+ assert.equal(await p.complete({role:"r",input:"i",maxTokens:9000}),"ok");
+ assert.equal(body.model,"clod/gemma-4-31b-it");assert.ok(body.max_tokens<=2000);
+ assert.equal(configuredScoutProviders({...env,AION_CLOD_ZERO_SPEND:"no"}).length,0);
+});
+test("a provider that was unavailable is tested again after three hours, a wrong answer only the next day",async()=>{
+ const db=await setup("talos");db.sql.exec("UPDATE ai_infrastructure SET enabled=0 WHERE provider='aisense'");
+ const env={...envFor("talos"),DB:db},t=Date.UTC(2026,11,26,1),hour=3600000;let calls=0,answer=()=>new Response("",{status:502});
+ const run=at=>runProviderDiagnostic(env,{now:()=>at,fetcher:async()=>{calls++;return answer()}});
+ assert.equal((await run(t)).status,"failed");
+ db.sql.exec("DELETE FROM ai_provider_backoff");
+ assert.equal((await run(t+2*hour)).status,"no_due_diagnostic");
+ answer=()=>Response.json({choices:[{message:{content:'{"answer":41}'}}]});
+ assert.equal((await run(t+4*hour)).error,"invalid_response");
+ assert.equal((await run(t+9*hour)).status,"no_due_diagnostic");
+ assert.equal(calls,2);
 });

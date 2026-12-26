@@ -25,7 +25,7 @@ async function fixture(){
  return {sql,env,DB,enable:()=>sql.exec(`UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1;
  INSERT INTO ai_provider_limits SELECT provider,50,5,1,'test','test' FROM ai_infrastructure`)};
 }
-test("authenticated Worker route, 30 entries, repeatable bootstrap, no secrets",async()=>{
+test("authenticated Worker route, 31 entries, repeatable bootstrap, no secrets",async()=>{
  const {env,DB}=await fixture();
  await ensureInfrastructure(DB);await syncIntegrationKnowledge(DB);
  const req=token=>worker.fetch(new Request("https://example.org/api/infrastructure",{headers:{Authorization:"Bearer "+token}}),env,{waitUntil(){}});
@@ -33,7 +33,7 @@ test("authenticated Worker route, 30 entries, repeatable bootstrap, no secrets",
  const r=await req(env.AION_VIEW_TOKEN);
  assert.equal(r.status,200);
  const snapshot=await r.json();
- assert.equal(snapshot.catalogued,30);assert.equal(snapshot.eligible,0);
+ assert.equal(snapshot.catalogued,31);assert.equal(snapshot.eligible,0);
  assert.equal(snapshot.providers.filter(p=>p.infrastructure_type==="local").length,6);
  assert.ok(snapshot.providers.every(p=>p.adapter_path&&p.tokens===null));
  assert.ok(!JSON.stringify(snapshot).includes("-test"));
@@ -60,7 +60,7 @@ test("legacy routes account successes and failures, measured zero differs from n
   await run.complete({});await assert.rejects(run.complete({fail:true}),/test/);
  }
  const rows=await inventory(DB);
- assert.equal(rows.length,30);
+ assert.equal(rows.length,31);
  for(const p of rows.filter(p=>!isScout(p.provider)&&p.infrastructure_type!=="service"&&!productionBlock(p.provider)))assert.deepEqual([p.used,p.ok,p.failed,p.measured,p.tokens,p.neurons,p.successful_calls,p.failed_calls],[2,1,1,1,5,0,1,1]);
  assert.ok((await inventory(DB,Date.now()+86400000)).every(p=>!p.used&&!p.ok&&p.tokens===null));
 });
@@ -69,7 +69,7 @@ test("OpenAPI imports only typed metadata, new providers remain disabled",async(
  const raw=JSON.stringify({demo:{openapi:"3.1.0",servers:[{url:"https://invalid.invalid"}],paths:{"/chat/completions":{post:{responses:{200:{headers:{"X-RateLimit-Remaining":{},"x-secret":{}}}}}}}}});
  for(const value of [raw,raw,"broken"])await importDocs(DB,value,Date.now());
  await syncIntegrationKnowledge(DB);
- const rows=await inventory(DB);assert.equal(rows.length,31);
+ const rows=await inventory(DB);assert.equal(rows.length,32);
  const p=rows.find(p=>p.provider==="demo");
  assert.equal(p.enabled,0);assert.equal(p.quota_hint,"X-RateLimit-Remaining");assert.equal(p.eligible,false);
 });
@@ -92,7 +92,7 @@ test("dashboard, accounting and manager render the same inventory",async()=>{
  const data={infrastructure,proof:[],payments:[],totals:[],runs:[],history:[],tasks:[],recent:[],opportunities:[],radar:[]};
  const views=runInNewContext(script.split("document.addEventListener('click'")[0]+"\nd=data;[infrastructurePanel(),managerPage()]",{data,matchMedia:()=>({matches:false})});
  assert.match(views[0],/Contabilità IA/);assert.match(views[1],/Regia dei motori/);
- assert.equal(views[0].split('data-key="engine-').length-1,30);
+ assert.equal(views[0].split('data-key="engine-').length-1,31);
  assert.ok(!views[0].includes("undefined"));
 });
 test("costs need evidence and never disclose its reference",async()=>{
@@ -122,16 +122,16 @@ test("configured routes distinguish permission, reviewed production terms, avail
   env[k+"_ZERO_SPEND"]=env[k+"_COMPATIBILITY"]="confirmed";
  }
  const inspect=async()=>readiness(env,await inventory(DB));
- assert.deepEqual(await inspect(),{ready:17,successfulToday:0,managerIssues:[],routingActive:true});
+ assert.deepEqual(await inspect(),{ready:18,successfulToday:0,managerIssues:[],routingActive:true});
  env.AION_EDGE_MODEL="invalid";
- assert.equal((await inspect()).ready,16);
+ assert.equal((await inspect()).ready,17);
  env.AION_OPENROUTER_KEY="different";
- assert.equal((await inspect()).ready,15);
+ assert.equal((await inspect()).ready,16);
  assert.ok(!configuredProviders(env).some(p=>p.id.startsWith("openrouter:")));
  env.AION_OPENROUTER_FREE_VERIFIED="true";
- assert.equal((await inspect()).ready,16);
+ assert.equal((await inspect()).ready,17);
  sql.exec("UPDATE ai_provider_limits SET evidence_ref=' ' WHERE provider='groq'");
- assert.equal((await inspect()).ready,15);
+ assert.equal((await inspect()).ready,16);
  env.AION_PAUSED="true";
  assert.equal((await inspect()).ready,0);
  assert.equal((await scheduledCycle(env,Date.now())).status,"paused");
@@ -198,7 +198,7 @@ test("all direct adapters can serve the agents through the same quota gate; Hord
  assert.equal(h.status,"advice");
  assert.ok(requested>0);
  const snapshot=await inventory(DB);
- assert.equal(snapshot.filter(p=>p.used===1&&p.ok===1&&p.tokens===13).length,21);
+ assert.equal(snapshot.filter(p=>p.used===1&&p.ok===1&&p.tokens===13).length,23);
 });
 test("429 backs off, falls through and does not retry the same engine",async()=>{
  const {env,enable,DB,sql}=await fixture();enable();

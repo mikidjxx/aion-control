@@ -723,7 +723,7 @@ function usageSummary(){
  '<p>'+total('measured')+' esiti con token su '+(total('ok')+total('failed'))+'. Le prenotazioni possono includere richieste senza esito. Costi documentati per '+rows.filter(p=>p.amount_micros!=null).length+' infrastrutture su '+rows.length+'. Nessun accredito automatico.</p>',link('pulse','Monitor IA'))
 }
 let engineFilter='all',catalogFallback=null;
-const scoutLabels={freeagent:'FreeAgent',talos:'TalosAPI',gonka:'Gonka Broker',aether:'AetherComputee',aisense:'AI SENSE'};
+const scoutLabels={freeagent:'FreeAgent',talos:'TalosAPI',gonka:'Gonka Broker',aether:'AetherComputee',aisense:'AI SENSE',clod:'CLOD'};
 function scoutPanel(catalog=d?.infrastructure?.scoutCatalog??catalogFallback){
  if(!catalog)return panel('Nuove IA aggiunte','<p>FreeAgent, TalosAPI, Gonka Broker, AetherComputee e AI SENSE sono nel catalogo software. Chiavi e prove non ancora lette.</p>',link('pulse','Infrastrutture IA'));
  const rows=catalog.providers||[],status=p=>{

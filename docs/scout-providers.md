@@ -8,7 +8,8 @@ Non inviare chiavi a chat, repository, D1 o registri. Le prove usano dati pubbli
 | Motore | Modello fisso | Limite pilota AION | Fonte |
 | --- | --- | --- | --- |
 | FreeAgent | fa-smart | 10 richieste/giorno, 2/min | https://freeagent.cv/ |
-| TalosAPI | agnes-2.5-flash:free | 10/giorno, 2/min | https://talosapi.com/pricing/free |
+| CLOD | clod/gemma-4-31b-it | 45/giorno, 3/min | https://clod.io/pricing |
+| TalosAPI | llama-3.3-70b:free | 10/giorno, 2/min | https://talosapi.com/pricing/free |
 | Gonka Broker | deepseek-ai/DeepSeek-V4-Flash-0731 | 2/giorno, 1/min | https://gonkabroker.com/free-llm-api/ |
 | AetherComputee | qwen-4-35b | 60/giorno, 2/min | https://aethercomputee.com/docs |
 | AI SENSE | UUID pubblico (GET senza parametri) | 1/giorno per diagnostica | https://aisense.no/free-public-apis |
