@@ -41,6 +41,7 @@
     "AION_GROQ_ZERO_SPEND": "confirmed",
     "AION_GROQ_MODEL": "openai/gpt-oss-120b",
     "AION_OPENROUTER_ZERO_SPEND": "confirmed",
+    "AION_TALOS_ZERO_SPEND": "confirmed",
     "AION_ZAI_FREE_VERIFIED": "true",
     "AION_ZAI_ZERO_SPEND": "confirmed",
     "AION_ZAI_MODEL": "glm-4.7-flash",

@@ -16,8 +16,19 @@ export const IMAGE_MODEL="@cf/black-forest-labs/flux-2-klein-4b",IMAGE_NEURONS=1
 export const DAILY_NEURONS=2700;
 const QUERY_LIMIT=47,CHUNK=900000,WIDTH=768,HEIGHT=1360;
 export const BRIEF_SCHEMA="CREATE TABLE IF NOT EXISTS studio_brief(id INTEGER PRIMARY KEY CHECK(id=1),idea TEXT NOT NULL,created_at INTEGER NOT NULL)";
+export const STUDIO_MODES=["auto","learning","production","paused"];
+export const CONTROL_SCHEMA="CREATE TABLE IF NOT EXISTS studio_control(id INTEGER PRIMARY KEY CHECK(id=1),mode TEXT NOT NULL CHECK(mode IN ('auto','learning','production','paused')),updated_at INTEGER NOT NULL)";
+export async function readStudioControl(db){
+ try{return await db.prepare("SELECT mode,updated_at FROM studio_control WHERE id=1").first()??{mode:"auto",updated_at:null}}
+ catch(e){if(/no such table.*studio_control/i.test(String(e?.message)))return {mode:"auto",updated_at:null};throw e}
+}
+export async function setStudioControl(db,mode,now=Date.now()){
+ if(!STUDIO_MODES.includes(mode))throw Error("Invalid mode");
+ await db.prepare(CONTROL_SCHEMA).run();
+ return await db.prepare("INSERT INTO studio_control(id,mode,updated_at) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET mode=excluded.mode,updated_at=CASE WHEN mode=excluded.mode THEN updated_at ELSE excluded.updated_at END RETURNING mode,updated_at").bind(mode,now).first();
+}
 export const STUDIO_SCHEMA=[
- BRIEF_SCHEMA,
+ BRIEF_SCHEMA,CONTROL_SCHEMA,
  "CREATE TABLE IF NOT EXISTS studio_state(id INTEGER PRIMARY KEY CHECK(id=1),busy_until INTEGER NOT NULL DEFAULT 0,note TEXT)",
  "INSERT OR IGNORE INTO studio_state(id) VALUES(1)",
  `CREATE TABLE IF NOT EXISTS studio_roles(role TEXT PRIMARY KEY,sessions INTEGER NOT NULL DEFAULT 0,studied INTEGER NOT NULL DEFAULT 0,lessons TEXT NOT NULL DEFAULT '[]',
@@ -352,12 +363,14 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
  const db=env.DB;
  if(!db||env.AION_PAUSED==="true"||env.AION_STUDIO==="false"||env.AION_D1_ROUTING!=="yes")return {did:"nothing",why:"disabled"};
  await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
- const [lock,r,e]=await db.batch([
-  db.prepare("UPDATE studio_state SET busy_until=? WHERE id=1 AND busy_until<? RETURNING id").bind(now+200000,now),
+ const [lock,r,e,c]=await db.batch([
+  db.prepare("UPDATE studio_state SET busy_until=?,note=NULL WHERE id=1 AND busy_until<? RETURNING id").bind(now+200000,now),
   db.prepare("SELECT * FROM studio_roles"),
-  db.prepare("SELECT id,stage,title,CASE WHEN stage IN ('ready','stopped') THEN json_object('idea',json_extract(body,'$.idea')) ELSE body END body,tries,next_at,created_at FROM studio_episodes ORDER BY id DESC LIMIT 12")]);
+  db.prepare("SELECT id,stage,title,CASE WHEN stage IN ('ready','stopped') THEN json_object('idea',json_extract(body,'$.idea')) ELSE body END body,tries,next_at,created_at FROM studio_episodes ORDER BY id DESC LIMIT 12"),db.prepare("SELECT mode FROM studio_control WHERE id=1")]);
  if(!lock.results?.length)return {did:"nothing",why:"busy"};
  try{
+  const mode=c.results[0]?.mode??"auto";
+  if(mode==="paused")return {did:"nothing",why:"studio_paused"};
   const roles=roleRows(r.results),next=nextTraining(roles);
   // The studies of every agent leave lessons for the roles too (src/deep-study.mjs). Advice on searching is of no use here.
   try{
@@ -371,12 +384,12 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   const doing=x=>db.prepare("UPDATE studio_state SET note=? WHERE id=1").bind(JSON.stringify({...x,since:clock()})).run();
   const open=episodes.find(x=>!["ready","stopped"].includes(x.stage));
   // An episode may progress with a trained owner even while other roles are still learning.
-  if(open&&open.stage!=="render"&&open.next_at<=now&&roleReady(roles,OWNER[open.stage])){
+  if(mode!=="learning"&&open&&open.stage!=="render"&&open.next_at<=now&&roleReady(roles,OWNER[open.stage])){
    await doing({role:OWNER[open.stage],kind:open.stage,episode:open.id});
    return await advance(env,roles,open,episodes.filter(x=>x!==open&&x.body.idea).map(x=>({titolo:x.title??x.body.idea.titolo,perduto:x.body.idea.perduto})),{fetcher,clock});
   }
   // A failed episode must not trigger an immediate costly loop. Manual start can still retry.
-  if(!open&&roleReady(roles,"ricercatore")&&(startNow||!episodes[0]||now-episodes[0].created_at>=EVERY)){
+  if(mode!=="learning"&&!open&&roleReady(roles,"ricercatore")&&(startNow||!episodes[0]||now-episodes[0].created_at>=EVERY)){
    const brief=await db.prepare("SELECT idea,created_at FROM studio_brief WHERE id=1").first();
    // Take the brief and remove it from the queue in one D1 batch, only when an episode can start.
    const [created]=await db.batch([
@@ -384,10 +397,11 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
     ...(brief?[db.prepare("DELETE FROM studio_brief WHERE id=1 AND idea=? AND created_at=?").bind(brief.idea,brief.created_at)]:[])]);
    return {did:"started",episode:created.results[0].id,custom:!!brief};
   }
-  if(!idle&&!next.basic)return {did:"nothing",why:"waiting"};
+  if(mode==="production")return {did:"nothing",why:open&&!roleReady(roles,OWNER[open.stage])?"role_not_ready":!open&&!roleReady(roles,"ricercatore")?"role_not_ready":"waiting"};
+  if(mode==="auto"&&!idle&&!next.basic)return {did:"nothing",why:"waiting"};
   // When the line waits, advance the next assigned role's training before unrelated extra practice.
   const owner=open&&OWNER[open.stage],r0=owner&&roles[owner];
-  const choice=owner&&!roleReady(roles,owner)?{role:owner,kind:r0?.sessions>=1&&!(r0.studied>=1)?"study":"practice",basic:true}:next;
+  const choice=mode==="auto"&&owner&&!roleReady(roles,owner)?{role:owner,kind:r0?.sessions>=1&&!(r0.studied>=1)?"study":"practice",basic:true}:next;
   await doing(choice);
   return await train(env,roles,{fetcher,clock,choice});
  }finally{await db.prepare("UPDATE studio_state SET busy_until=0 WHERE id=1").run()}
@@ -404,7 +418,7 @@ export async function studioSnapshot(db,now=Date.now()){
   const now_doing=s.results?.[0]?.busy_until>now?json(s.results[0].note,null):null;
   const roles=roleRows(r.results),media=m.results,last=e.results[0];
   const open=e.results.find(x=>!["ready","stopped"].includes(x.stage));
-  return {available:true,series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,pending_brief:q.results[0]??null,
+  return {available:true,control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,pending_brief:q.results[0]??null,
    roles:Object.entries(ROLES).map(([id,x])=>({id,name:x.name,does:x.does,sessions:roles[id]?.sessions??0,studied:roles[id]?.studied??0,lessons:roles[id]?.lessons??[],production_ready:roleReady(roles,id),assigned:!!open&&OWNER[open.stage]===id,
     engines:Object.entries(roles[id]?.engines??{}).map(([name,a])=>({name,works:a.length,mark:Math.round(mean(a)*10)/10})).sort((a,b)=>b.mark-a.mark),working:now_doing?.role===id})),doing:now_doing,
    training:t.results,stages:STAGES,production:{ready:Object.keys(ROLES).filter(id=>roleReady(roles,id)).length,total:Object.keys(ROLES).length,can_start:roleReady(roles,"ricercatore"),waiting_for:open&&!roleReady(roles,OWNER[open.stage])?OWNER[open.stage]:null},
