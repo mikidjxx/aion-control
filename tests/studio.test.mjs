@@ -7,10 +7,10 @@ import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {ensureAccounting} from "../manager/accounting.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
-import {ROLES,checkerTask,analystTask,drawingPrompt} from "../src/studio-roles.mjs";
+import {ROLES,PLAN,fill,seriesOf,checkerTask,analystTask,drawingPrompt} from "../src/studio-roles.mjs";
 import {studioTick,studioSnapshot,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
 import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
-import {onRequestGet} from "../functions/api/studio.js";
+import {onRequestGet,onRequestPost} from "../functions/api/studio.js";
 const t0=Date.parse("2026-12-26T10:02:00Z");
 const battute=Array.from({length:14},(_,i)=>({chi:["Nina","Lumo","Ospite"][i%3],testo:"Questa è la battuta numero "+(i+1)+" e parla piano sotto la pioggia di sera"}));
 const good={
@@ -21,6 +21,7 @@ const good={
  montatore:{scene:battute.map((_,i)=>({movimento:["zoom_in","pan_left","zoom_out","tilt_up"][i%4],effetto:"rain",forza:.08}))},
  pubblicatore:{titolo:"Il guanto che nessuno reclama",descrizione:"Una donna sale sul tram di mezzanotte con una mano nuda. Nina sa bene dove portarla, e forse sa anche il perché. Immagini e voci create con l'IA.",didascalia:"Un guanto, un tram, una domanda.",hashtag:["#anime","#storiebrevi","#tram","#cortometraggio"]}
 };
+const plan=n=>({titolo:"L'ultimo minuto",mondo:"Una città dove ogni orologio decide l'ora del suo quartiere",protagonisti:[{nome:"Mira",carattere:"testarda",aspetto:"a 17 year old girl with a long black braid and a yellow work apron",voce:"f"},{nome:"Tic",carattere:"timido",aspetto:"a small brass owl robot with round green eyes and tiny wings",voce:"m"}],colori:"teal and gold",filo:"Mira cerca il minuto rubato a suo padre",episodi:Array.from({length:n},(_,i)=>"Mira ripara l'orologio numero "+(i+1)+" e scopre un pezzo della verità")});
 // The engines answer by the trade they are asked for; every call moves the clock forward.
 function studio({mark=()=>9,ai=null}={}){
  const db=database();let clock=t0;const calls=[];
@@ -31,7 +32,9 @@ function studio({mark=()=>9,ai=null}={}){
   clock+=13000;const q=JSON.parse(init?.body??"{}"),sys=q.messages?.[0].content??"",data=q.messages?JSON.parse(q.messages[1].content):null;let a;calls.push(new URL(url).hostname);
   if(/Due versioni/.test(sys))a={A:6,B:8};else if(/Valuta il lavoro/.test(sys))a={voto:mark(calls.length),difetti:["Più concreto."]};else if(/Chiave: lezione/.test(sys))a={lezione:"Mostra un gesto preciso invece di spiegare l'emozione."};
   else if(data?.battute?.[0]?.riga)a={difetti:[{riga:2,motivo:"x"}]};else if(data?.video)a={piu_guardato:"A",piu_iscritti:"B",meno_guardato:"C"};
-  else a=good[Object.keys(ROLES).find(id=>sys.includes(ROLES[id].ask))];
+  else if(sys.includes(PLAN.ask))a=plan(data.episodi);else a=good[Object.keys(ROLES).find(id=>sys.includes(fill(ROLES[id].ask,data)))];
+  if(data?.nomi&&a?.battute)a={...a,riassunto:"Mira trova una lancetta.",battute:a.battute.map(b=>({...b,chi:{Nina:"Mira",Lumo:"Tic"}[b.chi]??b.chi}))};
+  if(data?.nomi&&a?.scene?.[0]?.chi)a={scene:a.scene.map(x=>({...x,chi:x.chi.map(c=>({Nina:"Mira",Lumo:"Tic"})[c]??c)}))};
   return Response.json({choices:[{message:{content:JSON.stringify(a)}}],usage:{total_tokens:900}});
  };
  const ready=async()=>{await ensureInfrastructure(db);await ensureAccounting(db);await syncIntegrationKnowledge(db);await syncContracts(db);db.sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider IN ('groq','sealion','inferaft')");for(const s of STUDIO_SCHEMA)await db.prepare(s).run()};
@@ -140,4 +143,36 @@ test("the variables fit the free plan: 64 with those set by hand and the secrets
 test("translated keys and the guest's own name are understood",()=>{
  const s=ROLES.sceneggiatore.parse(JSON.stringify({title:"T",lines:Array.from({length:6},()=>({who:"Elio",text:"Una frase."}))}),{idea:{ospite:{nome:"Elio"}}});
  assert.equal(s.battute[0].chi,"Ospite");assert.equal(s.titolo,"T");assert.throws(()=>ROLES.sceneggiatore.parse("null",{}));
+});
+const post=(s,body,key="v")=>onRequestPost({env:{...s.env,AION_VIEW_TOKEN:"v"},request:new Request("https://x/api/studio",{method:"POST",headers:{Authorization:"Bearer "+key},body:JSON.stringify(body)})});
+const idea={idea:"Una ragazza ripara orologi che tornano indietro di un minuto",kind:"season",episodes:3};
+test("only Mirko's access can leave an idea, and a wrong one is refused",async()=>{
+ const s=studio();assert.equal((await post(s,idea,"no")).status,401);
+ for(const x of [{...idea,idea:"corta"},{...idea,kind:"film"},{...idea,episodes:40},{...idea,episodes:"3"},null])assert.equal((await post(s,x)).status,400);
+ for(let i=0;i<10;i++)assert.equal((await post(s,idea)).status,200);assert.equal((await post(s,idea)).status,409,"at most ten in line");
+ assert.equal((await post(s,{stop:"1 OR 1"})).status,400);assert.equal((await post(s,{stop:1})).status,200);assert.equal((await post(s,idea)).status,200);
+});
+test("an idea gets its plan at once, then a season remembers what it told and goes before the other episodes",async()=>{
+ const s=studio();await s.ready();
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('script',?,?,?)").run(JSON.stringify({idea:good.ricercatore}),t0,t0);
+ await post(s,idea);const p=await s.tick();assert.equal(p.did,"plan");assert.equal(p.moved,"active");
+ assert.equal((await s.tick()).did,"training","the episodes wait for the basic training");
+ s.db.sql.exec("DELETE FROM studio_roles");s.trained();
+ assert.deepEqual(await s.tick(),{did:"started",episode:2,story:1});
+ for(let i=0;i<20;i++){const r=await s.tick({idle:false});if(r.moved==="render")break;assert.equal(r.episode,2,"Mirko's story first");s.later(60000)}
+ const b=JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes WHERE id=2").get().body);assert.equal(b.copione.battute[0].chi,"Mira");assert.ok(await readMedia(s.db,-1,"ref-2"),"the cast of the story is kept");
+ assert.equal((await s.tick({idle:false})).episode,1,"the other episode goes on while this one waits for its editing");
+ givePass(s,s.time()+3600000);const job=(await (await runnerRequest({env:s.env,request:ask(PASS,{action:"job"})},{now:s.time()})).json()).job;
+ assert.equal(job.label,"L'ultimo minuto · 1");assert.deepEqual(job.cast.map(c=>c.nome),["Mira","Tic"]);
+ s.db.sql.exec("UPDATE studio_episodes SET stage='ready'");assert.equal((await s.tick({idle:false})).did,"nothing");
+ s.later(EVERY);assert.deepEqual(await s.tick({idle:false}),{did:"started",episode:3,story:1});
+ const m=materials("idea",{numero:2},[{titolo:"a",perduto:"b",riassunto:"Mira trova una lancetta."}],{id:1,kind:"season",total:3,plan:plan(3)});
+ assert.equal(m.stagione.episodio,2);assert.match(m.trama_di_questo_episodio,/numero 2/);assert.deepEqual(m.gia_successo,["Mira trova una lancetta."]);
+ const snap=await studioSnapshot(s.db,s.time());assert.equal(snap.stories[0].made,2);assert.equal(snap.stories[0].people[0].drawn,true);assert.equal(snap.episodes[0].story,1);
+ await post(s,{stop:1});assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes WHERE id=3").get().stage,"stopped");assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes WHERE id=2").get().stage,"ready");
+ s.later(EVERY);assert.deepEqual(await s.tick({idle:false}),{did:"started",episode:4},"then the studio chooses by itself again");
+});
+test("a plan with somebody else's characters or the wrong number of episodes goes back",()=>{
+ const p=x=>PLAN.check(PLAN.parse(JSON.stringify(x)),{episodi:3}).join(" ");assert.equal(p(plan(3)),"");assert.match(p(plan(4)),/ne servono 3/);assert.match(p({...plan(3),mondo:"Come in Naruto"}),/altri/);
+ const series=seriesOf({id:7,plan:PLAN.parse(JSON.stringify(plan(3)))});assert.equal(series.portraits[1].episode,-7);assert.match(drawingPrompt({inquadratura:"close-up",chi:["Mira"],disegno:"x"},null,series),/teal and gold[^]*black braid/);
 });
