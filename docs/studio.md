@@ -35,6 +35,7 @@ Ogni fase testuale registra le versioni, i voti, chi ha scritto e chi ha control
 
 ## Limiti gratuiti
 
+- Con Workers AI spento, i disegni si fanno nel laboratorio con lo stesso modello aperto (`studio/draw.py`, pesi Apache 2.0, solo processore: circa 2 minuti a scena, 15 GB di memoria). `draw.py` disegna; chi controlla guarda ogni scena e scrive `checks.json`; `workshop.py deliver checks.json` consegna. L'episodio avanza solo se ogni scena c'è, ha almeno 7, nessuna scritta e nessun corpo sbagliato.
 - Workers AI dà 10.000 neuroni al giorno: 7.000 ai testi, 2.700 ai disegni (circa 110 per disegno). Finita la quota, i disegni riprendono dopo mezzanotte UTC.
 - Il laboratorio non gira su GitHub Actions: le sue condizioni ammettono solo lavori legati al software del repository. Lo avvia Claude nel proprio ambiente, a orari fissi.
 - Non ci sono chiavi salvate: per ogni lavoro si crea un lasciapassare casuale, nel database resta solo la sua impronta e scade entro sei ore.

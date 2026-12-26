@@ -1,6 +1,6 @@
 import {readFocus} from "./focus.mjs";
 import {seriesOf} from "./studio-roles.mjs";
-import {storyFailed,storyWorked,studioTick,studioSnapshot,readMedia,writeMedia,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
+import {storyFailed,storyWorked,studioTick,studioSnapshot,readMedia,writeMedia,portrait,portraitsOf,sceneName,scenePrompt,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
 import {TRACK_SCHEMA,nextTrack,trackPart,closeTrack} from "./tracks.mjs";
 // The workshop that voices and edits runs outside the Worker. It holds no stored key: whoever may write to the database
 // leaves there the SHA-256 of a random pass with its end, a few hours at most, and only that pass opens this door.
@@ -26,6 +26,11 @@ export function finalCheck(r){
  if(!Number.isFinite(r.megabytes)||r.megabytes<=0)out.push("Dimensione file assente o non valida");
  return out;
 }
+async function toDraw(db,row){
+ const body=JSON.parse(row.body),s=body.storia?await db.prepare("SELECT id,kind,total,plan FROM studio_stories WHERE id=?").bind(body.storia).first():null;
+ return {ep:{id:row.id,body},series:seriesOf(s?.plan?{...s,plan:JSON.parse(s.plan)}:null)};
+}
+const picture=v=>typeof v==="string"&&v.length>2000&&/^[A-Za-z0-9+/=]{1,1400000}$/.test(v);
 export async function runnerRequest({env,request},options={}){
  const db=env.DB,now=options.now??Date.now();let x;
  if(!await fromWorkshop(request,db,now))return reply({error:"Unauthorized"},401);
@@ -34,6 +39,15 @@ export async function runnerRequest({env,request},options={}){
  if(await readFocus(db)==="paused")env={...env,AION_PAUSED:"true"};
  if(x.action==="step")return reply(await studioTick(env,{idle:x.idle===true,startNow:x.start===true,...(options.fetcher?{fetcher:options.fetcher}:{})}));
  await db.batch([...STUDIO_SCHEMA,...TRACK_SCHEMA].map(s=>db.prepare(s)));
+ // The workshop can draw too, with the same open model on its own processor: no quota and no bill.
+ if(x.action==="drawing"){
+  const {mode}=await readStudioControl(db);
+  const e=mode==="learning"||mode==="paused"||env.AION_PAUSED==="true"||env.AION_STUDIO==="false"?null:await db.prepare("SELECT id,title,body FROM studio_episodes WHERE stage='draw' ORDER BY id LIMIT 1").first();
+  if(!e)return reply({job:null});
+  const {ep,series}=await toDraw(db,e);
+  return reply({job:{episode:ep.id,title:e.title,portraits:portraitsOf(series,ep).map(p=>({name:p.name,prompt:portrait(p.look,series.style)})),
+   scenes:ep.body.tavole.scene.map((s,i)=>({name:sceneName(i),who:s.chi,prompt:scenePrompt(s,ep.body.idea.ospite,series),line:ep.body.copione.battute[i]?.testo}))}});
+ }
  if(x.action==="job"){
   const {mode}=await readStudioControl(db);
   if(mode==="learning"||mode==="paused")return reply({job:null});
@@ -48,6 +62,25 @@ export async function runnerRequest({env,request},options={}){
  if(!row)return reply({error:"Unknown episode"},404);
  if(x.action==="picture"&&/^s\d\d$/.test(x.name??"")){const data=await readMedia(db,episode,x.name);return data?reply({data}):reply({error:"No picture"},404)}
  if(x.action==="track"&&Number.isInteger(x.track)&&Number.isInteger(x.part)){const data=await trackPart(db,x.track,x.part);return data?reply({data}):reply({error:"No track"},404)}
+ if(["portrait","drawn","drawings"].includes(x.action)){
+  if(row.stage!=="draw")return reply({error:"Not waiting for drawings"},409);
+  const {ep,series}=await toDraw(db,row),who=portraitsOf(series,ep).find(p=>p.name===x.who),scenes=ep.body.tavole.scene.map((_,i)=>sceneName(i));
+  if(x.action==="portrait"){const data=who&&await readMedia(db,who.episode,who.media);return data?reply({data}):reply({error:"No portrait"},404)}
+  if(x.action==="drawn"){
+   const [at,name]=who?[who.episode,who.media]:[episode,x.name];
+   if(!who&&!scenes.includes(name)||!picture(x.data))return reply({error:"Invalid picture"},400);
+   await db.batch(writeMedia(db,at,name,x.data));return reply({ok:true});
+  }
+  // The episode goes on only when every scene is here and each one was looked at and accepted.
+  const by=word(x.by,60),checks=new Map((Array.isArray(x.checks)?x.checks:[]).map(c=>[c?.name,c]));
+  const {results}=await db.prepare("SELECT DISTINCT name FROM studio_media WHERE episode=?").bind(episode).all(),here=new Set(results.map(r=>r.name));
+  const wrong=scenes.filter(n=>{const c=checks.get(n);return !(here.has(n)&&Number.isFinite(c?.mark)&&c.mark>=7&&c.mark<=10&&c.text===false&&c.body===false)});
+  if(!by||wrong.length)return reply({error:"Not accepted",wrong},400);
+  ep.body.disegni=Object.fromEntries(scenes.map(n=>[n,{tries:Number.isInteger(checks.get(n).tries)?checks.get(n).tries:1,mark:checks.get(n).mark,done:true,approved:true}]));
+  (ep.body.controlli??={}).draw={voto:Math.min(...scenes.map(n=>checks.get(n).mark)),scritto_da:"FLUX.2 klein 4B",controllato_da:by};
+  await db.prepare("UPDATE studio_episodes SET stage='render',body=?,tries=0,next_at=0,error=NULL,updated_at=? WHERE id=? AND stage='draw'").bind(JSON.stringify(ep.body),now,episode).run();
+  return reply({stage:"render"});
+ }
  // The rest writes: only while this episode waits for its editing.
  if(row.stage!=="render")return reply({error:"Not waiting for editing"},409);
  if(x.action==="preview"&&Number.isInteger(x.part)&&x.part>=0&&x.part<16&&typeof x.data==="string"&&/^[A-Za-z0-9+/=]{1,900000}$/.test(x.data)){

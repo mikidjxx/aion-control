@@ -2,6 +2,8 @@
 
 steps N    asks AION to work N turns now (training or episode), one after the other
 waiting    says whether an episode waits for its editing
+sketch     asks for the episode that waits for its drawings; draw.py makes them
+deliver F  sends the drawings with the verdicts in F, one per scene
 edit       edits the episode that waits, if there is one
 """
 import base64, json, os, subprocess, sys, time, urllib.error, urllib.request
@@ -41,6 +43,44 @@ def steps(count, start):
         if r.get("why") in ("waiting", "disabled"):
             break
         time.sleep(45 if r.get("why") == "busy" or r["did"] == "error" else 3)
+
+
+def sketch():
+    job = aion(action="drawing")["job"]
+    if not job:
+        print("Nothing to draw")
+        return
+    folder = "drawings/%d" % job["episode"]
+    os.makedirs(folder, exist_ok=True)
+    for p in job["portraits"]:
+        path = os.path.join(folder, "ref-%s.png" % p["name"])
+        try:
+            # A character already drawn in an earlier episode keeps that portrait.
+            with open(path, "wb") as f:
+                f.write(base64.b64decode(aion(action="portrait", episode=job["episode"], who=p["name"])["data"]))
+        except RuntimeError as e:
+            os.remove(path)
+            if "404" not in str(e):
+                raise
+    with open(os.path.join(folder, "job.json"), "w") as f:
+        json.dump(job, f, ensure_ascii=False)
+    print(folder)
+
+
+def deliver(checks_file):
+    """checks_file: {"episode": 2, "by": "who looked", "checks": [{"name": "s01", "mark": 8, "text": false, "body": false}]}"""
+    from io import BytesIO
+    from PIL import Image
+    with open(checks_file) as f:
+        x = json.load(f)
+    folder = "drawings/%d" % x["episode"]
+    with open(os.path.join(folder, "job.json")) as f:
+        job = json.load(f)
+    for key, name in [("who", p["name"]) for p in job["portraits"]] + [("name", s["name"]) for s in job["scenes"]]:
+        out = BytesIO()
+        Image.open(os.path.join(folder, ("ref-" if key == "who" else "") + name + ".png")).convert("RGB").save(out, "JPEG", quality=93)
+        aion(action="drawn", episode=x["episode"], data=base64.b64encode(out.getvalue()).decode(), **{key: name})
+    print(aion(action="drawings", **x))
 
 
 def playable(path):
@@ -92,5 +132,9 @@ if __name__ == "__main__":
         steps(int(sys.argv[2]), "--start" in sys.argv)
     elif sys.argv[1] == "waiting":
         print("waiting=" + ("yes" if aion(action="job")["job"] else "no"))
+    elif sys.argv[1] == "sketch":
+        sketch()
+    elif sys.argv[1] == "deliver":
+        deliver(sys.argv[2])
     else:
         edit()
