@@ -1,5 +1,5 @@
 import {readFocus} from "./focus.mjs";
-import {studioTick,studioSnapshot,readMedia,writeMedia,STUDIO_SCHEMA} from "./studio.mjs";
+import {studioTick,studioSnapshot,readMedia,writeMedia,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
 // The workshop that voices and edits runs outside the Worker. It holds no stored key: whoever may write to the database
 // leaves there the SHA-256 of a random pass with its end, a few hours at most, and only that pass opens this door.
 export const RUNNER_PATH="/api/studio/runner",PASS_MS=6*3600000;
@@ -33,6 +33,8 @@ export async function runnerRequest({env,request},options={}){
  if(x.action==="step")return reply(await studioTick(env,{idle:x.idle===true,startNow:x.start===true,...(options.fetcher?{fetcher:options.fetcher}:{})}));
  await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
  if(x.action==="job"){
+  const {mode}=await readStudioControl(db);
+  if(mode==="learning"||mode==="paused")return reply({job:null});
   const e=await db.prepare("SELECT id,title,body FROM studio_episodes WHERE stage='render' AND next_at<=? ORDER BY id LIMIT 1").bind(now).first();
   if(!e||env.AION_PAUSED==="true"||env.AION_STUDIO==="false")return reply({job:null});
   const b=JSON.parse(e.body);
