@@ -175,9 +175,10 @@ export async function practise(env,roles,id,{desk,session}){
   // With no third engine free, the author of the first draft may judge: nobody tells it which is which, and it gains nothing from progress.
   const c=await compare([first.engine,best.engine])??(first.engine!==best.engine&&desk.room(6)?await compare([best.engine]):null);
   if(c){result.first=swap?c.value.B:c.value.A;result.last=swap?c.value.A:c.value.B;result.detail.judge=c.engine}
-  // With no third engine free, the marks count only if the same critic gave both.
-  else if(first.critic&&first.critic===best.critic)Object.assign(result,{first:first.mark,last:best.mark});
- }else if(best===first)result.first=result.last=first.mark;
+ }
+ if(best===first)result.first=result.last=first.mark;
+ // With no judge or no room left for one, the marks count only if the same critic gave both.
+ else if(result.first===null&&first.critic&&first.critic===best.critic)Object.assign(result,{first:first.mark,last:best.mark});
  // Only a correction that worked becomes a rule.
  if(best!==first&&(result.last??0)>(result.first??0)&&desk.room(6)){
   const l=await desk.ask(id,"Un lavoro è migliorato dopo queste correzioni. Ricava una regola pratica di una frase, valida per ogni episodio e non solo per questo. Chiave: lezione.",{mestiere:r.name,difetti:first.defects,prima:first.value,dopo:best.value},lessonOf,{maxTokens:900});
