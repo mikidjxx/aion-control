@@ -124,7 +124,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
  // One step of one engine. Whoever wrote something never checks it: engines without a daily limit write, so that the
  // counted calls of the others are left for the checks.
  async function ask(role,instruction,input,parse,avoid){
-  const order=[...engines.filter(p=>p.provider!==avoid&&(p.provider!=="groq"||role==="critic")&&!out_of.has(p.provider)).sort((a,b)=>(role==="critic"?0:Number(steady(b.provider))-Number(steady(a.provider)))||fit(scores,b.provider,role,b.remaining/b.cap)*(b.ok+1)/(b.ok+b.failed+2)-fit(scores,a.provider,role,a.remaining/a.cap)*(a.ok+1)/(a.ok+a.failed+2)||a.provider.localeCompare(b.provider)),...(role==="critic"&&second&&!out_of.has(SEALION_SECOND)?[second]:[])];
+  const order=[...engines.filter(p=>p.provider!==avoid&&(p.provider!=="groq"||role==="critic")&&!out_of.has(p.provider)).sort((a,b)=>(role==="critic"?0:Number(steady(b.provider))-Number(steady(a.provider)))||fit(scores,b.provider,role,b.remaining/b.cap)*(b.ok+1)/(b.ok+b.failed+2)-fit(scores,a.provider,role,a.remaining/a.cap)*(a.ok+1)/(a.ok+a.failed+2)||a.provider.localeCompare(b.provider)),...(role==="critic"&&second&&!out_of.has(SEALION_SECOND)&&!calls.get("sealion")?.backoff?[second]:[])];
   let tries=0;
   for(const p of order){
    if(tries>=2||elapsed()>latest||fetches>=FETCH_LIMIT)break;

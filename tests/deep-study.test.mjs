@@ -28,7 +28,7 @@ function world({step=4000,refuse=false,search=200,critic,llama=200}={}){
  w.fetcher=async(u,o={})=>{
   const url=new URL(u);w.sent.push([url.hostname,o.method??"GET"]);
   if(url.hostname==="api.keenable.ai"){w.at+=500;return search===200?Response.json({results:Array.from({length:3},(_,i)=>({url:"https://site"+w.n+i+".example.org/p",title:"Pagina"}))}):new Response("",{status:search})}
-  if(/sea-?lion/.test(url.hostname)){const b=JSON.parse(o.body),two=/Llama/.test(b.model);if(two){w.llama=(w.llama??0)+1;if(llama!==200)return new Response("",{status:llama})}
+  if(/sea-?lion/.test(url.hostname)){const b=JSON.parse(o.body),two=/Llama/.test(b.model);if(!two&&w.limited)return new Response("",{status:429});if(two){w.llama=(w.llama??0)+1;if(llama!==200)return new Response("",{status:llama})}
    return Response.json({choices:[{message:{content:(two?"<think>vediamo</think>":"")+answer(two?"sealion-llama":"sealion",b.messages[0].content,b.messages[1].content)}}],usage:{total_tokens:100}})}
   w.at+=500;return new Response(html,{headers:{"Content-Type":"text/html"}});
  };
@@ -90,6 +90,12 @@ test("with SEA-LION alone its second model checks, and both share one limit",asy
  // If the first check fails, the second model takes over in the same session.
  const y=world({critic:"cloudflare-silent"}),e=y.env(await setup());e.AI={run:async()=>{throw Error("down")}};
  assert.equal((await deepStudy(e,"Montatore",{begun:start,fetcher:y.fetcher,clock:y.clock,sleep:y.sleep})).status,"learned");
+});
+test("a limit reached by the first model stops the second one too",async()=>{
+ const DB=await setup(),w=world({critic:"silent"});w.limited=true;
+ await deepStudy(w.env(DB),"Montatore",{begun:start,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
+ assert.ok(w.asked.length>0);assert.equal(w.llama,undefined);
+ assert.equal(DB.sql.prepare("SELECT reason FROM ai_provider_backoff WHERE provider='sealion'").get().reason,"rate_limit");
 });
 test("nothing is learned without a second opinion, and the first model is not sent to rest",async()=>{
  const DB=await setup(["sealion"]),w=world({llama:404});
