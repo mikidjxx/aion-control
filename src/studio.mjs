@@ -247,7 +247,7 @@ export async function inspect(env,image,wanted){
 }
 // The characters an episode may show, each with the place where its portrait is kept.
 export const portraitsOf=(series,ep)=>[...series.portraits,{name:"Ospite",look:ep.body.idea.ospite.nome+", "+ep.body.idea.ospite.aspetto,episode:ep.id,media:"ref-Ospite"}];
-export const scenePrompt=(scene,guest,series)=>drawingPrompt(scene,guest,series)+(scene.chi.length?" Keep the same characters as in the reference images.":"");
+export const scenePrompt=(scene,guest,series)=>drawingPrompt(scene,guest,series)+(scene.chi.length?" Keep the same characters as in the reference images, in a new natural pose that fits this scene, not the pose of the reference.":"");
 export const portrait=(look,style=SERIES.style)=>style+". Character reference sheet, single full-body character facing the viewer, plain light grey background. "+look+". No text.";
 export const sceneName=i=>"s"+String(i+1).padStart(2,"0");
 // A few pictures per run. A scene passes only with an explicit positive verdict; three failures stop the episode.

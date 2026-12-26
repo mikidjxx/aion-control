@@ -16,7 +16,7 @@ const battute=Array.from({length:14},(_,i)=>({chi:["Nina","Lumo","Ospite"][i%3],
 const good={
  ricercatore:{titolo:"Il guanto spaiato",ospite:{nome:"Rita",aspetto:"a tall woman in her fifties with silver hair and a green raincoat",voce:"f"},perduto:"un guanto rosso",luogo:"il mercato sull'acqua",colpo:"il guanto era di Nina",gancio:"Cercava un guanto, uno solo."},
  sceneggiatore:{titolo:"Il guanto spaiato",battute},
- disegnatore:{scene:battute.map((_,i)=>({inquadratura:["wide shot","close-up","low angle"][i%3],chi:i%2?["Nina","Lumo"]:["Ospite"],disegno:"She walks slowly along the wet market pier while lantern light trembles on dark water behind her "+i}))},
+ disegnatore:{scene:battute.map((b,i)=>({inquadratura:["wide shot","close-up","low angle"][i%3],chi:[b.chi],disegno:"She walks slowly along the wet market pier while lantern light trembles on dark water behind her "+i}))},
  voce:{musica:{atmosfera:"tenera",tempo:72},righe:battute.map((_,i)=>({ritmo:i%2?1:.95,pausa:.2+i%4/5,suono:i%4?"none":"rain"}))},
  montatore:{scene:battute.map((_,i)=>({movimento:["zoom_in","pan_left","zoom_out","tilt_up"][i%4],effetto:"rain",forza:.08}))},
  pubblicatore:{titolo:"Il guanto che nessuno reclama",descrizione:"Una donna sale sul tram di mezzanotte con una mano nuda. Nina sa bene dove portarla, e forse sa anche il perché. Immagini e voci create con l'IA.",didascalia:"Un guanto, un tram, una domanda.",hashtag:["#anime","#storiebrevi","#tram","#cortometraggio"]}
@@ -47,6 +47,7 @@ test("every role accepts good work and names what is wrong",()=>{
  assert.throws(()=>ROLES.sceneggiatore.parse("no",x),/invalid_response/);
  assert.match(ROLES.sceneggiatore.check({titolo:"x",battute:[...battute.slice(1),{chi:"Nina",testo:"Sembri Naruto"}]}).join(" "),/altri/);
  assert.match(ROLES.disegnatore.check({scene:good.disegnatore.scene.slice(1)},x).join(" "),/ne servono 14/);
+ const shifted=good.disegnatore.scene.map((s,i,a)=>({...s,chi:a[(i+1)%a.length].chi}));assert.match(ROLES.disegnatore.check({scene:shifted},x).join(" "),/non si vede chi parla/);
  assert.match(ROLES.pubblicatore.check({...good.pubblicatore,descrizione:"x".repeat(200)}).join(" "),/uso dell'IA/);
  assert.match(ROLES.ricercatore.check(good.ricercatore,{episodi_precedenti:[{titolo:"altro",perduto:"Un guanto rosso"}]}).join(" "),/Ripete/);
 });
