@@ -1,0 +1,75 @@
+"""Makes the drawings of an episode move, on the processor alone: python motion.py MODEL_FOLDER JOB_FOLDER [scene ...]
+
+MODEL_FOLDER holds FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers (Apache 2.0). Each drawing sNN.png becomes the first
+frame of sNN.mp4, moved as its scene says in "motion". About ten minutes a scene on four cores, with 16 GB of memory.
+Clips already there are kept; the scenes named at the end are made again, with another seed.
+"""
+import gc, json, os, subprocess, sys, time
+import numpy as np
+import torch
+from diffusers import AutoencoderKLWan, WanTransformer3DModel
+from PIL import Image
+from transformers import AutoTokenizer, UMT5EncoderModel
+
+W, H, FRAMES, STEPS, KIND = 480, 832, 49, (1000, 757, 522), torch.bfloat16
+
+
+def read(model, scenes):
+    words = AutoTokenizer.from_pretrained(os.path.join(model, "tokenizer"))
+    encoder = UMT5EncoderModel.from_pretrained(os.path.join(model, "text_encoder"), torch_dtype=KIND).eval()
+    for s in scenes:
+        t = words([s["motion"]], padding="max_length", max_length=512, truncation=True, return_tensors="pt")
+        s["words"] = encoder(t.input_ids, t.attention_mask).last_hidden_state.clone()
+        s["words"][0, int(t.attention_mask.sum()):] = 0
+
+
+def move(painter, words, first, seed):
+    chance = torch.Generator().manual_seed(seed)
+    shape = (1, first.shape[1], (FRAMES - 1) // 4 + 1, *first.shape[-2:])
+    z = torch.randn(shape, generator=chance)
+    for i, t in enumerate(STEPS):
+        # The drawing is the first frame: it stays clean, and the model is told so.
+        z[:, :, :1] = first
+        times = torch.full((shape[2], shape[3] // 2, shape[4] // 2), float(t))
+        times[0] = 0
+        v = painter(hidden_states=z.to(KIND), timestep=times.flatten()[None], encoder_hidden_states=words, return_dict=False)[0].float()
+        z = z - t / 1000 * v
+        if i + 1 < len(STEPS):
+            k = STEPS[i + 1] / 1000
+            z = (1 - k) * z + k * torch.randn(shape, generator=chance)
+    z[:, :, :1] = first
+    return z
+
+
+def main(model, folder, again):
+    with open(os.path.join(folder, "job.json")) as f:
+        job = json.load(f)
+    path = lambda s, kind: os.path.join(folder, s["name"] + kind)
+    todo = [s for s in job["scenes"] if s.get("motion") and (s["name"] in again or not os.path.exists(path(s, ".mp4")))]
+    if not todo:
+        return
+    torch.set_num_threads(os.cpu_count() or 4)
+    with torch.inference_mode():
+        read(model, todo)
+        gc.collect()
+        eye = AutoencoderKLWan.from_pretrained(os.path.join(model, "vae"), torch_dtype=KIND).eval()
+        mean, spread = (torch.tensor(x).view(1, -1, 1, 1, 1) for x in (eye.config.latents_mean, eye.config.latents_std))
+        painter = WanTransformer3DModel.from_pretrained(os.path.join(model, "transformer"), torch_dtype=KIND, low_cpu_mem_usage=True).eval()
+        for s in todo:
+            began = time.time()
+            still = np.array(Image.open(path(s, ".png")).convert("RGB").resize((W, H), Image.LANCZOS))
+            x = torch.from_numpy(still).permute(2, 0, 1)[None, :, None].to(KIND) / 127.5 - 1
+            first = (eye.encode(x).latent_dist.mode().float() - mean) / spread
+            z = move(painter, s["words"], first, job["episode"] * 100 + int(s["name"][1:]) + (5000 if s["name"] in again else 0))
+            film = eye.decode((z * spread + mean).to(KIND), return_dict=False)[0][0].float()
+            raw = ((film.clamp(-1, 1) + 1) * 127.5).byte().permute(1, 2, 3, 0).contiguous().numpy()
+            # Written aside first: a clip cut short would look finished.
+            part = path(s, ".part.mp4")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H), "-r", "24", "-i", "-",
+                            "-crf", "12", "-pix_fmt", "yuv420p", part], input=raw.tobytes(), check=True)
+            os.replace(part, path(s, ".mp4"))
+            print(s["name"], round(time.time() - began), "s", flush=True)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2], set(sys.argv[3:]))

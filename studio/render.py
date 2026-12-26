@@ -133,27 +133,54 @@ TINT = {"rain": (205, 225, 255), "embers": (255, 178, 84), "dust": (255, 236, 20
 SPEED = {"rain": (-7, 58), "embers": (0.5, -2.4), "dust": (0.4, -0.7), "snow": (-0.6, 4.2), "fog": (1.0, 0)}
 
 
+def clip(path):
+    info = json.loads(run("ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-select_streams", "v", "-of", "json", path))["streams"][0]
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True)
+    return list(np.frombuffer(r.stdout, np.uint8).reshape(-1, info["height"], info["width"], 3))
+
+
+def between(frames, at):
+    i = int(at)
+    q = round((at - i) * 4) / 4
+    if q == 0 or i + 1 >= len(frames):
+        return frames[min(i + (q == 1), len(frames) - 1)]
+    a, b = frames[i], frames[i + 1]
+    flow = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST).calc(cv2.cvtColor(a, cv2.COLOR_RGB2GRAY), cv2.cvtColor(b, cv2.COLOR_RGB2GRAY), None)
+    y, x = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32)
+    one = cv2.remap(a, x - flow[..., 0] * q, y - flow[..., 1] * q, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    two = cv2.remap(b, x + flow[..., 0] * (1 - q), y + flow[..., 1] * (1 - q), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return cv2.addWeighted(one, 1 - q, two, q, 0)
+
+
 class Scene:
     def __init__(self, path, edit, index, frames):
-        img = cv2.cvtColor(cv2.imread(path, cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
-        h, w = img.shape[:2]
-        k = max(W * 1.2 / w, H * 1.2 / h)
-        img = cv2.resize(img, (round(w * k), round(h * k)), interpolation=cv2.INTER_LANCZOS4)
-        self.img = cv2.addWeighted(img, 1.25, cv2.GaussianBlur(img, (0, 0), 2), -0.25, 0)
-        # Lanterns and windows breathe: only the brightest warm parts, spread out.
-        q = cv2.resize(self.img, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
-        light = cv2.subtract(cv2.max(q[:, :, 0], q[:, :, 1]), np.full(q.shape[:2], 165, np.uint8))
-        glow = cv2.GaussianBlur(cv2.multiply(q, cv2.merge([light] * 3), scale=1 / 90), (0, 0), 9)
-        self.glow = cv2.resize(glow, (self.img.shape[1], self.img.shape[0]))
+        # A clip made by motion.py takes the place of the still drawing.
+        self.clip = clip(path + ".mp4") if os.path.exists(path + ".mp4") else None
+        self.frames = frames
+        self.show(self.clip[0] if self.clip else cv2.cvtColor(cv2.imread(path, cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB))
         self.move, self.kind, self.force = edit["movimento"], edit["effetto"], edit["forza"]
-        self.index, self.frames = index, frames
+        self.index = index
         self.tile = weather(self.kind, index) if self.kind != "none" else None
         y, x = np.mgrid[0:H, 0:W].astype(np.float32)
         v = 1 - 0.42 * np.clip(np.hypot((x - W / 2) / (W * 0.75), (y - H * 0.47) / (H * 0.68)) - 0.45, 0, 1)
         v *= 1 - 0.3 * np.clip((y - H * 0.62) / (H * 0.3), 0, 1)
         self.shade = cv2.merge([(v * 255).astype(np.uint8)] * 3)
 
+    def show(self, img):
+        h, w = img.shape[:2]
+        k = max(W * 1.2 / w, H * 1.2 / h) if not self.clip else max(W * 1.1 / w, H * 1.1 / h)
+        img = cv2.resize(img, (round(w * k), round(h * k)), interpolation=cv2.INTER_LANCZOS4 if not self.clip else cv2.INTER_CUBIC)
+        self.img = cv2.addWeighted(img, 1.25, cv2.GaussianBlur(img, (0, 0), 2), -0.25, 0)
+        # Lanterns and windows breathe: only the brightest warm parts, spread out.
+        q = cv2.resize(self.img, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
+        light = cv2.subtract(cv2.max(q[:, :, 0], q[:, :, 1]), np.full(q.shape[:2], 165, np.uint8))
+        glow = cv2.GaussianBlur(cv2.multiply(q, cv2.merge([light] * 3), scale=1 / 90), (0, 0), 9)
+        self.glow = cv2.resize(glow, (self.img.shape[1], self.img.shape[0]))
+
     def frame(self, f):
+        if self.clip:
+            # The whole clip fills the scene: between two of its frames the picture follows the movement.
+            self.show(between(self.clip, min(1.0, f / max(1, self.frames + CROSS)) * (len(self.clip) - 1)))
         p = f / max(1, self.frames)
         p, f_all = p * p * (3 - 2 * p) * 0.6 + p * 0.4, self.force
         zoom, dx, dy = 1.0 + 0.012 * p, 0.0, 0.0
@@ -167,7 +194,7 @@ class Scene:
         s = f / FPS
         dx += 0.0022 * math.sin(s * 1.1 + self.index); dy += 0.0018 * math.sin(s * 0.8 + 2 * self.index)
         h, w = self.img.shape[:2]
-        k = zoom * max(W / w, H / h) * 1.09
+        k = zoom * max(W / w, H / h) * (1.09 if not self.clip else 1.03)
         lim_x, lim_y = (w * k - W) / 2, (h * k - H) / 2
         m = np.float32([[k, 0, W / 2 - w * k / 2 - np.clip(dx * W, -lim_x, lim_x)], [0, k, H / 2 - h * k / 2 - np.clip(dy * H, -lim_y, lim_y)]])
         out = cv2.warpAffine(self.img, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)

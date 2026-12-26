@@ -46,7 +46,7 @@ export async function runnerRequest({env,request},options={}){
   if(!e)return reply({job:null});
   const {ep,series}=await toDraw(db,e);
   return reply({job:{episode:ep.id,title:e.title,portraits:portraitsOf(series,ep).map(p=>({name:p.name,prompt:portrait(p.look,series.style)})),
-   scenes:ep.body.tavole.scene.map((s,i)=>({name:sceneName(i),who:s.chi,prompt:scenePrompt(s,ep.body.idea.ospite,series),line:ep.body.copione.battute[i]?.testo}))}});
+   scenes:ep.body.tavole.scene.map((s,i)=>({name:sceneName(i),who:s.chi,prompt:scenePrompt(s,ep.body.idea.ospite,series),line:ep.body.copione.battute[i]?.testo,motion:s.moto?series.style+". "+s.moto+" Smooth 2D animation.":""}))}});
  }
  if(x.action==="job"){
   const {mode}=await readStudioControl(db);
