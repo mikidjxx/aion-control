@@ -18,16 +18,20 @@ Serie originale "Il Tram di Mezzanotte". Un episodio verticale di oltre un minut
 | render | Voce e suono, Montatore | Laboratorio (`studio/`): Kokoro, numpy, ffmpeg | durata, formato, volume, nero e silenzi misurati |
 | ready | Pubblicatore | | in attesa dei canali di Mirko |
 
-Dopo tre giri di correzioni passa la versione migliore che rispetta tutte le regole, con il suo voto nel registro.
+Dopo le correzioni passa solo una versione con voto almeno 7 e nessun difetto bloccante. Se tre tentativi di disegno falliscono, l'episodio si ferma; non si genera un altro episodio prima della cadenza normale, salvo avvio esplicito. Un errore ambiguo del motore di immagini viene conteggiato prudentemente nella quota. Il controllo finale rifiuta anche misure mancanti o non valide.
 Chi scrive non controlla mai il proprio lavoro. Le regole dei ruoli sono in `src/studio-roles.mjs`, la catena in `src/studio.mjs`.
 
 ## L'allenamento
 
 Anche gli altri agenti studiano a turno questi mestieri (`src/deep-study.mjs`): ogni ruolo legge le loro lezioni prima di lavorare.
 
-Prima del primo episodio ogni ruolo fa due sessioni di pratica di almeno un minuto, con uno studio del mestiere in mezzo.
+Ogni ruolo fa due sessioni di pratica, con uno studio del mestiere in mezzo. Il Ricercatore può avviare il primo episodio quando è pronto; ogni passaggio è assegnato al proprietario soltanto quando il suo learning è concluso. Durante un blocco di dipendenza si privilegia l'allenamento del ruolo successivo. Non si sospendono i controlli indipendenti né le quote.
 Alla fine un motore confronta il primo e l'ultimo lavoro senza sapere quale è quale: una correzione diventa regola solo se il lavoro è migliorato.
 Controllore e Analista fanno esercizi con risposta nota, corretti dal codice. I voti decidono anche quale motore lavora per quale ruolo.
+
+## Apprendimento nella produzione
+
+Ogni fase testuale registra le versioni, i voti, chi ha scritto e chi ha controllato, e i difetti. Una bozza respinta resta come materiale di revisione del turno successivo. Una correzione entra nelle lezioni del ruolo solo se elimina un difetto verificato dal codice o migliora un voto dello stesso revisore indipendente, e la versione passa. I voti produttivi aggiornano la scelta dei motori senza aumentare i conteggi di pratica. Mancanza di quota, revisore o binding immagini non equivale a un lavoro bocciato. La home mostra anche storyboard, direzione audio e montaggio approvati prima del render; questi non sono file video o audio generati.
 
 ## Limiti gratuiti
 
@@ -36,3 +40,17 @@ Controllore e Analista fanno esercizi con risposta nota, corretti dal codice. I 
 - Non ci sono chiavi salvate: per ogni lavoro si crea un lasciapassare casuale, nel database resta solo la sua impronta e scade entro sei ore.
 - I video finiti stanno nei file del progetto; il cruscotto tiene un'anteprima dei dieci più recenti.
 - La pausa del cruscotto ferma anche lo studio. Lo spegne anche `AION_STUDIO=false`, ma il piano gratuito ammette 64 variabili e sono tutte usate: prima va tolta una vecchia variabile dal pannello di Cloudflare.
+
+
+## Idea di Mirko
+
+Nella home si scrive un'idea (10–1500 caratteri) e si sceglie short singolo o stagione da 3 a 12 episodi: `studio_stories`, stessa autenticazione della dashboard, al massimo dieci in attesa. Al turno successivo lo Sceneggiatore ne fa un progetto controllato da un altro motore: mondo, da 1 a 3 protagonisti con aspetto e voce fissi, tavolozza, filo e trama di ogni episodio. Le storie di Mirko passano davanti agli episodi dello studio; ogni episodio riceve la propria trama e il riassunto dei precedenti, così la stagione ricorda ciò che è successo. I ritratti dei protagonisti si disegnano una volta e restano sotto il numero della storia, negativo.
+
+Il primo episodio di una storia parte appena il Ricercatore è pronto; gli altri seguono la cadenza di tre giorni. Un episodio fallito restituisce il proprio numero e si rifà dopo sei ore, al massimo tre volte di seguito. Nessuna modalità cambia quote, controlli o Budget Guardian, e niente viene pubblicato da solo. La coda `studio_brief` della versione precedente non è più usata.
+
+## Prossime verifiche del pilota
+
+- Completare le due sessioni di ogni ruolo e gli studi intermedi; non confondere test simulati con allenamenti dei motori reali.
+- Produrre un solo episodio completo con disegni accettati, audio verificato e file finale effettivamente disponibile; nessuna pubblicazione prima del consenso.
+- Validare un esecutore di montaggio autonomo rispettando il piano gratuito e i termini del servizio; per ora resta il laboratorio esterno con pass a scadenza.
+- Testare i nuovi motori audio soltanto dopo controllo della licenza di pesi, voci, dipendenze e uso commerciale; mantenere il fallback esistente.

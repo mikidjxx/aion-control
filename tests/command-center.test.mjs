@@ -46,6 +46,9 @@ test("growth shows unmeasured areas without a level and says when history is sho
  assert.equal(areas.Ricerche.change,50);
  assert.ok(areas["Qualità prove"].change<0);
  assert.equal(areas.Competenze.value,null);
+ assert.equal(areas["Team IA"].value,null);
+ assert.equal(areas.Incassi,undefined);
+ assert.equal(areas.Lavoro,undefined);
  const page=run("growthPage()");
  assert.match(page,/Storico troppo breve/);
  assert.ok(!/undefined|NaN/.test(page));
@@ -57,8 +60,8 @@ test("the clock joins the cycles of the same quarter of an hour",()=>{
 });
 test("every cycle takes the name of the craft it studied, and the AI monitor is on the first page",()=>{
  const run=dashboard({infrastructure:{ready:1,providers:[{provider:"groq",enabled:1,ready:true,ok:5,failed:1},{provider:"kilo",enabled:0,ready:false,ok:0,failed:0}]}});
- assert.deepEqual(run("[named('Crypto Work','Montatore'),named('Survey Agent'),named('Technology Scout'),seat('Test & Earn')]"),["Montatore","Ciclo precedente","Cercatore di nuove IA","Postazione 4"]);
- assert.match(run("watchPanel()"),/1 su 1[^]*groq[^]*5 ok · 1 errori/);assert.ok(!/kilo/.test(run("watchPanel()")));
+ assert.deepEqual(run("[named('Crypto Work','Montatore'),named('Survey Agent'),named('Technology Scout')]"),["Montatore","Ciclo precedente","Cercatore di nuove IA"]);
+ assert.match(run("watchPanel()"),/1 su 2[^]*groq[^]*5 ok · 1 errori/);assert.ok(!/kilo/.test(run("watchPanel()")));
 });
 const story={id:4,kind:"season",idea:"Una <b>orologiaia</b>",total:3,stage:"active",made:1,error:null,created_at:now,people:[{name:"Mira",episode:-4,media:"ref-1",drawn:false}],
  plan:{titolo:"L'ultimo minuto",mondo:"Una città di orologi",protagonisti:[{nome:"Mira",carattere:"testarda"}],filo:"Un filo",episodi:["a","b","c"]}};
@@ -67,11 +70,11 @@ const studio=x=>"st="+JSON.stringify({available:true,series:"Il Tram di Mezzanot
  episodes:[{id:9,story:4,number:1,stage:"ready",title:"Il primo giro",error:null,created_at:now,idea:{gancio:"g",ospite:{nome:"Ivo"}},script:[{chi:"Ospite",testo:"Ciao"}],sound:{musica:{atmosfera:"tesa",tempo:80},righe:[{suono:"rain"}]},summary:"Mira parte.",checks:{},release:null,report:null,pictures:["s01"],preview:false,guest:true}],...x});
 test("Mirko's idea can be written and followed, and the archive holds only the studio's things",()=>{
  const run=dashboard({focus:{focus:"all"}}),see=(code,x)=>run("("+studio(x)+","+code+")");
- const home=see("ideaPanel()");assert.match(home,/id="idea"/);assert.match(home,/data-kind="season"/);assert.match(home,/1 episodi pronti su 3/);assert.match(home,/data-stop="4"/);assert.match(home,/&#60;b&#62;orologiaia/);
+ const home=see("ideaPanel()");assert.match(home,/id="idea"/);assert.match(home,/data-kind="season"/);assert.match(home,/1 episodio pronto su 3/);assert.match(home,/data-stop="4"/);assert.match(home,/&#60;b&#62;orologiaia/);
  assert.match(see("episodesPanel()"),/L&#39;ultimo minuto · episodio 1 di 3/);
  for(const shelf of ["episodes","stories","cast","art","sound","lessons"]){const page=run("("+studio()+",shelf='"+shelf+"',archivePage())"),none=run("("+studio({episodes:[],stories:[],roles:[]})+",archivePage())");for(const x of [page,none])assert.ok(!/undefined|NaN|null/.test(x),shelf)}
  assert.match(run("(shelf='sound',archivePage())"),/class="empty"/);
- for(const old of ["Opportunità","AIONC","Faucet","Pool","Wallet","Roadmap","Contabilità'"])assert.ok(!Object.values(run("pages")).includes(old));
- assert.ok(!/href="#(?:work|chain|target|task|wallet|coin|spark|roadmap)"|link\('(?:work|chain|target|task|wallet|coin|spark|roadmap)'/.test(html),"no link to a page that is gone");
- assert.match(dashboard({focus:{focus:"paused"}})("pausePanel()"),/data-focus="all"/);
+ for(const old of ["Opportunità","AIONC","Faucet","Pool","Wallet","Contabilità'"])assert.ok(!Object.values(run("pages")).includes(old));
+ assert.ok(!/href="#(?:work|chain|target|task|wallet|coin|spark)"|link\('(?:work|chain|target|task|wallet|coin|spark)'/.test(html),"no link to a page that is gone");
+ assert.match(dashboard({focus:{focus:"paused"}})("pauseButton()"),/data-focus="all"/);
 });

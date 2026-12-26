@@ -1,3 +1,4 @@
+import {isScout,scoutKey,scoutCredentialState} from "./scout-providers.mjs";
 import {keyless} from "./cloud-providers.mjs";
 import {probeOpenRouter} from "./openrouter-quota-probe.mjs";
 export async function observeQuota(env,time,probe=probeOpenRouter){
@@ -9,7 +10,7 @@ export async function observeQuota(env,time,probe=probeOpenRouter){
  for(const p of providers.results||[]){
  const name=p.provider;
  const key=env["AION_"+name.toUpperCase()+"_KEY"]||env[name.toUpperCase()+"_API_KEY"];
- const status=name==="cloudflare"?(env.AI?"account_quota_unverified":"binding_missing"):p.infrastructure_type==="local"? (env["AION_"+name.toUpperCase()+"_HOST"]?.fetch?"host_unverified":"host_missing"):name==="ai_horde"?"network_quota_unverified":key||keyless.includes(name)?"account_quota_unverified":"credentials_missing";
+ const status=name==="aisense"?"public_no_account":isScout(name)?(scoutKey(env,name)?"account_quota_unverified":scoutCredentialState(env,name).keyPresent?"free_confirmation_required":"credentials_missing"):name==="cloudflare"?(env.AION_CLOUDFLARE_PLAN==="paid"?"billing_guard_paused":env.AI?"account_quota_unverified":"binding_missing"):p.infrastructure_type==="local"? (env["AION_"+name.toUpperCase()+"_HOST"]?.fetch?"host_unverified":"host_missing"):name==="ai_horde"?"network_quota_unverified":key||keyless.includes(name)?"account_quota_unverified":"credentials_missing";
  if(p.observed_status===status&&time-Date.parse(p.checked_at)<3600000)continue;
  batch.push(db.prepare("INSERT INTO ai_quota_observations(provider,checked_at,status) VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET checked_at=excluded.checked_at,status=excluded.status,used=NULL,daily_limit=NULL,remaining=NULL WHERE excluded.checked_at>=ai_quota_observations.checked_at").bind(name,now,status));
  }
@@ -21,3 +22,4 @@ export async function observeQuota(env,time,probe=probeOpenRouter){
  await db.batch([db.prepare("INSERT INTO ai_quota_observations(provider,checked_at,status,used,daily_limit,remaining) VALUES('openrouter',?,?,?,?,?) ON CONFLICT(provider) DO UPDATE SET checked_at=excluded.checked_at,status=excluded.status,used=excluded.used,daily_limit=excluded.daily_limit,remaining=excluded.remaining WHERE excluded.checked_at>=ai_quota_observations.checked_at").bind(now,q.status,q.used??null,q.limit??null,q.remaining??null),
  db.prepare("INSERT INTO ai_observation_base VALUES('openrouter',?,?) ON CONFLICT(provider) DO UPDATE SET checked_at=excluded.checked_at,local_used=excluded.local_used WHERE excluded.checked_at>ai_observation_base.checked_at").bind(now,base?.used??0)]);
 }
+

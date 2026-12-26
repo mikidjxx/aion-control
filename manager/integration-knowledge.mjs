@@ -2,6 +2,7 @@
 export const integrationRoutes=Object.freeze({
  cloud:{adapter:"manager/routes.mjs",quota:"manager/provider-quota.mjs",observer:"manager/quota-observer.mjs"},
  local:{adapter:"manager/local-provider.mjs",quota:"manager/provider-quota.mjs",observer:"manager/quota-observer.mjs"},
+ service:{adapter:"manager/aisense-tools.mjs",quota:"manager/provider-quota.mjs",observer:"src/provider-diagnostics.mjs"},
  distributed:{adapter:"src/public-reasoner.mjs",quota:"manager/provider-quota.mjs",observer:"manager/quota-observer.mjs"}
 });
 export async function syncIntegrationKnowledge(db,time=Date.now()){
@@ -17,3 +18,4 @@ export async function syncIntegrationKnowledge(db,time=Date.now()){
  }
  if(batch.length)await db.batch(batch);
 }
+

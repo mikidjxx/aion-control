@@ -1,14 +1,16 @@
+import {configuredScoutProviders,isScout,scoutKey,scoutCredentialState,scoutDiagnosticVerified} from "./scout-providers.mjs";
 import {specialists} from "../src/adviser.mjs";
 import {localProviders} from "./local-provider.mjs";
 import {cloudProvider,freeVendors,keyless} from "./cloud-providers.mjs";
 import {edgeProvider} from "./edge-provider.mjs";
 import {hordeProvider} from "./horde-provider.mjs";
 import {alternativeProvider} from "./alternative-providers.mjs";
+const altVendors=["cerebras","sambanova","huggingface","together","deepinfra","fireworks","mistral"];
 const present=x=>typeof x==="string"&&!!x.trim();
 export function configuredProviders(env,fetchImpl=fetch){
  // One secret per engine serves both the agent reviews and the manager.
  env={...env};
- for(const v of freeVendors){const k=v.toUpperCase();env["AION_"+k+"_KEY"]||=env[k+"_API_KEY"];}
+ for(const v of [...freeVendors,...altVendors]){const k=v.toUpperCase();env["AION_"+k+"_KEY"]||=env[k+"_API_KEY"];}
  const providers=env.AION_D1_ROUTING==="yes"?localProviders(env):[];
  if(typeof env.AI?.run==="function"&&env.AION_EDGE_ZERO_SPEND==="confirmed"&&typeof env.AION_EDGE_MODEL==="string"&&env.AION_EDGE_MODEL.startsWith("@cf/")){
  providers.push(edgeProvider({ai:env.AI,model:env.AION_EDGE_MODEL,hardZeroSpend:true,maxRequests:8}));
@@ -21,12 +23,13 @@ export function configuredProviders(env,fetchImpl=fetch){
  if(p.enabled)providers.push(p);
  }
  }
- for(const vendor of ["cerebras","sambanova","huggingface","together","deepinfra","fireworks","mistral"]){
+ for(const vendor of altVendors){
   const prefix="AION_"+vendor.toUpperCase();
   if(env[prefix+"_ZERO_SPEND"]!=="confirmed"||env[prefix+"_COMPATIBILITY"]!=="confirmed"||!present(env[prefix+"_KEY"])||!present(env[prefix+"_MODEL"]))continue;
   const p=alternativeProvider({vendor,model:env[prefix+"_MODEL"],key:env[prefix+"_KEY"],hardZeroSpend:true,compatibilityVerified:true,publicDataOnly:true,maxRequests:8,fetchImpl});
   if(p.enabled)providers.push(p);
  }
+ providers.push(...configuredScoutProviders(env,fetchImpl));
  return providers;
 }
 
@@ -54,7 +57,7 @@ export function readiness(env,rows){
  const manager=new Set(configuredProviders(env).map(p=>p.id.split(":")[0]));
  const agentRoutes=new Set(agentReviewProviders(env,"Crypto Work").map(p=>p.id.split(":")[0]));
  const active=env.AION_D1_ROUTING==="yes"&&env.AION_PAUSED!=="true";
- const peers=rows.filter(p=>p.eligible&&manager.has(p.provider)).length;
+ const peers=rows.filter(p=>p.eligible&&manager.has(p.provider)&&(!isScout(p.provider)||scoutDiagnosticVerified(p))).length;
  const issues=[];
  if(env.AION_SCHEDULER_ENABLED!=="yes")issues.push("Scheduler del manager disattivato");
  if(env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")issues.push("Quota globale da verificare");
@@ -63,6 +66,7 @@ export function readiness(env,rows){
   const n=p.provider,k=n.toUpperCase(),routes=[],blocks=[];
   const pool=freeVendors.includes(n)&&(keyless.includes(n)||present(env[k+"_API_KEY"]))&&env["AION_"+k+"_FREE_VERIFIED"]==="true";
   if(pool)routes.push("Pool");
+  if(n==="aisense")routes.push("Strumenti pubblici");
   if(n==="cloudflare"&&typeof env.AI?.run==="function"&&env.AION_CF_FREE_VERIFIED==="true")routes.push("GPU");
   if(agentRoutes.has(n)&&!routes.length)routes.push("Ricerca");
   if(manager.has(n)&&!issues.length)routes.push("Manager");
@@ -71,6 +75,7 @@ export function readiness(env,rows){
    const reason=({credentials_missing:"Credenziali mancanti",key_missing:"Credenziali mancanti",binding_missing:"Binding AI mancante",host_missing:"Host mancante",host_unverified:"Host da verificare"})[p.observation];
    if(reason)blocks.push(reason);
   }
+  if(p.policy_block)blocks.push(p.policy_block);
   if(!p.enabled)blocks.push("Disabilitato in D1");
   if(!p.zero_cost_verified)blocks.push("Gratuità da verificare");
   if(!p.valid_limits)blocks.push("Limiti da verificare");
@@ -79,7 +84,11 @@ export function readiness(env,rows){
   if(p.remaining===0)blocks.push("Quota giornaliera esaurita");
   if(p.valid_limits&&p.minute_used>=p.minute_limit)blocks.push("Quota del minuto esaurita");
   if(!routes.length)blocks.push(...(manager.has(n)?issues:["Configurazione incompleta"]));
-  p.ready=active&&p.eligible&&routes.length>0;
+  const needsTest=isScout(n)?!scoutDiagnosticVerified(p):n==="aisense"&&(p.diagnostic?.status??p.diagnostic_status)!=="verified";
+  if(needsTest)blocks.push("Test reale da completare");
+  if(isScout(n)&&!scoutKey(env,n)){const s=scoutCredentialState(env,n);blocks.push(!s.keyPresent?"Secret mancante":s.aliasConflict?"Secret alternativi in conflitto":!s.freeConfirmed?"Conferma conto gratuito mancante":"Routing o quota globale da verificare");}
+  if(n==="cloudflare"&&env.AION_CLOUDFLARE_PLAN==="paid")blocks.push("Workers AI in pausa: protezione costi separati del piano Paid");
+  p.ready=active&&p.eligible&&routes.length>0&&!needsTest;
   p.routes=routes;
   p.blocks=blocks;
   p.managerIssues=manager.has(n)?issues:[];
@@ -88,3 +97,4 @@ export function readiness(env,rows){
  }
  return {managerIssues:issues,routingActive:active,ready:rows.filter(p=>p.ready).length,successfulToday:rows.filter(p=>p.ok>0).length};
 }
+

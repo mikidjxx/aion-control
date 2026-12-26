@@ -1,6 +1,6 @@
 import {readFocus} from "./focus.mjs";
 import {seriesOf} from "./studio-roles.mjs";
-import {studioTick,studioSnapshot,readMedia,writeMedia,STUDIO_SCHEMA} from "./studio.mjs";
+import {studioTick,studioSnapshot,readMedia,writeMedia,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
 // The workshop that voices and edits runs outside the Worker. It holds no stored key: whoever may write to the database
 // leaves there the SHA-256 of a random pass with its end, a few hours at most, and only that pass opens this door.
 export const RUNNER_PATH="/api/studio/runner",PASS_MS=6*3600000;
@@ -19,9 +19,10 @@ export function finalCheck(r){
  if(!(r.seconds>=61&&r.seconds<=120))out.push("Durata "+r.seconds+" s: serve oltre un minuto");
  if(r.width!==1080||r.height!==1920)out.push("Formato "+r.width+"x"+r.height+" invece di 1080x1920");
  if(!(r.loudness>=-17&&r.loudness<=-12))out.push("Volume "+r.loudness+" LUFS fuori misura");
- if(!(r.peak<=-0.5))out.push("Picchi audio troppo alti");
- if(!(r.black<=1.5))out.push("Schermo nero per "+r.black+" s");
- if(!(r.silence<=3))out.push("Silenzio per "+r.silence+" s");
+ if(!Number.isFinite(r.peak)||r.peak>-.5||r.peak< -100)out.push("Picchi audio assenti o fuori misura");
+ if(!Number.isFinite(r.black)||r.black<0||r.black>1.5)out.push("Schermo nero: misura assente o fuori limite");
+ if(!Number.isFinite(r.silence)||r.silence<0||r.silence>3)out.push("Silenzio: misura assente o fuori limite");
+ if(!Number.isFinite(r.megabytes)||r.megabytes<=0)out.push("Dimensione file assente o non valida");
  return out;
 }
 export async function runnerRequest({env,request},options={}){
@@ -33,6 +34,8 @@ export async function runnerRequest({env,request},options={}){
  if(x.action==="step")return reply(await studioTick(env,{idle:x.idle===true,startNow:x.start===true,...(options.fetcher?{fetcher:options.fetcher}:{})}));
  await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
  if(x.action==="job"){
+  const {mode}=await readStudioControl(db);
+  if(mode==="learning"||mode==="paused")return reply({job:null});
   const e=await db.prepare("SELECT id,title,body FROM studio_episodes WHERE stage='render' AND next_at<=? ORDER BY id LIMIT 1").bind(now).first();
   if(!e||env.AION_PAUSED==="true"||env.AION_STUDIO==="false")return reply({job:null});
   const b=JSON.parse(e.body),s=b.storia?await db.prepare("SELECT id,kind,total,plan FROM studio_stories WHERE id=?").bind(b.storia).first():null;

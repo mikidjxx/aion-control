@@ -1,4 +1,5 @@
-import {callsLeft,steady} from "./provider-contracts.mjs";
+import {isScout} from "./scout-providers.mjs";
+import {callsLeft,steady,productionBlock,contracts,contractsChecked} from "./provider-contracts.mjs";
 // One row per UTC day and provider. NULL measurements stay unknown.
 export async function ensureAccounting(db){
  for(const ddl of [
@@ -58,7 +59,11 @@ export async function account(env,name,execute){
   const result=await execute(u=>{call.tokens=tokensOf(u);call.neurons=neuronsOf(u)});
   Object.assign(call,{ok:1,failed:0});
   return result;
- }catch(e){Object.assign(call,restAfter(e));throw e}
+ }catch(e){Object.assign(call,restAfter(e));
+  if(/^(?:Provider unavailable: |HTTP )402$/.test(e?.message??"")){
+   await db.prepare("UPDATE ai_infrastructure SET enabled=0,zero_cost_verified=0,status='billing_blocked' WHERE provider=?").bind(name).run();
+  }
+  throw e}
  finally{await db.batch(usageChanges(db,name,call))}
 }
 
@@ -70,7 +75,7 @@ export async function inventory(db,now=Date.now()){
   COALESCE(q.used,0) used,CASE WHEN q.minute=? THEN q.minute_used ELSE 0 END minute_used,
   o.status observation,o.checked_at,o.used observed_used,o.daily_limit observed_limit,o.remaining observed_remaining,b.local_used,
   COALESCE(a.ok,0) ok,COALESCE(a.failed,0) failed,a.tokens,a.neurons,COALESCE(a.measured,0) measured,
-  COALESCE(f.cooldown_until,0) cooldown_until,f.reason cooldown_reason,c.amount_micros,c.currency,k.adapter_path,k.quota_path,k.observer_path,k.next_step,d.protocol,d.version,d.auth,d.quota_hint
+  COALESCE(f.cooldown_until,0) cooldown_until,f.reason cooldown_reason,c.amount_micros,c.currency,k.adapter_path,k.quota_path,k.observer_path,k.next_step,d.protocol,d.version,d.auth,d.quota_hint,diag.status diagnostic_status,diag.model diagnostic_model
   FROM ai_infrastructure i LEFT JOIN ai_provider_limits l USING(provider)
   LEFT JOIN provider_quota q ON q.provider=i.provider AND q.day=?
   LEFT JOIN ai_provider_backoff f ON f.provider=i.provider
@@ -79,7 +84,8 @@ export async function inventory(db,now=Date.now()){
   LEFT JOIN ai_quota_observations o ON o.provider=i.provider
   LEFT JOIN ai_observation_base b ON b.provider=i.provider AND b.checked_at=o.checked_at
   LEFT JOIN ai_integration_knowledge k ON k.provider=i.provider
-  LEFT JOIN ai_documentation d ON d.provider=i.provider ORDER BY i.priority,i.provider`)
+  LEFT JOIN ai_documentation d ON d.provider=i.provider
+  LEFT JOIN ai_provider_diagnostics diag ON diag.provider=i.provider ORDER BY i.priority,i.provider`)
   .bind(Math.floor(now/60000),day,day,day).all();
  return results.map(p=>evaluateQuota(p,now,day));
 }
@@ -108,12 +114,14 @@ function evaluateQuota(p,now,day){
   const reviewed=p.has_review===1&&p.reviewed===1&&Number.isSafeInteger(p.daily_limit)&&p.daily_limit<=100000&&Number.isSafeInteger(p.minute_limit)&&p.minute_limit>0&&p.minute_limit<=p.daily_limit;
   const cap=reviewed?Math.min(p.daily_limit,fresh?p.local_used+p.observed_remaining:Infinity):null;
   const remaining=cap===null?null:Math.min(Math.max(0,cap-p.used),callsLeft(p));
-  const blocked=p.provider==="openrouter"&&!fresh;
+  const policyBlock=productionBlock(p.provider);
+  const blocked=(p.provider==="openrouter"&&!fresh)||!!policyBlock;
   const eligible=!!(p.enabled===1&&p.zero_cost_verified===1&&reviewed&&!blocked&&p.cooldown_until<=now&&remaining>0&&p.minute_used<p.minute_limit);
   const score=eligible?(p.successful_calls+2)/(p.successful_calls+p.failed_calls+4)*remaining/p.daily_limit/(1+Math.max(0,p.priority)/10):0;
-  return {...p,daily_unlimited:steady(p.provider),valid_limits:reviewed,cap,fresh,remaining:blocked?null:remaining,eligible,score};
+  return {...p,daily_unlimited:steady(p.provider),policy_block:policyBlock,contract:contracts[p.provider]??null,contract_checked:contracts[p.provider]?contractsChecked:null,valid_limits:reviewed,cap,fresh,remaining:policyBlock?0:blocked?null:remaining,eligible,score};
 }
 
 export async function ranked(db){
  return (await inventory(db)).filter(p=>p.eligible).sort((a,b)=>b.score-a.score||a.provider.localeCompare(b.provider)).map(p=>p.provider);
 }
+

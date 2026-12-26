@@ -30,14 +30,14 @@ async function refusal(r){
 }
 export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDataOnly=false,maxRequests=0,fetchImpl=fetch,freeModels=null}){
  if(!Object.hasOwn(endpoints,vendor)||typeof model!=="string"||!model||!Number.isSafeInteger(maxRequests)||maxRequests<0)throw Error("Invalid configuration");
- const enabled=(!!key||keyless.includes(vendor))&&freePlanConfirmed===true&&publicDataOnly===true&&maxRequests>0&&(vendor!=="blockrun"||blockrunFree.includes(model)&&!key)&&(!["openrouter","kilo"].includes(vendor)||model.endsWith(":free")||(vendor==="openrouter"&&model==="openrouter/free"));
+ const enabled=(!!key||keyless.includes(vendor))&&freePlanConfirmed===true&&publicDataOnly===true&&maxRequests>0&&(vendor!=="blockrun"||blockrunFree.includes(model)&&!key)&&(vendor!=="requesty"||requestyFree.includes(model))&&(!["openrouter","kilo"].includes(vendor)||model.endsWith(":free")||(vendor==="openrouter"&&model==="openrouter/free"));
  let remaining=maxRequests;
  return {id:vendor+":"+model,enabled,zeroCostVerified:enabled,capabilities:["analysis","planning","review"],async complete({measure,role,input,signal,maxTokens}){
  if(!enabled||remaining<=0)throw Error("Provider disabled or session quota exhausted");
  remaining--;
  const body={model,messages:[{role:"system",content:"Advisory analysis only. No external actions. Role: "+role},{role:"user",content:input}],max_tokens:Math.min(maxTokens||1000,1800)};
  if(vendor==="openrouter"){
-  if(model==="openrouter/free"){delete body.model;body.models=freeModels?.length&&freeModels.every(m=>m.endsWith(":free"))?freeModels.slice(0,3):[...openrouterFree];}
+  if(model==="openrouter/free"&&Array.isArray(freeModels)&&freeModels.length&&freeModels.every(m=>typeof m==="string"&&m.endsWith(":free"))){delete body.model;body.models=freeModels.slice(0,3);}
   body.provider={max_price:{prompt:0,completion:0}};
   // Free models often reason first; keep that short so the answer fits in max_tokens.
   body.reasoning={effort:"low",exclude:true};
@@ -51,14 +51,10 @@ export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDa
   body.max_completion_tokens=body.max_tokens;delete body.max_tokens;
   if(model.startsWith("openai/gpt-oss"))Object.assign(body,{reasoning_effort:"low",include_reasoning:false});
  }
+ if(vendor==="groq"&&new TextEncoder().encode(JSON.stringify(body.messages)).length+body.max_completion_tokens>8000)throw Error("input_too_large");
  const send=()=>fetchImpl(endpoints[vendor],{method:"POST",redirect:"error",signal,headers:{...(key?{Authorization:"Bearer "+key}:{}),"Content-Type":"application/json"},body:JSON.stringify(body)});
- let r=await send();
- if(vendor==="requesty")for(const next of requestyFree.filter(m=>m!==model)){
-  if(r.status!==404)break;
-  body.model=next;r=await send();
- }
- // One model leaving the free list makes the whole request fail: let OpenRouter pick any other free one.
- if(vendor==="openrouter"&&r.status===404&&body.models){delete body.models;body.model="openrouter/free";r=await send();}
+ // Exactly one outbound completion per reservation. Use provider's own free-only router for changing lineups.
+ const r=await send();
  if(!r.ok)throw Object.assign(Error("Provider unavailable: "+r.status),{detail:await refusal(r)});
  const data=await r.json();measure?.(data.usage);const output=data.choices?.[0]?.message?.content;
  if(output==null||output==="")throw Error("empty_response");

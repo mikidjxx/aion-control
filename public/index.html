@@ -5,7 +5,7 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(#ffffff0c 1.2px,transparent 1.6px) 0 0/14px 14px,radial-gradient(900px 520px at 88% -140px,#ff9a3d38,transparent) no-repeat,radial-gradient(900px 620px at 10% 0,#5b3fb05c,transparent) no-repeat,var(--page);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,Arial,sans-serif}
 a,button{color:inherit;text-decoration:none;cursor:pointer}
-button,input,select{font:inherit;border:1px solid #504075;background:var(--raised);border-radius:8px;padding:9px 13px;color:inherit;max-width:100%}
+button,input,select,textarea{font:inherit;border:1px solid #504075;background:var(--raised);border-radius:8px;padding:9px 13px;color:inherit;max-width:100%}
 button,a,.row,.bar,header,nav,form{display:flex;align-items:center;gap:10px}
 button:hover,a:hover{color:var(--blue);background:var(--blue-soft)}
 button:disabled{opacity:.55}
@@ -292,15 +292,16 @@ button.icon{padding:9px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
 </style>
-<div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><div id="out"></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
+<div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><details class="panel" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:700">Budget Guardian · protezione costi</summary><p style="margin:12px 0">Obiettivo: nessuna eccedenza rispetto al canone Workers Paid. Soglie interne, non un tetto di fatturazione garantito.</p><div class="grid two"><div><small>CPU mensile stimata: soglia</small><strong>24 milioni ms</strong><small>240.000 invocazioni registrate × 100 ms / finestra 32 giorni</small></div><div><small>D1 mensile: soglie</small><strong>20 mld / 40 mln</strong><small>Letture / scritture</small></div></div><p style="margin-top:12px">Soglia di archiviazione D1: 4 GB. Stop dei lavori e delle API operative se la telemetria D1 è mancante o supera le soglie. Workers AI rimane disattivato in Paid. I contatori di AION non equivalgono a quelli di fatturazione Cloudflare.</p><button id="budget-check" type="button">Aggiorna stato budget</button><p id="budget-result" role="status">Accedi per verificare lo stato effettivo.</p></details><div id="out"></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
 <script>
 const $=id=>document.getElementById(id), E=x=>String(x??'—').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const paths={
+ roadmap:'M4 21V4 M4 5h13l-3 4 3 4H4 M9 21h11',
  growth:'M3 3v18h18 M7 16l4-5 4 3 6-8 M16 6h5v5',
  manager:'M12 2v3M4 5h16v6H4z M12 11v4m-7 0h14M5 15v2m7-2v2m7-2v2M2 17h6v5H2zm7 0h6v5H9zm7 0h6v5h-6z',
  archive:'M3 4h18v5H3z M5 9v11h14V9 M10 13h4',
  film:'M3 4h18v16H3z M8 4v16 M16 4v16 M3 9h5 M3 15h5 M16 9h5 M16 15h5',
- home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ activity:'M2 12h5l3-9 4 18 3-9h5',control:'M4 5h16M4 12h16M4 19h16M8 3v4M16 10v4M11 17v4',home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  agents:'M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2M12 7V3m-1 0h2M8 12v2m8-2v2M1 12v3m22-3v3',
  pulse:'M2 12h5l3-9 4 18 3-9h5', target:'M21 12a9 9 0 1 1-9-9 M17 12a5 5 0 1 1-5-5 M12 12l9-9m-4 0v4h4',
  task:'M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 14l3 3 5-6',
@@ -308,14 +309,13 @@ const paths={
  sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5m-5 5a9 9 0 0 0 15 6l3-3m0 5v-5h-5',next:'M4 12h16m-6-6 6 6-6 6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',menu:'M3 6h18M3 12h18M3 18h18',
  pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'}
 const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-const pages={home:'Studio',archive:'Archivio',agents:'Agenti',log:'Registro',manager:'Regia',growth:'Crescita IA',voice:'Assistente',pulse:'Monitor IA'}
+const pages={home:'Studio',activity:'Attività in diretta',control:'Pannello di controllo',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',voice:'Assistente',pulse:'Infrastrutture IA'}
 // Gli agenti sono i mestieri dello studio. Le cinque postazioni che li ospitano a turno tengono nel registro i nomi di
 // quando cercavano lavori: qui un ciclo prende il nome del mestiere studiato, uno senza mestiere «Ciclo precedente».
 const names=['Ricercatore','Sceneggiatore','Disegnatore','Voce e suono','Montatore','Controllore','Pubblicatore','Analista']
 const seats=['Crypto Work','Node & Network','Dust & Rewards','Test & Earn','Survey Agent'],archive='Ciclo precedente'
 const others={'Technology Scout':'Cercatore di nuove IA','AION Manager':'Regista','Free Rewards Radar':'Radar premi'}
 const named=(n,craft)=>names.includes(craft)?craft:seats.includes(n)?archive:others[n]??n
-const seat=n=>seats.includes(n)?'Postazione '+(seats.indexOf(n)+1):named(n)
 const logo='<svg viewBox="0 0 40 38"><path d="M20 1v6" stroke="#fff3e0" stroke-width="3"/><rect x="8" y="7" width="24" height="26" rx="10" fill="#ffb84d" stroke="#fff3e0" stroke-width="2.5"/><path d="M17 15l9 5-9 5z" fill="#221139"/><path d="M14 36h12" stroke="#fff3e0" stroke-width="3" stroke-linecap="round"/></svg>'
 const avatar='<svg viewBox="0 0 160 170" role="img" aria-label="Lumo, lo spirito di lanterna dello studio"><defs><radialGradient id="lumo" cx="45%" cy="40%" r="70%"><stop stop-color="#fff1c4"/><stop offset=".55" stop-color="#ffc35c"/><stop offset="1" stop-color="#f08a2c"/></radialGradient></defs><circle cx="80" cy="92" r="76" fill="#ffb84d" opacity=".16"/><g stroke="#2a1540" stroke-width="5" stroke-linejoin="round"><path d="M34 66L30 16l36 24z" fill="#ffc35c"/><path d="M126 66l12-30-20-16-24 20z" fill="#ffc35c"/><path d="M118 20l20 16-24 6z" fill="#f08a2c"/><path class="robot-arm" d="M128 118q28-4 24-34 -18 4-30 18z" fill="#ffd98f"/><ellipse cx="80" cy="94" rx="54" ry="50" fill="url(#lumo)"/></g><g class="robot-eyes" fill="#2a1540"><ellipse cx="60" cy="88" rx="9" ry="12"/><ellipse cx="100" cy="88" rx="9" ry="12"/><circle cx="63" cy="83" r="3.5" fill="#fff"/><circle cx="103" cy="83" r="3.5" fill="#fff"/></g><g fill="#ff7a8c" opacity=".55"><ellipse cx="44" cy="105" rx="8" ry="5"/><ellipse cx="116" cy="105" rx="8" ry="5"/></g><path d="M76 101h8l-4 5z" fill="#2a1540"/><path class="mouth" d="M70 110q10 9 20 0" fill="none" stroke="#2a1540" stroke-width="4" stroke-linecap="round"/><path d="M42 134q38 20 76 0" fill="none" stroke="#e5405f" stroke-width="8" stroke-linecap="round"/><circle cx="80" cy="150" r="10" fill="#ffd36b" stroke="#2a1540" stroke-width="4"/><path d="M80 150v7" stroke="#2a1540" stroke-width="3"/></svg>'
 // Il porto di Vespera di notte: tetti, canale, lanterne e il tram che passa.
@@ -442,7 +442,7 @@ const half=(rows,recent)=>{
  return {done:share(n('completed'),n('cycles')),sources:share(n('answered'),n('asked')),quality:w?100*q.reduce((s,r)=>s+r.quality*r.cycles,0)/w:null}
 }
 function growthAreas(){
- const a=half(g.agents,0),b=half(g.agents,1),inv=d.infrastructure?.providers,marks=st?.available?st.roles.map(r=>st.training.find(t=>t.role===r.id&&t.last_mark!=null)?.last_mark).filter(x=>x!=null):[]
+ const a=half(g.agents.filter(r=>names.includes(r.agent)),0),b=half(g.agents.filter(r=>names.includes(r.agent)),1),inv=d.infrastructure?.providers,marks=st?.available?st.roles.map(r=>st.training.find(t=>t.role===r.id&&t.last_mark!=null)?.last_mark).filter(x=>x!=null):[]
  const ok=inv?.reduce((n,p)=>n+Number(p.successful_calls||0),0),ko=inv?.reduce((n,p)=>n+Number(p.failed_calls||0),0)
  return [
   ['Ricerche','Ricerche concluse sui cicli avviati',b.done,a.done],
@@ -452,6 +452,7 @@ function growthAreas(){
   ['Risposte IA','Chiamate riuscite sul totale storico',inv?share(ok,ok+ko):null],
   ['Allenamenti','Sessioni di pratica concluse su quelle previste',st?.available?share(st.roles.reduce((n,r)=>n+basic(r),0),st.roles.length*st.needed):null],
   ['Voti','Ultimo voto di ogni ruolo in allenamento, media su 10',marks.length?10*marks.reduce((n,x)=>n+x,0)/marks.length:null],
+  ['Team IA','Benchmark del gruppo con risposta nota',g.team?.tasks?100*g.team.together:null],
   ['Competenze','Regole imparate e già dimostrate, sul totale di quelle in prova o attive',g.skills?share(g.skills.active,g.skills.total):null]
  ].map(([name,rule,value,before])=>({name,rule,value,change:value!=null&&before!=null?value-before:null}))
 }
@@ -483,16 +484,6 @@ function trendChart(heading,note,buckets,lines,unit){
 }
 const seconds=v=>v==null?'—':(v/1000).toLocaleString('it-IT',{maximumFractionDigits:1})+' s'
 const speedErrors={empty_response:'Risposta vuota',timeout:'Troppo lento',unsupported_evidence:'Citazione non presente nel testo',invalid_response:'Risposta non leggibile','Provider unavailable: 429':'Troppe richieste'}
-const faultText={clock_stopped:x=>'Nessun avvio in un’ora: '+(jobNames[x.job]||x.job),many_failures:x=>(jobNames[x.job]||x.job)+': '+x.failed+' avvii falliti su '+x.runs,engines_down:x=>'Meno di due motori IA rispondono',daily_limit:()=>'Vicino al limite gratuito giornaliero: ricerche ferme fino a mezzanotte UTC'}
-const trialText={running:['','In prova'],adopted:['ok','Adottata'],kept:['','Non migliora, scartata'],stopped:['warn','Peggiora, annullata']}
-function carePanel(c){
- if(!c)return panel('AION fa da solo',empty('Il primo controllo parte al minuto 26 della prossima ora'))
- const num=v=>v==null?'—':Number(v).toLocaleString('it-IT',{maximumFractionDigits:2}),val=(v,u)=>E(isNaN(v)?v:num(v))+(u?' '+E(u):''),open=c.events.filter(e=>!e.closed_at)
- return panel('AION fa da solo','<p>'+(open.length?'Guasti aperti: '+open.length+'.':'Nessun guasto aperto.')+' Ogni ora controlla i propri avvii, prova una regolazione alla volta e la tiene solo se le misure migliorano.</p>'+(c.wish?'<p>Prossima prova, scelta dalla revisione quotidiana: <b>'+E(c.wish.label)+', '+val(c.wish.value,c.wish.unit)+'</b>. '+E(c.wish.why)+'</p>':'')+
- table('Regolazione|Prima|Prova|Esito|Misura',c.experiments.map(x=>{const r=x.result;return [E(x.label)+(x.by==='review'?'<br><small>Scelta dalla revisione quotidiana</small>':''),val(x.previous,x.unit),val(x.value,x.unit),'<span class="badge '+(trialText[x.outcome]?.[0]||'')+'">'+(trialText[x.outcome]?.[1]||E(x.outcome))+'</span>',r?.trial?.mean!=null?num(r.control.mean)+' → '+num(r.trial.mean)+' '+E(x.measure):x.ended_at?'Troppo pochi dati':'Dal '+fmt(x.started_at,true)]}),'La prima prova parte al prossimo controllo')+
- '<details data-key="care-events"><summary>Guasti notati</summary>'+table('Guasto|Dal|Al|Riparazione',c.events.map(e=>[E((faultText[e.kind]||(()=>e.kind))(e.detail)),fmt(e.opened_at,true),e.closed_at?fmt(e.closed_at,true):'<span class="badge warn">Aperto</span>',e.action==='engines_retried'?'Motori a riposo richiamati subito':'—']),'Nessun guasto notato')+'</details>'+
- '<details data-key="care-days"><summary>Riassunti dei giorni</summary>'+table('Giorno|Avvii|Conclusi|Risposte utili dei motori',c.days.map(x=>[E(x.day.split('-').reverse().join('/')),num(x.runs),num(x.completed),num(x.answers)+' su '+num(x.calls)]),'Il primo arriva a giornata finita')+'<p>Dopo un mese AION cancella solo le registrazioni doppie o senza risultati'+(c.removed?': '+num(c.removed)+' finora':'. Finora nessuna')+'.</p></details>','<small>Una volta all’ora</small>')
-}
 function growthPage(){
  if(g===undefined)return panel('Crescita IA',empty('Lettura dello storico in corso…'))
  if(g===null)return panel('Crescita IA',empty('Storico della crescita non disponibile. Nuovo tentativo automatico.'))
@@ -502,14 +493,31 @@ function growthPage(){
  const pair=(n,k)=>{const f=i=>half(g.agents.filter(r=>r.agent===n),i)[k],x=f(0),y=f(1);return percent(x)+' → <b>'+percent(y)+'</b> '+change(x!=null&&y!=null?y-x:null)}
  const usage=g.usage||[]
  return '<div class="split growth">'+panel('Livello per area',radarChart(areas)+'<p class="space">Storico dal '+fmt(g.first,true)+'. Il confronto è tra la prima e la seconda metà del periodo, divise il '+fmt(g.middle,true)+'. Conserva al massimo '+g.days+' giorni.</p>','<small>100% è il massimo indicato per ogni area</small>')+panel('Cosa cresce e cosa no','<p>Aree misurate: '+measured+' su '+areas.length+'. In crescita: '+up+'. In calo: '+down+'.</p><div class="levels">'+areas.map(a=>'<div><div class="bar"><b>'+a.name+'</b><span class="row">'+(a.value==null?'<span class="badge">Non misurata</span>':change(a.change)+'<b>'+percent(a.value)+'</b>')+'</span></div><div class="meter'+(a.value==null?' unknown':'')+'"><i style="width:'+(a.value??0)+'%"></i></div><small>'+a.rule+'</small></div>').join('')+'</div>')+'</div>'+
- '<div class="grid two charts">'+trendChart('Affidabilità nel tempo',per,buckets,[['Ricerche concluse','var(--a0)',g.series.map(r=>share(r.completed,r.cycles))],['Fonti che rispondono','var(--a1)',g.series.map(r=>share(r.answered,r.asked))]],'%')+
- trendChart('Qualità delle prove',per,buckets,[['Qualità media','var(--a0)',g.series.map(r=>r.quality==null?null:100*r.quality)]],'%')+
+ '<div class="grid two charts">'+trendChart('Affidabilità storica dei cicli',per,buckets,[['Ricerche concluse','var(--a0)',g.series.map(r=>share(r.completed,r.cycles))],['Fonti che rispondono','var(--a1)',g.series.map(r=>share(r.answered,r.asked))]],'%')+
+ trendChart('Qualità storica delle prove',per,buckets,[['Qualità media','var(--a0)',g.series.map(r=>r.quality==null?null:100*r.quality)]],'%')+
  trendChart('Risposte dei motori IA','per giorno UTC',usage.map(r=>r.day),[['Riuscite','var(--a0)',usage.map(r=>Number(r.ok))],['Fallite','var(--stop-fill)',usage.map(r=>Number(r.failed))]],'')+'</div>'+
- carePanel(g.care)+panel('Crescita per agente',table('Agente|Studi conclusi|Cicli nel periodo',names.map(n=>[agent(n),pair(n,'done'),g.agents.filter(r=>r.agent===n).reduce((t,r)=>t+Number(r.cycles),0)])),'<small>Prima metà → seconda metà del periodo</small>')+
+ panel('Crescita per agente',table('Agente|Studi conclusi|Cicli nel periodo',names.map(n=>[agent(n),pair(n,'done'),g.agents.filter(r=>r.agent===n).reduce((t,r)=>t+Number(r.cycles),0)])),'<small>Prima metà → seconda metà del periodo</small>')+
  panel('Ragionamento dei motori',g.team?.tasks?table('Motore|Prove svolte|Giuste da solo|Giuste in gruppo, stesse prove',g.team.engines.map(e=>[E(e.engine),e.tasks,percent(100*e.alone),percent(100*e.together)])):empty('Nessuna prova misurata'),'<small>'+(g.team?.tasks?g.team.tasks+' prove con risposta nota. Il gruppo ne azzecca '+percent(100*g.team.together):'Prove con risposta nota')+'</small>')+
  panel('Velocità dei motori',g.speed?.length?table('Motore|Risposte utili|Tempo tipico|Le più lente|Errore più frequente',g.speed.map(e=>[E(e.engine),e.answered+' su '+e.calls,seconds(e.median),seconds(e.slow),e.error?E(speedErrors[e.error]||e.error):'—'])):empty('Nessuna risposta nelle ultime 24 ore'),'<small>Ultime 24 ore, richieste degli agenti</small>')
 }
-const jobNames={agents:'Ricerche degli agenti',manager:'Manager dei motori',radar:'Controllo dei motori',executor:'Compiti in coda',learning:'Lezioni e piano',review:'Revisione quotidiana',care:'Cura di sé',dashboard:'Cruscotto'}
+// Le trenta priorità di Mirko. Stati e numeri arrivano dal server, che li ricava dal registro.
+const pointStates={on:['ok','Funziona'],partial:['','In corso'],you:['warn','Aspetta te'],paused:['','In pausa'],closed:['','Deciso']}
+const skillKinds={good_search:'Ricerca che funziona',weak_search:'Ricerca inutile, sospesa',avoid_repo:'Fonte di annunci falsi, evitata'}
+function roadmapPage(){
+ if(plan30===undefined)return panel('Roadmap',empty('Lettura della roadmap in corso…'))
+ if(plan30===null)return panel('Roadmap',empty('Roadmap non disponibile. Nuovo tentativo automatico.'))
+ const {skills,reviews}=plan30,points=plan30.points.filter(p=>[1,3,4,5,6,7,8,14,15,16,24,29,30].includes(p.n)),many=v=>Number(v).toLocaleString('it-IT'),of=s=>points.filter(p=>p.state===s).length,badge=s=>'<span class="badge '+pointStates[s][0]+'">'+pointStates[s][1]+'</span>'
+ const list=points.map(p=>'<div class="line"><span class="badge">'+p.n+'</span><div><b>'+E(p.title)+'</b><small>'+E(p.text)+(p.next?'<br><strong class="next">'+E(p.next)+'</strong>':'')+'</small></div>'+badge(p.state)+'</div>')
+ const group=u=>points.map((p,i)=>p.urgency===u?list[i]:'').join('')
+ const rules=skills.filter(s=>s.status!=='retired').map(s=>['<b>'+E(s.subject)+'</b><br><small>'+skillKinds[s.kind]+'</small>',s.status==='active'?'<span class="badge ok">Attiva</span>':'<span class="badge warn">In prova</span>',s.good+' buone su '+s.samples,E(s.author),s.used_by.length?s.uses+' volte da '+s.used_by.map(E).join(', '):'—','v'+s.version])
+ const last=reviews.find(r=>r.status==='done')
+ return panel('Roadmap cognitiva · priorità attuali','<div class="usage">'+Object.keys(pointStates).map(s=>'<div><small>'+pointStates[s][1]+'</small><b>'+of(s)+'</b></div>').join('')+'</div>','<small>Letta alle '+fmt(plan30.asOf)+'</small>')+
+ panel('Critiche',group('critica'))+panel('Alte',group('alta'))+panel('Medie e permanenti',group('media')+group('permanente'))+
+ scoutPanel()+panel('Produzione studio','<p>Allenamento degli otto ruoli, completamento episodio, controlli qualità e verifica del video finale.</p>',link('home','Avanzamento reale'))+
+ panel('Competenze condivise',table('Competenza|Stato|Prove|Trovata da|Usata da altri|Versione',rules,'Le prime competenze arrivano al prossimo giro orario'),'<small>Ricavate dagli esiti verificati</small>')+
+ panel('Budget e quote IA','<p>Il Budget Guardian riporta le soglie della modalità Paid e la telemetria disponibile. Le quote dei singoli fornitori sono nel monitor.</p>',link('pulse','Consumi IA'))+
+ panel('Revisione quotidiana',last?'<p>Ultima revisione completata: '+E(last.day)+' · Motori: '+E(last.engines.join(', '))+'</p>':empty('Nessuna revisione completata registrata'))
+}
 function showTip(e){
  const target=e.target.closest?.('[data-tip]'),tip=$('tip')
  if(!target){tip.hidden=true;return}
@@ -519,13 +527,13 @@ function showTip(e){
 }
 function shell(){
  document.title=pages[page]+' · AION'
- $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Studio anime</div>'+['home','archive','agents'].map(nav).join('')+'<div class="cap">Intelligenze</div>'+['pulse','growth','manager','log','voice'].map(nav).join('')+'</nav><div class="bottom">'+(d?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
+ $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Produzione</div>'+['home','activity','control','archive','agents','log'].map(nav).join('')+'<div class="cap">Infrastruttura cognitiva</div>'+['pulse','manager','growth','roadmap','voice'].map(nav).join('')+'</nav><div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
  $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Menu" data-do="menu" class="icon">'+icon('menu')+'</button><h1>'+pages[page]+'</h1></div><div class="row">'+(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Live':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
 }
 function login(){
  shell()
- $('out').innerHTML='<div class="login stack"><section class="hero">'+wave()+'<div class="cap">AION STUDIO</div><h2>Lo studio anime che lavora da solo</h2><p>Guarda gli episodi, segui gli otto ruoli dello studio e controlla le IA.</p></section>'+panel('Accedi alla dashboard','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Token di visualizzazione" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">Usa il token AION_VIEW_TOKEN del Worker. Resta in memoria solo finché la pagina è aperta. Non serve collegare MetaMask.</p>')+'</div>'
- $('login').onsubmit=e=>{e.preventDefault();if(busy)return;token=e.target.querySelector('input').value.trim();refresh()}
+ $('out').innerHTML='<div class="login stack"><section class="hero">'+wave()+'<div class="cap">AION STUDIO</div><h2>Lo studio anime che lavora da solo</h2><p>Guarda gli episodi, segui gli otto ruoli dello studio e controlla le IA.</p></section>'+panel('Accedi alla dashboard','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Token di visualizzazione" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">Usa il token AION_VIEW_TOKEN del Worker. Resta in memoria solo finché la pagina è aperta. Non vengono richieste le chiavi dei provider.</p>')+(catalogFallback?scoutPanel(catalogFallback)+'<button data-do="catalog-retry">Riprova accesso al monitor</button>':'')+'</div>'
+ $('login').onsubmit=e=>{e.preventDefault();if(busy)return;catalogFallback=null;token=e.target.querySelector('input').value.trim();refresh()}
 }
 function graph(){
  const buckets=12,ms=range*3600000/buckets,end=+date(d.asOf),a=Array.from({length:buckets},(_,i)=>{const t=end-(buckets-i)*ms;return {label:fmt(t).slice(0,5)+' – '+fmt(t+ms).slice(0,5),short:fmt(t).slice(0,5),tip:'Nessun ciclo concluso',values:[0,0]}})
@@ -544,10 +552,6 @@ const cadence='Un agente ogni 5 minuti, almeno un minuto a sessione'
 // La pausa vale per tutto: agenti, studio e motori. Il cruscotto resta consultabile.
 const paused=()=>d.focus?.focus==='paused'
 let choosing=''
-function pausePanel(){
- if(!d.focus?.focus)return panel('Studio in funzione',empty('Stato non disponibile'))
- return panel(paused()?'Studio in pausa':'Studio in funzione','<p>'+(paused()?'Allenamenti, episodi e motori sono fermi. I cicli già partiti si concludono.':'Agenti, allenamenti ed episodi vanno avanti da soli.')+(d.focus.updatedAt?' Scelto il '+fmt(d.focus.updatedAt,true)+'.':'')+'</p><div class="row space">'+pauseButton()+'</div>')
-}
 const pauseButton=()=>'<button'+(paused()?' class="primary"':'')+' data-focus="'+(paused()?'all':'paused')+'"'+(choosing?' disabled':'')+'>'+(choosing?'Salvataggio…':paused()?'Fai ripartire tutto':'Metti in pausa')+'</button>'
 // Novità dall’ultima visita: l’ora resta solo su questo browser.
 async function chooseFocus(next){
@@ -574,9 +578,29 @@ function usageSummary(){
  '<div class="usage">'+[['Infrastrutture',rows.length],['Pronte',inv.ready??'—'],['Con successi oggi',inv.successfulToday??'—'],['Prenotazioni',total('used')],['Riuscite',total('ok')],['Fallite',total('failed')],['Token rilevati',total('measured')?total('tokens').toLocaleString('it-IT'):'—']].map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')+'</div>'+
  '<p>'+total('measured')+' esiti con token su '+(total('ok')+total('failed'))+'. Le prenotazioni possono includere richieste senza esito. Costi documentati per '+rows.filter(p=>p.amount_micros!=null).length+' infrastrutture su '+rows.length+'. Nessun accredito automatico.</p>',link('pulse','Monitor IA'))
 }
-let engineFilter='all'
+let engineFilter='all',catalogFallback=null;
+const scoutLabels={freeagent:'FreeAgent',talos:'TalosAPI',gonka:'Gonka Broker',aether:'AetherComputee',aisense:'AI SENSE'};
+function scoutPanel(catalog=d?.infrastructure?.scoutCatalog??catalogFallback){
+ if(!catalog)return panel('Nuove IA · integrazioni Regia','<p>FreeAgent, TalosAPI, Gonka Broker, AetherComputee e AI SENSE sono nel catalogo software. Stato delle chiavi e test non ancora letto.</p>',link('pulse','Infrastrutture IA'));
+ const rows=catalog.providers||[],status=p=>{
+  if(p.type==='model'&&!p.keyPresent)return 'Secret mancante';
+  if(p.aliasConflict)return 'Secret alternativi in conflitto';
+  if(p.type==='model'&&!p.freeConfirmed)return 'Gratuità da confermare';
+  if(!catalog.routingActive||p.type==='model'&&!catalog.globalQuotaReviewed)return 'Routing o quota globale da verificare';
+  if(p.registered===null)return 'D1 non letto';
+  if(!p.registered)return 'Da registrare in D1';
+  if(!p.enabled)return p.registration==='verification_required'&&p.configured?'Attivazione automatica in attesa':'Disabilitata in D1';
+  if(p.diagnostic==='failed')return 'Test fallito';
+  if(p.diagnostic==='model_changed')return 'Modello aggiornato · nuovo test';
+  if(p.diagnostic!=='verified')return 'Test da eseguire';
+  return p.ready?'Operativa · test superato':'Test superato · non disponibile ora';
+ };
+ const cards=rows.map(p=>'<section class="panel" style="padding:14px"><div class="bar"><b>'+E(scoutLabels[p.provider]||p.provider)+'</b><span class="badge '+(p.ready&&p.diagnostic==='verified'?'ok':'warn')+'">'+E(status(p))+'</span></div><p>'+E(p.type==='service'?'Strumento dati pubblici · non un modello IA':p.model)+'</p><small>'+E(p.type==='service'?'Senza conto':p.keyPresent?'Secret rilevato':'Secret non rilevato')+' · '+E(p.day)+' richieste/giorno (pilota AION) · '+E(p.minute)+'/min</small><p>Oggi: '+E(p.ok)+' OK · '+E(p.failed)+' KO</p>'+(p.diagnosticError?'<p><small>Ultimo errore: '+E(p.diagnosticError)+'</small></p>':'')+(p.type==='model'&&!p.freeConfirmed&&p.confirmationName?'<p><small>'+E(p.confirmationName)+' = confirmed (solo conto a spesa zero)</small></p>':'')+(p.type==='model'&&!p.keyPresent&&p.credentialNames?'<p><small>'+E(p.credentialNames.join(' / '))+'</small></p>':'')+(p.blocks?.length?'<small>'+E(p.blocks.join(' · '))+'</small>':'')+'<p>'+external(p.source,'Documentazione')+'</p></section>').join('');
+ const pending=(catalog.candidates||[]).map(p=>'<div class="line"><div><b>'+E(p.name)+'</b><small>'+E(p.keyPresent?'Secret rilevato':'Secret non rilevato')+ ' · '+E(p.reason||'adattatore e gratuità ancora da verificare')+'</small></div><span class="badge">Non integrata</span></div>').join('');
+ return panel('Nuove IA · integrazioni Regia','<p>Connettori pubblicati: '+rows.filter(p=>p.type==='model').length+' modelli IA e '+rows.filter(p=>p.type==='service').length+' strumento pubblico. Test verificati: '+(rows.every(p=>p.registered===null)?'non disponibili':rows.filter(p=>p.diagnostic==='verified').length)+'. La presenza di una chiave non autorizza chiamate.</p><div class="grid two">'+cards+'</div>'+(pending?'<h3 class="space">Altre chiavi da integrare</h3>'+pending:''),link('pulse','Monitor completo'));
+}
 const engineViews=[
- ['all','Tutte',()=>true],['ready','Pronte',p=>p.ready],['blocked','Bloccate',p=>!p.ready],
+ ['all','Tutte',()=>true],['new','Nuove integrazioni',p=>Object.hasOwn(scoutLabels,p.provider)],['ready','Pronte',p=>p.ready],['blocked','Bloccate',p=>!p.ready],
  ['errors','Con errori',p=>p.failed>0],['ok','Con risposte',p=>p.ok>0],
  ['hosts','Host mancanti',p=>!p.ready&&p.observation==='host_missing'],
  ['keys','Chiavi mancanti',p=>!p.ready&&['key_missing','credentials_missing'].includes(p.observation)]
@@ -605,9 +629,12 @@ function memoryPanel(){
  if(!m)return ''
  return panel('Memoria comune','<p>Ciò che un motore impara passa agli altri quando trovano un caso simile. Appunti '+E(m.memories)+' · scritti da '+E(m.engines)+' motori · riusati '+E(m.used)+' volte.</p>'+table('Appunto|Scritto da|Riusato',(m.latest||[]).map(x=>[E(x.text),E(x.engine),E(x.used)]),'Nessun appunto ancora: il primo arriva con la prossima pagina letta da un motore'))
 }
+function teamPanel(){
+ return panel('Lavoro di squadra dei motori','<p>Benchmark verificati e confronto tra risposte individuali e collettive. Le prove storiche misurano il ragionamento, non la produzione già completata dello studio.</p>'+teamScores())
+}
 function infrastructurePanel(){
  const inv=d.infrastructure
- if(!inv)return usageSummary()
+ if(!inv)return scoutPanel()+usageSummary()
  const view=engineViews.find(v=>v[0]===engineFilter)||engineViews[0]
  const rows=inv.providers.filter(view[2])
  const controls='<div class="controlstrip">'+engineViews.map(([id,label,match])=>'<button data-engine="'+id+'" aria-pressed="'+(view[0]===id)+'">'+label+' · '+inv.providers.filter(match).length+'</button>').join('')+'</div>'
@@ -621,7 +648,7 @@ function infrastructurePanel(){
    const quota=p.daily_unlimited?'<p>Nessun tetto giornaliero · conta solo il limite al minuto</p>':p.remaining!=null&&p.daily_limit>0?'<progress aria-label="Quota residua" max="'+Number(p.daily_limit)+'" value="'+Number(p.remaining)+'"></progress>':''
    return '<details data-key="engine-'+name+'"><summary>'+name+'<span class="state '+(p.ready?'ready':'')+'">'+E(status)+'</span></summary>'+
     quota+(p.cooldown_until>Date.now()?'<p class="blockers">'+(p.cooldown_reason==='repeated_failures'?'A riposo dopo più risposte fallite di fila, fino alle ':'Pausa temporanea fino alle ')+fmt(p.cooldown_until,true)+'</p>':'')+'<p>Canali configurati · '+E(p.routes?.join(' / ')||'—')+'<br>Oggi · '+E(p.ok)+' riuscite, '+E(p.failed)+' fallite · Ultimo esito '+fmt(p.last_check_at,true)+'</p>'+
-    (p.diagnostic?'<p>Test iniziale · '+E(({verified:'Superato (19 + 23 = 42)',failed:'Fallito',deferred:'In attesa di quota',running:'In esecuzione'})[p.diagnostic.status]||p.diagnostic.status)+' · '+fmt(p.diagnostic.finished_at||p.diagnostic.attempted_at,true)+(p.diagnostic.error?' · '+E(p.diagnostic.error):'')+'</p>':'')+
+    (p.diagnostic?'<p>Test iniziale · '+E(({verified:p.provider==='aisense'?'Superato (UUID valido)':'Superato (19 + 23 = 42)',failed:'Fallito',deferred:'In attesa di quota',running:'In esecuzione'})[p.diagnostic.status]||p.diagnostic.status)+' · '+fmt(p.diagnostic.finished_at||p.diagnostic.attempted_at,true)+(p.diagnostic.error?' · '+E(p.diagnostic.error):'')+'</p>':'')+
     (p.blocks?.length?'<p class="blockers">'+E(p.blocks.join(' · '))+'</p>':'')+
     (p.managerIssues?.length&&p.managerIssues.some(x=>!p.blocks.includes(x))?'<p>Manager · '+E(p.managerIssues.join(' · '))+'</p>':'')+
     '<p>'+E(p.enabled?'Abilitato':'Disabilitato')+' · '+E(p.zero_cost_verified?'Gratuità confermata':'Gratuità da verificare')+'</p>'+
@@ -631,9 +658,9 @@ function infrastructurePanel(){
     '<p>'+E(p.adapter_path)+'<br>'+E(p.quota_path)+'<br>'+E(p.observer_path)+'</p></details>'
   }).join('')+'</div>')
  }
- return '<div class="split">'+engineComb()+'<div class="stack">'+gauges()+week+'</div></div>'+memoryPanel()+panel('Motori in squadra',teamScores())+usageSummary()+panel('Consumi per infrastruttura',controls+ '<p>Aggiornato alle '+fmt(inv.asOf,true)+' · '+inv.eligible+' idonee in D1. Un motore pronto ha un canale configurato e quota disponibile. Gli esiti di oggi indicano le chiamate effettive. Il trattino indica una misura assente.</p>'+
+ return scoutPanel()+'<div class="split">'+engineComb()+'<div class="stack">'+gauges()+week+'</div></div>'+memoryPanel()+teamPanel()+usageSummary()+panel('Consumi per infrastruttura',controls+ '<p>Aggiornato alle '+fmt(inv.asOf,true)+' · '+inv.eligible+' idonee in D1. Un motore pronto ha un canale configurato e quota disponibile. Gli esiti di oggi indicano le chiamate effettive. Il trattino indica una misura assente.</p>'+
  table('Fornitore|Prenotate|OK|KO|Token|Neuroni|Costo documentato|Residuo D1 / limite',rows.map(p=>[E(p.provider),p.used,p.ok,p.failed,E(p.tokens??'—'),E(p.neurons??'—'),p.amount_micros==null?'—':E((p.amount_micros/1e6).toLocaleString('it-IT',{maximumFractionDigits:6})+' '+p.currency),p.daily_unlimited?'Nessun tetto':E(p.remaining??'—')+' / '+E(p.reviewed?p.daily_limit:'—')])))+
- group('cloud','Cloud')+group('local','Motori locali raggiunti da AION (non serve per quelli su questo computer)')+group('distributed','Rete distribuita')
+ group('cloud','Cloud')+group('local','Motori locali raggiunti da AION (non serve per quelli su questo computer)')+group('distributed','Rete distribuita')+group('service','Strumenti e dati pubblici')
 }
 
 // Seconda parte della sessione: domande studiate, fatti provati da due motori e lezione lasciata alla sessione seguente.
@@ -658,20 +685,63 @@ function agents(){
  return link('agents','Tutti gli agenti')+panel(agent(n),rows.length?'<div class="wrap">'+detail(rows[0])+'</div>':empty('Nessun ciclo tra gli ultimi 25'))+panel('Cicli nelle ultime 24 ore',table('Avvio|Esito|Durata',(x=>x.slice(0,40).map(x=>[fmt(x.started_at,true),badge(x.status),duration(x)]))(d.history.filter(x=>x.agent===n))),'<small>Ultimi 40 di '+d.history.filter(x=>x.agent===n).length+'</small>')
 }
 // Lo studio: la catena degli otto ruoli, gli allenamenti e gli episodi. Solo dati del registro.
-let st,studioAt=0,playing=null
+let st,studioAt=0,playing=null,modeSaving=false,studioFresh=false
 const pictures=new Map(),opened=new Set()
 const stageNames={idea:'Idea',script:'Copione',board:'Scene',sound:'Voce e suono',edit:'Montaggio pianificato',meta:'Testi di uscita',draw:'Disegni',render:'Voci e montaggio',ready:'Pronto',stopped:'Fermo'}
 const stageWork={plan:'progetta una storia da una tua idea',idea:'cerca l’idea',script:'scrive il copione',board:'immagina le scene',sound:'dirige voci e suoni',edit:'decide i movimenti',meta:'prepara titolo e testo',draw:'disegna le scene',render:'monta il video'}
-const studioErrors={daily_images_used:'Disegni gratuiti di oggi finiti, si riprende dopo la mezzanotte UTC',no_engine:'Motori gratuiti a riposo, si riprova da solo',image_engine_missing:'Motore dei disegni non collegato'}
+const studioErrors={daily_images_used:'Disegni gratuiti di oggi finiti, si riprende dopo la mezzanotte UTC',no_engine:'Motori gratuiti a riposo, si riprova da solo',image_engine_missing:'Motore dei disegni non disponibile: i materiali testuali restano salvati',review_unavailable:'In attesa di un secondo motore per il controllo indipendente'}
 const vote=n=>n==null?'—':(Math.round(n*10)/10).toLocaleString('it-IT')
 const dayOf=x=>new Date(x).toLocaleDateString('it-IT',{timeZone:'Europe/Rome',weekday:'long',day:'numeric',month:'long'})
 const basic=r=>Math.min(st.needed,r.sessions)
-const trained=()=>st.roles.every(r=>r.sessions>=st.needed)
+const trained=()=>st.roles.every(r=>r.production_ready??r.sessions>=st.needed)
 const picture=(e,name,alt)=>'<img data-pic="'+e+'/'+name+'" alt="'+E(alt)+'"'+(pictures.get(e+'/'+name)?.src?' src="'+pictures.get(e+'/'+name).src+'"':'')+'>'
 function studioPage(){
  if(st===undefined)return panel('Studio',empty('Lettura in corso…'))
  if(!st?.available)return panel('Studio',empty(st===null?'Lettura dello studio non riuscita. Nuovo tentativo automatico.':'Lo studio si apre al primo turno, entro cinque minuti.'))
- return studioHero()+ideaPanel()+livePanel()+watchPanel()+linePanel()+episodesPanel()+trainingPanel()+toolsPanel()+channelsPanel()
+ return studioHero()+ideaPanel()+watchPanel()+livePanel()+linePanel()+episodesPanel()+productionPanel()+trainingPanel()+toolsPanel()+channelsPanel()
+}
+const studioModes=[
+ ['auto','Automatica','Alterna produzione e learning; i ruoli pronti producono, gli altri si allenano.'],
+ ['learning','Solo learning','Esercizi e studio per tutti i ruoli, senza avviare o avanzare episodi.'],
+ ['production','Solo produzione','Prosegue gli episodi con ruoli già pronti. Se un ruolo non è pronto, attende.'],
+ ['paused','Pausa studio','Nessun nuovo turno o lavoro di rendering. Conserva i progressi.']
+];
+const studioModeName=()=>studioModes.find(x=>x[0]===st?.control?.mode)?.[1]||'Non disponibile';
+const roleName=id=>st?.roles.find(r=>r.id===id)?.name||id||'—';
+function activityPage(){
+ if(!st?.available)return panel('Attività in diretta',empty('Registro studio non disponibile. Riprova con Aggiorna.'));
+ const x=st.doing,open=openEpisode(),paused=d.focus?.focus==='paused'||st.control?.mode==='paused';
+ const mode=studioModeName(),status=studioFresh?(x?'Turno in corso':paused?'In pausa':'Nessun turno registrato ora'):'Dati non aggiornati';
+ const summary=panel('Stato operativo','<div class="usage"><div><small>Modalità studio</small><b>'+E(mode)+'</b></div><div><small>Stato</small><b>'+E(status)+'</b></div><div><small>Ruoli pronti</small><b>'+st.production.ready+' / '+st.roles.length+'</b></div><div><small>Episodio aperto</small><b>'+E(open?open.title||'Episodio '+open.id:'Nessuno')+'</b><small>'+E(open?stageNames[open.stage]||open.stage:'—')+'</small></div></div>'+
+ (x?'<div class="line"><span class="live"></span>'+agentIcon(roleName(x.role))+'<div><b>'+E(roleName(x.role))+'</b><small>'+E(x.kind==='study'?'Studio':x.kind==='practice'?'Prova pratica':stageWork[x.kind]||x.kind)+(x.episode?' · Episodio '+E(x.episode):'')+'</small></div><time>Avvio '+fmt(x.since,true)+'</time></div>':'<p>Al momento della lettura non risultava un turno attivo. Un episodio in attesa di rendering non è una prova che il laboratorio stia lavorando.</p>')+
+ (paused&&x?'<p>La richiesta di pausa è attiva. Il turno già avviato può terminare al checkpoint.</p>':'')+'<small>Ultima lettura studio: '+fmt(studioAt,true)+' · aggiornamento ogni 30 secondi</small>',link('control','Comandi'));
+ const roles=panel('Ruoli e assegnazioni',table('Agente|Stato rilevato|Learning|Prossimo lavoro',st.roles.map(r=>[
+ '<a href="#agents/'+names.indexOf(r.name)+'">'+E(r.name)+'</a>',
+ r.working?'In sessione':paused?'In pausa':r.production_ready?'Pronto':'Da formare',
+ basic(r)+' / '+st.needed+' · '+r.studied+' studi',
+ E(r.assigned&&open?(stageNames[open.stage]||open.stage)+' · episodio '+open.id:st.control?.mode==='production'?'In attesa':'Learning secondo rotazione')
+ ])));
+ const history=panel('Ultime 60 sessioni di learning',table('Avvio|Ruolo|Tipo|Durata|Voto iniziale → finale|Esito / lezione',st.training.map(t=>[fmt(t.started_at,true),E(roleName(t.role)),t.kind==='study'?'Studio':'Pratica',secs(t.seconds),vote(t.first_mark)+' → '+vote(t.last_mark),E(t.lesson||(t.counts?'Sessione valida':'Sessione registrata'))])));
+ const production=panel('Registro episodi',table('Ultimo aggiornamento|Episodio|Fase|Fasi approvate|Errore registrato',st.episodes.map(e=>[fmt(e.updated_at,true),E(e.title||'Episodio '+e.id),E(stageNames[e.stage]||e.stage),Object.keys(e.checks||{}).length,E(e.error?studioErrors[e.error]||e.error:'—')])));
+ return summary+roles+production+productionPanel()+history+watchPanel();
+}
+function controlPage(){
+ const f=d.focus?.focus,globalPaused=f==='paused',mode=st?.control?.mode,enabled=st?.available&&studioFresh&&!!mode;
+ const global=panel('Controllo generale AION','<div class="line"><div><b>'+E(f?(globalPaused?'Sistema in pausa':'Sistema autorizzato a lavorare'):'Stato non disponibile')+'</b><small>La pausa generale prevale sulla modalità dello studio. I turni già avviati possono terminare.</small></div></div><div class="row"><button data-focus="paused" '+(!f||globalPaused||choosing?'disabled':'')+'>Pausa generale</button><button class="primary" data-focus="all" '+(!f||!globalPaused||choosing?'disabled':'')+'>Riprendi attività</button></div><p class="space">Ricerche pool e lavori esterni restano soggetti alle impostazioni Cloudflare. Nessuno di questi comandi attiva servizi a pagamento.</p>');
+ const commands=panel('Modalità dello studio','<div class="line"><div><b>'+E(studioModeName())+'</b><small>'+(globalPaused?'La pausa generale è attiva. ': '')+(st?.control?.updated_at?'Salvata '+fmt(st.control.updated_at,true):'Modalità predefinita')+'</small></div></div><div class="focus space" role="radiogroup" aria-label="Modalità dello studio">'+studioModes.map(([k,n,desc])=>'<button type="button" role="radio" data-studio-mode="'+k+'" aria-checked="'+(mode===k)+'" '+(!enabled||modeSaving||mode===k?'disabled':'')+'><b>'+n+'</b><small>'+desc+'</small></button>').join('')+'</div><p class="space">Vale dal prossimo turno. Gli eventuali lavori già in corso possono salvare i propri risultati; nessuna modalità modifica le quote gratuite, i controlli qualità o il Budget Guardian. La modalità riguarda gli 8 ruoli dello studio, non la manutenzione tecnica.</p>'+(!enabled?'<p>Modalità non verificata: aggiorna prima di cambiare.</p>':''),link('activity','Vedi attività'));
+ const quick=panel('Gestione e monitoraggio','<div class="focus">'+[['activity','Attività in diretta','Sessioni, errori e fasi'],['agents','Agenti','Formazione individuale'],['pulse','Infrastrutture IA','Quote e motori'],['manager','Regia IA','Coordinamento e ricerca'],['growth','Crescita IA','Progressi e competenze'],['roadmap','Roadmap','Priorità di sviluppo']].map(([key,title,desc])=>'<a class="button" href="#'+key+'"><b>'+title+'</b><small> · '+desc+'</small></a>').join('')+'</div><p class="space">Per verificare le soglie economiche usa il controllo Budget Guardian in alto.</p><button data-do="control-budget">Verifica budget ora</button>');
+ return global+commands+quick+(st?.available?ideaPanel()+productionPanel(): '')+usageSummary();
+}
+async function chooseStudioMode(mode){
+ if(modeSaving||!st?.available||!studioFresh||st.control?.mode===mode)return;
+ const id=epoch;modeSaving=true;studioAt=0;render();
+ try{
+  const r=await fetch('/api/studio/control',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({mode}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)});
+  if(!r.ok)throw Error(String(r.status));
+  const result=await r.json();if(id!==epoch)return;
+  st.control=result;notice('Modalità salvata: '+studioModeName()+'. Vale dal prossimo turno.');
+ }catch(e){if(id!==epoch)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}notice('Modalità non confermata. Aggiorno lo stato: non presumere che sia cambiata.')}
+ finally{if(id===epoch){modeSaving=false;render();studioData(true)}}
 }
 const openEpisode=()=>{const open=st.episodes.filter(e=>!['ready','stopped'].includes(e.stage));return open.find(e=>e.id===st.doing?.episode)||open.find(e=>e.story)||open.at(-1)}
 const storyOf=e=>e.story&&st.stories.find(x=>x.id===e.story)
@@ -681,14 +751,16 @@ function studioState(){
  const e=openEpisode(),done=st.episodes.filter(x=>x.stage==='ready'),sessions=st.roles.reduce((n,r)=>n+basic(r),0),all=st.roles.length*st.needed
  return paused()?['Studio in pausa','Riprende quando lo fai ripartire.']:
   st.doing?.kind==='plan'?['Preparo la tua storia','Lo Sceneggiatore scrive mondo, personaggi e trama dalla tua idea.']:
-  !trained()?['Allenamento dei ruoli',sessions+' sessioni di pratica su '+all+'. Il primo episodio parte quando tutti ne hanno '+st.needed+'.']:
-  e?['Episodio '+e.id+(e.title?' · '+e.title:''),(st.roles.find(r=>r.working)?.name||'Lo studio')+' '+(stageWork[e.stage]||'lavora')+(e.stage==='draw'?': '+e.pictures.length+' disegni su '+(e.script?.length??'—'):'')+'.']:
+  st.control?.mode==='paused'?['Studio in pausa','La modalità scelta nel Pannello di controllo ferma i nuovi turni.']:
+  st.control?.mode==='learning'?['Solo allenamento','Storie ed episodi aspettano. I ruoli continuano ad allenarsi.']:
+  !e&&!st.production?.can_start&&!trained()?['Allenamento dei ruoli',sessions+' sessioni di pratica su '+all+'. Il primo episodio parte appena il Ricercatore è pronto.']:
+  e?['Episodio '+e.id+(e.title?' · '+e.title:''),st.production?.waiting_for?'Aspetta che '+roleName(st.production.waiting_for)+' finisca di allenarsi. Il lavoro già approvato resta salvato.':(st.roles.find(r=>r.assigned)?.name||'Lo studio')+' '+(stageWork[e.stage]||'lavora')+(e.stage==='draw'?': '+e.pictures.length+' disegni su '+(e.script?.length??'—'):'')+'.']:
   ['Prossimo episodio '+dayOf(st.next_start),done.length?'Intanto i ruoli continuano ad allenarsi.':'Parte al prossimo turno.']
 }
 function studioHero(){
  const e=openEpisode(),done=st.episodes.filter(x=>x.stage==='ready'),sessions=st.roles.reduce((n,r)=>n+basic(r),0),all=st.roles.length*st.needed
  const cover=(e?.pictures.length?e:done[0]),k=e&&st.stages.indexOf(e.stage),[head,text]=studioState()
- const part=!trained()?sessions/all:e?(k+(e.stage==='draw'&&e.script?e.pictures.length/e.script.length:0))/(st.stages.length-1):null
+ const part=!e&&!trained()?sessions/all:e?(k+(e.stage==='draw'&&e.script?e.pictures.length/e.script.length:0))/(st.stages.length-1):null
  return '<section class="hero studio">'+wave()+(cover?.pictures.length?'<div class="cover">'+picture(cover.id,cover.pictures[0],'Prima scena dell’episodio '+cover.id)+'</div>':'')+'<div><div class="cap">'+E(e?placeOf(e):st.series)+'</div><h2>'+E(head)+'</h2><p>'+E(text)+'</p>'+
   (part===null?'':'<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(part*100)+'"><i style="width:'+Math.round(part*100)+'%"></i></div>')+
   (e?.error?'<p>'+E(studioErrors[e.error]||'Rimandato indietro: '+e.error)+'</p>':'')+'<div class="row">'+(paused()?pauseButton():'')+'<button data-do="reload">'+icon('sync')+'Aggiorna</button></div></div></section>'
@@ -696,7 +768,7 @@ function studioHero(){
 // Che cosa succede in questo momento, e gli ultimi lavori finiti.
 function livePanel(){
  const x=st.doing,role=id=>st.roles.find(r=>r.id===id)?.name||id,act=k=>k==='practice'?'si allena con una prova pratica':k==='study'?'studia il mestiere sul web':stageWork[k]||'lavora'
- const now=x?'<div class="line"><span class="live"></span>'+agentIcon(role(x.role))+'<div><b>'+E(role(x.role))+'</b><small>'+E(act(x.kind))+(x.episode?' · episodio '+x.episode:'')+'</small></div><time>dalle '+fmt(x.since)+'</time></div>':'<p>Nessun ruolo al lavoro in questo istante. Il prossimo turno parte entro cinque minuti.</p>'
+ const now=x?'<div class="line"><span class="live"></span>'+agentIcon(role(x.role))+'<div><b>'+E(role(x.role))+'</b><small>'+E(act(x.kind))+(x.episode?' · episodio '+x.episode:'')+'</small></div><time>dalle '+fmt(x.since)+'</time></div>':'<p>Nessun turno dello studio registrato in questo istante. Verifica la modalità e le quote nel pannello di controllo.</p>'
  return panel('In diretta dallo studio',now+'<h3 class="space">Appena finito</h3>'+(st.training.slice(0,5).map(t=>'<div class="line">'+agentIcon(role(t.role))+'<div><b>'+E(role(t.role))+' · '+(t.kind==='study'?'studio':'prova pratica')+'</b><small>'+E(t.lesson||t.rounds+' passaggi in '+secs(t.seconds))+'</small></div><b class="mark">'+(t.last_mark==null?'':vote(t.first_mark)+' → '+vote(t.last_mark))+'</b><time>'+fmt(t.started_at).slice(0,5)+'</time></div>').join('')||empty('Il primo lavoro è in corso')),'<small>Si aggiorna ogni 30 secondi</small>')
 }
 // Il monitoraggio delle IA resta sempre in vista: qui il riassunto, tutto il resto in Monitor IA.
@@ -704,13 +776,22 @@ function watchPanel(){
  const inv=d.infrastructure,last=monitored()[0]
  if(!inv)return panel('Monitor IA',empty('Registro dei motori non disponibile'),link('pulse','Apri'))
  const used=inv.providers.filter(p=>p.enabled&&(p.ok||p.failed||p.ready)).sort((a,b)=>b.ok-a.ok),ok=used.reduce((n,p)=>n+Number(p.ok||0),0),ko=used.reduce((n,p)=>n+Number(p.failed||0),0)
- return panel('Monitor IA','<div class="usage"><div><small>Motori pronti adesso</small><b>'+inv.ready+' su '+used.length+'</b></div><div><small>Risposte utili oggi</small><b>'+ok+'</b></div><div><small>Errori oggi</small><b>'+ko+'</b></div><div><small>Ultimo ciclo</small><b>'+fmt(last?.started_at).slice(0,5)+'</b><small>'+E(last?last.agent+' · '+title(last.status):'Nessuno')+'</small></div></div>'+
+ return panel('Monitor IA','<div class="usage"><div><small>Motori pronti adesso</small><b>'+inv.ready+' su '+inv.providers.length+'</b></div><div><small>Risposte utili oggi</small><b>'+ok+'</b></div><div><small>Errori oggi</small><b>'+ko+'</b></div><div><small>Ultimo ciclo</small><b>'+fmt(last?.started_at).slice(0,5)+'</b><small>'+E(last?last.agent+' · '+title(last.status):'Nessuno')+'</small></div></div>'+
   '<ul class="lights">'+used.map(p=>'<li><i class="'+(p.ready?'on':p.failed>p.ok?'ko':'')+'"></i><b>'+E(p.provider)+'</b><small>'+p.ok+' ok · '+p.failed+' errori'+(p.ready?'':' · a riposo')+'</small></li>').join('')+'</ul>',link('pulse','Apri il monitor'))
+}
+function productionPanel(){
+ const episodes=st.episodes||[],rows=episodes.flatMap(e=>Object.entries(e.feedback||{}).map(([stage,f])=>({e,stage,f}))),approved=episodes.reduce((n,e)=>n+Object.keys(e.checks||{}).length,0);
+ const corrections=rows.filter(x=>x.f.lesson).length,versions=rows.reduce((n,x)=>n+Number(x.f.versions||0),0),ready=st.production?.ready??st.roles.filter(r=>r.sessions>=st.needed).length;
+ return panel('Produzione e learning dagli errori','<div class="usage"><div><small>Ruoli pronti</small><b>'+ready+' / '+st.roles.length+'</b></div><div><small>Fasi approvate</small><b>'+approved+'</b></div><div><small>Versioni prodotte</small><b>'+versions+'</b></div><div><small>Correzioni dimostrate</small><b>'+corrections+'</b></div></div>'+
+ '<p>La produzione avanza per ruolo, con controllo indipendente. Le correzioni rimangono nel registro anche fra turni; nessun esito è inventato.</p>'+
+ (rows.length?rows.slice(0,18).map(({e,stage,f})=>'<details data-key="production-'+e.id+'-'+E(stage)+'"><summary>Episodio '+e.id+' · '+E(stageNames[stage]||stage)+'<span class="badge '+(f.accepted?'ok':'warn')+'">'+(f.accepted?'Approvato':'In revisione')+'</span></summary><p>Versioni: '+E(f.versions)+' · Voti registrati: '+vote(f.first_mark)+' → '+vote(f.last_mark)+'</p>'+
+ table('Autore|Revisore|Voto|Difetti',(f.history||[]).map(x=>[E(x.engine),E(x.critic),vote(x.mark),E(x.defects?.join(' · ')||'—')]),'Nessuna bozza valutata')+
+ (f.provider_errors?.length?'<p>Problemi motori: '+E(f.provider_errors.map(x=>x.provider+': '+x.reason).join(' · '))+'</p>':'')+(f.lesson?'<p><b>Lezione verificata:</b> '+E(f.lesson)+'</p>':'')+'</details>').join(''):empty('Nessuna versione di produzione registrata ancora')))
 }
 function linePanel(){
  const icons={ricercatore:'target',sceneggiatore:'task',disegnatore:'spark',voce:'voice',montatore:'film',controllore:'agents',pubblicatore:'next',analista:'growth'}
  return panel('La catena di montaggio','<p>Ogni ruolo passa il lavoro solo dopo un controllo. Chi scrive non controlla mai sé stesso.</p><ol class="roles">'+st.roles.map(r=>{
-  const ready=r.sessions>=st.needed,state=r.working?'Al lavoro':ready?'Pronto':r.sessions?'In allenamento':'Da allenare'
+  const ready=r.production_ready??r.sessions>=st.needed,state=r.working?'Al lavoro':ready&&r.assigned?'Pronto · assegnato':ready?'Pronto per produrre':r.sessions?'In allenamento':'Da allenare'
   return '<li class="'+(r.working?'busy':ready?'done':'')+'"><span class="node" style="--k:'+agentColor(r.name)+'">'+icon(icons[r.id]||'agents')+'</span><a href="#agents/'+names.indexOf(r.name)+'"><b>'+E(r.name)+'</b><small>'+E(r.does)+'</small></a><span class="badge '+(r.working||ready?'ok':'warn')+'">'+state+(ready?'':' '+basic(r)+'/'+st.needed)+'</span></li>'
  }).join('')+'</ol>')
 }
@@ -723,6 +804,8 @@ function episodeCard(e){
   (open?'<div class="strip">'+e.pictures.map(n=>picture(e.id,n,'Scena '+Number(n.slice(1)))).join('')+'</div>':'')+
   (e.report?'<small>'+vote(e.report.seconds)+' secondi · '+e.report.width+'×'+e.report.height+' · '+vote(e.report.megabytes)+' MB</small>':'')+
   (e.script?'<details data-key="script-'+e.id+'"><summary>Copione</summary>'+e.script.map(b=>'<p><b>'+E(speaker(b,e))+'</b> · '+E(b.testo)+'</p>').join('')+'</details>':'')+
+   (e.storyboard?.length?'<details data-key="board-'+e.id+'"><summary>Storyboard approvato · '+e.storyboard.length+' scene</summary>'+table('Scena|Inquadratura|Personaggi|Disegno previsto',e.storyboard.map((x,i)=>[i+1,E(x.inquadratura),E(x.chi?.join(', ')),E(x.disegno)]))+'</details>':'')+
+   (e.edit_plan?.length?'<details data-key="edit-'+e.id+'"><summary>Piano di montaggio approvato</summary>'+table('Scena|Movimento|Effetto|Intensità',e.edit_plan.map((x,i)=>[i+1,E(x.movimento),E(x.effetto),E(x.forza)]))+'</details>':'')+
   (Object.keys(e.checks).length?'<details data-key="checks-'+e.id+'"><summary>Controlli</summary>'+table('Passo|Voto|Fatto da|Controllato da|Versioni',Object.entries(e.checks).map(([k,c])=>[E(stageNames[k]||k),vote(c.voto),E(c.scritto_da),E(c.controllato_da),E(c.versioni)]))+'</details>':'')+
   (e.release?'<details data-key="release-'+e.id+'"><summary>Titolo e testo per la pubblicazione</summary><p><b>'+E(e.release.titolo)+'</b></p><p>'+E(e.release.descrizione)+'</p><p>TikTok · '+E(e.release.didascalia)+'</p><p>'+E(e.release.hashtag.join(' '))+'</p></details>':'')+
   (e.error?'<p class="blockers">'+E(studioErrors[e.error]||e.error)+'</p>':'')+'</article>'
@@ -737,7 +820,7 @@ const storyStates={plan:['','Trama in preparazione'],active:['ok','In produzione
 const storyError=x=>studioErrors[x]||'Trama rimandata indietro: '+x
 function storyLine(s){
  const eps=st.episodes.filter(e=>e.story===s.id),ready=eps.filter(e=>e.stage==='ready').length,done=s.stage==='active'&&ready>=s.total,[cl,label]=done?['ok','Conclusa']:s.stage==='active'&&!s.made?['','Pronta a partire']:storyStates[s.stage],running=!done&&s.stage!=='stopped'
- return '<article class="episode"><div class="bar"><h3>'+E(s.plan?.titolo||'La tua idea')+'</h3><span class="badge '+cl+'">'+label+'</span></div><small>'+(s.kind==='short'?'Short singolo':'Stagione · '+ready+' episodi pronti su '+s.total)+' · '+fmt(s.created_at,true)+'</small><p>'+E(s.idea)+'</p>'+
+ return '<article class="episode"><div class="bar"><h3>'+E(s.plan?.titolo||'La tua idea')+'</h3><span class="badge '+cl+'">'+label+'</span></div><small>'+(s.kind==='short'?'Short singolo':'Stagione · '+(ready===1?'1 episodio pronto':ready+' episodi pronti')+' su '+s.total)+' · '+fmt(s.created_at,true)+'</small><p>'+E(s.idea)+'</p>'+
   (s.stage==='active'&&!s.made&&!trained()?'<p>La trama è pronta. Gli episodi partono appena finisce l’allenamento dei ruoli.</p>':'')+(s.error&&running?'<p class="blockers">'+E(storyError(s.error))+'</p>':'')+
   (s.plan?'<details data-key="plan-'+s.id+'"><summary>Mondo, personaggi e trama</summary><p>'+E(s.plan.mondo)+'</p>'+s.plan.protagonisti.map(p=>'<p><b>'+E(p.nome)+'</b> · '+E(p.carattere)+'</p>').join('')+'<p>'+E(s.plan.filo)+'</p><ol>'+s.plan.episodi.map(t=>'<li>'+E(t)+'</li>').join('')+'</ol></details>':'')+
   (running?'<div class="row space"><button data-stop="'+s.id+'"'+(sending?' disabled':'')+'>'+(stopping===s.id?'Sì, ferma questa storia':'Ferma')+'</button></div>':'')+'</article>'
@@ -791,7 +874,7 @@ function trainingPanel(){
 function toolsPanel(){
  const best=st.roles.filter(r=>r.engines.length).map(r=>[E(r.name),E(r.engines[0].name)+' · '+vote(r.engines[0].mark),E(r.engines.slice(1).map(x=>x.name+' '+vote(x.mark)).join(' · ')||'—')]),share=Math.min(100,Math.round(100*st.images.used/st.images.limit))
  return panel('Le IA dello studio','<div class="usage"><div><small>Disegni</small><b>FLUX.2 klein</b><small>'+st.images.made+' oggi · '+share+'% della quota gratuita</small><div class="meter"><i style="width:'+share+'%"></i></div></div><div><small>Voci italiane</small><b>Kokoro</b><small>Nel laboratorio di montaggio</small></div><div><small>Musica ed effetti</small><b>Sintesi propria</b><small>Nessun diritto da pagare</small></div></div>'+
-  '<h3 class="space">Chi scrive meglio, per ruolo</h3>'+table('Ruolo|Motore migliore|Altri',best,'I voti arrivano con le prime sessioni'),'<small>Spesa: 0 €</small>')
+  '<h3 class="space">Chi scrive meglio, per ruolo</h3>'+table('Ruolo|Motore migliore|Altri',best,'I voti arrivano con le prime sessioni'),'<small>Quote protette dal Budget Guardian; il rendering richiede un motore disponibile.</small>')
 }
 function channelsPanel(){
  return panel('Canali',['YouTube','TikTok'].map(n=>'<div class="line"><b>'+n+'</b><div></div><span class="badge">Da collegare</span></div>').join('')+'<p class="space">Nessun video è stato pubblicato. Visualizzazioni e iscritti compaiono qui dopo il collegamento.</p>')
@@ -825,14 +908,14 @@ async function showEpisode(e,what){
  if(playing===mine&&page==='home'&&d)render()
 }
 // Un video in riproduzione non va interrotto dal ridisegno della pagina.
-const studioPages=['home','archive','growth','voice']
+const studioPages=['home','activity','control','archive','growth','voice']
 const writing=()=>['TEXTAREA','SELECT'].includes(document.activeElement?.tagName)
 const watching=()=>[...document.querySelectorAll('.episode video')].some(v=>!v.paused&&!v.ended)
 async function studioData(force=false){
- if(!d||!studioPages.includes(page)||(!force&&Date.now()-studioAt<25000))return
+ if(!d||!studioPages.includes(page)||modeSaving||(!force&&Date.now()-studioAt<25000))return
  const stamp=studioAt=Date.now(),id=epoch
- try{const next=await api('studio');if(epoch!==id||studioAt!==stamp)return;st=next}
- catch(e){if(epoch!==id||studioAt!==stamp)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}st??=null}
+ try{const next=await api('studio');if(epoch!==id||studioAt!==stamp)return;st=next;studioFresh=!!next.available}
+ catch(e){if(epoch!==id||studioAt!==stamp)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}st??=null;studioFresh=false}
  if(studioPages.includes(page)&&!watching()&&!writing())render()
 }
 const items=()=>d.runs.filter(r=>r.agent!==archive)
@@ -859,17 +942,7 @@ function techPanel(){
  '<details data-key="tech-rejected"><summary>Perché gli altri non vanno bene</summary>'+table('Motivo|Servizi',others.map(x=>[E(techReasons[x.reason]||x.reason),E(x.n)]),'Nessuno')+'</details>','<small>Spesa: 0 €</small>')
 }
 function managerPage(){
- let m={},inventory={}
- try{m=JSON.parse(d.manager?.summary??'{}')||{}}catch{}
- try{inventory=JSON.parse(d.resources?.summary??'{}')||{}}catch{}
- const resources=inventory.resources??[],mcp=resources.find(x=>x.name==='MCP Registry'),openrouter=resources.find(x=>x.name==='OpenRouter')
- const reason=({fairness_overdue:'Turno da recuperare',eligible_work_priority:'Priorità a incarichi idonei',radar_evidence_priority:'Segnalazioni dal radar',oldest_cycle_with_bounded_priority:'Ciclo più distante e priorità',fallback_rotation:'Rotazione di riserva'})[m.reason]??m.reason
- const intro=panel('Coordinamento centrale','<p>Il regista sceglie una postazione ogni 5 minuti in base al tempo dall’ultimo ciclo, così nessuna resta ferma a lungo. Non può attivare servizi paganti, firmare transazioni o delegare ad agenti esterni.</p>'+
- (d.manager?'<div class="space"><b>Ultima decisione · '+fmt(d.manager.started_at,true)+'</b><p>'+E(seat(m.selected))+' · '+E(reason)+'</p><p>Memoria considerata '+E(m.observations)+' cicli</p>'+(m.outcome?'<p>Esito del ciclo '+E(title(m.outcome.status))+' · Motore '+E(title(m.outcome.provider))+' · '+E(title(m.outcome.aiStatus))+'</p>':'<p>In attesa dell’esito</p>')+'</div>':empty('In attesa della prima decisione online')))
- const queue=panel('Turni delle postazioni','<p>Cinque postazioni si alternano. In ogni turno si studia il mestiere dello studio che tocca in quel momento.</p>'+table('Postazione|Minuti dall’ultimo ciclo|Priorità|Stato precedente',(m.queue??[]).map(x=>[E(seat(x.agent)),E(x.ageMinutes),E(x.priority),E(title(x.lastStatus))])),'')
- const ai=panel('Risorse e modelli IA',openrouter?'<p>Catalogo OpenRouter · '+E(title(openrouter.status))+' · '+E(openrouter.models?.length??0)+' modelli gratuiti rilevati. La disponibilità del catalogo non garantisce risposte.</p>':'<p>Catalogo non disponibile.</p>')+
- panel('Strumenti MCP scoperti',mcp?'<p>Ultimo inventario '+fmt(inventory.checkedAt,true)+' · '+E(title(mcp.status))+' · Ricerca '+E(mcp.term)+'</p>'+table('Strumento|Descrizione|Accesso remoto',(mcp.servers??[]).map(x=>[E(x.name),E(x.description),x.remote?'Presente, da verificare':'Non indicato']),'Nessuno strumento trovato. Nessuna esecuzione remota autorizzata.'):'<p>In attesa della scansione del registro pubblico.</p>', '<a class="action" href="https://registry.modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">Registro ufficiale</a>')
- return pausePanel()+blockersPanel()+controlRoom()+techPanel()+intro+usageSummary()+queue+ai
+ return scoutPanel()+blockersPanel()+controlRoom()+techPanel()+teamPanel()+memoryPanel()+usageSummary()
 }
 function voicePage(){return panel('Report vocale','<p>Attiva la voce per ascoltare gli aggiornamenti sui nuovi cicli mentre la pagina è aperta. Puoi anche chiedere un riepilogo con i comandi qui sotto.</p><div class="row space"><button data-do="speak">Riepilogo</button><button data-do="motion">'+(moving?'Ferma avatar':'Muovi avatar')+'</button><button data-do="mic">Microfono</button></div><form class="space" id="ask"><input aria-label="Domanda" placeholder="Che cosa sta facendo lo studio?"><button>Chiedi</button></form>')}
 function speak(t){
@@ -884,8 +957,8 @@ function render(){
  const open=[...document.querySelectorAll('details[open]')].map(e=>e.dataset.key).filter(Boolean)
  const slid=[...document.querySelectorAll('.table')].map(e=>e.scrollLeft),place=page+location.hash
  const active=document.activeElement,field=active.id,val=active.value,pos=active.selectionStart
- const view=({home:studioPage,archive:archivePage,agents,log:list,manager:managerPage,growth:growthPage,pulse:infrastructurePanel,voice:voicePage})[page]
- $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','archive','home'].includes(page)?'':assistant())+'</div>'
+ const view=({home:studioPage,activity:activityPage,control:controlPage,roadmap:roadmapPage,archive:archivePage,agents,log:list,manager:managerPage,growth:growthPage,pulse:infrastructurePanel,voice:voicePage})[page]
+ $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','archive','home','activity','control'].includes(page)?'':assistant())+'</div>'
  if(place===drawn)document.querySelectorAll('.table').forEach((e,i)=>{if(slid[i])e.scrollLeft=slid[i]})
  drawn=place;fillPictures()
  document.body.classList.toggle('off',!moving)
@@ -911,7 +984,11 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){engineFilter="all";epoch++;choosing=sending=draft.idea='';stopping=0;token='';d=g=undefined;growthAt=studioAt=0;st=undefined;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+async function checkBudget(){
+ const out=$('budget-result');if(!token){out.textContent='Accedi alla dashboard.';return;}
+ out.textContent='Controllo in corso…';try{const b=await api('budget');const fmtNum=n=>n==null?'—':Number(n).toLocaleString('it-IT');out.textContent=b.plan!=='paid'?'Modalità Paid non rilevata.':(b.paused?'Lavori sospesi: '+b.reasons.join(', '):'Entro le soglie interne')+' · D1 '+fmtNum(b.used?.storage_bytes)+' / '+fmtNum(b.limits?.storage_bytes)+' byte · letture '+fmtNum(b.used?.rows_read)+' · scritture '+fmtNum(b.used?.rows_written)+' · invocazioni registrate '+fmtNum(b.used?.requests_estimate)+' · CPU stimata '+fmtNum(b.used?.cpu_ms_estimate)+' ms · '+b.from+' – '+b.to+' UTC';}catch{out.textContent='Dati budget non disponibili.';}
+}
+function logout(){engineFilter="all";epoch++;choosing=sending=draft.idea='';stopping=0;token='';d=g=undefined;growthAt=studioAt=0;st=undefined;catalogFallback=null;plan30=undefined;planAt=0;modeSaving=studioFresh=false;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||page!=='growth'||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
@@ -920,7 +997,15 @@ async function growthData(force=false){
  catch(e){if(epoch!==id||growthAt!==stamp)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}g??=null}
  if(page==='growth')render()
 }
-function extra(force=false){studioData(force);growthData(force)}
+let plan30,planAt=0
+async function roadmapData(force=false){
+ if(!d||page!=='roadmap'||(!force&&Date.now()-planAt<(plan30?300000:60000)))return
+ const stamp=planAt=Date.now(),id=epoch
+ try{const next=await api('roadmap');if(epoch!==id||planAt!==stamp)return;plan30=next}
+ catch(e){if(epoch!==id||planAt!==stamp)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}plan30??=null}
+ if(page==='roadmap')render()
+}
+function extra(force=false){studioData(force);growthData(force);roadmapData(force)}
 let stale=false // C’è un avviso di collegamento da togliere alla prossima lettura riuscita.
 async function refresh(force=false){
  if(busy||!token)return
@@ -928,8 +1013,11 @@ async function refresh(force=false){
  if(!d){stale=true;notice('Accesso al registro in corso…')}
  try{
  const [next,inventory]=await Promise.all([api('status?view=dashboard'+(d&&!force?'&since='+encodeURIComponent(new Date(date(d.asOf)-2400000).toISOString()):'')),api('infrastructure').catch(()=>null)])
- next.infrastructure=inventory
  if(id!==epoch)return
+ const catalog=inventory?.scoutCatalog??await api('provider-catalog').catch(()=>null);
+ if(id!==epoch)return
+ catalogFallback=catalog;
+ next.infrastructure=inventory
  if(!next.history||!next.runs)throw Error('Registro')
  for(let r of next.runs){try{r.s=JSON.parse(r.summary)||{}}catch{r.s={}}r.agent=named(r.agent,r.craft??r.s.study?.craft)}
  for(const r of next.history)r.agent=named(r.agent,r.craft)
@@ -947,8 +1035,10 @@ async function refresh(force=false){
  }catch(e){
  if(epoch!==id)return
  if(e.message==='401'){logout();notice('Token non valido o accesso non configurato.');return}
- live=false;stale=true;fail=Date.now();if(d)shell()
- notice(d?'Aggiornamento fallito. Dati fermi alle '+fmt(last,true)+'. Nuovo tentativo automatico.':'Registro non disponibile. Riprova tra poco.')
+ // Config-only fallback: no D1 operations or external tests when Budget Guardian blocks access.
+ try{const x=await api('provider-catalog');if(epoch!==id)return;catalogFallback=x;}catch{if(epoch!==id)return;}
+ live=false;stale=true;fail=Date.now();if(d){d.infrastructure=null;render()}else login();
+ notice(d?'Aggiornamento fallito. Dati fermi alle '+fmt(last,true)+'. Nuovo tentativo automatico.':catalogFallback?'Registro D1 non disponibile. Il catalogo configurato è consultabile; controlla Budget Guardian.':'Registro non disponibile. Riprova tra poco.')
  }finally{if(epoch===id)busy=false}
 }
 function route(){
@@ -958,12 +1048,17 @@ function route(){
  scrollTo(0,0)
 }
 document.addEventListener('click',e=>{
+ if(e.target.closest('#budget-check'))return checkBudget();
  let op=e.target.closest('[data-do]')?.dataset.do
  if(op==='menu')return $('side').classList.toggle('open')
  $('side').classList.remove('open')
+ if(op==='logout')return logout()
+ if(op==='catalog-retry')return refresh(true)
  if(!d)return
  const engine=e.target.closest('[data-engine]')
  if(engine){engineFilter=engine.dataset.engine;render();document.querySelector('[data-engine][aria-pressed=true]')?.focus({preventScroll:true});return}
+ const command=e.target.closest('[data-studio-mode]');if(command){chooseStudioMode(command.dataset.studioMode);return}
+ if(op==='control-budget'){const b=$('budget-check');if(b){b.closest('details').open=true;b.scrollIntoView({block:'center'});checkBudget()}return}
  const task=e.target.closest('[data-focus]')
  if(task){chooseFocus(task.dataset.focus);return}
  const episode=e.target.closest('[data-episode]')

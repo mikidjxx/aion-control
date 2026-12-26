@@ -8,9 +8,9 @@ import {ensureAccounting} from "../manager/accounting.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {ROLES,PLAN,fill,seriesOf,checkerTask,analystTask,drawingPrompt} from "../src/studio-roles.mjs";
-import {studioTick,studioSnapshot,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
+import {studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
 import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
-import {onRequestGet,onRequestPost} from "../functions/api/studio.js";
+import {onRequestGet,onRequestPost,onControlGet,onControlPost} from "../functions/api/studio.js";
 const t0=Date.parse("2026-12-26T10:02:00Z");
 const battute=Array.from({length:14},(_,i)=>({chi:["Nina","Lumo","Ospite"][i%3],testo:"Questa è la battuta numero "+(i+1)+" e parla piano sotto la pioggia di sera"}));
 const good={
@@ -23,23 +23,23 @@ const good={
 };
 const plan=n=>({titolo:"L'ultimo minuto",mondo:"Una città dove ogni orologio decide l'ora del suo quartiere",protagonisti:[{nome:"Mira",carattere:"testarda",aspetto:"a 17 year old girl with a long black braid and a yellow work apron",voce:"f"},{nome:"Tic",carattere:"timido",aspetto:"a small brass owl robot with round green eyes and tiny wings",voce:"m"}],colori:"teal and gold",filo:"Mira cerca il minuto rubato a suo padre",episodi:Array.from({length:n},(_,i)=>"Mira ripara l'orologio numero "+(i+1)+" e scopre un pezzo della verità")});
 // The engines answer by the trade they are asked for; every call moves the clock forward.
-function studio({mark=()=>9,ai=null}={}){
- const db=database();let clock=t0;const calls=[];
+function studio({mark=()=>9,ai=null,draft=(_id,value)=>value}={}){
+ const db=database();let clock=t0;const calls=[],inputs=[];
  const env={DB:db,AION_STUDIO:"true",AION_D1_ROUTING:"yes",AION_GLOBAL_QUOTA_REVIEWED:"yes",AION_EDGE_ZERO_SPEND:"confirmed",AION_EDGE_MODEL:"@cf/google/gemma-4-26b-a4b-it",
-  GROQ_API_KEY:"k",AION_GROQ_FREE_VERIFIED:"true",SEALION_API_KEY:"k",AION_SEALION_FREE_VERIFIED:"true",AION_SEALION_MODEL:"s",INFERAFT_API_KEY:"k",AION_INFERAFT_FREE_VERIFIED:"true",AION_INFERAFT_MODEL:"i",
+  GROQ_API_KEY:"k",AION_GROQ_FREE_VERIFIED:"true",SEALION_API_KEY:"k",AION_SEALION_FREE_VERIFIED:"true",AION_SEALION_MODEL:"s",REQUESTY_API_KEY:"k",AION_REQUESTY_FREE_VERIFIED:"true",AION_REQUESTY_MODEL:"google/gemma-4-31b-it",
   AI:{run:async(model,x)=>{calls.push(model);if(model===IMAGE_MODEL)return ai?.draw?ai.draw(x):{image:"iVBO"+"RAAA".repeat(750)};return {response:JSON.stringify(ai?.look?.()??{voto:9,difetti:[],scritte:false,corpo:false}),usage:{neurons:12}}}}};
  const fetcher=async(url,init)=>{
   clock+=13000;const q=JSON.parse(init?.body??"{}"),sys=q.messages?.[0].content??"",data=q.messages?JSON.parse(q.messages[1].content):null;let a;calls.push(new URL(url).hostname);
   if(/Due versioni/.test(sys))a={A:6,B:8};else if(/Valuta il lavoro/.test(sys))a={voto:mark(calls.length),difetti:["Più concreto."]};else if(/Chiave: lezione/.test(sys))a={lezione:"Mostra un gesto preciso invece di spiegare l'emozione."};
   else if(data?.battute?.[0]?.riga)a={difetti:[{riga:2,motivo:"x"}]};else if(data?.video)a={piu_guardato:"A",piu_iscritti:"B",meno_guardato:"C"};
-  else if(sys.includes(PLAN.ask))a=plan(data.episodi);else a=good[Object.keys(ROLES).find(id=>sys.includes(fill(ROLES[id].ask,data)))];
+  else if(sys.includes(PLAN.ask))a=plan(data.episodi);else{const id=Object.keys(ROLES).find(id=>sys.includes(fill(ROLES[id].ask,data)));inputs.push({id,data});a=draft(id,good[id],data)}
   if(data?.nomi&&a?.battute)a={...a,riassunto:"Mira trova una lancetta.",battute:a.battute.map(b=>({...b,chi:{Nina:"Mira",Lumo:"Tic"}[b.chi]??b.chi}))};
   if(data?.nomi&&a?.scene?.[0]?.chi)a={scene:a.scene.map(x=>({...x,chi:x.chi.map(c=>({Nina:"Mira",Lumo:"Tic"})[c]??c)}))};
   return Response.json({choices:[{message:{content:JSON.stringify(a)}}],usage:{total_tokens:900}});
  };
- const ready=async()=>{await ensureInfrastructure(db);await ensureAccounting(db);await syncIntegrationKnowledge(db);await syncContracts(db);db.sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider IN ('groq','sealion','inferaft')");for(const s of STUDIO_SCHEMA)await db.prepare(s).run()};
+ const ready=async()=>{await ensureInfrastructure(db);await ensureAccounting(db);await syncIntegrationKnowledge(db);await syncContracts(db);db.sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider IN ('groq','sealion','requesty')");for(const s of STUDIO_SCHEMA)await db.prepare(s).run()};
  const trained=()=>{for(const id of Object.keys(ROLES))db.sql.prepare("INSERT INTO studio_roles VALUES(?,2,1,'[]','{}',?)").run(id,t0)};
- return {db,env,calls,fetcher,ready,trained,tick:(x={})=>studioTick(env,{fetcher,clock:()=>clock,now:clock,...x}),later:ms=>{clock+=ms},time:()=>clock};
+ return {db,env,calls,inputs,fetcher,ready,trained,tick:(x={})=>studioTick(env,{fetcher,clock:()=>clock,now:clock,...x}),later:ms=>{clock+=ms},time:()=>clock};
 }
 test("every role accepts good work and names what is wrong",()=>{
  const x={copione:{battute},scene:battute,episodi_precedenti:[]};
@@ -57,7 +57,7 @@ test("exercises with a known answer are marked by code",()=>{
   const a=analystTask(s);assert.equal(ROLES.analista.mark(a.answer,a.answer),10);
  }
 });
-test("everybody practises, studies and practises again before the first episode",()=>{
+test("ordinary training still practises, studies and practises again",()=>{
  const roles={},order=[];
  for(let n=0;n<24;n++){const x=nextTraining(roles);assert.ok(x.basic);order.push(x.kind);const r=roles[x.role]??={sessions:0,studied:0,updated_at:n};x.kind==="study"?r.studied++:r.sessions++;}
  assert.deepEqual([...new Set(order.slice(0,8)),...new Set(order.slice(8,16)),...new Set(order.slice(16))],["practice","study","practice"]);
@@ -135,10 +135,10 @@ test("the workshop gets its job, sends the preview and the finished video is che
  assert.equal((await get("","no")).status,401);assert.equal(await (await get("?episode=1&name=preview")).text(),"QUJD");assert.equal((await get("?episode=1&name=../x")).status,400);
  const snap=await studioSnapshot(s.db,t0);assert.equal(snap.episodes[0].preview,true);assert.equal(snap.roles.length,8);
 });
-test("the variables fit the free plan: 64 with those set by hand and the secrets",async()=>{
- // keep_vars keeps every variable already online, so one taken out of the file still counts.
- const online=13,secrets=7,text=(await readFile(new URL("../wrangler.jsonc",import.meta.url),"utf8")).replace(/^\s*\/\/.*$/gm,"");
- const vars=Object.keys(JSON.parse(text).vars);assert.ok(vars.length+online+secrets<=64,vars.length+" in the file: Cloudflare refuses the deployment");
+test("the variables fit the paid plan: 128 including manually configured bindings",async()=>{
+ // Cloudflare Workers Paid supports 128 text/secret bindings (Free: 64). Snapshot on 2026-12-26: 23 distinct manual-only names. keep_vars preserves them.
+ const manualOnly=23,text=(await readFile(new URL("../wrangler.jsonc",import.meta.url),"utf8")).replace(/^\s*\/\/.*$/gm,"");
+ const vars=Object.keys(JSON.parse(text).vars);assert.ok(vars.length+manualOnly<=128,vars.length+" configured + "+manualOnly+" observed manual-only bindings");
 });
 test("translated keys and the guest's own name are understood",()=>{
  const s=ROLES.sceneggiatore.parse(JSON.stringify({title:"T",lines:Array.from({length:6},()=>({who:"Elio",text:"Una frase."}))}),{idea:{ospite:{nome:"Elio"}}});
@@ -172,7 +172,122 @@ test("an idea gets its plan at once, then a season remembers what it told and go
  await post(s,{stop:1});assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes WHERE id=3").get().stage,"stopped");assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes WHERE id=2").get().stage,"ready");
  s.later(EVERY);assert.deepEqual(await s.tick({idle:false}),{did:"started",episode:4},"then the studio chooses by itself again");
 });
+test("a failed episode of Mirko's story is made again later, and only three times",async()=>{
+ const s=studio({mark:()=>6});await s.ready();s.trained();
+ s.db.sql.prepare("INSERT INTO studio_stories(kind,idea,total,stage,plan,created_at,updated_at) VALUES('short','Una idea',1,'active',?,?,?)").run(JSON.stringify(PLAN.parse(JSON.stringify(plan(1)))),t0,t0);
+ for(let i=1;i<=3;i++){
+  assert.equal((await s.tick({idle:false})).did,"started");s.db.sql.exec("UPDATE studio_episodes SET tries=11 WHERE stage='idea'");
+  await s.tick({idle:false});assert.equal((await s.tick({idle:false})).why,"waiting","not at once");s.later(6*3600000);
+ }
+ const x=s.db.sql.prepare("SELECT stage,made,tries FROM studio_stories").get();assert.deepEqual({...x},{stage:"stopped",made:0,tries:3});
+});
 test("a plan with somebody else's characters or the wrong number of episodes goes back",()=>{
  const p=x=>PLAN.check(PLAN.parse(JSON.stringify(x)),{episodi:3}).join(" ");assert.equal(p(plan(3)),"");assert.match(p(plan(4)),/ne servono 3/);assert.match(p({...plan(3),mondo:"Come in Naruto"}),/altri/);
  const series=seriesOf({id:7,plan:PLAN.parse(JSON.stringify(plan(3)))});assert.equal(series.portraits[1].episode,-7);assert.match(drawingPrompt({inquadratura:"close-up",chi:["Mira"],disegno:"x"},null,series),/teal and gold[^]*black braid/);
+});
+test("the text minimum is mandatory after previous failures",async()=>{
+ const s=studio({mark:()=>6});await s.ready();s.trained();await s.tick();
+ s.db.sql.exec("UPDATE studio_episodes SET tries=2");
+ const r=await s.tick();assert.equal(r.moved,null);assert.match(r.error,/sotto il minimo/);
+ assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes").get().stage,"idea");
+});
+test("three images with hard faults stop the episode, not approve it or restart it immediately",async()=>{
+ const s=studio({ai:{look:()=>({voto:10,difetti:["extra hand"],scritte:false,corpo:true})}});await s.ready();s.trained();
+ const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(body),t0,t0);
+ for(let i=0;i<8;i++){const r=await s.tick({idle:false});s.later(600000);if(r.error?.startsWith("image_quality_failed"))break}
+ const e=s.db.sql.prepare("SELECT * FROM studio_episodes").get(),b=JSON.parse(e.body);
+ assert.equal(e.stage,"stopped");assert.equal(b.disegni.s01.tries,3);assert.equal(b.disegni.s01.approved,false);
+ assert.equal(await readMedia(s.db,e.id,"s01"),null);assert.equal((await s.tick({idle:false})).why,"waiting");
+});
+test("a vision answer missing hard-fault fields cannot approve a drawing",async()=>{
+ const s=studio({ai:{look:()=>({voto:10,difetti:[]})}});await s.ready();s.trained();
+ const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(body),t0,t0);
+ await s.tick();const r=await s.tick();
+ assert.equal(r.error,"invalid_response");assert.equal(await readMedia(s.db,1,"s01"),null);
+ assert.ok(s.db.sql.prepare("SELECT neurons FROM studio_days").get().neurons>=5*110,"ambiguous inspection still reserves quota");
+});
+test("an incomplete or nonphysical report is not ready",()=>{
+ const fine={seconds:70,width:1080,height:1920,loudness:-14,peak:-1.5,black:0,silence:1,megabytes:12};
+ for(const k of Object.keys(fine))assert.notEqual(finalCheck({...fine,[k]:null}).length,0,k);
+ for(const k of ["black","silence","megabytes"])assert.notEqual(finalCheck({...fine,[k]:-1}).length,0,k);
+});
+
+test("production begins as soon as the researcher is trained, unfinished roles continue learning",async()=>{
+ const s=studio();await s.ready();
+ s.db.sql.prepare("INSERT INTO studio_roles VALUES(?,2,1,'[]','{}',?)").run("ricercatore",t0);
+ assert.equal((await s.tick()).did,"started","do not wait for all eight");
+ const r=await s.tick();assert.equal(r.stage,"idea");assert.equal(r.moved,"script");
+ let snap=await studioSnapshot(s.db,s.time());assert.equal(snap.production.ready,1);assert.equal(snap.production.waiting_for,"sceneggiatore");
+ assert.ok(snap.episodes[0].idea);assert.equal(snap.episodes[0].feedback.idea.accepted,true);
+ assert.equal(snap.roles.find(x=>x.id==="ricercatore").sessions,2,"production does not inflate learning counts");
+ const blocked=await s.tick({idle:false});assert.equal(blocked.did,"training");assert.equal(blocked.role,"sceneggiatore");
+ assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes").get().stage,"script");
+});
+test("a rejected real draft survives its turn, is corrected next turn, and verified improvement becomes a lesson",async()=>{
+ let faulty=true;
+ const s=studio({draft:(id,value)=>id==="ricercatore"&&faulty?{...value,titolo:"Titolo molto lungo ".repeat(4)}:value});await s.ready();s.trained();
+ await s.tick();const bad=await s.tick();
+ assert.equal(bad.moved,null);assert.match(bad.error,/titolo supera/i);assert.equal(bad.reviewed,true);
+ let b=JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body);
+ assert.ok(b.feedback.idea.previous.defects.some(x=>x.includes("titolo")));assert.equal(b.feedback.idea.accepted,false);assert.equal(b.idea,undefined);
+ const count=b.feedback.idea.versions;faulty=false;s.later(600000);
+ const fixed=await s.tick();assert.equal(fixed.moved,"script");
+ b=JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body);
+ assert.ok(s.inputs.some(x=>x.id==="ricercatore"&&x.data?.difetti_da_correggere?.some(v=>v.includes("titolo"))),"previous criticism fed to later turn");
+ assert.ok(b.feedback.idea.versions>count);assert.equal(b.feedback.idea.previous,undefined);assert.equal(b.feedback.idea.accepted,true);
+ const role=s.db.sql.prepare("SELECT sessions,lessons,engines FROM studio_roles WHERE role='ricercatore'").get();
+ assert.equal(role.sessions,2);assert.ok(JSON.parse(role.lessons).some(x=>x.includes("Produzione")&&x.includes("titolo")));assert.ok(Object.keys(JSON.parse(role.engines)).length>0);
+ const snapshot=await studioSnapshot(s.db,s.time());assert.ok(snapshot.episodes[0].feedback.idea.lesson);assert.equal(snapshot.episodes[0].feedback.idea.previous,undefined);
+});
+test("missing engines are a wait, not twelve rejected versions",async()=>{
+ const s=studio();await s.ready();s.trained();await s.tick();
+ s.db.sql.exec("UPDATE ai_infrastructure SET enabled=0");
+ for(let i=0;i<13;i++){const result=await s.tick({idle:false});assert.equal(result.error,"no_engine");s.later(600001)}
+ const row=s.db.sql.prepare("SELECT stage,tries FROM studio_episodes").get();assert.equal(row.stage,"idea");assert.equal(row.tries,0);
+});
+
+test("studio mode requires authorization, validates commands and persists the selection",async()=>{
+ const s=studio();const env={...s.env,AION_VIEW_TOKEN:"v"};
+ const request=(body,token="v")=>new Request("https://x/api/studio/control",{method:body===undefined?"GET":"POST",headers:{Authorization:"Bearer "+token},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ assert.equal((await onControlGet({env,request:request(undefined,"bad")})).status,401);
+ assert.equal((await onControlPost({env,request:request({mode:"learning"},"bad")})).status,401);
+ assert.equal((await readStudioControl(s.db)).mode,"auto");
+ assert.equal((await onControlPost({env,request:request({mode:"unlimited"})})).status,400);
+ assert.equal((await onControlPost({env,request:request({mode:"learning",quota:100000})})).status,400);
+ assert.equal((await onControlPost({env,request:request({mode:"learning"})})).status,200);
+ const saved=await (await onControlGet({env,request:request()})).json();assert.equal(saved.mode,"learning");
+ assert.equal((await setStudioControl(s.db,"learning",saved.updated_at+100)).updated_at,saved.updated_at);
+ await s.ready();assert.equal((await studioSnapshot(s.db,t0)).control.mode,"learning");
+});
+test("learning mode continues training all trained roles and never starts or advances an episode",async()=>{
+ const s=studio();await s.ready();s.trained();await setStudioControl(s.db,"learning",t0);
+ const result=await s.tick({idle:false,startNow:true});assert.equal(result.did,"training");
+ assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_episodes").get().n,0);
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('idea','{}',?,?)").run(t0,t0);
+ const before=s.db.sql.prepare("SELECT * FROM studio_episodes").get();s.later(300000);
+ assert.equal((await s.tick()).did,"training");
+ assert.deepEqual(s.db.sql.prepare("SELECT * FROM studio_episodes").get(),before);
+});
+test("production waits for untrained roles, pause preserves the episode, resume advances",async()=>{
+ const s=studio();await s.ready();await setStudioControl(s.db,"production",t0);
+ assert.equal((await s.tick()).why,"role_not_ready");assert.equal(s.calls.length,0);
+ assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_training").get().n,0);
+ s.trained();assert.equal((await s.tick()).did,"started");
+ await setStudioControl(s.db,"paused",t0+1);const before=s.db.sql.prepare("SELECT * FROM studio_episodes").get();
+ assert.equal((await s.tick()).why,"studio_paused");assert.equal(s.calls.length,0);
+ assert.deepEqual(s.db.sql.prepare("SELECT * FROM studio_episodes").get(),before);
+ await setStudioControl(s.db,"production",t0+2);
+ assert.equal((await s.tick()).moved,"script");
+ assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_training").get().n,0);
+});
+test("no new workshop job during learning or studio pause",async()=>{
+ const s=studio();await s.ready();givePass(s);
+ const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore,suono:good.voce,montaggio:good.montatore,uscita:good.pubblicatore};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,title,body,created_at,updated_at) VALUES('render','T',?,?,?)").run(JSON.stringify(body),t0,t0);
+ const job=async()=>(await (await runnerRequest({env:s.env,request:ask(PASS,{action:"job"})},{now:t0})).json()).job;
+ assert.ok(await job());await setStudioControl(s.db,"learning",t0);assert.equal(await job(),null);
+ await setStudioControl(s.db,"paused",t0);assert.equal(await job(),null);
+ await setStudioControl(s.db,"production",t0);assert.ok(await job());
 });
