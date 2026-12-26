@@ -118,16 +118,17 @@ const teach=(r,known)=>"Sei "+r.name+" in uno studio che produce episodi animati
 // What a role knows beyond its handbook: rules confirmed by practice, then the last lesson of its study.
 const knows=(roles,id)=>[...(roles[id]?.lessons??[]).slice(-5),...(roles[id]?.read??[]).slice(-2)];
 // A piece of work: a draft, a check, and new drafts that answer the check, until it is good enough.
-export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,previous=null,brief=null}={}){
+export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,previous=null,brief=null,attempt=0}={}){
  const r={...ROLES[id],...brief},ask=fill(r.ask,input),shape=fill(r.shape,input),drafts=[],base=teach(r,knows(roles,id));
  while(drafts.length<rounds&&desk.room(9)){
   const best=pick(drafts)??previous,last=drafts.at(-1)??previous;
   const includeDraft=best?.value&&JSON.stringify(input).length+JSON.stringify(best.value).length<9000;
-  const revision=best?{...input,...(includeDraft?{versione_precedente:best.value}:{}),difetti_da_correggere:[...new Set([...(best.defects??[]),...(last?.defects??[])])].slice(0,6)}:input;
+  // The same words would bring back the same draft: the number of the version makes every request a new one.
+  const revision=best?{...input,...(includeDraft?{versione_precedente:best.value}:{}),versione_numero:attempt+drafts.length+1,difetti_da_correggere:[...new Set([...(best.defects??[]),...(last?.defects??[])])].slice(0,6)}:input;
   const w=await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,revision,raw=>r.parse(raw,input),{turn});
   if(!w)break;
   const hard=r.check(w.value,input);
-  const c=await desk.ask("controllore","Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8. Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).",{richiesta:ask,materiale:input,lavoro:w.value},verdict,{avoid:[w.engine],maxTokens:1500});
+  const c=await desk.ask("controllore","Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Giudica solo ciò che la richiesta lascia scegliere"+(r.fixed?": "+r.fixed:"")+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8. Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).",{richiesta:ask,materiale:input,lavoro:w.value},verdict,{avoid:[w.engine],maxTokens:1500});
   // Without a second opinion a draft never passes, and correcting it blindly would only waste calls.
   drafts.push({value:w.value,engine:w.engine,critic:c?.engine??null,mark:c?.value.mark??null,hard,defects:[...hard,...(c?.value.defects??[])].slice(0,6)});
   if(!c)break;
@@ -334,7 +335,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
  }else{
   const desk=await openDesk(env,roles,{fetcher,clock,begun:now}),input=materials(ep.stage,b,past,story);
   const previous=b.feedback?.[ep.stage];
-  const {drafts,best}=await make(desk,roles,role,input,{rounds:4,pass:ep.stage==="script"||ep.stage==="idea"?8.5:8,previous:previous?.previous??null});
+  const {drafts,best}=await make(desk,roles,role,input,{rounds:4,pass:ep.stage==="script"||ep.stage==="idea"?8.5:8,previous:previous?.previous??null,attempt:previous?.versions??0});
   const good=best&&!best.hard.length&&best.mark!=null&&best.critic&&best.critic!==best.engine;
   const accepted=!!(good&&best.mark>=7);
   const feedback=productionFeedback(previous,drafts,best,accepted,clock());

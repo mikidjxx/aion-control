@@ -56,12 +56,13 @@ def sketch():
         path = os.path.join(folder, "ref-%s.png" % p["name"])
         try:
             # A character already drawn in an earlier episode keeps that portrait.
-            with open(path, "wb") as f:
-                f.write(base64.b64decode(aion(action="portrait", episode=job["episode"], who=p["name"])["data"]))
+            data = base64.b64decode(aion(action="portrait", episode=job["episode"], who=p["name"])["data"])
         except RuntimeError as e:
-            os.remove(path)
             if "404" not in str(e):
                 raise
+            continue  # Not in AION yet: one drawn here a moment ago stays.
+        with open(path, "wb") as f:
+            f.write(data)
     with open(os.path.join(folder, "job.json"), "w") as f:
         json.dump(job, f, ensure_ascii=False)
     print(folder)

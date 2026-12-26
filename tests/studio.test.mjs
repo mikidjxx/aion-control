@@ -8,7 +8,7 @@ import {ensureAccounting} from "../manager/accounting.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {ROLES,PLAN,fill,seriesOf,checkerTask,analystTask,drawingPrompt} from "../src/studio-roles.mjs";
-import {practise,stopStory,studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
+import {make,practise,stopStory,studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
 import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
 import {onRequestGet,onRequestPost,onControlGet,onControlPost} from "../functions/api/studio.js";
 const t0=Date.parse("2026-12-26T10:02:00Z");
@@ -123,6 +123,13 @@ test("only a pass that is known and still valid opens the workshop door",async()
  const s=studio();await s.ready();const open=pass=>fromWorkshop(ask(pass),s.db,t0);
  assert.equal(await open(PASS),false);givePass(s);assert.equal(await open(PASS),true);assert.equal(await open(HASH),false,"the stored hash is no pass");assert.equal(await open("b2".repeat(32)),false);
  givePass(s,t0);assert.equal(await open(PASS),false,"ended");givePass(s,t0+7*3600000);assert.equal(await open(PASS),false,"too long");
+});
+test("a corrected draft never asks twice with the same words, and the critic knows what the format fixes",async()=>{
+ const asked=[],desk={room:()=>true,elapsed:()=>0,ask:async(id,system,input)=>{asked.push({id,system,input});return id==="controllore"?{engine:"b",value:{mark:6,defects:["Ritmo uniforme"]}}:{engine:"a",value:good.voce}}};
+ const input={copione:{battute}},previous={value:good.voce,mark:6,hard:[],defects:["Ritmo uniforme"]};
+ for(const attempt of [4,6])await make(desk,{},"voce",input,{rounds:2,previous,attempt});
+ const mine=asked.filter(x=>x.id==="voce").map(x=>JSON.stringify(x.input));assert.equal(new Set(mine).size,4);
+ assert.match(asked.find(x=>x.id==="controllore").system,/una sola per tutto l'episodio/);
 });
 test("the workshop draws when AION cannot, and only accepted drawings go on",async()=>{
  const s=studio();await s.ready();givePass(s);const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore};
