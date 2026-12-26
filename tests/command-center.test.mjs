@@ -69,6 +69,7 @@ test("the control centre tells a saved key from an engine that answers, and name
   p({provider:"groq",ready:true,ok:5,keyPresent:true}),
   p({provider:"requesty",failed:5,keyPresent:true,cooldown_until:later,last_error:"http_503",blocks:["Attesa per errore temporaneo"]}),
   p({provider:"cloudflare",failed:10,keyPresent:null,costGuard:true,reason:"Workers AI in pausa: protezione costi separati del piano Paid",blocks:["Attesa per errore temporaneo"]}),
+  p({provider:"kilo",ready:true,failed:5,keyPresent:null}),
   p({provider:"gonka",enabled:0,keyPresent:false,reason:"Secret mancante"})],
   scoutCatalog:{candidates:[{provider:"nvidia",name:"NVIDIA",keyPresent:true,reason:"licenza da verificare"}]}}});
  const rows=Object.fromEntries(run("enginePanel()").match(/<tr>[^]*?<\/tr>/g).slice(1).map(r=>[r.match(/<b>(.*?)<\/b>/)[1],r]));
@@ -77,7 +78,7 @@ test("the control centre tells a saved key from an engine that answers, and name
  assert.match(rows["Workers AI"],/Spenta[^]*canone Cloudflare[^]*Non serve/);
  assert.match(rows["Gonka Broker"],/Spenta[^]*Assente/);
  assert.match(rows.NVIDIA,/Spenta[^]*licenza da verificare[^]*Salvata/);
- assert.equal(run("awake()+'/'+fleet().length"),"1/2");
+ assert.equal(run("awake()+'/'+fleet().length"),"1/3");assert.match(rows.Kilo,/Da riprovare/);
  const page=run("controlPage()");assert.ok(!/undefined|NaN|\[object/.test(page));assert.match(page,/Costi e consumi/);assert.match(page,/data-focus/);
 });
 test("the cost guard is read by itself and says what stopped the work",()=>{
