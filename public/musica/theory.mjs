@@ -105,7 +105,12 @@ export function cleanSong(x){
 }
 export const stepTime=bpm=>15/bpm;
 // Lo swing ritarda gli ottavi in levare.
-export const late=(s,step,bpm)=>s%4===2?step*stepTime(bpm)*1.4:0;
+export const late=(step,swing,bpm)=>step%4===2?swing*stepTime(bpm)*1.4:0;
+// Un ciclo che finirebbe oltre il brano arretra di battiti interi; se il brano è più corto del ciclo, si ripete tutto.
+export function fitLoop(from,to,seconds,beat){
+ if(!(to>from)||to<=seconds)return [from,to];
+ const back=Math.ceil((to-seconds)/beat-1e-9)*beat;return from-back>=0?[from-back,to-back]:[0,seconds];
+}
 // Le sezioni di un brano finito: entra poco alla volta, respira a metà e si spegne.
 export function arrange(s,seconds,auto=true){
  const on=Object.keys(PARTS).filter(p=>s.parts[p].on>=0),count=Math.max(1,Math.round(seconds/(STEPS*stepTime(s.bpm))));
@@ -161,8 +166,9 @@ export function spectrum(channels,size=8192){
  const n=channels[0].length,power=new Float64Array(size/2),frames=Math.max(1,Math.min(400,Math.floor(n/size)*2-1)),hop=frames>1?(n-size)/(frames-1):0;
  for(let f=0;f<frames;f++){
   const from=Math.max(0,Math.floor(f*hop)),re=new Float64Array(size),im=new Float64Array(size);
-  for(let i=0;i<size;i++){let x=0;for(const c of channels)x+=c[from+i]||0;re[i]=x/channels.length*(.5-.5*Math.cos(2*Math.PI*i/size))}
-  fft(re,im);for(let i=0;i<power.length;i++)power[i]+=(re[i]**2+im[i]**2)*16/size**2/frames/3;
+  for(let i=0;i<size;i++){const w=.5-.5*Math.cos(2*Math.PI*i/size);re[i]=(channels[0][from+i]||0)*w;im[i]=(channels[1]?.[from+i]||0)*w}
+  // Un lato è la parte reale e l'altro l'immaginaria: una sola trasformata dà la media delle due energie, anche se i lati sono opposti.
+  fft(re,im);for(let i=1;i<power.length;i++)power[i]+=(re[i]**2+im[i]**2+re[size-i]**2+im[size-i]**2)/2/channels.length*16/size**2/frames/3;
  }
  return power;
 }
