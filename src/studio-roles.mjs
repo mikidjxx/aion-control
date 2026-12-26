@@ -171,4 +171,9 @@ export function seriesOf(story){
   // Kept apart from the episodes, under the story's number below zero.
   portraits:p.protagonisti.map((x,i)=>({name:x.nome,look:looks[x.nome],episode:-story.id,media:"ref-"+(i+1)}))};
 }
-export const drawingPrompt=(scene,guest,series=SERIES)=>[series.style,"vertical composition, "+scene.inquadratura,...scene.chi.map(w=>w==="Ospite"?guest.nome+", "+guest.aspetto:series.looks[w]),scene.disegno,...(series.setting?[series.setting]:[]),"the picture fills the whole frame to every edge, no black bars, main subject in the upper two thirds, no text, no letters, no watermark"].join(". ")+".";
+// A close-up that names boots and trousers comes back as a whole standing figure: below the shoulders nothing is described.
+const BELOW=/\b(?:trousers|pants|shorts|skirt|boots?|shoes?|sandals|sneakers|socks|stockings|leggings|belt|build|knees?|legs?)\b/i;
+const CLOSE="tight close-up, faces large, filling most of the frame, cropped at the shoulders";
+const isClose=scene=>/close-up/.test(scene.inquadratura)&&scene.chi.length>0;
+const seen=(scene,look)=>isClose(scene)?look.split(/,\s*/).filter(part=>!BELOW.test(part)).join(", "):look;
+export const drawingPrompt=(scene,guest,series=SERIES)=>[series.style,"vertical composition, "+scene.inquadratura+(isClose(scene)?", "+CLOSE:""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.nome+", "+guest.aspetto:series.looks[w])),scene.disegno,...(series.setting?[series.setting]:[]),"the picture fills the whole frame to every edge, no black bars, main subject in the upper two thirds, no text, no letters, no watermark"].join(". ")+".";
