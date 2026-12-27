@@ -207,6 +207,11 @@ form input{flex:1}
 .legend:before{content:'';background:var(--k,var(--a0));width:9px;height:9px;border-radius:3px}
 .error:before{background:var(--stop-fill)}
 .space{margin-top:14px}
+.channels{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));align-items:start}
+.channels .usage{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+.channels td:first-child{min-width:140px}
+.channels th,.channels td{padding-inline:7px}
+.channels .chart{overflow:visible}
 .foot{padding:22px 0;display:block}
 button.icon{padding:9px}
 .wrap{overflow-wrap:anywhere}
@@ -339,6 +344,7 @@ const paths={
  growth:'M3 3v18h18 M7 16l4-5 4 3 6-8 M16 6h5v5',
  manager:'M12 2v3M4 5h16v6H4z M12 11v4m-7 0h14M5 15v2m7-2v2m7-2v2M2 17h6v5H2zm7 0h6v5H9zm7 0h6v5h-6z',
  archive:'M3 4h18v5H3z M5 9v11h14V9 M10 13h4',
+ channels:'M4 21V11h4v10z M10 21V4h4v17z M16 21v-7h4v7z',
  film:'M3 4h18v16H3z M8 4v16 M16 4v16 M3 9h5 M3 15h5 M16 9h5 M16 15h5',
  activity:'M2 12h5l3-9 4 18 3-9h5',control:'M4 5h16M4 12h16M4 19h16M8 3v4M16 10v4M11 17v4',home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  agents:'M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2M12 7V3m-1 0h2M8 12v2m8-2v2M1 12v3m22-3v3',
@@ -349,7 +355,7 @@ const paths={
  sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5m-5 5a9 9 0 0 0 15 6l3-3m0 5v-5h-5',next:'M4 12h16m-6-6 6 6-6 6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',menu:'M3 6h18M3 12h18M3 18h18',
  pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'}
 const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-const pages={home:'Studio',activity:'Attività in diretta',control:'Centro operativo',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',voice:'Assistente',pulse:'Infrastrutture IA'}
+const pages={home:'Studio',activity:'Attività in diretta',control:'Centro operativo',channels:'Statistiche canali',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',voice:'Assistente',pulse:'Infrastrutture IA'}
 // Gli agenti sono i mestieri dello studio. Le cinque postazioni che li ospitano a turno tengono nel registro i nomi di
 // quando cercavano lavori: qui un ciclo prende il nome del mestiere studiato, uno senza mestiere «Ciclo precedente».
 const names=['Ricercatore','Sceneggiatore','Disegnatore','Voce e suono','Montatore','Controllore','Pubblicatore','Analista']
@@ -454,10 +460,10 @@ function engineComb(){
 }
 // Colonne sovrapposte: series=[nome,colore], groups=[{label,tip,values}], etichetta ogni "every" colonne.
 function columns(aria,series,groups,every){
- const totals=groups.map(g=>g.values.reduce((a,b)=>a+b,0)),max=Math.max(1,...totals),step=[1,2,5,10,20,25,50,100,250,500,1000].find(x=>max/x<=4)||Math.ceil(max/4),top=Math.ceil(max/step)*step,y=v=>155-v/top*135,w=500/groups.length,bar=Math.min(24,w*.62),peak=totals.indexOf(max)
+ const totals=groups.map(g=>g.values.reduce((a,b)=>a+b,0)),max=Math.max(1,...totals),step=[1,2,5,10,20,25,50,100,250,500,1000,2500,5000,1e4,25e3,5e4,1e5,25e4,5e5,1e6].find(x=>max/x<=4)||Math.ceil(max/4),top=Math.ceil(max/step)*step,y=v=>155-v/top*135,w=500/groups.length,bar=Math.min(24,w*.62),peak=totals.indexOf(max)
  let s='';for(let v=0;v<=top;v+=step)s+='<path d="M34 '+y(v)+'H540" stroke="#3d2f5d"/><text x="27" y="'+(y(v)+4)+'" text-anchor="end">'+(v<1000?v:(v/1000).toLocaleString('it-IT')+'k')+'</text>'
  groups.forEach((g,i)=>{const x=37+i*w+(w-bar)/2;let base=0,b='';g.values.forEach((v,k)=>{if(!v)return;const lo=y(base),hi=y(base+v),gap=base?2:0;base+=v;b+='<rect x="'+x+'" y="'+hi+'" width="'+bar+'" height="'+Math.max(1,lo-hi-gap)+'" rx="'+(base===totals[i]?3:0)+'" fill="'+series[k][1]+'"/>'})
-  s+='<g data-tip="'+E(g.label+'\n'+(totals[i]?series.map((z,k)=>g.values[k]?z[0]+' '+g.values[k]:'').filter(Boolean).join('\n'):g.tip||'Nessuna'))+'"><rect x="'+(37+i*w)+'" y="14" width="'+w+'" height="141" fill="transparent"/>'+b+'</g>'+(i===peak&&totals[i]?'<text class="name" x="'+(x+bar/2)+'" y="'+(y(max)-6)+'" text-anchor="middle">'+max+'</text>':'')+(i%every?'':'<text x="'+(x+bar/2)+'" y="180" text-anchor="middle">'+E(g.short||g.label)+'</text>')})
+  s+='<g data-tip="'+E(g.label+'\n'+(totals[i]?series.map((z,k)=>g.values[k]?z[0]+' '+g.values[k].toLocaleString('it-IT'):'').filter(Boolean).join('\n'):g.tip||'Nessuna'))+'"><rect x="'+(37+i*w)+'" y="14" width="'+w+'" height="141" fill="transparent"/>'+b+'</g>'+(i===peak&&totals[i]?'<text class="name" x="'+(x+bar/2)+'" y="'+(y(max)-6)+'" text-anchor="middle">'+max.toLocaleString('it-IT')+'</text>':'')+(i%every?'':'<text x="'+(x+bar/2)+'" y="180" text-anchor="middle">'+E(g.short||g.label)+'</text>')})
  return '<svg class="chart" viewBox="0 0 564 193" role="img" aria-label="'+E(aria)+'">'+s+'</svg>'
 }
 function spark(n){
@@ -566,7 +572,7 @@ function showTip(e){
 }
 function shell(){
  document.title=pages[page]+' · AION'
- $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Produzione</div>'+['home','control','activity','archive','music','agents','log'].map(nav).join('')+'<div class="cap">Motori IA</div>'+['pulse','manager','growth','roadmap','voice'].map(nav).join('')+'</nav><div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
+ $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Produzione</div>'+['home','control','channels','activity','archive','music','agents','log'].map(nav).join('')+'<div class="cap">Motori IA</div>'+['pulse','manager','growth','roadmap','voice'].map(nav).join('')+'</nav><div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
  $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Menu" data-do="menu" class="icon">'+icon('menu')+'</button><h1>'+pages[page]+'</h1></div><div class="row">'+(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Live':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
  strip()
 }
@@ -1118,7 +1124,50 @@ async function releaseData(force=false){
 function channelsPanel(){
  const n=rel?.items?.filter(x=>x.state==='waiting').length||0,out=rel?.items?.filter(x=>Object.values(x.posts).some(p=>p.state==='sent')).length||0
  return panel('Canali',(rel?.channels||['youtube','tiktok'].map(service=>({service}))).map(c=>{const [cl,t]=channelState(c);return '<div class="line"><b>'+channelNames[c.service]+'</b><div></div><span class="badge '+cl+'">'+E(t)+'</span></div>'}).join('')+
-  '<p class="space">'+(!rel?.available?'Pubblicazioni non ancora lette.':out?(out===1?'1 video pubblicato.':out+' video pubblicati.'):'Nessun video è stato pubblicato.')+(n?' '+(n===1?'1 video aspetta':n+' video aspettano')+' la tua approvazione.':'')+'</p>',link('control',n?'Approva':'Video'))
+  '<p class="space">'+(!rel?.available?'Pubblicazioni non ancora lette.':out?(out===1?'1 video pubblicato.':out+' video pubblicati.'):'Nessun video è stato pubblicato.')+(n?' '+(n===1?'1 video aspetta':n+' video aspettano')+' la tua approvazione.':'')+'</p>','<span class="row">'+link('channels','Statistiche')+link('control',n?'Approva':'Video')+'</span>')
+}
+// Le statistiche: un riquadro per canale, mai sommati. I numeri sono quelli che Buffer riceve dal canale; ciò che manca resta un trattino.
+let chan,statsAt=0
+const channelColor={youtube:'#e0566c',tiktok:'#23a896'}
+const figure=v=>v==null?'—':Number(v).toLocaleString('it-IT',{maximumFractionDigits:1})
+const figures=[['views','Visualizzazioni'],['reactions','Mi piace'],['comments','Commenti'],['shares','Condivisioni'],['averageTimeWatched','Visione media',secs],['totalTimeWatched','Minuti guardati'],['reach','Persone raggiunte'],['engagementRate','Interazione',v=>figure(v)+'%']]
+const totalOf=(posts,k)=>{const a=posts.map(p=>p.metrics[k]).filter(v=>v!=null);return a.length?a.reduce((x,y)=>x+y,0):null}
+// Buffer dà il totale di ogni video: le visualizzazioni nuove di un giorno sono la differenza con la lettura precedente.
+function newViews(c){
+ const known=c.daily.filter(x=>x.views!=null),gained=new Map(known.slice(1).map((x,i)=>[x.day,Math.max(0,x.views-known[i].views)]))
+ return Array.from({length:chan.days},(_,i)=>{
+  const day=new Date(Date.parse(chan.today)-(chan.days-1-i)*86400000).toISOString().slice(0,10)
+  return {label:day.slice(8)+'/'+day.slice(5,7),values:[gained.get(day)??0],tip:gained.has(day)?'Nessuna visualizzazione nuova':'Nessuna lettura con cui fare il confronto'}
+ })
+}
+function channelStats(c){
+ const name=channelNames[c.service],[cl,label]=!chan.connected?['','Da collegare']:c.ready?['ok','Collegato']:c.error?['bad',c.error]:c.checked_at?['warn','Non trovato su Buffer']:['','In verifica']
+ const posts=c.posts,read=posts.filter(p=>p.metrics),groups=newViews(c)
+ const problem=c.read_error==='no_permission'?'La chiave di Buffer non può leggere le statistiche: serve una chiave con il permesso di lettura delle statistiche (insightsRead).':c.read_error?'Ultima lettura non riuscita: '+c.read_error+'. Nuovo tentativo automatico.':''
+ // Medie, percentuali e persone raggiunte non si sommano: si vedono solo video per video.
+ const main=['views','reactions','comments'],shown=figures.filter(([k])=>main.includes(k)||['shares','totalTimeWatched'].includes(k)&&totalOf(read,k)!=null)
+ const cols=figures.filter(([k])=>main.includes(k)||read.some(p=>p.metrics[k]!=null))
+ return '<section class="panel" style="--fill:'+channelColor[c.service]+'"><div class="bar"><h2>'+name+(c.name?' <small>'+E(c.name)+'</small>':'')+'</h2><span class="badge '+cl+'">'+E(label)+'</span></div>'+
+  (problem?'<p class="blockers">'+E(problem)+'</p>':'')+
+  '<div class="usage"><div><small>Video usciti</small><b>'+(c.read_at||posts.length?posts.length:'—')+'</b></div>'+shown.map(([k,t])=>'<div><small>'+t+'</small><b>'+figure(totalOf(read,k))+'</b></div>').join('')+'</div>'+
+  (!posts.length?empty(c.read_at?'Nessun video è ancora uscito su '+name+'. I numeri arrivano circa un giorno dopo la prima uscita.':'Nessuna lettura ancora.'):
+   '<h3 class="space">Visualizzazioni nuove al giorno</h3>'+(groups.some(g=>g.values[0])?columns('Visualizzazioni nuove al giorno su '+name+', ultimi '+chan.days+' giorni',[['Visualizzazioni nuove',channelColor[c.service]]],groups,7):empty('Nessuna visualizzazione nuova da mostrare ancora.'))+
+   '<h3 class="space">Video per video</h3>'+table('Video|Uscito|'+cols.map(x=>x[1]).join('|'),posts.map(p=>[p.url?external(p.url,p.title):E(p.title),fmt(p.sent_at,true).slice(0,5),...cols.map(([k,,show])=>!p.metrics?'<small>in arrivo</small>':p.metrics[k]==null?'—':(show??figure)(p.metrics[k]))])))+
+  (c.read_at?'<p class="space"><small>Letto da Buffer il '+fmt(c.read_at,true).slice(0,-3)+'</small></p>':'')+'</section>'
+}
+function statsPage(){
+ if(!chan)return panel('Statistiche canali',empty(chan===undefined?'Lettura in corso…':'Statistiche non disponibili. Nuovo tentativo automatico.'))
+ return '<div class="channels">'+chan.channels.map(channelStats).join('')+'</div>'+
+  panel('Come leggerle','<p>Ogni canale ha i suoi numeri, che Buffer aggiorna una volta al giorno. Uno zero può anche voler dire che il canale non ha comunicato il dato. Contano solo i video usciti tramite Buffer. Iscritti e follower Buffer non li fornisce: si vedono nell’app del canale.</p>',link('control','Video da approvare'))
+}
+async function statsData(force=false){
+ if(!d||page!=='channels'||(!force&&Date.now()-statsAt<(chan?300000:25000)))return
+ const stamp=statsAt=Date.now(),id=epoch
+ let next=null
+ try{next=await api('studio/channels')}catch(e){if(e.message==='401'){if(epoch===id){logout();notice('Accesso scaduto. Riconnettiti.')}return}}
+ if(epoch!==id||statsAt!==stamp)return
+ if(next||!chan)chan=next
+ if(page==='channels')render()
 }
 async function studioMedia(e,name){
  const r=await fetch('/api/studio?episode='+e+'&name='+name,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(60000)})
@@ -1213,10 +1262,10 @@ function render(){
  const open=[...document.querySelectorAll('details[open]')].map(e=>e.dataset.key).filter(Boolean)
  const slid=[...document.querySelectorAll('.table')].map(e=>e.scrollLeft),place=page+location.hash
  const active=document.activeElement,field=active.id,val=active.value,pos=active.selectionStart
- const view=({home:studioPage,activity:activityPage,control:controlPage,roadmap:roadmapPage,archive:archivePage,agents,log:list,manager:managerPage,growth:growthPage,pulse:infrastructurePanel,voice:voicePage})[page]
+ const view=({home:studioPage,activity:activityPage,control:controlPage,channels:statsPage,roadmap:roadmapPage,archive:archivePage,agents,log:list,manager:managerPage,growth:growthPage,pulse:infrastructurePanel,voice:voicePage})[page]
  // Il video che stai guardando resta lo stesso, al punto in cui era.
  const films=new Map([...document.querySelectorAll('.episode video')].filter(v=>v.currentTime>0).map(v=>[v.getAttribute('src'),v]))
- $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','archive','home','activity','control'].includes(page)?'':assistant())+'</div>'
+ $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','archive','home','activity','control','channels'].includes(page)?'':assistant())+'</div>'
  if(place===drawn)document.querySelectorAll('.table').forEach((e,i)=>{if(slid[i])e.scrollLeft=slid[i]})
  for(const v of document.querySelectorAll('.episode video')){const old=films.get(v.getAttribute('src'));if(old)v.replaceWith(old)}
  drawn=place;fillPictures()
@@ -1251,7 +1300,7 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){engineFilter="all";guard=undefined;guardAt=0;epoch++;choosing=sending=draft.idea='';draft.wishes=noWishes();stopping=0;token='';d=g=undefined;growthAt=studioAt=relAt=0;st=rel=undefined;deciding=false;sure='';refusing=null;catalogFallback=null;plan30=undefined;planAt=0;modeSaving=studioFresh=false;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){engineFilter="all";guard=undefined;guardAt=0;epoch++;choosing=sending=draft.idea='';draft.wishes=noWishes();stopping=0;token='';d=g=undefined;growthAt=studioAt=relAt=statsAt=0;st=rel=chan=undefined;deciding=false;sure='';refusing=null;catalogFallback=null;plan30=undefined;planAt=0;modeSaving=studioFresh=false;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||!['growth','control'].includes(page)||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
@@ -1268,7 +1317,7 @@ async function roadmapData(force=false){
  catch(e){if(epoch!==id||planAt!==stamp)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}plan30??=null}
  if(['roadmap','control'].includes(page)&&!writing())render()
 }
-function extra(force=false){studioData(force);releaseData(force);growthData(force);roadmapData(force);guardData(force)}
+function extra(force=false){studioData(force);releaseData(force);statsData(force);growthData(force);roadmapData(force);guardData(force)}
 let stale=false // C’è un avviso di collegamento da togliere alla prossima lettura riuscita.
 async function refresh(force=false){
  if(busy||!token)return

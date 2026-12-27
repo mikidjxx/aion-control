@@ -81,3 +81,11 @@ Scelta di Mirko del 27 dicembre 2026: i video si approvano nel Centro operativo,
 - **L'invio.** Ogni cinque minuti `releaseTick` fa un passo: controlla che YouTube e TikTok siano collegati su Buffer (`src/buffer.mjs`, segreto `BUFFER_API_KEY`), carica il video una volta e crea un post per canale, con l'etichetta IA di entrambi. Un video ogni tre giorni. La pausa generale e la pausa dello studio fermano anche le uscite.
 - **Mai due volte.** Ogni richiesta è scritta prima di farla. Se la risposta si perde, l'esito resta "incerto" e solo Mirko può riprovare, dopo aver guardato su Buffer.
 - **Il rifiuto insegna.** Ciò che Mirko scrive quando rifiuta un video arriva a Ricercatore, Sceneggiatore, Disegnatore e Montatore dagli episodi seguenti.
+
+## Statistiche dei canali
+
+Pagina "Statistiche canali" della dashboard (`/api/studio/channels`, `src/channel-stats.mjs`), chiesta da Mirko il 27 dicembre 2026: un riquadro per YouTube e uno per TikTok, mai sommati.
+
+- **La fonte è Buffer.** Ogni sei ore, quando nessun video è in uscita, `statsTick` legge i video pubblicati di un canale e i loro numeri. La chiave `BUFFER_API_KEY` deve avere il permesso `insightsRead`; se manca, la pagina lo dice.
+- **Solo numeri letti.** Un dato che il canale non fornisce resta un trattino, e un video senza il primo aggiornamento giornaliero risulta "in arrivo". Buffer non fornisce iscritti e follower.
+- **La storia resta qui.** Buffer smette di aggiornare un video dopo alcune settimane: `channel_posts` tiene l'ultimo valore e `channel_days` il totale delle visualizzazioni di ogni giorno, da cui si ricavano quelle nuove.
