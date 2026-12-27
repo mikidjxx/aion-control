@@ -985,7 +985,7 @@ const wishText=(path,label,max,hint)=>'<label>'+label+'<textarea id="wish-'+path
 function setWish(path,value){const keys=path.split('.'),last=keys.pop();keys.reduce((x,k)=>x[k],draft.wishes)[last]=value;const n=$('wish-count');if(n)n.textContent=wishCount()}
 const wishTotal=()=>draft.kind==='short'?1:draft.episodes
 function wishCount(){
- const w=draft.wishes,n=Object.keys(wishNames).filter(k=>w[k].trim()).length+w.personaggi.filter(p=>p.nome.trim()||p.descrizione.trim()).length+w.episodi.slice(0,wishTotal()).filter(t=>t.trim()).length
+ const w=draft.wishes,n=Object.keys(wishNames).filter(k=>w[k].trim()).length+w.personaggi.filter(p=>p.nome.trim()||p.voce||p.descrizione.trim()).length+w.episodi.slice(0,wishTotal()).filter(t=>t.trim()).length
  return n?n===1?'1 compilato':n+' compilati':'facoltativi'
 }
 function wishForm(){

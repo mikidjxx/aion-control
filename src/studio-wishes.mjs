@@ -13,7 +13,7 @@ const rows=(v,max)=>v==null?[]:Array.isArray(v)&&v.length<=max?v:invalid();
 export function cleanWishes(x,total){
  if(x==null)return null;
  if(typeof x!=="object"||Array.isArray(x))invalid();
- const people=rows(x.personaggi,3).map(p=>{if(!p||typeof p!=="object")invalid();return {nome:word(p.nome,24),voce:pick(p.voce,["f","m"]),descrizione:word(p.descrizione,300)}}).filter(p=>p.nome||p.descrizione);
+ const people=rows(x.personaggi,3).map(p=>{if(!p||typeof p!=="object")invalid();return {nome:word(p.nome,24),voce:pick(p.voce,["f","m"]),descrizione:word(p.descrizione,300)}}).filter(p=>p.nome||p.voce||p.descrizione);
  const episodes=rows(x.episodi,12).slice(0,total).map((t,i)=>({episodio:i+1,cosa_succede:word(t,400)})).filter(e=>e.cosa_succede);
  const out={genere:pick(x.genere,GENRES),tono:pick(x.tono,TONES),ritmo:pick(x.ritmo,PACES),ambiente:word(x.ambiente,400),finale:word(x.finale,400),evita:word(x.evita,300),
   personaggi:people.map(p=>Object.fromEntries(Object.entries(p).filter(([,v])=>v))),episodi:episodes};
@@ -45,6 +45,7 @@ const parts=s=>s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 export function wishFaults(stage,v,w){
  const out=[];
  if(stage==="plan")for(const p of w.personaggi??[]){
+  if(!p.nome&&p.voce&&!v.protagonisti.some(x=>x.voce===p.voce))out.push("Serve un protagonista con voce "+p.voce+", chiesto dall'autore.");
   // A name that belongs to somebody else is never used, even when it is asked for.
   if(!p.nome||ownedIn(p.nome).length||parts(p.nome).includes("ospite"))continue;
   const found=v.protagonisti.find(x=>parts(x.nome).some(n=>parts(p.nome).includes(n)));
