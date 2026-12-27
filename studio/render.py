@@ -42,13 +42,23 @@ def engine():
 
 
 # --- Time -----------------------------------------------------------------------------------------------------------
-def timeline(job, engine):
+def timeline(job, engine, folder=None):
     """The pauses and the scenes without words stretch, by six tenths at most, when the video would stay under 62 seconds.
-    A line without words is a scene of action alone, as long as its "durata"."""
+    A line without words is a scene of action alone, as long as its "durata".
+    A file voices/NN.wav in the folder of the episode, NN being the number of the line from 01, takes the place of Kokoro."""
     rows = job["sound"]["righe"]
     language = job.get("lingua", "it")
     voices = sound.voices(job.get("cast"), job["idea"]["ospite"]["voce"], language)
-    said = [sound.speak(engine, voices[l["chi"]], l["testo"], r["ritmo"], language) if l["testo"] else np.zeros(int(l.get("durata", 1.6) * sound.SR)) for l, r in zip(job["lines"], rows)]
+
+    def say(number, line, row):
+        if not line["testo"]:
+            return np.zeros(int(line.get("durata", 1.6) * sound.SR))
+        ready = os.path.join(folder or "", "voices", f"{number:02d}.wav")
+        if folder and os.path.exists(ready):
+            return sound.recorded(ready)
+        return sound.speak(engine, voices[line["chi"]], line["testo"], row["ritmo"], language)
+
+    said = [say(i, l, r) for i, (l, r) in enumerate(zip(job["lines"], rows), 1)]
     spoken = sum(len(x) for x, l in zip(said, job["lines"]) if l["testo"]) / sound.SR
     pauses = [max(0.05, r["pausa"]) if l["testo"] else len(x) / sound.SR for x, l, r in zip(said, job["lines"], rows)]
     stretch = min(1.6, max(1.0, (62.5 - TAIL - 0.2 - spoken) / max(0.1, sum(pauses))))
@@ -278,7 +288,7 @@ def measure(path):
 def main(folder, out, sheet=False):
     os.makedirs(out, exist_ok=True)
     job = json.load(open(os.path.join(folder, "job.json")))
-    voices, scenes, total = timeline(job, engine())
+    voices, scenes, total = timeline(job, engine(), folder)
     edits, rows = job["edit"]["scene"], job["sound"]["righe"]
     label = job["label"]
     tasks = [(i, folder, out, scenes, edits, line, colour(job, line["chi"]), total, label, job["series"], (0.02, 0.5) if sheet else None) for i, line in enumerate(job["lines"])]
