@@ -516,7 +516,8 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
   const previous=b.feedback?.[ep.stage];
   const {drafts,best}=await make(desk,roles,role,input,{rounds:4,pass:ep.stage==="script"||ep.stage==="idea"?8.5:8,brief:withWishes(ROLES[role],ep.stage,input),previous:previous?.previous??null,attempt:previous?.versions??0});
   const good=best&&!best.hard.length&&best.mark!=null&&best.critic&&best.critic!==best.engine;
-  const accepted=!!(good&&best.mark>=7);
+  // The camera plan only accompanies clips that already move: after eight versions a correct one with a 6 is enough. All the rest still needs a 7.
+  const accepted=!!(good&&best.mark>=(ep.stage==="edit"&&canMove(env)&&(previous?.versions??0)>=8?6:7));
   const feedback=productionFeedback(previous,drafts,best,accepted,clock());
   feedback.provider_errors=[...(previous?.provider_errors??[]),...desk.misses.map(x=>({provider:x.engine,reason:word(x.why,60),at:clock()}))].slice(-8);
   (b.feedback??={})[ep.stage]=feedback;
@@ -526,7 +527,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
   for(const d of drafts)if(d.mark!=null)engines[d.engine]=[...(engines[d.engine]??[]),d.mark].slice(-12);
   if(drafts.length)roleUpdate=db.prepare("UPDATE studio_roles SET lessons=?,engines=?,updated_at=? WHERE role=?").bind(
    JSON.stringify([...new Set([...was.lessons,...(feedback.lesson?[feedback.lesson]:[])])].slice(-12)),JSON.stringify(engines),clock(),role);
-  // A score below 7 never passes; neither does a draft without independent review.
+  // A score below the bar never passes; neither does a draft without independent review.
   if(accepted){
    b[KEY[ep.stage]]=best.value;(b.controlli??={})[ep.stage]={voto:best.mark,scritto_da:best.engine,controllato_da:best.critic,versioni:feedback.versions};
    if(ep.stage==="script")ep.title=best.value.titolo;
