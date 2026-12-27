@@ -1,0 +1,67 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {researchKey,tavilySearch,firecrawlPage,pollinationsDiagnostic,researchServices} from "../manager/research-services.mjs";
+import {configuredScoutProviders,scoutProviders} from "../manager/scout-providers.mjs";
+import {ensureInfrastructure,activateAttestedScouts} from "../manager/infrastructure-registry.mjs";
+import {reserveProvider} from "../manager/provider-quota.mjs";
+import {account} from "../manager/accounting.mjs";
+import {database} from "./helpers/d1.mjs";
+const env={AION_D1_ROUTING:"yes",AION_GLOBAL_QUOTA_REVIEWED:"yes",
+ AION_TAVILY_KEY:"fake-tavily",AION_TAVILY_ZERO_SPEND:"confirmed",
+ AION_FIRECRAWL_KEY:"fake-firecrawl",AION_FIRECRAWL_ZERO_SPEND:"confirmed",
+ AION_POLLINATIONS_KEY:"fake-pollinations",AION_POLLINATIONS_ZERO_SPEND:"confirmed",
+ AION_MODELSCOPE_KEY:"fake-modelscope",AION_MODELSCOPE_ZERO_SPEND:"confirmed",
+ AION_FREEAI_KEY:"fake-freeai",AION_FREEAI_ZERO_SPEND:"confirmed"};
+test("research keys need account attestation and a working quota/routing guard",()=>{
+ assert.equal(researchKey(env,"tavily"),"fake-tavily");
+ for(const bad of [{AION_PAUSED:"true"},{AION_D1_ROUTING:"no"},{AION_GLOBAL_QUOTA_REVIEWED:"no"},{AION_TAVILY_ZERO_SPEND:"no"}])assert.equal(researchKey({...env,...bad},"tavily"),null);
+});
+test("Tavily only sends basic public queries and bounded results",async()=>{
+ const rows=await tavilySearch(env,"public encyclopedia",async(url,init)=>{
+  assert.equal(url,"https://api.tavily.com/search");assert.equal(init.redirect,"error");
+  assert.equal(init.headers.Authorization,"Bearer fake-tavily");
+  const b=JSON.parse(init.body);assert.equal(b.search_depth,"basic");assert.equal(b.auto_parameters,false);assert.equal(b.max_results,3);assert.equal(b.include_raw_content,false);
+  return Response.json({results:[{url:"https://example.com",title:"Example"}]})
+ });
+ assert.deepEqual(rows,[{url:"https://example.com",title:"Example"}]);
+ await assert.rejects(tavilySearch(env,"https://private.com",()=>assert.fail("invalid query must not call")));
+});
+test("Firecrawl uses one basic markdown page, never enhanced proxy or extraction",async()=>{
+ const body=await firecrawlPage(env,"https://example.com/",async(url,init)=>{
+  assert.equal(url,"https://api.firecrawl.dev/v2/scrape");assert.equal(init.redirect,"error");
+  assert.deepEqual(JSON.parse(init.body),{url:"https://example.com/",formats:["markdown"],onlyMainContent:true,proxy:"basic"});
+  return Response.json({success:true,data:{markdown:"A test page"}});
+ });
+ assert.equal(body,"A test page");
+ for(const invalid of ["http://example.com/","https://127.0.0.1/","https://localhost/","https://user:pass@example.com/"])await assert.rejects(firecrawlPage(env,invalid,()=>assert.fail("unsafe link")));
+});
+test("Pollinations never calls an absent, paid or safety-surcharged model",async()=>{
+ const good={name:researchServices.pollinations.model,paid_only:false,required_safety:[],pricing:{currency:"pollen"},supported_endpoints:["/v1/chat/completions"]};
+ for(const entry of [null,{...good,paid_only:true},{...good,pricing:{input:1}},{...good,required_safety:["shield"]}]){
+  let calls=0;await assert.rejects(pollinationsDiagnostic(env,async(url)=>{calls++;assert.ok(url.endsWith("?free=true"));return Response.json(entry?[entry]:[])}));assert.equal(calls,1);
+ }
+ let calls=0;const answer=await pollinationsDiagnostic(env,async(url,init)=>{
+  calls++;if(calls===1){assert.equal(init.headers,undefined);return Response.json([good])}
+  assert.equal(url,"https://gen.pollinations.ai/v1/chat/completions");assert.equal(JSON.parse(init.body).model,good.name);return Response.json({choices:[{message:{content:'{"answer":42}'}}]})
+ });
+ assert.equal(answer,'{"answer":42}');assert.equal(calls,2);
+});
+test("Free.ai and ModelScope have fixed models, low daily limits and no paid fallback",async()=>{
+ for(const provider of configuredScoutProviders(env,async(url,init)=>{
+  const body=JSON.parse(init.body);assert.equal(body.stream,false);assert.ok(["auto","Qwen/Qwen4-35B-A3B"].includes(body.model));return Response.json({choices:[{message:{content:"ok"}}]})
+ })){
+  assert.ok(["freeai","modelscope"].includes(provider.id.split(":")[0]));assert.equal(await provider.complete({role:"review",input:"public test"}),"ok");
+ }
+ assert.equal(scoutProviders.freeai.day,2);assert.equal(scoutProviders.modelscope.day,2);
+});
+test("research service reservations require a successful diagnostic and honor billing stops",async()=>{
+ const db=database(),e={...env,DB:db},now=Date.now();
+ await ensureInfrastructure(db);await activateAttestedScouts(e);
+ assert.equal(await reserveProvider(e,"tavily",now),false);
+ assert.equal(await reserveProvider(e,"tavily",now,{diagnostic:true}),true);
+ db.sql.prepare("INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model) VALUES(?,?,'verified',?,?)").run("tavily",new Date(now).toISOString().slice(0,10),new Date(now).toISOString(),researchServices.tavily.model);
+ assert.equal(await reserveProvider(e,"tavily",now),false);
+ assert.equal(await reserveProvider(e,"tavily",now+60000),true);
+ await assert.rejects(account(e,"tavily",()=>{throw Error("Provider unavailable: 402")}));
+ assert.equal(await reserveProvider(e,"tavily",now+120000),false);
+});

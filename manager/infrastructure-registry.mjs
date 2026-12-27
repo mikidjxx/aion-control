@@ -1,11 +1,13 @@
 import {syncContracts} from "./provider-contracts.mjs";
 import {scoutNames,scoutKey} from "./scout-providers.mjs";
+import {researchNames,researchKey} from "./research-services.mjs";
 import {ensureAccounting} from "./accounting.mjs";
 const cloud=["cloudflare","openrouter","groq","gemini","cerebras","sambanova","huggingface","together","deepinfra","fireworks","mistral","zai","ovhcloud","requesty","sealion","kilo","inferaft","blockrun","ai_horde"];
 const local=["ollama","llamacpp","vllm","lmstudio","localai","sglang"];
 // Idempotent rollout for existing D1 databases, never changes operator decisions.
 export async function ensureScoutRegistry(db){
  const rows=scoutNames.map(name=>[name,"cloud","verification_required",0,0]);
+ rows.push(...researchNames.map(name=>[name,"service","verification_required",0,0]));
  rows.push(["aisense","service","verification_required",1,1]);
  await db.prepare("INSERT OR IGNORE INTO ai_infrastructure(provider,infrastructure_type,status,enabled,zero_cost_verified) VALUES "+rows.map(()=>"(?,?,?,?,?)").join(",")).bind(...rows.flat()).run();
 }
@@ -31,7 +33,7 @@ export async function recordProvider(db,name,ok,error=null){
 export async function activateAttestedScouts(env){
  const db=env.AION_DB||env.DB;
  if(!db||env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes"||env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return 0;
- const names=scoutNames.filter(n=>!!scoutKey(env,n));
+ const names=[...scoutNames.filter(n=>!!scoutKey(env,n)),...researchNames.filter(n=>!!researchKey(env,n))];
  if(!names.length)return 0;
  await ensureScoutRegistry(db);
  await syncContracts(db);

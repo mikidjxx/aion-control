@@ -1,4 +1,5 @@
 import {configuredScoutProviders,isScout,scoutKey,scoutCredentialState,scoutDiagnosticVerified} from "./scout-providers.mjs";
+import {isResearchService,researchKey,serviceDiagnosticVerified,researchServices} from "./research-services.mjs";
 import {specialists} from "../src/adviser.mjs";
 import {localProviders} from "./local-provider.mjs";
 import {cloudProvider,freeVendors,keyless} from "./cloud-providers.mjs";
@@ -78,6 +79,7 @@ export function readiness(env,rows){
   const pool=freeVendors.includes(n)&&(keyless.includes(n)||present(env[k+"_API_KEY"]))&&env["AION_"+k+"_FREE_VERIFIED"]==="true";
   if(pool)routes.push("Pool");
   if(n==="aisense")routes.push("Strumenti pubblici");
+  if(isResearchService(n)&&researchKey(env,n))routes.push(researchServices[n].diagnosticOnly?"Diagnostica gratuita":"Learning web");
   if(n==="cloudflare"&&typeof env.AI?.run==="function"&&env.AION_CF_FREE_VERIFIED==="true")routes.push("GPU");
   if(agentRoutes.has(n)&&!routes.length)routes.push("Ricerca");
   if(manager.has(n)&&!issues.length)routes.push("Manager");
@@ -95,9 +97,10 @@ export function readiness(env,rows){
   if(p.remaining===0&&!p.policy_block)blocks.push("Quota giornaliera esaurita");
   if(p.valid_limits&&p.minute_used>=p.minute_limit)blocks.push("Quota del minuto esaurita");
   if(!routes.length)blocks.push(...(manager.has(n)?issues:["Configurazione incompleta"]));
-  const needsTest=isScout(n)?!scoutDiagnosticVerified(p):n==="aisense"&&(p.diagnostic?.status??p.diagnostic_status)!=="verified";
+  const needsTest=isScout(n)?!scoutDiagnosticVerified(p):isResearchService(n)?!serviceDiagnosticVerified(p):n==="aisense"&&(p.diagnostic?.status??p.diagnostic_status)!=="verified";
   if(needsTest)blocks.push("Test reale da completare");
   if(isScout(n)&&!scoutKey(env,n)){const s=scoutCredentialState(env,n);blocks.push(!s.keyPresent?"Secret mancante":s.aliasConflict?"Secret alternativi in conflitto":!s.freeConfirmed?"Conferma conto gratuito mancante":"Routing o quota globale da verificare");}
+  if(isResearchService(n)&&!researchKey(env,n))blocks.push(!present(env["AION_"+k+"_KEY"])?"Secret mancante":"Conferma conto gratuito o routing mancante");
   if(n==="cloudflare"&&env.AION_CLOUDFLARE_PLAN==="paid")blocks.push(costGuard);
   p.ready=active&&p.eligible&&routes.length>0&&!needsTest;
   p.routes=routes;

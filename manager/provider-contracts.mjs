@@ -1,4 +1,5 @@
 import {scoutProviders} from "./scout-providers.mjs";
+import {researchServices} from "./research-services.mjs";
 // What each engine's own pages allow on the free plan, and the lower limits AION keeps. The readable version is
 // docs/contratti-motori.md. The manager copies these limits into D1, so change them here and not in the database.
 // null means no public daily limit found, never a promise of unlimited service. D1 still enforces a finite local maximum.
@@ -6,7 +7,8 @@ import {scoutProviders} from "./scout-providers.mjs";
 export const productionBlocks=Object.freeze({cerebras:"Solo crediti di prova a scadenza, non quota ricorrente",sambanova:"SambaCloud Preview: valutazione, non produzione",huggingface:"Inference Providers senza crediti mensili per utenti Free",together:"API richiede acquisto di crediti",deepinfra:"Nessun piano gratuito ricorrente verificato",fireworks:"Inferenza a consumo; credito ricorrente non verificato",mistral:"Piano Free senza API di inferenza"});
 export const productionBlock=name=>productionBlocks[name]??null;
 export const contracts=Object.freeze({
- ...Object.fromEntries(Object.entries(scoutProviders).map(([name,s])=>[name,{official:s.official,aion:{day:s.day,minute:s.minute,...(name==='freeagent'?{tokensDay:150000,tokensCall:14000}:name==='gonka'?{tokensDay:29000,tokensCall:14000}:name==='aether'?{tokensDay:900000,tokensCall:14000}:name==='clod'?{tokensDay:180000,tokensCall:2500}:{})},source:s.source}])),
+ ...Object.fromEntries(Object.entries(scoutProviders).map(([name,s])=>[name,{official:s.official,aion:{day:s.day,minute:s.minute,...(name==='freeagent'?{tokensDay:150000,tokensCall:14000}:name==='gonka'?{tokensDay:29000,tokensCall:14000}:name==='aether'?{tokensDay:900000,tokensCall:14000}:name==='clod'?{tokensDay:180000,tokensCall:2500}:name==='freeai'?{tokensDay:20000,tokensCall:10000}:{})},source:s.source}])),
+ ...Object.fromEntries(Object.entries(researchServices).map(([name,s])=>[name,{official:s.official,aion:{day:s.day,minute:s.minute},source:s.source}])),
  aisense:{official:{day:5000},aion:{day:1,minute:1},source:"https://aisense.no/free-public-apis"},
  // tokensCall is what a call without a measure is assumed to cost (measured average: 1,500). With the 8,000 a single call may
  // reach at most, nine failed calls closed the engine for the day with 14 calls and 79,000 tokens still free.
@@ -26,7 +28,7 @@ export const contracts=Object.freeze({
 export const steady=name=>!!contracts[name]&&contracts[name].aion.day===null;
 // D1 needs a number: without a daily cap it is a whole day at the pace per minute, which can never be exceeded.
 const daily=a=>a.day??a.minute*1440;
-export const contractsChecked="2026-12-26";
+export const contractsChecked="2026-12-27";
 // Sets limits only. It never enables an engine or confirms that it is free.
 export async function syncContracts(db){
  const rows=Object.entries(contracts).map(([name,c])=>[name,daily(c.aion),c.aion.minute,c.source,contractsChecked]);

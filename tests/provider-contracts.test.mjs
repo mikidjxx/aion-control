@@ -11,9 +11,11 @@ test("AION stays within every published limit and the document shows the same nu
  const doc=readFileSync(new URL("../docs/contratti-motori.md",import.meta.url),"utf8").replace(/(?<=\d)\.(?=\d{3})/g,"");
  for(const [name,{official:o,aion:a}] of Object.entries(contracts)){
   for(const k of ["minute","day","tokensDay","neuronsDay"])if(o[k])assert.ok(a[k]<=o[k],name+" "+k);
-  if(!o.day&&!o.neuronsDay&&!["freeagent","talos","gonka","aether","zai","inferaft"].includes(name))assert.equal(a.day,null,name+" has no published daily limit");
+  if(!o.day&&!o.neuronsDay&&!["freeagent","talos","gonka","aether","zai","inferaft","freeai","modelscope","tavily","firecrawl"].includes(name))assert.equal(a.day,null,name+" has no published daily limit");
   if(o.tokensMonth)assert.ok(a.tokensDay*31<=o.tokensMonth,name+" monthly pilot budget");
   if(o.hour)assert.ok(a.minute*60<=o.hour,name);
+  if(o.creditsMonth)assert.ok(a.day*31<=o.creditsMonth,name+" monthly credit pilot");
+  if(o.requestsMonth)assert.ok(a.day*31<=o.requestsMonth,name+" monthly request pilot");
   const row=doc.split("\n").find(l=>l.startsWith("| "+name));
   assert.ok(row?.includes(a.minute+" al minuto, "+(a.day??"senza tetto")+" al giorno"),name);
   for(const k of ["tokensDay","neuronsDay"])if(a[k])assert.ok(row.includes(String(a[k])),name+" "+k);

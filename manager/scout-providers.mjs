@@ -1,9 +1,13 @@
+import {researchNames,researchServices,researchKey,serviceDiagnosticVerified} from "./research-services.mjs";
 // Reviewed, fixed endpoints. No discovered URL, model, credential or paid fallback can enter this adapter.
 export const scoutProviders=Object.freeze({
  freeagent:Object.freeze({url:"https://api.freeagent.cv/v1/chat/completions",model:"fa-smart",source:"https://freeagent.cv/",official:{minute:60,tokensDay:200000},day:10,minute:2}),
  talos:Object.freeze({url:"https://talosapi.com/v1/chat/completions",model:"llama-3.3-70b:free",source:"https://talosapi.com/pricing/free",official:{},day:10,minute:2}),
  gonka:Object.freeze({url:"https://proxy.gonkabroker.com/v1/chat/completions",model:"deepseek-ai/DeepSeek-V4-Flash-0731",source:"https://gonkabroker.com/free-llm-api/",official:{tokensMonth:1000000},day:2,minute:1}),
  aether:Object.freeze({url:"https://api.aethercomputee.com/v1/chat/completions",model:"qwen-4-35b",source:"https://aethercomputee.com/docs",official:{minute:5,tokensDay:5000000,tokensMonth:50000000},day:60,minute:2}),
+ // Account-only free capacity. Fixed models; no model chosen by an agent may enter these adapters.
+ freeai:Object.freeze({url:"https://api.free.ai/v1/chat/completions",model:"auto",source:"https://free.ai/developer/",official:{minute:60,tokensDay:30000,requestsMonth:1000},day:2,minute:1}),
+ modelscope:Object.freeze({url:"https://api-inference.modelscope.ai/v1/chat/completions",model:"Qwen/Qwen4-35B-A3B",source:"https://www.modelscope.ai/models/Qwen/Qwen4-35B-A3B",official:{},day:2,minute:1}),
  // Three free models share 50 requests and 200,000 tokens a day; past the limit it answers with an error, never a paid reply.
  clod:Object.freeze({url:"https://api.clod.io/v1/chat/completions",model:"clod/gemma-4-31b-it",source:"https://clod.io/pricing",official:{day:50,tokensDay:200000},day:45,minute:3})
 });
@@ -50,6 +54,14 @@ export function scoutCatalog(env,rows=null){
    enabled:row?!!row.enabled:null,ready:row?!!row.ready:null,registration:row?.status??null,diagnostic:scoutDiagnosticVerified(row??{})?"verified":row?.diagnostic?.status==="verified"?"model_changed":row?.diagnostic?.status??null,diagnosticError:row?.diagnostic?.error??null,
    ok:row?.ok??null,failed:row?.failed??null,blocks:row?.blocks??[]};
  });
+ for(const name of researchNames){
+  const spec=researchServices[name],row=rows?.find(p=>p.provider===name),prefix="AION_"+name.toUpperCase();
+  const keyPresent=validKey(env[prefix+"_KEY"]),freeConfirmed=env[prefix+"_ZERO_SPEND"]==="confirmed"&&keyPresent;
+  providers.push({provider:name,type:"service",model:spec.model,source:spec.source,day:spec.day,minute:spec.minute,
+   keyPresent,freeConfirmed,configured:!!researchKey(env,name),credentialNames:[prefix+"_KEY"],confirmationName:prefix+"_ZERO_SPEND",
+   registered:rows?!!row:null,enabled:row?!!row.enabled:null,ready:row?!!row.ready:null,diagnostic:serviceDiagnosticVerified(row??{})?"verified":row?.diagnostic?.status??null,
+   ok:row?.ok??null,failed:row?.failed??null,blocks:row?.blocks??[]});
+ }
  const sense=rows?.find(p=>p.provider==="aisense");
  providers.push({provider:"aisense",type:"service",model:"UUID pubblico",source:"https://aisense.no/free-public-apis",day:1,minute:1,
   keyPresent:null,freeConfirmed:true,configured:true,registered:rows?!!sense:null,enabled:sense?!!sense.enabled:null,
@@ -70,7 +82,7 @@ export function configuredScoutProviders(env,fetchImpl=fetch){
     if(left<=0||signal?.aborted)throw Error("Provider unavailable");
     if(typeof role!=="string"||typeof input!=="string")throw Error("invalid_response");
     const messages=[{role:"system",content:"Advisory text only. No external actions. "+role},{role:"user",content:input}];
-    if(new TextEncoder().encode(JSON.stringify(messages)).length>MAX_INPUT_BYTES)throw Error("input_too_large");
+    if(new TextEncoder().encode(JSON.stringify(messages)).length>(name==="freeai"?8000:MAX_INPUT_BYTES))throw Error("input_too_large");
     left--;
     const r=await fetchImpl(spec.url,{method:"POST",redirect:"error",signal,headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},
      body:JSON.stringify({model:spec.model,messages,stream:false,max_tokens:Number.isSafeInteger(maxTokens)&&maxTokens>0?Math.min(maxTokens,MAX_OUTPUT_TOKENS):1000})});

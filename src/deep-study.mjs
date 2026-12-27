@@ -1,5 +1,7 @@
 import {agentReviewProviders} from "../manager/routes.mjs";
-import {inventory,usageChanges,restAfter,faultOf,tokensOf,neuronsOf} from "../manager/accounting.mjs";
+import {reserveProvider} from "../manager/provider-quota.mjs";
+import {tavilySearch,firecrawlPage,researchKey} from "../manager/research-services.mjs";
+import {inventory,usageChanges,restAfter,faultOf,tokensOf,neuronsOf,account} from "../manager/accounting.mjs";
 import {steady,callsLeft} from "../manager/provider-contracts.mjs";
 import {fit,parseObject} from "../manager/complementary.mjs";
 import {roleScores} from "../manager/team-eval.mjs";
@@ -185,6 +187,17 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
   return null;
  }
  const halt=()=>!room(1)?"query_limit":fetches>=FETCH_LIMIT?"request_limit":"no_engine";
+ const extraUsed=new Set();
+ async function extra(name,run){
+  if(extraUsed.has(name)||!researchKey(env,name)||!room(9)||fetches>=FETCH_LIMIT-3)return null;
+  extraUsed.add(name);
+  // quotaState + atomic reservation + account batch (including failures) all count against the existing D1 budget.
+  try{
+   if(!await reserveProvider(env,name,clock()))return null;
+   own+=8;
+   return await account(env,name,run);
+  }catch{return null}
+ }
  const read=new Set(),facts=[];let plan=defects.length?null:array(past?.next)[0]??null,stop=null,searchDown=false;
  try{
   while(!stop&&elapsed()<target&&out.rounds<ROUNDS){
@@ -195,14 +208,15 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
     plan=r.value;
    }
    const {question}=plan,searches=queriesOf(plan);asked.push(question);out.questions.push(question);out.rounds++;
-   // 3. The web, through the search service AION already uses.
-   const results=(await Promise.all(searches.map(async q=>{
+   // 3. Prefer a basic, reserved Tavily search once per session, then use the existing search path.
+   const enriched=await extra("tavily",()=>tavilySearch(env,searches[0],go));
+   const results=[...(enriched??[]),...(await Promise.all((enriched?.length?searches.slice(1):searches).map(async q=>{
     try{
      const r=await go("https://api.keenable.ai/v1/search"+(env.KEENABLE_API_KEY?"":"/public")+"?query="+encodeURIComponent(q),{method:"POST",headers:{"Content-Type":"application/json",...(env.KEENABLE_API_KEY?{"X-API-Key":env.KEENABLE_API_KEY}:{"X-Keenable-Title":"Read-only research agent"})},body:JSON.stringify({query:q}),signal:AbortSignal.timeout(8000)});
      if(!r.ok){searchDown=true;return []}
      return (await r.json()).results??[];
     }catch{searchDown=true;return []}
-   }))).flat();
+   }))).flat()];
    const hosts=new Set(),links=results.flatMap(x=>{const url=poolUrl(x?.url);if(!url||read.has(url))return [];const h=new URL(url).hostname;if(hosts.has(h))return [];hosts.add(h);return [{url,title:word(x.title,120)}]}).slice(0,PAGES);
    plan=null;
    if(!links.length&&searchDown){stop="search_unavailable";break}
@@ -212,6 +226,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
     if(elapsed()>latest||fetches>=FETCH_LIMIT-3)break;
     read.add(link.url);
     let body="";try{body=await page(link.url,go)}catch{}
+    if(body.length<300)body=await extra("firecrawl",()=>firecrawlPage(env,link.url,go))??body;
     if(body.length<300)continue;
     const text=body.slice(0,3500);
     const r=await ask("reader","Leggi il testo di una pagina e trova il fatto più utile per rispondere alla domanda, diverso da quelli già trovati."+READ+" Se la pagina non aiuta, rispondi {\"useful\":false}. Altrimenti chiavi: useful (true), fact (una frase in italiano, solo ciò che il testo dice), quote (da 20 a 300 caratteri copiati alla lettera dal testo, che dimostrano il fatto).",{domanda:question,gia_trovati:round.map(f=>f.fact),pagina:link.url,testo:text},raw=>findingOf(raw,text));

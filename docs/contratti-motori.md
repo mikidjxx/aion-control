@@ -11,6 +11,11 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 | clod | 50 al giorno e 200.000 token al giorno sui tre modelli gratuiti; finita la quota risponde con un errore, mai a pagamento | 3 al minuto, 45 al giorno, 180.000 token al giorno | [CLOD](https://clod.io/pricing) |
 | gonka | almeno 1.000.000 token al mese, verifica account | 1 al minuto, 2 al giorno, 29.000 token al giorno | [Gonka](https://gonkabroker.com/free-llm-api/) |
 | aether | 5 al minuto, 5M token/giorno da riscattare manualmente, 50M/mese | 2 al minuto, 60 al giorno, 900.000 token al giorno | [Aether](https://aethercomputee.com/docs) |
+| freeai | 60 al minuto, 30.000 token al giorno, 1.000 richieste al mese, solo modelli autonomi gratuiti | 1 al minuto, 2 al giorno, 20.000 token al giorno | [Free.ai](https://free.ai/developer/) |
+| modelscope | Quote a crediti gratuiti da attività, nessun saldo pagato ammesso; modello Qwen4 fisso | 1 al minuto, 2 al giorno (test e testo; immagini/video non ancora collegati) | [ModelScope](https://www.modelscope.ai/models/Qwen/Qwen4-35B-A3B) |
+| tavily | 1.000 crediti al mese; ricerca base un credito | 1 al minuto, 20 al giorno | [Tavily](https://www.tavily.com/pricing) |
+| firecrawl | 1.000 crediti al mese; scrape base di una pagina | 1 al minuto, 20 al giorno | [Firecrawl](https://www.firecrawl.dev/pricing) |
+| pollinations | 20 al minuto, 2.000 in 24 ore sui modelli zero-price; saldo Quest positivo | 1 al minuto, 1 al giorno (sola diagnostica sintetica, catalogo verificato prima della chiamata) | [Pollinations](https://gen.pollinations.ai/docs/tag/models) |
 | aisense | 5.000 richieste al giorno/IP | 1 al minuto, 1 al giorno (solo diagnostica) | [AI SENSE](https://aisense.no/free-public-apis) |
 | groq | 10 al minuto, 100 al giorno, 8.000 token al minuto, 200.000 token al giorno | 1 al minuto, 90 al giorno, 180.000 token al giorno (al massimo 8.000 per chiamata; una chiamata senza misura conta 1.500) | [Groq](https://console.groq.com/docs/rate-limits) |
 | cloudflare | 300 al minuto, 10.000 neuroni al giorno | 20 al minuto, 700 al giorno, 7.000 neuroni al giorno | [neuroni](https://developers.cloudflare.com/workers-ai/platform/pricing/), [richieste](https://developers.cloudflare.com/workers-ai/platform/limits/) |
@@ -75,3 +80,7 @@ I motori propongono le ricerche e [Keenable](https://docs.keenable.ai/rate-limit
 | Ollama, llama.cpp, vLLM, LM Studio, LocalAI, SGLang | Locali: nessuna tariffa API esterna se realmente self-hosted, limiti da valutare su hardware, host e quota D1; non abilitati automaticamente |
 
 Il riepilogo è distinto da consumi reali, limiti personalizzati, finestre di rinnovo e condizioni commerciali. Non si acquista credito né si usa un modello se la gratuità non è confermata.
+
+
+### Integrazioni pilotate del 27 dicembre
+Mirko ha confermato che i cinque nuovi conti non hanno carta, crediti acquistati o pagamenti a consumo attivi. Le variabili ZERO_SPEND registrano questa attestazione, non l'esito di un test. I nuovi connettori vengono iscritti nel registro D1 senza scavalcare blocchi precedenti; serve diagnostica verificata prima dell'uso. Free.ai usa solo auto (GPU proprie, niente premium); ModelScope usa il modello Qwen4 fisso (crediti gratuiti, niente chiamate video nel pilota). Tavily usa ricerca basic; Firecrawl una sola pagina in markdown con proxy basic, e solo se la lettura ordinaria non basta. I due servizi mantengono 20 chiamate/giorno (massimo 620 nel mese di 31 giorni), senza attivare ricerche avanzate o crawl. Pollinations usa unicamente una domanda pubblica fissa, dopo controllo del catalogo free=true; nessun prompt privato o generazione media. Una risposta 402 blocca il provider. Nessun limite Cloudflare viene aumentato.
