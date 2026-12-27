@@ -434,7 +434,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
  const [lock,r,e,q,c]=await db.batch([
   db.prepare("UPDATE studio_state SET busy_until=?,note=NULL WHERE id=1 AND busy_until<? RETURNING id").bind(now+200000,now),
   db.prepare("SELECT * FROM studio_roles"),
-  db.prepare("SELECT id,stage,title,CASE WHEN stage IN ('ready','stopped') THEN json_object('idea',json_extract(body,'$.idea'),'storia',json_extract(body,'$.storia'),'riassunto',json_extract(body,'$.copione.riassunto')) ELSE body END body,tries,next_at,created_at FROM studio_episodes ORDER BY id DESC LIMIT 30"),
+  db.prepare("SELECT id,stage,title,CASE WHEN stage IN ('ready','stopped') THEN json_object('idea',json_extract(body,'$.idea'),'storia',json_extract(body,'$.storia'),'riassunto',json_extract(body,'$.copione.riassunto')) ELSE body END body,tries,next_at,created_at FROM studio_episodes WHERE json_extract(body,'$.presentazione') IS NULL ORDER BY id DESC LIMIT 30"),
   db.prepare("SELECT s.*,w.wishes FROM studio_stories s LEFT JOIN studio_wishes w ON w.story=s.id WHERE s.stage IN ('plan','active') ORDER BY s.id"),db.prepare("SELECT mode FROM studio_control WHERE id=1")]);
  if(!lock.results?.length)return {did:"nothing",why:"busy"};
  try{
@@ -499,7 +499,7 @@ export async function studioSnapshot(db,now=Date.now()){
  try{
   const [r,t,e,d,m,s,q]=await db.batch([db.prepare("SELECT * FROM studio_roles"),
    db.prepare("SELECT id,role,kind,started_at,seconds,rounds,first_mark,last_mark,json_extract(detail,'$.lesson') lesson,json_extract(detail,'$.counts') counts FROM studio_training ORDER BY id DESC LIMIT 60"),
-   db.prepare("SELECT * FROM studio_episodes ORDER BY id DESC LIMIT 24"),
+   db.prepare("SELECT * FROM studio_episodes WHERE json_extract(body,'$.presentazione') IS NULL ORDER BY id DESC LIMIT 24"),
    db.prepare("SELECT neurons,pictures FROM studio_days WHERE day=?").bind(day(now)),
    db.prepare("SELECT DISTINCT episode,name FROM studio_media WHERE part=0"),
    db.prepare("SELECT busy_until,note FROM studio_state"),
