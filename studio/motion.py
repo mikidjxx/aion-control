@@ -78,15 +78,16 @@ def keep_drawing(film, still, ref=0):
     little = cv2.resize(still, (w, h), interpolation=cv2.INTER_AREA)
     off = cv2.GaussianBlur(flow.calc(gray(little), gray(film[ref]), None), (0, 0), 8)
     film = [bend(x, small, off) for x in film]
-    # The model redraws everything just after the first frame: movement is measured from a frame where it has settled.
+    # The model redraws everything just after the first frame: the clip starts from the frame where it has settled. Measuring the
+    # frames before it too would move the drawing backwards first.
     base, out = film[ref], [still]
     # Where the film shows something else than the drawing, its differences would only leave stains: they are left out.
     apart = np.abs(little.astype(np.float32) - base).mean(2)
     alike = np.clip(1.6 - cv2.GaussianBlur(apart, (0, 0), 5) / 30, 0, 1)[..., None]
-    for k in range(1, len(film)):
-        f = cv2.GaussianBlur(flow.calc(gray(film[k]), gray(base), None), (0, 0), 2) * min(1, k / ref)
+    for k in range(ref + 1, len(film)):
+        f = cv2.GaussianBlur(flow.calc(gray(film[k]), gray(base), None), (0, 0), 2)
         new = cv2.GaussianBlur(film[k].astype(np.float32) - bend(base, small, f).astype(np.float32), (0, 0), 1.2)
-        new *= np.clip((np.abs(new).max(2, keepdims=True) - 12) / 25, 0, 1) * bend(alike, small, f)[..., None] * min(1, k / ref) ** 2
+        new *= np.clip((np.abs(new).max(2, keepdims=True) - 12) / 25, 0, 1) * bend(alike, small, f)[..., None]
         full = (cv2.resize(f, (W2, H2)) * [W2 / w, H2 / h]).astype(np.float32)
         out.append(np.clip(bend(still, large, full) + cv2.resize(new, (W2, H2)), 0, 255).astype(np.uint8))
     return np.stack(out)
