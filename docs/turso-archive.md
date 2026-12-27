@@ -1,0 +1,13 @@
+# AION — archivio Turso (facoltativo, solo free)
+
+1. Crea un database dedicato `aion-memory` (motore libSQL se disponibile) in https://app.turso.tech/ sul piano **Free**, senza carta, senza overage e senza servizi a pagamento. Non condividere il token in chat.
+2. In Worker aion-control → Settings → Variables and Secrets aggiungi `AION_TURSO_URL` (URL `libsql://…turso.io`, `turso://…turso.io` o HTTPS) e `AION_TURSO_TOKEN` (database-scoped, con lettura/scrittura; non token organizzazione).
+3. Solo dopo aver controllato il piano, imposta la variabile testuale `AION_TURSO_ZERO_SPEND=confirmed`. Il primo turno è una prova con dati sintetici che crea lo schema, scrive, rilegge e rimuove un singolo valore. Il turno successivo copia le lezioni ammissibili e rilegge gli ID e le revisioni prima di segnare una copia come riuscita. Se non vuoi eseguire il collegamento, imposta `AION_TURSO_ENABLED=false`.
+4. Dopo la diagnostica positiva, `AION_TURSO_RECALL=yes` abilita facoltativamente il recupero storico: un massimo di 48 note più vecchie per turno, senza inviare il prompt di ricerca al database. La rilevanza viene calcolata in AION. Non è ricerca vettoriale.
+5. Le informazioni sono visibili in Infrastrutture IA → Memoria comune → Archivio Turso. I contatori sono locali, non sono il consumo misurato dal provider.
+
+## Limiti
+
+Il piano Free dichiara 5 GB complessivi, 500 milioni di letture e 10 milioni di scritture mensili: https://turso.tech/pricing. AION limita l'archivio a 32 versioni di appunti per turno orario, 750 turni e 25.000 scritture riservate al mese, 200 MB di riserva cumulativa **stimata** (4 KiB/versione, non spazio fisico misurato). Il recupero facoltativo consente massimo 744 letture di pagine al mese, 48 note per pagina. L'account deve essere dedicato e restare Free: i limiti non includono utilizzi di altri client o database. HTTP 401/402/403/429 o rifiuto quota bloccano le chiamate. Una volta verificato manualmente che il piano e l'accesso sono corretti, cambiare `AION_TURSO_RESET` permette una nuova diagnostica senza azzerare la riserva.
+
+D1 rimane la fonte operativa. L'archivio è una copia incrementale best-effort di lezioni pubbliche ancora presenti in D1, non un backup completo né una migrazione della cronologia. Non cancella la memoria locale. Solo `mestiere`, `tecnica`, `pagina` con riferimento web ammesso; filtri conservativi escludono identificatori sensibili e segreti, l'ID remoto è hashato. Nessun wallet, dato di pagamento, chiave, sessione operativa, file video o registro delle quote viene esportato. I filtri non garantiscono anonimizzazione completa. 
