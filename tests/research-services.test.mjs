@@ -52,7 +52,7 @@ test("Free.ai and ModelScope have fixed models, low daily limits and no paid fal
  })){
   assert.ok(["freeai","modelscope"].includes(provider.id.split(":")[0]));assert.equal(await provider.complete({role:"review",input:"public test"}),"ok");
  }
- assert.equal(scoutProviders.freeai.day,2);assert.equal(scoutProviders.modelscope.day,2);
+ assert.equal(scoutProviders.freeai.day,20);assert.equal(scoutProviders.modelscope.day,2);
 });
 test("research service reservations require a successful diagnostic and honor billing stops",async()=>{
  const db=database(),e={...env,DB:db},now=Date.now();

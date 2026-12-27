@@ -3,9 +3,11 @@ import {isScout,scoutKey,scoutProviders} from "./scout-providers.mjs";
 import {isResearchService,researchKey,researchServices} from "./research-services.mjs";
 import {quotaState,account} from "./accounting.mjs";
 // Explicit reviewed limits only; atomic reservations shared across runtimes.
-export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=false,keepDaily=0}={}){
+export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=false,keepDaily=0,drawing=false}={}){
  if(!Number.isSafeInteger(keepDaily)||keepDaily<0)return false;
- const name=provider.toLowerCase(), prefix="AION_"+name.toUpperCase();
+ const name=provider.toLowerCase();
+ if(!drawing&&!diagnostic&&isScout(name))keepDaily+=scoutProviders[name].drawings??0;
+ const prefix="AION_"+name.toUpperCase();
  const db=env.AION_DB||env.DB;
  if(!db||env.AION_PAUSED==="true"||productionBlock(name))return false;
  const registry=env.AION_D1_ROUTING==="yes";

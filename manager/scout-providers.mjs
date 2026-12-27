@@ -6,7 +6,8 @@ export const scoutProviders=Object.freeze({
  gonka:Object.freeze({url:"https://proxy.gonkabroker.com/v1/chat/completions",model:"deepseek-ai/DeepSeek-V4-Flash-0731",source:"https://gonkabroker.com/free-llm-api/",official:{tokensMonth:1000000},day:2,minute:1}),
  aether:Object.freeze({url:"https://api.aethercomputee.com/v1/chat/completions",model:"qwen-4-35b",source:"https://aethercomputee.com/docs",official:{minute:5,tokensDay:5000000,tokensMonth:50000000},day:60,minute:2}),
  // Account-only free capacity. Fixed models; no model chosen by an agent may enter these adapters.
- freeai:Object.freeze({url:"https://api.free.ai/v1/chat/completions",model:"auto",source:"https://free.ai/developer/",official:{minute:60,tokensDay:30000,requestsMonth:1000},day:2,minute:1}),
+ // drawings: calls of the day kept for the studio's pictures (about 1,000 tokens each), so that text cannot use up the pool.
+ freeai:Object.freeze({url:"https://api.free.ai/v1/chat/completions",model:"auto",source:"https://free.ai/developer/",official:{minute:60,tokensDay:30000,requestsMonth:1000},day:20,drawings:18,minute:1}),
  modelscope:Object.freeze({url:"https://api-inference.modelscope.ai/v1/chat/completions",model:"Qwen/Qwen4-35B-A3B",source:"https://www.modelscope.ai/models/Qwen/Qwen4-35B-A3B",official:{},day:2,minute:1}),
  // Three free models share 50 requests and 200,000 tokens a day; past the limit it answers with an error, never a paid reply.
  clod:Object.freeze({url:"https://api.clod.io/v1/chat/completions",model:"clod/gemma-4-31b-it",source:"https://clod.io/pricing",official:{day:50,tokensDay:200000},day:45,minute:3})
@@ -22,7 +23,7 @@ function packedItem(env,name){
   try{return JSON.parse(env.AION_SCOUT_KEYS)?.[name]}catch{}
  }
 }
-const extraAliases={talos:["TALOSAPI_API_KEY"],gonka:["GONKABROKER_API_KEY","GONKA_BROKER_API_KEY"],aether:["AETHERCOMPUTEE_API_KEY"]};
+const extraAliases={talos:["TALOSAPI_API_KEY","TALOS-API-KEY"],gonka:["GONKABROKER_API_KEY","GONKA_BROKER_API_KEY"],aether:["AETHERCOMPUTEE_API_KEY"]};
 function keyState(env,name){
  const prefix="AION_"+name.toUpperCase(),canonical=env[prefix+"_KEY"],packed=packedItem(env,name);
  const names=[prefix+"_KEY",name.toUpperCase()+"_API_KEY",...(extraAliases[name]??[])];
