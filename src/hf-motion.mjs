@@ -21,6 +21,29 @@ export async function lastEvent(body){
   if(done)return {event:"cut",data:""};
  }
 }
+// The short way in ("call") answers a refusal with a bare "null" on these Spaces. The queue that their own page uses gives the reason, such as the day's
+// minutes being over, so the same turn is asked there once. A refused turn costs nothing; one that is accepted this time counts as the turn.
+async function askQueue({root,call,inputs,headers,fetcher,signal}){
+ const get=url=>fetcher(url,{redirect:"manual",headers,signal}),r=await get(root+"/config");if(!r.ok)throw failed("hf_config_"+r.status);
+ const list=(await r.json())?.dependencies??[],n=list.findIndex(d=>d.api_name===call);if(n<0)throw failed("hf_no_call");
+ const session_hash=crypto.randomUUID().replaceAll("-","").slice(0,12);
+ const join=await fetcher(root+"/gradio_api/queue/join",{method:"POST",redirect:"manual",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({data:inputs,event_data:null,fn_index:list[n].id??n,trigger_id:null,session_hash}),signal});
+ if(!join.ok)throw failed("hf_join_"+join.status,await join.text().catch(()=>""));
+ const line=await get(root+"/gradio_api/queue/data?session_hash="+session_hash);if(!line.ok)throw failed("hf_line_"+line.status);
+ const reader=line.body.pipeThrough(new TextDecoderStream()).getReader();let rest="";
+ for(;;){
+  const {value,done}=await reader.read();rest+=value??"";const rows=rest.split("\n");rest=done?"":rows.pop();
+  for(const row of rows){
+   if(!row.startsWith("data:"))continue;
+   let m;try{m=JSON.parse(row.slice(5))}catch{continue}
+   if(m.msg!=="process_completed"&&m.msg!=="unexpected_error")continue;
+   await reader.cancel().catch(()=>{});
+   if(m.msg==="process_completed"&&m.success)return JSON.stringify(m.output?.data);
+   throw failed("hf_error",[m.output?.title,m.output?.error??m.message].filter(Boolean).join(": ")||"no reason given");
+  }
+  if(done)throw failed("hf_cut");
+ }
+}
 const kindOf=b64=>b64.startsWith("UklGR")?"image/webp":b64.startsWith("iVBOR")?"image/png":"image/jpeg";
 // One turn in a public Space: pictures go up, "data" builds the inputs from where they are, and the bytes of the first result come back.
 async function turn({space,call,token,pictures=[],data,fetcher,wait}){
@@ -34,11 +57,14 @@ async function turn({space,call,token,pictures=[],data,fetcher,wait}){
   copy??=copyOf(up);const path=(await up.json())?.[0];if(typeof path!=="string")throw failed("hf_upload_empty");
   paths.push({path,meta:{_type:"gradio.FileData"}});
  }
- const ask=await fetcher(at()+"call/"+call,{method:"POST",redirect:"manual",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({data:data(paths)}),signal});if(!ask.ok)throw await say("hf_call",ask);
+ const inputs=data(paths);
+ const ask=await fetcher(at()+"call/"+call,{method:"POST",redirect:"manual",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({data:inputs}),signal});if(!ask.ok)throw await say("hf_call",ask);
  copy??=copyOf(ask);
  const id=(await ask.json())?.event_id;if(!/^[\w-]{8,80}$/.test(id??""))throw failed("hf_no_event");
  const line=await fetcher(at()+"call/"+call+"/"+id,{redirect:"manual",headers,signal});if(!line.ok)throw await say("hf_line",line);
- const {event,data:said}=await lastEvent(line.body);if(event!=="complete")throw failed("hf_"+event,said+" copies:"+[copy,copyOf(ask),copyOf(line)].join(","));
+ let {event,data:said}=await lastEvent(line.body);
+ if(event==="error"&&said==="null"){said=await askQueue({root:space+(copy?"/--replicas/"+copy:""),call,inputs,headers,fetcher,signal});event="complete"}
+ if(event!=="complete")throw failed("hf_"+event,said+" copies:"+[copy,copyOf(ask),copyOf(line)].join(","));
  let out;try{out=JSON.parse(said)?.[0]}catch{throw failed("hf_answer",said)}
  const file=out?.video?.path??out?.path;if(typeof file!=="string"||!file.startsWith("/"))throw failed("hf_no_file",said);
  // The turn is already paid with the day's minutes: what it made is looked for wherever it may be, always on this Space.
