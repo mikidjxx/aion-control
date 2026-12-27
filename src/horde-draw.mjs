@@ -1,0 +1,53 @@
+import {cloudProvider} from "../manager/cloud-providers.mjs";
+import {account} from "../manager/accounting.mjs";
+import {reserveProvider} from "../manager/provider-quota.mjs";
+// Drawings without Workers AI: AI Horde, where volunteers lend their graphics cards. A request joins a queue and is collected at a later turn.
+// Its terms claim no rights on the results; anonymous drawings are shared with LAION, so nothing private may be in a prompt.
+// Z-Image-Turbo is Apache 2.0: the videos may earn. Most other models of the Horde have licences of their own, so only this one is asked for.
+export const HORDE_MODEL="Z-Image-Turbo";
+const base="https://aihorde.net/api/v2/generate/",STEPS=9;
+// Larger pictures may ask for credits that an anonymous user does not have: then the smaller size is asked for.
+export const SIZES=[[768,1344],[576,1024]];
+const uuid=/^[0-9a-f-]{36}$/i;
+const headers=key=>({apikey:key||"0000000000","Client-Agent":"aion-studio:1:none","Content-Type":"application/json"});
+const refused=async r=>{const x=await r.json().catch(()=>null);return Object.assign(Error("horde_"+r.status),{rc:String(x?.rc??"").slice(0,40)})};
+export async function askHorde(prompt,{key,seed,fetcher=fetch,signal=AbortSignal.timeout(20000)}){
+ for(const [i,[width,height]] of SIZES.entries()){
+  const r=await fetcher(base+"async",{method:"POST",redirect:"manual",signal,headers:headers(key),body:JSON.stringify({prompt,models:[HORDE_MODEL],nsfw:false,censor_nsfw:true,r2:false,slow_workers:true,
+   params:{width,height,steps:STEPS,cfg_scale:1,sampler_name:"k_euler",seed:String(seed),n:1}})});
+  if(r.status===202||r.ok){const id=(await r.json())?.id;if(!uuid.test(id??""))throw Error("horde_no_id");return id}
+  const e=await refused(r);
+  if(e.rc!=="KudosUpfront"||i===SIZES.length-1)throw e;
+ }
+}
+// null: still in the queue. Asking keeps the request alive.
+export async function fromHorde(id,{key,fetcher=fetch,signal=AbortSignal.timeout(20000)}){
+ const get=async what=>{const r=await fetcher(base+what+"/"+id,{redirect:"manual",signal,headers:headers(key)});if(!r.ok)throw await refused(r);return await r.json()};
+ const c=await get("check");
+ if(c.faulted||c.is_possible===false)throw Error("horde_faulted");
+ if(!c.done)return null;
+ const g=(await get("status")).generations?.[0];
+ if(!g||g.censored||g.state==="censored")throw Error("horde_censored");
+ let img=String(g.img??"");
+ if(/^https:\/\/[\w.-]+\.r2\.cloudflarestorage\.com\//.test(img)){
+  const r=await fetcher(img,{redirect:"manual",signal});if(!r.ok)throw Error("horde_"+r.status);
+  let s="";const b=new Uint8Array(await r.arrayBuffer());for(let i=0;i<b.length;i+=8190)s+=btoa(String.fromCharCode(...b.subarray(i,i+8190)));
+  img=s;
+ }
+ if(img.length<2000||img.length>1400000||!/^[A-Za-z0-9+/]{64}/.test(img))throw Error("horde_empty");
+ return img;
+}
+// Free engines that can look at a picture. One of them must answer, or the drawing waits.
+const EYES=[["requesty","AION_REQUESTY_MODEL",/gemma-4/],["kilo","AION_KILO_MODEL",/-vl:free$/]];
+export async function freeEyes(env,messages,parse,{fetcher=fetch,clock=Date.now}={}){
+ let why="no_vision_engine";
+ for(const [vendor,setting,sees] of EYES){
+  const model=env[setting],key=env[vendor.toUpperCase()+"_API_KEY"];
+  if(!sees.test(model??""))continue;
+  const provider=cloudProvider({vendor,model,key,freePlanConfirmed:env["AION_"+vendor.toUpperCase()+"_FREE_VERIFIED"]==="true",publicDataOnly:true,maxRequests:1,fetchImpl:fetcher});
+  if(!provider.enabled||!await reserveProvider(env,vendor,clock()))continue;
+  try{return {value:await account(env,vendor,async measure=>parse(await provider.complete({...messages,maxTokens:900,signal:AbortSignal.timeout(40000),measure}))),engine:vendor}}
+  catch(e){why=String(e?.message).slice(0,60)}
+ }
+ throw Object.assign(Error(why),{blind:true});
+}

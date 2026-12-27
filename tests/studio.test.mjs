@@ -138,6 +138,26 @@ test("bad work does not pass, and a drawing with letters in it is made again",as
 
  for(let i=0;i<8;i++)await p.tick();const d=JSON.parse(p.db.sql.prepare("SELECT body FROM studio_episodes").get().body).disegni;assert.equal(d.s01.tries,2);assert.equal(d.s02.tries,1);
 });
+test("without Workers AI the volunteers of AI Horde draw, a free engine looks, and the queue is not a failure",async()=>{
+ const s=studio();await s.ready();s.trained();const asked=[],jobs=new Map();let looks=0,busy=true;
+ const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"true"},img="UklGR"+"RAAA".repeat(750);
+ const fetcher=async(url,init)=>{
+  const u=new URL(url);
+  if(u.pathname.endsWith("/async")){const q=JSON.parse(init.body);asked.push(q);if(q.params.width===768)return Response.json({rc:"KudosUpfront"},{status:403});const id=crypto.randomUUID();jobs.set(id,1);return Response.json({id},{status:202})}
+  if(u.pathname.includes("/check/"))return Response.json({done:!busy,faulted:false,is_possible:true});
+  if(u.pathname.includes("/status/"))return Response.json({done:true,generations:[{img,censored:false}]});
+  const q=JSON.parse(init.body);assert.equal(u.hostname,"router.requesty.ai");assert.match(q.messages[1].content[1].image_url.url,/^data:image\/webp;base64,/);
+  return Response.json({choices:[{message:{content:JSON.stringify({voto:9,difetti:[],scritte:looks++===0,corpo:false})}}]});
+ };
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
+ const tick=async()=>{const r=await studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false});s.later(300000);return r},row=()=>s.db.sql.prepare("SELECT stage,tries,body FROM studio_episodes").get();
+ for(let i=0;i<14;i++)await tick();
+ assert.equal(jobs.size,6,"no more than six wait at once");assert.equal(row().tries,0);assert.equal(row().stage,"draw");
+ assert.deepEqual(asked[0].models,["Z-Image-Turbo"]);assert.doesNotMatch(asked[0].prompt,/no text/);assert.equal(asked[1].params.width,576);
+ busy=false;let r;for(let i=0;i<40&&row().stage==="draw";i++)r=await tick();
+ const b=JSON.parse(row().body);assert.equal(row().stage,"render");assert.equal(r.moved,"render");assert.equal(b.disegni.s01.tries,2,"letters in the picture: made again");assert.equal(b.disegni.s02.tries,1);assert.match(b.controlli.draw.scritto_da,/AI Horde/);assert.equal(b.controlli.draw.controllato_da,"requesty");
+ assert.ok(await readMedia(s.db,1,"s30"));
+});
 test("drawings stop at the free daily share",async()=>{
  const s=studio();await s.ready();s.trained();s.db.sql.prepare("INSERT INTO studio_days VALUES('2026-12-26',?,0)").run(DAILY_NEURONS-50);
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);

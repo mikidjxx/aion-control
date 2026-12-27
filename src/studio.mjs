@@ -8,6 +8,7 @@ import {parseObject} from "../manager/complementary.mjs";
 import {deepStudy,proven} from "./deep-study.mjs";
 import {techniques} from "../manager/shared-memory.mjs";
 import {ownerNotes} from "./studio-release.mjs";
+import {askHorde,fromHorde,freeEyes,HORDE_MODEL} from "./horde-draw.mjs";
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,fill,seriesOf} from "./studio-roles.mjs";
 import {WISH_SCHEMA,cleanWishes,wishesFor,withWishes} from "./studio-wishes.mjs";
 // The anime line (Mirko, 2026-12-25). Eight roles pass an episode along, and nothing moves on without a check by code and by
@@ -261,13 +262,17 @@ export async function draw(env,prompt,refs=[],{width=WIDTH,height=HEIGHT,seed}={
  return r.image;
 }
 // The Controllore looks at the picture itself.
+const LOOK="Controlli i disegni di uno studio di animazione. Rispondi con un solo oggetto JSON: voto (da 0 a 10), difetti (lista di massimo 3 frasi brevi in inglese), scritte (true se ci sono lettere o parole leggibili), corpo (true se ci sono errori evidenti di anatomia: arti in più, visi deformi, mani fuse). 8 vuol dire pronto per il pubblico.";
+const shown=(image,wanted)=>[{type:"text",text:"Il disegno doveva mostrare: "+wanted},{type:"image_url",image_url:{url:"data:"+mimeOf(image)+";base64,"+image}}];
+function seenIn(raw){
+ const x=parseObject(raw);
+ if(typeof x?.voto!=="number"||!Number.isFinite(x.voto)||x.voto<0||x.voto>10||!Array.isArray(x.difetti)||typeof x.scritte!=="boolean"||typeof x.corpo!=="boolean")throw Error("invalid_response");
+ return {mark:Math.max(0,Math.min(10,x.voto)),defects:x.difetti.map(d=>word(d,160)).slice(0,3),text:x.scritte===true,body:x.corpo===true};
+}
 export async function inspect(env,image,wanted){
  const model=env.AION_EDGE_MODEL;
- const r=await env.AI.run(model,{messages:[{role:"system",content:"Controlli i disegni di uno studio di animazione. Rispondi con un solo oggetto JSON: voto (da 0 a 10), difetti (lista di massimo 3 frasi brevi in inglese), scritte (true se ci sono lettere o parole leggibili), corpo (true se ci sono errori evidenti di anatomia: arti in più, visi deformi, mani fuse). 8 vuol dire pronto per il pubblico."},
-  {role:"user",content:[{type:"text",text:"Il disegno doveva mostrare: "+wanted},{type:"image_url",image_url:{url:"data:"+mimeOf(image)+";base64,"+image}}]}],max_tokens:400,stream:false,...edgeOptions(model)});
- const x=parseObject(edgeText(r));
- if(typeof x?.voto!=="number"||!Number.isFinite(x.voto)||x.voto<0||x.voto>10||!Array.isArray(x.difetti)||typeof x.scritte!=="boolean"||typeof x.corpo!=="boolean")throw Error("invalid_response");
- return {mark:Math.max(0,Math.min(10,x.voto)),defects:x.difetti.map(d=>word(d,160)).slice(0,3),text:x.scritte===true,body:x.corpo===true,neurons:neuronsOf(r?.usage)??40};
+ const r=await env.AI.run(model,{messages:[{role:"system",content:LOOK},{role:"user",content:shown(image,wanted)}],max_tokens:400,stream:false,...edgeOptions(model)});
+ return {...seenIn(edgeText(r)),neurons:neuronsOf(r?.usage)??40};
 }
 // The characters an episode may show, each with the place where its portrait is kept.
 export const portraitsOf=(series,ep)=>[...series.portraits,{name:"Ospite",look:ep.body.idea.ospite.nome+", "+ep.body.idea.ospite.aspetto,episode:ep.id,media:"ref-Ospite"}];
@@ -275,9 +280,9 @@ export const scenePrompt=(scene,guest,series)=>drawingPrompt(scene,guest,series)
 export const portrait=(look,style=SERIES.style)=>style+". Character reference sheet, single full-body character facing the viewer, plain light grey background. "+look+". No text.";
 export const sceneName=i=>"s"+String(i+1).padStart(2,"0");
 // A few pictures per run. A scene passes only with an explicit positive verdict; three failures stop the episode.
-async function drawStage(env,ep,series,{clock,limit=3}){
+async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const db=env.DB,b=ep.body,today=day(clock()),used=(await db.prepare("SELECT neurons FROM studio_days WHERE day=?").bind(today).first())?.neurons??0;
- if(!freeImages(env))return {wait:3600000,error:"image_engine_missing"};
+ if(!freeImages(env))return env.AION_HORDE_ENABLED==="true"?hordeStage(env,ep,series,{fetcher,clock}):{wait:3600000,error:"image_engine_missing"};
  const drawn=b.disegni??={},writes=[];let spent=0,made=0,failed=null;
  const refs={};
  // Whatever happens next, the neurons already used are counted.
@@ -323,6 +328,43 @@ async function drawStage(env,ep,series,{clock,limit=3}){
  const left=b.tavole.scene.length-Object.values(drawn).filter(d=>d.done&&d.approved).length;
  return {made,left,done:!left,blocked:!!failed?.startsWith("image_quality_failed:"),...(failed?{error:failed,wait:failed==="daily_images_used"?midnight(clock()):600000}:{})};
 }
+// The same work with free engines only: a turn collects what the volunteers of AI Horde have drawn, has it looked at, and asks for more.
+// Without reference pictures the characters stay the same because every prompt repeats their full look in the same words.
+export const IN_QUEUE=6,HORDE_TRIES=6;
+async function hordeStage(env,ep,series,{fetcher,clock}){
+ const db=env.DB,b=ep.body,drawn=b.disegni??={},begun=clock(),room=n=>(db.used?.queries??0)+n<=QUERY_LIMIT,names=b.tavole.scene.map((_,i)=>sceneName(i));
+ const wanted=i=>drawingPrompt(b.tavole.scene[i],b.idea.ospite,series).replace(", no black bars","").replace(", no text, no letters, no watermark","");
+ const http={key:env.HORDE_API_KEY,fetcher};let made=0,looked=0,failed=null,blocked=false;
+ for(const [i,name] of names.entries()){
+  const d=drawn[name]??={tries:0,mark:null};if(!d.job||!room(8))continue;
+  try{const image=await fromHorde(d.job,http);if(!image)continue;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
+  catch(e){
+   // A request that the Horde lost or could not serve is not a bad drawing: it is asked for again.
+   if(/^horde_(?:404|faulted|censored|empty)$/.test(e?.message)){delete d.job;d.tries++;d.defects=[]}
+   failed=word(e?.message,60);
+  }
+ }
+ for(const [i,name] of names.entries()){
+  const d=drawn[name];if(!d.look||!room(16)||clock()-begun>100000)continue;
+  try{
+   const image=await readMedia(db,ep.id,name);if(!image){delete d.look;continue}
+   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,wanted(i))},seenIn,{fetcher,clock});
+   delete d.look;looked++;d.tries++;d.defects=v.defects;d.by=engine;d.mark=v.mark-(v.text?3:0)-(v.body?3:0);
+   d.approved=d.done=d.mark>=7&&!v.text&&!v.body;
+  }catch(e){failed=word(e?.message,60);if(e?.blind)break}
+ }
+ let queue=names.filter(n=>drawn[n].job).length;
+ for(const [i,name] of names.entries()){
+  const d=drawn[name];if(d.job||d.look||d.done&&d.approved)continue;
+  if(d.tries>=HORDE_TRIES){failed="image_quality_failed:"+name;blocked=true;break}
+  if(queue>=IN_QUEUE||clock()-begun>130000)break;
+  try{d.job=await askHorde(wanted(i),{...http,seed:ep.id*1000+i*10+d.tries});queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:""),80);break}
+ }
+ const left=names.filter(n=>!drawn[n].approved).length;
+ if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:HORDE_MODEL+" (AI Horde)",controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
+ // Waiting in the queue is not a failed attempt.
+ return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait:!queue&&failed?600000:0};
+}
 const midnight=now=>86400000-now%86400000+60000;
 // --- The line ----------------------------------------------------------------------------------------------------
 // What each role receives from the ones before it, and nothing more.
@@ -356,7 +398,7 @@ function productionFeedback(old,drafts,best,accepted,at){
 async function advance(env,roles,ep,past,story,{fetcher,clock}){
  const db=env.DB,b=ep.body,now=clock(),role=OWNER[ep.stage];let step,move=null,error=null,wait=0,roleUpdate=null;
  if(ep.stage==="draw"){
-  try{step=await drawStage(env,ep,seriesOf(story),{clock})}catch(e){step={error:word(e?.message,120)||"image_failed",wait:600000}}
+  try{step=await drawStage(env,ep,seriesOf(story),{fetcher,clock})}catch(e){step={error:word(e?.message,120)||"image_failed",wait:600000}}
   if(step.done)move="render";else{error=step.error??null;wait=step.wait??0}
  }else{
   const desk=await openDesk(env,roles,{fetcher,clock,begun:now}),input=materials(ep.stage,b,past,story);
@@ -384,7 +426,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
   }
  }
  // No engine, no independent review, daily cap or missing image binding is a wait, not failed work.
- const attempted=ep.stage==="draw"?(!["image_engine_missing","daily_images_used"].includes(error)&&!step.made):step.reviewed;
+ const attempted=ep.stage==="draw"?(!step.waiting&&!["image_engine_missing","daily_images_used"].includes(error)&&!step.made):step.reviewed;
  const tries=move?0:ep.tries+(attempted?1:0),stage=move??(step.blocked||tries>=12?"stopped":ep.stage);
  // Stopped by Mirko in the meantime: it stays stopped.
  await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,title=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage=?").bind(stage,ep.title,JSON.stringify(b),tries,now+wait,error,clock(),ep.id,ep.stage),...(roleUpdate?[roleUpdate]:[]),
