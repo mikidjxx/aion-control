@@ -552,3 +552,15 @@ test("a story whose faces Mirko chooses is not drawn before the portraits are th
  const e=s.db.sql.prepare("SELECT stage,tries,error,next_at-updated_at rest FROM studio_episodes").get();
  assert.equal(calls,0,"no free minute spent");assert.match(e.error,/waiting_for_portrait/);assert.equal(e.stage,"draw");assert.equal(e.tries,0);assert.ok(e.rest>=1800000);
 });
+test("the workshop asks for a picture with references, and a refusal says why without the key",async()=>{
+ const s=studio();await s.ready();givePass(s);const picture=new Uint8Array(6000);picture.set([0xff,0xd8,0xff,0xe0]);let sent,broken=false;
+ const fetcher=async(url,init)=>{
+  if(url.endsWith("/upload"))return Response.json(["/tmp/r.jpg"]);if(url.endsWith("/call/infer")){sent=JSON.parse(init.body).data;return Response.json({event_id:"0123456789"})}
+  if(url.includes("/file="))return new Response(picture);
+  return new Response(broken?'event: error\ndata: "hf_secret quota"\n\n':'event: complete\ndata: [{"path":"/tmp/out.jpg"},1]\n\n')};
+ const call=async x=>{const r=await runnerRequest({env:{...s.env,HF_TOKEN:"hf_secret"},request:ask(PASS,x)},{now:t0,fetcher});return {status:r.status,...await r.json()}};
+ const ref=Buffer.from(picture).toString("base64"),made=await call({action:"paint",prompt:"A small dinosaur in the rain",refs:[ref],seed:4});
+ assert.equal(made.status,200);assert.ok(made.data.startsWith("/9j/"));assert.equal(sent[0],"A small dinosaur in the rain");assert.equal(sent[1].length,1);
+ assert.equal((await call({action:"paint",prompt:"x",refs:["no"]})).status,400);
+ broken=true;const bad=await call({action:"paint",prompt:"x"});assert.equal(bad.status,502);assert.doesNotMatch(JSON.stringify(bad),/hf_secret/);
+});
