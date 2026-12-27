@@ -64,3 +64,5 @@ Il pannello "Compito degli agenti" salva la scelta in `agent_focus`, letta a ogn
 - **Modelli aperti (ogni quattro ore, un compito alla volta):** legge l'elenco pubblico di Hugging Face per musica ed effetti, voce, disegni, animazione, ritocco e pulizia dell'audio. Tiene solo gli originali ad accesso libero, con almeno 20 apprezzamenti e una licenza che permette di guadagnare, oppure una licenza propria, che resta segnata come da leggere. La licenza è quella dichiarata: prima di usare un modello va letta la sua pagina. Serve perché le IA migliori per musica ed effetti non hanno un servizio gratuito: si scaricano.
 
 Tabelle `tech_models`, `tech_choice`, `tech_finds` e `tech_searches`, migrazione 0025; `tech_catalog`, migrazione 0030; `tech_open`, migrazione 0031.
+
+I video sono animati, quindi Sceneggiatore, Disegnatore e Montatore si allenano su scene d'azione. Il disegno mostra l'istante prima del gesto e `moto` lo compie: un solo soggetto, un inizio e una fine. Un controllo del codice (`acts`) respinge le tavole in cui più di metà delle scene con personaggi muove solo capelli, respiro, dita o luce.

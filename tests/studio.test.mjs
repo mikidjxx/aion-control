@@ -7,7 +7,7 @@ import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {ensureAccounting} from "../manager/accounting.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
-import {ROLES,PLAN,fill,seriesOf,checkerTask,analystTask,drawingPrompt} from "../src/studio-roles.mjs";
+import {ROLES,PLAN,acts,fill,seriesOf,checkerTask,analystTask,drawingPrompt} from "../src/studio-roles.mjs";
 import {make,practise,stopStory,studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
 import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
 import {onRequestGet,onRequestPost,onControlGet,onControlPost} from "../functions/api/studio.js";
@@ -16,7 +16,7 @@ const battute=Array.from({length:14},(_,i)=>({chi:["Nina","Lumo","Ospite"][i%3],
 const good={
  ricercatore:{titolo:"Il guanto spaiato",ospite:{nome:"Rita",aspetto:"a tall woman in her fifties with silver hair and a green raincoat",voce:"f"},perduto:"un guanto rosso",luogo:"il mercato sull'acqua",colpo:"il guanto era di Nina",gancio:"Cercava un guanto, uno solo."},
  sceneggiatore:{titolo:"Il guanto spaiato",battute},
- disegnatore:{scene:battute.map((b,i)=>({inquadratura:["wide shot","close-up","low angle"][i%3],chi:[b.chi],disegno:"She walks slowly along the wet market pier while lantern light trembles on dark water behind her "+i,moto:"Her coat flaps in the wind while the lantern flame flickers and rain falls"}))},
+ disegnatore:{scene:battute.map((b,i)=>({inquadratura:["wide shot","close-up","low angle"][i%3],chi:[b.chi],disegno:"She walks slowly along the wet market pier while lantern light trembles on dark water behind her "+i,moto:"She turns and runs along the pier while her coat flaps in the wind"}))},
  voce:{musica:{atmosfera:"tenera",tempo:72},righe:battute.map((_,i)=>({ritmo:i%2?1:.95,pausa:.2+i%4/5,suono:i%4?"none":"rain"}))},
  montatore:{scene:battute.map((_,i)=>({movimento:["zoom_in","pan_left","zoom_out","tilt_up"][i%4],effetto:"rain",forza:.08}))},
  pubblicatore:{titolo:"Il guanto che nessuno reclama",descrizione:"Una donna sale sul tram di mezzanotte con una mano nuda. Nina sa bene dove portarla, e forse sa anche il perché. Immagini e voci create con l'IA.",didascalia:"Un guanto, un tram, una domanda.",hashtag:["#anime","#storiebrevi","#tram","#cortometraggio"]}
@@ -52,6 +52,16 @@ test("every role accepts good work and names what is wrong",()=>{
  const shifted=good.disegnatore.scene.map((s,i,a)=>({...s,chi:a[(i+1)%a.length].chi}));assert.match(ROLES.disegnatore.check({scene:shifted},x).join(" "),/non si vede chi parla/);
  assert.match(ROLES.pubblicatore.check({...good.pubblicatore,descrizione:"x".repeat(200)}).join(" "),/uso dell'IA/);
  assert.match(ROLES.ricercatore.check(good.ricercatore,{episodi_precedenti:[{titolo:"altro",perduto:"Un guanto rosso"}]}).join(" "),/Ripete/);
+});
+test("scenes need bodies that act, and practice is about action",()=>{
+ const x={copione:{battute}},scene=moto=>({scene:good.disegnatore.scene.map((s,i)=>({...s,moto:typeof moto==="function"?moto(i):moto}))}),stiff=/il corpo resta fermo/;
+ const faint="Her pupils dilate and her breath fogs while her hair drifts slowly upward";
+ for(const t of [faint,"Her chest rises and falls while rain falls","Mira turns her head left and right","Her fingers curl slowly while rain falls down the window behind her still silhouette","The camera slides slowly toward her as she breathes"])assert.equal(acts(t),false,t);
+ for(const t of ["Kael turns and blocks the blow","She falls into the water","Mira steps back","The camera follows him as he leaps toward the far bank","She dives through the smoke and lands"])assert.equal(acts(t),true,t);
+ assert.match(ROLES.disegnatore.check(scene(faint),x).join(" "),stiff);
+ assert.doesNotMatch(ROLES.disegnatore.check(scene(i=>i%2?faint:"She leaps over the gap and lands on the wet roof"),x).join(" "),stiff);
+ assert.doesNotMatch(ROLES.disegnatore.check({scene:scene(faint).scene.map(s=>({...s,chi:[]}))},x).join(" "),stiff);
+ for(let s=0;s<6;s++){const d=ROLES.disegnatore.exercise(s),m=ROLES.montatore.exercise(s);assert.ok(d.copione.battute.length>=4&&m.scene.length>=5);assert.ok(ROLES.sceneggiatore.exercise(s).idea.colpo);assert.doesNotMatch(JSON.stringify([d,m]),/nastro|tape/)}
 });
 test("exercises with a known answer are marked by code",()=>{
  for(let s=0;s<40;s++){
