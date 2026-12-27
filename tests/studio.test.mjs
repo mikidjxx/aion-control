@@ -56,8 +56,8 @@ test("every role accepts good work and names what is wrong",()=>{
 test("scenes need bodies that act, and practice is about action",()=>{
  const x={copione:{battute}},scene=moto=>({scene:good.disegnatore.scene.map((s,i)=>({...s,moto:typeof moto==="function"?moto(i):moto}))}),stiff=/il corpo resta fermo/;
  const faint="Her pupils dilate and her breath fogs while her hair drifts slowly upward";
- for(const t of [faint,"Her chest rises and falls while rain falls","Mira turns her head left and right"])assert.equal(acts(t),false,t);
- for(const t of ["Kael turns and blocks the blow","She falls into the water","Mira steps back"])assert.equal(acts(t),true,t);
+ for(const t of [faint,"Her chest rises and falls while rain falls","Mira turns her head left and right","Her fingers curl slowly while rain falls down the window behind her still silhouette","The camera slides slowly toward her as she breathes"])assert.equal(acts(t),false,t);
+ for(const t of ["Kael turns and blocks the blow","She falls into the water","Mira steps back","The camera follows him as he leaps toward the far bank","She dives through the smoke and lands"])assert.equal(acts(t),true,t);
  assert.match(ROLES.disegnatore.check(scene(faint),x).join(" "),stiff);
  assert.doesNotMatch(ROLES.disegnatore.check(scene(i=>i%2?faint:"She leaps over the gap and lands on the wet roof"),x).join(" "),stiff);
  assert.doesNotMatch(ROLES.disegnatore.check({scene:scene(faint).scene.map(s=>({...s,chi:[]}))},x).join(" "),stiff);

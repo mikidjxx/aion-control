@@ -52,7 +52,9 @@ const action=[
   scene:["Nina bursts through a skylight onto wet rooftops","A masked thief vaults a chimney with a glowing lantern in her hand","Tiles collapse under Nina and she slides toward the edge","Nina tackles the thief and they wrestle for the lantern","A huge winged shadow dives from the clouds","Lumo jumps between them as a claw smashes the roof"]}];
 // A body that acts, not a face that trembles: hair, breath and light alone still look like a still picture.
 const ACTS=/\b(?:runs?|running|sprint\w*|dash\w*|rush(?:es|ing) (?:at|toward|forward)|charg(?:es?|ing)|leaps?|leaping|jump\w*|vault\w*|div(?:es?|ing)|fall(?:s|ing) (?:to|from|into|through|back|forward|off|down|over)\w*|land(?:s|ing)|climb\w*|crawl\w*|roll(?:s|ing)|slid(?:es?|ing)|spin(?:s|ning)|turn(?:s|ing)(?! (?:her|his|its|their) (?:head|face|eyes))|swing\w*|strik(?:es?|ing)|punch\w*|kick\w*|slash\w*|block(?:s|ing)|dodg\w*|duck(?:s|ing)|throw\w*|catch\w*|grab\w*|pull(?:s|ing)|push\w*|lift(?:s|ing) (?:her|his|its|the)|drag\w*|walk\w*|steps?|stepping|strid\w*|advanc\w*|stagger\w*|stumbl\w*|kneel\w*|stand(?:s|ing) up|ris(?:es|ing) (?:to|from) (?:her|his|its)|raises|lung(?:es?|ing)|fl(?:y|ies|ying)|chas(?:es?|ing)|wrestl\w*|tackl\w*|smash\w*|crash\w*|collaps\w*|reach(?:es|ing)|bursts?|coil(?:s|ing)|whirl\w*|hurl\w*|escap\w*|flee(?:s|ing))\b/i;
-export const acts=moto=>ACTS.test(String(moto??""));
+// What the camera, the weather, hair and clothes do is taken out first, up to the end of its clause.
+const AROUND=/\b(?:camera|view|background|rain|snow|smoke|fog|mist|wind|dust|sparks?|light|leaves|debris|hair|cloak|coat|cape|robes?|scarf)\b.*?(?=[,.;]|\b(?:while|as|and|then)\b|$)/gi;
+export const acts=moto=>ACTS.test(String(moto??"").replace(AROUND," "));
 // Exercises whose right answer is known here: the checker looks for faults put in on purpose.
 const faults=[
  (b,k)=>{b[k].testo="In quella notte lunghissima, mentre la pioggia cadeva senza sosta sui tetti, sui canali, sulle lanterne e sui ricordi di tutti, lui decise finalmente di parlare davvero.";return "frase troppo lunga da dire"},
