@@ -2,7 +2,7 @@ import {readFocus} from "./focus.mjs";
 import {nearLimit} from "./usage-meter.mjs";
 // Fixed read-only diagnostics. Neither a generic proxy nor a resource launch API.
 const SATURN="https://app.community.saturnenterprise.io/api";
-const STUDIO="https://aionstudio-aionstudio.ms.show";
+const STUDIO="https://aionstudio-aionstudio.ms.fun";
 const GRADIO=STUDIO+"/gradio_api/call/gpu_check";
 const HOUR=3600000,MAX=32768;
 export const COMPUTE_PATHS=Object.freeze(["/api/compute/saturn","/api/compute/modelscope"]);
