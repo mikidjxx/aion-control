@@ -24,7 +24,7 @@ test("Saturn: 204/401 and bad responses fail closed",async()=>{
 test("ModelScope: fixed public GPU diagnostic; CPU-only never marks GPU ready",async()=>{
  let n=0;
  const r=await probeModelScope(env(),{fetcher:async(url,o)=>{
-  assert.ok(url.startsWith("https://aionstudio-aionstudio.ms.show/gradio_api/call/gpu_check"));assert.equal(o.headers.Authorization,undefined);assert.equal(o.redirect,"error");
+  assert.ok(url.startsWith("https://aionstudio-aionstudio.ms.fun/gradio_api/call/gpu_check"));assert.equal(o.headers.Authorization,undefined);assert.equal(o.redirect,"error");
   if(++n===1){assert.equal(o.method,"POST");assert.equal(o.body,'{"data":[]}');return Response.json({event_id:"abcd1234"})}
   assert.equal(o.method,"GET");assert.ok(url.endsWith("/abcd1234"));
   return new Response("event: complete\ndata: "+JSON.stringify(["AIONSTUDIO | Runtime diagnostic\nCUDA is not available in this request. Check xGPU eligibility and resource settings."])+"\n\n")
