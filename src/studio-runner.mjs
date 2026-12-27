@@ -1,6 +1,7 @@
 import {readFocus} from "./focus.mjs";
 import {seriesOf} from "./studio-roles.mjs";
 import {storyFailed,storyWorked,studioTick,studioSnapshot,readMedia,writeMedia,portrait,portraitsOf,sceneName,scenePrompt,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
+import {openVideo,receivePart} from "./studio-release.mjs";
 import {TRACK_SCHEMA,nextTrack,trackPart,closeTrack} from "./tracks.mjs";
 // The workshop that voices and edits runs outside the Worker. It holds no stored key: whoever may write to the database
 // leaves there the SHA-256 of a random pass with its end, a few hours at most, and only that pass opens this door.
@@ -31,6 +32,10 @@ async function toDraw(db,row){
  return {ep:{id:row.id,body},series:seriesOf(s?.plan?{...s,plan:JSON.parse(s.plan)}:null)};
 }
 const picture=v=>typeof v==="string"&&v.length>2000&&/^[A-Za-z0-9+/=]{1,1400000}$/.test(v);
+// The parts of the finished film are too big for JSON: each arrives as it is.
+export async function runnerVideo({env,request},now=Date.now()){
+ return await fromWorkshop(request,env.DB,now)?receivePart({env,request},now):reply({error:"Unauthorized"},401);
+}
 export async function runnerRequest({env,request},options={}){
  const db=env.DB,now=options.now??Date.now();let x;
  if(!await fromWorkshop(request,db,now))return reply({error:"Unauthorized"},401);
@@ -58,6 +63,7 @@ export async function runnerRequest({env,request},options={}){
   const track=await nextTrack(db);
   return reply({job:{...(track?{track}:{}),episode:e.id,series:series.title,label:s?.kind==="short"?series.title:series.title+" · "+(s?b.numero:e.id),cast:series.cast,title:e.title,idea:b.idea,lines:b.copione.battute,scenes:b.tavole.scene,sound:b.suono,edit:b.montaggio,release:b.uscita}});
  }
+ if(x.action==="video")return openVideo(env,x,now);
  const episode=Number.isInteger(x.episode)?x.episode:-1,row=await db.prepare("SELECT id,stage,body,tries FROM studio_episodes WHERE id=?").bind(episode).first();
  if(!row)return reply({error:"Unknown episode"},404);
  if(x.action==="picture"&&/^s\d\d$/.test(x.name??"")){const data=await readMedia(db,episode,x.name);return data?reply({data}):reply({error:"No picture"},404)}

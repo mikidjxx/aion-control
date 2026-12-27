@@ -7,6 +7,7 @@ import {edgeProvider,edgeText,edgeOptions} from "../manager/edge-provider.mjs";
 import {parseObject} from "../manager/complementary.mjs";
 import {deepStudy,proven} from "./deep-study.mjs";
 import {techniques} from "../manager/shared-memory.mjs";
+import {ownerNotes} from "./studio-release.mjs";
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,fill,seriesOf} from "./studio-roles.mjs";
 // The anime line (Mirko, 2026-12-25). Eight roles pass an episode along, and nothing moves on without a check by code and by
 // an engine that did not write it. First every role trains: two sessions of practice of at least a minute, with a study
@@ -117,7 +118,7 @@ const verdict=raw=>{
 };
 const teach=(r,known)=>"Sei "+r.name+" in uno studio che produce episodi animati originali. Regole del mestiere: "+r.handbook.join(" ")+(known.length?" Imparato in allenamento: "+known.join(" "):"");
 // What a role knows beyond its handbook: rules confirmed by practice, then the last lesson of its study.
-const knows=(roles,id)=>[...(roles[id]?.lessons??[]).slice(-5),...(roles[id]?.read??[]).slice(-2)];
+const knows=(roles,id)=>[...(roles[id]?.lessons??[]).slice(-5),...(roles[id]?.read??[]).slice(-2),...(roles[id]?.asked??[])];
 // A piece of work: a draft, a check, and new drafts that answer the check, until it is good enough.
 export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,previous=null,brief=null,attempt=0,notes=[]}={}){
  const r={...ROLES[id],...brief},ask=fill(r.ask,input),shape=fill(r.shape,input),drafts=[],base=teach(r,knows(roles,id))+(notes.length?" Applica le tecniche in appunti_verificati quando servono a questo lavoro.":"");
@@ -423,6 +424,8 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
     if(roles[id])roles[id].read=json(x.lessons,[]).filter(proven);
    }
   }catch{} // No study yet.
+  const asked=await ownerNotes(db);
+  if(asked.length)for(const id of ["ricercatore","sceneggiatore","disegnatore","montatore"])if(roles[id])roles[id].asked=asked;
   const episodes=e.results.map(x=>({...x,body:json(x.body,{})}));
   // What is being done is written down first, so that the dashboard can show it while it happens.
   const doing=x=>db.prepare("UPDATE studio_state SET note=? WHERE id=1").bind(JSON.stringify({...x,since:clock()})).run();

@@ -21,7 +21,8 @@ import {POOL_CRON} from "./pool-finder.mjs";
 import {placesCycle,PLACE_MINUTES} from "./work-places.mjs";
 import {scoutJobs,SCOUT_MINUTES} from "./work-scout.mjs";
 import {studioTick} from "./studio.mjs";
-import {runnerRequest,RUNNER_PATH} from "./studio-runner.mjs";
+import {runnerRequest,runnerVideo,RUNNER_PATH} from "./studio-runner.mjs";
+import {releaseRequest,releaseTick,serveVideo,RELEASE_PATH,VIDEO_PATH} from "./studio-release.mjs";
 import {onRequestGet as studio,onRequestPost as studioIdea,onControlGet as studioControl,onControlPost as chooseStudioControl} from "../functions/api/studio.js";
 import {techRound,MODEL_MINUTE,SERVICE_MINUTE} from "./tech-scout.mjs";
 import {onRequestGet as focus,onRequestPost as chooseFocus} from "../functions/api/focus.js";
@@ -106,6 +107,8 @@ const worker={async scheduled(controller,env){
  // The engines' manager has a run of its own: together with a search it needed more queries than one run may use.
  if(controller.cron===MANAGER_CRON){if(env.AION_SCHEDULER_ENABLED==="yes")await scheduledCycle({...env,AION_DB:env.DB},controller.scheduledTime);return}
  if(controller.cron===EXECUTOR_CRON){
+ // Episodes approved by Mirko go out first, one step at a time.
+ try{await releaseTick(env,{now:controller.scheduledTime})}catch(e){console.warn("release_failed",String(e?.message).slice(0,120))}
  let heavy=false;
  try{heavy=(await moltTick(env,{now:controller.scheduledTime})).heavy}catch{console.warn("moltjobs_failed")}
  // Four times an hour a page that asks only for an address is judged, and used if it passes every check.
@@ -129,6 +132,8 @@ const worker={async scheduled(controller,env){
  const path=new URL(request.url).pathname;
  if(path.startsWith("/api/")){
  if(path===RUNNER_PATH&&request.method==="POST")return runnerRequest({env,request});
+ if(path===RUNNER_PATH+"/video"&&request.method==="PUT")return runnerVideo({env,request});
+ if(path===RELEASE_PATH&&["GET","POST"].includes(request.method))try{return await releaseRequest({env,request})}catch{return Response.json({error:"Backend unavailable"},{status:503})}
  if(path==="/api/studio/control"&&request.method==="POST")return chooseStudioControl({env,request});
  if(path==="/api/tracks"&&["GET","POST"].includes(request.method))try{return await tracksRequest({env,request})}catch{return Response.json({error:"Backend unavailable"},{status:503})}
  if(path==="/api/studio"&&request.method==="POST")return studioIdea({env,request});
@@ -166,6 +171,8 @@ export default {
  async fetch(request,env,ctx){
   env=safeAI(env);
   const path=new URL(request.url).pathname,paid=env.AION_CLOUDFLARE_PLAN==="paid";
+  // The address of a video carries its own signature and needs no database.
+  if(path.startsWith(VIDEO_PATH))return serveVideo({env,request});
   // Authenticated configuration-only inspection remains available during a budget pause.
   if(path==="/api/provider-catalog"){
    const headers={"Cache-Control":"no-store"};
@@ -183,7 +190,7 @@ export default {
   if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v7",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
   // Reject known unauthenticated dashboard routes before touching the database.
-  if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure","/api/studio/control","/api/tracks"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
+  if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure","/api/studio/control",RELEASE_PATH,"/api/tracks"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   return metered(env,"dashboard",async counted=>{
    if(paid){
     const b=await paidBudgetSnapshot(counted.DB);
