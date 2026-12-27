@@ -1,0 +1,30 @@
+name: Modal CPU smoke test
+on:
+  workflow_dispatch:
+    inputs:
+      free_credit_confirmed:
+        description: 'Confirmed available free credits and no paid billing'
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: modal-cpu-smoke
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: inputs.free_credit_confirmed == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install modal
+      - name: Run bounded CPU test
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: modal run integrations/modal/cpu_smoke.py
