@@ -22,10 +22,10 @@ export async function lastEvent(body){
  }
 }
 // picture: base64 of a drawing. Returns the bytes of an MP4 at 16 frames a second.
-export async function moveScene({token,picture,prompt,seconds=2,seed=1,type="image/jpeg",fetcher=fetch,wait=240000}){
+export async function moveScene({token,picture,prompt,seconds=2,seed=1,type=null,fetcher=fetch,wait=240000}){
  if(!token)throw failed("hf_no_token");
- const headers={Authorization:"Bearer "+token},signal=AbortSignal.timeout(wait),say=async(why,r)=>failed(why+"_"+r.status,await r.text().catch(()=>""));
- const form=new FormData();form.append("files",new Blob([bytesOf(picture)],{type}),"scene."+(type==="image/png"?"png":"jpg"));
+ const kind=type??(picture.startsWith("UklGR")?"image/webp":picture.startsWith("iVBOR")?"image/png":"image/jpeg"),headers={Authorization:"Bearer "+token},signal=AbortSignal.timeout(wait),say=async(why,r)=>failed(why+"_"+r.status,await r.text().catch(()=>""));
+ const form=new FormData();form.append("files",new Blob([bytesOf(picture)],{type:kind}),"scene."+kind.slice(6).replace("jpeg","jpg"));
  const up=await fetcher(HF_SPACE+"/gradio_api/upload",{method:"POST",redirect:"manual",headers,body:form,signal});if(!up.ok)throw await say("hf_upload",up);
  // The Space runs in several copies, and the picture and the turn exist only in the one that received them.
  const copy=copyOf(up),where=copy?"/--replicas/"+copy:"",api=HF_SPACE+where+"/gradio_api/";
@@ -49,3 +49,11 @@ export async function moveScene({token,picture,prompt,seconds=2,seed=1,type="ima
  if(bytes.length<5000||bytes.length>30000000||new TextDecoder().decode(bytes.slice(4,8))!=="ftyp")throw failed("hf_not_a_film");
  return bytes;
 }
+// "Try again in 3:12:07": how long until the day's minutes come back.
+export const quotaRest=says=>{
+ if(!/quota/i.test(says??""))return 0;
+ const t=/(\d{1,2}):(\d\d):(\d\d)/.exec(says);return Math.min(Math.max(t?((+t[1]*60+ +t[2])*60+ +t[3])*1000+60000:3600000,600000),86400000);
+};
+export const clipKey=(episode,name)=>"clip:"+episode+":"+name;
+// Without the key or the store the scenes stay drawings, and the workshop may still move them on its own processor.
+export const canMove=env=>!!(env.HF_TOKEN&&env.VIDEO);

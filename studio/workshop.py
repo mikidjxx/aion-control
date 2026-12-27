@@ -128,6 +128,21 @@ def times():
     print(len(scenes), "scenes,", round(total, 1), "seconds")
 
 
+def moving(episode, name, path):
+    """The clip that AION had made by Hugging Face, if there is one: without it the scene stays a drawing."""
+    request = urllib.request.Request(AION, json.dumps({"action": "clip", "episode": episode, "name": name}).encode(), {"User-Agent": "AION-Studio/1.0", "Authorization": "Bearer " + os.environ["STUDIO_PASS"], "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=120) as r:
+            data = r.read()
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+        return False
+    with open(path, "wb") as f:
+        f.write(data)
+    return True
+
+
 def playable(path):
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "s16le", "-ac", "1", "-ar", "8000", "-"], capture_output=True)
     return r.returncode == 0 and len(r.stdout) > 8000 * 2 * 5 and any(r.stdout)
@@ -159,6 +174,8 @@ def edit():
                 os.remove(os.path.join(folder, name + ".mp4"))
             if os.path.exists(clip):
                 shutil.copy(clip, os.path.join(folder, name + ".mp4"))
+            else:
+                moving(episode, name, os.path.join(folder, name + ".mp4"))
         if job.get("track"):
             # Mirko's own music, offered from the console, takes the place of the computed one.
             used = {"track": job["track"]["id"]}
