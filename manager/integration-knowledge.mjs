@@ -1,3 +1,4 @@
+import {isResearchService} from "./research-services.mjs";
 // Declarative integration catalog. No execution of discovered code or credentials.
 export const integrationRoutes=Object.freeze({
  cloud:{adapter:"manager/routes.mjs",quota:"manager/provider-quota.mjs",observer:"manager/quota-observer.mjs"},
@@ -10,7 +11,7 @@ export async function syncIntegrationKnowledge(db,time=Date.now()){
  const rows=await db.prepare("SELECT i.provider,i.infrastructure_type,i.status,k.adapter_path,k.quota_path,k.observer_path,k.next_step FROM ai_infrastructure i LEFT JOIN ai_integration_knowledge k USING(provider)").all();
  const batch=[];
  for(const p of rows.results||[]){
- const route=integrationRoutes[p.provider==="ai_horde"?"distributed":p.infrastructure_type];
+ const route=isResearchService(p.provider)?{...integrationRoutes.service,adapter:"manager/research-services.mjs"}:integrationRoutes[p.provider==="ai_horde"?"distributed":p.infrastructure_type];
  if(!route)continue;
  const next=p.status==="adapter_review"?"verify_adapter_and_credentials":p.status==="credentials_required"?"verify_documentation_and_credentials":p.infrastructure_type==="local"?"verify_host_and_capacity":"verify_account_quota_and_adapter";
  if(p.adapter_path===route.adapter&&p.quota_path===route.quota&&p.observer_path===route.observer&&p.next_step===next)continue;
