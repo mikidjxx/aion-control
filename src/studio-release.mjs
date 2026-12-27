@@ -5,8 +5,8 @@ export const RELEASE_PATH="/api/studio/release",VIDEO_PATH="/api/studio/video/";
 // Whole videos are kept in Workers KV in parts of 5 MiB. The free gigabyte is never exceeded: more would be billed on the paid plan.
 export const PART_BYTES=5*1048576,MOST_BYTES=100*1048576,STORE_BYTES=900000000;
 // Episodes go out one every three days. A presentation of the channels keeps out of that rhythm: it goes first and moves no episode.
-// Between any two videos a day must pass, because Buffer's free plan sends one Short a day to YouTube.
-export const EVERY=3*86400000,GAP=86400000,KEEP=7*86400000;
+// Between any two videos a day must pass, because Buffer's free plan sends one Short a day to YouTube. The hour more is for the time Buffer takes to publish.
+export const EVERY=3*86400000,GAP=25*3600000,KEEP=7*86400000;
 const MINUTE=60000,HOUR=60*MINUTE;
 export const RELEASE_SCHEMA=[
  `CREATE TABLE IF NOT EXISTS studio_releases(episode INTEGER PRIMARY KEY,version TEXT NOT NULL,bytes INTEGER NOT NULL,got INTEGER NOT NULL DEFAULT 0,seconds REAL,credits TEXT NOT NULL DEFAULT '',
@@ -36,8 +36,9 @@ export function releaseTexts(release,{number=null,season=false,credits=""}={}){
 }
 const textsOf=row=>releaseTexts(json(row.release,{}),{number:row.number,season:row.kind==="season",credits:row.credits??""});
 const EPISODE="json_extract(e.body,'$.uscita') release,json_extract(e.body,'$.numero') number,(SELECT kind FROM studio_stories s WHERE s.id=json_extract(e.body,'$.storia')) kind,json_extract(e.body,'$.presentazione') presentation,e.title";
-const LAST="SELECT MAX(r.started_at) any_video,MAX(CASE WHEN json_extract(e.body,'$.presentazione') IS NULL THEN r.started_at END) episode FROM studio_releases r LEFT JOIN studio_episodes e ON e.id=r.episode";
-const earliest=(row,last)=>Math.max((last?.any_video??-GAP)+GAP,row.presentation?0:(last?.episode??-EVERY)+EVERY);
+// An upload may take hours: the day counts from the posts, not from the start.
+const LAST="SELECT MAX(COALESCE(MAX(r.started_at),0),COALESCE((SELECT MAX(json_extract(p.value,'$.at')) FROM studio_releases q,json_each(q.posts) p),0)) any_video,MAX(CASE WHEN json_extract(e.body,'$.presentazione') IS NULL THEN r.started_at END) episode FROM studio_releases r LEFT JOIN studio_episodes e ON e.id=r.episode";
+const earliest=(row,last)=>Math.max((last?.any_video??0)+GAP,row.presentation?0:(last?.episode??-EVERY)+EVERY);
 // --- The file ------------------------------------------------------------------------------------------------------
 // A player cannot send the dashboard's key, so it gets an address with its own signature, valid for a few hours and for one file.
 async function signature(secret,version,bytes,until){
