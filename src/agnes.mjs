@@ -1,4 +1,5 @@
 import {reserveClipStorage,storeClip,abandonClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
+import {moveScene,readQuota,quotaRest} from "./hf-motion.mjs";
 // Moving scenes with Agnes AI: agnes-video-2.5-flash, from a drawing to a clip of 4 to 12 seconds, 720x1280. The model costs $0 a second "for a limited
 // time" (page read on 27 December 2026), and the account has no payment method. Only this model is ever asked for: the one without "flash" is paid.
 // The offer has no end date, so FREE_READ says until when that reading is trusted: later nothing is asked before somebody reads the price again.
@@ -59,36 +60,68 @@ export async function queueClip(db,{episode,name,data,prompt,seconds=4,seed=1},n
 }
 export async function clipJobs(db,episode){
  await db.prepare(JOBS).run();
- return (await db.prepare("SELECT name,state,error,tries,asked,seconds,seed,updated_at FROM studio_clip_jobs WHERE episode=? ORDER BY created_at,name").bind(episode).all()).results;
+ return (await db.prepare("SELECT name,state,number,error,tries,asked,seconds,seed,updated_at FROM studio_clip_jobs WHERE episode=? ORDER BY created_at,name").bind(episode).all()).results;
 }
-export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https://aion-control.mikistassi97.workers.dev"}={}){
- const db=env.DB;if(env.AION_PAUSED==="true"||env.AION_STUDIO==="false"||!env.AGNES_API_KEY||!env.VIDEO)return {did:"nothing"};
- let job;
- try{job=await db.prepare("SELECT * FROM studio_clip_jobs WHERE state IN ('making','waiting') ORDER BY state='waiting',created_at,name LIMIT 1").first()}catch{return {did:"nothing"}}
- if(!job||job.next_at>now)return {did:"nothing"};
- const save=(state,x={})=>db.prepare("UPDATE studio_clip_jobs SET state=?,number=?,error=?,tries=?,asked=?,next_at=?,updated_at=? WHERE episode=? AND name=? AND updated_at=?")
-  .bind(state,x.number??null,x.error??null,x.tries??job.tries,x.asked??job.asked,x.next??now+WAIT_MS-10000,now,job.episode,job.name,job.updated_at).run();
- const http={key:env.AGNES_API_KEY,fetcher};
- const trouble=async e=>{
-  const error=(e.message+" "+(e.says??"")).trim().slice(0,300);
-  // No credit, no right or a price to read again: nothing more is asked for anybody until the scene is queued again.
-  if(/^agnes_(40[123]|price_unread)$/.test(e.message)){await db.prepare("UPDATE studio_clip_jobs SET state='failed',error=?,updated_at=? WHERE state='waiting' OR (episode=? AND name=?)").bind(error,now,job.episode,job.name).run();return {did:"stopped",error}}
-  if(/^agnes_(429|5\d\d)$/.test(e.message)||e.name==="TimeoutError"){await save(job.state,{number:job.number,error});return {did:"full",error}}
-  const tries=job.tries+1;await save(tries>=TRIES?"failed":"waiting",{error,tries,next:now+300000});return {did:"failed",error};
- };
- if(job.state==="waiting"){
-  try{
-   const first=origin+await publishFrame(db,job.data,now),number=await askClip({...http,first,prompt:job.prompt,seconds:job.seconds,seed:job.seed+job.tries,now});
-   await save("making",{number,asked:now});return {did:"asked",name:job.name};
-  }catch(e){return trouble(e)}
- }
- const key=clipName(job.episode,job.name);
+// Which service made each clip, and until when a service with a daily quota rests.
+const RESTS="CREATE TABLE IF NOT EXISTS studio_service_rests (service TEXT PRIMARY KEY,until INTEGER NOT NULL,error TEXT)",HF="huggingface",MOVING_MS=300000;
+const first=(db,state)=>db.prepare("SELECT * FROM studio_clip_jobs WHERE state=? ORDER BY created_at,name LIMIT 1").bind(state).first();
+// A scene is taken before a service is asked: two clocks that overlap never spend two turns on it. Null means that another one has it.
+async function take(db,job,state,now,until){
+ const r=await db.prepare("UPDATE studio_clip_jobs SET state=?,next_at=?,updated_at=? WHERE episode=? AND name=? AND state=? AND updated_at=?").bind(state,until,now,job.episode,job.name,job.state,job.updated_at).run();
+ return r.meta?.changes===1?{...job,state,updated_at:now}:null;
+}
+const save=(db,job,state,now,x={})=>db.prepare("UPDATE studio_clip_jobs SET state=?,number=?,error=?,tries=?,asked=?,next_at=?,updated_at=? WHERE episode=? AND name=? AND updated_at=?")
+ .bind(state,x.number??null,x.error??null,x.tries??job.tries,x.asked??job.asked,x.next??now+WAIT_MS-10000,now,job.episode,job.name,job.updated_at).run();
+const wordsOf=e=>(e.message+" "+(e.says??"")).trim().slice(0,300);
+const missed=async(db,job,now,e)=>{const tries=job.tries+1,error=wordsOf(e);await save(db,job,tries>=TRIES?"failed":"waiting",now,{error,tries,next:now+300000});return {did:"failed",error}};
+async function keep(env,job,film,now,number){
+ const key=clipName(job.episode,job.name);if(film.byteLength>CLIP_BYTES)throw failed("clip_too_large");
+ await abandonClip(env,key).catch(()=>{});if(!await reserveClipStorage(env,key,now))throw failed("no_room_for_clip");
+ await storeClip(env,key,film);await save(env.DB,job,"ready",now,{number});
+}
+async function agnesTick(env,{now,fetcher,origin}){
+ const db=env.DB,http={key:env.AGNES_API_KEY,fetcher},found=await first(db,"making")??await first(db,"waiting");
+ if(!found||found.next_at>now)return {did:"nothing"};
+ const job=await take(db,found,found.state,now,now+WAIT_MS-10000);if(!job)return {did:"nothing"};
  try{
+  if(job.state==="waiting"){
+   const picture=origin+await publishFrame(db,job.data,now),number=await askClip({...http,first:picture,prompt:job.prompt,seconds:job.seconds,seed:job.seed+job.tries,now});
+   await save(db,job,"making",now,{number,asked:now});return {did:"asked",name:job.name};
+  }
   const film=await readClip({...http,id:job.number});
-  if(!film){if(now-job.asked>MAKING_MS)throw failed("agnes_too_long");await save("making",{number:job.number});return {did:"making",name:job.name}}
-  if(film.byteLength>CLIP_BYTES)throw failed("clip_too_large");
-  await abandonClip(env,key).catch(()=>{});
-  if(!await reserveClipStorage(env,key,now)){await save("making",{number:job.number,error:"no room for the clip"});return {did:"no_room"}}
-  await storeClip(env,key,film);await save("ready",{number:job.number});return {did:"ready",name:job.name};
- }catch(e){return trouble(e)}
+  if(film){await keep(env,job,film,now,"agnes "+job.number);return {did:"ready",name:job.name}}
+  if(now-job.asked>MAKING_MS)throw failed("agnes_too_long");
+  await save(db,job,"making",now,{number:job.number});return {did:"making",name:job.name};
+ }catch(e){
+  const error=wordsOf(e);
+  // No credit, no right or a price to read again: Agnes AI is not asked again for a day, and the scenes stay for the other service.
+  if(/^agnes_(40[123]|price_unread)$/.test(e.message)){await rest(db,"agnes",now+86400000,error);await save(db,job,"waiting",now,{error,next:now});return {did:"stopped",error}}
+  if(/^agnes_(429|5\d\d)$/.test(e.message)||e.name==="TimeoutError"){await save(db,job,job.state,now,{number:job.number,error});return {did:"full",error}}
+  return missed(db,job,now,e);
+ }
+}
+const rest=(db,service,until,error)=>db.prepare("INSERT OR REPLACE INTO studio_service_rests VALUES(?,?,?)").bind(service,until,String(error).slice(0,300)).run();
+const resting=async(db,service,now)=>!!await db.prepare("SELECT 1 ok FROM studio_service_rests WHERE service=? AND until>?").bind(service,now).first();
+// Hugging Face gives eight turns a day: its own counter is read before a turn is spent, and until they come back it is left alone.
+async function hfTick(env,{now,fetcher}){
+ const db=env.DB,http={token:env.HF_TOKEN,fetcher};if(await resting(db,HF,now))return {did:"nothing"};
+ const found=await first(db,"waiting");if(!found)return {did:"nothing"};
+ let quota;try{quota=await readQuota(http)}catch(e){await rest(db,HF,now+1800000,wordsOf(e));return {did:"nothing"}}
+ const empty=[quota.turns,quota.seconds].find(x=>!(x.left>0));
+ if(empty){await rest(db,HF,Math.max(now+60000,Date.parse(empty.back)||now+3600000),"daily quota used");return {did:"nothing"}}
+ const job=await take(db,found,"moving",now,now+MOVING_MS);if(!job)return {did:"nothing"};
+ try{await keep(env,job,await moveScene({...http,picture:job.data,prompt:job.prompt,seconds:job.seconds,seed:job.seed+job.tries}),now,HF);return {did:"ready",name:job.name}}
+ catch(e){const wait=quotaRest(e.says);if(!wait)return missed(db,job,now,e);await rest(db,HF,now+wait,wordsOf(e));await save(db,job,"waiting",now,{error:wordsOf(e),next:now});return {did:"rest"}}
+}
+// One turn of the clock. Agnes AI first, because it has no daily count; when it makes nothing new, Hugging Face takes the next waiting scene.
+// What is ready stays, so the work goes on from where it stopped.
+export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https://aion-control.mikistassi97.workers.dev"}={}){
+ const db=env.DB;if(env.AION_PAUSED==="true"||env.AION_STUDIO==="false"||!env.VIDEO)return {did:"nothing"};
+ try{if(!await db.prepare("SELECT 1 ok FROM studio_clip_jobs WHERE state IN ('making','waiting','moving') LIMIT 1").first())return {did:"nothing"}}catch{return {did:"nothing"}}
+ await db.prepare(RESTS).run();
+ // A turn that was cut off in the middle gives its scene back.
+ await db.prepare("UPDATE studio_clip_jobs SET state='waiting',updated_at=? WHERE state='moving' AND next_at<=?").bind(now,now).run();
+ const one=env.AGNES_API_KEY&&!await resting(db,"agnes",now)?await agnesTick(env,{now,fetcher,origin}):{did:"nothing"};
+ if(["asked","ready"].includes(one.did)||!env.HF_TOKEN)return one;
+ const two=await hfTick(env,{now,fetcher});return two.did==="nothing"?one:two;
 }

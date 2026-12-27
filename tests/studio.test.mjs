@@ -597,5 +597,16 @@ test("a scene left to Agnes AI is asked for by the clock, waits while the queue 
  const at=now=>serveFrame({env,request:new Request(sent.first_frame)},now),open=await at(t0+301000);assert.equal(open.status,200);assert.equal(open.headers.get("Content-Type"),"image/jpeg");assert.equal((await at(t0+4*3600000)).status,404);
  answer="done";assert.equal((await tick(t0+420000)).did,"ready");assert.equal(films.get("clip:-2:s03").length,6000);assert.equal((await jobs())[0].state,"ready");assert.equal((await tick(t0+480000)).did,"nothing");
  await call({action:"agnes_queue",episode:-2,name:"s01",data,prompt:"x"});await call({action:"agnes_queue",episode:-2,name:"s02",data,prompt:"x"});
- answer="money";assert.equal((await tick(t0+540000)).did,"stopped");assert.equal((await tick(t0+600000)).did,"nothing","a request for money stops every scene");
+ answer="money";assert.equal((await tick(t0+540000)).did,"stopped");assert.equal((await tick(t0+600000)).did,"nothing","a request for money stops the service");
+ // Hugging Face takes over: its turns are counted first, and the scenes already made are not made again.
+ let turns=0;const asked=[];
+ const hf=async(url,init)=>{
+  if(url.endsWith("/zero-gpu/quota"))return Response.json({base:300,current:200,resetsAt:null,runs:{used:8-turns,limit:8,remaining:turns,resetsAt:new Date(t0+2*3600000).toISOString()}});
+  assert.doesNotMatch(url,/agnes/);
+  if(url.endsWith("/upload"))return Response.json(["/tmp/a.jpg"]);if(url.endsWith("/call/generate_video")){turns--;asked.push(JSON.parse(init.body).data[1]);return Response.json({event_id:"0123456789"})}
+  return new Response(url.includes("/file=")?mp4:'event: complete\ndata: [{"video":{"path":"/tmp/b.mp4"}}]\n\n')};
+ const go=now=>clipTick({...env,HF_TOKEN:"hf_secret"},{now,fetcher:hf});
+ assert.equal((await go(t0+660000)).did,"nothing","no turns left");turns=8;assert.equal((await go(t0+720000)).did,"nothing","it rests until the stated time");
+ assert.equal((await go(t0+2*3600000)).did,"ready");assert.equal((await go(t0+2*3600000+60000)).did,"ready");assert.equal((await go(t0+2*3600000+120000)).did,"nothing");
+ assert.equal(asked.length,2);assert.deepEqual([...films.keys()].sort(),["clip:-2:s01","clip:-2:s02","clip:-2:s03"]);
 });
