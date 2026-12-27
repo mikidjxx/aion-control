@@ -26,7 +26,7 @@ import {scoutJobs,SCOUT_MINUTES} from "./work-scout.mjs";
 import {studioTick} from "./studio.mjs";
 import {runnerRequest,runnerVideo,RUNNER_PATH} from "./studio-runner.mjs";
 import {statsRequest,statsTick,STATS_PATH} from "./channel-stats.mjs";
-import {FRAME_PATH,serveFrame} from "./agnes.mjs";
+import {FRAME_PATH,serveFrame,clipTick} from "./agnes.mjs";
 import {releaseRequest,releaseTick,serveVideo,RELEASE_PATH,VIDEO_PATH} from "./studio-release.mjs";
 import {onRequestGet as studio,onRequestPost as studioIdea,onControlGet as studioControl,onControlPost as chooseStudioControl} from "../functions/api/studio.js";
 import {techRound,MODEL_MINUTE,SERVICE_MINUTE} from "./tech-scout.mjs";
@@ -93,6 +93,8 @@ const worker={async scheduled(controller,env){
   if(minuteOf(controller)===REVIEW_MINUTE){try{await dailyReview(env,controller.scheduledTime)}catch{console.warn("daily_review_failed")}return}
   if(minuteOf(controller)%5===TASK_MINUTE&&!SCOUT_MINUTES.includes(minuteOf(controller))&&minuteOf(controller)!==SERVICE_MINUTE){try{await drainInternalTasks(env)}catch{console.warn("task_queue_drain_failed")}return}
   if(env.AION_PAUSED==="true"||(env.AION_CLOUDFLARE_PLAN!=="paid"&&await nearLimit(env.DB,controller.scheduledTime)))return;
+  // Scenes left to Agnes AI: one short question a minute, only while there are any.
+  try{await clipTick(env,{now:controller.scheduledTime})}catch(e){console.warn("clip_failed",String(e?.message).slice(0,120))}
   // An unused turn of the existing minute clock: no sixth cron, no competition with training.
   if(minuteOf(controller)===TURSO_MINUTE&&env.AION_TURSO_URL&&env.AION_TURSO_TOKEN){try{await syncTursoArchive(env,{now:controller.scheduledTime})}catch{console.warn("turso_archive_failed")}return}
   // Twice an hour the Technology Scout works, whatever the task: once on new free models, once on free services.

@@ -1,4 +1,4 @@
-import {serveFrame} from "../src/agnes.mjs";
+import {serveFrame,clipTick} from "../src/agnes.mjs";
 import {readFile} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import test from "node:test";
@@ -581,12 +581,21 @@ test("the workshop asks for a picture with references, and a refusal says why wi
  assert.equal((await call({action:"paint",prompt:"x",refs:["no"]})).status,400);
  broken=true;const bad=await call({action:"paint",prompt:"x"});assert.equal(bad.status,502);assert.doesNotMatch(JSON.stringify(bad),/hf_secret/);
 });
-test("the workshop leaves a scene to Agnes AI, whose drawing is open only at its own address and for a while",async()=>{
- const s=studio();await s.ready();givePass(s);let sent;const env={...s.env,AGNES_API_KEY:"sk-secret"},data="/9j/"+"A".repeat(3000);
- const fetcher=async(url,init)=>{if(init.method==="POST"){sent=JSON.parse(init.body);return Response.json({video_id:"video_1"})}return Response.json({status:"queued"})};
- const call=async x=>{const r=await runnerRequest({env,request:ask(PASS,x)},{now:t0,fetcher});return {status:r.status,...await r.json()}};
- const left=await call({action:"clip",data,prompt:"It runs."});assert.equal(left.id,"video_1",JSON.stringify(left));assert.deepEqual(await call({action:"clip_ready",id:"video_1"}),{status:200,waiting:true});
- const at=now=>serveFrame({env,request:new Request(sent.first_frame)},now),open=await at(t0+1000);assert.equal(open.status,200);assert.equal(open.headers.get("Content-Type"),"image/jpeg");
- assert.equal((await at(t0+3*3600000)).status,404);assert.equal((await serveFrame({env,request:new Request("https://a.example/api/studio/frame/"+"0".repeat(32)+".jpg")},t0)).status,404);
- assert.equal((await call({action:"clip",data:"no",prompt:"x"})).status,400);
+test("a scene left to Agnes AI is asked for by the clock, waits while the queue is full, and its clip is kept",async()=>{
+ const s=studio();await s.ready();givePass(s);const films=new Map(),mp4=new Uint8Array(6000);mp4.set(new TextEncoder().encode("ftyp"),4);let sent,answer="full",asks=0;
+ const env={...s.env,AGNES_API_KEY:"sk-secret",VIDEO:{list:async()=>({keys:[...films.keys()].map(name=>({name})),list_complete:true}),put:async(k,v)=>films.set(k,v),get:async k=>films.get(k)??null}},data="/9j/"+"A".repeat(3000);
+ const fetcher=async(url,init)=>{
+  if(url.startsWith("https://files.example/"))return new Response(mp4);
+  if(init.method==="POST"){asks++;if(answer==="full")return new Response('{"code":"video_queue_full"}',{status:503});if(answer==="money")return new Response("no credit",{status:402});sent=JSON.parse(init.body);return Response.json({video_id:"video_1"})}
+  return Response.json(answer==="done"?{status:"completed",url:"https://files.example/a.mp4"}:{status:"queued"})};
+ const call=async x=>{const r=await runnerRequest({env,request:ask(PASS,x)},{now:t0});return {status:r.status,...await r.json()}},jobs=async()=>(await call({action:"agnes_jobs",episode:-2})).jobs,tick=now=>clipTick(env,{now,fetcher,origin:"https://a.example"});
+ assert.equal((await tick(t0)).did,"nothing","no table yet");
+ assert.equal((await call({action:"agnes_queue",episode:-2,name:"s03",data,prompt:"It runs."})).ok,true);assert.equal((await call({action:"agnes_queue",episode:-2,name:"s03",data:"no",prompt:"x"})).status,400);
+ for(let i=0;i<5;i++)assert.equal((await tick(t0+i*60000)).did,"full");
+ assert.equal((await jobs())[0].tries,0);assert.equal(asks,5);
+ answer="wait";assert.equal((await tick(t0+300000)).did,"asked");assert.equal((await tick(t0+360000)).did,"making");
+ const at=now=>serveFrame({env,request:new Request(sent.first_frame)},now),open=await at(t0+301000);assert.equal(open.status,200);assert.equal(open.headers.get("Content-Type"),"image/jpeg");assert.equal((await at(t0+4*3600000)).status,404);
+ answer="done";assert.equal((await tick(t0+420000)).did,"ready");assert.equal(films.get("clip:-2:s03").length,6000);assert.equal((await jobs())[0].state,"ready");assert.equal((await tick(t0+480000)).did,"nothing");
+ await call({action:"agnes_queue",episode:-2,name:"s01",data,prompt:"x"});await call({action:"agnes_queue",episode:-2,name:"s02",data,prompt:"x"});
+ answer="money";assert.equal((await tick(t0+540000)).did,"stopped");assert.equal((await tick(t0+600000)).did,"nothing","a request for money stops every scene");
 });
