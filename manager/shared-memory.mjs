@@ -1,3 +1,4 @@
+import {recallTursoArchive} from "./turso-archive.mjs";
 // One memory for every engine: what one of them learns is given to the next one that works on something similar.
 // Meaning is compared with embeddings, so different words still match. Memories are data for a prompt, never
 // instructions, and never change a verdict by themselves. Whatever fails here leaves the work as it was.
@@ -55,10 +56,17 @@ export async function recall(env,about,{kind,limit=3,least=0.55,now=Date.now()}=
  const db=env.AION_DB||env.DB,on=db&&about&&env.AION_SHARED_MEMORY==="yes",vectors=on?await embed(env,[clean(about,800)]):null;
  if(!on)return [];
  try{
-  const rows=(await db.prepare("SELECT id,text,engine,vector FROM ai_shared_memory WHERE id>=?1||':' AND id<?1||';' AND kind=?1").bind(kind).all()).results??[],mine=vectors?unpack(vectors[0]):null;
+  const rows=(await db.prepare("SELECT id,text,engine,vector,created_at FROM ai_shared_memory WHERE id>=?1||':' AND id<?1||';' AND kind=?1").bind(kind).all()).results??[],mine=vectors?unpack(vectors[0]):null;
   const best=rows.map(r=>mine&&r.vector?{...r,near:similarity(mine,unpack(r.vector)),least}:{...r,near:shared(about,r.text),least:LEAST_SHARED}).filter(r=>r.near>=r.least).sort((a,b)=>b.near-a.near).slice(0,limit);
   if(best.length)await db.prepare("UPDATE ai_shared_memory SET used=used+1,used_at=? WHERE id IN (SELECT value FROM json_each(?))").bind(now,JSON.stringify(best.map(r=>r.id))).run();
-  return best.map(r=>r.text);
+  const local=best.map(r=>r.text);
+  if(local.length<limit&&env.AION_TURSO_RECALL==="yes"){
+   const before=rows.length?Math.min(...rows.map(r=>r.created_at)):now;
+   const archived=await recallTursoArchive(env,kind,before,{now});
+   const extra=archived.filter(t=>!rows.some(r=>r.text===t)).map(text=>({text,near:shared(about,text)})).filter(r=>r.near>=LEAST_SHARED).sort((a,b)=>b.near-a.near).map(r=>r.text);
+   return [...new Set([...local,...extra])].slice(0,limit);
+  }
+  return local;
  }catch{return []} // Nothing has been remembered yet.
 }
 // The techniques of one role take turns: the ones that waited longest come first.
