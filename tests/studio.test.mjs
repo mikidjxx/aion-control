@@ -76,6 +76,7 @@ test("a script is fast: short lines, silent rows, and the check says which rows 
  assert.deepEqual(v.battute.slice(0,2),[{chi:"",testo:"",azione:"Il ponte crolla",durata:2.5},{chi:"",testo:"",azione:"Lumo cade",durata:1.8}]);
  assert.throws(()=>ROLES.sceneggiatore.parse(JSON.stringify({titolo:"x",battute:[{chi:"",testo:""},...battute]}),{}));
  assert.match(ROLES.voce.check({...good.voce,righe:good.voce.righe.map((r,i)=>({...r,pausa:.5+i%4/10}))},{copione:{battute}}).join(" "),/pause sono lunghe/);
+ assert.doesNotMatch(ROLES.voce.check({...good.voce,righe:good.voce.righe.map((r,i)=>({...r,pausa:.5+i%4/10}))},{copione:{battute},richieste_dell_autore:{ritmo:"lento"}}).join(" "),/pause sono lunghe/,"a slow story asked by Mirko keeps its pauses");
  for(const id of ["disegnatore","voce"])assert.match(fill(ROLES[id].ask,{copione:{battute}}),/esattamente 26,/);
  assert.match(fill(ROLES.montatore.ask,ROLES.montatore.exercise(0)),/esattamente 5,/);
 });
