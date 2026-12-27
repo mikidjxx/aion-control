@@ -167,19 +167,35 @@ async function inActs(desk,r,id,base,input,revision,turn){
  }
  return {value:{...last,battute},engine:engines[0],engines};
 }
+// A script with the right number of lines is corrected line by line: writing it all again lost what was already good.
+async function retouch(desk,r,id,base,input,best,defects,turn){
+ const rows=best.value.battute,plain=s=>word(s,220).replace(/[*_#\[\]"“”«»]/g,"");
+ return await desk.ask(id,base+" Il copione qui sotto ha già la struttura giusta. Correggi i difetti segnalati cambiando solo le righe necessarie, da 3 a 12, e lascia intatte le altre: non aggiungere e non togliere righe. Una riga parlata resta parlata (testo in inglese, da 4 a 9 parole), una riga muta resta muta (azione in italiano, da 4 a 14 parole). Leggi le righe vicine: ogni risposta deve seguire dalla battuta prima. Chiavi: modifiche (lista di oggetti con riga, il numero, e testo oppure azione), riassunto (in italiano, massimo 40 parole, di tutto l'episodio).",
+  {idea:input.idea,...(input.trama_di_questo_episodio?{trama_di_questo_episodio:input.trama_di_questo_episodio}:{}),...(input.richieste_dell_autore?{richieste_dell_autore:input.richieste_dell_autore}:{}),copione:rows.map((b,i)=>({riga:i+1,...b})),difetti_da_correggere:defects},raw=>{
+   const x=parseObject(raw),battute=structuredClone(rows);let changed=0;
+   for(const m of Array.isArray(x?.modifiche)?x.modifiche.slice(0,14):[]){
+    const b=battute[Number(m?.riga)-1];if(!b)continue;
+    const key=b.testo?"testo":"azione",say=plain(m[key]);if(say&&say!==b[key]){b[key]=say;changed++}
+   }
+   if(!changed)throw Error("invalid_response");
+   return r.parse(JSON.stringify({...best.value,battute,riassunto:word(x.riassunto,400)||best.value.riassunto}),input);
+  },{turn});
+}
 // A piece of work: a draft, a check, and new drafts that answer the check, until it is good enough.
 export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,previous=null,brief=null,attempt=0,notes=[]}={}){
  const r={...ROLES[id],...brief},ask=fill(r.ask,input),shape=fill(r.shape,input),drafts=[],base=teach(r,knows(roles,id))+(notes.length?" Applica le tecniche in appunti_verificati quando servono a questo lavoro.":"");
  const split=r.halves&&(input.copione?.battute?.length??0)>16,acts=r.acts&&!least&&!!input.idea;
- while(drafts.length<rounds&&desk.room(acts?28:split?21:9)){
-  const best=pick(drafts)??previous,last=drafts.at(-1)??previous;
+ // Three corrections by line, then a new script from the start: a weak story is not saved by its words.
+ const mendable=()=>{const b=pick(drafts)??previous,n=b?.value?.battute?.length;return acts&&n>=26&&n<=34&&(b.hard?.length??0)<2&&(attempt+drafts.length)%4!==3};
+ while(drafts.length<rounds&&desk.room(acts&&!mendable()?28:split?21:9)){
+  const best=pick(drafts)??previous,last=drafts.at(-1)??previous,mend=mendable();
   const includeDraft=best?.value&&JSON.stringify(input).length+JSON.stringify(best.value).length<9000;
   // The same words would bring back the same draft: the number of the version makes every request a new one.
   const revision=best?{...input,...(includeDraft?{versione_precedente:best.value}:{}),versione_numero:attempt+drafts.length+1,difetti_da_correggere:[...new Set([...(best.defects??[]),...(last?.defects??[])])].slice(0,6)}:input;
   const given=notes.length?{...revision,appunti_verificati:notes}:revision;
   // In production a draft that was turned down goes to the next good engine: the same one kept handing in the same script.
   const next=turn+(least?0:attempt+drafts.length);
-  const w=acts?await inActs(desk,r,id,base,input,given,next):split?await inHalves(desk,r,id,base,shape,input,notes,best,revision,next):await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,given,raw=>r.parse(raw,input),{turn:next});
+  const w=mend?await retouch(desk,r,id,base,input,best,best.defects??[],next):acts?await inActs(desk,r,id,base,input,given,next):split?await inHalves(desk,r,id,base,shape,input,notes,best,revision,next):await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,given,raw=>r.parse(raw,input),{turn:next});
   if(!w)break;
   const hard=r.check(w.value,input);
   const c=await desk.ask("controllore","Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Giudica solo ciò che la richiesta lascia scegliere"+(r.fixed?": "+r.fixed:"")+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8. Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).",{richiesta:ask,materiale:input,lavoro:w.value},verdict,{avoid:w.engines??[w.engine],maxTokens:1500});
