@@ -19,6 +19,8 @@ Serie originale "Il Tram di Mezzanotte". Un episodio verticale di oltre un minut
 | ready | Pubblicatore | Centro operativo, Buffer | Mirko guarda il video e lo approva |
 
 Dopo le correzioni passa solo una versione con voto almeno 7 e nessun difetto bloccante. Se tre tentativi di disegno falliscono, l'episodio si ferma; non si genera un altro episodio prima della cadenza normale, salvo avvio esplicito. Un errore ambiguo del motore di immagini viene conteggiato prudentemente nella quota. Il controllo finale rifiuta anche misure mancanti o non valide.
+Se l'episodio ha una trama, il codice controlla che i personaggi della trama ci siano e che le battute citate le dica la persona giusta (`strayed`). Poi un motore legge solo le righe, come uno spettatore, e racconta che cosa ha capito (`readAlone`): il Controllore confronta quel racconto con la storia richiesta, e un copione che non si capisce vale al massimo 5.
+
 In produzione il copione si scrive in tre atti di circa 10 righe (`inActs`): i motori sbagliano le misure su trenta righe intere. Ogni atto legge i precedenti; se le misure non tornano, lo riscrive un altro motore. Dopo una bocciatura la versione seguente passa al motore successivo. Se le misure ci sono e manca solo qualità, `retouch` cambia da 3 a 12 righe e lascia intatte le altre; ogni quattro versioni se ne scrive una nuova da capo.
 Chi scrive non controlla mai il proprio lavoro. Le regole dei ruoli sono in `src/studio-roles.mjs`, la catena in `src/studio.mjs`.
 

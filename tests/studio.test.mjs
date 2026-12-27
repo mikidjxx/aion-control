@@ -7,7 +7,7 @@ import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {ensureAccounting} from "../manager/accounting.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
-import {ROLES,PLAN,acts,fill,seriesOf,checkerTask,analystTask,drawingPrompt,motionPrompt} from "../src/studio-roles.mjs";
+import {strayed,ROLES,PLAN,acts,fill,seriesOf,checkerTask,analystTask,drawingPrompt,motionPrompt} from "../src/studio-roles.mjs";
 import {make,practise,stopStory,studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
 import {cleanWishes,wishesFor,wishFaults,withWishes} from "../src/studio-wishes.mjs";
 import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
@@ -31,7 +31,7 @@ function studio({mark=()=>9,ai=null,draft=(_id,value)=>value}={}){
   AI:{run:async(model,x)=>{calls.push(model);if(model===IMAGE_MODEL)return ai?.draw?ai.draw(x):{image:"iVBO"+"RAAA".repeat(750)};return {response:JSON.stringify(ai?.look?.()??{voto:9,difetti:[],scritte:false,corpo:false}),usage:{neurons:12}}}}};
  const fetcher=async(url,init)=>{
   clock+=13000;const q=JSON.parse(init?.body??"{}"),sys=q.messages?.[0].content??"",data=q.messages?JSON.parse(q.messages[1].content):null;let a;calls.push(new URL(url).hostname);
-  if(/Due versioni/.test(sys))a={A:6,B:8};else if(/Valuta il lavoro/.test(sys))a={voto:mark(calls.length),difetti:["Più concreto."]};else if(/Chiave: lezione/.test(sys))a={lezione:"Mostra un gesto preciso invece di spiegare l'emozione."};
+  if(/Due versioni/.test(sys))a={A:6,B:8};else if(/come uno spettatore/.test(sys)){inputs.push({id:"spettatore",data});a={racconto:"Una donna cerca qualcosa sul tram e qualcuno glielo impedisce.",non_chiaro:[{riga:3,motivo:"non risponde alla riga 2"}]}}else if(/Valuta il lavoro/.test(sys)){inputs.push({id:"controllore",data});a={voto:mark(calls.length),difetti:["Più concreto."]}}else if(/Chiave: lezione/.test(sys))a={lezione:"Mostra un gesto preciso invece di spiegare l'emozione."};
   else if(data?.battute?.[0]?.riga)a={difetti:[{riga:2,motivo:"x"}]};else if(data?.video)a={piu_guardato:"A",piu_iscritti:"B",meno_guardato:"C"};
   else if(sys.includes(PLAN.ask))a=plan(data.episodi);else if(/cambiando solo le righe necessarie/.test(sys)){inputs.push({id:"retouch",data});a={modifiche:[{riga:1,testo:"Cut the rope or we drown."},{riga:99,testo:"x"}]}}else if(data?.atto){inputs.push({id:"sceneggiatore",data});a=draft("sceneggiatore",good.sceneggiatore,data);a={...a,battute:a.battute.slice(data.atto*10-10,data.atto*10)}}else{const id=Object.keys(ROLES).find(id=>sys.includes(fill(ROLES[id].ask,data?.righe_da_fare?{...data,copione:{battute:Array(15)}}:data)));inputs.push({id,data});a=draft(id,good[id],data)}
   if(data?.righe_da_fare&&a?.scene){const [from,to]=data.righe_da_fare.match(/\d+/g).map(Number);a={scene:a.scene.slice(from-1,to).map((x,i)=>({riga_copiata:data.righe_da_disegnare[i].copia,...x}))}}
@@ -157,6 +157,22 @@ test("a script that only reads badly is corrected by line, and the other lines s
  let r;for(let i=0;i<3;i++){r=await s.tick();if(r.moved)break;s.later(200000)}assert.equal(r.moved,"board",JSON.stringify(r));
  const fix=s.inputs.find(x=>x.id==="retouch").data;assert.equal(fix.copione.length,30);assert.deepEqual(fix.difetti_da_correggere,["Più concreto."]);
  const b=JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body).copione.battute;assert.equal(b[0].testo,"Cut the rope or we drown.");assert.deepEqual(b[1],battute[1]);assert.equal(b.length,30);
+});
+test("somebody who knows nothing reads the script, and the check hears what was understood",async()=>{
+ const s=studio();await s.ready();s.trained();
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('script',?,?,?)").run(JSON.stringify({idea:good.ricercatore}),t0,t0);
+ const r=await s.tick();assert.equal(r.moved,"board",JSON.stringify(r));
+ const read=s.inputs.find(x=>x.id==="spettatore").data;assert.deepEqual(Object.keys(read),["righe"]);assert.equal(read.righe.length,30);
+ assert.match(s.inputs.find(x=>x.id==="controllore").data.letto_da_uno_spettatore.racconto,/Una donna/);
+ assert.match(JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body).feedback.script.history[0].seen,/Una donna/);
+});
+test("a script tells the plot of its episode, with its people and the lines they say there",()=>{
+ const x={nomi:["Zeta","Nib","Mad","Zena"],trama_di_questo_episodio:"Zena porta Zeta alla scelta. Mad ha tenuto il posto. Zeta può prendere il lupo o salvare Nib: sceglie Nib. Mad impallidisce e Zena ride. Finale: Nib dice «Finally. I was starving.»"};
+ const row=(chi,testo)=>({chi,testo}),bad={battute:[row("Zeta","That wolf is for Zena."),row("Ospite","Finally. I was starving."),{chi:"",testo:"",azione:"Nib afferra il collare"}]};
+ const out=strayed(bad,x);assert.equal(out.length,2);assert.match(out[0],/c'è Mad,/);assert.match(out[1],/è Nib a dire/);
+ assert.deepEqual(strayed({battute:[...bad.battute,row("Mad","Where did you get that?"),row("Nib","Finally! I was starving.")]},x),[]);
+ assert.deepEqual(strayed(bad,{nomi:x.nomi}),[]);
+ assert.deepEqual(strayed(bad,{nomi:["Zeta"],trama_di_questo_episodio:"Tobin grida «Run now!»"}),[],"a guest's line is not checked");
 });
 test("without Workers AI the volunteers of AI Horde draw, a free engine looks, and the queue is not a failure",async()=>{
  const s=studio();await s.ready();s.trained();const asked=[],jobs=new Map();let looks=0,busy=true;

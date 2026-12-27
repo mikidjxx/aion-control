@@ -81,6 +81,24 @@ const PLAYED=["Move your fingers.","It's nothing."];
 // Voices speak English since 27 December 2026 (Mirko). Only words that are neither English nor a likely name.
 const ITALIAN_WORDS=/(?<![\p{L}-])(?:che|non|sono|questo|questa|perché|più|hai|gli|uno|cosa|adesso|è)(?![\p{L}-])/iu;
 export const isMute=b=>!b?.testo;
+// An episode with a plot of its own must tell that plot: once a guest invented for the occasion took the place, the choice
+// and even the last line of a protagonist (episode 7, 27 December 2026).
+const named=name=>new RegExp("(?<![\\p{L}])"+name.replace(/[^\p{L}\p{N} ]/gu,"\\$&")+"(?![\\p{L}])","giu");
+const times=(text,name)=>(String(text).match(named(name))??[]).length;
+const wordsOf=s=>String(s??"").toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(Boolean);
+export function strayed(v,x){
+ const plot=x?.trama_di_questo_episodio,nomi=x?.nomi??[];if(!plot||!nomi.length)return [];
+ const shown=v.battute.map(b=>b.chi+" "+(b.testo||b.azione)).join("\n"),out=[];
+ const absent=nomi.filter(n=>times(plot,n)>1&&!times(shown,n));
+ if(absent.length)out.push("Nella trama di questo episodio c'è "+absent.join(" e ")+", ma nel copione non compare mai: l'Ospite non può prenderne il posto.");
+ // A line the plot gives word for word belongs to whoever says it there.
+ for(const m of String(plot).matchAll(/([^.:;«»]*)«([^»]{3,90})»/gu)){
+  const who=nomi.map(n=>({n,at:m[1].search(named(n))})).filter(z=>z.at>=0).sort((a,b)=>a.at-b.at)[0]?.n,said=wordsOf(m[2]);
+  if(!who||!said.length||ITALIAN_WORDS.test(m[2]))continue;
+  if(!v.battute.some(b=>{const own=wordsOf(b.testo);return b.chi===who&&said.filter(w=>own.includes(w)).length*3>=said.length*2}))out.push("Secondo la trama è "+who+" a dire «"+m[2]+"»: nel copione manca o la dice un altro.");
+ }
+ return out;
+}
 // Which lines to change, so that the correction does not have to count.
 const measure=(v,n)=>{const [min,max]=FORMAT.words,long=v.battute.flatMap((b,i)=>words(b.testo)>7?[i+1]:[]),bare=v.battute.flatMap((b,i)=>b.testo&&words(b.testo)<4?[i+1]:[]);
  return n<min?" Mancano "+(min-n)+" parole: "+(bare.length?"riscrivi le righe "+bare.slice(0,14).join(", ")+" come frasi intere da 5 a 8 parole, con un motivo, una minaccia o un'offerta.":"aggiungi battute che fanno avanzare lo scontro."):" Accorcia o rendi mute "+(long.length?"le righe "+long.join(", "):"alcune righe")+"."};
@@ -88,8 +106,8 @@ export const ROLES=Object.freeze({
  ricercatore:{name:"Ricercatore",does:"Trova l'idea dell'episodio",
   handbook:["Un'avventura ha un obiettivo chiaro, un pericolo che si vede e qualcosa da perdere se si fallisce.","L'ospite è un alleato, un rivale o un nemico che costringe l'eroe a scegliere.","Il gancio è una battuta detta nel mezzo del pericolo, non una presentazione.","Il conflitto dice chi vuole che cosa, entro quando, chi glielo impedisce e per quale ragione sua, e che cosa costa scegliere.","Ciò che è perduto, cercato o a rischio è preciso e legato a una persona.","Il colpo di scena cambia il senso di quello che si è già visto e si capisce senza spiegazioni.","Ogni episodio cambia ospite, luogo e tipo di perdita rispetto ai precedenti.","Niente consigli medici o legali, niente opere o personaggi di altri."],
   shape:'{"titolo":"...","ospite":{"nome":"...","aspetto":"in English","voce":"f"},"perduto":"...","luogo":"...","conflitto":"...","colpo":"...","gancio":"..."}',
-  ask:"Proponi l'idea di un episodio di circa 70 secondi. Chiavi: titolo (massimo 45 caratteri), ospite (oggetto con nome, aspetto in inglese da 8 a 25 parole con età, capelli e vestiti, voce f oppure m; una persona o creatura nuova, mai un protagonista), perduto (la cosa precisa che qualcuno ha perso, cerca o rischia), luogo, conflitto (da 15 a 50 parole: che cosa vuole l'eroe di personale, la scadenza, l'avversario e la sua ragione, la scelta che costa), colpo (la rivelazione che cambia il rapporto tra due personaggi), gancio (la prima frase, massimo 9 parole). Se ricevi una trama per questo episodio, seguila e tieni conto di ciò che è già successo.",
-  criteria:"originalità rispetto agli episodi precedenti, gancio che ferma chi scorre nei primi due secondi, desiderio personale e scadenza, avversario con una ragione, scelta che costa, colpo di scena che cambia un rapporto",
+  ask:"Proponi l'idea di un episodio di circa 70 secondi. Chiavi: titolo (massimo 45 caratteri), ospite (oggetto con nome, aspetto in inglese da 8 a 25 parole con età, capelli e vestiti, voce f oppure m; una persona o creatura nuova, mai un protagonista), perduto (la cosa precisa che qualcuno ha perso, cerca o rischia), luogo, conflitto (da 15 a 50 parole: che cosa vuole l'eroe di personale, la scadenza, l'avversario e la sua ragione, la scelta che costa), colpo (la rivelazione che cambia il rapporto tra due personaggi), gancio (la prima frase, massimo 9 parole). Se ricevi una trama per questo episodio, conflitto, scelta, colpo e finale sono quelli della trama, con gli stessi personaggi, e tieni conto di ciò che è già successo: l'ospite è una persona che la trama nomina e che non è un protagonista, oppure una figura minore che non cambia la storia.",
+  criteria:"originalità rispetto agli episodi precedenti, gancio che ferma chi scorre nei primi due secondi, desiderio personale e scadenza, avversario con una ragione, scelta che costa, colpo di scena che cambia un rapporto. Se c'è una trama per l'episodio, un'idea che ne cambia la scelta, i personaggi o il finale vale al massimo 5",
   parse(raw){const x=object(raw),o=x.ospite??bad();const v={titolo:word(x.titolo,60),ospite:{nome:word(o.nome,30),aspetto:word(o.aspetto??o.descrizione,220),voce:one(String(o.voce??"").trim().toLowerCase()[0],["f","m"])},perduto:word(x.perduto,160),luogo:word(x.luogo,120),conflitto:word(x.conflitto,420),colpo:word(x.colpo,260),gancio:word(x.gancio,140)};
    if([v.titolo,v.ospite.nome,v.ospite.aspetto,v.perduto,v.luogo,v.colpo,v.gancio].some(s=>s.length<3))bad();return v},
   check(v,x){const out=ownedIn(v);if(words(v.gancio)>9)out.push("Il gancio supera 9 parole.");if(words(v.conflitto)<12)out.push("Il conflitto è troppo vago: servono desiderio, scadenza, avversario e scelta.");if(v.titolo.length>45)out.push("Il titolo supera 45 caratteri.");if(words(v.ospite.aspetto)<8)out.push("L'aspetto dell'ospite è troppo vago per disegnarlo sempre uguale.");
@@ -118,6 +136,7 @@ export const ROLES=Object.freeze({
    // In a story with its own cast nobody but the protagonist has to appear every time.
    for(const who of x?.nomi?[x.nomi[0]]:cast(x))if(!v.battute.some(b=>b.chi===who))out.push(who+" non parla mai.");
    if(new Set(v.battute.filter(b=>!isMute(b)).map(b=>b.chi)).size<2)out.push("Parla una voce sola: ne servono almeno due.");
+   out.push(...strayed(v,x));
    const other=v.battute.flatMap((b,i)=>ITALIAN_WORDS.test(b.testo)?[i+1]:[]);if(other.length)out.push("Righe non in inglese: "+other.slice(0,8).join(", ")+". Il testo detto è sempre in inglese.");
    if(v.battute.some(b=>/\bsubscrib|\biscriv|\blike (?:and|this video)\b|\bfollow (?:us|the channel|for more)\b/i.test(b.testo)))out.push("Invita a iscriversi dentro la storia.");return out.slice(0,6)},
   exercise:s=>({serie:SERIES.world,personaggi:SERIES.people,idea:action[s%2].idea})},
