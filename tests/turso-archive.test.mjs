@@ -101,3 +101,21 @@ test("a missing remote readback never acknowledges or removes local lessons",asy
  assert.equal((await sync(e,r,now+2*H)).status,"synced");
  assert.equal(r.sql.prepare("SELECT COUNT(*) n FROM aion_lessons").get().n,1);
 });
+
+import {tursoDiagnosticRequest} from "../functions/api/turso.js";
+test("manual operator check requires authentication and cannot force a real-memory upload",async()=>{
+ const e={...env(),AION_VIEW_TOKEN:"dashboard-only"},r=remote();
+ const call=(token,method="POST",time=now)=>tursoDiagnosticRequest({env:e,request:new Request("https://aion.test/api/turso/diagnostic",{method,headers:{Authorization:"Bearer "+token}})},{now:time,fetcher:r.fetcher});
+ assert.equal((await call("wrong")).status,401);
+ assert.equal((await call("dashboard-only","GET")).status,405);assert.equal(r.seen.length,0);
+ await remember(e,[note("good")],now-1);
+ assert.equal((await (await call("dashboard-only")).json()).status,"verified");
+ assert.equal(r.sql.prepare("SELECT COUNT(*) n FROM aion_lessons").get().n,0);
+ assert.equal((await (await call("dashboard-only","POST",now+2*H)).json()).status,"verified");assert.equal(r.seen.length,1);
+ assert.equal((await sync(e,r,now+2*H)).copied,1);
+});
+test("manual diagnostic respects operator pause and does not access the provider",async()=>{
+ const e={...env(),AION_VIEW_TOKEN:"dashboard-only",AION_PAUSED:"true"},r=remote();
+ const response=await tursoDiagnosticRequest({env:e,request:new Request("https://aion.test/api/turso/diagnostic",{method:"POST",headers:{Authorization:"Bearer dashboard-only"}})},{now,fetcher:r.fetcher});
+ assert.equal(response.status,409);assert.equal(r.seen.length,0);
+});

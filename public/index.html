@@ -789,10 +789,22 @@ function teamScores(){
  return '<p>Prove con risposta nota · '+E(c.tasks)+'. Insieme '+pc(c.together)+(c.best?'. Miglior motore da solo, '+E(c.best.engine)+' '+pc(c.best.alone)+' contro '+pc(c.best.together)+' insieme sulle stesse '+E(c.best.tasks)+' prove':'')+(c.tasks<20?'. Poche prove: il confronto è provvisorio':'')+'.</p>'+
   table('Motore|Risposta da solo|Controllo|Sintesi',Object.keys(w.scores).sort().map(n=>[E(n),cell(n,'solver'),cell(n,'critic'),cell(n,'combiner')]))
 }
+let tursoTesting=false
 function archivePanel(){
  const a=d.infrastructure?.archive;if(!a)return ''
  const states={not_configured:'Secrets mancanti',awaiting_free_confirmation:'Piano gratuito da confermare',disabled:'Disattivato',waiting_diagnostic:'Test in attesa',verified:'Test verificato',blocked:'Bloccato per quota o accesso',failed:'Errore: nuovo tentativo al prossimo turno'}
- return '<div class="row"><strong>Archivio Turso</strong><span>'+E(states[a.state]||a.state)+'</span></div><p>'+E(a.copied)+' versioni di appunti confermate · '+E(a.skipped)+' escluse per sicurezza · '+E(a.monthlyCalls)+' / '+E(a.limits.monthlyCalls)+' turni riservati nel mese · '+E(Math.round(a.estimatedBytes/1000000*100)/100)+' MB riservati stimati (non uso effettivo). '+(a.recallEnabled?'Recupero storico abilitato.':'Recupero storico non attivo.')+'</p>'+(a.error?'<p>'+E(a.error)+'</p>':'')
+ return '<div class="row"><strong>Archivio Turso</strong><span>'+E(states[a.state]||a.state)+'</span></div><p>'+E(a.copied)+' versioni di appunti confermate · '+E(a.skipped)+' escluse per sicurezza · '+E(a.monthlyCalls)+' / '+E(a.limits.monthlyCalls)+' turni riservati nel mese · '+E(Math.round(a.estimatedBytes/1000000*100)/100)+' MB riservati stimati (non uso effettivo). '+(a.recallEnabled?'Recupero storico abilitato.':'Recupero storico non attivo.')+'</p>'+(a.error?'<p>'+E(a.error)+'</p>':'')+(a.enabled&&['waiting_diagnostic','failed'].includes(a.state)?'<button data-do="turso-check" '+(tursoTesting?'disabled':'')+'>'+(tursoTesting?'Verifica in corso…':'Verifica collegamento Turso')+'</button>':'')
+}
+async function checkTurso(){
+ if(tursoTesting||!token)return;tursoTesting=true;const id=epoch;render();
+ try{
+  const r=await fetch('/api/turso/diagnostic',{method:'POST',headers:{Authorization:'Bearer '+token},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)});
+  if(id!==epoch)return;if(r.status===401){logout();notice('Accesso scaduto. Riconnettiti.');return}
+  const result=await r.json();if(id!==epoch)return;
+  if(result.archive&&d?.infrastructure)d.infrastructure.archive=result.archive;
+  const messages={verified:'Turso: prova di scrittura e lettura riuscita.',waiting:'Verifica già avviata o quota oraria in attesa.',blocked:'Turso bloccato per quota o accesso.',disabled:'Configurazione Turso non attiva.',failed:'Test Turso fallito; nessun tentativo ripetuto ora.',budget_or_busy:'Limite o turno Turso già riservato.',paused:'AION è in pausa.',budget_guard_paused:'Protezione costi attiva.',unavailable:'Verifica non disponibile.'};
+  notice(messages[result.status]||'Verifica non disponibile.');
+ }catch{if(id===epoch)notice('Verifica Turso non confermata. Attendi il prossimo turno.')}finally{tursoTesting=false;if(id===epoch&&d)render()}
 }
 function memoryPanel(){
  const m=d.infrastructure?.memory
@@ -1382,6 +1394,7 @@ document.addEventListener('click',e=>{
  $('side').classList.remove('open')
  if(op==='logout')return logout()
  if(op==='catalog-retry')return refresh(true)
+ if(op==='turso-check')return checkTurso()
  if(!d)return
  const engine=e.target.closest('[data-engine]')
  if(engine){engineFilter=engine.dataset.engine;render();document.querySelector('[data-engine][aria-pressed=true]')?.focus({preventScroll:true});return}

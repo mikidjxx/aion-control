@@ -104,13 +104,15 @@ async function markSeen(db,target,rows){
  SELECT json_extract(value,'$.id'),?,json_extract(value,'$.created_at'),json_extract(value,'$.times') FROM json_each(?) WHERE 1
  ON CONFLICT(id) DO UPDATE SET target=excluded.target,source_at=excluded.source_at,times=excluded.times`).bind(target,JSON.stringify(rows.map(r=>({id:r.id,created_at:r.created_at,times:r.times})))).run();
 }
-export async function syncTursoArchive(env,{now=Date.now(),fetcher=fetch}={}){
+export async function syncTursoArchive(env,{now=Date.now(),fetcher=fetch,diagnosticOnly=false}={}){
  const c=config(env),db=env.DB;
  if(!c.enabled||!db)return {status:"disabled"};
  const target=await digest(c.origin),credential=await digest(c.origin+"\n"+c.token+"\n"+String(env.AION_TURSO_RESET??""));
  const st=await setup(db,target,credential,now);
- if(st.credential!==credential||st.attempted_at>now-HOUR)return {status:"waiting"};
+ if(st.credential!==credential)return {status:"waiting"};
  if(st.blocked)return {status:"blocked"};
+ if(diagnosticOnly&&st.verified)return {status:"verified"};
+ if(st.attempted_at>now-HOUR)return {status:"waiting"};
  if(!st.verified){
   if(!await reserve(db,credential,now,2))return {status:"budget_or_busy"};
   try{await probe(c,fetcher);await db.prepare("UPDATE turso_archive_state SET verified=1,last_ok=?,error=NULL WHERE credential=?").bind(now,credential).run();return {status:"verified"}}
