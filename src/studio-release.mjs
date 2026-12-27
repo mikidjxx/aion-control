@@ -75,21 +75,23 @@ export async function serveVideo({env,request},now=Date.now()){
  return new Response(typeof FixedLengthStream==="function"?body.pipeThrough(new FixedLengthStream(length)):body,{status,headers:out});
 }
 const forget=(env,row)=>Promise.all(Array.from({length:partsOf(row.bytes)},(_,i)=>env.VIDEO.delete(keyOf(row.version,i))));
+// Out already on a channel, or perhaps: a new file would go out there a second time.
+const OUT="EXISTS(SELECT 1 FROM json_each(studio_releases.posts) p WHERE json_extract(p.value,'$.state')<>'error')";
 // The workshop announces the finished file, then sends its parts. A file that was approved or sent is never replaced.
 export async function openVideo(env,x,now=Date.now()){
  const db=env.DB;
  if(!env.VIDEO)return reply({error:"No video store"},503);
  if(!Number.isInteger(x.episode)||!Number.isSafeInteger(x.bytes)||x.bytes<1000||x.bytes>MOST_BYTES||!(x.seconds>=3&&x.seconds<=180))return reply({error:"Invalid video"},400);
  await prepare(db);
- const [e,old,sum]=await db.batch([db.prepare("SELECT stage FROM studio_episodes WHERE id=?").bind(x.episode),db.prepare("SELECT version,bytes,state,stored FROM studio_releases WHERE episode=?").bind(x.episode),
+ const [e,old,sum]=await db.batch([db.prepare("SELECT stage FROM studio_episodes WHERE id=?").bind(x.episode),db.prepare(`SELECT version,bytes,state,stored,${OUT} out FROM studio_releases WHERE episode=?`).bind(x.episode),
   db.prepare("SELECT COALESCE(SUM(bytes),0) n FROM studio_releases WHERE stored=1 AND episode<>?").bind(x.episode)]);
  if(e.results[0]?.stage!=="ready")return reply({error:"Not a finished episode"},409);
  const was=old.results[0];
- if(["approved","sending","published"].includes(was?.state))return reply({error:"Already approved"},409);
+ if(["approved","sending","published"].includes(was?.state)||was?.out)return reply({error:"Already approved"},409);
  if(sum.results[0].n+x.bytes>STORE_BYTES)return reply({error:"Video store full"},507);
  const version=hex(crypto.getRandomValues(new Uint8Array(16)));
  const row=await db.prepare(`INSERT INTO studio_releases(episode,version,bytes,seconds,credits,state,updated_at) VALUES(?,?,?,?,?,'loading',?) ON CONFLICT(episode) DO UPDATE SET version=excluded.version,bytes=excluded.bytes,got=0,seconds=excluded.seconds,
-  credits=excluded.credits,state='loading',stored=1,asset=NULL,asset_ready=0,posts='{}',tries=0,next_at=0,error=NULL,decided_at=NULL,started_at=NULL,updated_at=excluded.updated_at WHERE state NOT IN ('approved','sending','published') RETURNING version`)
+  credits=excluded.credits,state='loading',stored=1,asset=NULL,asset_ready=0,posts='{}',tries=0,next_at=0,error=NULL,decided_at=NULL,started_at=NULL,updated_at=excluded.updated_at WHERE state NOT IN ('approved','sending','published') AND NOT ${OUT} RETURNING version`)
   .bind(x.episode,version,x.bytes,x.seconds,word(x.credits,300),now).first();
  if(!row)return reply({error:"Already approved"},409);
  if(was?.stored)await forget(env,was);

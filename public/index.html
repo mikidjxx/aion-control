@@ -1071,15 +1071,15 @@ const channelState=c=>!rel?.available?['','Stato non letto']:!rel.connected?['',
 const linked=()=>!!rel?.connected&&rel.channels.every(c=>c.ready)
 const planned=x=>paused()||st?.control?.mode==='paused'?'Parte quando togli la pausa.':!linked()?'Parte appena YouTube e TikTok sono collegati.':x.planned_at<=Date.now()+300000?'Parte entro pochi minuti.':'Parte '+dayOf(x.planned_at)+', tre giorni dopo il precedente.'
 function releaseCard(x){
- const [cl,label]=releaseStates[x.state],id=x.episode,act=(k,t,c='',ask='')=>'<button class="'+c+'" data-release="'+k+'" data-id="'+id+'"'+(deciding?' disabled':'')+'>'+(ask&&sure===k+id?ask:t)+'</button>'
- const e=st?.episodes?.find(y=>y.id===id),poster=pictures.get(id+'/s01')?.src,posts=Object.entries(x.posts),refuse=refusing?.id===id
+ const [cl,label]=releaseStates[x.state],id=x.episode,act=(k,t,c='',ask='')=>'<button class="'+c+'" data-release="'+k+'" data-id="'+id+'" data-version="'+x.version+'"'+(deciding?' disabled':'')+'>'+(ask&&sure===k+x.version?ask:t)+'</button>'
+ const e=st?.episodes?.find(y=>y.id===id),poster=pictures.get(id+'/s01')?.src,posts=Object.entries(x.posts),refuse=refusing?.version===x.version&&!!x.version
  const buttons={waiting:act('approve','Approva e pubblica','primary','Sì, pubblicalo su YouTube e TikTok')+(refuse?'':act('refuse','Non pubblicare')),approved:act('withdraw','Annulla l’approvazione'),rejected:x.src?act('withdraw','Ripensaci'):'',failed:act('retry','Riprova dove non è uscito','primary','Sì, invia di nuovo')}[x.state]||''
  return '<article class="episode"><div class="bar"><h3>'+id+'. '+E(x.title||'Senza titolo')+'</h3><span class="badge '+cl+'">'+label+'</span></div><small>'+(e?E(placeOf(e))+' · ':'')+(x.seconds?Math.round(x.seconds)+' secondi · ':'')+fmt(x.updated_at,true)+'</small>'+
   (x.src?'<video controls playsinline preload="metadata"'+(poster?' poster="'+poster+'"':'')+' data-poster="'+id+'/s01" src="'+E(x.src)+'" aria-label="'+E(x.title||'Episodio '+id)+'"></video>'+(!poster&&e?.pictures?.includes('s01')?'<img hidden alt="" data-pic="'+id+'/s01">':''):'')+
   (x.state==='approved'?'<p>'+planned(x)+'</p>':'')+(x.state==='rejected'&&x.note?'<p>Hai scritto: '+E(x.note)+'</p>':'')+
   (posts.length?'<ul class="lights">'+posts.map(([k,p])=>'<li><i class="'+(p.state==='sent'?'on':['error','unsure'].includes(p.state)?'ko':'')+'"></i><b>'+channelNames[k]+'</b><small>'+postNames[p.state]+(p.error?': '+E(p.error):'')+(p.url?' · '+external(p.url,'Apri'):'')+'</small></li>').join('')+'</ul>':x.error?'<p class="blockers">'+E(x.error)+'</p>':'')+
   (posts.some(([,p])=>p.state==='unsure')?'<p class="blockers">Prima di riprovare guarda su Buffer: il video potrebbe essere già uscito.</p>':'')+
-  (refuse?'<form class="refuse" data-id="'+id+'"><label for="refuse-text">Che cosa non va? Lo studio ne tiene conto nei prossimi episodi.</label><textarea id="refuse-text" rows="3" maxlength="400" placeholder="Per esempio: ritmo troppo lento, la storia non prende">'+E(refusing.text)+'</textarea><div class="row"><button class="primary"'+(deciding?' disabled':'')+'>Non pubblicare</button><button type="button" data-release="keep" data-id="'+id+'">Torna indietro</button></div></form>':'')+
+  (refuse?'<form class="refuse" data-id="'+id+'" data-version="'+x.version+'"><label for="refuse-text">Che cosa non va? Lo studio ne tiene conto nei prossimi episodi.</label><textarea id="refuse-text" rows="3" maxlength="400" placeholder="Per esempio: ritmo troppo lento, la storia non prende">'+E(refusing.text)+'</textarea><div class="row"><button class="primary"'+(deciding?' disabled':'')+'>Non pubblicare</button><button type="button" data-release="keep" data-id="'+id+'">Torna indietro</button></div></form>':'')+
   '<div class="row space">'+buttons+(x.src?'<a class="action" download="aion-episodio-'+id+'.mp4" href="'+E(x.src)+'">Scarica il video</a>':'')+'</div>'+
   '<details data-key="texts-'+id+'"><summary>Testi che escono</summary><p><b>YouTube</b> · '+E(x.texts.youtube.title)+'</p><p class="asis">'+E(x.texts.youtube.text)+'</p><p><b>TikTok</b></p><p class="asis">'+E(x.texts.tiktok.text)+'</p><small>Con l’etichetta «creato con l’IA» dei due canali. Su YouTube: pubblico, categoria Film e animazione, non dichiarato per bambini.</small></details></article>'
 }
@@ -1091,11 +1091,12 @@ function releasePanel(){
   (open.map(releaseCard).join('')||empty('Nessun video aspetta una decisione'))+(without?'<p><small>'+(without===1?'Un episodio finito non ha':without+' episodi finiti non hanno')+' ancora qui il video intero.</small></p>':'')+
   (past.length?'<details data-key="released"><summary>Già decisi · '+past.length+'</summary>'+past.map(releaseCard).join('')+'</details>':''),'<small>'+(n===1?'1 in attesa':n+' in attesa')+'</small>')
 }
-async function decideRelease(action,id,note){
- const x=rel?.items?.find(y=>y.episode===id);if(deciding||!x)return
+// La versione è quella del video sullo schermo: l’elenco può essere già più nuovo della pagina.
+async function decideRelease(action,id,version,note){
+ if(deciding||!rel)return
  const was=epoch;deciding=true;sure='';render()
  try{
-  const r=await fetch('/api/studio/release',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,episode:id,version:x.version,note}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
+  const r=await fetch('/api/studio/release',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,episode:id,version,note}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
   if(!r.ok)throw Error(String(r.status))
   const next=await r.json();if(epoch!==was)return
   rel=next;relAt=Date.now();refusing=null
@@ -1234,7 +1235,7 @@ function render(){
  }
  const refuse=document.querySelector('.refuse')
  if(refuse){
-  refuse.onsubmit=e=>{e.preventDefault();decideRelease('reject',+refuse.dataset.id,refusing.text)}
+  refuse.onsubmit=e=>{e.preventDefault();decideRelease('reject',+refuse.dataset.id,refuse.dataset.version,refusing.text)}
   $('refuse-text').oninput=e=>{refusing.text=e.target.value}
   if(field==='refuse-text'){$('refuse-text').focus({preventScroll:true});$('refuse-text').setSelectionRange(pos,pos)}
  }
@@ -1331,10 +1332,10 @@ document.addEventListener('click',e=>{
  // Pubblicare chiede un secondo tocco, perché non si torna indietro.
  const choice=e.target.closest('[data-release]')
  if(choice){
-  const k=choice.dataset.release,id=+choice.dataset.id
-  if(k==='refuse'||k==='keep'){refusing=k==='refuse'?{id,text:''}:null;sure='';render();$('refuse-text')?.focus()}
-  else if(['approve','retry'].includes(k)&&sure!==k+id){sure=k+id;render()}
-  else decideRelease(k,id)
+  const k=choice.dataset.release,id=+choice.dataset.id,version=choice.dataset.version
+  if(k==='refuse'||k==='keep'){refusing=k==='refuse'?{version,text:''}:null;sure='';render();$('refuse-text')?.focus()}
+  else if(['approve','retry'].includes(k)&&sure!==k+version){sure=k+version;render()}
+  else decideRelease(k,id,version)
   return
  }
  // Fermare una storia chiede un secondo tocco.
