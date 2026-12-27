@@ -1,5 +1,6 @@
 import {activateAttestedScouts} from "../manager/infrastructure-registry.mjs";
 import {isScout} from "../manager/scout-providers.mjs";
+import {isResearchService,researchDiagnosticProviders} from "../manager/research-services.mjs";
 import {publicUUID} from "../manager/aisense-tools.mjs";
 import {agentReviewProviders} from "../manager/routes.mjs";
 import {ranked,account} from "../manager/accounting.mjs";
@@ -22,11 +23,12 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
  const db=env.DB;
  await activateAttestedScouts(env);
  const map=new Map(agentReviewProviders(env,"Crypto Work",fetcher).map(p=>[p.id.split(":")[0],p]));
+ for(const p of researchDiagnosticProviders(env,fetcher))map.set(p.id.split(":")[0],p);
  map.set("aisense",{id:"aisense:uuid",complete:({signal})=>publicUUID({fetcher,signal})});
  const start=now(),day=new Date(start).toISOString().slice(0,10);
  const names=await ranked(db);
  // New explicitly confirmed connectors must be tested even if older providers have higher scores.
- names.sort((a,b)=>Number(isScout(b))-Number(isScout(a)));
+ names.sort((a,b)=>Number(isScout(b)||isResearchService(b))-Number(isScout(a)||isResearchService(a)));
  for(const name of names){
   const provider=map.get(name);
   if(!provider)continue;
@@ -68,7 +70,7 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
   }
   await db.prepare("UPDATE ai_provider_diagnostics SET status=?,finished_at=?,answer=?,error=? WHERE provider=? AND attempted_at=? AND status='running'")
    .bind(status,new Date(now()).toISOString(),answer,error,name,stamp).run();
-  if(isScout(name)&&status!=="deferred")await db.prepare("UPDATE ai_infrastructure SET status=? WHERE provider=? AND enabled=1 AND status IN ('diagnostic_pending','diagnostic_failed')").bind(status==="verified"?"diagnostic_verified":"diagnostic_failed",name).run();
+  if((isScout(name)||isResearchService(name))&&status!=="deferred")await db.prepare("UPDATE ai_infrastructure SET status=? WHERE provider=? AND enabled=1 AND status IN ('diagnostic_pending','diagnostic_failed')").bind(status==="verified"?"diagnostic_verified":"diagnostic_failed",name).run();
   if(status==="deferred")continue;
   return {provider:name,status,answer,error};
  }
