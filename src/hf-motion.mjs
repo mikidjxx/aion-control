@@ -1,5 +1,6 @@
 // Moving scenes on Hugging Face ZeroGPU: Wan 2.2 14B image-to-video (Apache 2.0), in a public Space. The free account behind HF_TOKEN has
-// five minutes of graphics card a day and no payment card, so nothing can be billed. The token goes to this one address only.
+// five minutes of graphics card a day and no payment card, so nothing can be billed. The token goes only to the Spaces named here and to
+// huggingface.co itself, which says how much of the day is left.
 export const HF_SPACE="https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space",HF_MODEL="Wan 2.2 14B (Hugging Face ZeroGPU)";
 const STEPS=4;
 const plain=s=>String(s??"").replace(/hf_\w+/g,"(key)").replace(/\s+/g," ").trim().slice(0,300);
@@ -21,6 +22,18 @@ export async function lastEvent(body){
   if(done)return {event:"cut",data:""};
  }
 }
+// What is left today: seconds of graphics card and, counted apart, number of turns. Each has its own time of return.
+export async function readQuota({token,fetcher=fetch}){
+ if(!token)throw failed("hf_no_token");
+ const r=await fetcher("https://huggingface.co/api/spaces/zero-gpu/quota",{redirect:"manual",headers:{Authorization:"Bearer "+token},signal:AbortSignal.timeout(15000)});if(!r.ok)throw failed("hf_quota_"+r.status);
+ const x=await r.json(),n=v=>Number.isFinite(v)?v:null,at=v=>Number.isFinite(Date.parse(v))?v:null;
+ return {seconds:{left:n(x?.current),of:n(x?.base),back:at(x?.resetsAt)},turns:{left:n(x?.runs?.remaining),of:n(x?.runs?.limit),back:at(x?.runs?.resetsAt)}};
+}
+// "You have exceeded your ZeroGPU runs limit" does not say when to come back: the time is added in the words that quotaRest reads.
+async function withReturn(says,http,now=Date.now()){
+ if(!/runs limit/i.test(says)||/again in/i.test(says))return says;
+ try{const left=Math.ceil((Date.parse((await readQuota(http)).turns.back)-now)/1000),two=v=>String(v).padStart(2,"0");return left>0&&left<=86400?"Try again in "+Math.floor(left/3600)+":"+two(Math.floor(left/60)%60)+":"+two(left%60)+". "+says:says}catch{return says}
+}
 // The short way in ("call") answers a refusal with a bare "null" on these Spaces. The queue that their own page uses gives the reason, such as the day's
 // minutes being over, so the same turn is asked there once. A refused turn costs nothing; one that is accepted this time counts as the turn.
 async function askQueue({root,call,inputs,headers,fetcher,signal}){
@@ -39,7 +52,7 @@ async function askQueue({root,call,inputs,headers,fetcher,signal}){
    if(m.msg!=="process_completed"&&m.msg!=="unexpected_error")continue;
    await reader.cancel().catch(()=>{});
    if(m.msg==="process_completed"&&m.success)return JSON.stringify(m.output?.data);
-   throw failed("hf_error",[m.output?.title,m.output?.error??m.message].filter(Boolean).join(": ")||"no reason given");
+   throw failed("hf_error",await withReturn([m.output?.title,m.output?.error??m.message].filter(Boolean).join(": ")||"no reason given",{token:headers.Authorization.slice(7),fetcher}));
   }
   if(done)throw failed("hf_cut");
  }
