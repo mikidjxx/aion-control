@@ -2,6 +2,7 @@ import {readFocus} from "./focus.mjs";
 import {seriesOf,motionPrompt} from "./studio-roles.mjs";
 import {storyFailed,storyWorked,studioTick,studioSnapshot,readMedia,writeMedia,portrait,portraitsOf,sceneName,scenePrompt,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
 import {openVideo,receivePart} from "./studio-release.mjs";
+import {moveScene,HF_MODEL} from "./hf-motion.mjs";
 import {TRACK_SCHEMA,nextTrack,trackPart,closeTrack} from "./tracks.mjs";
 // The workshop that voices and edits runs outside the Worker. It holds no stored key: whoever may write to the database
 // leaves there the SHA-256 of a random pass with its end, a few hours at most, and only that pass opens this door.
@@ -63,6 +64,16 @@ export async function runnerRequest({env,request},options={}){
   const track=await nextTrack(db);
   // Voices speak English since Mirko's choice of 27 December 2026; "sottotitolo" in a line, if there is one, is what is read on screen.
   return reply({job:{...(track?{track}:{}),episode:e.id,series:series.title,label:s?.kind==="short"?series.title:series.title+" · "+(s?b.numero:e.id),cast:series.cast,lingua:b.lingua==="it"?"it":"en",title:e.title,idea:b.idea,lines:b.copione.battute,scenes:b.tavole.scene,sound:b.suono,edit:b.montaggio,release:b.uscita}});
+ }
+ // One scene moved by Hugging Face, with the key that only the Worker holds.
+ if(x.action==="move"){
+  if(env.AION_PAUSED==="true")return reply({error:"Paused"},409);
+  if(!picture(x.data)||!word(x.prompt,900))return reply({error:"Invalid scene"},400);
+  const begun=Date.now();
+  try{
+   const film=await moveScene({token:env.HF_TOKEN,picture:x.data,prompt:word(x.prompt,900),seconds:num(x.seconds)??2,seed:Number.isInteger(x.seed)?x.seed:1,...(options.fetcher?{fetcher:options.fetcher}:{})});
+   return new Response(film,{headers:{"Content-Type":"video/mp4","Cache-Control":"no-store","X-Seconds":String(Math.round((Date.now()-begun)/1000)),"X-Model":HF_MODEL}});
+  }catch(e){return reply({error:word(e?.message,60),says:e?.says??"",seconds:Math.round((Date.now()-begun)/1000)},502)}
  }
  if(x.action==="video")return openVideo(env,x,now);
  const episode=Number.isInteger(x.episode)?x.episode:-1,row=await db.prepare("SELECT id,stage,body,tries FROM studio_episodes WHERE id=?").bind(episode).first();
