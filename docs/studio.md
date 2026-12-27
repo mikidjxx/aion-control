@@ -56,6 +56,8 @@ Gli effetti registrati con MOSS-SoundEffect (Apache 2.0) si leggono dalla cartel
 
 Nella home si scrive un'idea (10–1500 caratteri) e si sceglie short singolo o stagione da 3 a 12 episodi: `studio_stories`, stessa autenticazione della dashboard, al massimo dieci in attesa. Al turno successivo lo Sceneggiatore ne fa un progetto controllato da un altro motore: mondo, da 1 a 3 protagonisti con aspetto e voce fissi, tavolozza, filo e trama di ogni episodio. Le storie di Mirko passano davanti agli episodi dello studio; ogni episodio riceve la propria trama e il riassunto dei precedenti, così la stagione ricorda ciò che è successo. I ritratti dei protagonisti si disegnano una volta e restano sotto il numero della storia, negativo.
 
+Con "Aggiungi dettagli" Mirko può indicare genere, tono, ritmo, mondo, fino a tre personaggi, che cosa succede in ogni episodio, finale e cose da evitare. È tutto facoltativo: con la sola idea lo studio lavora come prima. I dettagli stanno in `studio_wishes`; `src/studio-wishes.mjs` li pulisce e dà a ogni ruolo la parte che lo riguarda. Prevalgono sulle regole generali di genere, tono e ritmo, non su lunghezze e divieti. Il codice controlla nomi e voci dei personaggi e le pause della voce; il resto lo giudica il Controllore.
+
 Il primo episodio di una storia parte appena il Ricercatore è pronto; gli altri seguono la cadenza di tre giorni. Un episodio fallito restituisce il proprio numero e si rifà dopo sei ore, al massimo tre volte di seguito. Nessuna modalità cambia quote, controlli o Budget Guardian, e niente viene pubblicato senza l'approvazione di Mirko. La coda `studio_brief` della versione precedente non è più usata.
 
 ## Prossime verifiche del pilota

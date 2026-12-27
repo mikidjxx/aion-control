@@ -36,7 +36,7 @@ export const MOVES=["zoom_in","zoom_out","pan_left","pan_right","tilt_up","tilt_
 export const EFFECTS=["none","rain","embers","dust","fog","snow"];
 // Names that belong to somebody else: an episode must never use them, not even as a comparison.
 const owned=/\b(?:naruto|one piece|dragon ?ball|goku|pok[eé]mon|pikachu|ghibli|totoro|demon slayer|tanjiro|jujutsu|sailor moon|attack on titan|death note|my hero academia|bleach|evangelion|disney|marvel|doraemon|lupin|solo level+ing|(?:sung )?jin-?woo|igris)\b/i;
-const ownedIn=x=>owned.test(JSON.stringify(x))?["Contiene un nome o un'opera di altri: va tolto."]:[];
+export const ownedIn=x=>owned.test(JSON.stringify(x))?["Contiene un nome o un'opera di altri: va tolto."]:[];
 const idea={
  titolo:"La scatola del nonno",ospite:{nome:"Elio",aspetto:"an elderly man with a grey beard and a brown wool cap",voce:"m"},perduto:"la voce del fratello, registrata su un vecchio nastro",luogo:"la stazione allagata",colpo:"il fratello aveva registrato il nastro proprio sul tram",gancio:"Ha pagato il biglietto con un nastro che non suona più."};
 const script={titolo:"La scatola del nonno",battute:[

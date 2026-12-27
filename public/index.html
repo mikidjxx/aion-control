@@ -137,6 +137,16 @@ section>.bar:first-child{margin-bottom:14px}
 #idea{display:grid;gap:12px;margin:14px 0 10px}
 #idea .controlstrip{margin:0;align-items:center}
 #idea>.primary{justify-self:start;min-height:46px}
+.wishes{padding:12px 14px;border:1px solid var(--border);border-radius:12px;min-width:0}
+.wishes summary small{margin-left:6px;color:var(--muted);font-weight:400}
+.wishes label{display:grid;gap:5px;margin:12px 0 0;font-weight:600;min-width:0}
+.wishes textarea{min-height:68px;font-weight:400}
+.wishes select,.wishes input{width:100%;min-height:44px;font-size:16px;font-weight:400}
+.wishes fieldset{margin:18px 0 0;padding:0;border:0;min-width:0}
+.wishes legend{padding:0;font-weight:700;font-size:16px}
+.wishgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 12px}
+.wishperson{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.wishperson label:last-child{grid-column:1/-1}
 textarea{width:100%;min-height:104px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--raised);color:inherit;font:inherit;font-size:16px;line-height:1.45;resize:vertical}
 .faces figure{margin:0}
 .faces img,.blank{aspect-ratio:1}
@@ -965,20 +975,44 @@ function episodesPanel(){
  return panel('Ultimi episodi',st.episodes.slice(0,3).map(episodeCard).join(''),link('archive','Archivio'))
 }
 // La tua idea: una storia sola o una stagione intera. Passa davanti a tutto il resto.
-const draft={idea:'',kind:'short',episodes:6};let sending='',stopping=0
+const noWishes=()=>({genere:'',tono:'',ritmo:'',ambiente:'',finale:'',evita:'',personaggi:[0,1,2].map(()=>({nome:'',voce:'',descrizione:''})),episodi:Array(12).fill('')})
+const draft={idea:'',kind:'short',episodes:6,wishes:noWishes()};let sending='',stopping=0
 const storyStates={plan:['','Trama in preparazione'],active:['ok','In produzione'],stopped:['bad','Fermata']}
 const storyError=x=>studioErrors[x]||'Trama rimandata indietro: '+x
+// I dettagli facoltativi: elenchi uguali a src/studio-wishes.mjs.
+const wishLists={genere:['avventura','azione','fantasy','fantascienza','mistero','commedia','sentimentale','sport','vita quotidiana','paura leggera'],tono:['epico','teso','misterioso','divertente','tenero','malinconico','luminoso'],ritmo:['veloce','medio','lento']}
+const wishNames={genere:'Genere',tono:'Tono',ritmo:'Ritmo',ambiente:'Mondo e luoghi',finale:'Finale',evita:'Da evitare'}
+const wishAt=path=>path.split('.').reduce((x,k)=>x[k],draft.wishes)
+const capital=t=>t[0].toUpperCase()+t.slice(1)
+const wishSelect=(path,label,options,free='Sceglie lo studio')=>'<label>'+label+'<select id="wish-'+path.replaceAll('.','-')+'" data-wish="'+path+'"><option value="">'+free+'</option>'+options.map(([v,t])=>'<option value="'+v+'"'+(wishAt(path)===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'
+const wishText=(path,label,max,hint)=>'<label>'+label+'<textarea id="wish-'+path.replaceAll('.','-')+'" data-wish="'+path+'" rows="2" maxlength="'+max+'" placeholder="'+hint+'">'+E(wishAt(path))+'</textarea></label>'
+function setWish(path,value){const keys=path.split('.'),last=keys.pop();keys.reduce((x,k)=>x[k],draft.wishes)[last]=value;const n=$('wish-count');if(n)n.textContent=wishCount()}
+const wishTotal=()=>draft.kind==='short'?1:draft.episodes
+function wishCount(){
+ const w=draft.wishes,n=Object.keys(wishNames).filter(k=>w[k].trim()).length+w.personaggi.filter(p=>p.nome.trim()||p.voce||p.descrizione.trim()).length+w.episodi.slice(0,wishTotal()).filter(t=>t.trim()).length
+ return n?n===1?'1 compilato':n+' compilati':'facoltativi'
+}
+function wishForm(){
+ const total=wishTotal()
+ return '<details class="wishes" data-key="wishes"><summary>Aggiungi dettagli <small id="wish-count">'+wishCount()+'</small></summary><p>Compila solo ciò che ti interessa. Al resto pensa lo studio.</p><div class="wishgrid">'+
+  Object.entries(wishLists).map(([k,a])=>wishSelect(k,wishNames[k],a.map(v=>[v,capital(v)]))).join('')+'</div>'+
+  wishText('ambiente','Mondo e luoghi',400,'Per esempio: una città sospesa tra le nuvole, con ponti di vetro')+
+  '<fieldset><legend>Personaggi principali</legend>'+draft.wishes.personaggi.map((p,i)=>'<div class="wishperson"><label>Personaggio '+(i+1)+'<input id="wish-personaggi-'+i+'-nome" data-wish="personaggi.'+i+'.nome" maxlength="24" placeholder="Nome" autocomplete="off" value="'+E(p.nome)+'"></label>'+wishSelect('personaggi.'+i+'.voce','Voce',[['f','Femminile'],['m','Maschile']],'A scelta')+wishText('personaggi.'+i+'.descrizione','Aspetto e carattere',300,'Età, capelli, vestiti, com’è e che cosa vuole')+'</div>').join('')+'</fieldset>'+
+  '<fieldset><legend>'+(total===1?'Che cosa succede':'Che cosa succede in ogni episodio')+'</legend>'+Array.from({length:total},(_,i)=>wishText('episodi.'+i,total===1?'La storia, passo per passo':'Episodio '+(i+1),400,i?'Lascia vuoto se deve inventarlo lo studio':'Chi fa che cosa, quale pericolo, come si chiude')).join('')+'</fieldset>'+
+  wishText('finale','Finale',400,'Come deve finire la storia')+wishText('evita','Da evitare',300,'Che cosa non vuoi vedere')+'</details>'
+}
+const wishesOf=w=>!w?'':'<details data-key="wishes-of"><summary>Le tue richieste</summary>'+Object.entries(wishNames).filter(([k])=>w[k]).map(([k,t])=>'<p><b>'+t+'</b> · '+E(w[k])+'</p>').join('')+(w.personaggi||[]).map(p=>'<p><b>'+E(p.nome||'Personaggio')+'</b>'+(p.voce?' · voce '+(p.voce==='f'?'femminile':'maschile'):'')+(p.descrizione?' · '+E(p.descrizione):'')+'</p>').join('')+(w.episodi||[]).map(e=>'<p><b>Episodio '+E(e.episodio)+'</b> · '+E(e.cosa_succede)+'</p>').join('')+'</details>'
 function storyLine(s){
  const eps=st.episodes.filter(e=>e.story===s.id),ready=eps.filter(e=>e.stage==='ready').length,done=s.stage==='active'&&ready>=s.total,[cl,label]=done?['ok','Conclusa']:s.stage==='active'&&!s.made?['','Pronta a partire']:storyStates[s.stage],running=!done&&s.stage!=='stopped'
  return '<article class="episode"><div class="bar"><h3>'+E(s.plan?.titolo||'La tua idea')+'</h3><span class="badge '+cl+'">'+label+'</span></div><small>'+(s.kind==='short'?'Short singolo':'Stagione · '+(ready===1?'1 episodio pronto':ready+' episodi pronti')+' su '+s.total)+' · '+fmt(s.created_at,true)+'</small><p>'+E(s.idea)+'</p>'+
-  (s.stage==='active'&&!s.made&&!trained()?'<p>La trama è pronta. Gli episodi partono appena finisce l’allenamento dei ruoli.</p>':'')+(s.error&&running?'<p class="blockers">'+E(storyError(s.error))+'</p>':'')+
+  wishesOf(s.wishes).replace('wishes-of','wishes-of-'+s.id)+(s.stage==='active'&&!s.made&&!trained()?'<p>La trama è pronta. Gli episodi partono appena finisce l’allenamento dei ruoli.</p>':'')+(s.error&&running?'<p class="blockers">'+E(storyError(s.error))+'</p>':'')+
   (s.plan?'<details data-key="plan-'+s.id+'"><summary>Mondo, personaggi e trama</summary><p>'+E(s.plan.mondo)+'</p>'+s.plan.protagonisti.map(p=>'<p><b>'+E(p.nome)+'</b> · '+E(p.carattere)+'</p>').join('')+'<p>'+E(s.plan.filo)+'</p><ol>'+s.plan.episodi.map(t=>'<li>'+E(t)+'</li>').join('')+'</ol></details>':'')+
   (running?'<div class="row space"><button data-stop="'+s.id+'"'+(sending?' disabled':'')+'>'+(stopping===s.id?'Sì, ferma questa storia':'Ferma')+'</button></div>':'')+'</article>'
 }
 function ideaPanel(){
  const live=st.stories.filter(s=>s.stage==='plan'||s.stage==='active'&&st.episodes.filter(e=>e.story===s.id&&e.stage==='ready').length<s.total)
  return panel('La tua idea','<p>Scrivi la storia che vuoi vedere, anche in poche parole. Lo studio crea mondo, personaggi e trama e la fa passare davanti alle altre.</p><form id="idea"><textarea id="idea-text" rows="4" maxlength="1500" aria-label="La tua idea" placeholder="Per esempio: una ragazza ripara orologi che fanno tornare indietro di un minuto">'+E(draft.idea)+'</textarea><div class="controlstrip" role="group" aria-label="Formato">'+[['short','Short singolo'],['season','Stagione']].map(([k,t])=>'<button type="button" data-kind="'+k+'" aria-pressed="'+(draft.kind===k)+'">'+t+'</button>').join('')+
-  (draft.kind==='season'?'<label>Episodi <select id="idea-episodes">'+[3,4,6,8,10,12].map(n=>'<option'+(n===draft.episodes?' selected':'')+'>'+n+'</option>').join('')+'</select></label>':'')+'</div><button class="primary"'+(sending?' disabled':'')+'>'+(sending==='new'?'Invio…':'Inizia la storia '+icon('next'))+'</button></form><small>'+(draft.kind==='season'?'Una trama unica, con un episodio completo ogni '+st.every_days+' giorni.':'Una storia completa di circa un minuto.')+' Senza idee tue lo studio sceglie da solo.</small>'+live.map(storyLine).join(''))
+  (draft.kind==='season'?'<label>Episodi <select id="idea-episodes">'+[3,4,6,8,10,12].map(n=>'<option'+(n===draft.episodes?' selected':'')+'>'+n+'</option>').join('')+'</select></label>':'')+'</div>'+wishForm()+'<button class="primary"'+(sending?' disabled':'')+'>'+(sending==='new'?'Invio…':'Inizia la storia '+icon('next'))+'</button></form><small>'+(draft.kind==='season'?'Una trama unica, con un episodio completo ogni '+st.every_days+' giorni.':'Una storia completa di circa un minuto.')+' Senza idee tue lo studio sceglie da solo.</small>'+live.map(storyLine).join(''))
 }
 async function sendIdea(body){
  if(sending||!d)return
@@ -988,11 +1022,11 @@ async function sendIdea(body){
   if(!r.ok)throw Error(String(r.status))
   const next=await r.json();if(epoch!==id)return
   if(next.available){st=next;studioAt=Date.now()}
-  if(!body.stop)draft.idea='';notice(body.stop?'Storia fermata. Ciò che è già pronto resta in archivio.':'Idea ricevuta. La trama parte al prossimo turno, entro cinque minuti.')
+  if(!body.stop){draft.idea='';draft.wishes=noWishes()}notice(body.stop?'Storia fermata. Ciò che è già pronto resta in archivio.':'Idea ricevuta. La trama parte al prossimo turno, entro cinque minuti.')
  }catch(e){
   if(epoch!==id)return
   if(e.message==='401'){sending='';logout();notice('Accesso scaduto. Riconnettiti.');return}
-  notice(e.message==='400'?'Scrivi almeno dieci caratteri.':e.message==='409'?'Ci sono già dieci storie in attesa. Fermane una prima di aggiungerne un’altra.':'Non salvato. Il testo è ancora qui, riprova tra poco.')
+  notice(e.message==='400'?(draft.idea.trim().length<10?'Scrivi l’idea in almeno dieci caratteri.':'Un dettaglio non è valido. Il testo è ancora qui.'):e.message==='409'?'Ci sono già dieci storie in attesa. Fermane una prima di aggiungerne un’altra.':'Non salvato. Il testo è ancora qui, riprova tra poco.')
  }finally{if(epoch===id)sending=''}
  stopping=0;render()
 }
@@ -1116,7 +1150,7 @@ async function showEpisode(e,what){
 }
 // Un video in riproduzione non va interrotto dal ridisegno della pagina.
 const studioPages=['home','activity','control','archive','growth','voice','music']
-const writing=()=>['TEXTAREA','SELECT'].includes(document.activeElement?.tagName)
+const writing=()=>['TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||!!document.activeElement?.dataset?.wish
 const watching=()=>[...document.querySelectorAll('.episode video')].some(v=>!v.paused&&!v.ended)
 async function studioData(force=false){
  if(!d||!studioPages.includes(page)||modeSaving||(!force&&Date.now()-studioAt<25000))return
@@ -1191,9 +1225,11 @@ function render(){
  if($('filter'))$('filter').onchange=e=>{filter=e.target.value;$('results').innerHTML=results()}
  if($('range'))$('range').onchange=e=>{range=+e.target.value;render()}
  if($('idea')){
-  $('idea').onsubmit=e=>{e.preventDefault();sendIdea({idea:draft.idea,kind:draft.kind,episodes:draft.episodes})}
+  $('idea').onsubmit=e=>{e.preventDefault();sendIdea({idea:draft.idea,kind:draft.kind,episodes:draft.episodes,wishes:draft.wishes})}
   $('idea-text').oninput=e=>{draft.idea=e.target.value}
-  if($('idea-episodes'))$('idea-episodes').onchange=e=>{draft.episodes=+e.target.value}
+  if($('idea-episodes'))$('idea-episodes').onchange=e=>{draft.episodes=+e.target.value;render();$('idea-episodes').focus({preventScroll:true})}
+  document.querySelectorAll('[data-wish]').forEach(x=>x.oninput=()=>setWish(x.dataset.wish,x.value))
+  if(field?.startsWith('wish-')&&$(field)){$(field).focus({preventScroll:true});if(pos!=null)$(field).setSelectionRange?.(pos,pos)}
   if(field==='idea-text'){$('idea-text').focus({preventScroll:true});$('idea-text').setSelectionRange(pos,pos)}
  }
  const refuse=document.querySelector('.refuse')
@@ -1214,7 +1250,7 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){engineFilter="all";guard=undefined;guardAt=0;epoch++;choosing=sending=draft.idea='';stopping=0;token='';d=g=undefined;growthAt=studioAt=relAt=0;st=rel=undefined;deciding=false;sure='';refusing=null;catalogFallback=null;plan30=undefined;planAt=0;modeSaving=studioFresh=false;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){engineFilter="all";guard=undefined;guardAt=0;epoch++;choosing=sending=draft.idea='';draft.wishes=noWishes();stopping=0;token='';d=g=undefined;growthAt=studioAt=relAt=0;st=rel=undefined;deciding=false;sure='';refusing=null;catalogFallback=null;plan30=undefined;planAt=0;modeSaving=studioFresh=false;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||!['growth','control'].includes(page)||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
