@@ -170,10 +170,10 @@ test("without Workers AI the volunteers of AI Horde draw, a free engine looks, a
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
  const tick=async()=>{const r=await studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false});s.later(300000);return r},row=()=>s.db.sql.prepare("SELECT stage,tries,body FROM studio_episodes").get();
  await tick();const refused=s.db.sql.prepare("SELECT error,next_at-updated_at rest FROM studio_episodes").get();
- assert.equal(refused.error,"horde_403 TimeoutIP 30min","the wait it asked for");assert.ok(refused.rest>=1800000-1000,"no new request before the timeout ends");
+ assert.equal(refused.error,"horde_403 TimeoutIP 30min Address (address) is in timeout for 1800 more seconds","the wait it asked for");assert.ok(refused.rest>=1800000-1000,"no new request before the timeout ends");
  resting="none";s.later(1800000);await tick();
- assert.equal(s.db.sql.prepare("SELECT error FROM studio_episodes").get().error,"horde_403 TimeoutIP Address (address) must rest","the address is never kept");
- resting=false;s.later(600000);
+ assert.equal(s.db.sql.prepare("SELECT error FROM studio_episodes").get().error,"horde_403 TimeoutIP 60min Address (address) must rest","the address is never kept");
+ resting=false;s.later(3600000);
  for(let i=0;i<14;i++)await tick();
  assert.equal(jobs.size,6,"no more than six wait at once");assert.equal(row().tries,0);assert.equal(row().stage,"draw");
  assert.deepEqual(asked[0].models,["Z-Image-Turbo"]);assert.doesNotMatch(asked[0].prompt,/no text/);assert.equal(asked[1].params.width,576);
