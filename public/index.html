@@ -1132,12 +1132,14 @@ const channelColor={youtube:'#e0566c',tiktok:'#23a896'}
 const figure=v=>v==null?'—':Number(v).toLocaleString('it-IT',{maximumFractionDigits:1})
 const figures=[['views','Visualizzazioni'],['reactions','Mi piace'],['comments','Commenti'],['shares','Condivisioni'],['averageTimeWatched','Visione media',secs],['totalTimeWatched','Minuti guardati'],['reach','Persone raggiunte'],['engagementRate','Interazione',v=>figure(v)+'%']]
 const totalOf=(posts,k)=>{const a=posts.map(p=>p.metrics[k]).filter(v=>v!=null);return a.length?a.reduce((x,y)=>x+y,0):null}
-// Buffer dà il totale di ogni video: le visualizzazioni nuove di un giorno sono la differenza con la lettura precedente.
+// Buffer dà il totale di ogni video: le visualizzazioni nuove di un giorno sono la differenza con la lettura del giorno prima.
+// Se manca un giorno non si sa come dividerle: niente colonna, solo il totale nel riquadro.
+const shortDay=day=>day.slice(8)+'/'+day.slice(5,7)
 function newViews(c){
- const known=c.daily.filter(x=>x.views!=null),gained=new Map(known.slice(1).map((x,i)=>[x.day,Math.max(0,x.views-known[i].views)]))
+ const known=c.daily.filter(x=>x.views!=null),gained=new Map(known.slice(1).map((x,i)=>[x.day,{n:Math.max(0,x.views-known[i].views),since:known[i].day,near:Date.parse(x.day)-Date.parse(known[i].day)===86400000}]))
  return Array.from({length:chan.days},(_,i)=>{
-  const day=new Date(Date.parse(chan.today)-(chan.days-1-i)*86400000).toISOString().slice(0,10)
-  return {label:day.slice(8)+'/'+day.slice(5,7),values:[gained.get(day)??0],tip:gained.has(day)?'Nessuna visualizzazione nuova':'Nessuna lettura con cui fare il confronto'}
+  const day=new Date(Date.parse(chan.today)-(chan.days-1-i)*86400000).toISOString().slice(0,10),g=gained.get(day)
+  return {label:shortDay(day),values:[g?.near?g.n:0],tip:!g?'Nessuna lettura con cui fare il confronto':g.near?'Nessuna visualizzazione nuova':figure(g.n)+' in più dal '+shortDay(g.since)+': giorni in mezzo non letti'}
  })
 }
 function channelStats(c){
