@@ -72,6 +72,7 @@ test("a script is fast: short lines, silent rows, and the check says which rows 
  assert.equal(said(battute.map((b,i)=>i===1?{...b,testo:"Follow me, Della. Non-negotiable, Nicolò!"}:b)),"");
  for(let i=0;i<2;i++)for(const b of ROLES.disegnatore.exercise(i+2).copione.battute)assert.doesNotMatch(b.testo,/[àèìòù]|\bche\b/);
  assert.match(said(long),/Troppo lunghe le righe 3: massimo 9/);
+ assert.match(said(battute.map((b,i)=>b.testo&&i>1?{...b,testo:"Get back!"}:b)),/riscrivi le righe 3, 5, .* frasi intere da 5 a 8 parole/);
  assert.match(said(battute.slice(0,14)),/Le righe sono 14.*Le righe mute sono 3.*Mancano \d+ parole/);
  assert.match(said(battute.map(b=>b.testo?b:{chi:"Nina",testo:"Corri"})),/Le righe mute sono 0/);
  assert.match(said(battute.map((b,i)=>i>3&&i<7?battute[3]:b)),/Tre righe mute di fila/);
