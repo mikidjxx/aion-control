@@ -1,3 +1,4 @@
+import {runStudioMediaDiagnostic} from "./studio-media-providers.mjs";
 import {tracksRequest} from "./tracks.mjs";
 import {runProviderDiagnostic} from "./provider-diagnostics.mjs";
 import {recoverInterruptedRuns} from "./run-recovery.mjs";
@@ -126,7 +127,7 @@ const worker={async scheduled(controller,env){
  // The checks of the engines run here too: with many engines on, they took the search over the limit.
  if(env.AION_D1_ROUTING==="yes"){
  try{await observeQuota(env,controller.scheduledTime)}catch{console.warn("quota_observation_failed")}
- try{await runProviderDiagnostic(env)}catch{console.warn("provider_diagnostic_failed")}
+ try{const result=await runProviderDiagnostic(env);if(result.status==="no_due_diagnostic"&&(env.DB.used?.queries??0)<22)await runStudioMediaDiagnostic(env)}catch{console.warn("provider_or_media_diagnostic_failed")}
  }
  }return}
  try{await recoverInterruptedRuns(env.DB)}catch{console.warn("run_recovery_failed")}

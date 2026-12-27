@@ -1,0 +1,123 @@
+import {scoutKey} from "../manager/scout-providers.mjs";
+import {reserveProvider} from "../manager/provider-quota.mjs";
+import {account} from "../manager/accounting.mjs";
+// Separate capability evidence: a successful text request does not verify a media model.
+export const MEDIA_CAPABILITIES=Object.freeze({
+ freeai_image:{provider:"freeai",model:"sdxl",kind:"image"},
+ talos_vision:{provider:"talos",model:"llama-3.2-11b-vision:free",kind:"vision"},
+ modelscope_video:{provider:"modelscope",model:"Wan-AI/Wan2.2-T2V-A14B-BF16",kind:"text_to_video"}
+});
+const TABLE="CREATE TABLE IF NOT EXISTS studio_media_checks (capability TEXT PRIMARY KEY, model TEXT NOT NULL, state TEXT NOT NULL, updated_at INTEGER NOT NULL, task TEXT, polls INTEGER NOT NULL DEFAULT 0, started_at INTEGER NOT NULL, error TEXT)";
+const MAX_IMAGE=1000000,API="https://api-inference.modelscope.ai/v1/";
+const red="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC";
+const ctx=(env,id)=>({db:env.DB,key:scoutKey(env,MEDIA_CAPABILITIES[id].provider),...MEDIA_CAPABILITIES[id]});
+const active=(env,c)=>!!c.key&&!!c.db&&env.AION_PAUSED!=="true"&&env.AION_DIAGNOSTICS_ENABLED!=="false";
+const errorCode=e=>/^(HTTP [0-9]{3}|invalid_image|invalid_video|invalid_response|unsafe_asset_url|asset_too_large|video_failed|video_expired)$/.test(e?.message??"")?e.message:"media_request_failed";
+async function request(fetcher,url,key,method="GET",body,extra={}){
+ const r=await fetcher(url,{method,redirect:"error",signal:AbortSignal.timeout(45000),headers:{Authorization:"Bearer "+key,...(body?{"Content-Type":"application/json"}:{}),...extra},...(body?{body:JSON.stringify(body)}:{})});
+ if(!r.ok)throw Error("HTTP "+r.status);
+ return r.json();
+}
+function assetUrl(value,domains){
+ let u;try{u=new URL(value)}catch{throw Error("unsafe_asset_url")}
+ if(u.protocol!=="https:"||u.port||u.username||u.password||!domains.some(d=>u.hostname===d||u.hostname.endsWith("."+d)))throw Error("unsafe_asset_url");
+ return u.toString();
+}
+async function assetBytes(fetcher,url,max,head=false){
+ const r=await fetcher(url,{redirect:"error",signal:AbortSignal.timeout(20000),headers:head?{Range:"bytes=0-31"}:{}});
+ if(!r.ok)throw Error("HTTP "+r.status);
+ if(!head&&Number(r.headers.get("content-length"))>max)throw Error("asset_too_large");
+ const reader=r.body?.getReader();if(!reader)throw Error("invalid_response");
+ let total=0;const chunks=[];
+ try{
+  while(true){const {value,done}=await reader.read();if(done)break;
+   if(head){const part=value.subarray(0,max-total);chunks.push(part);total+=part.length;if(total>=max)break}
+   else{total+=value.length;if(total>max)throw Error("asset_too_large");chunks.push(value)}
+  }
+ }finally{await reader.cancel().catch(()=>{})}
+ const out=new Uint8Array(total);let at=0;for(const c of chunks){out.set(c,at);at+=c.length}return out;
+}
+const ascii=b=>String.fromCharCode(...b);
+function image64(b){
+ if(b.length<32||b.length>MAX_IMAGE||!(ascii(b.subarray(0,8))==="\x89PNG\r\n\x1a\n"||b[0]===255&&b[1]===216&&b[2]===255||ascii(b.subarray(0,4))==="RIFF"&&ascii(b.subarray(8,12))==="WEBP"))throw Error("invalid_image");
+ let out="";for(let i=0;i<b.length;i+=8190)out+=btoa(ascii(b.subarray(i,i+8190)));return out;
+}
+async function draw(fetcher,key,prompt){
+ const result=await request(fetcher,"https://api.free.ai/v1/image/generate/",key,"POST",{model:MEDIA_CAPABILITIES.freeai_image.model,prompt,width:576,height:1024});
+ const url=result.image_url??result.data?.[0]?.url;
+ if(typeof url==="string"&&/^data:image\/(?:png|jpeg|webp);base64,/.test(url)){
+  if(url.length>MAX_IMAGE*4/3+128)throw Error("asset_too_large");
+  return image64(Uint8Array.from(atob(url.split(",")[1]),c=>c.charCodeAt(0)));
+ }
+ return image64(await assetBytes(fetcher,assetUrl(url,["free.ai"]),MAX_IMAGE));
+}
+async function vision(fetcher,key,role,input,measure){
+ if(!Array.isArray(input)||input.length!==2||input[0]?.type!=="text"||input[1]?.type!=="image_url"||typeof input[0].text!=="string"||input[0].text.length>10000||!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(input[1].image_url?.url??"")||input[1].image_url.url.length>1400000)throw Error("invalid_response");
+ const r=await request(fetcher,"https://talosapi.com/v1/chat/completions",key,"POST",{model:MEDIA_CAPABILITIES.talos_vision.model,messages:[{role:"system",content:role},{role:"user",content:input}],max_tokens:900,stream:false});
+ measure?.(r.usage);const answer=r.choices?.[0]?.message?.content;
+ if(typeof answer!=="string"||!answer.trim())throw Error("invalid_response");return answer;
+}
+async function ready(env,id){
+ const c=ctx(env,id);if(!active(env,c))return false;
+ try{return !!await c.db.prepare("SELECT 1 FROM studio_media_checks WHERE capability=? AND model=? AND state='verified'").bind(id,c.model).first()}catch{return false}
+}
+export async function mediaSnapshot(db){
+ let rows=[];try{rows=(await db.prepare("SELECT capability,model,state,updated_at,polls,error FROM studio_media_checks").all()).results}catch{}
+ return Object.entries(MEDIA_CAPABILITIES).map(([id,c])=>({id,...c,...(rows.find(r=>r.capability===id&&r.model===c.model)??{state:"untested"}),production:c.kind!=="text_to_video"}));
+}
+// Only original, public background prompts, never character reference images. Existing QA still applies.
+export async function drawFreeAI(env,prompt,{fetcher=fetch,clock=Date.now}={}){
+ if(typeof prompt!=="string"||prompt.length>4000||!await ready(env,"freeai_image")||!await reserveProvider(env,"freeai",clock()))return null;
+ try{return await account(env,"freeai",()=>draw(fetcher,scoutKey(env,"freeai"),prompt))}catch{return null}
+}
+export async function talosEyes(env,messages,parse,{fetcher=fetch,clock=Date.now}={}){
+ if(!await ready(env,"talos_vision")||!await reserveProvider(env,"talos",clock()))return null;
+ return {value:await account(env,"talos",async measure=>parse(await vision(fetcher,scoutKey(env,"talos"),messages.role,messages.input,measure))),engine:"talos"};
+}
+// One durable test per capability/model. Ambiguous submissions are not automatically repeated.
+// Polls also reserve the ordinary provider's quota; there is no separate unmetered pipeline.
+export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now}={}){
+ const db=env.DB;
+ if(!db||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)))return {state:"disabled"};
+ await db.prepare(TABLE).run();
+ for(const id of Object.keys(MEDIA_CAPABILITIES)){
+  const c=ctx(env,id);if(!active(env,c))continue;
+  const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
+  const poll=row?.model===c.model&&row.state==="pending";
+  if(row?.model===c.model&&!poll&&row.state!=="deferred")continue;
+  if(poll&&now-row.updated_at<15*60000)continue;
+  if(poll&&(row.polls>=3||now-row.started_at>24*3600000)){
+   await db.prepare("UPDATE studio_media_checks SET state='failed',error='video_expired',task=NULL,updated_at=? WHERE capability=? AND state='pending'").bind(now,id).run();continue;
+  }
+  if(!await reserveProvider(env,c.provider,now,{keepDaily:id==="modelscope_video"&&!poll?1:0}))continue;
+  const claim=poll?await db.prepare("UPDATE studio_media_checks SET updated_at=?,polls=polls+1 WHERE capability=? AND state='pending' AND updated_at=?").bind(now,id,row.updated_at).run():
+   await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,task=NULL,polls=0,error=NULL WHERE model<>excluded.model OR state='deferred'").bind(id,c.model,now,now).run();
+  if(!claim.meta?.changes)continue;
+  let state="failed",task=null,error=null;
+  try{
+   await account(env,c.provider,async measure=>{
+    if(id==="freeai_image"){await draw(fetcher,c.key,"Original abstract flat illustration: yellow sun above a purple mountain, no characters, no text.");state="verified";return}
+    if(id==="talos_vision"){
+     const answer=await vision(fetcher,c.key,"Return only JSON.",[{type:"text",text:'What is the dominant color? Return an object with a single "color" property and its English color name.'},{type:"image_url",image_url:{url:red}}],measure);
+     if(JSON.parse(answer.replace(/^\s*```(?:json)?\s*/i,"").replace(/\s*```\s*$/,"")).color?.toLowerCase()!=="red")throw Error("invalid_response");
+     state="verified";return;
+    }
+    if(!poll){
+     const x=await request(fetcher,API+"videos/generations",c.key,"POST",{model:c.model,prompt:"Original flat animation of a red paper kite drifting across a clear blue sky, visible motion, no people, no text.",size:"768x1280",duration:3,steps:20,guidance:7});
+     if(!/^[A-Za-z0-9_-]{1,128}$/.test(x.task_id??""))throw Error("invalid_response");
+     state="pending";task=x.task_id;return;
+    }
+    const x=await request(fetcher,API+"tasks/"+row.task,c.key,"GET",undefined,{"X-ModelScope-Task-Type":"video_generation"});
+    const status=String(x.task_status??x.status??"").toUpperCase();
+    if(status==="SUCCEED"){
+     const b=await assetBytes(fetcher,assetUrl(x.outputs?.url,["modelscope.ai","modelscope.cn","aliyuncs.com","alicdn.com"]),32,true);
+     if(ascii(b.subarray(4,8))!=="ftyp")throw Error("invalid_video");state="verified";
+    }else if(["PENDING","RUNNING","QUEUED","PROCESSING"].includes(status)){state="pending";task=row.task}
+    else throw Error("video_failed");
+   });
+  }catch(e){state="failed";task=null;error=errorCode(e)}
+  await db.prepare("UPDATE studio_media_checks SET state=?,task=?,error=?,updated_at=? WHERE capability=? AND updated_at=?").bind(state,task,error,clock(),id,now).run();
+  return {id,state,error};
+ }
+ return {state:"no_due_media"};
+}

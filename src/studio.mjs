@@ -1,3 +1,5 @@
+import {reserveClipStorage,abandonClip,storeClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
+import {drawFreeAI,mediaSnapshot} from "./studio-media-providers.mjs";
 import {isScout,scoutProviders,scoutDiagnosticVerified} from "../manager/scout-providers.mjs";
 import {agentReviewProviders} from "../manager/routes.mjs";
 import {inventory,account,neuronsOf} from "../manager/accounting.mjs";
@@ -397,7 +399,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
   if(!d.look){
    if(d.tries>=HORDE_TRIES){failed="image_quality_failed:"+name;blocked=true;break}
    const fix=d.defects?.length?" Avoid these mistakes: "+d.defects.join("; ")+".":"";
-   try{const image=await drawScene({...http,prompt:scenePrompt(s,b.idea.ospite,series)+fix,refs:s.chi.map(w=>refs[w]),seed:ep.id*1000+i*10+d.tries});await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
+   try{const prompt=scenePrompt(s,b.idea.ospite,series)+fix;const alternate=s.chi.length===0?await drawFreeAI(env,prompt,{fetcher,clock}):null;const image=alternate??await drawScene({...http,prompt,refs:s.chi.map(w=>refs[w]),seed:ep.id*1000+i*10+d.tries});d.source=alternate?"Free.ai SDXL":HF_DRAW_MODEL;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
    catch(e){stop(e);break}
   }
   // A drawing that nobody could look at waits for the next turn, and is not made again.
@@ -407,7 +409,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
   }catch(e){failed=word(e?.message,60);wait=120000}
  }
  const left=names.filter(n=>!drawn[n]?.approved).length;
- if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:HF_DRAW_MODEL,controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
+ if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HF_DRAW_MODEL))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
  return {made,looked,left,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait};
 }
 // The same work with free engines only: a turn collects what the volunteers of AI Horde have drawn, has it looked at, and asks for more.
@@ -440,10 +442,10 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
   const d=drawn[name];if(d.job||d.look||d.done&&d.approved)continue;
   if(d.tries>=HORDE_TRIES){failed="image_quality_failed:"+name;blocked=true;break}
   if(queue>=IN_QUEUE||clock()-begun>130000)break;
-  try{d.job=await askHorde(wanted(i),{...http,seed:ep.id*1000+i*10+d.tries});queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);rest=e?.rest??0;break}
+  try{const alternate=b.tavole.scene[i].chi.length===0&&room(16)?await drawFreeAI(env,wanted(i),{fetcher,clock}):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source="Free.ai SDXL";made++;continue}d.job=await askHorde(wanted(i),{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);rest=e?.rest??0;break}
  }
  const left=names.filter(n=>!drawn[n].approved).length;
- if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:HORDE_MODEL+" (AI Horde)",controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
+ if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HORDE_MODEL+" (AI Horde)"))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
  // Waiting in the queue is not a failed attempt.
  return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait:!queue&&failed?Math.max(600000,rest):0};
 }
@@ -455,14 +457,17 @@ async function moveStage(env,ep,series,{fetcher,clock}){
  const b=ep.body,moved=b.mosse??={},begun=clock(),names=b.tavole.scene.map((_,i)=>sceneName(i));let made=0,failed=null,wait=0;
  for(const [i,name] of names.entries()){
   const m=moved[name]??={tries:0};if(m.done||m.still)continue;
-  if(clock()-begun>90000)break;
+  if(clock()-begun>90000||(env.DB.used?.queries??0)+12>QUERY_LIMIT)break;
   const prompt=motionPrompt(b.tavole.scene[i],b.idea.ospite,series),picture=await readMedia(env.DB,ep.id,name);
   if(!prompt||!picture){m.still=true;continue}
+  const key=clipKey(ep.id,name);if(!await reserveClipStorage(env,key,clock())){failed="clip_storage_budget";wait=3600000;break}
+  let writing=false;
   try{
    const seconds=clipSeconds(b.copione.battute[i],b.suono?.righe?.[i]);
    const film=await moveScene({token:env.HF_TOKEN,picture,prompt,seconds,seed:ep.id*1000+i*10+m.tries,fetcher,wait:90000});
-   await env.VIDEO.put(clipKey(ep.id,name),film,{expirationTtl:60*86400});Object.assign(m,{done:true,seconds});made++;
+   if(film.byteLength>CLIP_BYTES)throw Error("clip_too_large");writing=true;await storeClip(env,key,film);Object.assign(m,{done:true,seconds});made++;
   }catch(e){
+   if(!writing)await abandonClip(env,key);
    failed=word(e?.message+" "+(e?.says??""),240);wait=quotaRest(e?.says);
    // The day's minutes being over is nobody's fault: the scene keeps its tries.
    if(!wait){m.tries++;wait=made?0:180000;if(m.tries>=MOVE_TRIES)m.still=true}
@@ -662,7 +667,7 @@ export async function studioSnapshot(db,now=Date.now()){
   const roles=roleRows(r.results),media=m.results,last=e.results.find(x=>x.stage!=="stopped"),stories=storyRows(q.results);
   const faces=s=>seriesOf(s).portraits.map(p=>({name:p.name,look:p.look,episode:p.episode,media:p.media,drawn:media.some(x=>x.episode===p.episode&&x.name===p.media)}));
   const open=e.results.find(x=>!["ready","stopped"].includes(x.stage));
-  return {available:true,control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
+  return {available:true,media_capabilities:await mediaSnapshot(db),control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
    roles:Object.entries(ROLES).map(([id,x])=>({id,name:x.name,does:x.does,sessions:roles[id]?.sessions??0,studied:roles[id]?.studied??0,lessons:roles[id]?.lessons??[],production_ready:roleReady(roles,id),assigned:!!open&&OWNER[open.stage]===id,
     engines:Object.entries(roles[id]?.engines??{}).map(([name,a])=>({name,works:a.length,mark:Math.round(mean(a)*10)/10})).sort((a,b)=>b.mark-a.mark),working:now_doing?.role===id})),doing:now_doing,
    training:t.results,stages:STAGES,production:{ready:Object.keys(ROLES).filter(id=>roleReady(roles,id)).length,total:Object.keys(ROLES).length,can_start:roleReady(roles,"ricercatore"),waiting_for:open&&!roleReady(roles,OWNER[open.stage])?OWNER[open.stage]:null},

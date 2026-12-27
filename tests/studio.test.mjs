@@ -505,7 +505,7 @@ test("the film of a close-up never names what is below the shoulders",()=>{
 });
 test("Hugging Face moves the drawings while the day's minutes last, and the episode waits for the rest",async()=>{
  const s=studio();await s.ready();s.trained();const films=new Map(),n=good.disegnatore.scene.length,mp4=new Uint8Array(6000);mp4.set(new TextEncoder().encode("ftyp"),4);let left=5,asked=[];
- const env={...s.env,HF_TOKEN:"hf_secret",VIDEO:{put:async(k,v)=>films.set(k,v),get:async k=>films.get(k)??null}};
+ const env={...s.env,HF_TOKEN:"hf_secret",VIDEO:{list:async()=>({keys:[...films.keys()].map(name=>({name})),list_complete:true}),put:async(k,v)=>films.set(k,v),get:async k=>films.get(k)??null}};
  const fetcher=async(url,init)=>{
   if(url.endsWith("/upload"))return Response.json(["/tmp/a.jpg"]);if(url.endsWith("/call/generate_video")){asked.push(JSON.parse(init.body).data);return Response.json({event_id:"0123456789"})}
   if(url.includes("/file="))return new Response(mp4);
@@ -520,7 +520,7 @@ test("Hugging Face moves the drawings while the day's minutes last, and the epis
 });
 test("Hugging Face draws with the portraits, a free engine looks, and a drawing nobody saw is not made twice",async()=>{
  const s=studio();await s.ready();s.trained();const n=good.disegnatore.scene.length,picture=new Uint8Array(6000);picture.set([0xff,0xd8,0xff,0xe0]);let turns=0,looks=0,minutes=true;
- const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"true",HF_TOKEN:"hf_secret",VIDEO:{put:async()=>{},get:async()=>null}};
+ const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"true",HF_TOKEN:"hf_secret",VIDEO:{list:async()=>({keys:[],list_complete:true}),put:async()=>{},get:async()=>null}};
  const fetcher=async(url,init)=>{
   if(url.endsWith("/upload"))return Response.json(["/tmp/r.jpg"]);if(url.endsWith("/call/infer")){turns++;return Response.json({event_id:"0123456789"})}
   if(url.includes("/call/infer/"))return new Response(minutes?'event: complete\ndata: [{"path":"/tmp/out.jpg"},1]\n\n':'event: error\ndata: "You have exceeded your GPU quota. Try again in 2:00:00"\n\n');

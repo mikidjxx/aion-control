@@ -10,7 +10,7 @@ import worker from "../src/worker.mjs";
 const start=Date.parse("2026-12-27T10:00:00Z"),MIN=60000,PASS="ab".repeat(32);
 const release={titolo:"Il ponte",descrizione:"Un ponte che parla. Immagini e voci create con l'IA.",didascalia:"Kael sfida il ponte. #Kael",hashtag:["#Kael","#AnimazioneIA","#Fantasy","#Uno","#Due","#Tre"]};
 async function studio({key=true}={}){
- const files=new Map(),env={DB:database(),AION_VIEW_TOKEN:"view",...(key?{BUFFER_API_KEY:"k"}:{}),VIDEO:{get:async k=>files.get(k)??null,put:async(k,v)=>{files.set(k,v)},delete:async k=>{files.delete(k)}}},db=env.DB;
+ const files=new Map(),env={DB:database(),AION_VIEW_TOKEN:"view",...(key?{BUFFER_API_KEY:"k"}:{}),VIDEO:{list:async()=>({keys:[...files.keys()].map(name=>({name})),list_complete:true}),get:async k=>files.get(k)??null,put:async(k,v)=>{files.set(k,v)},delete:async k=>{files.delete(k)}}},db=env.DB;
  await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
  for(const id of [1,2])await db.prepare("INSERT INTO studio_episodes(id,stage,title,body,created_at,updated_at) VALUES(?,'ready',?,?,?,?)").bind(id,"Ep "+id,JSON.stringify({uscita:release}),start,start).run();
  const auth=now=>db.prepare("INSERT OR REPLACE INTO studio_pass VALUES(?,?)").bind(createHash("sha256").update(PASS).digest("hex"),now+3600000).run();

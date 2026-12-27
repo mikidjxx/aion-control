@@ -95,3 +95,9 @@ Pagina "Statistiche canali" della dashboard (`/api/studio/channels`, `src/channe
 - **La fonte è Buffer.** Ogni sei ore, quando nessun video è in uscita, `statsTick` legge i video pubblicati di un canale e i loro numeri. La chiave `BUFFER_API_KEY` deve avere il permesso `insightsRead`; se manca, la pagina lo dice.
 - **Solo numeri letti.** Un dato che il canale non fornisce resta un trattino, e un video senza il primo aggiornamento giornaliero risulta "in arrivo". Buffer non fornisce iscritti e follower.
 - **La storia resta qui.** Buffer smette di aggiornare un video dopo alcune settimane: `channel_posts` tiene l'ultimo valore e `channel_days` il totale delle visualizzazioni di ogni giorno, da cui si ricavano quelle nuove.
+
+## Motori multimediali con quote condivise
+
+Free.ai SDXL (sfondi senza personaggi) e Talos Llama-3.2-11B-Vision (secondo controllo qualità) entrano solo dopo un test specifico e dopo la diagnostica testuale. ModelScope Wan 2.2 è un esperimento da testo a video, non un motore di animazione da immagine. Una sola prova per modello, poll limitati e contabilizzati, senza archiviare il video di prova. Nessun fallback a pagamento; 402 blocca il provider. Lo stato è in Studio e in `media_capabilities`.
+
+Il budget KV dello Studio riserva 600 MB ai film e 200 MB alle clip (12 MiB massimo per clip). Le clip già presenti senza registro sono stimate al massimo KV, e gli asset non riconosciuti sono conteggiati conservativamente. Una lista incompleta o non disponibile blocca nuovi upload; nessun file viene cancellato dal controllo budget. I limiti locali non rappresentano la fattura di tutto l'account Cloudflare.
