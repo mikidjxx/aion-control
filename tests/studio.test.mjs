@@ -543,3 +543,12 @@ test("after eight versions a correct camera plan passes with a 6, and only when 
   await s.tick();assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes").get().stage,stage,versions+" "+moving);
  }
 });
+test("a story whose faces Mirko chooses is not drawn before the portraits are there",async()=>{
+ const s=studio();await s.ready();s.trained();const env={...s.env,AI:undefined,HF_TOKEN:"hf_secret",VIDEO:{}};let calls=0;
+ const own={...plan(3),attendi_ritratti:true},tavole=structuredClone(good.disegnatore);for(const x of tavole.scene)x.chi=[own.protagonisti[0].nome];
+ s.db.sql.prepare("INSERT INTO studio_stories(id,kind,idea,total,stage,plan,made,created_at,updated_at) VALUES(9,'season','x',3,'active',?,1,?,?)").run(JSON.stringify(own),t0,t0);
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({storia:9,numero:1,idea:good.ricercatore,copione:good.sceneggiatore,tavole}),t0,t0);
+ await studioTick(env,{fetcher:async()=>{calls++;return new Response("",{status:503})},clock:s.time,now:s.time(),idle:false});
+ const e=s.db.sql.prepare("SELECT stage,tries,error,next_at-updated_at rest FROM studio_episodes").get();
+ assert.equal(calls,0,"no free minute spent");assert.match(e.error,/waiting_for_portrait/);assert.equal(e.stage,"draw");assert.equal(e.tries,0);assert.ok(e.rest>=1800000);
+});

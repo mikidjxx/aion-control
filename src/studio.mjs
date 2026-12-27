@@ -390,6 +390,8 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
  const http={token:env.HF_TOKEN,fetcher,wait:60000};
  for(const {name,look,episode:at,media} of portraitsOf(series,ep).filter(p=>seen.has(p.name))){
   let data=await readMedia(db,at,media);
+  // The faces of this story are chosen by Mirko: nothing is drawn, and no free minute spent, until they are here.
+  if(!data&&series.chosen&&at<0)return {made:0,looked:0,left:names.length,done:false,blocked:false,waiting:true,error:"waiting_for_portrait: "+name,wait:1800000};
   if(!data)try{data=await drawScene({...http,prompt:portrait(look,series.style),width:512,height:512,seed:Math.abs(at)+7+Number(/\d$/.exec(media)??0)*1000});await db.batch(writeMedia(db,at,media,data));made++}catch(e){stop(e);break}
   refs[name]=data;
  }
