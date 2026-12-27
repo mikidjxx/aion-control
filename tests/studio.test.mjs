@@ -525,7 +525,7 @@ test("Hugging Face draws with the portraits, a free engine looks, and a drawing 
   if(url.endsWith("/upload"))return Response.json(["/tmp/r.jpg"]);if(url.endsWith("/call/infer")){turns++;return Response.json({event_id:"0123456789"})}
   if(url.includes("/call/infer/"))return new Response(minutes?'event: complete\ndata: [{"path":"/tmp/out.jpg"},1]\n\n':'event: error\ndata: "You have exceeded your GPU quota. Try again in 2:00:00"\n\n');
   if(url.includes("/file="))return new Response(picture);
-  if(++looks===2)return new Response("busy",{status:503});
+  if(++looks===2)return Response.json({choices:[{message:{content:"I cannot see it"}}]});
   return Response.json({choices:[{message:{content:JSON.stringify({voto:9,difetti:[],scritte:looks===1,corpo:false})}}]})};
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
  const tick=()=>studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false}),row=()=>s.db.sql.prepare("SELECT stage,tries,error,next_at-updated_at rest,body FROM studio_episodes").get();
