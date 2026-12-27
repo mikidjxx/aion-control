@@ -1,3 +1,4 @@
+import {serveFrame} from "../src/agnes.mjs";
 import {readFile} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import test from "node:test";
@@ -579,4 +580,13 @@ test("the workshop asks for a picture with references, and a refusal says why wi
  assert.equal(made.status,200);assert.ok(made.data.startsWith("/9j/"));assert.equal(sent[0],"A small dinosaur in the rain");assert.equal(sent[1].length,1);
  assert.equal((await call({action:"paint",prompt:"x",refs:["no"]})).status,400);
  broken=true;const bad=await call({action:"paint",prompt:"x"});assert.equal(bad.status,502);assert.doesNotMatch(JSON.stringify(bad),/hf_secret/);
+});
+test("the workshop leaves a scene to Agnes AI, whose drawing is open only at its own address and for a while",async()=>{
+ const s=studio();await s.ready();givePass(s);let sent;const env={...s.env,AGNES_API_KEY:"sk-secret"},data="/9j/"+"A".repeat(3000);
+ const fetcher=async(url,init)=>{if(init.method==="POST"){sent=JSON.parse(init.body);return Response.json({video_id:"video_1"})}return Response.json({status:"queued"})};
+ const call=async x=>{const r=await runnerRequest({env,request:ask(PASS,x)},{now:t0,fetcher});return {status:r.status,...await r.json()}};
+ const left=await call({action:"clip",data,prompt:"It runs."});assert.equal(left.id,"video_1",JSON.stringify(left));assert.deepEqual(await call({action:"clip_ready",id:"video_1"}),{status:200,waiting:true});
+ const at=now=>serveFrame({env,request:new Request(sent.first_frame)},now),open=await at(t0+1000);assert.equal(open.status,200);assert.equal(open.headers.get("Content-Type"),"image/jpeg");
+ assert.equal((await at(t0+3*3600000)).status,404);assert.equal((await serveFrame({env,request:new Request("https://a.example/api/studio/frame/"+"0".repeat(32)+".jpg")},t0)).status,404);
+ assert.equal((await call({action:"clip",data:"no",prompt:"x"})).status,400);
 });
