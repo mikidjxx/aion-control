@@ -4,6 +4,7 @@ import {database} from "./helpers/d1.mjs";
 import {ensureInfrastructure,ensureScoutRegistry,activateAttestedScouts} from "../manager/infrastructure-registry.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
+import {researchNames} from "../manager/research-services.mjs";
 import {configuredScoutProviders,scoutProviders,scoutKey,scoutCatalog} from "../manager/scout-providers.mjs";
 import {configuredProviders,agentReviewProviders} from "../manager/routes.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
@@ -81,7 +82,7 @@ test("catalog distinguishes configured keys from live approval and can be read w
  assert.equal((await req("view-only","POST")).status,405);
  const response=await req("view-only"),body=await response.json();
  assert.equal(response.status,200);assert.equal(response.headers.get("Cache-Control"),"no-store");
- assert.equal(body.providers.length,6);const talos=body.providers.find(p=>p.provider==="talos");
+ assert.equal(body.providers.length,Object.keys(scoutProviders).length+researchNames.length+1);const talos=body.providers.find(p=>p.provider==="talos");
  assert.equal(talos.keyPresent,true);assert.equal(talos.freeConfirmed,false);assert.equal(talos.registered,null);assert.equal(talos.ready,null);
  assert.equal(body.candidates.find(p=>p.provider==="nvidia").keyPresent,true);
  assert.ok(!JSON.stringify(body).includes("secret-value"));
