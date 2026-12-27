@@ -22,3 +22,7 @@ jobs:
         run: find src functions local tests -type f \( -name '*.mjs' -o -name '*.js' \) -print0 | xargs -0 -n1 node --check
       - name: Regression tests
         run: node --test tests/*.test.mjs
+      - name: Motion runtime policy tests
+        run: |
+          python3 -m unittest discover -s tests -p test_motion_runtime.py
+          python3 -m py_compile studio/motion.py studio/motion_runtime.py
