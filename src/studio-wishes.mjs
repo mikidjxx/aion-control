@@ -36,7 +36,7 @@ const HOW={
  idea:"L'idea dell'episodio racconta cosa_succede e, se c'è, porta al finale chiesto.",
  script:"Il copione mostra cosa_succede e, se c'è, il finale chiesto. Ritmo veloce: il pericolo entra subito e ogni battuta cambia la situazione; ritmo lento: più attesa e sguardi.",
  board:"Ritmo veloce: più azioni e inquadrature dinamiche; ritmo lento: inquadrature più ampie e gesti calmi.",
- sound:"Ritmo veloce: ritmo medio di almeno 1 e pause in media non oltre 0.45 secondi; ritmo lento: pause in media di almeno 0.4 secondi. La musica segue il tono.",
+ sound:"Ritmo veloce: ritmo medio di almeno 1 e pause in media non oltre 0.35 secondi; ritmo lento: pause in media di almeno 0.4 secondi. La musica segue il tono.",
  edit:"Ritmo veloce: poche scene ferme e forza più alta; ritmo lento: movimenti dolci.",
  meta:"Non nominare ciò che l'autore vuole evitare."};
 const mean=a=>a.reduce((n,x)=>n+x,0)/a.length;
@@ -54,7 +54,7 @@ export function wishFaults(stage,v,w){
  }
  if(stage==="sound"&&w.ritmo){
   const pause=mean(v.righe.map(r=>r.pausa)),pace=mean(v.righe.map(r=>r.ritmo));
-  if(w.ritmo==="veloce"&&pause>.45)out.push("Le pause sono in media di "+pause.toFixed(2)+" secondi: l'autore vuole un ritmo veloce, massimo 0.45.");
+  if(w.ritmo==="veloce"&&pause>.35)out.push("Le pause sono in media di "+pause.toFixed(2)+" secondi: l'autore vuole un ritmo veloce, massimo 0.35.");
   if(w.ritmo==="veloce"&&pace<1)out.push("La voce è lenta: l'autore vuole un ritmo veloce, in media almeno 1.");
   if(w.ritmo==="lento"&&pause<.4)out.push("Le pause sono troppo brevi: l'autore vuole un ritmo lento, in media almeno 0.4 secondi.");
  }
