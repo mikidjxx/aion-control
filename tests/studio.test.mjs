@@ -13,7 +13,7 @@ import {cleanWishes,wishesFor,wishFaults,withWishes} from "../src/studio-wishes.
 import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
 import {onRequestGet,onRequestPost,onControlGet,onControlPost} from "../functions/api/studio.js";
 const t0=Date.parse("2026-12-26T10:02:00Z");
-const battute=Array.from({length:30},(_,i)=>i%4===3?{chi:"",testo:"",azione:"Nina salta sul molo "+(i+1),durata:1.5}:{chi:["Nina","Lumo","Ospite"][i%4],testo:"Lascia quel guanto o cadi "+(i+1)});
+const battute=Array.from({length:30},(_,i)=>i%4===3?{chi:"",testo:"",azione:"Nina salta sul molo "+(i+1),durata:1.5}:{chi:["Nina","Lumo","Ospite"][i%4],testo:"Drop the glove or fall "+(i+1)});
 const good={
  ricercatore:{titolo:"Il guanto spaiato",ospite:{nome:"Rita",aspetto:"a tall woman in her fifties with silver hair and a green raincoat",voce:"f"},perduto:"un guanto rosso",luogo:"il mercato sull'acqua",conflitto:"Rita vuole il guanto prima che il mercato affondi; Nina lo nasconde perché era suo, e ridarlo le costa il ricordo del padre",colpo:"il guanto era di Nina",gancio:"Cercava un guanto, uno solo."},
  sceneggiatore:{titolo:"Il guanto spaiato",battute},
@@ -68,6 +68,9 @@ test("scenes need bodies that act, and practice is about action",()=>{
 test("a script is fast: short lines, silent rows, and the check says which rows to change",()=>{
  const said=v=>ROLES.sceneggiatore.check({titolo:"x",battute:v}).join(" "),long=battute.map((b,i)=>i===2?{...b,testo:"Questa battuta spiega tutto quello che già si vede e non finisce mai"}:b);
  assert.equal(said(battute),"");
+ assert.match(said(battute.map((b,i)=>i===1?{...b,testo:"Perché?"}:b)),/Righe non in inglese: 2\./);
+ assert.equal(said(battute.map((b,i)=>i===1?{...b,testo:"Follow me, Mia. Nicolò lied!"}:b)),"");
+ for(let i=0;i<2;i++)for(const b of ROLES.disegnatore.exercise(i+2).copione.battute)assert.doesNotMatch(b.testo,/[àèìòù]|\bche\b/);
  assert.match(said(long),/Troppo lunghe le righe 3: massimo 9/);
  assert.match(said(battute.slice(0,14)),/Le righe sono 14.*Le righe mute sono 3.*Mancano \d+ parole/);
  assert.match(said(battute.map(b=>b.testo?b:{chi:"Nina",testo:"Corri"})),/Le righe mute sono 0/);
