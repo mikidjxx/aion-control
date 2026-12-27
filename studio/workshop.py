@@ -4,6 +4,7 @@ steps N    asks AION to work N turns now (training or episode), one after the ot
 waiting    says whether an episode waits for its editing
 sketch     asks for the episode that waits for its drawings; draw.py makes them
 deliver F  sends the drawings with the verdicts in F, one per scene
+times      reads the script aloud and writes how long each scene lasts, so that motion.py paints no more than that
 edit       edits the episode that waits, if there is one
 """
 import base64, json, os, shutil, subprocess, sys, time, urllib.error, urllib.request
@@ -84,6 +85,25 @@ def deliver(checks_file):
     print(aion(action="drawings", **x))
 
 
+def times():
+    """After "deliver" and before motion.py: only the voices say how long a scene lasts."""
+    job = aion(action="job")["job"]
+    if not job:
+        print("Nothing to time")
+        return
+    sys.path.insert(0, HERE)
+    import render
+    path = os.path.join("drawings", str(job["episode"]), "job.json")
+    with open(path) as f:
+        drawn = json.load(f)
+    scenes, total = render.timeline(job, render.engine())[1:]
+    for s, (start, end, *_) in zip(drawn["scenes"], scenes):
+        s["seconds"] = round(end - start, 2)
+    with open(path, "w") as f:
+        json.dump(drawn, f, ensure_ascii=False)
+    print(len(scenes), "scenes,", round(total, 1), "seconds")
+
+
 def playable(path):
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "s16le", "-ac", "1", "-ar", "8000", "-"], capture_output=True)
     return r.returncode == 0 and len(r.stdout) > 8000 * 2 * 5 and any(r.stdout)
@@ -143,6 +163,8 @@ if __name__ == "__main__":
         steps(int(sys.argv[2]), "--start" in sys.argv)
     elif sys.argv[1] == "waiting":
         print("waiting=" + ("yes" if aion(action="job")["job"] else "no"))
+    elif sys.argv[1] == "times":
+        times()
     elif sys.argv[1] == "sketch":
         sketch()
     elif sys.argv[1] == "deliver":

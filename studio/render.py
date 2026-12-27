@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import sound  # noqa: E402
 
-W, H, FPS, CROSS = 1080, 1920, 30, 9
+W, H, FPS = 1080, 1920, 24  # As many frames a second as the clips have: none is invented between two others.
 TAIL = 2.6  # Seconds of the closing title.
 GUEST, FIXED = (160, 220, 255), [(255, 255, 255), (255, 205, 110), (190, 240, 170)]
 
@@ -35,20 +35,27 @@ def font(size, weight=800):
     return f
 
 
+def engine():
+    from kokoro_onnx import Kokoro
+    models = os.environ.get("KOKORO", HERE)
+    return Kokoro(os.path.join(models, "kokoro-v1.0.onnx"), os.path.join(models, "voices-v1.0.bin"))
+
+
 # --- Time -----------------------------------------------------------------------------------------------------------
 def timeline(job, engine):
-    """The pauses stretch, up to double, when the voices alone would leave the video under 62 seconds."""
+    """The pauses stretch, by a third at most, when the voices alone would leave the video under 62 seconds: pace comes first.
+    A line without words is a scene of action alone, as long as its "durata"."""
     rows = job["sound"]["righe"]
     voices = sound.voices(job.get("cast"), job["idea"]["ospite"]["voce"])
-    said = [sound.speak(engine, voices[l["chi"]], l["testo"], r["ritmo"]) for l, r in zip(job["lines"], rows)]
+    said = [sound.speak(engine, voices[l["chi"]], l["testo"], r["ritmo"]) if l["testo"] else np.zeros(int(l.get("durata", 1.6) * sound.SR)) for l, r in zip(job["lines"], rows)]
     spoken = sum(len(x) for x in said) / sound.SR
-    pauses = [max(0.15, r["pausa"]) for r in rows]
-    stretch = min(2.0, max(1.0, (62.5 - TAIL - 0.35 - spoken) / sum(pauses)))
-    at, voices, scenes = 0.35, [], []
+    pauses = [max(0.05, r["pausa"]) if l["testo"] else 0.0 for l, r in zip(job["lines"], rows)]
+    stretch = min(1.35, max(1.0, (62.5 - TAIL - 0.2 - spoken) / max(0.1, sum(pauses))))
+    at, voices, scenes = 0.2, [], []
     for i, (x, p) in enumerate(zip(said, pauses)):
         length = len(x) / sound.SR
         voices.append((at, x))
-        scenes.append([0 if i == 0 else at - 0.12, 0, at, at + length])
+        scenes.append([0 if i == 0 else at - 0.04, 0, at, at + length])
         at += length + p * stretch
     total = at + TAIL
     for a, b in zip(scenes, scenes[1:] + [[total]]):
@@ -171,6 +178,8 @@ class Scene:
         k = max(W * 1.2 / w, H * 1.2 / h) if not self.clip else max(W * 1.1 / w, H * 1.1 / h)
         img = cv2.resize(img, (round(w * k), round(h * k)), interpolation=cv2.INTER_LANCZOS4 if not self.clip else cv2.INTER_CUBIC)
         self.img = cv2.addWeighted(img, 1.25, cv2.GaussianBlur(img, (0, 0), 2), -0.25, 0)
+        if self.clip:
+            return  # The light is already in the film: more of it burned the faces.
         # Lanterns and windows breathe: only the brightest warm parts, spread out.
         q = cv2.resize(self.img, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
         light = cv2.subtract(cv2.max(q[:, :, 0], q[:, :, 1]), np.full(q.shape[:2], 165, np.uint8))
@@ -179,8 +188,8 @@ class Scene:
 
     def frame(self, f):
         if self.clip:
-            # The whole clip fills the scene: between two of its frames the picture follows the movement.
-            self.show(between(self.clip, min(1.0, f / max(1, self.frames + CROSS)) * (len(self.clip) - 1)))
+            # At its own speed, and cut where the scene ends. Only a clip shorter than its scene is slowed down.
+            self.show(between(self.clip, min(f * min(1.0, (len(self.clip) - 1) / max(1, self.frames - 1)), len(self.clip) - 1)))
         p = f / max(1, self.frames)
         p, f_all = p * p * (3 - 2 * p) * 0.6 + p * 0.4, self.force
         zoom, dx, dy = 1.0 + 0.012 * p, 0.0, 0.0
@@ -198,42 +207,36 @@ class Scene:
         lim_x, lim_y = (w * k - W) / 2, (h * k - H) / 2
         m = np.float32([[k, 0, W / 2 - w * k / 2 - np.clip(dx * W, -lim_x, lim_x)], [0, k, H / 2 - h * k / 2 - np.clip(dy * H, -lim_y, lim_y)]])
         out = cv2.warpAffine(self.img, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-        breath = 0.35 + 0.18 * math.sin(s * 2.3 + self.index) + 0.07 * math.sin(s * 7.1)
-        out = cv2.addWeighted(out, 1, cv2.warpAffine(self.glow, m, (W, H), borderMode=cv2.BORDER_REFLECT), breath, 0)
+        if self.clip is None:
+            breath = 0.35 + 0.18 * math.sin(s * 2.3 + self.index) + 0.07 * math.sin(s * 7.1)
+            out = cv2.addWeighted(out, 1, cv2.warpAffine(self.glow, m, (W, H), borderMode=cv2.BORDER_REFLECT), breath, 0)
         if self.tile is not None:
             vx, vy = SPEED[self.kind]
-            t = np.roll(self.tile, (int(vy * f) % H, int(vx * f + (12 * math.sin(s) if self.kind != "rain" else 0)) % (W + 200)), (0, 1))[:, :W]
+            t = np.roll(self.tile, (int(vy * s * 30) % H, int(vx * s * 30 + (12 * math.sin(s) if self.kind != "rain" else 0)) % (W + 200)), (0, 1))[:, :W]
             out = cv2.add(out, cv2.merge([cv2.convertScaleAbs(t, alpha=c / 255 * 0.75) for c in TINT[self.kind]]))
         return cv2.multiply(out, self.shade, scale=1 / 255)
 
 
 def segment(task):
-    """One scene, encoded alone. Its first frames blend with the end of the one before."""
+    """One scene, encoded alone: from one to the next the cut is clean."""
     cv2.setNumThreads(1)
     i, folder, out, scenes, edits, line, tint, total, label, closing, only = task
     a, b, said, end = scenes[i]
     first, last = round(a * FPS), round((b if i + 1 < len(scenes) else total) * FPS)
     n = last - first
     scene = Scene(os.path.join(folder, "s%02d" % (i + 1)), edits[i], i, n)
-    before = None
-    if i:
-        pa, pb = scenes[i - 1][:2]
-        pn = round(pb * FPS) - round(pa * FPS)
-        before = (Scene(os.path.join(folder, "s%02d" % i), edits[i - 1], i - 1, pn), pn)
-    subs = [(caption(x, tint), s, e) for x, s, e in chunks(line["testo"], said, end)]
+    subs = [(caption(x, tint), s, e) for x, s, e in (chunks(line["testo"], said, end) if line["testo"] else [])]
     small = caption(label, (255, 226, 170), 46) if i == 0 else None
     big = caption(closing, (255, 214, 130), 104, 860) if i + 1 == len(scenes) else None
     sink = None
     path = os.path.join(out, "seg%02d.mp4" % i)
     if only is None:
         sink = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H), "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-threads", "1",
-                                 "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", "-g", "60", path], stdin=subprocess.PIPE)
+                                 "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", "-g", "48", path], stdin=subprocess.PIPE)
     stills = []
     for f in range(n) if only is None else sorted({min(n - 1, int(n * q)) for q in only}):
         now = (first + f) / FPS
         img = scene.frame(f)
-        if before and f < CROSS:
-            img = cv2.addWeighted(before[0].frame(before[1] + f), 1 - (f + 1) / (CROSS + 1), img, (f + 1) / (CROSS + 1), 0)
         for cap, s, e in subs:
             if s <= now < e + (0.18 if cap is subs[-1][0] else 0):
                 p = min(1, (now - s) / 0.12)
@@ -274,10 +277,7 @@ def measure(path):
 def main(folder, out, sheet=False):
     os.makedirs(out, exist_ok=True)
     job = json.load(open(os.path.join(folder, "job.json")))
-    from kokoro_onnx import Kokoro
-    models = os.environ.get("KOKORO", HERE)
-    engine = Kokoro(os.path.join(models, "kokoro-v1.0.onnx"), os.path.join(models, "voices-v1.0.bin"))
-    voices, scenes, total = timeline(job, engine)
+    voices, scenes, total = timeline(job, engine())
     edits, rows = job["edit"]["scene"], job["sound"]["righe"]
     label = job["label"]
     tasks = [(i, folder, out, scenes, edits, line, colour(job, line["chi"]), total, label, job["series"], (0.02, 0.5) if sheet else None) for i, line in enumerate(job["lines"])]
