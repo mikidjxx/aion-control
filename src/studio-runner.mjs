@@ -61,7 +61,8 @@ export async function runnerRequest({env,request},options={}){
   const b=JSON.parse(e.body),s=b.storia?await db.prepare("SELECT id,kind,total,plan FROM studio_stories WHERE id=?").bind(b.storia).first():null;
   const series=seriesOf(s?.plan?{...s,plan:JSON.parse(s.plan)}:null);
   const track=await nextTrack(db);
-  return reply({job:{...(track?{track}:{}),episode:e.id,series:series.title,label:s?.kind==="short"?series.title:series.title+" · "+(s?b.numero:e.id),cast:series.cast,title:e.title,idea:b.idea,lines:b.copione.battute,scenes:b.tavole.scene,sound:b.suono,edit:b.montaggio,release:b.uscita}});
+  // Voices speak English since Mirko's choice of 27 December 2026; "sottotitolo" in a line, if there is one, is what is read on screen.
+  return reply({job:{...(track?{track}:{}),episode:e.id,series:series.title,label:s?.kind==="short"?series.title:series.title+" · "+(s?b.numero:e.id),cast:series.cast,lingua:b.lingua==="it"?"it":"en",title:e.title,idea:b.idea,lines:b.copione.battute,scenes:b.tavole.scene,sound:b.suono,edit:b.montaggio,release:b.uscita}});
  }
  if(x.action==="video")return openVideo(env,x,now);
  const episode=Number.isInteger(x.episode)?x.episode:-1,row=await db.prepare("SELECT id,stage,body,tries FROM studio_episodes WHERE id=?").bind(episode).first();

@@ -36,28 +36,35 @@ def reverb(x, seconds=2.4, wet=0.3):
 
 
 # --- Voices ---------------------------------------------------------------------------------------------------------
-# Kokoro has one Italian woman and one Italian man. Everybody else is one of them at another pitch.
-OWN = {"Nina": ("if_sara", 1.0), "Lumo": ("if_sara", 1.2)}
-GUESTS = {"f": ("if_sara", 0.91), "m": ("im_nicola", 0.98)}
-PITCHES = {"f": ("if_sara", [1.0, 0.91, 1.16, 0.85]), "m": ("im_nicola", [0.98, 0.9, 1.1, 0.84])}
+# Kokoro speaks English with many voices, one for each character (Mirko's choice of 27 December 2026). In Italian it has one
+# woman and one man: everybody else is one of them at another pitch. For each language: the two of the tram, then for women
+# and men the voices in the order in which they are given out, with their pitch. The highest pitch is the youngest.
+VOICES = {
+    "en": {"own": {"Nina": ("af_heart", 1.0), "Lumo": ("af_bella", 1.2)},
+           "f": [("af_heart", 1.0), ("af_aoede", 0.98), ("af_bella", 1.05), ("bf_emma", 0.96)],
+           "m": [("am_michael", 0.95), ("am_fenrir", 0.9), ("am_puck", 1.05), ("bm_george", 0.95)]},
+    "it": {"own": {"Nina": ("if_sara", 1.0), "Lumo": ("if_sara", 1.2)},
+           "f": [("if_sara", 1.0), ("if_sara", 0.91), ("if_sara", 1.16), ("if_sara", 0.85)],
+           "m": [("im_nicola", 0.98), ("im_nicola", 0.9), ("im_nicola", 1.1), ("im_nicola", 0.84)]},
+}
 
 
-def voices(cast, guest):
+def voices(cast, guest, language="it"):
     """Who speaks with which voice. The cast of a story keeps its order, so each one sounds the same in every episode."""
+    known = VOICES[language]
     if not cast:
-        return {**OWN, "Ospite": GUESTS[guest]}
-    out, free = {}, {kind: list(pitches) for kind, (_, pitches) in PITCHES.items()}
+        return {**known["own"], "Ospite": known[guest][1 if guest == "f" else 0]}
+    out, free = {}, {kind: list(known[kind]) for kind in ("f", "m")}
     for name, kind, young in [(c["nome"], c["voce"], c.get("giovane")) for c in cast] + [("Ospite", guest, False)]:
         # A boy or a girl takes the highest voice left, the others the first one in the list.
-        pitch = max(free[kind]) if young else free[kind][0]
-        free[kind].remove(pitch)
-        out[name] = (PITCHES[kind][0], pitch)
+        out[name] = max(free[kind], key=lambda v: v[1]) if young else free[kind][0]
+        free[kind].remove(out[name])
     return out
 
 
-def speak(engine, voice_pitch, text, pace):
+def speak(engine, voice_pitch, text, pace, language="it"):
     voice, pitch = voice_pitch
-    audio, rate = engine.create(text, voice=voice, speed=float(np.clip(pace / pitch, 0.5, 2.0)), lang="it")
+    audio, rate = engine.create(text, voice=voice, speed=float(np.clip(pace / pitch, 0.5, 2.0)), lang={"en": "en-us"}.get(language, language))
     up, down = SR * 100, int(round(rate * pitch * 100))
     g = np.gcd(up, down)
     x = resample_poly(np.asarray(audio, np.float64), up // g, down // g)

@@ -2,10 +2,10 @@
 
 MODEL_FOLDER holds FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers (Apache 2.0) and realesr-animevideov3.pth, from the releases
 of Real-ESRGAN (BSD-3). Each drawing sNN.png is where its clip starts: the characters then act as the scene says in "motion", and
-every frame of sNN.mp4 is drawn by the model. sNN.film.mp4 is the same film before colours and size. About twenty minutes a scene
+every frame of sNN.mp4 is drawn by the model. "seconds", written by "workshop.py times", says how long. sNN.film.mp4 is the same film before colours and size. About twenty minutes a scene
 on four cores, with 16 GB of memory. Clips already there are kept; the scenes named at the end are made again, with another seed.
 """
-import gc, json, os, subprocess, sys, time
+import gc, json, math, os, subprocess, sys, time
 import cv2
 import numpy as np
 import torch
@@ -14,7 +14,7 @@ from diffusers import AutoencoderKLWan, WanTransformer3DModel
 from PIL import Image
 from transformers import AutoTokenizer, UMT5EncoderModel
 
-W, H, FRAMES, STEPS, KIND = 480, 832, 81, (1000, 757, 522), torch.bfloat16
+W, H, FPS, STEPS, KIND = 576, 1024, 24, (1000, 757, 522), torch.bfloat16
 SETTLED = 5  # Frames in which the model still passes from the drawing to its own way of painting it: they are cut.
 
 
@@ -27,9 +27,14 @@ def read(model, scenes):
         s["words"][0, int(t.attention_mask.sum()):] = 0
 
 
-def move(painter, words, first, seed):
+def length(seconds):
+    """Frames to paint for a scene: the model wants a multiple of four and one, and under two seconds it moves badly."""
+    return min(121, max(49, math.ceil((seconds * FPS + SETTLED + 1) / 4) * 4 + 1))
+
+
+def move(painter, words, first, frames, seed):
     chance = torch.Generator().manual_seed(seed)
-    shape = (1, first.shape[1], (FRAMES - 1) // 4 + 1, *first.shape[-2:])
+    shape = (1, first.shape[1], (frames - 1) // 4 + 1, *first.shape[-2:])
     # From noise alone: with some of the drawing left under it, the characters stayed still and only hair and smoke moved.
     z = torch.randn(shape, generator=chance)
     for i, t in enumerate(STEPS):
@@ -84,7 +89,7 @@ class Sharper(nn.Module):
 def save(film, path):
     # Written aside first: a clip cut short would look finished.
     part = path + ".part.mp4"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % film.shape[2:0:-1], "-r", "24", "-i", "-",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % film.shape[2:0:-1], "-r", str(FPS), "-i", "-",
                     "-crf", "12", "-pix_fmt", "yuv420p", part], input=film.tobytes(), check=True)
     os.replace(part, path)
 
@@ -109,7 +114,7 @@ def main(model, folder, again):
             still = np.array(Image.open(path(s, ".png")).convert("RGB").resize((W, H), Image.LANCZOS))
             x = torch.from_numpy(still).permute(2, 0, 1)[None, :, None].to(KIND) / 127.5 - 1
             first = (eye.encode(x).latent_dist.mode().float() - mean) / spread
-            z = move(painter, s["words"], first, job["episode"] * 100 + int(s["name"][1:]) + (5000 if s["name"] in again else 0))
+            z = move(painter, s["words"], first, length(s.get("seconds", 3)), job["episode"] * 100 + int(s["name"][1:]) + (5000 if s["name"] in again else 0))
             film = eye.decode((z * spread + mean).to(KIND), return_dict=False)[0][0].float()
             raw = ((film.clamp(-1, 1) + 1) * 127.5).byte().permute(1, 2, 3, 0).contiguous().numpy()
             save(raw, path(s, ".film.mp4"))
