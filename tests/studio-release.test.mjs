@@ -88,6 +88,7 @@ test("a lost answer is never sent twice by itself, and only the missing channel 
  let lost=true;const s=await studio(),b=buffer({create:i=>{if(i.channelId==="c-tiktok"&&lost){lost=false;throw Error("network")}}});
  await s.film(1,randomBytes(2000));await s.say("approve",1);await run(s,b,start,300);
  let x=await s.item(1);assert.equal(x.state,"failed");assert.equal(x.posts.youtube.state,"sent");assert.equal(x.posts.tiktok.state,"unsure");assert.equal(b.posts().length,2);
+ assert.equal((await s.film(1,randomBytes(3000))).status,409,"a film already out on a channel is not replaced");
  assert.equal((await s.say("retry",1)).status,200);await run(s,b,start+400*MIN,60);
  x=await s.item(1);assert.equal(x.state,"published");assert.deepEqual(b.posts().map(p=>p.channelId),["c-youtube","c-tiktok","c-tiktok"]);
 });
@@ -127,7 +128,10 @@ test("the panel shows what waits, asks twice before publishing and never claims 
  const s=await studio();await s.film(1,randomBytes(2000));const {status,...snapshot}=await s.call();c.snapshot=snapshot;
  const run=code=>vm.runInContext(code,c);run("d={focus:null};rel=snapshot");
  const panel=run("releasePanel()");assert.match(panel,/1 in attesa/);assert.match(panel,/Approva e pubblica/);assert.match(panel,/<video controls/);assert.match(panel,/Un episodio finito non ha/);assert.ok(!/undefined|NaN/.test(panel));
- assert.match(run("sure='approve1';releasePanel()"),/Sì, pubblicalo su YouTube e TikTok/);
+ assert.match(run("sure='approve'+rel.items.find(x=>x.episode===1).version;releasePanel()"),/Sì, pubblicalo su YouTube e TikTok/);
+ assert.ok(!/Sì, pubblicalo/.test(run("rel.items.find(x=>x.episode===1).version='f'.repeat(32);releasePanel()")),"a new film needs both taps again");
+ const sent=[];c.fetch=async(u,i)=>{sent.push(JSON.parse(i.body));return {ok:false,status:409}};c.AbortSignal=AbortSignal;c.setTimeout=()=>0;c.clearTimeout=()=>{};
+ run("render=()=>{};releaseData=()=>{};decideRelease('approve',1,'e'.repeat(32))");assert.equal(sent[0].version,"e".repeat(32),"the decision names the film on the screen");
  assert.match(run("channelsPanel()"),/Nessun video è stato pubblicato\. 1 video aspetta/);
  assert.match(run("rel=null;releasePanel()"),/non disponibile/);
 });
