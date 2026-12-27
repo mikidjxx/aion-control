@@ -3,7 +3,7 @@ import {seriesOf,motionPrompt} from "./studio-roles.mjs";
 import {storyFailed,storyWorked,studioTick,studioSnapshot,readMedia,writeMedia,portrait,portraitsOf,sceneName,scenePrompt,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
 import {openVideo,receivePart} from "./studio-release.mjs";
 import {readQuota,moveScene,HF_MODEL,drawScene,HF_DRAW_MODEL,clipKey,canMove} from "./hf-motion.mjs";
-import {AGNES_MODEL,publishFrame,askClip,readClip} from "./agnes.mjs";
+import {queueClip,clipJobs} from "./agnes.mjs";
 import {TRACK_SCHEMA,nextTrack,trackPart,closeTrack} from "./tracks.mjs";
 // The workshop that voices and edits runs outside the Worker. It holds no stored key: whoever may write to the database
 // leaves there the SHA-256 of a random pass with its end, a few hours at most, and only that pass opens this door.
@@ -77,20 +77,12 @@ export async function runnerRequest({env,request},options={}){
   }catch(e){return reply({error:word(e?.message,60),says:e?.says??"",seconds:Math.round((Date.now()-begun)/1000)},502)}
  }
  if(x.action==="hf_quota")try{return reply(await readQuota({token:env.HF_TOKEN,...(options.fetcher?{fetcher:options.fetcher}:{})}))}catch(e){return reply({error:word(e?.message,60)},502)}
- // The same with Agnes AI, in two steps because a clip takes minutes: "clip" leaves the scene and returns its number, "clip_ready" looks whether it is done.
- if(x.action==="clip"||x.action==="clip_ready"){
-  if(env.AION_PAUSED==="true")return reply({error:"Paused"},409);
-  const asked=x.action==="clip",http={key:env.AGNES_API_KEY,...(options.fetcher?{fetcher:options.fetcher}:{})};
-  if(asked?!picture(x.data)||x.last!==undefined&&!picture(x.last)||!word(x.prompt,1500):!word(x.id,400))return reply({error:"Invalid scene"},400);
-  try{
-   if(asked){
-    const home=new URL(request.url).origin,first=home+await publishFrame(db,x.data,now),last=x.last?home+await publishFrame(db,x.last,now):undefined;
-    return reply({id:await askClip({...http,first,last,prompt:word(x.prompt,1500),seconds:num(x.seconds)??4,seed:Number.isInteger(x.seed)?x.seed:1,now}),model:AGNES_MODEL});
-   }
-   const film=await readClip({...http,id:word(x.id,400)});
-   return film?new Response(film,{headers:{"Content-Type":"video/mp4","Cache-Control":"no-store","X-Model":AGNES_MODEL}}):reply({waiting:true});
-  }catch(e){return reply({error:word(e?.message,60),says:e?.says??""},502)}
+ // The same with Agnes AI: the scene is left in a queue that the Worker's clock works through, and the clip is then read with "clip".
+ if(x.action==="agnes_queue"){
+  if(!Number.isInteger(x.episode)||!/^s\d\d$/.test(x.name??"")||!picture(x.data)||!word(x.prompt,1500))return reply({error:"Invalid scene"},400);
+  await queueClip(db,{episode:x.episode,name:x.name,data:x.data,prompt:word(x.prompt,1500),seconds:num(x.seconds)??4,seed:Number.isInteger(x.seed)?x.seed:1},now);return reply({ok:true});
  }
+ if(x.action==="agnes_jobs"&&Number.isInteger(x.episode))return reply({jobs:await clipJobs(db,x.episode)});
  // One picture made by Hugging Face, for films that are not an episode; "refs" are earlier pictures whose subjects must stay the same.
  if(x.action==="paint"){
   if(env.AION_PAUSED==="true")return reply({error:"Paused"},409);
