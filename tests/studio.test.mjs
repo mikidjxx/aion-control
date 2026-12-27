@@ -13,7 +13,7 @@ import {cleanWishes,wishesFor,wishFaults,withWishes} from "../src/studio-wishes.
 import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
 import {onRequestGet,onRequestPost,onControlGet,onControlPost} from "../functions/api/studio.js";
 const t0=Date.parse("2026-12-26T10:02:00Z");
-const battute=Array.from({length:26},(_,i)=>i%4===3?{chi:"",testo:"",azione:"Nina salta sul molo "+(i+1),durata:1.5}:{chi:["Nina","Lumo","Ospite"][i%4],testo:"Lascia quel guanto o cadi "+(i+1)});
+const battute=Array.from({length:30},(_,i)=>i%4===3?{chi:"",testo:"",azione:"Nina salta sul molo "+(i+1),durata:1.5}:{chi:["Nina","Lumo","Ospite"][i%4],testo:"Lascia quel guanto o cadi "+(i+1)});
 const good={
  ricercatore:{titolo:"Il guanto spaiato",ospite:{nome:"Rita",aspetto:"a tall woman in her fifties with silver hair and a green raincoat",voce:"f"},perduto:"un guanto rosso",luogo:"il mercato sull'acqua",conflitto:"Rita vuole il guanto prima che il mercato affondi; Nina lo nasconde perché era suo, e ridarlo le costa il ricordo del padre",colpo:"il guanto era di Nina",gancio:"Cercava un guanto, uno solo."},
  sceneggiatore:{titolo:"Il guanto spaiato",battute},
@@ -33,7 +33,7 @@ function studio({mark=()=>9,ai=null,draft=(_id,value)=>value}={}){
   clock+=13000;const q=JSON.parse(init?.body??"{}"),sys=q.messages?.[0].content??"",data=q.messages?JSON.parse(q.messages[1].content):null;let a;calls.push(new URL(url).hostname);
   if(/Due versioni/.test(sys))a={A:6,B:8};else if(/Valuta il lavoro/.test(sys))a={voto:mark(calls.length),difetti:["Più concreto."]};else if(/Chiave: lezione/.test(sys))a={lezione:"Mostra un gesto preciso invece di spiegare l'emozione."};
   else if(data?.battute?.[0]?.riga)a={difetti:[{riga:2,motivo:"x"}]};else if(data?.video)a={piu_guardato:"A",piu_iscritti:"B",meno_guardato:"C"};
-  else if(sys.includes(PLAN.ask))a=plan(data.episodi);else{const id=Object.keys(ROLES).find(id=>sys.includes(fill(ROLES[id].ask,data?.righe_da_fare?{...data,copione:{battute:Array(13)}}:data)));inputs.push({id,data});a=draft(id,good[id],data)}
+  else if(sys.includes(PLAN.ask))a=plan(data.episodi);else{const id=Object.keys(ROLES).find(id=>sys.includes(fill(ROLES[id].ask,data?.righe_da_fare?{...data,copione:{battute:Array(15)}}:data)));inputs.push({id,data});a=draft(id,good[id],data)}
   if(data?.righe_da_fare&&a?.scene){const [from,to]=data.righe_da_fare.match(/\d+/g).map(Number);a={scene:a.scene.slice(from-1,to)}}
   if(data?.nomi&&a?.battute)a={...a,riassunto:"Mira trova una lancetta.",battute:a.battute.map(b=>({...b,chi:{Nina:"Mira",Lumo:"Tic"}[b.chi]??b.chi}))};
   if(data?.nomi&&a?.scene?.[0]?.chi)a={scene:a.scene.map(x=>({...x,chi:x.chi.map(c=>({Nina:"Mira",Lumo:"Tic"})[c]??c)}))};
@@ -49,7 +49,7 @@ test("every role accepts good work and names what is wrong",()=>{
  for(const [id,r] of Object.entries(ROLES))if(!r.exam)assert.deepEqual(r.check(r.parse(JSON.stringify(good[id]),x),x),[],id);
  assert.throws(()=>ROLES.sceneggiatore.parse("no",x),/invalid_response/);
  assert.match(ROLES.sceneggiatore.check({titolo:"x",battute:[...battute.slice(1),{chi:"Nina",testo:"Sembri Naruto"}]}).join(" "),/altri/);
- assert.match(ROLES.disegnatore.check({scene:good.disegnatore.scene.slice(1)},x).join(" "),/ne servono 26/);
+ assert.match(ROLES.disegnatore.check({scene:good.disegnatore.scene.slice(1)},x).join(" "),/ne servono 30/);
  assert.match(ROLES.ricercatore.check(good.ricercatore,{nomi:[good.ricercatore.ospite.nome]}).join(" "),/uno dei protagonisti/);
  const shifted=good.disegnatore.scene.map((s,i,a)=>({...s,chi:a[(i+1)%a.length].chi}));assert.match(ROLES.disegnatore.check({scene:shifted},x).join(" "),/non si vede chi parla/);
  assert.match(ROLES.pubblicatore.check({...good.pubblicatore,descrizione:"x".repeat(200)}).join(" "),/uso dell'IA/);
@@ -77,7 +77,7 @@ test("a script is fast: short lines, silent rows, and the check says which rows 
  assert.throws(()=>ROLES.sceneggiatore.parse(JSON.stringify({titolo:"x",battute:[{chi:"",testo:""},...battute]}),{}));
  assert.match(ROLES.voce.check({...good.voce,righe:good.voce.righe.map((r,i)=>({...r,pausa:.5+i%4/10}))},{copione:{battute}}).join(" "),/pause sono lunghe/);
  assert.doesNotMatch(ROLES.voce.check({...good.voce,righe:good.voce.righe.map((r,i)=>({...r,pausa:.5+i%4/10}))},{copione:{battute},richieste_dell_autore:{ritmo:"lento"}}).join(" "),/pause sono lunghe/,"a slow story asked by Mirko keeps its pauses");
- for(const id of ["disegnatore","voce"])assert.match(fill(ROLES[id].ask,{copione:{battute}}),/esattamente 26,/);
+ for(const id of ["disegnatore","voce"])assert.match(fill(ROLES[id].ask,{copione:{battute}}),/esattamente 30,/);
  assert.match(fill(ROLES.montatore.ask,ROLES.montatore.exercise(0)),/esattamente 5,/);
 });
 test("a long board is drawn up in two parts, with the same rows as the script",async()=>{
@@ -87,8 +87,8 @@ test("a long board is drawn up in two parts, with the same rows as the script",a
   asked.push(input.righe_da_fare);const [from,to]=input.righe_da_fare.match(/\d+/g).map(Number);assert.match(text,new RegExp("esattamente "+(to-from+1)+","));
   return {value:parse(JSON.stringify(half(from-1,to-from+1))),engine:"writer"+asked.length}}};
  const {best}=await make(desk,{},"disegnatore",{copione:{battute},luogo:"x"});
- assert.deepEqual(asked,["da 1 a 13","da 14 a 26"]);assert.equal(best.value.scene.length,26);assert.deepEqual(best.hard,[]);
- assert.equal(best.value.scene[25].disegno,good.disegnatore.scene[25].disegno);
+ assert.deepEqual(asked,["da 1 a 15","da 16 a 30"]);assert.equal(best.value.scene.length,30);assert.deepEqual(best.hard,[]);
+ assert.equal(best.value.scene[29].disegno,good.disegnatore.scene[29].disegno);
 });
 test("exercises with a known answer are marked by code",()=>{
  for(let s=0;s<40;s++){
@@ -124,9 +124,9 @@ test("an episode goes through every stage and waits for its editing",async()=>{
  s.begin();
  const seen=[];for(let i=0;i<34;i++){const r=await s.tick();if(r.did!=="episode")break;seen.push(r.stage);s.later(Math.max(60000,r.wait??0))}
  assert.deepEqual([...new Set(seen)],STAGES.slice(0,7));
- const e=s.db.sql.prepare("SELECT * FROM studio_episodes").get(),b=JSON.parse(e.body);assert.equal(e.stage,"render");assert.equal(e.title,"Il guanto spaiato");assert.equal(Object.keys(b.disegni).length,26);
+ const e=s.db.sql.prepare("SELECT * FROM studio_episodes").get(),b=JSON.parse(e.body);assert.equal(e.stage,"render");assert.equal(e.title,"Il guanto spaiato");assert.equal(Object.keys(b.disegni).length,30);
  for(const c of Object.values(b.controlli))assert.notEqual(c.scritto_da,c.controllato_da);
- assert.ok(await readMedia(s.db,e.id,"s26"));assert.ok(await readMedia(s.db,0,"ref-Nina"),"the cast is kept for the next episodes");
+ assert.ok(await readMedia(s.db,e.id,"s30"));assert.ok(await readMedia(s.db,0,"ref-Nina"),"the cast is kept for the next episodes");
  assert.equal((await s.tick({idle:false})).did,"nothing","it waits for the workshop");
  s.db.sql.exec("UPDATE studio_episodes SET stage='ready'");assert.equal((await s.tick({idle:false})).did,"nothing");
  s.later(EVERY);assert.equal((await s.tick({idle:false})).did,"season","after three days a season follows");
@@ -154,7 +154,7 @@ test("a pause stops the studio, and two turns never overlap",async()=>{
 });
 test("drawings describe the cast in the same words every time",()=>{
  const p=drawingPrompt({inquadratura:"close-up",chi:["Nina","Ospite"],disegno:"She opens a box"},{nome:"Rita",aspetto:"silver hair"});assert.match(p,/teal bob hair/);assert.match(p,/Rita, silver hair/);assert.match(p,/no text/);
- assert.equal(materials("edit",{copione:{battute},tavole:good.disegnatore}).scene.length,26);
+ assert.equal(materials("edit",{copione:{battute},tavole:good.disegnatore}).scene.length,30);
 });
 const PASS="a1".repeat(32),HASH=createHash("sha256").update(PASS).digest("hex");
 const givePass=(s,until=t0+3600000)=>s.db.sql.prepare("INSERT OR REPLACE INTO studio_pass VALUES(?,?)").run(HASH,until);
@@ -185,23 +185,23 @@ test("the workshop draws when AION cannot, and only accepted drawings go on",asy
  const call=async x=>(await runnerRequest({env:s.env,request:ask(PASS,x)},{now:t0})).json();
  assert.equal((await call({action:"drawing"})).job,null);
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,title,body,created_at,updated_at) VALUES('draw','T',?,?,?)").run(JSON.stringify(body),t0,t0);
- const {job}=await call({action:"drawing"});assert.equal(job.scenes.length,26);assert.ok(job.portraits.some(p=>p.name==="Ospite"));assert.match(job.scenes[0].prompt,/no black bars/);assert.match(job.scenes[0].motion,/coat flaps/);
+ const {job}=await call({action:"drawing"});assert.equal(job.scenes.length,30);assert.ok(job.portraits.some(p=>p.name==="Ospite"));assert.match(job.scenes[0].prompt,/no black bars/);assert.match(job.scenes[0].motion,/coat flaps/);
  const data="A".repeat(5000);
  assert.equal((await call({action:"drawn",episode:1,name:"s99",data})).error,"Invalid picture");assert.equal((await call({action:"portrait",episode:1,who:"Nina"})).error,"No portrait");
  assert.equal((await call({action:"drawn",episode:1,who:"Nina",data})).ok,true);assert.equal((await call({action:"portrait",episode:1,who:"Nina"})).data,data);
  const checks=job.scenes.map(x=>({name:x.name,mark:8,text:false,body:false}));
- assert.equal((await call({action:"drawings",episode:1,by:"chi guarda",checks})).wrong.length,26,"no picture, no approval");
+ assert.equal((await call({action:"drawings",episode:1,by:"chi guarda",checks})).wrong.length,30,"no picture, no approval");
  for(const x of job.scenes)await call({action:"drawn",episode:1,name:x.name,data});
  assert.deepEqual((await call({action:"drawings",episode:1,by:"chi guarda",checks:checks.map((c,i)=>i===3?{...c,text:true}:c)})).wrong,["s04"]);
  assert.equal((await call({action:"drawings",episode:1,checks})).error,"Not accepted","somebody must have looked");
- assert.equal((await call({action:"drawings",episode:1,by:"chi guarda",checks})).stage,"render");assert.equal((await call({action:"job"})).job.scenes.length,26);
+ assert.equal((await call({action:"drawings",episode:1,by:"chi guarda",checks})).stage,"render");assert.equal((await call({action:"job"})).job.scenes.length,30);
  assert.equal((await call({action:"drawn",episode:1,name:"s01",data})).error,"Not waiting for drawings");
 });
 test("the workshop gets its job, sends the preview and the finished video is checked",async()=>{
  const s=studio();await s.ready();givePass(s);const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore,suono:good.voce,montaggio:good.montatore,uscita:good.pubblicatore};
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,title,body,created_at,updated_at) VALUES('render','T',?,?,?)").run(JSON.stringify(body),t0,t0);await s.db.batch(writeMedia(s.db,1,"s01","B".repeat(2000000)));
  const call=async x=>(await runnerRequest({env:s.env,request:ask(PASS,x)},{now:t0})).json();
- assert.equal((await call({action:"job"})).job.lines.length,26);assert.equal((await call({action:"picture",episode:1,name:"s01"})).data.length,2000000);
+ assert.equal((await call({action:"job"})).job.lines.length,30);assert.equal((await call({action:"picture",episode:1,name:"s01"})).data.length,2000000);
  assert.equal((await call({action:"preview",episode:1,part:0,data:"QUJD"})).ok,true);
  const fine={seconds:70,width:1080,height:1920,loudness:-14,peak:-1.5,black:0,silence:1,megabytes:12};assert.deepEqual(finalCheck(fine),[]);
  assert.equal((await call({action:"result",episode:1,report:{...fine,seconds:50}})).stage,"render","too short goes back");

@@ -9,7 +9,7 @@ Serie originale "Il Tram di Mezzanotte". Un episodio verticale di oltre un minut
 | Passo | Ruolo | Strumento | Passa solo se |
 |---|---|---|---|
 | idea | Ricercatore | motori di testo | rispetta le regole e un altro motore dà almeno 7 |
-| script | Sceneggiatore | motori di testo | 22-30 righe (5-11 mute, con azione e durata), 85-135 parole, al massimo 10 a riga, almeno 7 |
+| script | Sceneggiatore | motori di testo | 26-34 righe (5-12 mute, con azione e durata), 100-140 parole, al massimo 10 a riga, almeno 7 |
 | board | Disegnatore | motori di testo | una scena per battuta, inquadrature varie, almeno 7 |
 | sound | Voce e suono | motori di testo | pause, ritmi ed effetti validi, almeno 7 |
 | edit | Montatore | motori di testo | movimenti vari, almeno 7 |
