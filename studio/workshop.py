@@ -120,7 +120,7 @@ def times():
     path = os.path.join("drawings", str(job["episode"]), "job.json")
     with open(path) as f:
         drawn = json.load(f)
-    scenes, total = render.timeline(job, render.engine())[1:]
+    scenes, total = render.timeline(job, render.engine(), os.path.dirname(path))[1:]
     for s, (start, end, *_) in zip(drawn["scenes"], scenes):
         s["seconds"] = round(end - start, 2)
     with open(path, "w") as f:
@@ -140,6 +140,11 @@ def edit():
         return
     episode, folder, out = job["episode"], "job", "out"
     os.makedirs(folder, exist_ok=True)
+    # Lines spoken by another voice AI belong to this episode only: those of the one before must not stay.
+    shutil.rmtree(os.path.join(folder, "voices"), ignore_errors=True)
+    ready = os.path.join("drawings", str(episode), "voices")
+    if os.path.isdir(ready):
+        shutil.copytree(ready, os.path.join(folder, "voices"))
     used, credits, path = {}, "", os.path.join(folder, "track")
     if os.path.exists(path):
         os.remove(path)  # Left by an earlier episode: it was used there.

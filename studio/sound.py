@@ -68,6 +68,18 @@ def speak(engine, voice_pitch, text, pace, language="it"):
     up, down = SR * 100, int(round(rate * pitch * 100))
     g = np.gcd(up, down)
     x = resample_poly(np.asarray(audio, np.float64), up // g, down // g)
+    return clean(x)
+
+
+def recorded(path):
+    """A line already spoken by another voice AI, in any audio file."""
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True)
+    x = np.frombuffer(r.stdout, "<f4").astype(np.float64)
+    return clean(x * 0.5 / max(1e-6, np.abs(x).max()))
+
+
+def clean(x):
+    """Without the silence at the two ends, and as loud as the other lines."""
     loud = np.flatnonzero(np.abs(x) > 0.012)
     x = x[max(0, loud[0] - 900): loud[-1] + 3500]
     x = sosfilt(butter(2, 85, "highpass", fs=SR, output="sos"), x)
