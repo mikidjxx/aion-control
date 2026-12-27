@@ -1,3 +1,4 @@
+import {syncTursoArchive} from "../manager/turso-archive.mjs";
 import {runStudioMediaDiagnostic} from "./studio-media-providers.mjs";
 import {tracksRequest} from "./tracks.mjs";
 import {runProviderDiagnostic} from "./provider-diagnostics.mjs";
@@ -50,7 +51,7 @@ import {onRequestGet as growth} from "../functions/api/growth.js";
 import {onRequestGet as health} from "../functions/api/health.js";
 // Three times an hour one pool round gives way: at minute 9 for the lessons and the plan of the day, at minute 26 for
 // AION's care of itself, at minute 39 for the daily review.
-export const LEARNING_MINUTE=9,REVIEW_MINUTE=39;
+export const LEARNING_MINUTE=9,REVIEW_MINUTE=39,TURSO_MINUTE=18;
 // Every agent session works for at least a minute, so two never start together: the main one at minute 0 of five, the pool
 // rounds at 2 and 4, where the second one ends before the next main session begins to study. The checks the sessions leave behind run in between, with queries of their own.
 export const POOL_MINUTES=[2,4],TASK_MINUTE=1,STUDIO_MINUTE=2;
@@ -90,6 +91,8 @@ const worker={async scheduled(controller,env){
   if(minuteOf(controller)===REVIEW_MINUTE){try{await dailyReview(env,controller.scheduledTime)}catch{console.warn("daily_review_failed")}return}
   if(minuteOf(controller)%5===TASK_MINUTE&&!SCOUT_MINUTES.includes(minuteOf(controller))&&minuteOf(controller)!==SERVICE_MINUTE){try{await drainInternalTasks(env)}catch{console.warn("task_queue_drain_failed")}return}
   if(env.AION_PAUSED==="true"||(env.AION_CLOUDFLARE_PLAN!=="paid"&&await nearLimit(env.DB,controller.scheduledTime)))return;
+  // An unused turn of the existing minute clock: no sixth cron, no competition with training.
+  if(minuteOf(controller)===TURSO_MINUTE&&env.AION_TURSO_URL&&env.AION_TURSO_TOKEN){try{await syncTursoArchive(env,{now:controller.scheduledTime})}catch{console.warn("turso_archive_failed")}return}
   // Twice an hour the Technology Scout works, whatever the task: once on new free models, once on free services.
   const tech={[MODEL_MINUTE]:"models",[SERVICE_MINUTE]:"services"}[minuteOf(controller)];
   if(tech){try{await techRound(env,tech,controller.scheduledTime)}catch{console.warn("tech_scout_failed")}return}

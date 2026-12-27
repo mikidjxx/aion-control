@@ -789,10 +789,15 @@ function teamScores(){
  return '<p>Prove con risposta nota · '+E(c.tasks)+'. Insieme '+pc(c.together)+(c.best?'. Miglior motore da solo, '+E(c.best.engine)+' '+pc(c.best.alone)+' contro '+pc(c.best.together)+' insieme sulle stesse '+E(c.best.tasks)+' prove':'')+(c.tasks<20?'. Poche prove: il confronto è provvisorio':'')+'.</p>'+
   table('Motore|Risposta da solo|Controllo|Sintesi',Object.keys(w.scores).sort().map(n=>[E(n),cell(n,'solver'),cell(n,'critic'),cell(n,'combiner')]))
 }
+function archivePanel(){
+ const a=d.infrastructure?.archive;if(!a)return ''
+ const states={not_configured:'Secrets mancanti',awaiting_free_confirmation:'Piano gratuito da confermare',disabled:'Disattivato',waiting_diagnostic:'Test in attesa',verified:'Test verificato',blocked:'Bloccato per quota o accesso',failed:'Errore: nuovo tentativo al prossimo turno'}
+ return '<div class="row"><strong>Archivio Turso</strong><span>'+E(states[a.state]||a.state)+'</span></div><p>'+E(a.copied)+' versioni di appunti confermate · '+E(a.skipped)+' escluse per sicurezza · '+E(a.monthlyCalls)+' / '+E(a.limits.monthlyCalls)+' turni riservati nel mese · '+E(Math.round(a.estimatedBytes/1000000*100)/100)+' MB riservati stimati (non uso effettivo). '+(a.recallEnabled?'Recupero storico abilitato.':'Recupero storico non attivo.')+'</p>'+(a.error?'<p>'+E(a.error)+'</p>':'')
+}
 function memoryPanel(){
  const m=d.infrastructure?.memory
  if(!m)return ''
- return panel('Memoria comune','<p>Ciò che un motore impara passa agli altri quando trovano un caso simile. Appunti '+E(m.memories)+' · scritti da '+E(m.engines)+' motori · riusati '+E(m.used)+' volte.</p>'+table('Appunto|Scritto da|Riusato',(m.latest||[]).map(x=>[E(x.text),E(x.engine),E(x.used)]),'Nessun appunto ancora: il primo arriva con la prossima pagina letta da un motore'))
+ return panel('Memoria comune','<p>Ciò che un motore impara passa agli altri quando trovano un caso simile. Appunti '+E(m.memories)+' · scritti da '+E(m.engines)+' motori · riusati '+E(m.used)+' volte.</p>'+archivePanel()+table('Appunto|Scritto da|Riusato',(m.latest||[]).map(x=>[E(x.text),E(x.engine),E(x.used)]),'Nessun appunto ancora: il primo arriva con la prossima pagina letta da un motore'))
 }
 function teamPanel(){
  return panel('Lavoro di squadra dei motori','<p>Prove con risposta nota: quanto rispondono bene i motori da soli e quanto in gruppo.</p>'+teamScores())
