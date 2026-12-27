@@ -33,7 +33,7 @@ function studio({mark=()=>9,ai=null,draft=(_id,value)=>value}={}){
   clock+=13000;const q=JSON.parse(init?.body??"{}"),sys=q.messages?.[0].content??"",data=q.messages?JSON.parse(q.messages[1].content):null;let a;calls.push(new URL(url).hostname);
   if(/Due versioni/.test(sys))a={A:6,B:8};else if(/Valuta il lavoro/.test(sys))a={voto:mark(calls.length),difetti:["Più concreto."]};else if(/Chiave: lezione/.test(sys))a={lezione:"Mostra un gesto preciso invece di spiegare l'emozione."};
   else if(data?.battute?.[0]?.riga)a={difetti:[{riga:2,motivo:"x"}]};else if(data?.video)a={piu_guardato:"A",piu_iscritti:"B",meno_guardato:"C"};
-  else if(sys.includes(PLAN.ask))a=plan(data.episodi);else if(data?.atto){inputs.push({id:"sceneggiatore",data});a=draft("sceneggiatore",good.sceneggiatore,data);a={...a,battute:a.battute.slice(data.atto*10-10,data.atto*10)}}else{const id=Object.keys(ROLES).find(id=>sys.includes(fill(ROLES[id].ask,data?.righe_da_fare?{...data,copione:{battute:Array(15)}}:data)));inputs.push({id,data});a=draft(id,good[id],data)}
+  else if(sys.includes(PLAN.ask))a=plan(data.episodi);else if(/cambiando solo le righe necessarie/.test(sys)){inputs.push({id:"retouch",data});a={modifiche:[{riga:1,testo:"Cut the rope or we drown."},{riga:99,testo:"x"}]}}else if(data?.atto){inputs.push({id:"sceneggiatore",data});a=draft("sceneggiatore",good.sceneggiatore,data);a={...a,battute:a.battute.slice(data.atto*10-10,data.atto*10)}}else{const id=Object.keys(ROLES).find(id=>sys.includes(fill(ROLES[id].ask,data?.righe_da_fare?{...data,copione:{battute:Array(15)}}:data)));inputs.push({id,data});a=draft(id,good[id],data)}
   if(data?.righe_da_fare&&a?.scene){const [from,to]=data.righe_da_fare.match(/\d+/g).map(Number);a={scene:a.scene.slice(from-1,to)}}
   if(data?.nomi&&a?.battute)a={...a,riassunto:"Mira trova una lancetta.",battute:a.battute.map(b=>({...b,chi:{Nina:"Mira",Lumo:"Tic"}[b.chi]??b.chi}))};
   if(data?.nomi&&a?.scene?.[0]?.chi)a={scene:a.scene.map(x=>({...x,chi:x.chi.map(c=>({Nina:"Mira",Lumo:"Tic"})[c]??c)}))};
@@ -148,6 +148,13 @@ test("a script is written in three acts, and an act with the wrong measure is wr
  const r=await s.tick();assert.equal(r.moved,"board",JSON.stringify(r));
  const acts=s.inputs.filter(x=>x.id==="sceneggiatore").map(x=>x.data);assert.deepEqual(acts.slice(0,4).map(x=>x.atto),[1,2,2,3]);assert.match(acts[2].misure_da_correggere,/parole dette/);assert.equal(acts[3].scritto_finora.length,20);
  assert.equal(JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body).copione.battute.length,30);
+});
+test("a script that only reads badly is corrected by line, and the other lines stay",async()=>{
+ const marks=[5,8];const s=studio({mark:()=>marks.shift()??9});await s.ready();s.trained();
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('script',?,?,?)").run(JSON.stringify({idea:good.ricercatore}),t0,t0);
+ let r;for(let i=0;i<3;i++){r=await s.tick();if(r.moved)break;s.later(200000)}assert.equal(r.moved,"board",JSON.stringify(r));
+ const fix=s.inputs.find(x=>x.id==="retouch").data;assert.equal(fix.copione.length,30);assert.deepEqual(fix.difetti_da_correggere,["Più concreto."]);
+ const b=JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body).copione.battute;assert.equal(b[0].testo,"Cut the rope or we drown.");assert.deepEqual(b[1],battute[1]);assert.equal(b.length,30);
 });
 test("without Workers AI the volunteers of AI Horde draw, a free engine looks, and the queue is not a failure",async()=>{
  const s=studio();await s.ready();s.trained();const asked=[],jobs=new Map();let looks=0,busy=true;
