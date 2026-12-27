@@ -5,7 +5,7 @@ import {readFileSync} from "node:fs";
 import {database} from "./helpers/d1.mjs";
 import {STUDIO_SCHEMA} from "../src/studio.mjs";
 import {runnerRequest,runnerVideo} from "../src/studio-runner.mjs";
-import {EVERY,GAP,KEEP,PART_BYTES,ownerNotes,releaseRequest,releaseTexts,releaseTick,serveVideo} from "../src/studio-release.mjs";
+import {GAPS,KEEP,PART_BYTES,ownerNotes,releaseRequest,releaseTexts,releaseTick,serveVideo} from "../src/studio-release.mjs";
 import worker from "../src/worker.mjs";
 const start=Date.parse("2026-12-27T10:00:00Z"),MIN=60000,PASS="ab".repeat(32);
 const release={titolo:"Il ponte",descrizione:"Un ponte che parla. Immagini e voci create con l'IA.",didascalia:"Kael sfida il ponte. #Kael",hashtag:["#Kael","#AnimazioneIA","#Fantasy","#Uno","#Due","#Tre"]};
@@ -70,7 +70,7 @@ test("nothing goes out without a yes, without the key or during a pause",async()
  await s.say("approve",1);s.env.AION_PAUSED="true";await run(s,b,start+70*MIN,20);assert.equal(b.seen.length,0);
  delete s.env.AION_PAUSED;delete s.env.BUFFER_API_KEY;await run(s,b,start+100*MIN,20);assert.equal(b.seen.length,0);
 });
-test("an approved film goes once to both channels with the AI label, the next one three days later",async()=>{
+test("an approved film goes once to both channels with the AI label, the next one at each channel's own rhythm",async()=>{
  const s=await studio(),b=buffer();await s.film(1,randomBytes(2000));await s.film(2,randomBytes(2000));await s.say("approve",2);await s.say("approve",1);
  await run(s,b,start,60);
  assert.deepEqual(b.posts().map(p=>p.channelId),["c-youtube","c-tiktok"]);
@@ -78,10 +78,14 @@ test("an approved film goes once to both channels with the AI label, the next on
  assert.equal(y.metadata.youtube.isAiGenerated,true);assert.equal(t.metadata.tiktok.isAiGenerated,true);assert.equal(y.metadata.youtube.title,"Il ponte");assert.equal(y.mode,"shareNow");assert.deepEqual(y.assets,[{video:{id:"asset"}}]);
  const link=new URL(b.seen[0][1].url);assert.equal((await serveVideo({env:s.env,request:new Request(link)},start+30*MIN)).status,200,"Buffer can read the film");
  const one=await s.item(1,start+HOUR);assert.equal(one.state,"published");assert.equal(one.posts.tiktok.url,"https://example.com/v");
- const two=await s.item(2,start+HOUR);assert.equal(two.state,"approved");assert.ok(Math.abs(two.planned_at-start-EVERY)<10*MIN);
- await run(s,b,start+EVERY-HOUR,50);assert.equal(b.posts().length,2);
- await run(s,b,start+EVERY,60);assert.equal(b.posts().length,4);
- await run(s,b,start+EVERY+KEEP+2*HOUR,20);assert.equal(s.files.size,0,"published films leave the store after a week");
+ const two=await s.item(2,start+HOUR);assert.equal(two.state,"approved");assert.ok(Math.abs(two.plan.tiktok-start-GAPS.tiktok)<10*MIN);assert.ok(Math.abs(two.plan.youtube-start-GAPS.youtube)<10*MIN);
+ await run(s,b,start+GAPS.tiktok-HOUR,50);assert.equal(b.posts().length,2);
+ await run(s,b,start+GAPS.tiktok,60);assert.deepEqual(b.posts().slice(2).map(p=>p.channelId),["c-tiktok"]);
+ const half=await s.item(2,start+8*HOUR);assert.equal(half.state,"sending");assert.equal(half.posts.tiktok.state,"sent");assert.deepEqual(Object.keys(half.plan),["youtube"]);
+ const asked=b.seen.length;await run(s,b,start+GAPS.youtube-3*HOUR,170);assert.equal(b.seen.length,asked,"one Short a day on YouTube");
+ await run(s,b,start+GAPS.youtube,60);assert.deepEqual(b.posts().slice(3).map(p=>p.channelId),["c-youtube"]);assert.equal((await s.item(2)).state,"published");
+ assert.equal(b.seen.filter(x=>x[0]==="upload").length,2,"one upload for each film");
+ await run(s,b,start+GAPS.youtube+KEEP+2*HOUR,20);assert.equal(s.files.size,0,"published films leave the store after a week");
 });
 const HOUR=60*MIN;
 test("a lost answer is never sent twice by itself, and only the missing channel is tried again",async()=>{
@@ -101,23 +105,29 @@ test("both channels must be connected before a film starts",async()=>{
  const s=await studio(),b=buffer({services:["youtube"]});await s.film(1,randomBytes(2000));await s.say("approve",1);await run(s,b,start,120);
  assert.equal(b.seen.length,0);const {channels}=await s.call();assert.deepEqual(channels.map(c=>c.ready),[true,false]);
 });
-test("a presentation goes first, a day apart from any video, and leaves the rhythm of the episodes alone",async()=>{
- const s=await studio(),b=buffer(),DAY=GAP;
+test("a presentation goes first, and a film waiting for YouTube does not hold the next one on TikTok",async()=>{
+ const s=await studio(),b=buffer(),{youtube:Y,tiktok:T}=GAPS;
  await s.db.prepare("INSERT INTO studio_episodes(id,stage,title,body,created_at,updated_at) VALUES(-1,'ready','Aion Studio',?,?,?)").bind(JSON.stringify({presentazione:true,uscita:release}),start,start).run();
  for(const id of [1,2,-1]){await s.film(id,randomBytes(2000));await s.say("approve",id)}
- const plan=async now=>Object.fromEntries((await s.call(null,"view",now)).items.map(x=>[x.episode,x.planned_at&&x.planned_at-start]));
- assert.deepEqual(await plan(start),{"-1":0,1:DAY,2:DAY+EVERY});
+ const plan=Object.fromEntries((await s.call()).items.map(x=>[x.episode,[x.plan.tiktok-start,x.plan.youtube-start]]));
+ assert.deepEqual(plan,{"-1":[0,0],1:[T,Y],2:[2*T,2*Y]});
  assert.equal((await s.call()).items[0].presentation,true);
- await run(s,b,start,60);assert.equal((await s.item(-1)).state,"published");assert.equal(b.posts().length,2);assert.equal(b.seen[0][1].metadata.filename,"aion-presentazione.mp4");
- await run(s,b,start+DAY-HOUR,50);assert.equal(b.posts().length,2,"YouTube takes one Short a day");
- const posts=(await s.db.prepare("SELECT posts FROM studio_releases WHERE episode=-1").first()).posts,late=JSON.parse(posts);late.tiktok.at=start+2*HOUR;
- await s.db.prepare("UPDATE studio_releases SET posts=? WHERE episode=-1").bind(JSON.stringify(late)).run();
- assert.equal((await plan(start+3*HOUR))[1],DAY+2*HOUR);await run(s,b,start+DAY,60);assert.equal(b.posts().length,2,"a slow upload moves the next video");
- await s.db.prepare("UPDATE studio_releases SET posts=? WHERE episode=-1").bind(posts).run();
- await run(s,b,start+DAY,60);assert.equal(b.posts().length,4);
- await run(s,b,start+DAY+EVERY-HOUR,50);assert.equal(b.posts().length,4);
- await run(s,b,start+DAY+EVERY,60);assert.equal(b.posts().length,6);
+ await run(s,b,start,60*60);
+ const order=c=>b.posts().filter(p=>p.channelId===c).length;assert.equal(order("c-tiktok"),3);assert.equal(order("c-youtube"),3);
+ const at=async id=>{const p=JSON.parse((await s.db.prepare("SELECT posts FROM studio_releases WHERE episode=?").bind(id).first()).posts);return [p.tiktok.at,p.youtube.at]};
+ const times=[await at(-1),await at(1),await at(2)];
+ for(const [k,gap] of [[0,T],[1,Y]])for(const n of [1,2]){const d=times[n][k]-times[n-1][k];assert.ok(d>=gap&&d<gap+30*MIN,`video ${n}, channel ${k}: ${d/HOUR} h`)}
+ assert.equal(b.seen[0][1].metadata.filename,"aion-presentazione.mp4");assert.equal(b.seen.filter(x=>x[0]==="upload").length,3);
  const {studioSnapshot}=await import("../src/studio.mjs");assert.deepEqual((await studioSnapshot(s.db,start)).episodes.map(x=>x.id),[2,1]);
+});
+test("a channel that refuses can be tried again while the other still waits for its slot",async()=>{
+ let no=false;const s=await studio(),b=buffer({create:i=>no&&i.channelId==="c-tiktok"?Response.json({data:{createPost:{__typename:"InvalidInputError",message:"No"}}}):null});
+ for(const id of [1,2]){await s.film(id,randomBytes(2000));await s.say("approve",id)}
+ await run(s,b,start,60);no=true;await run(s,b,start+GAPS.tiktok,60);
+ let x=await s.item(2);assert.equal(x.state,"sending");assert.equal(x.posts.tiktok.state,"error");
+ no=false;assert.equal((await s.say("retry",2)).status,200);await run(s,b,start+GAPS.tiktok+2*HOUR,60);
+ x=await s.item(2);assert.equal(x.posts.tiktok.state,"sent");assert.equal((await s.call({action:"retry",episode:2,version:x.version})).status,409);
+ await run(s,b,start+GAPS.youtube,60);assert.equal((await s.item(2)).state,"published");assert.equal(b.posts().filter(p=>p.channelId==="c-youtube").length,2);
 });
 test("a refused film keeps Mirko's words for the creative roles",async()=>{
  const s=await studio();await s.film(1,randomBytes(2000));assert.deepEqual(await ownerNotes(s.db),[]);
