@@ -64,6 +64,13 @@ test("long lists are read to the end and our videos carry the episode's title",a
  await both(s,buffer({"c-youtube":many}),start);const c=of(await statsSnapshot(s.env,start),"youtube");
  assert.equal(c.posts.length,45);assert.equal(c.posts.find(p=>p.id==="y44").title,"Il ponte");
 });
+test("another account connected to the same network starts from nothing",async()=>{
+ const s=await studio();await both(s,buffer({"c-youtube":[video("y1",1000)]}),start);
+ await s.db.prepare("UPDATE studio_channels SET channel='c-new' WHERE service='youtube'").run();
+ const c=of(await statsSnapshot(s.env,start),"youtube");assert.deepEqual([c.posts,c.daily,c.read_at],[[],[],null]);
+ await statsTick(s.env,{now:start+HOUR,fetcher:buffer({"c-new":[video("n1",10)]}).fetcher});
+ assert.deepEqual(of(await statsSnapshot(s.env,start+HOUR),"youtube").daily.map(x=>x.views),[10]);
+});
 test("nothing is asked while paused, without a key or with a channel to reconnect",async()=>{
  const b=buffer();
  for(const more of [{AION_PAUSED:"true"},{BUFFER_API_KEY:undefined}]){const s=await studio();assert.equal((await statsTick({...s.env,...more},{now:start,fetcher:b.fetcher})).did,"nothing")}
@@ -91,5 +98,8 @@ test("the page keeps the channels apart and never invents a number",async()=>{
  const b=buffer({"c-youtube":[video("y1",1200,{text:"<b>x</b>"}),video("y2",0,{metricsUpdatedAt:null})]});await both(s,b,start+DAY);page=await show(s,start+DAY);
  assert.match(page,/28\/12\nVisualizzazioni nuove 1\.?200|28\/12&#10;Visualizzazioni nuove 1\.?200/);assert.equal(page.match(/<svg class="chart"/g).length,1,"TikTok has no chart");
  assert.match(page,/in arrivo/);assert.match(page,/12,5 s|12\.5 s/);assert.ok(!page.includes("<b>x</b>"));assert.ok(!/undefined|NaN/.test(page));
+ // A day without a reading: the views of two days are not drawn as those of one.
+ await both(s,buffer({"c-youtube":[video("y1",1500)]}),start+3*DAY);page=await show(s,start+3*DAY);
+ assert.match(page,/300 in più dal 28\/12/);assert.ok(!/Visualizzazioni nuove 300/.test(page));
  assert.match(vm.runInContext("chan=null;statsPage()",c),/non disponibili/);
 });
