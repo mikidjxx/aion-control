@@ -1,0 +1,133 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createHash,randomBytes} from "node:crypto";
+import {readFileSync} from "node:fs";
+import {database} from "./helpers/d1.mjs";
+import {STUDIO_SCHEMA} from "../src/studio.mjs";
+import {runnerRequest,runnerVideo} from "../src/studio-runner.mjs";
+import {EVERY,KEEP,PART_BYTES,ownerNotes,releaseRequest,releaseTexts,releaseTick,serveVideo} from "../src/studio-release.mjs";
+import worker from "../src/worker.mjs";
+const start=Date.parse("2026-12-27T10:00:00Z"),MIN=60000,PASS="ab".repeat(32);
+const release={titolo:"Il ponte",descrizione:"Un ponte che parla. Immagini e voci create con l'IA.",didascalia:"Kael sfida il ponte. #Kael",hashtag:["#Kael","#AnimazioneIA","#Fantasy","#Uno","#Due","#Tre"]};
+async function studio({key=true}={}){
+ const files=new Map(),env={DB:database(),AION_VIEW_TOKEN:"view",...(key?{BUFFER_API_KEY:"k"}:{}),VIDEO:{get:async k=>files.get(k)??null,put:async(k,v)=>{files.set(k,v)},delete:async k=>{files.delete(k)}}},db=env.DB;
+ await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
+ for(const id of [1,2])await db.prepare("INSERT INTO studio_episodes(id,stage,title,body,created_at,updated_at) VALUES(?,'ready',?,?,?,?)").bind(id,"Ep "+id,JSON.stringify({uscita:release}),start,start).run();
+ const auth=now=>db.prepare("INSERT OR REPLACE INTO studio_pass VALUES(?,?)").bind(createHash("sha256").update(PASS).digest("hex"),now+3600000).run();
+ const film=async(episode,data,now=start)=>{
+  await auth(now);
+  const headers={Authorization:"Bearer "+PASS},r=await runnerRequest({env,request:new Request("https://x/api/studio/runner",{method:"POST",headers,body:JSON.stringify({action:"video",episode,bytes:data.length,seconds:69,credits:"Musica: Prova"})})},{now}),job=await r.json();
+  if(r.status!==200)return {status:r.status,...job};
+  for(let i=0;i<job.parts;i++){const part=data.subarray(i*PART_BYTES,(i+1)*PART_BYTES);job.last=await (await runnerVideo({env,request:new Request(`https://x/api/studio/runner/video?episode=${episode}&version=${job.version}&part=${i}`,{method:"PUT",headers:{...headers,"Content-Length":String(part.length)},body:part})},now)).json()}
+  return {status:200,...job};
+ };
+ const call=async(body,token="view",now=start)=>{const r=await releaseRequest({env,request:new Request("https://x/api/studio/release",{method:body?"POST":"GET",headers:{Authorization:"Bearer "+token},...(body?{body:JSON.stringify(body)}:{})})},now);return {status:r.status,...await r.json()}};
+ const item=async(id,now=start)=>(await call(null,"view",now)).items.find(x=>x.episode===id);
+ const say=async(action,episode,more={},now=start)=>call({action,episode,version:(await item(episode)).version,...more},"view",now);
+ return {env,db,files,film,call,item,say};
+}
+// Buffer, as its documentation describes it.
+function buffer({create=()=>null,services=["youtube","tiktok"],status="sent"}={}){
+ const seen=[],data=x=>Response.json({data:x});
+ const fetcher=async(url,init)=>{
+  assert.equal(init.headers.Authorization,"Bearer k");
+  const b=JSON.parse(init.body);
+  if(url.startsWith("https://uploads.")){seen.push(["upload",b]);return Response.json({id:"asset",status:"ready"})}
+  if(b.query.includes("organizations"))return data({account:{organizations:[{id:"org",name:"o"}]}});
+  if(b.query.includes("channels("))return data({channels:services.map(s=>({id:"c-"+s,name:s,displayName:"Studio",service:s,isDisconnected:false,isLocked:false}))});
+  if(b.query.includes("createPost")){const i=b.variables.input;seen.push(["create",i]);const r=create(i,seen);return r??data({createPost:{__typename:"PostActionSuccess",post:{id:"p-"+i.channelId}}})}
+  if(b.query.includes("post("))return data({post:{id:b.variables.input.id,status,externalLink:"https://example.com/v",error:status==="error"?{message:"No"}:null}});
+  throw Error("unexpected "+b.query);
+ };
+ return {fetcher,seen,posts:()=>seen.filter(x=>x[0]==="create").map(x=>x[1])};
+}
+const run=async(s,b,from,minutes)=>{for(let m=0;m<=minutes;m+=5)await releaseTick(s.env,{now:from+m*MIN,fetcher:b.fetcher})};
+test("the film arrives in parts and is served whole and by ranges only with its signature",async()=>{
+ const s=await studio(),data=randomBytes(PART_BYTES*2+777),sent=await s.film(1,data);
+ assert.equal(sent.parts,3);assert.equal(sent.last.state,"waiting");
+ const {src}=await s.item(1),get=(range,url=src,method="GET")=>serveVideo({env:s.env,request:new Request("https://x"+url,{method,headers:range?{Range:range}:{}})},start);
+ const whole=await get();assert.equal(whole.status,200);assert.deepEqual(Buffer.from(await whole.arrayBuffer()),data);
+ for(const [range,a,b] of [["bytes=0-1",0,1],[`bytes=${PART_BYTES-3}-${PART_BYTES+3}`,PART_BYTES-3,PART_BYTES+3],["bytes=-5",data.length-5,data.length-1],[`bytes=${PART_BYTES}-`,PART_BYTES,data.length-1]]){
+  const r=await get(range);assert.equal(r.status,206);assert.equal(r.headers.get("Content-Range"),`bytes ${a}-${b}/${data.length}`);assert.deepEqual(Buffer.from(await r.arrayBuffer()),data.subarray(a,b+1),range)}
+ assert.equal((await get("bytes=999999999-")).status,416);assert.equal((await get(null,src,"HEAD")).headers.get("Content-Length"),String(data.length));
+ for(const bad of [src.replace(/s=./,"s=x"),src.replace(/e=\d+/,"e=9999999999999"),src.replace(/&s=.*/,"")])assert.equal((await get(null,bad)).status,404);
+ assert.equal((await serveVideo({env:s.env,request:new Request("https://x"+src)},start+13*3600000)).status,404,"the address expires");
+});
+test("only the dashboard's key decides, and only on the file that was watched",async()=>{
+ const s=await studio();await s.film(1,randomBytes(2000));const {version}=await s.item(1);
+ assert.equal((await s.call({action:"approve",episode:1,version},PASS)).status,401,"the workshop cannot approve");
+ assert.equal((await s.call(null,"no")).status,401);
+ await s.film(1,randomBytes(3000));
+ assert.equal((await s.call({action:"approve",episode:1,version})).status,409,"another film took its place");
+ assert.equal((await s.call({action:"publish",episode:1,version})).status,400);
+ assert.equal(s.files.size,1,"the old film left the store");
+ assert.equal((await s.say("approve",1)).status,200);assert.equal((await s.film(1,randomBytes(2000))).status,409,"an approved film is not replaced");
+ assert.equal((await s.say("withdraw",1)).items.find(x=>x.episode===1).state,"waiting");
+});
+test("nothing goes out without a yes, without the key or during a pause",async()=>{
+ const s=await studio(),b=buffer();await s.film(1,randomBytes(2000));
+ await run(s,b,start,60);assert.equal(b.seen.length,0,"waiting for Mirko");
+ await s.say("approve",1);s.env.AION_PAUSED="true";await run(s,b,start+70*MIN,20);assert.equal(b.seen.length,0);
+ delete s.env.AION_PAUSED;delete s.env.BUFFER_API_KEY;await run(s,b,start+100*MIN,20);assert.equal(b.seen.length,0);
+});
+test("an approved film goes once to both channels with the AI label, the next one three days later",async()=>{
+ const s=await studio(),b=buffer();await s.film(1,randomBytes(2000));await s.film(2,randomBytes(2000));await s.say("approve",2);await s.say("approve",1);
+ await run(s,b,start,60);
+ assert.deepEqual(b.posts().map(p=>p.channelId),["c-youtube","c-tiktok"]);
+ const [y,t]=b.posts();
+ assert.equal(y.metadata.youtube.isAiGenerated,true);assert.equal(t.metadata.tiktok.isAiGenerated,true);assert.equal(y.metadata.youtube.title,"Il ponte");assert.equal(y.mode,"shareNow");assert.deepEqual(y.assets,[{video:{id:"asset"}}]);
+ const link=new URL(b.seen[0][1].url);assert.equal((await serveVideo({env:s.env,request:new Request(link)},start+30*MIN)).status,200,"Buffer can read the film");
+ const one=await s.item(1,start+HOUR);assert.equal(one.state,"published");assert.equal(one.posts.tiktok.url,"https://example.com/v");
+ const two=await s.item(2,start+HOUR);assert.equal(two.state,"approved");assert.ok(Math.abs(two.planned_at-start-EVERY)<10*MIN);
+ await run(s,b,start+EVERY-HOUR,50);assert.equal(b.posts().length,2);
+ await run(s,b,start+EVERY,60);assert.equal(b.posts().length,4);
+ await run(s,b,start+EVERY+KEEP+2*HOUR,20);assert.equal(s.files.size,0,"published films leave the store after a week");
+});
+const HOUR=60*MIN;
+test("a lost answer is never sent twice by itself, and only the missing channel is tried again",async()=>{
+ let lost=true;const s=await studio(),b=buffer({create:i=>{if(i.channelId==="c-tiktok"&&lost){lost=false;throw Error("network")}}});
+ await s.film(1,randomBytes(2000));await s.say("approve",1);await run(s,b,start,300);
+ let x=await s.item(1);assert.equal(x.state,"failed");assert.equal(x.posts.youtube.state,"sent");assert.equal(x.posts.tiktok.state,"unsure");assert.equal(b.posts().length,2);
+ assert.equal((await s.say("retry",1)).status,200);await run(s,b,start+400*MIN,60);
+ x=await s.item(1);assert.equal(x.state,"published");assert.deepEqual(b.posts().map(p=>p.channelId),["c-youtube","c-tiktok","c-tiktok"]);
+});
+test("a refusal of Buffer is shown, a request limit only waits",async()=>{
+ let n=0;const s=await studio(),b=buffer({create:i=>i.channelId==="c-youtube"?Response.json({data:{createPost:{__typename:"InvalidInputError",message:"Title too long"}}}):n++?null:new Response("{}",{status:429,headers:{"Retry-After":"600"}})});
+ await s.film(1,randomBytes(2000));await s.say("approve",1);await run(s,b,start,90);
+ const x=await s.item(1);assert.equal(x.state,"failed");assert.equal(x.posts.youtube.error,"Title too long");assert.equal(x.posts.tiktok.state,"sent");
+});
+test("both channels must be connected before a film starts",async()=>{
+ const s=await studio(),b=buffer({services:["youtube"]});await s.film(1,randomBytes(2000));await s.say("approve",1);await run(s,b,start,120);
+ assert.equal(b.seen.length,0);const {channels}=await s.call();assert.deepEqual(channels.map(c=>c.ready),[true,false]);
+});
+test("a refused film keeps Mirko's words for the creative roles",async()=>{
+ const s=await studio();await s.film(1,randomBytes(2000));assert.deepEqual(await ownerNotes(s.db),[]);
+ await s.say("reject",1,{note:" Ritmo troppo  lento "});const x=await s.item(1);assert.equal(x.state,"rejected");assert.equal(x.note,"Ritmo troppo lento");
+ assert.match((await ownerNotes(s.db))[0],/Ritmo troppo lento/);assert.equal((await s.say("withdraw",1)).status,200);assert.deepEqual(await ownerNotes(s.db),[]);
+});
+test("the texts carry the label, the credits, the number and at most five hashtags",()=>{
+ const t=releaseTexts(release,{number:2,season:true,credits:"Musica: ACE Music, https://acemusic.ai"});
+ assert.equal(t.youtube.title,"Il ponte | Episodio 2");assert.match(t.youtube.text,/acemusic\.ai/);assert.match(t.tiktok.text,/create con l'IA/);assert.equal(t.tiktok.text.match(/#/g).length,5);
+ const long=releaseTexts({titolo:"a<b>"+"x".repeat(200)},{number:12,season:true});assert.ok(long.youtube.title.length<=100);assert.ok(!/[<>]/.test(long.youtube.title));
+});
+test("the worker opens the store by its own address and refuses strangers without reading the database",async()=>{
+ const env={AION_VIEW_TOKEN:"view",AION_CLOUDFLARE_PLAN:"paid",DB:{prepare(){throw Error("read")}},VIDEO:{get:async()=>null}},ctx={waitUntil(){}};
+ assert.equal((await worker.fetch(new Request("https://x/api/studio/release"),env,ctx)).status,401);
+ assert.equal((await worker.fetch(new Request("https://x/api/studio/video/"+"a".repeat(32)+".mp4?n=5&e=9999999999999&s=1"),env,ctx)).status,404);
+});
+test("the migration matches the code",async()=>{
+ const {RELEASE_SCHEMA}=await import("../src/studio-release.mjs"),flat=s=>s.replace(/\s+/g," ").trim(),file=flat(readFileSync(new URL("../migrations/0036_studio_releases.sql",import.meta.url),"utf8"));
+ for(const s of RELEASE_SCHEMA)assert.ok(file.includes(flat(s)));
+});
+test("the panel shows what waits, asks twice before publishing and never claims a publication that did not happen",async()=>{
+ const vm=await import("node:vm"),script=readFileSync(new URL("../public/index.html",import.meta.url),"utf8").match(/<script>([\s\S]*)<\/script>/)[1];
+ const el=()=>({classList:{remove(){},toggle(){},contains:()=>false},querySelector:()=>el(),className:""}),nodes=new Map();
+ const c=vm.createContext({document:{getElementById:id=>nodes.get(id)??nodes.set(id,el()).get(id),addEventListener(){},querySelectorAll:()=>[],body:el(),hidden:true},location:{hash:""},matchMedia:()=>({matches:true}),scrollTo(){},setInterval(){},window:{},console});
+ vm.runInContext(script,c);
+ const s=await studio();await s.film(1,randomBytes(2000));const {status,...snapshot}=await s.call();c.snapshot=snapshot;
+ const run=code=>vm.runInContext(code,c);run("d={focus:null};rel=snapshot");
+ const panel=run("releasePanel()");assert.match(panel,/1 in attesa/);assert.match(panel,/Approva e pubblica/);assert.match(panel,/<video controls/);assert.match(panel,/Un episodio finito non ha/);assert.ok(!/undefined|NaN/.test(panel));
+ assert.match(run("sure='approve1';releasePanel()"),/Sì, pubblicalo su YouTube e TikTok/);
+ assert.match(run("channelsPanel()"),/Nessun video è stato pubblicato\. 1 video aspetta/);
+ assert.match(run("rel=null;releasePanel()"),/non disponibile/);
+});

@@ -16,7 +16,7 @@ Serie originale "Il Tram di Mezzanotte". Un episodio verticale di oltre un minut
 | meta | Pubblicatore | motori di testo | titolo, descrizione con dichiarazione IA, almeno 7 |
 | draw | Disegnatore | FLUX.2 klein 4B su Workers AI | un modello che vede controlla ogni disegno: scritte e corpi sbagliati si rifanno |
 | render | Voce e suono, Montatore | Laboratorio (`studio/`): Kokoro, numpy, ffmpeg | durata, formato, volume, nero e silenzi misurati |
-| ready | Pubblicatore | | in attesa dei canali di Mirko |
+| ready | Pubblicatore | Centro operativo, Buffer | Mirko guarda il video e lo approva |
 
 Dopo le correzioni passa solo una versione con voto almeno 7 e nessun difetto bloccante. Se tre tentativi di disegno falliscono, l'episodio si ferma; non si genera un altro episodio prima della cadenza normale, salvo avvio esplicito. Un errore ambiguo del motore di immagini viene conteggiato prudentemente nella quota. Il controllo finale rifiuta anche misure mancanti o non valide.
 Chi scrive non controlla mai il proprio lavoro. Le regole dei ruoli sono in `src/studio-roles.mjs`, la catena in `src/studio.mjs`.
@@ -58,7 +58,7 @@ Nella home si scrive un'idea (10–1500 caratteri) e si sceglie short singolo o 
 
 Con "Aggiungi dettagli" Mirko può indicare genere, tono, ritmo, mondo, fino a tre personaggi, che cosa succede in ogni episodio, finale e cose da evitare. È tutto facoltativo: con la sola idea lo studio lavora come prima. I dettagli stanno in `studio_wishes`; `src/studio-wishes.mjs` li pulisce e dà a ogni ruolo la parte che lo riguarda. Prevalgono sulle regole generali di genere, tono e ritmo, non su lunghezze e divieti. Il codice controlla nomi e voci dei personaggi e le pause della voce; il resto lo giudica il Controllore.
 
-Il primo episodio di una storia parte appena il Ricercatore è pronto; gli altri seguono la cadenza di tre giorni. Un episodio fallito restituisce il proprio numero e si rifà dopo sei ore, al massimo tre volte di seguito. Nessuna modalità cambia quote, controlli o Budget Guardian, e niente viene pubblicato da solo. La coda `studio_brief` della versione precedente non è più usata.
+Il primo episodio di una storia parte appena il Ricercatore è pronto; gli altri seguono la cadenza di tre giorni. Un episodio fallito restituisce il proprio numero e si rifà dopo sei ore, al massimo tre volte di seguito. Nessuna modalità cambia quote, controlli o Budget Guardian, e niente viene pubblicato senza l'approvazione di Mirko. La coda `studio_brief` della versione precedente non è più usata.
 
 ## Prossime verifiche del pilota
 
@@ -72,3 +72,12 @@ Il primo episodio di una storia parte appena il Ricercatore è pronto; gli altri
 Mirko può offrire una traccia da "Console musicale", pagina "Le mie tracce" (`/api/tracks`, `src/tracks.mjs`). Il laboratorio prende la più vecchia in attesa, una per episodio, al posto della musica calcolata e sempre abbassata sotto le voci. La traccia è segnata come usata solo se il video supera il controllo finale; se il file non si legge, l'episodio usa la musica di sempre.
 
 La musica fatta apposta per l'episodio (ACE Music, da citare nella descrizione con il link ad acemusic.ai) va in `drawings/<episodio>/music.wav`; quella scelta da Mirko nella console ha la precedenza. Gli effetti di MOSS-SoundEffect vanno in una cartella indicata da `EFFECTS`, un file `<nome>.wav` per ogni suono.
+
+## Approvazione e uscita
+
+Scelta di Mirko del 27 dicembre 2026: i video si approvano nel Centro operativo, pannello "Video da approvare" (`src/studio-release.mjs`). Nessun ruolo, motore o laboratorio può approvare: serve la chiave della dashboard, e la decisione vale solo per il file che è stato guardato. Se il file cambia, si decide di nuovo.
+
+- **Il video intero.** Dopo il controllo finale `workshop.py edit` lo carica da solo; `workshop.py film N FILE "crediti"` lo fa a mano e sostituisce un video non ancora approvato. Sta in Workers KV (`VIDEO`) a pezzi da 5 MiB, fino a 100 MiB per video e 900 MB in tutto, sotto il gigabyte gratuito. Sette giorni dopo la pubblicazione o il rifiuto i pezzi si cancellano: gli originali restano nei file del progetto. Il lettore usa un indirizzo firmato che scade.
+- **L'invio.** Ogni cinque minuti `releaseTick` fa un passo: controlla che YouTube e TikTok siano collegati su Buffer (`src/buffer.mjs`, segreto `BUFFER_API_KEY`), carica il video una volta e crea un post per canale, con l'etichetta IA di entrambi. Un video ogni tre giorni. La pausa generale e la pausa dello studio fermano anche le uscite.
+- **Mai due volte.** Ogni richiesta è scritta prima di farla. Se la risposta si perde, l'esito resta "incerto" e solo Mirko può riprovare, dopo aver guardato su Buffer.
+- **Il rifiuto insegna.** Ciò che Mirko scrive quando rifiuta un video arriva a Ricercatore, Sceneggiatore, Disegnatore e Montatore dagli episodi seguenti.

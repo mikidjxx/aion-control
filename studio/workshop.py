@@ -5,7 +5,8 @@ waiting    says whether an episode waits for its editing
 sketch     asks for the episode that waits for its drawings; draw.py makes them
 deliver F  sends the drawings with the verdicts in F, one per scene
 times      reads the script aloud and writes how long each scene lasts, so that motion.py paints no more than that
-edit       edits the episode that waits, if there is one
+edit       edits the episode that waits, if there is one, and sends the film to the control centre for Mirko's approval
+film N F [CREDITS]  sends the finished film F of episode N there; it replaces one not approved yet
 """
 import base64, json, os, shutil, subprocess, sys, time, urllib.error, urllib.request
 
@@ -85,6 +86,29 @@ def deliver(checks_file):
     print(aion(action="drawings", **x))
 
 
+def film(episode, path, credits=""):
+    """Only Mirko approves: this puts the film where it can be watched."""
+    seconds = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path], capture_output=True, text=True, check=True).stdout)
+    job = aion(action="video", episode=episode, bytes=os.path.getsize(path), seconds=seconds, credits=credits)
+    with open(path, "rb") as f:
+        for part in range(job["parts"]):
+            data = f.read(job["part_bytes"])
+            for n in range(4):
+                request = urllib.request.Request("%s/video?episode=%d&version=%s&part=%d" % (AION, episode, job["version"], part), data, {"User-Agent": "AION-Studio/1.0", "Authorization": "Bearer " + os.environ["STUDIO_PASS"], "Content-Type": "application/octet-stream"}, method="PUT")
+                try:
+                    with urllib.request.urlopen(request, timeout=120) as r:
+                        state = json.load(r)["state"]
+                    break
+                except urllib.error.HTTPError as e:
+                    if e.code < 500 or n == 3:
+                        raise RuntimeError("AION answered %d: %s" % (e.code, e.read()[:200].decode(errors="replace")))
+                except OSError:
+                    if n == 3:
+                        raise
+                time.sleep(3 * 2 ** n)
+    print("film", episode, state)
+
+
 def times():
     """After "deliver" and before motion.py: only the voices say how long a scene lasts."""
     job = aion(action="job")["job"]
@@ -116,7 +140,7 @@ def edit():
         return
     episode, folder, out = job["episode"], "job", "out"
     os.makedirs(folder, exist_ok=True)
-    used, path = {}, os.path.join(folder, "track")
+    used, credits, path = {}, "", os.path.join(folder, "track")
     if os.path.exists(path):
         os.remove(path)  # Left by an earlier episode: it was used there.
     try:
@@ -143,6 +167,7 @@ def edit():
         made = os.path.join("drawings", str(episode), "music.wav")
         if not os.path.exists(path) and os.path.exists(made) and playable(made):
             shutil.copy(made, path)
+            credits = "Musica: ACE Music, https://acemusic.ai"
         with open(os.path.join(folder, "job.json"), "w") as f:
             json.dump(job, f, ensure_ascii=False)
         subprocess.run([sys.executable, os.path.join(HERE, "render.py"), folder, out], check=True)
@@ -152,10 +177,14 @@ def edit():
             aion(action="preview", episode=episode, part=part, data=data[at: at + 900000])
         with open(os.path.join(out, "report.json")) as f:
             report = json.load(f)
-        print(aion(action="result", episode=episode, report=report, **used))
+        done = aion(action="result", episode=episode, report=report, **used)
+        print(done)
     except Exception as e:
         aion(action="result", episode=episode, error=type(e).__name__ + ": " + str(e)[:150], **used)
         raise
+    # A film that cannot be sent now is still finished: `film` sends it later.
+    if done["stage"] == "ready":
+        film(episode, os.path.join(out, "episodio.mp4"), credits)
 
 
 if __name__ == "__main__":
@@ -169,5 +198,7 @@ if __name__ == "__main__":
         sketch()
     elif sys.argv[1] == "deliver":
         deliver(sys.argv[2])
+    elif sys.argv[1] == "film":
+        film(int(sys.argv[2]), sys.argv[3], *sys.argv[4:5])
     else:
         edit()

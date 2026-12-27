@@ -114,6 +114,10 @@ section>.bar:first-child{margin-bottom:14px}
 .roles .busy{border-color:var(--glow)}
 .roles .busy .node{border:2px solid var(--glow);color:var(--glow);box-shadow:0 0 18px #ffb84d77}
 .episode{padding:16px 0;border-top:1px solid var(--rule)}
+.exits{margin:14px 0 18px}
+.asis{white-space:pre-line}
+.refuse{display:grid;gap:10px;margin:14px 0}
+.refuse textarea{min-height:80px}
 .episode video{display:block;width:min(100%,360px);aspect-ratio:9/16;margin:14px auto;border-radius:12px;background:#000}
 .learnt>div:first-child{flex:1;min-width:0}
 .learnt p{font-size:13px;margin:3px 0}
@@ -886,7 +890,7 @@ function controlPage(){
  const commands=panel('Comandi','<div class="line"><div><b>'+(f?(globalPaused?'AION è in pausa':'AION è al lavoro'):'Stato non disponibile')+'</b><small>La pausa generale ferma tutto. Chi ha già cominciato può finire il turno.</small></div><button class="primary" data-focus="'+(globalPaused?'all':'paused')+'" '+(!f||choosing?'disabled':'')+'>'+(globalPaused?'Riprendi':'Metti in pausa')+'</button></div>'+
  '<h3 class="space">Modalità dello studio</h3><div class="focus" role="radiogroup" aria-label="Modalità dello studio">'+studioModes.map(([k,n,desc])=>'<button type="button" role="radio" data-studio-mode="'+k+'" aria-checked="'+(mode===k)+'" '+(!enabled||modeSaving||mode===k?'disabled':'')+'><b>'+n+'</b><small>'+desc+'</small></button>').join('')+'</div><small>'+(enabled?'Vale dal prossimo turno e riguarda gli otto ruoli. Quote gratuite e controlli di qualità non cambiano.':'Modalità non ancora letta: aggiorna prima di cambiare.')+(st?.control?.updated_at?' Salvata il '+fmt(st.control.updated_at,true)+'.':'')+'</small>')
  const week=d.infrastructure?panel('Risposte delle IA, ultimi 7 giorni',weekChart()||empty('Nessuna chiamata nel periodo'),'<small>Giorni UTC</small>'):''
- return blockersPanel()+signsPanel()+enginePanel()+commands+'<div class="split">'+guardPanel()+week+'</div>'+carePanel()
+ return blockersPanel()+releasePanel()+signsPanel()+enginePanel()+commands+'<div class="split">'+guardPanel()+week+'</div>'+carePanel()
 }
 async function chooseStudioMode(mode){
  if(modeSaving||!st?.available||!studioFresh||st.control?.mode===mode)return;
@@ -1058,8 +1062,62 @@ function toolsPanel(){
  return panel('Le IA dello studio','<div class="usage"><div><small>Disegni</small><b>FLUX.2 klein</b><small>'+(drawnAtHome()?'Nel laboratorio, senza costi</small>':st.images.made+' oggi · '+share+'% della quota gratuita</small><div class="meter"><i style="width:'+share+'%"></i></div>')+'</div><div><small>Voci italiane</small><b>Kokoro</b><small>Nel laboratorio di montaggio</small></div><div><small>Musica ed effetti</small><b>Sintesi propria</b><small>Nessun diritto da pagare</small></div></div>'+
   '<h3 class="space">Chi scrive meglio, per ruolo</h3>'+table('Ruolo|Motore migliore|Altri',best,'I voti arrivano con le prime sessioni'),'<small>Tutto gratuito</small>')
 }
+// L’uscita: Mirko guarda il video intero e decide. Senza un sì dato qui non parte nulla.
+let rel,relAt=0,deciding=false,sure='',refusing=null
+const channelNames={youtube:'YouTube',tiktok:'TikTok'}
+const releaseStates={missing:['','File non ancora caricato'],loading:['','Video in arrivo'],waiting:['warn','Da approvare'],approved:['ok','Approvato'],sending:['ok','In pubblicazione'],published:['ok','Pubblicato'],rejected:['bad','Rifiutato'],failed:['bad','Non riuscito']}
+const postNames={asking:'invio in corso',queued:'inviato, in attesa del canale',sent:'pubblicato',error:'non pubblicato',unsure:'esito incerto'}
+const channelState=c=>!rel?.available?['','Stato non letto']:!rel.connected?['','Da collegare']:c.ready?['ok','Collegato'+(c.name?' · '+c.name:'')]:c.error?['bad',c.error]:c.checked_at?['warn','Non trovato su Buffer']:['','In verifica']
+const linked=()=>!!rel?.connected&&rel.channels.every(c=>c.ready)
+const planned=x=>paused()||st?.control?.mode==='paused'?'Parte quando togli la pausa.':!linked()?'Parte appena YouTube e TikTok sono collegati.':x.planned_at<=Date.now()+300000?'Parte entro pochi minuti.':'Parte '+dayOf(x.planned_at)+', tre giorni dopo il precedente.'
+function releaseCard(x){
+ const [cl,label]=releaseStates[x.state],id=x.episode,act=(k,t,c='',ask='')=>'<button class="'+c+'" data-release="'+k+'" data-id="'+id+'"'+(deciding?' disabled':'')+'>'+(ask&&sure===k+id?ask:t)+'</button>'
+ const e=st?.episodes?.find(y=>y.id===id),poster=pictures.get(id+'/s01')?.src,posts=Object.entries(x.posts),refuse=refusing?.id===id
+ const buttons={waiting:act('approve','Approva e pubblica','primary','Sì, pubblicalo su YouTube e TikTok')+(refuse?'':act('refuse','Non pubblicare')),approved:act('withdraw','Annulla l’approvazione'),rejected:x.src?act('withdraw','Ripensaci'):'',failed:act('retry','Riprova dove non è uscito','primary','Sì, invia di nuovo')}[x.state]||''
+ return '<article class="episode"><div class="bar"><h3>'+id+'. '+E(x.title||'Senza titolo')+'</h3><span class="badge '+cl+'">'+label+'</span></div><small>'+(e?E(placeOf(e))+' · ':'')+(x.seconds?Math.round(x.seconds)+' secondi · ':'')+fmt(x.updated_at,true)+'</small>'+
+  (x.src?'<video controls playsinline preload="metadata"'+(poster?' poster="'+poster+'"':'')+' data-poster="'+id+'/s01" src="'+E(x.src)+'" aria-label="'+E(x.title||'Episodio '+id)+'"></video>'+(!poster&&e?.pictures?.includes('s01')?'<img hidden alt="" data-pic="'+id+'/s01">':''):'')+
+  (x.state==='approved'?'<p>'+planned(x)+'</p>':'')+(x.state==='rejected'&&x.note?'<p>Hai scritto: '+E(x.note)+'</p>':'')+
+  (posts.length?'<ul class="lights">'+posts.map(([k,p])=>'<li><i class="'+(p.state==='sent'?'on':['error','unsure'].includes(p.state)?'ko':'')+'"></i><b>'+channelNames[k]+'</b><small>'+postNames[p.state]+(p.error?': '+E(p.error):'')+(p.url?' · '+external(p.url,'Apri'):'')+'</small></li>').join('')+'</ul>':x.error?'<p class="blockers">'+E(x.error)+'</p>':'')+
+  (posts.some(([,p])=>p.state==='unsure')?'<p class="blockers">Prima di riprovare guarda su Buffer: il video potrebbe essere già uscito.</p>':'')+
+  (refuse?'<form class="refuse" data-id="'+id+'"><label for="refuse-text">Che cosa non va? Lo studio ne tiene conto nei prossimi episodi.</label><textarea id="refuse-text" rows="3" maxlength="400" placeholder="Per esempio: ritmo troppo lento, la storia non prende">'+E(refusing.text)+'</textarea><div class="row"><button class="primary"'+(deciding?' disabled':'')+'>Non pubblicare</button><button type="button" data-release="keep" data-id="'+id+'">Torna indietro</button></div></form>':'')+
+  '<div class="row space">'+buttons+(x.src?'<a class="action" download="aion-episodio-'+id+'.mp4" href="'+E(x.src)+'">Scarica il video</a>':'')+'</div>'+
+  '<details data-key="texts-'+id+'"><summary>Testi che escono</summary><p><b>YouTube</b> · '+E(x.texts.youtube.title)+'</p><p class="asis">'+E(x.texts.youtube.text)+'</p><p><b>TikTok</b></p><p class="asis">'+E(x.texts.tiktok.text)+'</p><small>Con l’etichetta «creato con l’IA» dei due canali. Su YouTube: pubblico, categoria Film e animazione, non dichiarato per bambini.</small></details></article>'
+}
+function releasePanel(){
+ if(!rel?.available)return panel('Video da approvare',empty(rel===undefined?'Lettura in corso…':'Elenco dei video non disponibile. Nuovo tentativo automatico.'))
+ const open=rel.items.filter(x=>!['published','rejected','missing'].includes(x.state)),past=rel.items.filter(x=>['published','rejected'].includes(x.state)),n=rel.items.filter(x=>x.state==='waiting').length,without=rel.items.filter(x=>x.state==='missing').length
+ return panel('Video da approvare','<p>Guarda l’episodio intero e decidi. Va su YouTube e TikTok solo ciò che approvi qui, uno ogni '+rel.every_days+' giorni.</p>'+
+  '<ul class="lights exits">'+rel.channels.map(c=>{const [cl,t]=channelState(c);return '<li><i class="'+({ok:'on',bad:'ko'}[cl]||'')+'"></i><b>'+channelNames[c.service]+'</b><small>'+E(t)+'</small></li>'}).join('')+'</ul>'+
+  (open.map(releaseCard).join('')||empty('Nessun video aspetta una decisione'))+(without?'<p><small>'+(without===1?'Un episodio finito non ha':without+' episodi finiti non hanno')+' ancora qui il video intero.</small></p>':'')+
+  (past.length?'<details data-key="released"><summary>Già decisi · '+past.length+'</summary>'+past.map(releaseCard).join('')+'</details>':''),'<small>'+(n===1?'1 in attesa':n+' in attesa')+'</small>')
+}
+async function decideRelease(action,id,note){
+ const x=rel?.items?.find(y=>y.episode===id);if(deciding||!x)return
+ const was=epoch;deciding=true;sure='';render()
+ try{
+  const r=await fetch('/api/studio/release',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,episode:id,version:x.version,note}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
+  if(!r.ok)throw Error(String(r.status))
+  const next=await r.json();if(epoch!==was)return
+  rel=next;relAt=Date.now();refusing=null
+  const now=rel.items.find(y=>y.episode===id);notice(action==='approve'?'Approvato. '+planned(now):action==='reject'?'Rifiutato: non verrà pubblicato.':action==='retry'?'Riparte entro pochi minuti.':'Di nuovo da approvare: non parte nulla.')
+ }catch(e){
+  if(epoch!==was)return
+  if(e.message==='401'){deciding=false;logout();notice('Accesso scaduto. Riconnettiti.');return}
+  notice(e.message==='409'?'Nel frattempo questo video è cambiato. Aggiorno: guardalo di nuovo prima di decidere.':'Decisione non confermata. Aggiorno lo stato: controlla prima di riprovare.');relAt=0
+ }finally{if(epoch===was){deciding=false;render();releaseData()}}
+}
+async function releaseData(force=false){
+ if(!d||!['home','control'].includes(page)||deciding||(!force&&Date.now()-relAt<25000))return
+ const stamp=relAt=Date.now(),id=epoch
+ let next=null;try{next=await api('studio/release')}catch(e){if(e.message==='401')return}
+ if(epoch!==id||relAt!==stamp||deciding)return
+ if(next||!rel)rel=next
+ if(['home','control'].includes(page)&&!watching()&&!writing())render()
+}
 function channelsPanel(){
- return panel('Canali',['YouTube','TikTok'].map(n=>'<div class="line"><b>'+n+'</b><div></div><span class="badge">Da collegare</span></div>').join('')+'<p class="space">Nessun video è stato pubblicato. Visualizzazioni e iscritti compaiono qui dopo il collegamento.</p>')
+ const n=rel?.items?.filter(x=>x.state==='waiting').length||0,out=rel?.items?.filter(x=>Object.values(x.posts).some(p=>p.state==='sent')).length||0
+ return panel('Canali',(rel?.channels||['youtube','tiktok'].map(service=>({service}))).map(c=>{const [cl,t]=channelState(c);return '<div class="line"><b>'+channelNames[c.service]+'</b><div></div><span class="badge '+cl+'">'+E(t)+'</span></div>'}).join('')+
+  '<p class="space">'+(!rel?.available?'Pubblicazioni non ancora lette.':out?(out===1?'1 video pubblicato.':out+' video pubblicati.'):'Nessun video è stato pubblicato.')+(n?' '+(n===1?'1 video aspetta':n+' video aspettano')+' la tua approvazione.':'')+'</p>',link('control',n?'Approva':'Video'))
 }
 async function studioMedia(e,name){
  const r=await fetch('/api/studio?episode='+e+'&name='+name,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(60000)})
@@ -1078,6 +1136,7 @@ async function fillPictures(){
    let src;try{src=await studioMedia(e,name)}catch{}
    if(epoch!==id){if(src)URL.revokeObjectURL(src);return}
    pictures.set(key,src?{src}:{retry:Date.now()+60000})
+   if(src)document.querySelectorAll('video[data-poster="'+key+'"]').forEach(x=>{x.poster=src})
    if(src)document.querySelectorAll('img[data-pic="'+key+'"]').forEach(x=>x.src=src)
   }
  }finally{filling=false}
@@ -1154,8 +1213,11 @@ function render(){
  const slid=[...document.querySelectorAll('.table')].map(e=>e.scrollLeft),place=page+location.hash
  const active=document.activeElement,field=active.id,val=active.value,pos=active.selectionStart
  const view=({home:studioPage,activity:activityPage,control:controlPage,roadmap:roadmapPage,archive:archivePage,agents,log:list,manager:managerPage,growth:growthPage,pulse:infrastructurePanel,voice:voicePage})[page]
+ // Il video che stai guardando resta lo stesso, al punto in cui era.
+ const films=new Map([...document.querySelectorAll('.episode video')].filter(v=>v.currentTime>0).map(v=>[v.getAttribute('src'),v]))
  $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','archive','home','activity','control'].includes(page)?'':assistant())+'</div>'
  if(place===drawn)document.querySelectorAll('.table').forEach((e,i)=>{if(slid[i])e.scrollLeft=slid[i]})
+ for(const v of document.querySelectorAll('.episode video')){const old=films.get(v.getAttribute('src'));if(old)v.replaceWith(old)}
  drawn=place;fillPictures()
  document.body.classList.toggle('off',!moving)
  document.querySelectorAll('[data-key]').forEach(x=>x.open=open.includes(x.dataset.key))
@@ -1170,6 +1232,12 @@ function render(){
   if(field?.startsWith('wish-')&&$(field)){$(field).focus({preventScroll:true});if(pos!=null)$(field).setSelectionRange?.(pos,pos)}
   if(field==='idea-text'){$('idea-text').focus({preventScroll:true});$('idea-text').setSelectionRange(pos,pos)}
  }
+ const refuse=document.querySelector('.refuse')
+ if(refuse){
+  refuse.onsubmit=e=>{e.preventDefault();decideRelease('reject',+refuse.dataset.id,refusing.text)}
+  $('refuse-text').oninput=e=>{refusing.text=e.target.value}
+  if(field==='refuse-text'){$('refuse-text').focus({preventScroll:true});$('refuse-text').setSelectionRange(pos,pos)}
+ }
  if($('ask'))$('ask').onsubmit=e=>{e.preventDefault();speak(summary())}
  if(field==='q'&&$('q')){$('q').focus({preventScroll:true});$('q').setSelectionRange(pos,pos)}
  if(active.closest('#ask')&&$('ask')){let a=$('ask').querySelector('input');a.value=val;a.focus({preventScroll:true})}
@@ -1182,7 +1250,7 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){engineFilter="all";guard=undefined;guardAt=0;epoch++;choosing=sending=draft.idea='';draft.wishes=noWishes();stopping=0;token='';d=g=undefined;growthAt=studioAt=0;st=undefined;catalogFallback=null;plan30=undefined;planAt=0;modeSaving=studioFresh=false;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){engineFilter="all";guard=undefined;guardAt=0;epoch++;choosing=sending=draft.idea='';draft.wishes=noWishes();stopping=0;token='';d=g=undefined;growthAt=studioAt=relAt=0;st=rel=undefined;deciding=false;sure='';refusing=null;catalogFallback=null;plan30=undefined;planAt=0;modeSaving=studioFresh=false;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||!['growth','control'].includes(page)||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
@@ -1199,7 +1267,7 @@ async function roadmapData(force=false){
  catch(e){if(epoch!==id||planAt!==stamp)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}plan30??=null}
  if(['roadmap','control'].includes(page)&&!writing())render()
 }
-function extra(force=false){studioData(force);growthData(force);roadmapData(force);guardData(force)}
+function extra(force=false){studioData(force);releaseData(force);growthData(force);roadmapData(force);guardData(force)}
 let stale=false // C’è un avviso di collegamento da togliere alla prossima lettura riuscita.
 async function refresh(force=false){
  if(busy||!token)return
@@ -1260,6 +1328,15 @@ document.addEventListener('click',e=>{
  if(kind){draft.kind=kind.dataset.kind;render();document.querySelector('[data-kind][aria-pressed=true]')?.focus({preventScroll:true});return}
  const tab=e.target.closest('[data-shelf]')
  if(tab){shelf=tab.dataset.shelf;render();document.querySelector('[data-shelf][aria-pressed=true]')?.focus({preventScroll:true});return}
+ // Pubblicare chiede un secondo tocco, perché non si torna indietro.
+ const choice=e.target.closest('[data-release]')
+ if(choice){
+  const k=choice.dataset.release,id=+choice.dataset.id
+  if(k==='refuse'||k==='keep'){refusing=k==='refuse'?{id,text:''}:null;sure='';render();$('refuse-text')?.focus()}
+  else if(['approve','retry'].includes(k)&&sure!==k+id){sure=k+id;render()}
+  else decideRelease(k,id)
+  return
+ }
  // Fermare una storia chiede un secondo tocco.
  const stop=e.target.closest('[data-stop]')
  if(stop){const id=+stop.dataset.stop;if(stopping===id)sendIdea({stop:id});else{stopping=id;render()}return}

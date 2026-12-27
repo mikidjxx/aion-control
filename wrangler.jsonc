@@ -18,6 +18,12 @@
       "database_id": "a9cf5edf-8bbf-43dc-937d-c844bd1c7975"
     }
   ],
+  "kv_namespaces": [
+    {
+      "binding": "VIDEO",
+      "id": "eeca763fbaa94c35930ec31acdd8ef06"
+    }
+  ],
   "triggers": {
     "crons": [
       "*/5 * * * *",

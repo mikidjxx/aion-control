@@ -7,6 +7,7 @@ import {edgeProvider,edgeText,edgeOptions} from "../manager/edge-provider.mjs";
 import {parseObject} from "../manager/complementary.mjs";
 import {deepStudy,proven} from "./deep-study.mjs";
 import {techniques} from "../manager/shared-memory.mjs";
+import {ownerNotes} from "./studio-release.mjs";
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,fill,seriesOf} from "./studio-roles.mjs";
 import {WISH_SCHEMA,cleanWishes,wishesFor,withWishes} from "./studio-wishes.mjs";
 // The anime line (Mirko, 2026-12-25). Eight roles pass an episode along, and nothing moves on without a check by code and by
@@ -122,7 +123,7 @@ const teach=(r,known)=>"Sei "+r.name+" in uno studio che produce episodi animati
 // What a role knows beyond its handbook: rules confirmed by practice, then the last lesson of its study.
 // Lessons about the long lines of the first scripts would undo the rhythm asked for on 27 December 2026.
 const OLD_LENGTH=/165 a 205|1[0-9] parole/;
-const knows=(roles,id)=>[...(roles[id]?.lessons??[]).filter(l=>!OLD_LENGTH.test(l)).slice(-5),...(roles[id]?.read??[]).slice(-2)];
+const knows=(roles,id)=>[...(roles[id]?.lessons??[]).filter(l=>!OLD_LENGTH.test(l)).slice(-5),...(roles[id]?.read??[]).slice(-2),...(roles[id]?.asked??[])];
 // One answer holds about sixteen drawings. A longer board is asked for in two parts, the second knowing how the first ends.
 async function inHalves(desk,r,id,base,shape,input,notes,best,revision,turn){
  const rows=input.copione.battute.map((b,i)=>({riga:i+1,...b})),cut=Math.ceil(rows.length/2),scene=[],engines=[];
@@ -447,6 +448,8 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
     if(roles[id])roles[id].read=json(x.lessons,[]).filter(proven);
    }
   }catch{} // No study yet.
+  const asked=await ownerNotes(db);
+  if(asked.length)for(const id of ["ricercatore","sceneggiatore","disegnatore","montatore"])if(roles[id])roles[id].asked=asked;
   const episodes=e.results.map(x=>({...x,body:json(x.body,{})}));
   // What is being done is written down first, so that the dashboard can show it while it happens.
   const doing=x=>db.prepare("UPDATE studio_state SET note=? WHERE id=1").bind(JSON.stringify({...x,since:clock()})).run();
