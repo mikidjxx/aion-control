@@ -5,7 +5,7 @@ import {readFileSync} from "node:fs";
 import {database} from "./helpers/d1.mjs";
 import {STUDIO_SCHEMA} from "../src/studio.mjs";
 import {runnerRequest,runnerVideo} from "../src/studio-runner.mjs";
-import {EVERY,KEEP,PART_BYTES,ownerNotes,releaseRequest,releaseTexts,releaseTick,serveVideo} from "../src/studio-release.mjs";
+import {EVERY,GAP,KEEP,PART_BYTES,ownerNotes,releaseRequest,releaseTexts,releaseTick,serveVideo} from "../src/studio-release.mjs";
 import worker from "../src/worker.mjs";
 const start=Date.parse("2026-12-27T10:00:00Z"),MIN=60000,PASS="ab".repeat(32);
 const release={titolo:"Il ponte",descrizione:"Un ponte che parla. Immagini e voci create con l'IA.",didascalia:"Kael sfida il ponte. #Kael",hashtag:["#Kael","#AnimazioneIA","#Fantasy","#Uno","#Due","#Tre"]};
@@ -102,7 +102,7 @@ test("both channels must be connected before a film starts",async()=>{
  assert.equal(b.seen.length,0);const {channels}=await s.call();assert.deepEqual(channels.map(c=>c.ready),[true,false]);
 });
 test("a presentation goes first, a day apart from any video, and leaves the rhythm of the episodes alone",async()=>{
- const s=await studio(),b=buffer(),DAY=24*HOUR;
+ const s=await studio(),b=buffer(),DAY=GAP;
  await s.db.prepare("INSERT INTO studio_episodes(id,stage,title,body,created_at,updated_at) VALUES(-1,'ready','Aion Studio',?,?,?)").bind(JSON.stringify({presentazione:true,uscita:release}),start,start).run();
  for(const id of [1,2,-1]){await s.film(id,randomBytes(2000));await s.say("approve",id)}
  const plan=async now=>Object.fromEntries((await s.call(null,"view",now)).items.map(x=>[x.episode,x.planned_at&&x.planned_at-start]));
@@ -110,6 +110,10 @@ test("a presentation goes first, a day apart from any video, and leaves the rhyt
  assert.equal((await s.call()).items[0].presentation,true);
  await run(s,b,start,60);assert.equal((await s.item(-1)).state,"published");assert.equal(b.posts().length,2);assert.equal(b.seen[0][1].metadata.filename,"aion-presentazione.mp4");
  await run(s,b,start+DAY-HOUR,50);assert.equal(b.posts().length,2,"YouTube takes one Short a day");
+ const posts=(await s.db.prepare("SELECT posts FROM studio_releases WHERE episode=-1").first()).posts,late=JSON.parse(posts);late.tiktok.at=start+2*HOUR;
+ await s.db.prepare("UPDATE studio_releases SET posts=? WHERE episode=-1").bind(JSON.stringify(late)).run();
+ assert.equal((await plan(start+3*HOUR))[1],DAY+2*HOUR);await run(s,b,start+DAY,60);assert.equal(b.posts().length,2,"a slow upload moves the next video");
+ await s.db.prepare("UPDATE studio_releases SET posts=? WHERE episode=-1").bind(posts).run();
  await run(s,b,start+DAY,60);assert.equal(b.posts().length,4);
  await run(s,b,start+DAY+EVERY-HOUR,50);assert.equal(b.posts().length,4);
  await run(s,b,start+DAY+EVERY,60);assert.equal(b.posts().length,6);
