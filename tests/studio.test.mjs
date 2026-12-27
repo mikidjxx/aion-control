@@ -518,3 +518,21 @@ test("Hugging Face moves the drawings while the day's minutes last, and the epis
  left=99;s.later(4*3600000);await tick();const b=JSON.parse(row().body);
  assert.equal(films.size,n);assert.equal(row().stage,"render");assert.equal(b.controlli.move.scene_ferme,0);
 });
+test("Hugging Face draws with the portraits, a free engine looks, and a drawing nobody saw is not made twice",async()=>{
+ const s=studio();await s.ready();s.trained();const n=good.disegnatore.scene.length,picture=new Uint8Array(6000);picture.set([0xff,0xd8,0xff,0xe0]);let turns=0,looks=0,minutes=true;
+ const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"true",HF_TOKEN:"hf_secret",VIDEO:{put:async()=>{},get:async()=>null}};
+ const fetcher=async(url,init)=>{
+  if(url.endsWith("/upload"))return Response.json(["/tmp/r.jpg"]);if(url.endsWith("/call/infer")){turns++;return Response.json({event_id:"0123456789"})}
+  if(url.includes("/call/infer/"))return new Response(minutes?'event: complete\ndata: [{"path":"/tmp/out.jpg"},1]\n\n':'event: error\ndata: "You have exceeded your GPU quota. Try again in 2:00:00"\n\n');
+  if(url.includes("/file="))return new Response(picture);
+  if(++looks===2)return Response.json({choices:[{message:{content:"I cannot see it"}}]});
+  return Response.json({choices:[{message:{content:JSON.stringify({voto:9,difetti:[],scritte:looks===1,corpo:false})}}]})};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
+ const tick=()=>studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false}),row=()=>s.db.sql.prepare("SELECT stage,tries,error,next_at-updated_at rest,body FROM studio_episodes").get();
+ for(let i=0;i<60&&row().stage==="draw";i++){
+  if(i===3){minutes=false;for(let k=0;k<6&&!/exceeded/.test(row().error);k++){await tick();if(!/exceeded/.test(row().error))s.later(300000)}assert.match(row().error,/exceeded/);assert.ok(row().rest>=2*3600000);assert.equal(row().tries,0);minutes=true;s.later(3*3600000)}
+  await tick();s.later(300000);
+ }
+ const b=JSON.parse(row().body),people=new Set(good.disegnatore.scene.flatMap(x=>x.chi)).size;assert.equal(row().stage,"move",row().error);assert.match(b.controlli.draw.scritto_da,/FLUX/);
+ assert.equal(b.disegni.s01.tries,2,"letters in the picture: made again");assert.ok(turns<=n+people+2,"no drawing made twice for want of a look: "+turns);
+});
