@@ -8,6 +8,7 @@ import {parseObject} from "../manager/complementary.mjs";
 import {deepStudy,proven} from "./deep-study.mjs";
 import {techniques} from "../manager/shared-memory.mjs";
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,fill,seriesOf} from "./studio-roles.mjs";
+import {WISH_SCHEMA,cleanWishes,wishesFor,withWishes} from "./studio-wishes.mjs";
 // The anime line (Mirko, 2026-12-25). Eight roles pass an episode along, and nothing moves on without a check by code and by
 // an engine that did not write it. First every role trains: two sessions of practice of at least a minute, with a study
 // of the trade in between. Each role joins production when its own training is complete; others continue training. One episode every three days.
@@ -43,6 +44,8 @@ export const STUDIO_SCHEMA=[
  // Stories that start from an idea written in the dashboard: a short is one episode, a season has a plan for several.
  `CREATE TABLE IF NOT EXISTS studio_stories(id INTEGER PRIMARY KEY AUTOINCREMENT,kind TEXT NOT NULL CHECK(kind IN ('short','season')),idea TEXT NOT NULL,total INTEGER NOT NULL,stage TEXT NOT NULL DEFAULT 'plan',plan TEXT,
  made INTEGER NOT NULL DEFAULT 0,tries INTEGER NOT NULL DEFAULT 0,next_at INTEGER NOT NULL DEFAULT 0,error TEXT,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)`,
+ // What Mirko adds to an idea, when there is more than the idea: genre, pace, characters, what happens in each episode.
+ WISH_SCHEMA,
  // The pass of the workshop: only its hash, valid for a few hours (src/studio-runner.mjs).
  "CREATE TABLE IF NOT EXISTS studio_pass(hash TEXT PRIMARY KEY,until INTEGER NOT NULL) WITHOUT ROWID",
  "CREATE TABLE IF NOT EXISTS studio_days(day TEXT PRIMARY KEY,neurons REAL NOT NULL,pictures INTEGER NOT NULL) WITHOUT ROWID"];
@@ -327,10 +330,12 @@ export function materials(stage,b,past=[],story=null){
  const series=seriesOf(story),nomi=series.cast?{nomi:series.cast.map(c=>c.nome)}:{},base={serie:series.world,personaggi:series.people,...nomi};
  // A season is remembered: what the earlier episodes told, and what this one has to tell.
  const thread=story?{...(story.kind==="season"?{stagione:{titolo:series.title,filo:story.plan.filo,episodio:b.numero,di:story.total}}:{}),trama_di_questo_episodio:story.plan.episodi[b.numero-1],gia_successo:past.filter(p=>p.riassunto).map(p=>p.riassunto)}:{};
- return {idea:{...base,...thread,episodi_precedenti:past.map(({titolo,perduto})=>({titolo,perduto}))},script:{...base,...thread,idea:b.idea},
+ const wish=wishesFor(stage,story?.wishes,b.numero,story?.total);
+ const given={idea:{...base,...thread,episodi_precedenti:past.map(({titolo,perduto})=>({titolo,perduto}))},script:{...base,...thread,idea:b.idea},
   board:{...nomi,luogo:b.idea?.luogo,ospite:b.idea?.ospite,copione:lines},sound:{luogo:b.idea?.luogo,copione:lines},
   edit:{scene:b.tavole?.scene.map((s,i)=>({riga:i+1,disegno:s.disegno,battuta:b.copione.battute[i].testo||b.copione.battute[i].azione}))},
   meta:{serie:series.title,idea:b.idea,copione:lines}}[stage];
+ return given&&{...given,...wish};
 }
 const feedbackDraft=d=>({engine:d.engine,critic:d.critic,mark:d.mark,hard:d.hard.slice(0,4).map(x=>word(x,200)),defects:d.defects.slice(0,6).map(x=>word(x,200)),
  ...(d.value&&JSON.stringify(d.value).length<=20000?{value:d.value}:{})});
@@ -355,7 +360,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
  }else{
   const desk=await openDesk(env,roles,{fetcher,clock,begun:now}),input=materials(ep.stage,b,past,story);
   const previous=b.feedback?.[ep.stage];
-  const {drafts,best}=await make(desk,roles,role,input,{rounds:4,pass:ep.stage==="script"||ep.stage==="idea"?8.5:8,previous:previous?.previous??null,attempt:previous?.versions??0});
+  const {drafts,best}=await make(desk,roles,role,input,{rounds:4,pass:ep.stage==="script"||ep.stage==="idea"?8.5:8,brief:withWishes(ROLES[role],ep.stage,input),previous:previous?.previous??null,attempt:previous?.versions??0});
   const good=best&&!best.hard.length&&best.mark!=null&&best.critic&&best.critic!==best.engine;
   const accepted=!!(good&&best.mark>=7);
   const feedback=productionFeedback(previous,drafts,best,accepted,clock());
@@ -390,8 +395,8 @@ export const storyFailed=(db,id,error,now)=>db.prepare("UPDATE studio_stories SE
 export const storyWorked=(db,id)=>db.prepare("UPDATE studio_stories SET tries=0,error=NULL WHERE id=?").bind(id);
 // The plan of a story: written by the Sceneggiatore, checked like every other work.
 async function planStory(env,roles,story,{fetcher,clock}){
- const now=clock(),desk=await openDesk(env,roles,{fetcher,clock,begun:now});
- const {drafts,best}=await make(desk,roles,"sceneggiatore",{idea_ricevuta:story.idea,tipo:story.kind==="season"?"stagione":"short singolo",episodi:story.total},{rounds:5,pass:8.5,brief:PLAN});
+ const now=clock(),desk=await openDesk(env,roles,{fetcher,clock,begun:now}),input={idea_ricevuta:story.idea,tipo:story.kind==="season"?"stagione":"short singolo",episodi:story.total,...wishesFor("plan",story.wishes)};
+ const {drafts,best}=await make(desk,roles,"sceneggiatore",input,{rounds:5,pass:8.5,brief:withWishes(PLAN,"plan",input)});
  const good=best&&!best.hard.length&&best.mark!=null&&(best.mark>=7||story.tries>=2),tries=good?0:story.tries+1;
  const error=good?null:best?.hard[0]??(best?"Voto "+best.mark+": sotto il minimo":"no_engine");
  // Stopped by Mirko in the meantime: the plan stays away.
@@ -401,13 +406,16 @@ async function planStory(env,roles,story,{fetcher,clock}){
 const toldBefore=async db=>{const {results}=await db.prepare("SELECT json_extract(plan,'$.titolo') t FROM studio_stories WHERE plan IS NOT NULL ORDER BY id DESC LIMIT 5").all();return results.length?" Diversa da: "+results.map(x=>x.t).join(", ")+".":""};
 // The studio's own seasons are known by how their idea begins; they come after every story of Mirko's.
 const ownStory=s=>s.idea.startsWith(OWN_SEASON.idea.split(":")[0]+":");
-const storyRows=rows=>rows.map(s=>({...s,plan:json(s.plan,null)}));
+const storyRows=rows=>rows.map(s=>({...s,plan:json(s.plan,null),wishes:json(s.wishes,null)}));
 // Mirko's idea is written down here; the next turn of the studio takes it before anything else.
-export async function addStory(db,{idea,kind,episodes},now=Date.now()){
+export async function addStory(db,{idea,kind,episodes,wishes},now=Date.now()){
  const text=word(idea,1500),total=kind==="short"?1:episodes;
  if(text.length<10||!["short","season"].includes(kind)||!Number.isInteger(total)||kind==="season"&&(total<3||total>12))throw Error("Invalid idea");
+ const more=cleanWishes(wishes,total);
  await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
- const row=await db.prepare("INSERT INTO studio_stories(kind,idea,total,created_at,updated_at) SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM studio_stories WHERE stage='plan' OR stage='active' AND made<total)<10 RETURNING id").bind(kind,text,total,now,now).first();
+ const add=db.prepare("INSERT INTO studio_stories(kind,idea,total,created_at,updated_at) SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM studio_stories WHERE stage='plan' OR stage='active' AND made<total)<10 RETURNING id").bind(kind,text,total,now,now);
+ // Written together, so that no turn of the studio can plan the story without its details.
+ const row=(await db.batch([add,...(more?[db.prepare("INSERT OR IGNORE INTO studio_wishes SELECT id,? FROM studio_stories WHERE idea=? AND created_at=? ORDER BY id DESC LIMIT 1").bind(JSON.stringify(more),text,now)]:[])]))[0].results?.[0];
  if(!row)throw Error("Too many ideas");
  return row.id;
 }
@@ -426,7 +434,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   db.prepare("UPDATE studio_state SET busy_until=?,note=NULL WHERE id=1 AND busy_until<? RETURNING id").bind(now+200000,now),
   db.prepare("SELECT * FROM studio_roles"),
   db.prepare("SELECT id,stage,title,CASE WHEN stage IN ('ready','stopped') THEN json_object('idea',json_extract(body,'$.idea'),'storia',json_extract(body,'$.storia'),'riassunto',json_extract(body,'$.copione.riassunto')) ELSE body END body,tries,next_at,created_at FROM studio_episodes ORDER BY id DESC LIMIT 30"),
-  db.prepare("SELECT * FROM studio_stories WHERE stage IN ('plan','active') ORDER BY id"),db.prepare("SELECT mode FROM studio_control WHERE id=1")]);
+  db.prepare("SELECT s.*,w.wishes FROM studio_stories s LEFT JOIN studio_wishes w ON w.story=s.id WHERE s.stage IN ('plan','active') ORDER BY s.id"),db.prepare("SELECT mode FROM studio_control WHERE id=1")]);
  if(!lock.results?.length)return {did:"nothing",why:"busy"};
  try{
   const mode=c.results[0]?.mode??"auto";
@@ -492,7 +500,7 @@ export async function studioSnapshot(db,now=Date.now()){
    db.prepare("SELECT neurons,pictures FROM studio_days WHERE day=?").bind(day(now)),
    db.prepare("SELECT DISTINCT episode,name FROM studio_media WHERE part=0"),
    db.prepare("SELECT busy_until,note FROM studio_state"),
-   db.prepare("SELECT * FROM studio_stories ORDER BY id DESC LIMIT 30")]);
+   db.prepare("SELECT s.*,w.wishes FROM studio_stories s LEFT JOIN studio_wishes w ON w.story=s.id ORDER BY s.id DESC LIMIT 30")]);
   const now_doing=s.results?.[0]?.busy_until>now?json(s.results[0].note,null):null;
   const roles=roleRows(r.results),media=m.results,last=e.results.find(x=>x.stage!=="stopped"),stories=storyRows(q.results);
   const faces=s=>seriesOf(s).portraits.map(p=>({name:p.name,look:p.look,episode:p.episode,media:p.media,drawn:media.some(x=>x.episode===p.episode&&x.name===p.media)}));
@@ -505,7 +513,7 @@ export async function studioSnapshot(db,now=Date.now()){
     storyboard:b.tavole?.scene??null,sound_plan:b.suono??null,edit_plan:b.montaggio?.scene??null,
     feedback:Object.fromEntries(Object.entries(b.feedback??{}).map(([stage,f])=>[stage,{versions:f.versions,first_mark:f.first_mark,last_mark:f.last_mark,accepted:f.accepted,lesson:f.lesson,history:f.history,provider_errors:f.provider_errors??[]}])),
     pictures:media.filter(p=>p.episode===x.id&&/^s\d\d$/.test(p.name)).map(p=>p.name).sort(),preview:media.some(p=>p.episode===x.id&&p.name==="preview")}}),
-   stories:stories.map(({id,kind,idea,total,stage,plan,made,error,created_at})=>({id,kind,idea,total,stage,made,error,created_at,plan,people:plan?faces({id,plan}):[]})),own:{title:SERIES.title,world:SERIES.world,people:faces(null)},
+   stories:stories.map(({id,kind,idea,total,stage,plan,wishes,made,error,created_at})=>({id,kind,idea,wishes,total,stage,made,error,created_at,plan,people:plan?faces({id,plan}):[]})),own:{title:SERIES.title,world:SERIES.world,people:faces(null)},
    images:{used:Math.round(d.results?.[0]?.neurons??0),limit:DAILY_NEURONS,made:d.results?.[0]?.pictures??0},next_start:open?null:last?last.created_at+EVERY:now,channels:[]};
  }catch{return {available:false}} // Before the first turn of the studio.
 }
