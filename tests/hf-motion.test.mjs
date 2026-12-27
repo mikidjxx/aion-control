@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {moveScene,drawScene,HF_DRAW_SPACE,lastEvent,HF_SPACE} from "../src/hf-motion.mjs";
+import {quotaRest,moveScene,drawScene,HF_DRAW_SPACE,lastEvent,HF_SPACE} from "../src/hf-motion.mjs";
 const mp4=new Uint8Array(6000);mp4.set(new TextEncoder().encode("ftyp"),4);
 const space=(stream,seen=[],lost=0)=>async(url,init)=>{
  assert.ok(url.startsWith(HF_SPACE+"/"));assert.equal(init.headers.Authorization,"Bearer hf_secret");assert.equal(init.redirect,"manual");seen.push(url.slice(HF_SPACE.length));
@@ -34,4 +34,18 @@ test("a drawing is asked for with the portraits as references",async()=>{
  const b64=await drawScene({token:"hf_secret",prompt:"Two people.",refs:[btoa("a"),btoa("b")],seed:5,fetcher});
  assert.match(b64,/^\/9j\//);assert.equal(inputs.length,10);assert.equal(inputs[1].length,2);assert.equal(inputs[1][1].image.path,"/tmp/r2.jpg");assert.equal(inputs[4],false);
  assert.match(ups[1],/--replicas\/b2c3d\//,"the second reference goes to the copy that has the first");
+});
+test("a refusal without a reason is asked again in the queue, which gives it",async()=>{
+ const run=output=>{
+  const base=space("event: error\ndata: null\n\n"),seen=[];
+  const fetcher=async(url,init)=>{
+   if(!/\/config$|\/queue\//.test(url))return base(url,init);
+   seen.push(url);assert.ok(url.startsWith(HF_SPACE+"/--replicas/2xrdb/"));assert.equal(init.headers.Authorization,"Bearer hf_secret");
+   if(url.endsWith("/config"))return Response.json({dependencies:[{id:4,api_name:"other"},{id:9,api_name:"generate_video"}]});
+   if(url.endsWith("/queue/join")){const b=JSON.parse(init.body);assert.equal(b.fn_index,9);assert.equal(b.data.length,9);return Response.json({event_id:"1"})}
+   return new Response('data: {"msg":"estimation"}\n\ndata: '+JSON.stringify({msg:"process_completed",...output})+"\n\n")};
+  return {seen,film:moveScene({...scene,fetcher})}};
+ const no=run({success:false,output:{title:"ZeroGPU quota exceeded",error:"You have exceeded your GPU quota. Try again in 3:00:00"}});
+ await assert.rejects(no.film,e=>e.message==="hf_error"&&/^ZeroGPU quota exceeded: /.test(e.says)&&quotaRest(e.says)===3*3600000+60000);assert.equal(no.seen.length,3);
+ assert.equal((await run({success:true,output:{data:[{video:{path:"/tmp/gradio/b/out.mp4"}}]}}).film).length,6000);
 });
