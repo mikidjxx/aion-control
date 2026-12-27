@@ -1,4 +1,7 @@
-"""Makes the drawings of an episode move, on the processor alone: python motion.py MODEL_FOLDER JOB_FOLDER [scene ...]
+"""Makes the drawings of an episode move: python motion.py MODEL_FOLDER JOB_FOLDER [scene ...]
+
+CPU is the default. For an already-running, verified free external GPU, add
+--device cuda --confirm-free-gpu --max-scenes 1. No cloud resources are started by this script.
 
 MODEL_FOLDER holds FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers (Apache 2.0) and realesr-animevideov3.pth, from the releases
 of Real-ESRGAN (BSD-3). Each drawing sNN.png is where its clip starts: the characters then act as the scene says in "motion", and
@@ -6,6 +9,8 @@ every frame of sNN.mp4 is drawn by the model. "seconds", written by "workshop.py
 on four cores, with 16 GB of memory. Clips already there are kept; the scenes named at the end are made again, with another seed.
 """
 import gc, json, math, os, subprocess, sys, time
+from contextlib import contextmanager
+from motion_runtime import arguments, check_cuda, select_scenes
 import cv2
 import numpy as np
 import torch
@@ -18,13 +23,32 @@ W, H, FPS, STEPS, KIND = 576, 1024, 24, (1000, 757, 522), torch.bfloat16
 SETTLED = 5  # Frames in which the model still passes from the drawing to its own way of painting it: they are cut.
 
 
-def read(model, scenes):
-    words = AutoTokenizer.from_pretrained(os.path.join(model, "tokenizer"))
-    encoder = UMT5EncoderModel.from_pretrained(os.path.join(model, "text_encoder"), torch_dtype=KIND).eval()
-    for s in scenes:
-        t = words([s["motion"]], padding="max_length", max_length=512, truncation=True, return_tensors="pt")
-        s["words"] = encoder(t.input_ids, t.attention_mask).last_hidden_state.clone()
-        s["words"][0, int(t.attention_mask.sum()):] = 0
+@contextmanager
+def stage(model, device):
+    """Only one neural model occupies CUDA memory at a time."""
+    if device == "cpu":
+        yield model
+        return
+    try:
+        model.to(device)
+        yield model
+    finally:
+        model.to("cpu")
+        torch.cuda.empty_cache()
+
+
+def read(model, scenes, device):
+    words = AutoTokenizer.from_pretrained(os.path.join(model, "tokenizer"), local_files_only=True)
+    encoder = UMT5EncoderModel.from_pretrained(os.path.join(model, "text_encoder"), torch_dtype=KIND, local_files_only=True).eval()
+    with stage(encoder, device):
+        for s in scenes:
+            t = words([s["motion"]], padding="max_length", max_length=512, truncation=True, return_tensors="pt")
+            s["words"] = encoder(t.input_ids.to(device), t.attention_mask.to(device)).last_hidden_state.cpu().clone()
+            s["words"][0, int(t.attention_mask.sum()):] = 0
+    del encoder
+    gc.collect()
+    if device == "cuda":
+        torch.cuda.empty_cache()
 
 
 def length(seconds):
@@ -33,20 +57,22 @@ def length(seconds):
 
 
 def move(painter, words, first, frames, seed):
-    chance = torch.Generator().manual_seed(seed)
+    device = first.device
+    words = words.to(device)
+    chance = torch.Generator(device=device).manual_seed(seed)
     shape = (1, first.shape[1], (frames - 1) // 4 + 1, *first.shape[-2:])
     # From noise alone: with some of the drawing left under it, the characters stayed still and only hair and smoke moved.
-    z = torch.randn(shape, generator=chance)
+    z = torch.randn(shape, generator=chance, device=device)
     for i, t in enumerate(STEPS):
         # The drawing is the first frame: it stays clean, and the model is told so.
         z[:, :, :1] = first
-        times = torch.full((shape[2], shape[3] // 2, shape[4] // 2), float(t))
+        times = torch.full((shape[2], shape[3] // 2, shape[4] // 2), float(t), device=device)
         times[0] = 0
         v = painter(hidden_states=z.to(KIND), timestep=times.flatten()[None], encoder_hidden_states=words, return_dict=False)[0].float()
         z = z - t / 1000 * v
         if i + 1 < len(STEPS):
             k = STEPS[i + 1] / 1000
-            z = (1 - k) * z + k * torch.randn(shape, generator=chance)
+            z = (1 - k) * z + k * torch.randn(shape, generator=chance, device=device)
     z[:, :, :1] = first
     return z
 
@@ -94,33 +120,44 @@ def save(film, path):
     os.replace(part, path)
 
 
-def main(model, folder, again):
+def main(model, folder, again, device="cpu", limit=None):
     with open(os.path.join(folder, "job.json")) as f:
         job = json.load(f)
     path = lambda s, kind: os.path.join(folder, s["name"] + kind)
-    todo = [s for s in job["scenes"] if s.get("motion") and (s["name"] in again or not os.path.exists(path(s, ".mp4")))]
+    todo = select_scenes(job["scenes"], again, lambda name: os.path.exists(os.path.join(folder, name + ".mp4")), limit, only_selected=device == "cuda")
     if not todo:
         return
+    print(json.dumps({"runtime": check_cuda(torch, device), "scenes": len(todo)}), flush=True)
     torch.set_num_threads(os.cpu_count() or 4)
     with torch.inference_mode():
-        read(model, todo)
+        read(model, todo, device)
         gc.collect()
-        eye = AutoencoderKLWan.from_pretrained(os.path.join(model, "vae"), torch_dtype=KIND).eval()
+        eye = AutoencoderKLWan.from_pretrained(os.path.join(model, "vae"), torch_dtype=KIND, local_files_only=True).eval()
         mean, spread = (torch.tensor(x).view(1, -1, 1, 1, 1) for x in (eye.config.latents_mean, eye.config.latents_std))
-        painter = WanTransformer3DModel.from_pretrained(os.path.join(model, "transformer"), torch_dtype=KIND, low_cpu_mem_usage=True).eval()
+        painter = WanTransformer3DModel.from_pretrained(os.path.join(model, "transformer"), torch_dtype=KIND, low_cpu_mem_usage=True, local_files_only=True).eval()
         sharper = Sharper(os.path.join(model, "realesr-animevideov3.pth"))
         for s in todo:
             began = time.time()
             still = np.array(Image.open(path(s, ".png")).convert("RGB").resize((W, H), Image.LANCZOS))
             x = torch.from_numpy(still).permute(2, 0, 1)[None, :, None].to(KIND) / 127.5 - 1
-            first = (eye.encode(x).latent_dist.mode().float() - mean) / spread
-            z = move(painter, s["words"], first, length(s.get("seconds", 3)), job["episode"] * 100 + int(s["name"][1:]) + (5000 if s["name"] in again else 0))
-            film = eye.decode((z * spread + mean).to(KIND), return_dict=False)[0][0].float()
-            raw = ((film.clamp(-1, 1) + 1) * 127.5).byte().permute(1, 2, 3, 0).contiguous().numpy()
+            offset, scale = mean.to(device), spread.to(device)
+            with stage(eye, device):
+                first = (eye.encode(x.to(device)).latent_dist.mode().float() - offset) / scale
+            with stage(painter, device):
+                z = move(painter, s["words"], first, length(s.get("seconds", 3)), job["episode"] * 100 + int(s["name"][1:]) + (5000 if s["name"] in again else 0))
+            del first
+            with stage(eye, device):
+                film = eye.decode((z * scale + offset).to(KIND), return_dict=False)[0][0].float()
+                raw = ((film.clamp(-1, 1) + 1) * 127.5).byte().permute(1, 2, 3, 0).contiguous().cpu().numpy()
+            del z, film, offset, scale
+            if device == "cuda":
+                torch.cuda.empty_cache()
             save(raw, path(s, ".film.mp4"))
             save(np.stack([sharper(f) for f in colours(raw[SETTLED:], still)]), path(s, ".mp4"))
             print(s["name"], round(time.time() - began), "s", flush=True)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], set(sys.argv[3:]))
+    args = arguments(sys.argv[1:])
+    main(args.model, args.folder, set(args.scenes), args.device, args.max_scenes)
+
