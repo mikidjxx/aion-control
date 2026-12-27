@@ -34,7 +34,7 @@ function studio({mark=()=>9,ai=null,draft=(_id,value)=>value}={}){
   if(/Due versioni/.test(sys))a={A:6,B:8};else if(/Valuta il lavoro/.test(sys))a={voto:mark(calls.length),difetti:["Più concreto."]};else if(/Chiave: lezione/.test(sys))a={lezione:"Mostra un gesto preciso invece di spiegare l'emozione."};
   else if(data?.battute?.[0]?.riga)a={difetti:[{riga:2,motivo:"x"}]};else if(data?.video)a={piu_guardato:"A",piu_iscritti:"B",meno_guardato:"C"};
   else if(sys.includes(PLAN.ask))a=plan(data.episodi);else if(/cambiando solo le righe necessarie/.test(sys)){inputs.push({id:"retouch",data});a={modifiche:[{riga:1,testo:"Cut the rope or we drown."},{riga:99,testo:"x"}]}}else if(data?.atto){inputs.push({id:"sceneggiatore",data});a=draft("sceneggiatore",good.sceneggiatore,data);a={...a,battute:a.battute.slice(data.atto*10-10,data.atto*10)}}else{const id=Object.keys(ROLES).find(id=>sys.includes(fill(ROLES[id].ask,data?.righe_da_fare?{...data,copione:{battute:Array(15)}}:data)));inputs.push({id,data});a=draft(id,good[id],data)}
-  if(data?.righe_da_fare&&a?.scene){const [from,to]=data.righe_da_fare.match(/\d+/g).map(Number);a={scene:a.scene.slice(from-1,to)}}
+  if(data?.righe_da_fare&&a?.scene){const [from,to]=data.righe_da_fare.match(/\d+/g).map(Number);a={scene:a.scene.slice(from-1,to).map((x,i)=>({riga_copiata:data.righe_da_disegnare[i].copia,...x}))}}
   if(data?.nomi&&a?.battute)a={...a,riassunto:"Mira trova una lancetta.",battute:a.battute.map(b=>({...b,chi:{Nina:"Mira",Lumo:"Tic"}[b.chi]??b.chi}))};
   if(data?.nomi&&a?.scene?.[0]?.chi)a={scene:a.scene.map(x=>({...x,chi:x.chi.map(c=>({Nina:"Mira",Lumo:"Tic"})[c]??c)}))};
   return Response.json({choices:[{message:{content:JSON.stringify(a)}}],usage:{total_tokens:900}});
@@ -85,10 +85,12 @@ test("a script is fast: short lines, silent rows, and the check says which rows 
  assert.match(fill(ROLES.montatore.ask,ROLES.montatore.exercise(0)),/esattamente 5,/);
 });
 test("a long board is drawn up in two parts, with the same rows as the script",async()=>{
- const asked=[],half=(from,n)=>({scene:good.disegnatore.scene.slice(from,from+n)});
+ const asked=[],half=(from,n,at=from)=>({scene:good.disegnatore.scene.slice(from,from+n).map((x,i)=>({riga_copiata:battute[at+i].testo||battute[at+i].azione,...x}))});
  const desk={room:()=>true,elapsed:()=>0,ask:async(id,text,input,parse)=>{
   if(id==="controllore")return {value:{mark:9,defects:[]},engine:"critic"};
   asked.push(input.righe_da_fare);const [from,to]=input.righe_da_fare.match(/\d+/g).map(Number);assert.match(text,new RegExp("esattamente "+(to-from+1)+","));
+  if(from>1)assert.throws(()=>parse(JSON.stringify(half(from-1,to-from+1,0))),/invalid_response/,"a second part that tells the first lines again");
+  assert.equal(input.righe_da_disegnare[0].riga,from);
   return {value:parse(JSON.stringify(half(from-1,to-from+1))),engine:"writer"+asked.length}}};
  const {best}=await make(desk,{},"disegnatore",{copione:{battute},luogo:"x"});
  assert.deepEqual(asked,["da 1 a 15","da 16 a 30"]);assert.equal(best.value.scene.length,30);assert.deepEqual(best.hard,[]);
