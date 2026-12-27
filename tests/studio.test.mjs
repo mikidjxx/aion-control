@@ -536,3 +536,10 @@ test("Hugging Face draws with the portraits, a free engine looks, and a drawing 
  const b=JSON.parse(row().body),people=new Set(good.disegnatore.scene.flatMap(x=>x.chi)).size;assert.equal(row().stage,"move",row().error);assert.match(b.controlli.draw.scritto_da,/FLUX/);
  assert.equal(b.disegni.s01.tries,2,"letters in the picture: made again");assert.ok(turns<=n+people+2,"no drawing made twice for want of a look: "+turns);
 });
+test("after eight versions a correct camera plan passes with a 6, and only when the scenes move by themselves",async()=>{
+ for(const [versions,moving,stage] of [[8,true,"meta"],[7,true,"edit"],[8,false,"edit"]]){
+  const s=studio({mark:()=>6});await s.ready();s.trained();if(moving)Object.assign(s.env,{HF_TOKEN:"hf_secret",VIDEO:{}});
+  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('edit',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore,suono:good.voce,feedback:{edit:{versions}}}),t0,t0);
+  await s.tick();assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes").get().stage,stage,versions+" "+moving);
+ }
+});
