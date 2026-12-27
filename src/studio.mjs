@@ -405,7 +405,7 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
   const d=drawn[name];if(d.job||d.look||d.done&&d.approved)continue;
   if(d.tries>=HORDE_TRIES){failed="image_quality_failed:"+name;blocked=true;break}
   if(queue>=IN_QUEUE||clock()-begun>130000)break;
-  try{d.job=await askHorde(wanted(i),{...http,seed:ep.id*1000+i*10+d.tries});queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":""),80);rest=e?.rest??0;break}
+  try{d.job=await askHorde(wanted(i),{...http,seed:ep.id*1000+i*10+d.tries});queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":e?.says?" "+e.says:""),300);rest=e?.rest??0;break}
  }
  const left=names.filter(n=>!drawn[n].approved).length;
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:HORDE_MODEL+" (AI Horde)",controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};

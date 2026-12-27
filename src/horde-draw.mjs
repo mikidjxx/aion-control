@@ -10,9 +10,9 @@ const base="https://aihorde.net/api/v2/generate/",STEPS=9;
 export const SIZES=[[768,1344],[576,1024]];
 const uuid=/^[0-9a-f-]{36}$/i;
 const headers=key=>({apikey:key||"0000000000","Client-Agent":"aion-studio:1:none","Content-Type":"application/json"});
-// Its answer to an address in timeout says how long that lasts. Only the number is kept: the text also holds the address.
+// Its answer to an address in timeout says how long that lasts. What it says is kept without the address.
 const refused=async r=>{const x=await r.json().catch(()=>null),t=/(\d+) (?:more )?seconds/.exec(String(x?.message??"")),rc=String(x?.rc??"").slice(0,40);
- return Object.assign(Error("horde_"+r.status),{rc,rest:/^Timeout/.test(rc)&&t?Math.min(+t[1]*1000,21600000):0})};
+ return Object.assign(Error("horde_"+r.status),{rc,says:String(x?.message??"").replace(/\d+(?:\.\d+){3}|[0-9a-f]*:[0-9a-f:]+/gi,"(address)").slice(0,240),rest:/^Timeout/.test(rc)&&t?Math.min(+t[1]*1000,21600000):0})};
 export async function askHorde(prompt,{key,seed,fetcher=fetch,signal=AbortSignal.timeout(20000)}){
  for(const [i,[width,height]] of SIZES.entries()){
   const r=await fetcher(base+"async",{method:"POST",redirect:"manual",signal,headers:headers(key),body:JSON.stringify({prompt,models:[HORDE_MODEL],nsfw:false,censor_nsfw:true,r2:false,slow_workers:true,
