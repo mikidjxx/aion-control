@@ -149,8 +149,8 @@ const DECISIONS={
  withdraw:["state='waiting',decided_at=NULL,note=NULL","(state='approved' OR state='rejected' AND stored=1)"],
  // Only what did not go out is sent again, with a new upload: Buffer deletes the files it did not use.
  // One channel may fail while the video still waits for its turn on the other; not while a turn of the clock holds the row, which would
- // write its own copy of the posts over the decision.
- retry:["state='sending',asset=NULL,asset_ready=0,next_at=0,tries=0,error=NULL,posts=(SELECT COALESCE(json_group_object(key,json(value)),'{}') FROM json_each(posts) WHERE json_extract(value,'$.state') NOT IN ('error','unsure'))","(state='failed' OR state='sending' AND next_at<=?1 AND EXISTS(SELECT 1 FROM json_each(posts) WHERE json_extract(value,'$.state') IN ('error','unsure'))) AND stored=1"]};
+ // write its own copy of the posts over the decision. A turn lasts four minutes at most: a later date is only a wait.
+ retry:["state='sending',asset=NULL,asset_ready=0,next_at=0,tries=0,error=NULL,posts=(SELECT COALESCE(json_group_object(key,json(value)),'{}') FROM json_each(posts) WHERE json_extract(value,'$.state') NOT IN ('error','unsure'))",`(state='failed' OR state='sending' AND (next_at<=?1 OR updated_at<=?1-${4*MINUTE}) AND EXISTS(SELECT 1 FROM json_each(posts) WHERE json_extract(value,'$.state') IN ('error','unsure'))) AND stored=1`]};
 export async function decide(db,x,now=Date.now()){
  if(!Object.hasOwn(DECISIONS,x?.action??"")||!Number.isInteger(x.episode)||!/^[0-9a-f]{32}$/.test(x.version??""))throw Error("Invalid decision");
  const [set,when]=DECISIONS[x.action],note=x.action==="reject"?[word(x.note,400)||null]:[];
