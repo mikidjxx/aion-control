@@ -148,7 +148,9 @@ export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,p
   // The same words would bring back the same draft: the number of the version makes every request a new one.
   const revision=best?{...input,...(includeDraft?{versione_precedente:best.value}:{}),versione_numero:attempt+drafts.length+1,difetti_da_correggere:[...new Set([...(best.defects??[]),...(last?.defects??[])])].slice(0,6)}:input;
   const given=notes.length?{...revision,appunti_verificati:notes}:revision;
-  const w=split?await inHalves(desk,r,id,base,shape,input,notes,best,revision,turn):await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,given,raw=>r.parse(raw,input),{turn});
+  // In production a draft that was turned down goes to the next good engine: the same one kept handing in the same script.
+  const next=turn+(least?0:attempt+drafts.length);
+  const w=split?await inHalves(desk,r,id,base,shape,input,notes,best,revision,next):await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,given,raw=>r.parse(raw,input),{turn:next});
   if(!w)break;
   const hard=r.check(w.value,input);
   const c=await desk.ask("controllore","Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Giudica solo ciò che la richiesta lascia scegliere"+(r.fixed?": "+r.fixed:"")+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8. Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).",{richiesta:ask,materiale:input,lavoro:w.value},verdict,{avoid:w.engines??[w.engine],maxTokens:1500});
