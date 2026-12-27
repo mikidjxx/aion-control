@@ -175,5 +175,7 @@ export function seriesOf(story){
 const BELOW=/\b(?:trousers|pants|shorts|skirt|boots?|shoes?|sandals|sneakers|socks|stockings|leggings|belt|build|knees?|legs?)\b/i;
 const CLOSE="tight close-up, faces large, filling most of the frame, cropped at the shoulders";
 const isClose=scene=>/close-up/.test(scene.inquadratura)&&scene.chi.length>0;
-const seen=(scene,look)=>isClose(scene)?look.split(/,\s*/).filter(part=>!BELOW.test(part)).join(", "):look;
+// An appearance may come without commas ("silver-haired, amber eyes" or "with amber eyes wearing boots"): only the phrase about the garment goes.
+const above=part=>part.split(/\s+(?=(?:and|with|wearing|in|over)\b)/i).filter(x=>!BELOW.test(x)).join(" ").replace(/^and\s+/i,"");
+const seen=(scene,look)=>isClose(scene)?look.split(/,\s*/).map(above).filter(Boolean).join(", "):look;
 export const drawingPrompt=(scene,guest,series=SERIES)=>[series.style,"vertical composition, "+scene.inquadratura+(isClose(scene)?", "+CLOSE:""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.nome+", "+guest.aspetto:series.looks[w])),scene.disegno,...(series.setting?[series.setting]:[]),"the picture fills the whole frame to every edge, no black bars, main subject in the upper two thirds, no text, no letters, no watermark"].join(". ")+".";

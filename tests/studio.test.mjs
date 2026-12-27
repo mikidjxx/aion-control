@@ -373,6 +373,8 @@ test("a close-up describes the face, not trousers and boots",()=>{
  assert.match(near,/Rita, silver hair, grey coat\. /);assert.match(near,/faces large/);assert.doesNotMatch(near,/trousers|boots/);
  assert.match(far,/long trousers, leather boots/);assert.doesNotMatch(far,/faces large/);
  assert.doesNotMatch(drawingPrompt({inquadratura:"close-up",chi:[],disegno:"A crystal"},null),/faces large/);
+ const plain=drawingPrompt({...scene,inquadratura:"close-up"},{nome:"Rita",aspetto:"a silver-haired woman with amber eyes wearing a grey coat and leather boots"});
+ assert.match(plain,/silver-haired woman with amber eyes wearing a grey coat\. /);assert.doesNotMatch(plain,/boots/);
 });
 test("every episode of Mirko's season goes before the studio's own season, not only the first",async()=>{
  const s=studio();await s.ready();s.trained();

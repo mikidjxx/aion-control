@@ -121,7 +121,7 @@ def edit():
                 os.remove(path)
         # Music made for this episode in the workshop (ACE Music) comes after Mirko's own and before the computed one.
         made = os.path.join("drawings", str(episode), "music.wav")
-        if not os.path.exists(path) and os.path.exists(made):
+        if not os.path.exists(path) and os.path.exists(made) and playable(made):
             shutil.copy(made, path)
         with open(os.path.join(folder, "job.json"), "w") as f:
             json.dump(job, f, ensure_ascii=False)
