@@ -43,17 +43,18 @@ def engine():
 
 # --- Time -----------------------------------------------------------------------------------------------------------
 def timeline(job, engine):
-    """The pauses stretch, by a third at most, when the voices alone would leave the video under 62 seconds: pace comes first.
+    """The pauses and the scenes without words stretch, by six tenths at most, when the video would stay under 62 seconds.
     A line without words is a scene of action alone, as long as its "durata"."""
     rows = job["sound"]["righe"]
-    voices = sound.voices(job.get("cast"), job["idea"]["ospite"]["voce"])
-    said = [sound.speak(engine, voices[l["chi"]], l["testo"], r["ritmo"]) if l["testo"] else np.zeros(int(l.get("durata", 1.6) * sound.SR)) for l, r in zip(job["lines"], rows)]
-    spoken = sum(len(x) for x in said) / sound.SR
-    pauses = [max(0.05, r["pausa"]) if l["testo"] else 0.0 for l, r in zip(job["lines"], rows)]
-    stretch = min(1.35, max(1.0, (62.5 - TAIL - 0.2 - spoken) / max(0.1, sum(pauses))))
+    language = job.get("lingua", "it")
+    voices = sound.voices(job.get("cast"), job["idea"]["ospite"]["voce"], language)
+    said = [sound.speak(engine, voices[l["chi"]], l["testo"], r["ritmo"], language) if l["testo"] else np.zeros(int(l.get("durata", 1.6) * sound.SR)) for l, r in zip(job["lines"], rows)]
+    spoken = sum(len(x) for x, l in zip(said, job["lines"]) if l["testo"]) / sound.SR
+    pauses = [max(0.05, r["pausa"]) if l["testo"] else len(x) / sound.SR for x, l, r in zip(said, job["lines"], rows)]
+    stretch = min(1.6, max(1.0, (62.5 - TAIL - 0.2 - spoken) / max(0.1, sum(pauses))))
     at, voices, scenes = 0.2, [], []
     for i, (x, p) in enumerate(zip(said, pauses)):
-        length = len(x) / sound.SR
+        length = len(x) / sound.SR if job["lines"][i]["testo"] else 0.0  # A scene of action is all pause.
         voices.append((at, x))
         scenes.append([0 if i == 0 else at - 0.04, 0, at, at + length])
         at += length + p * stretch
@@ -225,7 +226,7 @@ def segment(task):
     first, last = round(a * FPS), round((b if i + 1 < len(scenes) else total) * FPS)
     n = last - first
     scene = Scene(os.path.join(folder, "s%02d" % (i + 1)), edits[i], i, n)
-    subs = [(caption(x, tint), s, e) for x, s, e in (chunks(line["testo"], said, end) if line["testo"] else [])]
+    subs = [(caption(x, tint), s, e) for x, s, e in (chunks(line.get("sottotitolo") or line["testo"], said, end) if line["testo"] else [])]
     small = caption(label, (255, 226, 170), 46) if i == 0 else None
     big = caption(closing, (255, 214, 130), 104, 860) if i + 1 == len(scenes) else None
     sink = None
