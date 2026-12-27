@@ -681,6 +681,8 @@ function strip(){
   out.push(cell('activity',st?.available?st.control?.mode==='paused'?'warn':'ok':'',st?.available?studioModeName():'Studio',st?.available?st.doing?roleName(st.doing.role)+' al lavoro':'Nessun turno in questo istante':'In lettura'))
   out.push(cell('log',paused()?'warn':stop?'bad':'ok',paused()?'AION in pausa':stop?'Agenti fermi':'Agenti attivi','Ultimo ciclo '+fmt(monitored()[0]?.started_at).slice(0,5)))
  }
+ // Un candidato vero si vede da ogni pagina.
+ const film=filmReady();if(film.length)out.push(cell('pulse','ok',film.length===1?'Nuova IA per i video':film.length+' nuove IA per i video',film.map(v=>v.host).join(', ')))
  const [c,word]=guardState();out.push(cell('control',c,'Costi: '+word.toLowerCase(),!guard?'In lettura':guard.paused?guardWhy():guard.plan==='paid'?'Al massimo '+percent(guardPeak())+' di una soglia':'Nessun piano a pagamento'))
  box.innerHTML=out.join('')
 }
@@ -1246,7 +1248,17 @@ function list(){
  return panel('Ultime esecuzioni','<div class="row"><input id="q" placeholder="Cerca per agente o testo" aria-label="Cerca" value="'+E(q)+'"><select id="filter" aria-label="Stato"><option value="">Tutti gli stati</option>'+states.map(k=>'<option value="'+E(k)+'" '+(filter===k?'selected':'')+'>'+E(title(k))+'</option>').join('')+'</select></div><div class="space" id="results">'+results()+'</div>','<button data-do="csv">'+icon('down')+'CSV</button>')
 }
 function assistant(){return '<div class="assistant"><div style="max-width:65px;min-width:65px" id="avatar">'+avatar+'</div><div><b>AION</b><p id="speech">'+E(summary())+'</p></div><button data-do="voice">'+icon('voice')+(voice?'Disattiva voce':'Attiva voce')+'</button></div>'}
-const techReasons={not_free:'Non è gratis',card_required:'Chiede una carta',trial_only:'Solo prova o credito iniziale',private_use_only:'Uso commerciale non ammesso',region_excluded:'Non disponibile in Italia',ip_limited:'Limite per indirizzo, inadatto ad AION',unofficial_access:'Accesso non ufficiale',not_a_service:'Articolo o elenco, non un servizio',page_unavailable:'Pagina non raggiungibile',page_unreadable:'Pagina non leggibile',engine_unavailable:'In attesa di un motore'}
+const techReasons={not_free:'Non è gratis',card_required:'Chiede una carta',trial_only:'Solo prova o credito iniziale',private_use_only:'Uso commerciale non ammesso',region_excluded:'Non disponibile in Italia',ip_limited:'Limite per indirizzo, inadatto ad AION',unofficial_access:'Accesso non ufficiale',not_a_service:'Articolo o elenco, non un servizio',page_unavailable:'Pagina non raggiungibile',page_unreadable:'Pagina non leggibile',engine_unavailable:'In attesa di un motore',not_renewed:'La quota gratuita non si rinnova',watermark:'Mette una filigrana',needs_person:'Serve una persona davanti',not_animating:'Non anima le immagini',weak_gpu:'Scheda video troppo vecchia'}
+const filmNeeds={renews:'quota che si rinnova',commercial:'uso commerciale',clean:'nessuna filigrana',callable:'uso senza una persona',animates:'anima un’immagine o presta una GPU'}
+const filmReady=()=>(d?.tech?.video||[]).filter(v=>!v.missing.length)
+function filmPanel(){
+ const t=d.tech;if(!t?.available)return ''
+ const all=t.video||[],good=filmReady(),rest=all.filter(v=>v.missing.length)
+ return panel('Nuove IA per animare i video','<p>È la priorità fissa del Cercatore di nuove IA: servizi che trasformano un disegno in video e schede video gratuite. Devono avere una quota che si rinnova, non chiedere una carta, permettere di guadagnare, non mettere filigrane e funzionare senza una persona, con un solo conto per servizio.</p>'+
+ table('Candidato|Accesso|Che cosa dice la pagina|Controllato',good.map(v=>[external(v.url,v.title),v.verdict==='ready'?'<span class="badge ok">Senza conto</span>':'<span class="badge warn">Serve un conto</span>',Object.entries(filmNeeds).filter(([k])=>v.facts[k]?.quote).map(([k,s])=>'<small><b>'+E(s)+':</b> '+E(v.facts[k].quote)+'</small>').join('<br>'),fmt(v.checked_at,true)]),'Nessun candidato rispetta ancora tutte le condizioni')+
+ (rest.length?table('Da approfondire|La pagina non dice',rest.map(v=>[external(v.url,v.title),E(v.missing.map(k=>filmNeeds[k]).join(', '))])):'')+
+ '<details data-key="film-ruled"><summary>Già scartati, non li ripropone</summary>'+table('Servizio|Motivo',(t.ruled||[]).map(x=>[E(x.host),E(techReasons[x.reason]||x.reason)]))+'</details>',good.length?'<span class="badge ok">'+good.length+' da valutare</span>':'<span class="badge">In ricerca</span>')
+}
 function techPanel(){
  const t=d.tech
  if(!t?.available)return panel('Nuove tecnologie gratuite','<p>Il primo giro del Cercatore di nuove IA parte entro un’ora.</p>')
@@ -1261,7 +1273,7 @@ function techPanel(){
  '<details data-key="tech-rejected"><summary>Perché gli altri non vanno bene</summary>'+table('Motivo|Servizi',others.map(x=>[E(techReasons[x.reason]||x.reason),E(x.n)]),'Nessuno')+'</details>','<small>Spesa: 0 €</small>')
 }
 function managerPage(){
- return controlRoom()+techPanel()+teamPanel()+memoryPanel()
+ return controlRoom()+filmPanel()+techPanel()+teamPanel()+memoryPanel()
 }
 function voicePage(){return panel('Report vocale','<p>Attiva la voce per ascoltare gli aggiornamenti sui nuovi cicli mentre la pagina è aperta. Puoi anche chiedere un riepilogo con i comandi qui sotto.</p><div class="row space"><button data-do="speak">Riepilogo</button><button data-do="motion">'+(moving?'Ferma avatar':'Muovi avatar')+'</button><button data-do="mic">Microfono</button></div><form class="space" id="ask"><input aria-label="Domanda" placeholder="Che cosa sta facendo lo studio?"><button>Chiedi</button></form>')}
 function speak(t){
