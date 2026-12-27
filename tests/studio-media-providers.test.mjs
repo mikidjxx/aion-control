@@ -72,3 +72,9 @@ test("Storage refuses incomplete inventory and counts both old assets and durabl
  assert.equal(await reserveClipStorage(env,"clip:next",now),false);
  assert.equal((await videoCapacity(env,now)).unknownClips,0);
 });
+test("A refused picture file is told apart from a refused request",async()=>{
+ for(const [url,expected] of [["https://cdn.free.ai/a.png","asset_http_403"],[null,"HTTP 403"]]){
+  const env=await setup("freeai"),fetcher=async u=>url&&u.includes("/image/generate")?Response.json({output_url:url}):new Response("",{status:403});
+  assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock})).error,expected);
+ }
+});

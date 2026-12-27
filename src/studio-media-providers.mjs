@@ -12,7 +12,7 @@ const MAX_IMAGE=1000000,API="https://api-inference.modelscope.ai/v1/";
 const red="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC";
 const ctx=(env,id)=>({db:env.DB,key:scoutKey(env,MEDIA_CAPABILITIES[id].provider),...MEDIA_CAPABILITIES[id]});
 const active=(env,c)=>!!c.key&&!!c.db&&env.AION_PAUSED!=="true"&&env.AION_DIAGNOSTICS_ENABLED!=="false";
-const errorCode=e=>/^(HTTP [0-9]{3}|invalid_image|invalid_video|invalid_response|unsafe_asset_url|asset_too_large|video_failed|video_expired)$/.test(e?.message??"")?e.message:"media_request_failed";
+const errorCode=e=>/^(HTTP [0-9]{3}|asset_http_[0-9]{3}|invalid_image|invalid_video|invalid_response|unsafe_asset_url|asset_too_large|video_failed|video_expired)$/.test(e?.message??"")?e.message:"media_request_failed";
 async function request(fetcher,url,key,method="GET",body,extra={}){
  const r=await fetcher(url,{method,redirect:"error",signal:AbortSignal.timeout(45000),headers:{Authorization:"Bearer "+key,...(body?{"Content-Type":"application/json"}:{}),...extra},...(body?{body:JSON.stringify(body)}:{})});
  if(!r.ok)throw Error("HTTP "+r.status);
@@ -25,7 +25,7 @@ function assetUrl(value,domains){
 }
 async function assetBytes(fetcher,url,max,head=false){
  const r=await fetcher(url,{redirect:"error",signal:AbortSignal.timeout(20000),headers:head?{Range:"bytes=0-31"}:{}});
- if(!r.ok)throw Error("HTTP "+r.status);
+ if(!r.ok)throw Error("asset_http_"+r.status);
  if(!head&&Number(r.headers.get("content-length"))>max)throw Error("asset_too_large");
  const reader=r.body?.getReader();if(!reader)throw Error("invalid_response");
  let total=0;const chunks=[];
