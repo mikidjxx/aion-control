@@ -9,6 +9,7 @@ import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {ROLES,PLAN,LENGTH,acts,fill,seriesOf,checkerTask,analystTask,drawingPrompt} from "../src/studio-roles.mjs";
 import {make,practise,stopStory,studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
+import {cleanWishes,wishesFor,wishFaults,withWishes} from "../src/studio-wishes.mjs";
 import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
 import {onRequestGet,onRequestPost,onControlGet,onControlPost} from "../functions/api/studio.js";
 const t0=Date.parse("2026-12-26T10:02:00Z");
@@ -402,4 +403,34 @@ test("every episode of Mirko's season goes before the studio's own season, not o
  assert.equal((await s.tick({idle:false})).episode,2,"Mirko's episode is worked on first");
  s.db.sql.exec("UPDATE studio_episodes SET stage='ready'");s.later(EVERY);
  assert.deepEqual(await s.tick({idle:false}),{did:"started",episode:3,story:2});
+});
+
+const wishes={genere:"mistero",tono:"",ritmo:"veloce",ambiente:"  Una città   di orologi ",finale:"Mira ferma il tempo",evita:"",personaggi:[{nome:"Mira Conti",voce:"f",descrizione:"treccia nera, testarda"},{nome:"",voce:"",descrizione:""}],episodi:["Mira trova la lancetta","","Mira affronta il ladro","fuori dal numero"]};
+test("the details of an idea are cleaned, and a wrong one is refused with the idea",async()=>{
+ const w=cleanWishes(wishes,3);
+ assert.deepEqual(w,{genere:"mistero",ritmo:"veloce",ambiente:"Una città di orologi",finale:"Mira ferma il tempo",personaggi:[{nome:"Mira Conti",voce:"f",descrizione:"treccia nera, testarda"}],episodi:[{episodio:1,cosa_succede:"Mira trova la lancetta"},{episodio:3,cosa_succede:"Mira affronta il ladro"}]});
+ assert.equal(cleanWishes(undefined,1),null);assert.equal(cleanWishes({genere:"",personaggi:[{nome:" "}],episodi:[""]},1),null);
+ const s=studio();for(const x of ["x",[],{genere:"altro"},{ambiente:5},{personaggi:[null]},{personaggi:[1,2,3,4].map(()=>({}))},{episodi:"uno"}])assert.equal((await post(s,{...idea,wishes:x})).status,400,JSON.stringify(x));
+ assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name='studio_stories'").get().n&&s.db.sql.prepare("SELECT COUNT(*) n FROM studio_stories").get().n,0);
+ const full={genere:"avventura",ambiente:"a".repeat(400),finale:"b".repeat(400),evita:"c".repeat(300),personaggi:[1,2,3].map(()=>({nome:"n".repeat(24),voce:"f",descrizione:"d".repeat(300)})),episodi:Array(12).fill("e".repeat(400))};
+ assert.equal((await post(s,{idea:"i".repeat(1500),kind:"season",episodes:12,wishes:full})).status,200,"the fullest form fits");
+});
+test("every role receives its part of the details, and an idea alone works as before",async()=>{
+ const w=cleanWishes(wishes,3);
+ assert.equal(wishesFor("script",w,1,3).richieste_dell_autore.cosa_succede,"Mira trova la lancetta");assert.equal(wishesFor("script",w,1,3).richieste_dell_autore.finale,undefined);
+ assert.equal(wishesFor("script",w,2,3).richieste_dell_autore.cosa_succede,undefined);assert.equal(wishesFor("idea",w,3,3).richieste_dell_autore.finale,"Mira ferma il tempo");
+ assert.deepEqual(wishesFor("sound",w).richieste_dell_autore,{ritmo:"veloce"});assert.deepEqual(wishesFor("plan",null),{});assert.equal(withWishes(PLAN,"plan",{}),PLAN);
+ assert.deepEqual(wishFaults("plan",plan(3),w),[]);assert.equal(wishFaults("plan",plan(3),{personaggi:[{nome:"Mira",voce:"m"},{nome:"Zeno"},{nome:"Naruto"}]}).length,2);
+ const slow={righe:[{pausa:1,ritmo:.9},{pausa:.8,ritmo:.9}]};assert.equal(wishFaults("sound",slow,w).length,2);assert.deepEqual(wishFaults("sound",slow,{ritmo:"lento"}),[]);
+});
+test("the details written in the dashboard reach the engines that plan and write",async()=>{
+ const s=studio();await s.ready();s.trained();const bodies=[],fetcher=(url,init)=>{const q=JSON.parse(init?.body??"{}");if(q.messages)bodies.push({sys:q.messages[0].content,data:JSON.parse(q.messages[1].content)});return s.fetcher(url,init)};
+ assert.equal((await post(s,{...idea,wishes})).status,200);assert.equal((await post(s,idea)).status,200);
+ assert.equal((await s.tick({fetcher})).moved,"active");
+ const planned=bodies.find(b=>b.sys.includes(PLAN.ask)&&b.data.idea_ricevuta);assert.equal(planned.data.richieste_dell_autore.genere,"mistero");assert.match(planned.sys,/prevalgono sulle regole generali/);
+ assert.ok(bodies.some(b=>/Valuta il lavoro/.test(b.sys)&&/ogni richiesta dell'autore/.test(b.sys)&&b.data.materiale.richieste_dell_autore),"the checker judges them too");
+ bodies.length=0;await s.tick({fetcher});assert.ok(bodies.length&&bodies.every(b=>!JSON.stringify(b).includes("richieste_dell_autore")),"the idea without details");
+ bodies.length=0;for(let i=0;i<8;i++){const r=await s.tick({fetcher,idle:false});if(r.moved==="draw")break;s.later(60000)}
+ const got=bodies.filter(b=>b.data.richieste_dell_autore).map(b=>b.data.richieste_dell_autore);assert.ok(got.some(x=>x.cosa_succede==="Mira trova la lancetta"));assert.ok(got.some(x=>x.ritmo==="veloce"&&!x.genere),"voice, drawings and editing get the pace");
+ const snap=await studioSnapshot(s.db,s.time());assert.equal(snap.stories[1].wishes.ritmo,"veloce");assert.equal(snap.stories[0].wishes,null);
 });

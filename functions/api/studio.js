@@ -16,7 +16,7 @@ export async function onRequestPost({env,request}){
  const reply=(body,status=200)=>Response.json(body,{status,headers});
  if(!env.AION_VIEW_TOKEN||request?.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN)return reply({error:"Unauthorized"},401);
  let x;
- try{const raw=await request.text();if(raw.length<=8000)x=JSON.parse(raw)}catch{}
+ try{const raw=await request.text();if(raw.length<=16000)x=JSON.parse(raw)}catch{}
  try{
   if(x?.stop!==undefined)await stopStory(env.DB,x.stop);else await addStory(env.DB,x??{});
   return reply(await studioSnapshot(env.DB));

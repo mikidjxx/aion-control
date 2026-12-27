@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import {GENRES,TONES,PACES} from "../src/studio-wishes.mjs";
 const html=fs.readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
 const script=html.match(/<script>([\s\S]*)<\/script>/)[1];
 const now=Date.parse("2026-12-23T22:00:00Z"),at=minutes=>new Date(now-minutes*60000).toISOString();
@@ -103,4 +104,13 @@ test("Mirko's idea can be written and followed, and the archive holds only the s
  for(const old of ["Opportunità","AIONC","Faucet","Pool","Wallet","Contabilità'"])assert.ok(!Object.values(run("pages")).includes(old));
  assert.ok(!/href="#(?:work|chain|target|task|wallet|coin|spark)"|link\('(?:work|chain|target|task|wallet|coin|spark)'/.test(html),"no link to a page that is gone");
  assert.match(dashboard({focus:{focus:"paused"}})("pauseButton()"),/data-focus="all"/);
+});
+
+test("the detailed part of an idea is optional, follows the number of episodes and keeps what was written",()=>{
+ const run=dashboard({}),see=code=>run("("+studio()+","+code+")");
+ assert.deepEqual(run("wishLists"),{genere:GENRES,tono:TONES,ritmo:PACES});
+ assert.match(see("ideaPanel()"),/<details class="wishes"[^>]*><summary>Aggiungi dettagli <small id="wish-count">facoltativi/);
+ assert.equal(see("(draft.kind='short',ideaPanel())").match(/data-wish="episodi/g).length,1);assert.equal(see("(draft.kind='season',draft.episodes=4,ideaPanel())").match(/data-wish="episodi/g).length,4);
+ const page=see("(setWish('personaggi.0.nome','<i>Mira'),setWish('ritmo','veloce'),ideaPanel())");assert.match(page,/value="&#60;i&#62;Mira"/);assert.match(page,/value="veloce" selected/);assert.match(page,/2 compilati/);
+ const line=run("(draft.wishes=noWishes(),storyLine("+JSON.stringify({...story,wishes:{ritmo:"veloce",personaggi:[{nome:"<b>Mira"}],episodi:[{episodio:2,cosa_succede:"Fuga"}]}})+"))");assert.match(line,/Le tue richieste/);assert.match(line,/&#60;b&#62;Mira/);assert.match(line,/Episodio 2<\/b> · Fuga/);assert.ok(!/undefined|null/.test(line));
 });
