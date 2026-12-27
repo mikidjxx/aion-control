@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {quotaRest,moveScene,drawScene,HF_DRAW_SPACE,lastEvent,HF_SPACE} from "../src/hf-motion.mjs";
+import {readQuota,quotaRest,moveScene,drawScene,HF_DRAW_SPACE,lastEvent,HF_SPACE} from "../src/hf-motion.mjs";
 const mp4=new Uint8Array(6000);mp4.set(new TextEncoder().encode("ftyp"),4);
 const space=(stream,seen=[],lost=0)=>async(url,init)=>{
  assert.ok(url.startsWith(HF_SPACE+"/"));assert.equal(init.headers.Authorization,"Bearer hf_secret");assert.equal(init.redirect,"manual");seen.push(url.slice(HF_SPACE.length));
@@ -48,4 +48,15 @@ test("a refusal without a reason is asked again in the queue, which gives it",as
  const no=run({success:false,output:{title:"ZeroGPU quota exceeded",error:"You have exceeded your GPU quota. Try again in 3:00:00"}});
  await assert.rejects(no.film,e=>e.message==="hf_error"&&/^ZeroGPU quota exceeded: /.test(e.says)&&quotaRest(e.says)===3*3600000+60000);assert.equal(no.seen.length,3);
  assert.equal((await run({success:true,output:{data:[{video:{path:"/tmp/gradio/b/out.mp4"}}]}}).film).length,6000);
+});
+test("when the turns of the day are over, the time of their return is added",async()=>{
+ const back=new Date(Date.now()+2*3600000).toISOString(),quota={base:300,current:180,resetsAt:null,runs:{used:8,limit:8,remaining:0,resetsAt:back}},base=space("event: error\ndata: null\n\n");
+ const fetcher=async(url,init)=>{
+  if(url==="https://huggingface.co/api/spaces/zero-gpu/quota"){assert.equal(init.headers.Authorization,"Bearer hf_secret");return Response.json(quota)}
+  if(url.endsWith("/config"))return Response.json({dependencies:[{id:9,api_name:"generate_video"}]});
+  if(url.endsWith("/queue/join"))return Response.json({event_id:"1"});
+  if(url.includes("/queue/data"))return new Response('data: {"msg":"process_completed","success":false,"output":{"title":"ZeroGPU quota exceeded","error":"You have exceeded your ZeroGPU runs limit"}}\n\n');
+  return base(url,init)};
+ await assert.rejects(moveScene({...scene,fetcher}),e=>/runs limit/.test(e.says)&&Math.abs(quotaRest(e.says)-2*3600000-60000)<5000);
+ assert.deepEqual(await readQuota({token:"hf_secret",fetcher}),{seconds:{left:180,of:300,back:null},turns:{left:0,of:8,back}});
 });

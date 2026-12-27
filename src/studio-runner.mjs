@@ -2,7 +2,7 @@ import {readFocus} from "./focus.mjs";
 import {seriesOf,motionPrompt} from "./studio-roles.mjs";
 import {storyFailed,storyWorked,studioTick,studioSnapshot,readMedia,writeMedia,portrait,portraitsOf,sceneName,scenePrompt,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
 import {openVideo,receivePart} from "./studio-release.mjs";
-import {moveScene,HF_MODEL,drawScene,HF_DRAW_MODEL,clipKey,canMove} from "./hf-motion.mjs";
+import {readQuota,moveScene,HF_MODEL,drawScene,HF_DRAW_MODEL,clipKey,canMove} from "./hf-motion.mjs";
 import {AGNES_MODEL,publishFrame,askClip,readClip} from "./agnes.mjs";
 import {TRACK_SCHEMA,nextTrack,trackPart,closeTrack} from "./tracks.mjs";
 // The workshop that voices and edits runs outside the Worker. It holds no stored key: whoever may write to the database
@@ -76,6 +76,7 @@ export async function runnerRequest({env,request},options={}){
    return new Response(film,{headers:{"Content-Type":"video/mp4","Cache-Control":"no-store","X-Seconds":String(Math.round((Date.now()-begun)/1000)),"X-Model":HF_MODEL}});
   }catch(e){return reply({error:word(e?.message,60),says:e?.says??"",seconds:Math.round((Date.now()-begun)/1000)},502)}
  }
+ if(x.action==="hf_quota")try{return reply(await readQuota({token:env.HF_TOKEN,...(options.fetcher?{fetcher:options.fetcher}:{})}))}catch(e){return reply({error:word(e?.message,60)},502)}
  // The same with Agnes AI, in two steps because a clip takes minutes: "clip" leaves the scene and returns its number, "clip_ready" looks whether it is done.
  if(x.action==="clip"||x.action==="clip_ready"){
   if(env.AION_PAUSED==="true")return reply({error:"Paused"},409);
