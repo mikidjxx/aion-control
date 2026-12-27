@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import {database} from "./helpers/d1.mjs";
-import {OPEN_TASKS,openRound,readOpen,SEARCHES,LISTS,readCatalog,catalogRound,judged,readList,assessService,chooseModels,freeModels,modelRound,nextExam,readChoice,serviceBrief,serviceRound,techRound,techSnapshot,MODEL_MINUTE,SERVICE_MINUTE} from "../src/tech-scout.mjs";
+import {VIDEO,RULED_OUT,CONDITIONS,videoBrief,judgedVideo,OPEN_TASKS,openRound,readOpen,SEARCHES,LISTS,readCatalog,catalogRound,judged,readList,assessService,chooseModels,freeModels,modelRound,nextExam,readChoice,serviceBrief,serviceRound,techRound,techSnapshot,MODEL_MINUTE,SERVICE_MINUTE} from "../src/tech-scout.mjs";
 import {readControls,CARE_MINUTE} from "../src/self-care.mjs";
 import {SCOUT_MINUTES} from "../src/work-scout.mjs";
 import {PLACE_MINUTES} from "../src/work-places.mjs";
@@ -95,11 +95,13 @@ test("lists on GitHub give the official sites and leave out borrowed keys",()=>{
  assert.equal(assessService("Free tier for everybody. ".repeat(12)+"A reverse-engineered ChatGPT API.").reason,"unofficial_access");
  assert.equal(assessService("Free tier for everybody. ".repeat(12)+"We detect leaked API keys."),null);
 });
+const quiet=(DB,at=now)=>{const put=DB.sql.prepare("INSERT OR REPLACE INTO tech_searches(query,read_at) VALUES(?,?)");for(const q of VIDEO)put.run("video:"+q,at)}; // The priority has had its turn.
 test("lists and searches take turns, ten new sites at a time",async()=>{
  const DB=database(),env={DB},asked=[],review=async()=>null;
  const text=listed(...Array.from({length:14},(_,i)=>`| [S${i}](https://s${i}.example.com) | Always free |`));
  const fetcher=async url=>{asked.push(url);return url.includes("raw.githubusercontent.com")?new Response(text):url.includes("keenable")?Response.json({results:[{url:"https://found.example.org/",title:"Found"}]}):new Response(page)};
  const go=h=>{DB.sql.exec("UPDATE tech_finds SET next_check_at=9e15");return serviceRound(env,{fetcher,review,now:now+h*hour})};
+ quiet(DB,now+8*hour);
  let r=await serviceRound(env,{fetcher,review,now});assert.equal(r.list,"github:"+LISTS[0][0]);assert.equal(r.added,10);assert.equal(r.read,3);
  r=await go(1);assert.equal(r.list,undefined);assert.equal(r.added,1);
  r=await go(2);assert.equal(r.list,"github:"+LISTS[1][0]);
@@ -117,6 +119,7 @@ test("lists and searches take turns, ten new sites at a time",async()=>{
 test("services are searched, read and judged without an account or a payment",async()=>{
  const DB=database(),env={DB},calls=[];
  for(const [name] of LISTS)DB.sql.prepare("INSERT INTO tech_searches(query,read_at) VALUES(?,?)").run("github:"+name,now-hour); // Not their turn.
+ quiet(DB);
  const fetcher=async(url,o)=>{
   calls.push([o.method??"GET",new URL(url).hostname]);
   if(url.includes("keenable"))return Response.json({results:[{url:"https://fetchly.example.com/pricing?ref=1",title:"Fetchly"},{url:"https://paid.example.org/",title:"Paid"},{url:"https://console.groq.com/docs",title:"Known"},{url:"https://dev.to/a",title:"Article"}]});
@@ -139,7 +142,7 @@ test("services are searched, read and judged without an account or a payment",as
  // A refused search is paused and not used up.
  const refuse=async()=>new Response("",{status:429,headers:{"Retry-After":"7200"}});
  assert.equal((await serviceRound(env,{fetcher:refuse,review,now:now+hour})).added,0);
- assert.equal((await techSnapshot(DB)).searches,1);assert.equal((await serviceRound(env,{fetcher:refuse,review,now:now+2*hour})).search,null);
+ assert.equal((await techSnapshot(DB)).searches,1+VIDEO.length);assert.equal((await serviceRound(env,{fetcher:refuse,review,now:now+2*hour})).search,null);
 });
 test("the scout has its own minutes and works with every task, but not in a pause",async t=>{
  const all=[...PLACE_MINUTES,...SCOUT_MINUTES,LEARNING_MINUTE,REVIEW_MINUTE,CARE_MINUTE,MODEL_MINUTE,SERVICE_MINUTE];assert.equal(new Set(all).size,all.length);
@@ -187,4 +190,43 @@ test("open models are listed only with a licence that allows earning",async()=>{
  assert.deepEqual(asked,[...OPEN_TASKS,OPEN_TASKS[0]]);assert.equal((await techSnapshot(DB)).open.length,4,"a fault empties nothing");
  answer=list.slice(1);DB.sql.exec("UPDATE tech_searches SET read_at=0 WHERE query='#open:text-to-audio'");await openRound({DB},now+40*hour,fetcher);
  assert.deepEqual((await techSnapshot(DB)).open.map(m=>m.id).sort(),["a/built-on-another","a/own-terms","a/songs"]);assert.equal((await techSnapshot(DB)).searches,0);
+});
+
+const facts=(x={})=>Object.fromEntries(Object.keys(CONDITIONS).map(k=>[k,x[k]??{answer:"yes",quote:"Free plan: 20 clips every day"}]));
+test("moving scenes come first: own searches, two pages out of three, conditions proved by the page",async()=>{
+ const DB=database(),env={DB},asked=[];
+ const home="<p>"+"Animate any picture with our API. Free plan: 20 clips every day, forever. ".repeat(5)+"</p>",price="<p>"+"Free plan without watermark, commercial use included, no credit card. ".repeat(5)+"</p>";
+ const fetcher=async(url,o)=>{
+  if(url.includes("keenable")){asked.push(JSON.parse(o.body).query);return Response.json({results:[{url:"https://clips.example.com/",title:"Clips"},{url:"https://half.example.org/",title:"Half"},{url:"https://app.klingai.com/global",title:"Kling"},{url:"https://modal.com/pricing",title:"Modal"}]})}
+  return new Response(url.endsWith("/pricing")?price:home);
+ };
+ const review=async(env,agent,brief)=>{
+  const half=brief.messages[1].content.includes("half.example.org");assert.match(brief.messages[1].content,/without watermark/);
+  return {provider:"sealion",...brief.parse(JSON.stringify({free:"permanent",access:"account",use:"video",quote:"Free plan: 20 clips every day",conditions:facts({clean:{answer:"yes",quote:"Free plan without watermark"},...(half?{commercial:{answer:"yes",quote:"a sentence that is not there"}}:{})})}))};
+ };
+ const r=await serviceRound(env,{fetcher,review,now});
+ assert.equal(r.search,"video:"+VIDEO[0]);assert.deepEqual(asked,[VIDEO[0]]);assert.equal(r.added,2,"those ruled out by hand never come back");assert.equal(r.useful,2);
+ const s=await techSnapshot(DB);assert.deepEqual(s.video.map(v=>[v.host,v.missing]),[["clips.example.com",[]],["half.example.org",["commercial"]]]);
+ assert.ok(s.ruled.length===RULED_OUT.length&&s.ruled.every(x=>x.host&&x.reason));
+ // The next search of the priority waits three hours: the others have their turn in between.
+ assert.ok((await serviceRound(env,{fetcher,review,now:now+hour})).list);
+ assert.equal((await serviceRound(env,{fetcher,review,now:now+3*hour})).search,"video:"+VIDEO[1]);
+ // Two of the three pages are for the priority, and the general queue still moves.
+ DB.sql.exec("DELETE FROM tech_finds");quiet(DB,now+4*hour);
+ const add=DB.sql.prepare("INSERT INTO tech_finds(host,url,title,origin,found_at) VALUES(?,?,?,?,?)");
+ for(let i=0;i<4;i++){add.run("v"+i+".dev","https://v"+i+".dev/","V","video:x",9);add.run("g"+i+".dev","https://g"+i+".dev/","G","free x",1)}
+ for(const [name] of LISTS)DB.sql.prepare("INSERT OR REPLACE INTO tech_searches(query,read_at) VALUES(?,?)").run("github:"+name,now+4*hour);
+ await serviceRound(env,{fetcher,review:async()=>null,now:now+4*hour});
+ assert.deepEqual(DB.sql.prepare("SELECT substr(host,1,1) k,COUNT(*) n FROM tech_finds WHERE attempts=1 AND host LIKE '__.dev' GROUP BY 1 ORDER BY 1").all().map(x=>[x.k,x.n]),[["g",1],["v",2]]);
+ const script=readFileSync(new URL("../public/index.html",import.meta.url),"utf8").split("<script>")[1].split("</script>")[0].split("document.addEventListener('click'")[0];
+ const [full,none,old]=runInNewContext(script+"\nconst out=[];for(const t of tech){d={tech:t};out.push(filmPanel()+filmReady().length)}out",{tech:[s,{...s,video:[]},{available:false}],matchMedia:()=>({matches:false})});
+ assert.match(full,/1 da valutare[\s\S]*Clips[\s\S]*Da approfondire[\s\S]*Half[\s\S]*uso commerciale[\s\S]*klingai\.com/);assert.match(none,/Nessun candidato/);assert.equal(old,"0");assert.ok(!/undefined|NaN/.test(full+none));
+});
+test("one broken condition is enough to refuse a video service, but only with its sentence",()=>{
+ const x={free:"permanent",access:"account",use:"video",facts:facts()},no={answer:"no",quote:"x"};
+ assert.deepEqual(judgedVideo(x),["account",null]);
+ for(const [k,reason] of [["renews","not_renewed"],["commercial","private_use_only"],["clean","watermark"],["callable","needs_person"],["animates","not_animating"]])assert.deepEqual(judgedVideo({...x,facts:facts({[k]:no})}),["rejected",reason]);
+ assert.deepEqual(judgedVideo({...x,use:"compute",facts:facts({clean:no})}),["account",null],"a GPU puts no watermark");
+ const b=videoBrief({host:"a.dev",title:"A"},"The free plan gives 10 clips every month. Videos carry a watermark."),say=q=>b.parse(JSON.stringify({free:"permanent",access:"none",use:"video",quote:"free plan gives 10 clips",conditions:{clean:{answer:"no",quote:q}}})).facts;
+ assert.equal(say("Videos carry a watermark").clean.answer,"no");assert.equal(say("Invented sentence").clean.answer,"unknown");assert.equal(say("Videos carry a watermark").renews.answer,"unknown");
 });
