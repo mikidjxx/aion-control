@@ -1272,8 +1272,28 @@ function techPanel(){
  table('Elenco su GitHub|Siti nuovi presi|Letto',(t.lists??[]).map(l=>[external('https://github.com/'+l.name,l.name),E(l.found),fmt(l.at,true)]),'Nessun elenco letto finora')+
  '<details data-key="tech-rejected"><summary>Perché gli altri non vanno bene</summary>'+table('Motivo|Servizi',others.map(x=>[E(techReasons[x.reason]||x.reason),E(x.n)]),'Nessuno')+'</details>','<small>Spesa: 0 €</small>')
 }
+let computeChecks={},computeBusy={};
+const computeStates={authenticated:'Accesso verificato',cpu_only:'CPU disponibile · CUDA assente',gpu_verified:'CUDA verificata · nessun modello caricato',runtime_unverified:'Runtime raggiunto · GPU non verificata',failed:'Test fallito',missing_token:'Secret mancante',account_inactive:'Account non operativo',paused:'Pausa attiva',running:'Verifica in corso',unavailable:'Verifica non disponibile'};
+function computePanel(){
+ const c=d?.infrastructure?.compute;if(!c)return '';
+ return panel('Controllo calcolo esterno', ['saturn','modelscope'].map(id=>{
+  const r=computeChecks[id],g=c[id],busy=computeBusy[id],state=r?computeStates[r.status]||r.status:g.configured?'Configurato · da testare':'Secret mancante';
+  const details=id==='saturn'&&r?.status==='authenticated'?(r.usageStatus==='reported'?'<p>Ore riportate dall’API (non saldo gratuito verificato): giorno '+E(r.reported?.hoursDay??'—')+' · mese '+E(r.reported?.hoursMonth??'—')+' · totale '+E(r.reported?.hoursForever??'—')+'</p>':'<p>Quota non disponibile; avvio bloccato.</p>'):'';
+  return '<div class="space"><div class="row"><strong>'+E(id==='saturn'?'Saturn Cloud':'ModelScope Studio')+'</strong><span class="badge">'+E(state)+'</span></div><p>'+(id==='saturn'?'Sola lettura · accesso e valori dichiarati dall’API':'Studio GPU/CPU · test sintetico, nessuna generazione')+' · Esecuzione automatica bloccata</p>'+details+(r?.error?'<p>'+E(r.error)+'</p>':'')+(r?.checkedAt?'<small>Ultima verifica '+fmt(r.checkedAt,true)+'</small>':'')+'<div class="row"><button data-do="compute-check" data-provider="'+id+'" '+(busy||!g.configured||paused()||guard?.paused?'disabled':'')+'>'+ (busy?'Verifica in corso…':'Esegui verifica')+'</button></div></div>';
+ }).join('')+'<small>Al massimo un test all’ora per nodo; nessun avvio di istanze, nessuna attivazione di piani o GPU.</small>');
+}
+async function checkCompute(id){
+ if(!d||!['saturn','modelscope'].includes(id)||computeBusy[id]||paused()||guard?.paused)return;
+ const stamp=epoch;computeBusy[id]=true;render();
+ try{
+  const response=await fetch('/api/compute/'+id,{method:'POST',headers:{Authorization:'Bearer '+token},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(60000)});
+  const result=await response.json();if(epoch!==stamp)return;
+  computeChecks[id]=result.status?result:{status:result.error==='budget_guard_paused'?'paused':'unavailable'};
+ }catch{if(epoch===stamp)computeChecks[id]={status:'unavailable'}}
+ finally{if(epoch===stamp){computeBusy[id]=false;render()}}
+}
 function managerPage(){
- return controlRoom()+filmPanel()+techPanel()+teamPanel()+memoryPanel()
+ return controlRoom()+computePanel()+filmPanel()+techPanel()+teamPanel()+memoryPanel()
 }
 function voicePage(){return panel('Report vocale','<p>Attiva la voce per ascoltare gli aggiornamenti sui nuovi cicli mentre la pagina è aperta. Puoi anche chiedere un riepilogo con i comandi qui sotto.</p><div class="row space"><button data-do="speak">Riepilogo</button><button data-do="motion">'+(moving?'Ferma avatar':'Muovi avatar')+'</button><button data-do="mic">Microfono</button></div><form class="space" id="ask"><input aria-label="Domanda" placeholder="Che cosa sta facendo lo studio?"><button>Chiedi</button></form>')}
 function speak(t){
@@ -1340,7 +1360,7 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){engineFilter="all";guard=undefined;guardAt=0;epoch++;choosing=sending=draft.idea='';draft.wishes=noWishes();stopping=0;token='';d=g=undefined;growthAt=studioAt=relAt=statsAt=0;st=rel=chan=undefined;deciding=false;sure='';refusing=null;catalogFallback=null;plan30=undefined;planAt=0;modeSaving=studioFresh=false;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){computeChecks={};computeBusy={};engineFilter="all";guard=undefined;guardAt=0;epoch++;choosing=sending=draft.idea='';draft.wishes=noWishes();stopping=0;token='';d=g=undefined;growthAt=studioAt=relAt=statsAt=0;st=rel=chan=undefined;deciding=false;sure='';refusing=null;catalogFallback=null;plan30=undefined;planAt=0;modeSaving=studioFresh=false;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||!['growth','control'].includes(page)||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
@@ -1407,6 +1427,7 @@ document.addEventListener('click',e=>{
  if(op==='logout')return logout()
  if(op==='catalog-retry')return refresh(true)
  if(op==='turso-check')return checkTurso()
+ if(op==='compute-check')return checkCompute(e.target.closest('[data-do]').dataset.provider)
  if(!d)return
  const engine=e.target.closest('[data-engine]')
  if(engine){engineFilter=engine.dataset.engine;render();document.querySelector('[data-engine][aria-pressed=true]')?.focus({preventScroll:true});return}
