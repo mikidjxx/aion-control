@@ -96,7 +96,8 @@ async function agnesTick(env,{now,fetcher,origin}){
   const error=wordsOf(e);
   // No credit, no right or a price to read again: Agnes AI is not asked again for a day, and the scenes stay for the other service.
   if(/^agnes_(40[123]|price_unread)$/.test(e.message)){await rest(db,"agnes",now+86400000,error);await save(db,job,"waiting",now,{error,next:now});return {did:"stopped",error}}
-  if(/^agnes_(429|5\d\d)$/.test(e.message)||e.name==="TimeoutError"){await save(db,job,job.state,now,{number:job.number,error});return {did:"full",error}}
+  // A full queue is asked again after three minutes. "Too many requests" means slow down: a quarter of an hour.
+  if(/^agnes_(429|5\d\d)$/.test(e.message)||e.name==="TimeoutError"){await save(db,job,job.state,now,{number:job.number,error,next:now+(e.message==="agnes_429"?900000:170000)});return {did:"full",error}}
   return missed(db,job,now,e);
  }
 }
