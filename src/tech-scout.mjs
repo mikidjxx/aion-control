@@ -277,8 +277,8 @@ export const missing=(facts,use)=>Object.keys(CONDITIONS).filter(k=>facts?.[k]?.
 export const judged=(x,body="")=>x.use==="none"?["rejected","not_a_service"]:x.free==="no"?["rejected","not_free"]:x.free==="trial"?["rejected","trial_only"]:x.access==="card"?["rejected","card_required"]:x.access==="none"&&perAddress.test(body)?["rejected","ip_limited"]:[x.access==="none"?"ready":"account",null];
 export async function serviceRound(env,{fetcher=fetch,now=Date.now(),review=routeAgentReview,reads=3}={}){
  const db=env.DB;await prepareTables(db);
- // Ruled out by hand also when it was already known.
- const [,seen,queue]=await db.batch([db.prepare("UPDATE tech_finds SET verdict='rejected',reason=json_extract(j.value,'$[1]'),next_check_at=9e15 FROM json_each(?) j WHERE next_check_at<9e15 AND (host=json_extract(j.value,'$[0]') OR host LIKE '%.'||json_extract(j.value,'$[0]'))").bind(JSON.stringify(RULED_OUT)),
+ // Ruled out by hand also when it was already known. Removed, not refused: once off the list it can be found again.
+ const [,seen,queue]=await db.batch([db.prepare("DELETE FROM tech_finds WHERE EXISTS(SELECT 1 FROM json_each(?) j WHERE host=json_extract(j.value,'$[0]') OR host LIKE '%.'||json_extract(j.value,'$[0]'))").bind(JSON.stringify(RULED_OUT)),
   db.prepare("SELECT query,read_at FROM tech_searches"),db.prepare("SELECT COUNT(*) n,SUM("+videoOrigin+") video FROM tech_finds WHERE next_check_at<=?").bind(now)]);
  const last=new Map((seen.results??[]).map(r=>[r.query,r.read_at])),oldest=names=>[...names].sort((a,b)=>(last.get(a)??0)-(last.get(b)??0))[0],newest=names=>Math.max(...names.map(n=>last.get(n)??0));
  // The priority has a queue of its own, so that a long general one never stops it.

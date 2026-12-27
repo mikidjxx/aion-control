@@ -240,7 +240,7 @@ test("services already known get the conditions of the priority, and those ruled
  const review=async(env,agent,brief)=>({provider:"sealion",...brief.parse(JSON.stringify({free:"permanent",access:"account",use:"video",quote:"Free plan: 20 clips every day",conditions:facts()}))});
  await serviceRound(env,{fetcher,review,now});
  const get=h=>DB.sql.prepare("SELECT verdict,reason,origin,next_check_at at FROM tech_finds WHERE host=?").get(h);
- assert.equal(get("app.modal.com").verdict,"rejected");assert.equal(get("app.modal.com").reason,"card_required");assert.equal(get("bad.dev").origin,"free x");assert.match(get("known.dev").origin,/^video:/);
+ assert.equal(get("app.modal.com"),undefined);assert.equal(get("bad.dev").origin,"free x");assert.match(get("known.dev").origin,/^video:/);
  assert.deepEqual((await techSnapshot(DB)).video.map(v=>v.host),["known.dev"]);
  // Found by a general search: recognised as a video service at the first reading, with its conditions at the next.
  quiet(DB,now+2*hour);DB.sql.exec("DELETE FROM tech_finds");add.run("late.dev","https://late.dev/","Late","new",null,0);
