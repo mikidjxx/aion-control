@@ -9,7 +9,7 @@ import {deepStudy,proven} from "./deep-study.mjs";
 import {techniques} from "../manager/shared-memory.mjs";
 import {ownerNotes} from "./studio-release.mjs";
 import {askHorde,fromHorde,freeEyes,HORDE_MODEL} from "./horde-draw.mjs";
-import {moveScene,quotaRest,clipKey,canMove,HF_MODEL} from "./hf-motion.mjs";
+import {moveScene,drawScene,HF_DRAW_MODEL,quotaRest,clipKey,canMove,HF_MODEL} from "./hf-motion.mjs";
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,motionPrompt,fill,seriesOf} from "./studio-roles.mjs";
 import {WISH_SCHEMA,cleanWishes,wishesFor,withWishes} from "./studio-wishes.mjs";
 // The anime line (Mirko, 2026-12-25). Eight roles pass an episode along, and nothing moves on without a check by code and by
@@ -333,6 +333,7 @@ export const sceneName=i=>"s"+String(i+1).padStart(2,"0");
 // A few pictures per run. A scene passes only with an explicit positive verdict; three failures stop the episode.
 async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const db=env.DB,b=ep.body,today=day(clock()),used=(await db.prepare("SELECT neurons FROM studio_days WHERE day=?").bind(today).first())?.neurons??0;
+ if(!freeImages(env)&&env.HF_TOKEN)return hfDrawStage(env,ep,series,{fetcher,clock});
  if(!freeImages(env))return env.AION_HORDE_ENABLED==="true"?hordeStage(env,ep,series,{fetcher,clock}):{wait:3600000,error:"image_engine_missing"};
  const drawn=b.disegni??={},writes=[];let spent=0,made=0,failed=null;
  const refs={};
@@ -378,6 +379,36 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  await db.batch(writes);
  const left=b.tavole.scene.length-Object.values(drawn).filter(d=>d.done&&d.approved).length;
  return {made,left,done:!left,blocked:!!failed?.startsWith("image_quality_failed:"),...(failed?{error:failed,wait:failed==="daily_images_used"?midnight(clock()):600000}:{})};
+}
+// The same work on Hugging Face, with the portraits as references: a few drawings a turn, each looked at by a free engine, for as long as the day's minutes last.
+async function hfDrawStage(env,ep,series,{fetcher,clock}){
+ const db=env.DB,b=ep.body,drawn=b.disegni??={},begun=clock(),names=b.tavole.scene.map((_,i)=>sceneName(i)),room=n=>(db.used?.queries??0)+n<=QUERY_LIMIT&&clock()-begun<100000;
+ const seen=new Set(b.tavole.scene.flatMap(s=>s.chi)),refs={};let made=0,looked=0,failed=null,wait=0,blocked=false;
+ const stop=e=>{failed=word(e?.message+" "+(e?.says??""),240);wait=quotaRest(e?.says)||(made?0:180000)};
+ const http={token:env.HF_TOKEN,fetcher,wait:60000};
+ for(const {name,look,episode:at,media} of portraitsOf(series,ep).filter(p=>seen.has(p.name))){
+  let data=await readMedia(db,at,media);
+  if(!data)try{data=await drawScene({...http,prompt:portrait(look,series.style),width:512,height:512,seed:Math.abs(at)+7+Number(/\d$/.exec(media)??0)*1000});await db.batch(writeMedia(db,at,media,data));made++}catch(e){stop(e);break}
+  refs[name]=data;
+ }
+ for(const [i,s] of b.tavole.scene.entries()){
+  const name=names[i],d=drawn[name]??={tries:0,mark:null};if(failed||d.done&&d.approved)continue;
+  if(!room(16))break;
+  if(!d.look){
+   if(d.tries>=HORDE_TRIES){failed="image_quality_failed:"+name;blocked=true;break}
+   const fix=d.defects?.length?" Avoid these mistakes: "+d.defects.join("; ")+".":"";
+   try{const image=await drawScene({...http,prompt:scenePrompt(s,b.idea.ospite,series)+fix,refs:s.chi.map(w=>refs[w]),seed:ep.id*1000+i*10+d.tries});await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
+   catch(e){stop(e);break}
+  }
+  // A drawing that nobody could look at waits for the next turn, and is not made again.
+  try{
+   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(await readMedia(db,ep.id,name),drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock});
+   delete d.look;looked++;d.tries++;d.defects=v.defects;d.by=engine;d.mark=v.mark-(v.text?3:0)-(v.body?3:0);d.approved=d.done=d.mark>=7&&!v.text&&!v.body;
+  }catch(e){failed=word(e?.message,60);wait=120000}
+ }
+ const left=names.filter(n=>!drawn[n]?.approved).length;
+ if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:HF_DRAW_MODEL,controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
+ return {made,looked,left,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait};
 }
 // The same work with free engines only: a turn collects what the volunteers of AI Horde have drawn, has it looked at, and asks for more.
 // Without reference pictures the characters stay the same because every prompt repeats their full look in the same words.

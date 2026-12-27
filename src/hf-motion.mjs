@@ -21,33 +21,50 @@ export async function lastEvent(body){
   if(done)return {event:"cut",data:""};
  }
 }
-// picture: base64 of a drawing. Returns the bytes of an MP4 at 16 frames a second.
-export async function moveScene({token,picture,prompt,seconds=2,seed=1,type=null,fetcher=fetch,wait=240000}){
+const kindOf=b64=>b64.startsWith("UklGR")?"image/webp":b64.startsWith("iVBOR")?"image/png":"image/jpeg";
+// One turn in a public Space: pictures go up, "data" builds the inputs from where they are, and the bytes of the first result come back.
+async function turn({space,call,token,pictures=[],data,fetcher,wait}){
  if(!token)throw failed("hf_no_token");
- const kind=type??(picture.startsWith("UklGR")?"image/webp":picture.startsWith("iVBOR")?"image/png":"image/jpeg"),headers={Authorization:"Bearer "+token},signal=AbortSignal.timeout(wait),say=async(why,r)=>failed(why+"_"+r.status,await r.text().catch(()=>""));
- const form=new FormData();form.append("files",new Blob([bytesOf(picture)],{type:kind}),"scene."+kind.slice(6).replace("jpeg","jpg"));
- const up=await fetcher(HF_SPACE+"/gradio_api/upload",{method:"POST",redirect:"manual",headers,body:form,signal});if(!up.ok)throw await say("hf_upload",up);
- // The Space runs in several copies, and the picture and the turn exist only in the one that received them.
- const copy=copyOf(up),where=copy?"/--replicas/"+copy:"",api=HF_SPACE+where+"/gradio_api/";
- const path=(await up.json())?.[0];if(typeof path!=="string")throw failed("hf_upload_empty");
- const data=[{path,meta:{_type:"gradio.FileData"}},prompt,STEPS,NEGATIVE,Math.max(1,Math.min(5,seconds)),1,1,seed,false];
- const ask=await fetcher(api+"call/generate_video",{method:"POST",redirect:"manual",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({data}),signal});if(!ask.ok)throw await say("hf_call",ask);
- const id=(await ask.json())?.event_id;if(!/^[\w-]{8,80}$/.test(id??""))throw failed("hf_no_event");
- const line=await fetcher(api+"call/generate_video/"+id,{redirect:"manual",headers,signal});if(!line.ok)throw await say("hf_line",line);
- const {event,data:said}=await lastEvent(line.body);if(event!=="complete")throw failed("hf_"+event,said+" copies:"+[up,ask,line].map(copyOf).join(","));
- let out;try{out=JSON.parse(said)?.[0]}catch{throw failed("hf_answer",said)}
- const file=out?.video?.path??out?.path;if(typeof file!=="string"||!file.startsWith("/"))throw failed("hf_no_video",said);
- // The turn is already paid with the day's minutes: the film is looked for wherever it may be, always on this Space.
- const at="/gradio_api/file="+file.split("/").map(encodeURIComponent).join("/"),given=String(out?.video?.url??out?.url??""),others=[line,ask].map(copyOf).filter(Boolean).map(c=>HF_SPACE+"/--replicas/"+c+at);
- const doors=[...new Set([HF_SPACE+where+at,...(given.startsWith(HF_SPACE+"/")?[given]:[]),...others,HF_SPACE+at])];let film,tried=[];
- for(let n=0;n<3&&!film;n++)for(const door of doors){
-  const r=await fetcher(door,{redirect:"manual",headers,signal});if(r.ok){film=r;break}
-  tried.push(r.status+" "+(r.headers.get("x-proxied-replica")??"-"));await r.body?.cancel();
+ const headers={Authorization:"Bearer "+token},signal=AbortSignal.timeout(wait),say=async(why,r)=>failed(why+"_"+r.status,await r.text().catch(()=>""));
+ // The Space runs in several copies, and the pictures and the turn exist only in the one that received them.
+ let copy,at=()=>space+(copy?"/--replicas/"+copy:"")+"/gradio_api/";const paths=[];
+ for(const picture of pictures){
+  const kind=kindOf(picture),form=new FormData();form.append("files",new Blob([bytesOf(picture)],{type:kind}),"scene."+kind.slice(6).replace("jpeg","jpg"));
+  const up=await fetcher(at()+"upload",{method:"POST",redirect:"manual",headers,body:form,signal});if(!up.ok)throw await say("hf_upload",up);
+  copy??=copyOf(up);const path=(await up.json())?.[0];if(typeof path!=="string")throw failed("hf_upload_empty");
+  paths.push({path,meta:{_type:"gradio.FileData"}});
  }
- if(!film)throw failed("hf_file","copy "+copy+", "+given.slice(0,140)+", "+tried.join(";"));
- const bytes=new Uint8Array(await film.arrayBuffer());
+ const ask=await fetcher(at()+"call/"+call,{method:"POST",redirect:"manual",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({data:data(paths)}),signal});if(!ask.ok)throw await say("hf_call",ask);
+ copy??=copyOf(ask);
+ const id=(await ask.json())?.event_id;if(!/^[\w-]{8,80}$/.test(id??""))throw failed("hf_no_event");
+ const line=await fetcher(at()+"call/"+call+"/"+id,{redirect:"manual",headers,signal});if(!line.ok)throw await say("hf_line",line);
+ const {event,data:said}=await lastEvent(line.body);if(event!=="complete")throw failed("hf_"+event,said+" copies:"+[copy,copyOf(ask),copyOf(line)].join(","));
+ let out;try{out=JSON.parse(said)?.[0]}catch{throw failed("hf_answer",said)}
+ const file=out?.video?.path??out?.path;if(typeof file!=="string"||!file.startsWith("/"))throw failed("hf_no_file",said);
+ // The turn is already paid with the day's minutes: what it made is looked for wherever it may be, always on this Space.
+ const door="/gradio_api/file="+file.split("/").map(encodeURIComponent).join("/"),given=String(out?.video?.url??out?.url??"");
+ const doors=[...new Set([...(copy?[space+"/--replicas/"+copy+door]:[]),...(given.startsWith(space+"/")?[given]:[]),space+door])],tried=[];
+ for(let n=0;n<3;n++)for(const door of doors){
+  const r=await fetcher(door,{redirect:"manual",headers,signal});if(r.ok)return new Uint8Array(await r.arrayBuffer());
+  tried.push(r.status+" "+(copyOf(r)??"-"));await r.body?.cancel();
+ }
+ throw failed("hf_file","copy "+copy+", "+tried.join(";"));
+}
+// picture: base64 of a drawing. Returns the bytes of an MP4 at 16 frames a second.
+export async function moveScene({token,picture,prompt,seconds=2,seed=1,fetcher=fetch,wait=240000}){
+ const bytes=await turn({space:HF_SPACE,call:"generate_video",token,pictures:[picture],fetcher,wait,data:([p])=>[p,prompt,STEPS,NEGATIVE,Math.max(1,Math.min(5,seconds)),1,1,seed,false]});
  if(bytes.length<5000||bytes.length>30000000||new TextDecoder().decode(bytes.slice(4,8))!=="ftyp")throw failed("hf_not_a_film");
  return bytes;
+}
+// Drawings with the characters' portraits as references: FLUX.2 klein 4B (Apache 2.0) in the Space of its makers. Returns base64.
+export const HF_DRAW_SPACE="https://black-forest-labs-flux-2-klein-4b.hf.space",HF_DRAW_MODEL="FLUX.2 klein 4B (Hugging Face ZeroGPU)";
+export async function drawScene({token,prompt,refs=[],width=576,height=1024,seed=1,fetcher=fetch,wait=90000}){
+ const bytes=await turn({space:HF_DRAW_SPACE,call:"infer",token,pictures:refs,fetcher,wait,
+  data:paths=>[prompt,paths.map(image=>({image,caption:null})),"Distilled (4 steps)",seed,false,width,height,4,1,false]});
+ if(bytes.length<5000||bytes.length>8000000)throw failed("hf_not_a_picture");
+ let s="";for(let i=0;i<bytes.length;i+=8190)s+=btoa(String.fromCharCode(...bytes.subarray(i,i+8190)));
+ if(!/^(?:UklGR|iVBOR|\/9j\/)/.test(s))throw failed("hf_not_a_picture");
+ return s;
 }
 // "Try again in 3:12:07": how long until the day's minutes come back.
 export const quotaRest=says=>{

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {moveScene,lastEvent,HF_SPACE} from "../src/hf-motion.mjs";
+import {moveScene,drawScene,HF_DRAW_SPACE,lastEvent,HF_SPACE} from "../src/hf-motion.mjs";
 const mp4=new Uint8Array(6000);mp4.set(new TextEncoder().encode("ftyp"),4);
 const space=(stream,seen=[],lost=0)=>async(url,init)=>{
  assert.ok(url.startsWith(HF_SPACE+"/"));assert.equal(init.headers.Authorization,"Bearer hf_secret");assert.equal(init.redirect,"manual");seen.push(url.slice(HF_SPACE.length));
@@ -22,6 +22,16 @@ test("a film refused once is asked for again, without a new turn",async()=>{
 test("a refusal says why and never shows the key",async()=>{
  await assert.rejects(moveScene({...scene,fetcher:space('event: error\ndata: "You have exceeded your quota hf_secret"\n\n')}),e=>e.message==="hf_error"&&/exceeded your quota \(key\)/.test(e.says));
  await assert.rejects(moveScene({...scene,token:""}),/hf_no_token/);
- await assert.rejects(moveScene({...scene,fetcher:space('event: complete\ndata: [{"path":"https://elsewhere.example/a.mp4"}]\n\n')}),/hf_no_video/);
+ await assert.rejects(moveScene({...scene,fetcher:space('event: complete\ndata: [{"path":"https://elsewhere.example/a.mp4"}]\n\n')}),/hf_no_file/);
  assert.deepEqual(await lastEvent(new Response("event: heartbeat\ndata: null\n").body),{event:"cut",data:""});
+});
+test("a drawing is asked for with the portraits as references",async()=>{
+ let inputs;const ups=[],picture=new Uint8Array(6000);picture.set([0xff,0xd8,0xff,0xe0]);
+ const fetcher=async(url,init)=>{
+  assert.ok(url.startsWith(HF_DRAW_SPACE+"/"));if(url.endsWith("/upload")){ups.push(url);return Response.json(["/tmp/r"+ups.length+".jpg"],{headers:{"x-proxied-replica":"a1-b2c3d"}})}
+  if(url.endsWith("/call/infer")){inputs=JSON.parse(init.body).data;return Response.json({event_id:"0123456789"})}
+  return url.includes("/call/")?new Response('event: complete\ndata: [{"path":"/tmp/out.jpg"},1]\n\n'):new Response(picture)};
+ const b64=await drawScene({token:"hf_secret",prompt:"Two people.",refs:[btoa("a"),btoa("b")],seed:5,fetcher});
+ assert.match(b64,/^\/9j\//);assert.equal(inputs.length,10);assert.equal(inputs[1].length,2);assert.equal(inputs[1][1].image.path,"/tmp/r2.jpg");assert.equal(inputs[4],false);
+ assert.match(ups[1],/--replicas\/b2c3d\//,"the second reference goes to the copy that has the first");
 });
