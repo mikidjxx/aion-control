@@ -42,9 +42,12 @@ function image64(b){
  if(b.length<32||b.length>MAX_IMAGE||!(ascii(b.subarray(0,8))==="\x89PNG\r\n\x1a\n"||b[0]===255&&b[1]===216&&b[2]===255||ascii(b.subarray(0,4))==="RIFF"&&ascii(b.subarray(8,12))==="WEBP"))throw Error("invalid_image");
  let out="";for(let i=0;i<b.length;i+=8190)out+=btoa(ascii(b.subarray(i,i+8190)));return out;
 }
-async function draw(fetcher,key,prompt){
+// Free.ai states about 1,000 tokens for one SDXL picture and does not return a usage field.
+const DRAW_TOKENS=1000;
+async function draw(fetcher,key,prompt,measure){
  const result=await request(fetcher,"https://api.free.ai/v1/image/generate/",key,"POST",{model:MEDIA_CAPABILITIES.freeai_image.model,prompt,width:576,height:1024});
- const url=result.image_url??result.data?.[0]?.url;
+ measure?.({total_tokens:DRAW_TOKENS});
+ const url=result.image_url??result.output_url??result.data?.[0]?.url;
  if(typeof url==="string"&&/^data:image\/(?:png|jpeg|webp);base64,/.test(url)){
   if(url.length>MAX_IMAGE*4/3+128)throw Error("asset_too_large");
   return image64(Uint8Array.from(atob(url.split(",")[1]),c=>c.charCodeAt(0)));
@@ -67,8 +70,8 @@ export async function mediaSnapshot(db){
 }
 // Only original, public background prompts, never character reference images. Existing QA still applies.
 export async function drawFreeAI(env,prompt,{fetcher=fetch,clock=Date.now}={}){
- if(typeof prompt!=="string"||prompt.length>4000||!await ready(env,"freeai_image")||!await reserveProvider(env,"freeai",clock()))return null;
- try{return await account(env,"freeai",()=>draw(fetcher,scoutKey(env,"freeai"),prompt))}catch{return null}
+ if(typeof prompt!=="string"||prompt.length>4000||!await ready(env,"freeai_image")||!await reserveProvider(env,"freeai",clock(),{drawing:true}))return null;
+ try{return await account(env,"freeai",measure=>draw(fetcher,scoutKey(env,"freeai"),prompt,measure))}catch{return null}
 }
 export async function talosEyes(env,messages,parse,{fetcher=fetch,clock=Date.now}={}){
  if(!await ready(env,"talos_vision")||!await reserveProvider(env,"talos",clock()))return null;
@@ -89,14 +92,14 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
   if(poll&&(row.polls>=3||now-row.started_at>24*3600000)){
    await db.prepare("UPDATE studio_media_checks SET state='failed',error='video_expired',task=NULL,updated_at=? WHERE capability=? AND state='pending'").bind(now,id).run();continue;
   }
-  if(!await reserveProvider(env,c.provider,now,{keepDaily:id==="modelscope_video"&&!poll?1:0}))continue;
+  if(!await reserveProvider(env,c.provider,now,{keepDaily:id==="modelscope_video"&&!poll?1:0,drawing:id==="freeai_image"}))continue;
   const claim=poll?await db.prepare("UPDATE studio_media_checks SET updated_at=?,polls=polls+1 WHERE capability=? AND state='pending' AND updated_at=?").bind(now,id,row.updated_at).run():
    await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,task=NULL,polls=0,error=NULL WHERE model<>excluded.model OR state='deferred'").bind(id,c.model,now,now).run();
   if(!claim.meta?.changes)continue;
   let state="failed",task=null,error=null;
   try{
    await account(env,c.provider,async measure=>{
-    if(id==="freeai_image"){await draw(fetcher,c.key,"Original abstract flat illustration: yellow sun above a purple mountain, no characters, no text.");state="verified";return}
+    if(id==="freeai_image"){await draw(fetcher,c.key,"Original abstract flat illustration: yellow sun above a purple mountain, no characters, no text.",measure);state="verified";return}
     if(id==="talos_vision"){
      const answer=await vision(fetcher,c.key,"Return only JSON.",[{type:"text",text:'What is the dominant color? Return an object with a single "color" property and its English color name.'},{type:"image_url",image_url:{url:red}}],measure);
      if(JSON.parse(answer.replace(/^\s*```(?:json)?\s*/i,"").replace(/\s*```\s*$/,"")).color?.toLowerCase()!=="red")throw Error("invalid_response");

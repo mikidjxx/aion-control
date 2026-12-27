@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "enforcement": "not_yet_wired",
+  "enforcement": "manager/provider-quota.mjs: a call leaves only with a key, AION_<NAME>_ZERO_SPEND=confirmed, reviewed limits and quota left",
   "default": "deny",
   "paidFallback": false,
   "requireVerifiedFreeBalance": true,
@@ -11,7 +11,8 @@
       "role": "compute",
       "gpu": false,
       "concurrency": 1,
-      "timeoutSeconds": 30
+      "timeoutSeconds": 30,
+      "note": "No runtime adapter: only the manual CPU test"
     },
     "modelscope": {
       "enabled": false,
@@ -21,13 +22,13 @@
       "requireLiveQuota": true
     },
     "tavily": {
-      "enabled": false,
+      "enabled": true,
       "role": "research",
       "searchDepth": "basic",
       "requireLiveQuota": true
     },
     "firecrawl": {
-      "enabled": false,
+      "enabled": true,
       "role": "knowledge_extraction",
       "allowBulkCrawl": false,
       "requireLiveQuota": true

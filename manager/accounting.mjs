@@ -1,4 +1,4 @@
-import {isScout} from "./scout-providers.mjs";
+import {isScout,scoutProviders} from "./scout-providers.mjs";
 import {callsLeft,steady,productionBlock,contracts,contractsChecked} from "./provider-contracts.mjs";
 // One row per UTC day and provider. NULL measurements stay unknown.
 export async function ensureAccounting(db){
@@ -92,7 +92,7 @@ export async function inventory(db,now=Date.now()){
   LEFT JOIN ai_documentation d ON d.provider=i.provider
   LEFT JOIN ai_provider_diagnostics diag ON diag.provider=i.provider ORDER BY i.priority,i.provider`)
   .bind(Math.floor(now/60000),day,day,day).all();
- return results.map(p=>evaluateQuota(p,now,day));
+ return results.map(p=>evaluateQuota(p,now,day,scoutProviders[p.provider]?.drawings));
 }
 
 // Keep reservation reads independent of documentation, telemetry and dashboard tables.
@@ -112,7 +112,8 @@ export async function quotaState(db,name,now=Date.now()){
  .bind(Math.floor(now/60000),day,day,name).first();
  return p?evaluateQuota(p,now,day):null;
 }
-function evaluateQuota(p,now,day){
+// keep: calls set aside for pictures, which the choice of a text engine must not count on.
+function evaluateQuota(p,now,day,keep=0){
   const age=now-Date.parse(p.checked_at);
   const fresh=p.observation==="observed"&&age>=0&&age<=600000&&p.checked_at.startsWith(day)&&p.local_used!=null&&p.local_used<=p.used&&
    [p.observed_remaining,p.observed_used,p.observed_limit].every(n=>Number.isSafeInteger(n)&&n>=0)&&p.observed_remaining+p.observed_used===p.observed_limit;
@@ -121,7 +122,7 @@ function evaluateQuota(p,now,day){
   const remaining=cap===null?null:Math.min(Math.max(0,cap-p.used),callsLeft(p));
   const policyBlock=productionBlock(p.provider);
   const blocked=(p.provider==="openrouter"&&!fresh)||!!policyBlock;
-  const eligible=!!(p.enabled===1&&p.zero_cost_verified===1&&reviewed&&!blocked&&p.cooldown_until<=now&&remaining>0&&p.minute_used<p.minute_limit);
+  const eligible=!!(p.enabled===1&&p.zero_cost_verified===1&&reviewed&&!blocked&&p.cooldown_until<=now&&remaining>keep&&p.minute_used<p.minute_limit);
   const score=eligible?(p.successful_calls+2)/(p.successful_calls+p.failed_calls+4)*remaining/p.daily_limit/(1+Math.max(0,p.priority)/10):0;
   return {...p,daily_unlimited:steady(p.provider),policy_block:policyBlock,contract:contracts[p.provider]??null,contract_checked:contracts[p.provider]?contractsChecked:null,valid_limits:reviewed,cap,fresh,remaining:policyBlock?0:blocked?null:remaining,eligible,score};
 }

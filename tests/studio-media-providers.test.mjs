@@ -5,9 +5,11 @@ import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {scoutProviders} from "../manager/scout-providers.mjs";
+import {reserveProvider} from "../manager/provider-quota.mjs";
+import {inventory} from "../manager/accounting.mjs";
 import {runStudioMediaDiagnostic,mediaSnapshot,drawFreeAI,talosEyes} from "../src/studio-media-providers.mjs";
 import {CLIP_BYTES,CLIP_BUDGET,reserveClipStorage,storeClip,videoCapacity} from "../src/studio-kv-budget.mjs";
-const now=Date.now(),clock=()=>now,png="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC";
+const now=Math.floor(Date.now()/86400000)*86400000+12*3600000,clock=()=>now,png="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC";
 async function setup(name){
  const db=database();await ensureInfrastructure(db);await syncIntegrationKnowledge(db);await syncContracts(db);
  db.sql.prepare("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider=?").run(name);
@@ -22,7 +24,15 @@ test("Free.ai draws only after a capability-specific test and shares the daily q
  assert.equal((await mediaSnapshot(env.DB))[0].state,"verified");
  assert.equal(await drawFreeAI(env,"test",{fetcher,clock}),null);
  assert.ok(await drawFreeAI(env,"test",{fetcher,clock:()=>now+60000}));
- assert.equal(await drawFreeAI(env,"test",{fetcher,clock:()=>now+120000}),null);assert.equal(calls,2);
+ const {day,drawings}=scoutProviders.freeai;let minute=2;
+ for(;minute<day-drawings+1;minute++)assert.equal(await reserveProvider(env,"freeai",now+minute*60000),false,"text finds only the calls not kept for pictures");
+ for(let i=2;i<day;i++)assert.ok(await drawFreeAI(env,"test",{fetcher,clock:()=>now+(minute+i)*60000}));
+ assert.equal(await drawFreeAI(env,"test",{fetcher,clock:()=>now+(minute+day)*60000}),null);assert.equal(calls,day);
+});
+test("Text engines are not offered Free.ai once only the picture calls are left",async()=>{
+ const env=await setup("freeai"),{day,drawings}=scoutProviders.freeai,eligible=async i=>(await inventory(env.DB,now+i*60000)).find(p=>p.provider==="freeai").eligible;
+ for(let i=0;i<day-drawings;i++){assert.equal(await eligible(i),true);assert.equal(await reserveProvider(env,"freeai",now+i*60000),true)}
+ assert.equal(await eligible(day),false);assert.equal(await reserveProvider(env,"freeai",now+day*60000),false);
 });
 test("Talos vision is distinct from text and only sends image data to the fixed free model",async()=>{
  const env=await setup("talos");let calls=0;
