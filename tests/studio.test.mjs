@@ -591,8 +591,8 @@ test("a scene left to Agnes AI is asked for by the clock, waits while the queue 
  const call=async x=>{const r=await runnerRequest({env,request:ask(PASS,x)},{now:t0});return {status:r.status,...await r.json()}},jobs=async()=>(await call({action:"agnes_jobs",episode:-2})).jobs,tick=now=>clipTick(env,{now,fetcher,origin:"https://a.example"});
  assert.equal((await tick(t0)).did,"nothing","no table yet");
  assert.equal((await call({action:"agnes_queue",episode:-2,name:"s03",data,prompt:"It runs."})).ok,true);assert.equal((await call({action:"agnes_queue",episode:-2,name:"s03",data:"no",prompt:"x"})).status,400);
- for(let i=0;i<5;i++)assert.equal((await tick(t0+i*60000)).did,"full");
- assert.equal((await jobs())[0].tries,0);assert.equal(asks,5);
+ assert.equal((await tick(t0)).did,"full");assert.equal((await tick(t0+60000)).did,"nothing","not every minute");
+ assert.equal((await jobs())[0].tries,0);assert.equal(asks,1);
  answer="wait";assert.equal((await tick(t0+300000)).did,"asked");assert.equal((await tick(t0+360000)).did,"making");
  const at=now=>serveFrame({env,request:new Request(sent.first_frame)},now),open=await at(t0+301000);assert.equal(open.status,200);assert.equal(open.headers.get("Content-Type"),"image/jpeg");assert.equal((await at(t0+4*3600000)).status,404);
  answer="done";assert.equal((await tick(t0+420000)).did,"ready");assert.equal(films.get("clip:-2:s03").length,6000);assert.equal((await jobs())[0].state,"ready");assert.equal((await tick(t0+480000)).did,"nothing");
