@@ -7,7 +7,7 @@ import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {ensureAccounting} from "../manager/accounting.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
-import {ROLES,PLAN,acts,fill,seriesOf,checkerTask,analystTask,drawingPrompt} from "../src/studio-roles.mjs";
+import {ROLES,PLAN,acts,fill,seriesOf,checkerTask,analystTask,drawingPrompt,motionPrompt} from "../src/studio-roles.mjs";
 import {make,practise,stopStory,studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
 import {cleanWishes,wishesFor,wishFaults,withWishes} from "../src/studio-wishes.mjs";
 import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
@@ -491,4 +491,11 @@ test("the details written in the dashboard reach the engines that plan and write
  bodies.length=0;for(let i=0;i<8;i++){const r=await s.tick({fetcher,idle:false});if(r.moved==="draw")break;s.later(60000)}
  const got=bodies.filter(b=>b.data.richieste_dell_autore).map(b=>b.data.richieste_dell_autore);assert.ok(got.some(x=>x.cosa_succede==="Mira trova la lancetta"));assert.ok(got.some(x=>x.ritmo==="veloce"&&!x.genere),"voice, drawings and editing get the pace");
  const snap=await studioSnapshot(s.db,s.time());assert.equal(snap.stories[1].wishes.ritmo,"veloce");assert.equal(snap.stories[0].wishes,null);
+});
+
+test("the film of a close-up never names what is below the shoulders",()=>{
+ const series={looks:{Kael:"Kael, 16 years old boy, messy ginger hair, amber eyes, short beige tunic with a brown belt, dark brown long trousers, brown leather boots"}},guest={aspetto:"a stone man"};
+ const near=motionPrompt({inquadratura:"close-up",chi:["Kael"],moto:"The boy turns his head."},guest,series),far=motionPrompt({inquadratura:"wide shot",chi:["Kael"],moto:"The boy runs"},guest,series);
+ assert.match(near,/ginger hair/);assert.doesNotMatch(near,/belt|trousers|boots/);assert.match(far,/boots/);assert.match(far,/The boy runs\.$/);
+ assert.equal(motionPrompt({inquadratura:"close-up",chi:[],moto:""},guest,series),"");
 });
