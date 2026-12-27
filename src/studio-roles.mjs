@@ -213,4 +213,6 @@ const isClose=scene=>/close-up/.test(scene.inquadratura)&&scene.chi.length>0;
 // An appearance may come without commas ("silver-haired, amber eyes" or "with amber eyes wearing boots"): only the phrase about the garment goes.
 const above=part=>part.split(/\s+(?=(?:and|with|wearing|in|over)\b)/i).filter(x=>!BELOW.test(x)).join(" ").replace(/^and\s+/i,"");
 const seen=(scene,look)=>isClose(scene)?look.split(/,\s*/).map(above).filter(Boolean).join(", "):look;
+// The same rule for the film: told about boots and belt, the camera of a close-up went back to show them and cut off the head.
+export const motionPrompt=(scene,guest,series=SERIES)=>scene.moto?["Japanese anime style"+(isClose(scene)?", close-up of the face, the head stays large and whole in the frame":""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.aspetto:series.looks[w])),scene.moto.replace(/\.\s*$/,"")].join(". ")+".":"";
 export const drawingPrompt=(scene,guest,series=SERIES)=>[series.style,"vertical composition, "+scene.inquadratura+(isClose(scene)?", "+CLOSE:""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.nome+", "+guest.aspetto:series.looks[w])),scene.disegno,...(series.setting?[series.setting]:[]),"the picture fills the whole frame to every edge, no black bars, main subject in the upper two thirds, no text, no letters, no watermark"].join(". ")+".";

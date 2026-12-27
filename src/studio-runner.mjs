@@ -1,5 +1,5 @@
 import {readFocus} from "./focus.mjs";
-import {seriesOf} from "./studio-roles.mjs";
+import {seriesOf,motionPrompt} from "./studio-roles.mjs";
 import {storyFailed,storyWorked,studioTick,studioSnapshot,readMedia,writeMedia,portrait,portraitsOf,sceneName,scenePrompt,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
 import {openVideo,receivePart} from "./studio-release.mjs";
 import {TRACK_SCHEMA,nextTrack,trackPart,closeTrack} from "./tracks.mjs";
@@ -51,7 +51,7 @@ export async function runnerRequest({env,request},options={}){
   if(!e)return reply({job:null});
   const {ep,series}=await toDraw(db,e);
   return reply({job:{episode:ep.id,title:e.title,portraits:portraitsOf(series,ep).map(p=>({name:p.name,prompt:portrait(p.look,series.style)})),
-   scenes:ep.body.tavole.scene.map((s,i)=>({name:sceneName(i),who:s.chi,prompt:scenePrompt(s,ep.body.idea.ospite,series),line:ep.body.copione.battute[i]?.testo,motion:s.moto?["Japanese anime style",...s.chi.map(w=>w==="Ospite"?ep.body.idea.ospite.aspetto:series.looks[w]),s.moto.replace(/\.\s*$/,"")].join(". ")+".":""}))}});
+   scenes:ep.body.tavole.scene.map((s,i)=>({name:sceneName(i),who:s.chi,prompt:scenePrompt(s,ep.body.idea.ospite,series),line:ep.body.copione.battute[i]?.testo,motion:motionPrompt(s,ep.body.idea.ospite,series)}))}});
  }
  if(x.action==="job"){
   const {mode}=await readStudioControl(db);
