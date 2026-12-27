@@ -1,3 +1,4 @@
+import {talosEyes} from "./studio-media-providers.mjs";
 import {cloudProvider} from "../manager/cloud-providers.mjs";
 import {account} from "../manager/accounting.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
@@ -51,5 +52,6 @@ export async function freeEyes(env,messages,parse,{fetcher=fetch,clock=Date.now}
   try{return {value:await account(env,vendor,async measure=>parse(await provider.complete({...messages,maxTokens:900,signal:AbortSignal.timeout(40000),measure}))),engine:vendor}}
   catch(e){why=String(e?.message).slice(0,60)}
  }
+ try{const result=await talosEyes(env,messages,parse,{fetcher,clock});if(result)return result}catch(e){why=String(e?.message).slice(0,60)}
  throw Object.assign(Error(why),{blind:true});
 }
