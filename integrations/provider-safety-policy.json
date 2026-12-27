@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "enforcement": "not_yet_wired",
+  "default": "deny",
+  "paidFallback": false,
+  "requireVerifiedFreeBalance": true,
+  "requireTermsCompatibility": true,
+  "providers": {
+    "modal": {
+      "enabled": false,
+      "role": "compute",
+      "gpu": false,
+      "concurrency": 1,
+      "timeoutSeconds": 30
+    },
+    "modelscope": {
+      "enabled": false,
+      "role": "reasoning_learning",
+      "concurrency": 1,
+      "commercialUse": false,
+      "requireLiveQuota": true
+    },
+    "tavily": {
+      "enabled": false,
+      "role": "research",
+      "searchDepth": "basic",
+      "requireLiveQuota": true
+    },
+    "firecrawl": {
+      "enabled": false,
+      "role": "knowledge_extraction",
+      "allowBulkCrawl": false,
+      "requireLiveQuota": true
+    }
+  },
+  "onUnknownQuota": "deny",
+  "onRateLimit": "stop",
+  "onBillingUnknown": "deny"
+}
