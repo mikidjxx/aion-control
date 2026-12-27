@@ -2,7 +2,7 @@ import {readFocus} from "./focus.mjs";
 import {seriesOf,motionPrompt} from "./studio-roles.mjs";
 import {storyFailed,storyWorked,studioTick,studioSnapshot,readMedia,writeMedia,portrait,portraitsOf,sceneName,scenePrompt,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
 import {openVideo,receivePart} from "./studio-release.mjs";
-import {moveScene,HF_MODEL,clipKey,canMove} from "./hf-motion.mjs";
+import {moveScene,HF_MODEL,drawScene,HF_DRAW_MODEL,clipKey,canMove} from "./hf-motion.mjs";
 import {TRACK_SCHEMA,nextTrack,trackPart,closeTrack} from "./tracks.mjs";
 // The workshop that voices and edits runs outside the Worker. It holds no stored key: whoever may write to the database
 // leaves there the SHA-256 of a random pass with its end, a few hours at most, and only that pass opens this door.
@@ -74,6 +74,15 @@ export async function runnerRequest({env,request},options={}){
    const film=await moveScene({token:env.HF_TOKEN,picture:x.data,prompt:word(x.prompt,900),seconds:num(x.seconds)??2,seed:Number.isInteger(x.seed)?x.seed:1,...(options.fetcher?{fetcher:options.fetcher}:{})});
    return new Response(film,{headers:{"Content-Type":"video/mp4","Cache-Control":"no-store","X-Seconds":String(Math.round((Date.now()-begun)/1000)),"X-Model":HF_MODEL}});
   }catch(e){return reply({error:word(e?.message,60),says:e?.says??"",seconds:Math.round((Date.now()-begun)/1000)},502)}
+ }
+ // One picture made by Hugging Face, for films that are not an episode; "refs" are earlier pictures whose subjects must stay the same.
+ if(x.action==="paint"){
+  if(env.AION_PAUSED==="true")return reply({error:"Paused"},409);
+  const refs=Array.isArray(x.refs)?x.refs:[];
+  if(!word(x.prompt,1500)||refs.length>3||!refs.every(picture))return reply({error:"Invalid picture"},400);
+  const begun=Date.now(),took=()=>Math.round((Date.now()-begun)/1000);
+  try{return reply({data:await drawScene({token:env.HF_TOKEN,prompt:word(x.prompt,1500),refs,seed:Number.isInteger(x.seed)?x.seed:1,...(options.fetcher?{fetcher:options.fetcher}:{})}),seconds:took(),model:HF_DRAW_MODEL})}
+  catch(e){return reply({error:word(e?.message,60),says:e?.says??"",seconds:took()},502)}
  }
  if(x.action==="video")return openVideo(env,x,now);
  const episode=Number.isInteger(x.episode)?x.episode:-1,row=await db.prepare("SELECT id,stage,body,tries FROM studio_episodes WHERE id=?").bind(episode).first();
