@@ -152,9 +152,10 @@ SPEED = {"rain": (-7, 58), "embers": (0.5, -2.4), "dust": (0.4, -0.7), "snow": (
 
 
 def clip(path):
-    info = json.loads(run("ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-select_streams", "v", "-of", "json", path))["streams"][0]
+    info = json.loads(run("ffprobe", "-v", "error", "-show_entries", "stream=width,height,r_frame_rate", "-select_streams", "v", "-of", "json", path))["streams"][0]
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True)
-    return list(np.frombuffer(r.stdout, np.uint8).reshape(-1, info["height"], info["width"], 3))
+    top, bottom = map(int, info["r_frame_rate"].split("/"))
+    return list(np.frombuffer(r.stdout, np.uint8).reshape(-1, info["height"], info["width"], 3)), top / bottom / FPS
 
 
 def between(frames, at):
@@ -173,7 +174,8 @@ def between(frames, at):
 class Scene:
     def __init__(self, path, edit, index, frames):
         # A clip made by motion.py takes the place of the still drawing.
-        self.clip = clip(path + ".mp4") if os.path.exists(path + ".mp4") else None
+        # Those of motion.py have 24 frames a second, those of Hugging Face 16: "pace" is how many go by for each of ours.
+        self.clip, self.pace = clip(path + ".mp4") if os.path.exists(path + ".mp4") else (None, 1)
         self.frames = frames
         self.show(self.clip[0] if self.clip else cv2.cvtColor(cv2.imread(path, cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB))
         self.move, self.kind, self.force = edit["movimento"], edit["effetto"], edit["forza"]
@@ -200,7 +202,7 @@ class Scene:
     def frame(self, f):
         if self.clip:
             # At its own speed, and cut where the scene ends. Only a clip shorter than its scene is slowed down.
-            self.show(between(self.clip, min(f * min(1.0, (len(self.clip) - 1) / max(1, self.frames - 1)), len(self.clip) - 1)))
+            self.show(between(self.clip, min(f * min(self.pace, (len(self.clip) - 1) / max(1, self.frames - 1)), len(self.clip) - 1)))
         p = f / max(1, self.frames)
         p, f_all = p * p * (3 - 2 * p) * 0.6 + p * 0.4, self.force
         zoom, dx, dy = 1.0 + 0.012 * p, 0.0, 0.0
