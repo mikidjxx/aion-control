@@ -49,7 +49,7 @@ Dal 26 dicembre 2026, per scelta di Mirko, lo studio racconta avventure in stagi
 
 ## Scene che si muovono
 
-Il Disegnatore scrive anche il `moto` di ogni scena. Nel laboratorio `studio/motion.py` anima i disegni con FastWan 2.2 TI2V 5B (Apache 2.0) sul solo processore. Dal film (`sNN.film.mp4`) si prende solo il movimento: il disegno a piena grandezza viene piegato seguendo il flusso ottico, così linee, colori e volti restano i suoi, e dal film si aggiunge solo ciò che il flusso non spiega (una bocca che si apre, fumo, scintille). `render.py` usa `sNN.mp4` al posto del disegno quando c'è, altrimenti muove la camera sul disegno fermo.
+Il Disegnatore scrive anche il `moto` di ogni scena. Nel laboratorio `studio/motion.py` anima i disegni con FastWan 2.2 TI2V 5B (Apache 2.0) sul solo processore. Il disegno è il punto di partenza: da lì in poi ogni fotogramma è disegnato dal modello, quindi i personaggi corrono, si girano e combattono davvero (scelta di Mirko del 27 dicembre 2026: «devono essere video animati, non video di immagini»). I primi fotogrammi, in cui il modello passa dal disegno al proprio modo di dipingere, si tagliano; una sola correzione riporta i colori verso quelli del disegno; `realesr-animevideov3` (Real-ESRGAN, BSD-3) porta il film a 1080x1920. Occhi, vestiti e mani possono cambiare durante un gesto: ogni clip va guardata prima del montaggio. `render.py` usa `sNN.mp4` al posto del disegno quando c'è, altrimenti muove la camera sul disegno fermo.
 Gli effetti registrati con MOSS-SoundEffect (Apache 2.0) si leggono dalla cartella in `EFFECTS`; senza cartella si calcolano.
 
 ## Idea di Mirko
