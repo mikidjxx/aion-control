@@ -27,15 +27,6 @@
       "searchDepth": "basic",
       "requireLiveQuota": true
     },
-    "agnes": {
-      "enabled": true,
-      "role": "image_to_video",
-      "model": "agnes-video-2.5-flash",
-      "concurrency": 1,
-      "commercialUse": true,
-      "discloseAI": true,
-      "note": "0 USD a second for a limited time, read 27 December 2026; src/agnes.mjs asks nothing after 11 January 2027 until the price is read again"
-    },
     "firecrawl": {
       "enabled": true,
       "role": "knowledge_extraction",
