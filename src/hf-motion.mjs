@@ -35,7 +35,14 @@ export async function moveScene({token,picture,prompt,seconds=2,seed=1,type="ima
  const {event,data:said}=await lastEvent(line.body);if(event!=="complete")throw failed("hf_"+event,said+" copy:"+(where||[...up.headers.keys()].join(",")));
  let out;try{out=JSON.parse(said)?.[0]}catch{throw failed("hf_answer",said)}
  const file=out?.video?.path??out?.path;if(typeof file!=="string"||!file.startsWith("/"))throw failed("hf_no_video",said);
- const film=await fetcher(api+"file="+file.split("/").map(encodeURIComponent).join("/"),{redirect:"manual",headers,signal});if(!film.ok)throw await say("hf_file",film);
+ // The turn is already paid with the day's minutes: the film is looked for wherever it may be, always on this Space.
+ const at="/gradio_api/file="+file.split("/").map(encodeURIComponent).join("/"),given=String(out?.video?.url??out?.url??""),others=[line,ask].map(r=>r.headers.get("x-proxied-replica")??"").filter(c=>/^[\w-]{3,80}$/.test(c)).map(c=>HF_SPACE+"/--replicas/"+c+at);
+ const doors=[...new Set([HF_SPACE+where+at,...(given.startsWith(HF_SPACE+"/")?[given]:[]),...others,HF_SPACE+at])];let film,tried=[];
+ for(let n=0;n<3&&!film;n++)for(const door of doors){
+  const r=await fetcher(door,{redirect:"manual",headers,signal});if(r.ok){film=r;break}
+  tried.push(r.status+" "+(r.headers.get("x-proxied-replica")??"-"));await r.body?.cancel();
+ }
+ if(!film)throw failed("hf_file","copy "+copy+", "+given.slice(0,140)+", "+tried.join(";"));
  const bytes=new Uint8Array(await film.arrayBuffer());
  if(bytes.length<5000||bytes.length>30000000||new TextDecoder().decode(bytes.slice(4,8))!=="ftyp")throw failed("hf_not_a_film");
  return bytes;
