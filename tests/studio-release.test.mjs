@@ -101,6 +101,20 @@ test("both channels must be connected before a film starts",async()=>{
  const s=await studio(),b=buffer({services:["youtube"]});await s.film(1,randomBytes(2000));await s.say("approve",1);await run(s,b,start,120);
  assert.equal(b.seen.length,0);const {channels}=await s.call();assert.deepEqual(channels.map(c=>c.ready),[true,false]);
 });
+test("a presentation goes first, a day apart from any video, and leaves the rhythm of the episodes alone",async()=>{
+ const s=await studio(),b=buffer(),DAY=24*HOUR;
+ await s.db.prepare("INSERT INTO studio_episodes(id,stage,title,body,created_at,updated_at) VALUES(-1,'ready','Aion Studio',?,?,?)").bind(JSON.stringify({presentazione:true,uscita:release}),start,start).run();
+ for(const id of [1,2,-1]){await s.film(id,randomBytes(2000));await s.say("approve",id)}
+ const plan=async now=>Object.fromEntries((await s.call(null,"view",now)).items.map(x=>[x.episode,x.planned_at&&x.planned_at-start]));
+ assert.deepEqual(await plan(start),{"-1":0,1:DAY,2:DAY+EVERY});
+ assert.equal((await s.call()).items[0].presentation,true);
+ await run(s,b,start,60);assert.equal((await s.item(-1)).state,"published");assert.equal(b.posts().length,2);assert.equal(b.seen[0][1].metadata.filename,"aion-presentazione.mp4");
+ await run(s,b,start+DAY-HOUR,50);assert.equal(b.posts().length,2,"YouTube takes one Short a day");
+ await run(s,b,start+DAY,60);assert.equal(b.posts().length,4);
+ await run(s,b,start+DAY+EVERY-HOUR,50);assert.equal(b.posts().length,4);
+ await run(s,b,start+DAY+EVERY,60);assert.equal(b.posts().length,6);
+ const {studioSnapshot}=await import("../src/studio.mjs");assert.deepEqual((await studioSnapshot(s.db,start)).episodes.map(x=>x.id),[2,1]);
+});
 test("a refused film keeps Mirko's words for the creative roles",async()=>{
  const s=await studio();await s.film(1,randomBytes(2000));assert.deepEqual(await ownerNotes(s.db),[]);
  await s.say("reject",1,{note:" Ritmo troppo  lento "});const x=await s.item(1);assert.equal(x.state,"rejected");assert.equal(x.note,"Ritmo troppo lento");
