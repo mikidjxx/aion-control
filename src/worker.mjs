@@ -26,6 +26,7 @@ import {scoutJobs,SCOUT_MINUTES} from "./work-scout.mjs";
 import {studioTick} from "./studio.mjs";
 import {runnerRequest,runnerVideo,RUNNER_PATH} from "./studio-runner.mjs";
 import {statsRequest,statsTick,STATS_PATH} from "./channel-stats.mjs";
+import {FRAME_PATH,serveFrame} from "./agnes.mjs";
 import {releaseRequest,releaseTick,serveVideo,RELEASE_PATH,VIDEO_PATH} from "./studio-release.mjs";
 import {onRequestGet as studio,onRequestPost as studioIdea,onControlGet as studioControl,onControlPost as chooseStudioControl} from "../functions/api/studio.js";
 import {techRound,MODEL_MINUTE,SERVICE_MINUTE} from "./tech-scout.mjs";
@@ -184,6 +185,7 @@ export default {
   const path=new URL(request.url).pathname,paid=env.AION_CLOUDFLARE_PLAN==="paid";
   // The address of a video carries its own signature and needs no database.
   if(path.startsWith(VIDEO_PATH))return serveVideo({env,request});
+  if(path.startsWith(FRAME_PATH))return serveFrame({env,request});
   // Authenticated configuration-only inspection remains available during a budget pause.
   if(path==="/api/provider-catalog"){
    const headers={"Cache-Control":"no-store"};
