@@ -4,9 +4,9 @@ import {CHANNELS,channelsOf,uploadVideo,assetState,createPost,postState} from ".
 export const RELEASE_PATH="/api/studio/release",VIDEO_PATH="/api/studio/video/";
 // Whole videos are kept in Workers KV in parts of 5 MiB. The free gigabyte is never exceeded: more would be billed on the paid plan.
 export const PART_BYTES=5*1048576,MOST_BYTES=100*1048576,STORE_BYTES=900000000;
-// Episodes go out one every three days. A presentation of the channels keeps out of that rhythm: it goes first and moves no episode.
-// Between any two videos a day must pass, because Buffer's free plan sends one Short a day to YouTube. The hour more is for the time Buffer takes to publish.
-export const EVERY=3*86400000,GAP=25*3600000,KEEP=7*86400000;
+// Mirko, 27 December 2026: a video every six hours. Each channel has its own rhythm, because Buffer's free plan sends one Short
+// a day to YouTube. There the hour more is for the time Buffer takes to publish.
+export const GAPS={youtube:25*3600000,tiktok:6*3600000},KEEP=7*86400000;
 const MINUTE=60000,HOUR=60*MINUTE;
 export const RELEASE_SCHEMA=[
  `CREATE TABLE IF NOT EXISTS studio_releases(episode INTEGER PRIMARY KEY,version TEXT NOT NULL,bytes INTEGER NOT NULL,got INTEGER NOT NULL DEFAULT 0,seconds REAL,credits TEXT NOT NULL DEFAULT '',
@@ -36,9 +36,11 @@ export function releaseTexts(release,{number=null,season=false,credits=""}={}){
 }
 const textsOf=row=>releaseTexts(json(row.release,{}),{number:row.number,season:row.kind==="season",credits:row.credits??""});
 const EPISODE="json_extract(e.body,'$.uscita') release,json_extract(e.body,'$.numero') number,(SELECT kind FROM studio_stories s WHERE s.id=json_extract(e.body,'$.storia')) kind,json_extract(e.body,'$.presentazione') presentation,e.title";
-// An upload may take hours: the day counts from the posts, not from the start.
-const LAST="SELECT MAX(COALESCE(MAX(r.started_at),0),COALESCE((SELECT MAX(json_extract(p.value,'$.at')) FROM studio_releases q,json_each(q.posts) p),0)) any_video,MAX(CASE WHEN json_extract(e.body,'$.presentazione') IS NULL THEN r.started_at END) episode FROM studio_releases r LEFT JOIN studio_episodes e ON e.id=r.episode";
-const earliest=(row,last)=>Math.max((last?.any_video??0)+GAP,row.presentation?0:(last?.episode??-EVERY)+EVERY);
+// When each channel last received a video. What a channel refused did not go out.
+const LAST="SELECT p.key service,MAX(json_extract(p.value,'$.at')) at FROM studio_releases r,json_each(r.posts) p WHERE json_extract(p.value,'$.state')<>'error' GROUP BY p.key";
+const slotsOf=last=>Object.fromEntries(CHANNELS.map(s=>[s,(last.find(x=>x.service===s)?.at??-GAPS[s])+GAPS[s]]));
+// The order in which videos reach every channel: presentations first, then the episodes by number.
+const inOrder=(a,b)=>!a.presentation-!b.presentation||(a.episode??a.id)-(b.episode??b.id);
 // --- The file ------------------------------------------------------------------------------------------------------
 // A player cannot send the dashboard's key, so it gets an address with its own signature, valid for a few hours and for one file.
 async function signature(secret,version,bytes,until){
@@ -126,14 +128,16 @@ export async function releaseSnapshot(env,now=Date.now()){
   db.prepare(LAST),db.prepare("SELECT COALESCE(SUM(bytes),0) n FROM studio_releases WHERE stored=1")]);
  let e,c,l,s;
  try{[e,c,l,s]=await read()}catch(x){if(!missing(x))throw x;await prepare(db);try{[e,c,l,s]=await read()}catch(y){if(!missing(y))throw y;return {available:false}}}
- const last={...l.results[0]},planned=new Map();
- for(const x of e.results.filter(x=>x.state==="approved").sort((a,b)=>!a.presentation-!b.presentation||a.id-b.id)){
-  const at=Math.max(now,earliest(x,last));planned.set(x.id,at);last.any_video=at;if(!x.presentation)last.episode=at;
+ const slots=slotsOf(l.results),planned=new Map();
+ for(const x of e.results.filter(x=>["approved","sending"].includes(x.state)).sort(inOrder)){
+  const posts=json(x.posts,{}),plan={};
+  for(const service of CHANNELS)if(!posts[service]){plan[service]=Math.max(now,slots[service]);slots[service]=plan[service]+GAPS[service]}
+  planned.set(x.id,plan);
  }
  const channels=CHANNELS.map(service=>{const x=c.results.find(y=>y.service===service);return {service,name:x?.name??null,ready:!!x?.ready,error:x?.error??null,checked_at:x?.checked_at??null}});
- return {available:true,connected:!!env.BUFFER_API_KEY,channels,every_days:EVERY/86400000,store:{used:s.results[0].n,limit:STORE_BYTES},
+ return {available:true,connected:!!env.BUFFER_API_KEY,channels,tiktok_hours:GAPS.tiktok/HOUR,store:{used:s.results[0].n,limit:STORE_BYTES},
   items:await Promise.all(e.results.map(async x=>({episode:x.id,title:x.title,presentation:!!x.presentation,state:x.state??"missing",version:x.version,bytes:x.bytes,seconds:x.seconds,note:x.note,error:x.error,decided_at:x.decided_at,updated_at:x.updated_at,
-   posts:publicPosts(x.posts),texts:textsOf(x),planned_at:planned.get(x.id)??null,
+   posts:publicPosts(x.posts),texts:textsOf(x),plan:planned.get(x.id)??{},
    src:x.stored&&!["loading",null].includes(x.state)&&env.AION_VIEW_TOKEN?await videoLink(env.AION_VIEW_TOKEN,x,viewUntil(now)):null})))};
 }
 // What Mirko may decide. Every decision names the file that was watched: if it changed in the meantime, nothing happens.
@@ -142,7 +146,8 @@ const DECISIONS={
  reject:["state='rejected',decided_at=?1,note=?4","state IN ('waiting','approved')"],
  withdraw:["state='waiting',decided_at=NULL,note=NULL","(state='approved' OR state='rejected' AND stored=1)"],
  // Only what did not go out is sent again, with a new upload: Buffer deletes the files it did not use.
- retry:["state='sending',asset=NULL,asset_ready=0,next_at=0,tries=0,error=NULL,posts=(SELECT COALESCE(json_group_object(key,json(value)),'{}') FROM json_each(posts) WHERE json_extract(value,'$.state')='sent')","state='failed' AND stored=1"]};
+ // One channel may fail while the video still waits for its turn on the other.
+ retry:["state='sending',asset=NULL,asset_ready=0,next_at=0,tries=0,error=NULL,posts=(SELECT COALESCE(json_group_object(key,json(value)),'{}') FROM json_each(posts) WHERE json_extract(value,'$.state') NOT IN ('error','unsure'))","(state='failed' OR state='sending' AND EXISTS(SELECT 1 FROM json_each(posts) WHERE json_extract(value,'$.state') IN ('error','unsure'))) AND stored=1"]};
 export async function decide(db,x,now=Date.now()){
  if(!Object.hasOwn(DECISIONS,x?.action??"")||!Number.isInteger(x.episode)||!/^[0-9a-f]{32}$/.test(x.version??""))throw Error("Invalid decision");
  const [set,when]=DECISIONS[x.action],note=x.action==="reject"?[word(x.note,400)||null]:[];
@@ -176,7 +181,7 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
  let work,old,channels,last,mode;
  try{
   [work,old,channels,last]=(await db.batch([
-   db.prepare(`SELECT r.*,${EPISODE} FROM studio_releases r JOIN studio_episodes e ON e.id=r.episode WHERE r.state IN ('approved','sending') ORDER BY r.state DESC,presentation IS NULL,r.episode LIMIT 1`),
+   db.prepare(`SELECT r.*,${EPISODE} FROM studio_releases r JOIN studio_episodes e ON e.id=r.episode WHERE r.state IN ('approved','sending')`),
    db.prepare("SELECT episode,version,bytes FROM studio_releases WHERE stored=1 AND (state IN ('published','rejected') AND updated_at<? OR state='loading' AND updated_at<?) LIMIT 1").bind(now-KEEP,now-86400000),
    db.prepare("SELECT * FROM studio_channels"),db.prepare(LAST)])).map(r=>r.results);
  }catch(e){if(missing(e))return {did:"nothing"};throw e}
@@ -188,12 +193,20 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
  if(env.AION_PAUSED==="true"||!env.BUFFER_API_KEY||!env.VIDEO||!env.AION_VIEW_TOKEN)return {did:"nothing"};
  try{mode=(await db.prepare("SELECT mode FROM studio_control WHERE id=1").first())?.mode}catch{} // Never chosen.
  if(mode==="paused")return {did:"nothing"};
- const row=work[0],ready=CHANNELS.every(s=>channels.find(c=>c.service===s)?.ready),checked=channels.length?Math.min(...channels.map(c=>c.checked_at)):0;
- const due=row&&(row.state==="sending"?row.next_at<=now:row.next_at<=now&&earliest(row,last[0])<=now);
+ const ready=CHANNELS.every(s=>channels.find(c=>c.service===s)?.ready),checked=channels.length?Math.min(...channels.map(c=>c.checked_at)):0;
+ // On each channel the first video in order that is not there yet has the next slot: nobody overtakes it.
+ const slots=slotsOf(last),taken=new Set();
+ for(const x of work.sort(inOrder)){
+  const sent=json(x.posts,{}),missing=CHANNELS.filter(s=>!sent[s]);
+  x.open=missing.filter(s=>!taken.has(s)&&slots[s]<=now);missing.forEach(s=>taken.add(s));
+  // A video that only waits for its slot asks nothing of Buffer.
+  x.due=x.next_at<=now&&(x.open.length>0||!missing.length||Object.values(sent).some(p=>["asking","queued"].includes(p.state)));
+ }
+ const row=work.filter(x=>x.due).sort((a,b)=>a.next_at-b.next_at)[0];
  // Buffer's free plan allows 3,000 requests in 30 days: the channels are read every six hours, every hour while one is missing,
  // and always just before a new video starts.
- if(now-checked>=(ready?6*HOUR:HOUR)||due&&row.state==="approved"&&ready&&now-checked>=8*MINUTE){await checkChannels(env,fetcher,now);return {did:"channels"}}
- if(!due||!ready)return {did:"nothing"};
+ if(now-checked>=(ready?6*HOUR:HOUR)||row?.state==="approved"&&ready&&now-checked>=8*MINUTE){await checkChannels(env,fetcher,now);return {did:"channels"}}
+ if(!row||!ready)return {did:"nothing"};
  // Whoever takes the turn holds it for four minutes.
  const held=await db.prepare("UPDATE studio_releases SET state='sending',started_at=COALESCE(started_at,?1),next_at=?2,updated_at=?1 WHERE episode=?3 AND version=?4 AND state=?5 AND next_at=?6 RETURNING episode").bind(now,now+4*MINUTE,row.episode,row.version,row.state,row.next_at).first();
  if(!held)return {did:"nothing"};
@@ -202,7 +215,7 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
  const save=()=>db.prepare("UPDATE studio_releases SET asset=?,asset_ready=?,tries=?,posts=?,state=?,error=?,next_at=?,updated_at=? WHERE episode=? AND version=?").bind(asset,asset_ready,tries,JSON.stringify(posts),state,error,next,now,row.episode,row.version).run();
  // An answer that never arrived: only Mirko can say whether the post exists.
  for(const p of Object.values(posts))if(p.state==="asking")Object.assign(p,{state:"unsure",error:"Buffer non ha confermato"});
- try{
+ if(row.open.length)try{
   if(!asset){const r=await uploadVideo(env.BUFFER_API_KEY,{url:origin+await videoLink(env.AION_VIEW_TOKEN,row,now+2*HOUR),filename:(row.presentation?"aion-presentazione":"aion-episodio-"+row.episode)+".mp4",organization},fetcher);asset=r.id;asset_ready=r.ready?1:0}
   else if(!asset_ready){
    const s=await assetState(env.BUFFER_API_KEY,{id:asset,organization},fetcher);
@@ -213,10 +226,9 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
   if(tries>=5)state="failed";
   await save();return {did:"upload_failed",episode:row.episode,error};
  }
- if(!asset_ready){await save();return {did:"uploading",episode:row.episode}}
+ if(row.open.length&&!asset_ready){await save();return {did:"uploading",episode:row.episode}}
  const texts=textsOf(row);
- for(const service of CHANNELS){
-  if(posts[service])continue;
+ for(const service of row.open){
   posts[service]={state:"asking",at:now};await save();
   const r=await createPost(env.BUFFER_API_KEY,{service,channel:channels.find(c=>c.service===service).channel,asset,...texts[service]},fetcher);
   if(r.later){delete posts[service];next=now+r.later}else posts[service]={...r,at:now};
@@ -225,10 +237,12 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
   try{Object.assign(p,await postState(env.BUFFER_API_KEY,p.id,fetcher))}catch{} // Asked again at the next turn.
   if(p.state==="queued"&&now-p.at>86400000)Object.assign(p,{state:"unsure",error:"Dopo un giorno Buffer non dice ancora se è uscito"});
  }
- const all=CHANNELS.map(s=>posts[s]?.state),oldest=Math.min(...Object.values(posts).map(p=>p.at));
+ const all=CHANNELS.map(s=>posts[s]?.state),open=Object.values(posts).filter(p=>p.state==="queued");
  if(all.every(s=>s==="sent"))state="published";
  else if(all.every(s=>["sent","error","unsure"].includes(s))){state="failed";error="Un canale non ha pubblicato"}
- else if(now-oldest>30*MINUTE)next=Math.max(next,now+30*MINUTE);
+ else if(open.length&&now-Math.min(...open.map(p=>p.at))>30*MINUTE)next=Math.max(next,now+30*MINUTE);
+ // Buffer deletes a file that no post uses: the other channel, later, gets a new upload.
+ if(all.includes("error")&&!all.some(s=>["sent","queued","unsure"].includes(s))){asset=null;asset_ready=0}
  await save();
  return {did:state,episode:row.episode,posts:all};
 }
