@@ -120,20 +120,36 @@ const verdict=raw=>{
 };
 const teach=(r,known)=>"Sei "+r.name+" in uno studio che produce episodi animati originali. Regole del mestiere: "+r.handbook.join(" ")+(known.length?" Imparato in allenamento: "+known.join(" "):"");
 // What a role knows beyond its handbook: rules confirmed by practice, then the last lesson of its study.
-const knows=(roles,id)=>[...(roles[id]?.lessons??[]).slice(-5),...(roles[id]?.read??[]).slice(-2)];
+// Lessons about the long lines of the first scripts would undo the rhythm asked for on 27 December 2026.
+const OLD_LENGTH=/165 a 205|1[0-9] parole/;
+const knows=(roles,id)=>[...(roles[id]?.lessons??[]).filter(l=>!OLD_LENGTH.test(l)).slice(-5),...(roles[id]?.read??[]).slice(-2)];
+// One answer holds about sixteen drawings. A longer board is asked for in two parts, the second knowing how the first ends.
+async function inHalves(desk,r,id,base,shape,input,notes,best,revision,turn){
+ const rows=input.copione.battute.map((b,i)=>({riga:i+1,...b})),cut=Math.ceil(rows.length/2),scene=[],engines=[];
+ for(const part of [rows.slice(0,cut),rows.slice(cut)]){
+  const {versione_precedente:_,...rest}=revision,from=part[0].riga-1,old=best?.value?.scene?.length===rows.length?best.value.scene.slice(from,from+part.length):null;
+  const given={...rest,copione:{...input.copione,battute:rows},righe_da_fare:"da "+part[0].riga+" a "+part.at(-1).riga,...(scene.length?{scena_prima:scene.at(-1)}:{}),...(old?{versione_precedente:{scene:old}}:{}),...(notes.length?{appunti_verificati:notes}:{})};
+  const w=await desk.ask(id,base+" "+fill(r.ask,{...input,copione:{battute:part}})+" Il copione serve intero per capire la storia, ma ora rispondi solo per le righe indicate in righe_da_fare. Usa esattamente queste chiavi: "+shape,given,
+   raw=>{const v=r.parse(raw,input);if(v.scene.length!==part.length)throw Error("invalid_response");return v},{turn});
+  if(!w)return null;
+  scene.push(...w.value.scene);engines.push(w.engine);
+ }
+ return {value:{scene},engine:engines[0],engines};
+}
 // A piece of work: a draft, a check, and new drafts that answer the check, until it is good enough.
 export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,previous=null,brief=null,attempt=0,notes=[]}={}){
  const r={...ROLES[id],...brief},ask=fill(r.ask,input),shape=fill(r.shape,input),drafts=[],base=teach(r,knows(roles,id))+(notes.length?" Applica le tecniche in appunti_verificati quando servono a questo lavoro.":"");
- while(drafts.length<rounds&&desk.room(9)){
+ const split=r.halves&&(input.copione?.battute?.length??0)>16;
+ while(drafts.length<rounds&&desk.room(split?21:9)){
   const best=pick(drafts)??previous,last=drafts.at(-1)??previous;
   const includeDraft=best?.value&&JSON.stringify(input).length+JSON.stringify(best.value).length<9000;
   // The same words would bring back the same draft: the number of the version makes every request a new one.
   const revision=best?{...input,...(includeDraft?{versione_precedente:best.value}:{}),versione_numero:attempt+drafts.length+1,difetti_da_correggere:[...new Set([...(best.defects??[]),...(last?.defects??[])])].slice(0,6)}:input;
   const given=notes.length?{...revision,appunti_verificati:notes}:revision;
-  const w=await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,given,raw=>r.parse(raw,input),{turn});
+  const w=split?await inHalves(desk,r,id,base,shape,input,notes,best,revision,turn):await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,given,raw=>r.parse(raw,input),{turn});
   if(!w)break;
   const hard=r.check(w.value,input);
-  const c=await desk.ask("controllore","Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Giudica solo ciò che la richiesta lascia scegliere"+(r.fixed?": "+r.fixed:"")+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8. Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).",{richiesta:ask,materiale:input,lavoro:w.value},verdict,{avoid:[w.engine],maxTokens:1500});
+  const c=await desk.ask("controllore","Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Giudica solo ciò che la richiesta lascia scegliere"+(r.fixed?": "+r.fixed:"")+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8. Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).",{richiesta:ask,materiale:input,lavoro:w.value},verdict,{avoid:w.engines??[w.engine],maxTokens:1500});
   // Without a second opinion a draft never passes, and correcting it blindly would only waste calls.
   drafts.push({value:w.value,engine:w.engine,critic:c?.engine??null,mark:c?.value.mark??null,hard,defects:[...hard,...(c?.value.defects??[])].slice(0,6)});
   if(!c)break;
@@ -317,12 +333,12 @@ export function materials(stage,b,past=[],story=null){
  const wish=wishesFor(stage,story?.wishes,b.numero,story?.total);
  const given={idea:{...base,...thread,episodi_precedenti:past.map(({titolo,perduto})=>({titolo,perduto}))},script:{...base,...thread,idea:b.idea},
   board:{...nomi,luogo:b.idea?.luogo,ospite:b.idea?.ospite,copione:lines},sound:{luogo:b.idea?.luogo,copione:lines},
-  edit:{scene:b.tavole?.scene.map((s,i)=>({riga:i+1,disegno:s.disegno,battuta:b.copione.battute[i].testo}))},
+  edit:{scene:b.tavole?.scene.map((s,i)=>({riga:i+1,disegno:s.disegno,battuta:b.copione.battute[i].testo||b.copione.battute[i].azione}))},
   meta:{serie:series.title,idea:b.idea,copione:lines}}[stage];
  return given&&{...given,...wish};
 }
 const feedbackDraft=d=>({engine:d.engine,critic:d.critic,mark:d.mark,hard:d.hard.slice(0,4).map(x=>word(x,200)),defects:d.defects.slice(0,6).map(x=>word(x,200)),
- ...(d.value&&JSON.stringify(d.value).length<=10000?{value:d.value}:{})});
+ ...(d.value&&JSON.stringify(d.value).length<=20000?{value:d.value}:{})});
 function productionFeedback(old,drafts,best,accepted,at){
  const review=d=>({engine:d.engine,critic:d.critic,mark:d.mark,hard:d.hard.length,defects:d.defects.slice(0,6).map(x=>word(x,200)),at});
  const prior=old?.previous??null,history=[...(old?.history??[]),...drafts.map(review)].slice(-12);
