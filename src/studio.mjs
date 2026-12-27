@@ -143,7 +143,7 @@ export const ACTS=[
  "PRIMO ATTO: comincia nel pieno del pericolo con una riga che ferma chi scorre; si capiscono desiderio, scadenza e avversario mentre si scontrano. Non risolvere niente.",
  "SECONDO ATTO: lo scontro peggiora, l'avversario ha una ragione vera; finisce con la scelta che costa qualcosa all'eroe.",
  "TERZO ATTO: la conseguenza della scelta, poi la rivelazione che ribalta il rapporto tra i due, detta o mostrata con chiarezza; l'ultima riga è un fatto nuovo e concreto."];
-const ACT={rows:[8,12],mute:[1,4],words:[32,48]};
+const ACT={rows:[8,12],mute:[1,4],words:[35,48]};
 const wordsIn=rows=>rows.reduce((t,b)=>t+b.testo.split(/\s+/).filter(Boolean).length,0),off=(x,[a,b])=>x<a?a-x:x>b?x-b:0;
 const actFault=rows=>{
  const n=wordsIn(rows),mute=rows.filter(b=>!b.testo).length,weight=off(rows.length,ACT.rows)*4+off(mute,ACT.mute)*4+off(n,ACT.words);
