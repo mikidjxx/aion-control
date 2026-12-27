@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import {askClip,readClip,AGNES_API,AGNES_MODEL,FREE_READ} from "../src/agnes.mjs";
 const mp4=new Uint8Array(6000);mp4.set(new TextEncoder().encode("ftyp"),4);
 const scene={key:"sk-secret",first:"https://aion.example/a.jpg",prompt:"It runs.",seconds:2.9,now:FREE_READ-1};
-test("only the free model is asked for, upright and for at least four seconds",async()=>{
+test("only the free model is asked for, and for at least four seconds",async()=>{
  let sent;const id=await askClip({...scene,fetcher:async(url,init)=>{assert.equal(url,AGNES_API+"/v1/videos");assert.equal(init.headers.Authorization,"Bearer sk-secret");sent=JSON.parse(init.body);return Response.json({id:"task_1",video_id:"video_1"})}});
- assert.equal(id,"video_1");assert.deepEqual(sent,{model:"agnes-video-2.5-flash",prompt:"It runs.",mode:"keyframe",first_frame:scene.first,seconds:"4",size:"720P",aspect_ratio:"9:16",seed:1,n:1});
+ assert.equal(id,"video_1");assert.deepEqual(sent,{model:"agnes-video-2.5-flash",prompt:"It runs.",mode:"keyframe",first_frame:scene.first,seconds:"4",size:"720P",seed:1,n:1});
 });
 test("nothing leaves without a key or once the free price has to be read again",async()=>{
  const fetcher=()=>assert.fail("no call");

@@ -26,11 +26,11 @@ async function talk(url,key,init,fetcher){
  if(!r.ok)throw failed("agnes_"+r.status,text,key);
  try{return JSON.parse(text)}catch{throw failed("agnes_answer",text,key)}
 }
-// Leaves one scene to be made and returns its number. "last" is the drawing to end on, if there is one.
+// Leaves one scene to be made and returns its number. The clip has the shape of the drawing: a shape asked for here is refused. "last" is the drawing to end on, if there is one.
 export async function askClip({key,first,last,prompt,seconds=4,seed=1,now=Date.now(),fetcher=fetch}){
  if(!key)throw failed("agnes_no_key");
  if(now>=FREE_READ)throw failed("agnes_price_unread","The free price was last read on 27 December 2026");
- const body={model:AGNES_MODEL,prompt,mode:"keyframe",first_frame:first,...(last?{last_frame:last}:{}),seconds:String(Math.max(4,Math.min(12,Math.ceil(seconds)))),size:"720P",aspect_ratio:"9:16",seed,n:1};
+ const body={model:AGNES_MODEL,prompt,mode:"keyframe",first_frame:first,...(last?{last_frame:last}:{}),seconds:String(Math.max(4,Math.min(12,Math.ceil(seconds)))),size:"720P",seed,n:1};
  const x=await talk(AGNES_API+"/v1/videos",key,{method:"POST",body:JSON.stringify(body)},fetcher),id=x?.video_id??x?.id;
  if(typeof id!=="string"||!/^[\w.:=+/-]{4,400}$/.test(id))throw failed("agnes_no_id",JSON.stringify(x),key);
  return id;
