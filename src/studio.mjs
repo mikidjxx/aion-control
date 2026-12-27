@@ -138,11 +138,40 @@ async function inHalves(desk,r,id,base,shape,input,notes,best,revision,turn){
  }
  return {value:{scene},engine:engines[0],engines};
 }
+// Engines lose count over thirty lines: a script for production is written in three acts, each with its own measure, and every act reads the ones before.
+export const ACTS=[
+ "PRIMO ATTO: comincia nel pieno del pericolo con una riga che ferma chi scorre; si capiscono desiderio, scadenza e avversario mentre si scontrano. Non risolvere niente.",
+ "SECONDO ATTO: lo scontro peggiora, l'avversario ha una ragione vera; finisce con la scelta che costa qualcosa all'eroe.",
+ "TERZO ATTO: la conseguenza della scelta, poi la rivelazione che ribalta il rapporto tra i due, detta o mostrata con chiarezza; l'ultima riga è un fatto nuovo e concreto."];
+const ACT={rows:[8,12],mute:[1,4],words:[32,48]};
+const wordsIn=rows=>rows.reduce((t,b)=>t+b.testo.split(/\s+/).filter(Boolean).length,0),off=(x,[a,b])=>x<a?a-x:x>b?x-b:0;
+const actFault=rows=>{
+ const n=wordsIn(rows),mute=rows.filter(b=>!b.testo).length,weight=off(rows.length,ACT.rows)*4+off(mute,ACT.mute)*4+off(n,ACT.words);
+ return {weight,say:"La versione precedente di questo atto aveva "+rows.length+" righe, "+mute+" mute e "+n+" parole dette: correggi le misure"+(n<ACT.words[0]?" con frasi intere da 5 a 8 parole":"")+"."};
+};
+async function inActs(desk,r,id,base,input,revision,turn){
+ const battute=[],engines=[];let last=null;
+ for(const [k,act] of ACTS.entries()){
+  let kept=null,fault=null;
+  // A wrong measure is not a fault of the engine: another one tries again, while there is room for the acts that remain and for the check.
+  for(let n=0;n<3&&(!n||desk.room(6*(ACTS.length-k)+8));n++){
+   const w=await desk.ask(id,base+" Il copione dell'episodio si scrive in tre atti. Ora scrivi solo questo. "+act+" Misure di questo atto: 10 righe, di cui 2 o 3 mute, e in tutto da 36 a 43 parole dette. Le righe parlate sono frasi intere, quasi tutte da 4 a 8 parole, mai più di 9, in inglese parlato. Le righe mute hanno chi e testo vuoti, azione (in italiano, da 4 a 14 parole, un solo gesto visibile) e durata (da 1.5 a 2.5 secondi). In chi solo i nomi "+fill("{NOMI}",input)+" oppure Ospite, che parla solo se è lì in persona e vuole qualcosa. Continua da scritto_finora senza ripeterne battute né concetti. Chiavi: titolo, battute, riassunto (in italiano, massimo 40 parole, di tutto l'episodio). Usa esattamente queste chiavi: "+fill(r.shape,input),
+    {...revision,atto:k+1,...(battute.length?{scritto_finora:battute}:{}),...(fault?{misure_da_correggere:fault.say,atto_da_correggere:kept.w.value.battute}:{})},raw=>r.parse(raw,input),{turn:turn+n});
+   if(!w)break;
+   const f=actFault(w.value.battute);
+   if(!kept||f.weight<fault.weight){kept={w};fault=f}
+   if(!fault.weight)break;
+  }
+  if(!kept)return null;
+  battute.push(...kept.w.value.battute);engines.push(kept.w.engine);last=kept.w.value;
+ }
+ return {value:{...last,battute},engine:engines[0],engines};
+}
 // A piece of work: a draft, a check, and new drafts that answer the check, until it is good enough.
 export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,previous=null,brief=null,attempt=0,notes=[]}={}){
  const r={...ROLES[id],...brief},ask=fill(r.ask,input),shape=fill(r.shape,input),drafts=[],base=teach(r,knows(roles,id))+(notes.length?" Applica le tecniche in appunti_verificati quando servono a questo lavoro.":"");
- const split=r.halves&&(input.copione?.battute?.length??0)>16;
- while(drafts.length<rounds&&desk.room(split?21:9)){
+ const split=r.halves&&(input.copione?.battute?.length??0)>16,acts=r.acts&&!least&&!!input.idea;
+ while(drafts.length<rounds&&desk.room(acts?28:split?21:9)){
   const best=pick(drafts)??previous,last=drafts.at(-1)??previous;
   const includeDraft=best?.value&&JSON.stringify(input).length+JSON.stringify(best.value).length<9000;
   // The same words would bring back the same draft: the number of the version makes every request a new one.
@@ -150,7 +179,7 @@ export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,p
   const given=notes.length?{...revision,appunti_verificati:notes}:revision;
   // In production a draft that was turned down goes to the next good engine: the same one kept handing in the same script.
   const next=turn+(least?0:attempt+drafts.length);
-  const w=split?await inHalves(desk,r,id,base,shape,input,notes,best,revision,next):await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,given,raw=>r.parse(raw,input),{turn:next});
+  const w=acts?await inActs(desk,r,id,base,input,given,next):split?await inHalves(desk,r,id,base,shape,input,notes,best,revision,next):await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,given,raw=>r.parse(raw,input),{turn:next});
   if(!w)break;
   const hard=r.check(w.value,input);
   const c=await desk.ask("controllore","Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Giudica solo ciò che la richiesta lascia scegliere"+(r.fixed?": "+r.fixed:"")+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8. Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).",{richiesta:ask,materiale:input,lavoro:w.value},verdict,{avoid:w.engines??[w.engine],maxTokens:1500});

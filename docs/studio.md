@@ -19,6 +19,7 @@ Serie originale "Il Tram di Mezzanotte". Un episodio verticale di oltre un minut
 | ready | Pubblicatore | Centro operativo, Buffer | Mirko guarda il video e lo approva |
 
 Dopo le correzioni passa solo una versione con voto almeno 7 e nessun difetto bloccante. Se tre tentativi di disegno falliscono, l'episodio si ferma; non si genera un altro episodio prima della cadenza normale, salvo avvio esplicito. Un errore ambiguo del motore di immagini viene conteggiato prudentemente nella quota. Il controllo finale rifiuta anche misure mancanti o non valide.
+In produzione il copione si scrive in tre atti di circa 10 righe (`inActs`): i motori sbagliano le misure su trenta righe intere. Ogni atto legge i precedenti; se le misure non tornano, lo riscrive un altro motore. Dopo una bocciatura la versione seguente passa al motore successivo.
 Chi scrive non controlla mai il proprio lavoro. Le regole dei ruoli sono in `src/studio-roles.mjs`, la catena in `src/studio.mjs`.
 
 ## L'allenamento
