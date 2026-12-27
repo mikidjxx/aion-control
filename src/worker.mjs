@@ -1,3 +1,4 @@
+import {computeDiagnosticRequest,COMPUTE_PATHS} from "./external-compute.mjs";
 import {tursoDiagnosticRequest,TURSO_PATH} from "../functions/api/turso.js";
 import {syncTursoArchive} from "../manager/turso-archive.mjs";
 import {runStudioMediaDiagnostic} from "./studio-media-providers.mjs";
@@ -144,6 +145,7 @@ const worker={async scheduled(controller,env){
  const path=new URL(request.url).pathname;
  if(path.startsWith("/api/")){
  if(path===TURSO_PATH)return tursoDiagnosticRequest({env,request});
+ if(COMPUTE_PATHS.includes(path))return computeDiagnosticRequest({env,request});
  if(path===RUNNER_PATH&&request.method==="POST")return runnerRequest({env,request});
  if(path===RUNNER_PATH+"/video"&&request.method==="PUT")return runnerVideo({env,request});
  if(path===RELEASE_PATH&&["GET","POST"].includes(request.method))try{return await releaseRequest({env,request})}catch{return Response.json({error:"Backend unavailable"},{status:503})}
@@ -205,7 +207,7 @@ export default {
   if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v7",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
   // Reject unauthorized manual diagnostics before the budget gate touches the database, on either plan.
-  if(path===TURSO_PATH&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
+  if((path===TURSO_PATH||COMPUTE_PATHS.includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   // Reject known unauthenticated dashboard routes before touching the database.
   if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure","/api/studio/control",RELEASE_PATH,STATS_PATH,"/api/tracks"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   return metered(env,"dashboard",async counted=>{
