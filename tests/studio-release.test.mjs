@@ -125,7 +125,10 @@ test("a channel that refuses can be tried again while the other still waits for 
  for(const id of [1,2]){await s.film(id,randomBytes(2000));await s.say("approve",id)}
  await run(s,b,start,60);no=true;await run(s,b,start+GAPS.tiktok,60);
  let x=await s.item(2);assert.equal(x.state,"sending");assert.equal(x.posts.tiktok.state,"error");
- no=false;assert.equal((await s.say("retry",2)).status,200);await run(s,b,start+GAPS.tiktok+2*HOUR,60);
+ no=false;const {version}=x,retry=now=>s.call({action:"retry",episode:2,version},"view",now),later=start+GAPS.tiktok+2*HOUR;
+ await s.db.prepare("UPDATE studio_releases SET next_at=? WHERE episode=2").bind(later+4*MIN).run();
+ assert.equal((await retry(later)).status,409,"not while a turn of the clock is sending this film");
+ assert.equal((await retry(later+5*MIN)).status,200);await run(s,b,later+10*MIN,60);
  x=await s.item(2);assert.equal(x.posts.tiktok.state,"sent");assert.equal((await s.call({action:"retry",episode:2,version:x.version})).status,409);
  await run(s,b,start+GAPS.youtube,60);assert.equal((await s.item(2)).state,"published");assert.equal(b.posts().filter(p=>p.channelId==="c-youtube").length,2);
 });

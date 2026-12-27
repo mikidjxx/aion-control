@@ -146,8 +146,9 @@ const DECISIONS={
  reject:["state='rejected',decided_at=?1,note=?4","state IN ('waiting','approved')"],
  withdraw:["state='waiting',decided_at=NULL,note=NULL","(state='approved' OR state='rejected' AND stored=1)"],
  // Only what did not go out is sent again, with a new upload: Buffer deletes the files it did not use.
- // One channel may fail while the video still waits for its turn on the other.
- retry:["state='sending',asset=NULL,asset_ready=0,next_at=0,tries=0,error=NULL,posts=(SELECT COALESCE(json_group_object(key,json(value)),'{}') FROM json_each(posts) WHERE json_extract(value,'$.state') NOT IN ('error','unsure'))","(state='failed' OR state='sending' AND EXISTS(SELECT 1 FROM json_each(posts) WHERE json_extract(value,'$.state') IN ('error','unsure'))) AND stored=1"]};
+ // One channel may fail while the video still waits for its turn on the other; not while a turn of the clock holds the row, which would
+ // write its own copy of the posts over the decision.
+ retry:["state='sending',asset=NULL,asset_ready=0,next_at=0,tries=0,error=NULL,posts=(SELECT COALESCE(json_group_object(key,json(value)),'{}') FROM json_each(posts) WHERE json_extract(value,'$.state') NOT IN ('error','unsure'))","(state='failed' OR state='sending' AND next_at<=?1 AND EXISTS(SELECT 1 FROM json_each(posts) WHERE json_extract(value,'$.state') IN ('error','unsure'))) AND stored=1"]};
 export async function decide(db,x,now=Date.now()){
  if(!Object.hasOwn(DECISIONS,x?.action??"")||!Number.isInteger(x.episode)||!/^[0-9a-f]{32}$/.test(x.version??""))throw Error("Invalid decision");
  const [set,when]=DECISIONS[x.action],note=x.action==="reject"?[word(x.note,400)||null]:[];
@@ -241,6 +242,8 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
  if(all.every(s=>s==="sent"))state="published";
  else if(all.every(s=>["sent","error","unsure"].includes(s))){state="failed";error="Un canale non ha pubblicato"}
  else if(open.length&&now-Math.min(...open.map(p=>p.at))>30*MINUTE)next=Math.max(next,now+30*MINUTE);
+ // Nothing under way: the row is free at once.
+ else if(!open.length&&next===now+4*MINUTE)next=now;
  // Buffer deletes a file that no post uses: the other channel, later, gets a new upload.
  if(all.includes("error")&&!all.some(s=>["sent","queued","unsure"].includes(s))){asset=null;asset_ready=0}
  await save();
