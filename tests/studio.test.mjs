@@ -503,3 +503,18 @@ test("the film of a close-up never names what is below the shoulders",()=>{
  assert.match(near,/ginger hair/);assert.doesNotMatch(near,/belt|trousers|boots/);assert.match(far,/boots/);assert.match(far,/The boy runs\.$/);
  assert.equal(motionPrompt({inquadratura:"close-up",chi:[],moto:""},guest,series),"");
 });
+test("Hugging Face moves the drawings while the day's minutes last, and the episode waits for the rest",async()=>{
+ const s=studio();await s.ready();s.trained();const films=new Map(),n=good.disegnatore.scene.length,mp4=new Uint8Array(6000);mp4.set(new TextEncoder().encode("ftyp"),4);let left=5,asked=[];
+ const env={...s.env,HF_TOKEN:"hf_secret",VIDEO:{put:async(k,v)=>films.set(k,v),get:async k=>films.get(k)??null}};
+ const fetcher=async(url,init)=>{
+  if(url.endsWith("/upload"))return Response.json(["/tmp/a.jpg"]);if(url.endsWith("/call/generate_video")){asked.push(JSON.parse(init.body).data);return Response.json({event_id:"0123456789"})}
+  if(url.includes("/file="))return new Response(mp4);
+  return new Response(left-->0?'event: complete\ndata: [{"video":{"path":"/tmp/b.mp4"}}]\n\n':'event: error\ndata: "You have exceeded your GPU quota. Try again in 3:00:00"\n\n')};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('move',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore,suono:good.voce}),t0,t0);
+ for(let i=1;i<=n;i++)s.db.sql.prepare("INSERT INTO studio_media VALUES(1,?,0,?)").run("s"+String(i).padStart(2,"0"),"/9j/"+"A".repeat(3000));
+ const tick=()=>studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false}),row=()=>s.db.sql.prepare("SELECT stage,tries,error,next_at-updated_at rest,body FROM studio_episodes").get();
+ await tick();assert.equal(films.size,5);assert.equal(row().stage,"move");assert.equal(row().tries,0);assert.match(row().error,/exceeded your GPU quota/);assert.ok(row().rest>=3*3600000,"it waits for the minutes to come back");
+ assert.ok(asked.every(d=>d[4]>=2&&d[4]<=4));assert.match(asked[0][1],/^Japanese anime style/);
+ left=99;s.later(4*3600000);await tick();const b=JSON.parse(row().body);
+ assert.equal(films.size,n);assert.equal(row().stage,"render");assert.equal(b.controlli.move.scene_ferme,0);
+});

@@ -2,7 +2,7 @@ import {readFocus} from "./focus.mjs";
 import {seriesOf,motionPrompt} from "./studio-roles.mjs";
 import {storyFailed,storyWorked,studioTick,studioSnapshot,readMedia,writeMedia,portrait,portraitsOf,sceneName,scenePrompt,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
 import {openVideo,receivePart} from "./studio-release.mjs";
-import {moveScene,HF_MODEL} from "./hf-motion.mjs";
+import {moveScene,HF_MODEL,clipKey,canMove} from "./hf-motion.mjs";
 import {TRACK_SCHEMA,nextTrack,trackPart,closeTrack} from "./tracks.mjs";
 // The workshop that voices and edits runs outside the Worker. It holds no stored key: whoever may write to the database
 // leaves there the SHA-256 of a random pass with its end, a few hours at most, and only that pass opens this door.
@@ -79,6 +79,10 @@ export async function runnerRequest({env,request},options={}){
  const episode=Number.isInteger(x.episode)?x.episode:-1,row=await db.prepare("SELECT id,stage,body,tries FROM studio_episodes WHERE id=?").bind(episode).first();
  if(!row)return reply({error:"Unknown episode"},404);
  if(x.action==="picture"&&/^s\d\d$/.test(x.name??"")){const data=await readMedia(db,episode,x.name);return data?reply({data}):reply({error:"No picture"},404)}
+ if(x.action==="clip"&&/^s\d\d$/.test(x.name??"")){
+  const film=await env.VIDEO?.get(clipKey(episode,x.name),"arrayBuffer");
+  return film?new Response(film,{headers:{"Content-Type":"video/mp4","Cache-Control":"no-store"}}):reply({error:"No clip"},404);
+ }
  if(x.action==="track"&&Number.isInteger(x.track)&&Number.isInteger(x.part)){const data=await trackPart(db,x.track,x.part);return data?reply({data}):reply({error:"No track"},404)}
  if(["portrait","drawn","drawings"].includes(x.action)){
   if(row.stage!=="draw")return reply({error:"Not waiting for drawings"},409);
@@ -96,8 +100,9 @@ export async function runnerRequest({env,request},options={}){
   if(!by||wrong.length)return reply({error:"Not accepted",wrong},400);
   ep.body.disegni=Object.fromEntries(scenes.map(n=>[n,{tries:Number.isInteger(checks.get(n).tries)?checks.get(n).tries:1,mark:checks.get(n).mark,done:true,approved:true}]));
   (ep.body.controlli??={}).draw={voto:Math.min(...scenes.map(n=>checks.get(n).mark)),scritto_da:"FLUX.2 klein 4B",controllato_da:by};
-  await db.prepare("UPDATE studio_episodes SET stage='render',body=?,tries=0,next_at=0,error=NULL,updated_at=? WHERE id=? AND stage='draw'").bind(JSON.stringify(ep.body),now,episode).run();
-  return reply({stage:"render"});
+  const next=canMove(env)?"move":"render";
+  await db.prepare("UPDATE studio_episodes SET stage=?,body=?,tries=0,next_at=0,error=NULL,updated_at=? WHERE id=? AND stage='draw'").bind(next,JSON.stringify(ep.body),now,episode).run();
+  return reply({stage:next});
  }
  // The rest writes: only while this episode waits for its editing.
  if(row.stage!=="render")return reply({error:"Not waiting for editing"},409);

@@ -9,7 +9,8 @@ import {deepStudy,proven} from "./deep-study.mjs";
 import {techniques} from "../manager/shared-memory.mjs";
 import {ownerNotes} from "./studio-release.mjs";
 import {askHorde,fromHorde,freeEyes,HORDE_MODEL} from "./horde-draw.mjs";
-import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,fill,seriesOf} from "./studio-roles.mjs";
+import {moveScene,quotaRest,clipKey,canMove,HF_MODEL} from "./hf-motion.mjs";
+import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,motionPrompt,fill,seriesOf} from "./studio-roles.mjs";
 import {WISH_SCHEMA,cleanWishes,wishesFor,withWishes} from "./studio-wishes.mjs";
 // The anime line (Mirko, 2026-12-25). Eight roles pass an episode along, and nothing moves on without a check by code and by
 // an engine that did not write it. First every role trains: two sessions of practice of at least a minute, with a study
@@ -51,8 +52,8 @@ export const STUDIO_SCHEMA=[
  // The pass of the workshop: only its hash, valid for a few hours (src/studio-runner.mjs).
  "CREATE TABLE IF NOT EXISTS studio_pass(hash TEXT PRIMARY KEY,until INTEGER NOT NULL) WITHOUT ROWID",
  "CREATE TABLE IF NOT EXISTS studio_days(day TEXT PRIMARY KEY,neurons REAL NOT NULL,pictures INTEGER NOT NULL) WITHOUT ROWID"];
-export const STAGES=["idea","script","board","sound","edit","meta","draw","render","ready"];
-const OWNER={idea:"ricercatore",script:"sceneggiatore",board:"disegnatore",sound:"voce",edit:"montatore",meta:"pubblicatore",draw:"disegnatore",render:"montatore",ready:"pubblicatore"};
+export const STAGES=["idea","script","board","sound","edit","meta","draw","move","render","ready"];
+const OWNER={idea:"ricercatore",script:"sceneggiatore",board:"disegnatore",sound:"voce",edit:"montatore",meta:"pubblicatore",draw:"disegnatore",move:"montatore",render:"montatore",ready:"pubblicatore"};
 const KEY={idea:"idea",script:"copione",board:"tavole",sound:"suono",edit:"montaggio",meta:"uscita"};
 const word=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
 const json=(v,or)=>{try{return JSON.parse(v)??or}catch{return or}};
@@ -415,6 +416,32 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
  // Waiting in the queue is not a failed attempt.
  return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait:!queue&&failed?Math.max(600000,rest):0};
 }
+// Hugging Face makes every drawing move, a few scenes a turn, for as long as the day's free minutes last. Without its key the episode goes on still.
+const MOVE_TRIES=6;
+export const clipSeconds=(line,sound)=>{const n=String(line?.testo??"").split(/\s+/).filter(Boolean).length;return Math.round(Math.min(4,Math.max(2,(n?n/(2.6*(sound?.ritmo??1))+(sound?.pausa??.2):(line?.durata??2))+.3))*10)/10};
+async function moveStage(env,ep,series,{fetcher,clock}){
+ if(!canMove(env))return {done:true};
+ const b=ep.body,moved=b.mosse??={},begun=clock(),names=b.tavole.scene.map((_,i)=>sceneName(i));let made=0,failed=null,wait=0;
+ for(const [i,name] of names.entries()){
+  const m=moved[name]??={tries:0};if(m.done||m.still)continue;
+  if(clock()-begun>90000)break;
+  const prompt=motionPrompt(b.tavole.scene[i],b.idea.ospite,series),picture=await readMedia(env.DB,ep.id,name);
+  if(!prompt||!picture){m.still=true;continue}
+  try{
+   const seconds=clipSeconds(b.copione.battute[i],b.suono?.righe?.[i]);
+   const film=await moveScene({token:env.HF_TOKEN,picture,prompt,seconds,seed:ep.id*1000+i*10+m.tries,fetcher,wait:90000});
+   await env.VIDEO.put(clipKey(ep.id,name),film,{expirationTtl:60*86400});Object.assign(m,{done:true,seconds});made++;
+  }catch(e){
+   failed=word(e?.message+" "+(e?.says??""),240);wait=quotaRest(e?.says);
+   // The day's minutes being over is nobody's fault: the scene keeps its tries.
+   if(!wait){m.tries++;wait=made?0:180000;if(m.tries>=MOVE_TRIES)m.still=true}
+   break;
+  }
+ }
+ const left=names.filter(n=>!moved[n]?.done&&!moved[n]?.still).length;
+ if(!left)(b.controlli??={}).move={scritto_da:HF_MODEL,scene_mosse:names.filter(n=>moved[n].done).length,scene_ferme:names.filter(n=>moved[n].still).length};
+ return {made,left,done:!left,waiting:true,...(failed?{error:failed}:{}),wait};
+}
 const midnight=now=>86400000-now%86400000+60000;
 // --- The line ----------------------------------------------------------------------------------------------------
 // What each role receives from the ones before it, and nothing more.
@@ -447,9 +474,12 @@ function productionFeedback(old,drafts,best,accepted,at){
 }
 async function advance(env,roles,ep,past,story,{fetcher,clock}){
  const db=env.DB,b=ep.body,now=clock(),role=OWNER[ep.stage];let step,move=null,error=null,wait=0,roleUpdate=null;
- if(ep.stage==="draw"){
-  try{step=await drawStage(env,ep,seriesOf(story),{fetcher,clock})}catch(e){step={error:word(e?.message,120)||"image_failed",wait:600000}}
+ if(ep.stage==="move"){
+  try{step=await moveStage(env,ep,seriesOf(story),{fetcher,clock})}catch(e){step={error:word(e?.message,120)||"move_failed",wait:600000,waiting:true}}
   if(step.done)move="render";else{error=step.error??null;wait=step.wait??0}
+ }else if(ep.stage==="draw"){
+  try{step=await drawStage(env,ep,seriesOf(story),{fetcher,clock})}catch(e){step={error:word(e?.message,120)||"image_failed",wait:600000}}
+  if(step.done)move=canMove(env)?"move":"render";else{error=step.error??null;wait=step.wait??0}
  }else{
   const desk=await openDesk(env,roles,{fetcher,clock,begun:now}),input=materials(ep.stage,b,past,story);
   const previous=b.feedback?.[ep.stage];
@@ -476,7 +506,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
   }
  }
  // No engine, no independent review, daily cap or missing image binding is a wait, not failed work.
- const attempted=ep.stage==="draw"?(!step.waiting&&!["image_engine_missing","daily_images_used"].includes(error)&&!step.made):step.reviewed;
+ const attempted=ep.stage==="move"?false:ep.stage==="draw"?(!step.waiting&&!["image_engine_missing","daily_images_used"].includes(error)&&!step.made):step.reviewed;
  const tries=move?0:ep.tries+(attempted?1:0),stage=move??(step.blocked||tries>=12?"stopped":ep.stage);
  // Stopped by Mirko in the meantime: it stays stopped.
  await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,title=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage=?").bind(stage,ep.title,JSON.stringify(b),tries,now+wait,error,clock(),ep.id,ep.stage),...(roleUpdate?[roleUpdate]:[]),
@@ -607,7 +637,7 @@ export async function studioSnapshot(db,now=Date.now()){
    episodes:e.results.map(x=>{const b=json(x.body,{});return {id:x.id,stage:x.stage,title:x.title??b.idea?.titolo??null,error:x.error,created_at:x.created_at,updated_at:x.updated_at,story:b.storia??null,number:b.numero??null,sound:b.suono??null,summary:b.copione?.riassunto||null,guest:media.some(p=>p.episode===x.id&&p.name==="ref-Ospite"),idea:b.idea??null,script:b.copione?.battute??null,checks:b.controlli??{},release:b.uscita??null,report:b.montato??null,
     storyboard:b.tavole?.scene??null,sound_plan:b.suono??null,edit_plan:b.montaggio?.scene??null,
     feedback:Object.fromEntries(Object.entries(b.feedback??{}).map(([stage,f])=>[stage,{versions:f.versions,first_mark:f.first_mark,last_mark:f.last_mark,accepted:f.accepted,lesson:f.lesson,history:f.history,provider_errors:f.provider_errors??[]}])),
-    pictures:media.filter(p=>p.episode===x.id&&/^s\d\d$/.test(p.name)).map(p=>p.name).sort(),preview:media.some(p=>p.episode===x.id&&p.name==="preview")}}),
+    moved:Object.values(b.mosse??{}).filter(m=>m.done).length,pictures:media.filter(p=>p.episode===x.id&&/^s\d\d$/.test(p.name)).map(p=>p.name).sort(),preview:media.some(p=>p.episode===x.id&&p.name==="preview")}}),
    stories:stories.map(({id,kind,idea,total,stage,plan,wishes,made,error,created_at})=>({id,kind,idea,wishes,total,stage,made,error,created_at,plan,people:plan?faces({id,plan}):[]})),own:{title:SERIES.title,world:SERIES.world,people:faces(null)},
    images:{used:Math.round(d.results?.[0]?.neurons??0),limit:DAILY_NEURONS,made:d.results?.[0]?.pictures??0},next_start:open?null:last?last.created_at+EVERY:now,channels:[]};
  }catch{return {available:false}} // Before the first turn of the studio.
