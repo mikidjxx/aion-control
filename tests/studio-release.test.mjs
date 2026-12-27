@@ -151,5 +151,7 @@ test("the panel shows what waits, asks twice before publishing and never claims 
  const sent=[];c.fetch=async(u,i)=>{sent.push(JSON.parse(i.body));return {ok:false,status:409}};c.AbortSignal=AbortSignal;c.setTimeout=()=>0;c.clearTimeout=()=>{};
  run("render=()=>{};releaseData=()=>{};decideRelease('approve',1,'e'.repeat(32))");assert.equal(sent[0].version,"e".repeat(32),"the decision names the film on the screen");
  assert.match(run("channelsPanel()"),/Nessun video è stato pubblicato\. 1 video aspetta/);
+ c.URL=URL;const links=run("postLinks('https://tiktok.com/@studio.x/video/7')");assert.match(links,/href="https:\/\/www\.tiktok\.com\/@studio\.x\/video\/7"/);assert.match(links,/@studio\.x"[^>]*>Canale/);
+ assert.ok(!/Canale/.test(run("postLinks('https://www.youtube.com/shorts/a')")));
  assert.match(run("rel=null;releasePanel()"),/non disponibile/);
 });
