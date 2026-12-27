@@ -79,7 +79,7 @@ export const FORMAT=Object.freeze({rows:[26,34],mute:[5,12],words:[100,140],line
 // Shown to the writer as the difference between explaining and playing a scene; its lines must not come back in a script.
 const PLAYED=["Move your fingers.","It's nothing."];
 // Voices speak English since 27 December 2026 (Mirko). Only words that are neither English nor a likely name.
-const ITALIAN_WORDS=/(?<!\p{L})(?:che|non|sono|della|delle|degli|nella|questo|questa|perché|più|hai|gli|uno|cosa|adesso|mio|tuo|tua|è)(?!\p{L})/iu;
+const ITALIAN_WORDS=/(?<![\p{L}-])(?:che|non|sono|questo|questa|perché|più|hai|gli|uno|cosa|adesso|è)(?![\p{L}-])/iu;
 export const isMute=b=>!b?.testo;
 // Which lines to change, so that the correction does not have to count.
 const measure=(v,n)=>{const [min,max]=FORMAT.words,long=v.battute.flatMap((b,i)=>words(b.testo)>7?[i+1]:[]);
