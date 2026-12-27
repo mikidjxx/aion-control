@@ -230,3 +230,20 @@ test("one broken condition is enough to refuse a video service, but only with it
  const b=videoBrief({host:"a.dev",title:"A"},"The free plan gives 10 clips every month. Videos carry a watermark."),say=q=>b.parse(JSON.stringify({free:"permanent",access:"none",use:"video",quote:"free plan gives 10 clips",conditions:{clean:{answer:"no",quote:q}}})).facts;
  assert.equal(say("Videos carry a watermark").clean.answer,"no");assert.equal(say("Invented sentence").clean.answer,"unknown");assert.equal(say("Videos carry a watermark").renews.answer,"unknown");
 });
+
+test("services already known get the conditions of the priority, and those ruled out leave the list",async()=>{
+ const DB=database(),env={DB},add=DB.sql.prepare("INSERT INTO tech_finds(host,url,title,origin,found_at,verdict,use,next_check_at) VALUES(?,?,?,'free x',1,?,?,?)"),far=now+90*day;
+ await serviceRound(env,{fetcher:async()=>new Response("",{status:503}),review:async()=>null,now:now-9*day});
+ add.run("app.modal.com","https://app.modal.com/","Modal","account","compute",far);add.run("known.dev","https://known.dev/","Known","account","ai_engine",far);add.run("bad.dev","https://bad.dev/","Bad","rejected",null,far);
+ const text="<p>"+"Free plan: 20 clips every day, forever, from our API. ".repeat(9)+"</p>";
+ const fetcher=async url=>url.includes("keenable")?Response.json({results:["known.dev","bad.dev"].map(h=>({url:"https://"+h+"/",title:h}))}):new Response(text);
+ const review=async(env,agent,brief)=>({provider:"sealion",...brief.parse(JSON.stringify({free:"permanent",access:"account",use:"video",quote:"Free plan: 20 clips every day",conditions:facts()}))});
+ await serviceRound(env,{fetcher,review,now});
+ const get=h=>DB.sql.prepare("SELECT verdict,reason,origin,next_check_at at FROM tech_finds WHERE host=?").get(h);
+ assert.equal(get("app.modal.com"),undefined);assert.equal(get("bad.dev").origin,"free x");assert.match(get("known.dev").origin,/^video:/);
+ assert.deepEqual((await techSnapshot(DB)).video.map(v=>v.host),["known.dev"]);
+ // Found by a general search: recognised as a video service at the first reading, with its conditions at the next.
+ quiet(DB,now+2*hour);DB.sql.exec("DELETE FROM tech_finds");add.run("late.dev","https://late.dev/","Late","new",null,0);
+ await serviceRound(env,{fetcher,review,now:now+hour});assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM tech_video WHERE host='late.dev'").get().n,0);
+ await serviceRound(env,{fetcher,review,now:now+2*hour});assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM tech_video WHERE host='late.dev'").get().n,1);
+});

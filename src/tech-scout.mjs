@@ -188,7 +188,8 @@ export const LISTS=[
  ["12britz/awesome-free-models","main",["Free API Providers","Free API Routers","Image & Video Generation","Audio & Speech Models"],null],
  ["amardeeplakshkar/awesome-free-llm-apis","main",["### ["],null], // Each heading is a provider with a lasting free plan.
  ["lumefield/free-video-generators","main",["Daily free"],null]]; // Free video plans, with what each one gives a day.
-const videoOrigin="(origin LIKE 'video:%' OR origin='github:lumefield/free-video-generators')";
+// A service found by a general search counts too, once a page has shown that it makes videos or lends a GPU.
+const videoOrigin="(origin LIKE 'video:%' OR origin='github:lumefield/free-video-generators' OR COALESCE(use,'') IN ('video','compute'))";
 // Access that is not its owner's to give: other people's keys, shared accounts, copies of paid models.
 const unofficial=/\breverse[- ]engineer(?:ed|ing) (?:\w+ )?(?:api|chatgpt|claude|gemini|gpt)|\bunofficial (?:\w+ )?(?:chatgpt|openai|claude|anthropic|gemini|gpt)|\bgpt4free\b|\baccount (?:pool|sharing)\b/i;
 // Only for the lines of a list: a serious service may write about leaked keys on its own page.
@@ -276,7 +277,9 @@ export const missing=(facts,use)=>Object.keys(CONDITIONS).filter(k=>facts?.[k]?.
 export const judged=(x,body="")=>x.use==="none"?["rejected","not_a_service"]:x.free==="no"?["rejected","not_free"]:x.free==="trial"?["rejected","trial_only"]:x.access==="card"?["rejected","card_required"]:x.access==="none"&&perAddress.test(body)?["rejected","ip_limited"]:[x.access==="none"?"ready":"account",null];
 export async function serviceRound(env,{fetcher=fetch,now=Date.now(),review=routeAgentReview,reads=3}={}){
  const db=env.DB;await prepareTables(db);
- const [seen,queue]=await db.batch([db.prepare("SELECT query,read_at FROM tech_searches"),db.prepare("SELECT COUNT(*) n,SUM("+videoOrigin+") video FROM tech_finds WHERE next_check_at<=?").bind(now)]);
+ // Ruled out by hand also when it was already known. Removed, not refused: once off the list it can be found again.
+ const [,seen,queue]=await db.batch([db.prepare("DELETE FROM tech_finds WHERE EXISTS(SELECT 1 FROM json_each(?) j WHERE host=json_extract(j.value,'$[0]') OR host LIKE '%.'||json_extract(j.value,'$[0]'))").bind(JSON.stringify(RULED_OUT)),
+  db.prepare("SELECT query,read_at FROM tech_searches"),db.prepare("SELECT COUNT(*) n,SUM("+videoOrigin+") video FROM tech_finds WHERE next_check_at<=?").bind(now)]);
  const last=new Map((seen.results??[]).map(r=>[r.query,r.read_at])),oldest=names=>[...names].sort((a,b)=>(last.get(a)??0)-(last.get(b)??0))[0],newest=names=>Math.max(...names.map(n=>last.get(n)??0));
  // The priority has a queue of its own, so that a long general one never stops it.
  const film=oldest(VIDEO.map(q=>"video:"+q)),filming=(queue.results?.[0]?.video??0)<6&&!((last.get("#pause")??0)>now)&&now-newest(VIDEO.map(q=>"video:"+q))>=3*hour-10*60000&&now-(last.get(film)??0)>=3*day;
@@ -304,6 +307,8 @@ export async function serviceRound(env,{fetcher=fetch,now=Date.now(),review=rout
    if(!r.ok){pause=retryDeadline(r,now)??now+hour;throw Error("HTTP "+r.status)}
    const rows=((await r.json()).results??[]).flatMap(x=>{const host=placeHost(x?.url);return host&&!known.test(host)&&!ruledOut(host)?[{host,url:new URL(x.url).origin+new URL(x.url).pathname,title:word(x.title,160)||host}]:[]}).filter(x=>x.url.length<=300).slice(0,10);
    added=await insert(rows,query);
+   // Already known from another search, and not refused: it is read again with the conditions of the priority.
+   if(filming&&rows.length)await db.prepare("UPDATE tech_finds SET origin=?,next_check_at=0 WHERE verdict<>'rejected' AND NOT "+videoOrigin+" AND host IN (SELECT json_extract(value,'$.host') FROM json_each(?))").bind(query,JSON.stringify(rows)).run();
   }catch{if(!pause)pause=now+hour}
   await db.prepare("INSERT INTO tech_searches VALUES(?,?,?) ON CONFLICT(query) DO UPDATE SET read_at=excluded.read_at,found=found+excluded.found").bind(pause?"#pause":query,pause??now,added).run();
  }
@@ -312,8 +317,9 @@ export async function serviceRound(env,{fetcher=fetch,now=Date.now(),review=rout
  const done=await Promise.all(due.map(async(row,turn)=>{
   const out=(verdict,reason,x={})=>{
    if(verdict==="unverified"&&row.attempts>=5)[verdict,reason]=["rejected","page_unavailable"];
+   const again=!row.film&&["ready","account"].includes(verdict)&&["video","compute"].includes(x.use); // Its conditions are read at the next round.
    return {host:row.host,verdict,reason,use:x.use??null,quote:x.quote||null,engine:x.provider??null,facts:["ready","account"].includes(verdict)&&["video","compute"].includes(x.use)?x.facts??null:null,attempts:verdict==="unverified"?row.attempts:0,
-    next:now+(verdict==="unverified"?6*hour*row.attempts:verdict==="rejected"?60*day:14*day)};
+    next:now+(again?0:verdict==="unverified"?6*hour*row.attempts:verdict==="rejected"?60*day:14*day)};
   };
   let body;
   try{
