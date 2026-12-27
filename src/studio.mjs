@@ -161,7 +161,7 @@ async function inActs(desk,r,id,base,input,revision,turn){
   let kept=null,fault=null;
   // A wrong measure is not a fault of the engine: another one tries again, while there is room for the acts that remain and for the check.
   for(let n=0;n<3&&(!n||desk.room(6*(ACTS.length-k)+8));n++){
-   const w=await desk.ask(id,base+" Il copione dell'episodio si scrive in tre atti. Ora scrivi solo questo. "+act+" Misure di questo atto: 10 righe, di cui 2 o 3 mute, e in tutto da 36 a 43 parole dette. Le righe parlate sono frasi intere, quasi tutte da 4 a 8 parole, mai più di 9, in inglese parlato. Le righe mute hanno chi e testo vuoti, azione (in italiano, da 4 a 14 parole, un solo gesto visibile) e durata (da 1.5 a 2.5 secondi). In chi solo i nomi "+fill("{NOMI}",input)+" oppure Ospite, che parla solo se è lì in persona e vuole qualcosa. Continua da scritto_finora senza ripeterne battute né concetti. Chiavi: titolo, battute, riassunto (in italiano, massimo 40 parole, di tutto l'episodio). Usa esattamente queste chiavi: "+fill(r.shape,input),
+   const w=await desk.ask(id,base+" Il copione dell'episodio si scrive in tre atti. Ora scrivi solo questo. "+act+" Misure di questo atto: 10 righe, di cui 2 o 3 mute, e in tutto da 36 a 43 parole dette. Le righe parlate sono frasi intere, quasi tutte da 4 a 8 parole, mai più di 9, in inglese parlato. Le righe mute hanno chi e testo vuoti, azione (in italiano, da 4 a 14 parole, un solo gesto visibile) e durata (da 1.5 a 2.5 secondi). In chi solo i nomi "+fill("{NOMI}",input)+" oppure Ospite, che parla solo se è lì in persona e vuole qualcosa. Se c'è trama_di_questo_episodio, il copione racconta quella, con gli stessi personaggi, la stessa scelta e lo stesso finale, e questo atto ne mostra la sua parte: l'Ospite resta secondario. Chi guarda non conosce la storia: ogni battuta risponde a quella prima, e chi vuole che cosa si capisce dalle parole e dai gesti. Continua da scritto_finora senza ripeterne battute né concetti. Chiavi: titolo, battute, riassunto (in italiano, massimo 40 parole, di tutto l'episodio). Usa esattamente queste chiavi: "+fill(r.shape,input),
     {...revision,atto:k+1,...(battute.length?{scritto_finora:battute}:{}),...(fault?{misure_da_correggere:fault.say,atto_da_correggere:kept.w.value.battute}:{})},raw=>r.parse(raw,input),{turn:turn+n});
    if(!w)break;
    const f=actFault(w.value.battute);
@@ -173,15 +173,25 @@ async function inActs(desk,r,id,base,input,revision,turn){
  }
  return {value:{...last,battute},engine:engines[0],engines};
 }
+// Who watches does not know the idea. An engine reads only the lines and tells the story back; the Controllore compares its
+// account with what the episode had to tell: marks of 7 went to scripts whose lines contradicted each other.
+const accountOf=raw=>{
+ const x=parseObject(raw),v={racconto:word(x?.racconto,420),chi_vuole_cosa:word(x?.chi_vuole_cosa,260),scelta:word(x?.scelta,200),finale:word(x?.finale,200),
+  non_chiaro:(Array.isArray(x?.non_chiaro)?x.non_chiaro:[]).map(d=>word(typeof d==="string"?d:d&&(d.riga??"")+" "+(d.motivo??d.perche??""),180)).filter(Boolean).slice(0,4)};
+ if(v.racconto.length<30)throw Error("invalid_response");return v;
+};
+const readAlone=(desk,value,avoid)=>desk.ask("controllore","Leggi le righe di un breve episodio animato come uno spettatore che non ne sa niente: chi parla e che cosa dice, oppure che cosa si vede. Racconta solo ciò che si capisce dalle righe, senza inventare e senza completare: se una cosa non si capisce, scrivi «non si capisce». Chiavi: racconto (in italiano, da 30 a 60 parole), chi_vuole_cosa, scelta (che cosa sceglie l'eroe e che cosa gli costa), finale (che cosa cambia e che cosa si vuole sapere dopo), non_chiaro (lista di massimo 4 frasi, ognuna con il numero della riga che contraddice le altre, non risponde a quella prima o non si capisce).",
+ {righe:value.battute.map((b,i)=>b.testo?{riga:i+1,chi:b.chi,dice:b.testo}:{riga:i+1,si_vede:b.azione})},accountOf,{avoid,maxTokens:1200});
 // A script with the right number of lines is corrected line by line: writing it all again lost what was already good.
 async function retouch(desk,r,id,base,input,best,defects,turn){
- const rows=best.value.battute,plain=s=>word(s,220).replace(/[*_#\[\]"“”«»]/g,"");
- return await desk.ask(id,base+" Il copione qui sotto ha già la struttura giusta. Correggi i difetti segnalati cambiando solo le righe necessarie, da 3 a 12, e lascia intatte le altre: non aggiungere e non togliere righe. Una riga parlata resta parlata (testo in inglese, da 4 a 9 parole), una riga muta resta muta (azione in italiano, da 4 a 14 parole). Leggi le righe vicine: ogni risposta deve seguire dalla battuta prima. Chiavi: modifiche (lista di oggetti con riga, il numero, e testo oppure azione), riassunto (in italiano, massimo 40 parole, di tutto l'episodio).",
+ const rows=best.value.battute,who=[...fill("{NOMI}",input).split(", "),"Ospite"],plain=s=>word(s,220).replace(/[*_#\[\]"“”«»]/g,"");
+ return await desk.ask(id,base+" Il copione qui sotto ha già la struttura giusta. Correggi i difetti segnalati cambiando solo le righe necessarie, da 3 a 12 (se la dice la persona sbagliata, cambia anche chi), e lascia intatte le altre: non aggiungere e non togliere righe. Una riga parlata resta parlata (testo in inglese, da 4 a 9 parole), una riga muta resta muta (azione in italiano, da 4 a 14 parole). Leggi le righe vicine: ogni risposta deve seguire dalla battuta prima. Chiavi: modifiche (lista di oggetti con riga, il numero, e testo oppure azione, più chi solo se cambia chi parla), riassunto (in italiano, massimo 40 parole, di tutto l'episodio).",
   {idea:input.idea,...(input.trama_di_questo_episodio?{trama_di_questo_episodio:input.trama_di_questo_episodio}:{}),...(input.richieste_dell_autore?{richieste_dell_autore:input.richieste_dell_autore}:{}),copione:rows.map((b,i)=>({riga:i+1,...b})),difetti_da_correggere:defects},raw=>{
    const x=parseObject(raw),battute=structuredClone(rows);let changed=0;
    for(const m of Array.isArray(x?.modifiche)?x.modifiche.slice(0,14):[]){
     const b=battute[Number(m?.riga)-1];if(!b)continue;
     const key=b.testo?"testo":"azione",say=plain(m[key]);if(say&&say!==b[key]){b[key]=say;changed++}
+    if(b.testo&&m.chi!==b.chi&&who.includes(m.chi)){b.chi=m.chi;changed++}
    }
    if(!changed)throw Error("invalid_response");
    return r.parse(JSON.stringify({...best.value,battute,riassunto:word(x.riassunto,400)||best.value.riassunto}),input);
@@ -204,9 +214,11 @@ export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,p
   const w=mend?await retouch(desk,r,id,base,input,best,best.defects??[],next):acts?await inActs(desk,r,id,base,input,given,next):split?await inHalves(desk,r,id,base,shape,input,notes,best,revision,next):await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,given,raw=>r.parse(raw,input),{turn:next});
   if(!w)break;
   const hard=r.check(w.value,input);
-  const c=await desk.ask("controllore","Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Giudica solo ciò che la richiesta lascia scegliere"+(r.fixed?": "+r.fixed:"")+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8. Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).",{richiesta:ask,materiale:input,lavoro:w.value},verdict,{avoid:w.engines??[w.engine],maxTokens:1500});
+  // Only a script that respects every rule is worth a reading, and the check that follows must still have room.
+  const seen=acts&&!hard.length&&desk.room(15)?(await readAlone(desk,w.value,w.engines??[w.engine]))?.value??null:null;
+  const c=await desk.ask("controllore","Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Giudica solo ciò che la richiesta lascia scegliere"+(r.fixed?": "+r.fixed:"")+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8."+(seen?" In letto_da_uno_spettatore c'è ciò che ha capito chi ha letto solo il copione: se non ha capito chi vuole che cosa, la scelta o il finale, oppure ha capito una storia diversa da quella richiesta, il voto è al massimo 5 e i difetti dicono quali righe cambiare e come.":"")+" Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).",{richiesta:ask,materiale:input,lavoro:w.value,...(seen?{letto_da_uno_spettatore:seen}:{})},verdict,{avoid:w.engines??[w.engine],maxTokens:1500});
   // Without a second opinion a draft never passes, and correcting it blindly would only waste calls.
-  drafts.push({value:w.value,engine:w.engine,critic:c?.engine??null,mark:c?.value.mark??null,hard,defects:[...hard,...(c?.value.defects??[])].slice(0,6)});
+  drafts.push({value:w.value,engine:w.engine,critic:c?.engine??null,mark:c?.value.mark??null,hard,...(seen?{seen}:{}),defects:[...hard,...(c?.value.defects??[])].slice(0,6)});
   if(!c)break;
   const now=pick(drafts);
   if(desk.elapsed()>=least&&now.mark>=pass&&!now.hard.length)break;
@@ -498,7 +510,7 @@ export function materials(stage,b,past=[],story=null){
 const feedbackDraft=d=>({engine:d.engine,critic:d.critic,mark:d.mark,hard:d.hard.slice(0,4).map(x=>word(x,200)),defects:d.defects.slice(0,6).map(x=>word(x,200)),
  ...(d.value&&JSON.stringify(d.value).length<=20000?{value:d.value}:{})});
 function productionFeedback(old,drafts,best,accepted,at){
- const review=d=>({engine:d.engine,critic:d.critic,mark:d.mark,hard:d.hard.length,defects:d.defects.slice(0,6).map(x=>word(x,200)),at});
+ const review=d=>({engine:d.engine,critic:d.critic,mark:d.mark,hard:d.hard.length,defects:d.defects.slice(0,6).map(x=>word(x,200)),...(d.seen?{seen:word(d.seen.racconto,260)}:{}),at});
  const prior=old?.previous??null,history=[...(old?.history??[]),...drafts.map(review)].slice(-12);
  const n=(old?.versions??0)+drafts.length;
  // Only a fixed code defect, or higher marks from the same independent reviewer, is evidence of improvement.
