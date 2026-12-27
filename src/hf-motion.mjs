@@ -1,0 +1,40 @@
+// Moving scenes on Hugging Face ZeroGPU: Wan 2.2 14B image-to-video (Apache 2.0), in a public Space. The free account behind HF_TOKEN has
+// five minutes of graphics card a day and no payment card, so nothing can be billed. The token goes to this one address only.
+export const HF_SPACE="https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space",HF_MODEL="Wan 2.2 14B (Hugging Face ZeroGPU)";
+const api=HF_SPACE+"/gradio_api/",STEPS=4;
+const plain=s=>String(s??"").replace(/hf_\w+/g,"(key)").replace(/\s+/g," ").trim().slice(0,300);
+const failed=(why,says)=>Object.assign(Error(why),{says:plain(says)});
+const bytesOf=b64=>Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+const NEGATIVE="blurry, static, still picture, text, subtitles, watermark, deformed, extra limbs, extra fingers, fused fingers, photorealistic, 3d render";
+// The last event of the stream says how it went; the ones before only keep the line open.
+export async function lastEvent(body){
+ const reader=body.pipeThrough(new TextDecoderStream()).getReader();let rest="",event="";
+ for(;;){
+  const {value,done}=await reader.read();rest+=value??"";
+  const rows=rest.split("\n");rest=done?"":rows.pop();
+  for(const row of rows){
+   if(row.startsWith("event:"))event=row.slice(6).trim();
+   else if(row.startsWith("data:")&&(event==="complete"||event==="error")){await reader.cancel().catch(()=>{});return {event,data:row.slice(5).trim()}}
+  }
+  if(done)return {event:"cut",data:""};
+ }
+}
+// picture: base64 of a drawing. Returns the bytes of an MP4 at 16 frames a second.
+export async function moveScene({token,picture,prompt,seconds=2,seed=1,type="image/jpeg",fetcher=fetch,wait=240000}){
+ if(!token)throw failed("hf_no_token");
+ const headers={Authorization:"Bearer "+token},signal=AbortSignal.timeout(wait),say=async(why,r)=>failed(why+"_"+r.status,await r.text().catch(()=>""));
+ const form=new FormData();form.append("files",new Blob([bytesOf(picture)],{type}),"scene."+(type==="image/png"?"png":"jpg"));
+ const up=await fetcher(api+"upload",{method:"POST",redirect:"manual",headers,body:form,signal});if(!up.ok)throw await say("hf_upload",up);
+ const path=(await up.json())?.[0];if(typeof path!=="string")throw failed("hf_upload_empty");
+ const data=[{path,meta:{_type:"gradio.FileData"}},prompt,STEPS,NEGATIVE,Math.max(1,Math.min(5,seconds)),1,1,seed,false];
+ const ask=await fetcher(api+"call/generate_video",{method:"POST",redirect:"manual",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({data}),signal});if(!ask.ok)throw await say("hf_call",ask);
+ const id=(await ask.json())?.event_id;if(!/^[\w-]{8,80}$/.test(id??""))throw failed("hf_no_event");
+ const line=await fetcher(api+"call/generate_video/"+id,{redirect:"manual",headers,signal});if(!line.ok)throw await say("hf_line",line);
+ const {event,data:said}=await lastEvent(line.body);if(event!=="complete")throw failed("hf_"+event,said);
+ let out;try{out=JSON.parse(said)?.[0]}catch{throw failed("hf_answer",said)}
+ const file=out?.video?.path??out?.path;if(typeof file!=="string"||!file.startsWith("/"))throw failed("hf_no_video",said);
+ const film=await fetcher(api+"file="+file.split("/").map(encodeURIComponent).join("/"),{redirect:"manual",headers,signal});if(!film.ok)throw await say("hf_file",film);
+ const bytes=new Uint8Array(await film.arrayBuffer());
+ if(bytes.length<5000||bytes.length>30000000||new TextDecoder().decode(bytes.slice(4,8))!=="ftyp")throw failed("hf_not_a_film");
+ return bytes;
+}
