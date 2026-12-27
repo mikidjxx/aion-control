@@ -863,7 +863,12 @@ const picture=(e,name,alt)=>'<img data-pic="'+e+'/'+name+'" alt="'+E(alt)+'"'+(p
 function studioPage(){
  if(st===undefined)return panel('Studio',empty('Lettura in corso…'))
  if(!st?.available)return panel('Studio',empty(st===null?'Lettura dello studio non riuscita. Nuovo tentativo automatico.':'Lo studio si apre al primo turno, entro cinque minuti.'))
- return studioHero()+ideaPanel()+watchPanel()+livePanel()+linePanel()+episodesPanel()+trainingPanel()+toolsPanel()+channelsPanel()
+ return studioHero()+mediaCapabilitiesPanel()+ideaPanel()+watchPanel()+livePanel()+linePanel()+episodesPanel()+trainingPanel()+toolsPanel()+channelsPanel()
+}
+function mediaCapabilitiesPanel(){
+ const rows=st.media_capabilities||[], labels={untested:'Da verificare',running:'Test avviato',pending:'In attesa del video',verified:'Test verificato',failed:'Test fallito',deferred:'Quota non disponibile'}
+ if(!rows.length)return ''
+ return panel('Motori multimediali',rows.map(r=>'<div class="row"><div><strong>'+E(r.provider+' · '+r.model)+'</strong><p>'+E(r.kind==='text_to_video'?'Video sperimentale da testo; non sostituisce le scene con riferimenti.':r.kind==='vision'?'Controllo qualità indipendente':'Immagini di sfondo')+'</p></div><span>'+E(labels[r.state]||r.state)+(r.error?' · '+E(r.error):'')+'</span></div>').join(''))
 }
 const studioModes=[
  ['auto','Automatica','Alterna produzione e allenamento: i ruoli pronti producono, gli altri si allenano.'],
