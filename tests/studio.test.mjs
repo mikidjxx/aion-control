@@ -158,10 +158,10 @@ test("a script that only reads badly is corrected by line, and the other lines s
 });
 test("without Workers AI the volunteers of AI Horde draw, a free engine looks, and the queue is not a failure",async()=>{
  const s=studio();await s.ready();s.trained();const asked=[],jobs=new Map();let looks=0,busy=true;
- const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"true"},img="UklGR"+"RAAA".repeat(750);
+ const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"true"},img="UklGR"+"RAAA".repeat(750);let resting=true;
  const fetcher=async(url,init)=>{
   const u=new URL(url);
-  if(u.pathname.endsWith("/async")){const q=JSON.parse(init.body);asked.push(q);if(q.params.width===768)return Response.json({rc:"KudosUpfront"},{status:403});const id=crypto.randomUUID();jobs.set(id,1);return Response.json({id},{status:202})}
+  if(u.pathname.endsWith("/async")){if(resting)return Response.json({rc:"TimeoutIP",message:"Address 192.0.2.7 is in timeout for 1800 more seconds"},{status:403});const q=JSON.parse(init.body);asked.push(q);if(q.params.width===768)return Response.json({rc:"KudosUpfront"},{status:403});const id=crypto.randomUUID();jobs.set(id,1);return Response.json({id},{status:202})}
   if(u.pathname.includes("/check/"))return Response.json({done:!busy,faulted:false,is_possible:true});
   if(u.pathname.includes("/status/"))return Response.json({done:true,generations:[{img,censored:false}]});
   const q=JSON.parse(init.body);assert.equal(u.hostname,"router.requesty.ai");assert.match(q.messages[1].content[1].image_url.url,/^data:image\/webp;base64,/);
@@ -169,6 +169,9 @@ test("without Workers AI the volunteers of AI Horde draw, a free engine looks, a
  };
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
  const tick=async()=>{const r=await studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false});s.later(300000);return r},row=()=>s.db.sql.prepare("SELECT stage,tries,body FROM studio_episodes").get();
+ await tick();const refused=s.db.sql.prepare("SELECT error,next_at-updated_at rest FROM studio_episodes").get();
+ assert.equal(refused.error,"horde_403 TimeoutIP 30min","its address is never kept");assert.ok(refused.rest>=1800000-1000,"no new request before the timeout ends");
+ resting=false;s.later(1800000);
  for(let i=0;i<14;i++)await tick();
  assert.equal(jobs.size,6,"no more than six wait at once");assert.equal(row().tries,0);assert.equal(row().stage,"draw");
  assert.deepEqual(asked[0].models,["Z-Image-Turbo"]);assert.doesNotMatch(asked[0].prompt,/no text/);assert.equal(asked[1].params.width,576);

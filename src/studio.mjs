@@ -381,7 +381,7 @@ export const IN_QUEUE=6,HORDE_TRIES=6;
 async function hordeStage(env,ep,series,{fetcher,clock}){
  const db=env.DB,b=ep.body,drawn=b.disegni??={},begun=clock(),room=n=>(db.used?.queries??0)+n<=QUERY_LIMIT,names=b.tavole.scene.map((_,i)=>sceneName(i));
  const wanted=i=>drawingPrompt(b.tavole.scene[i],b.idea.ospite,series).replace(", no black bars","").replace(", no text, no letters, no watermark","");
- const http={key:env.HORDE_API_KEY,fetcher};let made=0,looked=0,failed=null,blocked=false;
+ const http={key:env.HORDE_API_KEY,fetcher};let made=0,looked=0,failed=null,blocked=false,rest=0;
  for(const [i,name] of names.entries()){
   const d=drawn[name]??={tries:0,mark:null};if(!d.job||!room(8))continue;
   try{const image=await fromHorde(d.job,http);if(!image)continue;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
@@ -405,12 +405,12 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
   const d=drawn[name];if(d.job||d.look||d.done&&d.approved)continue;
   if(d.tries>=HORDE_TRIES){failed="image_quality_failed:"+name;blocked=true;break}
   if(queue>=IN_QUEUE||clock()-begun>130000)break;
-  try{d.job=await askHorde(wanted(i),{...http,seed:ep.id*1000+i*10+d.tries});queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:""),80);break}
+  try{d.job=await askHorde(wanted(i),{...http,seed:ep.id*1000+i*10+d.tries});queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":""),80);rest=e?.rest??0;break}
  }
  const left=names.filter(n=>!drawn[n].approved).length;
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:HORDE_MODEL+" (AI Horde)",controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
  // Waiting in the queue is not a failed attempt.
- return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait:!queue&&failed?600000:0};
+ return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait:!queue&&failed?Math.max(600000,rest):0};
 }
 const midnight=now=>86400000-now%86400000+60000;
 // --- The line ----------------------------------------------------------------------------------------------------
