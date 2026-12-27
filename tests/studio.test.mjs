@@ -7,7 +7,7 @@ import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {ensureAccounting} from "../manager/accounting.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
-import {ROLES,PLAN,acts,fill,seriesOf,checkerTask,analystTask,drawingPrompt} from "../src/studio-roles.mjs";
+import {ROLES,PLAN,LENGTH,acts,fill,seriesOf,checkerTask,analystTask,drawingPrompt} from "../src/studio-roles.mjs";
 import {make,practise,stopStory,studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
 import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
 import {onRequestGet,onRequestPost,onControlGet,onControlPost} from "../functions/api/studio.js";
@@ -62,6 +62,15 @@ test("scenes need bodies that act, and practice is about action",()=>{
  assert.doesNotMatch(ROLES.disegnatore.check(scene(i=>i%2?faint:"She leaps over the gap and lands on the wet roof"),x).join(" "),stiff);
  assert.doesNotMatch(ROLES.disegnatore.check({scene:scene(faint).scene.map(s=>({...s,chi:[]}))},x).join(" "),stiff);
  for(let s=0;s<6;s++){const d=ROLES.disegnatore.exercise(s),m=ROLES.montatore.exercise(s);assert.ok(d.copione.battute.length>=4&&m.scene.length>=5);assert.ok(ROLES.sceneggiatore.exercise(s).idea.colpo);assert.doesNotMatch(JSON.stringify([d,m]),/nastro|tape/)}
+});
+test("a script of the wrong length is told which lines to change, and requests state the number of rows",()=>{
+ const script=testo=>({titolo:"x",battute:battute.map((b,i)=>({...b,testo:i===2?b.testo:testo}))}),said=v=>ROLES.sceneggiatore.check(v).join(" ");
+ assert.match(said(script("Corri, il ponte crolla")),/Mancano \d+ parole\. Porta a 12-14 parole le battute 1, 2, 4, 5/);
+ assert.match(said(script("Questa battuta è davvero lunga e continua a parlare di cose che nessuno ascolta mai fino in fondo")),/Accorcia le battute 1, 2, 4/);
+ assert.match(said({titolo:"x",battute:[...battute.slice(1),{chi:"Nina",testo:LENGTH}]}),/copia l'esempio/);
+ assert.equal(LENGTH.split(" ").length,13);
+ for(const id of ["disegnatore","voce"])assert.match(fill(ROLES[id].ask,{copione:{battute}}),/esattamente 14,/);
+ assert.match(fill(ROLES.montatore.ask,ROLES.montatore.exercise(0)),/esattamente 5,/);
 });
 test("exercises with a known answer are marked by code",()=>{
  for(let s=0;s<40;s++){
