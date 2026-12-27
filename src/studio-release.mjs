@@ -4,7 +4,9 @@ import {CHANNELS,channelsOf,uploadVideo,assetState,createPost,postState} from ".
 export const RELEASE_PATH="/api/studio/release",VIDEO_PATH="/api/studio/video/";
 // Whole videos are kept in Workers KV in parts of 5 MiB. The free gigabyte is never exceeded: more would be billed on the paid plan.
 export const PART_BYTES=5*1048576,MOST_BYTES=100*1048576,STORE_BYTES=900000000;
-export const EVERY=3*86400000,KEEP=7*86400000;
+// Episodes go out one every three days. A presentation of the channels keeps out of that rhythm: it goes first and moves no episode.
+// Between any two videos a day must pass, because Buffer's free plan sends one Short a day to YouTube.
+export const EVERY=3*86400000,GAP=86400000,KEEP=7*86400000;
 const MINUTE=60000,HOUR=60*MINUTE;
 export const RELEASE_SCHEMA=[
  `CREATE TABLE IF NOT EXISTS studio_releases(episode INTEGER PRIMARY KEY,version TEXT NOT NULL,bytes INTEGER NOT NULL,got INTEGER NOT NULL DEFAULT 0,seconds REAL,credits TEXT NOT NULL DEFAULT '',
@@ -33,7 +35,9 @@ export function releaseTexts(release,{number=null,season=false,credits=""}={}){
   tiktok:{text:lines([caption,ai(caption),credit,more]).slice(0,2200)}};
 }
 const textsOf=row=>releaseTexts(json(row.release,{}),{number:row.number,season:row.kind==="season",credits:row.credits??""});
-const EPISODE="json_extract(e.body,'$.uscita') release,json_extract(e.body,'$.numero') number,(SELECT kind FROM studio_stories s WHERE s.id=json_extract(e.body,'$.storia')) kind,e.title";
+const EPISODE="json_extract(e.body,'$.uscita') release,json_extract(e.body,'$.numero') number,(SELECT kind FROM studio_stories s WHERE s.id=json_extract(e.body,'$.storia')) kind,json_extract(e.body,'$.presentazione') presentation,e.title";
+const LAST="SELECT MAX(r.started_at) any_video,MAX(CASE WHEN json_extract(e.body,'$.presentazione') IS NULL THEN r.started_at END) episode FROM studio_releases r LEFT JOIN studio_episodes e ON e.id=r.episode";
+const earliest=(row,last)=>Math.max((last?.any_video??-GAP)+GAP,row.presentation?0:(last?.episode??-EVERY)+EVERY);
 // --- The file ------------------------------------------------------------------------------------------------------
 // A player cannot send the dashboard's key, so it gets an address with its own signature, valid for a few hours and for one file.
 async function signature(secret,version,bytes,until){
@@ -116,16 +120,19 @@ export async function receivePart({env,request},now=Date.now()){
 const publicPosts=v=>Object.fromEntries(Object.entries(json(v,{})).map(([k,p])=>[k,{state:p.state,url:p.url??null,error:p.error??null}]));
 export async function releaseSnapshot(env,now=Date.now()){
  const db=env.DB,read=()=>db.batch([
-  db.prepare(`SELECT e.id,${EPISODE},r.version,r.bytes,r.got,r.seconds,r.credits,r.state,r.stored,r.note,r.posts,r.error,r.decided_at,r.started_at,r.updated_at FROM studio_episodes e LEFT JOIN studio_releases r ON r.episode=e.id WHERE e.stage='ready' ORDER BY e.id DESC LIMIT 24`),
+  db.prepare(`SELECT e.id,${EPISODE},r.version,r.bytes,r.got,r.seconds,r.credits,r.state,r.stored,r.note,r.posts,r.error,r.decided_at,r.started_at,r.updated_at FROM studio_episodes e LEFT JOIN studio_releases r ON r.episode=e.id WHERE e.stage='ready' ORDER BY presentation IS NULL,e.id DESC LIMIT 24`),
   db.prepare("SELECT service,name,ready,error,checked_at FROM studio_channels"),
-  db.prepare("SELECT MAX(started_at) last FROM studio_releases"),db.prepare("SELECT COALESCE(SUM(bytes),0) n FROM studio_releases WHERE stored=1")]);
+  db.prepare(LAST),db.prepare("SELECT COALESCE(SUM(bytes),0) n FROM studio_releases WHERE stored=1")]);
  let e,c,l,s;
  try{[e,c,l,s]=await read()}catch(x){if(!missing(x))throw x;await prepare(db);try{[e,c,l,s]=await read()}catch(y){if(!missing(y))throw y;return {available:false}}}
- const first=Math.max(now,(l.results[0]?.last??-EVERY)+EVERY),queue=e.results.filter(x=>x.state==="approved").sort((a,b)=>a.id-b.id).map(x=>x.id);
+ const last={...l.results[0]},planned=new Map();
+ for(const x of e.results.filter(x=>x.state==="approved").sort((a,b)=>!a.presentation-!b.presentation||a.id-b.id)){
+  const at=Math.max(now,earliest(x,last));planned.set(x.id,at);last.any_video=at;if(!x.presentation)last.episode=at;
+ }
  const channels=CHANNELS.map(service=>{const x=c.results.find(y=>y.service===service);return {service,name:x?.name??null,ready:!!x?.ready,error:x?.error??null,checked_at:x?.checked_at??null}});
  return {available:true,connected:!!env.BUFFER_API_KEY,channels,every_days:EVERY/86400000,store:{used:s.results[0].n,limit:STORE_BYTES},
-  items:await Promise.all(e.results.map(async x=>({episode:x.id,title:x.title,state:x.state??"missing",version:x.version,bytes:x.bytes,seconds:x.seconds,note:x.note,error:x.error,decided_at:x.decided_at,updated_at:x.updated_at,
-   posts:publicPosts(x.posts),texts:textsOf(x),planned_at:queue.includes(x.id)?first+queue.indexOf(x.id)*EVERY:null,
+  items:await Promise.all(e.results.map(async x=>({episode:x.id,title:x.title,presentation:!!x.presentation,state:x.state??"missing",version:x.version,bytes:x.bytes,seconds:x.seconds,note:x.note,error:x.error,decided_at:x.decided_at,updated_at:x.updated_at,
+   posts:publicPosts(x.posts),texts:textsOf(x),planned_at:planned.get(x.id)??null,
    src:x.stored&&!["loading",null].includes(x.state)&&env.AION_VIEW_TOKEN?await videoLink(env.AION_VIEW_TOKEN,x,viewUntil(now)):null})))};
 }
 // What Mirko may decide. Every decision names the file that was watched: if it changed in the meantime, nothing happens.
@@ -152,7 +159,7 @@ export async function releaseRequest({env,request},now=Date.now()){
 }
 // What Mirko wrote when refusing a video is known to the creative roles from the next episode on.
 export async function ownerNotes(db){
- try{return (await db.prepare("SELECT note FROM studio_releases WHERE note IS NOT NULL ORDER BY decided_at DESC LIMIT 3").all()).results.map(r=>"Mirko ha rifiutato un episodio finito e ha scritto: "+r.note)}catch{return []}
+ try{return (await db.prepare("SELECT note FROM studio_releases WHERE note IS NOT NULL ORDER BY decided_at DESC LIMIT 3").all()).results.map(r=>"Mirko ha rifiutato un video finito e ha scritto: "+r.note)}catch{return []}
 }
 // --- Sending -------------------------------------------------------------------------------------------------------
 async function checkChannels(env,fetcher,now){
@@ -168,9 +175,9 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
  let work,old,channels,last,mode;
  try{
   [work,old,channels,last]=(await db.batch([
-   db.prepare(`SELECT r.*,${EPISODE} FROM studio_releases r JOIN studio_episodes e ON e.id=r.episode WHERE r.state IN ('approved','sending') ORDER BY r.state DESC,r.episode LIMIT 1`),
+   db.prepare(`SELECT r.*,${EPISODE} FROM studio_releases r JOIN studio_episodes e ON e.id=r.episode WHERE r.state IN ('approved','sending') ORDER BY r.state DESC,presentation IS NULL,r.episode LIMIT 1`),
    db.prepare("SELECT episode,version,bytes FROM studio_releases WHERE stored=1 AND (state IN ('published','rejected') AND updated_at<? OR state='loading' AND updated_at<?) LIMIT 1").bind(now-KEEP,now-86400000),
-   db.prepare("SELECT * FROM studio_channels"),db.prepare("SELECT MAX(started_at) last FROM studio_releases")])).map(r=>r.results);
+   db.prepare("SELECT * FROM studio_channels"),db.prepare(LAST)])).map(r=>r.results);
  }catch(e){if(missing(e))return {did:"nothing"};throw e}
  // Files no longer needed leave the store; the originals are in the project's files.
  if(old[0]&&env.VIDEO){
@@ -181,7 +188,7 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
  try{mode=(await db.prepare("SELECT mode FROM studio_control WHERE id=1").first())?.mode}catch{} // Never chosen.
  if(mode==="paused")return {did:"nothing"};
  const row=work[0],ready=CHANNELS.every(s=>channels.find(c=>c.service===s)?.ready),checked=channels.length?Math.min(...channels.map(c=>c.checked_at)):0;
- const due=row&&(row.state==="sending"?row.next_at<=now:row.next_at<=now&&(last[0]?.last??0)+EVERY<=now);
+ const due=row&&(row.state==="sending"?row.next_at<=now:row.next_at<=now&&earliest(row,last[0])<=now);
  // Buffer's free plan allows 3,000 requests in 30 days: the channels are read every six hours, every hour while one is missing,
  // and always just before a new video starts.
  if(now-checked>=(ready?6*HOUR:HOUR)||due&&row.state==="approved"&&ready&&now-checked>=8*MINUTE){await checkChannels(env,fetcher,now);return {did:"channels"}}
@@ -195,7 +202,7 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
  // An answer that never arrived: only Mirko can say whether the post exists.
  for(const p of Object.values(posts))if(p.state==="asking")Object.assign(p,{state:"unsure",error:"Buffer non ha confermato"});
  try{
-  if(!asset){const r=await uploadVideo(env.BUFFER_API_KEY,{url:origin+await videoLink(env.AION_VIEW_TOKEN,row,now+2*HOUR),filename:"aion-episodio-"+row.episode+".mp4",organization},fetcher);asset=r.id;asset_ready=r.ready?1:0}
+  if(!asset){const r=await uploadVideo(env.BUFFER_API_KEY,{url:origin+await videoLink(env.AION_VIEW_TOKEN,row,now+2*HOUR),filename:(row.presentation?"aion-presentazione":"aion-episodio-"+row.episode)+".mp4",organization},fetcher);asset=r.id;asset_ready=r.ready?1:0}
   else if(!asset_ready){
    const s=await assetState(env.BUFFER_API_KEY,{id:asset,organization},fetcher);
    if(s==="ready")asset_ready=1;else if(s==="failed"){asset=null;throw Error("Buffer non ha letto il video")}
