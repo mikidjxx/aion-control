@@ -1,7 +1,7 @@
 // Moving scenes on Hugging Face ZeroGPU: Wan 2.2 14B image-to-video (Apache 2.0), in a public Space. The free account behind HF_TOKEN has
 // five minutes of graphics card a day and no payment card, so nothing can be billed. The token goes to this one address only.
 export const HF_SPACE="https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space",HF_MODEL="Wan 2.2 14B (Hugging Face ZeroGPU)";
-const api=HF_SPACE+"/gradio_api/",STEPS=4;
+const STEPS=4;
 const plain=s=>String(s??"").replace(/hf_\w+/g,"(key)").replace(/\s+/g," ").trim().slice(0,300);
 const failed=(why,says)=>Object.assign(Error(why),{says:plain(says)});
 const bytesOf=b64=>Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
@@ -24,13 +24,15 @@ export async function moveScene({token,picture,prompt,seconds=2,seed=1,type="ima
  if(!token)throw failed("hf_no_token");
  const headers={Authorization:"Bearer "+token},signal=AbortSignal.timeout(wait),say=async(why,r)=>failed(why+"_"+r.status,await r.text().catch(()=>""));
  const form=new FormData();form.append("files",new Blob([bytesOf(picture)],{type}),"scene."+(type==="image/png"?"png":"jpg"));
- const up=await fetcher(api+"upload",{method:"POST",redirect:"manual",headers,body:form,signal});if(!up.ok)throw await say("hf_upload",up);
+ const up=await fetcher(HF_SPACE+"/gradio_api/upload",{method:"POST",redirect:"manual",headers,body:form,signal});if(!up.ok)throw await say("hf_upload",up);
+ // The Space runs in several copies, and the picture and the turn exist only in the one that received them.
+ const copy=up.headers.get("x-proxied-replica")??"",where=/^[\w-]{3,80}$/.test(copy)?"/--replicas/"+copy:"",api=HF_SPACE+where+"/gradio_api/";
  const path=(await up.json())?.[0];if(typeof path!=="string")throw failed("hf_upload_empty");
  const data=[{path,meta:{_type:"gradio.FileData"}},prompt,STEPS,NEGATIVE,Math.max(1,Math.min(5,seconds)),1,1,seed,false];
  const ask=await fetcher(api+"call/generate_video",{method:"POST",redirect:"manual",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({data}),signal});if(!ask.ok)throw await say("hf_call",ask);
  const id=(await ask.json())?.event_id;if(!/^[\w-]{8,80}$/.test(id??""))throw failed("hf_no_event");
  const line=await fetcher(api+"call/generate_video/"+id,{redirect:"manual",headers,signal});if(!line.ok)throw await say("hf_line",line);
- const {event,data:said}=await lastEvent(line.body);if(event!=="complete")throw failed("hf_"+event,said);
+ const {event,data:said}=await lastEvent(line.body);if(event!=="complete")throw failed("hf_"+event,said+" copy:"+(where||[...up.headers.keys()].join(",")));
  let out;try{out=JSON.parse(said)?.[0]}catch{throw failed("hf_answer",said)}
  const file=out?.video?.path??out?.path;if(typeof file!=="string"||!file.startsWith("/"))throw failed("hf_no_video",said);
  const film=await fetcher(api+"file="+file.split("/").map(encodeURIComponent).join("/"),{redirect:"manual",headers,signal});if(!film.ok)throw await say("hf_file",film);
