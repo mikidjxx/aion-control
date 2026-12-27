@@ -9,11 +9,11 @@ const post=(key,url,body,fetcher,ms)=>fetcher(url,{method:"POST",headers:{Author
 async function ask(key,query,variables,fetcher){
  const r=await post(key,API,{query,variables},fetcher,20000);
  if(r.status===429)throw fault("Limite di richieste di Buffer",{refused:true,later:Math.min(86400000,Math.max(300000,1000*(Number(r.headers.get("Retry-After"))||3600)))});
- if(r.status===401||r.status===403)throw fault("Chiave di Buffer non accettata",{refused:true});
+ if(r.status===401||r.status===403)throw fault("Chiave di Buffer non accettata",{refused:true,denied:true});
  const x=await r.json().catch(()=>null),e=x?.errors?.[0];
  if(e){
   const code=e.extensions?.code;
-  if(code==="UNAUTHORIZED"||code==="FORBIDDEN")throw fault("Chiave di Buffer non accettata",{refused:true});
+  if(code==="UNAUTHORIZED"||code==="FORBIDDEN")throw fault("Chiave di Buffer non accettata",{refused:true,denied:true});
   throw fault(e.message??"Errore di Buffer",{refused:["NOT_FOUND","GRAPHQL_VALIDATION_FAILED","BAD_USER_INPUT"].includes(code)||r.status===400});
  }
  if(!r.ok||!x?.data)throw fault("Buffer ha risposto "+r.status);
@@ -61,4 +61,29 @@ export async function postState(key,id,fetcher=fetch){
  if(p?.status==="sent")return {state:"sent",url:/^https:\/\//.test(p.externalLink??"")?p.externalLink:null};
  if(p?.status==="error")return {state:"error",error:word(p.error?.message||"Pubblicazione non riuscita")};
  return {state:"queued"};
+}
+// --- Figures ---  https://developers.buffer.com/guides/post-metrics.md (read on 2026-12-27; Buffer calls these queries experimental)
+// Asked before the videos, so that a key without the insightsRead permission is recognised even while nothing is published.
+export async function insightsAllowed(key,{channel,organization},now=Date.now(),fetcher=fetch){
+ const iso=t=>new Date(t).toISOString();
+ try{
+  // The free plan reads back 31 days at most.
+  await ask(key,"query($input:AggregatedPostMetricsInput!){aggregatedPostMetrics(input:$input){metrics{type value}}}",{input:{organizationId:organization,channelIds:[channel],startDateTime:iso(now-30*86400000),endDateTime:iso(now)}},fetcher);
+ }catch(e){if(e.denied)return false;throw e}
+ return true;
+}
+const time=v=>{const t=Date.parse(v??"");return Number.isFinite(t)?t:null};
+// Up to 200 videos for each channel: at one every three days, more than a year.
+export async function sentPosts(key,{channel,organization,insights=true},fetcher=fetch){
+ const out=[];let after=null;
+ for(let page=0;page<10;page++){
+  const {posts}=await ask(key,"query($first:Int,$after:String,$input:PostsInput!){posts(first:$first,after:$after,input:$input){edges{node{id text sentAt externalLink"+(insights?" metrics{type value} metricsUpdatedAt":"")+"}} pageInfo{hasNextPage endCursor}}}",
+   {first:20,after,input:{organizationId:organization,filter:{status:["sent"],channelIds:[channel]}}},fetcher);
+  for(const {node:n} of posts?.edges??[])out.push({id:String(n.id),text:word(n.text,120),url:/^https:\/\//.test(n.externalLink??"")?n.externalLink:null,sent_at:time(n.sentAt),
+   // Before the first daily refresh there are no figures yet, and a zero would not be true.
+   metrics_at:time(n.metricsUpdatedAt),metrics:Object.fromEntries((n.metricsUpdatedAt&&n.metrics||[]).filter(m=>Number.isFinite(m.value)).map(m=>[m.type,m.value]))});
+  after=posts?.pageInfo?.endCursor;
+  if(!posts?.pageInfo?.hasNextPage||!after)break;
+ }
+ return out;
 }
