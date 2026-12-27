@@ -1,9 +1,10 @@
+import {videoCapacity,CLIP_BUDGET,FILM_BUDGET} from "./studio-kv-budget.mjs";
 import {CHANNELS,channelsOf,uploadVideo,assetState,createPost,postState} from "./buffer.mjs";
 // The way out of the studio. A finished episode waits here until Mirko has watched it in the control centre: only an episode
 // approved there, and only the very file that was watched, goes to YouTube and TikTok (Mirko, 2026-12-27). Nothing here approves by itself.
 export const RELEASE_PATH="/api/studio/release",VIDEO_PATH="/api/studio/video/";
 // Whole videos are kept in Workers KV in parts of 5 MiB. The free gigabyte is never exceeded: more would be billed on the paid plan.
-export const PART_BYTES=5*1048576,MOST_BYTES=100*1048576,STORE_BYTES=900000000;
+export const PART_BYTES=5*1048576,MOST_BYTES=100*1048576,STORE_BYTES=FILM_BUDGET;
 // Mirko, 27 December 2026: a video every six hours. Each channel has its own rhythm, because Buffer's free plan sends one Short
 // a day to YouTube. There the hour more is for the time Buffer takes to publish.
 export const GAPS={youtube:25*3600000,tiktok:6*3600000},KEEP=7*86400000;
@@ -95,12 +96,13 @@ export async function openVideo(env,x,now=Date.now()){
  if(e.results[0]?.stage!=="ready")return reply({error:"Not a finished episode"},409);
  const was=old.results[0];
  if(["approved","sending","published"].includes(was?.state)||was?.out)return reply({error:"Already approved"},409);
- if(sum.results[0].n+x.bytes>STORE_BYTES)return reply({error:"Video store full"},507);
+ const capacity=await videoCapacity(env,now);
+ if(!capacity.available||capacity.clipBytes+capacity.unknownClips>CLIP_BUDGET||capacity.filmBytes+capacity.unknownFilms+x.bytes>STORE_BYTES)return reply({error:"Video store full or inventory unavailable"},507);
  const version=hex(crypto.getRandomValues(new Uint8Array(16)));
- const row=await db.prepare(`INSERT INTO studio_releases(episode,version,bytes,seconds,credits,state,updated_at) VALUES(?,?,?,?,?,'loading',?) ON CONFLICT(episode) DO UPDATE SET version=excluded.version,bytes=excluded.bytes,got=0,seconds=excluded.seconds,
-  credits=excluded.credits,state='loading',stored=1,asset=NULL,asset_ready=0,posts='{}',tries=0,next_at=0,error=NULL,decided_at=NULL,started_at=NULL,updated_at=excluded.updated_at WHERE state NOT IN ('approved','sending','published') AND NOT ${OUT} RETURNING version`)
-  .bind(x.episode,version,x.bytes,x.seconds,word(x.credits,300),now).first();
- if(!row)return reply({error:"Already approved"},409);
+ const row=await db.prepare(`INSERT INTO studio_releases(episode,version,bytes,seconds,credits,state,updated_at) SELECT ?,?,?,?,?,'loading',? WHERE (SELECT COALESCE(SUM(bytes),0) FROM studio_releases WHERE stored=1)+?<=? ON CONFLICT(episode) DO UPDATE SET version=excluded.version,bytes=excluded.bytes,got=0,seconds=excluded.seconds,
+  credits=excluded.credits,state='loading',stored=1,asset=NULL,asset_ready=0,posts='{}',tries=0,next_at=0,error=NULL,decided_at=NULL,started_at=NULL,updated_at=excluded.updated_at WHERE state NOT IN ('approved','sending','published') AND NOT ${OUT} AND studio_releases.version=? RETURNING version`)
+  .bind(x.episode,version,x.bytes,x.seconds,word(x.credits,300),now,x.bytes,STORE_BYTES-capacity.unknownFilms,was?.version??"").first();
+ if(!row)return reply({error:"Storage reservation unavailable or release changed"},409);
  if(was?.stored)await forget(env,was);
  return reply({version,part_bytes:PART_BYTES,parts:partsOf(x.bytes)});
 }
