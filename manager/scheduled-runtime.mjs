@@ -1,3 +1,4 @@
+import {scheduledBenchmark} from "./benchmark-scheduled.mjs";
 import {isScout,scoutDiagnosticVerified} from "./scout-providers.mjs";
 import {scheduledSlot} from "./scheduler-policy.mjs";
 import {wrapProvider} from "./provider-quota.mjs";
@@ -48,5 +49,6 @@ export async function scheduledCycle(env,scheduledTime){
  const team=await teamPlan({db,env,providers,slot,left});
  if(team.status!=="no_eligible_opportunity")return team;
  if(env.AION_TEAM_EVAL!=="off"&&(slot%evalEvery===0||await evalCount(db)<evalWarmup))return teamEval({db,providers,slot});
+ if(env.AION_INDIVIDUAL_BENCHMARK==="yes"&&env.AION_D1_ROUTING==="yes")return scheduledBenchmark({db,providers,slot,left});
  return {status:"no_work"};
 }
