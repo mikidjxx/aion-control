@@ -1,0 +1,36 @@
+name: Deploy the studio's workshop on Modal
+# It only publishes the software. The videos are made on Modal, started by AION's Worker: never on this runner.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['studio/**', 'integrations/modal/studio_service.py', '.github/workflows/modal-studio.yml']
+permissions:
+  contents: read
+concurrency:
+  group: modal-studio
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -q modal==1.7.1 'fastapi[standard]'
+      - name: Give the door the key that the Worker derives in the same way
+        run: |
+          KEY=$(python -c "import hashlib,hmac,os;print(hmac.new(os.environ['MODAL_TOKEN_SECRET'].encode(),b'aion-studio-gate-v1',hashlib.sha256).hexdigest())")
+          echo "::add-mask::$KEY"
+          modal secret create aion-studio-gate "GATE_KEY=$KEY" --force > /dev/null
+      - run: modal deploy integrations/modal/studio_service.py
+      - name: What was spent this month and what one second costs
+        run: |
+          modal billing summary || true
+          modal billing rates || true
+          modal billing report --for "this month" --show-resources || true

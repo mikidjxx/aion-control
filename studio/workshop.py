@@ -6,10 +6,11 @@ sketch     asks for the episode that waits for its drawings; draw.py makes them
 deliver F  sends the drawings with the verdicts in F, one per scene
 times      reads the script aloud and writes how long each scene lasts, so that motion.py paints no more than that
 render25d DIR  renders local authored 2.5D rigs without network or publication
-edit       edits the episode that waits, if there is one, and sends the film to the control centre for Mirko's approval
+edit [N]   edits the episode that waits, or only N, if there is one, and sends the film to the control centre for Mirko's approval
+scene25d N sNN DIR  leaves a scene for Modal: DIR holds sNN.json (puppet_25d.py) or sNN.rig.json with its pictures, or a whole job for render.py as a trial
 film N F [CREDITS]  sends the finished film F of episode N there; it replaces one not approved yet
 """
-import base64, json, os, shutil, subprocess, sys, time, urllib.error, urllib.request
+import base64, io, json, os, shutil, subprocess, sys, tarfile, time, urllib.error, urllib.request
 
 AION = "https://aion-control.mikistassi97.workers.dev/api/studio/runner"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -144,13 +145,61 @@ def moving(episode, name, path):
     return True
 
 
+SCENE_BYTES = 12 * 1024 * 1024  # As much as AION keeps for a clip.
+
+
+def raw(method, path, data=None, timeout=180):
+    """For what is too big for JSON: scenes to make and clips made."""
+    request = urllib.request.Request(AION + path, data, {"User-Agent": "AION-Studio/1.0", "Authorization": "Bearer " + os.environ["STUDIO_PASS"], "Content-Type": "application/octet-stream"}, method=method)
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as r:
+            return r.read()
+    except urllib.error.HTTPError as e:
+        raise RuntimeError("AION answered %d: %s" % (e.code, e.read()[:200].decode(errors="replace")))
+
+
+def scene25d(episode, name, folder):
+    """AION has it made on Modal by itself; the clip then stays beside those of Hugging Face, where `edit` finds it."""
+    out = io.BytesIO()
+    with tarfile.open(fileobj=out, mode="w:gz") as tar:
+        for file in sorted(os.listdir(folder)):
+            path = os.path.join(folder, file)
+            if os.path.isfile(path) and not file.endswith(".mp4"):
+                tar.add(path, file)
+    if out.tell() > SCENE_BYTES:
+        raise SystemExit("The scene weighs %d bytes, the limit is %d" % (out.tell(), SCENE_BYTES))
+    print(raw("PUT", "/scene?episode=%d&name=%s" % (episode, name), out.getvalue()).decode())
+
+
+def make_scene(episode, name, limit):
+    """On Modal: fetches the scene, makes it, sends back the clip. A folder with job.json is a trial of render.py: its preview comes back."""
+    where = "?episode=%d&name=%s" % (episode, name)
+    with tarfile.open(fileobj=io.BytesIO(raw("GET", "/scene" + where)), mode="r:gz") as tar:
+        if sum(m.size for m in tar.getmembers()) > 300 * 1024 * 1024:
+            raise ValueError("The scene is too big once opened")
+        tar.extractall("scene", filter="data")
+    if os.path.exists("scene/job.json"):
+        subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "scene", "out"], check=True, timeout=limit)
+        path = "out/anteprima.mp4"
+    else:
+        path = "scene/%s.mp4" % name
+        if os.path.exists("scene/%s.json" % name):  # Soft bends, from the layers of cut_25d.py.
+            subprocess.run([sys.executable, os.path.join(HERE, "puppet_25d.py"), "scene/%s.json" % name, path], check=True, timeout=limit)
+        else:
+            subprocess.run([sys.executable, os.path.join(HERE, "workshop.py"), "render25d", "scene"], check=True, timeout=limit)
+    seconds = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path], capture_output=True, text=True, check=True).stdout)
+    with open(path, "rb") as f:
+        raw("PUT", "/clip" + where, f.read())
+    return {"film_seconds": round(seconds, 2)}
+
+
 def playable(path):
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "s16le", "-ac", "1", "-ar", "8000", "-"], capture_output=True)
     return r.returncode == 0 and len(r.stdout) > 8000 * 2 * 5 and any(r.stdout)
 
 
-def edit():
-    job = aion(action="job")["job"]
+def edit(only=None):
+    job = aion(action="job", **({} if only is None else {"episode": only}))["job"]
     if not job:
         print("Nothing to edit")
         return
@@ -229,7 +278,9 @@ if __name__ == "__main__":
         print(json.dumps(results, ensure_ascii=False))
         if not results or any(r["status"] not in ("technical_pass", "existing_preserved") for r in results):
             raise SystemExit(2)
+    elif sys.argv[1] == "scene25d":
+        scene25d(int(sys.argv[2]), sys.argv[3], sys.argv[4])
     elif sys.argv[1] == "film":
         film(int(sys.argv[2]), sys.argv[3], *sys.argv[4:5])
     else:
-        edit()
+        edit(int(sys.argv[2]) if len(sys.argv) > 2 else None)
