@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "studio"))
 from motion_runtime import GIB, arguments, check_cuda, select_scenes
+from audio_timing import fit_pauses
 
 
 class MotionRuntimeTests(unittest.TestCase):
@@ -51,6 +52,29 @@ class MotionRuntimeTests(unittest.TestCase):
         self.assertEqual([x["name"] for x in select_scenes(rows, set(), exists)], ["s02", "s03"])
         with self.assertRaises(ValueError):
             select_scenes([{"name": "../x", "motion": "x"}], set(), exists)
+
+class AudioTimingTests(unittest.TestCase):
+    def test_short_timing_is_distributed_within_natural_bounds(self):
+        pauses = [0.2] * 23 + [1.6] * 7
+        silent = [False] * 23 + [True] * 7
+        fitted = fit_pauses(33, pauses, silent)
+        self.assertAlmostEqual(33 + 2.8 + sum(fitted), 62.5, places=5)
+        self.assertTrue(all(0.2 <= p <= 1.25 for p in fitted[:23]))
+        self.assertTrue(all(1.6 <= p <= 4.0 for p in fitted[23:]))
+
+    def test_valid_timing_is_unchanged(self):
+        pauses = [0.3] * 20 + [2.0] * 8
+        self.assertEqual(fit_pauses(44, pauses, [False] * 20 + [True] * 8), pauses)
+
+    def test_impossible_timing_and_invalid_values_fail_before_encoding(self):
+        for spoken, pauses in [(1, [0.1]), (121, [0.1]), (float("nan"), [0.1])]:
+            with self.assertRaises(ValueError):
+                fit_pauses(spoken, pauses, [False])
+
+    def test_long_timing_is_rebalanced_without_cutting_speech(self):
+        fitted = fit_pauses(105, [1.0] * 20, [False] * 20)
+        self.assertAlmostEqual(105 + 2.8 + sum(fitted), 115, places=5)
+        self.assertTrue(all(p >= 0.05 for p in fitted))
 
 if __name__ == "__main__":
     unittest.main()

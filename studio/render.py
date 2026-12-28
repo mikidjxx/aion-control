@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import sound  # noqa: E402
+from audio_timing import fit_pauses  # noqa: E402
 
 W, H, FPS = 1080, 1920, 24  # As many frames a second as the clips have: none is invented between two others.
 TAIL = 2.6  # Seconds of the closing title.
@@ -43,7 +44,7 @@ def engine():
 
 # --- Time -----------------------------------------------------------------------------------------------------------
 def timeline(job, engine, folder=None):
-    """The pauses and the scenes without words stretch, by six tenths at most, when the video would stay under 62 seconds.
+    """Fit pauses and silent action within measured, bounded pacing before encoding.
     A line without words is a scene of action alone, as long as its "durata".
     A file voices/NN.wav in the folder of the episode, NN being the number of the line from 01, takes the place of Kokoro."""
     rows = job["sound"]["righe"]
@@ -55,19 +56,22 @@ def timeline(job, engine, folder=None):
             return np.zeros(int(line.get("durata", 1.6) * sound.SR))
         ready = os.path.join(folder or "", "voices", f"{number:02d}.wav")
         if folder and os.path.exists(ready):
-            return sound.recorded(ready)
+            try:
+                return sound.recorded(ready)
+            except (ValueError, OSError, subprocess.CalledProcessError):
+                print(f"Voice recording {number:02d} invalid; using local speech", file=sys.stderr)
         return sound.speak(engine, voices[line["chi"]], line["testo"], row["ritmo"], language)
 
     said = [say(i, l, r) for i, (l, r) in enumerate(zip(job["lines"], rows), 1)]
     spoken = sum(len(x) for x, l in zip(said, job["lines"]) if l["testo"]) / sound.SR
     pauses = [max(0.05, r["pausa"]) if l["testo"] else len(x) / sound.SR for x, l, r in zip(said, job["lines"], rows)]
-    stretch = min(1.6, max(1.0, (62.5 - TAIL - 0.2 - spoken) / max(0.1, sum(pauses))))
+    pauses = fit_pauses(spoken, pauses, [not l["testo"] for l in job["lines"]], tail=TAIL)
     at, voices, scenes = 0.2, [], []
     for i, (x, p) in enumerate(zip(said, pauses)):
         length = len(x) / sound.SR if job["lines"][i]["testo"] else 0.0  # A scene of action is all pause.
         voices.append((at, x))
         scenes.append([0 if i == 0 else at - 0.04, 0, at, at + length])
-        at += length + p * stretch
+        at += length + p
     total = at + TAIL
     for a, b in zip(scenes, scenes[1:] + [[total]]):
         a[1] = b[0]
