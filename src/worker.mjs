@@ -10,6 +10,7 @@ import {tracksRequest} from "./tracks.mjs";
 import {runProviderDiagnostic} from "./provider-diagnostics.mjs";
 import {recoverInterruptedRuns} from "./run-recovery.mjs";
 import {ensureInternalTasks,drainInternalTasks} from "./internal-tasks.mjs";
+import {syncExecutionLessons} from "./execution-lessons.mjs";
 import {onRequestGet as infrastructure} from "../functions/api/infrastructure.js";
 import {importDocs} from "../manager/documentation.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
@@ -82,6 +83,7 @@ export async function learningHour(env,now){
  // Once a day the database counts its rows again: with old figures it reads whole tables of the engines.
  if(new Date(now).getUTCHours()===3)try{await env.DB.batch(COUNTED.map(t=>env.DB.prepare("ANALYZE "+t)))}catch{console.warn("statistics_failed")}
  try{await learnSkills(env.DB,now)}catch{console.warn("skills_failed")}
+ try{await syncExecutionLessons(env,now)}catch{console.warn("execution_lessons_failed")}
  try{await updatePlan(env.DB,plannedFocus(await readFocus(env.DB),env),now)}catch{console.warn("day_plan_failed")}
 }
 const JOBS={[POOL_CRON]:"pools",[EXECUTOR_CRON]:"executor",[RADAR_CRON]:"radar",[MANAGER_CRON]:"manager"};

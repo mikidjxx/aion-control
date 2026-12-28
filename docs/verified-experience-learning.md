@@ -1,0 +1,3 @@
+# Verified experience and task-directed learning
+
+Generic study sessions target the next due production stage or queued story first; explicit specialist studies keep their role. Rotation remains solely as an idle learning fallback when no project is due. The existing hourly learning cycle imports bounded, committed evidence-audit results and independently approved Studio improvements into shared memory. Local audits are process reminders, not evidence of payment or permission. Production lessons are available through existing role techniques. Team planning recalls up to two local process reminders, labeled unrelated to the current opportunity. Imports are idempotent, retention bounded, no new cron, no AI embeddings or additional inference on the import path.
