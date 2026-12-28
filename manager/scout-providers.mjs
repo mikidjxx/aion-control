@@ -10,7 +10,14 @@ export const scoutProviders=Object.freeze({
  freeai:Object.freeze({url:"https://api.free.ai/v1/chat/completions",model:"auto",source:"https://free.ai/developer/",official:{minute:60,tokensDay:30000,requestsMonth:1000},day:20,drawings:18,minute:1}),
  modelscope:Object.freeze({url:"https://api-inference.modelscope.ai/v1/chat/completions",model:"Qwen/Qwen4-35B-A3B",source:"https://www.modelscope.ai/models/Qwen/Qwen4-35B-A3B",official:{},day:2,minute:1}),
  // Three free models share 50 requests and 200,000 tokens a day; past the limit it answers with an error, never a paid reply.
- clod:Object.freeze({url:"https://api.clod.io/v1/chat/completions",model:"clod/gemma-4-31b-it",source:"https://clod.io/pricing",official:{day:50,tokensDay:200000},day:45,minute:3})
+ clod:Object.freeze({url:"https://api.clod.io/v1/chat/completions",model:"clod/gemma-4-31b-it",source:"https://clod.io/pricing",official:{day:50,tokensDay:200000},day:45,minute:3}),
+ kitani:Object.freeze({url:"https://api.kitani.ai/v1/chat/completions",model:"qwen/qwen4-35b-a3b",source:"https://admin.kitani.ai/docs/free-tier",official:{day:200,minute:20},day:190,minute:18}),
+ // FreeAI.com is not Free.ai: other company, other key. Its free routes only ever choose between models at $0.
+ freeaicom:Object.freeze({url:"https://www.freeai.com/api/v1/chat/completions",model:"auto/chat:free",source:"https://www.freeai.com/docs",official:{},day:1000,minute:4}),
+ // The published 10M tokens a week assume 95.5% cached input, counted at 2%. AION's calls are uncached: about 640,000 a week.
+ dlnew:Object.freeze({url:"https://api.dl.new/v1/chat/completions",model:"deepseek/deepseek-v4.1-flash-1214",source:"https://dl.new/free",official:{},day:60,minute:2}),
+ // "exact" keeps the request on this $0 model: no replacement by another one.
+ inferall:Object.freeze({url:"https://api.inferall.ai/v1/chat/completions",model:"nvidia/nemotron-3-ultra-550b-a55b",source:"https://inferall.ai/docs/rate-limits",official:{day:25},day:24,minute:1,headers:Object.freeze({"X-Inferall-Routing":"exact"})})
 });
 export const scoutNames=Object.freeze(Object.keys(scoutProviders));
 export const isScout=name=>Object.hasOwn(scoutProviders,name);
@@ -23,10 +30,11 @@ function packedItem(env,name){
   try{return JSON.parse(env.AION_SCOUT_KEYS)?.[name]}catch{}
  }
 }
-const extraAliases={talos:["TALOSAPI_API_KEY","TALOS-API-KEY"],gonka:["GONKABROKER_API_KEY","GONKA_BROKER_API_KEY"],aether:["AETHERCOMPUTEE_API_KEY"]};
+const extraAliases={talos:["TALOSAPI_API_KEY","TALOS-API-KEY"],gonka:["GONKABROKER_API_KEY","GONKA_BROKER_API_KEY"],aether:["AETHERCOMPUTEE_API_KEY"],freeaicom:["FREEAI_API_KEY"]};
 function keyState(env,name){
  const prefix="AION_"+name.toUpperCase(),canonical=env[prefix+"_KEY"],packed=packedItem(env,name);
- const names=[prefix+"_KEY",name.toUpperCase()+"_API_KEY",...(extraAliases[name]??[])];
+ // FREEAI_API_KEY belongs to FreeAI.com and must never be sent to Free.ai.
+ const names=[prefix+"_KEY",...(name==="freeai"?[]:[name.toUpperCase()+"_API_KEY"]),...(extraAliases[name]??[])];
  const aliases=[...new Set(names.slice(1).map(n=>env[n]).filter(validKey))];
  const aliasConflict=canonical==null&&aliases.length>1;
  const individual=canonical??(aliasConflict?null:aliases[0]);
@@ -67,7 +75,7 @@ export function scoutCatalog(env,rows=null){
  providers.push({provider:"aisense",type:"service",model:"UUID pubblico",source:"https://aisense.no/free-public-apis",day:1,minute:1,
   keyPresent:null,freeConfirmed:true,configured:true,registered:rows?!!sense:null,enabled:sense?!!sense.enabled:null,
   ready:sense?!!sense.ready:null,diagnostic:sense?.diagnostic?.status??null,ok:sense?.ok??null,failed:sense?.failed??null,blocks:sense?.blocks??[]});
- return {providers,candidates:[{provider:"freeaicom",name:"FreeAI.com",reason:"Adattatore e gratuità account da collaudare",keyPresent:validKey(env.FREEAI_API_KEY)},{provider:"kitani",name:"Kitani",reason:"Adattatore e gratuità account da collaudare",keyPresent:validKey(env.KITANI_API_KEY)},{provider:"dlnew",name:"dl.new",reason:"Adattatore e gratuità account da collaudare",keyPresent:validKey(env.DLNEW_API_KEY)},{provider:"inferall",name:"InferAll",reason:"Adattatore e gratuità account da collaudare",keyPresent:validKey(env.INFERALL_API_KEY)},{provider:"svara",name:"Svara",reason:"Adattatore e gratuità account da collaudare",keyPresent:validKey(env.SVARA_API_KEY)},{provider:"lyrenth",name:"Lyrenth",reason:"Adattatore e gratuità account da collaudare",keyPresent:validKey(env.LYRENTH_API_KEY)},{provider:"tinker",name:"Tinker",reason:"Adattatore e gratuità account da collaudare",keyPresent:validKey(env.TINKER_API_KEY)},{provider:"lightcanvas",name:"LightCanvas",reason:"Adattatore e gratuità account da collaudare",keyPresent:validKey(env.LIGHTCANVAS_API_KEY)},{provider:"sogni",name:"Sogni",reason:"Adattatore e gratuità account da collaudare",keyPresent:validKey(env.SOGNI_API_KEY)},{provider:"vercel",name:"Vercel AI Gateway",reason:"Credito e modelli gratuiti da verificare prima di qualsiasi chiamata",keyPresent:validKey(env.AI_GATEWAY_API_KEY)},{provider:"opencode",name:"OpenCode Zen",reason:"Modelli gratuiti e condizioni da verificare",keyPresent:validKey(env.OPENCODE_API_KEY)},{provider:"deepgram",name:"Deepgram",reason:"Credito audio e blocco fatturazione da verificare",keyPresent:validKey(env.DEEPGRAM_API_KEY)},{provider:"assemblyai",name:"AssemblyAI",reason:"Credito trascrizioni e blocco fatturazione da verificare",keyPresent:validKey(env.ASSEMBLYAI_API_KEY)},{provider:"nvidia",name:"NVIDIA",reason:"API gratuita solo per sviluppo e prove: per produrre serve una licenza a pagamento",keyPresent:validKey(env.NVIDIA_API_KEY)||validKey(env.AION_NVIDIA_KEY)},
+ return {providers,candidates:[{provider:"svara",name:"Svara",reason:"Adattatore e gratuità account da collaudare",keyPresent:validKey(env.SVARA_API_KEY)},{provider:"lyrenth",name:"Lyrenth",reason:"Adattatore e gratuità account da collaudare",keyPresent:validKey(env.LYRENTH_API_KEY)},{provider:"tinker",name:"Tinker",reason:"Adattatore e gratuità account da collaudare",keyPresent:validKey(env.TINKER_API_KEY)},{provider:"lightcanvas",name:"LightCanvas",reason:"Adattatore e gratuità account da collaudare",keyPresent:validKey(env.LIGHTCANVAS_API_KEY)},{provider:"sogni",name:"Sogni",reason:"Adattatore e gratuità account da collaudare",keyPresent:validKey(env.SOGNI_API_KEY)},{provider:"vercel",name:"Vercel AI Gateway",reason:"Credito e modelli gratuiti da verificare prima di qualsiasi chiamata",keyPresent:validKey(env.AI_GATEWAY_API_KEY)},{provider:"opencode",name:"OpenCode Zen",reason:"Modelli gratuiti e condizioni da verificare",keyPresent:validKey(env.OPENCODE_API_KEY)},{provider:"deepgram",name:"Deepgram",reason:"Credito audio e blocco fatturazione da verificare",keyPresent:validKey(env.DEEPGRAM_API_KEY)},{provider:"assemblyai",name:"AssemblyAI",reason:"Credito trascrizioni e blocco fatturazione da verificare",keyPresent:validKey(env.ASSEMBLYAI_API_KEY)},{provider:"nvidia",name:"NVIDIA",reason:"API gratuita solo per sviluppo e prove: per produrre serve una licenza a pagamento",keyPresent:validKey(env.NVIDIA_API_KEY)||validKey(env.AION_NVIDIA_KEY)},
   {provider:"aihubmix",name:"AIHubMix",reason:"10 prove in tutto, poi serve una ricarica di almeno 1 dollaro; nessun acquisto autorizzato",keyPresent:validKey(env.AIHUBMIX_API_KEY)||validKey(env.AION_AIHUBMIX_KEY)},
   {provider:"gemini",name:"Gemini",reason:"In Europa i termini di Google chiedono il servizio a pagamento",keyPresent:validKey(env.GEMINI_API_KEY)||validKey(env.AION_GEMINI_KEY)},
   {provider:"sambanova",name:"SambaNova",reason:"Piano gratuito solo per valutazione, non per produrre",keyPresent:validKey(env.SAMBANOVA_API_KEY)||validKey(env.AION_SAMBANOVA_KEY)}],
@@ -85,7 +93,7 @@ export function configuredScoutProviders(env,fetchImpl=fetch){
     const messages=[{role:"system",content:"Advisory text only. No external actions. "+role},{role:"user",content:input}];
     if(new TextEncoder().encode(JSON.stringify(messages)).length>(name==="freeai"?8000:MAX_INPUT_BYTES))throw Error("input_too_large");
     left--;
-    const r=await fetchImpl(spec.url,{method:"POST",redirect:"error",signal,headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},
+    const r=await fetchImpl(spec.url,{method:"POST",redirect:"error",signal,headers:{...spec.headers,Authorization:"Bearer "+key,"Content-Type":"application/json"},
      body:JSON.stringify({model:spec.model,messages,stream:false,max_tokens:Number.isSafeInteger(maxTokens)&&maxTokens>0?Math.min(maxTokens,MAX_OUTPUT_TOKENS):1000})});
     if(!r.ok)throw Error("Provider unavailable: "+r.status);
     const d=await r.json();measure?.(d.usage);const answer=d.choices?.[0]?.message?.content;

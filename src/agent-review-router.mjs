@@ -5,6 +5,7 @@ import {parseReview} from "./adviser.mjs";
 import {fit,strength} from "../manager/complementary.mjs";
 import {recall} from "../manager/shared-memory.mjs";
 import {steady as hasNoDailyLimit} from "../manager/provider-contracts.mjs";
+import {route} from "../manager/router.mjs";
 import {roleScores} from "../manager/team-eval.mjs";
 
 const cache=`CREATE TABLE IF NOT EXISTS ai_review_cache(
@@ -29,7 +30,11 @@ export async function routeAgentReview(env,agent,brief,{fetcher=fetch,now=Date.n
  if(remember)await db.prepare(cache).run();
  const key=remember?await digest(brief):null,known=remember&&await db.prepare("SELECT result FROM ai_review_cache WHERE agent=? AND brief=? AND created_at>?").bind(agent,key,now()-86400000).first();
  if(known)return {...JSON.parse(known.result),attempts:[],reused:true};
- const scores=await roleScores(db),usable=(await inventory(db)).filter(p=>p.eligible);
+ const scores=await roleScores(db),rows=(await inventory(db)).filter(p=>p.eligible);
+ // The gateway admits: it keeps only engines that are on, verified as costing nothing, able to review,
+ // and not resting. Its own score orders by what actually happened, not by what a vendor claims.
+ const admitted=route(rows.map(p=>({...p,id:p.provider,capabilities:map.get(p.provider)?.capabilities??["review"]})),{capability:"review"}).map(p=>p.provider);
+ const usable=admitted.length?rows.filter(p=>admitted.includes(p.provider)):rows;
  // Exercises say how well an engine checks and reads; today's real calls say how often it gives a usable answer.
  const value=p=>(p.successful_calls>0?1:0)+fit(scores,p.provider,"critic",p.remaining/p.cap)*2*strength(scores,p.provider,"reader")*(p.ok+1)/(p.ok+p.failed+2);
  // What other engines already learned about something similar goes with the question.

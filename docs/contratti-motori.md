@@ -12,6 +12,10 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 | gonka | almeno 1.000.000 token al mese, verifica account | 1 al minuto, 2 al giorno, 29.000 token al giorno | [Gonka](https://gonkabroker.com/free-llm-api/) |
 | aether | 5 al minuto, 5M token/giorno da riscattare manualmente, 50M/mese | 2 al minuto, 60 al giorno, 900.000 token al giorno | [Aether](https://aethercomputee.com/docs) |
 | freeai | 60 al minuto, 30.000 token al giorno, 1.000 richieste al mese, solo modelli autonomi gratuiti | 1 al minuto, 20 al giorno, di cui 18 per i disegni (SDXL, circa 1.000 token l'uno), 27.000 token al giorno | [Free.ai](https://free.ai/developer/) |
+| kitani | 200 al giorno e 20 al minuto per conto, senza carta; capacità condivisa | 18 al minuto, 190 al giorno | [Kitani](https://admin.kitani.ai/docs/free-tier) |
+| freeaicom | nessun limite al minuto o al giorno pubblicato, disponibilità variabile, percorsi a 0 dollari | 4 al minuto, 1.000 al giorno | [FreeAI.com](https://www.freeai.com/docs) |
+| dlnew | circa 10M token a settimana solo con il 95,5% di cache; senza cache circa 640.000; a quota finita si ferma, senza addebiti | 2 al minuto, 60 al giorno, 85.000 token al giorno | [dl.new](https://dl.new/free) |
+| inferall (spento) | 25 chiamate gratuite riuscite al giorno senza carta | 1 al minuto, 24 al giorno | [InferAll](https://inferall.ai/docs/rate-limits) |
 | modelscope | Quote a crediti gratuiti da attività, nessun saldo pagato ammesso; modello Qwen4 fisso | 1 al minuto, 2 al giorno (spento dal 27/12/2026: risponde 403 e l'uso commerciale non è confermato) | [ModelScope](https://www.modelscope.ai/models/Qwen/Qwen4-35B-A3B) |
 | tavily | 1.000 crediti al mese; ricerca base un credito | 1 al minuto, 20 al giorno | [Tavily](https://www.tavily.com/pricing) |
 | firecrawl | 1.000 crediti al mese; scrape base di una pagina | 1 al minuto, 20 al giorno | [Firecrawl](https://www.firecrawl.dev/pricing) |
@@ -62,6 +66,14 @@ I motori propongono le ricerche e [Keenable](https://docs.keenable.ai/rate-limit
 - Solo dati pubblici: alcuni modelli gratuiti possono conservare i testi ricevuti.
 - La chiave SEA-LION è di prova, una per utente.
 - Se un motore risponde 429, AION lo lascia riposare 15 minuti.
+
+### Verifiche del 28 dicembre
+
+- **Kitani:** `https://api.kitani.ai/v1/chat/completions`, modello gratuito fisso `qwen/qwen4-35b-a3b`; 200 richieste al giorno e 20 al minuto per conto; 32.768 token in ingresso e 4.096 in uscita per richiesta; a quota finita risponde 429 con `Retry-After`. Con il piano gratuito invia il testo delle conversazioni a OpenAI per il controllo dei contenuti, quindi solo dati pubblici. L'adattatore genera al massimo 1.800 token di risposta e tronca l'ingresso: resta dentro i 4.096 dichiarati.
+- **FreeAI.com:** `https://www.freeai.com/api/v1/chat/completions`, percorsi fissi `auto/chat:free`, `auto/coding:free` e `auto/reasoning:free`, tutti a 0 dollari per token in ingresso e in uscita. Non pubblica limiti al minuto o al giorno; disponibilità variabile. È un'altra azienda rispetto a Free.ai: `FREEAI_API_KEY` è la sua chiave e non viene mai inviata a Free.ai.
+- **dl.new:** `https://api.dl.new/v1/chat/completions`, modello `deepseek/deepseek-v4.1-flash-1214`; reset ogni lunedì alle 00:00 UTC; i circa 10M di token a settimana valgono con il 95,5% di input in cache, contato al 2%. Le chiamate di AION non hanno cache: il tetto scelto, 85.000 token al giorno, sta dentro il limite senza cache (circa 640.000 a settimana). A quota finita le richieste si fermano, senza addebiti. I termini non autorizzano la rivendita di un piano gratuito e chiedono di non eludere i limiti con più conti: AION usa un conto solo.
+- **InferAll:** `https://api.inferall.ai/v1/chat/completions`, modello gratuito NVIDIA NIM `nvidia/nemotron-3-ultra-550b-a55b`, `X-Inferall-Routing: exact` per non farsi sostituire il modello. 25 chiamate gratuite riuscite al giorno senza carta, reset alle 00:00 UTC. A quota finita risponde 402: AION lo interpreta come blocco per costi e lo spegne. Resta spento finché la gratuità non è verificata sull'account.
+- **Svara, Lyrenth, Tinker, LightCanvas, Sogni, Vercel, OpenCode, Deepgram, AssemblyAI:** restano candidati, senza chiave né attivazione, in attesa di endpoint, quote e condizioni verificati. Le voci precedenti non cambiano.
 
 ## Altre infrastrutture – esito revisione
 
