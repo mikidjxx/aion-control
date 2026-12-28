@@ -507,31 +507,50 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
 // Hugging Face makes every drawing move, a few scenes a turn, for as long as the day's free minutes last. Without its key the episode goes on still.
 const MOVE_TRIES=6;
 export const clipSeconds=(line,sound)=>{const n=String(line?.testo??"").split(/\s+/).filter(Boolean).length;return Math.round(Math.min(4,Math.max(2,(n?n/(2.6*(sound?.ritmo??1))+(sound?.pausa??.2):(line?.durata??2))+.3))*10)/10};
+// The workshop can animate camera and lighting over approved artwork without another external AI call.
+// This is an explicit 2.5D camera fallback, not a claim that the characters themselves are animated.
+const localMotion=env=>!!(env.MODAL_TOKEN_SECRET&&env.VIDEO&&env.AION_MODAL!=="false");
+const validClip=data=>{
+ if(!data||data.byteLength<1000||data.byteLength>CLIP_BYTES)return false;
+ const bytes=data instanceof ArrayBuffer?new Uint8Array(data):ArrayBuffer.isView(data)?new Uint8Array(data.buffer,data.byteOffset,data.byteLength):null;
+ return !!bytes&&String.fromCharCode(...bytes.slice(4,8))==="ftyp";
+};
 async function moveStage(env,ep,series,{fetcher,clock}){
- if(!canMove(env))return {done:true};
- const b=ep.body,moved=b.mosse??={},begun=clock(),names=b.tavole.scene.map((_,i)=>sceneName(i));let made=0,failed=null,wait=0;
+ const b=ep.body,moved=b.mosse??={},begun=clock(),names=b.tavole.scene.map((_,i)=>sceneName(i));let made=0,recovered=0,failed=null,wait=0;
+ const camera=reason=>{for(const name of names){const m=moved[name]??={tries:0};if(!m.done&&!m.still)Object.assign(m,{still:true,source:"camera_2d",reason})}};
+ const counts=()=>({scene_mosse:names.filter(n=>moved[n]?.done).length,scene_ferme:names.filter(n=>moved[n]?.still).length,scene_camera_2d:names.filter(n=>moved[n]?.source==="camera_2d").length});
+ const finish=()=>{const left=names.filter(n=>!moved[n]?.done&&!moved[n]?.still).length;
+  if(!left)(b.controlli??={}).move={scritto_da:HF_MODEL,...counts(),fallback:"Camera 2.5D del workshop"};
+  return {made,recovered,left,done:!left,waiting:true,...counts(),...(failed?{error:failed}:{}),wait};
+ };
+ if(!canMove(env)){camera("motion_engine_missing");return finish()}
  for(const [i,name] of names.entries()){
   const m=moved[name]??={tries:0};if(m.done||m.still)continue;
   if(clock()-begun>90000||(env.DB.used?.queries??0)+12>QUERY_LIMIT)break;
   const prompt=motionPrompt(b.tavole.scene[i],b.idea.ospite,series),picture=await readMedia(env.DB,ep.id,name);
-  if(!prompt||!picture){m.still=true;continue}
-  const key=clipKey(ep.id,name);if(!await reserveClipStorage(env,key,clock())){failed="clip_storage_budget";wait=3600000;break}
+  // A missing approved source is not an animation fallback. Rebuild that drawing before editing.
+  if(!picture){delete (b.disegni??={})[name];delete moved[name];if(b.controlli)delete b.controlli.draw;return {...finish(),done:false,needsDraw:true,error:"missing_approved_picture:"+name,wait:0}}
+  if(!prompt){Object.assign(m,{still:true,source:"camera_2d",reason:"no_motion_prompt"});continue}
+  const key=clipKey(ep.id,name);let existing=null;
+  try{existing=await env.VIDEO.get?.(key,"arrayBuffer")}catch{}
+  // An interrupted Worker may have saved the clip but not the episode checkpoint. Reuse it.
+  if(validClip(existing)){Object.assign(m,{done:true,seconds:clipSeconds(b.copione.battute[i],b.suono?.righe?.[i]),source:HF_MODEL,recovered:true});recovered++;continue}
+  if(!await reserveClipStorage(env,key,clock())){failed="clip_storage_budget";wait=3600000;if(localMotion(env)){camera(failed);wait=0}break}
   let writing=false;
   try{
    const seconds=clipSeconds(b.copione.battute[i],b.suono?.righe?.[i]);
    const film=await moveScene({token:env.HF_TOKEN,picture,prompt,seconds,seed:ep.id*1000+i*10+m.tries,fetcher,wait:90000});
-   if(film.byteLength>CLIP_BYTES)throw Error("clip_too_large");writing=true;await storeClip(env,key,film);Object.assign(m,{done:true,seconds});made++;
+   if(!validClip(film))throw Error("clip_invalid");writing=true;await storeClip(env,key,film);Object.assign(m,{done:true,seconds,source:HF_MODEL});made++;
   }catch(e){
    if(!writing)await abandonClip(env,key);
    failed=word(e?.message+" "+(e?.says??""),240);wait=quotaRest(e?.says);
-   // The day's minutes being over is nobody's fault: the scene keeps its tries.
-   if(!wait){m.tries++;wait=made?0:180000;if(m.tries>=MOVE_TRIES)m.still=true}
+   // A long quota wait or a billing/auth refusal must not hold up an available capped workshop.
+   if(localMotion(env)&&(wait>=600000||/_(?:401|402|403)$/.test(e?.message??""))){camera(wait?"motion_quota_wait":"motion_route_unavailable");wait=0;break}
+   if(!wait){m.tries++;wait=made?0:180000;if(m.tries>=MOVE_TRIES)Object.assign(m,{still:true,source:"camera_2d",reason:"motion_attempts_exhausted"})}
    break;
   }
  }
- const left=names.filter(n=>!moved[n]?.done&&!moved[n]?.still).length;
- if(!left)(b.controlli??={}).move={scritto_da:HF_MODEL,scene_mosse:names.filter(n=>moved[n].done).length,scene_ferme:names.filter(n=>moved[n].still).length};
- return {made,left,done:!left,waiting:true,...(failed?{error:failed}:{}),wait};
+ return finish();
 }
 const midnight=now=>86400000-now%86400000+60000;
 // --- The line ----------------------------------------------------------------------------------------------------
@@ -567,7 +586,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
  const db=env.DB,b=ep.body,now=clock(),role=OWNER[ep.stage];let step,move=null,error=null,wait=0,roleUpdate=null;
  if(ep.stage==="move"){
   try{step=await moveStage(env,ep,seriesOf(story),{fetcher,clock})}catch(e){step={error:word(e?.message,120)||"move_failed",wait:600000,waiting:true}}
-  if(step.done)move="render";else{error=step.error??null;wait=step.wait??0}
+  if(step.needsDraw){move="draw";error=step.error??null}else if(step.done)move="render";else{error=step.error??null;wait=step.wait??0}
  }else if(ep.stage==="draw"){
   try{step=await drawStage(env,ep,seriesOf(story),{fetcher,clock})}catch(e){step={error:word(e?.message,120)||"image_failed",wait:600000}}
   if(step.done)move=canMove(env)?"move":"render";else{error=step.error??null;wait=step.wait??0}
@@ -748,7 +767,7 @@ export async function studioSnapshot(db,now=Date.now()){
    episodes:e.results.map(x=>{const b=json(x.body,{});return {id:x.id,stage:x.stage,title:x.title??b.idea?.titolo??null,error:x.error,created_at:x.created_at,updated_at:x.updated_at,story:b.storia??null,number:b.numero??null,sound:b.suono??null,summary:b.copione?.riassunto||null,guest:media.some(p=>p.episode===x.id&&p.name==="ref-Ospite"),idea:b.idea??null,script:b.copione?.battute??null,checks:b.controlli??{},release:b.uscita??null,report:b.montato??null,
     storyboard:b.tavole?.scene??null,sound_plan:b.suono??null,edit_plan:b.montaggio?.scene??null,
     feedback:Object.fromEntries(Object.entries(b.feedback??{}).map(([stage,f])=>[stage,{versions:f.versions,first_mark:f.first_mark,last_mark:f.last_mark,accepted:f.accepted,lesson:f.lesson,history:f.history,provider_errors:f.provider_errors??[]}])),
-    draw_route:b.draw_router??null,moved:Object.values(b.mosse??{}).filter(m=>m.done).length,pictures:media.filter(p=>p.episode===x.id&&/^s\d\d$/.test(p.name)).map(p=>p.name).sort(),preview:media.some(p=>p.episode===x.id&&p.name==="preview")}}),
+    draw_route:b.draw_router??null,camera_fallback:Object.values(b.mosse??{}).filter(m=>m.source==="camera_2d").length,moved:Object.values(b.mosse??{}).filter(m=>m.done).length,pictures:media.filter(p=>p.episode===x.id&&/^s\d\d$/.test(p.name)).map(p=>p.name).sort(),preview:media.some(p=>p.episode===x.id&&p.name==="preview")}}),
    stories:stories.map(({id,kind,idea,total,stage,plan,wishes,made,error,created_at})=>({id,kind,idea,wishes,total,stage,made,error,created_at,plan,people:plan?faces({id,plan}):[]})),own:{title:SERIES.title,world:SERIES.world,people:faces(null)},
    images:{used:Math.round(d.results?.[0]?.neurons??0),limit:DAILY_NEURONS,made:d.results?.[0]?.pictures??0},next_start:open?null:last?last.created_at+EVERY:now,channels:[]};
  }catch{return {available:false}} // Before the first turn of the studio.
