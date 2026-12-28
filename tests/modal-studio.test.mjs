@@ -12,7 +12,10 @@ async function studio(){
  const env={DB:db,MODAL_TOKEN_SECRET:"as-test",VIDEO:{get:async k=>kv.get(k)??null,put:async(k,v)=>{kv.set(k,v)},delete:async k=>{kv.delete(k)},list:async()=>({keys:[...kv.keys()].map(name=>({name})),list_complete:true})}};
  let answer=()=>Response.json({ok:true});
  const fetcher=async(url,o)=>{const {text,signature}=JSON.parse(o.body);orders.push({...JSON.parse(text),text,signature});return answer()};
- const episode=()=>db.sql.prepare("INSERT INTO studio_episodes(stage,title,body,created_at,updated_at) VALUES('render','T','{}',?,?)").run(t0,t0);
+ const episode=()=>{const body={idea:{ospite:{voce:"f"}},copione:{battute:[{chi:"Ospite",testo:"hello"}]},tavole:{scene:[{}]},suono:{righe:[{}],musica:{}},montaggio:{scene:[{}]},uscita:{}};
+  const id=Number(db.sql.prepare("INSERT INTO studio_episodes(stage,title,body,created_at,updated_at) VALUES('render','T',?,?,?)").run(JSON.stringify(body),t0,t0).lastInsertRowid);
+  db.sql.prepare("INSERT INTO studio_media VALUES(?, 's01', 0, 'AAAA')").run(id);return id;
+ };
  return {db,env,kv,orders,episode,set:f=>{answer=f},tick:now=>modalTick(env,{now,fetcher})};
 }
 const call=(s,pass,path,o={},now=t0+60000)=>runnerScene({env:s.env,request:new Request("https://x/api/studio/runner"+path,{...o,headers:{Authorization:"Bearer "+pass}})},now);
@@ -67,7 +70,6 @@ test("an unreadable or broken answer is no refusal",async()=>{
 test("a job edits the episode it was started for, not the oldest one",async()=>{
  const s=await studio();s.episode();s.episode();await modalUsage(s.db,t0);
  for(let i=0;i<2;i++)s.db.sql.prepare("INSERT INTO studio_modal_runs(id,month,kind,episode,name,state,cost,pass,started_at) VALUES(?,'2026-12','edit',1,'','failed',1,'h',0)").run("x"+i);
- const body=JSON.stringify({idea:{},copione:{battute:[]},tavole:{scene:[]}});s.db.sql.prepare("UPDATE studio_episodes SET body=?").run(body);
  await s.tick(t0);assert.equal(s.orders[0].episode,2);
  const job=async episode=>(await (await runnerRequest({env:s.env,request:new Request("https://x/api/studio/runner",{method:"POST",headers:{Authorization:"Bearer "+s.orders[0].pass},body:JSON.stringify({action:"job",episode})})},{now:t0+60000})).json()).job.episode;
  assert.equal(await job(2),2);assert.equal(await job(undefined),1);
@@ -97,4 +99,18 @@ test("an edit that returns without passing QA counts against the automatic retry
  assert.equal((await done(s,o.pass,{run:o.run,seconds:90})).ok,true);
  assert.equal(s.db.sql.prepare("SELECT state,error FROM studio_modal_runs").get().error,"render_not_accepted");
  assert.equal(s.db.sql.prepare("SELECT state FROM studio_modal_runs").get().state,"failed");
+});
+
+test("missing source art is repaired before Modal reserves compute",async()=>{
+ const s=await studio();s.episode();s.db.sql.exec("DELETE FROM studio_media");
+ const r=await s.tick(t0);
+ assert.equal(r.did,"recovered");assert.equal(r.why,"missing_approved_picture");assert.equal(s.orders.length,0);
+ assert.equal((await modalUsage(s.db,t0)).spent,0);
+ assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes").get().stage,"draw");
+});
+test("incomplete render contracts do not reserve any compute credits",async()=>{
+ const s=await studio();s.episode();s.db.sql.exec("UPDATE studio_episodes SET body='{}'");
+ const r=await s.tick(t0);assert.equal(r.why,"render_material_incomplete");
+ assert.equal(s.orders.length,0);assert.equal((await modalUsage(s.db,t0)).spent,0);
+ assert.equal(s.db.sql.prepare("SELECT error FROM studio_episodes").get().error,"render_material_incomplete");assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes").get().stage,"idea");
 });
