@@ -537,7 +537,7 @@ test("Hugging Face moves the drawings while the day's minutes last, and the epis
 });
 test("Hugging Face draws with the portraits, a free engine looks, and a drawing nobody saw is not made twice",async()=>{
  const s=studio();await s.ready();s.trained();const n=good.disegnatore.scene.length,picture=new Uint8Array(6000);picture.set([0xff,0xd8,0xff,0xe0]);let turns=0,looks=0,minutes=true;
- const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"true",HF_TOKEN:"hf_secret",VIDEO:{list:async()=>({keys:[],list_complete:true}),put:async()=>{},get:async()=>null}};
+ const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"false",HF_TOKEN:"hf_secret",VIDEO:{list:async()=>({keys:[],list_complete:true}),put:async()=>{},get:async()=>null}};
  const fetcher=async(url,init)=>{
   if(url.endsWith("/upload"))return Response.json(["/tmp/r.jpg"]);if(url.endsWith("/call/infer")){turns++;return Response.json({event_id:"0123456789"})}
   if(url.includes("/call/infer/"))return new Response(minutes?'event: complete\ndata: [{"path":"/tmp/out.jpg"},1]\n\n':'event: error\ndata: "You have exceeded your GPU quota. Try again in 2:00:00"\n\n');
@@ -679,4 +679,22 @@ test("a checkpoint cannot be approved by one of its original authors",async()=>{
  const previous={value:good.voce,engine:"writer",engines:["writer","coauthor"],mark:null,hard:[],defects:[]};
  const r=await make(desk,{},"voce",{copione:{battute}},{previous});
  assert.equal(r.best.mark,null);assert.equal(r.best.critic,null);
+});
+
+test("an unavailable HF image route hands pending work to Horde without re-submitting its jobs",async()=>{
+ const s=studio();await s.ready();s.trained();
+ const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"true",HF_TOKEN:"hf_secret",VIDEO:{}};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
+ let hf=0,submissions=0,polls=0;
+ const fetcher=async(url,init={})=>{
+  if(url.includes("hf.space")){hf++;if(url.endsWith("/call/infer"))return Response.json({event_id:"0123456789"});return new Response('event: error\ndata: "You have exceeded your GPU quota. Try again in 2:00:00"\n\n')}
+  if(url.includes("aihorde.net")&&url.endsWith("/async")){submissions++;return Response.json({id:"00000000-0000-0000-0000-"+String(submissions).padStart(12,"0")},{status:202})}
+  if(url.includes("aihorde.net")&&url.includes("/check/")){polls++;return Response.json({done:false})}
+  throw Error("unexpected request "+url);
+ };
+ const tick=()=>studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false});
+ const first=await tick();assert.equal(first.fallback,"Z-Image-Turbo");const prior=hf;
+ s.later(300000);await tick();assert.equal(submissions,6);assert.equal(hf,prior);
+ s.later(300000);await tick();assert.equal(submissions,6);assert.equal(polls,6);assert.equal(hf,prior);
+ assert.equal(s.db.sql.prepare("SELECT tries FROM studio_episodes").get().tries,0);
 });
