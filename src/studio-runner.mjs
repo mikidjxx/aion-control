@@ -143,7 +143,11 @@ export async function runnerRequest({env,request},options={}){
  }
  if(x.action==="result"){
   const b=JSON.parse(row.body),r=x.report??{},report=x.error?null:{seconds:num(r.seconds),width:num(r.width),height:num(r.height),loudness:num(r.loudness),peak:num(r.peak),black:num(r.black),silence:num(r.silence),megabytes:num(r.megabytes)};
-  const wrong=report?finalCheck(report):[word(x.error,200)||"Montaggio fallito"],tries=row.tries+1;
+  const story=b.storia?await db.prepare("SELECT kind,idea FROM studio_stories WHERE id=?").bind(b.storia).first():null;
+  const requested=story?.kind==="short"?String(story.idea??"").match(/(?:durata|duration)\s*[:=]?\s*(\d{1,3})\s*[-–]\s*(\d{1,3})\s*(?:secondi|seconds|s\b)/i):null;
+  const min=Number(requested?.[1]),max=Number(requested?.[2]);
+  const duration=requested&&min>=5&&max<=120&&min<=max?{min,max}:undefined;
+  const wrong=report?finalCheck(report,duration):[word(x.error,200)||"Montaggio fallito"],tries=row.tries+1;
   if(report)b.montato={...report,difetti:wrong,at:now};
   const stage=!wrong.length?"ready":tries>=4?"stopped":"render";
   await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage='render'").bind(stage,JSON.stringify(b),stage==="ready"?0:tries,now+(wrong.length?1800000:0),wrong[0]??null,now,episode),
