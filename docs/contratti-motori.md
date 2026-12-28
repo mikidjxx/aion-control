@@ -8,14 +8,14 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 |---|---|---|---|
 | freeagent | 60 al minuto, 200.000 token al giorno dichiarati da Regia, non riconfermati dalla fonte pubblica | 2 al minuto, 10 al giorno, 150.000 token al giorno | [FreeAgent](https://freeagent.cv/) |
 | talos | modelli gratuiti soggetti a disponibilità, senza numeri pubblicati | 2 al minuto, 10 al giorno | [Talos](https://talosapi.com/pricing/free) |
-| clod | 50 al giorno e 200.000 token al giorno sui tre modelli gratuiti; finita la quota risponde con un errore, mai a pagamento | 3 al minuto, 45 al giorno, 180.000 token al giorno | [CLOD](https://clod.io/pricing) |
+| clod | 50 al giorno e 200.000 token al giorno sui tre modelli gratuiti; finita la quota risponde con un errore, mai a pagamento | 3 al minuto, 47 al giorno, 180.000 token al giorno | [CLOD](https://clod.io/pricing) |
 | gonka | almeno 1.000.000 token al mese, verifica account | 1 al minuto, 2 al giorno, 29.000 token al giorno | [Gonka](https://gonkabroker.com/free-llm-api/) |
 | aether | 5 al minuto, 5M token/giorno da riscattare manualmente, 50M/mese | 2 al minuto, 60 al giorno, 900.000 token al giorno | [Aether](https://aethercomputee.com/docs) |
 | freeai | 60 al minuto, 30.000 token al giorno, 1.000 richieste al mese, solo modelli autonomi gratuiti | 1 al minuto, 20 al giorno, di cui 18 per i disegni (SDXL, circa 1.000 token l'uno), 27.000 token al giorno | [Free.ai](https://free.ai/developer/) |
-| kitani | 200 al giorno e 20 al minuto per conto, senza carta; capacità condivisa | 18 al minuto, 190 al giorno | [Kitani](https://admin.kitani.ai/docs/free-tier) |
+| kitani | 200 al giorno e 20 al minuto per conto, senza carta; capacità condivisa | 19 al minuto, 190 al giorno | [Kitani](https://admin.kitani.ai/docs/free-tier) |
 | freeaicom | nessun limite al minuto o al giorno pubblicato, disponibilità variabile, percorsi a 0 dollari | 4 al minuto, 1.000 al giorno | [FreeAI.com](https://www.freeai.com/docs) |
 | dlnew | circa 10M token a settimana solo con il 95,5% di cache; senza cache circa 640.000; a quota finita si ferma, senza addebiti | 2 al minuto, 60 al giorno, 85.000 token al giorno | [dl.new](https://dl.new/free) |
-| inferall (spento) | 25 chiamate gratuite riuscite al giorno senza carta | 1 al minuto, 24 al giorno | [InferAll](https://inferall.ai/docs/rate-limits) |
+| inferall (spento) | 25 chiamate gratuite riuscite al giorno senza carta | 1 al minuto, 23 al giorno | [InferAll](https://inferall.ai/docs/rate-limits) |
 | modelscope | Quote a crediti gratuiti da attività, nessun saldo pagato ammesso; modello Qwen4 fisso | 1 al minuto, 2 al giorno (spento dal 27/12/2026: risponde 403 e l'uso commerciale non è confermato) | [ModelScope](https://www.modelscope.ai/models/Qwen/Qwen4-35B-A3B) |
 | tavily | 1.000 crediti al mese; ricerca base un credito | 1 al minuto, 20 al giorno | [Tavily](https://www.tavily.com/pricing) |
 | firecrawl | 1.000 crediti al mese; scrape base di una pagina | 1 al minuto, 20 al giorno | [Firecrawl](https://www.firecrawl.dev/pricing) |
