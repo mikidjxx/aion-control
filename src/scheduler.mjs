@@ -34,6 +34,12 @@ const jobs=[
 export async function tick(env,time,options={}){
  if(!env.DB)throw Error("D1 missing");
  const slot=Math.floor(time/300000), fallback=slot%jobs.length;
+ // Finish due durable internal work before discovering more candidates.
+ if(env.AION_PAUSED!=="true"&&options.focus!=="pools"){
+  let pending=null;
+  try{pending=await env.DB.prepare("SELECT id FROM internal_tasks WHERE status IN ('queued','running') AND available_at<=? AND attempts<3 ORDER BY created_at,id LIMIT 1").bind(Date.now()).first()}catch{}
+  if(pending)return {status:"pending_internal_work",task:pending.id};
+ }
  let manager={selected:jobs[fallback][0],index:fallback,reason:"fallback_rotation",queue:[],externalActions:false,spendAuthorized:false};
  // A pool round already knows its agent: asking the coordinator would only cost reads.
  const round=options.focus==="pools";
