@@ -4,6 +4,7 @@ The router does not reserve quota or launch inference. No provider is presumed f
 """
 from datetime import datetime, timezone
 import math
+from ai_candidates import CANDIDATES
 
 MODELS = {
     "tooncrafter":"animation", "rife":"interpolation", "sam2":"segmentation",
@@ -13,6 +14,8 @@ MODELS = {
     "musetalk":"lipsync", "whisper":"transcription", "demucs":"audio-separation",
     "musicgen":"music", "florence-2":"vision", "qwen-vl":"vision",
 }
+
+MODELS.update({name: row["task"] for name,row in CANDIDATES.items() if row["status"]=="candidate"})
 
 def finite(value, default):
     return value if type(value) in (int, float) and math.isfinite(value) else default

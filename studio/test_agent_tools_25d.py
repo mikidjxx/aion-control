@@ -10,7 +10,7 @@ class AgentTools(unittest.TestCase):
         result=invoke("actions",{"keys":track,"events":[{"kind":"pulse","start":0,"end":2,"offset":[0,0,10]}],"duration":2})
         self.assertAlmostEqual(result[24][3]-track[24][3],10)
     def test_catalog(self):
-        self.assertEqual(len(catalog()),11)
+        self.assertEqual(len(catalog()),12)
         self.assertEqual(len(invoke("motion_presets",{})),13)
     def test_forbidden(self):
         with self.assertRaises(ValueError): invoke("shell",{"cmd":"ls"})

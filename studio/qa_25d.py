@@ -13,7 +13,12 @@ def inspect(path):
     frames=[Image.frombytes("RGB",(96,96),raw[i:i+n]) for i in range(0,len(raw)-n+1,n)]
     changes=[sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3 for a,b in zip(frames,frames[1:])]
     black=sum(max(ImageStat.Stat(f).mean)<8 for f in frames)
-    return {"duration":duration,"width":s["width"],"height":s["height"],"fps":s["avg_frame_rate"],"samples":len(frames),"mean_motion":sum(changes)/max(1,len(changes)),"black_fraction":black/max(1,len(frames)),"technical_pass":len(frames)>1 and bool(changes) and max(changes)>0.5 and black==0}
+    try:
+        from quality_motion import inspect as inspect_motion
+        motion_diagnostic=inspect_motion(path)
+    except (ImportError,ValueError,OSError,subprocess.CalledProcessError):
+        motion_diagnostic={"diagnostic":"unavailable","artistic_pass":False}
+    return {"motion_diagnostic":motion_diagnostic,"duration":duration,"width":s["width"],"height":s["height"],"fps":s["avg_frame_rate"],"samples":len(frames),"mean_motion":sum(changes)/max(1,len(changes)),"black_fraction":black/max(1,len(frames)),"technical_pass":len(frames)>1 and bool(changes) and max(changes)>0.5 and black==0}
 
 if __name__=="__main__":
     import sys
