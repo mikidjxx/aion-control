@@ -20,9 +20,9 @@ const reply=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Contro
 const word=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
 const num=v=>typeof v==="number"&&Number.isFinite(v)?Math.round(v*100)/100:null;
 // The last check of the Controllore, on the finished file. Each line says what is wrong.
-export function finalCheck(r){
+export function finalCheck(r, duration={min:61,max:120}){
  const out=[];
- if(!(r.seconds>=61&&r.seconds<=120))out.push("Durata "+r.seconds+" s: serve oltre un minuto");
+ if(!Number.isFinite(r.seconds)||!(r.seconds>=duration.min&&r.seconds<=duration.max))out.push("Durata "+r.seconds+" s: richiesta tra "+duration.min+" e "+duration.max+" secondi");
  if(r.width!==1080||r.height!==1920)out.push("Formato "+r.width+"x"+r.height+" invece di 1080x1920");
  if(!(r.loudness>=-17&&r.loudness<=-12))out.push("Volume "+r.loudness+" LUFS fuori misura");
  if(!Number.isFinite(r.peak)||r.peak>-.5||r.peak< -100)out.push("Picchi audio assenti o fuori misura");
