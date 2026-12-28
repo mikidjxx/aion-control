@@ -1,3 +1,4 @@
+import {capabilityEstimate} from "./benchmark-adaptive.mjs";
 import {collaborate,parseObject} from "./complementary.mjs";
 // Small generated tasks whose right answer is computed here, so scores never depend on an engine's opinion.
 const ddl=`CREATE TABLE IF NOT EXISTS ai_team_evals(
@@ -89,6 +90,7 @@ async function results(db){
 }
 // Points per engine and role. A call without an answer is left out: availability is counted separately.
 export async function roleScores(db){
+ const observations=new Map();
  const scores={},add=(name,role,points)=>{const s=((scores[name]??={})[role]??={n:0,points:0});s.n++;s.points+=points;};
  for(const r of await results(db)){
   for(const x of r.trace??[]){
@@ -96,9 +98,16 @@ export async function roleScores(db){
    const w=((scores[x.provider.split(":")[0]]??={}).work??={calls:0,ok:0,ms:0});
    w.calls++;if(x.status==="ok"){w.ok++;w.ms+=x.ms;}
   }
-  for(const [name,points] of Object.entries(r.solo??{})){add(name,"solver",points);if(r.kind==="lettura")add(name,"reader",points);}
+  for(const [name,points] of Object.entries(r.solo??{})){add(name,"solver",points);if(r.kind==="lettura")add(name,"reader",points);
+   if(!observations.has(name))observations.set(name,[]);
+   observations.get(name).push({dimension:"solver",score:points*100,observed_at:r.slot*300000});
+  }
   if(r.critic)add(r.critic.engine,"critic",r.critic.points);
   if(r.combiner)add(r.combiner.engine,"combiner",r.combined);
+ }
+ for(const [name,rows] of observations){
+  const estimate=capabilityEstimate(rows,"solver");
+  if(estimate&&estimate.effectiveSamples>=3)scores[name].adaptiveSolver=estimate.score/100;
  }
  return scores;
 }
