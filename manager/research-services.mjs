@@ -1,5 +1,6 @@
 // Fixed, public-only research APIs. No model or endpoint discovered by an agent may override these.
 const entries={
+ jina:{model:"reader",source:"https://jina.ai/reader/",official:{},day:20,minute:1,diagnosticOnly:true},
  tavily:{model:"basic-search",source:"https://www.tavily.com/pricing",official:{creditsMonth:1000},day:20,minute:1},
  firecrawl:{model:"markdown-scrape",source:"https://www.firecrawl.dev/pricing",official:{creditsMonth:1000},day:20,minute:1},
  pollinations:{model:"community/YoannDev90/vercel-nemotron-3.5-lightning:free",source:"https://gen.pollinations.ai/docs/tag/models",official:{day:2000,minute:20},day:1,minute:1,diagnosticOnly:true}
@@ -11,7 +12,8 @@ const keyName=name=>"AION_"+name.toUpperCase()+"_KEY";
 const validKey=k=>typeof k==="string"&&k.trim()===k&&k.length>0&&k.length<=2048&&!/[\s\x00-\x1f\x7f]/.test(k);
 export function researchKey(env,name){
  if(!isResearchService(name)||env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes"||env.AION_GLOBAL_QUOTA_REVIEWED!=="yes"||env["AION_"+name.toUpperCase()+"_ZERO_SPEND"]!=="confirmed")return null;
- return validKey(env[keyName(name)])?env[keyName(name)]:null;
+ const key=env[keyName(name)]??(name==="jina"?env.JINA_API_KEY:undefined);
+ return validKey(key)?key:null;
 }
 export function serviceDiagnosticVerified(p){
  return isResearchService(p.provider)&&(p.diagnostic?.status??p.diagnostic_status)==="verified"&&(p.diagnostic?.model??p.diagnostic_model)===researchServices[p.provider].model;
@@ -58,11 +60,22 @@ export async function pollinationsDiagnostic(env,fetcher=fetch,signal=AbortSigna
  if(typeof answer!=="string"||!answer.trim())throw Error("invalid_response");
  return answer;
 }
+// Jina pilot: fixed public page only, no private prompts or arbitrary URLs.
+export async function jinaDiagnostic(env,fetcher=fetch,signal=AbortSignal.timeout(12000)){
+ const key=researchKey(env,"jina");
+ if(!key)throw Error("invalid_response");
+ const r=await fetcher("https://r.jina.ai/https://example.com/",{redirect:"error",signal,headers:{Authorization:"Bearer "+key,Accept:"application/json"}});
+ if(!r.ok){await r.body?.cancel();throw Error("Provider unavailable: "+r.status)}
+ const data=await r.json();
+ if(typeof data?.data?.content!=="string"||!data.data.content.includes("Example Domain"))throw Error("invalid_response");
+ return '{"answer":42}';
+}
 // Only diagnostic calls get a synthetic success response; normal search returns the actual sources.
 export function researchDiagnosticProviders(env,fetcher=fetch){
  return researchNames.filter(n=>!!researchKey(env,n)).map(name=>({
    id:name+":"+researchServices[name].model,
    async complete({signal}){
+    if(name==="jina")return jinaDiagnostic(env,fetcher,signal);
     if(name==="pollinations")return pollinationsDiagnostic(env,fetcher,signal);
     if(name==="tavily"){const results=await tavilySearch(env,"Wikipedia public encyclopedia",fetcher,signal);if(!results.length)throw Error("invalid_response")}
     if(name==="firecrawl"){const body=await firecrawlPage(env,"https://example.com/",fetcher,signal);if(body.length<30)throw Error("invalid_response")}
