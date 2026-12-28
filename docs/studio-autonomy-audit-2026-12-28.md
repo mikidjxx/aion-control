@@ -8,6 +8,10 @@ Obiettivo: produrre cortometraggi animati originali 2.5D/cartoon a partire da un
 - PR #286: riuso della bozza in attesa di giudizio, conteggio delle sole nuove versioni, tracciabilità e esclusione degli autori dal controllo indipendente.
 - PR #287: fallback ZeroGPU → AI Horde quando la quota non permette di proseguire, solo per progetti compatibili e con Horde abilitato; persistenza dei lavori asincroni, supervisione visiva obbligatoria e ritratti scelti dall'autore rispettati. Il fallback usa descrizioni dei personaggi invece di immagini di riferimento; può quindi perdere coerenza visiva e non è consentito sui progetti che richiedono ritratti scelti.
 
+- PR #288: recupero clip MP4 già salvate, fallback camera 2.5D sul workshop configurato per attese lunghe o storage bloccato; ripristino immagini mancanti.
+- PR #289: verifica dei materiali prima della prenotazione Modal; ripresa della prima fase creativa incompleta, nessuna prenotazione per un render che non può partire.
+- PR #290: recupero sotto pressione dello storage delle sole clip tracciate di film già pubblicati; non rimuovere film interi, clip di progetti in corso o in approvazione, né dati non riconosciuti.
+
 ## Criteri di completamento, in ordine
 1. Creazione progetto da chat e dashboard: stesso ID, stessa idea, coda unica, idempotenza, checkpoint conservati e dashboard coerente.
 2. Motori testuali: tutti gli adapter pronti e consentiti, selezione per ruolo, fallback entro quote D1 e stato diagnostico; nessun saldo pagato o provider non autorizzato.
