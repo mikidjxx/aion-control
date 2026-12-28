@@ -19,6 +19,7 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 | modelscope | Quote a crediti gratuiti da attività, nessun saldo pagato ammesso; modello Qwen4 fisso | 1 al minuto, 2 al giorno (spento dal 27/12/2026: risponde 403 e l'uso commerciale non è confermato) | [ModelScope](https://www.modelscope.ai/models/Qwen/Qwen4-35B-A3B) |
 | jina | Reader base anonimo: 20 richieste al minuto per IP, nessuna quota giornaliera pubblicata | 1 al minuto, 20 al giorno (pilota prudenziale senza chiave; prima diagnostica) | [Jina](https://jina.ai/pricing/) |
 | tavily | 1.000 crediti al mese; ricerca base un credito | 1 al minuto, 20 al giorno | [Tavily](https://www.tavily.com/pricing) |
+| lyrenth | 2.000 documenti/mese, piano Free; quota account verificata prima di ogni lettura | 1 al minuto, 61 al giorno (massimo 1.891 in 31 giorni; stop al 95% della quota account) | [Lyrenth](https://www.lyrenth.com/pricing) |
 | firecrawl | 1.000 crediti al mese; scrape base di una pagina | 1 al minuto, 20 al giorno | [Firecrawl](https://www.firecrawl.dev/pricing) |
 | pollinations | 20 al minuto, 2.000 in 24 ore sui modelli zero-price; saldo Quest positivo | 1 al minuto, 1 al giorno (spento dal 27/12/2026: nessun piano gratuito stabile; sola diagnostica, catalogo verificato prima della chiamata) | [Pollinations](https://gen.pollinations.ai/docs/tag/models) |
 | aisense | 5.000 richieste al giorno/IP | 1 al minuto, 1 al giorno (solo diagnostica) | [AI SENSE](https://aisense.no/free-public-apis) |
