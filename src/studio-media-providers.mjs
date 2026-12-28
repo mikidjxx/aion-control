@@ -8,6 +8,7 @@ export const MEDIA_CAPABILITIES=Object.freeze({
  freeai_image:{provider:"freeai",model:"sdxl",kind:"image"},
  talos_vision:{provider:"talos",model:"llama-3.2-11b-vision:free",kind:"vision"},
  modelscope_video:{provider:"modelscope",model:"Wan-AI/Wan2.2-T2V-A14B-BF16",kind:"text_to_video"},
+ svara_account:{provider:"svara",model:"account-usage-lots",kind:"account_preflight"},
  svara_tts:{provider:"svara",model:SVARA_MODEL,kind:"speech"},
  sogni_account:{provider:"sogni",model:"account-balance-subscription",kind:"account_preflight"},
  vercel_account:{provider:"vercel",model:"gateway-credit-balance",kind:"account_preflight"}
@@ -86,7 +87,7 @@ export async function talosEyes(env,messages,parse,{fetcher=fetch,clock=Date.now
 // Polls also reserve the ordinary provider's quota; there is no separate unmetered pipeline.
 export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now}={}){
  const db=env.DB;
- if(!db||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!svaraConfigured(env)&&!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)||c.kind==="account_preflight"&&accountProbeAvailable(env,c.provider)))return {state:"disabled"};
+ if(!db||env.AION_STUDIO==="false"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!svaraConfigured(env)&&!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)||c.kind==="account_preflight"&&accountProbeAvailable(env,c.provider)))return {state:"disabled"};
  await db.prepare(TABLE).run();
  for(const id of Object.keys(MEDIA_CAPABILITIES)){
   const capability=MEDIA_CAPABILITIES[id];
