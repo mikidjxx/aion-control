@@ -40,9 +40,10 @@ async function idleWork(db,providers,slot,left){
  const started=Date.now();
  let r;try{r=await collaborate(prompt,providers,{scores:await roleScores(db),left,cascade:true,maxCalls:5,deadlineMs:240000});}catch{r={status:"failed"};}
  const elapsedMs=Date.now()-started;
- await db.prepare("CREATE TABLE IF NOT EXISTS ai_idle_work_timing(slot INTEGER PRIMARY KEY,elapsed_ms INTEGER NOT NULL,budget_ms INTEGER NOT NULL,status TEXT NOT NULL)").run();
- await db.prepare("INSERT OR REPLACE INTO ai_idle_work_timing(slot,elapsed_ms,budget_ms,status) VALUES(?,?,?,?)").bind(slot,elapsedMs,240000,r.status).run().catch(()=>{});
  await db.prepare("UPDATE ai_idle_work SET status=?,result=? WHERE slot=?").bind(r.status,r.final?.slice(0,8000)??null,slot).run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS ai_idle_work_timing(slot INTEGER PRIMARY KEY,elapsed_ms INTEGER NOT NULL,budget_ms INTEGER NOT NULL,status TEXT NOT NULL)").run().catch(()=>{});
+ await db.prepare("INSERT OR REPLACE INTO ai_idle_work_timing(slot,elapsed_ms,budget_ms,status) VALUES(?,?,?,?)").bind(slot,elapsedMs,240000,r.status).run().catch(()=>{});
+
  const remainingMs=240000-(Date.now()-started);
  const remainingCalls=Math.max(0,8-(Number.isInteger(r.calls)?Math.max(0,r.calls):5));
  if(r.status==="reviewed_proposal"&&remainingMs>=45000&&remainingCalls>=2){
