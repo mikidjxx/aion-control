@@ -8,9 +8,8 @@ test("valid committed local audits and independent Studio improvements become id
  const DB=database(),now=Date.now();await ensureInternalTasks(DB);
  const items=[{source:"source",id:"a",title:"secret local title",url:"https://example.test",amount:false,permission:false}],output=auditEvidence(items);
  for(const [id,status] of [["good","verified"],["bad","failed"]])DB.sql.prepare("INSERT INTO internal_tasks(id,agent,kind,input,status,available_at,created_at,finished_at,output) VALUES(?,'a','evidence_audit',?,?,?,?,?,?)").run(id,JSON.stringify(items),status,now,now,now,JSON.stringify(output));
- DB.sql.exec("CREATE TABLE studio_episodes(id INTEGER PRIMARY KEY,stage TEXT,body TEXT,next_at INTEGER,updated_at INTEGER)");
  const body={feedback:{script:{accepted:true,lesson:"Produzione: correggere e verificare nuovamente il dialogo. Versione successiva approvata."}},controlli:{script:{voto:8,scritto_da:"groq",controllato_da:"kitani"}},storia:1};
- DB.sql.prepare("INSERT INTO studio_episodes VALUES(1,'board',?,?,?)").run(JSON.stringify(body),now,now);
+ DB.sql.prepare("INSERT INTO studio_episodes(id,stage,body,next_at,created_at,updated_at) VALUES(1,'board',?,?,?,?)").run(JSON.stringify(body),now,now,now);
  const env={DB,AION_SHARED_MEMORY:"yes",AI:{run(){throw Error("no embeddings allowed")}}};
  assert.equal(await syncExecutionLessons(env,now),2);
  assert.equal(await syncExecutionLessons(env,now+1),0);
