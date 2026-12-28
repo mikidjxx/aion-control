@@ -176,7 +176,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
     try{out.second.model=await sealionSecond(env.SEALION_API_KEY,env.AION_SEALION_MODEL,go)}catch(e){out.second.error=/^Provider unavailable: \d{3}$/.test(e?.message)?e.message:"models_unavailable"}
     if(!out.second.model){out.second.error??="no_second_model";out_of.add(p.provider);continue}
    }
-   const provider=p.quota?cloudProvider({vendor:"sealion",model:out.second.model,key:env.SEALION_API_KEY,freePlanConfirmed:env.AION_SEALION_FREE_VERIFIED==="true",publicDataOnly:true,maxRequests:1,fetchImpl:go}):routes.get(p.provider);
+   const provider=p.quota?cloudProvider({vendor:"sealion",model:out.second.model,key:env.SEALION_API_KEY,freePlanConfirmed:env.AION_SEALION_FREE_VERIFIED==="true",publicDataOnly:true,maxRequests:1,fetchImpl:go}):agentReviewProviders(env,agent,go).find(x=>x.id.split(":")[0]===p.provider);
    if(!provider)continue;
    const gap=pause(p.quota?main:p);
    if(gap>LONGEST_PAUSE_MS)continue;
