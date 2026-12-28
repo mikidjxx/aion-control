@@ -8,6 +8,7 @@ const keep=300,room={studio:150,mestiere:320,tecnica:320};
 const ddl=`CREATE TABLE IF NOT EXISTS ai_shared_memory(
  id TEXT PRIMARY KEY,kind TEXT NOT NULL,text TEXT NOT NULL,engine TEXT NOT NULL,vector TEXT NOT NULL,
  created_at INTEGER NOT NULL,times INTEGER NOT NULL DEFAULT 1,used INTEGER NOT NULL DEFAULT 0,used_at INTEGER) WITHOUT ROWID`;
+export const ensureSharedMemory=db=>db.prepare(ddl).run();
 const clean=(s,n)=>String(s??"").replace(/\s+/g," ").trim().slice(0,n);
 async function embed(env,texts){
  if(env.AION_SHARED_MEMORY!=="yes"||typeof env.AI?.run!=="function")return null;
