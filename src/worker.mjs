@@ -160,6 +160,18 @@ const worker={async scheduled(controller,env){
  if(env.AION_CLOUDFLARE_PLAN!=="paid"&&await nearLimit(env.DB,controller.scheduledTime))console.warn("daily_limit_near");else if(env.AION_FLEET_WINDOW==="true"&&env.AION_PAUSED!=="true")await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime);
  if(aioncOn(env))await mintVerifiedPayments(env.DB)},async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
+ if(path==="/api/autonomous-work"){
+  const headers={"Cache-Control":"no-store"};
+  if(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN)return Response.json({error:"Unauthorized"},{status:401,headers});
+  if(request.method!=="GET")return Response.json({error:"Method not allowed"},{status:405,headers});
+  try{
+   const exists=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type=\x27table\x27 AND name=\x27ai_idle_work\x27").first();
+   if(!exists)return Response.json({status:"not_initialized",counts:[],recent:[]},{headers});
+   const counts=await env.DB.prepare("SELECT status,COUNT(*) AS total FROM ai_idle_work GROUP BY status").all();
+   const recent=await env.DB.prepare("SELECT slot,task,status,result,created_at FROM ai_idle_work ORDER BY slot DESC LIMIT 20").all();
+   return Response.json({status:"initialized",counts:counts.results,recent:recent.results},{headers});
+  }catch{return Response.json({error:"Backend unavailable"},{status:503,headers});}
+ }
  if(path==="/api/benchmarks"){
   const headers={"Cache-Control":"no-store"};
   if(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN)return Response.json({error:"Unauthorized"},{status:401,headers});
@@ -233,7 +245,7 @@ export default {
   if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v7",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
   // Reject unauthorized manual diagnostics before the budget gate touches the database, on either plan.
-  if((path==="/api/benchmarks"||path===RAPTOR_PATH||path===TURSO_PATH||COMPUTE_PATHS.includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
+  if((path==="/api/autonomous-work"||path==="/api/benchmarks"||path===RAPTOR_PATH||path===TURSO_PATH||COMPUTE_PATHS.includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   // Reject known unauthenticated dashboard routes before touching the database.
   if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure","/api/studio/control",RELEASE_PATH,STATS_PATH,LINE_PATH,"/api/tracks"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   return metered(env,"dashboard",async counted=>{
