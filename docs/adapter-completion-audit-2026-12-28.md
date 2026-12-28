@@ -14,7 +14,7 @@ User reports 14 enabled infrastructures after PR #265. This is not proof of succ
 | Lyrenth | LYRENTH_API_KEY | https://www.lyrenth.com/docs/api | Research adapter, monthly credits |
 | Tinker | TINKER_API_KEY | https://tinker-docs.thinkingmachines.ai/ | Training/sampling; block until zero-spend confirmed |
 | SiliconFlow | SILICONFLOW_API_KEY | https://docs.siliconflow.com/ | Audit existing adapter, free model allowlist |
-| Jina | JINA_API_KEY | https://jina.ai/reader/ | Audit reader/search adapter, token quota |
+| Jina Reader | None (anonymous basic endpoint) | https://jina.ai/pricing/ | Implemented: verified official 20 RPM/IP anonymous; AION cap 20/day, 1/min, D1 diagnostic first. No authenticated token usage or paid features. |
 | Hugging Face | HF_TOKEN | https://huggingface.co/docs/inference-providers/ | Audit token alias and free inference |
 | Agnes | AGNES_API_KEY | Pending authoritative documentation | Verify API contract before implementation |
 
