@@ -1,4 +1,4 @@
-import {researchNames,researchServices,researchKey,serviceDiagnosticVerified} from "./research-services.mjs";
+import {researchNames,researchServices,researchKey,researchCredentialState,serviceDiagnosticVerified} from "./research-services.mjs";
 // Reviewed, fixed endpoints. No discovered URL, model, credential or paid fallback can enter this adapter.
 export const scoutProviders=Object.freeze({
  freeagent:Object.freeze({url:"https://api.freeagent.cv/v1/chat/completions",model:"fa-smart",source:"https://freeagent.cv/",official:{minute:60,tokensDay:200000},day:10,minute:2}),
@@ -66,9 +66,9 @@ export function scoutCatalog(env,rows=null){
  });
  for(const name of researchNames){
   const spec=researchServices[name],row=rows?.find(p=>p.provider===name),prefix="AION_"+name.toUpperCase();
-  const keyPresent=spec.keyless?null:validKey(env[prefix+"_KEY"]),freeConfirmed=spec.keyless?env[prefix+"_ZERO_SPEND"]==="confirmed":env[prefix+"_ZERO_SPEND"]==="confirmed"&&keyPresent;
+  const {keyPresent,freeConfirmed,aliasConflict,credentialNames}=researchCredentialState(env,name);
   providers.push({provider:name,type:"service",model:spec.model,source:spec.source,day:spec.day,minute:spec.minute,
-   keyPresent,freeConfirmed,configured:!!researchKey(env,name),credentialNames:spec.keyless?[]:[prefix+"_KEY"],confirmationName:prefix+"_ZERO_SPEND",
+   keyPresent,freeConfirmed,aliasConflict,configured:!!researchKey(env,name),credentialNames,confirmationName:prefix+"_ZERO_SPEND",
    registered:rows?!!row:null,enabled:row?!!row.enabled:null,ready:row?!!row.ready:null,diagnostic:serviceDiagnosticVerified(row??{})?"verified":row?.diagnostic?.status??null,
    ok:row?.ok??null,failed:row?.failed??null,blocks:row?.blocks??[]});
  }
