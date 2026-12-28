@@ -1,5 +1,5 @@
 import {configuredScoutProviders,isScout,scoutKey,scoutCredentialState,scoutDiagnosticVerified} from "./scout-providers.mjs";
-import {isResearchService,researchKey,serviceDiagnosticVerified,researchServices} from "./research-services.mjs";
+import {isResearchService,researchKey,researchCredentialState,serviceDiagnosticVerified,researchServices} from "./research-services.mjs";
 import {specialists} from "../src/adviser.mjs";
 import {localProviders} from "./local-provider.mjs";
 import {cloudProvider,freeVendors,keyless} from "./cloud-providers.mjs";
@@ -59,7 +59,7 @@ export function agentReviewProviders(env,agent,fetchImpl=fetch){
 function keyStored(env,p){
  const n=p.provider,k=n.toUpperCase();
  if(p.infrastructure_type==="local"||researchServices[n]?.keyless||keyless.includes(n)||["cloudflare","ai_horde","aisense"].includes(n))return null;
- return isScout(n)?scoutCredentialState(env,n).keyPresent:present(env[k+"_API_KEY"])||present(env["AION_"+k+"_KEY"]);
+ return isResearchService(n)?researchCredentialState(env,n).keyPresent:isScout(n)?scoutCredentialState(env,n).keyPresent:present(env[k+"_API_KEY"])||present(env["AION_"+k+"_KEY"]);
 }
 const costGuard="Workers AI in pausa: protezione costi separati del piano Paid";
 // What really stops an engine comes before what merely follows from it.
@@ -102,7 +102,7 @@ export function readiness(env,rows){
   const needsTest=["diagnostic_pending","diagnostic_failed"].includes(p.status)||(isScout(n)?!scoutDiagnosticVerified(p):isResearchService(n)?!serviceDiagnosticVerified(p):n==="aisense"&&(p.diagnostic?.status??p.diagnostic_status)!=="verified");
   if(needsTest)blocks.push("Test reale da completare");
   if(isScout(n)&&!scoutKey(env,n)){const s=scoutCredentialState(env,n);blocks.push(!s.keyPresent?"Secret mancante":s.aliasConflict?"Secret alternativi in conflitto":!s.freeConfirmed?"Conferma conto gratuito mancante":"Routing o quota globale da verificare");}
-  if(isResearchService(n)&&!researchKey(env,n))blocks.push(researchServices[n].keyless?"Servizio pubblico disabilitato o routing mancante":!present(env["AION_"+k+"_KEY"])?"Secret mancante":"Conferma conto gratuito o routing mancante");
+  if(isResearchService(n)&&!researchKey(env,n)){const s=researchCredentialState(env,n);blocks.push(s.aliasConflict?"Secret alternativi in conflitto":s.keyPresent===false?"Secret mancante":researchServices[n].keyless?"Servizio pubblico disabilitato o routing mancante":"Conferma conto gratuito o routing mancante");}
   if(n==="cloudflare"&&env.AION_CLOUDFLARE_PLAN==="paid")blocks.push(costGuard);
   p.ready=active&&p.eligible&&routes.length>0&&!needsTest;
   p.routes=routes;
