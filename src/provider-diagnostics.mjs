@@ -1,3 +1,4 @@
+import {recoverRateLimitedEngines} from "../manager/rate-limit-recovery.mjs";
 import {activateAttestedScouts} from "../manager/infrastructure-registry.mjs";
 import {isScout} from "../manager/scout-providers.mjs";
 import {isResearchService,researchDiagnosticProviders} from "../manager/research-services.mjs";
@@ -23,6 +24,7 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
  const db=env.DB;
  const configured=configuredProviders(env,fetcher);
  await activateAttestedScouts(env,configured);
+ await recoverRateLimitedEngines(env,configured,now());
  const map=new Map(agentReviewProviders(env,"Crypto Work",fetcher).map(p=>[p.id.split(":")[0],p]));
  // Test the same configured model that the manager will actually use.
  for(const p of configured)map.set(p.id.split(":")[0],p);
