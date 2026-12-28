@@ -301,16 +301,16 @@ test("only Mirko's access can leave an idea, and a wrong one is refused",async()
  for(let i=0;i<10;i++)assert.equal((await post(s,idea)).status,200);assert.equal((await post(s,idea)).status,409,"at most ten in line");
  assert.equal((await post(s,{stop:"1 OR 1"})).status,400);assert.equal((await post(s,{stop:1})).status,200);assert.equal((await post(s,idea)).status,200);
 });
-test("an idea gets its plan at once, then a season remembers what it told and goes before the other episodes",async()=>{
+test("an existing episode blocks new planning, then a season remembers what it told",async()=>{
  const s=studio();await s.ready();
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('script',?,?,?)").run(JSON.stringify({idea:good.ricercatore}),t0,t0);
- await post(s,idea);const p=await s.tick();assert.equal(p.did,"plan");assert.equal(p.moved,"active");
+ await post(s,idea);assert.notEqual((await s.tick()).did,"plan");assert.equal(s.db.sql.prepare("SELECT stage FROM studio_stories WHERE id=1").get().stage,"plan");s.db.sql.exec("UPDATE studio_episodes SET stage='ready'");const p=await s.tick();assert.equal(p.did,"plan");assert.equal(p.moved,"active");
  assert.equal((await s.tick()).did,"training","the episodes wait for the basic training");
  s.db.sql.exec("DELETE FROM studio_roles");s.trained();
  assert.deepEqual(await s.tick(),{did:"started",episode:2,story:1});
  for(let i=0;i<20;i++){const r=await s.tick({idle:false});if(r.moved==="render")break;assert.equal(r.episode,2,"Mirko's story first");s.later(Math.max(60000,r.wait??0))}
  const b=JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes WHERE id=2").get().body);assert.equal(b.copione.battute[0].chi,"Mira");assert.ok(await readMedia(s.db,-1,"ref-2"),"the cast of the story is kept");
- assert.equal((await s.tick({idle:false})).episode,1,"the other episode goes on while this one waits for its editing");
+ assert.equal((await s.tick({idle:false})).did,"nothing","no unrelated episode while editing is pending");
  givePass(s,s.time()+3600000);const job=(await (await runnerRequest({env:s.env,request:ask(PASS,{action:"job"})},{now:s.time()})).json()).job;
  assert.equal(job.label,"L'ultimo minuto · 1");assert.deepEqual(job.cast.map(c=>c.nome),["Mira","Tic"]);
  s.db.sql.exec("UPDATE studio_episodes SET stage='ready'");assert.equal((await s.tick({idle:false})).did,"nothing");
@@ -484,13 +484,14 @@ test("a close-up describes the face, not trousers and boots",()=>{
  const plain=drawingPrompt({...scene,inquadratura:"close-up"},{nome:"Rita",aspetto:"a silver-haired woman with amber eyes wearing a grey coat and leather boots"});
  assert.match(plain,/silver-haired woman with amber eyes wearing a grey coat\. /);assert.doesNotMatch(plain,/boots/);
 });
-test("every episode of Mirko's season goes before the studio's own season, not only the first",async()=>{
+test("a started season retains focus when a new owner project arrives",async()=>{
  const s=studio();await s.ready();s.trained();
- await s.tick();await s.tick();assert.equal((await s.tick()).story,1,"the studio's own season is under way");
- await post(s,idea);assert.equal((await s.tick()).did,"plan");assert.deepEqual(await s.tick(),{did:"started",episode:2,story:2});
- assert.equal((await s.tick({idle:false})).episode,2,"Mirko's episode is worked on first");
+ await s.tick();await s.tick();assert.equal((await s.tick()).story,1);
+ await post(s,idea);const r=await s.tick({idle:false});assert.equal(r.episode,1);
+ assert.equal(s.db.sql.prepare("SELECT stage FROM studio_stories WHERE id=2").get().stage,"plan");
+ assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_episodes").get().n,1);
  s.db.sql.exec("UPDATE studio_episodes SET stage='ready'");s.later(EVERY);
- assert.deepEqual(await s.tick({idle:false}),{did:"started",episode:3,story:2});
+ assert.deepEqual(await s.tick({idle:false}),{did:"started",episode:2,story:1});
 });
 
 const wishes={genere:"mistero",tono:"",ritmo:"veloce",ambiente:"  Una città   di orologi ",finale:"Mira ferma il tempo",evita:"",personaggi:[{nome:"Mira Conti",voce:"f",descrizione:"treccia nera, testarda"},{nome:"",voce:"",descrizione:""}],episodi:["Mira trova la lancetta","","Mira affronta il ladro","fuori dal numero"]};
