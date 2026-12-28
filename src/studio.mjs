@@ -742,7 +742,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   const open=episodes.filter(x=>!["ready","stopped"].includes(x.stage)),waiting=open.filter(x=>x.stage!=="render").sort((a,b)=>rank(a)-rank(b)||a.id-b.id);
   if(mode!=="learning"){
    // An idea of Mirko's gets its plan at once; its episodes wait for the training of each role, like all the others.
-   const plan=stories.find(x=>x.stage==="plan"&&x.next_at<=now);
+   const plan=!open.length&&!stories.some(x=>x.stage==="active"&&x.made>0&&x.made<x.total)?stories.find(x=>x.stage==="plan"&&x.next_at<=now):null;
    if(plan){await doing({role:"sceneggiatore",kind:"plan",story:plan.id});return await planStory(env,roles,plan,{fetcher,clock})}
    const start=async (s=null)=>{
     // Claim a story episode and increment its counter in one D1 transaction. Cancellation or
@@ -761,7 +761,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
    const next_of=x=>x.stage==="active"&&x.made<x.total&&x.next_at<=now;
    if(roleReady(roles,"ricercatore")){
     // A new idea starts straight away, and so does an episode of a story that has to be made again.
-    const fresh=stories.find(x=>next_of(x)&&(!x.made||x.tries>0)&&!open.some(o=>o.body.storia===x.id));
+    const fresh=!open.length?stories.find(x=>next_of(x)&&(!x.made||x.tries>0)&&!stories.some(y=>y.id!==x.id&&y.stage==="active"&&y.made>0&&y.made<y.total)):null;
     if(fresh)return await start(fresh);
    }
    // The stories of Mirko go first, then the older episode. One that waits for its editing holds nobody back,
@@ -773,7 +773,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
    }
    // A failed episode must not trigger an immediate costly loop. Manual start can still retry.
    if(!open.length&&roleReady(roles,"ricercatore")&&(startNow||!episodes[0]||now-episodes[0].created_at>=(episodes[0].stage==="stopped"?RETRY:EVERY))){
-    const next=stories.find(next_of);if(next)return await start(next);
+    const next=stories.find(x=>next_of(x)&&x.made>0)??(!stories.some(x=>x.stage==="active"&&x.made>0&&x.made<x.total)?stories.find(next_of):null);if(next)return await start(next);
     // Nothing of Mirko's is waiting: a new season of the studio's own, unless one is still under way.
     if(!stories.some(x=>x.stage==="plan"||x.made<x.total)){const id=await addStory(db,{...OWN_SEASON,idea:OWN_SEASON.idea+await toldBefore(db)},now);return {did:"season",story:id}}
    }
