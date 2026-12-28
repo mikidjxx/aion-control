@@ -2,7 +2,7 @@ import {freeSvaraUsage} from "./svara-tts.mjs";
 // Account preflights are read-only. A balance never authorizes inference or purchases.
 const validKey=k=>typeof k==="string"&&k.trim()===k&&k.length>0&&k.length<=2048&&!/[\s\x00-\x1f\x7f]/.test(k);
 const binding={sogni:"SOGNI_API_KEY",vercel:"AI_GATEWAY_API_KEY",svara:"SVARA_API_KEY"};
-export const accountProbeAvailable=(env,name)=>Object.hasOwn(binding,name)&&validKey(env[binding[name]])&&env.AION_PAUSED!=="true"&&env.AION_DIAGNOSTICS_ENABLED!=="false";
+export const accountProbeAvailable=(env,name)=>(name!=="svara"||env.AION_SVARA_ACCOUNT_PREFLIGHT==="true"&&env.AION_SVARA_ZERO_SPEND!=="confirmed")&&Object.hasOwn(binding,name)&&validKey(env[binding[name]])&&env.AION_PAUSED!=="true"&&env.AION_DIAGNOSTICS_ENABLED!=="false";
 const decimal=v=>typeof v==="string"&&/^-?\d{1,40}(?:\.\d{1,40})?$/.test(v);
 const positive=v=>decimal(v)&&!v.startsWith("-")&&/[1-9]/.test(v);
 const zero=v=>decimal(v)&&!/[1-9]/.test(v);
