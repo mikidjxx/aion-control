@@ -95,7 +95,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
     try{other=await sealionSecond(env.SEALION_API_KEY,env.AION_SEALION_MODEL,fetcher)}catch(e){why=word(e?.message,60)}
     if(!other){out.add(p.provider);if(misses.length<12)misses.push({engine:p.provider,role,why});continue}
    }
-   const provider=p.provider===SECOND?edgeProvider({ai:env.AI,model:SECOND_MODEL,hardZeroSpend:true,maxRequests:1}):second?cloudProvider({vendor:"sealion",model:other,key:env.SEALION_API_KEY,freePlanConfirmed:env.AION_SEALION_FREE_VERIFIED==="true",publicDataOnly:true,maxRequests:1,fetchImpl:fetcher}):availableProviders.get(p.provider);
+   const provider=p.provider===SECOND?edgeProvider({ai:env.AI,model:SECOND_MODEL,hardZeroSpend:true,maxRequests:1}):second?cloudProvider({vendor:"sealion",model:other,key:env.SEALION_API_KEY,freePlanConfirmed:env.AION_SEALION_FREE_VERIFIED==="true",publicDataOnly:true,maxRequests:1,fetchImpl:fetcher}):agentReviewProviders(env,"Crypto Work",fetcher).find(x=>x.id.split(":")[0]===p.provider);
    if(!provider||provider.enabled!==true){out.add(p.provider);if(misses.length<12)misses.push({engine:p.provider,role,why:"route_unavailable"});continue;}
    // SEA-LION counts any sixty seconds, for both its models: two calls of this desk never follow each other within six.
    const wait=quota==="sealion"&&last.has(quota)?6500-(clock()-last.get(quota)):0;
