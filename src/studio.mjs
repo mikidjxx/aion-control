@@ -633,8 +633,9 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   const episodes=e.results.map(x=>({...x,body:json(x.body,{})}));
   // What is being done is written down first, so that the dashboard can show it while it happens.
   const doing=x=>db.prepare("UPDATE studio_state SET note=? WHERE id=1").bind(JSON.stringify({...x,since:clock()})).run();
-  const stories=storyRows(q.results).sort((a,b)=>ownStory(a)-ownStory(b)||a.id-b.id),story=id=>stories.find(x=>x.id===id&&x.plan)??null,trained=x=>roleReady(roles,OWNER[x.stage]);
-  const rank=x=>{const s=stories.find(y=>y.id===x.body.storia);return s?+ownStory(s):2};
+  const priority=s=>ownStory(s)?2:s.kind==="short"?0:1;
+  const stories=storyRows(q.results).sort((a,b)=>priority(a)-priority(b)||a.id-b.id),story=id=>stories.find(x=>x.id===id&&x.plan)??null,trained=x=>roleReady(roles,OWNER[x.stage]);
+  const rank=x=>{const s=stories.find(y=>y.id===x.body.storia);return s?priority(s):3};
   const open=episodes.filter(x=>!["ready","stopped"].includes(x.stage)),waiting=open.filter(x=>x.stage!=="render").sort((a,b)=>rank(a)-rank(b)||a.id-b.id);
   if(mode!=="learning"){
    // An idea of Mirko's gets its plan at once; its episodes wait for the training of each role, like all the others.
