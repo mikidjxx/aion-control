@@ -251,5 +251,5 @@ test("services already known get the conditions of the priority, and those ruled
 test("a free allowance that opens only after a payment is refused",()=>{
  const say=x=>assessService("Free tier every month, no card. ".repeat(9)+x)?.reason??null;
  for(const x of ["You must first top up your wallet (minimum US$10) to unlock the Free Tier.","The free tier is active after your first payment."])assert.equal(say(x),"payment_first",x);
- for(const x of ["Top up your wallet when the free tier is not enough.","Use the free plan, then add credits to go faster."])assert.equal(say(x),null,x);
+ for(const x of ["Top up your wallet when the free tier is not enough.","Use the free plan, then add credits to go faster.","No deposit is required to access the free tier.","The free plan requires no deposit.","The free tier does not require a deposit.","The free plan requires no first payment."])assert.equal(say(x),null,x);
 });
