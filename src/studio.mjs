@@ -363,7 +363,7 @@ export const sceneName=i=>"s"+String(i+1).padStart(2,"0");
 // A few pictures per run. A scene passes only with an explicit positive verdict; three failures stop the episode.
 async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const db=env.DB,b=ep.body,today=day(clock()),used=(await db.prepare("SELECT neurons FROM studio_days WHERE day=?").bind(today).first())?.neurons??0;
- const horde=env.AION_HORDE_ENABLED==="true",route=b.draw_router??={},reference=series.chosen===true;
+ const horde=env.AION_HORDE_ENABLED==="true",route=b.draw_router??{},reference=series.chosen===true;
  // An explicitly chosen portrait must never be replaced with a generated one or a text-only look.
  if(reference&&freeImages(env)){
   for(const p of portraitsOf(series,ep).filter(p=>p.episode<0))if(!await readMedia(db,p.episode,p.media))return {waiting:true,wait:1800000,error:"waiting_for_portrait: "+p.name};
