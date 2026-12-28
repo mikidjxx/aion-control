@@ -141,3 +141,11 @@ test("read-only account probes fail closed on HTTP errors, paid assets and activ
   assert.equal(result.error,expected);assert.equal(result.state,"account_checked");
  }
 });
+
+test("Svara account preflight is opt-in, read-only and never verifies production",async()=>{
+ const env={DB:database(),SVARA_API_KEY:"fake",AION_SVARA_ACCOUNT_PREFLIGHT:"true"};let calls=0;
+ const result=await runStudioMediaDiagnostic(env,{clock,fetcher:async(url,o)=>{calls++;assert.ok(url.endsWith("/usage"));assert.equal(o.method,"GET");return Response.json(svaraUsage())}});
+ assert.equal(result.state,"account_checked");assert.equal(result.error,"svara_free_lots_observed");assert.equal(calls,1);
+ const rows=await mediaSnapshot(env.DB);assert.equal(rows.find(c=>c.id==="svara_account").production,false);assert.equal(rows.find(c=>c.id==="svara_tts").state,"untested");
+ await assert.rejects(svaraSpeech(env,"hello","en"),/not_confirmed/);
+});
