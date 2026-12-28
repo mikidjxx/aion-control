@@ -1,0 +1,37 @@
+name: Studio 2.5D tests
+on:
+  push:
+    branches: [main]
+    paths: ['studio/**', '.github/workflows/studio-25d-test.yml']
+  pull_request:
+    paths: ['studio/**', '.github/workflows/studio-25d-test.yml']
+  workflow_dispatch:
+concurrency:
+  group: studio-25d-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m pip install Pillow
+      - run: python -m unittest discover -s studio -p 'test_*.py' -v
+      - name: Five-second synthetic rendering benchmark
+        run: |
+          time python studio/demo_chase_25d.py /tmp/studio-demo
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames -of json /tmp/studio-demo/chase.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-diagnostic-clip
+          path: /tmp/studio-demo/chase.mp4
+          retention-days: 1
+          if-no-files-found: error

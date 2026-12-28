@@ -5,6 +5,7 @@ waiting    says whether an episode waits for its editing
 sketch     asks for the episode that waits for its drawings; draw.py makes them
 deliver F  sends the drawings with the verdicts in F, one per scene
 times      reads the script aloud and writes how long each scene lasts, so that motion.py paints no more than that
+render25d DIR  renders local authored 2.5D rigs without network or publication
 edit       edits the episode that waits, if there is one, and sends the film to the control centre for Mirko's approval
 film N F [CREDITS]  sends the finished film F of episode N there; it replaces one not approved yet
 """
@@ -220,6 +221,14 @@ if __name__ == "__main__":
         sketch()
     elif sys.argv[1] == "deliver":
         deliver(sys.argv[2])
+    elif sys.argv[1] == "render25d":
+        if len(sys.argv) != 3:
+            raise SystemExit("Usage: workshop.py render25d EPISODE_DIR")
+        from director_25d import direct
+        results = direct(sys.argv[2])
+        print(json.dumps(results, ensure_ascii=False))
+        if not results or any(r["status"] not in ("technical_pass", "existing_preserved") for r in results):
+            raise SystemExit(2)
     elif sys.argv[1] == "film":
         film(int(sys.argv[2]), sys.argv[3], *sys.argv[4:5])
     else:
