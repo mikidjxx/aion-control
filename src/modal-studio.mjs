@@ -1,4 +1,5 @@
 import {readStudioControl} from "./studio.mjs";
+import {RELEASE_SCHEMA} from "./studio-release.mjs";
 import {reserveClipStorage,storeClip,abandonClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
 import {clipKey} from "./hf-motion.mjs";
 // Voices, 2.5D scenes and editing on Modal, on processors only (integrations/modal/studio_service.py, docs/studio-modal.md).
@@ -40,14 +41,27 @@ export async function storeScene(env,episode,name,film,now=Date.now()){
  if(!await reserveClipStorage(env,key,now))throw Error("scene_no_room");
  await storeClip(env,key,film);
 }
+// A rendered report is not a delivered film. A short-lived Modal container may disappear after
+// reporting QA but before its upload finishes. Keep the approved drawings and reopen that job.
+const delivered="EXISTS(SELECT 1 FROM studio_releases r WHERE r.episode=studio_episodes.id AND (r.state='published' OR (r.stored=1 AND r.state<>'loading')))";
+async function editSettlement(db,run,error,now){
+ if(run.kind!=="edit")return {error,writes:[]};
+ await db.prepare(RELEASE_SCHEMA[0]).run();
+ const row=await db.prepare("SELECT stage,"+delivered+" delivered FROM studio_episodes WHERE id=?").bind(run.episode).first();
+ if(row?.stage==="ready"&&row.delivered)return {error:null,writes:[]};
+ const why=error??(row?.stage==="ready"?"video_not_delivered":"render_not_accepted");
+ const writes=row?.stage==="ready"?[db.prepare("UPDATE studio_episodes SET stage='render',error=?,next_at=?,updated_at=? WHERE id=? AND stage='ready' AND NOT "+delivered).bind(why,now+REFUSED_MS,now,run.episode)]:[];
+ return {error:why,writes};
+}
 // The job says how long it took. Without this message the whole reservation stays counted.
 export async function modalDone(env,x,now=Date.now()){
  const db=env.DB,run=await db.prepare("SELECT * FROM studio_modal_runs WHERE id=? AND state='running'").bind(String(x.run)).first();
  if(!run)return false;
- const known=typeof x.seconds==="number"&&x.seconds>=0,error=x.error?String(x.error).slice(0,200):null;
+ const known=typeof x.seconds==="number"&&Number.isFinite(x.seconds)&&x.seconds>=0;
+ const {error,writes}=await editSettlement(db,run,x.error?String(x.error).slice(0,200):null,now);
  const cost=known?Math.min(WORST,Math.ceil((x.seconds+AROUND)*RATE)):run.cost;
  await db.batch([db.prepare("UPDATE studio_modal_runs SET state=?,cost=?,seconds=?,film_seconds=?,error=?,ended_at=? WHERE id=?").bind(error?"failed":"done",cost,known?x.seconds:null,Number.isFinite(x.film_seconds)?x.film_seconds:null,error,now,run.id),
-  db.prepare("DELETE FROM studio_pass WHERE hash=?").bind(run.pass),...settle(db,run,error,now)]);
+  db.prepare("DELETE FROM studio_pass WHERE hash=?").bind(run.pass),...settle(db,run,error,now),...writes]);
  if(run.kind==="scene"&&!error){await env.VIDEO.delete(sceneKey(run.episode,run.name)).catch(()=>{});await abandonClip(env,sceneKey(run.episode,run.name)).catch(()=>{})}
  return true;
 }
@@ -65,7 +79,7 @@ export async function modalTick(env,{now=Date.now(),fetcher=fetch}={}){
  await setup(db);
  const open=await db.prepare("SELECT * FROM studio_modal_runs WHERE state='running' ORDER BY started_at LIMIT 1").first();
  if(open&&now-open.started_at<LOST_MS)return {did:"nothing",why:"running"};
- if(open)await db.batch([db.prepare("UPDATE studio_modal_runs SET state='lost',error='No answer',ended_at=? WHERE id=?").bind(now,open.id),db.prepare("DELETE FROM studio_pass WHERE hash=?").bind(open.pass),...settle(db,open,"No answer",now)]);
+ if(open){const recovery=await editSettlement(db,open,"No answer",now);await db.batch([db.prepare("UPDATE studio_modal_runs SET state='lost',error='No answer',ended_at=? WHERE id=?").bind(now,open.id),db.prepare("DELETE FROM studio_pass WHERE hash=?").bind(open.pass),...settle(db,open,"No answer",now),...recovery.writes]);}
  if(await db.prepare("SELECT 1 FROM studio_modal_runs WHERE state='refused' AND started_at>? LIMIT 1").bind(now-REFUSED_MS).first())return {did:"nothing",why:"refused"};
  let job=await db.prepare("SELECT episode,name,'scene' kind FROM studio_scene_jobs WHERE state='waiting' ORDER BY updated_at,name LIMIT 1").first();
  // An episode that two jobs could not edit is left to whoever reads the errors: a third try would only spend.
