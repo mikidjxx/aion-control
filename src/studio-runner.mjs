@@ -1,7 +1,7 @@
 import {readFocus} from "./focus.mjs";
 import {seriesOf,motionPrompt} from "./studio-roles.mjs";
 import {storyFailed,storyWorked,studioTick,studioSnapshot,readMedia,writeMedia,portrait,portraitsOf,sceneName,scenePrompt,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
-import {openVideo,receivePart} from "./studio-release.mjs";
+import {openVideo,receivePart,RELEASE_SCHEMA} from "./studio-release.mjs";
 import {readQuota,moveScene,HF_MODEL,drawScene,HF_DRAW_MODEL,clipKey,canMove} from "./hf-motion.mjs";
 import {queueClip,clipJobs} from "./agnes.mjs";
 import {queueScene,readScene,storeScene,modalDone} from "./modal-studio.mjs";
@@ -150,8 +150,9 @@ export async function runnerRequest({env,request},options={}){
    ...(b.storia&&stage==="stopped"?[storyFailed(db,b.storia,wrong[0],now)]:b.storia&&stage==="ready"?[storyWorked(db,b.storia)]:[]),
    // Mirko's track is used once, when the video that holds it is accepted. A file that cannot be read is put aside.
    ...(Number.isInteger(x.track)&&(x.track_played===false||report&&!wrong.length)?closeTrack(db,x.track,episode,x.track_played!==false):[]),
-   // Pictures of the three latest episodes and ten previews are kept: the finished videos are kept in the project's files.
-   db.prepare("DELETE FROM studio_media WHERE episode>0 AND (episode<=?-3 AND name<>'preview' OR episode<=?-10)").bind(episode,episode)]);
+   // Keep every unfinished or not-yet-delivered episode intact, irrespective of its number.
+   db.prepare(RELEASE_SCHEMA[0]),
+   db.prepare("DELETE FROM studio_media WHERE episode>0 AND (episode<=?-3 AND name<>'preview' OR episode<=?-10) AND episode IN (SELECT e.id FROM studio_episodes e WHERE e.stage='stopped' OR (e.stage='ready' AND EXISTS(SELECT 1 FROM studio_releases r WHERE r.episode=e.id AND (r.state='published' OR (r.stored=1 AND r.state<>'loading')))))").bind(episode,episode)]);
   return reply({stage,wrong});
  }
  return reply({error:"Invalid request"},400);
