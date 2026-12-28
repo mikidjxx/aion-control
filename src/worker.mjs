@@ -27,6 +27,7 @@ import {scoutJobs,SCOUT_MINUTES} from "./work-scout.mjs";
 import {readStudioControl,studioTick} from "./studio.mjs";
 import {runnerRequest,runnerVideo,RUNNER_PATH} from "./studio-runner.mjs";
 import {statsRequest,statsTick,STATS_PATH} from "./channel-stats.mjs";
+import {lineRequest,LINE_PATH} from "./studio-line.mjs";
 import {FRAME_PATH,serveFrame,clipTick} from "./agnes.mjs";
 import {releaseRequest,releaseTick,serveVideo,RELEASE_PATH,VIDEO_PATH} from "./studio-release.mjs";
 import {onRequestGet as studio,onRequestPost as studioIdea,onControlGet as studioControl,onControlPost as chooseStudioControl} from "../functions/api/studio.js";
@@ -150,6 +151,7 @@ const worker={async scheduled(controller,env){
  if(path===RUNNER_PATH+"/video"&&request.method==="PUT")return runnerVideo({env,request});
  if(path===RELEASE_PATH&&["GET","POST"].includes(request.method))try{return await releaseRequest({env,request})}catch{return Response.json({error:"Backend unavailable"},{status:503})}
  if(path===STATS_PATH&&request.method==="GET")try{return await statsRequest({env,request})}catch{return Response.json({error:"Backend unavailable"},{status:503})}
+ if(path===LINE_PATH&&request.method==="GET")try{return await lineRequest({env,request})}catch{return Response.json({error:"Backend unavailable"},{status:503})}
  if(path==="/api/studio/control"&&request.method==="POST")return chooseStudioControl({env,request});
  if(path==="/api/tracks"&&["GET","POST"].includes(request.method))try{return await tracksRequest({env,request})}catch{return Response.json({error:"Backend unavailable"},{status:503})}
  if(path==="/api/studio"&&request.method==="POST")return studioIdea({env,request});
@@ -209,7 +211,7 @@ export default {
   // Reject unauthorized manual diagnostics before the budget gate touches the database, on either plan.
   if((path===TURSO_PATH||COMPUTE_PATHS.includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   // Reject known unauthenticated dashboard routes before touching the database.
-  if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure","/api/studio/control",RELEASE_PATH,STATS_PATH,"/api/tracks"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
+  if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure","/api/studio/control",RELEASE_PATH,STATS_PATH,LINE_PATH,"/api/tracks"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   return metered(env,"dashboard",async counted=>{
    if(paid){
     const b=await paidBudgetSnapshot(counted.DB);
