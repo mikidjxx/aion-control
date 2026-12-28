@@ -2,7 +2,7 @@ import {projectReply,creativeProjectContext} from "./raptor-projects.mjs";
 // AION Raptor: owner-only, bounded chat and creative handoff. Owner commands execute locally; no model can execute actions.
 export const RAPTOR_PATH="/api/raptor";
 const HEADERS={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
-const MAX_TURNS=60, MAX_PROMPT=6000, MAX_REPLY=4500, MAX_DAILY=12, MAX_ATTEMPTS=2;
+const MAX_TURNS=60, MAX_PROMPT=6000, MAX_REPLY=4500, MAX_ATTEMPTS=2;
 const ORDER=["openrouter","groq","zai","sealion","ovhcloud","kilo","blockrun","requesty","gemini","inferaft"];
 const schema=[
  "CREATE TABLE IF NOT EXISTS raptor_turns(id INTEGER PRIMARY KEY AUTOINCREMENT,created_at INTEGER NOT NULL,prompt TEXT NOT NULL,reply TEXT NOT NULL,source TEXT NOT NULL,shared INTEGER NOT NULL CHECK(shared IN(0,1)))",
@@ -25,11 +25,7 @@ async function save(db,x){
  ]);
  return {...x,id:r.results?.[0]?.id};
 }
-async function useDaily(db,now){
- const day=new Date(now).toISOString().slice(0,10);
- const r=await db.prepare("INSERT INTO raptor_daily(day,used,last_at) VALUES(?,1,?) ON CONFLICT(day) DO UPDATE SET used=used+1,last_at=excluded.last_at WHERE used<? AND last_at<=?").bind(day,now,MAX_DAILY,now-30000).run();
- return r.meta?.changes===1;
-}
+
 const command=s=>s.trim().toLowerCase();
 async function localReply(db,prompt){
  const q=command(prompt);
@@ -81,7 +77,7 @@ export function makeRaptorHandler({configured,reserve,account,createStory,now=Da
   const db=env.DB;
   if(!db)return respond({error:"Database unavailable"},503);
   try{
-   if(request.method==="GET")return respond({turns:await withSchema(db,()=>history(db)),limit:MAX_TURNS,externalDailyLimit:MAX_DAILY});
+   if(request.method==="GET")return respond({turns:await withSchema(db,()=>history(db)),limit:MAX_TURNS,externalDailyLimit:null});
    let x;
    try{if(Number(request.headers.get("Content-Length"))>16000)throw Error();const raw=await request.text();if(raw.length>16000)throw Error();x=JSON.parse(raw)}catch{return respond({error:"Invalid request"},400)}
    if(!x||typeof x!=="object"||Array.isArray(x))return respond({error:"Invalid request"},400);
@@ -99,14 +95,13 @@ export function makeRaptorHandler({configured,reserve,account,createStory,now=Da
    if(!result){
     const providers=eligibleRaptorProviders(env,configured);
     if(!providers.length)result={reply:"Nessun motore testabile con le protezioni di costo attuali. La richiesta resta salvata; puoi riprovarla in seguito.",source:"non_disponibile"};
-    else if(!await withSchema(db,()=>useDaily(db,time)))result={reply:"Limite della chat raggiunto (12 richieste IA al giorno, 30 secondi tra richieste). La domanda resta salvata.",source:"quota"};
     else{
      const turns=await withSchema(db,()=>history(db,12));
      const input=creativeContext(turns,prompt,createStory?await creativeProjectContext(db):"");
      let attempts=0,checked=new Set();
      for(const p of providers){
       const vendor=p.id.split(":")[0];
-      if(attempts>=MAX_ATTEMPTS||checked.size>=4)break;
+      if(attempts>=MAX_ATTEMPTS)break;
       if(checked.has(vendor))continue;
       checked.add(vendor);
       try{
