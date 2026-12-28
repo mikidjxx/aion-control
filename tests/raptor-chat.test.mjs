@@ -69,16 +69,11 @@ test("consent isolates private history, external failure falls back once, output
  await f.chat("Continua",true);
  assert.match(received[1],/Proponi una scena nella grotta/);
 });
-test("quota 30 seconds and 12/day; clear does not reset quota",async()=>{
+test("chat has no fixed daily or interval cap; each request reserves provider quota",async()=>{
  const f=fixture([provider("openrouter:free",async()=>"ok")]);
- await f.chat("prima",true);
- assert.equal((await (await f.chat("seconda",true)).json()).turn.source,"quota");
- for(let i=1;i<12;i++){f.advance();await f.chat("idea "+i,true)}
- f.advance();assert.equal((await (await f.chat("extra",true)).json()).turn.source,"quota");
- assert.equal(f.calls.length,12);
- assert.equal((await f.request({action:"clear",confirm:true})).status,200);
- assert.equal((await (await f.request()).json()).turns.length,0);
- f.advance();assert.equal((await (await f.chat("extra dopo clear",true)).json()).turn.source,"quota");
+ for(let i=0;i<15;i++)assert.equal((await (await f.chat("idea "+i,true)).json()).turn.source,"openrouter:free");
+ assert.equal(f.calls.length,15);
+ assert.equal((await (await f.request()).json()).externalDailyLimit,null);
 });
 test("private retained log bounded at 60 turns",async()=>{
  const f=fixture();
