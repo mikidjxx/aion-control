@@ -10,14 +10,14 @@ export const scoutProviders=Object.freeze({
  freeai:Object.freeze({url:"https://api.free.ai/v1/chat/completions",model:"auto",source:"https://free.ai/developer/",official:{minute:60,tokensDay:30000,requestsMonth:1000},day:20,drawings:18,minute:1}),
  modelscope:Object.freeze({url:"https://api-inference.modelscope.ai/v1/chat/completions",model:"Qwen/Qwen4-35B-A3B",source:"https://www.modelscope.ai/models/Qwen/Qwen4-35B-A3B",official:{},day:2,minute:1}),
  // Three free models share 50 requests and 200,000 tokens a day; past the limit it answers with an error, never a paid reply.
- clod:Object.freeze({url:"https://api.clod.io/v1/chat/completions",model:"clod/gemma-4-31b-it",source:"https://clod.io/pricing",official:{day:50,tokensDay:200000},day:45,minute:3}),
- kitani:Object.freeze({url:"https://api.kitani.ai/v1/chat/completions",model:"qwen/qwen4-35b-a3b",source:"https://admin.kitani.ai/docs/free-tier",official:{day:200,minute:20},day:190,minute:18}),
+ clod:Object.freeze({url:"https://api.clod.io/v1/chat/completions",model:"clod/gemma-4-31b-it",source:"https://clod.io/pricing",official:{day:50,tokensDay:200000},day:47,minute:3}),
+ kitani:Object.freeze({url:"https://api.kitani.ai/v1/chat/completions",model:"qwen/qwen4-35b-a3b",source:"https://admin.kitani.ai/docs/free-tier",official:{day:200,minute:20},day:190,minute:19}),
  // FreeAI.com is not Free.ai: other company, other key. Its free routes only ever choose between models at $0.
  freeaicom:Object.freeze({url:"https://www.freeai.com/api/v1/chat/completions",model:"auto/chat:free",source:"https://www.freeai.com/docs",official:{},day:1000,minute:4}),
  // The published 10M tokens a week assume 95.5% cached input, counted at 2%. AION's calls are uncached: about 640,000 a week.
  dlnew:Object.freeze({url:"https://api.dl.new/v1/chat/completions",model:"deepseek/deepseek-v4.1-flash-1214",source:"https://dl.new/free",official:{},day:60,minute:2}),
  // "exact" keeps the request on this $0 model: no replacement by another one.
- inferall:Object.freeze({url:"https://api.inferall.ai/v1/chat/completions",model:"nvidia/nemotron-3-ultra-550b-a55b",source:"https://inferall.ai/docs/rate-limits",official:{day:25},day:24,minute:1,headers:Object.freeze({"X-Inferall-Routing":"exact"})})
+ inferall:Object.freeze({url:"https://api.inferall.ai/v1/chat/completions",model:"nvidia/nemotron-3-ultra-550b-a55b",source:"https://inferall.ai/docs/rate-limits",official:{day:25},day:23,minute:1,headers:Object.freeze({"X-Inferall-Routing":"exact"})})
 });
 export const scoutNames=Object.freeze(Object.keys(scoutProviders));
 export const isScout=name=>Object.hasOwn(scoutProviders,name);
