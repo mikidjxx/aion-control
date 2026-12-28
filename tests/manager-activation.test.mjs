@@ -30,7 +30,7 @@ import {DatabaseSync} from "node:sqlite";
 import {readdirSync} from "node:fs";
 import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
-test("a real scheduled cycle uses only engines that already answered and stores who did what",async t=>{
+test("a real scheduled cycle prefers proven engines and keeps eligible fallback engines when needed",async t=>{
  const sql=new DatabaseSync(":memory:"),dir=new URL("../migrations/",import.meta.url);
  for(const f of readdirSync(dir).sort())sql.exec(readFileSync(new URL(f,dir),"utf8"));
  const DB={prepare(q){const s=sql.prepare(q);let p=[];return {bind(...a){p=a;return this},run:()=>({meta:s.run(...p)}),first:()=>s.get(...p),all:()=>({results:s.all(...p)})}},batch:l=>l.map(x=>x.run())};
@@ -60,6 +60,9 @@ test("a real scheduled cycle uses only engines that already answered and stores 
  // An engine that has used its one call of the minute hands the combination to the next one, without a request.
  assert.deepEqual(wide.trace.filter(x=>x.status==="ok").map(x=>x.role),["solver","critic","solver","combiner"]);
  assert.ok(wide.trace.every(x=>x.status==="ok"||x.error==="Provider quota unavailable"));
- assert.equal(wide.engines,3);
+ // The wider pass may use a fourth, already enabled free engine rather than stop on a depleted one.
+ assert.ok(wide.engines===3||wide.engines===4);
+ assert.equal(wide.engines,new Set(wide.trace.filter(x=>x.status==="ok").map(x=>x.provider)).size);
+ assert.equal(wide.trace.filter(x=>x.status==="ok").length,4);
  sql.close();
 });
