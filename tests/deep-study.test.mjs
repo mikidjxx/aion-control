@@ -165,3 +165,20 @@ test("a role studies what its latest practice got wrong, and keeps the answers a
  const first=seen.find(m=>/Proponi una domanda/.test(m[0].content));assert.deepEqual(JSON.parse(first[1].content).difetti_recenti,[bad]);
  assert.ok(DB.sql.prepare("SELECT kind,text FROM ai_shared_memory").all().every(x=>x.kind==="tecnica"&&x.text.startsWith("Ricercatore: ")));
 });
+
+test("a recovered one-request-per-minute engine is used for work rather than reported asleep",async()=>{
+ const DB=await setup(["zai"]),w=world(),day=new Date(start).toISOString().slice(0,10);
+ DB.sql.prepare("INSERT INTO ai_daily_usage VALUES('zai',?,1,5,NULL,NULL,0)").run(day);
+ const e={...w.env(DB),ZAI_API_KEY:"test",AION_ZAI_FREE_VERIFIED:"true"};
+ let attempted=0;
+ const r=await deepStudy(e,"Montatore",{begun:start,fetcher:async(u,o)=>{
+  if(new URL(u).hostname.includes("z.ai")){
+   attempted++;
+   return Response.json({choices:[{message:{content:JSON.stringify({question:"Come valutare la qualità del montaggio?",searches:["film editing quality criteria","criteri qualità montaggio video"]})}}]});
+  }
+  return w.fetcher(u,o);
+ },clock:w.clock,sleep:w.sleep});
+ assert.equal(attempted,1,JSON.stringify(r));
+ assert.equal(r.steps,1);
+ assert.equal(DB.sql.prepare("SELECT used FROM provider_quota WHERE provider='zai'").get().used,1);
+});
