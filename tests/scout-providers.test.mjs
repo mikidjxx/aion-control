@@ -150,3 +150,5 @@ test("a provider that was unavailable is tested again after three hours, a wrong
  assert.equal((await run(t+9*hour)).status,"no_due_diagnostic");
  assert.equal(calls,2);
 });
+
+test("InferAll uses the current zero-price model, exact routing and a 23-call cap",async()=>{const spec=scoutProviders.inferall;assert.equal(spec.model,"nvidia/nemotron-3.5-lightning-30b-a3b");assert.equal(spec.day,23);let called=0;const [p]=configuredScoutProviders(envFor("inferall"),async(url,o)=>{called++;assert.equal(url,spec.url);assert.equal(o.headers["X-Inferall-Routing"],"exact");assert.equal(JSON.parse(o.body).model,spec.model);return Response.json({choices:[{message:{content:"42"}}]})});assert.equal(await p.complete({role:"test",input:"19+23"}),"42");assert.equal(called,1)});

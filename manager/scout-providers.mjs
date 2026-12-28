@@ -17,7 +17,8 @@ export const scoutProviders=Object.freeze({
  // The published 10M tokens a week assume 95.5% cached input, counted at 2%. AION's calls are uncached: about 640,000 a week.
  dlnew:Object.freeze({url:"https://api.dl.new/v1/chat/completions",model:"deepseek/deepseek-v4.1-flash-1214",source:"https://dl.new/free",official:{},day:60,minute:2}),
  // "exact" keeps the request on this $0 model: no replacement by another one.
- inferall:Object.freeze({url:"https://api.inferall.ai/v1/chat/completions",model:"nvidia/nemotron-3-ultra-550b-a55b",source:"https://inferall.ai/docs/rate-limits",official:{day:25},day:23,minute:1,headers:Object.freeze({"X-Inferall-Routing":"exact"})})
+ // 2026-12-28: catalog https://inferall.ai/models lists Lightning at $0 in/out and the older Ultra as down. Exact routing prevents paid fallback.
+ inferall:Object.freeze({url:"https://api.inferall.ai/v1/chat/completions",model:"nvidia/nemotron-3.5-lightning-30b-a3b",source:"https://inferall.ai/docs/rate-limits",official:{day:25},day:23,minute:1,headers:Object.freeze({"X-Inferall-Routing":"exact"})})
 });
 export const scoutNames=Object.freeze(Object.keys(scoutProviders));
 export const isScout=name=>Object.hasOwn(scoutProviders,name);
