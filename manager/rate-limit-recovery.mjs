@@ -1,6 +1,6 @@
-// Explicit operator-approved, single-use recovery for the two keyless free engines
+// Explicit operator-approved, single-use recovery for the keyless free engine
 // left disabled after a historical HTTP 429. Never lift billing stops or live cooldowns.
-const recoverable=new Set(["blockrun","ovhcloud"]);
+const recoverable=new Set(["blockrun"]);
 export async function recoverRateLimitedEngines(env,configured,now=Date.now()){
  const db=env.AION_DB||env.DB;
  if(!db||env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes"||env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return 0;
