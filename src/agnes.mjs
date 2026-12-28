@@ -1,5 +1,6 @@
 import {reserveClipStorage,storeClip,abandonClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
 import {moveScene,readQuota,quotaRest} from "./hf-motion.mjs";
+import {hfMotionBudget,runSecondLane} from "./studio-motion-queue.mjs";
 // Moving scenes with Agnes AI: agnes-video-2.5-flash, from a drawing to a clip of 4 to 12 seconds, 720x1280. The model costs $0 a second "for a limited
 // time" (page read on 27 December 2026), and the account has no payment method. Only this model is ever asked for: the one without "flash" is paid.
 // The offer has no end date, so FREE_READ says until when that reading is trusted: later nothing is asked before somebody reads the price again.
@@ -77,7 +78,7 @@ const RESTS="CREATE TABLE IF NOT EXISTS studio_service_rests (service TEXT PRIMA
 const first=(db,state)=>db.prepare("SELECT * FROM studio_clip_jobs WHERE state=? ORDER BY created_at,name LIMIT 1").bind(state).first();
 // A scene is taken before a service is asked: two clocks that overlap never spend two turns on it. Null means that another one has it.
 async function take(db,job,state,now,until){
- const r=await db.prepare("UPDATE studio_clip_jobs SET state=?,next_at=?,updated_at=? WHERE episode=? AND name=? AND state=? AND updated_at=?").bind(state,until,now,job.episode,job.name,job.state,job.updated_at).run();
+ const r=await db.prepare("UPDATE studio_clip_jobs SET state=?,next_at=?,updated_at=? WHERE episode=? AND name=? AND state=? AND updated_at=? AND (?<>\'moving\' OR NOT EXISTS(SELECT 1 FROM studio_clip_jobs WHERE state=\'moving\')) AND (?<>\'asking\' OR NOT EXISTS(SELECT 1 FROM studio_clip_jobs WHERE state IN (\'asking\',\'making\')))").bind(state,until,now,job.episode,job.name,job.state,job.updated_at,state,state).run();
  return r.meta?.changes===1?{...job,state,updated_at:now}:null;
 }
 const save=(db,job,state,now,x={})=>db.prepare("UPDATE studio_clip_jobs SET state=?,number=?,error=?,tries=?,asked=?,next_at=?,updated_at=? WHERE episode=? AND name=? AND updated_at=?")
@@ -125,6 +126,7 @@ async function hfTick(env,{now,fetcher}){
  const found=await first(db,"waiting");if(!found)return {did:"nothing"};
  let quota;try{quota=await readQuota(http)}catch(e){await rest(db,HF,now+1800000,wordsOf(e));return {did:"nothing"}}
  const empty=[quota.turns,quota.seconds].find(x=>!(x.left>0));
+ if(!empty&&env.AION_MEDIA_PARALLEL==="true"&&!hfMotionBudget(quota)){await rest(db,HF,Math.max(now+60000,Date.parse(quota.turns.back)||0,Date.parse(quota.seconds.back)||0,now+3600000),"95% free quota ceiling");return {did:"nothing"}}
  if(empty){await rest(db,HF,Math.max(now+60000,Date.parse(empty.back)||now+3600000),"daily quota used");return {did:"nothing"}}
  const job=await take(db,found,"moving",now,now+MOVING_MS);if(!job)return {did:"nothing"};
  if(!await room(env,job,now)){await rest(db,HF,now+1800000,"no room for the clip");await save(db,job,"waiting",now,{error:"no room for the clip",next:now});return {did:"no_room"}}
@@ -140,6 +142,6 @@ export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https:/
  // A turn that was cut off in the middle gives its scene back.
  await db.prepare("UPDATE studio_clip_jobs SET state='waiting',updated_at=? WHERE state IN ('moving','asking') AND next_at<=?").bind(now,now).run();
  const one=env.AGNES_API_KEY&&!await resting(db,"agnes",now)?await agnesTick(env,{now,fetcher,origin}):{did:"nothing"};
- if(["asked","ready"].includes(one.did)||!env.HF_TOKEN)return one;
- const two=await hfTick(env,{now,fetcher});return two.did==="nothing"?one:two;
+ if(!runSecondLane(env,one,db.used?.queries??0))return one;
+ const two=await hfTick(env,{now,fetcher});return two.did==="nothing"?one:one.did==="nothing"?two:{...two,lanes:[one,two]};
 }
