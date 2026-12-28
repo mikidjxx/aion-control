@@ -25,7 +25,8 @@ import {POOL_CRON} from "./pool-finder.mjs";
 import {placesCycle,PLACE_MINUTES} from "./work-places.mjs";
 import {scoutJobs,SCOUT_MINUTES} from "./work-scout.mjs";
 import {readStudioControl,studioTick} from "./studio.mjs";
-import {runnerRequest,runnerVideo,RUNNER_PATH} from "./studio-runner.mjs";
+import {modalTick} from "./modal-studio.mjs";
+import {runnerRequest,runnerScene,runnerVideo,RUNNER_PATH} from "./studio-runner.mjs";
 import {statsRequest,statsTick,STATS_PATH} from "./channel-stats.mjs";
 import {FRAME_PATH,serveFrame,clipTick} from "./agnes.mjs";
 import {releaseRequest,releaseTick,serveVideo,RELEASE_PATH,VIDEO_PATH} from "./studio-release.mjs";
@@ -96,6 +97,8 @@ const worker={async scheduled(controller,env){
   if(env.AION_PAUSED==="true"||(env.AION_CLOUDFLARE_PLAN!=="paid"&&await nearLimit(env.DB,controller.scheduledTime)))return;
   // Scenes left to Agnes AI: one short question a minute, only while there are any.
   try{if((await readStudioControl(env.DB)).mode!=="paused")await clipTick(env,{now:controller.scheduledTime})}catch(e){console.warn("clip_failed",String(e?.message).slice(0,120))}
+  // Voices, 2.5D scenes and editing on Modal: AION starts one job at a time, within the month's cap.
+  try{await modalTick(env,{now:controller.scheduledTime})}catch(e){console.warn("modal_failed",String(e?.message).slice(0,120))}
   // An unused turn of the existing minute clock: no sixth cron, no competition with training.
   if(minuteOf(controller)===TURSO_MINUTE&&env.AION_TURSO_URL&&env.AION_TURSO_TOKEN){try{await syncTursoArchive(env,{now:controller.scheduledTime})}catch{console.warn("turso_archive_failed")}return}
   // Twice an hour the Technology Scout works, whatever the task: once on new free models, once on free services.
@@ -148,6 +151,7 @@ const worker={async scheduled(controller,env){
  if(COMPUTE_PATHS.includes(path))return computeDiagnosticRequest({env,request});
  if(path===RUNNER_PATH&&request.method==="POST")return runnerRequest({env,request});
  if(path===RUNNER_PATH+"/video"&&request.method==="PUT")return runnerVideo({env,request});
+ if(path===RUNNER_PATH+"/scene"&&["GET","PUT"].includes(request.method)||path===RUNNER_PATH+"/clip"&&request.method==="PUT")return runnerScene({env,request});
  if(path===RELEASE_PATH&&["GET","POST"].includes(request.method))try{return await releaseRequest({env,request})}catch{return Response.json({error:"Backend unavailable"},{status:503})}
  if(path===STATS_PATH&&request.method==="GET")try{return await statsRequest({env,request})}catch{return Response.json({error:"Backend unavailable"},{status:503})}
  if(path==="/api/studio/control"&&request.method==="POST")return chooseStudioControl({env,request});

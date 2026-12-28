@@ -4,6 +4,8 @@ import {storyFailed,storyWorked,studioTick,studioSnapshot,readMedia,writeMedia,p
 import {openVideo,receivePart} from "./studio-release.mjs";
 import {readQuota,moveScene,HF_MODEL,drawScene,HF_DRAW_MODEL,clipKey,canMove} from "./hf-motion.mjs";
 import {queueClip,clipJobs} from "./agnes.mjs";
+import {queueScene,readScene,storeScene,modalDone} from "./modal-studio.mjs";
+import {CLIP_BYTES} from "./studio-kv-budget.mjs";
 import {TRACK_SCHEMA,nextTrack,trackPart,closeTrack} from "./tracks.mjs";
 // The workshop that voices and edits runs outside the Worker. It holds no stored key: whoever may write to the database
 // leaves there the SHA-256 of a random pass with its end, a few hours at most, and only that pass opens this door.
@@ -37,6 +39,15 @@ const picture=v=>typeof v==="string"&&v.length>2000&&/^[A-Za-z0-9+/=]{1,1400000}
 // The parts of the finished film are too big for JSON: each arrives as it is.
 export async function runnerVideo({env,request},now=Date.now()){
  return await fromWorkshop(request,env.DB,now)?receivePart({env,request},now):reply({error:"Unauthorized"},401);
+}
+// A scene for the 2.5D engine goes in, Modal takes it and leaves the clip.
+export async function runnerScene({env,request},now=Date.now()){
+ if(!await fromWorkshop(request,env.DB,now))return reply({error:"Unauthorized"},401);
+ const url=new URL(request.url),episode=Number(url.searchParams.get("episode")),name=url.searchParams.get("name")??"",clip=url.pathname.endsWith("/clip");
+ if(!Number.isInteger(episode)||!url.searchParams.get("episode")||!/^s\d\d$/.test(name)||!env.VIDEO)return reply({error:"Invalid scene"},400);
+ if(request.method==="GET"){const data=clip?null:await readScene(env,episode,name);return data?new Response(data,{headers:{"Content-Type":"application/gzip","Cache-Control":"no-store"}}):reply({error:"No scene"},404)}
+ if(Number(request.headers.get("content-length"))>CLIP_BYTES)return reply({error:"Too large"},413);
+ try{await (clip?storeScene:queueScene)(env,episode,name,await request.arrayBuffer(),now);return reply({ok:true})}catch(e){return reply({error:word(e?.message,60)},409)}
 }
 export async function runnerRequest({env,request},options={}){
  const db=env.DB,now=options.now??Date.now();let x;
@@ -92,6 +103,7 @@ export async function runnerRequest({env,request},options={}){
   try{return reply({data:await drawScene({token:env.HF_TOKEN,prompt:word(x.prompt,1500),refs,seed:Number.isInteger(x.seed)?x.seed:1,...(options.fetcher?{fetcher:options.fetcher}:{})}),seconds:took(),model:HF_DRAW_MODEL})}
   catch(e){return reply({error:word(e?.message,60),says:e?.says??"",seconds:took()},502)}
  }
+ if(x.action==="modal_done")return reply({ok:await modalDone(env,x,now)});
  if(x.action==="video")return openVideo(env,x,now);
  const episode=Number.isInteger(x.episode)?x.episode:-1,row=await db.prepare("SELECT id,stage,body,tries FROM studio_episodes WHERE id=?").bind(episode).first();
  if(!row)return reply({error:"Unknown episode"},404);
