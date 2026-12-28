@@ -1,6 +1,7 @@
 import {reserveClipStorage,abandonClip,storeClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
 import {AGNES_MODEL,FREE_READ,clipJobs,queueClipOnce,retireClip} from "./agnes.mjs";
 import {motionQueueEnabled,motionQueueDecision,motionBuffer} from "./studio-motion-queue.mjs";
+import {drawSogni,SOGNI_LABEL} from "./sogni-image.mjs";
 import {drawFreeAI,mediaSnapshot} from "./studio-media-providers.mjs";
 import {isScout,scoutNames,scoutProviders,scoutDiagnosticVerified} from "../manager/scout-providers.mjs";
 import {agentReviewProviders} from "../manager/routes.mjs";
@@ -419,10 +420,14 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   if(d.tries>=3){failed="image_quality_failed:"+name;break}
   if(used+spent+2*IMAGE_NEURONS>DAILY_NEURONS){failed="daily_images_used";break}
   try{
-   d.tries++;
    const fix=d.defects?.length?" Avoid these mistakes: "+d.defects.join("; ")+".":"";
-   spent+=IMAGE_NEURONS;
-   const image=await draw(env,scenePrompt(s,b.idea.ospite,series)+fix,s.chi.map(w=>refs[w]),{seed:ep.id*1000+i*10+d.tries-1});
+   const prompt=scenePrompt(s,b.idea.ospite,series)+fix;
+   const sogni=s.chi.length===0?await drawSogni(env,ep.id,name,d.tries,prompt,{fetcher,clock}):null;
+   if(sogni?.state==="pending")continue;
+   d.tries++;
+   if(sogni?.state!=="ready")spent+=IMAGE_NEURONS;
+   const image=sogni?.state==="ready"?sogni.image:await draw(env,prompt,s.chi.map(w=>refs[w]),{seed:ep.id*1000+i*10+d.tries-1});
+   d.source=sogni?.state==="ready"?SOGNI_LABEL:IMAGE_MODEL;
    made++;
    spent+=IMAGE_NEURONS; // Conservative reservation if the vision call fails.
    const v=await inspect(env,image,drawingPrompt(s,b.idea.ospite,series));spent+=v.neurons-IMAGE_NEURONS;
@@ -459,7 +464,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
   if(!d.look){
    if(d.tries>=HORDE_TRIES){failed="image_quality_failed:"+name;blocked=true;break}
    const fix=d.defects?.length?" Avoid these mistakes: "+d.defects.join("; ")+".":"";
-   try{const prompt=scenePrompt(s,b.idea.ospite,series)+fix;const alternate=s.chi.length===0?await drawFreeAI(env,prompt,{fetcher,clock}):null;const image=alternate??await drawScene({...http,prompt,refs:s.chi.map(w=>refs[w]),seed:ep.id*1000+i*10+d.tries});d.source=alternate?"Free.ai SDXL":HF_DRAW_MODEL;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
+   try{const prompt=scenePrompt(s,b.idea.ospite,series)+fix;const sogni=s.chi.length===0?await drawSogni(env,ep.id,name,d.tries,prompt,{fetcher,clock}):null;if(sogni?.state==="pending")continue;const alternate=sogni?.state==="ready"?sogni.image:s.chi.length===0?await drawFreeAI(env,prompt,{fetcher,clock}):null;const image=alternate??await drawScene({...http,prompt,refs:s.chi.map(w=>refs[w]),seed:ep.id*1000+i*10+d.tries});d.source=sogni?.state==="ready"?SOGNI_LABEL:alternate?"Free.ai SDXL":HF_DRAW_MODEL;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
    catch(e){stop(e);break}
   }
   // A drawing that nobody could look at waits for the next turn, and is not made again.
@@ -504,7 +509,7 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
   if(d.tries>=HORDE_TRIES){failed="image_quality_failed:"+name;blocked=true;break}
   if(queue>=IN_QUEUE||clock()-begun>130000)break;
   const retryPrompt=wanted(i)+(d.defects?.length?" Correct these defects: "+d.defects.join("; ")+".":"");
-   try{const alternate=b.tavole.scene[i].chi.length===0&&room(16)?await drawFreeAI(env,retryPrompt,{fetcher,clock}):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source="Free.ai SDXL";made++;continue}d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);rest=e?.rest??0;break}
+   try{const sogni=b.tavole.scene[i].chi.length===0&&room(16)?await drawSogni(env,ep.id,name,d.tries,retryPrompt,{fetcher,clock}):null;if(sogni?.state==="pending")continue;const alternate=sogni?.state==="ready"?sogni.image:b.tavole.scene[i].chi.length===0&&room(16)?await drawFreeAI(env,retryPrompt,{fetcher,clock}):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source=sogni?.state==="ready"?SOGNI_LABEL:"Free.ai SDXL";made++;continue}d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);rest=e?.rest??0;break}
  }
  const left=names.filter(n=>!drawn[n].approved).length;
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HORDE_MODEL+" (AI Horde)"))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
