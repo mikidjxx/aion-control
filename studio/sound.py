@@ -75,15 +75,28 @@ def recorded(path):
     """A line already spoken by another voice AI, in any audio file."""
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True)
     x = np.frombuffer(r.stdout, "<f4").astype(np.float64)
-    return clean(x * 0.5 / max(1e-6, np.abs(x).max()))
+    if not x.size or not np.isfinite(x).all() or np.abs(x).max() < 1e-6:
+        raise ValueError("voice_silent")
+    return clean(x * 0.5 / np.abs(x).max())
 
 
 def clean(x):
     """Without the silence at the two ends, and as loud as the other lines."""
+    x = np.asarray(x, dtype=np.float64)
+    if x.ndim != 1 or not x.size or not np.isfinite(x).all():
+        raise ValueError("voice_invalid")
     loud = np.flatnonzero(np.abs(x) > 0.012)
+    if not loud.size:
+        raise ValueError("voice_silent")
     x = x[max(0, loud[0] - 900): loud[-1] + 3500]
     x = sosfilt(butter(2, 85, "highpass", fs=SR, output="sos"), x)
-    return fade(x * 0.12 / np.sqrt(np.mean(x[np.abs(x) > 0.02] ** 2)), 0.004, 0.03)
+    audible = x[np.abs(x) > 0.02]
+    if not audible.size:
+        raise ValueError("voice_silent")
+    rms = np.sqrt(np.mean(audible ** 2))
+    if not np.isfinite(rms) or rms <= 0:
+        raise ValueError("voice_invalid")
+    return fade(x * 0.12 / rms, 0.004, 0.03)
 
 
 # --- Music ----------------------------------------------------------------------------------------------------------
