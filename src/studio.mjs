@@ -14,6 +14,7 @@ import {askHorde,fromHorde,freeEyes,HORDE_MODEL} from "./horde-draw.mjs";
 import {moveScene,drawScene,HF_DRAW_MODEL,quotaRest,clipKey,canMove,HF_MODEL} from "./hf-motion.mjs";
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,motionPrompt,fill,seriesOf} from "./studio-roles.mjs";
 import {WISH_SCHEMA,cleanWishes,wishesFor,withWishes} from "./studio-wishes.mjs";
+import {STUDIO_PROJECT_REQUEST_SCHEMA,queueStudioRequest} from "./studio-project-queue.mjs";
 // The anime line (Mirko, 2026-12-25). Eight roles pass an episode along, and nothing moves on without a check by code and by
 // an engine that did not write it. First every role trains: two sessions of practice of at least a minute, with a study
 // of the trade in between. Each role joins production when its own training is complete; others continue training. One episode every three days.
@@ -51,6 +52,7 @@ export const STUDIO_SCHEMA=[
  made INTEGER NOT NULL DEFAULT 0,tries INTEGER NOT NULL DEFAULT 0,next_at INTEGER NOT NULL DEFAULT 0,error TEXT,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)`,
  // What Mirko adds to an idea, when there is more than the idea: genre, pace, characters, what happens in each episode.
  WISH_SCHEMA,
+ STUDIO_PROJECT_REQUEST_SCHEMA,
  // The pass of the workshop: only its hash, valid for a few hours (src/studio-runner.mjs).
  "CREATE TABLE IF NOT EXISTS studio_pass(hash TEXT PRIMARY KEY,until INTEGER NOT NULL) WITHOUT ROWID",
  "CREATE TABLE IF NOT EXISTS studio_days(day TEXT PRIMARY KEY,neurons REAL NOT NULL,pictures INTEGER NOT NULL) WITHOUT ROWID"];
@@ -494,7 +496,7 @@ async function moveStage(env,ep,series,{fetcher,clock}){
 }
 const midnight=now=>86400000-now%86400000+60000;
 // --- The line ----------------------------------------------------------------------------------------------------
-// What each role receives from the ones before it, and nothing more.
+// Each role receives the authoritative project brief and the relevant preceding artifacts.
 export function materials(stage,b,past=[],story=null){
  const lines=b.copione&&{titolo:b.copione.titolo,battute:b.copione.battute};
  const series=seriesOf(story),nomi=series.cast?{nomi:series.cast.map(c=>c.nome)}:{},base={serie:series.world,personaggi:series.people,...nomi};
@@ -505,7 +507,7 @@ export function materials(stage,b,past=[],story=null){
   board:{...nomi,luogo:b.idea?.luogo,ospite:b.idea?.ospite,copione:lines},sound:{luogo:b.idea?.luogo,copione:lines},
   edit:{scene:b.tavole?.scene.map((s,i)=>({riga:i+1,disegno:s.disegno,battuta:b.copione.battute[i].testo||b.copione.battute[i].azione}))},
   meta:{serie:series.title,idea:b.idea,copione:lines}}[stage];
- return given&&{...given,...wish};
+ return given&&{...given,...(story?{progetto_condiviso:{id:story.id,brief_originale:story.idea,tipo:story.kind,episodio:b.numero,totale:story.total}}:{}),...wish};
 }
 const feedbackDraft=d=>({engine:d.engine,critic:d.critic,mark:d.mark,hard:d.hard.slice(0,4).map(x=>word(x,200)),defects:d.defects.slice(0,6).map(x=>word(x,200)),
  ...(d.value&&JSON.stringify(d.value).length<=20000?{value:d.value}:{})});
@@ -582,11 +584,16 @@ const toldBefore=async db=>{const {results}=await db.prepare("SELECT json_extrac
 const ownStory=s=>s.idea.startsWith(OWN_SEASON.idea.split(":")[0]+":");
 const storyRows=rows=>rows.map(s=>({...s,plan:json(s.plan,null),wishes:json(s.wishes,null)}));
 // Mirko's idea is written down here; the next turn of the studio takes it before anything else.
-export async function addStory(db,{idea,kind,episodes,wishes},now=Date.now()){
+export async function addStory(db,{idea,kind,episodes,wishes,requestId},now=Date.now()){
  const text=word(idea,1500),total=kind==="short"?1:episodes;
  if(text.length<10||!["short","season"].includes(kind)||!Number.isInteger(total)||kind==="season"&&(total<3||total>12))throw Error("Invalid idea");
  const more=cleanWishes(wishes,total);
  await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
+ // The owner chat uses the same queue and an atomic idempotent request ledger.
+ if(requestId!=null){
+  if(typeof requestId!=="string"||!/^[a-zA-Z0-9_-]{16,80}$/.test(requestId)||more)throw Error("Invalid idea");
+  return queueStudioRequest(db,{requestId,kind,idea:text,total},now);
+ }
  const add=db.prepare("INSERT INTO studio_stories(kind,idea,total,created_at,updated_at) SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM studio_stories WHERE stage='plan' OR stage='active' AND made<total)<10 RETURNING id").bind(kind,text,total,now,now);
  // Written together, so that no turn of the studio can plan the story without its details.
  const row=(await db.batch([add,...(more?[db.prepare("INSERT OR IGNORE INTO studio_wishes SELECT id,? FROM studio_stories WHERE idea=? AND created_at=? ORDER BY id DESC LIMIT 1").bind(JSON.stringify(more),text,now)]:[])]))[0].results?.[0];

@@ -1,4 +1,5 @@
-// AION Raptor: owner-only, bounded chat and creative handoff. No model can execute actions.
+import {projectReply,creativeProjectContext} from "./raptor-projects.mjs";
+// AION Raptor: owner-only, bounded chat and creative handoff. Owner commands execute locally; no model can execute actions.
 export const RAPTOR_PATH="/api/raptor";
 const HEADERS={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
 const MAX_TURNS=60, MAX_PROMPT=6000, MAX_REPLY=4500, MAX_DAILY=12, MAX_ATTEMPTS=2;
@@ -50,13 +51,14 @@ async function localReply(db,prompt){
    return {reply:results?.length?["Provider abilitati e marcati gratuiti nel registro (non prova di disponibilità attuale):",...results.map(x=>x.provider+" · "+x.status+" · "+(x.successful_calls??0)+" OK / "+(x.failed_calls??0)+" KO"),"Il routing rispetta anche limiti, quota e blocchi di costo."].join("\n"):"Nessun provider abilitato e verificato gratuito nel registro.",source:"registro"};
   }catch{return {reply:"Registro provider non disponibile.",source:"registro_non_disponibile"}}
  }
- if(["/aiuto","aiuto","help"].includes(q))return {reply:"Sono Raptor, l'assistente di AION Studio. /stato legge episodi e brief; /motori legge le IA registrate; /memo seguito dal testo salva un passaggio di consegne. Per una risposta creativa, attiva esplicitamente l'invio ai provider esterni. I pulsanti operativi aprono o inviano azioni reali, mai decise dal modello.",source:"locale"};
+ if(["/aiuto","aiuto","help"].includes(q))return {reply:"Sono Raptor, l'assistente di AION Studio. /stato legge episodi e brief; /motori legge le IA registrate; /memo salva una nota privata; /brief salva un brief persistente; «avvia uno short: …» accoda realmente un progetto; /progetti legge il registro condiviso. Per una risposta creativa, attiva esplicitamente l'invio ai provider esterni. Le azioni sono decise da te, mai dal modello.",source:"locale"};
  if(q==="/memo"||q.startsWith("/memo "))return {reply:"Nota salvata nella cronologia di questa console. Non è inviata a provider e non avvia lavori. Esportala prima che esca dalle ultime 60 conversazioni.",source:"memoria"};
  return null;
 }
-function creativeContext(turns,prompt){
+function creativeContext(turns,prompt,project=""){
  // Only turns whose owner explicitly selected external sharing may leave AION.
  let text="Nuova richiesta creativa (non è un comando eseguibile): "+prompt;
+ if(project&&new TextEncoder().encode(project+"\n\n"+text).length<=6000)text=project+"\n\n"+text;
  for(const t of turns.filter(t=>t.shared===1&&ORDER.includes(t.source.split(":")[0])).slice(-4).reverse()){
   const entry="Utente: "+t.prompt.slice(0,1000)+"\nRaptor: "+t.reply.slice(0,1000)+"\n\n";
   if(new TextEncoder().encode(entry+text).length>6000)break;
@@ -72,7 +74,7 @@ export function eligibleRaptorProviders(env,configured){
   return ORDER.includes(vendor)&&env[prefix+"_ZERO_SPEND"]==="confirmed"&&p.enabled===true&&p.zeroCostVerified===true;
  }).sort((a,b)=>ORDER.indexOf(a.id.split(":")[0])-ORDER.indexOf(b.id.split(":")[0]));
 }
-export function makeRaptorHandler({configured,reserve,account,now=Date.now}){
+export function makeRaptorHandler({configured,reserve,account,createStory,now=Date.now}){
  return async function raptorRequest({env,request}){
   if(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN)return respond({error:"Unauthorized"},401);
   if(!["GET","POST"].includes(request.method))return respond({error:"Method not allowed"},405);
@@ -87,12 +89,12 @@ export function makeRaptorHandler({configured,reserve,account,now=Date.now}){
     await withSchema(db,()=>db.prepare("DELETE FROM raptor_turns").run());
     return respond({cleared:true});
    }
-   if(x.action!=="chat"||typeof x.prompt!=="string"||typeof x.share!=="boolean"||Object.keys(x).some(k=>!["action","prompt","share"].includes(k)))return respond({error:"Invalid request"},400);
+   if(x.action!=="chat"||typeof x.prompt!=="string"||typeof x.share!=="boolean"||Object.keys(x).some(k=>!["action","prompt","share","request_id"].includes(k))||x.request_id!==undefined&&(typeof x.request_id!=="string"||!/^[a-zA-Z0-9_-]{16,80}$/.test(x.request_id)))return respond({error:"Invalid request"},400);
    const prompt=x.prompt.trim();
    if(!prompt||prompt.length>MAX_PROMPT||new TextEncoder().encode(prompt).length>12000)return respond({error:"Invalid prompt"},400);
    const time=now();
    // Local status/memo never leave the Worker; no model decides whether to perform a control action.
-   let result=await localReply(db,prompt),shared=0;
+   let result=await localReply(db,prompt)??await projectReply({db,env,prompt,requestId:x.request_id,now:time,createStory}),shared=0;
    if(!result&&!x.share)result={reply:"Messaggio salvato in memoria privata. Per una risposta creativa attiva l'invio della domanda pubblicabile alle IA esterne; per operare usa i comandi e i pulsanti del Centro operativo.",source:"memoria"};
    if(!result){
     const providers=eligibleRaptorProviders(env,configured);
@@ -100,7 +102,7 @@ export function makeRaptorHandler({configured,reserve,account,now=Date.now}){
     else if(!await withSchema(db,()=>useDaily(db,time)))result={reply:"Limite della chat raggiunto (12 richieste IA al giorno, 30 secondi tra richieste). La domanda resta salvata.",source:"quota"};
     else{
      const turns=await withSchema(db,()=>history(db,12));
-     const input=creativeContext(turns,prompt);
+     const input=creativeContext(turns,prompt,createStory?await creativeProjectContext(db):"");
      let attempts=0,checked=new Set();
      for(const p of providers){
       const vendor=p.id.split(":")[0];

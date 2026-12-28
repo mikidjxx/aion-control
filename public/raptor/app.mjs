@@ -29,16 +29,16 @@ export function start(root,{request,session,refresh}){
  @media(prefers-reduced-motion:reduce){.raptor-busy .raptor-sprite{animation:none}}
  </style>
  <section class="panel">
-  <div class="raptor-head"><div class="raptor-sprite" role="img" aria-label="Velociraptor di Primal Chase"></div><div><h2>Raptor · Regia AION</h2><p>Il tuo assistente creativo e operativo.</p><small>Memoria privata · Motori gratuiti con protezione quote</small></div></div>
-  <div class="raptor-commands"><button type="button" data-command="/stato">Stato Studio</button><button type="button" data-command="/motori">Motori IA</button><button type="button" data-command="/aiuto">Comandi</button><button type="button" data-action="memo">Salva brief</button></div>
+  <div class="raptor-head"><div class="raptor-sprite" role="img" aria-label="Velociraptor di Primal Chase"></div><div><h2>Raptor · Regia AION</h2><p>Il tuo assistente creativo e operativo.</p><small>Registro progetti condiviso · Motori gratuiti</small></div></div>
+  <div class="raptor-commands"><button type="button" data-command="/stato">Stato Studio</button><button type="button" data-command="/progetti">Progetti</button><button type="button" data-command="/motori">Motori IA</button><button type="button" data-command="/aiuto">Comandi</button><button type="button" data-action="memo">Salva brief</button></div>
   <div class="raptor-log" role="log" aria-label="Conversazione" aria-live="polite"></div>
-  <form class="raptor-form"><textarea aria-label="Messaggio per Raptor" placeholder="Scrivi un'idea, chiedi uno storyboard o incolla un passaggio di consegne..." maxlength="6000" required></textarea>
-   <label class="raptor-consent"><input type="checkbox" name="share">Consento, per questo messaggio, l'invio della domanda pubblicabile e degli ultimi scambi creativi già autorizzati ai provider esterni. Non inserire password, token o dati riservati.</label>
-   <div class="raptor-actions"><button type="submit" class="primary">Invia a Raptor</button><button type="button" data-action="short">Accoda il testo come short</button><button type="button" data-action="reload">Rileggi memoria</button><button type="button" data-action="export">Esporta memoria</button><button type="button" data-action="clear">Cancella memoria</button></div>
+  <form class="raptor-form"><textarea aria-label="Messaggio per Raptor" placeholder="Avvia uno short: un velociraptor fugge nella grotta…" maxlength="6000" required></textarea>
+   <label class="raptor-consent"><input type="checkbox" name="share">Consento, per questo messaggio, l’invio della domanda pubblicabile, del brief dell’ultimo progetto attivo e degli scambi creativi già autorizzati ai provider esterni. I comandi di avvio accodano un brief destinato alla produzione anche senza questa spunta. Non inserire password, token o dati riservati.</label>
+   <div class="raptor-actions"><button type="submit" class="primary">Invia a Raptor</button><button type="button" data-action="short">Avvia short</button><button type="button" data-action="reload">Rileggi memoria</button><button type="button" data-action="export">Esporta memoria</button><button type="button" data-action="clear">Cancella cronologia</button></div>
   </form>
   <div class="raptor-status" role="status"></div>
  </section>
- <section class="panel"><div class="bar"><h2>Comandi operativi</h2></div><div class="raptor-tools"><a href="#control">Centro operativo</a><a href="#archive">Archivio e video</a><a href="#pulse">Diagnostica IA</a><button type="button" data-mode="paused">Metti in pausa Studio</button><button type="button" data-mode="auto">Riprendi Studio</button><button type="button" data-mode="production">Modalità produzione</button></div><p><small>Le azioni valgono dal prossimo turno e richiedono conferma. Nessuna pubblicazione automatica da questa chat.</small></p></section>`;
+ <section class="panel"><div class="bar"><h2>Comandi operativi</h2></div><div class="raptor-tools"><a href="#control">Centro operativo</a><a href="#archive">Archivio e video</a><a href="#pulse">Diagnostica IA</a><button type="button" data-mode="paused">Metti in pausa Studio</button><button type="button" data-mode="auto">Riprendi Studio</button><button type="button" data-mode="production">Modalità produzione</button></div><p><small>Un comando di avvio con brief completo registra subito il progetto nella coda. La lavorazione dipende dai turni dello Studio. Nessuna pubblicazione automatica da questa chat.</small></p></section>`;
  const $=s=>root.querySelector(s),log=$('.raptor-log'),input=$('textarea'),share=$('[name=share]'),status=$('.raptor-status');
  function notice(s){if(valid()&&!closed)status.textContent=s}
  function setBusy(v){busy=v;root.classList.toggle('raptor-busy',v);for(const b of root.querySelectorAll('button'))b.disabled=v;}
@@ -48,7 +48,7 @@ export function start(root,{request,session,refresh}){
  }
  function draw(){
   log.replaceChildren();
-  if(!turns.length)bubble('Ciao Mirko! Sono Raptor. Puoi controllare lo Studio con Stato Studio oppure passarmi un brief. Per una risposta creativa, autorizza il provider prima di inviare.','Raptor · guida locale','raptor-answer');
+  if(!turns.length)bubble('Ciao Mirko! Scrivimi «Avvia uno short: …» e lo registro direttamente nello Studio. Posso recuperare i progetti e il brief salvato. Per un consiglio creativo, autorizza i provider prima di inviare.','Raptor · guida locale','raptor-answer');
   for(const t of turns){bubble(t.prompt,'Tu · '+new Date(t.created_at).toLocaleString('it-IT',{timeZone:'Europe/Rome'}),'raptor-user');bubble(t.reply,'Raptor · '+t.source,'raptor-answer')}
   log.scrollTop=log.scrollHeight;
  }
@@ -63,27 +63,25 @@ export function start(root,{request,session,refresh}){
   catch{notice('Memoria non disponibile o protezione costi attiva. Premi Rileggi memoria per riprovare.')}
   finally{if(valid()&&!closed)setBusy(false)}
  }
- async function chat(text,consent=false){
+ let pendingRequest=null;
+ async function chat(text,consent=false,clearText=text){
   if(busy||!valid()||closed||!text.trim())return;
   if(text.length>6000)return notice('Massimo 6000 caratteri per messaggio.');
-  setBusy(true);notice(consent?'Raptor consulta i motori autorizzati…':'Raptor legge il registro o salva la nota…');
-  try{const x=await post('/api/raptor',{action:'chat',prompt:text,share:consent});if(!valid()||closed)return;
-   turns=[...turns,x.turn].slice(-60);draw();if(input.value===text||input.value.trim()===text.trim())input.value='';share.checked=false;notice('Memoria aggiornata.')
-  }catch{notice('Risposta non confermata. Il testo resta nel campo; rileggi la memoria prima di riprovare.')}
+  const key=JSON.stringify([text,consent]);
+  if(pendingRequest?.key!==key)pendingRequest={key,id:crypto.randomUUID()};
+  setBusy(true);notice('Raptor elabora il comando o la richiesta…');
+  try{const x=await post('/api/raptor',{action:'chat',prompt:text,share:consent,request_id:pendingRequest.id});if(!valid()||closed)return;
+   if(x.turn.source==="azione_incerta"){turns=[...turns,x.turn].slice(-60);draw();notice("Esito non confermato. Ripeti lo stesso testo per recuperare l’esito senza duplicare il progetto.");return}
+   pendingRequest=null;
+   turns=[...turns,x.turn].slice(-60);draw();if(input.value===clearText||input.value.trim()===clearText.trim())input.value='';share.checked=false;notice(x.turn.source==='azione_studio'?'Progetto confermato dal registro Studio.':'Memoria aggiornata.');if(x.turn.source==='azione_studio')refresh()
+  }catch{notice('Risposta non confermata. Il testo resta nel campo. Ripeti lo stesso comando per recuperare l’esito senza duplicare il progetto.')}
   finally{if(valid()&&!closed)setBusy(false)}
  }
  async function sendShort(){
   const text=input.value.trim();
   if(text.length<10||text.length>1500)return notice('Per accodare uno short, scrivi nel campo da 10 a 1500 caratteri di brief.');
   if(!window.confirm('Accodare questa idea come nuovo short?\n\n'+text))return;
-  setBusy(true);notice('Invio il brief al registro Studio…');
-  try{
-   const x=await post('/api/studio',{idea:text,kind:'short',episodes:1});if(!valid()||closed)return;
-   const story=x.stories?.find(s=>s.idea===text&&s.kind==='short');
-   notice(story?'Brief registrato (#'+story.id+'). La lavorazione dipende dalla coda e dai motori disponibili.':'Richiesta accettata dal server; verifica la coda prima di ripetere.');
-   input.value='';share.checked=false;refresh();
-  }catch{notice('Creazione non confermata. Controlla la coda, non presumere che sia stata creata.')}
-  finally{if(valid()&&!closed)setBusy(false)}
+  await chat('/avvia short: '+text,false,text);
  }
  async function mode(value){
   if(!window.confirm('Confermi la modalità Studio: '+value+'?'))return;
@@ -99,7 +97,7 @@ export function start(root,{request,session,refresh}){
  async function clear(){
   if(!window.confirm('Cancellare definitivamente le ultime conversazioni Raptor salvate nel database?'))return;
   setBusy(true);
-  try{await post('/api/raptor',{action:'clear',confirm:true});if(valid()&&!closed){turns=[];draw();notice('Cronologia cancellata. La quota IA non viene azzerata.')}}
+  try{await post('/api/raptor',{action:'clear',confirm:true});if(valid()&&!closed){turns=[];draw();notice('Cronologia cancellata. Progetti, brief salvato e quota IA rimangono nel registro.')}}
   catch{notice('Cancellazione non confermata.')}
   finally{if(valid()&&!closed)setBusy(false)}
  }
@@ -108,7 +106,7 @@ export function start(root,{request,session,refresh}){
   if(busy||closed||!valid())return;const b=e.target.closest('button');if(!b)return;
   if(b.dataset.command)chat(b.dataset.command,false);
   if(b.dataset.mode)mode(b.dataset.mode);
-  if(b.dataset.action==='memo'){const t=input.value.trim();if(t)chat('/memo '+t,false);else notice('Incolla il brief nel campo, poi premi Salva brief.')}
+  if(b.dataset.action==='memo'){const t=input.value.trim();if(t)chat('/brief '+t,false,t);else notice('Incolla il brief nel campo, poi premi Salva brief.')}
   if(b.dataset.action==='short')sendShort();
   if(b.dataset.action==='reload')load();
   if(b.dataset.action==='export')exportMemory();

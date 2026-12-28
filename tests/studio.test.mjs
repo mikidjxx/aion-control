@@ -9,7 +9,7 @@ import {ensureAccounting} from "../manager/accounting.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {strayed,ROLES,PLAN,acts,fill,seriesOf,checkerTask,analystTask,drawingPrompt,motionPrompt} from "../src/studio-roles.mjs";
-import {make,practise,stopStory,studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
+import {addStory,make,practise,stopStory,studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
 import {cleanWishes,wishesFor,wishFaults,withWishes} from "../src/studio-wishes.mjs";
 import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
 import {onRequestGet,onRequestPost,onControlGet,onControlPost} from "../functions/api/studio.js";
@@ -614,4 +614,21 @@ test("a scene left to Agnes AI is asked for by the clock, waits while the queue 
  assert.equal((await go(t0+660000)).did,"nothing","no turns left");turns=8;assert.equal((await go(t0+720000)).did,"nothing","it rests until the stated time");
  assert.equal((await go(t0+2*3600000)).did,"ready");assert.equal((await go(t0+2*3600000+60000)).did,"ready");assert.equal((await go(t0+2*3600000+120000)).did,"nothing");
  assert.equal(asked.length,2);assert.deepEqual([...films.keys()].sort(),["clip:-2:s01","clip:-2:s02","clip:-2:s03"]);
+});
+
+test("owner chat idempotent project uses real Studio queue and one original brief across role materials",async()=>{
+ const s=studio();await s.ready();
+ const brief="Velociraptor nella grotta, finale sull'occhio animato";
+ const args={idea:brief,kind:"short",episodes:1,requestId:"raptor-integration-001"};
+ const id=await addStory(s.db,args,s.time());
+ assert.equal(await addStory(s.db,args,s.time()),id);
+ assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_stories").get().n,1);
+ const result=await s.tick();assert.equal(result.did,"plan");assert.equal(result.story,id);
+ const story={id,idea:brief,kind:"short",total:1,plan:plan(1)};
+ const b={numero:1,idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore};
+ for(const stage of ["idea","script","board","sound","edit","meta"]){
+  const m=materials(stage,b,[],story);
+  assert.equal(m.progetto_condiviso.brief_originale,brief);
+  assert.equal(m.progetto_condiviso.id,id);
+ }
 });
