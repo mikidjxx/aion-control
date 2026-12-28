@@ -1,3 +1,7 @@
+import {RAPTOR_PATH,makeRaptorHandler} from "./raptor-chat.mjs";
+import {configuredProviders as raptorProviders} from "../manager/routes.mjs";
+import {reserveProvider as raptorReserve} from "../manager/provider-quota.mjs";
+import {account as raptorAccount} from "../manager/accounting.mjs";
 import {computeDiagnosticRequest,COMPUTE_PATHS} from "./external-compute.mjs";
 import {tursoDiagnosticRequest,TURSO_PATH} from "../functions/api/turso.js";
 import {syncTursoArchive} from "../manager/turso-archive.mjs";
@@ -59,6 +63,7 @@ import {onRequestGet as health} from "../functions/api/health.js";
 export const LEARNING_MINUTE=9,REVIEW_MINUTE=39,TURSO_MINUTE=18;
 // Every agent session works for at least a minute, so two never start together: the main one at minute 0 of five, the pool
 // rounds at 2 and 4, where the second one ends before the next main session begins to study. The checks the sessions leave behind run in between, with queries of their own.
+const raptorRequest=makeRaptorHandler({configured:raptorProviders,reserve:raptorReserve,account:raptorAccount});
 export const POOL_MINUTES=[2,4],TASK_MINUTE=1,STUDIO_MINUTE=2;
 const minuteOf=c=>c.cron===POOL_CRON?Math.floor(c.scheduledTime/60000)%60:null;
 // The fifth and last cron of the free plan: a sixth would make the deployment fail.
@@ -148,6 +153,7 @@ const worker={async scheduled(controller,env){
  if(aioncOn(env))await mintVerifiedPayments(env.DB)},async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
  if(path.startsWith("/api/")){
+ if(path===RAPTOR_PATH)return raptorRequest({env,request});
  if(path===TURSO_PATH)return tursoDiagnosticRequest({env,request});
  if(COMPUTE_PATHS.includes(path))return computeDiagnosticRequest({env,request});
  if(path===RUNNER_PATH&&request.method==="POST")return runnerRequest({env,request});
@@ -213,7 +219,7 @@ export default {
   if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v7",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
   // Reject unauthorized manual diagnostics before the budget gate touches the database, on either plan.
-  if((path===TURSO_PATH||COMPUTE_PATHS.includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
+  if((path===RAPTOR_PATH||path===TURSO_PATH||COMPUTE_PATHS.includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   // Reject known unauthenticated dashboard routes before touching the database.
   if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure","/api/studio/control",RELEASE_PATH,STATS_PATH,LINE_PATH,"/api/tracks"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   return metered(env,"dashboard",async counted=>{
