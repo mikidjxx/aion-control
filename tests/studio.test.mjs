@@ -661,3 +661,22 @@ test("finishing a newer episode cannot delete an older unfinished episode's pict
  const res=await runnerRequest({env:s.env,request:ask(PASS,{action:"result",episode:20,report})},{now:t0});
  assert.equal((await res.json()).stage,"ready");assert.equal(await readMedia(s.db,1,"s01"),"QUJD");
 });
+
+test("a draft waiting for a reviewer is reviewed from its checkpoint without another generation",async()=>{
+ const input={copione:{battute}},author={value:good.voce,engine:"writer",engines:["writer","coauthor"],mark:null,hard:[],defects:[]};
+ const asks=[];
+ const desk={room:()=>true,elapsed:()=>0,ask:async(role,system,data,parse,options)=>{
+  asks.push({role,options});assert.equal(role,"controllore","no new writer call");
+  return {engine:"reviewer",value:{mark:9,defects:[]}};
+ }};
+ const result=await make(desk,{},"voce",input,{previous:author,attempt:1});
+ assert.deepEqual(asks[0].options.avoid,["writer","coauthor"]);
+ assert.equal(asks.length,1);assert.equal(result.best.mark,9);assert.equal(result.best.resumed,true);
+ assert.deepEqual(result.best.engines,author.engines);
+});
+test("a checkpoint cannot be approved by one of its original authors",async()=>{
+ const desk={room:()=>true,elapsed:()=>0,ask:async()=>({engine:"coauthor",value:{mark:10,defects:[]}})};
+ const previous={value:good.voce,engine:"writer",engines:["writer","coauthor"],mark:null,hard:[],defects:[]};
+ const r=await make(desk,{},"voce",{copione:{battute}},{previous});
+ assert.equal(r.best.mark,null);assert.equal(r.best.critic,null);
+});
