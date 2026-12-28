@@ -1,6 +1,6 @@
 import {reserveClipStorage,abandonClip,storeClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
 import {AGNES_MODEL,FREE_READ,clipJobs,queueClipOnce,retireClip} from "./agnes.mjs";
-import {motionQueueEnabled,motionQueueDecision} from "./studio-motion-queue.mjs";
+import {motionQueueEnabled,motionQueueDecision,motionBuffer} from "./studio-motion-queue.mjs";
 import {drawFreeAI,mediaSnapshot} from "./studio-media-providers.mjs";
 import {isScout,scoutNames,scoutProviders,scoutDiagnosticVerified} from "../manager/scout-providers.mjs";
 import {agentReviewProviders} from "../manager/routes.mjs";
@@ -548,7 +548,7 @@ async function moveStage(env,ep,series,{fetcher,clock}){
    if(action==="camera"){Object.assign(m,{still:true,source:"camera_2d",reason:job?.error??"motion_clip_missing"});continue}
    if(action==="retire"){if(await retireClip(env.DB,ep.id,job,clock())){Object.assign(m,{still:true,source:"camera_2d",reason:"motion_queue_deadline"});active--;}continue}
    if(action==="wait"){m.queued=true;continue}
-   if(submitted+active>=2)continue;
+   if(submitted+active>=motionBuffer(env))continue;
    if(!motionQueueEnabled(env,clock(),FREE_READ)){Object.assign(m,{still:true,source:"camera_2d",reason:"motion_offer_unavailable"});continue}
    const picture=await readMedia(env.DB,ep.id,name),prompt=motionPrompt(b.tavole.scene[i],b.idea.ospite,series);
    if(!picture){delete (b.disegni??={})[name];delete moved[name];if(b.controlli)delete b.controlli.draw;return {...finish(),done:false,needsDraw:true,error:"missing_approved_picture:"+name,wait:0}}
