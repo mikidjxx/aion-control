@@ -572,14 +572,15 @@ export const storyWorked=(db,id)=>db.prepare("UPDATE studio_stories SET tries=0,
 // The plan of a story: written by the Sceneggiatore, checked like every other work.
 async function planStory(env,roles,story,{fetcher,clock}){
  const now=clock(),desk=await openDesk(env,roles,{fetcher,clock,begun:now}),input={idea_ricevuta:story.idea,tipo:story.kind==="season"?"stagione":"short singolo",episodi:story.total,...wishesFor("plan",story.wishes)};
- const {drafts,best}=await make(desk,roles,"sceneggiatore",input,{rounds:5,pass:8.5,attempt:story.tries,brief:withWishes(PLAN,"plan",input)});
+ const prior=json(story.plan,null),previous=prior?.planning_retry??null;
+ const {drafts,best}=await make(desk,roles,"sceneggiatore",input,{rounds:5,pass:8.5,attempt:story.tries,previous,brief:withWishes(PLAN,"plan",input)});
  const good=best&&!best.hard.length&&best.mark!=null&&best.mark>=7,tries=good?0:story.tries+1;
  const error=good?null:best?.hard[0]??(best?"Voto "+best.mark+": sotto il minimo":"no_engine");
  // Stopped by Mirko in the meantime: the plan stays away.
- await env.DB.prepare("UPDATE studio_stories SET stage=?,plan=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage='plan'").bind(good?"active":tries>=12?"stopped":"plan",good?JSON.stringify({...best.value,voto:best.mark}):null,tries,good?0:now+(best?120000:600000),error,clock(),story.id).run();
+ await env.DB.prepare("UPDATE studio_stories SET stage=?,plan=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage='plan'").bind(good?"active":tries>=12?"stopped":"plan",good?JSON.stringify({...best.value,voto:best.mark}):JSON.stringify({planning_retry:pick([previous,best].filter(Boolean))}),tries,good?0:now+(best?120000:600000),error,clock(),story.id).run();
  return {did:"plan",story:story.id,drafts:drafts.length,mark:best?.mark??null,moved:good?"active":null,error};
 }
-const toldBefore=async db=>{const {results}=await db.prepare("SELECT json_extract(plan,'$.titolo') t FROM studio_stories WHERE plan IS NOT NULL ORDER BY id DESC LIMIT 5").all();return results.length?" Diversa da: "+results.map(x=>x.t).join(", ")+".":""};
+const toldBefore=async db=>{const {results}=await db.prepare("SELECT json_extract(plan,'$.titolo') t FROM studio_stories WHERE plan IS NOT NULL AND json_extract(plan,'$.titolo') IS NOT NULL ORDER BY id DESC LIMIT 5").all();return results.length?" Diversa da: "+results.map(x=>x.t).join(", ")+".":""};
 // The studio's own seasons are known by how their idea begins; they come after every story of Mirko's.
 const ownStory=s=>s.idea.startsWith(OWN_SEASON.idea.split(":")[0]+":");
 const storyRows=rows=>rows.map(s=>({...s,plan:json(s.plan,null),wishes:json(s.wishes,null)}));
@@ -633,7 +634,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   const episodes=e.results.map(x=>({...x,body:json(x.body,{})}));
   // What is being done is written down first, so that the dashboard can show it while it happens.
   const doing=x=>db.prepare("UPDATE studio_state SET note=? WHERE id=1").bind(JSON.stringify({...x,since:clock()})).run();
-  const stories=storyRows(q.results).sort((a,b)=>ownStory(a)-ownStory(b)||a.id-b.id),story=id=>stories.find(x=>x.id===id&&x.plan)??null,trained=x=>roleReady(roles,OWNER[x.stage]);
+  const stories=storyRows(q.results).sort((a,b)=>ownStory(a)-ownStory(b)||a.id-b.id),story=id=>stories.find(x=>x.id===id&&x.stage==="active"&&x.plan)??null,trained=x=>roleReady(roles,OWNER[x.stage]);
   const rank=x=>{const s=stories.find(y=>y.id===x.body.storia);return s?+ownStory(s):2};
   const open=episodes.filter(x=>!["ready","stopped"].includes(x.stage)),waiting=open.filter(x=>x.stage!=="render").sort((a,b)=>rank(a)-rank(b)||a.id-b.id);
   if(mode!=="learning"){
