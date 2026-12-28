@@ -651,3 +651,13 @@ test("an older unfinished episode remains eligible after thirty newer completed 
  const result=await s.tick({idle:false});
  assert.equal(result.episode,1);assert.equal(result.moved,"script");
 });
+
+test("finishing a newer episode cannot delete an older unfinished episode's pictures",async()=>{
+ const s=studio();await s.ready();s.trained();givePass(s);
+ s.db.sql.prepare("INSERT INTO studio_episodes(id,stage,body,created_at,updated_at) VALUES(1,'render','{}',?,?)").run(t0,t0);
+ s.db.sql.prepare("INSERT INTO studio_episodes(id,stage,body,created_at,updated_at) VALUES(20,'render','{}',?,?)").run(t0,t0);
+ await s.db.batch(writeMedia(s.db,1,"s01","QUJD"));
+ const report={seconds:75,width:1080,height:1920,loudness:-14,peak:-1,black:0,silence:0,megabytes:2};
+ const res=await runnerRequest({env:s.env,request:ask(PASS,{action:"result",episode:20,report})},{now:t0});
+ assert.equal((await res.json()).stage,"ready");assert.equal(await readMedia(s.db,1,"s01"),"QUJD");
+});

@@ -72,3 +72,29 @@ test("a job edits the episode it was started for, not the oldest one",async()=>{
  const job=async episode=>(await (await runnerRequest({env:s.env,request:new Request("https://x/api/studio/runner",{method:"POST",headers:{Authorization:"Bearer "+s.orders[0].pass},body:JSON.stringify({action:"job",episode})})},{now:t0+60000})).json()).job.episode;
  assert.equal(await job(2),2);assert.equal(await job(undefined),1);
 });
+
+test("a QA-approved film without a complete upload is recovered rather than lost",async()=>{
+ const s=await studio();s.episode();assert.equal((await s.tick(t0)).did,"started");
+ const o=s.orders[0];s.db.sql.exec("UPDATE studio_episodes SET stage='ready'");
+ assert.equal((await done(s,o.pass,{run:o.run,seconds:90})).ok,true);
+ const row=s.db.sql.prepare("SELECT stage,error,next_at FROM studio_episodes WHERE id=1").get();
+ assert.equal(row.stage,"render");assert.equal(row.error,"video_not_delivered");
+ assert.equal(s.db.sql.prepare("SELECT state FROM studio_modal_runs WHERE id=?").get(o.run).state,"failed");
+ assert.equal((await s.tick(row.next_at)).did,"started");
+});
+test("a fully received film is not reopened even if the final Modal acknowledgement failed",async()=>{
+ const s=await studio();s.episode();await s.tick(t0);const o=s.orders[0];
+ const {RELEASE_SCHEMA}=await import("../src/studio-release.mjs");
+ await s.db.batch(RELEASE_SCHEMA.map(q=>s.db.prepare(q)));
+ s.db.sql.exec("UPDATE studio_episodes SET stage='ready'; INSERT INTO studio_releases(episode,version,bytes,state,updated_at) VALUES(1,'v',2000,'waiting',0)");
+ assert.equal((await done(s,o.pass,{run:o.run,seconds:90,error:"lost acknowledgement"})).ok,true);
+ assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes").get().stage,"ready");
+ assert.equal(s.db.sql.prepare("SELECT state FROM studio_modal_runs").get().state,"done");
+ assert.equal((await s.tick(t0+120000)).why,"no_job");
+});
+test("an edit that returns without passing QA counts against the automatic retry ceiling",async()=>{
+ const s=await studio();s.episode();await s.tick(t0);const o=s.orders[0];
+ assert.equal((await done(s,o.pass,{run:o.run,seconds:90})).ok,true);
+ assert.equal(s.db.sql.prepare("SELECT state,error FROM studio_modal_runs").get().error,"render_not_accepted");
+ assert.equal(s.db.sql.prepare("SELECT state FROM studio_modal_runs").get().state,"failed");
+});
