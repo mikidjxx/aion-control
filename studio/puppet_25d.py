@@ -220,7 +220,8 @@ def frames(scene_path):
         field = bend_field(bends, t, grid, grid[0].shape)
         bx, by = backwards(field, grid)
         gx, gy = fx / (1 + near * stands) + w / 2 + px * stands, fy / (1 + near * stands) + h / 2 + py * stands
-        sx, sy = (cv2.remap(a, gx / 2, gy / 2, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for a in (bx, by))
+        # Only the shift is read here: outside the drawing the point stays outside, or the camera would stretch a figure at the edge.
+        sx, sy = (g + cv2.remap(b - at, gx / 2, gy / 2, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for g, b, at in ((gx, bx, grid[0]), (gy, by, grid[1])))
         lit = cv2.remap(now, big(sx), big(sy), cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT).astype(np.float32)
         out = out * (1 - lit[..., 3:] / 255) + lit[..., :3]
         if fog:

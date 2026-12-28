@@ -36,6 +36,13 @@ class Puppet(unittest.TestCase):
         self.assertGreater(red(film[-1]).min(), red(film[0]).min() + 200)
         self.assertAlmostEqual(len(red(film[-1])), len(red(film[0])), delta=12)
 
+    def test_a_figure_at_the_edge_is_not_stretched_by_the_camera(self):
+        figure = np.zeros((320, 180, 4), np.uint8)
+        figure[60:300, 0:40] = (40, 60, 200, 255)
+        cv2.imwrite(str(self.folder / "figure.png"), figure)
+        film = list(puppet_25d.frames(self.scene(camera=[[0, -30, 0, 1]])))
+        self.assertAlmostEqual(int((film[0][960, :, 0] > 150).sum()), 40 * 6, delta=12)
+
     def test_blink_and_mouth_change_only_their_moment(self):
         film = list(puppet_25d.frames(self.scene(blinks=[{"eye": [90, 100, 10, 6], "times": [.1]}],
                                                  mouth={"at": [90, 140], "width": 16, "levels": [[0, 0], [.35, 0], [.45, 1]]})))
