@@ -56,7 +56,9 @@ export async function recall(env,about,{kind,limit=3,least=0.55,now=Date.now()}=
  const db=env.AION_DB||env.DB,on=db&&about&&env.AION_SHARED_MEMORY==="yes",vectors=on?await embed(env,[clean(about,800)]):null;
  if(!on)return [];
  try{
-  const rows=(await db.prepare("SELECT id,text,engine,vector,created_at FROM ai_shared_memory WHERE id>=?1||':' AND id<?1||';' AND kind=?1").bind(kind).all()).results??[],mine=vectors?unpack(vectors[0]):null;
+  // The rows are chosen by kind, not by the text being searched: an id carries the memory's own key.
+  // Reading the whole kind keeps long, realistic keys findable; ranking happens below.
+  const rows=(await db.prepare("SELECT id,text,engine,vector,created_at FROM ai_shared_memory WHERE kind=?1").bind(kind).all()).results??[],mine=vectors?unpack(vectors[0]):null;
   const best=rows.map(r=>mine&&r.vector?{...r,near:similarity(mine,unpack(r.vector)),least}:{...r,near:shared(about,r.text),least:LEAST_SHARED}).filter(r=>r.near>=r.least).sort((a,b)=>b.near-a.near).slice(0,limit);
   if(best.length)await db.prepare("UPDATE ai_shared_memory SET used=used+1,used_at=? WHERE id IN (SELECT value FROM json_each(?))").bind(now,JSON.stringify(best.map(r=>r.id))).run();
   const local=best.map(r=>r.text);
