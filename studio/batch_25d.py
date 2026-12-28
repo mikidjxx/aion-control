@@ -2,7 +2,7 @@
 Usage: python studio/batch_25d.py EPISODE_DIR
 Each sNN.rig.json must reference local PNG assets.
 """
-import json,re,sys,tempfile
+import json,os,re,sys,tempfile
 from pathlib import Path
 from render_25d import main
 from qa_25d import inspect
@@ -22,10 +22,12 @@ def batch(folder):
                 main(rig,candidate)
                 qa=inspect(candidate)
                 if qa["technical_pass"]:
-                    # Exclusive creation prevents accidental replacement.
-                    with target.open("xb") as dst, candidate.open("rb") as src:
-                        import shutil
-                        shutil.copyfileobj(src,dst)
+                    # Publish only a complete file, exclusively, on the same filesystem.
+                    try:
+                        os.link(candidate, target)
+                    except FileExistsError:
+                        results.append({"scene":rig.name,"status":"existing_preserved"})
+                        continue
                 results.append({"scene":rig.name,"status":"technical_pass" if qa["technical_pass"] else "rejected","qa":qa})
         except Exception as e:
             results.append({"scene":rig.name,"status":"error","error":str(e)})
