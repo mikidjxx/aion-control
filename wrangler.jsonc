@@ -42,7 +42,7 @@
     "AION_AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
     "AION_EDGE_MODEL": "@cf/google/gemma-4-26b-a4b-it",
     "AION_EDGE_ZERO_SPEND": "confirmed",
-    "AION_GROQ_ENABLED": "false",
+    "AION_GROQ_ENABLED": "true",
     "AION_GROQ_FREE_VERIFIED": "true",
     "AION_GROQ_ZERO_SPEND": "confirmed",
     "AION_GROQ_MODEL": "openai/gpt-oss-120b",
