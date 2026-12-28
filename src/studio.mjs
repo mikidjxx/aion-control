@@ -343,12 +343,15 @@ export async function draw(env,prompt,refs=[],{width=WIDTH,height=HEIGHT,seed}={
  return r.image;
 }
 // The Controllore looks at the picture itself.
-const LOOK="Controlli i disegni di uno studio di animazione. Rispondi con un solo oggetto JSON: voto (da 0 a 10), difetti (lista di massimo 3 frasi brevi in inglese), scritte (true se ci sono lettere o parole leggibili), corpo (true se ci sono errori evidenti di anatomia: arti in più, visi deformi, mani fuse). 8 vuol dire pronto per il pubblico.";
+const LOOK="Controlli i disegni di uno studio di animazione. Rispondi con un solo oggetto JSON: voto (da 0 a 10), difetti (lista di massimo 3 frasi brevi in inglese), scritte (true se ci sono lettere o parole leggibili), corpo (true se ci sono errori evidenti di anatomia: arti in più, visi deformi, mani fuse). coerenza (true soltanto se numero, identità, aspetto, abiti e accessori dei personaggi corrispondono alla descrizione; se non ci sono personaggi, true soltanto se non ne vengono aggiunti), composizione (true soltanto se azione, ambientazione, inquadratura e stile richiesti sono rispettati, senza bande nere). Se una condizione non è verificabile, usa false; indica la correzione concreta nei difetti. 8 vuol dire pronto per il pubblico.";
 const shown=(image,wanted)=>[{type:"text",text:"Il disegno doveva mostrare: "+wanted},{type:"image_url",image_url:{url:"data:"+mimeOf(image)+";base64,"+image}}];
 function seenIn(raw){
  const x=parseObject(raw);
- if(typeof x?.voto!=="number"||!Number.isFinite(x.voto)||x.voto<0||x.voto>10||!Array.isArray(x.difetti)||typeof x.scritte!=="boolean"||typeof x.corpo!=="boolean")throw Error("invalid_response");
- return {mark:Math.max(0,Math.min(10,x.voto)),defects:x.difetti.map(d=>word(d,160)).slice(0,3),text:x.scritte===true,body:x.corpo===true};
+ if(typeof x?.voto!=="number"||!Number.isFinite(x.voto)||x.voto<0||x.voto>10||!Array.isArray(x.difetti)||typeof x.scritte!=="boolean"||typeof x.corpo!=="boolean"||typeof x.coerenza!=="boolean"||typeof x.composizione!=="boolean")throw Error("invalid_response");
+ const defects=x.difetti.map(d=>word(d,160)).filter(Boolean).slice(0,3);
+ if(!x.coerenza)defects.unshift("Match the exact character count, identity, clothing and appearance in the scene description");
+ if(!x.composizione)defects.unshift("Match the specified action, framing, setting and visual style; remove black bars");
+ return {mark:Math.max(0,Math.min(10,x.voto)),defects:defects.slice(0,3),text:x.scritte===true,body:x.corpo===true,coherence:x.coerenza,composition:x.composizione};
 }
 export async function inspect(env,image,wanted){
  const model=env.AION_EDGE_MODEL;
@@ -425,7 +428,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    const mark=v.mark-(v.text?3:0)-(v.body?3:0);
    d.mark=mark;
    // Do not store rejected drawings as production assets, even on the last attempt.
-   d.approved=mark>=7&&!v.text&&!v.body;
+   d.approved=mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
    if(d.approved){d.done=true;writes.push(...writeMedia(db,ep.id,name,image))}
    else if(d.tries>=3){failed="image_quality_failed:"+name;break}
   }catch(e){failed=d.tries>=3?"image_quality_failed:"+name:word(e?.message,120)||"image_failed";break}
@@ -459,8 +462,9 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
   }
   // A drawing that nobody could look at waits for the next turn, and is not made again.
   try{
-   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(await readMedia(db,ep.id,name),drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock});
-   delete d.look;looked++;d.tries++;d.defects=v.defects;d.by=engine;d.mark=v.mark-(v.text?3:0)-(v.body?3:0);d.approved=d.done=d.mark>=7&&!v.text&&!v.body;
+   const image=await readMedia(db,ep.id,name);if(!image){delete d.look;continue}
+   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock});
+   delete d.look;looked++;d.tries++;d.defects=v.defects;d.by=engine;d.mark=v.mark-(v.text?3:0)-(v.body?3:0);d.approved=d.done=d.mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
   }catch(e){failed=word(e?.message,60);wait=120000}
  }
  const left=names.filter(n=>!drawn[n]?.approved).length;
@@ -489,7 +493,7 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
    const image=await readMedia(db,ep.id,name);if(!image){delete d.look;continue}
    const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,wanted(i))},seenIn,{fetcher,clock});
    delete d.look;looked++;d.tries++;d.defects=v.defects;d.by=engine;d.mark=v.mark-(v.text?3:0)-(v.body?3:0);
-   d.approved=d.done=d.mark>=7&&!v.text&&!v.body;
+   d.approved=d.done=d.mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
   }catch(e){failed=word(e?.message,60);if(e?.blind)break}
  }
  let queue=names.filter(n=>drawn[n].job).length;
@@ -497,7 +501,8 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
   const d=drawn[name];if(d.job||d.look||d.done&&d.approved)continue;
   if(d.tries>=HORDE_TRIES){failed="image_quality_failed:"+name;blocked=true;break}
   if(queue>=IN_QUEUE||clock()-begun>130000)break;
-  try{const alternate=b.tavole.scene[i].chi.length===0&&room(16)?await drawFreeAI(env,wanted(i),{fetcher,clock}):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source="Free.ai SDXL";made++;continue}d.job=await askHorde(wanted(i),{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);rest=e?.rest??0;break}
+  const retryPrompt=wanted(i)+(d.defects?.length?" Correct these defects: "+d.defects.join("; ")+".":"");
+   try{const alternate=b.tavole.scene[i].chi.length===0&&room(16)?await drawFreeAI(env,retryPrompt,{fetcher,clock}):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source="Free.ai SDXL";made++;continue}d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);rest=e?.rest??0;break}
  }
  const left=names.filter(n=>!drawn[n].approved).length;
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HORDE_MODEL+" (AI Horde)"))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
