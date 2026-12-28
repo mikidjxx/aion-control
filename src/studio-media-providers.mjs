@@ -1,3 +1,4 @@
+import {accountProbeAvailable,accountProbe,accountProbeError} from "./studio-account-preflight.mjs";
 import {SVARA_MODEL,svaraConfigured,svaraSpeech,svaraError} from "./svara-tts.mjs";
 import {scoutKey} from "../manager/scout-providers.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
@@ -7,7 +8,9 @@ export const MEDIA_CAPABILITIES=Object.freeze({
  freeai_image:{provider:"freeai",model:"sdxl",kind:"image"},
  talos_vision:{provider:"talos",model:"llama-3.2-11b-vision:free",kind:"vision"},
  modelscope_video:{provider:"modelscope",model:"Wan-AI/Wan2.2-T2V-A14B-BF16",kind:"text_to_video"},
- svara_tts:{provider:"svara",model:SVARA_MODEL,kind:"speech"}
+ svara_tts:{provider:"svara",model:SVARA_MODEL,kind:"speech"},
+ sogni_account:{provider:"sogni",model:"account-balance-subscription",kind:"account_preflight"},
+ vercel_account:{provider:"vercel",model:"gateway-credit-balance",kind:"account_preflight"}
 });
 const TABLE="CREATE TABLE IF NOT EXISTS studio_media_checks (capability TEXT PRIMARY KEY, model TEXT NOT NULL, state TEXT NOT NULL, updated_at INTEGER NOT NULL, task TEXT, polls INTEGER NOT NULL DEFAULT 0, started_at INTEGER NOT NULL, error TEXT)";
 const MAX_IMAGE=1000000,API="https://api-inference.modelscope.ai/v1/";
@@ -68,7 +71,7 @@ async function ready(env,id){
 }
 export async function mediaSnapshot(db){
  let rows=[];try{rows=(await db.prepare("SELECT capability,model,state,updated_at,polls,error FROM studio_media_checks").all()).results}catch{}
- return Object.entries(MEDIA_CAPABILITIES).map(([id,c])=>({id,...c,...(rows.find(r=>r.capability===id&&r.model===c.model)??{state:"untested"}),production:c.kind!=="text_to_video"}));
+ return Object.entries(MEDIA_CAPABILITIES).map(([id,c])=>({id,...c,...(rows.find(r=>r.capability===id&&r.model===c.model)??{state:"untested"}),production:!["text_to_video","account_preflight"].includes(c.kind)}));
 }
 // Only original, public background prompts, never character reference images. Existing QA still applies.
 export async function drawFreeAI(env,prompt,{fetcher=fetch,clock=Date.now}={}){
@@ -83,9 +86,18 @@ export async function talosEyes(env,messages,parse,{fetcher=fetch,clock=Date.now
 // Polls also reserve the ordinary provider's quota; there is no separate unmetered pipeline.
 export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now}={}){
  const db=env.DB;
- if(!db||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!svaraConfigured(env)&&!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)))return {state:"disabled"};
+ if(!db||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!svaraConfigured(env)&&!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)||c.kind==="account_preflight"&&accountProbeAvailable(env,c.provider)))return {state:"disabled"};
  await db.prepare(TABLE).run();
  for(const id of Object.keys(MEDIA_CAPABILITIES)){
+  const capability=MEDIA_CAPABILITIES[id];
+  if(capability.kind==="account_preflight"){
+   if(!accountProbeAvailable(env,capability.provider))continue;
+   const now=clock(),claim=await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,error=NULL WHERE studio_media_checks.updated_at<=?").bind(id,capability.model,now,now,now-86400000).run();
+   if(!claim.meta?.changes)continue;
+   let state="account_checked",error;try{error=await accountProbe(env,capability.provider,fetcher)}catch(e){state="failed";error=accountProbeError(e)}
+   await db.prepare("UPDATE studio_media_checks SET state=?,error=?,updated_at=? WHERE capability=? AND state='running' AND started_at=?").bind(state,error,clock(),id,now).run();
+   return {id,state,error};
+  }
   if(id==="svara_tts"){
    if(!svaraConfigured(env))continue;
    const now=clock(),claim=await db.prepare("INSERT OR IGNORE INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,\'running\',?,?)").bind(id,SVARA_MODEL,now,now).run();
