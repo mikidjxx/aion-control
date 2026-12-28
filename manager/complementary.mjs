@@ -34,7 +34,7 @@ export async function collaborate(task,providers,{scores={},left={},explore=fals
   calls++;
   const started=Date.now(),controller=new AbortController();let timer;
   try{
-   const text=await Promise.race([p.complete({role:instruction,input,signal:controller.signal,maxTokens:1800}),
+   const text=await Promise.race([p.complete({role:instruction,input,signal:controller.signal,maxTokens:role==="critic"?900:1800}),
     new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error("timeout"));},Math.min(callMs,end-started));})]);
    if(typeof text!=="string"||!text.trim()||text.length>24000)throw Error("Invalid output");
    trace.push({role,provider:p.id,status:"ok",ms:Date.now()-started});
