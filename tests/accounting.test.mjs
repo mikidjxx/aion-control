@@ -122,16 +122,19 @@ test("configured routes distinguish permission, reviewed production terms, avail
   env[k+"_ZERO_SPEND"]=env[k+"_COMPATIBILITY"]="confirmed";
  }
  const inspect=async()=>readiness(env,await inventory(DB));
- assert.deepEqual(await inspect(),{ready:22,successfulToday:0,managerIssues:[],routingActive:true});
+ // The count is derived, not written by hand: adding a provider must not break this test.
+ const base=await inspect();
+ assert.equal(base.ready,configuredProviders(env).length);
+ assert.deepEqual({...base,ready:0},{ready:0,successfulToday:0,managerIssues:[],routingActive:true});
  env.AION_EDGE_MODEL="invalid";
- assert.equal((await inspect()).ready,21);
+ assert.equal((await inspect()).ready,base.ready-1);
  env.AION_OPENROUTER_KEY="different";
- assert.equal((await inspect()).ready,20);
+ assert.equal((await inspect()).ready,base.ready-2);
  assert.ok(!configuredProviders(env).some(p=>p.id.startsWith("openrouter:")));
  env.AION_OPENROUTER_FREE_VERIFIED="true";
- assert.equal((await inspect()).ready,21);
+ assert.equal((await inspect()).ready,base.ready-1);
  sql.exec("UPDATE ai_provider_limits SET evidence_ref=' ' WHERE provider='groq'");
- assert.equal((await inspect()).ready,20);
+ assert.equal((await inspect()).ready,base.ready-2);
  env.AION_PAUSED="true";
  assert.equal((await inspect()).ready,0);
  assert.equal((await scheduledCycle(env,Date.now())).status,"paused");
