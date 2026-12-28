@@ -5,7 +5,7 @@ import {readFileSync} from "node:fs";
 import {database} from "./helpers/d1.mjs";
 import {STUDIO_SCHEMA} from "../src/studio.mjs";
 import {runnerRequest,runnerVideo} from "../src/studio-runner.mjs";
-import {GAPS,KEEP,PART_BYTES,ownerNotes,releaseRequest,releaseTexts,releaseTick,serveVideo} from "../src/studio-release.mjs";
+import {GAPS,KEEP,PART_BYTES,ownerNotes,releaseRequest,releaseTexts,releaseTick,serveVideo,youtubeRetryAt} from "../src/studio-release.mjs";
 import worker from "../src/worker.mjs";
 const start=Date.parse("2026-12-27T10:00:00Z"),MIN=60000,PASS="ab".repeat(32);
 const release={titolo:"Il ponte",descrizione:"Un ponte che parla. Immagini e voci create con l'IA.",didascalia:"Kael sfida il ponte. #Kael",hashtag:["#Kael","#AnimazioneIA","#Fantasy","#Uno","#Due","#Tre"]};
@@ -101,6 +101,43 @@ test("a refusal of Buffer is shown, a request limit only waits",async()=>{
  await s.film(1,randomBytes(2000));await s.say("approve",1);await run(s,b,start,90);
  const x=await s.item(1);assert.equal(x.state,"failed");assert.equal(x.posts.youtube.error,"Title too long");assert.equal(x.posts.tiktok.state,"sent");
 });
+const QUOTA_ZERO="You have already scheduled the maximum number of posts YouTube allows in a day (0). Please consider scheduling this post for another day.";
+const refusedQuota=()=>Response.json({data:{createPost:{__typename:"InvalidInputError",message:QUOTA_ZERO}}});
+test("YouTube daily quota waits for Pacific midnight plus safety margin, including DST",()=>{
+ assert.equal(youtubeRetryAt(QUOTA_ZERO,Date.parse("2026-12-28T20:00:00Z")),Date.parse("2026-12-29T08:10:00Z"));
+ assert.equal(youtubeRetryAt(QUOTA_ZERO,Date.parse("2026-07-14T20:00:00Z")),Date.parse("2026-07-15T07:10:00Z"));
+ assert.equal(youtubeRetryAt(QUOTA_ZERO.replace("(0)","(1)"),start),start+GAPS.youtube);
+ assert.equal(youtubeRetryAt("Title too long",start),null);
+});
+test("a confirmed YouTube quota refusal is retried after reset, sends TikTok only once and keeps YouTube order",async()=>{
+ const s=await studio(),reset=youtubeRetryAt(QUOTA_ZERO,start);let refused=true;
+ const b=buffer({create:i=>i.channelId==="c-youtube"&&refused?refusedQuota():null});
+ for(const id of [1,2]){await s.film(id,randomBytes(2000));await s.say("approve",id)}
+ await run(s,b,start,60);
+ let x=await s.item(1);assert.equal(x.state,"sending");assert.equal(x.posts.youtube.state,"deferred");assert.equal(x.posts.youtube.retry_at,reset);
+ assert.equal(x.plan.youtube,reset);assert.equal(x.posts.tiktok.state,"sent");
+ assert.equal(b.posts().filter(p=>p.channelId==="c-youtube").length,1);
+ await run(s,b,reset-90*MIN,85);assert.equal(b.posts().filter(p=>p.channelId==="c-youtube").length,1);
+ refused=false;await run(s,b,reset,60);
+ x=await s.item(1);assert.equal(x.state,"published");
+ assert.deepEqual(b.posts().filter(p=>p.channelId==="c-youtube").map(p=>p.metadata.youtube.title),["Il ponte","Il ponte"]);
+ assert.equal(b.posts().filter(p=>p.channelId==="c-tiktok"&&p.assets[0].video.id==="asset").length,2,"each approved TikTok was sent once; one for each episode");
+ assert.equal(b.seen.filter(p=>p[0]==="upload").length,3,"the deferred retry refreshes the expired media asset once");
+});
+test("existing approved Raptor-like quota failures recover without resending the queued or sent channel",async()=>{
+ for(const tiktok of ["queued","sent"]){
+  const s=await studio(),b=buffer();await s.film(1,randomBytes(2000));await s.say("approve",1);
+  const old=JSON.stringify({youtube:{state:"error",error:QUOTA_ZERO,at:start},tiktok:{state:tiktok,id:"p-existing",at:start}});
+  await s.db.prepare("UPDATE studio_releases SET state=?,posts=?,asset='old',asset_ready=1,next_at=0 WHERE episode=1").bind(tiktok==="queued"?"sending":"failed",old).run();
+  const reset=youtubeRetryAt(QUOTA_ZERO,start);
+  assert.equal((await s.item(1)).posts.youtube.state,"deferred");
+  await run(s,b,start+5*MIN,20);
+  assert.equal(b.posts().length,0,"no create before the daily reset");
+  await run(s,b,reset,60);
+  assert.deepEqual(b.posts().map(p=>p.channelId),["c-youtube"]);
+  assert.equal((await s.item(1)).state,"published");
+ }
+});
 test("both channels must be connected before a film starts",async()=>{
  const s=await studio(),b=buffer({services:["youtube"]});await s.film(1,randomBytes(2000));await s.say("approve",1);await run(s,b,start,120);
  assert.equal(b.seen.length,0);const {channels}=await s.call();assert.deepEqual(channels.map(c=>c.ready),[true,false]);
@@ -168,3 +205,4 @@ test("the panel shows what waits, asks twice before publishing and never claims 
  assert.ok(!/Canale/.test(run("postLinks('https://www.youtube.com/shorts/a')")));
  assert.match(run("rel=null;releasePanel()"),/non disponibile/);
 });
+

@@ -38,10 +38,35 @@ export function releaseTexts(release,{number=null,season=false,credits=""}={}){
 const textsOf=row=>releaseTexts(json(row.release,{}),{number:row.number,season:row.kind==="season",credits:row.credits??""});
 const EPISODE="json_extract(e.body,'$.uscita') release,json_extract(e.body,'$.numero') number,(SELECT kind FROM studio_stories s WHERE s.id=json_extract(e.body,'$.storia')) kind,json_extract(e.body,'$.presentazione') presentation,e.title";
 // When each channel last received a video. What a channel refused did not go out.
-const LAST="SELECT p.key service,MAX(json_extract(p.value,'$.at')) at FROM studio_releases r,json_each(r.posts) p WHERE json_extract(p.value,'$.state')<>'error' GROUP BY p.key";
+const LAST="SELECT p.key service,MAX(json_extract(p.value,'$.at')) at FROM studio_releases r,json_each(r.posts) p WHERE json_extract(p.value,'$.state') NOT IN ('error','deferred') GROUP BY p.key";
 const slotsOf=last=>Object.fromEntries(CHANNELS.map(s=>[s,(last.find(x=>x.service===s)?.at??-GAPS[s])+GAPS[s]]));
 // The order in which videos reach every channel: presentations first, then the episodes by number.
 const inOrder=(a,b)=>!a.presentation-!b.presentation||(a.episode??a.id)-(b.episode??b.id);
+// A confirmed daily quota refusal never created a post. Unknown outcomes still require the owner.
+// Buffer resets its shared YouTube limit at midnight Pacific; wait ten extra minutes for propagation.
+const DAILY_YOUTUBE= /maximum number of posts YouTube allows in a day\s*\((\d+)\)/i;
+const pacificHour=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hour:"2-digit",hourCycle:"h23"});
+export function youtubeRetryAt(error,at){
+ const limit=DAILY_YOUTUBE.exec(String(error??""));
+ if(!limit||!Number.isFinite(at)||at<0)return null;
+ if(Number(limit[1])!==0)return at+GAPS.youtube;
+ const day=Math.floor(at/(24*HOUR))*24*HOUR;
+ for(let d=0;d<3;d++)for(const h of [7,8]){
+  const t=day+d*24*HOUR+h*HOUR+10*MINUTE;
+  if(t>at&&pacificHour.format(new Date(t))==="00")return t;
+ }
+ return at+25*HOUR;
+}
+const deferredYouTube=(posts,at=null)=>{
+ const p=posts.youtube;
+ if(p?.state!=="error")return false;
+ const retry_at=youtubeRetryAt(p.error,at??p.at);
+ if(retry_at===null)return false;
+ posts.youtube={...p,state:"deferred",retry_at};
+ return true;
+};
+const needsPost=p=>!p||p.state==="deferred";
+
 // --- The file ------------------------------------------------------------------------------------------------------
 // A player cannot send the dashboard's key, so it gets an address with its own signature, valid for a few hours and for one file.
 async function signature(secret,version,bytes,until){
@@ -122,7 +147,7 @@ export async function receivePart({env,request},now=Date.now()){
  return reply({state:r?.state??"waiting"});
 }
 // --- The dashboard -------------------------------------------------------------------------------------------------
-const publicPosts=v=>Object.fromEntries(Object.entries(json(v,{})).map(([k,p])=>[k,{state:p.state,url:p.url??null,error:p.error??null}]));
+const publicPosts=v=>Object.fromEntries(Object.entries(json(v,{})).map(([k,p])=>[k,{state:p.state,url:p.url??null,error:p.error??null,retry_at:p.retry_at??null}]));
 export async function releaseSnapshot(env,now=Date.now()){
  const db=env.DB,read=()=>db.batch([
   db.prepare(`SELECT e.id,${EPISODE},r.version,r.bytes,r.got,r.seconds,r.credits,r.state,r.stored,r.note,r.posts,r.error,r.decided_at,r.started_at,r.updated_at FROM studio_episodes e LEFT JOIN studio_releases r ON r.episode=e.id WHERE e.stage='ready' ORDER BY presentation IS NULL,e.id DESC LIMIT 24`),
@@ -130,10 +155,17 @@ export async function releaseSnapshot(env,now=Date.now()){
   db.prepare(LAST),db.prepare("SELECT COALESCE(SUM(bytes),0) n FROM studio_releases WHERE stored=1")]);
  let e,c,l,s;
  try{[e,c,l,s]=await read()}catch(x){if(!missing(x))throw x;await prepare(db);try{[e,c,l,s]=await read()}catch(y){if(!missing(y))throw y;return {available:false}}}
+ for(const x of e.results){
+  // Recover the exact refusal already recorded by earlier versions. Never reopen other failed films.
+  if(x.stored&&x.decided_at!=null&&["sending","failed"].includes(x.state)){
+   const posts=json(x.posts,{});
+   if(deferredYouTube(posts)){x.posts=JSON.stringify(posts);x.state="sending"}
+  }
+ }
  const slots=slotsOf(l.results),planned=new Map();
  for(const x of e.results.filter(x=>["approved","sending"].includes(x.state)).sort(inOrder)){
   const posts=json(x.posts,{}),plan={};
-  for(const service of CHANNELS)if(!posts[service]){plan[service]=Math.max(now,slots[service]);slots[service]=plan[service]+GAPS[service]}
+  for(const service of CHANNELS)if(needsPost(posts[service])){plan[service]=Math.max(now,slots[service],posts[service]?.retry_at??0);slots[service]=plan[service]+GAPS[service]}
   planned.set(x.id,plan);
  }
  const channels=CHANNELS.map(service=>{const x=c.results.find(y=>y.service===service);return {service,name:x?.name??null,ready:!!x?.ready,error:x?.error??null,checked_at:x?.checked_at??null}});
@@ -184,7 +216,7 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
  let work,old,channels,last,mode;
  try{
   [work,old,channels,last]=(await db.batch([
-   db.prepare(`SELECT r.*,${EPISODE} FROM studio_releases r JOIN studio_episodes e ON e.id=r.episode WHERE r.state IN ('approved','sending')`),
+   db.prepare(`SELECT r.*,${EPISODE} FROM studio_releases r JOIN studio_episodes e ON e.id=r.episode WHERE r.state IN ('approved','sending') OR (r.state='failed' AND r.stored=1 AND r.decided_at IS NOT NULL AND json_extract(r.posts,'$.youtube.state')='error' AND lower(json_extract(r.posts,'$.youtube.error')) LIKE '%maximum number of posts youtube allows in a day (%')`),
    db.prepare("SELECT episode,version,bytes FROM studio_releases WHERE stored=1 AND (state IN ('published','rejected') AND updated_at<? OR state='loading' AND updated_at<?) LIMIT 1").bind(now-KEEP,now-86400000),
    db.prepare("SELECT * FROM studio_channels"),db.prepare(LAST)])).map(r=>r.results);
  }catch(e){if(missing(e))return {did:"nothing"};throw e}
@@ -200,8 +232,12 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
  // On each channel the first video in order that is not there yet has the next slot: nobody overtakes it.
  const slots=slotsOf(last),taken=new Set();
  for(const x of work.sort(inOrder)){
-  const sent=json(x.posts,{}),missing=CHANNELS.filter(s=>!sent[s]);
-  x.open=missing.filter(s=>!taken.has(s)&&slots[s]<=now);missing.forEach(s=>taken.add(s));
+  const sent=json(x.posts,{});
+  const recovered=x.stored&&x.decided_at!=null&&deferredYouTube(sent);
+  if(x.state==="failed"&&!recovered){x.due=false;continue}
+  x.posts=JSON.stringify(sent);
+  const missing=CHANNELS.filter(s=>needsPost(sent[s]));
+  x.open=missing.filter(s=>!taken.has(s)&&slots[s]<=now&&(sent[s]?.retry_at??0)<=now);missing.forEach(s=>taken.add(s));
   // A video that only waits for its slot asks nothing of Buffer.
   x.due=x.next_at<=now&&(x.open.length>0||!missing.length||Object.values(sent).some(p=>["asking","queued"].includes(p.state)));
  }
@@ -219,6 +255,10 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
  // An answer that never arrived: only Mirko can say whether the post exists.
  for(const p of Object.values(posts))if(p.state==="asking")Object.assign(p,{state:"unsure",error:"Buffer non ha confermato"});
  if(row.open.length)try{
+  // A deferred post may have waited longer than the old upload's lifetime. Refresh the asset once, not every poll.
+  if(row.open.includes("youtube")&&posts.youtube?.state==="deferred"&&!posts.youtube.reupload_started){
+   asset=null;asset_ready=0;posts.youtube.reupload_started=true;
+  }
   if(!asset){const r=await uploadVideo(env.BUFFER_API_KEY,{url:origin+await videoLink(env.AION_VIEW_TOKEN,row,now+2*HOUR),filename:(row.presentation?"aion-presentazione":"aion-episodio-"+row.episode)+".mp4",organization},fetcher);asset=r.id;asset_ready=r.ready?1:0}
   else if(!asset_ready){
    const s=await assetState(env.BUFFER_API_KEY,{id:asset,organization},fetcher);
@@ -234,10 +274,13 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
  for(const service of row.open){
   posts[service]={state:"asking",at:now};await save();
   const r=await createPost(env.BUFFER_API_KEY,{service,channel:channels.find(c=>c.service===service).channel,asset,...texts[service]},fetcher);
-  if(r.later){delete posts[service];next=now+r.later}else posts[service]={...r,at:now};
+  if(r.later){delete posts[service];next=now+r.later}else{
+   posts[service]={...r,at:now};
+   if(service==="youtube")deferredYouTube(posts,now);
+  }
  }
- for(const p of Object.values(posts))if(p.state==="queued"&&p.at!==now){
-  try{Object.assign(p,await postState(env.BUFFER_API_KEY,p.id,fetcher))}catch{} // Asked again at the next turn.
+ for(const [service,p] of Object.entries(posts))if(p.state==="queued"&&p.at!==now){
+  try{Object.assign(p,await postState(env.BUFFER_API_KEY,p.id,fetcher));if(service==="youtube")deferredYouTube(posts,now)}catch{} // Asked again at the next turn.
   if(p.state==="queued"&&now-p.at>86400000)Object.assign(p,{state:"unsure",error:"Dopo un giorno Buffer non dice ancora se è uscito"});
  }
  const all=CHANNELS.map(s=>posts[s]?.state),open=Object.values(posts).filter(p=>p.state==="queued");
@@ -251,3 +294,4 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
  await save();
  return {did:state,episode:row.episode,posts:all};
 }
+
