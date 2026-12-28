@@ -993,7 +993,7 @@ let st,studioAt=0,playing=null,modeSaving=false,studioFresh=false
 const pictures=new Map(),opened=new Set()
 const stageNames={idea:'Idea',script:'Copione',board:'Scene',sound:'Voce e suono',edit:'Montaggio pianificato',meta:'Testi di uscita',draw:'Disegni',move:'Movimento',render:'Voci e montaggio',ready:'Pronto',stopped:'Fermo'}
 const stageWork={plan:'progetta una storia da una tua idea',idea:'cerca l’idea',script:'scrive il copione',board:'immagina le scene',sound:'dirige voci e suoni',edit:'decide i movimenti',meta:'prepara titolo e testo',draw:'disegna le scene',move:'fa muovere le scene',render:'monta il video'}
-const studioErrors={daily_images_used:'Disegni gratuiti di oggi finiti, si riprende dopo la mezzanotte UTC',no_engine:'Nessun motore idoneo o risposta utilizzabile; nuovo tentativo automatico',image_engine_missing:'Motore dei disegni non disponibile: i materiali testuali restano salvati',review_unavailable:'In attesa di un secondo motore per il controllo indipendente'}
+const studioErrors={daily_images_used:'Disegni gratuiti di oggi finiti, si riprende dopo la mezzanotte UTC',no_engine:'Nessun motore idoneo o risposta utilizzabile; nuovo tentativo automatico',image_engine_missing:'Motore dei disegni non disponibile: i materiali testuali restano salvati',review_unavailable:'In attesa di un secondo motore per il controllo indipendente',waiting_for_reference_engine:'In attesa di un motore gratuito con supporto ai ritratti scelti',video_not_delivered:'Il filmato non è arrivato completo: montaggio programmato di nuovo'}
 const vote=n=>n==null?'—':(Math.round(n*10)/10).toLocaleString('it-IT')
 const dayOf=x=>new Date(x).toLocaleDateString('it-IT',{timeZone:'Europe/Rome',weekday:'long',day:'numeric',month:'long'})
 const basic=r=>Math.min(st.needed,r.sessions)
@@ -1069,7 +1069,7 @@ function studioHero(){
  const part=!e&&!trained()?sessions/all:e?(k+(e.stage==='draw'&&e.script?e.pictures.length/e.script.length:e.stage==='move'&&e.script?(e.moved??0)/e.script.length:0))/(st.stages.length-1):null
  return '<section class="hero studio">'+wave()+'<div class="splash"><div class="bubble"><div class="cap">'+E(e?placeOf(e):st.series)+'</div><h2>'+E(head)+'</h2><p>'+E(text)+'</p>'+
   (part===null?'':'<div class="meter" role="progressbar" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(part*100)+'"><i style="width:'+Math.round(part*100)+'%"></i></div>')+
-  (e?.error?'<p>'+E(studioErrors[e.error]||'Rimandato indietro: '+e.error)+'</p>':'')+'<div class="row">'+(paused()?pauseButton():'')+'<button data-do="reload">'+icon('sync')+'Aggiorna</button></div></div><div id="avatar">'+avatar+'</div>'+
+  (e?.draw_route?.to?'<p>Motore alternativo: '+E(e.draw_route.to)+' · il motore precedente attende la quota.</p>':'')+(e?.error?'<p>'+E(studioErrors[e.error]||'Rimandato indietro: '+e.error)+'</p>':'')+'<div class="row">'+(paused()?pauseButton():'')+'<button data-do="reload">'+icon('sync')+'Aggiorna</button></div></div><div id="avatar">'+avatar+'</div>'+
   (cover?.pictures.length?'<div class="cover">'+picture(cover.id,cover.pictures[0],'Prima scena dell’episodio '+cover.id)+'</div>':'')+'</div>'+
   '<div class="crowd">'+st.roles.map(r=>{const i=names.indexOf(r.name),m=moodOf(r);return i<0?'':'<a href="#agents/'+i+'" data-tip="'+E(r.name+'\n'+moodNames[m])+'" aria-label="'+E(r.name+', '+moodNames[m])+'">'+crew(i,m)+'</a>'}).join('')+'</div></section>'
 }
@@ -1168,7 +1168,7 @@ function episodeCard(e){
    (e.edit_plan?.length?'<details data-key="edit-'+e.id+'"><summary>Piano di montaggio approvato</summary>'+table('Scena|Movimento|Effetto|Intensità',e.edit_plan.map((x,i)=>[i+1,E(x.movimento),E(x.effetto),E(x.forza)]))+'</details>':'')+
   (Object.keys(e.checks).length?'<details data-key="checks-'+e.id+'"><summary>Controlli</summary>'+table('Passo|Voto|Fatto da|Controllato da|Versioni',Object.entries(e.checks).map(([k,c])=>[E(stageNames[k]||k),vote(c.voto),E(c.scritto_da),E(c.controllato_da),E(c.versioni)]))+'</details>':'')+
   (e.release?'<details data-key="release-'+e.id+'"><summary>Titolo e testo per la pubblicazione</summary><p><b>'+E(e.release.titolo)+'</b></p><p>'+E(e.release.descrizione)+'</p><p>TikTok · '+E(e.release.didascalia)+'</p><p>'+E(e.release.hashtag.join(' '))+'</p></details>':'')+
-  (e.error?'<p class="blockers">'+E(studioErrors[e.error]||e.error)+'</p>':'')+'</article>'
+  (e.draw_route?.to?'<p>Motore alternativo: '+E(e.draw_route.to)+'</p>':'')+(e.error?'<p class="blockers">'+E(studioErrors[e.error]||e.error)+'</p>':'')+'</article>'
 }
 function episodesPanel(){
  if(!st.episodes.length)return panel('Episodi',empty('Nessun episodio ancora. Il primo parte appena finisce l’allenamento.'))
