@@ -8,7 +8,19 @@ import {ensureScoutRegistry,activateAttestedScouts} from "./infrastructure-regis
 import {configuredProviders} from "./routes.mjs";
 import {teamPlan} from "./team-plan.mjs";
 import {teamEval,evalCount} from "./team-eval.mjs";
+import {collaborate} from "./complementary.mjs";
+import {roleScores} from "./team-eval.mjs";
 export {configuredProviders};
+const idleTasks=["Progetta una scena cartoon 2.5D originale di 15 secondi con storyboard e tempi.","Proponi un esercizio verificabile di ragionamento con soluzione e criteri di verifica.","Progetta una procedura di controllo qualità per uno short animato.","Proponi una strategia di recupero per una pipeline video interrotta."];
+async function idleWork(db,providers,slot,left){
+ await db.prepare("CREATE TABLE IF NOT EXISTS ai_idle_work(slot INTEGER PRIMARY KEY,task TEXT NOT NULL,status TEXT NOT NULL,result TEXT,created_at TEXT NOT NULL)").run();
+ const task=idleTasks[Math.floor(slot/6)%idleTasks.length];
+ const claim=await db.prepare("INSERT OR IGNORE INTO ai_idle_work(slot,task,status,created_at) VALUES(?,?,?,?)").bind(Math.floor(slot/6),task,"running",new Date().toISOString()).run();
+ if(claim.meta?.changes!==1)return {status:"idle_slot_used"};
+ let r;try{r=await collaborate(task,providers,{scores:await roleScores(db),left,cascade:true,maxCalls:3,deadlineMs:60000});}catch{r={status:"failed"};}
+ await db.prepare("UPDATE ai_idle_work SET status=?,result=? WHERE slot=?").bind(r.status,r.final?.slice(0,8000)??null,Math.floor(slot/6)).run();
+ return {status:r.status,kind:"idle_work"};
+}
 // Measured tasks fill idle runs until there are twelve results, then once every three hours to notice changes.
 const evalWarmup=12,evalEvery=36;
 // Prefer proven engines without removing eligible fallback engines.
@@ -50,5 +62,6 @@ export async function scheduledCycle(env,scheduledTime){
  if(team.status!=="no_eligible_opportunity")return team;
  if(providers.length>=2&&env.AION_TEAM_EVAL!=="off"&&(slot%evalEvery===0||await evalCount(db)<evalWarmup))return teamEval({db,providers,slot});
  if(env.AION_INDIVIDUAL_BENCHMARK==="yes"&&env.AION_D1_ROUTING==="yes")return scheduledBenchmark({db,providers,slot,left});
+ if(env.AION_D1_ROUTING==="yes"&&env.AION_IDLE_WORK!=="off")return idleWork(db,providers,slot,left);
  return {status:"no_work"};
 }
