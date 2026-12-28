@@ -738,8 +738,10 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   const doing=x=>db.prepare("UPDATE studio_state SET note=? WHERE id=1 AND busy_until=?").bind(JSON.stringify({...x,since:clock()}),lease).run();
   const priority=s=>ownStory(s)?2:s.kind==="short"?0:1;
   const stories=storyRows(q.results).sort((a,b)=>priority(a)-priority(b)||a.id-b.id),story=id=>stories.find(x=>x.id===id&&x.stage==="active"&&x.plan)??null,trained=x=>roleReady(roles,OWNER[x.stage]);
-  const rank=x=>{const s=stories.find(y=>y.id===x.body.storia);return s?priority(s):3};
-  const open=episodes.filter(x=>!["ready","stopped"].includes(x.stage)),waiting=open.filter(x=>x.stage!=="render").sort((a,b)=>rank(a)-rank(b)||a.id-b.id);
+  const open=episodes.filter(x=>!["ready","stopped"].includes(x.stage));
+  // Finish the oldest already-started episode before spending on another one.
+  const focus=open.slice().sort((a,b)=>a.id-b.id)[0];
+  const waiting=focus&&focus.stage!=="render"?[focus]:[];
   if(mode!=="learning"){
    // An idea of Mirko's gets its plan at once; its episodes wait for the training of each role, like all the others.
    const plan=!open.length&&!stories.some(x=>x.stage==="active"&&x.made>0&&x.made<x.total)?stories.find(x=>x.stage==="plan"&&x.next_at<=now):null;
@@ -764,8 +766,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
     const fresh=!open.length?stories.find(x=>next_of(x)&&(!x.made||x.tries>0)&&!stories.some(y=>y.id!==x.id&&y.stage==="active"&&y.made>0&&y.made<y.total)):null;
     if(fresh)return await start(fresh);
    }
-   // The stories of Mirko go first, then the older episode. One that waits for its editing holds nobody back,
-   // and an episode may progress with a trained owner even while other roles are still learning.
+   // The active episode retains focus even when its next stage is temporarily blocked.
    const work=waiting.find(x=>x.next_at<=now&&trained(x));
    if(work){
     await doing({role:OWNER[work.stage],kind:work.stage,episode:work.id});
@@ -781,6 +782,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   const blocked=waiting.find(x=>x.next_at<=now&&!trained(x));
   const held=blocked?OWNER[blocked.stage]:stories.some(x=>x.stage==="active"&&x.made<x.total&&x.next_at<=now)&&!roleReady(roles,"ricercatore")?"ricercatore":null;
   if(mode==="production")return {did:"nothing",why:held||!open.length&&!roleReady(roles,"ricercatore")?"role_not_ready":"waiting"};
+  if(mode==="auto"&&focus&&!held)return {did:"nothing",why:"active_project_waiting"};
   if(mode==="auto"&&!idle&&!next.basic)return {did:"nothing",why:"waiting"};
   // When the line waits, advance the next assigned role's training before unrelated extra practice.
   const r0=held&&roles[held],choice=mode==="auto"&&held?{role:held,kind:r0?.sessions>=1&&!(r0.studied>=1)?"study":"practice",basic:true}:next;
