@@ -168,10 +168,12 @@ test("a role studies what its latest practice got wrong, and keeps the answers a
 
 test("a recovered one-request-per-minute engine is used for work rather than reported asleep",async()=>{
  const DB=await setup(["zai"]),w=world(),day=new Date(start).toISOString().slice(0,10);
+ // Keep this one-RPM regression inside a single UTC minute, independent of CI start time.
+ w.at=Math.floor(start/60000)*60000+1000;
  DB.sql.prepare("INSERT INTO ai_daily_usage VALUES('zai',?,1,5,NULL,NULL,0)").run(day);
  const e={...w.env(DB),ZAI_API_KEY:"test",AION_ZAI_FREE_VERIFIED:"true"};
  let attempted=0;
- const r=await deepStudy(e,"Montatore",{begun:start,fetcher:async(u,o)=>{
+ const r=await deepStudy(e,"Montatore",{begun:w.at,fetcher:async(u,o)=>{
   if(new URL(u).hostname.includes("z.ai")){
    attempted++;
    return Response.json({choices:[{message:{content:JSON.stringify({question:"Come valutare la qualità del montaggio?",searches:["film editing quality criteria","criteri qualità montaggio video"]})}}]});
