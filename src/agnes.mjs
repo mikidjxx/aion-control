@@ -58,9 +58,19 @@ export async function queueClip(db,{episode,name,data,prompt,seconds=4,seed=1},n
  await db.prepare(JOBS).run();
  await db.prepare("INSERT OR REPLACE INTO studio_clip_jobs(episode,name,data,prompt,seconds,seed,state,next_at,created_at,updated_at) VALUES(?,?,?,?,?,?,'waiting',?,?,?)").bind(episode,name,data,prompt,seconds,seed,now,now,now).run();
 }
+// Autonomous episodes never replace a submitted job; duplicate cron deliveries keep its checkpoint.
+export async function queueClipOnce(db,{episode,name,data,prompt,seconds=4,seed=1},now=Date.now()){
+ await db.prepare(JOBS).run();
+ const r=await db.prepare("INSERT OR IGNORE INTO studio_clip_jobs(episode,name,data,prompt,seconds,seed,state,next_at,created_at,updated_at) VALUES(?,?,?,?,?,?,'waiting',?,?,?)").bind(episode,name,data,prompt,seconds,seed,now,now,now).run();
+ return r.meta?.changes===1;
+}
+export async function retireClip(db,episode,job,now=Date.now()){
+ const r=await db.prepare("UPDATE studio_clip_jobs SET state='failed',data='',error='studio_motion_deadline',updated_at=? WHERE episode=? AND name=? AND state=? AND updated_at=? AND state IN ('waiting','making')").bind(now,episode,job.name,job.state,job.updated_at).run();
+ return r.meta?.changes===1;
+}
 export async function clipJobs(db,episode){
  await db.prepare(JOBS).run();
- return (await db.prepare("SELECT name,state,number,error,tries,asked,seconds,seed,updated_at FROM studio_clip_jobs WHERE episode=? ORDER BY created_at,name").bind(episode).all()).results;
+ return (await db.prepare("SELECT name,state,number,error,tries,asked,seconds,seed,created_at,updated_at FROM studio_clip_jobs WHERE episode=? ORDER BY created_at,name").bind(episode).all()).results;
 }
 // Which service made each clip, and until when a service with a daily quota rests.
 const RESTS="CREATE TABLE IF NOT EXISTS studio_service_rests (service TEXT PRIMARY KEY,until INTEGER NOT NULL,error TEXT)",HF="huggingface",MOVING_MS=300000;
