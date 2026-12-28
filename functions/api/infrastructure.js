@@ -25,7 +25,7 @@ export async function onRequestGet({env,request}) {
   p.configuration=p.provider==="cloudflare"?"AI · AION_CF_FREE_VERIFIED (GPU) / AION_EDGE_MODEL · AION_EDGE_ZERO_SPEND (manager)":p.provider==="ai_horde"?"AION_HORDE_ENABLED · AION_HORDE_MODEL":key+(p.infrastructure_type==="local"?"_HOST":"_KEY")+" · "+key+"_MODEL · "+key+"_ZERO_SPEND · "+key+"_COMPATIBILITY";
   if(["openrouter","groq","gemini","zai","requesty","sealion","inferaft"].includes(p.provider))p.configuration=p.provider.toUpperCase()+"_API_KEY · "+key+"_FREE_VERIFIED (pool) / "+key+"_KEY · "+key+"_MODEL · "+key+"_ZERO_SPEND (manager)";
   if(isScout(p.provider))p.configuration="AION_SCOUT_KEYS oppure "+key+"_KEY + "+key+"_ZERO_SPEND · modello fisso: "+scoutProviders[p.provider].model+" · verifica D1";
-  if(isResearchService(p.provider))p.configuration=key+"_KEY + "+key+"_ZERO_SPEND · "+researchServices[p.provider].model+" · verifica D1";
+  if(isResearchService(p.provider))p.configuration=(researchServices[p.provider].keyless?"Senza chiave · ":key+"_KEY + ")+key+"_ZERO_SPEND · "+researchServices[p.provider].model+" · verifica D1";
   if(p.provider==="aisense")p.configuration="Senza conto · UUID pubblico · test automatico";
   if(["ovhcloud","kilo","blockrun"].includes(p.provider))p.configuration="Senza chiave · "+key+"_FREE_VERIFIED (pool) / "+key+"_MODEL · "+key+"_ZERO_SPEND (manager)";
  }
