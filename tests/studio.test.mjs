@@ -725,3 +725,18 @@ test("missing pictures return to drawing instead of silently attempting an incom
  assert.equal(r.moved,"draw");const row=s.db.sql.prepare("SELECT stage,body FROM studio_episodes").get();
  assert.equal(row.stage,"draw");assert.equal(JSON.parse(row.body).disegni.s01,undefined);
 });
+
+test("storage pressure reclaims only tracked clips from published films",async()=>{
+ const {reserveClipStorage,videoCapacity,CLIP_BYTES}=await import("../src/studio-kv-budget.mjs");
+ const {RELEASE_SCHEMA}=await import("../src/studio-release.mjs");
+ const s=studio();await s.ready();await s.db.batch(RELEASE_SCHEMA.map(q=>s.db.prepare(q)));
+ const kv=new Map(),deleted=[],env={DB:s.db,VIDEO:{list:async()=>({keys:[...kv.keys()].map(name=>({name})),list_complete:true}),delete:async key=>{deleted.push(key);kv.delete(key)}}};
+ await videoCapacity(env,t0);
+ s.db.sql.exec("INSERT INTO studio_releases(episode,version,bytes,state,updated_at) VALUES(1,'published',2000,'published',0),(2,'awaiting',2000,'waiting',0)");
+ const insert=s.db.sql.prepare("INSERT INTO studio_clip_storage VALUES(?,?,?)");
+ for(let i=1;i<=15;i++){const name=i===1?"clip:1:s01":"clip:2:s"+String(i).padStart(2,"0");insert.run(name,CLIP_BYTES,t0+86400000);kv.set(name,1)}
+ assert.equal(await reserveClipStorage(env,"clip:3:s01",t0),true);
+ assert.deepEqual(deleted,["clip:1:s01"]);assert.ok(kv.has("clip:2:s02"));
+ assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_clip_storage WHERE key='clip:1:s01'").get().n,0);
+ assert.equal(await reserveClipStorage(env,"clip:3:s02",t0),false,"a waiting film is not eligible for cleanup");
+});
