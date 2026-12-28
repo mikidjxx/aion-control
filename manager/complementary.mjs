@@ -27,7 +27,7 @@ export async function collaborate(task,providers,{scores={},left={},explore=fals
  // While exploring, an engine measured fewer than three times in a role goes first.
  const tried=(p,role)=>explore?Math.min(3,scores[providerName(p)]?.[role]?.n??0):0;
  const value=(p,role)=>fit(scores,providerName(p),role,left[providerName(p)]);
- const order=role=>engines.filter(p=>!failed.has(p.id))
+ const order=role=>engines.filter(p=>!failed.has(p.id)&&left[providerName(p)]!==0)
   .sort((a,b)=>tried(a,role)-tried(b,role)||value(b,role)-value(a,role));
  async function call(p,role,instruction,input){
   if(calls>=maxCalls||Date.now()>=end)return null;
@@ -50,6 +50,8 @@ export async function collaborate(task,providers,{scores={},left={},explore=fals
  async function first(role,instruction,input,avoid,never){
   const list=order(role);
   for(const p of [...list.filter(p=>p!==avoid),...list.filter(p=>p===avoid)].filter(p=>p!==never)){
+   if(calls>=maxCalls||Date.now()>=end)break;
+   if(failed.has(p.id))continue;
    const r=await call(p,role,instruction,input);
    if(r)return r;
   }
