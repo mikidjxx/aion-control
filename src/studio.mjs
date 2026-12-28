@@ -572,8 +572,8 @@ export const storyWorked=(db,id)=>db.prepare("UPDATE studio_stories SET tries=0,
 // The plan of a story: written by the Sceneggiatore, checked like every other work.
 async function planStory(env,roles,story,{fetcher,clock}){
  const now=clock(),desk=await openDesk(env,roles,{fetcher,clock,begun:now}),input={idea_ricevuta:story.idea,tipo:story.kind==="season"?"stagione":"short singolo",episodi:story.total,...wishesFor("plan",story.wishes)};
- const {drafts,best}=await make(desk,roles,"sceneggiatore",input,{rounds:5,pass:8.5,brief:withWishes(PLAN,"plan",input)});
- const good=best&&!best.hard.length&&best.mark!=null&&(best.mark>=7||story.tries>=2),tries=good?0:story.tries+1;
+ const {drafts,best}=await make(desk,roles,"sceneggiatore",input,{rounds:5,pass:8.5,attempt:story.tries,brief:withWishes(PLAN,"plan",input)});
+ const good=best&&!best.hard.length&&best.mark!=null&&best.mark>=7,tries=good?0:story.tries+1;
  const error=good?null:best?.hard[0]??(best?"Voto "+best.mark+": sotto il minimo":"no_engine");
  // Stopped by Mirko in the meantime: the plan stays away.
  await env.DB.prepare("UPDATE studio_stories SET stage=?,plan=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage='plan'").bind(good?"active":tries>=12?"stopped":"plan",good?JSON.stringify({...best.value,voto:best.mark}):null,tries,good?0:now+(best?120000:600000),error,clock(),story.id).run();
