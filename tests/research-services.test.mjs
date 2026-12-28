@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {researchKey,researchCredentialState,tavilySearch,firecrawlPage,jinaReaderPage,researchDiagnosticProviders,pollinationsDiagnostic,researchServices} from "../manager/research-services.mjs";
+import {researchKey,researchCredentialState,tavilySearch,firecrawlPage,jinaReaderPage,lyrenthPage,lyrenthTarget,researchDiagnosticProviders,pollinationsDiagnostic,researchServices} from "../manager/research-services.mjs";
 import {configuredScoutProviders,scoutProviders} from "../manager/scout-providers.mjs";
 import {ensureInfrastructure,activateAttestedScouts} from "../manager/infrastructure-registry.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
@@ -106,4 +106,44 @@ test("research adapters accept standard secret aliases but reject mismatched val
  assert.equal(researchCredentialState(e,"tavily").keyPresent,true);
  assert.equal(researchKey({...e,AION_TAVILY_ZERO_SPEND:"no"},"tavily"),null);
  assert.equal(researchKey({...e,AION_POLLINATIONS_KEY:undefined,POLLINATIONS_API_KEY:"standard",AION_POLLINATIONS_ZERO_SPEND:"no"},"pollinations"),null);
+});
+
+const lyrEnv={...env,LYRENTH_API_KEY:"aiwk_test",AION_LYRENTH_ZERO_SPEND:"confirmed"};
+function lyrQuota(now,used=0){return {tier:"free",unlimited:false,used,remaining:2000-used,limit:2000,period_start:new Date(now-86400000).toISOString(),resets_at:new Date(now+28*86400000).toISOString()}}
+test("Lyrenth reads only a documented free account and a single allowed public page",async()=>{
+ const now=Date.now();let calls=[];
+ const fetcher=async(url,o)=>{calls.push(url);assert.equal(o.redirect,"error");assert.equal(o.headers.Authorization,"Bearer aiwk_test");
+  if(url.endsWith("/quota")){assert.equal(o.method,"GET");return Response.json(lyrQuota(now))}
+  assert.equal(url,"https://api.lyrenth.com/v1/aidocument");assert.deepEqual(JSON.parse(o.body),{url:"https://en.wikipedia.org/wiki/Animation",freshness_policy:"cache_first",max_tokens:2000});
+  return Response.json({content:{markdown:"Animation is a method of creating moving images from successive frames."}})
+ };
+ assert.match(await lyrenthPage(lyrEnv,"https://en.wikipedia.org/wiki/Animation?token=private#fragment",fetcher,undefined,()=>now),/Animation/);
+ assert.equal(calls.length,2);
+ for(const bad of ["https://example.net/private","https://127.0.0.1/","https://en.wikipedia.org/wiki/Special:Random","https://en.wikipedia.org/wiki/Special%3ARandom","https://en.wikipedia.org/wiki/%ZZ","https://user:pass@en.wikipedia.org/wiki/Animation"]){
+  assert.equal(lyrenthTarget(bad),null);await assert.rejects(lyrenthPage(lyrEnv,bad,()=>assert.fail("invalid target")));
+ }
+ for(const bad of [{AION_LYRENTH_ZERO_SPEND:"no"},{AION_LYRENTH_KEY:"aiwk_other"},{LYRENTH_API_KEY:"not-a-key"}])await assert.rejects(lyrenthPage({...lyrEnv,...bad},"https://example.com/",()=>assert.fail("invalid credential")));
+});
+test("Lyrenth rejects paid, stale, malformed and exhausted quota without reading a page",async()=>{
+ const now=Date.now(),q=lyrQuota(now);
+ for(const bad of [{...q,tier:"starter"},{...q,unlimited:true},lyrQuota(now,1900),{...q,remaining:1},{...q,resets_at:new Date(now-1).toISOString()},{...q,period_start:"wrong"},null]){
+  let count=0;await assert.rejects(lyrenthPage(lyrEnv,"https://example.com/",async()=>{count++;return Response.json(bad)},undefined,()=>now),/lyrenth_free_quota_unavailable/);assert.equal(count,1);
+ }
+ for(const status of [401,402,429,202,503]){let count=0;await assert.rejects(lyrenthPage(lyrEnv,"https://example.com/",async()=>{count++;return count===1?Response.json(q):new Response("",{status})},undefined,()=>now),new RegExp(String(status)));assert.equal(count,2)}
+ await assert.rejects(lyrenthPage(lyrEnv,"https://example.com/",async url=>url.endsWith("/quota")?Response.json(q):Response.json({content:{markdown:""}}),undefined,()=>now),/invalid_response/);
+});
+test("Lyrenth enrollment is diagnostic-first, bounded to 61 per day and honors manual disable",async()=>{
+ const DB=database(),e={...lyrEnv,DB},now=Date.now(),day=new Date(now).toISOString().slice(0,10),start=Date.parse(day+"T00:00:00Z")+60000;
+ await ensureInfrastructure(DB);await activateAttestedScouts(e);
+ assert.equal(DB.sql.prepare("SELECT status FROM ai_infrastructure WHERE provider='lyrenth'").get().status,"diagnostic_pending");
+ assert.equal(await reserveProvider(e,"lyrenth",start),false);
+ assert.equal(await reserveProvider(e,"lyrenth",start,{diagnostic:true}),true);
+ const diagnostic=researchDiagnosticProviders(e,async url=>url.endsWith("/quota")?Response.json(lyrQuota(Date.now())):Response.json({content:{markdown:"Example Domain is a public documentation domain."}})).find(p=>p.id.startsWith("lyrenth:"));
+ assert.equal(await diagnostic.complete({}),'{"answer":42}');
+ DB.sql.prepare("INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model) VALUES(?,?,'verified',?,?)").run("lyrenth",day,new Date(now).toISOString(),researchServices.lyrenth.model);
+ DB.sql.prepare("UPDATE ai_infrastructure SET status='diagnostic_verified' WHERE provider='lyrenth'").run();
+ for(let i=1;i<61;i++)assert.equal(await reserveProvider(e,"lyrenth",start+i*60000),true);
+ assert.equal(await reserveProvider(e,"lyrenth",start+61*60000),false);
+ DB.sql.prepare("UPDATE ai_infrastructure SET enabled=0 WHERE provider='lyrenth'").run();await activateAttestedScouts(e);
+ assert.equal(await reserveProvider(e,"lyrenth",start+86400000),false);
 });
