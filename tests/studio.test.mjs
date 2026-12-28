@@ -29,7 +29,7 @@ function studio({mark=()=>9,ai=null,draft=(_id,value)=>value}={}){
  const db=database();let clock=t0;const calls=[],inputs=[];
  const env={DB:db,AION_STUDIO:"true",AION_D1_ROUTING:"yes",AION_GLOBAL_QUOTA_REVIEWED:"yes",AION_EDGE_ZERO_SPEND:"confirmed",AION_EDGE_MODEL:"@cf/google/gemma-4-26b-a4b-it",
   GROQ_API_KEY:"k",AION_GROQ_FREE_VERIFIED:"true",SEALION_API_KEY:"k",AION_SEALION_FREE_VERIFIED:"true",AION_SEALION_MODEL:"s",REQUESTY_API_KEY:"k",AION_REQUESTY_FREE_VERIFIED:"true",AION_REQUESTY_MODEL:"google/gemma-4-31b-it",
-  AI:{run:async(model,x)=>{calls.push(model);if(model===IMAGE_MODEL)return ai?.draw?ai.draw(x):{image:"iVBO"+"RAAA".repeat(750)};return {response:JSON.stringify(ai?.look?.()??{voto:9,difetti:[],scritte:false,corpo:false}),usage:{neurons:12}}}}};
+  AI:{run:async(model,x)=>{calls.push(model);if(model===IMAGE_MODEL)return ai?.draw?ai.draw(x):{image:"iVBO"+"RAAA".repeat(750)};return {response:JSON.stringify(ai?.look?.()??{voto:9,difetti:[],scritte:false,corpo:false,coerenza:true,composizione:true}),usage:{neurons:12}}}}};
  const fetcher=async(url,init)=>{
   clock+=13000;const q=JSON.parse(init?.body??"{}"),sys=q.messages?.[0].content??"",data=q.messages?JSON.parse(q.messages[1].content):null;let a;calls.push(new URL(url).hostname);
   if(/Due versioni/.test(sys))a={A:6,B:8};else if(/come uno spettatore/.test(sys)){inputs.push({id:"spettatore",data});a={racconto:"Una donna cerca qualcosa sul tram e qualcuno glielo impedisce.",non_chiaro:[{riga:3,motivo:"non risponde alla riga 2"}]}}else if(/Valuta il lavoro/.test(sys)){inputs.push({id:"controllore",data});a={voto:mark(calls.length),difetti:["Più concreto."]}}else if(/Chiave: lezione/.test(sys))a={lezione:"Mostra un gesto preciso invece di spiegare l'emozione."};
@@ -140,10 +140,19 @@ test("an episode goes through every stage and waits for its editing",async()=>{
 });
 test("bad work does not pass, and a drawing with letters in it is made again",async()=>{
  const s=studio({mark:()=>4});await s.ready();s.trained();await s.tick();const r=await s.tick();assert.equal(r.moved,null);assert.match(r.error,/sotto il minimo/);
- let n=0;const p=studio({ai:{look:()=>n++===0?{voto:10,difetti:["sign"],scritte:true,corpo:false}:{voto:9,difetti:[],scritte:false,corpo:false}}});await p.ready();p.trained();
+ let n=0;const p=studio({ai:{look:()=>n++===0?{voto:10,difetti:["sign"],scritte:true,corpo:false,coerenza:true,composizione:true}:{voto:9,difetti:[],scritte:false,corpo:false,coerenza:true,composizione:true}}});await p.ready();p.trained();
  const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore};p.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(body),t0,t0);
 
  for(let i=0;i<8;i++)await p.tick();const d=JSON.parse(p.db.sql.prepare("SELECT body FROM studio_episodes").get().body).disegni;assert.equal(d.s01.tries,2);assert.equal(d.s02.tries,1);
+});
+test("a high score cannot approve a wrong character or composition",async()=>{
+ for(const bad of ["coerenza","composizione"]){
+  const s=studio({ai:{look:()=>({voto:10,difetti:[],scritte:false,corpo:false,coerenza:true,composizione:true,[bad]:false})}});await s.ready();s.trained();
+  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
+  for(let i=0;i<8;i++){const r=await s.tick({idle:false});s.later(600000);if(r.error?.startsWith("image_quality_failed"))break}
+  const e=s.db.sql.prepare("SELECT * FROM studio_episodes").get(),d=JSON.parse(e.body).disegni.s01;
+  assert.equal(e.stage,"stopped");assert.equal(d.approved,false);assert.ok(d.defects.length);assert.equal(await readMedia(s.db,e.id,"s01"),null);
+ }
 });
 test("a script is written in three acts, and an act with the wrong measure is written again",async()=>{
  let bare=true;const s=studio({draft:(id,v,data)=>id==="sceneggiatore"&&data.atto===2&&bare&&!(bare=false)?{...v,battute:v.battute.map(b=>b.testo?{...b,testo:"Go!"}:b)}:v});await s.ready();s.trained();
@@ -184,7 +193,7 @@ test("without Workers AI the volunteers of AI Horde draw, a free engine looks, a
   if(u.pathname.includes("/check/"))return Response.json({done:!busy,faulted:false,is_possible:true});
   if(u.pathname.includes("/status/"))return Response.json({done:true,generations:[{img,censored:false}]});
   const q=JSON.parse(init.body);assert.equal(u.hostname,"router.requesty.ai");assert.match(q.messages[1].content[1].image_url.url,/^data:image\/webp;base64,/);
-  return Response.json({choices:[{message:{content:JSON.stringify({voto:9,difetti:[],scritte:looks++===0,corpo:false})}}]});
+  return Response.json({choices:[{message:{content:JSON.stringify({voto:9,difetti:[],scritte:looks++===0,corpo:false,coerenza:true,composizione:true})}}]});
  };
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
  const tick=async()=>{const r=await studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false});s.later(300000);return r},row=()=>s.db.sql.prepare("SELECT stage,tries,body FROM studio_episodes").get();
@@ -342,7 +351,7 @@ test("the text minimum is mandatory after previous failures",async()=>{
  assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes").get().stage,"idea");
 });
 test("three images with hard faults stop the episode, not approve it or restart it immediately",async()=>{
- const s=studio({ai:{look:()=>({voto:10,difetti:["extra hand"],scritte:false,corpo:true})}});await s.ready();s.trained();
+ const s=studio({ai:{look:()=>({voto:10,difetti:["extra hand"],scritte:false,corpo:true,coerenza:true,composizione:true})}});await s.ready();s.trained();
  const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore};
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(body),t0,t0);
  for(let i=0;i<8;i++){const r=await s.tick({idle:false});s.later(600000);if(r.error?.startsWith("image_quality_failed"))break}
@@ -543,7 +552,7 @@ test("Hugging Face draws with the portraits, a free engine looks, and a drawing 
   if(url.includes("/call/infer/"))return new Response(minutes?'event: complete\ndata: [{"path":"/tmp/out.jpg"},1]\n\n':'event: error\ndata: "You have exceeded your GPU quota. Try again in 2:00:00"\n\n');
   if(url.includes("/file="))return new Response(picture);
   if(++looks===2)return Response.json({choices:[{message:{content:"I cannot see it"}}]});
-  return Response.json({choices:[{message:{content:JSON.stringify({voto:9,difetti:[],scritte:looks===1,corpo:false})}}]})};
+  return Response.json({choices:[{message:{content:JSON.stringify({voto:9,difetti:[],scritte:looks===1,corpo:false,coerenza:true,composizione:true})}}]})};
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
  const tick=()=>studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false}),row=()=>s.db.sql.prepare("SELECT stage,tries,error,next_at-updated_at rest,body FROM studio_episodes").get();
  for(let i=0;i<60&&row().stage==="draw";i++){
