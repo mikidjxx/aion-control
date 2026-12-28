@@ -632,3 +632,22 @@ test("owner chat idempotent project uses real Studio queue and one original brie
   assert.equal(m.progetto_condiviso.id,id);
  }
 });
+
+test("temporary provider outage cannot kill a queued story plan",async()=>{
+ const s=studio();await s.ready();s.trained();await addStory(s.db,{idea:"Una nuova storia con un mistero",kind:"short"},t0);
+ s.db.sql.exec("UPDATE ai_infrastructure SET enabled=0");
+ for(let i=0;i<13;i++){const r=await s.tick({idle:false});assert.equal(r.did,"plan");assert.equal(r.error,"no_engine");s.later(600001)}
+ let row=s.db.sql.prepare("SELECT stage,tries FROM studio_stories").get();
+ assert.deepEqual({...row},{stage:"plan",tries:0});
+ s.db.sql.exec("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider IN ('groq','sealion','requesty')");
+ assert.equal((await s.tick({idle:false})).moved,"active");
+ assert.equal((await s.tick({idle:false})).did,"started");
+ assert.equal(s.db.sql.prepare("SELECT made FROM studio_stories").get().made,1);
+});
+test("an older unfinished episode remains eligible after thirty newer completed episodes",async()=>{
+ const s=studio();await s.ready();s.trained();s.begin();
+ const insert=s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('ready','{}',?,?)");
+ for(let i=0;i<31;i++)insert.run(t0+i+1,t0+i+1);
+ const result=await s.tick({idle:false});
+ assert.equal(result.episode,1);assert.equal(result.moved,"script");
+});

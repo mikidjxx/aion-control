@@ -575,11 +575,13 @@ async function planStory(env,roles,story,{fetcher,clock}){
  const now=clock(),desk=await openDesk(env,roles,{fetcher,clock,begun:now}),input={idea_ricevuta:story.idea,tipo:story.kind==="season"?"stagione":"short singolo",episodi:story.total,...wishesFor("plan",story.wishes)};
  const prior=json(story.plan,null),previous=prior?.planning_retry??null;
  const {drafts,best}=await make(desk,roles,"sceneggiatore",input,{rounds:5,pass:8.5,attempt:story.tries,previous,brief:withWishes(PLAN,"plan",input)});
- const good=best&&!best.hard.length&&best.mark!=null&&best.mark>=7,tries=good?0:story.tries+1;
- const error=good?null:best?.hard[0]??(best?"Voto "+best.mark+": sotto il minimo":"no_engine");
+ const good=!!(best&&!best.hard.length&&best.mark!=null&&best.mark>=7&&best.critic&&best.critic!==best.engine);
+ // A shortage of writers or independent reviewers is a resource wait, not a rejected plan.
+ const reviewed=drafts.some(d=>d.hard.length||d.mark!=null),tries=good?0:story.tries+(reviewed?1:0);
+ const error=good?null:best?.hard[0]??(best?.mark!=null?"Voto "+best.mark+": sotto il minimo":best?"review_unavailable":"no_engine");
  // Stopped by Mirko in the meantime: the plan stays away.
- await env.DB.prepare("UPDATE studio_stories SET stage=?,plan=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage='plan'").bind(good?"active":tries>=12?"stopped":"plan",good?JSON.stringify({...best.value,voto:best.mark}):JSON.stringify({planning_retry:pick([previous,best].filter(Boolean))}),tries,good?0:now+(best?120000:600000),error,clock(),story.id).run();
- return {did:"plan",story:story.id,drafts:drafts.length,mark:best?.mark??null,moved:good?"active":null,error};
+ await env.DB.prepare("UPDATE studio_stories SET stage=?,plan=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage='plan'").bind(good?"active":tries>=12?"stopped":"plan",good?JSON.stringify({...best.value,voto:best.mark}):JSON.stringify({planning_retry:pick([previous,best].filter(Boolean))}),tries,good?0:now+(reviewed?120000:600000),error,clock(),story.id).run();
+ return {did:"plan",story:story.id,drafts:drafts.length,mark:best?.mark??null,moved:good?"active":null,error,reviewed};
 }
 const toldBefore=async db=>{const {results}=await db.prepare("SELECT json_extract(plan,'$.titolo') t FROM studio_stories WHERE plan IS NOT NULL AND json_extract(plan,'$.titolo') IS NOT NULL ORDER BY id DESC LIMIT 5").all();return results.length?" Diversa da: "+results.map(x=>x.t).join(", ")+".":""};
 // The studio's own seasons are known by how their idea begins; they come after every story of Mirko's.
@@ -613,10 +615,11 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
  const db=env.DB;
  if(!db||env.AION_PAUSED==="true"||env.AION_STUDIO==="false"||env.AION_D1_ROUTING!=="yes")return {did:"nothing",why:"disabled"};
  await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
+ const lease=now+200000;
  const [lock,r,e,q,c]=await db.batch([
-  db.prepare("UPDATE studio_state SET busy_until=?,note=NULL WHERE id=1 AND busy_until<? RETURNING id").bind(now+200000,now),
+  db.prepare("UPDATE studio_state SET busy_until=?,note=NULL WHERE id=1 AND busy_until<? RETURNING id").bind(lease,now),
   db.prepare("SELECT * FROM studio_roles"),
-  db.prepare("SELECT id,stage,title,CASE WHEN stage IN ('ready','stopped') THEN json_object('idea',json_extract(body,'$.idea'),'storia',json_extract(body,'$.storia'),'riassunto',json_extract(body,'$.copione.riassunto')) ELSE body END body,tries,next_at,created_at FROM studio_episodes WHERE json_extract(body,'$.presentazione') IS NULL ORDER BY id DESC LIMIT 30"),
+  db.prepare("SELECT id,stage,title,CASE WHEN stage IN ('ready','stopped') THEN json_object('idea',json_extract(body,'$.idea'),'storia',json_extract(body,'$.storia'),'riassunto',json_extract(body,'$.copione.riassunto')) ELSE body END body,tries,next_at,created_at FROM studio_episodes WHERE json_extract(body,'$.presentazione') IS NULL AND (stage NOT IN ('ready','stopped') OR id IN (SELECT id FROM studio_episodes WHERE json_extract(body,'$.presentazione') IS NULL ORDER BY id DESC LIMIT 30)) ORDER BY id DESC"),
   db.prepare("SELECT s.*,w.wishes FROM studio_stories s LEFT JOIN studio_wishes w ON w.story=s.id WHERE s.stage IN ('plan','active') ORDER BY s.id"),db.prepare("SELECT mode FROM studio_control WHERE id=1")]);
  if(!lock.results?.length)return {did:"nothing",why:"busy"};
  try{
@@ -634,7 +637,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   if(asked.length)for(const id of ["ricercatore","sceneggiatore","disegnatore","montatore"])if(roles[id])roles[id].asked=asked;
   const episodes=e.results.map(x=>({...x,body:json(x.body,{})}));
   // What is being done is written down first, so that the dashboard can show it while it happens.
-  const doing=x=>db.prepare("UPDATE studio_state SET note=? WHERE id=1").bind(JSON.stringify({...x,since:clock()})).run();
+  const doing=x=>db.prepare("UPDATE studio_state SET note=? WHERE id=1 AND busy_until=?").bind(JSON.stringify({...x,since:clock()}),lease).run();
   const stories=storyRows(q.results).sort((a,b)=>ownStory(a)-ownStory(b)||a.id-b.id),story=id=>stories.find(x=>x.id===id&&x.stage==="active"&&x.plan)??null,trained=x=>roleReady(roles,OWNER[x.stage]);
   const rank=x=>{const s=stories.find(y=>y.id===x.body.storia);return s?+ownStory(s):2};
   const open=episodes.filter(x=>!["ready","stopped"].includes(x.stage)),waiting=open.filter(x=>x.stage!=="render").sort((a,b)=>rank(a)-rank(b)||a.id-b.id);
@@ -643,9 +646,18 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
    const plan=stories.find(x=>x.stage==="plan"&&x.next_at<=now);
    if(plan){await doing({role:"sceneggiatore",kind:"plan",story:plan.id});return await planStory(env,roles,plan,{fetcher,clock})}
    const start=async (s=null)=>{
-    const id=(await db.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('idea',?,?,?) RETURNING id").bind(JSON.stringify(s?{storia:s.id,numero:s.made+1}:{}),now,now).first()).id;
-    if(s)await db.prepare("UPDATE studio_stories SET made=made+1,updated_at=? WHERE id=?").bind(now,s.id).run();
-    return {did:"started",episode:id,...(s?{story:s.id}:{})};
+    // Claim a story episode and increment its counter in one D1 transaction. Cancellation or
+    // a stale scheduler snapshot cannot produce an orphan or double-start the number.
+    if(s){
+     const body=JSON.stringify({storia:s.id,numero:s.made+1});
+     const [added]=await db.batch([
+      db.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) SELECT 'idea',?,?,? WHERE EXISTS(SELECT 1 FROM studio_stories WHERE id=? AND stage='active' AND made=? AND made<total) AND EXISTS(SELECT 1 FROM studio_state WHERE id=1 AND busy_until=?) RETURNING id").bind(body,now,now,s.id,s.made,lease),
+      db.prepare("UPDATE studio_stories SET made=made+1,updated_at=? WHERE id=? AND stage='active' AND made=? AND changes()=1").bind(now,s.id,s.made)]);
+     const id=added.results?.[0]?.id;
+     return id?{did:"started",episode:id,story:s.id}:{did:"nothing",why:"story_changed"};
+    }
+    const row=await db.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) SELECT 'idea','{}',?,? WHERE EXISTS(SELECT 1 FROM studio_state WHERE id=1 AND busy_until=?) RETURNING id").bind(now,now,lease).first();
+    return row?{did:"started",episode:row.id}:{did:"nothing",why:"busy"};
    };
    const next_of=x=>x.stage==="active"&&x.made<x.total&&x.next_at<=now;
    if(roleReady(roles,"ricercatore")){
@@ -675,7 +687,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   const r0=held&&roles[held],choice=mode==="auto"&&held?{role:held,kind:r0?.sessions>=1&&!(r0.studied>=1)?"study":"practice",basic:true}:next;
   await doing(choice);
   return await train(env,roles,{fetcher,clock,choice});
- }finally{await db.prepare("UPDATE studio_state SET busy_until=0 WHERE id=1").run()}
+ }finally{await db.prepare("UPDATE studio_state SET busy_until=0 WHERE id=1 AND busy_until=?").bind(lease).run()}
 }
 // --- What the dashboard shows --------------------------------------------------------------------------------------
 export async function studioSnapshot(db,now=Date.now()){
