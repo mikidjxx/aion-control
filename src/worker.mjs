@@ -1,3 +1,4 @@
+import {secondaryStatus} from "./secondary-db.mjs";
 import {RAPTOR_PATH,makeRaptorHandler} from "./raptor-chat.mjs";
 import {configuredProviders as raptorProviders} from "../manager/routes.mjs";
 import {reserveProvider as raptorReserve} from "../manager/provider-quota.mjs";
@@ -225,6 +226,11 @@ export default {
  async fetch(request,env,ctx){
   env=safeAI(env);
   const path=new URL(request.url).pathname,paid=env.AION_CLOUDFLARE_PLAN==="paid";
+  if(path==="/api/database"&&request.method==="GET"){
+   const headers={"Cache-Control":"no-store"};
+   if(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN)return new Response("Unauthorized",{status:401,headers});
+   return Response.json(await secondaryStatus(env),{headers});
+  }
   // The address of a video carries its own signature and needs no database.
   if(path.startsWith(VIDEO_PATH))return serveVideo({env,request});
   if(path.startsWith(FRAME_PATH))return serveFrame({env,request});
