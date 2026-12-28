@@ -61,7 +61,7 @@
     "AION_KITANI_ZERO_SPEND": "confirmed",
     "AION_FREEAICOM_ZERO_SPEND": "confirmed",
     "AION_DLNEW_ZERO_SPEND": "confirmed",
-    "AION_INFERALL_ZERO_SPEND": "no",
+    "AION_INFERALL_ZERO_SPEND": "confirmed",
     "AION_ZAI_FREE_VERIFIED": "true",
     "AION_ZAI_ZERO_SPEND": "confirmed",
     "AION_ZAI_MODEL": "glm-4.7-flash",
