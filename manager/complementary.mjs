@@ -7,7 +7,9 @@ export const strength=(scores,name,role)=>{const s=scores?.[name]?.[role];return
 // of its free daily quota is left. Taking turns is never a reason to choose an engine.
 export function fit(scores,name,role,left=1){
  const w=scores?.[name]?.work,answers=((w?.ok??0)+1)/((w?.calls??0)+1),seconds=w?.ok?w.ms/w.ok/1000:5;
- return strength(scores,name,role)*answers*(0.5+0.5*left)/(1+seconds/30);
+ const baseline=strength(scores,name,role),adaptive=scores?.[name]?.adaptiveSolver;
+ const quality=role==="solver"&&Number.isFinite(adaptive)&&adaptive>=0&&adaptive<=1?0.8*baseline+0.2*adaptive:baseline;
+ return quality*answers*(0.5+0.5*left)/(1+seconds/30);
 }
 export function parseObject(text){
  if(typeof text!=="string")return null;
