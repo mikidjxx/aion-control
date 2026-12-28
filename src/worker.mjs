@@ -28,7 +28,7 @@ import {plannedFocus,poolsOn,readFocus,workOn} from "./focus.mjs";
 import {POOL_CRON} from "./pool-finder.mjs";
 import {placesCycle,PLACE_MINUTES} from "./work-places.mjs";
 import {scoutJobs,SCOUT_MINUTES} from "./work-scout.mjs";
-import {readStudioControl,studioTick} from "./studio.mjs";
+import {addStory,readStudioControl,studioTick} from "./studio.mjs";
 import {modalTick} from "./modal-studio.mjs";
 import {runnerRequest,runnerScene,runnerVideo,RUNNER_PATH} from "./studio-runner.mjs";
 import {statsRequest,statsTick,STATS_PATH} from "./channel-stats.mjs";
@@ -63,7 +63,7 @@ import {onRequestGet as health} from "../functions/api/health.js";
 export const LEARNING_MINUTE=9,REVIEW_MINUTE=39,TURSO_MINUTE=18;
 // Every agent session works for at least a minute, so two never start together: the main one at minute 0 of five, the pool
 // rounds at 2 and 4, where the second one ends before the next main session begins to study. The checks the sessions leave behind run in between, with queries of their own.
-const raptorRequest=makeRaptorHandler({configured:raptorProviders,reserve:raptorReserve,account:raptorAccount});
+const raptorRequest=makeRaptorHandler({configured:raptorProviders,reserve:raptorReserve,account:raptorAccount,createStory:addStory});
 export const POOL_MINUTES=[2,4],TASK_MINUTE=1,STUDIO_MINUTE=2;
 const minuteOf=c=>c.cron===POOL_CRON?Math.floor(c.scheduledTime/60000)%60:null;
 // The fifth and last cron of the free plan: a sixth would make the deployment fail.
