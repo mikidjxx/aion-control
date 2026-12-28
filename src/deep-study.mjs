@@ -48,6 +48,18 @@ export const CRAFTS=Object.keys(FIELDS).filter(k=>k!==SCOUT);
 // Sessions start at minutes 0, 2 and 4 of every five: with eight crafts each gets the same number of turns, and two
 // sessions in a row never study the same one.
 export const craftAt=time=>CRAFTS[Math.floor(time/60000)%CRAFTS.length];
+// Active production determines the skill to study; idle learning may still rotate when no task is waiting.
+const STAGE_CRAFT={idea:"Ricercatore",script:"Sceneggiatore",board:"Disegnatore",sound:"Voce e suono",edit:"Montatore",meta:"Pubblicatore",draw:"Disegnatore",move:"Montatore",render:"Montatore"};
+export async function selectStudyCraft(db,agent,now){
+ if(Object.hasOwn(FIELDS,agent))return agent;
+ try{
+  const due=await db.prepare("SELECT stage FROM studio_episodes WHERE stage IN ('idea','script','board','sound','edit','meta','draw','move','render') AND next_at<=? ORDER BY CASE WHEN json_extract(body,'$.storia') IS NULL THEN 1 ELSE 0 END,id LIMIT 1").bind(now).first();
+  if(due&&STAGE_CRAFT[due.stage])return STAGE_CRAFT[due.stage];
+  const story=await db.prepare("SELECT stage FROM studio_stories WHERE stage IN ('plan','active') AND made<total AND next_at<=? ORDER BY id LIMIT 1").bind(now).first();
+  if(story)return story.stage==="plan"?"Sceneggiatore":"Ricercatore";
+ }catch{/* Studio may not yet be installed. */}
+ return craftAt(now);
+}
 export const proven=lesson=>!/^(?:Ricerca|Tecnica):/.test(lesson??"Ricerca:");
 const word=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
 const array=v=>{try{const a=JSON.parse(v);return Array.isArray(a)?a:[]}catch{return []}};
@@ -92,10 +104,10 @@ async function page(url,fetcher){
 // latest: no step begins later than this, so that the session leaves the engines to the next one.
 export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,fetcher=fetch,clock=Date.now,sleep=ms=>new Promise(r=>setTimeout(r,ms)),target=SESSION_MS,latest=120000}={}){
  const out={status:"disabled",steps:0,rounds:0,paced:0,verified:0,refused:0,corrected:0,questions:[],engines:{},second:{ok:0,failed:0}};
- // A role of the studio and the Technology Scout study their own field, every other agent the craft whose turn it is.
- const craft=Object.hasOwn(FIELDS,agent)?agent:craftAt(begun),field=FIELDS[craft];
  if(env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes"||!env.DB)return out;
- const db=env.DB,key=craft+(craft===SCOUT?":work":":studio"),first=db.used?.queries??0;let own=0;
+ const db=env.DB,first=db.used?.queries??0;let own=0;
+ const craft=await selectStudyCraft(db,agent,begun),field=FIELDS[craft],key=craft+(craft===SCOUT?":work":":studio");
+ if(!Object.hasOwn(FIELDS,agent))own+=2;
  const queries=()=>db.used?.queries??first+own,room=n=>queries()+n+spare+4<=QUERY_LIMIT; // Four stay for the closing writes.
  const elapsed=()=>clock()-begun;let fetches=fetched;
  // Every outside request is counted where it leaves, redirects and the polls of slow engines included.
