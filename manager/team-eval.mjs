@@ -91,6 +91,7 @@ async function results(db){
 // Points per engine and role. A call without an answer is left out: availability is counted separately.
 export async function roleScores(db){
  const observations=new Map();
+ const observe=(name,dimension,points,slot)=>{if(!observations.has(name))observations.set(name,[]);observations.get(name).push({dimension,score:points*100,observed_at:slot*300000});};
  const scores={},add=(name,role,points)=>{const s=((scores[name]??={})[role]??={n:0,points:0});s.n++;s.points+=points;};
  for(const r of await results(db)){
   for(const x of r.trace??[]){
@@ -99,15 +100,16 @@ export async function roleScores(db){
    w.calls++;if(x.status==="ok"){w.ok++;w.ms+=x.ms;}
   }
   for(const [name,points] of Object.entries(r.solo??{})){add(name,"solver",points);if(r.kind==="lettura")add(name,"reader",points);
-   if(!observations.has(name))observations.set(name,[]);
-   observations.get(name).push({dimension:"solver",score:points*100,observed_at:r.slot*300000});
+   observe(name,"solver",points,r.slot);
   }
-  if(r.critic)add(r.critic.engine,"critic",r.critic.points);
-  if(r.combiner)add(r.combiner.engine,"combiner",r.combined);
+  if(r.critic){add(r.critic.engine,"critic",r.critic.points);observe(r.critic.engine,"critic",r.critic.points,r.slot);}
+  if(r.combiner){add(r.combiner.engine,"combiner",r.combined);observe(r.combiner.engine,"combiner",r.combined,r.slot);}
  }
  for(const [name,rows] of observations){
-  const estimate=capabilityEstimate(rows,"solver");
-  if(estimate&&estimate.effectiveSamples>=3)scores[name].adaptiveSolver=estimate.score/100;
+  for(const role of ["solver","critic","combiner"]){
+   const estimate=capabilityEstimate(rows,role);
+   if(estimate&&estimate.effectiveSamples>=3)(scores[name].adaptiveRoles??={})[role]=estimate.score/100;
+  }
  }
  return scores;
 }
