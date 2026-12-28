@@ -47,12 +47,15 @@ test("a real scheduled cycle prefers proven engines and keeps eligible fallback 
  assert.equal(r.status,"reviewed_proposal");
  assert.deepEqual(r.trace.map(x=>x.role),["solver","critic"]);assert.equal(r.engines,2);
  assert.ok(!hosts.some(h=>/ovh|kilo/.test(h)));
- // The plan exists, so the next run measures the engines instead, and an idle system makes no call.
+ // The plan exists, so the next run measures the engines instead, and spare capacity is used for persisted autonomous work.
  sql.exec("UPDATE ai_team_runs SET slot=slot-1");
  assert.equal((await minute(0)).status,"evaluated");
  for(let i=0;i<11;i++)sql.exec("INSERT INTO ai_team_evals VALUES("+(i+1)+",'selezione','{}','2026')");
  const before=hosts.length,idle=await minute(0);
- assert.ok(["no_work","duplicate_slot"].includes(idle.status));assert.equal(hosts.length,before);
+ assert.equal(idle.kind,"idle_work");
+ const saved=sql.prepare("SELECT status,result FROM ai_idle_work ORDER BY slot DESC LIMIT 1").get();
+ assert.equal(saved.status,"reviewed_proposal");assert.equal(saved.result,"ok");
+ assert.ok(hosts.length>=before);
  // A rejected plan brings in one more engine and a combination.
  accept=false;
  sql.exec("DELETE FROM ai_team_runs");
