@@ -827,7 +827,7 @@ function servicesPanel(){
  const l=line?.available?line:null,x=[],row=(name,use,c,word,left,note)=>x.push(['<b>'+name+'</b>',use,'<span class="badge '+c+'">'+E(word)+'</span>'+(note?'<small class="why">'+E(note)+'</small>':''),E(left)])
  if(l){
   const [turns,rest,c]=hfTurns(),[ac,aw,an]=agnesState(),q=l.services.huggingface.quota
-  row('Hugging Face','Anima e disegna su GPU condivisa',c,c==='ok'?'Disponibile':turns.startsWith('Turni')||c==='warn'?'Turni finiti':turns,q.state==='read'&&q.turns.left!=null?turns:'—',rest)
+  row('Hugging Face','Anima e disegna su GPU condivisa',c,c==='ok'?'Disponibile':c==='warn'?'A riposo':turns,q.state==='read'&&q.turns.left!=null?turns:'—',rest)
   row('Agnes AI','Anima un disegno, da 4 a 12 secondi',ac,aw,'Il servizio non la dice',an+'. Prezzo zero verificato fino al '+fmt(l.services.agnes.free_until,true).slice(0,5))
  }
  row('Motore 2.5D','Anima figure a strati, senza GPU','','Nel laboratorio','Nessun limite','Non scrive ancora qui il suo avanzamento')
@@ -1103,7 +1103,12 @@ const back=t=>{const x=+date(t);return !isFinite(x)?'':'torna '+(x-Date.now()<86
 function hfTurns(){
  const h=line?.services?.huggingface;if(!h)return ['—','Non letta','']
  if(!h.key)return ['—','Chiave assente','']
- const t=h.quota.turns;if(h.quota.state==='read'&&t?.left!=null)return [t.left+' su '+t.of+' turni',(h.quota.seconds?.left!=null?Math.round(h.quota.seconds.left)+' secondi di GPU rimasti':'')+(t.left<=0&&t.back?', '+back(t.back):''),t.left>0?'ok':'warn']
+ // Servono turni e secondi insieme: se manca uno dei due, o la coda lo ha messo a riposo, il servizio è fermo.
+ const {turns:t,seconds:g,state}=h.quota
+ if(state==='read'&&t?.left!=null){
+  const out=[t,g].filter(x=>x?.left!=null&&!(x.left>0)),until=Math.max(h.rest?.until??0,...out.map(x=>+date(x.back)||0)),stop=out.length||h.rest
+  return [t.left+' su '+t.of+' turni',[g?.left!=null?Math.round(g.left)+' secondi di GPU rimasti':'',stop&&until?back(until):''].filter(Boolean).join(', '),stop?'warn':'ok']
+ }
  return h.rest?['Turni finiti',back(h.rest.until),'warn']:['Non letta','Hugging Face non ha dato il contatore','']
 }
 function agnesState(){

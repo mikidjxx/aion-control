@@ -54,3 +54,15 @@ test("the page shows each scene with its state, and a dash where nothing was mea
  for(const code of ["workshopPanel()","videoSigns()","outSigns()","agentSigns()","costSigns()","servicesPanel()"])for(const x of ["data","undefined","null"])assert.ok(!/undefined|NaN|\[object/.test(run("line="+x+";"+code)),code+" "+x);
  assert.equal(run("names.map((_,i)=>crew(i)).filter(x=>x.includes('</svg>')).length"),8);
 });
+test("an old waiting scene is counted and shown behind many finished ones",async()=>{
+ const env=await studio();await queueClip(env.DB,{episode:-9,name:"s01",data:"/9j/",prompt:"run"},now-9e6);
+ for(let e=1;e<=8;e++)for(let i=1;i<=30;i++)await queueClip(env.DB,{episode:e,name:"s"+String(i).padStart(2,"0"),data:"/9j/",prompt:"run"},now);
+ await env.DB.prepare("UPDATE studio_clip_jobs SET state='ready',number='agnes 1' WHERE episode>0").run();
+ const x=await lineSnapshot(env,{now});assert.equal(x.waiting,1);assert.equal(x.made.clips,240);assert.ok(x.videos.some(v=>v.episode===-9));assert.equal(x.videos.length,6);
+});
+test("Hugging Face is not called available without GPU seconds or while the queue lets it rest",()=>{
+ const script=readFileSync(new URL("../public/index.html",import.meta.url),"utf8").match(/<script>([\s\S]*)<\/script>/)[1],element=()=>({classList:{remove(){},toggle(){},contains:()=>false},querySelector:()=>element(),className:""});
+ const context=vm.createContext({document:{getElementById:element,addEventListener(){},querySelectorAll:()=>[],body:element(),hidden:true},location:{hash:""},matchMedia:()=>({matches:true}),scrollTo(){},setInterval(){},window:{},console});vm.runInContext(script,context);
+ const see=(seconds,rest)=>vm.runInContext("line="+JSON.stringify({services:{huggingface:{key:true,rest,quota:{state:"read",turns:{left:5,of:8,back:null},seconds:{left:seconds,of:300,back:new Date(Date.now()+7200000).toISOString()}}}}})+";JSON.stringify(hfTurns())",context);
+ assert.match(see(120,null),/"ok"\]$/);assert.match(see(0,null),/torna[^]*"warn"\]$/);assert.match(see(120,{until:Date.now()+3600000}),/torna[^]*"warn"\]$/);
+});
