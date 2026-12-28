@@ -95,11 +95,15 @@ def catalog():
         {"name":"motion_presets","role":"animator","required":[],"optional":[],"runtime":"local_cpu","status":"experimental"},
         {"name":"ai_plan","role":"director","required":["task"],"optional":[],"runtime":"operator_registry","status":"planning_only"},
         {"name":"ai_candidates","role":"director","required":[],"optional":[],"runtime":"catalog","status":"research_only"},
+        {"name":"api_candidates","role":"director","required":[],"optional":[],"runtime":"catalog","status":"research_only"},
     ]
 
 def invoke(name,args,runtimes=()):
     if not isinstance(args,dict): raise ValueError("Arguments must be an object")
     if name=="motion_presets" and not args: return sorted(PRESETS)
+    if name=="api_candidates" and not args:
+        from api_candidates import list_apis
+        return list_apis()
     if name=="ai_candidates" and not args:
         from ai_candidates import list_candidates
         return list_candidates()
