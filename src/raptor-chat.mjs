@@ -1,9 +1,11 @@
 import {projectReply,creativeProjectContext} from "./raptor-projects.mjs";
+import {isScout,scoutNames,scoutKey} from "../manager/scout-providers.mjs";
+import {productionBlock} from "../manager/provider-contracts.mjs";
 // AION Raptor: owner-only, bounded chat and creative handoff. Owner commands execute locally; no model can execute actions.
 export const RAPTOR_PATH="/api/raptor";
 const HEADERS={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
 const MAX_TURNS=60, MAX_PROMPT=6000, MAX_REPLY=4500, MAX_ATTEMPTS=2;
-const ORDER=["openrouter","groq","zai","sealion","ovhcloud","kilo","blockrun","requesty","gemini","inferaft"];
+const ORDER=["openrouter","groq","zai","sealion","ovhcloud","kilo","blockrun","requesty","inferaft",...scoutNames];
 const schema=[
  "CREATE TABLE IF NOT EXISTS raptor_turns(id INTEGER PRIMARY KEY AUTOINCREMENT,created_at INTEGER NOT NULL,prompt TEXT NOT NULL,reply TEXT NOT NULL,source TEXT NOT NULL,shared INTEGER NOT NULL CHECK(shared IN(0,1)))",
  "CREATE TABLE IF NOT EXISTS raptor_daily(day TEXT PRIMARY KEY,used INTEGER NOT NULL,last_at INTEGER NOT NULL)"
@@ -43,7 +45,7 @@ async function localReply(db,prompt){
  }
  if(["/motori","motori","stato ia"].includes(q)){
   try{
-   const {results}=await db.prepare("SELECT provider,status,successful_calls,failed_calls FROM ai_infrastructure WHERE enabled=1 AND zero_cost_verified=1 ORDER BY priority,provider LIMIT 12").all();
+   const {results}=await db.prepare("SELECT provider,status,successful_calls,failed_calls FROM ai_infrastructure WHERE enabled=1 AND zero_cost_verified=1 ORDER BY priority,provider LIMIT 60").all();
    return {reply:results?.length?["Provider abilitati e marcati gratuiti nel registro (non prova di disponibilità attuale):",...results.map(x=>x.provider+" · "+x.status+" · "+(x.successful_calls??0)+" OK / "+(x.failed_calls??0)+" KO"),"Il routing rispetta anche limiti, quota e blocchi di costo."].join("\n"):"Nessun provider abilitato e verificato gratuito nel registro.",source:"registro"};
   }catch{return {reply:"Registro provider non disponibile.",source:"registro_non_disponibile"}}
  }
@@ -67,7 +69,7 @@ export function eligibleRaptorProviders(env,configured){
  return configured(env).filter(p=>{
   const vendor=p.id?.split(":")[0],prefix="AION_"+String(vendor).toUpperCase();
   // Never run Workers AI, volunteers, paid trials, or arbitrary endpoints from this chat.
-  return ORDER.includes(vendor)&&env[prefix+"_ZERO_SPEND"]==="confirmed"&&p.enabled===true&&p.zeroCostVerified===true;
+  return ORDER.includes(vendor)&&!productionBlock(vendor)&&(isScout(vendor)?!!scoutKey(env,vendor):env[prefix+"_ZERO_SPEND"]==="confirmed")&&p.enabled===true&&p.zeroCostVerified===true;
  }).sort((a,b)=>ORDER.indexOf(a.id.split(":")[0])-ORDER.indexOf(b.id.split(":")[0]));
 }
 export function makeRaptorHandler({configured,reserve,account,createStory,now=Date.now}){

@@ -109,7 +109,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
  const aim=defects.length?{mestiere:craft+": "+role[1].does,criteri:role[1].criteria,difetti_recenti:defects}:{campo:field};
  const ASK=defects.length?" La domanda insegna una tecnica generale del mestiere che aiuta a evitare uno dei difetti recenti: niente nomi di questa storia, niente programmi, licenze, prezzi o prestazioni.":"";
  const READ=defects.length?" È utile solo una tecnica che chi fa questo mestiere può applicare al prossimo lavoro: non dati su programmi, licenze, prezzi o prestazioni.":"";
- const engines=(await inventory(db,clock())).filter(p=>p.eligible&&answering(p)&&["sealion","cloudflare","ai_horde","zai","inferaft","kilo","groq"].includes(p.provider)),scores=await roleScores(db);own+=2;
+ const engines=(await inventory(db,clock())).filter(p=>p.eligible&&!["diagnostic_pending","diagnostic_failed"].includes(p.status)&&answering(p)&&["sealion","cloudflare","ai_horde","zai","inferaft","kilo","groq"].includes(p.provider)),scores=await roleScores(db);own+=2;
  // When no other engine is awake, the second model of SEA-LION checks what the first one wrote. It never writes.
  const main=engines.find(p=>p.provider==="sealion"),second=main?{...main,provider:SEALION_SECOND,quota:"sealion"}:null;
  const calls=new Map(),held=new Map(),out_of=new Set();
@@ -133,7 +133,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
   const n=steady(p.provider)?2:3,day=new Date(clock()).toISOString().slice(0,10);own++;
   const r=await db.prepare(`INSERT INTO provider_quota(provider,day,used,minute,minute_used) SELECT ?1,?2,?3,?4,?3 WHERE EXISTS(
    SELECT 1 FROM ai_infrastructure i JOIN ai_provider_limits l USING(provider) LEFT JOIN ai_provider_backoff f USING(provider)
-   WHERE i.provider=?1 AND i.enabled=1 AND i.zero_cost_verified=1 AND l.reviewed=1 AND l.daily_limit>=?5 AND l.minute_limit>=?6 AND COALESCE(f.cooldown_until,0)<=?7)
+   WHERE i.provider=?1 AND i.enabled=1 AND i.zero_cost_verified=1 AND i.status NOT IN ('diagnostic_pending','diagnostic_failed') AND l.reviewed=1 AND l.daily_limit>=?5 AND l.minute_limit>=?6 AND COALESCE(f.cooldown_until,0)<=?7)
    ON CONFLICT(provider,day) DO UPDATE SET used=used+?3,minute=excluded.minute,minute_used=CASE WHEN minute=excluded.minute THEN minute_used+?3 ELSE ?3 END
    WHERE used+?3<=?5 AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used+?3<=?6))`).bind(p.provider,day,n,minute,limit(p),pace(p),clock()).run();
   if(r.meta?.changes!==1)return false;
@@ -147,8 +147,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
   let tries=0;
   for(const p of order){
    if(tries>=2||elapsed()>latest||fetches>=FETCH_LIMIT)break;
-   // One other engine is tried first; the last try belongs to the second model.
-   if(tries>=1&&!p.quota&&order.at(-1).quota)continue;
+   // Use the next best independent engine; the second model is only a fallback.
    const name=p.quota??p.provider;
    // Which second model this key may use is asked once a session, only when it is needed.
    if(p.quota&&!out.second.model){
@@ -160,7 +159,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
    const gap=pause(p.quota?main:p);
    if(gap>LONGEST_PAUSE_MS)continue;
    if(gap){out.paced+=gap;await sleep(gap)}
-   if(!await reserve(p.quota?main:p))continue;
+   try{if(!await reserve(p.quota?main:p))continue;}catch{out_of.add(p.provider);continue;}
    called.set(name,clock());
    tries++;out.steps++;
    const c=calls.get(name)??{ok:0,failed:0,row:0,tokens:null,neurons:null,measured:0,backoff:0,reason:null,fault:null};calls.set(name,c);
