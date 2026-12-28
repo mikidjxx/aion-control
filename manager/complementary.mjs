@@ -22,7 +22,7 @@ export function parseObject(text){
 const known=/^(Provider unavailable: [0-9]{3}|timeout|empty_response|Provider quota unavailable)$/;
 export async function collaborate(task,providers,{scores={},left={},explore=false,cascade=false,precheck=null,solvers=3,maxCalls=8,deadlineMs=120000,callMs=45000}={}){
  if(typeof task!=="string"||!task.trim()||task.length>12000)throw Error("Invalid task");
- const engines=providers.filter(p=>p.enabled&&p.zeroCostVerified===true&&typeof p.complete==="function");
+ const engines=[...new Map(providers.filter(p=>p.enabled&&p.zeroCostVerified===true&&typeof p.complete==="function").map(p=>[p.id,p])).values()];
  const end=Date.now()+deadlineMs,trace=[],failed=new Set();let calls=0;
  // While exploring, an engine measured fewer than three times in a role goes first.
  const tried=(p,role)=>explore?Math.min(3,scores[providerName(p)]?.[role]?.n??0):0;
@@ -61,7 +61,8 @@ export async function collaborate(task,providers,{scores={},left={},explore=fals
  const queue=cascade?[]:order("solver"),answers=[];
  if(cascade){const a=await first("solver",solve,task);if(a)answers.push(a);}
  while(queue.length&&answers.length<Math.min(2,engines.length)){
-  const batch=queue.splice(0,Math.max(1,solvers-answers.length));
+  const batch=queue.splice(0,Math.min(maxCalls-calls,Math.max(1,solvers-answers.length)));
+  if(!batch.length||Date.now()>=end)break;
   answers.push(...(await Promise.all(batch.map(p=>call(p,"solver",solve,task)))).filter(Boolean));
  }
  if(!answers.length)return {status:"unavailable",answers:[],trace,calls};
