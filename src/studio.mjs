@@ -198,30 +198,43 @@ async function retouch(desk,r,id,base,input,best,defects,turn){
    }
    if(!changed)throw Error("invalid_response");
    return r.parse(JSON.stringify({...best.value,battute,riassunto:word(x.riassunto,400)||best.value.riassunto}),input);
-  },{turn});
+  },{turn,avoid:best.critic?[best.critic]:[]});
 }
 // A piece of work: a draft, a check, and new drafts that answer the check, until it is good enough.
 export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,previous=null,brief=null,attempt=0,notes=[]}={}){
  const r={...ROLES[id],...brief},ask=fill(r.ask,input),shape=fill(r.shape,input),drafts=[],base=teach(r,knows(roles,id))+(notes.length?" Applica le tecniche in appunti_verificati quando servono a questo lavoro.":"");
  const split=r.halves&&(input.copione?.battute?.length??0)>16,acts=r.acts&&!least&&!!input.idea;
+ // A previously written valid draft waits for review instead of being generated again.
+ const reviewDraft=async(w,resumed=false)=>{
+  const hard=r.check(w.value,input),authors=[...new Set(w.engines??[w.engine])];
+  // Only a script that respects every rule is worth a reading, and the check that follows must still have room.
+  const seen=acts&&!hard.length&&desk.room(15)?(await readAlone(desk,w.value,authors))?.value??null:null;
+  let c=await desk.ask("controllore","Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Giudica solo ciò che la richiesta lascia scegliere"+(r.fixed?": "+r.fixed:"")+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8."+(seen?" In letto_da_uno_spettatore c'è ciò che ha capito chi ha letto solo il copione: se non ha capito chi vuole che cosa, la scelta o il finale, oppure ha capito una storia diversa da quella richiesta, il voto è al massimo 5 e i difetti dicono quali righe cambiare e come.":"")+" Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).",{richiesta:ask,materiale:input,lavoro:w.value,...(seen?{letto_da_uno_spettatore:seen}:{})},verdict,{avoid:authors,maxTokens:1500});
+  if(c&&authors.includes(c.engine))c=null;
+  // Without a second opinion a draft never passes, and correcting it blindly would only waste calls.
+  drafts.push({value:w.value,engine:w.engine,engines:authors,critic:c?.engine??null,mark:c?.value.mark??null,hard,...(resumed?{resumed:true}:{}),...(seen?{seen}:{}),defects:[...hard,...(c?.value.defects??[])].slice(0,6)});
+  return c;
+ };
+ // Legacy multi-author checkpoints did not preserve all writer IDs; never self-review those.
+ if(!least&&previous?.value&&previous.engine&&previous.mark==null&&!previous.hard?.length&&(!(acts||split)||previous.engines?.length)&&desk.room(9)){
+  const c=await reviewDraft(previous,true);
+  if(!c||pick(drafts)?.mark>=pass&&!pick(drafts)?.hard.length)return {drafts,best:pick(drafts)};
+ }
  // Three corrections by line, then a new script from the start: a weak story is not saved by its words.
- const mendable=()=>{const b=pick(drafts)??previous,n=b?.value?.battute?.length;return acts&&n>=26&&n<=34&&(b.hard?.length??0)<2&&(attempt+drafts.length)%4!==3};
+ const mendable=()=>{const b=pick(drafts)??previous,n=b?.value?.battute?.length;return acts&&b?.engines?.length&&n>=26&&n<=34&&(b.hard?.length??0)<2&&(attempt+drafts.filter(d=>!d.resumed).length)%4!==3};
  while(drafts.length<rounds&&desk.room(acts&&!mendable()?28:split?21:9)){
   const best=pick(drafts)??previous,last=drafts.at(-1)??previous,mend=mendable();
   const includeDraft=best?.value&&JSON.stringify(input).length+JSON.stringify(best.value).length<9000;
   // The same words would bring back the same draft: the number of the version makes every request a new one.
-  const revision=best?{...input,...(includeDraft?{versione_precedente:best.value}:{}),versione_numero:attempt+drafts.length+1,difetti_da_correggere:[...new Set([...(best.defects??[]),...(last?.defects??[])])].slice(0,6)}:input;
+  const revision=best?{...input,...(includeDraft?{versione_precedente:best.value}:{}),versione_numero:attempt+drafts.filter(d=>!d.resumed).length+1,difetti_da_correggere:[...new Set([...(best.defects??[]),...(last?.defects??[])])].slice(0,6)}:input;
   const given=notes.length?{...revision,appunti_verificati:notes}:revision;
   // In production a draft that was turned down goes to the next good engine: the same one kept handing in the same script.
-  const next=turn+(least?0:attempt+drafts.length);
+  const next=turn+(least?0:attempt+drafts.filter(d=>!d.resumed).length);
   const w=mend?await retouch(desk,r,id,base,input,best,best.defects??[],next):acts?await inActs(desk,r,id,base,input,given,next):split?await inHalves(desk,r,id,base,shape,input,notes,best,revision,next):await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,given,raw=>r.parse(raw,input),{turn:next});
   if(!w)break;
-  const hard=r.check(w.value,input);
-  // Only a script that respects every rule is worth a reading, and the check that follows must still have room.
-  const seen=acts&&!hard.length&&desk.room(15)?(await readAlone(desk,w.value,w.engines??[w.engine]))?.value??null:null;
-  const c=await desk.ask("controllore","Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Giudica solo ciò che la richiesta lascia scegliere"+(r.fixed?": "+r.fixed:"")+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8."+(seen?" In letto_da_uno_spettatore c'è ciò che ha capito chi ha letto solo il copione: se non ha capito chi vuole che cosa, la scelta o il finale, oppure ha capito una storia diversa da quella richiesta, il voto è al massimo 5 e i difetti dicono quali righe cambiare e come.":"")+" Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).",{richiesta:ask,materiale:input,lavoro:w.value,...(seen?{letto_da_uno_spettatore:seen}:{})},verdict,{avoid:w.engines??[w.engine],maxTokens:1500});
-  // Without a second opinion a draft never passes, and correcting it blindly would only waste calls.
-  drafts.push({value:w.value,engine:w.engine,critic:c?.engine??null,mark:c?.value.mark??null,hard,...(seen?{seen}:{}),defects:[...hard,...(c?.value.defects??[])].slice(0,6)});
+  // A line edit inherits every author whose material is still present.
+  if(mend)w.engines=[...new Set([...(best.engines??[best.engine]),...(w.engines??[w.engine])])];
+  const c=await reviewDraft(w);
   if(!c)break;
   const now=pick(drafts);
   if(desk.elapsed()>=least&&now.mark>=pass&&!now.hard.length)break;
@@ -510,12 +523,12 @@ export function materials(stage,b,past=[],story=null){
   meta:{serie:series.title,idea:b.idea,copione:lines}}[stage];
  return given&&{...given,...(story?{progetto_condiviso:{id:story.id,brief_originale:story.idea,tipo:story.kind,episodio:b.numero,totale:story.total}}:{}),...wish};
 }
-const feedbackDraft=d=>({engine:d.engine,critic:d.critic,mark:d.mark,hard:d.hard.slice(0,4).map(x=>word(x,200)),defects:d.defects.slice(0,6).map(x=>word(x,200)),
+const feedbackDraft=d=>({engine:d.engine,...(d.engines?.length?{engines:d.engines}:{}),critic:d.critic,mark:d.mark,hard:d.hard.slice(0,4).map(x=>word(x,200)),defects:d.defects.slice(0,6).map(x=>word(x,200)),
  ...(d.value&&JSON.stringify(d.value).length<=20000?{value:d.value}:{})});
 function productionFeedback(old,drafts,best,accepted,at){
  const review=d=>({engine:d.engine,critic:d.critic,mark:d.mark,hard:d.hard.length,defects:d.defects.slice(0,6).map(x=>word(x,200)),...(d.seen?{seen:word(d.seen.racconto,260)}:{}),at});
  const prior=old?.previous??null,history=[...(old?.history??[]),...drafts.map(review)].slice(-12);
- const n=(old?.versions??0)+drafts.length;
+ const n=(old?.versions??0)+drafts.filter(d=>!d.resumed).length;
  // Only a fixed code defect, or higher marks from the same independent reviewer, is evidence of improvement.
  const earlier=accepted?[prior,...drafts.slice(0,drafts.indexOf(best))].filter(Boolean).find(d=>d.defects?.length&&(
   (d.hard.length>0&&best.hard.length===0)||(d.critic&&d.critic===best.critic&&d.mark!=null&&best.mark>d.mark&&best.hard.length===0))):null;
@@ -551,7 +564,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
    JSON.stringify([...new Set([...was.lessons,...(feedback.lesson?[feedback.lesson]:[])])].slice(-12)),JSON.stringify(engines),clock(),role);
   // A score below the bar never passes; neither does a draft without independent review.
   if(accepted){
-   b[KEY[ep.stage]]=best.value;(b.controlli??={})[ep.stage]={voto:best.mark,scritto_da:best.engine,controllato_da:best.critic,versioni:feedback.versions};
+   b[KEY[ep.stage]]=best.value;(b.controlli??={})[ep.stage]={voto:best.mark,scritto_da:best.engine,autori:best.engines??[best.engine],controllato_da:best.critic,versioni:feedback.versions};
    if(ep.stage==="script")ep.title=best.value.titolo;
    move=STAGES[STAGES.indexOf(ep.stage)+1];
   }else{
