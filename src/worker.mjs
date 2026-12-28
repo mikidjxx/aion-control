@@ -18,6 +18,7 @@ import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {scoutCatalog} from "../manager/scout-providers.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {runFleetWindow} from "./fleet-window.mjs";
+import {benchmarkDashboard} from "../manager/benchmark-dashboard.mjs";
 import {scheduledCycle} from "../manager/scheduled-runtime.mjs";
 import {onRequestGet as bridgeStatus} from "../functions/api/bridge.js";
 import {aioncOn,mintVerifiedPayments,currencySnapshot} from "./aionc-mint.mjs";
@@ -152,6 +153,12 @@ const worker={async scheduled(controller,env){
  if(env.AION_CLOUDFLARE_PLAN!=="paid"&&await nearLimit(env.DB,controller.scheduledTime))console.warn("daily_limit_near");else if(env.AION_FLEET_WINDOW==="true"&&env.AION_PAUSED!=="true")await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime);
  if(aioncOn(env))await mintVerifiedPayments(env.DB)},async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
+ if(path==="/api/benchmarks"){
+  const headers={"Cache-Control":"no-store"};
+  if(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN)return Response.json({error:"Unauthorized"},{status:401,headers});
+  if(request.method!=="GET")return Response.json({error:"Method not allowed"},{status:405,headers});
+  try{return Response.json(await benchmarkDashboard(env.DB),{headers});}catch{return Response.json({error:"Backend unavailable"},{status:503,headers});}
+ }
  if(path.startsWith("/api/")){
  if(path===RAPTOR_PATH)return raptorRequest({env,request});
  if(path===TURSO_PATH)return tursoDiagnosticRequest({env,request});
@@ -219,7 +226,7 @@ export default {
   if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v7",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
   // Reject unauthorized manual diagnostics before the budget gate touches the database, on either plan.
-  if((path===RAPTOR_PATH||path===TURSO_PATH||COMPUTE_PATHS.includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
+  if((path==="/api/benchmarks"||path===RAPTOR_PATH||path===TURSO_PATH||COMPUTE_PATHS.includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   // Reject known unauthenticated dashboard routes before touching the database.
   if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure","/api/studio/control",RELEASE_PATH,STATS_PATH,LINE_PATH,"/api/tracks"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   return metered(env,"dashboard",async counted=>{
