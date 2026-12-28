@@ -520,9 +520,13 @@ async function moveStage(env,ep,series,{fetcher,clock}){
  const camera=reason=>{for(const name of names){const m=moved[name]??={tries:0};if(!m.done&&!m.still)Object.assign(m,{still:true,source:"camera_2d",reason})}};
  const counts=()=>({scene_mosse:names.filter(n=>moved[n]?.done).length,scene_ferme:names.filter(n=>moved[n]?.still).length,scene_camera_2d:names.filter(n=>moved[n]?.source==="camera_2d").length});
  const finish=()=>{const left=names.filter(n=>!moved[n]?.done&&!moved[n]?.still).length;
-  if(!left)(b.controlli??={}).move={scritto_da:HF_MODEL,...counts(),fallback:"Camera 2.5D del workshop"};
+  if(!left){const c=counts();(b.controlli??={}).move={scritto_da:c.scene_mosse?HF_MODEL:"Camera 2.5D del workshop",...c,...(c.scene_camera_2d?{fallback:"Camera 2.5D del workshop"}:{})}}
   return {made,recovered,left,done:!left,waiting:true,...counts(),...(failed?{error:failed}:{}),wait};
  };
+ // Validate the source inventory before any fallback can mark all remaining scenes finished.
+ const present=new Set((await env.DB.prepare("SELECT name FROM studio_media WHERE episode=? AND part=0").bind(ep.id).all()).results.map(x=>x.name));
+ const missing=names.filter(name=>!present.has(name));
+ if(missing.length){for(const name of missing){delete (b.disegni??={})[name];delete moved[name]}if(b.controlli){delete b.controlli.draw;delete b.controlli.move}return {made,recovered,done:false,needsDraw:true,error:"missing_approved_picture:"+missing[0],wait:0}}
  if(!canMove(env)){camera("motion_engine_missing");return finish()}
  for(const [i,name] of names.entries()){
   const m=moved[name]??={tries:0};if(m.done||m.still)continue;
