@@ -2,6 +2,7 @@
 const entries={
  // Anonymous basic Reader has no payment credentials; 20 RPM per IP in official pricing.
  jina:{model:"reader-public-markdown",source:"https://jina.ai/pricing/",official:{minute:20,day:null},day:20,minute:1,keyless:true},
+ lyrenth:{model:"aidocument-v2-cache-first",source:"https://www.lyrenth.com/pricing",official:{creditsMonth:2000},day:61,minute:1},
  tavily:{model:"basic-search",source:"https://www.tavily.com/pricing",official:{creditsMonth:1000},day:20,minute:1},
  firecrawl:{model:"markdown-scrape",source:"https://www.firecrawl.dev/pricing",official:{creditsMonth:1000},day:20,minute:1},
  pollinations:{model:"community/YoannDev90/vercel-nemotron-3.5-lightning:free",source:"https://gen.pollinations.ai/docs/tag/models",official:{day:2000,minute:20},day:1,minute:1,diagnosticOnly:true}
@@ -76,6 +77,38 @@ export async function firecrawlPage(env,value,fetcher=fetch,signal=AbortSignal.t
  if(data?.success!==true||typeof body!=="string"||!body.trim())throw Error("invalid_response");
  return body.replace(/\s+/g," ").trim().slice(0,12000);
 }
+// Read only public, openly licensed reference articles; never forward URL query strings, credentials or arbitrary hosts.
+export function lyrenthTarget(value){
+ const site=safeSite(value);if(!site)return null;const u=new URL(site);u.search="";
+ if(u.hostname==="example.com"&&u.pathname==="/")return u.href;
+ if(["en.wikipedia.org","it.wikipedia.org"].includes(u.hostname)&&/^\/wiki\/[^/]+$/.test(u.pathname)){try{if(!decodeURIComponent(u.pathname).includes(":"))return u.href}catch{return null}}
+ if(u.hostname==="developer.mozilla.org"&&/^\/(?:en-US|it)\/docs\/[A-Za-z0-9_/-]+$/.test(u.pathname))return u.href;
+ return null;
+}
+async function lyrenthJSON(fetcher,url,key,signal,body){
+ const r=await fetcher("https://api.lyrenth.com"+url,{method:body?"POST":"GET",redirect:"error",signal,headers:{Authorization:"Bearer "+key,Accept:"application/json",...(body?{"Content-Type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{})});
+ if(r.status!==200){await r.body?.cancel();throw Error("Provider unavailable: "+r.status)}
+ if(!r.body||!/application\/json/i.test(r.headers.get("content-type")??"")){await r.body?.cancel();throw Error("invalid_response")}
+ const reader=r.body.getReader(),decoder=new TextDecoder();let raw="",bytes=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.length;if(bytes>512000)throw Error("invalid_response");raw+=decoder.decode(value,{stream:true})}raw+=decoder.decode()}
+ finally{await reader.cancel().catch(()=>{})}
+ try{return JSON.parse(raw)}catch{throw Error("invalid_response")}
+}
+export async function lyrenthPage(env,value,fetcher=fetch,signal=AbortSignal.timeout(18000),clock=Date.now){
+ let target;try{target=lyrenthTarget(value)}catch{throw Error("invalid_response")}
+ const key=researchKey(env,"lyrenth");
+ if(!key||!key.startsWith("aiwk_")||!target)throw Error("invalid_response");
+ // Read the account-wide, current paid/free status and balance BEFORE every single cached read.
+ const q=await lyrenthJSON(fetcher,"/v1/quota",key,signal),now=clock();
+ const valid=n=>Number.isSafeInteger(n)&&n>=0;
+ if(q?.tier!=="free"||q.unlimited!==false||q.limit!==2000||!valid(q.used)||!valid(q.remaining)||q.used+q.remaining!==2000||q.used>=1900||q.remaining<=100||
+    !Number.isFinite(Date.parse(q.period_start))||!Number.isFinite(Date.parse(q.resets_at))||Date.parse(q.period_start)>now||Date.parse(q.resets_at)<=now||
+    Date.parse(q.resets_at)-Date.parse(q.period_start)>32*86400000)throw Error("lyrenth_free_quota_unavailable");
+ const data=await lyrenthJSON(fetcher,"/v1/aidocument",key,signal,{url:target,freshness_policy:"cache_first",max_tokens:2000});
+ const markdown=data?.content?.markdown;
+ if(typeof markdown!=="string"||markdown.trim().length<30)throw Error("invalid_response");
+ return markdown.replace(/\s+/g," ").trim().slice(0,12000);
+}
 // Community models are tested ONLY with a fixed, public arithmetic question, never with agent or customer data.
 // Before every test, re-read the zero-price catalog (not the generic model list). No paid fallback.
 export async function pollinationsDiagnostic(env,fetcher=fetch,signal=AbortSignal.timeout(20000)){
@@ -98,6 +131,7 @@ export function researchDiagnosticProviders(env,fetcher=fetch){
     if(name==="pollinations")return pollinationsDiagnostic(env,fetcher,signal);
     if(name==="tavily"){const results=await tavilySearch(env,"Wikipedia public encyclopedia",fetcher,signal);if(!results.length)throw Error("invalid_response")}
     if(name==="jina"){const body=await jinaReaderPage(env,"https://example.com/",fetcher,signal);if(!/example domain/i.test(body))throw Error("invalid_response")}
+    if(name==="lyrenth"){const body=await lyrenthPage(env,"https://example.com/",fetcher,signal);if(!/example domain/i.test(body))throw Error("invalid_response")}
     if(name==="firecrawl"){const body=await firecrawlPage(env,"https://example.com/",fetcher,signal);if(body.length<30)throw Error("invalid_response")}
     return '{"answer":42}';
    }
