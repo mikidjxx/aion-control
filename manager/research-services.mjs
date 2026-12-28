@@ -11,12 +11,23 @@ export const researchNames=Object.freeze(Object.keys(researchServices));
 export const isResearchService=name=>Object.hasOwn(researchServices,name);
 const keyName=name=>"AION_"+name.toUpperCase()+"_KEY";
 const validKey=k=>typeof k==="string"&&k.trim()===k&&k.length>0&&k.length<=2048&&!/[\s\x00-\x1f\x7f]/.test(k);
+// Accept the provider's standard secret name as well as AION's canonical one. Conflicts fail closed.
+function credential(env,name){
+ const names=researchServices[name]?.keyless?[]:[keyName(name),name.toUpperCase()+"_API_KEY"];
+ const keys=[...new Set(names.map(n=>env[n]).filter(validKey))];
+ return {names,keys,confirmed:env["AION_"+name.toUpperCase()+"_ZERO_SPEND"]==="confirmed"};
+}
+export function researchCredentialState(env,name){
+ const {names,keys,confirmed}=credential(env,name),anonymous=researchServices[name]?.keyless===true;
+ return {credentialNames:names,keyPresent:anonymous?null:keys.length>0,aliasConflict:keys.length>1,freeConfirmed:confirmed&&(anonymous||keys.length===1)};
+}
 export function researchKey(env,name){
  if(!isResearchService(name)||env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes"||env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return null;
+ const {keys,confirmed}=credential(env,name);
+ if(!confirmed)return null;
  // A marker, never a credential: the anonymous Reader adapter never sends Authorization.
- if(researchServices[name].keyless)return env["AION_"+name.toUpperCase()+"_ZERO_SPEND"]==="confirmed"?"anonymous":null;
- if(env["AION_"+name.toUpperCase()+"_ZERO_SPEND"]!=="confirmed")return null;
- return validKey(env[keyName(name)])?env[keyName(name)]:null;
+ if(researchServices[name].keyless)return "anonymous";
+ return keys.length===1?keys[0]:null;
 }
 export function serviceDiagnosticVerified(p){
  return isResearchService(p.provider)&&(p.diagnostic?.status??p.diagnostic_status)==="verified"&&(p.diagnostic?.model??p.diagnostic_model)===researchServices[p.provider].model;

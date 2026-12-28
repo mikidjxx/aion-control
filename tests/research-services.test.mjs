@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {researchKey,tavilySearch,firecrawlPage,jinaReaderPage,researchDiagnosticProviders,pollinationsDiagnostic,researchServices} from "../manager/research-services.mjs";
+import {researchKey,researchCredentialState,tavilySearch,firecrawlPage,jinaReaderPage,researchDiagnosticProviders,pollinationsDiagnostic,researchServices} from "../manager/research-services.mjs";
 import {configuredScoutProviders,scoutProviders} from "../manager/scout-providers.mjs";
 import {ensureInfrastructure,activateAttestedScouts} from "../manager/infrastructure-registry.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
@@ -95,4 +95,15 @@ test("Jina enrollment is diagnostic-first, rate limited and never revives a disa
  DB.sql.prepare("UPDATE ai_infrastructure SET enabled=0 WHERE provider='jina'").run();
  await activateAttestedScouts(e);
  assert.equal(await reserveProvider(e,"jina",now+120000),false);
+});
+
+test("research adapters accept standard secret aliases but reject mismatched values",()=>{
+ const e={...env,AION_TAVILY_KEY:undefined,TAVILY_API_KEY:"standard",FIRECRAWL_API_KEY:"fake-firecrawl"};
+ assert.equal(researchKey(e,"tavily"),"standard");
+ assert.equal(researchKey(e,"firecrawl"),"fake-firecrawl");
+ assert.equal(researchKey({...e,AION_TAVILY_KEY:"different"},"tavily"),null);
+ assert.equal(researchCredentialState({...e,AION_TAVILY_KEY:"different"},"tavily").aliasConflict,true);
+ assert.equal(researchCredentialState(e,"tavily").keyPresent,true);
+ assert.equal(researchKey({...e,AION_TAVILY_ZERO_SPEND:"no"},"tavily"),null);
+ assert.equal(researchKey({...e,AION_POLLINATIONS_KEY:undefined,POLLINATIONS_API_KEY:"standard",AION_POLLINATIONS_ZERO_SPEND:"no"},"pollinations"),null);
 });
