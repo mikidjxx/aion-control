@@ -44,5 +44,8 @@ export async function activateAttestedScouts(env,configured=[]){
  AND successful_calls=0 AND failed_calls=0 AND last_check_at IS NULL
  AND NOT EXISTS(SELECT 1 FROM ai_provider_diagnostics d WHERE d.provider=ai_infrastructure.provider)
  AND EXISTS(SELECT 1 FROM ai_provider_limits l WHERE l.provider=ai_infrastructure.provider AND l.reviewed=1 AND length(trim(l.evidence_ref))>0 AND length(trim(l.reviewed_at))>0)`).bind(...names).run();
- return r.meta?.changes??0;
+ const recoveryNames=names.filter(n=>enrollableCloud.has(n)&&env['AION_'+n.toUpperCase()+'_ZERO_SPEND']==='confirmed');
+ if(!recoveryNames.length)return r.meta?.changes??0;
+ const recovered=await db.prepare(`UPDATE ai_infrastructure SET enabled=1,status='diagnostic_pending' WHERE provider IN (${recoveryNames.map(()=>'?').join(',')}) AND enabled=0 AND zero_cost_verified=1 AND status='verification_required' AND last_error IS NULL AND EXISTS(SELECT 1 FROM ai_provider_limits l WHERE l.provider=ai_infrastructure.provider AND l.reviewed=1 AND length(trim(l.evidence_ref))>0 AND length(trim(l.reviewed_at))>0)`).bind(...recoveryNames).run();
+ return (r.meta?.changes??0)+(recovered.meta?.changes??0);
 }
