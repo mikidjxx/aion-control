@@ -1,6 +1,6 @@
 import {agentReviewProviders} from "../manager/routes.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
-import {tavilySearch,firecrawlPage,jinaReaderPage,researchKey} from "../manager/research-services.mjs";
+import {tavilySearch,firecrawlPage,jinaReaderPage,lyrenthPage,lyrenthTarget,researchKey} from "../manager/research-services.mjs";
 import {inventory,usageChanges,restAfter,faultOf,tokensOf,neuronsOf,account} from "../manager/accounting.mjs";
 import {steady,callsLeft} from "../manager/provider-contracts.mjs";
 import {fit,parseObject} from "../manager/complementary.mjs";
@@ -248,6 +248,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
     read.add(link.url);
     let body="";try{body=await page(link.url,go)}catch{}
     if(body.length<300)body=await extra("jina",()=>jinaReaderPage(env,link.url,go))??body;
+    if(body.length<300&&lyrenthTarget(link.url))body=await extra("lyrenth",()=>lyrenthPage(env,link.url,go))??body;
     if(body.length<300)body=await extra("firecrawl",()=>firecrawlPage(env,link.url,go))??body;
     if(body.length<300)continue;
     const text=body.slice(0,3500);
