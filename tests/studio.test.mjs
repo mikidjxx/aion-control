@@ -593,7 +593,12 @@ test("a scene left to Agnes AI is asked for by the clock, waits while the queue 
  assert.equal((await call({action:"agnes_queue",episode:-2,name:"s03",data,prompt:"It runs."})).ok,true);assert.equal((await call({action:"agnes_queue",episode:-2,name:"s03",data:"no",prompt:"x"})).status,400);
  assert.equal((await tick(t0)).did,"full");assert.equal((await tick(t0+60000)).did,"nothing","not every minute");
  assert.equal((await jobs())[0].tries,0);assert.equal(asks,1);
- answer="wait";assert.equal((await tick(t0+300000)).did,"asked");assert.equal((await tick(t0+360000)).did,"making");
+ // Two clocks that overlap ask only once, and Hugging Face does not take a scene that Agnes AI is being asked for.
+ answer="wait";const both=await Promise.all([tick(t0+300000),clipTick({...env,HF_TOKEN:"hf_secret"},{now:t0+300000,fetcher:async(url,init)=>/hugging|hf\.space/.test(url)?Response.json({base:300,current:0,runs:{remaining:0}}):fetcher(url,init),origin:"https://a.example"})]);
+ assert.deepEqual(both.map(x=>x.did).sort(),["asked","nothing"]);assert.equal(asks,2);
+ // A finished clip that finds no room waits, and is not made again.
+ const list=env.VIDEO.list;env.VIDEO.list=async()=>({keys:[],list_complete:false});answer="done";assert.equal((await tick(t0+360000)).did,"no_room");assert.deepEqual([(await jobs())[0].state,(await jobs())[0].tries],["making",0]);
+ env.VIDEO.list=list;s.db.sql.exec("UPDATE studio_clip_jobs SET next_at=0");answer="wait";assert.equal((await tick(t0+361000)).did,"making");
  const at=now=>serveFrame({env,request:new Request(sent.first_frame)},now),open=await at(t0+301000);assert.equal(open.status,200);assert.equal(open.headers.get("Content-Type"),"image/jpeg");assert.equal((await at(t0+4*3600000)).status,404);
  answer="done";assert.equal((await tick(t0+420000)).did,"ready");assert.equal(films.get("clip:-2:s03").length,6000);assert.equal((await jobs())[0].state,"ready");assert.equal((await tick(t0+480000)).did,"nothing");
  await call({action:"agnes_queue",episode:-2,name:"s01",data,prompt:"x"});await call({action:"agnes_queue",episode:-2,name:"s02",data,prompt:"x"});
