@@ -13,9 +13,9 @@ export {configuredProviders};
 const evalWarmup=12,evalEvery=36;
 // Prefer proven engines without removing eligible fallback engines.
 function proven(rows,providers){
- const ok=new Set(rows.filter(p=>p.successful_calls>0).map(p=>p.provider));
- const list=providers.filter(p=>ok.has(p.id.split(":")[0]));
- return [...list,...providers.filter(p=>!ok.has(p.id.split(":")[0]))];
+ const byName=new Map(rows.map(p=>[p.provider,p]));
+ const score=p=>{const r=byName.get(p.id.split(":")[0]);if(!r)return 0;const ok=Number(r.successful_calls)||0,fail=Number(r.failed_calls)||0;return (ok+1)/(ok+fail+2);};
+ return [...providers].sort((a,b)=>score(b)-score(a));
 }
 // The engines that may be called now, each behind its own quota. The daily review of the system uses them too.
 export async function readyEngines(env,{allowSingle=false}={}){
