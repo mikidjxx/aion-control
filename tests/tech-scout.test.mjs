@@ -247,3 +247,9 @@ test("services already known get the conditions of the priority, and those ruled
  await serviceRound(env,{fetcher,review,now:now+hour});assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM tech_video WHERE host='late.dev'").get().n,0);
  await serviceRound(env,{fetcher,review,now:now+2*hour});assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM tech_video WHERE host='late.dev'").get().n,1);
 });
+
+test("a free allowance that opens only after a payment is refused",()=>{
+ const say=x=>assessService("Free tier every month, no card. ".repeat(9)+x)?.reason??null;
+ for(const x of ["You must first top up your wallet (minimum US$10) to unlock the Free Tier.","The free tier is active after your first payment."])assert.equal(say(x),"payment_first",x);
+ for(const x of ["Top up your wallet when the free tier is not enough.","Use the free plan, then add credits to go faster."])assert.equal(say(x),null,x);
+});

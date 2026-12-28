@@ -218,6 +218,8 @@ export function readList(text,[,,headings,keep]){
 const known=/(?:^|\.)(?:openrouter\.ai|groq\.com|cloudflare\.com|workers\.dev|z\.ai|kilo\.ai|blockrun\.ai|requesty\.ai|sea-lion\.ai|inferaft\.com|aihorde\.net|stablehorde\.net|keenable\.ai|ovhcloud\.com|ovh\.net|mistral\.ai|cerebras\.ai|sambanova\.ai|huggingface\.co|nvidia\.com|cohere\.com|llm7\.io|runcrate\.ai|google\.com|google\.dev|agentmail\.to|kaggle\.com|elevenlabs\.io|freeinference\.org|pollinations\.ai|puter\.com|agnes-ai\.com|github\.com|reddit\.com|youtube\.com)$/i;
 const noCard=/\b(?:no|without(?: a)?|zero)\s+(?:credit |payment |debit )?cards?(?:\s+(?:is |are )?(?:required|needed|necessary))?|\bcredit cards? (?:is |are )?not (?:required|needed)/gi;
 const card=/\b(?:credit|debit|payment) cards? (?:is |are )?(?:required|needed)|\b(?:requires?|need|add|enter|provide) (?:an? |your )?(?:valid )?(?:credit|debit|payment) card/i;
+// A free allowance that opens only after a payment, such as Pixazo's: 33 clips a month, once 10 dollars have been put in the wallet.
+const topUp=/\b(?:top[- ]?up|deposit|add (?:funds|credits?)|first (?:payment|purchase))\b[^.!?]{0,80}\bto (?:unlock|activate|enable|access|claim|qualify)\b[^.!?]{0,40}\bfree\b|\bfree (?:tier|plan)\b[^.!?]{0,60}\b(?:after|requires?|once you)\b[^.!?]{0,40}\b(?:top[- ]?up|deposit|first (?:payment|purchase))\b/i;
 const free=/\bfree\b|\bopen[- ]source\b|\bno cost\b|[$€]\s?0(?![.\d])/i;
 const lasting=/\bfree (?:tier|plan|forever|api|access|usage|quota|models?|requests?|to use)|\bforever free|\balways free|\bopen[- ]source|\bno api key|\bcompletely free|[$€]\s?0\s*(?:\/|per )\s*mo/i;
 // Videos meant to earn money cannot use what is free only for private use. Only a stated limit counts, never the mere mention of personal use.
@@ -232,6 +234,7 @@ export function assessService(body){
  if(unofficial.test(body))return {verdict:"rejected",reason:"unofficial_access"};
  if(!free.test(body))return {verdict:"rejected",reason:"not_free"};
  if(card.test(body.replace(noCard," ")))return {verdict:"rejected",reason:"card_required"};
+ if(topUp.test(body))return {verdict:"rejected",reason:"payment_first"};
  if(privateOnly.test(body))return {verdict:"rejected",reason:"private_use_only"};
  if(excluded(body))return {verdict:"rejected",reason:"region_excluded"};
  if(!lasting.test(body))return {verdict:"rejected",reason:"trial_only"};
