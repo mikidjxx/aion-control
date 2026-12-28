@@ -71,6 +71,34 @@ export async function modalUsage(db,now=Date.now()){
  const r=await db.prepare("SELECT COUNT(*) jobs,COALESCE(SUM(cost),0) spent,COALESCE(SUM(seconds),0) seconds,COALESCE(SUM(film_seconds),0) film_seconds FROM studio_modal_runs WHERE month=?").bind(month(now)).first();
  return {...r,cap:MONTH_CAP,worst:WORST};
 }
+// Refuse to reserve a compute job before its input contract is complete. Missing images are a
+// recoverable production stage, not a render failure or a reason to burn the month's credits.
+async function editPreflight(db,job,now){
+ let b;try{b=JSON.parse(job.body)}catch{b=null}
+ const lines=b?.copione?.battute,scenes=b?.tavole?.scene,sound=b?.suono?.righe,edit=b?.montaggio?.scene;
+ const stage=!b||typeof b!=="object"||Array.isArray(b)?null:!b.idea?.ospite?"idea":!Array.isArray(lines)||!lines.length||lines.length>80?"script":!Array.isArray(scenes)||scenes.length!==lines.length?"board":!Array.isArray(sound)||sound.length!==lines.length||!b.suono?.musica?"sound":!Array.isArray(edit)||edit.length!==lines.length?"edit":!b.uscita?"meta":null;
+ if(!b||typeof b!=="object"||Array.isArray(b)){
+  await db.prepare("UPDATE studio_episodes SET error='render_material_corrupt',next_at=?,updated_at=? WHERE id=? AND stage='render' AND updated_at=?").bind(now+REFUSED_MS,now,job.episode,job.updated_at).run();
+  return {did:"nothing",why:"render_material_corrupt",episode:job.episode};
+ }
+ if(stage){
+  const stages=["idea","script","board","sound","edit","meta","draw","move"],keys={idea:"idea",script:"copione",board:"tavole",sound:"suono",edit:"montaggio",meta:"uscita"};
+  const from=stages.indexOf(stage);
+  for(const name of stages.slice(from)){if(keys[name])delete b[keys[name]];if(b.controlli)delete b.controlli[name];if(b.feedback&&name!==stage)delete b.feedback[name]}
+  if(from<=2){delete b.disegni;delete b.mosse;delete b.draw_router}
+  else if(b.mosse)delete b.mosse;
+  await db.prepare("UPDATE studio_episodes SET stage=?,body=?,tries=0,next_at=0,error='render_material_incomplete',updated_at=? WHERE id=? AND stage='render' AND updated_at=?").bind(stage,JSON.stringify(b),now,job.episode,job.updated_at).run();
+  return {did:"recovered",why:"render_material_incomplete",episode:job.episode,stage};
+ }
+ const names=lines.map((_,i)=>"s"+String(i+1).padStart(2,"0"));
+ const present=new Set((await db.prepare("SELECT name FROM studio_media WHERE episode=? AND part=0").bind(job.episode).all()).results.map(x=>x.name));
+ const missing=names.filter(name=>!present.has(name));
+ if(!missing.length)return null;
+ for(const name of missing){delete (b.disegni??={})[name];delete (b.mosse??={})[name]}
+ if(b.controlli){delete b.controlli.draw;delete b.controlli.move}
+ await db.prepare("UPDATE studio_episodes SET stage='draw',body=?,tries=0,next_at=0,error=?,updated_at=? WHERE id=? AND stage='render' AND updated_at=?").bind(JSON.stringify(b),"missing_approved_picture:"+missing[0],now,job.episode,job.updated_at).run();
+ return {did:"recovered",why:"missing_approved_picture",episode:job.episode,missing:missing.length};
+}
 // One turn of the minute clock: at most one job on Modal at any time, and never one that the month's cap could not pay to its last second.
 export async function modalTick(env,{now=Date.now(),fetcher=fetch}={}){
  const db=env.DB;
@@ -83,8 +111,9 @@ export async function modalTick(env,{now=Date.now(),fetcher=fetch}={}){
  if(await db.prepare("SELECT 1 FROM studio_modal_runs WHERE state='refused' AND started_at>? LIMIT 1").bind(now-REFUSED_MS).first())return {did:"nothing",why:"refused"};
  let job=await db.prepare("SELECT episode,name,'scene' kind FROM studio_scene_jobs WHERE state='waiting' ORDER BY updated_at,name LIMIT 1").first();
  // An episode that two jobs could not edit is left to whoever reads the errors: a third try would only spend.
- if(!job&&mode!=="learning")job=await db.prepare("SELECT id episode,'' name,'edit' kind FROM studio_episodes e WHERE stage='render' AND next_at<=? AND (SELECT COUNT(*) FROM studio_modal_runs r WHERE r.kind='edit' AND r.episode=e.id AND r.state IN ('failed','lost'))<? ORDER BY id LIMIT 1").bind(now,TRIES).first();
+ if(!job&&mode!=="learning")job=await db.prepare("SELECT id episode,'' name,'edit' kind,body,updated_at FROM studio_episodes e WHERE stage='render' AND next_at<=? AND (SELECT COUNT(*) FROM studio_modal_runs r WHERE r.kind='edit' AND r.episode=e.id AND r.state IN ('failed','lost'))<? ORDER BY id LIMIT 1").bind(now,TRIES).first();
  if(!job)return {did:"nothing",why:"no_job"};
+ if(job.kind==="edit"){const preflight=await editPreflight(db,job,now);if(preflight)return preflight}
  const run=crypto.randomUUID(),pass=hex(crypto.getRandomValues(new Uint8Array(32))),hash=hex(await crypto.subtle.digest("SHA-256",bytes(pass)));
  const kept=await db.prepare("INSERT INTO studio_modal_runs(id,month,kind,episode,name,state,cost,pass,started_at) SELECT ?,?,?,?,?,'running',?,?,? WHERE NOT EXISTS(SELECT 1 FROM studio_modal_runs WHERE state='running') AND (SELECT COALESCE(SUM(cost),0) FROM studio_modal_runs WHERE month=?)+?<=?")
   .bind(run,month(now),job.kind,job.episode,job.name,WORST,hash,now,month(now),WORST,MONTH_CAP).run();
