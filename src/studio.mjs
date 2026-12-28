@@ -87,7 +87,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
   // Always choose by the score for this specific role; a turn index never overrides fit.
   let tries=0;
   for(const p of order){
-   if(tries>=6||!room(6)||elapsed()>150000)break;
+   if(!room(6)||elapsed()>150000)break;
    const quota=p.quota??p.provider,second=p.provider===SEALION_SECOND;
    // Which second model the key may use is asked once a desk, only when it is needed.
    if(second&&!other){
@@ -106,7 +106,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
    tries++;own++;last.set(quota,clock());let said="",fault=null;
    try{
     const value=await account(env,quota,async measure=>{
-     const signal=AbortSignal.timeout(45000);let stop;
+     const signal=AbortSignal.timeout(Math.max(1,Math.min(45000,150000-elapsed())));let stop;
      const late=new Promise((_,no)=>{stop=()=>no(Error("timeout"));signal.addEventListener("abort",stop,{once:true})});
      try{said=await Promise.race([provider.complete({role:DATA+instruction,input:JSON.stringify(input),maxTokens,signal,measure}),late]);return parse(said)}
      // A fault of the second model must not send the first one to rest; only the limit they share, or a request for payment, does.
