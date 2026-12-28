@@ -21,3 +21,12 @@ jobs:
       - run: python -m unittest discover -s studio -p 'test_multiplane.py' -v
       - run: python -m unittest discover -s studio -p 'test_action_timeline.py' -v
       - run: python -m unittest discover -s studio -p 'test_pipeline_25d.py' -v
+      - name: Five-second synthetic rendering benchmark
+        run: |
+          time python studio/demo_chase_25d.py /tmp/studio-demo
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames -of json /tmp/studio-demo/chase.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-diagnostic-clip
+          path: /tmp/studio-demo/chase.mp4
+          retention-days: 1
