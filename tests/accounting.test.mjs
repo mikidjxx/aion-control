@@ -33,7 +33,7 @@ test("authenticated Worker route, 41 entries, repeatable bootstrap, no secrets",
  const r=await req(env.AION_VIEW_TOKEN);
  assert.equal(r.status,200);
  const snapshot=await r.json();
- assert.equal(snapshot.catalogued,41);assert.equal(snapshot.eligible,0);for(const n of ['freeai','modelscope','tavily','firecrawl','pollinations','jina'])assert.ok(snapshot.providers.some(p=>p.provider===n&&!p.enabled));
+ assert.equal(snapshot.catalogued,42);assert.equal(snapshot.eligible,0);for(const n of ['freeai','modelscope','tavily','firecrawl','pollinations','jina','lyrenth'])assert.ok(snapshot.providers.some(p=>p.provider===n&&!p.enabled));
  assert.equal(snapshot.providers.filter(p=>p.infrastructure_type==="local").length,6);
  assert.ok(snapshot.providers.every(p=>p.adapter_path&&p.tokens===null));
  assert.ok(!JSON.stringify(snapshot).includes("-test"));
