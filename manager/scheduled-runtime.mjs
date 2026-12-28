@@ -10,6 +10,15 @@ import {teamPlan} from "./team-plan.mjs";
 import {teamEval,evalCount} from "./team-eval.mjs";
 import {collaborate} from "./complementary.mjs";
 import {roleScores} from "./team-eval.mjs";
+import {addStory,readStudioControl} from "../src/studio.mjs";
+async function promoteStudio(db,env){
+ if(env.AION_STUDIO==="false"||env.AION_IDLE_STUDIO==="off")return;
+ const control=await readStudioControl(db);
+ if(["paused","learning"].includes(control?.mode))return;
+ const row=await db.prepare("SELECT slot,result FROM ai_idle_work WHERE task LIKE \x27Studio Director:%\x27 AND status=\x27reviewed_proposal\x27 AND result IS NOT NULL ORDER BY slot ASC LIMIT 1").first();
+ if(!row)return;
+ await addStory(db,{kind:"short",idea:"Paper City pilot: adapt this autonomous storyboard into an original 15-second cartoon 2.5D short using AION Studio assets and engines. "+String(row.result).slice(0,1250),requestId:"autonomous-studio-pilot-"+row.slot});
+}
 export {configuredProviders};
 const idleTasks=["Studio Director: progetta una scena cartoon 2.5D originale di 15 secondi con storyboard e tempi.","AI Trainer: proponi un esercizio verificabile di ragionamento con soluzione e criteri di verifica.","Quality Agent: progetta una procedura di controllo qualità per uno short animato.","Guardian: proponi una strategia di recupero per una pipeline video interrotta.","Studio Creative: scrivi una microstoria originale con un gancio iniziale e finale.","Studio Visual: definisci una scheda personaggio cartoon coerente tra inquadrature.","Sound Agent: progetta una timeline di effetti sonori originali per una scena.","Developer Agent: progetta casi di test per code idempotenti senza presumere accesso al codice.","Knowledge Agent: sintetizza principi di gestione delle quote API distinguendo ipotesi e fatti.","Technology Scout: definisci criteri di verifica di API gratuite senza inventare servizi o verifiche online."];
 async function idleWork(db,providers,slot,left){
@@ -71,6 +80,10 @@ export async function scheduledCycle(env,scheduledTime){
  if(team.status!=="no_eligible_opportunity")return team;
  if(providers.length>=2&&env.AION_TEAM_EVAL!=="off"&&(slot%evalEvery===0||await evalCount(db)<evalWarmup))return teamEval({db,providers,slot});
  if(env.AION_INDIVIDUAL_BENCHMARK==="yes"&&env.AION_D1_ROUTING==="yes")return scheduledBenchmark({db,providers,slot,left});
- if(env.AION_D1_ROUTING==="yes"&&env.AION_IDLE_WORK!=="off")return idleWork(db,providers,slot,left);
+ if(env.AION_D1_ROUTING==="yes"&&env.AION_IDLE_WORK!=="off"){
+ const result=await idleWork(db,providers,slot,left);
+ try{await promoteStudio(db,env);}catch(e){return {...result,studioPromotion:"deferred"};}
+ return result;
+}
  return {status:"no_work"};
 }
