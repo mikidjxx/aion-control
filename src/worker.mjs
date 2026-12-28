@@ -141,7 +141,12 @@ const worker={async scheduled(controller,env){
  // A run that asked the engines to solve a job has used its queries: the other platform waits for the next one.
  if(heavy)return;
  try{await executorTick(env,{now:controller.scheduledTime})}catch{console.warn("work_executor_failed")}try{await confirmSales(env,{now:controller.scheduledTime})}catch{console.warn("sales_check_failed")}return}
- if(controller.cron===RADAR_CRON){try{if(workOn(env)||poolsOn(env))await radarTick(env,controller.scheduledTime)}finally{
+ if(controller.cron===RADAR_CRON){
+ // One protected media slot every fifteen minutes, before text checks spend the D1 budget.
+ if(env.AION_D1_ROUTING==="yes"&&env.AION_STUDIO!=="false"&&Math.floor(controller.scheduledTime/60000)%15===7){
+  try{const media=await runStudioMediaDiagnostic(env);if(!["disabled","no_due_media"].includes(media.state))return}catch{console.warn("studio_media_diagnostic_failed")}
+ }
+ try{if(workOn(env)||poolsOn(env))await radarTick(env,controller.scheduledTime)}finally{
  // Runs with the lighter cron: the main one already uses most of its D1 queries.
  try{if(workOn(env)||poolsOn(env))await reviewOpportunities(env,{now:controller.scheduledTime})}catch{console.warn("eligibility_review_failed")}
  // The checks of the engines run here too: with many engines on, they took the search over the limit.

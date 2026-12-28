@@ -50,6 +50,7 @@
     "AION_TALOS_ZERO_SPEND": "confirmed",
     "AION_FREEAI_ZERO_SPEND": "confirmed",
     "AION_MODELSCOPE_ZERO_SPEND": "no",
+    "AION_SVARA_ACCOUNT_PREFLIGHT": "true",
     "AION_JINA_ZERO_SPEND": "confirmed",
     "AION_LYRENTH_ZERO_SPEND": "confirmed",
     "AION_TAVILY_ZERO_SPEND": "confirmed",
