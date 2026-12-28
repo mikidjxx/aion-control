@@ -7,6 +7,7 @@ import {fit,parseObject} from "../manager/complementary.mjs";
 import {roleScores} from "../manager/team-eval.mjs";
 import {remember} from "../manager/shared-memory.mjs";
 import {answering} from "./agent-review-router.mjs";
+import {isScout,scoutDiagnosticVerified} from "../manager/scout-providers.mjs";
 import {cloudProvider,SEALION_SECOND,sealionSecond} from "../manager/cloud-providers.mjs";
 import {pageText,poolUrl} from "./pool-finder.mjs";
 import {ROLES} from "./studio-roles.mjs";
@@ -121,7 +122,8 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
  const aim=defects.length?{mestiere:craft+": "+role[1].does,criteri:role[1].criteria,difetti_recenti:defects}:{campo:field};
  const ASK=defects.length?" La domanda insegna una tecnica generale del mestiere che aiuta a evitare uno dei difetti recenti: niente nomi di questa storia, niente programmi, licenze, prezzi o prestazioni.":"";
  const READ=defects.length?" È utile solo una tecnica che chi fa questo mestiere può applicare al prossimo lavoro: non dati su programmi, licenze, prezzi o prestazioni.":"";
- const engines=(await inventory(db,clock())).filter(p=>p.eligible&&!["diagnostic_pending","diagnostic_failed"].includes(p.status)&&answering(p)&&["sealion","cloudflare","ai_horde","zai","inferaft","kilo","groq"].includes(p.provider)),scores=await roleScores(db);own+=2;
+ const routes=new Map(agentReviewProviders(env,agent,go).filter(p=>p.enabled!==false).map(p=>[p.id.split(":")[0],p]));
+ const engines=(await inventory(db,clock())).filter(p=>p.eligible&&routes.has(p.provider)&&!["diagnostic_pending","diagnostic_failed"].includes(p.status)&&(!isScout(p.provider)||scoutDiagnosticVerified(p))),scores=await roleScores(db);own+=2;
  // When no other engine is awake, the second model of SEA-LION checks what the first one wrote. It never writes.
  const main=engines.find(p=>p.provider==="sealion"),second=main?{...main,provider:SEALION_SECOND,quota:"sealion"}:null;
  const calls=new Map(),held=new Map(),out_of=new Set();
@@ -139,10 +141,18 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
  const pause=p=>steady(p.provider)&&called.has(p.provider)?Math.max(0,called.get(p.provider)+60000/pace(p)-clock()):0;
  async function reserve(p){
   if(!affordable(p))return false;
+  // Only the original high-throughput routes may use the amortized reservation.
+  // All other adapters use the shared atomic policy guard (including diagnostic/model and account ceilings).
+  const n=steady(p.provider)?2:3;
+  if(!["sealion","cloudflare","ai_horde","zai","inferaft","kilo","groq"].includes(p.provider)||pace(p)<n||limit(p)-p.used<n){
+   if(!room(2))return false;
+   own+=2;
+   return reserveProvider(env,p.provider,clock(),{keepDaily:Math.max(0,p.cap-limit(p))});
+  }
   const minute=Math.floor(clock()/60000),h=held.get(p.provider);
   if(h?.minute===minute&&h.left>0){h.left--;return true}
   if(!room(1))return false;
-  const n=steady(p.provider)?2:3,day=new Date(clock()).toISOString().slice(0,10);own++;
+  const day=new Date(clock()).toISOString().slice(0,10);own++;
   const r=await db.prepare(`INSERT INTO provider_quota(provider,day,used,minute,minute_used) SELECT ?1,?2,?3,?4,?3 WHERE EXISTS(
    SELECT 1 FROM ai_infrastructure i JOIN ai_provider_limits l USING(provider) LEFT JOIN ai_provider_backoff f USING(provider)
    WHERE i.provider=?1 AND i.enabled=1 AND i.zero_cost_verified=1 AND i.status NOT IN ('diagnostic_pending','diagnostic_failed') AND l.reviewed=1 AND l.daily_limit>=?5 AND l.minute_limit>=?6 AND COALESCE(f.cooldown_until,0)<=?7)
@@ -155,7 +165,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
  // One step of one engine. Whoever wrote something never checks it: engines without a daily limit write, so that the
  // counted calls of the others are left for the checks.
  async function ask(role,instruction,input,parse,avoid){
-  const order=[...engines.filter(p=>p.provider!==avoid&&(p.provider!=="groq"||role==="critic")&&!out_of.has(p.provider)).sort((a,b)=>(role==="critic"?0:Number(steady(b.provider))-Number(steady(a.provider)))||fit(scores,b.provider,role,b.remaining/b.cap)*(b.ok+1)/(b.ok+b.failed+2)-fit(scores,a.provider,role,a.remaining/a.cap)*(a.ok+1)/(a.ok+a.failed+2)||a.provider.localeCompare(b.provider)),...(role==="critic"&&second&&!out_of.has(SEALION_SECOND)&&!calls.get("sealion")?.backoff?[second]:[])];
+  const order=[...engines.filter(p=>p.provider!==avoid&&!out_of.has(p.provider)).sort((a,b)=>Number(answering(b))-Number(answering(a))||(role==="critic"?0:Number(steady(b.provider))-Number(steady(a.provider)))||fit(scores,b.provider,role,b.remaining/b.cap)*(b.ok+1)/(b.ok+b.failed+2)-fit(scores,a.provider,role,a.remaining/a.cap)*(a.ok+1)/(a.ok+a.failed+2)||a.provider.localeCompare(b.provider)),...(role==="critic"&&second&&!out_of.has(SEALION_SECOND)&&!calls.get("sealion")?.backoff?[second]:[])];
   let tries=0;
   for(const p of order){
    if(tries>=2||elapsed()>latest||fetches>=FETCH_LIMIT)break;
@@ -166,7 +176,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
     try{out.second.model=await sealionSecond(env.SEALION_API_KEY,env.AION_SEALION_MODEL,go)}catch(e){out.second.error=/^Provider unavailable: \d{3}$/.test(e?.message)?e.message:"models_unavailable"}
     if(!out.second.model){out.second.error??="no_second_model";out_of.add(p.provider);continue}
    }
-   const provider=p.quota?cloudProvider({vendor:"sealion",model:out.second.model,key:env.SEALION_API_KEY,freePlanConfirmed:env.AION_SEALION_FREE_VERIFIED==="true",publicDataOnly:true,maxRequests:1,fetchImpl:go}):agentReviewProviders(env,agent,go).find(x=>x.id.split(":")[0]===p.provider);
+   const provider=p.quota?cloudProvider({vendor:"sealion",model:out.second.model,key:env.SEALION_API_KEY,freePlanConfirmed:env.AION_SEALION_FREE_VERIFIED==="true",publicDataOnly:true,maxRequests:1,fetchImpl:go}):routes.get(p.provider);
    if(!provider)continue;
    const gap=pause(p.quota?main:p);
    if(gap>LONGEST_PAUSE_MS)continue;
