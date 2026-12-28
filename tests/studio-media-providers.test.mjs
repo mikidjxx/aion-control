@@ -113,3 +113,31 @@ test("Svara refuses 401, 402, 429 and malformed audio, with no autonomous retry"
   assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>now+60000,fetcher})).state,"no_due_media");assert.equal(calls,2);
  }
 });
+
+test("Sogni account checks only balance and subscription without exposing financial amounts or enabling generation",async()=>{
+ const DB=database(),env={DB,SOGNI_API_KEY:"fake-key"},calls=[];
+ const fetcher=async(url,o)=>{calls.push(url);assert.equal(o.method,"GET");assert.equal(o.headers.Authorization,"Bearer fake-key");assert.equal(o.redirect,"error");
+  if(url.endsWith("/balance"))return Response.json({status:"success",data:{spark:{net:"83.371",premiumCredit:"0"},sogni:{net:"0"}}});
+  assert.equal(url,"https://api.sogni.ai/v1/subscriptions/status");return Response.json({data:{subscription:{active:false,status:"none"}}})
+ };
+ const result=await runStudioMediaDiagnostic(env,{fetcher,clock});assert.equal(result.state,"account_checked");assert.equal(result.error,"sogni_free_eligibility_unverified");assert.equal(calls.length,2);
+ const row=(await mediaSnapshot(DB)).find(x=>x.id==="sogni_account");assert.equal(row.production,false);assert.equal(row.state,"account_checked");assert.ok(!JSON.stringify(row).includes("83.371"));
+ assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock:()=>now+60000})).state,"no_due_media");assert.equal(calls.length,2);
+ await runStudioMediaDiagnostic(env,{fetcher,clock:()=>now+86400001});assert.equal(calls.length,4);
+});
+test("Vercel balance does not prove free credit origin and cannot activate model inference",async()=>{
+ const env={DB:database(),AI_GATEWAY_API_KEY:"fake-gateway"};let calls=0;
+ const fetcher=async(url,o)=>{calls++;assert.equal(url,"https://ai-gateway.vercel.sh/v1/credits");assert.equal(o.method,"GET");assert.equal(o.headers.Authorization,"Bearer fake-gateway");return Response.json({balance:"4.50",total_used:"0.50",token_pass:null})};
+ const result=await runStudioMediaDiagnostic(env,{clock,fetcher});assert.equal(result.error,"vercel_free_credit_origin_unverified");assert.equal(result.state,"account_checked");assert.equal((await mediaSnapshot(env.DB)).find(c=>c.id==="vercel_account").production,false);assert.equal(calls,1);
+});
+test("read-only account probes fail closed on HTTP errors, paid assets and active plans",async()=>{
+ for(const status of [401,402,429,200]){
+  const env={DB:database(),AI_GATEWAY_API_KEY:"fake"};let calls=0;
+  const result=await runStudioMediaDiagnostic(env,{clock,fetcher:async()=>{calls++;return new Response("private response",{status})}});
+  assert.equal(result.state,"failed");assert.equal(result.error,status===200?"account_invalid_response":"account_http_"+status);assert.equal(calls,1);assert.ok(!JSON.stringify(result).includes("private response"));
+ }
+ for(const [premium,active,expected] of [["5",false,"sogni_paid_asset_balance"],["0",true,"sogni_subscription_or_trial"]]){
+  const env={DB:database(),SOGNI_API_KEY:"fake"};const result=await runStudioMediaDiagnostic(env,{clock,fetcher:async url=>url.endsWith("/balance")?Response.json({status:"success",data:{spark:{net:"10",premiumCredit:premium},sogni:{net:"0"}}}):Response.json({data:{subscription:{active,status:active?"trialing":"none"}}})});
+  assert.equal(result.error,expected);assert.equal(result.state,"account_checked");
+ }
+});

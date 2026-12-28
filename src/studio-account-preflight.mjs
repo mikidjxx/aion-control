@@ -1,0 +1,37 @@
+// Account preflights are read-only. A balance never authorizes inference or purchases.
+const validKey=k=>typeof k==="string"&&k.trim()===k&&k.length>0&&k.length<=2048&&!/[\s\x00-\x1f\x7f]/.test(k);
+const binding={sogni:"SOGNI_API_KEY",vercel:"AI_GATEWAY_API_KEY"};
+export const accountProbeAvailable=(env,name)=>Object.hasOwn(binding,name)&&validKey(env[binding[name]])&&env.AION_PAUSED!=="true"&&env.AION_DIAGNOSTICS_ENABLED!=="false";
+const decimal=v=>typeof v==="string"&&/^-?\d{1,40}(?:\.\d{1,40})?$/.test(v);
+const positive=v=>decimal(v)&&!v.startsWith("-")&&/[1-9]/.test(v);
+const zero=v=>decimal(v)&&!/[1-9]/.test(v);
+async function get(fetcher,url,key){
+ const r=await fetcher(url,{method:"GET",redirect:"error",signal:AbortSignal.timeout(12000),headers:{Authorization:"Bearer "+key,Accept:"application/json"}});
+ if(r.status!==200){await r.body?.cancel();throw Error("account_http_"+r.status)}
+ if(!r.body||!/application\/json/i.test(r.headers.get("content-type")??"")){await r.body?.cancel();throw Error("account_invalid_response")}
+ const reader=r.body.getReader(),decoder=new TextDecoder();let raw="",bytes=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.length;if(bytes>64000)throw Error("account_invalid_response");raw+=decoder.decode(value,{stream:true})}raw+=decoder.decode()}
+ finally{await reader.cancel().catch(()=>{})}
+ try{return JSON.parse(raw)}catch{throw Error("account_invalid_response")}
+}
+export const accountProbeError=e=>/^account_(http_[0-9]{3}|invalid_response|not_configured)$/.test(e?.message??"")?e.message:"account_probe_failed";
+export async function accountProbe(env,name,fetcher=fetch){
+ if(!accountProbeAvailable(env,name))throw Error("account_not_configured");
+ const key=env[binding[name]];
+ // No raw balance, account ID, subscription record or API response is returned or stored.
+ if(name==="sogni"){
+  const b=await get(fetcher,"https://api.sogni.ai/v4/account/balance",key),spark=b?.data?.spark,sogni=b?.data?.sogni;
+  if(b?.status!=="success"||!decimal(spark?.net)||!decimal(spark?.premiumCredit)||!decimal(sogni?.net))throw Error("account_invalid_response");
+  const sub=await get(fetcher,"https://api.sogni.ai/v1/subscriptions/status",key),s=sub?.data?.subscription;
+  if(typeof s?.active!=="boolean"||!["none","trialing","active","cancel_at_period_end","grace_period","past_due","expired","canceled"].includes(s.status))throw Error("account_invalid_response");
+  if(s.active||!["none","expired","canceled"].includes(s.status))return "sogni_subscription_or_trial";
+  if(!zero(spark.premiumCredit)||!zero(sogni.net))return "sogni_paid_asset_balance";
+  if(!positive(spark.net))return "sogni_no_spark";
+  return "sogni_free_eligibility_unverified";
+ }
+ const d=await get(fetcher,"https://ai-gateway.vercel.sh/v1/credits",key);
+ if(!decimal(d?.balance)||!decimal(d.total_used)||!Object.hasOwn(d,"token_pass")||!(d.token_pass===null||typeof d.token_pass==="object"))throw Error("account_invalid_response");
+ if(d.token_pass!==null)return "vercel_token_pass_present";
+ if(!positive(d.balance))return "vercel_no_credit";
+ return "vercel_free_credit_origin_unverified";
+}
