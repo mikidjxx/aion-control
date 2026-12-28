@@ -2,7 +2,7 @@ import {activateAttestedScouts} from "../manager/infrastructure-registry.mjs";
 import {isScout} from "../manager/scout-providers.mjs";
 import {isResearchService,researchDiagnosticProviders} from "../manager/research-services.mjs";
 import {publicUUID} from "../manager/aisense-tools.mjs";
-import {agentReviewProviders} from "../manager/routes.mjs";
+import {agentReviewProviders,configuredProviders} from "../manager/routes.mjs";
 import {ranked,account} from "../manager/accounting.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 
@@ -21,8 +21,11 @@ export function verifyDiagnostic(raw){
 export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,timeoutMs=45000}={}){
  if(env.AION_D1_ROUTING!=="yes"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false")return {status:"disabled"};
  const db=env.DB;
- await activateAttestedScouts(env);
+ const configured=configuredProviders(env,fetcher);
+ await activateAttestedScouts(env,configured);
  const map=new Map(agentReviewProviders(env,"Crypto Work",fetcher).map(p=>[p.id.split(":")[0],p]));
+ // Test the same configured model that the manager will actually use.
+ for(const p of configured)map.set(p.id.split(":")[0],p);
  for(const p of researchDiagnosticProviders(env,fetcher))map.set(p.id.split(":")[0],p);
  map.set("aisense",{id:"aisense:uuid",complete:({signal})=>publicUUID({fetcher,signal})});
  const start=now(),day=new Date(start).toISOString().slice(0,10);
@@ -70,7 +73,7 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
   }
   await db.prepare("UPDATE ai_provider_diagnostics SET status=?,finished_at=?,answer=?,error=? WHERE provider=? AND attempted_at=? AND status='running'")
    .bind(status,new Date(now()).toISOString(),answer,error,name,stamp).run();
-  if((isScout(name)||isResearchService(name))&&status!=="deferred")await db.prepare("UPDATE ai_infrastructure SET status=? WHERE provider=? AND enabled=1 AND status IN ('diagnostic_pending','diagnostic_failed')").bind(status==="verified"?"diagnostic_verified":"diagnostic_failed",name).run();
+  if(status!=="deferred")await db.prepare("UPDATE ai_infrastructure SET status=? WHERE provider=? AND enabled=1 AND status IN ('diagnostic_pending','diagnostic_failed')").bind(status==="verified"?"diagnostic_verified":"diagnostic_failed",name).run();
   if(status==="deferred")continue;
   return {provider:name,status,answer,error};
  }

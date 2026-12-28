@@ -25,8 +25,8 @@ export async function readyEngines(env){
   await ensureScoutRegistry(db);
   await syncContracts(db);
   // Enroll newly attested accounts even if the radar diagnostic cron is delayed.
-  await activateAttestedScouts(env);
-  rows=(await inventory(db)).filter(p=>p.eligible&&(!isScout(p.provider)||scoutDiagnosticVerified(p)));
+  await activateAttestedScouts(env,providers);
+  rows=(await inventory(db)).filter(p=>p.eligible&&!["diagnostic_pending","diagnostic_failed"].includes(p.status)&&(!isScout(p.provider)||scoutDiagnosticVerified(p)));
   const names=new Set(rows.map(p=>p.provider));
   providers=providers.filter(p=>names.has(p.id.split(":")[0]));
  }

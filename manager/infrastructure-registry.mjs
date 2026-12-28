@@ -30,10 +30,12 @@ export async function recordProvider(db,name,ok,error=null){
 
 
  // Enroll only virgin rows for accounts explicitly attested free-only. A manually stopped or previously tested row stays stopped.
-export async function activateAttestedScouts(env){
+// Previously tested or administratively suspended engines remain excluded. Only known recurring free routes may enroll.
+const enrollableCloud=new Set(["groq","openrouter","zai","requesty","sealion","inferaft","kilo"]);
+export async function activateAttestedScouts(env,configured=[]){
  const db=env.AION_DB||env.DB;
  if(!db||env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes"||env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return 0;
- const names=[...scoutNames.filter(n=>!!scoutKey(env,n)),...researchNames.filter(n=>!!researchKey(env,n))];
+ const names=[...scoutNames.filter(n=>!!scoutKey(env,n)),...researchNames.filter(n=>!!researchKey(env,n)),...configured.filter(p=>p.enabled===true&&p.zeroCostVerified===true&&enrollableCloud.has(p.id.split(":")[0])).map(p=>p.id.split(":")[0]).filter(n=>env["AION_"+n.toUpperCase()+"_ZERO_SPEND"]==="confirmed")];
  if(!names.length)return 0;
  await ensureScoutRegistry(db);
  await syncContracts(db);

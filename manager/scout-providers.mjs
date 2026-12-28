@@ -38,18 +38,19 @@ function keyState(env,name){
  const aliases=[...new Set(names.slice(1).map(n=>env[n]).filter(validKey))];
  const aliasConflict=canonical==null&&aliases.length>1;
  const individual=canonical??(aliasConflict?null:aliases[0]);
- return {present:validKey(canonical)||aliases.length>0||validKey(packed?.key),individual,packed,aliasConflict,names,confirmationName:prefix+"_ZERO_SPEND",confirmed:env[prefix+"_ZERO_SPEND"]==="confirmed"};
+ return {present:validKey(canonical)||aliases.length>0||validKey(packed?.key),individual,packed,aliasConflict,names,confirmationName:prefix+"_ZERO_SPEND",denied:env[prefix+"_ZERO_SPEND"]==="no",confirmed:env[prefix+"_ZERO_SPEND"]==="confirmed"};
 }
 export function scoutCredentialState(env,name){
  const s=keyState(env,name);
- return {keyPresent:s.present,aliasConflict:s.aliasConflict,freeConfirmed:(s.confirmed&&validKey(s.individual))||(s.packed?.freeOnly===true&&validKey(s.packed.key))};
+ return {keyPresent:s.present,aliasConflict:s.aliasConflict,freeConfirmed:!s.denied&&((s.confirmed&&validKey(s.individual))||(s.packed?.freeOnly===true&&validKey(s.packed.key)))};
 }
 export function scoutDiagnosticVerified(p){
  return isScout(p.provider)&&(p.diagnostic?.status??p.diagnostic_status)==="verified"&&(p.diagnostic?.model??p.diagnostic_model)===scoutProviders[p.provider].model;
 }
 export function scoutKey(env,name){
  if(!isScout(name)||env.AION_D1_ROUTING!=="yes"||env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return null;
- const {individual,packed,confirmed}=keyState(env,name);
+ const {individual,packed,confirmed,denied}=keyState(env,name);
+ if(denied)return null;
  if(confirmed&&validKey(individual))return individual;
  return packed?.freeOnly===true&&validKey(packed.key)?packed.key:null;
 }
@@ -57,7 +58,7 @@ export function scoutKey(env,name){
 export function scoutCatalog(env,rows=null){
  const providers=scoutNames.map(name=>{
   const spec=scoutProviders[name],state=keyState(env,name),row=rows?.find(p=>p.provider===name);
-  const approved=(state.confirmed&&validKey(state.individual))||(state.packed?.freeOnly===true&&validKey(state.packed.key));
+  const approved=!state.denied&&((state.confirmed&&validKey(state.individual))||(state.packed?.freeOnly===true&&validKey(state.packed.key)));
   return {provider:name,type:"model",model:spec.model,source:spec.source,day:spec.day,minute:spec.minute,
    keyPresent:state.present,freeConfirmed:approved,aliasConflict:state.aliasConflict&&!approved,credentialNames:state.names,confirmationName:state.confirmationName,configured:!!scoutKey(env,name),registered:rows?!!row:null,
    enabled:row?!!row.enabled:null,ready:row?!!row.ready:null,registration:row?.status??null,diagnostic:scoutDiagnosticVerified(row??{})?"verified":row?.diagnostic?.status==="verified"?"model_changed":row?.diagnostic?.status??null,diagnosticError:row?.diagnostic?.error??null,

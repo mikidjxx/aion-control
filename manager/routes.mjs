@@ -11,6 +11,8 @@ const present=x=>typeof x==="string"&&!!x.trim();
 export function configuredProviders(env,fetchImpl=fetch){
  // One secret per engine serves both the agent reviews and the manager.
  env={...env};
+ // A confirmed OpenRouter account uses the existing zero-priced router when no model was selected.
+ if(env.AION_OPENROUTER_ZERO_SPEND==="confirmed")env.AION_OPENROUTER_MODEL||="openrouter/free";
  for(const v of [...freeVendors,...altVendors]){const k=v.toUpperCase();env["AION_"+k+"_KEY"]||=env[k+"_API_KEY"];}
  const providers=env.AION_D1_ROUTING==="yes"?localProviders(env):[];
  if(typeof env.AI?.run==="function"&&env.AION_EDGE_ZERO_SPEND==="confirmed"&&typeof env.AION_EDGE_MODEL==="string"&&env.AION_EDGE_MODEL.startsWith("@cf/")){
@@ -69,7 +71,7 @@ export function readiness(env,rows){
  const manager=new Set(configuredProviders(env).map(p=>p.id.split(":")[0]));
  const agentRoutes=new Set(agentReviewProviders(env,"Crypto Work").map(p=>p.id.split(":")[0]));
  const active=env.AION_D1_ROUTING==="yes"&&env.AION_PAUSED!=="true";
- const peers=rows.filter(p=>p.eligible&&manager.has(p.provider)&&(!isScout(p.provider)||scoutDiagnosticVerified(p))).length;
+ const peers=rows.filter(p=>p.eligible&&!["diagnostic_pending","diagnostic_failed"].includes(p.status)&&manager.has(p.provider)&&(!isScout(p.provider)||scoutDiagnosticVerified(p))).length;
  const issues=[];
  if(env.AION_SCHEDULER_ENABLED!=="yes")issues.push("Scheduler del manager disattivato");
  if(env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")issues.push("Quota globale da verificare");
@@ -97,7 +99,7 @@ export function readiness(env,rows){
   if(p.remaining===0&&!p.policy_block)blocks.push("Quota giornaliera esaurita");
   if(p.valid_limits&&p.minute_used>=p.minute_limit)blocks.push("Quota del minuto esaurita");
   if(!routes.length)blocks.push(...(manager.has(n)?issues:["Configurazione incompleta"]));
-  const needsTest=isScout(n)?!scoutDiagnosticVerified(p):isResearchService(n)?!serviceDiagnosticVerified(p):n==="aisense"&&(p.diagnostic?.status??p.diagnostic_status)!=="verified";
+  const needsTest=["diagnostic_pending","diagnostic_failed"].includes(p.status)||(isScout(n)?!scoutDiagnosticVerified(p):isResearchService(n)?!serviceDiagnosticVerified(p):n==="aisense"&&(p.diagnostic?.status??p.diagnostic_status)!=="verified");
   if(needsTest)blocks.push("Test reale da completare");
   if(isScout(n)&&!scoutKey(env,n)){const s=scoutCredentialState(env,n);blocks.push(!s.keyPresent?"Secret mancante":s.aliasConflict?"Secret alternativi in conflitto":!s.freeConfirmed?"Conferma conto gratuito mancante":"Routing o quota globale da verificare");}
   if(isResearchService(n)&&!researchKey(env,n))blocks.push(!present(env["AION_"+k+"_KEY"])?"Secret mancante":"Conferma conto gratuito o routing mancante");
