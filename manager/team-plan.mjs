@@ -37,7 +37,7 @@ export async function teamPlan({db,env={DB:db},providers,slot,left={},now=Date.n
  // Keep each independent proposal beside the engine that wrote it.
  const trace=(r.trace??[]).map(x=>{const a=x.role==="solver"&&r.answers.find(a=>a.provider===x.provider);return a?{...x,text:a.text.slice(0,3000)}:x;});
  await db.prepare("UPDATE ai_team_runs SET status=?,trace=?,draft=?,review=? WHERE slot=?")
-  .bind(r.status,JSON.stringify(trace),r.final?.slice(0,8000)??null,r.notes?.slice(0,8000)??null,slot).run();
+  .bind(r.status,JSON.stringify(trace),r.status==="reviewed_proposal"?r.final?.slice(0,8000)??null:null,r.notes?.slice(0,8000)??null,slot).run();
  if(r.critic&&r.verdicts?.A===false&&r.notes)await remember(env,[{key:o.id,kind:"piano",engine:r.critic.split(":")[0],text:String(o.title).slice(0,120)+": "+r.notes}],now);
  return {status:r.status,opportunity:o.id,trace,engines:new Set(trace.filter(x=>x.status==="ok").map(x=>x.provider)).size};
 }
