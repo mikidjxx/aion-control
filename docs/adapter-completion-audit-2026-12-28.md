@@ -4,9 +4,9 @@ User reports 14 enabled infrastructures after PR #265. This is not proof of succ
 
 | Provider | Credential binding | Documentation starting point | Required implementation |
 |---|---|---|---|
-| OpenCode | OPENCODE_API_KEY | https://opencode.ai/docs/zen/ | Explicit free model allowlist, chat adapter |
-| Vercel | AI_GATEWAY_API_KEY | https://vercel.com/docs/ai-gateway | Free credit accounting, hard stop |
-| Sogni | SOGNI_API_KEY | https://sdk-docs.sogni.ai/ | Async image jobs, free Spark balance |
+| OpenCode | OPENCODE_API_KEY | https://opencode.ai/docs/console/models/ | BLOCKED: official docs restrict free chat models to the OpenCode client; no AION direct free route. |
+| Vercel | AI_GATEWAY_API_KEY | https://vercel.com/docs/ai-gateway | Read-only credit preflight implemented; free origin and auto-top-up not proven by response, inference remains blocked. |
+| Sogni | SOGNI_API_KEY | https://sdk-docs.sogni.ai/ | Read-only balance and subscription preflight implemented; free eligibility and funding exclusivity not proven, generation remains blocked. |
 | LightCanvas | LIGHTCANVAS_API_KEY | https://lightcanvasai.com/ | Image adapter, verify API terms |
 | Svara | SVARA_API_KEY | https://docs.kenpathlabs.com/rate-limits | Implemented WAV speech adapter, usage preflight, 95,000 chars/month local reservation, one request/minute, authenticated workshop action and capability test. Live account and commercial eligibility still need confirmation. |
 | Deepgram | DEEPGRAM_API_KEY | https://developers.deepgram.com/ | Audio adapter, credit guard |
@@ -32,3 +32,9 @@ Official references: https://docs.kenpathlabs.com/usage-api , https://docs.kenpa
 
 ## Lyrenth — research adapter
 The official https://www.lyrenth.com/pricing and https://www.lyrenth.com/docs/api document 2,000 monthly reads on the card-free Free plan and an account quota endpoint. The adapter checks tier, usage, limit and current reset period before any cache-first single read, stops at 1,900 account reads, and reserves at most 61/day (1,891 over a 31-day month) and 1/min via D1. No forced refresh, batch, upgrade, automatic retry or search endpoint. Standard LYRENTH_API_KEY or AION_LYRENTH_KEY accepted; conflicting aliases blocked. Explicit opt-in enabled in wrangler; no key is created or stored in git. Only example.com and limited openly licensed reference sources (Wikipedia article namespace and MDN documentation) are eligible. No private URLs, query strings, raw document resale or gated content; see https://www.lyrenth.com/terms. Live diagnostic and deployment remain separate from mocked tests.
+
+## Sogni, Vercel and OpenCode — verified December 28
+- Sogni: https://docs.sogni.ai/pricing/ and https://docs.sogni.ai/api-reference/account-and-usage/ document restricted free-Spark API eligibility (Krea 2 Turbo), payment identity conditions and separate premium/crypto funds. The new account preflight only GETs balance and subscription status from the fixed official API. It stores a categorical status, never balances or account identifiers. No purchase, trial, generation, automatic token fallback or paid assets can be used by this code. A positive Spark balance does not prove free API eligibility or exclusive free funding.
+- Vercel: https://vercel.com/docs/ai-gateway/pricing and https://vercel.com/docs/ai-gateway/sdks-and-apis/rest-api document monthly free credits for eligible models, a payment method requirement and auto-top-up possibility. GET /v1/credits returns aggregate balance, not the credit provenance or auto-reload status. The new preflight only reports categorical status. No inference until free-only funding and hard stop are independently demonstrated.
+- OpenCode: https://opencode.ai/docs/console/models/ expressly restricts free-tier chat models to the OpenCode client. Do not spoof the client or route AION through it to bypass the restriction. No direct free adapter.
+Both account preflights are read-only, are attempted at most once per 24 hours via durable claims, and appear separately in the Studio media capability snapshot with production=false. They never report verified inference. Missing keys make no requests. Existing Svara voice adapter still needs its explicit account confirmation and real capability test.
