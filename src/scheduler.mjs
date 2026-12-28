@@ -48,6 +48,8 @@ export async function tick(env,time,options={}){
  // The first part of the work is stored before the study starts, so that nothing is lost if the study is cut short.
  const study=async(summary,spare,fetched)=>{
   await env.DB.prepare("UPDATE agent_runs SET summary=? WHERE id=?").bind(JSON.stringify(summary),id).run();
+  // Optional study must not consume production tokens after the assigned work is done.
+  if(env.AION_BACKGROUND_STUDY!=="true")return {status:"skipped",reason:"completion_first"};
   return isolate(()=>deepStudy(env,agent,{begun,spare,fetched,latest:options.latest}));
  };
  let managerId;if(!round)try{managerId=await recordManager(env.DB,time,manager)}catch{}
