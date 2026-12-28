@@ -1,6 +1,7 @@
 import {researchNames,researchServices,researchKey,serviceDiagnosticVerified} from "./research-services.mjs";
 // Reviewed, fixed endpoints. No discovered URL, model, credential or paid fallback can enter this adapter.
 export const scoutProviders=Object.freeze({
+ kitani:Object.freeze({url:"https://api.kitani.ai/v1/chat/completions",model:"qwen/qwen4-35b-a3b",source:"https://admin.kitani.ai/docs/free-tier",official:{day:200,minute:20},day:190,minute:18}),
  freeagent:Object.freeze({url:"https://api.freeagent.cv/v1/chat/completions",model:"fa-smart",source:"https://freeagent.cv/",official:{minute:60,tokensDay:200000},day:10,minute:2}),
  talos:Object.freeze({url:"https://talosapi.com/v1/chat/completions",model:"llama-3.3-70b:free",source:"https://talosapi.com/pricing/free",official:{},day:10,minute:2}),
  gonka:Object.freeze({url:"https://proxy.gonkabroker.com/v1/chat/completions",model:"deepseek-ai/DeepSeek-V4-Flash-0731",source:"https://gonkabroker.com/free-llm-api/",official:{tokensMonth:1000000},day:2,minute:1}),
