@@ -17,6 +17,7 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 | dlnew | circa 10M token a settimana solo con il 95,5% di cache; senza cache circa 640.000; a quota finita si ferma, senza addebiti | 2 al minuto, 60 al giorno, 85.000 token al giorno | [dl.new](https://dl.new/free) |
 | inferall (spento) | 25 chiamate gratuite riuscite al giorno senza carta | 1 al minuto, 23 al giorno | [InferAll](https://inferall.ai/docs/rate-limits) |
 | modelscope | Quote a crediti gratuiti da attività, nessun saldo pagato ammesso; modello Qwen4 fisso | 1 al minuto, 2 al giorno (spento dal 27/12/2026: risponde 403 e l'uso commerciale non è confermato) | [ModelScope](https://www.modelscope.ai/models/Qwen/Qwen4-35B-A3B) |
+| jina | Reader base anonimo: 20 richieste al minuto per IP, nessuna quota giornaliera pubblicata | 1 al minuto, 20 al giorno (pilota prudenziale senza chiave; prima diagnostica) | [Jina](https://jina.ai/pricing/) |
 | tavily | 1.000 crediti al mese; ricerca base un credito | 1 al minuto, 20 al giorno | [Tavily](https://www.tavily.com/pricing) |
 | firecrawl | 1.000 crediti al mese; scrape base di una pagina | 1 al minuto, 20 al giorno | [Firecrawl](https://www.firecrawl.dev/pricing) |
 | pollinations | 20 al minuto, 2.000 in 24 ore sui modelli zero-price; saldo Quest positivo | 1 al minuto, 1 al giorno (spento dal 27/12/2026: nessun piano gratuito stabile; sola diagnostica, catalogo verificato prima della chiamata) | [Pollinations](https://gen.pollinations.ai/docs/tag/models) |
@@ -33,7 +34,7 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 | openrouter | 20 al minuto, 50 al giorno | 10 al minuto, 45 al giorno | [OpenRouter](https://openrouter.ai/docs/api-reference/limits) |
 | ovhcloud (spento) | 2 al minuto per IP e modello | 1 al minuto, senza tetto al giorno | [OVHcloud](https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities) |
 
-I lavori continui vanno a turno ai motori senza tetto giornaliero. Chi oggi risponde a meno del 60% delle chiamate, contate dalla quarta in poi, perde il turno e resta di riserva fino al giorno dopo.
+I lavori continui privilegiano capacità, affidabilità e disponibilità. Il tasso di risposta inferiore al 60% dopo almeno quattro tentativi riduce la preferenza del motore; una volta concluso il cooldown può essere usato come riserva, nel rispetto dei limiti e della diagnostica.
 
 BlockRun è spento dal 25 dicembre: 9 chiamate su 10 respinte (429), perché il suo limite vale per indirizzo IP e quelli di Cloudflare sono condivisi.
 

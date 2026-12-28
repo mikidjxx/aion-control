@@ -1,5 +1,7 @@
 // Fixed, public-only research APIs. No model or endpoint discovered by an agent may override these.
 const entries={
+ // Anonymous basic Reader has no payment credentials; 20 RPM per IP in official pricing.
+ jina:{model:"reader-public-markdown",source:"https://jina.ai/pricing/",official:{minute:20,day:null},day:20,minute:1,keyless:true},
  tavily:{model:"basic-search",source:"https://www.tavily.com/pricing",official:{creditsMonth:1000},day:20,minute:1},
  firecrawl:{model:"markdown-scrape",source:"https://www.firecrawl.dev/pricing",official:{creditsMonth:1000},day:20,minute:1},
  pollinations:{model:"community/YoannDev90/vercel-nemotron-3.5-lightning:free",source:"https://gen.pollinations.ai/docs/tag/models",official:{day:2000,minute:20},day:1,minute:1,diagnosticOnly:true}
@@ -10,7 +12,10 @@ export const isResearchService=name=>Object.hasOwn(researchServices,name);
 const keyName=name=>"AION_"+name.toUpperCase()+"_KEY";
 const validKey=k=>typeof k==="string"&&k.trim()===k&&k.length>0&&k.length<=2048&&!/[\s\x00-\x1f\x7f]/.test(k);
 export function researchKey(env,name){
- if(!isResearchService(name)||env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes"||env.AION_GLOBAL_QUOTA_REVIEWED!=="yes"||env["AION_"+name.toUpperCase()+"_ZERO_SPEND"]!=="confirmed")return null;
+ if(!isResearchService(name)||env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes"||env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return null;
+ // A marker, never a credential: the anonymous Reader adapter never sends Authorization.
+ if(researchServices[name].keyless)return env["AION_"+name.toUpperCase()+"_ZERO_SPEND"]==="confirmed"?"anonymous":null;
+ if(env["AION_"+name.toUpperCase()+"_ZERO_SPEND"]!=="confirmed")return null;
  return validKey(env[keyName(name)])?env[keyName(name)]:null;
 }
 export function serviceDiagnosticVerified(p){
@@ -34,6 +39,22 @@ function safeSite(value){
   if(u.protocol!=="https:"||u.username||u.password||u.port||!h.includes(".")||/^[\d.]+$/.test(h)||h.includes(":")||/\.(?:local|internal|localhost|test|invalid)$/.test(h))return null;
   u.hash="";return u.href.length<=2048?u.href:null
  }catch{return null}
+}
+// Public basic Reader only, no authenticated tokens, paid features, cookies or query-string secrets.
+export async function jinaReaderPage(env,value,fetcher=fetch,signal=AbortSignal.timeout(12000)){
+ const url=safeSite(value);
+ if(!researchKey(env,"jina")||!url)throw Error("invalid_response");
+ const target=new URL(url);target.search="";
+ const r=await fetcher("https://r.jina.ai/"+target.href,{method:"GET",redirect:"error",signal,headers:{Accept:"text/plain","X-Return-Format":"markdown"}});
+ if(!r.ok){await r.body?.cancel();throw Error("Provider unavailable: "+r.status)}
+ if(!r.body||!/text\/(?:plain|markdown)/i.test(r.headers.get("content-type")??"")){await r.body?.cancel();throw Error("invalid_response")}
+ const reader=r.body.getReader(),decoder=new TextDecoder();let raw="",size=0;
+ try{while(size<48000){const {done,value}=await reader.read();if(done)break;const chunk=value.subarray(0,48000-size);size+=chunk.length;raw+=decoder.decode(chunk,{stream:true})}raw+=decoder.decode()}
+ finally{await reader.cancel().catch(()=>{})}
+ const marker="Markdown Content:",at=raw.indexOf(marker);
+ const body=(at>=0?raw.slice(at+marker.length):raw).replace(/\s+/g," ").trim().slice(0,12000);
+ if(body.length<30||/^warning:|^error:/i.test(body))throw Error("invalid_response");
+ return body;
 }
 // A standard one-page scrape only: no crawl, enhanced proxy, screenshots, LLM extraction or other add-ons.
 export async function firecrawlPage(env,value,fetcher=fetch,signal=AbortSignal.timeout(12000)){
@@ -65,6 +86,7 @@ export function researchDiagnosticProviders(env,fetcher=fetch){
    async complete({signal}){
     if(name==="pollinations")return pollinationsDiagnostic(env,fetcher,signal);
     if(name==="tavily"){const results=await tavilySearch(env,"Wikipedia public encyclopedia",fetcher,signal);if(!results.length)throw Error("invalid_response")}
+    if(name==="jina"){const body=await jinaReaderPage(env,"https://example.com/",fetcher,signal);if(!/example domain/i.test(body))throw Error("invalid_response")}
     if(name==="firecrawl"){const body=await firecrawlPage(env,"https://example.com/",fetcher,signal);if(body.length<30)throw Error("invalid_response")}
     return '{"answer":42}';
    }
