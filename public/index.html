@@ -968,7 +968,7 @@ function infrastructurePanel(){
 }
 
 // Seconda parte della sessione: domande studiate, fatti provati da due motori e lezione lasciata alla sessione seguente.
-const studyStops={no_engine:'motori gratuiti a riposo',no_room:'limite gratuito di interrogazioni',query_limit:'limite gratuito di interrogazioni',request_limit:'limite gratuito di richieste',search_unavailable:'ricerca web non disponibile'}
+const studyStops={no_engine:'nessun motore idoneo o risposta utilizzabile',no_room:'limite gratuito di interrogazioni',query_limit:'limite gratuito di interrogazioni',request_limit:'limite gratuito di richieste',search_unavailable:'ricerca web non disponibile'}
 function studyNote(x){
  if(!x||x.status==='disabled')return ''
  const why=studyStops[x.stop||x.status]
@@ -993,7 +993,7 @@ let st,studioAt=0,playing=null,modeSaving=false,studioFresh=false
 const pictures=new Map(),opened=new Set()
 const stageNames={idea:'Idea',script:'Copione',board:'Scene',sound:'Voce e suono',edit:'Montaggio pianificato',meta:'Testi di uscita',draw:'Disegni',move:'Movimento',render:'Voci e montaggio',ready:'Pronto',stopped:'Fermo'}
 const stageWork={plan:'progetta una storia da una tua idea',idea:'cerca l’idea',script:'scrive il copione',board:'immagina le scene',sound:'dirige voci e suoni',edit:'decide i movimenti',meta:'prepara titolo e testo',draw:'disegna le scene',move:'fa muovere le scene',render:'monta il video'}
-const studioErrors={daily_images_used:'Disegni gratuiti di oggi finiti, si riprende dopo la mezzanotte UTC',no_engine:'Motori gratuiti a riposo, si riprova da solo',image_engine_missing:'Motore dei disegni non disponibile: i materiali testuali restano salvati',review_unavailable:'In attesa di un secondo motore per il controllo indipendente'}
+const studioErrors={daily_images_used:'Disegni gratuiti di oggi finiti, si riprende dopo la mezzanotte UTC',no_engine:'Nessun motore idoneo o risposta utilizzabile; nuovo tentativo automatico',image_engine_missing:'Motore dei disegni non disponibile: i materiali testuali restano salvati',review_unavailable:'In attesa di un secondo motore per il controllo indipendente'}
 const vote=n=>n==null?'—':(Math.round(n*10)/10).toLocaleString('it-IT')
 const dayOf=x=>new Date(x).toLocaleDateString('it-IT',{timeZone:'Europe/Rome',weekday:'long',day:'numeric',month:'long'})
 const basic=r=>Math.min(st.needed,r.sessions)
@@ -1026,7 +1026,7 @@ function activityPage(){
  E(r.assigned&&open?(stageNames[open.stage]||open.stage)+' · episodio '+open.id:st.control?.mode==='production'?'In attesa':'Allenamento a turno')
  ])));
  const rows=list=>table('Avvio|Ruolo|Tipo|Durata|Voto iniziale → finale|Esito / lezione',list.map(t=>[fmt(t.started_at,true),E(roleName(t.role)),t.kind==='study'?'Studio':'Pratica',secs(t.seconds),t.kind==='study'?'—':vote(t.first_mark)+' → '+vote(t.last_mark),E(t.lesson||(t.counts?'Sessione valida':'Nessuna IA disponibile'))])),valid=st.training.filter(t=>t.counts),idle=st.training.filter(t=>!t.counts);
- const history=panel('Sessioni di allenamento',(valid.length?rows(valid):empty('Nessuna sessione valida tra le ultime registrate'))+(idle.length?'<details data-key="idle-sessions"><summary>'+idle.length+' tentativi senza risultato, non contano</summary><p>Il turno è partito ma le IA erano a riposo o non hanno risposto.</p>'+rows(idle)+'</details>':''),'<small>'+valid.length+' valide sulle ultime '+st.training.length+'</small>');
+ const history=panel('Sessioni di allenamento',(valid.length?rows(valid):empty('Nessuna sessione valida tra le ultime registrate'))+(idle.length?'<details data-key="idle-sessions"><summary>'+idle.length+' tentativi senza risultato, non contano</summary><p>Il turno è partito, ma non ha ottenuto una risposta utilizzabile entro i limiti operativi.</p>'+rows(idle)+'</details>':''),'<small>'+valid.length+' valide sulle ultime '+st.training.length+'</small>');
  const production=panel('Registro episodi',table('Ultimo aggiornamento|Episodio|Fase|Fasi approvate|Errore registrato',st.episodes.map(e=>[fmt(e.updated_at,true),E(e.title||'Episodio '+e.id),E(stageNames[e.stage]||e.stage),Object.keys(e.checks||{}).length,E(e.error?studioErrors[e.error]||e.error:'—')])));
  return summary+roles+production+productionPanel()+history;
 }
@@ -1138,7 +1138,7 @@ function watchPanel(){
  if(!inv)return panel('Monitor IA',empty('Registro dei motori non disponibile'),link('pulse','Apri'))
  const used=inv.providers.filter(p=>inUse(p)&&(p.ok||p.failed||p.ready)).sort((a,b)=>b.ok-a.ok),{ok,ko}=answers()
  return panel('Monitor IA','<div class="usage"><div><small>Motori pronti adesso</small><b>'+awake()+' su '+fleet().length+'</b></div><div><small>Risposte utili oggi</small><b>'+ok+'</b></div><div><small>Errori oggi</small><b>'+ko+'</b></div><div><small>Ultimo ciclo</small><b>'+fmt(last?.started_at).slice(0,5)+'</b><small>'+E(last?last.agent+' · '+title(last.status):'Nessuno')+'</small></div></div>'+
-  '<ul class="lights">'+used.map(p=>'<li><i class="'+(p.ready?'on':p.failed>p.ok?'ko':'')+'"></i><b>'+E(engineName(p.provider))+'</b><small>'+p.ok+' ok · '+p.failed+' errori'+(p.ready?'':' · a riposo')+'</small></li>').join('')+'</ul>',link('control','Tutti gli indicatori'))
+  '<ul class="lights">'+used.map(p=>'<li><i class="'+(p.ready?'on':p.failed>p.ok?'ko':'')+'"></i><b>'+E(engineName(p.provider))+'</b><small>'+p.ok+' ok · '+p.failed+' errori'+(p.ready?'':' · '+E(p.reason||p.main_reason||p.blocks?.[0]||'non pronto'))+'</small></li>').join('')+'</ul>',link('control','Tutti gli indicatori'))
 }
 function productionPanel(){
  const episodes=st.episodes||[],rows=episodes.flatMap(e=>Object.entries(e.feedback||{}).map(([stage,f])=>({e,stage,f}))),approved=episodes.reduce((n,e)=>n+Object.keys(e.checks||{}).length,0);
