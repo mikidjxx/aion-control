@@ -81,8 +81,8 @@ export async function modalTick(env,{now=Date.now(),fetcher=fetch}={}){
  let answer=null,status=0;
  try{const r=await fetcher(MODAL_URL,{method:"POST",redirect:"error",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,signature:await sign(await gateKey(env.MODAL_TOKEN_SECRET),text)}),signal:AbortSignal.timeout(50000)});status=r.status;answer=await r.json()}catch{}
  if(answer?.ok===true)return {did:"started",kind:job.kind,episode:job.episode,name:job.name};
- // Without an answer the job may have started: it stays counted until it reports or its time is over. A clear refusal cost nothing.
- if(!status)return {did:"asked",why:"no_answer"};
+ // Without a readable answer the job may have started: it stays counted until it reports or its time is over. A clear refusal cost nothing.
+ if(answer?.ok!==false&&!(status>=400&&status<500))return {did:"asked",why:"no_answer"};
  await db.batch([db.prepare("UPDATE studio_modal_runs SET state='refused',cost=0,error=?,ended_at=? WHERE id=?").bind("Modal "+status,now,run),db.prepare("DELETE FROM studio_pass WHERE hash=?").bind(hash),
   ...(job.kind==="scene"?[db.prepare("UPDATE studio_scene_jobs SET state='waiting',tries=tries-1,error=?,updated_at=? WHERE episode=? AND name=?").bind("Modal "+status,now,job.episode,job.name)]:[])]);
  return {did:"refused",status};

@@ -57,3 +57,18 @@ test("the Worker counts the same machine that Modal gives, without graphics card
  assert.ok(py.includes(`CORES, MEMORY_MIB, MAX_SECONDS = ${MACHINE.cores}, ${MACHINE.memoryMib}, ${MACHINE.maxSeconds}`));
  assert.ok(!/gpu/i.test(py));assert.match(py,/retries=0, max_containers=1/);
 });
+test("an unreadable or broken answer is no refusal",async()=>{
+ for(const answer of [()=>new Response('{"ok":'),()=>new Response("",{status:502})]){
+  const s=await studio();s.episode();s.set(answer);
+  assert.equal((await s.tick(t0)).did,"asked");assert.equal((await modalUsage(s.db,t0)).spent,WORST);
+  assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_pass").get().n,1,"the job can still report");
+ }
+});
+test("a job edits the episode it was started for, not the oldest one",async()=>{
+ const s=await studio();s.episode();s.episode();await modalUsage(s.db,t0);
+ for(let i=0;i<2;i++)s.db.sql.prepare("INSERT INTO studio_modal_runs(id,month,kind,episode,name,state,cost,pass,started_at) VALUES(?,'2026-12','edit',1,'','failed',1,'h',0)").run("x"+i);
+ const body=JSON.stringify({idea:{},copione:{battute:[]},tavole:{scene:[]}});s.db.sql.prepare("UPDATE studio_episodes SET body=?").run(body);
+ await s.tick(t0);assert.equal(s.orders[0].episode,2);
+ const job=async episode=>(await (await runnerRequest({env:s.env,request:new Request("https://x/api/studio/runner",{method:"POST",headers:{Authorization:"Bearer "+s.orders[0].pass},body:JSON.stringify({action:"job",episode})})},{now:t0+60000})).json()).job.episode;
+ assert.equal(await job(2),2);assert.equal(await job(undefined),1);
+});

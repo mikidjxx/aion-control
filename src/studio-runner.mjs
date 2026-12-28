@@ -69,7 +69,9 @@ export async function runnerRequest({env,request},options={}){
  if(x.action==="job"){
   const {mode}=await readStudioControl(db);
   if(mode==="learning"||mode==="paused")return reply({job:null});
-  const e=await db.prepare("SELECT id,title,body FROM studio_episodes WHERE stage='render' AND next_at<=? ORDER BY id LIMIT 1").bind(now).first();
+  // Modal is started for one episode and must not take another.
+  const only=Number.isInteger(x.episode)?x.episode:null;
+  const e=await db.prepare("SELECT id,title,body FROM studio_episodes WHERE stage='render' AND next_at<=? AND (? IS NULL OR id=?) ORDER BY id LIMIT 1").bind(now,only,only).first();
   if(!e||env.AION_PAUSED==="true"||env.AION_STUDIO==="false")return reply({job:null});
   const b=JSON.parse(e.body),s=b.storia?await db.prepare("SELECT id,kind,total,plan FROM studio_stories WHERE id=?").bind(b.storia).first():null;
   const series=seriesOf(s?.plan?{...s,plan:JSON.parse(s.plan)}:null);

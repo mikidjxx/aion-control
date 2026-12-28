@@ -54,7 +54,7 @@ def work(order):
         # A little before Modal's own end, so that AION still hears what happened.
         limit = MAX_SECONDS - 120
         if order["kind"] == "edit":
-            subprocess.run([sys.executable, "/studio/workshop.py", "edit"], env=env, check=True, timeout=limit)
+            subprocess.run([sys.executable, "/studio/workshop.py", "edit", str(order["episode"])], env=env, check=True, timeout=limit)
         else:
             extra = workshop.make_scene(order["episode"], order["name"], limit)
     except Exception as e:

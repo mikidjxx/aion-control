@@ -6,7 +6,7 @@ sketch     asks for the episode that waits for its drawings; draw.py makes them
 deliver F  sends the drawings with the verdicts in F, one per scene
 times      reads the script aloud and writes how long each scene lasts, so that motion.py paints no more than that
 render25d DIR  renders local authored 2.5D rigs without network or publication
-edit       edits the episode that waits, if there is one, and sends the film to the control centre for Mirko's approval
+edit [N]   edits the episode that waits, or only N, if there is one, and sends the film to the control centre for Mirko's approval
 scene25d N sNN DIR  leaves a scene for Modal: DIR holds sNN.json (puppet_25d.py) or sNN.rig.json with its pictures, or a whole job for render.py as a trial
 film N F [CREDITS]  sends the finished film F of episode N there; it replaces one not approved yet
 """
@@ -198,8 +198,8 @@ def playable(path):
     return r.returncode == 0 and len(r.stdout) > 8000 * 2 * 5 and any(r.stdout)
 
 
-def edit():
-    job = aion(action="job")["job"]
+def edit(only=None):
+    job = aion(action="job", **({} if only is None else {"episode": only}))["job"]
     if not job:
         print("Nothing to edit")
         return
@@ -283,4 +283,4 @@ if __name__ == "__main__":
     elif sys.argv[1] == "film":
         film(int(sys.argv[2]), sys.argv[3], *sys.argv[4:5])
     else:
-        edit()
+        edit(int(sys.argv[2]) if len(sys.argv) > 2 else None)
