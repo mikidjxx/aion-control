@@ -1,3 +1,4 @@
+import {SOGNI_MODEL,sogniEnabled,sogniImageStep} from "./sogni-image.mjs";
 import {accountProbeAvailable,accountProbe,accountProbeError} from "./studio-account-preflight.mjs";
 import {SVARA_MODEL,svaraConfigured,svaraSpeech,svaraError} from "./svara-tts.mjs";
 import {scoutKey} from "../manager/scout-providers.mjs";
@@ -11,6 +12,7 @@ export const MEDIA_CAPABILITIES=Object.freeze({
  svara_account:{provider:"svara",model:"account-usage-lots",kind:"account_preflight"},
  svara_tts:{provider:"svara",model:SVARA_MODEL,kind:"speech"},
  sogni_account:{provider:"sogni",model:"account-balance-subscription",kind:"account_preflight"},
+ sogni_image:{provider:"sogni",model:SOGNI_MODEL,kind:"image"},
  vercel_account:{provider:"vercel",model:"gateway-credit-balance",kind:"account_preflight"}
 });
 const TABLE="CREATE TABLE IF NOT EXISTS studio_media_checks (capability TEXT PRIMARY KEY, model TEXT NOT NULL, state TEXT NOT NULL, updated_at INTEGER NOT NULL, task TEXT, polls INTEGER NOT NULL DEFAULT 0, started_at INTEGER NOT NULL, error TEXT)";
@@ -97,6 +99,16 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
    if(!claim.meta?.changes)continue;
    let state="account_checked",error;try{error=await accountProbe(env,capability.provider,fetcher)}catch(e){state="failed";error=accountProbeError(e)}
    await db.prepare("UPDATE studio_media_checks SET state=?,error=?,updated_at=? WHERE capability=? AND state='running' AND started_at=?").bind(state,error,clock(),id,now).run();
+   return {id,state,error};
+  }
+  if(id==="sogni_image"){
+   if(!sogniEnabled(env))continue;
+   const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
+   if(row?.model===SOGNI_MODEL&&(row.state==="verified"||row.state==="failed"&&now-row.updated_at<86400000))continue;
+   const task=row?.state==="pending"&&row.task?row.task:"diag-"+new Date(now).toISOString().slice(0,10);
+   let result;try{result=await sogniImageStep(env,task,"Original flat cartoon background, a sunny green valley with distant mountains, no characters or lettering.",{fetcher,clock})}catch{result={state:"unavailable",error:"sogni_request_failed"}}
+   const state=result.state==="ready"?"verified":result.state==="pending"?"pending":"failed",error=result.error??null;
+   await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at,task,error) VALUES(?,?,?,?,?,?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state=excluded.state,updated_at=excluded.updated_at,task=excluded.task,error=excluded.error").bind(id,SOGNI_MODEL,state,now,now,state==="pending"?task:null,error).run();
    return {id,state,error};
   }
   if(id==="svara_tts"){
