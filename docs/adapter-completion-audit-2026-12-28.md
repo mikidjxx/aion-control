@@ -8,7 +8,7 @@ User reports 14 enabled infrastructures after PR #265. This is not proof of succ
 | Vercel | AI_GATEWAY_API_KEY | https://vercel.com/docs/ai-gateway | Free credit accounting, hard stop |
 | Sogni | SOGNI_API_KEY | https://sdk-docs.sogni.ai/ | Async image jobs, free Spark balance |
 | LightCanvas | LIGHTCANVAS_API_KEY | https://lightcanvasai.com/ | Image adapter, verify API terms |
-| Svara | SVARA_API_KEY | https://docs.kenpathlabs.com/rate-limits | TTS, character accounting |
+| Svara | SVARA_API_KEY | https://docs.kenpathlabs.com/rate-limits | Implemented WAV speech adapter, usage preflight, 95,000 chars/month local reservation, one request/minute, authenticated workshop action and capability test. Live account and commercial eligibility still need confirmation. |
 | Deepgram | DEEPGRAM_API_KEY | https://developers.deepgram.com/ | Audio adapter, credit guard |
 | AssemblyAI | ASSEMBLYAI_API_KEY | https://www.assemblyai.com/docs | Async transcription, credit guard |
 | Lyrenth | LYRENTH_API_KEY | https://www.lyrenth.com/docs/api | Research adapter, monthly credits |
@@ -25,3 +25,7 @@ For each provider: verify official endpoint, authentication, free model or credi
 
 ## Existing blocks
 ModelScope, Pollinations and InferAll have ZERO_SPEND=no in wrangler.jsonc; do not override without evidence. NVIDIA, AIHubMix and Gemini are candidates with policy restrictions to review. PR #265 adds enrollment to manager readiness, not new adapters. Audit non-scout enrollment separately.
+
+## Svara — implementation and activation
+
+Official references: https://docs.kenpathlabs.com/usage-api , https://docs.kenpathlabs.com/text-to-speech , https://docs.kenpathlabs.com/rate-limits , https://kenpathlabs.com/svara/languages/english and https://kenpathlabs.com/svara/languages/italian . The API advertises 100,000 free characters per month; paid usage is possible beyond that. AION stops at 95,000 characters, checks the current organization-wide UTC usage and requires free plan prepaid grants only, a 5,000-character reserve and no renewals or paid lots. The local reservation is pessimistic: errors do not refund it. The adapter does not purchase credits, clone voices or automatically switch existing cast voices. To enable the diagnostic, verify the workspace has no payment method, no automatic top-up and is licensed for the intended production use, then set the existing SVARA_API_KEY and opt-in AION_SVARA_ZERO_SPEND=confirmed. Do not store keys in git. The Studio media diagnostic tests a neutral English line and the authenticated workshop can retrieve a specific existing render-stage line via action svara_voice, episode ID and 1-based line. The default local voice workflow stays unchanged. Production HTTP tests and Cloudflare deployment must be verified separately. If a capability diagnostic fails, investigate and reset only that capability's studio_media_checks row before retesting; no automatic retry.

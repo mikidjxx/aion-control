@@ -1,3 +1,4 @@
+import {svaraSpeech,freeSvaraUsage} from "../src/svara-tts.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {database} from "./helpers/d1.mjs";
@@ -76,5 +77,39 @@ test("A refused picture file is told apart from a refused request",async()=>{
  for(const [url,expected] of [["https://cdn.free.ai/a.png","asset_http_403"],[null,"HTTP 403"]]){
   const env=await setup("freeai"),fetcher=async u=>url&&u.includes("/image/generate")?Response.json({output_url:url}):new Response("",{status:403});
   assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock})).error,expected);
+ }
+});
+
+const svaraUsage=(used=0)=>({mode:"lots",plan:{id:"free",monthly_characters:100000},subscription:null,month:{period:new Date(now).toISOString().slice(0,7),characters_used:used,resets_at:new Date(now+32*86400000).toISOString()},balance:{characters_remaining:100000-used,total_granted:100000,lots:[{kind:"plan_grant",remaining:100000-used,expires_at:new Date(now+32*86400000).toISOString()}]}});
+function svaraWav(){
+ const b=new Uint8Array(4844),v=new DataView(b.buffer),set=(at,s)=>b.set(new TextEncoder().encode(s),at);
+ set(0,"RIFF");v.setUint32(4,b.length-8,true);set(8,"WAVE");set(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);set(36,"data");v.setUint32(40,4800,true);v.setInt16(50,120,true);return b;
+}
+test("Svara requires free-only account confirmation, a verified WAV and a durable reservation",async()=>{
+ const env={DB:database(),SVARA_API_KEY:"fake"},calls=[];
+ const fetcher=async(url,o)=>{calls.push(url);assert.equal(o.redirect,"error");assert.equal(o.headers.Authorization,"Bearer fake");if(url.endsWith("/usage"))return Response.json(svaraUsage());assert.equal(url,"https://api.kenpathlabs.com/v1/audio/speech");assert.equal(JSON.parse(o.body).response_format,"wav");return new Response(svaraWav())};
+ assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock})).state,"disabled");assert.equal(calls.length,0);
+ env.AION_SVARA_ZERO_SPEND="confirmed";
+ assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock})).state,"verified");
+ assert.equal((await mediaSnapshot(env.DB)).find(c=>c.id==="svara_tts").state,"verified");
+ await assert.rejects(svaraSpeech(env,"hello","en",{fetcher,clock}),/quota_or_rate/);
+ assert.equal((await svaraSpeech(env,"hello","en",{fetcher,clock:()=>now+60000})).length,4844);assert.equal(calls.length,4);
+ env.DB.sql.prepare("UPDATE studio_svara_budget SET reserved=95000").run();
+ await assert.rejects(svaraSpeech(env,"hello","en",{fetcher,clock:()=>now+120000}),/quota_or_rate/);assert.equal(calls.length,4);
+});
+test("Svara refuses paid, stale, exhausted and malformed account evidence without synthesis",async()=>{
+ for(const bad of [{...svaraUsage(),plan:{id:"growth",monthly_characters:1000000}},svaraUsage(94999),{...svaraUsage(),subscription:{plan_id:"free",auto_renew:true}},{...svaraUsage(),balance:{...svaraUsage().balance,lots:[{kind:"purchase",remaining:100000,expires_at:new Date(now+86400000).toISOString()}]}},{...svaraUsage(),month:{...svaraUsage().month,period:"2000-01"}}]){
+  assert.equal(freeSvaraUsage(bad,now,20),false);
+  let calls=0;const env={DB:database(),SVARA_API_KEY:"fake",AION_SVARA_ZERO_SPEND:"confirmed"};
+  const result=await runStudioMediaDiagnostic(env,{clock,fetcher:async url=>{calls++;assert.ok(url.endsWith("/usage"));return Response.json(bad)}});
+  assert.equal(result.error,"svara_unsafe_plan");assert.equal(calls,1);
+ }
+});
+test("Svara refuses 401, 402, 429 and malformed audio, with no autonomous retry",async()=>{
+ for(const status of [401,402,429,200]){
+  const env={DB:database(),SVARA_API_KEY:"fake",AION_SVARA_ZERO_SPEND:"confirmed"};let calls=0;
+  const fetcher=async url=>{calls++;return url.endsWith("/usage")?Response.json(svaraUsage()):new Response("bad",{status})};
+  const result=await runStudioMediaDiagnostic(env,{clock,fetcher});assert.equal(result.error,status===200?"svara_invalid_audio":"svara_http_"+status);
+  assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>now+60000,fetcher})).state,"no_due_media");assert.equal(calls,2);
  }
 });

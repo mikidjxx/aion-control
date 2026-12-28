@@ -1,3 +1,4 @@
+import {svaraSpeech,svaraError} from "./svara-tts.mjs";
 import {readFocus} from "./focus.mjs";
 import {seriesOf,motionPrompt} from "./studio-roles.mjs";
 import {storyFailed,storyWorked,studioTick,studioSnapshot,readMedia,writeMedia,portrait,portraitsOf,sceneName,scenePrompt,STUDIO_SCHEMA,readStudioControl} from "./studio.mjs";
@@ -137,6 +138,11 @@ export async function runnerRequest({env,request},options={}){
  }
  // The rest writes: only while this episode waits for its editing.
  if(row.stage!=="render")return reply({error:"Not waiting for editing"},409);
+ if(x.action==="svara_voice"){
+  const b=JSON.parse(row.body),line=Number.isInteger(x.line)&&x.line>0?b.copione?.battute?.[x.line-1]:null;
+  if(!line?.testo)return reply({error:"Invalid line"},400);
+  try{const wav=await svaraSpeech(env,line.testo,b.lingua==="it"?"it":"en",{fetcher:options.fetcher,clock:()=>now});return new Response(wav,{headers:{"Content-Type":"audio/wav","Cache-Control":"no-store"}})}catch(e){return reply({error:svaraError(e)},503)}
+ }
  if(x.action==="preview"&&Number.isInteger(x.part)&&x.part>=0&&x.part<16&&typeof x.data==="string"&&/^[A-Za-z0-9+/=]{1,900000}$/.test(x.data)){
   await db.batch([...(x.part===0?[db.prepare("DELETE FROM studio_media WHERE episode=? AND name='preview'").bind(episode)]:[]),db.prepare("INSERT OR REPLACE INTO studio_media VALUES(?,?,?,?)").bind(episode,"preview",x.part,x.data)]);
   return reply({ok:true});

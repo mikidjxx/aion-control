@@ -1,3 +1,4 @@
+import {SVARA_MODEL,svaraConfigured,svaraSpeech,svaraError} from "./svara-tts.mjs";
 import {scoutKey} from "../manager/scout-providers.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 import {account} from "../manager/accounting.mjs";
@@ -5,7 +6,8 @@ import {account} from "../manager/accounting.mjs";
 export const MEDIA_CAPABILITIES=Object.freeze({
  freeai_image:{provider:"freeai",model:"sdxl",kind:"image"},
  talos_vision:{provider:"talos",model:"llama-3.2-11b-vision:free",kind:"vision"},
- modelscope_video:{provider:"modelscope",model:"Wan-AI/Wan2.2-T2V-A14B-BF16",kind:"text_to_video"}
+ modelscope_video:{provider:"modelscope",model:"Wan-AI/Wan2.2-T2V-A14B-BF16",kind:"text_to_video"},
+ svara_tts:{provider:"svara",model:SVARA_MODEL,kind:"speech"}
 });
 const TABLE="CREATE TABLE IF NOT EXISTS studio_media_checks (capability TEXT PRIMARY KEY, model TEXT NOT NULL, state TEXT NOT NULL, updated_at INTEGER NOT NULL, task TEXT, polls INTEGER NOT NULL DEFAULT 0, started_at INTEGER NOT NULL, error TEXT)";
 const MAX_IMAGE=1000000,API="https://api-inference.modelscope.ai/v1/";
@@ -81,9 +83,16 @@ export async function talosEyes(env,messages,parse,{fetcher=fetch,clock=Date.now
 // Polls also reserve the ordinary provider's quota; there is no separate unmetered pipeline.
 export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now}={}){
  const db=env.DB;
- if(!db||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)))return {state:"disabled"};
+ if(!db||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!svaraConfigured(env)&&!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)))return {state:"disabled"};
  await db.prepare(TABLE).run();
  for(const id of Object.keys(MEDIA_CAPABILITIES)){
+  if(id==="svara_tts"){
+   if(!svaraConfigured(env))continue;
+   const now=clock(),claim=await db.prepare("INSERT OR IGNORE INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,\'running\',?,?)").bind(id,SVARA_MODEL,now,now).run();
+   if(!claim.meta?.changes)continue;
+   let state="verified",error=null;try{await svaraSpeech(env,"AION voice check.","en",{fetcher,clock,diagnostic:true})}catch(e){state="failed";error=svaraError(e)}
+   await db.prepare("UPDATE studio_media_checks SET state=?,error=?,updated_at=? WHERE capability=? AND state=\'running\'").bind(state,error,clock(),id).run();return {id,state,error};
+  }
   const c=ctx(env,id);if(!active(env,c))continue;
   const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
   const poll=row?.model===c.model&&row.state==="pending";
