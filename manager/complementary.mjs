@@ -63,7 +63,7 @@ export async function collaborate(task,providers,{scores={},left={},explore=fals
  const queue=cascade?[]:order("solver"),answers=[];
  if(cascade){const a=await first("solver",solve,task);if(a)answers.push(a);}
  while(queue.length&&answers.length<Math.min(2,engines.length)){
-  const batch=queue.splice(0,Math.min(maxCalls-calls,Math.max(1,solvers-answers.length)));
+  const batch=queue.splice(0,Math.min(maxCalls-calls,Math.max(1,solvers-answers.length),Math.min(2,engines.length)-answers.length));
   if(!batch.length||Date.now()>=end)break;
   answers.push(...(await Promise.all(batch.map(p=>call(p,"solver",solve,task)))).filter(Boolean));
  }
