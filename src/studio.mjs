@@ -542,7 +542,7 @@ async function moveStage(env,ep,series,{fetcher,clock}){
    if((env.DB.used?.queries??0)+8>QUERY_LIMIT)break;
    const job=jobs.get(name),seconds=clipSeconds(b.copione.battute[i],b.suono?.righe?.[i]);
    // Reuse a committed clip if the previous clock was interrupted.
-   let existing=null;try{existing=await env.VIDEO?.get(clipKey(ep.id,name),"arrayBuffer")}catch{}
+   let existing=null;try{existing=await env.VIDEO?.get(clipKey(ep.id,name),"arrayBuffer")}catch{continue}
    if(validClip(existing)){Object.assign(m,{done:true,seconds,source:job?.number?.startsWith("agnes ")?AGNES_MODEL:HF_MODEL,recovered:true});recovered++;continue}
    const action=motionQueueDecision(job,clock(),localMotion(env));
    if(action==="camera"){Object.assign(m,{still:true,source:"camera_2d",reason:job?.error??"motion_clip_missing"});continue}
