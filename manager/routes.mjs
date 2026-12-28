@@ -51,7 +51,7 @@ export function agentReviewProviders(env,agent,fetchImpl=fetch){
  if(typeof env.AI?.run==="function"&&env.AION_CF_FREE_VERIFIED==="true"&&typeof model==="string"&&model.startsWith("@cf/"))
   map.set("cloudflare",edgeProvider({ai:env.AI,model,hardZeroSpend:true,maxRequests:1}));
  // Volunteers' machines: fine for proposals on public text, not for the manager's work.
- if(env.AION_HORDE_ENABLED==="true")map.set("ai_horde",hordeProvider({key:env.HORDE_API_KEY,fetchImpl}));
+ if(["true","yes"].includes(env.AION_HORDE_ENABLED))map.set("ai_horde",hordeProvider({key:env.HORDE_API_KEY,fetchImpl}));
  return [...map.values()];
 }
 
@@ -104,7 +104,7 @@ export function readiness(env,rows){
   if(isScout(n)&&!scoutKey(env,n)){const s=scoutCredentialState(env,n);blocks.push(!s.keyPresent?"Secret mancante":s.aliasConflict?"Secret alternativi in conflitto":!s.freeConfirmed?"Conferma conto gratuito mancante":"Routing o quota globale da verificare");}
   if(isResearchService(n)&&!researchKey(env,n)){const s=researchCredentialState(env,n);blocks.push(s.aliasConflict?"Secret alternativi in conflitto":s.keyPresent===false?"Secret mancante":researchServices[n].keyless?"Servizio pubblico disabilitato o routing mancante":"Conferma conto gratuito o routing mancante");}
   if(n==="cloudflare"&&env.AION_CLOUDFLARE_PLAN==="paid")blocks.push(costGuard);
-  p.ready=active&&p.eligible&&routes.length>0&&!needsTest;
+  p.ready=active&&p.eligible&&routes.length>0&&!needsTest&&blocks.length===0;
   p.routes=routes;
   p.blocks=blocks;
   p.reason=mainReason(p);
