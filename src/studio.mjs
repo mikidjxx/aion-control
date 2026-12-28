@@ -363,8 +363,33 @@ export const sceneName=i=>"s"+String(i+1).padStart(2,"0");
 // A few pictures per run. A scene passes only with an explicit positive verdict; three failures stop the episode.
 async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const db=env.DB,b=ep.body,today=day(clock()),used=(await db.prepare("SELECT neurons FROM studio_days WHERE day=?").bind(today).first())?.neurons??0;
- if(!freeImages(env)&&env.HF_TOKEN)return hfDrawStage(env,ep,series,{fetcher,clock});
- if(!freeImages(env))return env.AION_HORDE_ENABLED==="true"?hordeStage(env,ep,series,{fetcher,clock}):{wait:3600000,error:"image_engine_missing"};
+ const horde=env.AION_HORDE_ENABLED==="true",route=b.draw_router??={},reference=series.chosen===true;
+ // An explicitly chosen portrait must never be replaced with a generated one or a text-only look.
+ if(reference&&freeImages(env)){
+  for(const p of portraitsOf(series,ep).filter(p=>p.episode<0))if(!await readMedia(db,p.episode,p.media))return {waiting:true,wait:1800000,error:"waiting_for_portrait: "+p.name};
+ }
+ if(reference&&!freeImages(env)&&!env.HF_TOKEN)return {waiting:true,wait:1800000,error:"waiting_for_reference_engine"};
+ if(!freeImages(env)){
+  // Finish existing asynchronous jobs using the same service; never submit their scenes twice.
+  const pending=Object.values(b.disegni??{}).some(d=>d.job);
+  if(horde&&!reference&&(pending||route.horde_until>clock()||!env.HF_TOKEN)){
+   const result=await hordeStage(env,ep,series,{fetcher,clock});
+   if(result.done)delete b.draw_router;
+   return result;
+  }
+  if(env.HF_TOKEN){
+   const result=await hfDrawStage(env,ep,series,{fetcher,clock});
+   // ZeroGPU can refuse a request for hours. Where no user-selected reference is required,
+   // record its cooldown and let the next normal turn use the already approved free alternative.
+   if(horde&&!reference&&!result.blocked&&!result.done&&result.wait>=180000&&result.error&&!result.error.startsWith("waiting_for_portrait")){
+    b.draw_router={from:HF_DRAW_MODEL,to:HORDE_MODEL,horde_until:clock()+result.wait,reason:result.error};
+    return {...result,wait:0,waiting:true,fallback:HORDE_MODEL};
+   }
+   if(result.done)delete b.draw_router;
+   return result;
+  }
+  return {waiting:true,wait:3600000,error:"image_engine_missing"};
+ }
  const drawn=b.disegni??={},writes=[];let spent=0,made=0,failed=null;
  const refs={};
  // Whatever happens next, the neurons already used are counted.
@@ -723,7 +748,7 @@ export async function studioSnapshot(db,now=Date.now()){
    episodes:e.results.map(x=>{const b=json(x.body,{});return {id:x.id,stage:x.stage,title:x.title??b.idea?.titolo??null,error:x.error,created_at:x.created_at,updated_at:x.updated_at,story:b.storia??null,number:b.numero??null,sound:b.suono??null,summary:b.copione?.riassunto||null,guest:media.some(p=>p.episode===x.id&&p.name==="ref-Ospite"),idea:b.idea??null,script:b.copione?.battute??null,checks:b.controlli??{},release:b.uscita??null,report:b.montato??null,
     storyboard:b.tavole?.scene??null,sound_plan:b.suono??null,edit_plan:b.montaggio?.scene??null,
     feedback:Object.fromEntries(Object.entries(b.feedback??{}).map(([stage,f])=>[stage,{versions:f.versions,first_mark:f.first_mark,last_mark:f.last_mark,accepted:f.accepted,lesson:f.lesson,history:f.history,provider_errors:f.provider_errors??[]}])),
-    moved:Object.values(b.mosse??{}).filter(m=>m.done).length,pictures:media.filter(p=>p.episode===x.id&&/^s\d\d$/.test(p.name)).map(p=>p.name).sort(),preview:media.some(p=>p.episode===x.id&&p.name==="preview")}}),
+    draw_route:b.draw_router??null,moved:Object.values(b.mosse??{}).filter(m=>m.done).length,pictures:media.filter(p=>p.episode===x.id&&/^s\d\d$/.test(p.name)).map(p=>p.name).sort(),preview:media.some(p=>p.episode===x.id&&p.name==="preview")}}),
    stories:stories.map(({id,kind,idea,total,stage,plan,wishes,made,error,created_at})=>({id,kind,idea,wishes,total,stage,made,error,created_at,plan,people:plan?faces({id,plan}):[]})),own:{title:SERIES.title,world:SERIES.world,people:faces(null)},
    images:{used:Math.round(d.results?.[0]?.neurons??0),limit:DAILY_NEURONS,made:d.results?.[0]?.pictures??0},next_start:open?null:last?last.created_at+EVERY:now,channels:[]};
  }catch{return {available:false}} // Before the first turn of the studio.
