@@ -13,7 +13,7 @@ Public documentation review only; account entitlements, live credentials, commer
 | Tinker storage | TINKER_API_KEY | Free plan 100 GB or 100 checkpoints | 90 GB / 90 checkpoints | https://tinker-docs.thinkingmachines.ai/administration/checkpoint-storage-pricing/ |
 
 ## Pending official quota review
-DLNEW_API_KEY, LYRENTH_API_KEY, LIGHTCANVAS_API_KEY, AI_GATEWAY_API_KEY, OPENCODE_API_KEY, DEEPGRAM_API_KEY, ASSEMBLYAI_API_KEY; anonymous Openverse, FreeSerp, FreeApi.Pro, Bay Run and Puter. Keep blocked pending endpoint, quota, billing and terms verification. Animagine XL and Z-Image require separate compute and license checks.
+LIGHTCANVAS_API_KEY, AI_GATEWAY_API_KEY, OPENCODE_API_KEY, DEEPGRAM_API_KEY, ASSEMBLYAI_API_KEY; anonymous Openverse, FreeSerp, FreeApi.Pro, Bay Run and Puter. Keep blocked pending endpoint, quota, billing and terms verification. Animagine XL and Z-Image require separate compute and license checks.
 
 ## Runtime acceptance requirements
 - Persist atomic quota reservations across workers; share account-level limits across keys and models. Count failed attempts conservatively.
@@ -23,3 +23,7 @@ DLNEW_API_KEY, LYRENTH_API_KEY, LIGHTCANVAS_API_KEY, AI_GATEWAY_API_KEY, OPENCOD
 - If no provider is eligible, persist checkpoint and resume on a later scheduler turn. Never count failure as completion.
 - Shared memory must preserve task context across model changes, with privacy filtering and no secrets in prompts.
 - Existing Kitani PR #262 is unmerged and has failing tests. Do not deploy until registration, quota accounting, diagnostics and regression tests pass.
+
+## Additional verified public limits
+- dl.new (`DLNEW_API_KEY`): https://dl.new/free and https://dl.new/terms. Free plan, no card, no overage, Monday 00:00 UTC reset. Advertised ~10M weekly tokens assumes 95.5% cache hits; cached input counts at 2%, fresh input/output at 100%. Do not treat 10M as uncached quota. Endpoint https://api.dl.new/v1/chat/completions; fixed model deepseek/deepseek-v4.1-flash-1214. Verify account and counted-token balance before activation; no upgrades.
+- Lyrenth (`LYRENTH_API_KEY`): https://www.lyrenth.com/pricing and https://www.lyrenth.com/docs/api. Free 2000 credits/month, 1 request/sec, account-wide, 429 at cap. Forced refresh costs 2 credits. Proposed 1900 credits/month and one request per 2 seconds, persist reservations and honor Retry-After. Verify account and adapter before activation.
