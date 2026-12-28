@@ -387,7 +387,7 @@ summary>.badge{margin-left:10px}
 @media(max-width:480px){.services li{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.services li>div:last-child{grid-column:1/-1}.services li>div:last-child small{display:inline;margin-right:8px}.jump{gap:6px}.jump a{padding:4px 9px;font-size:14px}.focus{grid-template-columns:minmax(0,1fr)}#strip{gap:8px}#strip a{padding:8px 10px}#strip small{font-size:11px}.signs{grid-template-columns:repeat(2,minmax(0,1fr))}.signs b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
 </style>
-<div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out"></div><div id="music" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
+<div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out"></div><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
 <script>
 const $=id=>document.getElementById(id), E=x=>String(x??'—').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const paths={
@@ -402,11 +402,11 @@ const paths={
  pulse:'M2 12h5l3-9 4 18 3-9h5', target:'M21 12a9 9 0 1 1-9-9 M17 12a5 5 0 1 1-5-5 M12 12l9-9m-4 0v4h4',
  task:'M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 14l3 3 5-6',
  music:'M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M9 9l12-2',
- voice:'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4',log:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',
+ raptor:'M3 5h18v13H9l-6 4V5m4 5h10m-10 4h6',voice:'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4',log:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',
  sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5m-5 5a9 9 0 0 0 15 6l3-3m0 5v-5h-5',next:'M4 12h16m-6-6 6 6-6 6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',menu:'M3 6h18M3 12h18M3 18h18',
  pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'}
 const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-const pages={home:'Studio',activity:'Attività in diretta',control:'Centro operativo',channels:'Statistiche canali',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',voice:'Assistente',pulse:'Infrastrutture IA'}
+const pages={home:'Studio',activity:'Attività in diretta',control:'Centro operativo',channels:'Statistiche canali',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',raptor:'Chat Raptor',voice:'Assistente vocale',pulse:'Infrastrutture IA'}
 // Gli agenti sono i mestieri dello studio. Le cinque postazioni che li ospitano a turno tengono nel registro i nomi di
 // quando cercavano lavori: qui un ciclo prende il nome del mestiere studiato, uno senza mestiere «Ciclo precedente».
 const names=['Ricercatore','Sceneggiatore','Disegnatore','Voce e suono','Montatore','Controllore','Pubblicatore','Analista']
@@ -639,12 +639,12 @@ function showTip(e){
 }
 function shell(){
  document.title=pages[page]+' · AION'
- $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Produzione</div>'+['home','control','channels','activity','archive','music','agents','log'].map(nav).join('')+'<div class="cap">Motori IA</div>'+['pulse','manager','growth','roadmap','voice'].map(nav).join('')+'</nav><div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
+ $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Produzione</div>'+['home','raptor','control','channels','activity','archive','music','agents','log'].map(nav).join('')+'<div class="cap">Motori IA</div>'+['pulse','manager','growth','roadmap','voice'].map(nav).join('')+'</nav><div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
  $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Menu" data-do="menu" class="icon">'+icon('menu')+'</button><h1>'+pages[page]+'</h1></div><div class="row">'+(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Live':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
  strip()
 }
 function login(){
- music?.stop();$('music').hidden=true;$('out').hidden=false
+ music?.stop();$('music').hidden=true;$('raptor').hidden=true;$('out').hidden=false
  shell()
  $('out').innerHTML='<div class="login stack"><section class="hero">'+wave()+'<div class="cap">AION STUDIO</div><h2>Lo studio anime che lavora da solo</h2><p>Guarda gli episodi, segui gli otto ruoli dello studio e controlla le IA.</p></section>'+panel('Accedi alla dashboard','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Token di visualizzazione" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">Usa il token AION_VIEW_TOKEN del Worker. Resta in memoria solo finché la pagina è aperta. Non vengono richieste le chiavi dei provider.</p>')+(token&&guard?.paused?guardPanel():'')+(catalogFallback?scoutPanel(catalogFallback)+'<button data-do="catalog-retry">Riprova accesso al monitor</button>':'')+'</div>'
  $('login').onsubmit=e=>{e.preventDefault();if(busy)return;catalogFallback=null;token=e.target.querySelector('input').value.trim();refresh()}
@@ -1465,7 +1465,7 @@ async function checkCompute(id){
 function managerPage(){
  return controlRoom()+computePanel()+filmPanel()+techPanel()+teamPanel()+memoryPanel()
 }
-function voicePage(){return panel('Report vocale','<p>Attiva la voce per ascoltare gli aggiornamenti sui nuovi cicli mentre la pagina è aperta. Puoi anche chiedere un riepilogo con i comandi qui sotto.</p><div class="row space"><button data-do="speak">Riepilogo</button><button data-do="motion">'+(moving?'Ferma avatar':'Muovi avatar')+'</button><button data-do="mic">Microfono</button></div><form class="space" id="ask"><input aria-label="Domanda" placeholder="Che cosa sta facendo lo studio?"><button>Chiedi</button></form>')}
+function voicePage(){return panel('Report vocale','<p><a href="#raptor">Apri la chat Raptor per domande creative e comandi di regia.</a></p><p>Attiva la voce per ascoltare gli aggiornamenti sui nuovi cicli mentre la pagina è aperta. Puoi anche chiedere un riepilogo con i comandi qui sotto.</p><div class="row space"><button data-do="speak">Riepilogo</button><button data-do="motion">'+(moving?'Ferma avatar':'Muovi avatar')+'</button><button data-do="mic">Microfono</button></div><form class="space" id="ask"><input aria-label="Domanda" placeholder="Che cosa sta facendo lo studio?"><button>Chiedi</button></form>')}
 function speak(t){
  if($('speech'))$('speech').textContent=t
  if(!window.speechSynthesis){notice('Sintesi vocale non disponibile nel browser.');return}
@@ -1483,11 +1483,27 @@ function musicPage(){
  import('/musica/app.mjs').then(m=>m.start($('music'),{studio:()=>st,moving:()=>moving,request:async(path,init={})=>{const r=await fetch(path,{...init,headers:{...init.headers,Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error(String(r.status));return r}}))
  .then(m=>{music=m;musicPage()}).catch(()=>{$('music').innerHTML=panel('Console musicale',empty('Questo browser non riesce ad aprire la console. Aggiornalo o prova con Chrome.'))}).finally(()=>{musicLoading=false})
 }
+let raptor,raptorLoading=false;
+function raptorPage(){
+ const here=page==='raptor'&&!!d;
+ $('raptor').hidden=!here;
+ if(raptor){raptor.show(here);return}
+ if(!here||raptorLoading)return;
+ const id=epoch;raptorLoading=true;
+ $('raptor').innerHTML=panel('Raptor',empty('Carico la console…'));
+ import('/raptor/app.mjs').then(m=>{
+  if(id!==epoch)return;
+  raptor=m.start($('raptor'),{session:()=>epoch,request:(path,init={})=>fetch(path,{...init,headers:{...init.headers,Authorization:'Bearer '+token},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)}),refresh:()=>{studioData(true);refresh(true)}});
+  raptor.show(page==='raptor'&&!!d);
+ }).catch(()=>{if(id===epoch)$('raptor').innerHTML=panel('Raptor',empty('Console non caricata. Riprova.'))}).finally(()=>{if(id===epoch)raptorLoading=false});
+}
 function render(){
  $('tip').hidden=true
  shell()
  musicPage()
  document.body.classList.toggle('off',!moving)
+ raptorPage();
+ if(page==='raptor'){$('out').hidden=true;return;}
  if(page==='music')return
  const open=[...document.querySelectorAll('details[open]')].map(e=>e.dataset.key).filter(Boolean)
  const slid=[...document.querySelectorAll('.table')].map(e=>e.scrollLeft),place=page+location.hash
@@ -1530,7 +1546,7 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){computeChecks={};computeBusy={};engineFilter="all";guard=undefined;guardAt=0;epoch++;choosing=sending=draft.idea='';draft.wishes=noWishes();stopping=0;token='';d=g=undefined;growthAt=studioAt=relAt=statsAt=lineAt=0;st=rel=chan=line=undefined;deciding=false;sure='';refusing=null;catalogFallback=null;plan30=undefined;planAt=0;modeSaving=studioFresh=false;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){raptor?.close();raptor=undefined;raptorLoading=false;computeChecks={};computeBusy={};engineFilter="all";guard=undefined;guardAt=0;epoch++;choosing=sending=draft.idea='';draft.wishes=noWishes();stopping=0;token='';d=g=undefined;growthAt=studioAt=relAt=statsAt=lineAt=0;st=rel=chan=line=undefined;deciding=false;sure='';refusing=null;catalogFallback=null;plan30=undefined;planAt=0;modeSaving=studioFresh=false;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||!['growth','control'].includes(page)||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
