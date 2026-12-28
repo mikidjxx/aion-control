@@ -56,6 +56,9 @@ test("a real scheduled cycle prefers proven engines and keeps eligible fallback 
  const saved=sql.prepare("SELECT status,result FROM ai_idle_work ORDER BY slot DESC LIMIT 1").get();
  assert.equal(saved.status,"reviewed_proposal");assert.equal(saved.result,"ok");
  assert.ok(hosts.length>=before);
+ // Completion-first pauses unrelated exercises/proposals while the promoted project is open.
+ assert.equal((await minute(0)).status,"studio_project_in_progress");
+ sql.exec("UPDATE studio_stories SET stage='stopped'");
  // A rejected plan brings in one more engine and a combination.
  accept=false;
  sql.exec("DELETE FROM ai_team_runs");
@@ -69,3 +72,4 @@ test("a real scheduled cycle prefers proven engines and keeps eligible fallback 
  assert.equal(wide.trace.filter(x=>x.status==="ok").length,4);
  sql.close();
 });
+

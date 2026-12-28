@@ -1,4 +1,5 @@
 import {readStudioControl} from "./studio.mjs";
+import {productionFocus} from "./studio-focus.mjs";
 import {RELEASE_SCHEMA} from "./studio-release.mjs";
 import {reserveClipStorage,storeClip,abandonClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
 import {clipKey} from "./hf-motion.mjs";
@@ -45,12 +46,12 @@ export async function storeScene(env,episode,name,film,now=Date.now()){
 // reporting QA but before its upload finishes. Keep the approved drawings and reopen that job.
 const delivered="EXISTS(SELECT 1 FROM studio_releases r WHERE r.episode=studio_episodes.id AND (r.state='published' OR (r.stored=1 AND r.state<>'loading')))";
 async function editSettlement(db,run,error,now){
- if(run.kind!=="edit")return {error,writes:[]};
+ if(!["edit","montage"].includes(run.kind))return {error,writes:[]};
  await db.prepare(RELEASE_SCHEMA[0]).run();
  const row=await db.prepare("SELECT stage,"+delivered+" delivered FROM studio_episodes WHERE id=?").bind(run.episode).first();
- if(row?.stage==="ready"&&row.delivered)return {error:null,writes:[]};
+ if(row?.stage==="ready"&&row.delivered)return {error:null,writes:run.kind==="montage"?[db.prepare("UPDATE studio_episodes SET error=NULL,next_at=0,updated_at=? WHERE id=? AND stage='ready'").bind(now,run.episode)]:[]};
  const why=error??(row?.stage==="ready"?"video_not_delivered":"render_not_accepted");
- const writes=row?.stage==="ready"?[db.prepare("UPDATE studio_episodes SET stage='render',error=?,next_at=?,updated_at=? WHERE id=? AND stage='ready' AND NOT "+delivered).bind(why,now+REFUSED_MS,now,run.episode)]:[];
+ const writes=row?.stage==="ready"?[db.prepare("UPDATE studio_episodes SET stage=?,error=?,next_at=?,updated_at=? WHERE id=? AND stage='ready' AND NOT "+delivered).bind(run.kind==="montage"?"ready":"render",why,now+REFUSED_MS,now,run.episode)]:[];
  return {error:why,writes};
 }
 // The job says how long it took. Without this message the whole reservation stays counted.
@@ -109,9 +110,42 @@ export async function modalTick(env,{now=Date.now(),fetcher=fetch}={}){
  if(open&&now-open.started_at<LOST_MS)return {did:"nothing",why:"running"};
  if(open){const recovery=await editSettlement(db,open,"No answer",now);await db.batch([db.prepare("UPDATE studio_modal_runs SET state='lost',error='No answer',ended_at=? WHERE id=?").bind(now,open.id),db.prepare("DELETE FROM studio_pass WHERE hash=?").bind(open.pass),...settle(db,open,"No answer",now),...recovery.writes]);}
  if(await db.prepare("SELECT 1 FROM studio_modal_runs WHERE state='refused' AND started_at>? LIMIT 1").bind(now-REFUSED_MS).first())return {did:"nothing",why:"refused"};
- let job=await db.prepare("SELECT episode,name,'scene' kind FROM studio_scene_jobs WHERE state='waiting' ORDER BY updated_at,name LIMIT 1").first();
- // An episode that two jobs could not edit is left to whoever reads the errors: a third try would only spend.
- if(!job&&mode!=="learning")job=await db.prepare("SELECT id episode,'' name,'edit' kind,body,updated_at FROM studio_episodes e WHERE stage='render' AND next_at<=? AND (SELECT COUNT(*) FROM studio_modal_runs r WHERE r.kind='edit' AND r.episode=e.id AND r.state IN ('failed','lost'))<? ORDER BY id LIMIT 1").bind(now,TRIES).first();
+ const focus=await productionFocus(db,{initialize:true});
+ const episode=focus?.episode??null;
+ // A ready report cannot release this project until every part is received.
+ // Legacy presentation -2 has no script/drawings; reuse its seven existing clips, never regenerate them.
+ let job=null;
+ if(mode!=="learning"&&focus?.stage==="ready"){
+  if(focus.next_at>now||(focus.release_state==="loading"&&focus.release_updated>now-LOST_MS))return {did:"nothing",why:"delivery_in_progress",episode};
+  if(focus.presentation&&episode===-2&&focus.title==="The Last Escape"){
+   const expected=Array.from({length:7},(_,i)=>"s"+String(i+1).padStart(2,"0"));
+   let ready=[];try{ready=(await db.prepare("SELECT name FROM studio_clip_jobs WHERE episode=? AND state='ready'").bind(episode).all()).results.map(x=>x.name)}catch(e){if(!/no such table/i.test(String(e?.message)))throw e}
+   if(!expected.every(name=>ready.includes(name))){
+    await db.prepare("UPDATE studio_episodes SET error='recovery_clips_missing',next_at=? WHERE id=? AND stage='ready'").bind(now+600000,episode).run();
+    return {did:"nothing",why:"recovery_clips_missing",episode};
+   }
+   if(typeof env.VIDEO.list==="function"){
+    const listed=await env.VIDEO.list({prefix:"clip:"+episode+":",limit:100});
+    const names=new Set(listed.keys.map(x=>x.name));
+    if(!expected.every(name=>names.has(clipKey(episode,name)))){
+     await db.prepare("UPDATE studio_episodes SET error='recovery_clip_storage_missing',next_at=? WHERE id=? AND stage='ready'").bind(now+600000,episode).run();
+     return {did:"nothing",why:"recovery_clip_storage_missing",episode};
+    }
+   }
+   const failures=await db.prepare("SELECT COUNT(*) n FROM studio_modal_runs WHERE kind='montage' AND episode=? AND state IN ('failed','lost')").bind(episode).first();
+   if(failures.n>=TRIES)return {did:"nothing",why:"recovery_attempts_exhausted",episode};
+   job={episode,name:"",kind:"montage"};
+  }else if(!focus.presentation){
+   // A previous workshop may have died after QA and before the first upload.
+   // Preserve the approved inputs, and let normal preflight recover any missing material.
+   const reopened=await db.prepare("UPDATE studio_episodes SET stage='render',error='video_not_delivered',next_at=0,updated_at=? WHERE id=? AND stage='ready' AND updated_at<=? AND NOT "+delivered).bind(now,episode,now-LOST_MS).run();
+   return {did:reopened.meta?.changes?"recovered":"nothing",why:"video_not_delivered",episode};
+  }else return {did:"nothing",why:"presentation_delivery_required",episode};
+ }
+ if(!job&&(!focus||episode!=null&&["draw","move","render"].includes(focus.stage)))
+  job=await db.prepare("SELECT episode,name,'scene' kind FROM studio_scene_jobs WHERE state='waiting' AND (? IS NULL OR episode=?) ORDER BY updated_at,name LIMIT 1").bind(episode,episode).first();
+ if(!job&&mode!=="learning"&&focus?.stage==="render")
+  job=await db.prepare("SELECT id episode,'' name,'edit' kind,body,updated_at FROM studio_episodes e WHERE id=? AND stage='render' AND next_at<=? AND (SELECT COUNT(*) FROM studio_modal_runs r WHERE r.kind='edit' AND r.episode=e.id AND r.state IN ('failed','lost'))<?").bind(episode,now,TRIES).first();
  if(!job)return {did:"nothing",why:"no_job"};
  if(job.kind==="edit"){const preflight=await editPreflight(db,job,now);if(preflight)return preflight}
  const run=crypto.randomUUID(),pass=hex(crypto.getRandomValues(new Uint8Array(32))),hash=hex(await crypto.subtle.digest("SHA-256",bytes(pass)));
@@ -130,3 +164,4 @@ export async function modalTick(env,{now=Date.now(),fetcher=fetch}={}){
   ...(job.kind==="scene"?[db.prepare("UPDATE studio_scene_jobs SET state='waiting',tries=tries-1,error=?,updated_at=? WHERE episode=? AND name=?").bind("Modal "+status,now,job.episode,job.name)]:[])]);
  return {did:"refused",status};
 }
+

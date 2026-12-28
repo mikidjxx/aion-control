@@ -8,6 +8,8 @@ import {hordeProvider} from "./horde-provider.mjs";
 import {alternativeProvider} from "./alternative-providers.mjs";
 const altVendors=["cerebras","sambanova","huggingface","together","deepinfra","fireworks","mistral"];
 const present=x=>typeof x==="string"&&!!x.trim();
+const legacyModels={groq:"openai/gpt-oss-120b",gemini:"gemini-2.5-flash-lite",openrouter:"openrouter/free",zai:"glm-4.7-flash"};
+const conflict=(env,v)=>present(env[v.toUpperCase()+"_API_KEY"])&&present(env["AION_"+v.toUpperCase()+"_KEY"])&&env[v.toUpperCase()+"_API_KEY"]!==env["AION_"+v.toUpperCase()+"_KEY"];
 export function configuredProviders(env,fetchImpl=fetch){
  // One secret per engine serves both the agent reviews and the manager.
  env={...env};
@@ -20,9 +22,11 @@ export function configuredProviders(env,fetchImpl=fetch){
  }
  for(const vendor of freeVendors){
  const prefix="AION_"+vendor.toUpperCase();
- if(vendor==="openrouter"&&env.OPENROUTER_API_KEY&&env.OPENROUTER_API_KEY!==env.AION_OPENROUTER_KEY)continue;
- if(env[prefix+"_ZERO_SPEND"]==="confirmed"&&(keyless.includes(vendor)||present(env[prefix+"_KEY"]))&&present(env[prefix+"_MODEL"])){
- const p=cloudProvider({vendor,model:env[prefix+"_MODEL"],key:env[prefix+"_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:8,fetchImpl,freeModels:env.AION_FREE_MODELS});
+ if(conflict(env,vendor))continue;
+ const old=env.AION_D1_ROUTING==="yes"&&env.AION_GLOBAL_QUOTA_REVIEWED==="yes"&&env[prefix+"_FREE_VERIFIED"]==="true"&&env[prefix+"_ZERO_SPEND"]!=="no";
+ const model=env[prefix+"_MODEL"]||(old?legacyModels[vendor]:null);
+ if((env[prefix+"_ZERO_SPEND"]==="confirmed"||old)&&(keyless.includes(vendor)||present(env[prefix+"_KEY"]))&&present(model)){
+ const p=cloudProvider({vendor,model,key:env[prefix+"_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:8,fetchImpl,freeModels:env.AION_FREE_MODELS});
  if(p.enabled)providers.push(p);
  }
  }
@@ -44,8 +48,10 @@ export function agentReviewProviders(env,agent,fetchImpl=fetch){
   for(const p of configuredProviders(env,fetchImpl))map.set(p.id.split(":")[0],p);
  for(const [vendor,model] of [["groq","openai/gpt-oss-120b"],["gemini","gemini-2.5-flash-lite"],["openrouter","openrouter/free"],["zai","glm-4.7-flash"],...["requesty","sealion","ovhcloud","kilo","inferaft","blockrun"].map(v=>[v,env["AION_"+v.toUpperCase()+"_MODEL"]])]){
   const k=vendor.toUpperCase();
-  if(present(model)&&(keyless.includes(vendor)||present(env[k+"_API_KEY"]))&&env["AION_"+k+"_FREE_VERIFIED"]==="true")
-   map.set(vendor,cloudProvider({vendor,model,key:env[k+"_API_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,fetchImpl,freeModels:env.AION_FREE_MODELS}));
+  if(present(model)&&!conflict(env,vendor)&&env["AION_"+k+"_ZERO_SPEND"]!=="no"&&(keyless.includes(vendor)||present(env[k+"_API_KEY"]??env["AION_"+k+"_KEY"]))&&env["AION_"+k+"_FREE_VERIFIED"]==="true"){
+   const p=cloudProvider({vendor,model:env["AION_"+k+"_MODEL"]||model,key:env[k+"_API_KEY"]??env["AION_"+k+"_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,fetchImpl,freeModels:env.AION_FREE_MODELS});
+   if(p.enabled)map.set(vendor,p);
+  }
  }
  const model=(env.AION_CF_SPECIALISTS==="true"&&specialists[agent])||env.AION_AI_MODEL||specialists["Crypto Work"];
  if(typeof env.AI?.run==="function"&&env.AION_CF_FREE_VERIFIED==="true"&&typeof model==="string"&&model.startsWith("@cf/"))
@@ -69,7 +75,7 @@ const mainReason=p=>first.map(x=>x==="policy"?p.policy_block:x).find(x=>x&&p.blo
 // Resolve routes without making a request or returning credentials.
 export function readiness(env,rows){
  const manager=new Set(configuredProviders(env).map(p=>p.id.split(":")[0]));
- const agentRoutes=new Set(agentReviewProviders(env,"Crypto Work").map(p=>p.id.split(":")[0]));
+ const agentRoutes=new Set(agentReviewProviders(env,"Crypto Work").filter(p=>p.enabled&&p.zeroCostVerified&&typeof p.complete==="function").map(p=>p.id.split(":")[0]));
  const active=env.AION_D1_ROUTING==="yes"&&env.AION_PAUSED!=="true";
  const peers=rows.filter(p=>p.eligible&&!["diagnostic_pending","diagnostic_failed"].includes(p.status)&&manager.has(p.provider)&&(!isScout(p.provider)||scoutDiagnosticVerified(p))).length;
  const issues=[];
@@ -84,6 +90,7 @@ export function readiness(env,rows){
   if(isResearchService(n)&&researchKey(env,n))routes.push(researchServices[n].diagnosticOnly?"Diagnostica gratuita":"Learning web");
   if(n==="cloudflare"&&typeof env.AI?.run==="function"&&env.AION_CF_FREE_VERIFIED==="true")routes.push("GPU");
   if(agentRoutes.has(n)&&!routes.length)routes.push("Ricerca");
+  if(agentRoutes.has(n))routes.push("Studio testo");
   if(manager.has(n)&&!issues.length)routes.push("Manager");
   if(!active)blocks.push(env.AION_PAUSED==="true"?"Sistema in pausa":"Routing D1 disattivato");
   if(!routes.length&&!manager.has(n)){
@@ -91,6 +98,7 @@ export function readiness(env,rows){
    if(reason)blocks.push(reason);
   }
   if(p.policy_block)blocks.push(p.policy_block);
+  if(freeVendors.includes(n)&&conflict(env,n))blocks.push("Secret alternativi in conflitto");
   if(!p.enabled)blocks.push("Disabilitato in D1");
   if(!p.zero_cost_verified)blocks.push("Gratuità da verificare");
   if(!p.valid_limits)blocks.push("Limiti da verificare");
@@ -116,4 +124,5 @@ export function readiness(env,rows){
  }
  return {managerIssues:issues,routingActive:active,ready:rows.filter(p=>p.ready).length,successfulToday:rows.filter(p=>p.ok>0).length};
 }
+
 

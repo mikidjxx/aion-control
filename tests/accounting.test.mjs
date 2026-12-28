@@ -45,7 +45,7 @@ test("atomic account and minute ceilings with stale observation rejection",async
  for(const [name,max] of [["openrouter",2],["groq",5]]){
   const results=await Promise.all(Array.from({length:25},()=>reserveProvider(env,name,now)));
   assert.equal(results.filter(Boolean).length,max);
-  assert.ok(!(await ranked(DB)).includes(name));
+  assert.ok(!(await inventory(DB,now)).find(p=>p.provider===name).eligible);
  }
  assert.equal(await reserveProvider(env,"openrouter",now+700000),false);
  assert.equal(await reserveProvider(env,"groq",now+700000),true);
@@ -137,9 +137,9 @@ test("configured routes distinguish permission, reviewed production terms, avail
  assert.equal((await inspect()).ready,base.ready-2);
  assert.ok(!configuredProviders(env).some(p=>p.id.startsWith("openrouter:")));
  env.AION_OPENROUTER_FREE_VERIFIED="true";
- assert.equal((await inspect()).ready,base.ready-1);
+ assert.equal((await inspect()).ready,base.ready-2,"conflicting credentials must not share a single quota");
  sql.exec("UPDATE ai_provider_limits SET evidence_ref=' ' WHERE provider='groq'");
- assert.equal((await inspect()).ready,base.ready-2);
+ assert.equal((await inspect()).ready,base.ready-3);
  env.AION_PAUSED="true";
  assert.equal((await inspect()).ready,0);
  assert.equal((await scheduledCycle(env,Date.now())).status,"paused");
@@ -149,7 +149,7 @@ test("pool can operate independently of manager quorum",async()=>{
  env.GROQ_API_KEY="secret-test";env.AION_GROQ_FREE_VERIFIED="true";
  const rows=await inventory(DB);
  assert.equal(readiness(env,rows).ready,1);
- assert.deepEqual(rows.find(p=>p.ready).routes,["Pool"]);
+ assert.deepEqual(rows.find(p=>p.ready).routes,["Pool","Studio testo"]);
  assert.ok(rows.every(p=>p.ready||p.blocks.length));
 });
 test("control room highlights blockers and keeps weekly totals across filters",async()=>{
@@ -424,3 +424,4 @@ test("the engine that answers real calls goes before one that mostly fails today
   assert.equal(r.provider,good);
  }
 });
+

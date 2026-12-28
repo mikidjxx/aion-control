@@ -518,7 +518,7 @@ test("the details written in the dashboard reach the engines that plan and write
  assert.equal((await s.tick({fetcher})).moved,"active");
  const planned=bodies.find(b=>b.sys.includes(PLAN.ask)&&b.data.idea_ricevuta);assert.equal(planned.data.richieste_dell_autore.genere,"mistero");assert.match(planned.sys,/prevalgono sulle regole generali/);
  assert.ok(bodies.some(b=>/Valuta il lavoro/.test(b.sys)&&/ogni richiesta dell'autore/.test(b.sys)&&b.data.materiale.richieste_dell_autore),"the checker judges them too");
- bodies.length=0;await s.tick({fetcher});assert.ok(bodies.length&&bodies.every(b=>!JSON.stringify(b).includes("richieste_dell_autore")),"the idea without details");
+ bodies.length=0;assert.equal((await s.tick({fetcher})).story,1);assert.equal(bodies.length,0,"start the already planned story before planning another");assert.equal(s.db.sql.prepare("SELECT stage FROM studio_stories WHERE id=2").get().stage,"plan");
  bodies.length=0;for(let i=0;i<8;i++){const r=await s.tick({fetcher,idle:false});if(r.moved==="draw")break;s.later(60000)}
  const got=bodies.filter(b=>b.data.richieste_dell_autore).map(b=>b.data.richieste_dell_autore);assert.ok(got.some(x=>x.cosa_succede==="Mira trova la lancetta"));assert.ok(got.some(x=>x.ritmo==="veloce"&&!x.genere),"voice, drawings and editing get the pace");
  const snap=await studioSnapshot(s.db,s.time());assert.equal(snap.stories[1].wishes.ritmo,"veloce");assert.equal(snap.stories[0].wishes,null);
@@ -750,3 +750,4 @@ test("storage pressure reclaims only tracked clips from published films",async()
  assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_clip_storage WHERE key='clip:1:s01'").get().n,0);
  assert.equal(await reserveClipStorage(env,"clip:3:s02",t0),false,"a waiting film is not eligible for cleanup");
 });
+

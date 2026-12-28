@@ -36,7 +36,7 @@ def read_order(item, key, now):
     if not hmac.compare_digest(hmac.new(key.encode(), text.encode(), hashlib.sha256).hexdigest().encode(), signature.encode()):
         return None
     order = json.loads(text)
-    if abs(now - order["at"] / 1000) > ORDER_SECONDS or order["kind"] not in ("edit", "scene"):
+    if abs(now - order["at"] / 1000) > ORDER_SECONDS or order["kind"] not in ("edit", "scene", "montage") or (order["kind"] == "montage" and order["episode"] != -2):
         return None
     return order
 
@@ -55,6 +55,14 @@ def work(order):
         limit = MAX_SECONDS - 120
         if order["kind"] == "edit":
             subprocess.run([sys.executable, "/studio/workshop.py", "edit", str(order["episode"])], env=env, check=True, timeout=limit)
+        elif order["kind"] == "montage":
+            from recover_raptor import recover
+            result = recover("the-last-escape.mp4", order["pass"])
+            # This is a technical recovery, not editorial approval. Missing audio is
+            # explicit in the queue; the owner still watches and approves the file.
+            workshop.film(order["episode"], result["file"],
+                          "Recupero delle sette clip originali; audio: " + result["audio"] + "; revisione del proprietario necessaria.")
+            extra = {"film_seconds": result["seconds"]}
         else:
             extra = workshop.make_scene(order["episode"], order["name"], limit)
     except Exception as e:
@@ -76,3 +84,4 @@ def start(item: dict):
         return {"ok": False}
     work.spawn(order)
     return {"ok": True}
+

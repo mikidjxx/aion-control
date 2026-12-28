@@ -699,7 +699,10 @@ const answers=()=>{const a=d.infrastructure?.providers||[],n=k=>a.reduce((t,p)=>
 function engineState(p){
  if(!inUse(p)&&p.infrastructure_type!=='service'||!p.enabled)return ['','Spenta']
  if(p.ready)return !p.ok&&!p.failed?['ok','Pronta']:!p.ok?['warn','Da riprovare']:p.failed>p.ok?['warn','Risponde a fatica']:['ok','Risponde']
- return p.ok?['warn','A riposo']:p.failed?['bad','Non risponde']:['warn','In attesa']
+ if(p.cooldown_until>Date.now())return ['warn','A riposo']
+ if(p.remaining===0||p.blocks?.includes('Quota del minuto esaurita'))return ['warn','Quota esaurita']
+ if(p.blocks?.includes('Test reale da completare'))return ['warn','Test da completare']
+ return p.failed?['bad','Non disponibile']:['warn','In attesa']
 }
 function engineWhy(p){
  const out=[]
@@ -993,7 +996,7 @@ let st,studioAt=0,playing=null,modeSaving=false,studioFresh=false
 const pictures=new Map(),opened=new Set()
 const stageNames={idea:'Idea',script:'Copione',board:'Scene',sound:'Voce e suono',edit:'Montaggio pianificato',meta:'Testi di uscita',draw:'Disegni',move:'Movimento',render:'Voci e montaggio',ready:'Pronto',stopped:'Fermo'}
 const stageWork={plan:'progetta una storia da una tua idea',idea:'cerca l’idea',script:'scrive il copione',board:'immagina le scene',sound:'dirige voci e suoni',edit:'decide i movimenti',meta:'prepara titolo e testo',draw:'disegna le scene',move:'fa muovere le scene',render:'monta il video'}
-const studioErrors={daily_images_used:'Disegni gratuiti di oggi finiti, si riprende dopo la mezzanotte UTC',no_engine:'Nessun motore idoneo o risposta utilizzabile; nuovo tentativo automatico',image_engine_missing:'Motore dei disegni non disponibile: i materiali testuali restano salvati',review_unavailable:'In attesa di un secondo motore per il controllo indipendente',waiting_for_reference_engine:'In attesa di un motore gratuito con supporto ai ritratti scelti',video_not_delivered:'Il filmato non è arrivato completo: montaggio programmato di nuovo',render_material_incomplete:'Materiali incompleti: recupero automatico della fase creativa',render_material_corrupt:'Materiali non leggibili: montaggio sospeso senza consumo di quota'}
+const studioErrors={query_budget:'Turno D1 terminato: ripresa dal checkpoint al prossimo giro',time_budget:'Tempo del turno terminato: ripresa automatica',script_checkpoint:'Copione parziale salvato: prosegue dal prossimo atto',independent_review_unavailable:'In attesa di un revisore indipendente',providers_unavailable:'Motori idonei temporaneamente non disponibili',recovery_clips_missing:'Almeno una delle sette clip originali non risulta pronta',recovery_clip_storage_missing:'Una clip originale manca nello storage: montaggio sospeso',recovery_attempts_exhausted:'Tentativi di recupero automatico esauriti, serve verifica',daily_images_used:'Disegni gratuiti di oggi finiti, si riprende dopo la mezzanotte UTC',no_engine:'Nessun motore idoneo o risposta utilizzabile; nuovo tentativo automatico',image_engine_missing:'Motore dei disegni non disponibile: i materiali testuali restano salvati',review_unavailable:'In attesa di un secondo motore per il controllo indipendente',waiting_for_reference_engine:'In attesa di un motore gratuito con supporto ai ritratti scelti',video_not_delivered:'Il filmato non è arrivato completo: montaggio programmato di nuovo',render_material_incomplete:'Materiali incompleti: recupero automatico della fase creativa',render_material_corrupt:'Materiali non leggibili: montaggio sospeso senza consumo di quota'}
 const vote=n=>n==null?'—':(Math.round(n*10)/10).toLocaleString('it-IT')
 const dayOf=x=>new Date(x).toLocaleDateString('it-IT',{timeZone:'Europe/Rome',weekday:'long',day:'numeric',month:'long'})
 const basic=r=>Math.min(st.needed,r.sessions)
@@ -1005,7 +1008,7 @@ function studioPage(){
  return studioHero()+todoPanel()+workshopPanel()+linePanel()+ideaPanel()+'<div class="split">'+livePanel()+watchPanel()+'</div>'+episodesPanel()+trainingPanel()+toolsPanel()+channelsPanel()
 }
 const studioModes=[
- ['auto','Automatica','Alterna produzione e allenamento: i ruoli pronti producono, gli altri si allenano.'],
+ ['auto','Automatica','Completa un progetto alla volta; si forma solo il ruolo necessario alla fase corrente.'],
  ['learning','Solo allenamento','Esercizi e studio per tutti i ruoli, senza avviare o avanzare episodi.'],
  ['production','Solo produzione','Prosegue gli episodi con ruoli già pronti. Se un ruolo non è pronto, attende.'],
  ['paused','Pausa studio','Nessun nuovo turno. I progressi restano.']
@@ -1049,7 +1052,7 @@ async function chooseStudioMode(mode){
  }catch(e){if(id!==epoch)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}notice('Modalità non confermata. Aggiorno lo stato: non presumere che sia cambiata.')}
  finally{if(id===epoch){modeSaving=false;render();studioData(true)}}
 }
-const openEpisode=()=>{const open=st.episodes.filter(e=>!['ready','stopped'].includes(e.stage));return open.find(e=>e.id===st.doing?.episode)||open.find(e=>e.story)||open.at(-1)}
+const openEpisode=()=>{const open=st.episodes.filter(e=>!['ready','stopped'].includes(e.stage));if(st.project_focus)return open.find(e=>e.id===st.project_focus.episode);return open.find(e=>e.id===st.doing?.episode)||open.find(e=>e.story)||open.at(-1)}
 const storyOf=e=>e.story&&st.stories.find(x=>x.id===e.story)
 const placeOf=e=>{const s=storyOf(e);return s?s.kind==='short'?'Short da una tua idea':(s.plan?.titolo||'Stagione')+' · episodio '+e.number+' di '+s.total:st.series}
 const speaker=(b,e)=>b.chi==='Ospite'?e.idea?.ospite?.nome||b.chi:b.chi
@@ -1059,6 +1062,8 @@ function studioState(){
   st.doing?.kind==='plan'?['Preparo la tua storia','Lo Sceneggiatore scrive mondo, personaggi e trama dalla tua idea.']:
   st.control?.mode==='paused'?['Studio in pausa','La modalità scelta nel Centro operativo ferma i nuovi turni.']:
   st.control?.mode==='learning'?['Solo allenamento','Storie ed episodi aspettano. I ruoli continuano ad allenarsi.']:
+  st.project_focus?.stage==='ready'?[(st.project_focus.title||'Episodio '+st.project_focus.episode)+' · consegna',st.project_focus.error?studioErrors[st.project_focus.error]||st.project_focus.error:'File finale non ancora confermato. Nessun nuovo progetto finché il video non è consegnato.']:
+  !e&&st.project_focus?['Progetto '+(st.project_focus.story??''),(st.project_focus.stage==='plan'?'Piano in attesa o in lavorazione.':'Prossimo episodio dello stesso progetto.')+' Le altre idee restano in coda.']:
   !e&&!st.production?.can_start&&!trained()?['Allenamento dei ruoli',sessions+' sessioni di pratica su '+all+'. Il primo episodio parte appena il Ricercatore è pronto.']:
   e?['Episodio '+e.id+(e.title?' · '+e.title:''),st.production?.waiting_for?'Aspetta che '+roleName(st.production.waiting_for)+' finisca di allenarsi. Il lavoro già approvato resta salvato.':(st.roles.find(r=>r.assigned)?.name||'Lo studio')+' '+(stageWork[e.stage]||'lavora')+(e.stage==='draw'?': '+e.pictures.length+' disegni su '+(e.script?.length??'—'):e.stage==='move'?': '+(e.moved??0)+' scene su '+(e.script?.length??'—'):'')+'.']:
   ['Prossimo episodio '+dayOf(st.next_start),done.length?'Intanto i ruoli continuano ad allenarsi.':'Parte al prossimo turno.']
@@ -1067,7 +1072,7 @@ function studioHero(){
  const e=openEpisode(),done=st.episodes.filter(x=>x.stage==='ready'),sessions=st.roles.reduce((n,r)=>n+basic(r),0),all=st.roles.length*st.needed
  const cover=(e?.pictures.length?e:done[0]),k=e&&st.stages.indexOf(e.stage),[head,text]=studioState()
  const part=!e&&!trained()?sessions/all:e?(k+(e.stage==='draw'&&e.script?e.pictures.length/e.script.length:e.stage==='move'&&e.script?(e.moved??0)/e.script.length:0))/(st.stages.length-1):null
- return '<section class="hero studio">'+wave()+'<div class="splash"><div class="bubble"><div class="cap">'+E(e?placeOf(e):st.series)+'</div><h2>'+E(head)+'</h2><p>'+E(text)+'</p>'+
+ return '<section class="hero studio">'+wave()+'<div class="splash"><div class="bubble"><div class="cap">'+E(e?placeOf(e):st.project_focus?.presentation?'Presentazione Studio':st.series)+'</div><h2>'+E(head)+'</h2><p>'+E(text)+'</p>'+
   (part===null?'':'<div class="meter" role="progressbar" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(part*100)+'"><i style="width:'+Math.round(part*100)+'%"></i></div>')+
   (e?.camera_fallback?'<p>'+Number(e.camera_fallback)+' scene delegate alla camera 2.5D del montaggio.</p>':'')+(e?.draw_route?.to?'<p>Motore alternativo: '+E(e.draw_route.to)+' · il motore precedente attende la quota.</p>':'')+(e?.error?'<p>'+E(studioErrors[e.error]||'Rimandato indietro: '+e.error)+'</p>':'')+'<div class="row">'+(paused()?pauseButton():'')+'<button data-do="reload">'+icon('sync')+'Aggiorna</button></div></div><div id="avatar">'+avatar+'</div>'+
   (cover?.pictures.length?'<div class="cover">'+picture(cover.id,cover.pictures[0],'Prima scena dell’episodio '+cover.id)+'</div>':'')+'</div>'+

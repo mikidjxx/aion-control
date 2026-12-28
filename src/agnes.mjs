@@ -1,3 +1,4 @@
+import {productionFocus} from "./studio-focus.mjs";
 import {reserveClipStorage,storeClip,abandonClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
 import {moveScene,readQuota,quotaRest} from "./hf-motion.mjs";
 import {hfMotionBudget,runSecondLane} from "./studio-motion-queue.mjs";
@@ -75,7 +76,7 @@ export async function clipJobs(db,episode){
 }
 // Which service made each clip, and until when a service with a daily quota rests.
 const RESTS="CREATE TABLE IF NOT EXISTS studio_service_rests (service TEXT PRIMARY KEY,until INTEGER NOT NULL,error TEXT)",HF="huggingface",MOVING_MS=300000;
-const first=(db,state)=>db.prepare("SELECT * FROM studio_clip_jobs WHERE state=? ORDER BY created_at,name LIMIT 1").bind(state).first();
+const first=(db,state,episode=null)=>db.prepare("SELECT * FROM studio_clip_jobs WHERE state=? AND (? IS NULL OR episode=?) ORDER BY created_at,name LIMIT 1").bind(state,episode,episode).first();
 // A scene is taken before a service is asked: two clocks that overlap never spend two turns on it. Null means that another one has it.
 async function take(db,job,state,now,until){
  const r=await db.prepare("UPDATE studio_clip_jobs SET state=?,next_at=?,updated_at=? WHERE episode=? AND name=? AND state=? AND updated_at=? AND (?<>\'moving\' OR NOT EXISTS(SELECT 1 FROM studio_clip_jobs WHERE state=\'moving\')) AND (?<>\'asking\' OR NOT EXISTS(SELECT 1 FROM studio_clip_jobs WHERE state IN (\'asking\',\'making\')))").bind(state,until,now,job.episode,job.name,job.state,job.updated_at,state,state).run();
@@ -91,8 +92,8 @@ async function keep(env,job,film,now,number){
  const key=clipName(job.episode,job.name);if(film.byteLength>CLIP_BYTES)throw failed("clip_too_large");
  await storeClip(env,key,film);await save(env.DB,job,"ready",now,{number});
 }
-async function agnesTick(env,{now,fetcher,origin}){
- const db=env.DB,http={key:env.AGNES_API_KEY,fetcher},found=await first(db,"making")??await first(db,"waiting");
+async function agnesTick(env,{now,fetcher,origin,episode}){
+ const db=env.DB,http={key:env.AGNES_API_KEY,fetcher},found=await first(db,"making")??(episode===false?null:await first(db,"waiting",episode));
  if(!found||found.next_at>now)return {did:"nothing"};
  // "asking" keeps the other service away from the scene while this one answers.
  const job=await take(db,found,found.state==="waiting"?"asking":"making",now,now+WAIT_MS-10000);if(!job)return {did:"nothing"};
@@ -121,9 +122,9 @@ async function agnesTick(env,{now,fetcher,origin}){
 const rest=(db,service,until,error)=>db.prepare("INSERT OR REPLACE INTO studio_service_rests VALUES(?,?,?)").bind(service,until,String(error).slice(0,300)).run();
 const resting=async(db,service,now)=>!!await db.prepare("SELECT 1 ok FROM studio_service_rests WHERE service=? AND until>?").bind(service,now).first();
 // Hugging Face gives eight turns a day: its own counter is read before a turn is spent, and until they come back it is left alone.
-async function hfTick(env,{now,fetcher}){
+async function hfTick(env,{now,fetcher,episode}){
  const db=env.DB,http={token:env.HF_TOKEN,fetcher};if(await resting(db,HF,now))return {did:"nothing"};
- const found=await first(db,"waiting");if(!found)return {did:"nothing"};
+ const found=episode===false?null:await first(db,"waiting",episode);if(!found)return {did:"nothing"};
  let quota;try{quota=await readQuota(http)}catch(e){await rest(db,HF,now+1800000,wordsOf(e));return {did:"nothing"}}
  const empty=[quota.turns,quota.seconds].find(x=>!(x.left>0));
  if(!empty&&env.AION_MEDIA_PARALLEL==="true"&&!hfMotionBudget(quota)){await rest(db,HF,Math.max(now+60000,Date.parse(quota.turns.back)||0,Date.parse(quota.seconds.back)||0,now+3600000),"95% free quota ceiling");return {did:"nothing"}}
@@ -138,10 +139,12 @@ async function hfTick(env,{now,fetcher}){
 export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https://aion-control.mikistassi97.workers.dev"}={}){
  const db=env.DB;if(env.AION_PAUSED==="true"||env.AION_STUDIO==="false"||!env.VIDEO)return {did:"nothing"};
  try{if(!await db.prepare("SELECT 1 ok FROM studio_clip_jobs WHERE state IN ('making','waiting','asking','moving') LIMIT 1").first())return {did:"nothing"}}catch{return {did:"nothing"}}
+ const focus=await productionFocus(db),episode=focus?(focus.episode!=null&&["draw","move","ready","render"].includes(focus.stage)?focus.episode:false):null;
  await db.prepare(RESTS).run();
  // A turn that was cut off in the middle gives its scene back.
  await db.prepare("UPDATE studio_clip_jobs SET state='waiting',updated_at=? WHERE state IN ('moving','asking') AND next_at<=?").bind(now,now).run();
- const one=env.AGNES_API_KEY&&!await resting(db,"agnes",now)?await agnesTick(env,{now,fetcher,origin}):{did:"nothing"};
+ const one=env.AGNES_API_KEY&&!await resting(db,"agnes",now)?await agnesTick(env,{now,fetcher,origin,episode}):{did:"nothing"};
  if(!runSecondLane(env,one,db.used?.queries??0))return one;
- const two=await hfTick(env,{now,fetcher});return two.did==="nothing"?one:one.did==="nothing"?two:{...two,lanes:[one,two]};
+ const two=await hfTick(env,{now,fetcher,episode});return two.did==="nothing"?one:one.did==="nothing"?two:{...two,lanes:[one,two]};
 }
+

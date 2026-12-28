@@ -11,10 +11,11 @@ import {teamEval,evalCount} from "./team-eval.mjs";
 import {collaborate} from "./complementary.mjs";
 import {roleScores} from "./team-eval.mjs";
 import {addStory,readStudioControl} from "../src/studio.mjs";
+import {productionFocus} from "../src/studio-focus.mjs";
 async function promoteStudio(db,env){
  if(env.AION_STUDIO==="false"||env.AION_IDLE_STUDIO==="off")return;
  const control=await readStudioControl(db);
- if(["paused","learning"].includes(control?.mode))return;
+ if(["paused","learning"].includes(control?.mode)||await productionFocus(db))return;
  const row=await db.prepare("SELECT slot,result FROM ai_idle_work WHERE task LIKE \x27Studio Director:%\x27 AND status=\x27reviewed_proposal\x27 AND result IS NOT NULL ORDER BY slot ASC LIMIT 1").first();
  if(!row)return;
  await addStory(db,{kind:"short",idea:"Paper City pilot: adapt this autonomous storyboard into an original 15-second cartoon 2.5D short using AION Studio assets and engines. "+String(row.result).slice(0,1250),requestId:"autonomous-studio-pilot-"+row.slot});
@@ -91,6 +92,10 @@ export async function scheduledCycle(env,scheduledTime){
  if(!(env.AION_DB||env.DB))return {status:"storage_unavailable"};
  if(env.AION_SCHEDULER_ENABLED!=="yes")return {status:"disabled"};
  const db=env.AION_DB||env.DB;
+ if(env.AION_STUDIO!=="false"&&env.AION_COMPLETION_FIRST!=="off"){
+  const control=await readStudioControl(db);
+  if(!["paused","learning"].includes(control?.mode)&&await productionFocus(db))return {status:"studio_project_in_progress"};
+ }
  const ready=await readyEngines(env,{allowSingle:true});
  if(ready.status!=="ready")return ready;
  const {providers,left}=ready;
@@ -105,3 +110,4 @@ export async function scheduledCycle(env,scheduledTime){
 }
  return {status:"no_work"};
 }
+

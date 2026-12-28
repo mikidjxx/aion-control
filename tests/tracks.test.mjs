@@ -47,6 +47,8 @@ test("the workshop takes the oldest track, and it is used only when the video is
  assert.equal((await run({action:"result",episode:1,report:good,track:first,track_played:true})).stage,"ready");
  assert.deepEqual([(await state(first)).state,(await state(first)).episode],["used",1]);
  assert.equal((await run({action:"track",episode:2,track:first,part:0})).error,"No track","its audio is gone");
+ assert.equal((await run({action:"job"})).job,null,"QA alone must not release another episode");
+ await db.prepare("INSERT INTO studio_releases(episode,version,bytes,state,updated_at) VALUES(1,'v',2000,'waiting',?)").bind(now).run();
  assert.equal((await run({action:"job"})).job.track.id,second);
  await run({action:"result",episode:2,report:good,track:second,track_played:false});assert.equal((await state(second)).state,"refused");
  await call({id:first,remove:true});assert.equal((await state(first)).state,"used","the record of a used track stays");
@@ -62,3 +64,4 @@ test("Ogg pages are chained and base64 joins across its blocks",()=>{
  assert.equal(o,file.length);assert.deepEqual(last,[4,114312]);
  const b=Uint8Array.from({length:70001},(_,i)=>i*7);assert.equal(base64(b),Buffer.from(b).toString("base64"));
 });
+

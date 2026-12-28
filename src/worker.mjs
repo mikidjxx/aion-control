@@ -1,3 +1,4 @@
+import {productionFocus} from "./studio-focus.mjs";
 import {secondaryStatus} from "./secondary-db.mjs";
 import {RAPTOR_PATH,makeRaptorHandler} from "./raptor-chat.mjs";
 import {configuredProviders as raptorProviders} from "../manager/routes.mjs";
@@ -105,12 +106,23 @@ const worker={async scheduled(controller,env){
   if(minuteOf(controller)===REVIEW_MINUTE){try{await dailyReview(env,controller.scheduledTime)}catch{console.warn("daily_review_failed")}return}
   if(minuteOf(controller)%5===TASK_MINUTE&&!SCOUT_MINUTES.includes(minuteOf(controller))&&minuteOf(controller)!==SERVICE_MINUTE){try{await drainInternalTasks(env)}catch{console.warn("task_queue_drain_failed")}return}
   if(env.AION_PAUSED==="true"||(env.AION_CLOUDFLARE_PLAN!=="paid"&&await nearLimit(env.DB,controller.scheduledTime)))return;
+  let project=env.AION_D1_ROUTING==="yes"&&env.AION_STUDIO!=="false"&&chosen==="all"?await productionFocus(env.DB):null;
+  if(project&&["paused","learning"].includes((await readStudioControl(env.DB)).mode))project=null;
+  // Give the studio a dedicated turn: no media polling or unrelated work can spend
+  // its 50-query allowance before a multi-act draft starts. Other minutes service the media queues.
+  if(minuteOf(controller)%5===STUDIO_MINUTE&&env.AION_STUDIO!=="false"&&env.AION_D1_ROUTING==="yes"){
+   try{if(project){await studioTick(env,{idle:false});return}}
+   catch(e){console.warn("studio_failed",String(e?.message).slice(0,120));return}
+  }
   // Scenes left to Agnes AI: one short question a minute, only while there are any.
   try{if((await readStudioControl(env.DB)).mode!=="paused")await clipTick(env,{now:controller.scheduledTime})}catch(e){console.warn("clip_failed",String(e?.message).slice(0,120))}
   // Voices, 2.5D scenes and editing on Modal: AION starts one job at a time, within the month's cap.
   try{await modalTick(env,{now:controller.scheduledTime})}catch(e){console.warn("modal_failed",String(e?.message).slice(0,120))}
   // An unused turn of the existing minute clock: no sixth cron, no competition with training.
   if(minuteOf(controller)===TURSO_MINUTE&&env.AION_TURSO_URL&&env.AION_TURSO_TOKEN){try{await syncTursoArchive(env,{now:controller.scheduledTime})}catch{console.warn("turso_archive_failed")}return}
+  // With all tasks selected, finish the active production instead of starting
+  // unrelated searches. Explicit pool/paid-work focus keeps its requested meaning.
+  if(project)return;
   // Twice an hour the Technology Scout works, whatever the task: once on new free models, once on free services.
   const tech={[MODEL_MINUTE]:"models",[SERVICE_MINUTE]:"services"}[minuteOf(controller)];
   if(tech){try{await techRound(env,tech,controller.scheduledTime)}catch{console.warn("tech_scout_failed")}return}
@@ -118,7 +130,7 @@ const worker={async scheduled(controller,env){
   if(workOn(env)&&PLACE_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await placesCycle(env,{now:controller.scheduledTime})}catch{console.warn("work_places_failed")}return}
   // Four other times it reads which of those places have paid jobs open now.
   if(workOn(env)&&SCOUT_MINUTES.includes(minuteOf(controller))&&chosen!=="pools"){try{await scoutJobs(env.DB,{now:controller.scheduledTime})}catch{console.warn("work_scout_failed")}return}
-  // The anime line goes before the pools. Without an episode to make it trains, unless the pools need the round.
+  // If no project was active, preserve the normal scheduler and idle training.
   if(minuteOf(controller)%5===STUDIO_MINUTE&&env.AION_STUDIO!=="false")try{
    if((await studioTick(env,{idle:!poolsOn(env)||Math.floor(minuteOf(controller)/5)%3===0})).did!=="nothing")return;
   }catch(e){console.warn("studio_failed",String(e?.message).slice(0,120));return}
@@ -158,6 +170,10 @@ const worker={async scheduled(controller,env){
  }return}
  try{await recoverInterruptedRuns(env.DB)}catch{console.warn("run_recovery_failed")}
  // Near a daily limit only the searches stop: queued checks, deliveries and payments go on.
+ if(chosen==="all"&&env.AION_D1_ROUTING==="yes"&&env.AION_STUDIO!=="false"){
+  const control=await readStudioControl(env.DB);
+  if(!["learning","paused"].includes(control.mode)&&await productionFocus(env.DB)){if(aioncOn(env))await mintVerifiedPayments(env.DB);return;}
+ }
  if(env.AION_CLOUDFLARE_PLAN!=="paid"&&await nearLimit(env.DB,controller.scheduledTime))console.warn("daily_limit_near");else if(env.AION_FLEET_WINDOW==="true"&&env.AION_PAUSED!=="true")await runFleetWindow(env,controller.scheduledTime,tick);else await tick(env,controller.scheduledTime);
  if(aioncOn(env))await mintVerifiedPayments(env.DB)},async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
@@ -248,7 +264,7 @@ export default {
    return Response.json(paid?await paidBudgetSnapshot(env.DB):{plan:"free",paused:null,reasons:["paid_mode_not_enabled"]},{headers});
   }
   // An unauthenticated liveness check must not consume D1 operations on Paid.
-  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v7",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
+  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v8",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
   // Reject unauthorized manual diagnostics before the budget gate touches the database, on either plan.
   if((path==="/api/autonomous-work"||path==="/api/benchmarks"||path===RAPTOR_PATH||path===TURSO_PATH||COMPUTE_PATHS.includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
@@ -267,3 +283,4 @@ export default {
   });
  }
 };
+

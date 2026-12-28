@@ -1,0 +1,27 @@
+import {RELEASE_SCHEMA} from "./studio-release.mjs";
+
+// All studio lanes use the same durable queue. A successful render is not a
+// delivered video; only a complete upload (or an explicit release decision) ends work.
+// Historic rows without a production report are left alone, except presentations.
+export async function productionFocus(db,{initialize=false}={}){
+ if(initialize)await db.prepare(RELEASE_SCHEMA[0]).run();
+ try{return await db.prepare(`WITH unfinished AS (
+  SELECT e.id episode,e.title,e.stage,e.next_at,e.error,e.created_at,
+   json_extract(e.body,'$.storia') story,COALESCE(json_extract(e.body,'$.presentazione'),0) presentation,
+   r.state release_state,r.updated_at release_updated
+  FROM studio_episodes e LEFT JOIN studio_releases r ON r.episode=e.id
+  WHERE e.stage NOT IN ('ready','stopped') OR
+   (e.stage='ready' AND (json_type(e.body,'$.montato') IS NOT NULL OR json_extract(e.body,'$.presentazione')=1 OR r.state='loading')
+    AND NOT (COALESCE(r.state IN ('published','rejected'),0) OR COALESCE(r.stored=1 AND r.state<>'loading',0)))
+ ), candidates AS (
+  SELECT u.*,COALESCE(s.created_at,u.created_at) begun,CASE WHEN u.presentation=1 THEN 0 ELSE 1 END priority
+  FROM unfinished u LEFT JOIN studio_stories s ON s.id=u.story
+  UNION ALL
+  SELECT NULL,s.idea,CASE WHEN s.stage='plan' THEN 'plan' ELSE 'between_episodes' END,s.next_at,s.error,s.created_at,
+   s.id,0,NULL,NULL,s.created_at,CASE WHEN s.stage='active' THEN 1 ELSE 2 END
+  FROM studio_stories s WHERE (s.stage='plan' OR (s.stage='active' AND s.made<s.total))
+   AND NOT EXISTS(SELECT 1 FROM unfinished u WHERE u.story=s.id)
+ ) SELECT episode,title,stage,next_at,error,story,presentation,release_state,release_updated
+ FROM candidates ORDER BY priority,begun,episode IS NULL,episode,story LIMIT 1`).first()}
+ catch(e){if(/no such table: (studio_episodes|studio_stories|studio_releases)/i.test(String(e?.message)))return null;throw e}
+}

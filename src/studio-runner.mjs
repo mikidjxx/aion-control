@@ -1,3 +1,4 @@
+import {productionFocus} from "./studio-focus.mjs";
 import {svaraSpeech,svaraError} from "./svara-tts.mjs";
 import {readFocus} from "./focus.mjs";
 import {seriesOf,motionPrompt} from "./studio-roles.mjs";
@@ -61,7 +62,8 @@ export async function runnerRequest({env,request},options={}){
  // The workshop can draw too, with the same open model on its own processor: no quota and no bill.
  if(x.action==="drawing"){
   const {mode}=await readStudioControl(db);
-  const e=mode==="learning"||mode==="paused"||env.AION_PAUSED==="true"||env.AION_STUDIO==="false"?null:await db.prepare("SELECT id,title,body FROM studio_episodes WHERE stage='draw' ORDER BY id LIMIT 1").first();
+  const focus=await productionFocus(db);
+  const e=mode==="learning"||mode==="paused"||env.AION_PAUSED==="true"||env.AION_STUDIO==="false"||focus?.stage!=="draw"?null:await db.prepare("SELECT id,title,body FROM studio_episodes WHERE stage='draw' AND id=?").bind(focus.episode).first();
   if(!e)return reply({job:null});
   const {ep,series}=await toDraw(db,e);
   return reply({job:{episode:ep.id,title:e.title,portraits:portraitsOf(series,ep).map(p=>({name:p.name,prompt:portrait(p.look,series.style)})),
@@ -72,7 +74,14 @@ export async function runnerRequest({env,request},options={}){
   if(mode==="learning"||mode==="paused")return reply({job:null});
   // Modal is started for one episode and must not take another.
   const only=Number.isInteger(x.episode)?x.episode:null;
-  const e=await db.prepare("SELECT id,title,body FROM studio_episodes WHERE stage='render' AND next_at<=? AND (? IS NULL OR id=?) ORDER BY id LIMIT 1").bind(now,only,only).first();
+  const focus=await productionFocus(db);
+  let selected=focus?.stage==="render"?focus.episode:null;
+  // A signed already-running Modal order may finish even if the queue changed meanwhile.
+  if(only!=null&&only!==selected){
+   let claim=null;try{claim=await db.prepare("SELECT 1 FROM studio_modal_runs WHERE kind='edit' AND episode=? AND state='running'").bind(only).first()}catch(e){if(!/no such table/i.test(String(e?.message)))throw e}
+   selected=claim?only:null;
+  }
+  const e=selected==null?null:await db.prepare("SELECT id,title,body FROM studio_episodes WHERE stage='render' AND next_at<=? AND id=?").bind(now,selected).first();
   if(!e||env.AION_PAUSED==="true"||env.AION_STUDIO==="false")return reply({job:null});
   const b=JSON.parse(e.body),s=b.storia?await db.prepare("SELECT id,kind,total,plan FROM studio_stories WHERE id=?").bind(b.storia).first():null;
   const series=seriesOf(s?.plan?{...s,plan:JSON.parse(s.plan)}:null);
@@ -163,3 +172,4 @@ export async function runnerRequest({env,request},options={}){
  }
  return reply({error:"Invalid request"},400);
 }
+

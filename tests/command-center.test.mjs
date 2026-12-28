@@ -75,7 +75,7 @@ test("the control centre tells a saved key from an engine that answers, and name
   scoutCatalog:{candidates:[{provider:"nvidia",name:"NVIDIA",keyPresent:true,reason:"licenza da verificare"}]}}});
  const rows=Object.fromEntries(run("enginePanel()").match(/<tr>[^]*?<\/tr>/g).slice(1).map(r=>[r.match(/<b>(.*?)<\/b>/)[1],r]));
  assert.match(rows.Groq,/Risponde[^]*Salvata/);
- assert.match(rows.Requesty,/Non risponde[^]*riprova alle[^]*servizio non disponibile \(503\)[^]*Salvata/);
+ assert.match(rows.Requesty,/A riposo[^]*riprova alle[^]*servizio non disponibile \(503\)[^]*Salvata/);
  assert.match(rows["Workers AI"],/Spenta[^]*canone Cloudflare[^]*Non serve/);
  assert.match(rows["Gonka Broker"],/Spenta[^]*Assente/);
  assert.match(rows.NVIDIA,/Spenta[^]*licenza da verificare[^]*Salvata/);
@@ -114,3 +114,4 @@ test("the detailed part of an idea is optional, follows the number of episodes a
  const page=see("(setWish('personaggi.0.nome','<i>Mira'),setWish('ritmo','veloce'),ideaPanel())");assert.match(page,/value="&#60;i&#62;Mira"/);assert.match(page,/value="veloce" selected/);assert.match(page,/2 compilati/);
  const line=run("(draft.wishes=noWishes(),storyLine("+JSON.stringify({...story,wishes:{ritmo:"veloce",personaggi:[{nome:"<b>Mira"}],episodi:[{episodio:2,cosa_succede:"Fuga"}]}})+"))");assert.match(line,/Le tue richieste/);assert.match(line,/&#60;b&#62;Mira/);assert.match(line,/Episodio 2<\/b> · Fuga/);assert.ok(!/undefined|null/.test(line));
 });
+
