@@ -1,7 +1,10 @@
 name: Studio 2.5D tests
 on:
   push:
-    branches: [studio-2-5d-engine]
+    branches: [main]
+    paths: ['studio/**', '.github/workflows/studio-25d-test.yml']
+  pull_request:
+    paths: ['studio/**', '.github/workflows/studio-25d-test.yml']
   workflow_dispatch:
 concurrency:
   group: studio-25d-${{ github.ref }}
