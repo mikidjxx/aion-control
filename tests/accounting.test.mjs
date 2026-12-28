@@ -122,9 +122,14 @@ test("configured routes distinguish permission, reviewed production terms, avail
   env[k+"_ZERO_SPEND"]=env[k+"_COMPATIBILITY"]="confirmed";
  }
  const inspect=async()=>readiness(env,await inventory(DB));
- // The count is derived, not written by hand: adding a provider must not break this test.
- const base=await inspect();
- assert.equal(base.ready,configuredProviders(env).length);
+ // Configured adapters are not necessarily ready: scouts require real diagnostics.
+ const rows=await inventory(DB);
+ const base=readiness(env,rows);
+ const configured=new Set(configuredProviders(env).map(p=>p.id.split(":")[0]));
+ assert.equal(base.ready,rows.filter(p=>p.ready).length);
+ assert.ok(rows.filter(p=>p.ready).every(p=>p.eligible));
+ assert.ok(rows.some(p=>configured.has(p.provider)&&!p.ready&&p.blocks.includes("Test reale da completare")));
+ assert.ok(base.ready>0&&base.ready<configured.size);
  assert.deepEqual({...base,ready:0},{ready:0,successfulToday:0,managerIssues:[],routingActive:true});
  env.AION_EDGE_MODEL="invalid";
  assert.equal((await inspect()).ready,base.ready-1);
