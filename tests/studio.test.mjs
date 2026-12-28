@@ -698,3 +698,30 @@ test("an unavailable HF image route hands pending work to Horde without re-submi
  s.later(300000);await tick();assert.equal(submissions,6);assert.equal(polls,6);assert.equal(hf,prior);
  assert.equal(s.db.sql.prepare("SELECT tries FROM studio_episodes").get().tries,0);
 });
+
+test("long ZeroGPU quota exhaustion hands all remaining scenes to the configured workshop without repeated requests",async()=>{
+ const s=studio();await s.ready();s.trained();const clips=new Map(),num=3;
+ const b={idea:good.ricercatore,copione:{battute:battute.slice(0,num)},tavole:{scene:good.disegnatore.scene.slice(0,num)},suono:{righe:good.voce.righe.slice(0,num)}};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('move',?,?,?)").run(JSON.stringify(b),t0,t0);
+ for(let i=1;i<=num;i++)s.db.sql.prepare("INSERT INTO studio_media VALUES(1,?,0,?)").run("s0"+i,"/9j/"+"A".repeat(3000));
+ const cached=new Uint8Array(6000);cached.set(new TextEncoder().encode("ftyp"),4);clips.set("clip:1:s01",cached);
+ const env={...s.env,MODAL_TOKEN_SECRET:"test",HF_TOKEN:"hf_secret",VIDEO:{list:async()=>({keys:[...clips.keys()].map(name=>({name})),list_complete:true}),put:async(k,v)=>clips.set(k,v),get:async k=>clips.get(k)??null}};
+ let generated=0;const fetcher=async url=>{
+  if(url.endsWith("/upload"))return Response.json(["/tmp/a.jpg"]);
+  if(url.endsWith("/call/generate_video")){generated++;return Response.json({event_id:"0123456789"})}
+  return new Response('event: error\ndata: "You have exceeded your GPU quota. Try again in 3:00:00"\n\n');
+ };
+ const x=await studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false}),row=s.db.sql.prepare("SELECT stage,body FROM studio_episodes").get(),body=JSON.parse(row.body);
+ assert.equal(generated,1);assert.equal(x.recovered,1);assert.equal(row.stage,"render");assert.equal(body.mosse.s01.done,true);
+ assert.equal(body.mosse.s02.source,"camera_2d");assert.equal(body.mosse.s03.source,"camera_2d");
+ assert.equal(body.controlli.move.scene_camera_2d,2);
+});
+test("missing pictures return to drawing instead of silently attempting an incomplete render",async()=>{
+ const s=studio();await s.ready();s.trained();
+ const b={idea:good.ricercatore,copione:{battute:battute.slice(0,1)},tavole:{scene:good.disegnatore.scene.slice(0,1)},disegni:{s01:{done:true,approved:true}},controlli:{draw:{voto:9}}};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('move',?,?,?)").run(JSON.stringify(b),t0,t0);
+ const env={...s.env,HF_TOKEN:"hf_secret",VIDEO:{}};
+ const r=await studioTick(env,{fetcher:()=>assert.fail("no external request"),clock:s.time,now:s.time(),idle:false});
+ assert.equal(r.moved,"draw");const row=s.db.sql.prepare("SELECT stage,body FROM studio_episodes").get();
+ assert.equal(row.stage,"draw");assert.equal(JSON.parse(row.body).disegni.s01,undefined);
+});
