@@ -24,8 +24,27 @@ async function inventory(env,now){
 export async function videoCapacity(env,now=Date.now()){
  try{const x=await inventory(env,now);return {...x,available:true,clipLimit:CLIP_BUDGET,filmLimit:FILM_BUDGET}}catch{return {available:false,clipLimit:CLIP_BUDGET,filmLimit:FILM_BUDGET}}
 }
+// Under pressure reclaim only tracked clips belonging to a fully published film. Never touch
+// untracked keys, in-progress episodes, the final film, or clips awaiting approval.
+// Keep the reservation until each KV deletion is acknowledged.
+async function prunePublishedClips(env,now){
+ const db=env.DB;
+ if(typeof env.VIDEO?.delete!=="function"||(db.used?.queries??0)>37)return 0;
+ let rows;
+ try{rows=(await db.prepare(`SELECT s.key FROM studio_clip_storage s JOIN studio_releases r
+ ON (s.key GLOB 'clip:'||r.episode||':s[0-9][0-9]' OR s.key GLOB 'clip:scene:'||r.episode||':s[0-9][0-9]')
+ WHERE r.state='published' AND s.expires_at>? ORDER BY r.updated_at,s.key LIMIT 2`).bind(now).all()).results}catch(e){if(missing(e))return 0;throw e}
+ let removed=0;
+ for(const {key} of rows){
+  try{await env.VIDEO.delete(key)}catch{continue}
+  await db.prepare("DELETE FROM studio_clip_storage WHERE key=?").bind(key).run();removed++;
+ }
+ return removed;
+}
 export async function reserveClipStorage(env,key,now=Date.now()){
- const x=await videoCapacity(env,now);
+ let x=await videoCapacity(env,now);
+ if(!x.available||x.filmBytes+x.unknownFilms>FILM_BUDGET)return false;
+ if(x.clipBytes+x.unknownClips+CLIP_BYTES>CLIP_BUDGET&&await prunePublishedClips(env,now))x=await videoCapacity(env,now);
  if(!x.available||x.filmBytes+x.unknownFilms>FILM_BUDGET||x.clipBytes+x.unknownClips+CLIP_BYTES>CLIP_BUDGET)return false;
  const db=env.DB;
  const r=await db.prepare("INSERT INTO studio_clip_storage(key,bytes,expires_at) SELECT ?,?,? WHERE (SELECT COALESCE(SUM(bytes),0) FROM studio_clip_storage WHERE expires_at>?)+?<=? ON CONFLICT(key) DO UPDATE SET bytes=excluded.bytes,expires_at=excluded.expires_at WHERE studio_clip_storage.expires_at<=?").bind(key,CLIP_BYTES,now+(TTL+3600)*1000,now,CLIP_BYTES,CLIP_BUDGET-x.unknownClips,now).run();
