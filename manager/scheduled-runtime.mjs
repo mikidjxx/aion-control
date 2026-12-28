@@ -11,7 +11,7 @@ import {teamEval,evalCount} from "./team-eval.mjs";
 import {collaborate} from "./complementary.mjs";
 import {roleScores} from "./team-eval.mjs";
 export {configuredProviders};
-const idleTasks=["Progetta una scena cartoon 2.5D originale di 15 secondi con storyboard e tempi.","Proponi un esercizio verificabile di ragionamento con soluzione e criteri di verifica.","Progetta una procedura di controllo qualità per uno short animato.","Proponi una strategia di recupero per una pipeline video interrotta."];
+const idleTasks=["Studio Director: progetta una scena cartoon 2.5D originale di 15 secondi con storyboard e tempi.","AI Trainer: proponi un esercizio verificabile di ragionamento con soluzione e criteri di verifica.","Quality Agent: progetta una procedura di controllo qualità per uno short animato.","Guardian: proponi una strategia di recupero per una pipeline video interrotta.","Studio Creative: scrivi una microstoria originale con un gancio iniziale e finale.","Studio Visual: definisci una scheda personaggio cartoon coerente tra inquadrature.","Sound Agent: progetta una timeline di effetti sonori originali per una scena.","Developer Agent: progetta casi di test per code idempotenti senza presumere accesso al codice.","Knowledge Agent: sintetizza principi di gestione delle quote API distinguendo ipotesi e fatti.","Technology Scout: definisci criteri di verifica di API gratuite senza inventare servizi o verifiche online."];
 async function idleWork(db,providers,slot,left){
  await db.prepare("CREATE TABLE IF NOT EXISTS ai_idle_work(slot INTEGER PRIMARY KEY,task TEXT NOT NULL,status TEXT NOT NULL,result TEXT,created_at TEXT NOT NULL)").run();
  const remaining=Object.values(left).filter(Number.isFinite);
@@ -19,7 +19,9 @@ async function idleWork(db,providers,slot,left){
  if(available<0.1)return {status:"idle_quota_reserved"};
  const interval=available>=0.5?1:available>=0.25?3:6;
  if(slot%interval!==0)return {status:"idle_wait"};
- const task=idleTasks[slot%idleTasks.length];
+ const previous=await db.prepare("SELECT task FROM ai_idle_work ORDER BY slot DESC LIMIT 1").first();
+ const index=previous?idleTasks.indexOf(previous.task):-1;
+ const task=idleTasks[(index+1)%idleTasks.length];
  const claim=await db.prepare("INSERT OR IGNORE INTO ai_idle_work(slot,task,status,created_at) VALUES(?,?,?,?)").bind(slot,task,"running",new Date().toISOString()).run();
  if(claim.meta?.changes!==1)return {status:"idle_slot_used"};
  let r;try{r=await collaborate(task,providers,{scores:await roleScores(db),left,cascade:true,maxCalls:3,deadlineMs:60000});}catch{r={status:"failed"};}
