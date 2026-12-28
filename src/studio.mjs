@@ -1,4 +1,6 @@
 import {reserveClipStorage,abandonClip,storeClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
+import {AGNES_MODEL,FREE_READ,clipJobs,queueClipOnce,retireClip} from "./agnes.mjs";
+import {motionQueueEnabled,motionQueueDecision} from "./studio-motion-queue.mjs";
 import {drawFreeAI,mediaSnapshot} from "./studio-media-providers.mjs";
 import {isScout,scoutNames,scoutProviders,scoutDiagnosticVerified} from "../manager/scout-providers.mjs";
 import {agentReviewProviders} from "../manager/routes.mjs";
@@ -525,13 +527,37 @@ async function moveStage(env,ep,series,{fetcher,clock}){
  const camera=reason=>{for(const name of names){const m=moved[name]??={tries:0};if(!m.done&&!m.still)Object.assign(m,{still:true,source:"camera_2d",reason})}};
  const counts=()=>({scene_mosse:names.filter(n=>moved[n]?.done).length,scene_ferme:names.filter(n=>moved[n]?.still).length,scene_camera_2d:names.filter(n=>moved[n]?.source==="camera_2d").length});
  const finish=()=>{const left=names.filter(n=>!moved[n]?.done&&!moved[n]?.still).length;
-  if(!left){const c=counts();(b.controlli??={}).move={scritto_da:c.scene_mosse?HF_MODEL:"Camera 2.5D del workshop",...c,...(c.scene_camera_2d?{fallback:"Camera 2.5D del workshop"}:{})}}
+  if(!left){const c=counts();(b.controlli??={}).move={scritto_da:c.scene_mosse?[...new Set(names.filter(n=>moved[n]?.done).map(n=>moved[n].source??HF_MODEL))].join(", "):"Camera 2.5D del workshop",...c,...(c.scene_camera_2d?{fallback:"Camera 2.5D del workshop"}:{})}}
   return {made,recovered,left,done:!left,waiting:true,...counts(),...(failed?{error:failed}:{}),wait};
  };
  // Validate the source inventory before any fallback can mark all remaining scenes finished.
  const present=new Set((await env.DB.prepare("SELECT name FROM studio_media WHERE episode=? AND part=0").bind(ep.id).all()).results.map(x=>x.name));
  const missing=names.filter(name=>!present.has(name));
  if(missing.length){for(const name of missing){delete (b.disegni??={})[name];delete moved[name]}if(b.controlli){delete b.controlli.draw;delete b.controlli.move}return {made,recovered,done:false,needsDraw:true,error:"missing_approved_picture:"+missing[0],wait:0}}
+ if(motionQueueEnabled(env,clock(),FREE_READ)||Object.values(moved).some(m=>m.queued&&!m.done&&!m.still)){
+  const jobs=new Map((await clipJobs(env.DB,ep.id)).map(j=>[j.name,j]));
+  let active=names.filter(n=>!moved[n]?.done&&!moved[n]?.still&&jobs.has(n)&&!["ready","failed"].includes(jobs.get(n).state)).length,submitted=0;
+  for(const [i,name] of names.entries()){
+   const m=moved[name]??={tries:0};if(m.done||m.still)continue;
+   if((env.DB.used?.queries??0)+8>QUERY_LIMIT)break;
+   const job=jobs.get(name),seconds=clipSeconds(b.copione.battute[i],b.suono?.righe?.[i]);
+   // Reuse a committed clip if the previous clock was interrupted.
+   let existing=null;try{existing=await env.VIDEO?.get(clipKey(ep.id,name),"arrayBuffer")}catch{}
+   if(validClip(existing)){Object.assign(m,{done:true,seconds,source:job?.number?.startsWith("agnes ")?AGNES_MODEL:HF_MODEL,recovered:true});recovered++;continue}
+   const action=motionQueueDecision(job,clock(),localMotion(env));
+   if(action==="camera"){Object.assign(m,{still:true,source:"camera_2d",reason:job?.error??"motion_clip_missing"});continue}
+   if(action==="retire"){if(await retireClip(env.DB,ep.id,job,clock())){Object.assign(m,{still:true,source:"camera_2d",reason:"motion_queue_deadline"});active--;}continue}
+   if(action==="wait"){m.queued=true;continue}
+   if(submitted+active>=2)continue;
+   if(!motionQueueEnabled(env,clock(),FREE_READ)){Object.assign(m,{still:true,source:"camera_2d",reason:"motion_offer_unavailable"});continue}
+   const picture=await readMedia(env.DB,ep.id,name),prompt=motionPrompt(b.tavole.scene[i],b.idea.ospite,series);
+   if(!picture){delete (b.disegni??={})[name];delete moved[name];if(b.controlli)delete b.controlli.draw;return {...finish(),done:false,needsDraw:true,error:"missing_approved_picture:"+name,wait:0}}
+   if(!prompt){Object.assign(m,{still:true,source:"camera_2d",reason:"no_motion_prompt"});continue}
+   if(await queueClipOnce(env.DB,{episode:ep.id,name,data:picture,prompt,seconds,seed:ep.id*1000+i*10+m.tries},clock()))submitted++;
+   m.queued=true;
+  }
+  wait=60000;return {...finish(),queued:submitted,pending:active};
+ }
  if(!canMove(env)){camera("motion_engine_missing");return finish()}
  for(const [i,name] of names.entries()){
   const m=moved[name]??={tries:0};if(m.done||m.still)continue;
@@ -598,7 +624,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
   if(step.needsDraw){move="draw";error=step.error??null}else if(step.done)move="render";else{error=step.error??null;wait=step.wait??0}
  }else if(ep.stage==="draw"){
   try{step=await drawStage(env,ep,seriesOf(story),{fetcher,clock})}catch(e){step={error:word(e?.message,120)||"image_failed",wait:600000}}
-  if(step.done)move=canMove(env)?"move":"render";else{error=step.error??null;wait=step.wait??0}
+  if(step.done)move=(canMove(env)||motionQueueEnabled(env,clock(),FREE_READ))?"move":"render";else{error=step.error??null;wait=step.wait??0}
  }else{
   const desk=await openDesk(env,roles,{fetcher,clock,begun:now}),input=materials(ep.stage,b,past,story);
   const previous=b.feedback?.[ep.stage];
