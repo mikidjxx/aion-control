@@ -147,3 +147,11 @@ Cerebras, DeepInfra, Fireworks, Gemini, Mistral, SambaNova, Together: quota acco
 | Jina | 10M introductory tokens shared across APIs, human-created key; no recurring renewal established | https://jina.ai/api-dashboard/pricing/ |
 
 Do not treat temporary InferAft promotion as permanent or increase runtime quota without account eligibility. CLOD media quotas are not yet integrated. Previous local caps remain unchanged. Other provider reviews remain pending direct revalidation.
+
+## Audit diretto fonti — 2026-12-29
+- Cloudflare: 10000 neurons/day UTC, target 9500; paid overage $0.011/1000; https://developers.cloudflare.com/workers-ai/platform/pricing/ . Model-specific billing eligibility must be checked.
+- SEA-LION: 10 RPM/user, target 9; one key/user; model roster from authenticated GET /v1/models; https://docs.sea-lion.ai/guides/inferencing/api . No official daily cap established here.
+- Kitani: 200 requests/account/UTC day, 20 RPM, 32768 input and 4096 output tokens/request; targets 190,19,31129,3891; shared capacity after paid traffic; https://admin.kitani.ai/docs/free-tier .
+- InferAll: unpaid 25 successful open-model calls/day UTC shared across keys/models, target 23; higher Free tier requires $5 purchase and is excluded; https://inferall.ai/docs/rate-limits .
+- OpenRouter and Requesty official pages reopened; exact numerical rate-limit paragraphs still need extraction before marking revalidated.
+No runtime changes. Audit incomplete.
