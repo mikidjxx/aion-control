@@ -1,5 +1,5 @@
 // Media adapters with their own queue/ledger still share a provider-local circuit.
-export const MEDIA_FAILURE_LIMIT=3, MEDIA_REST_MS=2*60*60000;
+export const MEDIA_FAILURE_LIMIT=3, MEDIA_REST_MS=5*60000;
 export const MEDIA_HEALTH_SCHEMA="CREATE TABLE IF NOT EXISTS studio_provider_streaks(provider TEXT PRIMARY KEY,failures INTEGER NOT NULL,updated_at INTEGER NOT NULL)";
 export async function mediaCooldown(db,provider){
  return (await db.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider=?").bind(provider).first())?.until_at??0;
