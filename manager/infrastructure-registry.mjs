@@ -32,15 +32,14 @@ export async function recordProvider(db,name,ok,error=null){
  // Enroll only virgin rows for accounts explicitly attested free-only. A manually stopped or previously tested row stays stopped.
 // Recovery is limited to explicitly attested free routes awaiting verification; suspended and errored rows stay excluded.
 const enrollableCloud=new Set(["groq","openrouter","zai","requesty","sealion","inferaft","kilo","ovhcloud","blockrun"]);
-export async function activateAttestedScouts(env,configured=[]){
+export async function activateAttestedScouts(env,configured=[],{registrySynced=false}={}){
  const db=env.AION_DB||env.DB;
  if(!db||env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes"||env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return 0;
  const permitted=n=>enrollableCloud.has(n)&&(!["ovhcloud","blockrun"].includes(n)||env.AION_PUBLIC_MODEL_RETEST==="true");
  const candidates=[...scoutNames.filter(n=>!!scoutKey(env,n)),...researchNames.filter(n=>!!researchKey(env,n)),...configured.filter(p=>p.enabled===true&&p.zeroCostVerified===true&&permitted(p.id.split(":")[0])).map(p=>p.id.split(":")[0]).filter(n=>env["AION_"+n.toUpperCase()+"_ZERO_SPEND"]==="confirmed")];
  const names=[...new Set(candidates)];
  if(!names.length)return 0;
- await ensureScoutRegistry(db);
- await syncContracts(db);
+ if(!registrySynced){await ensureScoutRegistry(db);await syncContracts(db);}
  const r=await db.prepare(`UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1,status='diagnostic_pending'
  WHERE provider IN (${names.map(()=>"?").join(",")}) AND status='verification_required' AND enabled=0 AND zero_cost_verified=0
  AND successful_calls=0 AND failed_calls=0 AND last_check_at IS NULL

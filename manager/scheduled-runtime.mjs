@@ -24,7 +24,6 @@ export {configuredProviders};
 const idleTasks=["Studio Director: progetta una scena cartoon 2.5D originale di 15 secondi con storyboard e tempi.","AI Trainer: proponi un esercizio verificabile di ragionamento con soluzione e criteri di verifica.","Quality Agent: progetta una procedura di controllo qualità per uno short animato.","Guardian: proponi una strategia di recupero per una pipeline video interrotta.","Studio Creative: scrivi una microstoria originale con un gancio iniziale e finale.","Studio Visual: definisci una scheda personaggio cartoon coerente tra inquadrature.","Sound Agent: progetta una timeline di effetti sonori originali per una scena.","Developer Agent: progetta casi di test per code idempotenti senza presumere accesso al codice.","Knowledge Agent: sintetizza principi di gestione delle quote API distinguendo ipotesi e fatti.","Technology Scout: definisci criteri di verifica di API gratuite senza inventare servizi o verifiche online."];
 async function idleWork(db,providers,slot,left){
  await db.prepare("CREATE TABLE IF NOT EXISTS ai_idle_work(slot INTEGER PRIMARY KEY,task TEXT NOT NULL,status TEXT NOT NULL,result TEXT,created_at TEXT NOT NULL)").run();
- // Recover abandoned records without repeating a possibly charged request.
  await db.prepare("UPDATE ai_idle_work SET status='interrupted' WHERE status='running' AND slot<?").bind(slot-2).run();
  const remaining=Object.values(left).filter(Number.isFinite);
  const available=remaining.length?Math.max(...remaining):0;
@@ -52,10 +51,12 @@ async function idleWork(db,providers,slot,left){
  const specialty=({"Studio Director":"board","AI Trainer":"reasoning","Quality Agent":"quality","Guardian":"reasoning","Studio Creative":"script","Studio Visual":"board","Sound Agent":"sound","Developer Agent":"reasoning","Knowledge Agent":"synthesis","Technology Scout":"research"})[task.split(":")[0]]??"reasoning";
  let r;try{r=await collaborate(prompt,providers,{scores:await roleScores(db),left,cascade:true,maxCalls:5,deadlineMs:240000,specialty,routine:true});}catch{r={status:"failed"};}
  const elapsedMs=Date.now()-started;
- if(r.final&&memories.length){try{for(const m of memories)await db.prepare("UPDATE ai_shared_memory SET used=used+1,used_at=? WHERE id=?").bind(Date.now(),m.id).run();}catch{}}
- await db.prepare("UPDATE ai_idle_work SET status=?,result=? WHERE slot=?").bind(r.status,r.final?.slice(0,8000)??null,slot).run();
- try{await db.prepare("CREATE TABLE IF NOT EXISTS ai_idle_work_timing(slot INTEGER PRIMARY KEY,elapsed_ms INTEGER NOT NULL,budget_ms INTEGER NOT NULL,status TEXT NOT NULL)").run();}catch{}
- try{await db.prepare("INSERT OR REPLACE INTO ai_idle_work_timing(slot,elapsed_ms,budget_ms,status) VALUES(?,?,?,?)").bind(slot,elapsedMs,240000,r.status).run();}catch{}
+ if(r.final&&memories.length){try{await db.batch(memories.map(m=>db.prepare("UPDATE ai_shared_memory SET used=used+1,used_at=? WHERE id=?").bind(Date.now(),m.id)));}catch{}}
+ const finish=()=>db.prepare("UPDATE ai_idle_work SET status=?,result=? WHERE slot=?").bind(r.status,r.final?.slice(0,8000)??null,slot);
+ try{
+  await db.prepare("CREATE TABLE IF NOT EXISTS ai_idle_work_timing(slot INTEGER PRIMARY KEY,elapsed_ms INTEGER NOT NULL,budget_ms INTEGER NOT NULL,status TEXT NOT NULL)").run();
+  await db.batch([finish(),db.prepare("INSERT OR REPLACE INTO ai_idle_work_timing(slot,elapsed_ms,budget_ms,status) VALUES(?,?,?,?)").bind(slot,elapsedMs,240000,r.status)]);
+ }catch{await finish().run();}
 
  return {status:r.status,kind:"idle_work"};
 }
@@ -75,7 +76,7 @@ export async function readyEngines(env,{allowSingle=false}={}){
   await ensureScoutRegistry(db);
   await syncContracts(db);
   // Enroll newly attested accounts even if the radar diagnostic cron is delayed.
-  await activateAttestedScouts(env,providers);
+  await activateAttestedScouts(env,providers,{registrySynced:true});
   rows=(await inventory(db)).filter(p=>p.eligible&&!["diagnostic_pending","diagnostic_failed"].includes(p.status)&&(!isScout(p.provider)||scoutDiagnosticVerified(p)));
   const names=new Set(rows.map(p=>p.provider));
   providers=providers.filter(p=>names.has(p.id.split(":")[0]));
