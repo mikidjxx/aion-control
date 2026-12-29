@@ -85,7 +85,7 @@ test("a script is fast: short lines, silent rows, and the check says which rows 
  for(const id of ["disegnatore","voce"])assert.match(fill(ROLES[id].ask,{copione:{battute}}),/esattamente 30,/);
  assert.match(fill(ROLES.montatore.ask,ROLES.montatore.exercise(0)),/esattamente 5,/);
 });
-test("a long board is drawn up in two parts, with the same rows as the script",async()=>{
+test("a long board is drawn up in five-scene batches, with the same rows as the script",async()=>{
  const asked=[],half=(from,n,at=from)=>({scene:good.disegnatore.scene.slice(from,from+n).map((x,i)=>({riga_copiata:battute[at+i].testo||battute[at+i].azione,...x}))});
  const desk={room:()=>true,elapsed:()=>0,ask:async(id,text,input,parse)=>{
   if(id==="controllore")return {value:{mark:9,defects:[]},engine:"critic"};
@@ -94,7 +94,7 @@ test("a long board is drawn up in two parts, with the same rows as the script",a
   assert.equal(input.righe_da_disegnare[0].riga,from);
   return {value:parse(JSON.stringify(half(from-1,to-from+1))),engine:"writer"+asked.length}}};
  const {best}=await make(desk,{},"disegnatore",{copione:{battute},luogo:"x"});
- assert.deepEqual(asked,["da 1 a 15","da 16 a 30"]);assert.equal(best.value.scene.length,30);assert.deepEqual(best.hard,[]);
+ assert.deepEqual(asked,["da 1 a 5","da 6 a 10","da 11 a 15","da 16 a 20","da 21 a 25","da 26 a 30"]);assert.equal(best.value.scene.length,30);assert.deepEqual(best.hard,[]);
  assert.equal(best.value.scene[29].disegno,good.disegnatore.scene[29].disegno);
 });
 test("exercises with a known answer are marked by code",()=>{
