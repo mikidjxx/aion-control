@@ -327,7 +327,7 @@ async function inHalves(desk,r,id,base,shape,input,notes,best,revision,turn,resu
   const from=scene.length;
   let advanced=false;
   // Try the usual batch, then smaller ones only when a route rejects the request size.
-  for(const size of [...new Set([5,3,2].map(n=>Math.min(n,rows.length-from)))]){
+  for(const size of [...new Set([5,3,2,1].map(n=>Math.min(n,rows.length-from)))]){
    const part=rows.slice(from,from+size),old=best?.value?.scene?.length===rows.length?best.value.scene.slice(from,from+size):null;
    // Only preserve unmentioned scenes when every defect explicitly identifies a single scene.
    const selective=old&&targets.length>0&&targets.every(m=>m&&Number(m[1])>=1&&Number(m[1])<=rows.length)&&best?.engines?.length;
@@ -427,7 +427,11 @@ async function reviewBoardParts(desk,input,w,authors,instruction,ask){
   if(!advanced)return {parts,verdict:null};
  }
  if(!desk.room(6))return {parts,verdict:null};
- const overview=await desk.ask("controllore",instruction+" Ora controlla la continuità dell'intero episodio, dal primo all'ultimo fotogramma, confrontando i richiami sintetici con tutte le righe del copione. Il dettaglio di ciascuna scena è già stato verificato separatamente: valuta coerenza, successione delle azioni, luogo, personaggi, inquadrature e forza visiva, non la brevità dei richiami.",{richiesta:ask,materiale:{...context,titolo:copione.titolo},sequenza:rows.map((b,i)=>[i+1,b.chi,b.testo||b.azione,scenes[i].inquadratura,scenes[i].chi,word(scenes[i].disegno,110),word(scenes[i].moto,80)])},verdict,{avoid:authors,maxTokens:1000});
+ let overview=await desk.ask("controllore",instruction+" Ora controlla la continuità dell'intero episodio, dal primo all'ultimo fotogramma, confrontando i richiami sintetici con tutte le righe del copione. Il dettaglio di ciascuna scena è già stato verificato separatamente: valuta coerenza, successione delle azioni, luogo, personaggi, inquadrature e forza visiva, non la brevità dei richiami.",{richiesta:ask,materiale:{...context,titolo:copione.titolo},sequenza:rows.map((b,i)=>[i+1,b.chi,b.testo||b.azione,scenes[i].inquadratura,scenes[i].chi,word(scenes[i].disegno,110),word(scenes[i].moto,80)])},verdict,{avoid:authors,maxTokens:1000});
+ // All scenes have already been checked in full. Keep every line for the continuity pass.
+ if(!overview&&desk.sizeRejected?.()&&desk.room(6)){
+  overview=await desk.ask("controllore",instruction+" Verifica la continuità globale. Ogni scena è già stata verificata per intero. Ordine dei campi: riga, voce, battuta o azione, camera, personaggi, disegno e moto sintetici.",{...context,titolo:copione.titolo,sequenza:rows.map((b,i)=>[i+1,b.chi,b.testo||b.azione,scenes[i].inquadratura,scenes[i].chi,word(scenes[i].disegno,38),word(scenes[i].moto,32)])},verdict,{avoid:authors,maxTokens:1000});
+ }
  if(!overview||authors.includes(overview.engine))return {parts,verdict:null};
  const results=[...parts,{engine:overview.engine,mark:overview.value.mark,defects:overview.value.defects}],weakest=[...results].sort((a,b)=>a.mark-b.mark);
  return {parts,critics:[...new Set(results.map(r=>r.engine))],verdict:{engine:weakest[0].engine,value:{mark:weakest[0].mark,defects:[...new Set(weakest.flatMap(r=>r.defects))].slice(0,6)}}};
@@ -435,20 +439,21 @@ async function reviewBoardParts(desk,input,w,authors,instruction,ask){
 // A piece of work: a draft, a check, and new drafts that answer the check, until it is good enough.
 export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,previous=null,brief=null,attempt=0,notes=[],partial=null}={}){
  const r={...ROLES[id],...brief},ask=fill(r.ask,input),shape=fill(r.shape,input),drafts=[],base=teach(r,knows(roles,id))+(notes.length?" Applica le tecniche in appunti_verificati quando servono a questo lavoro.":"")+(id==="disegnatore"?" Usa i riferimenti_visivi solo se corrispondono alla singola riga; preserva personaggi, azioni, luogo e continuità del copione.":"");
+ const canSegment=r.halves&&!least&&input.copione?.battute?.length>0;
  const split=r.halves&&(input.copione?.battute?.length??0)>16,acts=r.acts&&!least&&!!input.idea;
  const inputKey=JSON.stringify(input);
- let checkpoint=partial?.inputKey===inputKey&&Array.isArray(partial.engines)&&partial.engines.length>0&&((acts&&partial.engines.length<ACTS.length&&Array.isArray(partial.battute))||(split&&boardBatches(partial)&&partial.scene.length<input.copione.battute.length))?partial:null;
+ let checkpoint=partial?.inputKey===inputKey&&Array.isArray(partial.engines)&&partial.engines.length>0&&((acts&&partial.engines.length<ACTS.length&&Array.isArray(partial.battute))||((split||canSegment)&&boardBatches(partial)&&partial.scene.length<input.copione.battute.length))?partial:null;
  // A previously written valid draft waits for review instead of being generated again.
  const reviewDraft=async(w,resumed=false)=>{
   const hard=r.check(w.value,input),authors=[...new Set(w.engines??[w.engine])];
   // Only a script that respects every rule is worth a reading, and the check that follows must still have room.
   const seen=acts&&!hard.length&&desk.room(15)?(await readAlone(desk,w.value,authors))?.value??null:null;
   const instruction="Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Giudica solo ciò che la richiesta lascia scegliere"+(r.fixed?": "+r.fixed:"")+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8."+(seen?" In letto_da_uno_spettatore c'è ciò che ha capito chi ha letto solo il copione: se non ha capito chi vuole che cosa, la scelta o il finale, oppure ha capito una storia diversa da quella richiesta, il voto è al massimo 5 e i difetti dicono quali righe cambiare e come.":"")+" Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).";
-  const resumeReview=split&&w.reviewKey===inputKey&&Array.isArray(w.reviewParts);
+  const resumeReview=(split||canSegment)&&w.reviewKey===inputKey&&Array.isArray(w.reviewParts);
   let c=resumeReview||hard.length&&!least?null:await desk.ask("controllore",instruction,{richiesta:ask,materiale:input,lavoro:w.value,...(seen?{letto_da_uno_spettatore:seen}:{})},verdict,{avoid:authors,maxTokens:1500});
   if(c&&authors.includes(c.engine))c=null;
   let segmented=null;
-  if(!c&&split&&!hard.length&&(resumeReview||desk.sizeRejected?.())){segmented=await reviewBoardParts(desk,input,resumeReview?w:{...w,reviewParts:[]},authors,instruction,ask);c=segmented.verdict;}
+  if(!c&&(split||canSegment)&&!hard.length&&(resumeReview||desk.sizeRejected?.())){segmented=await reviewBoardParts(desk,input,resumeReview?w:{...w,reviewParts:[]},authors,instruction,ask);c=segmented.verdict;}
   // Without a second opinion a draft never passes, and correcting it blindly would only waste calls.
   drafts.push({value:w.value,engine:w.engine,engines:authors,critic:c?.engine??null,mark:c?.value.mark??null,hard,...(resumed?{resumed:true}:{}),...(seen?{seen}:{}),...(segmented?{reviewParts:segmented.parts,reviewKey:inputKey,...(segmented.critics?{critics:segmented.critics}:{})}:{}),defects:[...hard,...(c?.value.defects??[])].slice(0,6)});
   if(hard.length||c)for(const author of authors)desk.mark?.(id,author,hard.length?0:c.value.mark);
@@ -484,7 +489,10 @@ export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,p
    });
    return r.parse(JSON.stringify(v),input);
   };
-  const w=mend?await retouch(desk,r,id,base,input,best,best.defects??[],next):acts?await inActs(desk,r,id,base,input,given,next,checkpoint):split?await inHalves(desk,r,id,base,shape,input,notes,best,revision,next,checkpoint):await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+schema,given,parseDraft,{turn:next});
+  let w=mend?await retouch(desk,r,id,base,input,best,best.defects??[],next):acts?await inActs(desk,r,id,base,input,given,next,checkpoint):(split||checkpoint&&canSegment)?await inHalves(desk,r,id,base,shape,input,notes,best,revision,next,checkpoint):await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+schema,given,parseDraft,{turn:next});
+  // A short can also exceed the available engines' input windows.
+  if(!w&&!split&&!checkpoint&&canSegment&&desk.sizeRejected?.()&&desk.room(6))
+   w=await inHalves(desk,r,id,base,shape,input,notes,best,revision,next);
   if(!w)break;
   if(w.partial){checkpoint={...w.partial,inputKey};break}
   checkpoint=null;
@@ -1138,7 +1146,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   const selected=project?.story!=null?stories.find(s=>s.id===project.story):null;
   const focus=project?.episode!=null?open.find(x=>x.id===project.episode):null;
   const waiting=focus&&focus.stage!=="render"?[focus]:[];
-  if(project?.stage==="ready")return {did:"nothing",why:"video_not_delivered",episode:project.episode};
+  if(project?.stage==="ready"&&!spareCreativeEpisode(open,stories,project,now,trained))return {did:"nothing",why:"video_not_delivered",episode:project.episode};
   if(mode!=="learning"){
    // An idea of Master's gets its plan at once; its episodes wait for the training of each role, like all the others.
    const plan=project?.stage==="plan"&&selected?.next_at<=now?selected:null;

@@ -56,7 +56,7 @@ export function spareCreativeEpisode(episodes,stories,primary,now,trained=()=>tr
 // Read only the first two active short stories; studioTick still owns the durable lease
 // and revalidates the selected episode and its prerequisites before doing any work.
 export async function spareCreativeDue(db,primary,now){
- if(!primary||!["draw","move","render","idea","script","board","sound","edit","meta"].includes(primary.stage)||primary.busy_until>now)return false;
+ if(!primary||!["draw","move","render","ready","idea","script","board","sound","edit","meta"].includes(primary.stage)||primary.busy_until>now)return false;
  try{return !!await db.prepare(`WITH shorts AS (
  SELECT s.id FROM studio_stories s WHERE s.kind='short' AND s.stage='active'
  AND EXISTS(SELECT 1 FROM studio_episodes e WHERE json_extract(e.body,'$.storia')=s.id AND e.stage NOT IN ('ready','stopped'))

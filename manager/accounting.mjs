@@ -78,7 +78,7 @@ export async function account(env,name,execute){
 // A snapshot may already include our earlier calls. Deduct only subsequent reservations.
 export async function inventory(db,now=Date.now()){
  const iso=new Date(now).toISOString(),day=iso.slice(0,10);
- const {results}=await db.prepare(`SELECT i.provider,i.infrastructure_type,i.priority,i.enabled,i.status,i.zero_cost_verified,
+ const sql=`SELECT i.provider,i.infrastructure_type,i.priority,i.enabled,i.status,i.zero_cost_verified,
   i.successful_calls,i.failed_calls,i.last_check_at,i.last_error,l.daily_limit,l.minute_limit,l.reviewed,CASE WHEN length(trim(l.evidence_ref))>0 AND length(trim(l.reviewed_at))>0 THEN 1 ELSE 0 END has_review,
   COALESCE(q.used,0) used,CASE WHEN q.minute=? THEN q.minute_used ELSE 0 END minute_used,
   o.status observation,o.checked_at,o.used observed_used,o.daily_limit observed_limit,o.remaining observed_remaining,b.local_used,
@@ -93,8 +93,25 @@ export async function inventory(db,now=Date.now()){
   LEFT JOIN ai_observation_base b ON b.provider=i.provider AND b.checked_at=o.checked_at
   LEFT JOIN ai_integration_knowledge k ON k.provider=i.provider
   LEFT JOIN ai_documentation d ON d.provider=i.provider
-  LEFT JOIN ai_provider_diagnostics diag ON diag.provider=i.provider ORDER BY i.priority,i.provider`)
-  .bind(Math.floor(now/60000),day,day,day).all();
+  LEFT JOIN ai_provider_diagnostics diag ON diag.provider=i.provider ORDER BY i.priority,i.provider`;
+ const read=query=>db.prepare(query).bind(Math.floor(now/60000),day,day,day).all();
+ const optional={
+  ai_integration_knowledge:"NULL adapter_path,NULL quota_path,NULL observer_path,NULL next_step",
+  ai_documentation:"NULL protocol,NULL version,NULL auth,NULL quota_hint",
+  ai_provider_diagnostics:"NULL status,NULL model,NULL day,NULL attempted_at,NULL error"
+ };
+ // Preserve every policy and quota join. A missing diagnostic can never verify a scout.
+ let query=sql,page;
+ for(;;){
+  try{page=await read(query);break}catch(error){
+   const table=/no such table: (?:main\.)?(\w+)/i.exec(String(error?.message))?.[1];
+   if(!Object.hasOwn(optional,table))throw error;
+   query=query.replace("LEFT JOIN "+table+" ","LEFT JOIN (SELECT NULL provider,"+optional[table]+") ");
+   delete optional[table];
+   console.warn("provider_inventory_metadata_unavailable",table);
+  }
+ }
+ const {results}=page;
  return results.map(p=>evaluateQuota(p,now,day,scoutProviders[p.provider]?.drawings));
 }
 
