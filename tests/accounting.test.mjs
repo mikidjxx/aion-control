@@ -43,12 +43,12 @@ test("atomic account and minute ceilings with stale observation rejection",async
  const {env,DB,enable}=await fixture();enable();
  const now=Date.now();
  for(const [name,max] of [["openrouter",2],["groq",5]]){
-  const results=await Promise.all(Array.from({length:25},()=>reserveProvider(env,name,now)));
+  const results=await Promise.all(Array.from({length:25},()=>reserveProvider(env,name,now,{tokenReserve:1000})));
   assert.equal(results.filter(Boolean).length,max);
   assert.ok(!(await inventory(DB,now)).find(p=>p.provider===name).eligible);
  }
  assert.equal(await reserveProvider(env,"openrouter",now+700000),false);
- assert.equal(await reserveProvider(env,"groq",now+700000),true);
+ assert.equal(await reserveProvider(env,"groq",now+700000,{tokenReserve:1000}),true);
 });
 test("legacy routes account successes and failures, measured zero differs from null",async()=>{
  const {env,DB,enable}=await fixture();enable();
@@ -57,7 +57,7 @@ test("legacy routes account successes and failures, measured zero differs from n
    if(fail)throw Error("test");
    measure({prompt_tokens:2,completion_tokens:3,neurons:0});return "result";
   }});
-  await run.complete({});await assert.rejects(run.complete({fail:true}),/test/);
+  await run.complete({role:"test",input:"test"});await assert.rejects(run.complete({role:"test",input:"test",fail:true}),/test/);
  }
  const rows=await inventory(DB);
  assert.equal(rows.length,42);
