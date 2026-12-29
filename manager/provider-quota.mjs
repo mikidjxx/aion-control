@@ -2,8 +2,9 @@ import {productionBlock} from "./provider-contracts.mjs";
 import {isScout,scoutKey,scoutProviders} from "./scout-providers.mjs";
 import {isResearchService,researchKey,researchServices} from "./research-services.mjs";
 import {quotaState,account} from "./accounting.mjs";
+import {estimateEdgeRequest} from "./edge-provider.mjs";
 // Explicit reviewed limits only; atomic reservations shared across runtimes.
-export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=false,keepDaily=0,drawing=false,tokenReserve=14000}={}){
+export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=false,keepDaily=0,drawing=false,tokenReserve=14000,neuronReserve=null}={}){
  if(!Number.isSafeInteger(keepDaily)||keepDaily<0)return false;
  const name=provider.toLowerCase();
  if(!drawing&&!diagnostic&&isScout(name))keepDaily+=scoutProviders[name].drawings??0;
@@ -87,6 +88,13 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
   const window=await db.prepare("INSERT INTO ai_inferaft_window(minute,used) SELECT ?,? WHERE (SELECT COALESCE(SUM(used),0) FROM ai_inferaft_window WHERE minute>=?)+?<=3800000 ON CONFLICT(minute) DO UPDATE SET used=used+excluded.used").bind(slot,reserve,slot-300,reserve).run();
   if(window.meta?.changes!==1)return false;
  }
+ // Local text reservation only; never overrides the paid-plan billing guard.
+ if(name==="cloudflare"&&neuronReserve!==null){
+  if(!registry||!Number.isSafeInteger(neuronReserve)||neuronReserve<1||neuronReserve>7000)return false;
+  await db.prepare("CREATE TABLE IF NOT EXISTS ai_cf_text_reservations (day TEXT PRIMARY KEY, used REAL NOT NULL)").run();
+  const reserved=await db.prepare("INSERT INTO ai_cf_text_reservations(day,used) SELECT ?,COALESCE((SELECT neurons FROM ai_daily_usage WHERE provider='cloudflare' AND day=?),0)+? WHERE COALESCE((SELECT neurons FROM ai_daily_usage WHERE provider='cloudflare' AND day=?),0)+?<=7000 ON CONFLICT(day) DO UPDATE SET used=MAX(used,excluded.used-?)+? WHERE MAX(used,excluded.used-?)+?<=7000").bind(day,day,neuronReserve,day,neuronReserve,neuronReserve,neuronReserve,neuronReserve,neuronReserve).run();
+  if(reserved.meta?.changes!==1)return false;
+ }
  const r=await db.prepare("INSERT INTO provider_quota(provider,day,used,minute,minute_used) "+guard+" ON CONFLICT(provider,day) DO UPDATE SET used=used+1,minute=excluded.minute,minute_used=CASE WHEN minute=excluded.minute THEN minute_used+1 ELSE 1 END WHERE used<? AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used<?))").bind(...args,daily,minute).run();
  return r.meta?.changes===1;
 }
@@ -94,6 +102,10 @@ export function wrapProvider(env,p){
  return {...p,async complete(args){
   const prefix=p.id.split(":")[0],name=prefix==="edge"?"cloudflare":prefix;
   let options={};
+  if(name==="cloudflare"){
+   const estimate=estimateEdgeRequest(p.id.slice(p.id.indexOf(":")+1),args);
+   if(estimate!==null)options={neuronReserve:estimate};
+  }
   if(name==="dlnew"){
    if(typeof args.role!=="string"||typeof args.input!=="string")throw Error("invalid_response");
    const messages=[{role:"system",content:"Advisory text only. No external actions. "+args.role},{role:"user",content:args.input}];
