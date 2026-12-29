@@ -51,3 +51,16 @@ export function spareCreativeEpisode(episodes,stories,primary,now,trained=()=>tr
  const allowed=new Set(shorts.map(s=>s.id));
  return active.filter(e=>e.id!==primary.episode&&allowed.has(e.body?.storia)&&["idea","script","board","sound","edit","meta"].includes(e.stage)&&e.next_at<=now&&trained(e)).sort((a,b)=>a.id-b.id)[0]??null;
 }
+
+// The coordinator can wake an already-started short while a primary phase rests.
+// Read only the first two active short stories; studioTick still owns the durable lease
+// and revalidates the selected episode and its prerequisites before doing any work.
+export async function spareCreativeDue(db,primary,now){
+ if(!primary||!["draw","move","render","idea","script","board","sound","edit","meta"].includes(primary.stage)||primary.busy_until>now)return false;
+ try{return !!await db.prepare(`WITH shorts AS (
+ SELECT s.id FROM studio_stories s WHERE s.kind='short' AND s.stage='active'
+ AND EXISTS(SELECT 1 FROM studio_episodes e WHERE json_extract(e.body,'$.storia')=s.id AND e.stage NOT IN ('ready','stopped'))
+ ORDER BY s.id LIMIT 2
+ ) SELECT 1 FROM studio_episodes e JOIN shorts s ON json_extract(e.body,'$.storia')=s.id
+ WHERE e.id<>? AND e.stage IN ('idea','script','board','sound','edit','meta') AND e.next_at<=? LIMIT 1`).bind(primary.episode??-1,now).first()}catch{return false}
+}

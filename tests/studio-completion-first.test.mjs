@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {database} from "./helpers/d1.mjs";
 import {STUDIO_SCHEMA,make} from "../src/studio.mjs";
-import {productionFocus,studioTurn,creativeRetryAt} from "../src/studio-focus.mjs";
+import {productionFocus,studioTurn,creativeRetryAt,spareCreativeDue} from "../src/studio-focus.mjs";
 import {modalTick,modalDone,modalUsage,WORST} from "../src/modal-studio.mjs";
 import {clipJobs} from "../src/agnes.mjs";
 import {configuredProviders,agentReviewProviders} from "../manager/routes.mjs";
@@ -80,4 +80,17 @@ test("an existing minute is reused for due creative work only, without postponin
  assert.equal(studioTurn({...due,error:"quota"},2,now),true);
  for(const stage of ["draw","move"]){assert.equal(studioTurn({...due,stage},0,now),true);assert.equal(studioTurn({...due,stage},2,now),true);assert.equal(studioTurn({...due,stage},4,now),false);assert.equal(studioTurn({...due,stage},0,now,false),false)}
  for(const stage of ["render","ready","stopped"])for(const minute of [0,2])assert.equal(studioTurn({...due,stage},minute,now),false);
+});
+
+test("a resting primary episode allows only already-started eligible shorts to wake the scheduler",async()=>{
+ const db=await setup();
+ db.sql.exec("INSERT INTO studio_stories(id,kind,idea,total,stage,made,created_at,updated_at) VALUES(1,'season','series',3,'active',1,1,1),(2,'short','short one',1,'active',1,2,2),(3,'short','short two',1,'active',1,3,3),(4,'short','third short',1,'active',1,4,4)");
+ episode(db,1,"draw",{storia:1});episode(db,2,"script",{storia:2});episode(db,3,"board",{storia:3});episode(db,4,"idea",{storia:4});
+ const primary={stage:"draw",episode:1,next_at:now+3600000,busy_until:0};
+ assert.equal(await spareCreativeDue(db,primary,now),true);
+ assert.equal(await spareCreativeDue(db,{...primary,busy_until:now+1},now),false);
+ assert.equal(await spareCreativeDue(db,{...primary,stage:"ready"},now),false);
+ db.sql.prepare("UPDATE studio_episodes SET next_at=? WHERE id IN (2,3)").run(now+60000);
+ assert.equal(await spareCreativeDue(db,primary,now),false,"third short cannot bypass limit");
+ assert.equal(await spareCreativeDue(db,primary,now+60000),true);
 });
