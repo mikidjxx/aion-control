@@ -413,6 +413,9 @@ export const scenePrompt=(scene,guest,series)=>drawingPrompt(scene,guest,series)
 export const portrait=(look,style=SERIES.style)=>style+". Character reference sheet, single full-body character facing the viewer, plain light grey background. "+look+". No text.";
 export const sceneName=i=>"s"+String(i+1).padStart(2,"0");
 // A few pictures per run. A scene passes only with an explicit positive verdict; three failures stop the episode.
+export function useHordeDraw({horde,reference,pending,route={},hf,now}){
+ return horde&&!reference&&(!hf||(!(route.horde_blocked_until>now)&&(pending||route.horde_until>now)));
+}
 async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const db=env.DB,b=ep.body,today=day(clock()),used=(await db.prepare("SELECT neurons FROM studio_days WHERE day=?").bind(today).first())?.neurons??0;
  const horde=env.AION_HORDE_ENABLED==="true",route=b.draw_router??={},reference=series.chosen===true;
@@ -425,7 +428,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  if(!freeImages(env)||(route.native_quality_fallback&&(env.HF_TOKEN||(!reference&&horde)))){
   // Finish existing asynchronous jobs using the same service; never submit their scenes twice.
   const pending=Object.values(b.disegni??{}).some(d=>d.job);
-  if(horde&&!reference&&(!(route.horde_blocked_until>clock())&&(pending||route.horde_until>clock()||!env.HF_TOKEN)||!env.HF_TOKEN)){
+  if(useHordeDraw({horde,reference,pending,route,hf:!!env.HF_TOKEN,now:clock()})){
    const result=await hordeStage(env,ep,series,{fetcher,clock});
    if(result.done)delete b.draw_router;
    return result;
