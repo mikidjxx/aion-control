@@ -186,10 +186,10 @@ test("a script tells the plot of its episode, with its people and the lines they
 });
 test("without Workers AI the volunteers of AI Horde draw, a free engine looks, and the queue is not a failure",async()=>{
  const s=studio();await s.ready();s.trained();const asked=[],jobs=new Map();let looks=0,busy=true;
- const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"true"},img="UklGR"+"RAAA".repeat(750);let resting=true;
+ const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"true"},img="UklGR"+"RAAA".repeat(750);let resting=true,submissions=0;
  const fetcher=async(url,init)=>{
   const u=new URL(url);
-  if(u.pathname.endsWith("/async")){if(resting)return Response.json({rc:"TimeoutIP",message:resting==="none"?"Address 2001:db8::7 must rest":"Address 192.0.2.7 is in timeout for 1800 more seconds"},{status:403});const q=JSON.parse(init.body);asked.push(q);if(q.params.width===768)return Response.json({rc:"KudosUpfront"},{status:403});const id=crypto.randomUUID();jobs.set(id,1);return Response.json({id},{status:202})}
+  if(u.pathname.endsWith("/async")){submissions++;if(resting)return Response.json({rc:"TimeoutIP",message:resting==="none"?"Address 2001:db8::7 must rest":"Address 192.0.2.7 is in timeout for 1800 more seconds"},{status:403});const q=JSON.parse(init.body);asked.push(q);if(q.params.width===768)return Response.json({rc:"KudosUpfront"},{status:403});const id=crypto.randomUUID();jobs.set(id,1);return Response.json({id},{status:202})}
   if(u.pathname.includes("/check/"))return Response.json({done:!busy,faulted:false,is_possible:true});
   if(u.pathname.includes("/status/"))return Response.json({done:true,generations:[{img,censored:false}]});
   const q=JSON.parse(init.body);assert.equal(u.hostname,"router.requesty.ai");assert.match(q.messages[1].content[1].image_url.url,/^data:image\/webp;base64,/);
@@ -198,7 +198,8 @@ test("without Workers AI the volunteers of AI Horde draw, a free engine looks, a
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
  const tick=async()=>{const r=await studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false});s.later(300000);return r},row=()=>s.db.sql.prepare("SELECT stage,tries,body FROM studio_episodes").get();
  await tick();const refused=s.db.sql.prepare("SELECT error,next_at-updated_at rest FROM studio_episodes").get();
- assert.equal(refused.error,"horde_403 TimeoutIP 30min Address (address) is in timeout for 1800 more seconds","the wait it asked for");assert.ok(refused.rest>=1800000-1000,"no new request before the timeout ends");
+ assert.equal(refused.error,"horde_403 TimeoutIP 30min Address (address) is in timeout for 1800 more seconds","the wait it asked for");assert.equal(s.db.sql.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider='horde'").get().until_at,t0+1800000);
+ const before=submissions;await tick();assert.equal(submissions,before,"no new Horde request before the timeout ends");
  resting="none";s.later(1800000);await tick();
  assert.equal(s.db.sql.prepare("SELECT error FROM studio_episodes").get().error,"horde_403 TimeoutIP 60min Address (address) must rest","the address is never kept");
  resting=false;s.later(3600000);
