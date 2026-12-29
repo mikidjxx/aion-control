@@ -15,7 +15,7 @@ test("generic failures never impose a cooldown",async()=>{
  const retry=third+MEDIA_REST_MS;
  assert.equal(await mediaFailure(db,"horde",retry),0);
  await mediaSuccess(db,"horde");
- assert.equal(await mediaFailure(db,"horde",retry+MEDIA_REST_MS),retry+MEDIA_REST_MS);
+ assert.equal(await mediaFailure(db,"horde",retry+MEDIA_REST_MS),0);
 });
 test("an explicit longer rest cannot be shortened by a retry or a success elsewhere",async()=>{
  const db=database(),t=Date.UTC(2026,11,29);
