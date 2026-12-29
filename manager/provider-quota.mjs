@@ -65,6 +65,10 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
   if(!registry)return false;
   const reserve=tokenReserve===14000?7600:tokenReserve;
   if(!Number.isSafeInteger(reserve)||reserve<1||reserve>7600)return false;
+  // Keep the existing 180k daily contract until the new accounting is tested.
+  await db.prepare("CREATE TABLE IF NOT EXISTS ai_groq_daily_reservations (day TEXT PRIMARY KEY, used INTEGER NOT NULL)").run();
+  const dailyTokens=await db.prepare("INSERT INTO ai_groq_daily_reservations(day,used) VALUES(?,?) ON CONFLICT(day) DO UPDATE SET used=used+excluded.used WHERE used+excluded.used<=180000").bind(day,reserve).run();
+  if(dailyTokens.meta?.changes!==1)return false;
   await db.prepare("CREATE TABLE IF NOT EXISTS ai_groq_token_reservations (minute INTEGER PRIMARY KEY, used INTEGER NOT NULL)").run();
   const tokens=await db.prepare("INSERT INTO ai_groq_token_reservations(minute,used) SELECT ?,? WHERE (SELECT COALESCE(SUM(used),0) FROM ai_groq_token_reservations WHERE minute>=?)+?<=7600 ON CONFLICT(minute) DO UPDATE SET used=used+excluded.used").bind(slot,reserve,slot-1,reserve).run();
   if(tokens.meta?.changes!==1)return false;
