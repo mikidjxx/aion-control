@@ -944,3 +944,18 @@ test("partial storyboard reviews are resumed without repeating approved segments
  const second=await make(desk,{},"disegnatore",input,{previous:first.best,rounds:1});
  assert.deepEqual(covered,[1,6,11,16,21,26]);assert.equal(second.best.mark,9);
 });
+
+test("a configured but unusable alternative cannot starve native drawing during Horde cooldown",async()=>{
+ const s=studio();await s.ready();s.trained();
+ const env={...s.env,AION_HORDE_ENABLED:"true",AION_SCOUT_KEYS:JSON.stringify({freeai:{key:"fake",freeOnly:true}})};
+ const b={idea:good.ricercatore,copione:good.sceneggiatore,tavole:{scene:[good.disegnatore.scene[0]]},draw_router:{native_quality_fallback:true}};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(b),t0,t0);
+ s.db.sql.prepare("INSERT INTO studio_provider_cooldowns VALUES(?,?)").run("horde",t0+600000);
+ let calls=0;
+ for(let i=0;i<4;i++){
+  await studioTick(env,{fetcher:async()=>{calls++;throw Error("unexpected request")},clock:s.time,now:s.time(),idle:false});
+  s.later(60000);
+ }
+ assert.equal(calls,0);
+ assert.equal(JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body).disegni.s01.approved,true);
+});
