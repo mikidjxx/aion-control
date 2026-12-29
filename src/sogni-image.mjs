@@ -24,10 +24,10 @@ export function sogniQuoteError(result){
  if(d?.confirmationRequired!==true)return "sogni_quote_confirmation_missing";
  const v=d?.estimatedCapacity;
  const kind=v===null?"null":Array.isArray(v)?"array":typeof v;
- const safe=kind==="object"?["weighted",quoteCapacity(d)===null?"unavailable":String(quoteCapacity(d)).replace(".","_"),"totals",...Object.keys(v.totals??{}).filter(k=>/^[a-zA-Z][a-zA-Z0-9_]{0,39}$/.test(k)).slice(0,8)].join(","):typeof v==="number"&&Number.isFinite(v)||dec(v)?String(v):"unavailable";
+ const safe=kind==="object"?["weighted",quoteCapacity(d)===null?"unavailable":String(quoteCapacity(d)).replace(/[^a-zA-Z0-9_]/g,"_"),"totals",...Object.keys(v.totals??{}).filter(k=>/^[a-zA-Z][a-zA-Z0-9_]{0,39}$/.test(k)).slice(0,8).map(k=>{const n=v.totals[k];return k+"_"+((typeof n==="number"&&Number.isFinite(n)||dec(n))?String(n).replace(/[^a-zA-Z0-9_]/g,"_"):"non_numeric")})].join(","):typeof v==="number"&&Number.isFinite(v)||dec(v)?String(v):"unavailable";
  return "sogni_quote_capacity_invalid:"+kind+":"+safe;
 }
-const fail=e=>/^sogni_quote_capacity_invalid:(?:null|array|undefined|number|string|object|boolean):(?:unavailable|[a-z][a-z0-9_]*(?:,[a-z][a-z0-9_]*)*|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)$/i.test(e?.message??"")?e.message:/^sogni_(?:http_\d{3}|unsafe_funding|invalid_response|invalid_asset|estimate_unverified|quote_above_cap|quote_confirmation_missing|quote_capacity_invalid|quota|expired|workflow_failed|workflow_paused)$/.test(e?.message??"")?e.message:"sogni_request_failed";
+const fail=e=>/^sogni_quote_capacity_invalid:(?:null|array|undefined|number|string|object|boolean):(?:unavailable|[a-z0-9_]+(?:,[a-z0-9_]+)*|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)$/i.test(e?.message??"")?e.message:/^sogni_(?:http_\d{3}|unsafe_funding|invalid_response|invalid_asset|estimate_unverified|quote_above_cap|quote_confirmation_missing|quote_capacity_invalid|quota|expired|workflow_failed|workflow_paused)$/.test(e?.message??"")?e.message:"sogni_request_failed";
 async function bytes(r,max){
  if(!r.body||Number(r.headers.get("content-length"))>max)throw Error("sogni_invalid_response");
  const reader=r.body.getReader(),parts=[];let total=0;
