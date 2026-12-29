@@ -104,12 +104,23 @@
       "AION_BLOCKRUN_FREE_VERIFIED": "true",
       "AION_BLOCKRUN_ZERO_SPEND": "confirmed",
       "AION_BLOCKRUN_MODEL": "nvidia/nemotron-3.5-lightning"
-    }
+    },
+    "AION_CF_FREE_VERIFIED": "true",
+    "AION_CLOUDFLARE_PLAN": "paid",
+    "AION_DAILY_CALL_LIMIT": "50",
+    "AION_FLEET_WINDOW": "false",
+    "AION_MANAGER_INTERVAL_MINUTES": "30",
+    "AION_OPENROUTER_DAILY_LIMIT": "50",
+    "AION_OPENROUTER_FREE_VERIFIED": "true",
+    "AION_OPENROUTER_MINUTE_LIMIT": "20",
+    "AION_OPENROUTER_MODEL": "openrouter/free",
+    "AION_OPENROUTER_QUOTA_REVIEWED": "no",
+    "AION_TURSO_ZERO_SPEND": "confirmed"
   },
   "compatibility_flags": [
     "fetch_redirect_error"
   ],
-  "keep_vars": true,
+  "keep_vars": false,
   "ai": {
     "binding": "AI"
   },
