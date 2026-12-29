@@ -26,7 +26,7 @@ import {STUDIO_PROJECT_REQUEST_SCHEMA,queueStudioRequest} from "./studio-project
 export const TRAINING_SESSIONS=2,EVERY=3*86400000,PRACTICE_MS=60000,RETRY=6*3600000;
 export const IMAGE_MODEL="@cf/black-forest-labs/flux-2-klein-4b",IMAGE_NEURONS=110;
 // Cloudflare gives 10,000 neurons a day; the text engines may use 7,000 of them (manager/provider-contracts.mjs).
-export const DAILY_NEURONS=2700;
+export const DAILY_NEURONS=2500;
 const QUERY_LIMIT=47,CHUNK=900000,WIDTH=768,HEIGHT=1360;
 export const STUDIO_MODES=["auto","learning","production","paused"];
 export const CONTROL_SCHEMA="CREATE TABLE IF NOT EXISTS studio_control(id INTEGER PRIMARY KEY CHECK(id=1),mode TEXT NOT NULL CHECK(mode IN ('auto','learning','production','paused')),updated_at INTEGER NOT NULL)";
