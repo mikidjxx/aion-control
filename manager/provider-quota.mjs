@@ -12,6 +12,7 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
  const db=env.AION_DB||env.DB;
  if(!db||env.AION_PAUSED==="true"||productionBlock(name))return false;
  const registry=env.AION_D1_ROUTING==="yes";
+ if(!registry&&(["groq","blockrun","dlnew","inferaft","tavily","firecrawl","lyrenth"].includes(name)||(name==="cloudflare"&&neuronReserve!==null)))return false;
  if(isScout(name)&&(!registry||!scoutKey(env,name)))return false;
  if(isResearchService(name)&&(!registry||!researchKey(env,name)))return false;
  if(name==="aisense"&&(!registry||!diagnostic))return false;
@@ -35,8 +36,8 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
  const args=registry?[name,day,slot,name,Number(diagnostic||isScout(name)||isResearchService(name)),daily+keepDaily,minute,now,Number((isScout(name)||isResearchService(name))&&!diagnostic),name,ceiling?.model??"",name,name,limits.checked_at??null,limits.local_used??null,limits.observed_remaining??null]:[name,day,slot];
  const r=await db.prepare("INSERT INTO provider_quota(provider,day,used,minute,minute_used) "+guard+" ON CONFLICT(provider,day) DO UPDATE SET used=used+1,minute=excluded.minute,minute_used=CASE WHEN minute=excluded.minute THEN minute_used+1 ELSE 1 END WHERE used<? AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used<?))").bind(...args,daily,minute).run();
  if(r.meta?.changes!==1)return false;
- // Conservative rolling-hour reservation for BlockRun. Reserve before the daily
- // statement; failed downstream reservations remain charged to avoid overuse.
+ // Conservative rolling-hour reservation for BlockRun after daily admission.
+ // Failed secondary reservations may consume a local daily slot, never a paid call.
  if(name==="blockrun"){
   if(!registry)return false;
   await db.prepare("CREATE TABLE IF NOT EXISTS ai_hourly_reservations (provider TEXT NOT NULL, minute INTEGER NOT NULL, used INTEGER NOT NULL, PRIMARY KEY(provider,minute))").run();
