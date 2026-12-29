@@ -3,7 +3,7 @@ import {tursoSnapshot} from "../../manager/turso-archive.mjs";
 import {isScout,scoutProviders,scoutCatalog} from "../../manager/scout-providers.mjs";
 import {isResearchService,researchServices} from "../../manager/research-services.mjs";
 import {readiness} from "../../manager/routes.mjs";
-import {inventory} from "../../manager/accounting.mjs";
+import {inventory,cloudflareNeuronSnapshot} from "../../manager/accounting.mjs";
 import {recentTeamRuns} from "../../manager/team-plan.mjs";
 import {memorySnapshot} from "../../manager/shared-memory.mjs";
 import {roleScores,teamComparison} from "../../manager/team-eval.mjs";
@@ -33,7 +33,7 @@ export async function onRequestGet({env,request}) {
  FROM ai_daily_usage WHERE day BETWEEN date('now','-6 days') AND date('now') GROUP BY day ORDER BY day DESC`).all();
  const team=await recentTeamRuns(db),teamwork={scores:await roleScores(db),comparison:await teamComparison(db)};
  const resolved=readiness(env,providers);
- return reply({compute:computeConfiguration(env),team,teamwork,memory:await memorySnapshot(db),archive:await tursoSnapshot(env),week:week.results,...resolved,scoutCatalog:scoutCatalog(env,providers),asOf:new Date().toISOString(),catalogued:providers.length,eligible:providers.filter(p=>p.eligible).length,providers,verification:"Eligibility is configuration evidence, not live inference verification."});
+ return reply({cloudflareNeurons:await cloudflareNeuronSnapshot(db),compute:computeConfiguration(env),team,teamwork,memory:await memorySnapshot(db),archive:await tursoSnapshot(env),week:week.results,...resolved,scoutCatalog:scoutCatalog(env,providers),asOf:new Date().toISOString(),catalogued:providers.length,eligible:providers.filter(p=>p.eligible).length,providers,verification:"Eligibility is configuration evidence, not live inference verification."});
  }catch{return reply({error:"Infrastructure inventory unavailable"},503);}
 }
 
