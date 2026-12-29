@@ -21,6 +21,8 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 | tavily | 1.000 crediti al mese; ricerca base un credito | 1 al minuto, 20 al giorno | [Tavily](https://www.tavily.com/pricing) |
 | lyrenth | 2.000 documenti/mese, piano Free; quota account verificata prima di ogni lettura | 1 al minuto, 61 al giorno (massimo 1.891 in 31 giorni; stop al 95% della quota account) | [Lyrenth](https://www.lyrenth.com/pricing) |
 | firecrawl | 1.000 crediti al mese; scrape base di una pagina | 1 al minuto, 20 al giorno | [Firecrawl](https://www.firecrawl.dev/pricing) |
+| browserbase_search | Free: 1.000 richieste/mese, 120 al minuto | 1 al minuto, 29 al giorno, 950 al mese | [Browserbase](https://docs.browserbase.com/account/billing/plans) |
+| browserbase_fetch | Free: 1.000 richieste raw/mese, 300 al minuto | 1 al minuto, 29 al giorno, 950 al mese | [Browserbase](https://docs.browserbase.com/account/billing/plans) |
 | pollinations | 20 al minuto, 2.000 in 24 ore sui modelli zero-price; saldo Quest positivo | 1 al minuto, 1 al giorno (spento dal 27/12/2026: nessun piano gratuito stabile; sola diagnostica, catalogo verificato prima della chiamata) | [Pollinations](https://gen.pollinations.ai/docs/tag/models) |
 | aisense | 5.000 richieste al giorno/IP | 1 al minuto, 1 al giorno (solo diagnostica) | [AI SENSE](https://aisense.no/free-public-apis) |
 | groq | 10 al minuto, 100 al giorno, 8.000 token al minuto, 200.000 token al giorno | 1 al minuto, 90 al giorno, 180.000 token al giorno (al massimo 8.000 per chiamata; una chiamata senza misura conta 1.500) | [Groq](https://console.groq.com/docs/rate-limits) |
