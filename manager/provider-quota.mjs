@@ -78,6 +78,10 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
   await db.prepare("CREATE TABLE IF NOT EXISTS ai_inferaft_token_reservations (day TEXT PRIMARY KEY, used INTEGER NOT NULL)").run();
   const tokens=await db.prepare("INSERT INTO ai_inferaft_token_reservations(day,used) VALUES(?,?) ON CONFLICT(day) DO UPDATE SET used=used+excluded.used WHERE used+excluded.used<=4500000").bind(day,reserve).run();
   if(tokens.meta?.changes!==1)return false;
+  // Additional conservative rolling five-hour ceiling; not an account quota claim.
+  await db.prepare("CREATE TABLE IF NOT EXISTS ai_inferaft_window (minute INTEGER PRIMARY KEY, used INTEGER NOT NULL)").run();
+  const window=await db.prepare("INSERT INTO ai_inferaft_window(minute,used) SELECT ?,? WHERE (SELECT COALESCE(SUM(used),0) FROM ai_inferaft_window WHERE minute>=?)+?<=3800000 ON CONFLICT(minute) DO UPDATE SET used=used+excluded.used").bind(slot,reserve,slot-300,reserve).run();
+  if(window.meta?.changes!==1)return false;
  }
  const r=await db.prepare("INSERT INTO provider_quota(provider,day,used,minute,minute_used) "+guard+" ON CONFLICT(provider,day) DO UPDATE SET used=used+1,minute=excluded.minute,minute_used=CASE WHEN minute=excluded.minute THEN minute_used+1 ELSE 1 END WHERE used<? AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used<?))").bind(...args,daily,minute).run();
  return r.meta?.changes===1;
