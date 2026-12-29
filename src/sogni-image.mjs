@@ -27,7 +27,7 @@ export function sogniQuoteError(result){
  const safe=kind==="object"?["weighted",quoteCapacity(d)===null?"unavailable":String(quoteCapacity(d)).replace(/[^a-zA-Z0-9_]/g,"_"),"totals",...Object.keys(v.totals??{}).filter(k=>/^[a-zA-Z][a-zA-Z0-9_]{0,39}$/.test(k)).slice(0,8).map(k=>{const n=v.totals[k];return k+"_"+((typeof n==="number"&&Number.isFinite(n)||dec(n))?String(n).replace(/[^a-zA-Z0-9_]/g,"_"):"non_numeric")})].join(","):typeof v==="number"&&Number.isFinite(v)||dec(v)?String(v):"unavailable";
  return "sogni_quote_capacity_invalid:"+kind+":"+safe;
 }
-const fail=e=>/^sogni_quote_capacity_invalid:(?:null|array|undefined|number|string|object|boolean):(?:unavailable|[a-z0-9_]+(?:,[a-z0-9_]+)*|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)$/i.test(e?.message??"")?e.message:/^sogni_(?:http_\d{3}|unsafe_funding|invalid_response|invalid_asset|estimate_unverified|quote_above_cap|quote_confirmation_missing|quote_capacity_invalid|quota|expired|workflow_failed|workflow_paused)$/.test(e?.message??"")?e.message:"sogni_request_failed";
+const fail=e=>/^sogni_quote_capacity_invalid:(?:null|array|undefined|number|string|object|boolean):(?:unavailable|[a-z0-9_]+(?:,[a-z0-9_]+)*|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)$/i.test(e?.message??"")?e.message:/^sogni_(?:http_\d{3}|unsafe_funding|spark_cost_unverified|invalid_response|invalid_asset|estimate_unverified|quote_above_cap|quote_confirmation_missing|quote_capacity_invalid|quota|expired|workflow_failed|workflow_paused)$/.test(e?.message??"")?e.message:"sogni_request_failed";
 async function bytes(r,max){
  if(!r.body||Number(r.headers.get("content-length"))>max)throw Error("sogni_invalid_response");
  const reader=r.body.getReader(),parts=[];let total=0;
@@ -44,7 +44,8 @@ export function sogniWorkflow(prompt,confirm){
 }
 export function sogniQuoteAllowed(result){
  const d=result?.data?.details??result?.data?.error?.details;
- return result?.status===400&&d?.confirmationRequired===true&&typeof d.estimatedCapacity==="number"&&Number.isFinite(d.estimatedCapacity)&&d.estimatedCapacity>0&&d.estimatedCapacity<=CAP;
+ const capacity=quoteCapacity(d);
+ return result?.status===400&&d?.confirmationRequired===true&&capacity!==null&&capacity>0&&capacity<=CAP;
 }
 function workflow(result){
  const w=result?.data?.data?.workflow;
@@ -95,6 +96,8 @@ export async function sogniImageStep(env,id,prompt,{fetcher=fetch,clock=Date.now
   let w;if([200,201,202].includes(quote.status))w=workflow(quote);
   else{
    if(!sogniQuoteAllowed(quote))throw Error(sogniQuoteError(quote));
+   // Capacity is not Spark pricing. Do not authorize a paid-capable submission without an independently verified economic bound.
+   throw Error("sogni_spark_cost_unverified");
    // Re-check the prepaid balance immediately before admitting positive estimated work.
    const fresh=await request(fetcher,key,"/v4/account/balance");
    if(fresh.status!==200||sogniFreeBalance(fresh.data,s.data)===null)throw Error("sogni_unsafe_funding");
