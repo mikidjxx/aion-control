@@ -8,6 +8,12 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
  if(!Number.isSafeInteger(keepDaily)||keepDaily<0)return false;
  const name=provider.toLowerCase();
  if(!drawing&&!diagnostic&&isScout(name))keepDaily+=scoutProviders[name].drawings??0;
+ // Validate bounded reservation sizes before consuming a daily request slot.
+ if(["groq","dlnew","inferaft"].includes(name)){
+  const reserve=name==="groq"&&tokenReserve===14000?7600:tokenReserve;
+  if(!Number.isSafeInteger(reserve)||reserve<1||reserve>(name==="groq"?7600:14000))return false;
+ }
+ if(name==="cloudflare"&&neuronReserve!==null&&(!Number.isSafeInteger(neuronReserve)||neuronReserve<1||neuronReserve>7000))return false;
  const prefix="AION_"+name.toUpperCase();
  const db=env.AION_DB||env.DB;
  if(!db||env.AION_PAUSED==="true"||productionBlock(name))return false;
