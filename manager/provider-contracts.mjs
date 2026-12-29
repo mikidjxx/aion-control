@@ -8,7 +8,7 @@ export const productionBlocks=Object.freeze({cerebras:"Solo crediti di prova a s
 export const productionBlock=name=>productionBlocks[name]??null;
 export const contracts=Object.freeze({
  ...Object.fromEntries(Object.entries(scoutProviders).map(([name,s])=>[name,{official:s.official,aion:{day:s.day,minute:s.minute,...(name==='freeagent'?{tokensDay:150000,tokensCall:14000}:name==='gonka'?{tokensDay:29000,tokensCall:14000}:name==='aether'?{tokensDay:900000,tokensCall:14000}:name==='clod'?{tokensDay:180000,tokensCall:2500}:name==='freeai'?{tokensDay:27000,tokensCall:1000}:name==='dlnew'?{tokensDay:85000,tokensCall:2500}:{})},source:s.source}])),
- ...Object.fromEntries(Object.entries(researchServices).map(([name,s])=>[name,{official:s.official,aion:{day:s.day,minute:s.minute},source:s.source}])),
+ ...Object.fromEntries(Object.entries(researchServices).map(([name,s])=>[name,{official:s.official,aion:{day:s.day,minute:s.minute},source:s.source,checked:s.checked}])),
  aisense:{official:{day:5000},aion:{day:1,minute:1},source:"https://aisense.no/free-public-apis"},
  // tokensCall is what a call without a measure is assumed to cost (measured average: 1,500). With the 8,000 a single call may
  // reach at most, nine failed calls closed the engine for the day with 14 calls and 79,000 tokens still free.
@@ -31,7 +31,7 @@ const daily=a=>a.day??a.minute*1440;
 export const contractsChecked="2026-12-27";
 // Sets limits only. It never enables an engine or confirms that it is free.
 export async function syncContracts(db){
- const rows=Object.entries(contracts).map(([name,c])=>[name,daily(c.aion),c.aion.minute,c.source,contractsChecked]);
+ const rows=Object.entries(contracts).map(([name,c])=>[name,daily(c.aion),c.aion.minute,c.source,c.checked??contractsChecked]);
  for(let i=0;i<rows.length;i+=20){const part=rows.slice(i,i+20);
  await db.prepare("INSERT INTO ai_provider_limits(provider,daily_limit,minute_limit,reviewed,evidence_ref,reviewed_at) VALUES "+part.map(()=>"(?,?,?,1,?,?)").join(",")+
   ` ON CONFLICT(provider) DO UPDATE SET daily_limit=excluded.daily_limit,minute_limit=excluded.minute_limit,reviewed=1,evidence_ref=excluded.evidence_ref,reviewed_at=excluded.reviewed_at

@@ -2,7 +2,7 @@ import {stagedServiceInventory} from "../../src/staged-service-inventory.mjs";
 import {computeConfiguration} from "../../src/external-compute.mjs";
 import {tursoSnapshot} from "../../manager/turso-archive.mjs";
 import {isScout,scoutProviders,scoutCatalog} from "../../manager/scout-providers.mjs";
-import {isResearchService,researchServices} from "../../manager/research-services.mjs";
+import {isResearchService,researchServices,researchCredentialState} from "../../manager/research-services.mjs";
 import {readiness} from "../../manager/routes.mjs";
 import {inventory,cloudflareNeuronSnapshot} from "../../manager/accounting.mjs";
 import {recentTeamRuns} from "../../manager/team-plan.mjs";
@@ -26,7 +26,7 @@ export async function onRequestGet({env,request}) {
   p.configuration=p.provider==="cloudflare"?"AI · AION_CF_FREE_VERIFIED (GPU) / AION_EDGE_MODEL · AION_EDGE_ZERO_SPEND (manager)":p.provider==="ai_horde"?"AION_HORDE_ENABLED · AION_HORDE_MODEL":key+(p.infrastructure_type==="local"?"_HOST":"_KEY")+" · "+key+"_MODEL · "+key+"_ZERO_SPEND · "+key+"_COMPATIBILITY";
   if(["openrouter","groq","gemini","zai","requesty","sealion","inferaft"].includes(p.provider))p.configuration=p.provider.toUpperCase()+"_API_KEY · "+key+"_FREE_VERIFIED (pool) / "+key+"_KEY · "+key+"_MODEL · "+key+"_ZERO_SPEND (manager)";
   if(isScout(p.provider))p.configuration="AION_SCOUT_KEYS oppure "+key+"_KEY + "+key+"_ZERO_SPEND · modello fisso: "+scoutProviders[p.provider].model+" · verifica D1";
-  if(isResearchService(p.provider))p.configuration=(researchServices[p.provider].keyless?"Senza chiave · ":key+"_KEY oppure "+p.provider.toUpperCase()+"_API_KEY + ")+key+"_ZERO_SPEND · "+researchServices[p.provider].model+" · verifica D1";
+  if(isResearchService(p.provider)){const s=researchCredentialState(env,p.provider);p.configuration=(s.credentialNames.length?s.credentialNames.join(" oppure ")+" + ":"Senza chiave · ")+s.confirmationName+" · "+researchServices[p.provider].model+" · verifica D1";}
   if(p.provider==="aisense")p.configuration="Senza conto · UUID pubblico · test automatico";
   if(["ovhcloud","kilo","blockrun"].includes(p.provider))p.configuration="Senza chiave · "+key+"_FREE_VERIFIED (pool) / "+key+"_MODEL · "+key+"_ZERO_SPEND (manager)";
  }
@@ -34,7 +34,7 @@ export async function onRequestGet({env,request}) {
  FROM ai_daily_usage WHERE day BETWEEN date('now','-6 days') AND date('now') GROUP BY day ORDER BY day DESC`).all();
  const team=await recentTeamRuns(db),teamwork={scores:await roleScores(db),comparison:await teamComparison(db)};
  const resolved=readiness(env,providers);
- return reply({stagedServices:stagedServiceInventory(env),cloudflareNeurons:await cloudflareNeuronSnapshot(db),compute:computeConfiguration(env),team,teamwork,memory:await memorySnapshot(db),archive:await tursoSnapshot(env),week:week.results,...resolved,scoutCatalog:scoutCatalog(env,providers),asOf:new Date().toISOString(),catalogued:providers.length,eligible:providers.filter(p=>p.eligible).length,providers,verification:"Eligibility is configuration evidence, not live inference verification."});
+ return reply({stagedServices:stagedServiceInventory(env,resolved.providers??providers),cloudflareNeurons:await cloudflareNeuronSnapshot(db),compute:computeConfiguration(env),team,teamwork,memory:await memorySnapshot(db),archive:await tursoSnapshot(env),week:week.results,...resolved,scoutCatalog:scoutCatalog(env,providers),asOf:new Date().toISOString(),catalogued:providers.length,eligible:providers.filter(p=>p.eligible).length,providers,verification:"Eligibility is configuration evidence, not live inference verification."});
  }catch{return reply({error:"Infrastructure inventory unavailable"},503);}
 }
 

@@ -53,7 +53,7 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
  }
  // Monthly request/credit reservations for fixed one-credit research adapters.
  // Keep existing daily ceilings until account-wide balances and all call paths are verified.
- const monthlyCap={tavily:950,firecrawl:950,lyrenth:1900}[name];
+ const monthlyCap={tavily:950,firecrawl:950,lyrenth:1900,browserbase_search:950,browserbase_fetch:950}[name];
  if(monthlyCap){
   if(!registry)return false;
   await db.prepare("CREATE TABLE IF NOT EXISTS ai_monthly_reservations (provider TEXT NOT NULL, month TEXT NOT NULL, used INTEGER NOT NULL, PRIMARY KEY(provider,month))").run();
