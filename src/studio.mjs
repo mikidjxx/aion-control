@@ -385,7 +385,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   for(const p of portraitsOf(series,ep).filter(p=>p.episode<0))if(!await readMedia(db,p.episode,p.media))return {waiting:true,wait:1800000,error:"waiting_for_portrait: "+p.name};
  }
  if(reference&&!freeImages(env)&&!env.HF_TOKEN)return {waiting:true,wait:1800000,error:"waiting_for_reference_engine"};
- if(!freeImages(env)){
+ if(!freeImages(env)||(route.native_quality_fallback&&(env.HF_TOKEN||(!reference&&horde)))){
   // Finish existing asynchronous jobs using the same service; never submit their scenes twice.
   const pending=Object.values(b.disegni??{}).some(d=>d.job);
   if(horde&&!reference&&(pending||route.horde_until>clock()||!env.HF_TOKEN)){
@@ -455,13 +455,13 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    // Do not store rejected drawings as production assets, even on the last attempt.
    d.approved=mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
    if(d.approved){d.done=true;writes.push(...writeMedia(db,ep.id,name,image))}
-   else if(d.tries%3===0){failed="image_retry_pending:"+name;break}
+   else if(d.tries%3===0){b.draw_router={...route,native_quality_fallback:true,reason:"image_quality_retry"};failed="image_retry_pending:"+name;break}
   }catch(e){failed=word(e?.message,120)||"image_failed";break}
  }
  writes.push(spend());
  await db.batch(writes);
  const left=b.tavole.scene.length-Object.values(drawn).filter(d=>d.done&&d.approved).length;
- return {made,left,done:!left,blocked:!!failed?.startsWith("image_quality_failed:"),...(failed?{error:failed,wait:failed==="daily_images_used"?midnight(clock()):600000}:{})};
+ return {made,left,done:!left,blocked:!!failed?.startsWith("image_quality_failed:"),...(failed?{error:failed,wait:failed==="daily_images_used"?midnight(clock()):failed.startsWith("image_retry_pending:")?0:600000}:{})};
 }
 // The same work on Hugging Face, with the portraits as references: a few drawings a turn, each looked at by a free engine, for as long as the day's minutes last.
 async function hfDrawStage(env,ep,series,{fetcher,clock}){
