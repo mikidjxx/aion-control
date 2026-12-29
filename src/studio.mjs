@@ -683,7 +683,6 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const otherReady=hfReady||(!reference&&(horde||alternate));
  const canPoll=horde&&!reference&&!(route.horde_blocked_until>clock());
  // Only route NEW work. Preserve queued jobs and chosen portraits.
- const tail=env[CITY]?.rounds.images?.tail??[];
  const canBackground=!reference&&b.tavole.scene.some((s,i)=>!s.chi.length&&!b.disegni?.[sceneName(i)]?.approved);
  const textOnlyFallback=!reference&&!nativeReady&&!hfReady;
  const canSogni=!reference&&b.tavole.scene.some((s,i)=>sogniSceneEligible(s,series,textOnlyFallback)&&!b.disegni?.[sceneName(i)]?.approved);
@@ -710,6 +709,12 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  delete route.resume_primary;
  const outstanding=Object.values(b.disegni??{}).some(d=>d.look||(d.job&&canPoll));
  if(!next&&!outstanding)return {waiting:true,noDispatch:true,wait:30000,error:"image_circular_wait"};
+ if(!next&&outstanding){
+  b.draw_router=route;
+  const result=await hordeStage(env,ep,series,{fetcher,clock,reviewOnly:true,pollOnly:true});
+  if(result.done)delete b.draw_router;
+  return result.done?result:{...result,wait:30000};
+ }
  const remember=result=>{
   if(next&&(result.made>0||result.providerFault||result.error&&!result.looked&&!result.queue)){
    route.circular=completeCircularProvider(next,result.made>0?"success":"failure",clock());
@@ -724,7 +729,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   // Finish existing asynchronous jobs using the same service; never submit their scenes twice.
   const pending=Object.values(b.disegni??{}).some(d=>d.job);
   if(!reference&&((canPoll&&pending)||(!outstanding&&next&&next!=="Hugging Face"&&next!=="Cloudflare")||useHordeDraw({horde,reference,pending,route,hf:hfReady,now:clock()}))){
-   route.prefer=next;
+   route.prefer=pending&&canPoll?"AI Horde":next;
    const result=await hordeStage(env,ep,series,{fetcher,clock,textOnlyFallback});
    delete route.prefer;
    if(result.done)delete b.draw_router;
@@ -863,7 +868,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
 // The same work with free engines only: a turn collects what the volunteers of AI Horde have drawn, has it looked at, and asks for more.
 // Without reference pictures the characters stay the same because every prompt repeats their full look in the same words.
 export const IN_QUEUE=6,HORDE_TRIES=6;
-async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false,textOnlyFallback=false}){
+async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false,textOnlyFallback=false,pollOnly=false}){
  const db=env.DB,b=ep.body,drawn=b.disegni??={},begun=clock(),room=n=>(db.used?.queries??0)+n<=QUERY_LIMIT,names=b.tavole.scene.map((_,i)=>sceneName(i));
  const wanted=i=>drawingPrompt(b.tavole.scene[i],b.idea.ospite,series).replace(", no black bars","").replace(", no text, no letters, no watermark","");
  const http={key:env.HORDE_API_KEY,fetcher},horde=env.AION_HORDE_ENABLED==="true";let made=0,looked=0,failed=null,blocked=false,rest=0;
@@ -876,7 +881,7 @@ async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false,textOnly
   rest=Math.max(0,route.horde_blocked_until-clock());
  };
  for(const [i,name] of names.entries()){
-  const d=drawn[name]??={tries:0,mark:null};if(reviewOnly||!horde||!d.job||!room(8)||route.horde_blocked_until>clock())continue;
+  const d=drawn[name]??={tries:0,mark:null};if((reviewOnly&&!pollOnly)||!horde||!d.job||!room(8)||route.horde_blocked_until>clock())continue;
   try{const image=await trackImage(env,"AI Horde",()=>fromHorde(d.job,http));await mediaSuccess(db,"horde");if(!image)continue;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
   catch(e){
    // A request that the Horde lost or could not serve is not a bad drawing: it is asked for again.
