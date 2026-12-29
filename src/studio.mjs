@@ -7,6 +7,7 @@ import {isScout,scoutNames,scoutProviders,scoutDiagnosticVerified} from "../mana
 import {agentReviewProviders} from "../manager/routes.mjs";
 import {inventory,account,neuronsOf} from "../manager/accounting.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
+import {specializationWeight,studioSpecialty} from "../manager/provider-specialization.mjs";
 import {cloudProvider,SEALION_SECOND,sealionSecond} from "../manager/cloud-providers.mjs";
 import {edgeProvider,edgeText,edgeOptions} from "../manager/edge-provider.mjs";
 import {parseObject} from "../manager/complementary.mjs";
@@ -80,7 +81,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
  let own=0;const first=db.used?.queries??0;
  const queries=()=>db.used?.queries??first+own,room=n=>queries()+n<=QUERY_LIMIT;
  const elapsed=()=>clock()-begun;
- const score=(role,p)=>{const m=roles[role]?.engines?.[p.provider]??[];return ((START[p.provider]??6)*2+m.reduce((n,x)=>n+x,0))/(2+m.length)*(p.ok+2)/(p.ok+p.failed+3)*(.5+.5*Math.min(1,p.remaining/Math.max(1,p.cap)))};
+ const score=(role,p)=>{const m=roles[role]?.engines?.[p.provider]??[];return ((START[p.provider]??6)*2+m.reduce((n,x)=>n+x,0))/(2+m.length)*(p.ok+2)/(p.ok+p.failed+3)*(.5+.5*Math.min(1,p.remaining/Math.max(1,p.cap)))*specializationWeight(p.provider,studioSpecialty(role),{samples:m.length,remainingFraction:p.remaining/Math.max(1,p.cap),dailyCap:p.cap,dailyUnlimited:p.daily_unlimited,routine:training})};
  // One call. Whoever wrote something never checks it. Engines with few calls a day keep some for the episodes.
  async function ask(role,instruction,input,parse,{avoid=[],turn=0,maxTokens=1800}={}){
   sizeRejected=false;blocker=null;

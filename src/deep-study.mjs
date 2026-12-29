@@ -1,3 +1,4 @@
+import {specializationWeight,teamSpecialty} from "../manager/provider-specialization.mjs";
 import {agentReviewProviders} from "../manager/routes.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 import {tavilySearch,firecrawlPage,jinaReaderPage,lyrenthPage,lyrenthTarget,researchKey} from "../manager/research-services.mjs";
@@ -165,7 +166,8 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
  // One step of one engine. Whoever wrote something never checks it: engines without a daily limit write, so that the
  // counted calls of the others are left for the checks.
  async function ask(role,instruction,input,parse,avoid){
-  const order=[...engines.filter(p=>p.provider!==avoid&&!out_of.has(p.provider)).sort((a,b)=>Number(answering(b))-Number(answering(a))||(role==="critic"?0:Number(steady(b.provider))-Number(steady(a.provider)))||fit(scores,b.provider,role,b.remaining/b.cap)*(b.ok+1)/(b.ok+b.failed+2)-fit(scores,a.provider,role,a.remaining/a.cap)*(a.ok+1)/(a.ok+a.failed+2)||a.provider.localeCompare(b.provider)),...(role==="critic"&&second&&!out_of.has(SEALION_SECOND)&&!calls.get("sealion")?.backoff?[second]:[])];
+  const value=p=>fit(scores,p.provider,role,p.remaining/p.cap)*(p.ok+1)/(p.ok+p.failed+2)*specializationWeight(p.provider,teamSpecialty(role,"research"),{samples:scores[p.provider]?.[role]?.n,remainingFraction:p.remaining/p.cap,dailyCap:p.cap,dailyUnlimited:p.daily_unlimited,routine:true});
+  const order=[...engines.filter(p=>p.provider!==avoid&&!out_of.has(p.provider)).sort((a,b)=>Number(answering(b))-Number(answering(a))||(role==="critic"?0:Number(steady(b.provider))-Number(steady(a.provider)))||value(b)-value(a)||a.provider.localeCompare(b.provider)),...(role==="critic"&&second&&!out_of.has(SEALION_SECOND)&&!calls.get("sealion")?.backoff?[second]:[])];
   let tries=0;
   for(const p of order){
    if(tries>=2||elapsed()>latest||fetches>=FETCH_LIMIT)break;
@@ -178,6 +180,8 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
    }
    const provider=p.quota?cloudProvider({vendor:"sealion",model:out.second.model,key:env.SEALION_API_KEY,freePlanConfirmed:env.AION_SEALION_FREE_VERIFIED==="true",publicDataOnly:true,maxRequests:1,fetchImpl:go}):agentReviewProviders(env,agent,go).find(x=>x.id.split(":")[0]===p.provider);
    if(!provider)continue;
+   const request={role:DATA+instruction,input:JSON.stringify(input),maxTokens:700};
+   if(provider.fitsInput?.(request)===false)continue;
    const gap=pause(p.quota?main:p);
    if(gap>LONGEST_PAUSE_MS)continue;
    if(gap){out.paced+=gap;await sleep(gap)}
@@ -187,7 +191,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
    const c=calls.get(name)??{ok:0,failed:0,row:0,tokens:null,neurons:null,measured:0,backoff:0,reason:null,fault:null};calls.set(name,c);
    const controller=new AbortController();let timer;
    try{
-    const raw=await Promise.race([provider.complete({role:DATA+instruction,input:JSON.stringify(input),maxTokens:700,signal:controller.signal,measure:u=>{
+    const raw=await Promise.race([provider.complete({...request,signal:controller.signal,measure:u=>{
      const t=tokensOf(u),n=neuronsOf(u);if(t!==null){c.tokens=(c.tokens??0)+t;c.measured++}if(n!==null)c.neurons=(c.neurons??0)+n}}),
      new Promise((_,no)=>{timer=setTimeout(()=>{no(Error("timeout"));controller.abort()},25000)})]);
     const value=parse(raw);
