@@ -200,3 +200,10 @@ No runtime changes. AIHubMix search did not return sufficient official evidence 
 - Turso Free: 100 databases, 5 GB storage, 500M rows read/month, 10M rows written/month, 3 GB sync/month; targets 95 databases, 4.75 GB, 475M reads, 9.5M writes, 2.85 GB sync. One-day point-in-time restore is a feature, not a consumption quota. Disable overages and verify account plan. https://turso.tech/pricing
 - Gemini: search did not retrieve direct official Developer API pricing/rate-limit pages; CLI quotas are not interchangeable with API project quotas. No numerical API quota revalidated in this pass.
 Documentation only; no runtime changes.
+
+## Direct official audit: Gemini, HF, Replicate, OVHcloud — 2026-12-29
+- Gemini API limits per project/model, not key; daily reset midnight Pacific. Active limits in AI Studio. Published Gemini Transcribe 1 free tier 30 RPM, 100000 input TPM, 300 RPD; targets 28,95000,285. Other model quotas require project evidence. https://aistudio.google.com/docs/rate-limits
+- Hugging Face Inference Providers: free accounts receive no monthly credits; purchases required. Keep paid inference blocked; Hub/model downloads are distinct. https://huggingface.co/docs/inference-providers/main/pricing
+- Replicate pricing is usage-based, no recurring free API quota established from pricing. Keep production blocked pending verified free entitlement. https://replicate.com/pricing
+- OVHcloud AI Endpoints: anonymous 2 RPM per IP/model (target 1); authenticated 400 RPM per project/model (target 380, NOT verified free). Default payload 2 MB, VLM 10 MB. No usage cap does not imply free. Anonymous pricing eligibility requires separate confirmation. https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities
+No runtime changes.
