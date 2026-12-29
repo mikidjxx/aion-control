@@ -26,13 +26,13 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 | groq | 10 al minuto, 100 al giorno, 8.000 token al minuto, 200.000 token al giorno | 1 al minuto, 90 al giorno, 180.000 token al giorno (al massimo 8.000 per chiamata; una chiamata senza misura conta 1.500) | [Groq](https://console.groq.com/docs/rate-limits) |
 | cloudflare | 300 al minuto, 10.000 neuroni al giorno | 20 al minuto, 700 al giorno, 7.000 neuroni al giorno | [neuroni](https://developers.cloudflare.com/workers-ai/platform/pricing/), [richieste](https://developers.cloudflare.com/workers-ai/platform/limits/) |
 | sealion | 10 al minuto, limite giornaliero non pubblicato | 9 al minuto, senza tetto al giorno | [SEA-LION](https://docs.sea-lion.ai/guides/inferencing/api) |
-| requesty | 20 al minuto, 200 al giorno | 10 al minuto, 180 al giorno | [Requesty](https://docs.requesty.ai/features/free-models) |
+| requesty | 20 al minuto, 200 al giorno | 19 al minuto, 190 al giorno | [Requesty](https://docs.requesty.ai/features/free-models) |
 | kilo | 200 all'ora per indirizzo IP | 3 al minuto, senza tetto al giorno | [Kilo](https://kilo.ai/docs/gateway/usage-and-billing) |
 | blockrun | 10 al minuto e 100 all'ora per indirizzo IP, documentati dal fornitore | 1 al minuto, senza tetto al giorno | [BlockRun](https://blockrun.ai/docs/api-reference/rate-limits) |
 | zai | non pubblicato: visibile solo nell'account | 1 al minuto, 60 al giorno | [prezzi](https://docs.z.ai/guides/overview/pricing), [limiti dell'account](https://z.ai/manage-apikey/rate-limits) |
 | inferaft | 5.000.000 token al giorno su DeepSeek V4.1 Flash (10.000.000 fino all'8 gennaio 2027), 4.000.000 in 5 ore, 2 richieste insieme, senza carta | 4 al minuto, 1.000 al giorno, 4.500.000 token al giorno | [Inferaft](https://inferaft.com/pricing) |
 | ai_horde | non pubblicato: decide la coda dei volontari | 2 al minuto, senza tetto al giorno | [AI Horde](https://github.com/db0/AI-Horde) |
-| openrouter | 20 al minuto, 50 al giorno | 10 al minuto, 45 al giorno | [OpenRouter](https://openrouter.ai/docs/api-reference/limits) |
+| openrouter | 20 al minuto, 50 al giorno | 19 al minuto, 47 al giorno | [OpenRouter](https://openrouter.ai/docs/api-reference/limits) |
 | ovhcloud (spento) | 2 al minuto per IP e modello | 1 al minuto, senza tetto al giorno | [OVHcloud](https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities) |
 
 I lavori continui privilegiano capacità, affidabilità e disponibilità. Il tasso di risposta inferiore al 60% dopo almeno quattro tentativi riduce la preferenza del motore; una volta concluso il cooldown può essere usato come riserva, nel rispetto dei limiti e della diagnostica.
