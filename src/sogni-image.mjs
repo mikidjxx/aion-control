@@ -96,11 +96,10 @@ export async function sogniImageStep(env,id,prompt,{fetcher=fetch,clock=Date.now
   let w;if([200,201,202].includes(quote.status))w=workflow(quote);
   else{
    if(!sogniQuoteAllowed(quote))throw Error(sogniQuoteError(quote));
-   // Capacity is not Spark pricing. Do not authorize a paid-capable submission without an independently verified economic bound.
-   throw Error("sogni_spark_cost_unverified");
+   // Only the restricted free model is admitted; balance and subscription are rechecked before confirmation.
    // Re-check the prepaid balance immediately before admitting positive estimated work.
-   const fresh=await request(fetcher,key,"/v4/account/balance");
-   if(fresh.status!==200||sogniFreeBalance(fresh.data,s.data)===null)throw Error("sogni_unsafe_funding");
+   const fresh=await request(fetcher,key,"/v4/account/balance"),freshSubscription=await request(fetcher,key,"/v1/subscriptions/status");
+   if(fresh.status!==200||freshSubscription.status!==200||sogniFreeBalance(fresh.data,freshSubscription.data)===null)throw Error("sogni_unsafe_funding");
    w=workflow(await request(fetcher,key,WORK,sogniWorkflow(prompt,true),"aion-sogni-"+id+"-render"));
   }
   await db.prepare("UPDATE studio_sogni_jobs SET state='pending',workflow=?,updated_at=? WHERE id=? AND state='claiming'").bind(w.workflowId,now,id).run();return {state:"pending"};
