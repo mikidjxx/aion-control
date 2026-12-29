@@ -264,3 +264,27 @@ test("Talos vision retries explicit server failures after two hours, never befor
  assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock:()=>now+3*3600000+1000})).state,"verified");
  assert.equal(calls,2);
 });
+
+test("Tripo checks the separate API wallet once daily and never activates generation",async()=>{
+ const env={DB:database(),TRIPO_API_KEY:"fixture-secret"};let calls=0;
+ const fetcher=async(url,o)=>{calls++;assert.equal(url,"https://openapi.tripo3d.ai/v3/account/balance");assert.equal(o.method,"GET");assert.equal(o.headers.Authorization,"Bearer fixture-secret");assert.equal(o.redirect,"error");return Response.json({code:0,data:{currency:"USD",balance:1234,frozen:0,balance_amount:"12.34",frozen_amount:"0.00"}})};
+ const r=await runStudioMediaDiagnostic(env,{clock,fetcher});
+ assert.deepEqual(r,{id:"tripo_account",state:"account_checked",error:"tripo_api_credit_origin_unverified"});
+ const row=(await mediaSnapshot(env.DB,env)).find(c=>c.id==="tripo_account");
+ assert.equal(row.production,false);assert.equal(row.state,"account_checked");assert.doesNotMatch(JSON.stringify(row),/1234|12\.34|fixture-secret/);
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>now+60000,fetcher})).state,"no_due_media");assert.equal(calls,1);
+});
+test("Tripo refuses missing, inconsistent, error and empty balance as production evidence",async()=>{
+ const base={currency:"USD",balance:0,frozen:0,balance_amount:"0.00",frozen_amount:"0.00"};
+ for(const [payload,state,error] of [
+ [{code:0,data:base},"account_checked","tripo_api_no_credit"],
+ [{code:0,data:{...base,frozen:100,frozen_amount:"1.00"}},"account_checked","tripo_frozen_credit_origin_unverified"],
+ [{code:0,data:{...base,balance:100}},"failed","account_invalid_response"],
+ [{code:401,data:base},"failed","account_invalid_response"],
+ [{code:0,data:{...base,balance:null}},"failed","account_invalid_response"]]){
+ const env={DB:database(),TRIPO_API_KEY:"fixture"};
+ const r=await runStudioMediaDiagnostic(env,{clock,fetcher:async()=>Response.json(payload)});
+ assert.equal(r.state,state);assert.equal(r.error,error);
+ assert.equal((await mediaSnapshot(env.DB)).find(c=>c.id==="tripo_account").production,false);
+ }
+});

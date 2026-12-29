@@ -2,7 +2,7 @@ import {audioProbe,audioProbeAvailable} from "./studio-audio-preflight.mjs";
 import {freeSvaraUsage} from "./svara-tts.mjs";
 // Account preflights are read-only. A balance never authorizes inference or purchases.
 const validKey=k=>typeof k==="string"&&k.trim()===k&&k.length>0&&k.length<=2048&&!/[\s\x00-\x1f\x7f]/.test(k);
-const binding={sogni:"SOGNI_API_KEY",vercel:"AI_GATEWAY_API_KEY",svara:"SVARA_API_KEY",kie:"KIE_API_KEY",wavespeed:"WAVESPEED_API_KEY",piapi:"PIAPI_API_KEY",novita:"NOVITA_API_KEY",replicate:"REPLICATE_API_TOKEN"};
+const binding={tripo:"TRIPO_API_KEY",sogni:"SOGNI_API_KEY",vercel:"AI_GATEWAY_API_KEY",svara:"SVARA_API_KEY",kie:"KIE_API_KEY",wavespeed:"WAVESPEED_API_KEY",piapi:"PIAPI_API_KEY",novita:"NOVITA_API_KEY",replicate:"REPLICATE_API_TOKEN"};
 export const accountProbeAvailable=(env,name)=>audioProbeAvailable(env,name)||(name!=="svara"||env.AION_SVARA_ACCOUNT_PREFLIGHT==="true"&&env.AION_SVARA_ZERO_SPEND!=="confirmed")&&Object.hasOwn(binding,name)&&validKey(env[binding[name]])&&env.AION_PAUSED!=="true"&&env.AION_DIAGNOSTICS_ENABLED!=="false";
 const decimal=v=>typeof v==="string"&&/^-?\d{1,40}(?:\.\d{1,40})?$/.test(v);
 const positive=v=>decimal(v)&&!v.startsWith("-")&&/[1-9]/.test(v);
@@ -22,6 +22,13 @@ export async function accountProbe(env,name,fetcher=fetch){
  if(audioProbeAvailable(env,name))return audioProbe(env,name,fetcher);
  const key=env[binding[name]];
  // No raw balance, account ID, subscription record or API response is returned or stored.
+ if(name==="tripo"){
+  const d=await get(fetcher,"https://openapi.tripo3d.ai/v3/account/balance",key),b=d?.data;
+  if(d?.code!==0||b?.currency!=="USD"||!Number.isFinite(b.balance)||b.balance<0||!Number.isFinite(b.frozen)||b.frozen<0||!decimal(b.balance_amount)||!decimal(b.frozen_amount)||b.balance_amount.startsWith("-")||b.frozen_amount.startsWith("-")||Math.abs(Number(b.balance_amount)-b.balance/100)>0.005||Math.abs(Number(b.frozen_amount)-b.frozen/100)>0.005)throw Error("account_invalid_response");
+  // API wallet is separate from Studio. Neither a positive nor frozen balance proves free credits.
+  if(b.frozen>0)return "tripo_frozen_credit_origin_unverified";
+  return b.balance>0?"tripo_api_credit_origin_unverified":"tripo_api_no_credit";
+ }
  if(name==="sogni"){
   const b=await get(fetcher,"https://api.sogni.ai/v4/account/balance",key),spark=b?.data?.spark,sogni=b?.data?.sogni;
   if(b?.status!=="success"||!decimal(spark?.net)||!decimal(spark?.premiumCredit)||!decimal(sogni?.net))throw Error("account_invalid_response");

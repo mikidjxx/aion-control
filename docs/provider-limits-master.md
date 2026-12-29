@@ -257,3 +257,21 @@ No runtime changes.
 - WaveSpeed https://wavespeed.ai/pricing : eligible new accounts $1 initial credit, target $0.95 if unused, not recurring. Some premium models excluded; failed LLM requests can charge input tokens.
 - Kie.ai https://kie.ai/pricing : pay-as-you-go, no recurring free allowance established. Keep blocked pending free entitlement.
 - PiAPI unresolved in this pass. Jina configured adapter is anonymous, not authenticated. No runtime changes; independent full revalidation remains incomplete.
+
+
+## Phase 2 — staged credentials and live observation (2026-12-29)
+Live Control read at 23:11 Rome: 36 AI catalogued, 17 configured, 18 enabled, 17 tested, 12 ready, 690 useful responses / 214 errors today (dashboard counters, not billing evidence). One confirmed media capability. Studio waits for a verified image generator in The Seed's Scream. Workers AI paused by billing guard; ZeroGPU 0/8 turns; never override these protections on the basis of registry counts. Main at 6ed1463ec487b1339645a79834293e4dd727add4, push CI 52592870025 successful before this change. Deployment SHA not independently verified.
+
+| Staged provider | Operator/public evidence (not live entitlement) | Activation |
+|---|---|---|
+| Browserbase | Operator: 60 browser minutes, 3 runs, 1000 search, 1000 fetch, $5 model credit. Proposed 57/2/950/950/$4.75; verify reset and hard cap. | Blocked pending account/terms |
+| Browserless | Official Free: 1000 units/month, rejects new requests after allowance. Maximum 950 units if account confirmed; sessions/proxy/CAPTCHA share units, no CAPTCHA workaround. https://docs.browserless.io/overview/unit-consumption | Blocked pending account |
+| Daytona | Account credit, cost, reset and hard cap unknown. | Blocked |
+| Cohere | Official trial 1000 calls/month; chat 20 RPM, rerank 10 RPM. Targets 950/month, 19/min chat, 9/min rerank; trial for development, production key paid. https://docs.cohere.com/docs/rate-limits ; https://docs.cohere.com/docs/going-live | No production |
+| YouTube | Standard 10000 units/day hypothesized in roadmap; exact project entitlement and key restrictions unverified. Read-only metadata only; no upload. | Blocked |
+| E2B | Public Hobby advertises one-time credit, not a recurring entitlement; check actual balance, overage and sandbox cost. https://e2b.dev/pricing | Blocked |
+| Shotstack | Operator: 10 production credits, maximum 9 conditional on free origin and no billing. | Blocked |
+| Shotstack Sandbox | Separate key; watermark/entitlement and licensing to verify. No paid AI functions. | Blocked |
+| Tripo3D | Studio 200 credits/month reported by operator, maximum 190 in Studio only. API separate pay-as-you-go. https://www.tripo3d.ai/help/api-plugins/tripo-studiotripo-api ; https://developers.tripo3d.ai/en/pricing ; https://developers.tripo3d.ai/en/docs/billing | Account GET only; never generates or treats positive balance as free. |
+
+`/api/infrastructure` (existing authenticated endpoint) now reports staged service binding presence, not credential values, as a separate `stagedServices` field. No staged service enters routing or AI-ready counters. Tripo account-only diagnosis uses the documented global v3 wallet endpoint, existing bounded daily scheduler, and stores only a reason code. All remaining adapters, account quota/licence checks and live verification are pending. No new spend or publication authorized.

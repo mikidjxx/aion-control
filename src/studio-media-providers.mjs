@@ -28,7 +28,8 @@ export const MEDIA_CAPABILITIES=Object.freeze({
  vercel_account:{provider:"vercel",model:"gateway-credit-balance",kind:"account_preflight"},
  kie_account:{provider:"kie",model:"Kling · starter credit balance",kind:"account_preflight"},
  wavespeed_account:{provider:"wavespeed",model:"Kling · starter credit balance",kind:"account_preflight"},
- piapi_account:{provider:"piapi",model:"Kling · starter credit balance",kind:"account_preflight"}
+ piapi_account:{provider:"piapi",model:"Kling · starter credit balance",kind:"account_preflight"},
+ tripo_account:{provider:"tripo",model:"Tripo API wallet · read-only",kind:"account_preflight"}
 });
 const TABLE="CREATE TABLE IF NOT EXISTS studio_media_checks (capability TEXT PRIMARY KEY, model TEXT NOT NULL, state TEXT NOT NULL, updated_at INTEGER NOT NULL, task TEXT, polls INTEGER NOT NULL DEFAULT 0, started_at INTEGER NOT NULL, error TEXT)";
 const PIXELSTER_BUDGET="CREATE TABLE IF NOT EXISTS studio_pixelster_budget(day TEXT PRIMARY KEY,used INTEGER NOT NULL,last_at INTEGER NOT NULL)";
