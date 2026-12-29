@@ -676,7 +676,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
  return {did:"episode",episode:ep.id,stage:ep.stage,moved:move,role,...step,error};
 }
 // A failed episode of one of Master's stories gives its number back: the story tries again later, three times in a row at most.
-export const storyFailed=(db,id,error,now)=>db.prepare("UPDATE studio_stories SET made=made-1,tries=tries+1,next_at=?,error=?,stage=CASE WHEN tries>=2 THEN 'stopped' ELSE stage END,updated_at=? WHERE id=? AND stage='active' AND made>0").bind(now+RETRY,error,now,id);
+export const storyFailed=(db,id,error,now)=>db.prepare("UPDATE studio_stories SET made=made-1,tries=tries+1,next_at=?,error=?,stage=CASE WHEN tries>=2 THEN 'stopped' ELSE stage END,updated_at=? WHERE id=? AND stage='active' AND made>0").bind(creativeRetryAt(now),error,now,id);
 export const storyWorked=(db,id)=>db.prepare("UPDATE studio_stories SET tries=0,error=NULL WHERE id=?").bind(id);
 // The plan of a story: written by the Sceneggiatore, checked like every other work.
 async function planStory(env,roles,story,{fetcher,clock}){
@@ -772,7 +772,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
     const row=await db.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) SELECT 'idea','{}',?,? WHERE EXISTS(SELECT 1 FROM studio_state WHERE id=1 AND busy_until=?) RETURNING id").bind(now,now,lease).first();
     return row?{did:"started",episode:row.id}:{did:"nothing",why:"busy"};
    };
-   const next_of=x=>x.stage==="active"&&x.made<x.total&&x.next_at<=now;
+   const next_of=x=>x.stage==="active"&&x.made<x.total&&(mode==="production"||x.next_at<=now);
    if(mode==="production"||roleReady(roles,"ricercatore")){
     // Finish the selected story episode by episode; publication spacing is handled separately by releaseTick.
     // productionFocus still blocks the next episode until the preceding video is delivered.
