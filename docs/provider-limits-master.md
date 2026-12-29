@@ -187,3 +187,10 @@ No runtime changes.
 - SiliconFlow international: $1 initial credit target $0.95 if available; postpaid pricing, explicit billing guard required. https://www.siliconflow.com/pricing . Chinese documentation confirms account/model-specific fixed free limits and identity verification, but these must not be transferred to international accounts. https://siliconflow-37161621.mintlify.app/cn/userguide/rate-limits/rate-limit-and-upgradation . Exact free model limits unresolved.
 - Svara: search surfaced a different voice-note service, not verified as configured TTS provider. No quota recorded from that result.
 No runtime changes.
+
+## Official revalidation: Tinker, NVIDIA, Novita — 2026-12-29
+- Tinker: free checkpoint storage up to 100 GB OR 100 checkpoints per organization, targets 95 GB and 95 checkpoints; verify actual free storage plan (existing orgs may be paid). Paid storage bills all stored GB at $0.10/GB/month. https://tinker-docs.thinkingmachines.ai/administration/checkpoint-storage-pricing/
+- Tinker free training/sampling model thinkingmachines/Inkling-2-Mini:peft:65536:free, zero prefill/sample/train price, rate limit and balance requirement apply; numerical rate not established. Production Serving is per-token paid and excluded. https://tinker-docs.thinkingmachines.ai/changelog/ ; https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/ ; https://tinker-docs.thinkingmachines.ai/tinker/serving/overview/
+- NVIDIA Build advertises free serverless APIs for development; no production entitlement or numerical quota established. https://build.nvidia.com/explore/discover?modal=api-key
+- Novita requires sufficient account credit; official API supports balance and billing queries. No recurring free credit established. https://docs.novita.ai/guides/introduction ; https://docs.novita.ai/api-reference/api-reference-overview
+No runtime changes. AIHubMix search did not return sufficient official evidence in this pass.
