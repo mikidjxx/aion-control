@@ -331,14 +331,14 @@ test("editing that fails for good gives the story its episode back, and a story 
  let once=true;await studioTick(s.env,{now:s.time(),clock:s.time,idle:false,fetcher:async(...a)=>{if(once){once=false;await stopStory(s.db,1,s.time())}return s.fetcher(...a)}});
  assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes WHERE id=2").get().stage,"stopped");assert.equal(story().stage,"stopped");
 });
-test("a failed episode of Master's story is made again later, and only three times",async()=>{
+test("a failed episode of Master's story remains active after repeated failures",async()=>{
  const s=studio({mark:()=>6});await s.ready();s.trained();
  s.db.sql.prepare("INSERT INTO studio_stories(kind,idea,total,stage,plan,created_at,updated_at) VALUES('short','Una idea',1,'active',?,?,?)").run(JSON.stringify(PLAN.parse(JSON.stringify(plan(1)))),t0,t0);
- for(let i=1;i<=3;i++){
+ for(let i=1;i<=4;i++){
   assert.equal((await s.tick({idle:false})).did,"started");s.db.sql.exec("UPDATE studio_episodes SET tries=11 WHERE stage='idea'");
-  await s.tick({idle:false});assert.equal((await s.tick({idle:false})).why,"waiting","not at once");s.later(6*3600000);
+  await s.tick({idle:false});const retry=s.db.sql.prepare("SELECT made,tries,next_at FROM studio_stories").get();assert.equal(retry.made,0);assert.equal(retry.tries,i);assert.ok(retry.next_at>s.time());s.later(6*3600000);
  }
- const x=s.db.sql.prepare("SELECT stage,made,tries FROM studio_stories").get();assert.deepEqual({...x},{stage:"stopped",made:0,tries:3});
+ const x=s.db.sql.prepare("SELECT stage,made,tries FROM studio_stories").get();assert.deepEqual({...x},{stage:"active",made:0,tries:4});
 });
 test("a plan with somebody else's characters or the wrong number of episodes goes back",()=>{
  const p=x=>PLAN.check(PLAN.parse(JSON.stringify(x)),{episodi:3}).join(" ");assert.equal(p(plan(3)),"");assert.match(p(plan(4)),/ne servono 3/);assert.match(p({...plan(3),mondo:"Come in Naruto"}),/altri/);
