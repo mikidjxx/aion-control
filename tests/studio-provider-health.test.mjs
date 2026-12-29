@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {database} from "./helpers/d1.mjs";
-import {STUDIO_SCHEMA} from "../src/studio.mjs";
+import {STUDIO_SCHEMA,hfPortraitAllowed} from "../src/studio.mjs";
 import {mediaCooldown,mediaFailure,mediaSuccess,mediaRestrict,MEDIA_REST_MS} from "../src/studio-provider-health.mjs";
 test("three failures pause only the media provider and a failed recheck renews the two-hour pause",async()=>{
  const db=database(),t=Date.UTC(2026,11,29);
@@ -25,4 +25,11 @@ test("an explicit longer rest cannot be shortened by a retry or a success elsewh
  await mediaRestrict(db,"hf_draw",t+30000);
  assert.equal(await mediaCooldown(db,"hf_draw"),t+4*3600000);
  assert.equal(await mediaCooldown(db,"horde"),0);
+});
+
+test("the last free HF run goes to a scene unless a chosen reference is mandatory",()=>{
+ assert.equal(hfPortraitAllowed(false,1),false);
+ assert.equal(hfPortraitAllowed(false,0),false);
+ assert.equal(hfPortraitAllowed(false,2),true);
+ assert.equal(hfPortraitAllowed(true,1),true);
 });

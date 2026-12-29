@@ -559,6 +559,7 @@ test("Hugging Face draws with the portraits, a free engine looks, and a drawing 
  const s=studio();await s.ready();s.trained();const n=good.disegnatore.scene.length,picture=new Uint8Array(6000);picture.set([0xff,0xd8,0xff,0xe0]);let turns=0,looks=0,minutes=true;
  const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"false",HF_TOKEN:"hf_secret",VIDEO:{list:async()=>({keys:[],list_complete:true}),put:async()=>{},get:async()=>null}};
  const fetcher=async(url,init)=>{
+  if(url.endsWith("/zero-gpu/quota"))return Response.json({current:300,base:300,runs:{remaining:99,limit:99}});
   if(url.endsWith("/upload"))return Response.json(["/tmp/r.jpg"]);if(url.endsWith("/call/infer")){turns++;return Response.json({event_id:"0123456789"})}
   if(url.includes("/call/infer/"))return new Response(minutes?'event: complete\ndata: [{"path":"/tmp/out.jpg"},1]\n\n':'event: error\ndata: "You have exceeded your GPU quota. Try again in 2:00:00"\n\n');
   if(url.includes("/file="))return new Response(picture);
@@ -867,4 +868,21 @@ test("provider Retry-After accepts seconds and HTTP dates",async()=>{
  let calls=0;
  await assert.rejects(askHorde("original cartoon landscape",{seed:1,fetcher:async()=>{calls++;return new Response(JSON.stringify({rc:"RateLimited"}),{status:429,headers:{"Retry-After":"120"}})}}),e=>e.message==="horde_429"&&e.rest===120000);
  assert.equal(calls,1);
+});
+
+test("one remaining HF run produces a scene, not a preparatory portrait",async()=>{
+ const s=studio();await s.ready();s.trained();const picture=new Uint8Array(6000);picture.set([0xff,0xd8,0xff,0xe0]);const calls=[];
+ const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"false",HF_TOKEN:"hf_secret",VIDEO:{}};
+ const fetcher=async(url,init)=>{
+  if(url.endsWith("/zero-gpu/quota"))return Response.json({current:137,base:300,runs:{remaining:1,limit:8}});
+  if(url.endsWith("/call/infer")){calls.push(JSON.parse(init.body).data);return Response.json({event_id:"0123456789"})}
+  if(url.includes("/call/infer/"))return new Response('event: complete\ndata: [{"path":"/tmp/out.jpg"},1]\n\n');
+  if(url.includes("/file="))return new Response(picture);
+  return Response.json({choices:[{message:{content:JSON.stringify({voto:9,difetti:[],scritte:false,corpo:false,coerenza:true,composizione:true})}}]});
+ };
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
+ await studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false});
+ assert.equal(calls.length,1);assert.equal(calls[0][6],1024,"scene height instead of portrait");
+ const row=s.db.sql.prepare("SELECT body FROM studio_episodes").get(),body=JSON.parse(row.body);
+ assert.ok(body.disegni.s01?.approved||body.disegni.s01?.look,"the available GPU turn creates a production scene");
 });
