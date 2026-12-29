@@ -478,7 +478,7 @@ function blockers(){
   if(weak.length)add('warn',weak.length===1?'Un motore IA fallisce più spesso di quanto risponde':weak.length+' motori IA falliscono più spesso di quanto rispondono',weak.map(p=>engineName(p.provider)+': '+p.ok+' risposte su '+(p.ok+p.failed)).join(' · ')+'. Il lavoro passa agli altri.','growth','Crescita IA')
   if(!inv.routingActive)add('stop','Motori IA in pausa o non instradati','Il sistema non assegna chiamate ai motori.','pulse','Monitor IA')
   if(!ok)add('stop','Nessun motore IA ha ancora risposto',why,'pulse','Monitor IA')
-  else if(!inv.ready)add('stop','Nessun motore IA pronto adesso',why,'pulse','Monitor IA')
+  else if(!awake())add('stop','Nessun motore IA pronto adesso',why,'pulse','Monitor IA')
   if(inv.managerIssues?.length)add('warn','Il manager IA non può lavorare',inv.managerIssues.join(' · '),'pulse','Monitor IA')
  }
  const order={stop:0,unknown:1,warn:2}
@@ -511,7 +511,7 @@ function cycleClock(){
  '<path d="M'+polar(66,now)+'L'+polar(180,now)+'" stroke="var(--glow)" stroke-width="2"/><circle cx="'+polar(180,now).replace(' ','" cy="')+'" r="4" fill="var(--glow)"/><text class="big" text-anchor="middle" y="4">'+rows.length+'</text><text text-anchor="middle" y="24">cicli avviati</text></svg>'+
  legends([...names.map(n=>[n,agentColor(n)]),['Errore o interrotto','var(--stop-fill)'],['Adesso','var(--glow)']]),'<small>Un segno ogni 15 minuti, ora di Roma</small>')
 }
-const lookOf=p=>p.ready?'ready':p.failed>0&&!p.costGuard?'err':'off'
+const lookOf=p=>operational(p)?'ready':p.failed>0&&!p.costGuard?'err':'off'
 function engineComb(){
  const inv=d.infrastructure,head='Rete dei motori IA'
  if(!inv)return panel(head,empty('Registro delle infrastrutture non disponibile'),link('pulse','Monitor IA'))
@@ -695,11 +695,17 @@ const faultWord=x=>!x?'':Object.hasOwn(faults,x)?faults[x]:/^http_5\d\d$/.test(x
 const inUse=p=>!!p.enabled&&!p.costGuard&&!p.policy_block&&p.infrastructure_type!=='service'
 const fleet=()=>(d.infrastructure?.providers||[]).filter(inUse)
 // Chi oggi ha dato solo errori non conta tra le pronte, anche se ha ancora quota.
-const awake=()=>fleet().filter(p=>p.ready&&(p.ok||!p.failed)).length
+const tested=p=>p.tested??(Number(p.successful_calls)>0||Number(p.ok)>0||p.diagnostic?.status==='verified')
+const operational=p=>p.operational??(p.ready&&tested(p)&&!(p.failed&&!p.ok))
+const engineCounts=()=>{
+ const rows=(d.infrastructure?.providers||[]),ai=rows.filter(p=>p.infrastructure_type!=='service')
+ return {catalogued:ai.length,services:rows.length-ai.length,configured:ai.filter(p=>p.configured??!!p.routes?.length).length,enabled:ai.filter(p=>p.enabled).length,tested:ai.filter(tested).length,ready:ai.filter(p=>inUse(p)&&operational(p)).length,today:ai.filter(p=>p.ok>0).length}
+}
+const awake=()=>engineCounts().ready
 const answers=()=>{const a=d.infrastructure?.providers||[],n=k=>a.reduce((t,p)=>t+Number(p[k]||0),0);return {ok:n('ok'),ko:n('failed'),tokens:n('tokens'),measured:n('measured')}}
 function engineState(p){
  if(!inUse(p)&&p.infrastructure_type!=='service'||!p.enabled)return ['','Spenta']
- if(p.ready)return !p.ok&&!p.failed?['ok','Pronta']:!p.ok?['warn','Da riprovare']:p.failed>p.ok?['warn','Risponde a fatica']:['ok','Risponde']
+ if(p.ready)return !p.ok&&p.failed?['warn','Da riprovare']:!tested(p)?['warn','Test da completare']:!p.ok?['ok','Pronta']:p.failed>p.ok?['warn','Risponde a fatica']:['ok','Risponde']
  if(p.cooldown_until>Date.now())return ['warn','A riposo']
  if(p.remaining===0||p.blocks?.includes('Quota del minuto esaurita'))return ['warn','Quota esaurita']
  if(p.blocks?.includes('Test reale da completare'))return ['warn','Test da completare']
@@ -748,7 +754,7 @@ function strip(){
  const cell=(to,c,head,note)=>'<a href="#'+to+'"><i class="lamp '+c+'"></i><span><b>'+E(head)+'</b><small>'+E(note)+'</small></span></a>',out=[]
  if(d){
   const inv=d.infrastructure,n=inv?awake():0,a=answers(),stop=paused()||stalled()
-  out.push(cell('control',inv?n>1?'ok':n?'warn':'bad':'',inv?n+' IA pronte su '+fleet().length:'IA non lette',inv?a.ok.toLocaleString('it-IT')+' risposte oggi, '+a.ko.toLocaleString('it-IT')+' errori':'Registro non disponibile'))
+  out.push(cell('control',inv?n>1?'ok':n?'warn':'bad':'',inv?n+' IA pronte · '+engineCounts().catalogued+' censite':'IA non lette',inv?a.ok.toLocaleString('it-IT')+' risposte oggi, '+a.ko.toLocaleString('it-IT')+' errori':'Registro non disponibile'))
   out.push(cell('activity',st?.available?st.control?.mode==='paused'?'warn':'ok':'',st?.available?studioModeName():'Studio',st?.available?st.doing?roleName(st.doing.role)+' al lavoro':studioActivity():'In lettura'))
   const activityAt=Math.max(st?.last_studio_activity||0,...(line?.videos||[]).flatMap(v=>v.scenes.map(s=>s.updated_at||0)))
   if(st?.available)out.push(cell('activity',paused()||st.control?.mode==='paused'?'warn':st.doing?'ok':'',paused()||st.control?.mode==='paused'?'Studio in pausa':st.doing?'Turno in corso':'Ultima attività Studio',activityAt?fmt(activityAt,true):'Nessuna attività registrata'))
@@ -821,11 +827,15 @@ function studioActivity(){
 }
 function engineSigns(){
  const inv=d.infrastructure;if(!inv)return ''
- const a=answers(),rate=share(a.ok,a.ok+a.ko),t=d.tech,ready=awake(),real=inv.providers.filter(p=>p.infrastructure_type!=='service')
+ const a=answers(),rate=share(a.ok,a.ok+a.ko),t=d.tech,c=engineCounts(),ready=c.ready
  return signs('Intelligenze artificiali',[
-  sign('Motori del registro pronti',ready+' su '+fleet().length,fleet().filter(p=>p.ok).length+' hanno risposto oggi',ready>1?'ok':ready?'warn':'bad'),
+  sign('IA censite',c.catalogued,c.services+' strumenti non IA separati'),
+   sign('IA configurate',c.configured,'Instradamento configurato'),
+   sign('IA abilitate',c.enabled,'Abilitate nel registro D1'),
+   sign('IA collaudate',c.tested,'Almeno una risposta riuscita o diagnosi verificata'),
+   sign('IA pronte adesso',ready,'Collaudate, disponibili e con quota',ready>1?'ok':ready?'warn':'bad'),
+   sign('IA con risposte oggi',c.today,'Fornitori distinti, giorno UTC'),
   ...(st?.media_capabilities?[sign('Funzioni multimediali verificate',st.media_capabilities.filter(m=>m.production&&m.state==='verified').length,'Prove riuscite per immagini, video, visione e voce. Conteggio separato')]:[]),
-  sign('Conosciute in tutto',real.length,real.filter(p=>p.successful_calls>0).length+' hanno risposto almeno una volta'),
   sign('Risposte utili oggi',count(a.ok),rate==null?'Nessuna chiamata':percent(rate)+' delle chiamate',rate==null?'':rate>=80?'ok':rate>=50?'warn':'bad'),
   sign('Errori oggi',count(a.ko),fleet().filter(p=>p.failed>p.ok).map(p=>engineName(p.provider)).join(', ')),
   sign('Token misurati oggi',a.measured?count(a.tokens):'—',a.measured?'':'Nessuna misura'),
@@ -879,9 +889,9 @@ function carePanel(){
 function usageSummary(){
  const inv=d.infrastructure
  if(!inv)return panel('Consumi IA',empty('Registro infrastrutture non disponibile.'),link('pulse','Monitor IA'))
- const rows=inv.providers, total=k=>rows.reduce((n,x)=>n+Number(x[k]||0),0)
+ const rows=inv.providers,c=engineCounts(), total=k=>rows.reduce((n,x)=>n+Number(x[k]||0),0)
  return panel('Contabilità IA · '+E(inv.asOf.slice(0,10))+' UTC',
- '<div class="usage">'+[['Infrastrutture',rows.length],['Pronte',awake()],['Con successi oggi',inv.successfulToday??'—'],['Prenotazioni',total('used')],['Riuscite',total('ok')],['Fallite',total('failed')],['Token rilevati',total('measured')?total('tokens').toLocaleString('it-IT'):'—']].map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')+'</div>'+
+ '<div class="usage">'+[['IA censite',c.catalogued],['IA configurate',c.configured],['IA abilitate',c.enabled],['IA collaudate',c.tested],['IA pronte adesso',c.ready],['IA con risposte oggi',c.today],['Strumenti non IA',c.services],['Prenotazioni',total('used')],['Riuscite',total('ok')],['Fallite',total('failed')],['Token rilevati',total('measured')?total('tokens').toLocaleString('it-IT'):'—']].map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')+'</div>'+
  '<p>'+total('measured')+' esiti con token su '+(total('ok')+total('failed'))+'. Le prenotazioni possono includere richieste senza esito. Costi documentati per '+rows.filter(p=>p.amount_micros!=null).length+' infrastrutture su '+rows.length+'. Nessun accredito automatico.</p>',link('pulse','Monitor IA'))
 }
 let engineFilter='all',catalogFallback=null;
@@ -906,7 +916,7 @@ function scoutPanel(catalog=d?.infrastructure?.scoutCatalog??catalogFallback){
  return panel('Nuove IA aggiunte','<p>Collegamenti pronti: '+rows.filter(p=>p.type==='model').length+' modelli IA e '+rows.filter(p=>p.type==='service').length+' strumento pubblico. Prove superate: '+(rows.every(p=>p.registered===null)?'non disponibili':rows.filter(p=>p.diagnostic==='verified').length)+'. Una chiave salvata non basta: l’IA deve superare la prova.</p><div class="grid two">'+cards+'</div>'+(pending?'<h3 class="space">Altre chiavi da integrare</h3>'+pending:''),link('pulse','Monitor completo'));
 }
 const engineViews=[
- ['all','Tutte',()=>true],['new','Nuove integrazioni',p=>Object.hasOwn(scoutLabels,p.provider)],['ready','Pronte',p=>p.ready],['blocked','Bloccate',p=>!p.ready],
+ ['all','Tutte',()=>true],['new','Nuove integrazioni',p=>Object.hasOwn(scoutLabels,p.provider)],['ready','Pronte',p=>operational(p)],['blocked','Bloccate',p=>!p.ready],
  ['errors','Con errori',p=>p.failed>0],['ok','Con risposte',p=>p.ok>0],
  ['hosts','Host mancanti',p=>!p.ready&&p.observation==='host_missing'],
  ['keys','Chiavi mancanti',p=>!p.ready&&['key_missing','credentials_missing'].includes(p.observation)]
@@ -1168,8 +1178,8 @@ function watchPanel(){
  const inv=d.infrastructure,last=monitored()[0]
  if(!inv)return panel('Monitor IA',empty('Registro dei motori non disponibile'),link('pulse','Apri'))
  const used=inv.providers.filter(p=>inUse(p)&&(p.ok||p.failed||p.ready)).sort((a,b)=>b.ok-a.ok),{ok,ko}=answers()
- return panel('Monitor IA','<div class="usage"><div><small>Motori pronti adesso</small><b>'+awake()+' su '+fleet().length+'</b></div><div><small>Risposte utili oggi</small><b>'+ok+'</b></div><div><small>Errori oggi</small><b>'+ko+'</b></div><div><small>Ultimo ciclo</small><b>'+fmt(last?.started_at).slice(0,5)+'</b><small>'+E(last?last.agent+' · '+title(last.status):'Nessuno')+'</small></div></div>'+
-  '<ul class="lights">'+used.map(p=>'<li><i class="'+(p.ready?'on':p.failed>p.ok?'ko':'')+'"></i><b>'+E(engineName(p.provider))+'</b><small>'+p.ok+' ok · '+p.failed+' errori'+(p.ready?'':' · '+E(p.reason||p.main_reason||p.blocks?.[0]||'non pronto'))+'</small></li>').join('')+'</ul>',link('control','Tutti gli indicatori'))
+ return panel('Monitor IA','<div class="usage"><div><small>Motori pronti adesso</small><b>'+awake()+' su '+engineCounts().enabled+'</b></div><div><small>Risposte utili oggi</small><b>'+ok+'</b></div><div><small>Errori oggi</small><b>'+ko+'</b></div><div><small>Ultimo ciclo</small><b>'+fmt(last?.started_at).slice(0,5)+'</b><small>'+E(last?last.agent+' · '+title(last.status):'Nessuno')+'</small></div></div>'+
+  '<ul class="lights">'+used.map(p=>'<li><i class="'+(operational(p)?'on':p.failed>p.ok?'ko':'')+'"></i><b>'+E(engineName(p.provider))+'</b><small>'+p.ok+' ok · '+p.failed+' errori'+(p.ready?'':' · '+E(p.reason||p.main_reason||p.blocks?.[0]||'non pronto'))+'</small></li>').join('')+'</ul>',link('control','Tutti gli indicatori'))
 }
 function productionPanel(){
  const episodes=st.episodes||[],rows=episodes.flatMap(e=>Object.entries(e.feedback||{}).map(([stage,f])=>({e,stage,f}))),approved=episodes.reduce((n,e)=>n+Object.keys(e.checks||{}).length,0);
