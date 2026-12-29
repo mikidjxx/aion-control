@@ -155,3 +155,13 @@ Do not treat temporary InferAft promotion as permanent or increase runtime quota
 - InferAll: unpaid 25 successful open-model calls/day UTC shared across keys/models, target 23; higher Free tier requires $5 purchase and is excluded; https://inferall.ai/docs/rate-limits .
 - OpenRouter and Requesty official pages reopened; exact numerical rate-limit paragraphs still need extraction before marking revalidated.
 No runtime changes. Audit incomplete.
+
+## Audit ufficiale supplementare — 2026-12-29 (fonti riaperte)
+- Groq Free, openai/gpt-oss-120b: 10 RPM, 100 RPD, 8000 TPM, 200000 TPD; target 9/95/7600/190000. Account limits may differ; enforce lower actual limits. Whisper large v3 and turbo: 10 RPM, 100 RPD, 1800 audio seconds/hour, 7200/day; targets 9/95/1710/6840. https://console.groq.com/docs/rate-limits
+- Requesty new organizations: 200 RPD, 20 RPM shared across free models; targets 190/19. Check both token prices zero via models endpoint, pin model, disallow paid fallback. https://docs.requesty.ai/features/free-models
+- Tavily Researcher: 1000 API credits/month, target 950 credits (not requests). https://www.tavily.com/pricing
+- Firecrawl Free: 1000 credits/month, target 950; equivalent 475 searches or 950 scraped pages, not additive; concurrency 2, target 1. Numerical RPM not established. https://www.firecrawl.dev/pricing
+- Modal Starter: $30 compute/month target $28.50; 10 concurrent GPUs target 9, 250 containers target 237; 1 TiB monthly egress target 0.95 TiB. Model APIs billed from first token, excluded. Workspace budget and actual usage verification required before execution. https://modal.com/pricing
+- Z.AI GLM-4.7-Flash zero token price confirmed; numeric request quota not established from pricing. Paid search, image and video excluded. https://docs.z.ai/guides/overview/pricing
+- OpenRouter page reopened; exact free numerical limits not extracted in this pass. Do not mark revalidated.
+No runtime changes; remaining providers pending.
