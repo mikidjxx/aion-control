@@ -15,11 +15,11 @@ export async function ensureAccounting(db){
  await db.prepare("CREATE INDEX IF NOT EXISTS ai_usage_day ON ai_daily_usage(day)").run();
 }
 
-// An engine that keeps failing in any way, also with empty answers, rests: 15 minutes after the fourth failure in a row,
-// then twice as long after each further one, up to four hours. One useful answer clears the count.
+// An engine that keeps failing in any way, also with empty answers, rests: 5 minutes after the fourth failure in a row,
+// then twice as long after each further one, up to twenty minutes. One useful answer clears the count.
 // A pause that a provider asked for keeps its name, so that nobody lifts it early.
 export const REST_AFTER=4;
-const restMinutes=15,restDoublings=4;
+const restMinutes=5,restDoublings=2;
 const valid=n=>Number.isSafeInteger(n)&&n>=0;
 export const tokensOf=u=>valid(u?.total_tokens)?u.total_tokens:valid(u?.prompt_tokens)&&valid(u?.completion_tokens)?u.prompt_tokens+u.completion_tokens:null;
 export const neuronsOf=u=>Number.isFinite(u?.neurons)&&u.neurons>=0?u.neurons:null;
