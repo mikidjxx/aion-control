@@ -692,7 +692,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
  // Stopped by Master in the meantime: it stays stopped.
  await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,title=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage=?").bind(stage,ep.title,JSON.stringify(b),tries,now+wait,error,clock(),ep.id,ep.stage),...(roleUpdate?[roleUpdate]:[]),
   ...(stage==="stopped"&&story?[storyFailed(db,story.id,error,clock())]:[])]);
- return {did:"episode",episode:ep.id,stage:ep.stage,moved:move,role,...step,error};
+ return {did:"episode",episode:ep.id,stage:ep.stage,moved:move,role,...step,error,wait};
 }
 // A failed episode of one of Master's stories gives its number back: the story tries again later, without a terminal retry limit; retain the failure count for diagnosis.
 export const storyFailed=(db,id,error,now)=>db.prepare("UPDATE studio_stories SET made=made-1,tries=tries+1,next_at=?,error=?,updated_at=? WHERE id=? AND stage='active' AND made>0").bind(creativeRetryAt(now),error,now,id);
