@@ -14,7 +14,7 @@ function dashboard(data){
  vm.runInContext(script,context);
  context.data={asOf:at(0),opportunities:[],totals:[],proof:[],payments:[],tasks:[],recent:[],history:[],
   runs:[{agent:"Ricercatore",status:"research_complete",started_at:at(3),finished_at:at(2),s:{}}],
-  infrastructure:{ready:2,routingActive:true,managerIssues:[],providers:[{provider:"a",successful_calls:3,failed_calls:0,failed:0,blocks:[]}]},...data};
+  infrastructure:{ready:2,routingActive:true,managerIssues:[],providers:[{provider:"a",enabled:1,ready:true,successful_calls:3,failed_calls:0,failed:0,blocks:[]}]},...data};
  return code=>JSON.parse(vm.runInContext("d=data;JSON.stringify("+code+")",context));
 }
 test("blockers come from the registry and disappear when solved",()=>{
@@ -115,3 +115,16 @@ test("the detailed part of an idea is optional, follows the number of episodes a
  const line=run("(draft.wishes=noWishes(),storyLine("+JSON.stringify({...story,wishes:{ritmo:"veloce",personaggi:[{nome:"<b>Mira"}],episodi:[{episodio:2,cosa_succede:"Fuga"}]}})+"))");assert.match(line,/Le tue richieste/);assert.match(line,/&#60;b&#62;Mira/);assert.match(line,/Episodio 2<\/b> · Fuga/);assert.ok(!/undefined|null/.test(line));
 });
 
+
+test("provider counts separate registry, setup, enablement, proof, now and today",()=>{
+ const p=(provider,rest)=>({provider,infrastructure_type:"cloud",...rest});
+ const run=dashboard({infrastructure:{providers:[
+ p("a",{configured:true,enabled:1,ready:true,successful_calls:1,ok:1}),
+ p("b",{configured:true,enabled:1,ready:true,successful_calls:0}),
+ p("c",{configured:true,enabled:0,successful_calls:3}),
+ p("d",{configured:false,enabled:0}),
+ p("e",{infrastructure_type:"service",configured:true,enabled:1,ready:true,successful_calls:1,ok:1})
+ ]}});
+ assert.deepEqual(run("engineCounts()"),{catalogued:4,services:1,configured:3,enabled:2,tested:2,ready:1,today:1});
+ assert.deepEqual(run("engineState(d.infrastructure.providers[1])"),["warn","Test da completare"]);
+});

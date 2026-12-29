@@ -9,7 +9,7 @@ import {ensureAccounting} from "../manager/accounting.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {strayed,ROLES,PLAN,acts,fill,seriesOf,checkerTask,analystTask,drawingPrompt,motionPrompt} from "../src/studio-roles.mjs";
-import {addStory,make,practise,stopStory,studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
+import {openDesk,addStory,make,practise,stopStory,studioTick,studioSnapshot,setStudioControl,readStudioControl,nextTraining,pick,readMedia,writeMedia,materials,STUDIO_SCHEMA,STAGES,EVERY,DAILY_NEURONS,IMAGE_MODEL} from "../src/studio.mjs";
 import {cleanWishes,wishesFor,wishFaults,withWishes} from "../src/studio-wishes.mjs";
 import {fromWorkshop,runnerRequest,finalCheck} from "../src/studio-runner.mjs";
 import {onRequestGet,onRequestPost,onControlGet,onControlPost} from "../functions/api/studio.js";
@@ -765,4 +765,41 @@ test("production works directly on the assigned episode with no rotating trainin
  const s=studio();await s.ready();await setStudioControl(s.db,"production",t0);s.begin();
  const result=await s.tick();assert.equal(result.did,"episode");assert.equal(result.role,"ricercatore");
  assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_training").get().n,0);
+});
+
+test("Studio skips oversized Groq without a reservation and sends the next route",async()=>{
+ const s=studio();await s.ready();
+ s.db.sql.exec("UPDATE ai_infrastructure SET enabled=0 WHERE provider NOT IN ('groq','requesty')");
+ const sent=[];
+ const desk=await openDesk(s.env,{}, {clock:s.time,fetcher:async(url)=>{sent.push(new URL(url).hostname);return Response.json({choices:[{message:{content:"ok"}}]})}});
+ const w=await desk.ask("disegnatore","test",{data:"é".repeat(4000)},raw=>raw);
+ assert.equal(w.engine,"requesty");assert.equal(sent.length,1);assert.ok(desk.misses.some(m=>m.engine==="groq"&&m.why==="input_too_large"));
+ assert.equal(s.db.sql.prepare("SELECT used FROM provider_quota WHERE provider='groq'").get(),undefined);
+ assert.equal(s.db.sql.prepare("SELECT used FROM provider_quota WHERE provider='requesty'").get().used,1);
+ const small=await desk.ask("disegnatore","test",{data:"short"},raw=>raw);
+ assert.equal(small.engine,"groq","a size rejection does not blacklist the provider");
+});
+test("Studio never proposes the Cloudflare alias without the AI binding",async()=>{
+ const s=studio();await s.ready();s.db.sql.exec("UPDATE ai_infrastructure SET enabled=0; UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider='cloudflare'");
+ const desk=await openDesk({...s.env,AI:undefined},{},{clock:s.time,fetcher:async()=>assert.fail("no outbound request")});
+ assert.equal(await desk.ask("disegnatore","test",{},raw=>raw),null);
+ assert.equal(desk.blocker(),"no_engine");assert.deepEqual(desk.misses,[]);
+});
+test("oversized boards shrink, preserve variable checkpoints and resume at the next row",async()=>{
+ const input={copione:{battute},luogo:"x"};let seen=[],sizeRejected=false,stop=false;
+ const desk={room:()=>true,elapsed:()=>0,sizeRejected:()=>sizeRejected,ask:async(id,text,data,parse,opts)=>{
+  sizeRejected=false;
+  if(id==="controllore"){assert.ok(opts.avoid.includes("writer"));return {value:{mark:9,defects:[]},engine:"critic"};}
+  const [from,to]=data.righe_da_fare.match(/\d+/g).map(Number);seen.push([from,to]);assert.ok(data.contesto_narrativo.split("\n").length<=to-from+5);
+  if(stop)return null;
+  if(to-from+1>2){sizeRejected=true;return null;}
+  return {value:parse(JSON.stringify({scene:good.disegnatore.scene.slice(from-1,to).map((x,i)=>({...x,riga_copiata:data.righe_da_disegnare[i].copia}))})),engine:"writer"};
+ }};
+ const original=desk.ask;desk.ask=async(...args)=>{const w=await original(...args);if(w&&args[0]==="disegnatore")stop=true;return w};
+ const first=await make(desk,{},"disegnatore",input);
+ assert.deepEqual(first.partial.batches,[2]);assert.equal(first.partial.scene.length,2);
+ stop=false;desk.ask=original;seen=[];
+ const next=await make(desk,{},"disegnatore",input,{partial:first.partial});
+ assert.equal(seen[0][0],3);assert.equal(next.best.mark,9);assert.equal(next.best.value.scene.length,30);
+ assert.deepEqual(next.best.value.scene.slice(0,2),first.partial.scene);
 });

@@ -113,6 +113,10 @@ export function readiness(env,rows){
   if(isResearchService(n)&&!researchKey(env,n)){const s=researchCredentialState(env,n);blocks.push(s.aliasConflict?"Secret alternativi in conflitto":s.keyPresent===false?"Secret mancante":researchServices[n].keyless?"Servizio pubblico disabilitato o routing mancante":"Conferma conto gratuito o routing mancante");}
   if(n==="cloudflare"&&env.AION_CLOUDFLARE_PLAN==="paid")blocks.push(costGuard);
   p.ready=active&&p.eligible&&routes.length>0&&!needsTest&&blocks.length===0;
+  // Configuration and proven execution are separate facts; eligibility alone is not a successful test.
+  p.configured=manager.has(n)||agentRoutes.has(n)||routes.length>0;
+  p.tested=Number(p.successful_calls)>0||Number(p.ok)>0||(p.diagnostic?.status??p.diagnostic_status)==="verified";
+  p.operational=p.ready&&p.tested&&!(Number(p.failed)>0&&!Number(p.ok));
   p.routes=routes;
   p.blocks=blocks;
   p.reason=mainReason(p);

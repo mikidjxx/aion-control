@@ -88,12 +88,14 @@ export function configuredScoutProviders(env,fetchImpl=fetch){
  return scoutNames.flatMap(name=>{
   const key=scoutKey(env,name);if(!key)return [];
   const spec=scoutProviders[name];let left=8;
-  return [{id:name+":"+spec.model,enabled:true,zeroCostVerified:true,capabilities:["analysis","planning","review"],
+  const messagesFor=({role,input})=>[{role:"system",content:"Advisory text only. No external actions. "+role},{role:"user",content:input}];
+  const fitsInput=({role,input})=>new TextEncoder().encode(JSON.stringify(messagesFor({role,input}))).length<=(name==="freeai"?8000:MAX_INPUT_BYTES);
+  return [{id:name+":"+spec.model,enabled:true,zeroCostVerified:true,capabilities:["analysis","planning","review"],fitsInput,
    async complete({role,input,signal,measure,maxTokens}){
     if(left<=0||signal?.aborted)throw Error("Provider unavailable");
     if(typeof role!=="string"||typeof input!=="string")throw Error("invalid_response");
-    const messages=[{role:"system",content:"Advisory text only. No external actions. "+role},{role:"user",content:input}];
-    if(new TextEncoder().encode(JSON.stringify(messages)).length>(name==="freeai"?8000:MAX_INPUT_BYTES))throw Error("input_too_large");
+    if(!fitsInput({role,input}))throw Error("input_too_large");
+    const messages=messagesFor({role,input});
     left--;
     const r=await fetchImpl(spec.url,{method:"POST",redirect:"error",signal,headers:{...spec.headers,Authorization:"Bearer "+key,"Content-Type":"application/json"},
      body:JSON.stringify({model:spec.model,messages,stream:false,max_tokens:Number.isSafeInteger(maxTokens)&&maxTokens>0?Math.min(maxTokens,MAX_OUTPUT_TOKENS):1000})});

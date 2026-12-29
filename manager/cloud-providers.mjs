@@ -49,10 +49,13 @@ export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDa
  if(!Object.hasOwn(endpoints,vendor)||typeof model!=="string"||!model||!Number.isSafeInteger(maxRequests)||maxRequests<0)throw Error("Invalid configuration");
  const enabled=(!!key||keyless.includes(vendor))&&freePlanConfirmed===true&&publicDataOnly===true&&maxRequests>0&&(vendor!=="blockrun"||blockrunFree.includes(model)&&!key)&&(vendor!=="requesty"||requestyFree.includes(model))&&(!["openrouter","kilo"].includes(vendor)||model.endsWith(":free")||(vendor==="openrouter"&&model==="openrouter/free"));
  let remaining=maxRequests;
- return {id:vendor+":"+model,enabled,zeroCostVerified:enabled,capabilities:["analysis","planning","review"],async complete({measure,role,input,signal,maxTokens}){
+ const messagesFor=({role,input})=>[{role:"system",content:"Advisory analysis only. No external actions. Role: "+role},{role:"user",content:input}];
+ const fitsInput=({role,input,maxTokens})=>vendor!=="groq"||new TextEncoder().encode(JSON.stringify(messagesFor({role,input}))).length+Math.min(maxTokens||1000,1800)<=8000;
+ return {id:vendor+":"+model,enabled,zeroCostVerified:enabled,capabilities:["analysis","planning","review"],fitsInput,async complete({measure,role,input,signal,maxTokens}){
  if(!enabled||remaining<=0)throw Error("Provider disabled or session quota exhausted");
+ if(!fitsInput({role,input,maxTokens}))throw Error("input_too_large");
  remaining--;
- const body={model,messages:[{role:"system",content:"Advisory analysis only. No external actions. Role: "+role},{role:"user",content:input}],max_tokens:Math.min(maxTokens||1000,1800)};
+ const body={model,messages:messagesFor({role,input}),max_tokens:Math.min(maxTokens||1000,1800)};
  if(vendor==="openrouter"){
   if(model==="openrouter/free"&&Array.isArray(freeModels)&&freeModels.length&&freeModels.every(m=>typeof m==="string"&&m.endsWith(":free"))){delete body.model;body.models=freeModels.slice(0,3);}
   body.provider={max_price:{prompt:0,completion:0}};
@@ -68,7 +71,6 @@ export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDa
   body.max_completion_tokens=body.max_tokens;delete body.max_tokens;
   if(model.startsWith("openai/gpt-oss"))Object.assign(body,{reasoning_effort:"low",include_reasoning:false});
  }
- if(vendor==="groq"&&new TextEncoder().encode(JSON.stringify(body.messages)).length+body.max_completion_tokens>8000)throw Error("input_too_large");
  const send=()=>fetchImpl(endpoints[vendor],{method:"POST",redirect:"error",signal,headers:{...(key?{Authorization:"Bearer "+key}:{}),"Content-Type":"application/json"},body:JSON.stringify(body)});
  // Exactly one outbound completion per reservation. Use provider's own free-only router for changing lineups.
  const r=await send();
