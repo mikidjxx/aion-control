@@ -108,13 +108,14 @@ export function wrapProvider(env,p){
    const estimate=estimateEdgeRequest(p.id.slice(p.id.indexOf(":")+1),args);
    if(estimate!==null)options={neuronReserve:estimate};
   }
-  if(name==="dlnew"){
+  // Reject incompatible scout inputs before spending any reservation; preserve the full prompt for fallback.
+  if(isScout(name)){
    if(typeof args.role!=="string"||typeof args.input!=="string")throw Error("invalid_response");
    const messages=[{role:"system",content:"Advisory text only. No external actions. "+args.role},{role:"user",content:args.input}];
    const bytes=new TextEncoder().encode(JSON.stringify(messages)).length;
-   if(bytes>12000)throw Error("input_too_large");
+   if(bytes>(name==="freeai"?8000:12000))throw Error("input_too_large");
    const output=Number.isSafeInteger(args.maxTokens)&&args.maxTokens>0?Math.min(args.maxTokens,1800):1000;
-   options={tokenReserve:bytes+output+200};
+   if(name==="dlnew")options={tokenReserve:bytes+output+200};
   }
   if(name==="groq"){
    if(typeof args.role!=="string"||typeof args.input!=="string")throw Error("invalid_response");

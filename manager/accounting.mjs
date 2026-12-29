@@ -13,13 +13,16 @@ export async function ensureAccounting(db){
   'ai_documentation(provider TEXT PRIMARY KEY,version TEXT,protocol TEXT,auth TEXT,quota_hint TEXT,updated_at TEXT)'
  ])await db.prepare("CREATE TABLE IF NOT EXISTS "+ddl).run();
  await db.prepare("CREATE INDEX IF NOT EXISTS ai_usage_day ON ai_daily_usage(day)").run();
+ // Reconcile legacy internal cooldowns against the new maximum, measured from
+ // the last recorded failure. Never shorten a provider rate-limit pause.
+ await db.prepare("UPDATE ai_provider_backoff SET cooldown_until=MAX(0,(SELECT updated_at FROM ai_engine_streaks s WHERE s.provider=ai_provider_backoff.provider)+1200000) WHERE reason='repeated_failures' AND EXISTS(SELECT 1 FROM ai_engine_streaks s WHERE s.provider=ai_provider_backoff.provider AND ai_provider_backoff.cooldown_until>s.updated_at+1200000)").run();
 }
 
-// An engine that keeps failing in any way, also with empty answers, rests: 15 minutes after the fourth failure in a row,
-// then twice as long after each further one, up to four hours. One useful answer clears the count.
+// An engine that keeps failing in any way, also with empty answers, rests: 5 minutes after the fourth failure in a row,
+// then twice as long after each further one, up to twenty minutes. One useful answer clears the count.
 // A pause that a provider asked for keeps its name, so that nobody lifts it early.
 export const REST_AFTER=4;
-const restMinutes=15,restDoublings=4;
+const restMinutes=5,restDoublings=2;
 const valid=n=>Number.isSafeInteger(n)&&n>=0;
 export const tokensOf=u=>valid(u?.total_tokens)?u.total_tokens:valid(u?.prompt_tokens)&&valid(u?.completion_tokens)?u.prompt_tokens+u.completion_tokens:null;
 export const neuronsOf=u=>Number.isFinite(u?.neurons)&&u.neurons>=0?u.neurons:null;
@@ -50,7 +53,8 @@ export function usageChanges(db,name,{ok=0,failed=0,tokens=null,neurons=null,mea
  ];
  if(backoff)changes.push(db.prepare("INSERT INTO ai_provider_backoff VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET cooldown_until=MAX(cooldown_until,excluded.cooldown_until),reason=CASE WHEN reason='rate_limit' AND cooldown_until>? THEN reason ELSE excluded.reason END").bind(name,now+backoff,reason,now));
  if(ok)changes.push(db.prepare("DELETE FROM ai_engine_streaks WHERE provider=?").bind(name));
- if(row)changes.push(
+ // Request-size failures are not evidence of provider unavailability.
+ if(row&&fault!=="input_too_large")changes.push(
   db.prepare("INSERT INTO ai_engine_streaks VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET failures=failures+excluded.failures,updated_at=excluded.updated_at").bind(name,row,now),
   db.prepare(`INSERT INTO ai_provider_backoff SELECT provider,updated_at+${restMinutes*60000}*(1<<MIN(${restDoublings},failures-${REST_AFTER})),'repeated_failures'
    FROM ai_engine_streaks WHERE provider=? AND failures>=${REST_AFTER}

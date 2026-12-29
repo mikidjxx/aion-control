@@ -402,11 +402,11 @@ test("an engine that keeps giving empty answers rests longer each time, and one 
  const rest=async()=>{const p=(await inventory(DB)).find(x=>x.provider==="kilo");return [p.eligible,p.cooldown_reason,Math.round((p.cooldown_until-Date.now())/60000)];};
  for(let i=1;i<REST_AFTER;i++)await fail();
  assert.equal((await rest())[0],true);
- await fail();assert.deepEqual(await rest(),[false,"repeated_failures",15]);
+ await fail();assert.deepEqual(await rest(),[false,"repeated_failures",5]);
  assert.equal(await reserveProvider(env,"kilo"),false);
- await fail();assert.equal((await rest())[2],30);
+ await fail();assert.equal((await rest())[2],10);
  for(let i=0;i<9;i++)await fail();
- assert.equal((await rest())[2],240);
+ assert.equal((await rest())[2],20);
  for(let i=0;i<6;i++)await assert.rejects(account(env,"groq",async()=>{throw Error("Provider unavailable: 429")}));
  assert.equal((await inventory(DB)).find(x=>x.provider==="groq").cooldown_reason,"rate_limit");
  await account(env,"kilo",async()=>"ok");
@@ -425,3 +425,42 @@ test("the engine that answers real calls goes before one that mostly fails today
  }
 });
 
+
+test("oversized requests remain accounted but never suspend an engine or lift a rate limit",async()=>{
+ const {env,DB,sql,enable}=await fixture();enable();
+ for(let i=0;i<8;i++)await assert.rejects(account(env,"kilo",async()=>{throw Error("input_too_large")}));
+ const row=(await inventory(DB)).find(x=>x.provider==="kilo");
+ assert.equal(row.failed,8);
+ assert.equal(row.last_error,"input_too_large");
+ assert.equal(row.eligible,true);
+ assert.equal(sql.prepare("SELECT COUNT(*) n FROM ai_engine_streaks WHERE provider='kilo'").get().n,0);
+ await assert.rejects(account(env,"kilo",async()=>{throw Error("Provider unavailable: 429")}));
+ const before=sql.prepare("SELECT * FROM ai_provider_backoff WHERE provider='kilo'").get();
+ await assert.rejects(account(env,"kilo",async()=>{throw Error("input_too_large")}));
+ assert.deepEqual(sql.prepare("SELECT * FROM ai_provider_backoff WHERE provider='kilo'").get(),before);
+});
+
+test("all scout adapters reject oversized input before reserving quota",async()=>{
+ const {env,DB,enable}=await fixture();enable();
+ let calls=0;
+ for(const name of Object.keys(scoutProviders)){
+  const run=wrapProvider(env,{id:name+":mock",complete:async()=>{calls++;return "unexpected"}});
+  await assert.rejects(run.complete({role:"review",input:"è".repeat(13000)}),/input_too_large/);
+ }
+ assert.equal(calls,0);
+ assert.ok((await inventory(DB)).every(p=>p.used===0));
+});
+
+test("legacy internal cooldown reconciliation preserves rate-limit pauses",async()=>{
+ const {DB,sql}=await fixture();
+ const now=Date.now();
+ for(const [name,reason] of [["kilo","repeated_failures"],["groq","rate_limit"]]){
+  sql.prepare("INSERT INTO ai_engine_streaks VALUES(?,?,?)").run(name,8,now);
+  sql.prepare("INSERT INTO ai_provider_backoff VALUES(?,?,?)").run(name,now+14400000,reason);
+ }
+ const {ensureAccounting}=await import("../manager/accounting.mjs");
+ await ensureAccounting(DB);await ensureAccounting(DB);
+ const get=name=>sql.prepare("SELECT cooldown_until FROM ai_provider_backoff WHERE provider=?").get(name).cooldown_until;
+ assert.equal(get("kilo"),now+1200000);
+ assert.equal(get("groq"),now+14400000);
+});
