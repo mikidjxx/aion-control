@@ -48,3 +48,46 @@ Le prime due richiedono le viste in docs/provider-health-views.sql. internal_rem
 - studio-remaining-provider-review.md
 
 Le revisioni contengono i link alle fonti pubbliche. Stato D1 riportato dai risultati operatore del 29 dicembre, non monitoraggio live. Sogni: 15 unità interne riservate, nessun workflow registrato; non equiparare unità a Spark. Ultima correzione ee06bb639663c527d6eb7f2f85c92d552510d9c8 da collaudare. Nessuna modifica scheduler, nessuna attivazione o spesa autorizzata.
+
+## Registro dei motori già integrati — confronto con il codice runtime
+
+Fonte: manager/provider-contracts.mjs e manager/scout-providers.mjs, letti il 29 dicembre. Valori effettivamente dichiarati nel codice, non conferma di entitlement live. Giornaliero/minuto; quando il contratto locale non specifica il giorno, D1 usa minuto × 1440, non una quota concessa dal provider.
+
+| Route | Quota riportata nel contratto | Tetto locale giorno/minuto | Altri limiti locali |
+|---|---|---|---|
+| groq | 100/day, 10/min, 200k token/day | 90/1 | 180k token/day, 1500/call |
+| cloudflare | 300/min, 10000 neurons/day | 700/20 | 7000 neurons/day, 10/call |
+| sealion | 10/min | 12960/9 | tetto giornaliero derivato |
+| requesty | 200/day, 20/min | 180/10 | — |
+| kilo | 200/hour | 4320/3 | 180/hour a ritmo costante |
+| blockrun | 100/hour, 10/min | 1440/1 | 60/hour a ritmo costante |
+| zai | nessun numero pubblico nel contratto | 60/1 | locale, non entitlement |
+| inferaft | 5M token/day, 2 concorrenti | 1000/4 | 4.5M token/day, 2000/call; concorrenza da verificare |
+| ai_horde | non numerico | 2880/2 | locale |
+| openrouter | 50/day, 20/min | 45/10 | osservazione quota account necessaria |
+| ovhcloud | 2/min | 1440/1 | locale |
+| freeagent | 60/min, 200k token/day | 10/2 | 150k token/day, 14000/call |
+| talos | non numerico | 10/2 | locale |
+| gonka | 1M token/month | 2/1 | 29000 token/day, 14000/call |
+| aether | 5/min, 5M token/day, 50M/month | 60/2 | 900k token/day, 14000/call |
+| freeai (free.ai) | 60/min, 30k token/day, 1000 req/month | 20/1 | 18 drawings, 27000 token/day, 1000/call |
+| modelscope | non numerico | 2/1 | non attestato zero-spend |
+| clod | 50/day, 200k token/day | 47/3 | 180k token/day, 2500/call |
+| kitani | 200/day, 20/min | 190/19 | precedente proposta 18/min non è runtime |
+| freeaicom (freeai.com) | non numerico | 1000/4 | tetto locale non entitlement |
+| dlnew | settimanale ponderato | 60/2 | 85000 token/day, 2500/call |
+| inferall | 25/day | 23/1 | routing exact |
+| aisense | 5000/day | 1/1 | servizio, non LLM |
+
+### Anomalie da verificare prima di cambiare valori
+- Non confondere free.ai e freeai.com: route, quote e chiavi distinte.
+- Kitani: 19/min effettivamente dichiarato, coerente con 95% di 20; 18/min era una proposta prudenziale.
+- OpenRouter: variabili operatore 50/day e 20/min non coincidono con contratto D1 45/10; verificare precedenza effettiva.
+- Gonka: 29000 token/day non garantisce il 95% mensile su 31 giorni se altri usi condividono l'account. Verificare contatore mensile.
+- InferAft: rate/min non equivale a limite di concorrenza.
+- Cloudflare: neuronsCall=10 è stima, non misura effettiva; verificare contabilizzazione reale e hard stop.
+- Non aumentare automaticamente limiti conservativi al 95%; è un massimo, non un minimo.
+- Verificare quote aggregate account e finestre mensili, settimanali e orarie; i limiti D1 giorno/minuto da soli non dimostrano copertura completa.
+- Gemini, altri provider bloccati, servizi complementari e compute richiedono inventario live; nessun valore inventato.
+
+Nessun parametro operativo modificato in questa revisione. Per riconciliare il runtime effettivo usare aion_provider_health e ai_provider_limits; per le condizioni pubbliche usare le fonti dei contratti e verificare aggiornamenti.
