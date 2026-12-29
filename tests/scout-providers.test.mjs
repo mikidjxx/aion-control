@@ -138,15 +138,15 @@ test("CLOD calls one free model with its own key and keeps under the published f
  assert.equal(body.model,"clod/gemma-4-31b-it");assert.ok(body.max_tokens<=2000);
  assert.equal(configuredScoutProviders({...env,AION_CLOD_ZERO_SPEND:"no"}).length,0);
 });
-test("a provider that was unavailable is tested again after three hours, a wrong answer only the next day",async()=>{
+test("a provider that was unavailable is tested again after two hours, a wrong answer only the next day",async()=>{
  const db=await setup("talos");db.sql.exec("UPDATE ai_infrastructure SET enabled=0 WHERE provider='aisense'");
  const env={...envFor("talos"),DB:db},t=Date.UTC(2026,11,26,1),hour=3600000;let calls=0,answer=()=>new Response("",{status:502});
  const run=at=>runProviderDiagnostic(env,{now:()=>at,fetcher:async()=>{calls++;return answer()}});
  assert.equal((await run(t)).status,"failed");
  db.sql.exec("DELETE FROM ai_provider_backoff");
- assert.equal((await run(t+2*hour)).status,"no_due_diagnostic");
+ assert.equal((await run(t+2*hour-60000)).status,"no_due_diagnostic");
  answer=()=>Response.json({choices:[{message:{content:'{"answer":41}'}}]});
- assert.equal((await run(t+4*hour)).error,"invalid_response");
+ assert.equal((await run(t+2*hour+1000)).error,"invalid_response");
  assert.equal((await run(t+9*hour)).status,"no_due_diagnostic");
  assert.equal(calls,2);
 });
