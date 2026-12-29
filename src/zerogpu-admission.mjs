@@ -7,6 +7,8 @@ export async function reserveZeroGPU(db,{id,seconds,quota,observedAt,now=Date.no
  if(!valid(s)||!valid(r))return false;
  const sr=Date.parse(s.back),rr=Date.parse(r.back);
  await db.prepare(ZERO_GPU_SCHEMA).run();
+ // Expired reservations no longer protect either quota window.
+ await db.prepare("DELETE FROM zerogpu_reservations WHERE seconds_reset<=? AND runs_reset<=?").bind(now,now).run();
  // Retain ambiguous reservations until their respective windows expire.
  // Count all outstanding reservations conservatively, even if reflected in provider counters.
  const result=await db.prepare("INSERT OR IGNORE INTO zerogpu_reservations(id,seconds,seconds_reset,runs_reset,created_at) SELECT ?,?,?,?,? WHERE ? + COALESCE((SELECT SUM(seconds) FROM zerogpu_reservations WHERE seconds_reset>?),0)<=? AND 1+(SELECT COUNT(*) FROM zerogpu_reservations WHERE runs_reset>?)<=?")
