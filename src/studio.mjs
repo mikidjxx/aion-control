@@ -708,6 +708,12 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const next=selectCircularProvider(order.map(id=>({id,eligible:candidates.includes(id)})),route.circular??{},clock());
  delete route.resume_primary;
  const outstanding=Object.values(b.disegni??{}).some(d=>d.look||(d.job&&canPoll));
+ if(Object.values(b.disegni??{}).some(d=>d.job&&canPoll)){
+  b.draw_router=route;
+  const result=await hordeStage(env,ep,series,{fetcher,clock,reviewOnly:true,pollOnly:true});
+  if(result.done)delete b.draw_router;
+  return result.done?result:{...result,wait:30000};
+ }
  if(!next&&!outstanding)return {waiting:true,noDispatch:true,wait:30000,error:"image_circular_wait"};
  if(!next&&outstanding){
   b.draw_router=route;
@@ -716,8 +722,8 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   return result.done?result:{...result,wait:30000};
  }
  const remember=result=>{
-  if(next&&(result.made>0||result.providerFault||result.error&&!result.looked&&!result.queue)){
-   route.circular=completeCircularProvider(next,result.made>0?"success":"failure",clock());
+  if(next&&(result.made>0||result.queue>0||result.providerFault||result.error&&!result.looked)){
+   route.circular=completeCircularProvider(next,result.made>0||result.queue>0?"success":"failure",clock());
    if(!result.done)b.draw_router=route;
   }
   return result.done?result:{...result,wait:Math.max(30000,result.wait??0)};
@@ -729,7 +735,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   // Finish existing asynchronous jobs using the same service; never submit their scenes twice.
   const pending=Object.values(b.disegni??{}).some(d=>d.job);
   if(!reference&&((canPoll&&pending)||(!outstanding&&next&&next!=="Hugging Face"&&next!=="Cloudflare"))){
-   route.prefer=pending&&canPoll?"AI Horde":next;
+   route.prefer=next;
    const result=await hordeStage(env,ep,series,{fetcher,clock,textOnlyFallback});
    delete route.prefer;
    if(result.done)delete b.draw_router;
