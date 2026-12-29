@@ -425,3 +425,17 @@ test("the engine that answers real calls goes before one that mostly fails today
  }
 });
 
+
+test("oversized requests remain accounted but never suspend an engine or lift a rate limit",async()=>{
+ const {env,DB,sql,enable}=await fixture();enable();
+ for(let i=0;i<8;i++)await assert.rejects(account(env,"kilo",async()=>{throw Error("input_too_large")}));
+ const row=(await inventory(DB)).find(x=>x.provider==="kilo");
+ assert.equal(row.failed,8);
+ assert.equal(row.last_error,"input_too_large");
+ assert.equal(row.eligible,true);
+ assert.equal(sql.prepare("SELECT COUNT(*) n FROM ai_engine_streaks WHERE provider='kilo'").get().n,0);
+ await assert.rejects(account(env,"kilo",async()=>{throw Error("Provider unavailable: 429")}));
+ const before=sql.prepare("SELECT * FROM ai_provider_backoff WHERE provider='kilo'").get();
+ await assert.rejects(account(env,"kilo",async()=>{throw Error("input_too_large")}));
+ assert.deepEqual(sql.prepare("SELECT * FROM ai_provider_backoff WHERE provider='kilo'").get(),before);
+});
