@@ -912,3 +912,35 @@ test("studio snapshot exposes only active media-provider cooldowns",async()=>{
  const snapshot=await studioSnapshot(s.db,t0,s.env);
  assert.deepEqual(snapshot.media_cooldowns,{horde:t0+120000});
 });
+
+test("oversized storyboard reviews cover every scene, independent authors and global continuity",async()=>{
+ const input={copione:{battute},luogo:"mercato"},previous={value:good.disegnatore,engine:"writer",engines:["writer","coauthor"],mark:null,hard:[],defects:[]};
+ let rejected=false,overview=0;const covered=[];
+ const desk={room:()=>true,elapsed:()=>0,sizeRejected:()=>rejected,ask:async(role,system,data,parse,opts)=>{
+  assert.equal(role,"controllore");assert.deepEqual(opts.avoid,previous.engines);rejected=false;
+  if(data.lavoro){rejected=true;return null}
+  if(data.sequenza){overview++;assert.equal(data.sequenza.length,30);return {engine:"global",value:{mark:8,defects:[]}}}
+  const numbers=data.materiale.righe.map(r=>r.riga);covered.push(...numbers);
+  assert.equal(data.materiale.scene.length,numbers.length);
+  return {engine:"critic",value:{mark:numbers.includes(11)?7.5:9,defects:numbers.includes(11)?["Scena 11: correggere la luce"]:[]}};
+ }};
+ const result=await make(desk,{},"disegnatore",input,{previous,rounds:1});
+ assert.deepEqual(covered,Array.from({length:30},(_,i)=>i+1));assert.equal(overview,1);
+ assert.equal(result.best.mark,7.5);assert.deepEqual(result.best.critics,["critic","global"]);
+});
+test("partial storyboard reviews are resumed without repeating approved segments or accepting the draft early",async()=>{
+ const input={copione:{battute},luogo:"mercato"},previous={value:good.disegnatore,engine:"writer",engines:["writer","coauthor"],mark:null,hard:[],defects:[]};
+ let rejected=false,stop=true;const covered=[];
+ const desk={room:()=>true,elapsed:()=>0,sizeRejected:()=>rejected,ask:async(role,sys,data,parse,opts)=>{
+  assert.equal(role,"controllore");assert.deepEqual(opts.avoid,previous.engines);rejected=false;
+  if(data.lavoro){rejected=true;return null}
+  if(data.sequenza)return {engine:"critic",value:{mark:9,defects:[]}};
+  const n=data.materiale.righe[0].riga;if(stop&&n>10)return null;
+  covered.push(n);return {engine:"critic",value:{mark:9,defects:[]}};
+ }};
+ const first=await make(desk,{},"disegnatore",input,{previous,rounds:1});
+ assert.equal(first.best.mark,null);assert.equal(first.best.reviewParts.length,2);
+ stop=false;
+ const second=await make(desk,{},"disegnatore",input,{previous:first.best,rounds:1});
+ assert.deepEqual(covered,[1,6,11,16,21,26]);assert.equal(second.best.mark,9);
+});

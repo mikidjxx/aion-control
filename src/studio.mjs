@@ -244,6 +244,37 @@ async function retouch(desk,r,id,base,input,best,defects,turn){
    return r.parse(JSON.stringify({...best.value,battute,riassunto:word(x.riassunto,400)||best.value.riassunto}),input);
   },{turn,avoid:best.critic?[best.critic]:[]});
 }
+// A large storyboard must not require a large-context reviewer. Every scene
+// is reviewed in full, with adjoining scenes for continuity, then a compact
+// whole-episode continuity check. Keep completed reviews on the exact draft.
+async function reviewBoardParts(desk,input,w,authors,instruction,ask){
+ const rows=input.copione.battute,scenes=w.value.scene,total=rows.length,parts=[];
+ for(const p of Array.isArray(w.reviewParts)?w.reviewParts:[]){
+  const from=parts.at(-1)?.to??0;
+  if(p.from!==from||!Number.isInteger(p.to)||p.to<=from||p.to>total||p.to-from>5||!p.engine||authors.includes(p.engine)||!Number.isFinite(p.mark)||p.mark<0||p.mark>10||!Array.isArray(p.defects))break;
+  parts.push(p);
+ }
+ const {copione,...context}=input;
+ const segment=(from,to)=>({righe:rows.slice(from,to).map((b,i)=>({riga:from+i+1,...b})),scene:scenes.slice(from,to).map((v,i)=>({riga:from+i+1,...v}))});
+ while((parts.at(-1)?.to??0)<total){
+  const from=parts.at(-1)?.to??0;let advanced=false;
+  for(const size of [...new Set([5,3,2,1].map(n=>Math.min(n,total-from)))]){
+   if(!desk.room(6))break;
+   const to=from+size;
+   const result=await desk.ask("controllore",instruction+" Questo è il controllo delle scene "+(from+1)+"–"+to+": giudica tutte queste scene per intero. Le scene adiacenti sono solo contesto; non penalizzare l'assenza del resto dell'episodio. In ogni difetto indica il numero della scena.",{richiesta:ask,materiale:{...context,titolo:copione.titolo,totale_scene:total,...segment(from,to)},adiacenti:{prima:from?segment(from-1,from):null,dopo:to<total?segment(to,to+1):null} },verdict,{avoid:authors,maxTokens:1000});
+   if(result&&!authors.includes(result.engine)){
+    parts.push({from,to,engine:result.engine,mark:result.value.mark,defects:result.value.defects});advanced=true;break;
+   }
+   if(!desk.sizeRejected?.())break;
+  }
+  if(!advanced)return {parts,verdict:null};
+ }
+ if(!desk.room(6))return {parts,verdict:null};
+ const overview=await desk.ask("controllore",instruction+" Ora controlla la continuità dell'intero episodio, dal primo all'ultimo fotogramma, confrontando i richiami sintetici con tutte le righe del copione. Il dettaglio di ciascuna scena è già stato verificato separatamente: valuta coerenza, successione delle azioni, luogo, personaggi, inquadrature e forza visiva, non la brevità dei richiami.",{richiesta:ask,materiale:{...context,titolo:copione.titolo},sequenza:rows.map((b,i)=>[i+1,b.chi,b.testo||b.azione,scenes[i].inquadratura,scenes[i].chi,word(scenes[i].disegno,110),word(scenes[i].moto,80)])},verdict,{avoid:authors,maxTokens:1000});
+ if(!overview||authors.includes(overview.engine))return {parts,verdict:null};
+ const results=[...parts,{engine:overview.engine,mark:overview.value.mark,defects:overview.value.defects}],weakest=[...results].sort((a,b)=>a.mark-b.mark);
+ return {parts,critics:[...new Set(results.map(r=>r.engine))],verdict:{engine:weakest[0].engine,value:{mark:weakest[0].mark,defects:[...new Set(weakest.flatMap(r=>r.defects))].slice(0,6)}}};
+}
 // A piece of work: a draft, a check, and new drafts that answer the check, until it is good enough.
 export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,previous=null,brief=null,attempt=0,notes=[],partial=null}={}){
  const r={...ROLES[id],...brief},ask=fill(r.ask,input),shape=fill(r.shape,input),drafts=[],base=teach(r,knows(roles,id))+(notes.length?" Applica le tecniche in appunti_verificati quando servono a questo lavoro.":"")+(id==="disegnatore"?" Usa i riferimenti_visivi solo se corrispondono alla singola riga; preserva personaggi, azioni, luogo e continuità del copione.":"");
@@ -255,10 +286,14 @@ export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,p
   const hard=r.check(w.value,input),authors=[...new Set(w.engines??[w.engine])];
   // Only a script that respects every rule is worth a reading, and the check that follows must still have room.
   const seen=acts&&!hard.length&&desk.room(15)?(await readAlone(desk,w.value,authors))?.value??null:null;
-  let c=await desk.ask("controllore","Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Giudica solo ciò che la richiesta lascia scegliere"+(r.fixed?": "+r.fixed:"")+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8."+(seen?" In letto_da_uno_spettatore c'è ciò che ha capito chi ha letto solo il copione: se non ha capito chi vuole che cosa, la scelta o il finale, oppure ha capito una storia diversa da quella richiesta, il voto è al massimo 5 e i difetti dicono quali righe cambiare e come.":"")+" Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).",{richiesta:ask,materiale:input,lavoro:w.value,...(seen?{letto_da_uno_spettatore:seen}:{})},verdict,{avoid:authors,maxTokens:1500});
+  const instruction="Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Giudica solo ciò che la richiesta lascia scegliere"+(r.fixed?": "+r.fixed:"")+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8."+(seen?" In letto_da_uno_spettatore c'è ciò che ha capito chi ha letto solo il copione: se non ha capito chi vuole che cosa, la scelta o il finale, oppure ha capito una storia diversa da quella richiesta, il voto è al massimo 5 e i difetti dicono quali righe cambiare e come.":"")+" Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).";
+  const resumeReview=split&&w.reviewKey===inputKey&&Array.isArray(w.reviewParts);
+  let c=resumeReview?null:await desk.ask("controllore",instruction,{richiesta:ask,materiale:input,lavoro:w.value,...(seen?{letto_da_uno_spettatore:seen}:{})},verdict,{avoid:authors,maxTokens:1500});
   if(c&&authors.includes(c.engine))c=null;
+  let segmented=null;
+  if(!c&&split&&!hard.length&&(resumeReview||desk.sizeRejected?.())){segmented=await reviewBoardParts(desk,input,resumeReview?w:{...w,reviewParts:[]},authors,instruction,ask);c=segmented.verdict;}
   // Without a second opinion a draft never passes, and correcting it blindly would only waste calls.
-  drafts.push({value:w.value,engine:w.engine,engines:authors,critic:c?.engine??null,mark:c?.value.mark??null,hard,...(resumed?{resumed:true}:{}),...(seen?{seen}:{}),defects:[...hard,...(c?.value.defects??[])].slice(0,6)});
+  drafts.push({value:w.value,engine:w.engine,engines:authors,critic:c?.engine??null,mark:c?.value.mark??null,hard,...(resumed?{resumed:true}:{}),...(seen?{seen}:{}),...(segmented?{reviewParts:segmented.parts,reviewKey:inputKey,...(segmented.critics?{critics:segmented.critics}:{})}:{}),defects:[...hard,...(c?.value.defects??[])].slice(0,6)});
   if(hard.length||c)for(const author of authors)desk.mark?.(id,author,hard.length?0:c.value.mark);
   return c;
  };
@@ -709,15 +744,15 @@ export function materials(stage,b,past=[],story=null){
   meta:{serie:series.title,idea:b.idea,copione:lines}}[stage];
  return given&&{...given,...(story?{progetto_condiviso:{id:story.id,brief_originale:story.idea,tipo:story.kind,episodio:b.numero,totale:story.total}}:{}),...wish};
 }
-const feedbackDraft=d=>({engine:d.engine,...(d.engines?.length?{engines:d.engines}:{}),critic:d.critic,mark:d.mark,hard:d.hard.slice(0,4).map(x=>word(x,200)),defects:d.defects.slice(0,6).map(x=>word(x,200)),
- ...(d.value&&JSON.stringify(d.value).length<=20000?{value:d.value}:{})});
+const feedbackDraft=d=>({engine:d.engine,...(d.engines?.length?{engines:d.engines}:{}),critic:d.critic,...(d.critics?{critics:d.critics}:{}),...(d.mark==null&&Array.isArray(d.reviewParts)?{reviewParts:d.reviewParts,reviewKey:d.reviewKey}:{}),mark:d.mark,hard:d.hard.slice(0,4).map(x=>word(x,200)),defects:d.defects.slice(0,6).map(x=>word(x,200)),
+ ...(d.value&&JSON.stringify(d.value).length<=(Array.isArray(d.reviewParts)?36000:20000)?{value:d.value}:{})});
 function productionFeedback(old,drafts,best,accepted,at){
- const review=d=>({engine:d.engine,critic:d.critic,mark:d.mark,hard:d.hard.length,defects:d.defects.slice(0,6).map(x=>word(x,200)),...(d.seen?{seen:word(d.seen.racconto,260)}:{}),at});
+ const review=d=>({engine:d.engine,critic:d.critic,...(d.critics?{critics:d.critics}:{}),mark:d.mark,hard:d.hard.length,defects:d.defects.slice(0,6).map(x=>word(x,200)),...(d.seen?{seen:word(d.seen.racconto,260)}:{}),at});
  const prior=old?.previous??null,history=[...(old?.history??[]),...drafts.map(review)].slice(-12);
  const n=(old?.versions??0)+drafts.filter(d=>!d.resumed).length;
  // Only a fixed code defect, or higher marks from the same independent reviewer, is evidence of improvement.
  const earlier=accepted?[prior,...drafts.slice(0,drafts.indexOf(best))].filter(Boolean).find(d=>d.defects?.length&&(
-  (d.hard.length>0&&best.hard.length===0)||(d.critic&&d.critic===best.critic&&d.mark!=null&&best.mark>d.mark&&best.hard.length===0))):null;
+  (d.hard.length>0&&best.hard.length===0)||(d.critic&&d.critic===best.critic&&JSON.stringify(d.critics??[d.critic])===JSON.stringify(best.critics??[best.critic])&&d.mark!=null&&best.mark>d.mark&&best.hard.length===0))):null;
  const lesson=earlier?word("Produzione: correggere e verificare nuovamente "+(earlier.hard.length?earlier.hard:earlier.defects).slice(0,2).join("; ")+". Versione successiva approvata.",220):null;
  const retry=!accepted?(best?.mark==null&&best?.value&&!best.hard.length?best:pick([prior,best].filter(Boolean))):null;
  return {versions:n,history,first_mark:old?.first_mark??drafts.find(d=>d.mark!=null)?.mark??null,
@@ -751,11 +786,11 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
    JSON.stringify([...new Set([...was.lessons,...(feedback.lesson?[feedback.lesson]:[])])].slice(-12)),JSON.stringify(engines),clock(),role);
   // A score below the bar never passes; neither does a draft without independent review.
   if(accepted){
-   b[KEY[ep.stage]]=best.value;(b.controlli??={})[ep.stage]={voto:best.mark,scritto_da:best.engine,autori:best.engines??[best.engine],controllato_da:best.critic,versioni:feedback.versions};
+   b[KEY[ep.stage]]=best.value;(b.controlli??={})[ep.stage]={voto:best.mark,scritto_da:best.engine,autori:best.engines??[best.engine],controllato_da:best.critics?.join(", ")??best.critic,versioni:feedback.versions};
    if(ep.stage==="script")ep.title=best.value.titolo;
    move=STAGES[STAGES.indexOf(ep.stage)+1];
   }else{
-   error=best?.hard[0]??(best?.mark!=null?"Voto "+best.mark+": sotto il minimo":best?"review_unavailable":partial?(ep.stage==="board"?"board_checkpoint":"script_checkpoint"):desk.blocker()??"query_budget");
+   error=best?.hard[0]??(best?.mark!=null?"Voto "+best.mark+": sotto il minimo":best?Array.isArray(best.reviewParts)?"board_review_checkpoint":"review_unavailable":partial?(ep.stage==="board"?"board_checkpoint":"script_checkpoint"):desk.blocker()??"query_budget");
    wait=creativeRetryAt(clock())-now;
   }
  }
