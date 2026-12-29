@@ -1020,3 +1020,23 @@ test("a saved image gets visual review during generator cooldown and names a fai
  assert.equal(city.vision.results.requesty.ok,false);
  assert.equal(city.images.results,undefined);
 });
+
+test("one primary profession per model, constrained by compatibility and measured quality",async()=>{
+ const {tradePlan}=await import("../src/studio.mjs");
+ const teams={ricercatore:["a","b"],montatore:["a","c"]};
+ const roles={ricercatore:{engines:{a:[3,3,3]}},montatore:{engines:{a:[9,9,9]}}};
+ const {primary}=tradePlan(teams,roles,{});
+ assert.deepEqual(primary,{a:"montatore",b:"ricercatore",c:"montatore"});
+});
+test("token efficiency is compared within role and missing measurements remain neutral",async()=>{
+ const {tradePlan}=await import("../src/studio.mjs");
+ const base={calls:4,success:4,measured:4,valid:4};
+ const {factors:{analista:f}}=tradePlan({analista:["short","long","unknown"]},{},{analista:{usage:{short:{...base,tokens:2400},long:{...base,tokens:9000}}}});
+ assert.ok(f.short>f.long);assert.equal(f.unknown,1);
+});
+test("unused reserves cannot hold an assigned team in a completed round",async()=>{
+ const {recordAttempt}=await import("../src/studio.mjs");
+ const round={};
+ for(let i=1;i<=2;i++)recordAttempt(round,["a","b"],"a",true,i,["a"]);
+ assert.equal(round.number,2);
+});

@@ -396,6 +396,12 @@ summary>.badge{margin-left:10px}
 .citizen svg{display:block;margin:auto}
 .office footer{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:12px;padding:6px 12px;border-top:1px solid #dedbe7}
 .office>small,.office>details{display:block;margin:0 12px;font-size:12px}
+.hero.studio.cityhead{padding:16px;background:linear-gradient(125deg,#473478,#7552c6)}
+.cityhead .bubble{flex:1;max-width:none}.cityhead .splash{gap:14px}
+.staffcount{text-align:center;background:#eeeaf8;padding-top:8px;font-weight:800;font-size:12px}
+.citizen .doll{width:72px;max-width:100%;height:auto;margin:0 auto 5px}
+.office .roster{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));align-items:start}
+.office summary{cursor:pointer;padding:5px 0}
 </style>
 <div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out"></div><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
 <script>
@@ -1113,24 +1119,66 @@ function activityPage(){
  const production=panel('Registro episodi',table('Ultimo aggiornamento|Episodio|Fase|Fasi approvate|Errore registrato',st.episodes.map(e=>[fmt(e.updated_at,true),E(e.title||'Episodio '+e.id),E(stageNames[e.stage]||e.stage),Object.keys(e.checks||{}).length,E(e.error?studioErrors[e.error]||e.error:'—')])));
  return summary+roles+production+productionPanel()+history;
 }
+function littleAgent(n,id,k,coat){
+ const seed=[...n].reduce((a,c)=>a+c.charCodeAt(0),0),skin=['#ffe2bc','#d18b62','#f7be87','#996042'][seed%4],hair=['#302440','#793d38','#e18c3e','#344563','#6950aa'][seed%5]
+ const props={
+ images:'<path stroke="#843e2c" stroke-width="4" d="M56 66l8-26"/><path fill="#ee6392" d="M61 41q-1-8 7-13l-1 12z"/>',
+ vision:'<circle cx="55" cy="33" r="10" fill="#b5ecff" fill-opacity=".72"/><path d="M59 43l5 13" stroke-width="5"/>',
+ voce:'<path d="M13 30C4-5 67-6 59 30" fill="none" stroke-width="5"/><rect x="7" y="23" width="10" height="19" rx="4" fill="#aa9aff"/><rect x="55" y="23" width="10" height="19" rx="4" fill="#aa9aff"/><path d="M60 40q0 8-17 5" fill="none"/>',
+ montatore:'<path fill="#34405c" d="M43 49h26v18H43z"/><path stroke="white" d="M44 54h24m-22-5 4 5m5-5 4 5"/>',
+ disegnatore:'<path fill="#fff" d="M45 45h23v21H45z"/><path d="M45 56h23M56 45v21"/>',
+ controllore:'<rect x="45" y="43" width="21" height="25" rx="3" fill="white"/><path stroke="#158564" fill="none" stroke-width="4" d="M50 55l4 4 7-9"/>',
+ analista:'<path fill="white" d="M46 44h22v22H46z"/><path stroke="#4671c2" stroke-width="4" d="M51 61v-5m6 5V51m6 10V48"/>',
+ pubblicatore:'<path d="M46 48h8l12-6v21l-12-6h-8z" fill="#ff977e"/>',
+ ricercatore:'<path fill="#f3ae5e" d="M10 19l10-6 5-9h22l5 9 10 6z"/><path d="M20 13h32"/>',
+ sceneggiatore:'<path fill="#ffe991" d="M46 67l3-10 15-19 6 5-15 20z"/><path d="M49 57l6 6"/>'
+ }
+ return '<svg class="doll" viewBox="0 0 74 88" aria-hidden="true"><ellipse cx="36" cy="82" rx="27" ry="4" fill="#32265c30"/><g stroke="#281e3d" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"><path fill="#414269" d="M23 63h26v16H37l-1-9-2 9H23z"/><path fill="white" d="M34 76H23q-6 0-6 6h17zm4 0h11q6 0 6 6H38z"/><path fill="'+coat+'" d="M22 44q-9 3-10 17l8 3 2-6v10h28V58l4 6 7-5q-2-12-11-15z"/><g fill="'+skin+'"><circle cx="16" cy="63" r="5"/><circle cx="57" cy="60" r="5"/><rect x="13" y="8" width="46" height="39" rx="18"/></g><path fill="'+hair+'" d="'+(seed%2?'M13 32Q3 4 30 5Q43-3 54 11Q65 15 58 31L49 18l-15 5 4-7q-8 7-19 7z':'M13 34Q4 19 15 12L12 6l12 2Q55-5 61 19l-3 13-9-14-6 4-13-7q-3 9-12 9z')+'"/><path stroke-width="4" d="M26 29v4m20-4v4"/><path fill="none" d="'+(k===2?'M32 40q4-4 8 0':'M32 38q4 4 8 0')+'"/><path stroke="#ffe0ce" d="M20 36h3m26 0h3"/><path fill="white" d="M27 47l9 5 9-5-9 14z"/><circle fill="'+coat+'" cx="36" cy="58" r="9"/>'+ (props[id]||'')+'</g><text x="36" y="63" font-size="15" font-weight="900" text-anchor="middle" fill="#241938">'+['?','✓','×'][k]+'</text></svg>'
+}
 function professionCity(){
  if(!st?.city)return ''
  const colors=['#ffd44e','#4ee5a3','#ff7675'],labels=['Da provare','Risposta valida','Tentativo fallito']
  const roles=[{id:'images',name:'Disegnatori',does:'Generazione delle immagini'},...Object.hasOwn(st.city,'vision')?[{id:'vision',name:'Revisori visivi',does:'Controllo dei disegni salvati'}]:[],...st.roles.map(r=>r.id==='disegnatore'?{...r,name:'Storyboard',does:'Scrittura delle scene e delle inquadrature'}:r.id==='voce'?{...r,name:'Direzione audio'}:r.id==='montatore'?{...r,name:'Piano di montaggio'}:r)]
+ const weak=[],solo=[],offline=[]
+ function availability(id,n){
+  const media=id==='images'?{'Sogni':'sogni_image','PixelSter':'pixelster_image','Free.ai':'freeai_image'}[n]:id==='vision'&&n==='talos'?'talos_vision':null
+  if(media){
+   const check=st.media_capabilities?.find(m=>m.id===media)
+   if(check&&check.state!=='verified')return 'Verifica mancante o fallita'
+  }
+  if(id==='images'){
+   const key={'AI Horde':'horde','Hugging Face':'hf_draw','Cloudflare':'native_draw'}[n]
+   if(key&&st.media_cooldowns?.[key]>Date.now())return 'In pausa'
+   if(n==='Hugging Face'&&hfTurns()[2]==='warn')return 'In pausa'
+   return ''
+  }
+  const p=d?.infrastructure?.providers?.find(x=>x.provider===({'cloudflare-oss':'cloudflare','sealion-second':'sealion'}[n]||n))
+  return p?.ready===false?'Non pronta':''
+ }
  const blocks=roles.map(({id,name,does,working},i)=>{
   const {team=[],number=1,results={},pending={},previous}=st.city[id]||{}
+  const assigned=st.city[id]?.specialists??team
+  const backup=team.filter(n=>!assigned.includes(n))
+  const usage=st.city[id]?.usage??{}
+  const measured=Object.entries(usage).filter(([,u])=>u.measured>0)
+  const costs=measured.length?'<details data-key="tokens-'+E(id)+'"><summary>Token per risposta valida</summary>'+measured.map(([n,u])=>'<p>'+E(engineName(n))+' · '+(u.valid?Math.round(u.tokens/u.valid).toLocaleString('it-IT'):'—')+' · '+u.valid+' valide su '+u.measured+' misurate</p>').join('')+'<small>Media recente, inclusi i token dei tentativi falliti misurati.</small></details>':''
   const counts=[0,0,0]
-  const people=team.map(n=>{
+  const valid=assigned.filter(n=>results[n]?.ok&&!pending[n]).length
+  if(assigned.length&&assigned.every(n=>availability(id,n)))offline.push(name)
+  if(!assigned.length)weak.push(name)
+  else if(assigned.length===1)solo.push(name)
+  const people=assigned.map(n=>{
    const result=results[n],k=pending[n]?1:!result?0:result.ok?1:2
    counts[k]++
    const tip=engineName(n)+' · '+(pending[n]?'In coda dal '+fmt(pending[n],true):labels[k]+(result?' · '+fmt(result.at,true):''))
-   return '<div class="citizen" title="'+E(tip)+'" aria-label="'+E(tip)+'"><svg aria-hidden="true" viewBox="0 0 48 53" width="38" height="43"><ellipse cx="24" cy="48" rx="19" ry="3" fill="#24194226"/><g stroke="#221938" stroke-width="2.6" stroke-linecap="round" fill="'+colors[k]+'"><path d="M17 38v8m14-8v8M13 29l-5 7m27-7 5 7" stroke-width="5"/><rect x="13" y="24" width="22" height="18" rx="7"/><path d="M24 9V4"/><circle cx="24" cy="4" r="2"/><rect x="6" y="8" width="36" height="21" rx="9"/><rect x="12" y="14" width="24" height="10" rx="5" fill="#221938"/><path d="M19 18v2m10-2v2" stroke="white"/></g><text x="24" y="39" text-anchor="middle" font-size="12" font-weight="900">'+['?','✓','×'][k]+'</text></svg><b>'+E(engineName(n))+'</b></div>'
+   return '<div class="citizen" title="'+E(tip)+'" aria-label="'+E(tip)+'">'+littleAgent(n,id,k,colors[k])+'<b>'+E(engineName(n))+'</b><small>'+E(availability(id,n))+'</small></div>'
   }).join('')
   const paint=['#ffa973','#b79aff','#68c9f8','#ff9cbc','#76d9cb'][i%5]
   const windows=Array.from({length:5+i%3},(_,j)=>'<rect x="'+(12+j*23)+'" y="12" width="12" height="14" rx="2" fill="'+((i+j)%3?'#fff5bf':'#716593')+'"/>').join('')
-  return '<article class="office"><div class="facade"><svg aria-hidden="true" width="180" height="44" viewBox="0 0 180 44"><g stroke="#231936" stroke-width="2.5"><rect x="4" y="5" width="168" height="43" rx="4" fill="'+paint+'"/>'+windows+'<path d="M2 34h173v9H2z" fill="#fff"/></g></svg><h3>'+E(name)+'</h3></div><div class="roster">'+(people||'<small>Nessuna IA configurata</small>')+'</div><footer><b>Giro '+Number(number)+(team.length&&!counts[0]&&!team.some(n=>pending[n])?' completato':'')+'</b><span>✓ '+counts[1]+'　× '+counts[2]+'　? '+counts[0]+'</span></footer><small>'+E(does||'')+(working?' · In attività':'')+'</small>'+(previous?'<details data-key="city-'+E(id)+'"><summary>Giro precedente</summary>'+Object.entries(previous.results).map(([n,r])=>'<p>'+E(engineName(n))+' · '+labels[r.ok?1:2]+'</p>').join('')+'</details>':'')+'</article>'
+  return '<article class="office"><div class="facade"><svg aria-hidden="true" width="180" height="44" viewBox="0 0 180 44"><g stroke="#231936" stroke-width="2.5"><rect x="4" y="5" width="168" height="43" rx="4" fill="'+paint+'"/>'+windows+'<path d="M2 34h173v9H2z" fill="#fff"/></g></svg><h3>'+E(name)+'</h3></div><div class="staffcount">'+assigned.length+(assigned.length===1?' assegnata':' assegnate')+' · '+valid+' con esito valido</div><div class="roster">'+(people||'<small>Nessuno specialista assegnato</small>')+'</div><footer><b>Giro '+Number(number)+(team.length&&(assigned.length?assigned:team).every(n=>results[n]&&!pending[n])?' completato':'')+'</b><span>✓ '+counts[1]+'　× '+counts[2]+'　? '+counts[0]+'</span></footer><small>'+E(does||'')+(working?' · In attività':'')+'</small>'+costs+(backup.length?'<details data-key="reserves-'+E(id)+'"><summary>'+backup.length+(backup.length===1?' riserva compatibile':' riserve compatibili')+'</summary>'+backup.map(n=>'<p>'+E(engineName(n))+' · '+labels[!results[n]?0:results[n].ok?1:2]+'</p>').join('')+'</details>':'')+(previous?'<details data-key="city-'+E(id)+'"><summary>Giro precedente</summary>'+Object.entries(previous.results).map(([n,r])=>'<p>'+E(engineName(n))+' · '+labels[r.ok?1:2]+'</p>').join('')+'</details>':'')+'</article>'
  }).join('')
- return panel('Città delle IA','<p>🟢 In corso o risposta valida　🔴 Tentativo fallito　🟡 Da provare</p><p>Ogni palazzo riparte alla prima richiesta dopo il completamento del giro. Le quote e le pause restano valide.</p><div class="district">'+blocks+'</div>')
+ const note=(offline.length?'<p><b>Specialisti indisponibili</b> · '+E(offline.join(', '))+'</p>':'')+(weak.length?'<p><b>Ruoli scoperti</b> · '+E(weak.join(', '))+'</p>':'')+(solo.length?'<p><b>Un solo specialista</b> · '+E(solo.join(', '))+'</p>':'')
+ return panel('Città delle IA','<p>🟢 In corso o risposta valida　🔴 Tentativo fallito　🟡 Da provare</p>'+note+'<small>Gli esiti riguardano il giro corrente. Le assegnazioni indicano le competenze, la disponibilità dipende dalle quote. Le riserve possono coprire più ruoli.</small><div class="district">'+blocks+'</div>')
 }
 function controlPage(){
  const f=d.focus?.focus,globalPaused=f==='paused',mode=st?.control?.mode,enabled=st?.available&&studioFresh&&!!mode
@@ -1171,11 +1219,11 @@ function studioHero(){
  const e=openEpisode(),done=st.episodes.filter(x=>x.stage==='ready'),sessions=st.roles.reduce((n,r)=>n+basic(r),0),all=st.roles.length*st.needed
  const cover=(e?.pictures.length?e:done[0]),k=e&&st.stages.indexOf(e.stage),[head,text]=studioState()
  const part=!e&&!trained()?sessions/all:e?(k+(e.stage==='draw'&&e.script?e.pictures.length/e.script.length:e.stage==='move'&&e.script?(e.moved??0)/e.script.length:0))/(st.stages.length-1):null
- return '<section class="hero studio">'+wave()+'<div class="splash"><div class="bubble"><div class="cap">'+E(e?placeOf(e):st.project_focus?.presentation?'Presentazione Studio':st.series)+'</div><h2>'+E(head)+'</h2><p>'+E(text)+'</p>'+
+ return '<section class="hero studio cityhead"><div class="splash"><div class="bubble"><div class="cap">'+E(e?placeOf(e):st.project_focus?.presentation?'Presentazione Studio':st.series)+'</div><h2>'+E(head)+'</h2><p>'+E(text)+'</p>'+
   (part===null?'':'<div class="meter" role="progressbar" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(part*100)+'"><i style="width:'+Math.round(part*100)+'%"></i></div>')+
   (e?.camera_fallback?'<p>'+Number(e.camera_fallback)+' scene delegate alla camera 2.5D del montaggio.</p>':'')+(e?.draw_route?.to?'<p>Motore alternativo: '+E(e.draw_route.to)+' · il motore precedente attende la quota.</p>':'')+(e?.error?'<p>'+E(studioErrors[e.error]||'Rimandato indietro: '+e.error)+'</p>':'')+'<div class="row">'+(paused()?pauseButton():'')+'<button data-do="reload">'+icon('sync')+'Aggiorna</button></div></div><div id="avatar">'+avatar+'</div>'+
   (cover?.pictures.length?'<div class="cover">'+picture(cover.id,cover.pictures[0],'Prima scena dell’episodio '+cover.id)+'</div>':'')+'</div>'+
-  '<div class="crowd">'+st.roles.map(r=>{const i=names.indexOf(r.name),m=moodOf(r);return i<0?'':'<a href="#agents/'+i+'" data-tip="'+E(r.name+'\n'+moodNames[m])+'" aria-label="'+E(r.name+', '+moodNames[m])+'">'+crew(i,m)+'</a>'}).join('')+'</div></section>'
+  '</section>'+professionCity()
 }
 const moodNames={sleep:'In pausa',work:'Al lavoro adesso',ready:'Pronto per produrre',train:'Si allena'}
 // Che cosa aspetta Master e a che punto siamo, in quattro numeri grandi.

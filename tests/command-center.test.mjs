@@ -148,3 +148,12 @@ test("profession city renders nine buildings and distinguishes attempted from un
  assert.match(view,/PixelSter · Risposta valida/);
  assert.match(view,/Free.ai · Da provare/);
 });
+
+test("Studio hero shows 2D specialists and excludes backups from counts, replacing the tram",()=>{
+ const city={images:{team:["PixelSter"]},vision:{team:[]},ricercatore:{team:["groq","other"],specialists:["groq"],usage:{groq:{tokens:800,valid:2,measured:3}}}};
+ const page=dashboard({})("("+studio({city})+",studioHero())");
+ assert.doesNotMatch(page,/class="tram"|undefined|NaN/);
+ assert.equal(page.match(/class="doll"/g).length,2);
+ assert.match(page,/1 riserva compatibile/);assert.match(page,/400 · 2 valide su 3 misurate/);
+ assert.match(page,/Ruoli scoperti/);assert.match(page,/Revisori visivi/);
+});
