@@ -433,17 +433,20 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    if(result.done)delete b.draw_router;
    return result;
   }
-  if(env.HF_TOKEN){
+  const hfShared=await db.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider=?").bind("hf_draw").first();
+  if(env.HF_TOKEN&&!(hfShared?.until_at>clock())){
    const result=await hfDrawStage(env,ep,series,{fetcher,clock});
    // ZeroGPU can refuse a request for hours. Where no user-selected reference is required,
    // record its cooldown and let the next normal turn use the already approved free alternative.
+   if(!result.done&&result.providerRest>0)await db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) VALUES(?,?) ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind("hf_draw",clock()+result.providerRest).run();
    if(horde&&!reference&&!(route.horde_blocked_until>clock())&&!result.blocked&&!result.done&&result.wait>=180000&&result.error&&!result.error.startsWith("waiting_for_portrait")){
     b.draw_router={...route,from:HF_DRAW_MODEL,to:HORDE_MODEL,horde_until:clock()+result.wait,reason:result.error};
     return {...result,wait:0,waiting:true,fallback:HORDE_MODEL};
    }
    if(result.done)delete b.draw_router;
-   return result;
+   return result.providerRest>0?{...result,wait:30000}:result;
   }
+  if(horde&&!reference)return hordeStage(env,ep,series,{fetcher,clock});
   return {waiting:true,wait:30000,error:"image_engine_missing"};
  }
  const drawn=b.disegni??={},writes=[];let spent=0,made=0,failed=null;
@@ -506,8 +509,8 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
 // The same work on Hugging Face, with the portraits as references: a few drawings a turn, each looked at by a free engine, for as long as the day's minutes last.
 async function hfDrawStage(env,ep,series,{fetcher,clock}){
  const db=env.DB,b=ep.body,drawn=b.disegni??={},begun=clock(),names=b.tavole.scene.map((_,i)=>sceneName(i)),room=n=>(db.used?.queries??0)+n<=QUERY_LIMIT&&clock()-begun<100000;
- const seen=new Set(b.tavole.scene.flatMap(s=>s.chi)),refs={};let made=0,looked=0,failed=null,wait=0,blocked=false;
- const stop=e=>{failed=word(e?.message+" "+(e?.says??""),240);wait=quotaRest(e?.says)||(made?0:180000)};
+ const seen=new Set(b.tavole.scene.flatMap(s=>s.chi)),refs={};let made=0,looked=0,failed=null,wait=0,blocked=false,providerRest=0;
+ const stop=e=>{failed=word(e?.message+" "+(e?.says??""),240);providerRest=quotaRest(e?.says)||0;wait=providerRest||(made?0:180000)};
  const http={token:env.HF_TOKEN,fetcher,wait:60000};
  for(const {name,look,episode:at,media} of portraitsOf(series,ep).filter(p=>seen.has(p.name))){
   let data=await readMedia(db,at,media);
@@ -534,7 +537,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
  }
  const left=names.filter(n=>!drawn[n]?.approved).length;
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HF_DRAW_MODEL))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
- return {made,looked,left,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait};
+ return {made,looked,left,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait,providerRest};
 }
 // The same work with free engines only: a turn collects what the volunteers of AI Horde have drawn, has it looked at, and asks for more.
 // Without reference pictures the characters stay the same because every prompt repeats their full look in the same words.
