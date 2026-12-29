@@ -13,15 +13,14 @@ export async function ensureAccounting(db){
   'ai_documentation(provider TEXT PRIMARY KEY,version TEXT,protocol TEXT,auth TEXT,quota_hint TEXT,updated_at TEXT)'
  ])await db.prepare("CREATE TABLE IF NOT EXISTS "+ddl).run();
  await db.prepare("CREATE INDEX IF NOT EXISTS ai_usage_day ON ai_daily_usage(day)").run();
- // Reconcile legacy internal cooldowns to two hours from the last failure.
- // Explicit rate-limit restrictions are independent and are never shortened.
- await db.prepare("UPDATE ai_provider_backoff SET cooldown_until=MAX(cooldown_until,(SELECT updated_at FROM ai_engine_streaks s WHERE s.provider=ai_provider_backoff.provider)+7200000) WHERE reason='repeated_failures' AND EXISTS(SELECT 1 FROM ai_engine_streaks s WHERE s.provider=ai_provider_backoff.provider AND s.failures>=3 AND ai_provider_backoff.cooldown_until<s.updated_at+7200000)").run();
+ // Shorten only legacy internal failure cooldowns; preserve explicit rate limits.
+ await db.prepare("UPDATE ai_provider_backoff SET cooldown_until=MIN(cooldown_until,(SELECT updated_at FROM ai_engine_streaks s WHERE s.provider=ai_provider_backoff.provider)+300000) WHERE reason='repeated_failures' AND EXISTS(SELECT 1 FROM ai_engine_streaks s WHERE s.provider=ai_provider_backoff.provider AND s.failures>=3)").run();
 }
 
-// Three consecutive provider failures open a two-hour circuit, scoped to that provider.
+// Three consecutive provider failures open a five-minute circuit, scoped to that provider.
 // A failed retry opens it again; a useful answer clears the streak.
 // A pause that a provider asked for keeps its name, so that nobody lifts it early.
-export const REST_AFTER=3,REST_MS=2*60*60000;
+export const REST_AFTER=3,REST_MS=5*60000;
 const valid=n=>Number.isSafeInteger(n)&&n>=0;
 export const tokensOf=u=>valid(u?.total_tokens)?u.total_tokens:valid(u?.prompt_tokens)&&valid(u?.completion_tokens)?u.prompt_tokens+u.completion_tokens:null;
 export const neuronsOf=u=>Number.isFinite(u?.neurons)&&u.neurons>=0?u.neurons:null;
