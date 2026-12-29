@@ -5,7 +5,7 @@ import {AGNES_MODEL,FREE_READ,clipJobs,queueClipOnce,retireClip} from "./agnes.m
 import {motionQueueEnabled,motionQueueDecision,motionBuffer} from "./studio-motion-queue.mjs";
 import {MEDIA_HEALTH_SCHEMA,mediaCooldown,mediaFailure,mediaSuccess,mediaRestrict} from "./studio-provider-health.mjs";
 import {drawSogni,sogniEnabled,SOGNI_LABEL} from "./sogni-image.mjs";
-import {drawFreeAI,mediaSnapshot,drawPixelster,pixelsterEnabled,PIXELSTER_MODEL} from "./studio-media-providers.mjs";
+import {drawFreeAI,mediaSnapshot,runStudioMediaDiagnostic,drawPixelster,pixelsterEnabled,PIXELSTER_MODEL} from "./studio-media-providers.mjs";
 import {isScout,scoutNames,scoutProviders,scoutDiagnosticVerified,scoutKey} from "../manager/scout-providers.mjs";
 import {agentReviewProviders} from "../manager/routes.mjs";
 import {inventory,account,tokensOf,neuronsOf,REST_AFTER,REST_MS,faultOf} from "../manager/accounting.mjs";
@@ -685,6 +685,10 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   const checks=await mediaSnapshot(db,env);
   const usable=checks.some(c=>c.state==="verified"&&(c.id==="pixelster_image"||canBackground&&["sogni_image","freeai_image"].includes(c.id)));
   if(!usable){
+   // A stalled drawing can restore a free public route in its own turn.
+   // Preserve the per-provider cooldown, daily cap and durable diagnostic claim.
+   const check=(db.used?.queries??0)+16<QUERY_LIMIT?await runStudioMediaDiagnostic(env,{fetcher,clock,imageOnly:true}).catch(()=>null):null;
+   if(check?.state==="verified")return {waiting:true,noDispatch:true,wait:30000,error:"Generatore PixelSter verificato; ripresa immagini al prossimo turno."};
    const times=[route.horde_blocked_until,hfShared?.until_at].filter(t=>t>clock());
    const back=times.length?new Date(Math.min(...times)).toISOString().slice(11,19)+" UTC":null;
    return {waiting:true,noDispatch:true,wait:30000,error:"Nessun generatore verificato disponibile per queste scene."+(back?" Prima riapertura prevista alle "+back:"")};
