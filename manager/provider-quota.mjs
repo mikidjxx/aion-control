@@ -117,7 +117,15 @@ export function wrapProvider(env,p){
    if(options.tokenReserve>14000)throw Error("input_too_large");
   }
   if(!await reserveProvider(env,name,Date.now(),options))throw Error("Provider quota unavailable");
-  return account(env,name,measure=>p.complete({...args,measure}));
+  if(name!=="inferaft")return account(env,name,measure=>p.complete({...args,measure}));
+  const db=env.AION_DB||env.DB, lease=crypto.randomUUID();
+  // Fail closed on orphaned leases: never expire a lease while a request
+  // might still be running. Reconcile orphaned leases operationally.
+  await db.prepare("CREATE TABLE IF NOT EXISTS ai_inferaft_leases (id TEXT PRIMARY KEY, created_at INTEGER NOT NULL)").run();
+  const acquired=await db.prepare("INSERT INTO ai_inferaft_leases(id,created_at) SELECT ?,? WHERE (SELECT COUNT(*) FROM ai_inferaft_leases)<2").bind(lease,Date.now()).run();
+  if(acquired.meta?.changes!==1)throw Error("Provider concurrency unavailable");
+  try{return await account(env,name,measure=>p.complete({...args,measure}));}
+  finally{await db.prepare("DELETE FROM ai_inferaft_leases WHERE id=?").bind(lease).run();}
  }};
 }
 
