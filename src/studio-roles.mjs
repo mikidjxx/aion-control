@@ -214,7 +214,8 @@ export const PLAN=Object.freeze({
   if(v.episodi.length!==x.episodi)out.push("Gli episodi sono "+v.episodi.length+": ne servono "+x.episodi+".");
   if(new Set(v.episodi).size<v.episodi.length)out.push("Due episodi hanno la stessa trama.");return out}
 });
-const STYLE="2D anime illustration, clean line art, cel shading, hand-painted background, cinematic light, ";
+export const VISUAL_REFERENCE=Object.freeze({character:"expressive stylized cartoon characters, consistent silhouettes and defined contours",environment:"detailed hand-painted layered backgrounds with 2.5D depth",lighting:"warm cinematic lighting, saturated balanced colors and cel shading",camera:"cinematic framing, clear foreground and background separation",motion:"natural expressive movement, stable character design and smooth camera motion",effects:"subtle atmospheric dust and particles when appropriate"});
+const STYLE="2D cinematic cartoon illustration, "+[VISUAL_REFERENCE.character,VISUAL_REFERENCE.environment,VISUAL_REFERENCE.lighting,VISUAL_REFERENCE.camera].join(", ")+", non-photorealistic, ";
 // The series as every role receives it: the studio's own one, or the one planned from an idea.
 export function seriesOf(story){
  const p=story?.plan;
@@ -233,6 +234,6 @@ const isClose=scene=>/close-up/.test(scene.inquadratura)&&scene.chi.length>0;
 const above=part=>part.split(/\s+(?=(?:and|with|wearing|in|over)\b)/i).filter(x=>!BELOW.test(x)).join(" ").replace(/^and\s+/i,"");
 const seen=(scene,look)=>isClose(scene)?look.split(/,\s*/).map(above).filter(Boolean).join(", "):look;
 // The same rule for the film: told about boots and belt, the camera of a close-up went back to show them and cut off the head.
-export const motionPrompt=(scene,guest,series=SERIES)=>scene.moto?["Japanese anime style"+(isClose(scene)?", close-up of the face, the head stays large and whole in the frame":""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.aspetto:series.looks[w])),scene.moto.replace(/\.\s*$/,"")].join(". ")+".":"";
+export const motionPrompt=(scene,guest,series=SERIES)=>scene.moto?[("Cinematic 2D cartoon, "+VISUAL_REFERENCE.motion)+(isClose(scene)?", close-up of the face, the head stays large and whole in the frame":""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.aspetto:series.looks[w])),scene.moto.replace(/\.\s*$/,"")].join(". ")+".":"";
 export const drawingPrompt=(scene,guest,series=SERIES)=>[series.style,"vertical composition, "+scene.inquadratura+(isClose(scene)?", "+CLOSE:""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.nome+", "+guest.aspetto:series.looks[w])),scene.disegno,...(series.setting?[series.setting]:[]),"the picture fills the whole frame to every edge, no black bars, main subject in the upper two thirds, no text, no letters, no watermark"].join(". ")+".";
 
