@@ -109,7 +109,7 @@ async function pixelsterImage(env,prompt,{fetcher,clock}){
 export async function drawPixelster(env,prompt,{fetcher=fetch,clock=Date.now}={}){
  if(!pixelsterEnabled(env)||typeof prompt!=="string"||!prompt.trim()||prompt.length>4000)return null;
  const db=env.DB;
- if(!await db.prepare("SELECT 1 FROM studio_media_checks WHERE capability='pixelster_image' AND model=? AND state='verified'").bind(PIXELSTER_MODEL).first().catch(()=>null))return null;
+ try{if(!await db.prepare("SELECT 1 FROM studio_media_checks WHERE capability='pixelster_image' AND model=? AND state='verified'").bind(PIXELSTER_MODEL).first())return null}catch{return null}
  const result=await pixelsterImage(env,prompt,{fetcher,clock});
  if(result.state==="failed")await db.prepare("UPDATE studio_media_checks SET error=?,updated_at=? WHERE capability='pixelster_image' AND state='verified'").bind(result.error,clock()).run();
  else if(result.state==="verified")await db.prepare("UPDATE studio_media_checks SET error=NULL,updated_at=? WHERE capability='pixelster_image' AND state='verified'").bind(clock()).run();
