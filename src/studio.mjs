@@ -435,12 +435,13 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   const d=drawn[name]??={tries:0,mark:null};
   if(d.done&&d.approved||made>=limit)continue;
   if(d.tries>=3){failed="image_quality_failed:"+name;break}
-  if(used+spent+2*IMAGE_NEURONS>DAILY_NEURONS||!await reserve(2*IMAGE_NEURONS)){failed="daily_images_used";break}
   try{
    const fix=d.defects?.length?" Avoid these mistakes: "+d.defects.join("; ")+".":"";
    const prompt=scenePrompt(s,b.idea.ospite,series)+fix;
    const sogni=s.chi.length===0?await drawSogni(env,ep.id,name,d.tries,prompt,{fetcher,clock}):null;
    if(sogni?.state==="pending")continue;
+   const requiredNeurons=(sogni?.state==="ready"?1:2)*IMAGE_NEURONS;
+   if(used+spent+requiredNeurons>DAILY_NEURONS||!await reserve(requiredNeurons)){failed="daily_images_used";break}
    d.tries++;
    if(sogni?.state!=="ready")spent+=IMAGE_NEURONS;
    const image=sogni?.state==="ready"?sogni.image:await draw(env,prompt,s.chi.map(w=>refs[w]),{seed:ep.id*1000+i*10+d.tries-1});
