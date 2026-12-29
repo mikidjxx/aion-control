@@ -131,3 +131,13 @@ export async function ranked(db){
  return (await inventory(db)).filter(p=>p.eligible).sort((a,b)=>b.score-a.score||a.provider.localeCompare(b.provider)).map(p=>p.provider);
 }
 
+
+// Local diagnostic only: separate ledgers may overlap and are not account billing telemetry.
+export async function cloudflareNeuronSnapshot(db,now=Date.now()){
+ const day=new Date(now).toISOString().slice(0,10),limit=9500;
+ try{
+  const a=await db.prepare("SELECT neurons,ok,failed FROM ai_daily_usage WHERE provider='cloudflare' AND day=?").bind(day).first();
+  const s=await db.prepare("SELECT neurons,pictures FROM studio_days WHERE day=?").bind(day).first();
+  return {day,limit,textReported:a?.neurons??null,studioAccounted:s?.neurons??null,textCalls:(a?.ok??0)+(a?.failed??0),pictures:s?.pictures??0,accountVerified:false,scope:"local_ledgers_not_reconciled"};
+ }catch{return {day,limit,textReported:null,studioAccounted:null,accountVerified:false,scope:"telemetry_unavailable"}}
+}
