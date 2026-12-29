@@ -1,3 +1,4 @@
+import {selectCircularProvider,completeCircularProvider} from "../manager/circular-provider-router.mjs";
 import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
 import {storyboardReferences,visualLibrarySummary} from "./studio-visual-library.mjs";
 import {reserveClipStorage,abandonClip,storeClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
@@ -704,12 +705,18 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  }
  const candidates=[nativeReady&&"Cloudflare",hfReady&&"Hugging Face",canPoll&&"AI Horde",
   !reference&&pixelsterEnabled(env)&&"PixelSter",canSogni&&sogniEnabled(env)&&"Sogni",canBackground&&scoutKey(env,"freeai")&&"Free.ai"].filter(Boolean);
- const quality=env[CITY]?.rounds.images?.quality??{};
- const reliability=n=>((quality[n]?.approved??0)+2)/((quality[n]?.checked??0)+3);
- const ranked=candidates.slice().sort((a,b)=>tail.indexOf(a)-tail.indexOf(b)||reliability(b)-reliability(a));
- const next=route.resume_primary?candidates[0]:ranked[0];
+ const order=["Cloudflare","Hugging Face","AI Horde","PixelSter","Sogni","Free.ai"];
+ const next=selectCircularProvider(order.map(id=>({id,eligible:candidates.includes(id)})),route.circular??{},clock());
  delete route.resume_primary;
  const outstanding=Object.values(b.disegni??{}).some(d=>d.look||(d.job&&canPoll));
+ if(!next&&!outstanding)return {waiting:true,noDispatch:true,wait:30000,error:"image_circular_wait"};
+ const remember=result=>{
+  if(next&&(result.made>0||result.providerFault||result.error&&!result.looked&&!result.queue)){
+   route.circular=completeCircularProvider(next,result.made>0?"success":"failure",clock());
+   if(!result.done)b.draw_router=route;
+  }
+  return result.done?result:{...result,wait:Math.max(30000,result.wait??0)};
+ };
  if(!nativeReady||next!=="Cloudflare"||(outstanding&&otherReady)||(route.native_quality_fallback&&(hfReady||alternate||(!reference&&horde&&!(route.horde_blocked_until>clock()))))){
   b.draw_router=route;
   // Give alternatives one turn per quality retry. Configuration alone is not proof of capacity.
@@ -720,9 +727,8 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    route.prefer=next;
    const result=await hordeStage(env,ep,series,{fetcher,clock,textOnlyFallback});
    delete route.prefer;
-   if(!result.made&&!result.looked&&!result.queue&&next!==candidates[0])route.resume_primary=true;
    if(result.done)delete b.draw_router;
-   return result;
+   return remember(result);
   }
   if(hfReady){
    const result=await hfDrawStage(env,ep,series,{fetcher,clock});
@@ -732,10 +738,10 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
     else if(result.made>0)await mediaSuccess(db,"hf_draw");
    if(horde&&!reference&&!(route.horde_blocked_until>clock())&&!result.blocked&&!result.done&&result.providerFault&&result.error&&!result.error.startsWith("waiting_for_portrait")){
     b.draw_router={...route,from:HF_DRAW_MODEL,to:HORDE_MODEL,horde_until:clock()+Math.max(30000,result.wait),reason:result.error};
-    return {...result,wait:0,waiting:true,fallback:HORDE_MODEL};
+    return remember({...result,wait:30000,waiting:true,fallback:HORDE_MODEL});
    }
    if(result.done)delete b.draw_router;
-   return result.providerFault?{...result,wait:30000}:result;
+   return remember(result);
   }
   if((horde||alternate)&&!reference){const result=await hordeStage(env,ep,series,{fetcher,clock,textOnlyFallback});return result.done?result:{...result,wait:30000}}
   return {waiting:true,wait:30000,error:freeImages(env)||env.HF_TOKEN?"image_providers_cooling":"image_engine_missing"};
@@ -745,9 +751,9 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   await mediaRestrict(db,"native_draw",clock()+midnight(clock()));
   return otherReady?{...result,waiting:true,wait:30000}:result;
  }
- if(result.providerFault){await mediaFailure(db,"native_draw",clock());return {...result,waiting:true,wait:30000}}
+ if(result.providerFault){await mediaFailure(db,"native_draw",clock());return remember({...result,waiting:true,wait:30000})}
  if(result.made>0)await mediaSuccess(db,"native_draw");
- return result;
+ return remember(result);
 }
 async function nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,route}){
  const db=env.DB,b=ep.body,drawn=b.disegni??={},writes=[];let spent=0,made=0,failed=null;
