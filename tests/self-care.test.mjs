@@ -112,8 +112,9 @@ test("the daily review picks the next trial from the list, without touching the 
  await tuneRound(DB,start+4*day);
  assert.equal(running().knob,"exploration");assert.equal(running().value,.4);assert.equal(running().by,"review");
  const after=await careSnapshot(DB);assert.equal(after.wish,null);assert.equal(after.experiments[0].by,"review");assert.equal(after.experiments[1].by,"list");
- // An answer outside the list, or against Mirko's rules, chooses nothing.
+ // An answer outside the list, or against Master's rules, chooses nothing.
  const open=openTrials(startState(),now);
  for(const p of [undefined,{regolazione:"review_timeout",valore:5,perche:"x"},{regolazione:"spesa",valore:1,perche:"x"},{regolazione:"exploration",valore:.4},{regolazione:"exploration",valore:.4,perche:"Serve un abbonamento"}])
   assert.equal(acceptTrial({prossima_prova:p},open),null);
 });
+

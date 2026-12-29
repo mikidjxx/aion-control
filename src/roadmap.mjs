@@ -1,7 +1,7 @@
 import {FREE} from "./usage-meter.mjs";
 import {miningVerdict} from "./mining-check.mjs";
-// Mirko's thirty priorities, with the state read from the registry every time.
-// on: works and is measured. partial: something is still missing. you: the next step belongs to Mirko. paused: Mirko stopped it for now. closed: decided, nothing to do.
+// Master's thirty priorities, with the state read from the registry every time.
+// on: works and is measured. partial: something is still missing. you: the next step belongs to Master. paused: Master stopped it for now. closed: decided, nothing to do.
 // A point that needs a measurement is never "on" without one.
 const n=v=>Number(v)||0,it=v=>n(v).toLocaleString("it-IT",{maximumFractionDigits:1}),pct=(a,b)=>b?it(100*a/b)+"%":"—";
 const point=(state,text,next=null)=>({state,text,next});
@@ -14,7 +14,7 @@ export const POINTS=[
  ["Manager cognitivo centrale multi-modello","critica",f=>point(n(f.team?.tasks)>=3?"on":"partial","Un motore propone, un altro controlla e un terzo combina. Prove misurate: "+it(f.team?.tasks)+".")],
  ["Ragionamento e verifica con benchmark","critica",f=>point(n(f.team?.tasks)>=12?"on":"partial",f.team?.tasks?"Risposte giuste del gruppo: "+pct(f.team.together,1)+(f.team.best?". Miglior motore da solo, sulle prove che ha svolto: "+pct(f.team.best.alone,1)+" ("+f.team.best.engine+").":"."):"Nessuna prova misurata.",n(f.team?.tasks)>=12?null:"Servono almeno 12 prove. Partono da sole.")],
  ["Memoria permanente condivisa","critica",f=>point(n(f.memory?.notes)>0?"on":"partial",f.memory?.notes?it(f.memory.notes)+" ricordi con autore, riusati "+it(f.memory.used)+" volte. Si leggono solo con il token della dashboard.":"Pronta, ancora senza ricordi.")],
- ["Apprendimento da feedback verificato","critica",f=>point(active(f).length?"on":"partial",it(active(f).length)+" regole attive, ricavate dagli esiti verificati e dalle scelte di Mirko.")],
+ ["Apprendimento da feedback verificato","critica",f=>point(active(f).length?"on":"partial",it(active(f).length)+" regole attive, ricavate dagli esiti verificati e dalle scelte di Master.")],
  ["Competenze: acquisizione, versioni e condivisione","alta",f=>point(f.skills.length?"on":"partial",f.skills.length?it(f.skills.length)+" competenze con versione, autore e prove; "+it(f.skills.filter(s=>s.status==="trial").length)+" in prova.":"Il registro si riempie al primo giro orario.")],
  ["Trasmissione delle conoscenze tra agenti","alta",f=>{const used=f.skills.filter(s=>s.used_by.length);return point(used.length?"on":"partial",used.length?it(used.length)+" ricerche buone trovate da un agente sono già state usate da altri.":"Le competenze sono già lette da tutti. Manca il primo riuso di una ricerca altrui.")}],
  ["Autocorrezione dagli errori","alta",f=>{const k=active(f,"weak_search","avoid_repo");return point(k.length?"on":"partial",it(k.filter(s=>s.kind==="weak_search").length)+" ricerche inutili sospese e "+it(k.filter(s=>s.kind==="avoid_repo").length)+" fonti di annunci falsi evitate.")}],
@@ -30,8 +30,8 @@ export const POINTS=[
  ["Ricerca di opportunità legittime","alta",f=>point(n(f.offers?.found)?"on":"partial",it(f.offers?.found)+" opportunità trovate, "+it(f.offers?.eligible)+" idonee, "+it(f.offers?.rejected)+" scartate. "+it(f.pools?.found)+" pool esaminate.")],
  ["Miner: verifica della convenienza","alta",()=>{const v=miningVerdict();return point("closed","Non conviene: "+v.map(x=>x.name+" perde circa "+it(-x.net)+" € al giorno con l’elettricità di casa").join("; ")+". Cloudflare e GitHub non sono luoghi dove minare.")}],
  ["Infrastrutture blockchain","alta",()=>point("on","Lettura dei saldi pubblici, controllo dei pagamenti in USDC su Base. Il contratto AIONC di prova è in pausa. Nessuna chiave privata in AION.")],
- ["Recupero di crypto e ricompense proprie","alta",f=>point("you",it(f.pools?.valid)+" pool da valutare, "+it(f.pools?.done)+" già eseguite da Mirko. I saldi pubblici sono già controllati.","Da te: le richieste con verifica umana, dalla pagina Opportunità. Il resto è automatico.")],
- ["Cruscotto","alta",()=>point("on","Centro operativo con catena del lavoro, scelta del compito, azioni di Mirko e questa roadmap.")],
+ ["Recupero di crypto e ricompense proprie","alta",f=>point("you",it(f.pools?.valid)+" pool da valutare, "+it(f.pools?.done)+" già eseguite da Master. I saldi pubblici sono già controllati.","Da te: le richieste con verifica umana, dalla pagina Opportunità. Il resto è automatico.")],
+ ["Cruscotto","alta",()=>point("on","Centro operativo con catena del lavoro, scelta del compito, azioni di Master e questa roadmap.")],
  ["Consumi, prestazioni, costi e ricavi","alta",f=>point(f.usage.today?"on":"partial",f.usage.today?"Consumi misurati per ogni lavoro. Costi: 0 €. Ricavi verificati: "+it(f.paid?.n)+".":"La misura parte al primo ciclo.")],
  ["Sicurezza, segreti e autorizzazioni","alta",()=>point("on","Nessun segreto trovato nella storia del codice, blocco dei segreti attivo su GitHub, dati privati solo con token, pagine protette da contenuti esterni.")],
  ["AIONC come progetto separato","media",()=>point("paused","In pausa per tua scelta dal 25 dicembre 2026. Il contratto provato sulla rete di prova resta com’è.")],
@@ -42,3 +42,4 @@ export const POINTS=[
  ["Miglioramento continuo","permanente",(f,r)=>{const old=r.flatMap(x=>x.proposals).filter(p=>p.now!=null&&p.now!==p.value),better=old.filter(p=>p.wants==="down"?p.now<p.value:p.now>p.value);return point(r.length||f.plan.today.length?"on":"partial","Gli obiettivi seguono i risultati e ogni proposta viene ricontrollata sulla sua misura. Misure cambiate: "+old.length+", migliorate: "+better.length+".")}]
 ];
 export const roadmap=(facts,reviews=[])=>POINTS.map(([title,urgency,read],i)=>({n:i+1,title,urgency,...read(facts,reviews)}));
+

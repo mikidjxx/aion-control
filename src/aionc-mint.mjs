@@ -1,4 +1,4 @@
-// Mirko paused everything about AIONC on 25 December 2026. Set AION_AIONC to "true" to start again.
+// Master paused everything about AIONC on 25 December 2026. Set AION_AIONC to "true" to start again.
 export const aioncOn=env=>env.AION_AIONC==="true";
 export async function mintVerifiedPayments(db){
  const activity=await db.prepare(`INSERT OR IGNORE INTO aionc_ledger(id,account,units,reason)
@@ -17,3 +17,4 @@ export async function currencySnapshot(db){
  const events=await db.prepare("SELECT id,account,units,reason,created_at FROM aionc_ledger ORDER BY created_at DESC LIMIT 50").all();
  return {symbol:"AIONC",decimals:8,internalOnly:true,supplyMinor:supply.units,balances:balances.results,events:events.results};
 }
+

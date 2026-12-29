@@ -1,6 +1,6 @@
 import {studioSnapshot,readMedia,addStory,stopStory,setStudioControl,readStudioControl} from "../../src/studio.mjs";
 // Same access as the dashboard: the state of the studio, a drawing or the preview of an episode.
-// The only things a request can change are the ideas of Mirko's, a new one or one to stop, and the way the studio works.
+// The only things a request can change are the ideas of Master's, a new one or one to stop, and the way the studio works.
 const headers={"Cache-Control":"no-store"};
 export async function onRequestGet({env,request}){
  if(!env.AION_VIEW_TOKEN||request?.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN)return Response.json({error:"Unauthorized"},{status:401,headers});
@@ -32,3 +32,4 @@ export async function onControlPost({env,request}){
  try{const raw=await request.text();if(raw.length>256)throw Error();const x=JSON.parse(raw);if(!x||Object.keys(x).length!==1)throw Error();mode=x.mode}catch{return Response.json({error:"Invalid mode"},{status:400,headers})}
  try{return Response.json(await setStudioControl(env.DB,mode),{headers})}catch(e){return Response.json({error:e.message==="Invalid mode"?"Invalid mode":"Control not saved"},{status:e.message==="Invalid mode"?400:503,headers})}
 }
+

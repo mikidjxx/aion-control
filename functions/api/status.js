@@ -9,7 +9,7 @@ import {moltSnapshot} from "../../src/moltjobs.mjs";
 import {claimSnapshot} from "../../src/address-claim.mjs";
 import {techSnapshot} from "../../src/tech-scout.mjs";
 import {workSnapshot} from "../../src/work-memory.mjs";
-// Public receiving addresses that Mirko confirmed, so the dashboard can offer them to copy. Read only.
+// Public receiving addresses that Master confirmed, so the dashboard can offer them to copy. Read only.
 const receiving=env=>Object.fromEntries([["evm",env.AION_EVM_ADDRESS,/^0x[0-9a-f]{40}$/i],["solana",env.AION_SOL_ADDRESS,/^[1-9A-HJ-NP-Za-km-z]{32,44}$/],["dogecoin",env.AION_DOGE_ADDRESS,/^D[1-9A-HJ-NP-Za-km-z]{33}$/]].filter(([,v,ok])=>ok.test(v??"")).map(x=>x.slice(0,2)));
 const day=86400000;
 export async function onRequestGet({env,request}) {
@@ -42,3 +42,4 @@ export async function onRequestGet({env,request}) {
  return Response.json({...(full?{asOf:new Date().toISOString(),recent:recent.results,history:history.results,historySince:partial?since:null,addresses:receiving(env),proof:proof.results,radar:radar.results,manager,resources,internalTasks,reviews,focus:focus&&{...focus,poolSearch:poolsOn(env),workSearch:workOn(env)},pools,orders,places,molt,minimums,claims,tech}:{}),workMemory,paymentVerification:"ledger_evidence_reference_not_live_chain_check",verifiedPayments:proof.results.length?proof.results.map(p=>p.currency+" "+p.total_minor+" unità minime").join(" / "):"Nessun pagamento con riferimento e data di verifica",message:"Registro D1 raggiungibile. "+runs.results.length+" esecuzioni recenti registrate.",tasks:tasks.results,totals:totals.results,runs:runs.results,opportunities:opportunities.results,payments:payments.results,agentsConfigured:5},{headers});
  }catch{return Response.json({verifiedPayments:null,message:"Registro non disponibile."},{status:503,headers});}
 }
+

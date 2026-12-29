@@ -614,7 +614,7 @@ function growthPage(){
  panel('Ragionamento dei motori',g.team?.tasks?table('Motore|Prove svolte|Giuste da solo|Giuste in gruppo, stesse prove',g.team.engines.map(e=>[E(engineName(e.engine)),e.tasks,percent(100*e.alone),percent(100*e.together)])):empty('Nessuna prova misurata'),'<small>'+(g.team?.tasks?g.team.tasks+' prove con risposta nota. Il gruppo ne azzecca '+percent(100*g.team.together):'Prove con risposta nota')+'</small>')+
  panel('Velocità dei motori',g.speed?.length?table('Motore|Risposte utili|Tempo tipico|Le più lente|Errore più frequente',g.speed.map(e=>[E(engineName(e.engine)),e.answered+' su '+e.calls,seconds(e.median),seconds(e.slow),e.error?E(speedErrors[e.error]||e.error):'—'])):empty('Nessuna risposta nelle ultime 24 ore'),'<small>Ultime 24 ore, richieste degli agenti</small>')
 }
-// Le trenta priorità di Mirko. Stati e numeri arrivano dal server, che li ricava dal registro.
+// Le trenta priorità di Master. Stati e numeri arrivano dal server, che li ricava dal registro.
 const pointStates={on:['ok','Funziona'],partial:['','In corso'],you:['warn','Aspetta te'],paused:['','In pausa'],closed:['','Deciso']}
 const skillKinds={good_search:'Ricerca che funziona',weak_search:'Ricerca inutile, sospesa',avoid_repo:'Fonte di annunci falsi, evitata'}
 function roadmapPage(){
@@ -1079,7 +1079,7 @@ function studioHero(){
   '<div class="crowd">'+st.roles.map(r=>{const i=names.indexOf(r.name),m=moodOf(r);return i<0?'':'<a href="#agents/'+i+'" data-tip="'+E(r.name+'\n'+moodNames[m])+'" aria-label="'+E(r.name+', '+moodNames[m])+'">'+crew(i,m)+'</a>'}).join('')+'</div></section>'
 }
 const moodNames={sleep:'In pausa',work:'Al lavoro adesso',ready:'Pronto per produrre',train:'Si allena'}
-// Che cosa aspetta Mirko e a che punto siamo, in quattro numeri grandi.
+// Che cosa aspetta Master e a che punto siamo, in quattro numeri grandi.
 function todoPanel(){
  const waiting=rel?.available?rel.items.filter(x=>x.state==='waiting').length:null,stops=blockers().filter(b=>b.level!=='unknown').length,out=rel?.available?rel.items.filter(x=>Object.values(x.posts).some(p=>p.state==='sent')).length:null,queue=line?.available?line.waiting+line.services.agnes.making:null
  const one=(to,n,name,note,c)=>'<a class="big '+c+'" href="#'+to+'"><b>'+(n??'—')+'</b><span>'+name+'<small>'+note+'</small></span></a>'
@@ -1267,7 +1267,7 @@ function toolsPanel(){
  return panel('Le IA dello studio','<div class="usage"><div><small>Disegni</small><b>FLUX.2 klein</b><small>'+(drawnAtHome()?'Nel laboratorio, senza costi</small>':st.images.made+' oggi · '+share+'% della quota gratuita</small><div class="meter"><i style="width:'+share+'%"></i></div>')+'</div><div><small>Voci italiane</small><b>Kokoro</b><small>Nel laboratorio di montaggio</small></div><div><small>Musica ed effetti</small><b>Sintesi propria</b><small>Nessun diritto da pagare</small></div></div>'+
   '<h3 class="space">Chi scrive meglio, per ruolo</h3>'+table('Ruolo|Motore migliore|Altri',best,'I voti arrivano con le prime sessioni'),'<small>Tutto gratuito</small>')
 }
-// L’uscita: Mirko guarda il video intero e decide. Senza un sì dato qui non parte nulla.
+// L’uscita: Master guarda il video intero e decide. Senza un sì dato qui non parte nulla.
 let rel,relAt=0,deciding=false,sure='',refusing=null
 const channelNames={youtube:'YouTube',tiktok:'TikTok'}
 const releaseStates={missing:['','File non ancora caricato'],loading:['','Video in arrivo'],waiting:['warn','Da approvare'],approved:['ok','Approvato'],sending:['ok','In pubblicazione'],published:['ok','Pubblicato'],rejected:['bad','Rifiutato'],failed:['bad','Non riuscito']}

@@ -95,7 +95,7 @@ const story={id:4,kind:"season",idea:"Una <b>orologiaia</b>",total:3,stage:"acti
 const studio=x=>"st="+JSON.stringify({available:true,series:"Il Tram di Mezzanotte",every_days:3,needed:2,doing:null,next_start:now,stages:["idea","draw","ready"],images:{used:0,limit:1,made:0},training:[],stories:[story],own:{title:"Il Tram di Mezzanotte",world:"Vespera",people:[{name:"Nina",episode:0,media:"ref-Nina",drawn:true}]},
  roles:[{id:"ricercatore",name:"Ricercatore",does:"x",sessions:2,studied:1,lessons:["Una regola"],engines:[],working:false}],
  episodes:[{id:9,story:4,number:1,stage:"ready",title:"Il primo giro",error:null,created_at:now,idea:{gancio:"g",ospite:{nome:"Ivo"}},script:[{chi:"Ospite",testo:"Ciao"}],sound:{musica:{atmosfera:"tesa",tempo:80},righe:[{suono:"rain"}]},summary:"Mira parte.",checks:{},release:null,report:null,pictures:["s01"],preview:false,guest:true}],...x});
-test("Mirko's idea can be written and followed, and the archive holds only the studio's things",()=>{
+test("Master's idea can be written and followed, and the archive holds only the studio's things",()=>{
  const run=dashboard({focus:{focus:"all"}}),see=(code,x)=>run("("+studio(x)+","+code+")");
  const home=see("ideaPanel()");assert.match(home,/id="idea"/);assert.match(home,/data-kind="season"/);assert.match(home,/1 episodio pronto su 3/);assert.match(home,/data-stop="4"/);assert.match(home,/&#60;b&#62;orologiaia/);
  assert.match(see("episodesPanel()"),/L&#39;ultimo minuto · episodio 1 di 3/);

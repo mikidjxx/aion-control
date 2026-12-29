@@ -16,7 +16,7 @@ test("an offer passes only with a known value above the minimum and a sure payme
  for(const x of [{amount:"x",currency:"USD"},{amount:null,currency:"EUR"},{amount:0,currency:"EUR"},{amount:5,currency:"constructor"}])assert.equal(worthIt(x,0).reason,"value_unknown",JSON.stringify(x));
  assert.deepEqual(worthIt({amount:10,currency:"DOGE"},1,{DOGE:.2}),{ok:true,eur:2,reason:null});
 });
-test("Mirko's minimum is saved per kind and nothing else can be written",async()=>{
+test("Master's minimum is saved per kind and nothing else can be written",async()=>{
  const d=database(),env={DB:d,AION_VIEW_TOKEN:"t"},post=(body,token="t")=>onRequestPost({env,request:new Request("https://x/api/minimum",{method:"POST",headers:{Authorization:"Bearer "+token},body:JSON.stringify(body)})});
  d.sql.exec("DROP TABLE value_minimums");
  assert.deepEqual(await readMinimums(d),{jobs:20,pools:5});
@@ -25,3 +25,4 @@ test("Mirko's minimum is saved per kind and nothing else can be written",async()
  assert.equal((await post({kind:"jobs",eur:100})).status,200);
  assert.equal(await readMinimum(d),100);assert.equal(await readMinimum(d,"pools"),5);
 });
+

@@ -1,11 +1,11 @@
 import {videoCapacity,CLIP_BUDGET,FILM_BUDGET} from "./studio-kv-budget.mjs";
 import {CHANNELS,channelsOf,uploadVideo,assetState,createPost,postState,existingYouTubePost} from "./buffer.mjs";
-// The way out of the studio. A finished episode waits here until Mirko has watched it in the control centre: only an episode
-// approved there, and only the very file that was watched, goes to YouTube and TikTok (Mirko, 2026-12-27). Nothing here approves by itself.
+// The way out of the studio. A finished episode waits here until Master has watched it in the control centre: only an episode
+// approved there, and only the very file that was watched, goes to YouTube and TikTok (Master, 2026-12-27). Nothing here approves by itself.
 export const RELEASE_PATH="/api/studio/release",VIDEO_PATH="/api/studio/video/";
 // Whole videos are kept in Workers KV in parts of 5 MiB. The free gigabyte is never exceeded: more would be billed on the paid plan.
 export const PART_BYTES=5*1048576,MOST_BYTES=100*1048576,STORE_BYTES=FILM_BUDGET;
-// Mirko, 27 December 2026: a video every six hours. Each channel has its own rhythm, because Buffer's free plan sends one Short
+// Master, 27 December 2026: a video every six hours. Each channel has its own rhythm, because Buffer's free plan sends one Short
 // a day to YouTube. There the hour more is for the time Buffer takes to publish.
 export const GAPS={youtube:25*3600000,tiktok:6*3600000},KEEP=7*86400000;
 const MINUTE=60000,HOUR=60*MINUTE;
@@ -23,7 +23,7 @@ const partsOf=bytes=>Math.ceil(bytes/PART_BYTES);
 const keyOf=(version,part)=>"video/"+version+"/"+part;
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 // --- The texts that go out -----------------------------------------------------------------------------------------
-// They are shown to Mirko before the approval, exactly as they are sent.
+// They are shown to Master before the approval, exactly as they are sent.
 export function releaseTexts(release,{number=null,season=false,credits=""}={}){
  const clean=s=>String(s??"").replace(/[<>]/g,"").trim(),tags=[...new Set((release?.hashtag??[]).map(clean).filter(t=>/^#[\p{L}\p{N}_]+$/u.test(t)))];
  const tail=season&&number?" | Episodio "+number:"",title=clean(release?.titolo).slice(0,100-tail.length).trim()+tail;
@@ -142,7 +142,7 @@ export async function receivePart({env,request},now=Date.now()){
  const data=await request.arrayBuffer();
  if(data.byteLength!==size)return reply({error:"Invalid part"},400);
  await env.VIDEO.put(keyOf(version,part),data);
- // One bit for each part: the episode reaches Mirko only when the file is whole.
+ // One bit for each part: the episode reaches Master only when the file is whole.
  const all=2**parts-1,r=await env.DB.prepare("UPDATE studio_releases SET got=got|?,state=CASE WHEN got|?=? THEN 'waiting' ELSE state END,updated_at=? WHERE episode=? AND version=? AND state='loading' RETURNING state").bind(2**part,2**part,all,now,episode,version).first();
  return reply({state:r?.state??"waiting"});
 }
@@ -174,7 +174,7 @@ export async function releaseSnapshot(env,now=Date.now()){
    posts:publicPosts(x.posts),texts:textsOf(x),plan:planned.get(x.id)??{},
    src:x.stored&&!["loading",null].includes(x.state)&&env.AION_VIEW_TOKEN?await videoLink(env.AION_VIEW_TOKEN,x,viewUntil(now)):null})))};
 }
-// What Mirko may decide. Every decision names the file that was watched: if it changed in the meantime, nothing happens.
+// What Master may decide. Every decision names the file that was watched: if it changed in the meantime, nothing happens.
 const DECISIONS={
  approve:["state='approved',decided_at=?1,next_at=0,tries=0,error=NULL","state='waiting' AND stored=1"],
  reject:["state='rejected',decided_at=?1,note=?4","state IN ('waiting','approved')"],
@@ -198,9 +198,9 @@ export async function releaseRequest({env,request},now=Date.now()){
  try{await decide(env.DB,x,now)}catch(e){return e.message==="Invalid decision"?reply({error:e.message},400):e.message==="Changed meanwhile"?reply({error:e.message},409):reply({error:"Decision not saved"},503)}
  return reply(await releaseSnapshot(env,now));
 }
-// What Mirko wrote when refusing a video is known to the creative roles from the next episode on.
+// What Master wrote when refusing a video is known to the creative roles from the next episode on.
 export async function ownerNotes(db){
- try{return (await db.prepare("SELECT note FROM studio_releases WHERE note IS NOT NULL ORDER BY decided_at DESC LIMIT 3").all()).results.map(r=>"Mirko ha rifiutato un video finito e ha scritto: "+r.note)}catch{return []}
+ try{return (await db.prepare("SELECT note FROM studio_releases WHERE note IS NOT NULL ORDER BY decided_at DESC LIMIT 3").all()).results.map(r=>"Master ha rifiutato un video finito e ha scritto: "+r.note)}catch{return []}
 }
 // --- Sending -------------------------------------------------------------------------------------------------------
 async function checkChannels(env,fetcher,now){
@@ -209,7 +209,7 @@ async function checkChannels(env,fetcher,now){
  await db.batch(CHANNELS.map(s=>{const c=found[s];return db.prepare("INSERT OR REPLACE INTO studio_channels VALUES(?,?,?,?,?,?,?)").bind(s,c?.id??null,c?.organization??null,c?.name??null,c?.ready?1:0,error??(c&&!c.ready?"Da ricollegare su Buffer":null),now)}));
 }
 // One step at each turn of the clock. What was asked of Buffer is written down before asking: a post is never asked for twice
-// unless Mirko says so, even if an answer gets lost.
+// unless Master says so, even if an answer gets lost.
 export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="https://aion-control.mikistassi97.workers.dev"}={}){
  const db=env.DB;
  if(!db)return {did:"nothing"};
@@ -252,7 +252,7 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
  const posts=json(row.posts,{}),organization=channels.find(c=>c.organization)?.organization;
  let {asset,asset_ready,tries}=row,state="sending",error=null,next=now+4*MINUTE;
  const save=()=>db.prepare("UPDATE studio_releases SET asset=?,asset_ready=?,tries=?,posts=?,state=?,error=?,next_at=?,updated_at=? WHERE episode=? AND version=?").bind(asset,asset_ready,tries,JSON.stringify(posts),state,error,next,now,row.episode,row.version).run();
- // An answer that never arrived: only Mirko can say whether the post exists.
+ // An answer that never arrived: only Master can say whether the post exists.
  for(const p of Object.values(posts))if(p.state==="asking")Object.assign(p,{state:"unsure",error:"Buffer non ha confermato"});
  if(row.open.includes("youtube")&&posts.youtube?.state==="deferred"){
   try{

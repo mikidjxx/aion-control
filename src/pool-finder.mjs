@@ -31,7 +31,7 @@ const repos=q=>({name:"github",kind:"repos",url:"https://api.github.com/search/r
 // Public posts under a hashtag, read without an account.
 const social=tag=>({name:"mastodon",kind:"social",url:"https://mastodon.social/api/v1/timelines/tag/"+tag+"?limit=40"});
 const list=url=>({name:new URL(url).hostname.replace(/^www\./,""),kind:"list",url});
-// Mirko receives on Ethereum-compatible networks, Solana and Dogecoin: these come first, then the other coins it can hold.
+// Master receives on Ethereum-compatible networks, Solana and Dogecoin: these come first, then the other coins it can hold.
 const coins=["ethereum","polygon","bnb","arbitrum","optimism","base chain","gnosis","avalanche","celo","usdc","bitcoin","solana","tron","dogecoin"];
 export const POOL_SOURCES={
  // USDC prize pools for AI agents: the register is read a page at a time.
@@ -110,7 +110,7 @@ export function found(kind,raw,base){
 }
 // Which network pays: the address itself decides, then the name of the page, then the words it repeats.
 // A token such as USDC exists on many networks and proves none of them.
-// What Mirko can receive. MetaMask holds one address for all Ethereum-compatible networks and separate ones for Bitcoin, Solana and Tron. Dogecoin has its own wallet.
+// What Master can receive. MetaMask holds one address for all Ethereum-compatible networks and separate ones for Bitcoin, Solana and Tron. Dogecoin has its own wallet.
 const networks=[["evm",/\b(?:ethereum|eth|evm|polygon|matic|pol|arbitrum|optimism|base (?:chain|network|mainnet)|gnosis|xdai|bnb|bsc|avalanche|avax|celo)\b/gi],
  ["bitcoin",/\b(?:bitcoin|btc|satoshis?|sats)\b/gi],["solana",/\b(?:solana|sol)\b/gi],["tron",/\b(?:tron|trx)\b/gi],["banano",/banano|\bban\b/gi],
  ["nano",/(?<!ba)nano(?!sec|tech|met|part)|\bxno\b/gi],["nimiq",/nimiq|\bnim\b/gi],["litecoin",/litecoin|\bltc\b/gi],["dogecoin",/dogecoin|\bdoge\b/gi],["monero",/monero|\bxmr\b/gi],["xrp",/\b(?:ripple|xrp)\b/gi],["stellar",/\b(?:stellar|xlm)\b/gi],["algorand",/\b(?:algorand|algo)\b/gi],
@@ -168,7 +168,7 @@ export function statedAmount(body){
  const cash=/\b(?:win|prizes?(?: of| worth)?|rewards?(?: of)?|giveaway(?: of)?|get|claim|receive|earn)\b(?: (?:up to|a|an|your|free|worth|share of))*:? ?([$€] ?[1-9][\d,]*(?:\.\d+)?)(?![\d.,]*\s*[kmb]\b)/i.exec(body);
  return cash&&!totals.test(body.slice(cash.index,cash.index+cash[0].length+20))?cash[1]:null;
 }
-// Agents take the small pools on their own, Mirko sees only the big ones: the minimum separates the two.
+// Agents take the small pools on their own, Master sees only the big ones: the minimum separates the two.
 // An enormous gift for an address alone is a misread figure or a trap.
 export const MIN_EUR=5,MAX_EUR=2000;
 const draw=/\b(?:draws?|raffles?|giveaways?|lottery|sweepstakes?|prizes?|winners?)\b/i;
@@ -205,7 +205,7 @@ export function claimRequest(raw,url){
  return target&&fields.length===1&&addressField.test(fields[0])?{method:"POST",url:target,field:fields[0],type:"json"}:null;
 }
 // Whether a program may claim here, only as far as the page says it. A ban always wins, silence is not a permission,
-// and a permission found here still needs Mirko's yes before anything is sent.
+// and a permission found here still needs Master's yes before anything is sent.
 const machine="(?:bots?|scripts?|automation|automated (?:claims?|claiming|requests?|access|use)|AI agents?)";
 const botsBanned=new RegExp("\\b(?:no|anti|against|block(?:s|ed|ing)?|ban(?:s|ned|ning)?|prevent(?:s|ing)?|detect(?:s|ed|ing)?|(?:do not|don['’]t|never) use(?: any)?|without)[ -]+"+machine+"\\b|\\b"+machine+"\\s+(?:(?:is|are|will be|use is)\\s+)?(?:strictly )?(?:not (?:allowed|permitted|welcome)|prohibited|forbidden|banned|blocked)\\b","i");
 const botsAllowed=new RegExp("\\b"+machine+"\\s+(?:(?:is|are)\\s+)?(?:explicitly |also |very )?(?:allowed|permitted|welcome|supported|encouraged)\\b|\\b(?:open to|built for|made for|designed for)\\s+(?:bots|scripts|automation|AI agents)\\b","i");
@@ -307,11 +307,11 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  const db=env.DB;
  await poolSchema(db);await ideasSchema(db,[SOURCE_SCHEMA]);
  // The register has room for about 2,000 pages. Once an hour rejected ones leave after three days, or sooner when there are
- // more than that. Counting them at every insert read the whole table every minute. Mirko's choices always stay.
+ // more than that. Counting them at every insert read the whole table every minute. Master's choices always stay.
  if(Math.floor(now/60000)%60===2)await db.batch([
   db.prepare("DELETE FROM pool_candidates WHERE verdict='rejected' AND checked_at<?").bind(now-3*day),
   db.prepare("DELETE FROM pool_candidates WHERE url IN (SELECT url FROM pool_candidates WHERE verdict='rejected' AND choice IS NULL ORDER BY checked_at DESC LIMIT -1 OFFSET 2000)")]);
- // Mirko's choices guide every cycle.
+ // Master's choices guide every cycle.
  const lessons=lessonsFrom(await chosen(db)),canReceive=network=>RECEIVABLE.includes(network)&&!lessons.networks.includes(network);
  // So do the results of the checks: what brought usable pools and what never did.
  const learned=await outcomes(db,now);
@@ -370,7 +370,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
  return {listed:list.length,inserted};
  };
  const added=await add(rows);
- // Mirko can move the minimum at any time: pages now on the other side of it are read again.
+ // Master can move the minimum at any time: pages now on the other side of it are read again.
  if(prices&&Math.floor(now/60000)%10===2)await db.prepare(`UPDATE pool_candidates SET next_check_at=0 WHERE next_check_at BETWEEN 1 AND ${DISCARDED}-1 AND value_eur IS NOT NULL
   AND (verdict='needs_human' AND value_eur<?1 OR verdict='rejected' AND reasons LIKE '["low_value"%' AND value_eur>=?1)`).bind(least).run();
  // 2. Shared checking work. Each row is reserved first, so that two agents never read the same page.
@@ -385,14 +385,14 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
   x.network=networkOf(row.url+" "+row.title,x.body);
   // An opinion already paid for stays valid until the words of the page change.
   x.known=!!row.ai_provider&&row.page_mark===x.mark;
-  // A coin that Mirko excluded in the meantime is judged by the rule below, not by an older opinion.
+  // A coin that Master excluded in the meantime is judged by the rule below, not by an older opinion.
   if(x.known&&row.ai_reason&&(!x.network||canReceive(x.network))&&(x.verdict==="candidate"||x.reasons[0]==="address_not_mentioned")){
    const opinion=JSON.parse(row.ai_reason);
    const rest=opinion.reasons.filter(r=>!["low_value","value_unknown","implausible_value"].includes(r)),forPerson=rest.some(r=>["human_check","social_task","engine_opinion"].includes(r));
    if(rest.length===opinion.reasons.length)return weigh({...x,...opinion});
    if(forPerson)return weigh({...x,verdict:"needs_human",reasons:rest});
   }
-  // Coins that Mirko cannot receive never ask for an action.
+  // Coins that Master cannot receive never ask for an action.
   if(x.network&&!canReceive(x.network)&&["candidate","needs_human"].includes(x.verdict))return {...x,verdict:"rejected",reasons:["no_wallet"]};
   // Weighed before any engine reads it: no tokens for a page that nobody would use.
   Object.assign(x,weigh(x));
@@ -400,7 +400,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
   return x.reasons[0]==="page_unavailable"&&row.attempts>6?{...x,verdict:"rejected",reasons:["source_gone"]}:x;
  }));
  // 3. Engine tokens are spent once per version of a page: first the pages that passed, then the unclear ones.
- // No tokens for coins that Mirko could not receive. A page that passed goes to the engine that checks best, an unclear
+ // No tokens for coins that Master could not receive. A page that passed goes to the engine that checks best, an unclear
  // one to an engine without a daily limit. Any reading left over goes to new searches.
  const unread=x=>!x.known&&x.body?.length>=200&&(!x.network||canReceive(x.network));
  const pages=[...done.filter(x=>x.verdict==="candidate"&&unread(x)),...done.filter(x=>x.reasons[0]==="address_not_mentioned"&&unread(x)&&(!prices||!worth(x.amount,prices,least,x.body).reason))].slice(0,readings);
@@ -441,7 +441,7 @@ export async function poolCycle(env,agent,slot,{fetcher=fetch,now=Date.now(),rev
   pools:{...added,checked:done.length,candidates:count("candidate"),needsHuman:count("needs_human"),rejected:count("rejected"),unverified:count("unverified")}};
 }
 const rank=r=>r.receivable===false?2:["evm","solana","dogecoin"].includes(r.network)?0:1;
-// Done or discarded by Mirko: the row stays, so agents never add it again, and its next check never comes.
+// Done or discarded by Master: the row stays, so agents never add it again, and its next check never comes.
 export const DISCARDED=9e15;
 const chosen=async db=>(await db.prepare(`SELECT url,title,network,COALESCE(choice,'discarded') choice,choice_reason,choice_at FROM pool_candidates WHERE next_check_at>=${DISCARDED} ORDER BY choice_at DESC LIMIT 200`).all()).results??[];
 export async function choosePool(db,url,choice,reason=null,now=Date.now()){
@@ -465,3 +465,4 @@ export async function poolSnapshot(db,now=Date.now()){
   }).sort((a,b)=>rank(a)-rank(b)||(b.value_eur??0)-(a.value_eur??0))};
  }catch{return {available:false,counts:[],rows:[]}}
 }
+

@@ -43,7 +43,7 @@ Ogni ora, al minuto 26, `src/self-care.mjs`:
 
 L'esito è in "Crescita IA", pannello "AION fa da solo".
 
-## Comandi di Mirko
+## Comandi di Master
 
 Il pannello "Compito degli agenti" salva la scelta in `agent_focus`, letta a ogni avvio. "Pausa" ferma ricerche, motori e consegne; restano il cruscotto, il controllo delle vendite già fatte e la registrazione dei pagamenti già provati. La variabile `AION_PAUSED=true` del Worker ha lo stesso effetto. Le scelte su pool e offerte diventano lezioni per gli agenti.
 
@@ -66,3 +66,4 @@ Il pannello "Compito degli agenti" salva la scelta in `agent_focus`, letta a ogn
 Tabelle `tech_models`, `tech_choice`, `tech_finds` e `tech_searches`, migrazione 0025; `tech_catalog`, migrazione 0030; `tech_open`, migrazione 0031; `tech_video`, migrazione 0038.
 
 I video sono animati, quindi Sceneggiatore, Disegnatore e Montatore si allenano su scene d'azione. Il disegno mostra l'istante prima del gesto e `moto` lo compie: un solo soggetto, un inizio e una fine. Un controllo del codice (`acts`) respinge le tavole in cui più di metà delle scene con personaggi muove solo capelli, respiro, dita o luce.
+

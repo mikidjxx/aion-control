@@ -81,7 +81,7 @@ test("a script is fast: short lines, silent rows, and the check says which rows 
  assert.deepEqual(v.battute.slice(0,2),[{chi:"",testo:"",azione:"Il ponte crolla",durata:2.5},{chi:"",testo:"",azione:"Lumo cade",durata:1.8}]);
  assert.throws(()=>ROLES.sceneggiatore.parse(JSON.stringify({titolo:"x",battute:[{chi:"",testo:""},...battute]}),{}));
  assert.match(ROLES.voce.check({...good.voce,righe:good.voce.righe.map((r,i)=>({...r,pausa:.5+i%4/10}))},{copione:{battute}}).join(" "),/pause sono lunghe/);
- assert.doesNotMatch(ROLES.voce.check({...good.voce,righe:good.voce.righe.map((r,i)=>({...r,pausa:.5+i%4/10}))},{copione:{battute},richieste_dell_autore:{ritmo:"lento"}}).join(" "),/pause sono lunghe/,"a slow story asked by Mirko keeps its pauses");
+ assert.doesNotMatch(ROLES.voce.check({...good.voce,righe:good.voce.righe.map((r,i)=>({...r,pausa:.5+i%4/10}))},{copione:{battute},richieste_dell_autore:{ritmo:"lento"}}).join(" "),/pause sono lunghe/,"a slow story asked by Master keeps its pauses");
  for(const id of ["disegnatore","voce"])assert.match(fill(ROLES[id].ask,{copione:{battute}}),/esattamente 30,/);
  assert.match(fill(ROLES.montatore.ask,ROLES.montatore.exercise(0)),/esattamente 5,/);
 });
@@ -242,7 +242,7 @@ test("a corrected draft never asks twice with the same words, and the critic kno
  const mine=asked.filter(x=>x.id==="voce").map(x=>JSON.stringify(x.input));assert.equal(new Set(mine).size,4);
  assert.match(asked.find(x=>x.id==="controllore").system,/una sola per tutto l'episodio/);
 });
-test("with nothing of Mirko's waiting the studio plans an adventure season of its own, one at a time",async()=>{
+test("with nothing of Master's waiting the studio plans an adventure season of its own, one at a time",async()=>{
  const s=studio();await s.ready();s.trained();
  assert.deepEqual(await s.tick(),{did:"season",story:1});assert.equal((await s.tick()).did,"plan");
  const row=s.db.sql.prepare("SELECT * FROM studio_stories").get();assert.equal(row.total,8);assert.match(row.idea,/avventura a episodi/);
@@ -295,7 +295,7 @@ test("translated keys and the guest's own name are understood",()=>{
 });
 const post=(s,body,key="v")=>onRequestPost({env:{...s.env,AION_VIEW_TOKEN:"v"},request:new Request("https://x/api/studio",{method:"POST",headers:{Authorization:"Bearer "+key},body:JSON.stringify(body)})});
 const idea={idea:"Una ragazza ripara orologi che tornano indietro di un minuto",kind:"season",episodes:3};
-test("only Mirko's access can leave an idea, and a wrong one is refused",async()=>{
+test("only Master's access can leave an idea, and a wrong one is refused",async()=>{
  const s=studio();assert.equal((await post(s,idea,"no")).status,401);
  for(const x of [{...idea,idea:"corta"},{...idea,kind:"film"},{...idea,episodes:40},{...idea,episodes:"3"},null])assert.equal((await post(s,x)).status,400);
  for(let i=0;i<10;i++)assert.equal((await post(s,idea)).status,200);assert.equal((await post(s,idea)).status,409,"at most ten in line");
@@ -308,7 +308,7 @@ test("an existing episode blocks new planning, then a season remembers what it t
  assert.equal((await s.tick()).did,"training","the episodes wait for the basic training");
  s.db.sql.exec("DELETE FROM studio_roles");s.trained();
  assert.deepEqual(await s.tick(),{did:"started",episode:2,story:1});
- for(let i=0;i<20;i++){const r=await s.tick({idle:false});if(r.moved==="render")break;assert.equal(r.episode,2,"Mirko's story first");s.later(Math.max(60000,r.wait??0))}
+ for(let i=0;i<20;i++){const r=await s.tick({idle:false});if(r.moved==="render")break;assert.equal(r.episode,2,"Master's story first");s.later(Math.max(60000,r.wait??0))}
  const b=JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes WHERE id=2").get().body);assert.equal(b.copione.battute[0].chi,"Mira");assert.ok(await readMedia(s.db,-1,"ref-2"),"the cast of the story is kept");
  assert.equal((await s.tick({idle:false})).did,"nothing","no unrelated episode while editing is pending");
  givePass(s,s.time()+3600000);const job=(await (await runnerRequest({env:s.env,request:ask(PASS,{action:"job"})},{now:s.time()})).json()).job;
@@ -331,7 +331,7 @@ test("editing that fails for good gives the story its episode back, and a story 
  let once=true;await studioTick(s.env,{now:s.time(),clock:s.time,idle:false,fetcher:async(...a)=>{if(once){once=false;await stopStory(s.db,1,s.time())}return s.fetcher(...a)}});
  assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes WHERE id=2").get().stage,"stopped");assert.equal(story().stage,"stopped");
 });
-test("a failed episode of Mirko's story is made again later, and only three times",async()=>{
+test("a failed episode of Master's story is made again later, and only three times",async()=>{
  const s=studio({mark:()=>6});await s.ready();s.trained();
  s.db.sql.prepare("INSERT INTO studio_stories(kind,idea,total,stage,plan,created_at,updated_at) VALUES('short','Una idea',1,'active',?,?,?)").run(JSON.stringify(PLAN.parse(JSON.stringify(plan(1)))),t0,t0);
  for(let i=1;i<=3;i++){
@@ -573,7 +573,7 @@ test("after eight versions a correct camera plan passes with a 6, and only when 
   await s.tick();assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes").get().stage,stage,versions+" "+moving);
  }
 });
-test("a story whose faces Mirko chooses is not drawn before the portraits are there",async()=>{
+test("a story whose faces Master chooses is not drawn before the portraits are there",async()=>{
  const s=studio();await s.ready();s.trained();const env={...s.env,AI:undefined,HF_TOKEN:"hf_secret",VIDEO:{}};let calls=0;
  const own={...plan(3),attendi_ritratti:true},tavole=structuredClone(good.disegnatore);for(const x of tavole.scene)x.chi=[own.protagonisti[0].nome];
  s.db.sql.prepare("INSERT INTO studio_stories(id,kind,idea,total,stage,plan,made,created_at,updated_at) VALUES(9,'season','x',3,'active',?,1,?,?)").run(JSON.stringify(own),t0,t0);

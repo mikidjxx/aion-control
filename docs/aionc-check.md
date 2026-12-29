@@ -9,4 +9,5 @@
 
 Un pagamento dà un solo rapporto (`aionc_checks`). Chi lo richiede di nuovo riceve lo stesso rapporto. Se la pagina non si può leggere, anche perché richiede gli script, il pagamento resta valido, fino a 10 tentativi.
 
-La prova accetta solo i due portafogli elencati in `BUYERS`, come impronte. Aprirla ad altri, o portarla su una rete reale, è una decisione di Mirko e richiede prima il parere legale indicato in [aionc/README.md](../aionc/README.md).
+La prova accetta solo i due portafogli elencati in `BUYERS`, come impronte. Aprirla ad altri, o portarla su una rete reale, è una decisione di Master e richiede prima il parere legale indicato in [aionc/README.md](../aionc/README.md).
+

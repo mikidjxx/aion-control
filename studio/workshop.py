@@ -6,7 +6,7 @@ sketch     asks for the episode that waits for its drawings; draw.py makes them
 deliver F  sends the drawings with the verdicts in F, one per scene
 times      reads the script aloud and writes how long each scene lasts, so that motion.py paints no more than that
 render25d DIR  renders local authored 2.5D rigs without network or publication
-edit [N]   edits the episode that waits, or only N, if there is one, and sends the film to the control centre for Mirko's approval
+edit [N]   edits the episode that waits, or only N, if there is one, and sends the film to the control centre for Master's approval
 scene25d N sNN DIR  leaves a scene for Modal: DIR holds sNN.json (puppet_25d.py) or sNN.rig.json with its pictures, or a whole job for render.py as a trial
 film N F [CREDITS]  sends the finished film F of episode N there; it replaces one not approved yet
 """
@@ -89,7 +89,7 @@ def deliver(checks_file):
 
 
 def film(episode, path, credits=""):
-    """Only Mirko approves: this puts the film where it can be watched."""
+    """Only Master approves: this puts the film where it can be watched."""
     seconds = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path], capture_output=True, text=True, check=True).stdout)
     job = aion(action="video", episode=episode, bytes=os.path.getsize(path), seconds=seconds, credits=credits)
     with open(path, "rb") as f:
@@ -227,7 +227,7 @@ def edit(only=None):
             else:
                 moving(episode, name, os.path.join(folder, name + ".mp4"))
         if job.get("track"):
-            # Mirko's own music, offered from the console, takes the place of the computed one.
+            # Master's own music, offered from the console, takes the place of the computed one.
             used = {"track": job["track"]["id"]}
             data = "".join(aion(action="track", episode=episode, track=used["track"], part=p)["data"] for p in range(job["track"]["parts"]))
             with open(path, "wb") as f:
@@ -235,7 +235,7 @@ def edit(only=None):
             used["track_played"] = playable(path)
             if not used["track_played"]:
                 os.remove(path)
-        # Music made for this episode in the workshop (ACE Music) comes after Mirko's own and before the computed one.
+        # Music made for this episode in the workshop (ACE Music) comes after Master's own and before the computed one.
         made = os.path.join("drawings", str(episode), "music.wav")
         if not os.path.exists(path) and os.path.exists(made) and playable(made):
             shutil.copy(made, path)
@@ -284,3 +284,4 @@ if __name__ == "__main__":
         film(int(sys.argv[2]), sys.argv[3], *sys.argv[4:5])
     else:
         edit(int(sys.argv[2]) if len(sys.argv) > 2 else None)
+

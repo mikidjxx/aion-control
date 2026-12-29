@@ -1,13 +1,13 @@
 # Roadmap delle 30 priorità
 
-Il piano è quello di Mirko del 23 dicembre 2026. Lo stato non è scritto qui: la pagina "Roadmap" del cruscotto lo ricava dal registro a ogni lettura (`src/roadmap.mjs`, `/api/roadmap`).
+Il piano è quello di Master del 23 dicembre 2026. Lo stato non è scritto qui: la pagina "Roadmap" del cruscotto lo ricava dal registro a ogni lettura (`src/roadmap.mjs`, `/api/roadmap`).
 
 | Stato | Significato |
 |---|---|
 | Funziona | Attivo. Se il punto richiede una misura, la misura c'è |
 | In corso | Manca ancora qualcosa, indicato nel punto |
-| Aspetta te | Il prossimo passo è una decisione o una firma di Mirko |
-| In pausa | Fermato da Mirko, riparte solo se lo chiede |
+| Aspetta te | Il prossimo passo è una decisione o una firma di Master |
+| In pausa | Fermato da Master, riparte solo se lo chiede |
 | Deciso | Verificato, niente da fare |
 
 ## Cosa gira
@@ -23,7 +23,7 @@ I cinque orologi sono il massimo del piano gratuito di Cloudflare: un sesto fare
 
 ## Competenze
 
-Una competenza è una regola con le sue prove, mai codice. Una fonte o una ricerca che ha portato solo annunci scartati viene evitata, ma solo dopo che la regola ha previsto almeno 5 esiti successivi con il 90% di risposte giuste. Di questi, almeno 2 devono riguardare proprio quella fonte o ricerca. Una ricerca buona viene data a tutti in prova e diventa attiva quando un secondo agente trova qualcosa. Le prove scadono dopo 14 giorni. Le scelte di Mirko e gli annunci chiusi o scaduti non contano.
+Una competenza è una regola con le sue prove, mai codice. Una fonte o una ricerca che ha portato solo annunci scartati viene evitata, ma solo dopo che la regola ha previsto almeno 5 esiti successivi con il 90% di risposte giuste. Di questi, almeno 2 devono riguardare proprio quella fonte o ricerca. Una ricerca buona viene data a tutti in prova e diventa attiva quando un secondo agente trova qualcosa. Le prove scadono dopo 14 giorni. Le scelte di Master e gli annunci chiusi o scaduti non contano.
 
 ## Piano del giorno
 
@@ -50,4 +50,5 @@ I consumi sono quelli dichiarati dai produttori: quelli veri sono più alti, e m
 
 ## Sicurezza
 
-`public/_headers` impedisce alle pagine di caricare codice esterno, di inviare dati ad altri siti (tranne la rete di prova Base Sepolia, usata dalle pagine AIONC, e i motori sul computer di Mirko) e di essere incluse altrove. Una pagina nuova che chiama un altro sito va aggiunta lì.
+`public/_headers` impedisce alle pagine di caricare codice esterno, di inviare dati ad altri siti (tranne la rete di prova Base Sepolia, usata dalle pagine AIONC, e i motori sul computer di Master) e di essere incluse altrove. Una pagina nuova che chiama un altro sito va aggiunta lì.
+

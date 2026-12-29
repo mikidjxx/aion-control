@@ -48,7 +48,7 @@ export function start(root,{request,session,refresh}){
  }
  function draw(){
   log.replaceChildren();
-  if(!turns.length)bubble('Ciao Mirko! Scrivimi «Avvia uno short: …» e lo registro direttamente nello Studio. Posso recuperare i progetti e il brief salvato. Per un consiglio creativo, autorizza i provider prima di inviare.','Raptor · guida locale','raptor-answer');
+  if(!turns.length)bubble('Ciao Master! Scrivimi «Avvia uno short: …» e lo registro direttamente nello Studio. Posso recuperare i progetti e il brief salvato. Per un consiglio creativo, autorizza i provider prima di inviare.','Raptor · guida locale','raptor-answer');
   for(const t of turns){bubble(t.prompt,'Tu · '+new Date(t.created_at).toLocaleString('it-IT',{timeZone:'Europe/Rome'}),'raptor-user');bubble(t.reply,'Raptor · '+t.source,'raptor-answer')}
   log.scrollTop=log.scrollHeight;
  }
@@ -115,3 +115,4 @@ export function start(root,{request,session,refresh}){
  draw();load();
  return {show(v){root.hidden=!v},close(){closed=true;turns=[];root.replaceChildren();root.hidden=true}};
 }
+

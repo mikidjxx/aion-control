@@ -1,7 +1,7 @@
 import {checkMarkup,readSite,siteUrl,SITE_RULES_EN} from "./site-check.mjs";
 import {received} from "./work-executor.mjs";
 // Sells the accessibility check to other programs, one call at a time, with the x402 protocol (version 2).
-// The buyer signs a USDC transfer on Base to Mirko's public address. A facilitator checks and sends it, and pays the gas.
+// The buyer signs a USDC transfer on Base to Master's public address. A facilitator checks and sends it, and pays the gas.
 // AION never holds a key, and cannot spend: it only receives. Off unless AION_PAID_API is "true".
 export const PAID_PATH="/api/site-check";
 export const PRICE="20000"; // 0.02 USDC, six decimals
@@ -89,3 +89,4 @@ export async function confirmSales(env,{fetcher=fetch,now=Date.now()}={}){
  ]);
  return amount;
 }
+

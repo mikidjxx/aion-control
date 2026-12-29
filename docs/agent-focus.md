@@ -1,6 +1,6 @@
 # Task chosen in the dashboard
 
-**The free-pool search is off since 25 December 2026, by Mirko's choice** (`AION_POOL_SEARCH=false` in `wrangler.jsonc`).
+**The free-pool search is off since 25 December 2026, by Master's choice** (`AION_POOL_SEARCH=false` in `wrangler.jsonc`).
 No pool round starts, the radar skips faucets and airdrops, and `pools` cannot be chosen. Code and register stay. To start
 again, set the value to `true` and publish. Everything below describes how it works when it is on.
 
@@ -33,17 +33,17 @@ read again every 2 hours, those for a person every 12, rejected ones every 7 day
   address. It must quote the page. It can lower a verdict or ask a person to look, never promote to candidate.
   A page is judged again only when its words change.
 - A page that passes is a declaration by that site, not an income. Only the claim step (`src/address-claim.mjs`) sends an address.
-- Mirko uses MetaMask, and has a Dogecoin wallet, so Ethereum-compatible networks, Solana and Dogecoin are searched and checked first. Each row says whether
-  Mirko can receive that coin; the others use no engine tokens.
+- Master uses MetaMask, and has a Dogecoin wallet, so Ethereum-compatible networks, Solana and Dogecoin are searched and checked first. Each row says whether
+  Master can receive that coin; the others use no engine tokens.
 - An amount is shown only when the page presents it as a payout, otherwise it is "not stated".
-- Mirko can mark a pool as done or discarded (`POST /api/pools`): it leaves the list, is never checked or added again,
-  and can be put back. Done means Mirko made the request, not that a payment arrived.
-- Coins that Mirko cannot receive are rejected, so they never ask for an action.
+- Master can mark a pool as done or discarded (`POST /api/pools`): it leaves the list, is never checked or added again,
+  and can be put back. Done means Master made the request, not that a payment arrived.
+- Coins that Master cannot receive are rejected, so they never ask for an action.
 
 ## Value
 
-On 2026-12-25 Mirko asked agents to do the small pools alone and to show only the big ones. `src/coin-value.mjs` turns the
-stated amount into euro with public Coinbase rates (one read every six hours). The minimum (5 euro unless Mirko chooses
+On 2026-12-25 Master asked agents to do the small pools alone and to show only the big ones. `src/coin-value.mjs` turns the
+stated amount into euro with public Coinbase rates (one read every six hours). The minimum (5 euro unless Master chooses
 another in the dashboard, `readMinimum(db,"pools")`) then decides who takes a pool, not whether it counts:
 
 - A page that asks only for the address stays a candidate at any value, known or not. Agents try the small ones, the
@@ -58,10 +58,10 @@ only thing to fill in. Sending it is the job of the separate claim step, never o
 
 ## Automated claims
 
-Mirko asked on 2026-12-24 for rewards that a program could claim. Agents search for services with a claim API or that
+Master asked on 2026-12-24 for rewards that a program could claim. Agents search for services with a claim API or that
 welcome bots, and one of every three searches proposed by an engine is about them. Each checked page records what it
 says in its own words: `allowed`, `api` (an API exists, its terms still have to be read), `forbidden`, or nothing.
-A ban wins over any permission. On 2026-12-25 Mirko asked agents to paste the public address
+A ban wins over any permission. On 2026-12-25 Master asked agents to paste the public address
 themselves: `src/address-claim.mjs` does it under its own, stricter checks.
 
 ## Where agents look
@@ -73,9 +73,9 @@ followed up to four times. When a page cannot be read, `failure` keeps the HTTP 
 A "Login" entry in a menu does not count as a required account when the page has a form with the address as its only
 field, that form does not start a login, and the page does not mention a payout service such as FaucetPay.
 
-## Learning from Mirko
+## Learning from Master
 
-`src/pool-lessons.mjs` turns Mirko's choices into rules that every cycle follows and the dashboard shows:
+`src/pool-lessons.mjs` turns Master's choices into rules that every cycle follows and the dashboard shows:
 
 - A site discarded because it pays too little, is not trusted or is broken brings no more pages. So does a site
   discarded twice without such a reason. A site with a pool marked as done is never excluded.
@@ -95,3 +95,4 @@ Putting a pool back removes its lesson.
 
 Pages that could not be read do not count. Rejected pages leave the register after three days, so sites and lists that
 were put aside are tried again.
+

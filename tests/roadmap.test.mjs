@@ -63,7 +63,7 @@ test("load is proven only by a whole day of every clock within the limit",async(
  assert.equal(await state({...DAILY_RUNS,executor:200,dashboard:9000}),"partial");
  assert.equal(await state(DAILY_RUNS,54),"partial");assert.equal(await state(DAILY_RUNS,40,52),"partial");
 });
-test("the token's points are paused, not waiting for Mirko",()=>{
+test("the token's points are paused, not waiting for Master",()=>{
  const points=roadmap({day:"2026-12-26",skills:[],plan:{today:[]},usage:{today:null,days:[]}});
  for(const n of [25,26])assert.deepEqual([points[n-1].state,points[n-1].next],["paused",null]);
 });
@@ -143,7 +143,7 @@ test("the plan has one owner per goal, passes on late work and learns from yeste
  assert.ok(next.past.goals===15&&next.today.length===10);
  assert.equal(next.today.find(g=>g.agent==="Survey Agent"&&g.kind==="pools_checked").target,14,"12 done yesterday, plus a tenth");
 });
-test("a proposal needs a real measurement and stays inside Mirko's rules",async()=>{
+test("a proposal needs a real measurement and stays inside Master's rules",async()=>{
  const metrics={cicli_falliti_24h:4,opportunita_idonee:7},p=(x={})=>({misura:"cicli_falliti_24h",valore:4,direzione:"giu",problema:"Quattro cicli falliti",azione:"Aumentare l'attesa dopo un errore",verifica:"Meno cicli falliti",...x});
  assert.equal(acceptProposals({proposte:[p()]},metrics).kept[0].wants,"down");
  for(const bad of [p({valore:9}),p({misura:"inventata"}),p({valore:null}),p({azione:"Passare a un abbonamento"}),p({verifica:""})])assert.deepEqual(acceptProposals({proposte:[bad]},metrics),{kept:[],dropped:1});
@@ -177,3 +177,4 @@ test("mining at home costs more than it earns, and the break-even price is expli
  assert.ok(miningVerdict(0).every(x=>x.net>0));
  assert.deepEqual(miningBalance({rate:1,watts:1000,income:24},.5),{earned:24,power:12,net:12,breakEven:1});
 });
+

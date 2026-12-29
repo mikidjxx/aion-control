@@ -1,5 +1,5 @@
-// What Mirko's own choices teach the agents. Only plain rules, all shown in the dashboard: putting a pool back
-// removes its lesson. A pool marked as done says that Mirko made the request, never that money arrived.
+// What Master's own choices teach the agents. Only plain rules, all shown in the dashboard: putting a pool back
+// removes its lesson. A pool marked as done says that Master made the request, never that money arrived.
 export const CHOICE_REASONS=["no_wallet","too_small","untrusted","broken"];
 const host=url=>new URL(url).hostname.replace(/^www\./,"");
 export function lessonsFrom(rows){
@@ -15,3 +15,4 @@ export function lessonsFrom(rows){
  };
 }
 export const unwantedSite=(lessons,url)=>lessons.sites.includes(host(url));
+

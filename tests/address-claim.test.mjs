@@ -45,7 +45,7 @@ test("anything unclear or unwanted stops before the address leaves",async()=>{
  const off=world({env:{AION_ADDRESS_CLAIMS:"false"}});assert.equal((await off.tick()).status,"off");
  const pause=world({env:{AION_PAUSED:"true"}});assert.equal((await pause.tick()).status,"off");
 });
-test("a page that Mirko discarded is never used",async()=>{
+test("a page that Master discarded is never used",async()=>{
  for(const change of ["next_check_at=9000000000000000","choice='discarded'"]){
   const w=world();w.sql.exec("UPDATE pool_candidates SET "+change);await w.tick();
   assert.equal(w.posts.length,0);assert.equal(w.row(),undefined);
@@ -100,3 +100,4 @@ test("the address goes only to the page's own host",()=>{
  assert.equal(requestFor('<form method="post" action="http://drop.example.org/x"><input name="address"></form>',url,me),null);
  assert.equal(requestFor('<p>POST /api/claim with JSON {"address": "0x..."}</p>',url,me).url,url+"api/claim");
 });
+

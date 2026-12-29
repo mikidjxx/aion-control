@@ -67,7 +67,7 @@ test("only the dashboard's key decides, and only on the file that was watched",a
 });
 test("nothing goes out without a yes, without the key or during a pause",async()=>{
  const s=await studio(),b=buffer();await s.film(1,randomBytes(2000));
- await run(s,b,start,60);assert.equal(b.seen.length,0,"waiting for Mirko");
+ await run(s,b,start,60);assert.equal(b.seen.length,0,"waiting for Master");
  await s.say("approve",1);s.env.AION_PAUSED="true";await run(s,b,start+70*MIN,20);assert.equal(b.seen.length,0);
  delete s.env.AION_PAUSED;delete s.env.BUFFER_API_KEY;await run(s,b,start+100*MIN,20);assert.equal(b.seen.length,0);
 });
@@ -170,10 +170,10 @@ test("a channel that refuses can be tried again while the other still waits for 
  x=await s.item(2);assert.equal(x.posts.tiktok.state,"sent");assert.equal((await s.call({action:"retry",episode:2,version:x.version})).status,409);
  await run(s,b,start+GAPS.youtube,60);assert.equal((await s.item(2)).state,"published");assert.equal(b.posts().filter(p=>p.channelId==="c-youtube").length,2);
 });
-test("a refused film keeps Mirko's words for the creative roles",async()=>{
+test("a refused film keeps Master's words for the creative roles",async()=>{
  const s=await studio();await s.film(1,randomBytes(2000));assert.deepEqual(await ownerNotes(s.db),[]);
  await s.say("reject",1,{note:" Ritmo troppo  lento "});const x=await s.item(1);assert.equal(x.state,"rejected");assert.equal(x.note,"Ritmo troppo lento");
- assert.match((await ownerNotes(s.db))[0],/Ritmo troppo lento/);assert.equal((await s.say("withdraw",1)).status,200);assert.deepEqual(await ownerNotes(s.db),[]);
+ assert.equal((await ownerNotes(s.db))[0],"Master ha rifiutato un video finito e ha scritto: Ritmo troppo lento");assert.equal((await s.say("withdraw",1)).status,200);assert.deepEqual(await ownerNotes(s.db),[]);
 });
 test("the texts carry the label, the credits, the number and at most five hashtags",()=>{
  const t=releaseTexts(release,{number:2,season:true,credits:"Musica: ACE Music, https://acemusic.ai"});

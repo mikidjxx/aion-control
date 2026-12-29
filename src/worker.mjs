@@ -90,7 +90,7 @@ export async function learningHour(env,now){
 }
 const JOBS={[POOL_CRON]:"pools",[EXECUTOR_CRON]:"executor",[RADAR_CRON]:"radar",[MANAGER_CRON]:"manager"};
 const worker={async scheduled(controller,env){
- // Mirko's pause from the dashboard works like the Worker's own setting, for every clock.
+ // Master's pause from the dashboard works like the Worker's own setting, for every clock.
  // Paid-plan D1 budget gate applies to every scheduled workload, including manager and studio.
  if(env.AION_CLOUDFLARE_PLAN==="paid"&&await nearLimit(env.DB,controller.scheduledTime,.8,"paid")){
   console.warn("budget_guard_workloads_paused");return;
@@ -142,7 +142,7 @@ const worker={async scheduled(controller,env){
  // The engines' manager has a run of its own: together with a search it needed more queries than one run may use.
  if(controller.cron===MANAGER_CRON){if(env.AION_SCHEDULER_ENABLED==="yes")await scheduledCycle({...env,AION_DB:env.DB},controller.scheduledTime);return}
  if(controller.cron===EXECUTOR_CRON){
- // Episodes approved by Mirko go out first, one step at a time.
+ // Episodes approved by Master go out first, one step at a time.
  let sent;
  try{sent=await releaseTick(env,{now:controller.scheduledTime})}catch(e){console.warn("release_failed",String(e?.message).slice(0,120))}
  // The figures of the channels are read when no video is on its way.
@@ -264,7 +264,7 @@ export default {
    return Response.json(paid?await paidBudgetSnapshot(env.DB):{plan:"free",paused:null,reasons:["paid_mode_not_enabled"]},{headers});
   }
   // An unauthenticated liveness check must not consume D1 operations on Paid.
-  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v13",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
+  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v14",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
   // Reject unauthorized manual diagnostics before the budget gate touches the database, on either plan.
   if((path==="/api/autonomous-work"||path==="/api/benchmarks"||path===RAPTOR_PATH||path===TURSO_PATH||COMPUTE_PATHS.includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});

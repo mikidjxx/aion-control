@@ -17,8 +17,9 @@ Studio di otto ruoli e motori IA gratuiti per storie originali in stile anime. O
 
 ## Regole
 
-- Nessuna spesa, firma o trasferimento senza il sì di Mirko.
+- Nessuna spesa, firma o trasferimento senza il sì di Master.
 - Nessuna chiave o credenziale nel repository, nei registri o nel database.
 - Nessun aggiramento di CAPTCHA, verifiche d'identità o condizioni dei siti, nessuna identità fittizia.
 - Un incasso esiste solo con la prova del pagamento. Stime, bozze e AIONC non sono ricavi.
+
 

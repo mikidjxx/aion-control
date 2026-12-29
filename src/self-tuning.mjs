@@ -1,6 +1,6 @@
 // AION improves its own settings: it tries one new value at a time, measures it on its real runs and keeps it only if
 // it is clearly better. Only the settings and values listed here can ever change, and none of them touches spending,
-// permissions, deliveries, quotas or Mirko's addresses.
+// permissions, deliveries, quotas or Master's addresses.
 export const KNOBS=Object.freeze({
  review_timeout:{label:"Attesa massima per la risposta di un motore",unit:"secondi",values:[45,30,20],measure:"engines"},
  answer_size:{label:"Lunghezza massima della risposta di un motore",unit:"token",values:[1500,1000],measure:"engines"},
@@ -109,3 +109,4 @@ export async function tuningSnapshot(db){
   experiments:(list.results??[]).map(r=>({label:KNOBS[r.knob]?.label??r.knob,unit:KNOBS[r.knob]?.unit??null,value:r.value,previous:r.previous,started_at:r.started_at,ended_at:r.ended_at,outcome:r.outcome,
    by:(r.result?JSON.parse(r.result).by:r.outcome==="running"?state.trial?.by:null)??"list",measure:MEASURES[KNOBS[r.knob]?.measure]?.label??null,result:r.result?JSON.parse(r.result):null}))};
 }
+

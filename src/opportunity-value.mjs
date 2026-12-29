@@ -1,6 +1,6 @@
 import {eurRates,euroOf} from "./coin-value.mjs";
-// Which offers the dashboard shows: fixed rules and one minimum per kind that Mirko sets there.
-// Never use a minimum to search, plan or deliver: Mirko wants AION to do the small jobs by itself (2026-12-25).
+// Which offers the dashboard shows: fixed rules and one minimum per kind that Master sets there.
+// Never use a minimum to search, plan or deliver: Master wants AION to do the small jobs by itself (2026-12-25).
 export const MINIMUMS=Object.freeze([1,5,20,50,100,250]);
 // A paid job takes work, a free claim does not.
 export const DEFAULT_MINIMUM=Object.freeze({jobs:20,pools:5});
@@ -36,3 +36,4 @@ export function filterReason(row,minimum,rates){
  if(row.reasons.some(x=>["payer_not_confirmed","reward_not_fixed"].includes(x)))return "payment_unsure";
  return row.reasons.includes("requires_person")?"requires_person":null;
 }
+

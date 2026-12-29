@@ -13,4 +13,5 @@ Per usare la modalità protetta impostare AION_CLOUDFLARE_PLAN=paid nel Worker. 
 
 In Cloudflare > Billing > Spend Management mantenere il limite Workers minimo positivo consentito (se compatibile con le altre app). Il limite non include D1, Workers AI, altri prodotti, il canone o eventuali tasse; non è un tetto garantito alla fattura. Controllare Billable Usage e D1 Metrics. Fonti: https://developers.cloudflare.com/billing/manage/spend-management/ , https://developers.cloudflare.com/workers/platform/pricing/ , https://developers.cloudflare.com/d1/worker-api/return-object/ .
 
-Non aumentare limiti, attivare account a pagamento o ripristinare Workers AI senza autorizzazione di Mirko e telemetria verificata.
+Non aumentare limiti, attivare account a pagamento o ripristinare Workers AI senza autorizzazione di Master e telemetria verificata.
+

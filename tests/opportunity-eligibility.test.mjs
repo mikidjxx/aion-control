@@ -165,7 +165,7 @@ test("contests are listed hourly and stop while the agents are on pools",async()
  await reviewOpportunities(env,{fetcher,now:now+3600000});
  assert.equal(pages,2);
 });
-test("Mirko's discards stay, teach the agents after two from one repository, and can be undone",async()=>{
+test("Master's discards stay, teach the agents after two from one repository, and can be undone",async()=>{
  const d=db(),env={DB:d,AION_ELIGIBILITY:"apply"},titles=["Translate docs one","Translate docs two","Translate docs three"];
  let calls=0;
  const fetcher=async url=>{calls++;const i=titles.findIndex(t=>decodeURIComponent(url).includes(t));return Response.json({items:i<0?[]:[issue({id:i+1,title:titles[i]+" - 50 USDC",body:"No word about who may apply."})]})};
@@ -201,3 +201,4 @@ test("a contest whose shared project has no piece left is rejected before any wo
  await reviewOpportunities(env,{fetcher,now});
  assert.deepEqual(read(),["prize_contest","account_needed"]);
 });
+

@@ -74,11 +74,11 @@ export function analystTask(seed){
  return {input:{nota:"Dati inventati per l'esercizio",video},answer:{piu_guardato:top(v=>v.secondi_medi/v.durata),piu_iscritti:top(v=>v.iscritti/v.visualizzazioni),meno_guardato:top(v=>-v.secondi_medi/v.durata)}};
 }
 const lines=x=>x.copione.battute.map((b,i)=>({riga:i+1,...b}));
-// The rhythm Mirko asked for on 27 December 2026: many short scenes, few words, and scenes where nobody speaks.
+// The rhythm Master asked for on 27 December 2026: many short scenes, few words, and scenes where nobody speaks.
 export const FORMAT=Object.freeze({rows:[26,34],mute:[5,12],words:[100,140],line:10,seconds:[1.5,2.5]});
 // Shown to the writer as the difference between explaining and playing a scene; its lines must not come back in a script.
 const PLAYED=["Move your fingers.","It's nothing."];
-// Voices speak English since 27 December 2026 (Mirko). Only words that are neither English nor a likely name.
+// Voices speak English since 27 December 2026 (Master). Only words that are neither English nor a likely name.
 const ITALIAN_WORDS=/(?<![\p{L}-])(?:che|non|sono|questo|questa|perché|più|hai|gli|uno|cosa|adesso|è)(?![\p{L}-])/iu;
 export const isMute=b=>!b?.testo;
 // An episode with a plot of its own must tell that plot: once a guest invented for the occasion took the place, the choice
@@ -196,8 +196,8 @@ export const ROLES=Object.freeze({
   parse(raw){const x=object(raw),id=v=>one(String(v??"").trim().toUpperCase().slice(-1),["A","B","C","D","E"]);return {piu_guardato:id(x.piu_guardato),piu_iscritti:id(x.piu_iscritti),meno_guardato:id(x.meno_guardato)}},
   mark(v,answer){return Math.round(100*Object.keys(answer).filter(k=>v[k]===answer[k]).length/3)/10}}
 });
-// --- Stories that start from an idea of Mirko's --------------------------------------------------------------------
-// When nothing of Mirko's is waiting the studio plans a season of its own, in the genre Mirko chose on 26 December 2026.
+// --- Stories that start from an idea of Master's --------------------------------------------------------------------
+// When nothing of Master's is waiting the studio plans a season of its own, in the genre Master chose on 26 December 2026.
 export const OWN_SEASON=Object.freeze({kind:"season",episodes:8,idea:"Un'avventura a episodi con il ritmo dei grandi fumetti d'azione: un protagonista debole, che nessuno prende sul serio, entra in luoghi pericolosi, supera prove sempre più dure e cresce in modo visibile, ma ogni potere ha un prezzo. Un mistero più grande lega gli episodi e ognuno si chiude sul più bello. Mondo, regole, creature, poteri e nomi sono del tutto originali."});
 // A plan comes before the episodes: the world, the characters that stay the same and what happens in each one.
 export const PLAN=Object.freeze({
@@ -235,3 +235,4 @@ const seen=(scene,look)=>isClose(scene)?look.split(/,\s*/).map(above).filter(Boo
 // The same rule for the film: told about boots and belt, the camera of a close-up went back to show them and cut off the head.
 export const motionPrompt=(scene,guest,series=SERIES)=>scene.moto?["Japanese anime style"+(isClose(scene)?", close-up of the face, the head stays large and whole in the frame":""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.aspetto:series.looks[w])),scene.moto.replace(/\.\s*$/,"")].join(". ")+".":"";
 export const drawingPrompt=(scene,guest,series=SERIES)=>[series.style,"vertical composition, "+scene.inquadratura+(isClose(scene)?", "+CLOSE:""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.nome+", "+guest.aspetto:series.looks[w])),scene.disegno,...(series.setting?[series.setting]:[]),"the picture fills the whole frame to every edge, no black bars, main subject in the upper two thirds, no text, no letters, no watermark"].join(". ")+".";
+

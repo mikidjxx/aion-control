@@ -147,7 +147,7 @@ export async function executorTick(env,{fetcher=fetch,now=Date.now(),limit=6}={}
  const db=env.DB;
  if(!db||env.AION_PAUSED==="true")return {status:"paused"};
  await db.prepare(ORDERS_SCHEMA).run();
- // Stopped by Mirko: no new job is read or prepared. Only a delivery made before can still be followed to its payment.
+ // Stopped by Master: no new job is read or prepared. Only a delivery made before can still be followed to its payment.
  if(env.AION_SILICON_SUBMIT==="follow"){
   let paid=0,errors=0;
   if(isAddress(env.AION_EVM_ADDRESS))try{paid=await follow(env,fetcher,now)}catch{errors=1}
@@ -178,3 +178,4 @@ export async function ordersSnapshot(db,env={}){
   return {available:true,mode:env.AION_SILICON_SUBMIT==="follow"?"stopped":deliveryMode(env),counts:counts.results,rows:rows.results.map(({evidence,...r})=>({...r,evidence:JSON.parse(evidence??"null")?.url??null}))};
  }catch{return {available:false,mode:deliveryMode(env),counts:[],rows:[]}}
 }
+

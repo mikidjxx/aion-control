@@ -13,7 +13,7 @@ import {pageText,poolUrl} from "./pool-finder.mjs";
 import {ROLES} from "./studio-roles.mjs";
 // The second part of a work session. After its search an agent goes on studying its own field: it asks a question, searches
 // the web, reads the pages, has every finding checked by a different engine, corrects what was refused, and leaves the
-// lesson to the next session. It takes up another question until the session has lasted a minute (Mirko, 2026-12-25).
+// lesson to the next session. It takes up another question until the session has lasted a minute (Master, 2026-12-25).
 // It never waits to fill the time. It only leaves room between two calls to an engine whose free plan asks for it, while
 // there is a step to do. When engines, pages or free limits run out, the session ends earlier and says why.
 export const SESSION_MS=60000;
@@ -21,7 +21,7 @@ const QUERY_LIMIT=49,FETCH_LIMIT=46,ROUNDS=4,PAGES=4,SPARED_CALLS=5,RESERVED_CAL
 export const STUDY_SCHEMA=`CREATE TABLE IF NOT EXISTS agent_study(
  area TEXT PRIMARY KEY,next TEXT,asked TEXT NOT NULL DEFAULT '[]',lessons TEXT NOT NULL DEFAULT '[]',sessions INTEGER NOT NULL DEFAULT 0,
  verified INTEGER NOT NULL DEFAULT 0,refused INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL) WITHOUT ROWID`;
-// The crafts of the anime studio (Mirko, 2026-12-25). Every agent studies them in turn, so that each role finds lessons and
+// The crafts of the anime studio (Master, 2026-12-25). Every agent studies them in turn, so that each role finds lessons and
 // proven facts ready before it works.
 const FIELDS={
  "Ricercatore":"Idee per brevi video in stile anime su TikTok e YouTube Shorts: temi e generi che il pubblico segue adesso, perché un'idea funziona, come distinguere una tendenza vera da una passeggera, come restare originali senza copiare opere o personaggi altrui.",
@@ -299,3 +299,4 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
   lesson:lessons.at(-1)??null,facts:facts.slice(0,4).map(f=>({fact:word(f.fact,160),url:f.url,by:f.engine,checked_by:f.critic})),
   engines:Object.fromEntries([...calls].map(([n,c])=>[n,{ok:c.ok,failed:c.failed}])),paced:Math.round(out.paced/1000),seconds:Math.round(elapsed()/1000)};
 }
+

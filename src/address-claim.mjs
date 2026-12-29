@@ -1,4 +1,4 @@
-// The only place where AION enters Mirko's public address on a site by itself. Mirko asked for it on 2026-12-25:
+// The only place where AION enters Master's public address on a site by itself. Master asked for it on 2026-12-25:
 // "i lavori dove c'è da incollare i wallet li faccia da soli", the ones worth a few cents included.
 // It fails closed: a site that is silent about programs, hides a human check or costs something gets nothing, and so
 // does a large prize without a payment on chain. A small one is simply tried once. One request per site, never repeated. No key, signature or wallet connection exists here.
@@ -128,7 +128,7 @@ export async function claimTick(env,{fetcher=fetch,now=Date.now()}={}){
   await db.prepare("UPDATE address_claims SET status=?,reason=?,checked_at=?,next_check_at=? WHERE host=?").bind(got?"paid":got===false||late?"unpaid":"sent",wait.tx?null:"no_transaction_shown",now,now+6*hour,wait.host).run();
   if(got)out.paid++;
  }catch{await db.prepare("UPDATE address_claims SET next_check_at=? WHERE host=?").bind(now+hour,wait.host).run()}
- // Only pages that the pool checks accepted and that Mirko has neither done nor discarded.
+ // Only pages that the pool checks accepted and that Master has neither done nor discarded.
  // Early discards were stored only as a check date that never comes.
  const rows=(await db.prepare("SELECT url,network,amount FROM pool_candidates WHERE verdict='candidate' AND choice IS NULL AND next_check_at<9000000000000000 ORDER BY value_eur IS NULL,value_eur DESC,checked_at DESC LIMIT 500").all()).results;
  const known=new Map((await db.prepare("SELECT host,url,amount,status,next_check_at FROM address_claims").all()).results.map(r=>[r.host,r]));
@@ -161,3 +161,4 @@ export async function claimSnapshot(db,env={}){
  try{return {available:true,on,rows:(await db.prepare("SELECT host,url,amount,eur,status,reason,reply,tx,sent_at,checked_at FROM address_claims ORDER BY status='skipped',checked_at DESC LIMIT 40").all()).results}}
  catch{return {available:false,on,rows:[]}}
 }
+

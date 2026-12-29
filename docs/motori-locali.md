@@ -1,4 +1,4 @@
-# Motori sul computer di Mirko
+# Motori sul computer di Master
 
 Il pannello "Motori su questo computer" (pagina Monitor IA) usa quattro motori: quello integrato in Chrome
 (Gemini Nano), Ollama, LM Studio e llama.cpp. Lavorano solo sul computer da cui la dashboard è aperta e solo
@@ -39,3 +39,4 @@ raggiunti dal Worker, e non sono attivi.
 Prova del 2026-12-24 con Ollama 0.40 su CPU, dieci pagine con risposta nota (quattro sono quelle usate da AION):
 Qwen3.5 4B 10 su 10, Qwen3 4B 6, Gemma 3 4B 6, Qwen3 1.7B 2. Dieci pagine sono poche: è un'indicazione.
 Chrome e LM Studio non sono stati provati con un modello vero, perché non funzionano nell'ambiente di sviluppo.
+

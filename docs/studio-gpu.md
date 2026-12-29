@@ -5,7 +5,7 @@ Il laboratorio FastWan 2.2 TI2V 5B di `studio/motion.py` accetta ora un disposit
 ## Prima prova, a costo zero
 
 1. Verificare nel pannello del provider che la risorsa GPU sia già disponibile e gratuita, senza fatturazione oltre la quota. Il controllo GPU di AION non certifica il costo.
-2. In un laboratorio esterno conforme ai termini del servizio, predisporre Python, PyTorch con CUDA e bfloat16, Diffusers, Transformers, OpenCV, Pillow, numpy, ffmpeg e i pesi locali usati dal laboratorio CPU. Non usare il computer di Mirko. Non trasferire i Secret a un ambiente pubblico.
+2. In un laboratorio esterno conforme ai termini del servizio, predisporre Python, PyTorch con CUDA e bfloat16, Diffusers, Transformers, OpenCV, Pillow, numpy, ffmpeg e i pesi locali usati dal laboratorio CPU. Non usare il computer di Master. Non trasferire i Secret a un ambiente pubblico.
 3. Trasferire esclusivamente `job.json`, il disegno originale `s01.png` e i file del laboratorio che servono. Servono almeno 20 GiB di VRAM libera e RAM sufficiente per tenere i modelli in memoria sul processore. Il limite è prudenziale, non una garanzia contro OOM.
 4. Eseguire un solo campione:
 
@@ -32,3 +32,4 @@ Test offline della politica e sintassi:
 python3 -m unittest discover -s tests -p test_motion_runtime.py
 python3 -m py_compile studio/motion.py studio/motion_runtime.py
 ```
+

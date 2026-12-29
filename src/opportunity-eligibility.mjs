@@ -112,7 +112,7 @@ export function assessMarketJob(id,title,jobs,platform,now=Date.now()){
  const reward={minor:Math.max(1,Math.min(minor,each)),currency:"USDC",decimals:6,fixed:true};
  return platform.skill.test(String(job.title??title))?result("eligible","all_checks_passed",reward):result("needs_human","outside_agent_skills",reward);
 }
-// Mirko's own decision outlives rule changes, so it carries a version no rule set reaches.
+// Master's own decision outlives rule changes, so it carries a version no rule set reaches.
 const CHOSEN=1000000,YOURS='["your_choice"]',SAME_REPO='["your_repo"]';
 const repoOf=url=>url?.match(/^https:\/\/github\.com\/[^/]+\/[^/]+\//i)?.[0].toLowerCase()??null;
 export async function chooseOpportunity(db,id,choice,now=Date.now()){
@@ -199,7 +199,7 @@ export async function reviewOpportunities(env,{fetcher=fetch,now=Date.now(),issu
  if(!db||env.AION_PAUSED==="true"||!workOn(env)||!["preview","apply"].includes(mode))return {status:"disabled",checked:0,moved:0};
  await db.batch([db.prepare(REVIEW_SCHEMA),db.prepare(REVIEW_INDEX)]);
  let listed=0;
- // Once an hour, and never while Mirko has the agents on another task.
+ // Once an hour, and never while Master has the agents on another task.
  if(new Date(now).getUTCMinutes()<5&&await readFocus(db)!=="pools"){
   try{listed=await discoverContests(db,{fetcher,now})}catch{console.warn("contest_discovery_failed")}
   try{listed+=await discoverTasks(db,{fetcher,now})}catch{console.warn("task_discovery_failed")}
@@ -250,7 +250,7 @@ export async function reviewOpportunities(env,{fetcher=fetch,now=Date.now(),issu
    currency=CASE WHEN excluded.verdict='unverified' AND verdict<>'unverified' THEN currency ELSE excluded.currency END,
    currency_decimals=CASE WHEN excluded.verdict='unverified' AND verdict<>'unverified' THEN currency_decimals ELSE excluded.currency_decimals END,
    verdict=CASE WHEN excluded.verdict='unverified' THEN verdict ELSE excluded.verdict END
-   WHERE opportunity_reviews.rules_version<${CHOSEN}`) // Mirko may have decided while the source was being read.
+   WHERE opportunity_reviews.rules_version<${CHOSEN}`) // Master may have decided while the source was being read.
   .bind(...done.flatMap(x=>{const attempts=x.verdict==="unverified"?x.row.attempts+1:0;return [x.row.id,x.verdict,JSON.stringify(x.reasons),x.reward?.minor??null,x.reward?.currency??null,x.reward?.decimals??null,RULES_VERSION,attempts,now,x.retryAt??nextCheck(x.verdict,attempts,now)]})).run();
  }
  // The hourly pass also applies verdicts recorded while the mode was still "preview".
@@ -273,3 +273,4 @@ export async function reviewSnapshot(db){
   return {available:true,counts:counts.results.map(parse),rows:rows.slice(0,60),filtered,discarded:discarded.results};
  }catch{return {available:false,counts:[],rows:[],filtered:{},discarded:[]}}
 }
+

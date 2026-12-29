@@ -72,7 +72,7 @@ export async function summarizeDays(db,now){
   FROM agent_runs WHERE started_at>=? AND started_at<date(?,'+1 day') GROUP BY agent,3`).bind(due,due,due).run();
  return due;
 }
-// Mirko, 25 December 2026: after 30 days, delete what is repeated or useless. Everything else stays: runs with a result,
+// Master, 25 December 2026: after 30 days, delete what is repeated or useless. Everything else stays: runs with a result,
 // failures, plans, jobs, payments, what the agents learned, and any run whose content is not understood here.
 // A day more than 30, because the skills read the last 30 days.
 export const KEEP_DAYS=31;
@@ -105,3 +105,4 @@ export async function careSnapshot(db){
   db.prepare("SELECT day,SUM(runs) runs,SUM(completed) completed,SUM(engine_calls) calls,SUM(engine_answers) answers,SUM(leads) leads FROM run_daily GROUP BY day ORDER BY day DESC LIMIT 7"),db.prepare("SELECT COALESCE(SUM(removed),0) n FROM history_cleanup")]);
  return {removed:cleanup.results?.[0]?.n??0,events:(events.results??[]).map(e=>({...e,detail:JSON.parse(e.detail)})),days:days.results??[],...await tuningSnapshot(db)};
 }
+

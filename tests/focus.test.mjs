@@ -202,7 +202,7 @@ test("a pool marked as done or discarded stays away until it is put back",async(
  await poolCycle({DB},"Dust & Rewards",0,{known:[],now:now+31*86400000,review,fetcher:async(u,o)=>{if(u===url)await choosePool(DB,url,"discarded","untrusted");return fetcher()(u,o)}});
  s=await poolSnapshot(DB,now);assert.equal(s.rows.length,0);assert.deepEqual(s.lessons.sites,["good-faucet.org"]);
 });
-test("agents learn from what Mirko does by hand",async()=>{
+test("agents learn from what Master does by hand",async()=>{
  const row=(url,network,choice,choice_reason=null)=>({url,network,choice,choice_reason});
  const l=lessonsFrom([row("https://a.org/1","evm","discarded","untrusted"),row("https://b.org/1","nano","discarded"),row("https://c.org/1","tron","discarded","no_wallet"),
   row("https://d.org/1","evm","discarded"),row("https://d.org/2","evm","discarded"),row("https://e.org/1","solana","done"),row("https://e.org/2","solana","discarded","broken")]);
@@ -289,7 +289,7 @@ test("coins are converted to euro and an unknown coin is never guessed",async()=
  assert.equal((await eurRates(DB,{now:now+7*3600000,fetcher:get(false)})).ETH,1,"the last copy survives an outage");
  assert.equal(await eurRates(DB,{now:now+8*86400000,fetcher:get(false)}),null);
 });
-test("the minimum separates what agents do alone from what Mirko sees",async()=>{
+test("the minimum separates what agents do alone from what Master sees",async()=>{
  const why=(amount,body="")=>worth(amount,rates,5,body).reason;
  assert.equal(why("0.0001 ETH"),"low_value");assert.equal(why("10 USDC"),null);assert.equal(why(null),"value_unknown");assert.equal(why("5 BTC"),"implausible_value");
  assert.equal(why("50 USDC","Claim up to 50 USDC every hour"),"value_unknown");assert.equal(why(statedAmount("Claim up to $ 50 every hour"),"Claim up to $ 50 every hour"),"value_unknown");assert.equal(why(statedAmount("Win 1,000 USDC")),null);assert.equal(why("50 USDC","Weekly draw: win up to 50 USDC"),null);
@@ -307,7 +307,7 @@ test("the minimum separates what agents do alone from what Mirko sees",async()=>
  bodies["cents-faucet"]+=" New words for everybody.";need="captcha";await go(now+4*3600000,5);assert.deepEqual(rows().cents.slice(0,2),["rejected","low_value,human_check"],"a hidden human check leaves a small pool to nobody");
  need="none";await go(now+8*86400000+420000,5);assert.deepEqual(rows().cents.slice(0,2),["rejected","low_value,human_check"],"and it is remembered while the page stays the same");
  DB.sql.prepare("UPDATE pool_candidates SET choice='discarded',choice_reason='no_wallet',next_check_at=9e15,network='evm' WHERE url LIKE '%good-%'").run();DB.sql.exec("UPDATE pool_candidates SET next_check_at=0 WHERE url LIKE '%cents-%'");
- await go(now+8*86400000+480000,.01);assert.deepEqual(rows().cents.slice(0,2),["rejected","no_wallet"],"a coin excluded by Mirko does not come back");
+ await go(now+8*86400000+480000,.01);assert.deepEqual(rows().cents.slice(0,2),["rejected","no_wallet"],"a coin excluded by Master does not come back");
 });
 test("articles, posts and lists are not pools",()=>{
  for(const [u,t] of [["https://peakd.com/crypto/@someone/free-sites","Sites"],["https://teapaw.org/a/status/12","Post"],["https://claimcheck.io/about","About"],["https://list.org/btc","FreeCrypto Faucetlist"],["https://x.org/","Top 4 Best Ethereum Faucets"]])assert.ok(aboutPools(u,t),u);
@@ -375,3 +375,4 @@ test("pages due for another reading do not stop the search for new ones",async()
  for(let i=0;i<20;i++)add.run("https://new"+i+".example/","new");
  const busy=await go(now+120000);assert.equal(busy.pools.checked,5);assert.ok(!log.some(u=>u.includes("algolia")));
 });
+

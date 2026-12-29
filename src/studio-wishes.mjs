@@ -1,5 +1,5 @@
 import {ownedIn} from "./studio-roles.mjs";
-// What Mirko may add to an idea in the dashboard: everything is optional, and only what is written reaches the roles.
+// What Master may add to an idea in the dashboard: everything is optional, and only what is written reaches the roles.
 // The lists are the same as in public/index.html (a test compares them).
 export const GENRES=["avventura","azione","fantasy","fantascienza","mistero","commedia","sentimentale","sport","vita quotidiana","paura leggera"];
 export const TONES=["epico","teso","misterioso","divertente","tenero","malinconico","luminoso"];
@@ -66,3 +66,4 @@ export function withWishes(role,stage,input){
  return {...role,ask:role.ask+" In richieste_dell_autore ci sono le scelte creative dell'autore della storia: vanno rispettate tutte e prevalgono sulle regole generali di genere, tono e ritmo, mai su lunghezze, chiavi e divieti. "+HOW[stage],
   criteria:role.criteria+", rispetto di ogni richiesta dell'autore",check:(v,x)=>[...role.check(v,x),...wishFaults(stage,v,w)]};
 }
+

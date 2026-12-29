@@ -26,7 +26,7 @@ export function measures(f){
  return Object.fromEntries(Object.entries(all).filter(([,v])=>Number.isFinite(v)));
 }
 const text=(v,n)=>typeof v==="string"?v.replace(/\s+/g," ").trim().slice(0,n):"";
-// Mirko's rules hold for advice too.
+// Master's rules hold for advice too.
 const forbidden=/\b(?:acquist\w+|compra\w*|a pagamento|abbonament\w+|deposit\w+|invest\w+|captcha|kyc|aggira\w*|identit[àa] fals\w+|chiav\w+ privat\w+|seed phrase)\b/i;
 export function acceptProposals(answer,metrics){
  const given=Array.isArray(answer?.proposte)?answer.proposte.slice(0,5):[],kept=[];
@@ -93,3 +93,4 @@ export async function reviewsSnapshot(db,facts){
    proposals:JSON.parse(r.proposals).map(p=>({...p,label:MEASURES[p.measure]??p.measure,now:current[p.measure]??null}))}));
  }catch{return []}
 }
+

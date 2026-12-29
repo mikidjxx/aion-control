@@ -36,7 +36,7 @@ def reverb(x, seconds=2.4, wet=0.3):
 
 
 # --- Voices ---------------------------------------------------------------------------------------------------------
-# Kokoro speaks English with many voices, one for each character (Mirko's choice of 27 December 2026). In Italian it has one
+# Kokoro speaks English with many voices, one for each character (Master's choice of 27 December 2026). In Italian it has one
 # woman and one man: everybody else is one of them at another pitch. For each language: the two of the tram, then for women
 # and men the voices in the order in which they are given out, with their pitch. The highest pitch is the youngest.
 VOICES = {
@@ -233,7 +233,7 @@ def effect(name):
 
 
 def own(x, seconds):
-    """Mirko's track (samples, 2 sides), as long as the episode: a shorter one starts again under its own end, and the level is that of music()."""
+    """Master's track (samples, 2 sides), as long as the episode: a shorter one starts again under its own end, and the level is that of music()."""
     x = x * 0.065 / max(1e-6, np.sqrt(np.mean(x ** 2)))
     loud = np.flatnonzero(np.abs(x).max(1) > 0.01)
     x = x[loud[0]: loud[-1] + 1]  # Silence at the ends would leave a hole where the track starts again.
@@ -274,3 +274,4 @@ def mix(voices, sound, rows, seconds, wet, track=None):
     right = voice + np.roll(other, 260) + sides[1] * 0.75 * duck
     out = np.stack([left, right], 1)
     return np.tanh(out * 1.1) / 1.1
+

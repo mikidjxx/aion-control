@@ -1,4 +1,4 @@
-// The task Mirko chose for the agents. Stored in D1, read at the start of every cycle.
+// The task Master chose for the agents. Stored in D1, read at the start of every cycle.
 // A focus only changes what is searched and checked: it never authorizes spending or a submission.
 export const FOCUSES=Object.freeze({
  pools:{label:"Pool crypto gratuite",queries:null},
@@ -9,10 +9,10 @@ export const FOCUSES=Object.freeze({
   "Test & Earn":["paid software testing bounty","bounty QA testing","paid bug reproduction bounty"],
   "Survey Agent":["AI agent paid evaluation tasks","automated factual evaluation bounty"]}},
  all:{label:"Tutti i compiti",queries:null},
- // Everything stops except the dashboard and the record of received payments, until Mirko chooses a task again.
+ // Everything stops except the dashboard and the record of received payments, until Master chooses a task again.
  paused:{label:"Pausa",queries:null}
 });
-// Mirko switched the free-pool search off on 25 December 2026. Code and register stay: "true" starts it again.
+// Master switched the free-pool search off on 25 December 2026. Code and register stay: "true" starts it again.
 export const poolsOn=env=>env?.AION_POOL_SEARCH!=="false";
 // What the chosen task really covers: without the pool search only the other work is left.
 export const activeFocus=(focus,env)=>poolsOn(env)||!["pools","all"].includes(focus)?focus:"paid_work";
@@ -39,3 +39,4 @@ export async function saveFocus(db,focus,now=Date.now()){
  await db.prepare("INSERT INTO agent_focus(id,focus,updated_at) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET focus=excluded.focus,updated_at=excluded.updated_at").bind(focus,at).run();
  return {focus,updatedAt:at};
 }
+

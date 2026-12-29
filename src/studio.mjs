@@ -19,7 +19,7 @@ import {moveScene,drawScene,HF_DRAW_MODEL,quotaRest,clipKey,canMove,HF_MODEL} fr
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,motionPrompt,fill,seriesOf} from "./studio-roles.mjs";
 import {WISH_SCHEMA,cleanWishes,wishesFor,withWishes} from "./studio-wishes.mjs";
 import {STUDIO_PROJECT_REQUEST_SCHEMA,queueStudioRequest} from "./studio-project-queue.mjs";
-// The anime line (Mirko, 2026-12-25). Eight roles pass an episode along, and nothing moves on without a check by code and by
+// The anime line (Master, 2026-12-25). Eight roles pass an episode along, and nothing moves on without a check by code and by
 // an engine that did not write it. First every role trains: two sessions of practice of at least a minute, with a study
 // of the trade in between. Each role joins production when its own training is complete; others continue training. One episode every three days.
 // Voice, music and editing run in a workshop outside the Worker (studio/workshop.py), which asks for the job through src/studio-runner.mjs.
@@ -54,7 +54,7 @@ export const STUDIO_SCHEMA=[
  // Stories that start from an idea written in the dashboard: a short is one episode, a season has a plan for several.
  `CREATE TABLE IF NOT EXISTS studio_stories(id INTEGER PRIMARY KEY AUTOINCREMENT,kind TEXT NOT NULL CHECK(kind IN ('short','season')),idea TEXT NOT NULL,total INTEGER NOT NULL,stage TEXT NOT NULL DEFAULT 'plan',plan TEXT,
  made INTEGER NOT NULL DEFAULT 0,tries INTEGER NOT NULL DEFAULT 0,next_at INTEGER NOT NULL DEFAULT 0,error TEXT,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)`,
- // What Mirko adds to an idea, when there is more than the idea: genre, pace, characters, what happens in each episode.
+ // What Master adds to an idea, when there is more than the idea: genre, pace, characters, what happens in each episode.
  WISH_SCHEMA,
  STUDIO_PROJECT_REQUEST_SCHEMA,
  // The pass of the workshop: only its hash, valid for a few hours (src/studio-runner.mjs).
@@ -463,7 +463,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
  const http={token:env.HF_TOKEN,fetcher,wait:60000};
  for(const {name,look,episode:at,media} of portraitsOf(series,ep).filter(p=>seen.has(p.name))){
   let data=await readMedia(db,at,media);
-  // The faces of this story are chosen by Mirko: nothing is drawn, and no free minute spent, until they are here.
+  // The faces of this story are chosen by Master: nothing is drawn, and no free minute spent, until they are here.
   if(!data&&series.chosen&&at<0)return {made:0,looked:0,left:names.length,done:false,blocked:false,waiting:true,error:"waiting_for_portrait: "+name,wait:1800000};
   if(!data)try{data=await drawScene({...http,prompt:portrait(look,series.style),width:512,height:512,seed:Math.abs(at)+7+Number(/\d$/.exec(media)??0)*1000});await db.batch(writeMedia(db,at,media,data));made++}catch(e){stop(e);break}
   refs[name]=data;
@@ -670,12 +670,12 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
  // No engine, no independent review, daily cap or missing image binding is a wait, not failed work.
  const attempted=ep.stage==="move"?false:ep.stage==="draw"?(!step.waiting&&!["image_engine_missing","daily_images_used"].includes(error)&&!step.made):step.reviewed;
  const tries=move?0:ep.tries+(attempted?1:0),stage=move??(step.blocked||tries>=12?"stopped":ep.stage);
- // Stopped by Mirko in the meantime: it stays stopped.
+ // Stopped by Master in the meantime: it stays stopped.
  await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,title=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage=?").bind(stage,ep.title,JSON.stringify(b),tries,now+wait,error,clock(),ep.id,ep.stage),...(roleUpdate?[roleUpdate]:[]),
   ...(stage==="stopped"&&story?[storyFailed(db,story.id,error,clock())]:[])]);
  return {did:"episode",episode:ep.id,stage:ep.stage,moved:move,role,...step,error};
 }
-// A failed episode of one of Mirko's stories gives its number back: the story tries again later, three times in a row at most.
+// A failed episode of one of Master's stories gives its number back: the story tries again later, three times in a row at most.
 export const storyFailed=(db,id,error,now)=>db.prepare("UPDATE studio_stories SET made=made-1,tries=tries+1,next_at=?,error=?,stage=CASE WHEN tries>=2 THEN 'stopped' ELSE stage END,updated_at=? WHERE id=? AND stage='active' AND made>0").bind(now+RETRY,error,now,id);
 export const storyWorked=(db,id)=>db.prepare("UPDATE studio_stories SET tries=0,error=NULL WHERE id=?").bind(id);
 // The plan of a story: written by the Sceneggiatore, checked like every other work.
@@ -687,15 +687,15 @@ async function planStory(env,roles,story,{fetcher,clock}){
  // A shortage of writers or independent reviewers is a resource wait, not a rejected plan.
  const reviewed=drafts.some(d=>d.hard.length||d.mark!=null),tries=good?0:story.tries+(reviewed?1:0);
  const error=good?null:best?.hard[0]??(best?.mark!=null?"Voto "+best.mark+": sotto il minimo":best?"review_unavailable":desk.blocker()??"query_budget");
- // Stopped by Mirko in the meantime: the plan stays away.
+ // Stopped by Master in the meantime: the plan stays away.
  await env.DB.prepare("UPDATE studio_stories SET stage=?,plan=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage='plan'").bind(good?"active":tries>=12?"stopped":"plan",good?JSON.stringify({...best.value,voto:best.mark}):JSON.stringify({planning_retry:pick([previous,best].filter(Boolean))}),tries,good?0:creativeRetryAt(clock()),error,clock(),story.id).run();
  return {did:"plan",story:story.id,drafts:drafts.length,mark:best?.mark??null,moved:good?"active":null,error,reviewed};
 }
 const toldBefore=async db=>{const {results}=await db.prepare("SELECT json_extract(plan,'$.titolo') t FROM studio_stories WHERE plan IS NOT NULL AND json_extract(plan,'$.titolo') IS NOT NULL ORDER BY id DESC LIMIT 5").all();return results.length?" Diversa da: "+results.map(x=>x.t).join(", ")+".":""};
-// The studio's own seasons are known by how their idea begins; they come after every story of Mirko's.
+// The studio's own seasons are known by how their idea begins; they come after every story of Master's.
 const ownStory=s=>s.idea.startsWith(OWN_SEASON.idea.split(":")[0]+":");
 const storyRows=rows=>rows.map(s=>({...s,plan:json(s.plan,null),wishes:json(s.wishes,null)}));
-// Mirko's idea is written down here; the next turn of the studio takes it before anything else.
+// Master's idea is written down here; the next turn of the studio takes it before anything else.
 export async function addStory(db,{idea,kind,episodes,wishes,requestId},now=Date.now()){
  const text=word(idea,1500),total=kind==="short"?1:episodes;
  if(text.length<10||!["short","season"].includes(kind)||!Number.isInteger(total)||kind==="season"&&(total<3||total>12))throw Error("Invalid idea");
@@ -755,7 +755,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   const waiting=focus&&focus.stage!=="render"?[focus]:[];
   if(project?.stage==="ready")return {did:"nothing",why:"video_not_delivered",episode:project.episode};
   if(mode!=="learning"){
-   // An idea of Mirko's gets its plan at once; its episodes wait for the training of each role, like all the others.
+   // An idea of Master's gets its plan at once; its episodes wait for the training of each role, like all the others.
    const plan=project?.stage==="plan"&&selected?.next_at<=now?selected:null;
    if(plan){await doing({role:"sceneggiatore",kind:"plan",story:plan.id});return await planStory(env,roles,plan,{fetcher,clock})}
    const start=async (s=null)=>{
@@ -788,7 +788,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
    // A failed episode must not trigger an immediate costly loop. Manual start can still retry.
    if(!focus&&roleReady(roles,"ricercatore")&&(startNow||!episodes[0]||now-episodes[0].created_at>=(episodes[0].stage==="stopped"?RETRY:EVERY))){
     if(project?.stage==="between_episodes"&&selected&&next_of(selected))return await start(selected);
-    // Nothing of Mirko's is waiting: a new season of the studio's own, unless one is still under way.
+    // Nothing of Master's is waiting: a new season of the studio's own, unless one is still under way.
     if(!project&&!stories.some(x=>x.stage==="plan"||x.made<x.total)){const id=await addStory(db,{...OWN_SEASON,idea:OWN_SEASON.idea+await toldBefore(db)},now);return {did:"season",story:id}}
    }
   }

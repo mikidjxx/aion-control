@@ -1,6 +1,6 @@
 # Il laboratorio su Modal
 
-Dal 28 dicembre 2026 (sì di Mirko) AION fa da solo voci, scene 2.5D e montaggio su Modal, solo con processori. I video non si fanno mai su GitHub Actions, che pubblica soltanto il programma (`.github/workflows/modal-studio.yml`).
+Dal 28 dicembre 2026 (sì di Master) AION fa da solo voci, scene 2.5D e montaggio su Modal, solo con processori. I video non si fanno mai su GitHub Actions, che pubblica soltanto il programma (`.github/workflows/modal-studio.yml`).
 
 ## Come funziona
 
@@ -20,3 +20,4 @@ Una scena 2.5D si lascia con `workshop.py scene25d EPISODIO sNN CARTELLA`: la ca
 - Per spegnere tutto: `AION_MODAL=false` nel Worker, oppure la pausa dello studio.
 
 La porta su internet è un contenitore minimo, in una sola copia: anche se qualcuno la chiamasse senza sosta per un mese costerebbe circa 6 dollari, dentro l'altra metà del credito.
+

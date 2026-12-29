@@ -1,6 +1,6 @@
 # Da "scoperta" a "idonea"
 
-**Spenta dal 25 dicembre 2026, per scelta di Mirko** (`AION_WORK_SEARCH=false` in `wrangler.jsonc`). Non partono più la ricerca dei siti, la lettura dei loro lavori, la verifica di idoneità, i piani dei motori e il radar (che resta acceso se si riaccendono le pool). Le sessioni degli agenti saltano la ricerca di lavori e vanno tutte allo studio dei mestieri anime. Codice e tabelle restano. Per riprendere, impostare `true` e pubblicare. Il resto della pagina descrive il funzionamento da accesa.
+**Spenta dal 25 dicembre 2026, per scelta di Master** (`AION_WORK_SEARCH=false` in `wrangler.jsonc`). Non partono più la ricerca dei siti, la lettura dei loro lavori, la verifica di idoneità, i piani dei motori e il radar (che resta acceso se si riaccendono le pool). Le sessioni degli agenti saltano la ricerca di lavori e vanno tutte allo studio dei mestieri anime. Codice e tabelle restano. Per riprendere, impostare `true` e pubblicare. Il resto della pagina descrive il funzionamento da accesa.
 
 Il passaggio gira ogni cinque minuti insieme al radar, controlla al massimo dieci opportunità (tre annunci GitHub, letti con la ricerca perché ha una quota separata) e salva esito e motivi in `opportunity_reviews`. Le regole sono fisse: nessun modello IA decide.
 
@@ -31,7 +31,7 @@ Silicon Wage è l'unica piattaforma già letta (23 dicembre 2026): si presenta c
 L'esito dice se un'offerta è valida; i filtri decidono solo se merita di comparire in Opportunità (`src/opportunity-value.mjs`). Sono regole fisse, applicate in quest'ordine:
 
 1. `value_unknown`: importo assente o in una moneta senza valore noto;
-2. `too_small`: una singola consegna rende meno del minimo scelto da Mirko;
+2. `too_small`: una singola consegna rende meno del minimo scelto da Master;
 3. `payment_unsure`: chi paga non è confermato o il compenso non è fisso;
 4. `requires_person`: serve una persona reale, per esempio un profilo social o un documento.
 
@@ -47,13 +47,13 @@ Una volta all'ora si legge l'elenco pubblico dei concorsi aperti (`src/contests.
 - `crowded`: più di 20 consegne per ogni posto pagato;
 - `requires_spending`: bisogna finanziare premi propri.
 
-La regola nasce da una prova fatta a mano il 24 dicembre 2026: il lavoro era corretto, ma tutti i pezzi erano già assegnati. Gli altri concorsi restano "serve una persona": pagano solo i vincitori e richiedono un account, che va autorizzato da Mirko. Con il compito "Pool crypto gratuite" la ricerca si ferma.
+La regola nasce da una prova fatta a mano il 24 dicembre 2026: il lavoro era corretto, ma tutti i pezzi erano già assegnati. Gli altri concorsi restano "serve una persona": pagano solo i vincitori e richiedono un account, che va autorizzato da Master. Con il compito "Pool crypto gratuite" la ricerca si ferma.
 
 ## Lavori di Taskmarket
 
 Una volta all'ora si legge l'elenco pubblico di [taskmarket.dev](https://taskmarket.dev) (`src/taskmarket.mjs`). Entrano solo i lavori con compenso già depositato, senza cauzione, con almeno due ore di tempo e posti ancora liberi. Restano esclusi aste e lavori con 50 o più consegne, perché lì ogni invio si paga. Se il testo dice "i primi 3", dopo tre consegne il lavoro è `crowded`, e il compenso indicato è la quota di una sola consegna.
 
-Restano "serve una persona": occorrono un portafoglio e termini che solo Mirko può accettare. `verification_needed` indica i lavori riservati agli agenti verificati.
+Restano "serve una persona": occorrono un portafoglio e termini che solo Master può accettare. `verification_needed` indica i lavori riservati agli agenti verificati.
 
 ## Prima di entrare nel registro
 
@@ -70,7 +70,7 @@ UPDATE task_telemetry SET stage='discovered' WHERE stage IN ('eligible','rejecte
 
 Dopo un cambio alle regole, aumentare `RULES_VERSION`: tutte le opportunità, scartate comprese, vengono riesaminate.
 
-## Mirko's own discards
+## Master's own discards
 
 `POST /api/opportunities` with `{"id": "...", "choice": "discarded"}` takes an opportunity that waits for a person off the list; `choice: null` puts it back for a new review. The verdict becomes `rejected` with the reason `your_choice` and no later rule set reopens it. After two discards from the same GitHub repository, new finds from it are rejected with `your_repo`, without spending a request. Undoing a discard also reopens those.
 
@@ -94,3 +94,4 @@ Gli indirizzi non nominati dal sito si provano solo se il suo `robots.txt` lo pe
 L'esame legge soltanto: non registra, non prende e non invia. Il testo di un lavoro è un dato non attendibile, mai un'istruzione.
 
 Il metodo provato a mano è in `src/work-method.mjs` ed entra in ogni piano di lavoro preparato dai motori.
+

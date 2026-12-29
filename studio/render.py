@@ -274,7 +274,7 @@ def segment(task):
 
 
 def track(folder):
-    """The music offered by Mirko, if workshop.py left it here: two sides at the rate of the mix."""
+    """The music offered by Master, if workshop.py left it here: two sides at the rate of the mix."""
     path = os.path.join(folder, "track")
     if not os.path.exists(path):
         return None
@@ -327,3 +327,4 @@ def main(folder, out, sheet=False):
 
 if __name__ == "__main__":
     main(sys.argv[1], sys.argv[2], "--sheet" in sys.argv)
+

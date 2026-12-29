@@ -1,7 +1,7 @@
 import {DISCARDED,RECEIVABLE,check,nextPoolCheck,pageMark,poolBrief,requirement} from "./pool-finder.mjs";
 import {activeFocus,readFocus} from "./focus.mjs";
 import {parseObject} from "../manager/complementary.mjs";
-// Engines on Mirko's own computer. The open dashboard asks for one job, runs it on the engine and sends the answer
+// Engines on Master's own computer. The open dashboard asks for one job, runs it on the engine and sends the answer
 // back, so nothing on that computer can be reached from outside and the Worker never calls it.
 // Rules and limits: docs/motori-locali.md
 export const LOCAL_ENGINES=Object.freeze(["chrome","ollama","lmstudio","llamacpp"]);
@@ -95,7 +95,7 @@ export async function answerJob(env,{id,engine,text,ms,error},{now=Date.now()}={
  let next=verdict,reasons=null;
  if(x.requirement==="none"){if(verdict==="unverified"){next="needs_human";reasons=["engine_opinion"]}}
  else{const reason=requirement[x.requirement];next=["human_check","social_task"].includes(reason)?"needs_human":"rejected";reasons=[reason]}
- // Written only if no other engine has read the page meanwhile and Mirko has not discarded it.
+ // Written only if no other engine has read the page meanwhile and Master has not discarded it.
  const saved=await db.prepare(`UPDATE pool_candidates SET verdict=?,reasons=COALESCE(?,reasons),ai_provider=?,ai_note=?,page_mark=?,next_check_at=?
   WHERE url=? AND ai_provider IS NULL AND verdict=? AND next_check_at<${DISCARDED}`).bind(next,reasons&&JSON.stringify(reasons),job.engine,x.advice,mark,nextPoolCheck(next,1,now),job.ref,verdict).run();
  return saved.meta?.changes===1?close("done",null,null):close("skipped",null,"already_read");
@@ -107,3 +107,4 @@ export async function localSnapshot(db,now=Date.now()){
   return {available:true,tests:TESTS.length,passMark,rows:await Promise.all(rows.map(async r=>{const {taken,passed}=standing(await testsOf(db,r.engine,r.model,now));return {...r,taken,passed}}))};
  }catch{return {available:false,tests:TESTS.length,passMark,rows:[]}} // Created by the first job.
 }
+

@@ -10,7 +10,7 @@ export const SKILLS_SCHEMA=`CREATE TABLE IF NOT EXISTS agent_skills(
 const hour=3600000,day=24*hour,fresh=14*day;
 const least={good_search:2,weak_search:4,avoid_repo:3};
 const NOTHING={good:[],weak:new Set(),avoid:new Set()};
-// Left out: outcomes that change with time, and Mirko's own choices, which Mirko can undo.
+// Left out: outcomes that change with time, and Master's own choices, which Master can undo.
 const passing=new Set(["closed","expired","assigned","rate_limited","your_choice","your_repo"]);
 export const repoOf=url=>/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\//.exec(url??"")?.[1].toLowerCase()??null;
 const list=s=>{try{const v=JSON.parse(s);return Array.isArray(v)?v:[]}catch{return []}};
@@ -113,3 +113,4 @@ export async function skillsSnapshot(db){
    .map(s=>({...s,used_by:list(s.used_by),history:list(s.history)}));
  }catch{return []}
 }
+

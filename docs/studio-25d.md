@@ -1,6 +1,6 @@
 # AION Studio: scene in 2.5D
 
-Dal 28 dicembre 2026 lo studio anima in 2.5D (scelta di Mirko): figure ritagliate dal disegno che si muovono davvero, forme semplici, contorni netti. Tutto gira su processore, senza servizi esterni e senza costi.
+Dal 28 dicembre 2026 lo studio anima in 2.5D (scelta di Master): figure ritagliate dal disegno che si muovono davvero, forme semplici, contorni netti. Tutto gira su processore, senza servizi esterni e senza costi.
 
 | Passo | Comando | Risultato |
 |---|---|---|
@@ -35,3 +35,4 @@ Esempio di scena (misure in pixel del disegno, tempi in secondi):
  "mouth": {"at": [383, 293], "width": 24, "voice": "zeta.wav", "from": 1.2},
  "glows": [{"at": [178, 300], "radius": 120, "follow": "arm", "strength": 0.42}]}
 ```
+

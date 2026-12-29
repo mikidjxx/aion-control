@@ -36,7 +36,7 @@ export async function discoverTasks(db,{fetcher=fetch,now=Date.now()}={}){
  return (await db.prepare("INSERT OR IGNORE INTO opportunities(id,agent,source_url,title,status) VALUES "+rows.map(()=>"(?,'Test & Earn',?,?,'discovered')").join(","))
   .bind(...rows.flatMap(x=>[TASKMARKET+":"+x.id,"https://taskmarket.dev/tasks/"+x.id,titleOf(x)])).run()).meta.changes??0;
 }
-// Working there needs a wallet and terms that only Mirko can accept, so an agent is never cleared for it alone.
+// Working there needs a wallet and terms that only Master can accept, so an agent is never cleared for it alone.
 export function assessTask(id,response,now=Date.now()){
  const result=(verdict,reasons,reward=null)=>({verdict,reasons,reward});
  if([404,410].includes(response?.status))return result("rejected",["source_gone"]);
@@ -48,3 +48,4 @@ export function assessTask(id,response,now=Date.now()){
  if(!Number.isSafeInteger(minor))return result("rejected",["no_reward"]);
  return result("needs_human",[...((x.verifiedBy??[]).length?["verification_needed"]:[]),"account_needed"],{minor,currency:"USD",decimals:6,fixed:true});
 }
+

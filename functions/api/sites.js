@@ -1,5 +1,5 @@
 import {checkSite,siteChecks,SITE_RULES} from "../../src/site-check.mjs";
-// Mirko asks for one page at a time. The page is read once and nothing is sent to its owner.
+// Master asks for one page at a time. The page is read once and nothing is sent to its owner.
 const reply=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
 const allowed=(env,request)=>!!env.AION_VIEW_TOKEN&&request.headers.get("Authorization")==="Bearer "+env.AION_VIEW_TOKEN;
 export async function onRequestGet({env,request}){
@@ -14,3 +14,4 @@ export async function onRequestPost({env,request}){
  if(done.error)return reply(done,done.error==="invalid_url"?400:422);
  return reply({...done,rules:SITE_RULES,checks:await siteChecks(env.DB)});
 }
+

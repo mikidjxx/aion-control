@@ -1,4 +1,4 @@
-// Music made by Mirko in the console and offered to the studio. The oldest one waiting goes under the next episode; it counts
+// Music made by Master in the console and offered to the studio. The oldest one waiting goes under the next episode; it counts
 // as used only when that editing is accepted, and then its audio is deleted: the finished video holds it.
 export const TRACK_SCHEMA=[
  "CREATE TABLE IF NOT EXISTS studio_tracks(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT NOT NULL,bpm REAL,seconds REAL NOT NULL,parts INTEGER NOT NULL,state TEXT NOT NULL CHECK(state IN ('loading','waiting','used','refused')),episode INTEGER,created_at INTEGER NOT NULL)",
@@ -40,3 +40,4 @@ export async function tracksRequest({env,request},now=Date.now()){
   db.prepare("UPDATE studio_tracks SET state='waiting' WHERE id=? AND parts=(SELECT COUNT(*) FROM studio_track_parts WHERE track=?)").bind(x.id,x.id)]);
  return reply({ok:true});
 }
+
