@@ -683,8 +683,8 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
   ...(stage==="stopped"&&story?[storyFailed(db,story.id,error,clock())]:[])]);
  return {did:"episode",episode:ep.id,stage:ep.stage,moved:move,role,...step,error};
 }
-// A failed episode of one of Master's stories gives its number back: the story tries again later, three times in a row at most.
-export const storyFailed=(db,id,error,now)=>db.prepare("UPDATE studio_stories SET made=made-1,tries=tries+1,next_at=?,error=?,stage=CASE WHEN tries>=2 THEN 'stopped' ELSE stage END,updated_at=? WHERE id=? AND stage='active' AND made>0").bind(creativeRetryAt(now),error,now,id);
+// A failed episode of one of Master's stories gives its number back: the story tries again later, without a terminal retry limit; retain the failure count for diagnosis.
+export const storyFailed=(db,id,error,now)=>db.prepare("UPDATE studio_stories SET made=made-1,tries=tries+1,next_at=?,error=?,updated_at=? WHERE id=? AND stage='active' AND made>0").bind(creativeRetryAt(now),error,now,id);
 export const storyWorked=(db,id)=>db.prepare("UPDATE studio_stories SET tries=0,error=NULL WHERE id=?").bind(id);
 // The plan of a story: written by the Sceneggiatore, checked like every other work.
 async function planStory(env,roles,story,{fetcher,clock}){
