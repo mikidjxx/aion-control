@@ -157,3 +157,17 @@ test("Studio hero shows 2D specialists and excludes backups from counts, replaci
  assert.match(page,/1 riserva compatibile/);assert.match(page,/400 · 2 valide su 3 misurate/);
  assert.match(page,/Ruoli scoperti/);assert.match(page,/Revisori visivi/);
 });
+
+test("Studio keeps unchanged city and form nodes across production refreshes",()=>{
+ const run=dashboard({});
+ assert.deepEqual(run(`(()=>{
+  let writes=0;
+  document.createElement=()=>({children:[],style:{},setAttribute(){},hasAttribute(){return true},append(n){this.children.push(n)},set innerHTML(x){writes++}});
+  const out={replaceChildren(n){this.firstElementChild=n}};
+  updateStudio(out,['hero','city','form']);
+  const city=out.firstElementChild.children[1];
+  updateStudio(out,['hero 2','city','form']);
+  updateStudio(out,['hero 2','city','form']);
+  return [writes,city===out.firstElementChild.children[1]];
+ })()`),[4,true]);
+});

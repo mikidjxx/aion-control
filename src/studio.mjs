@@ -609,6 +609,17 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  // Only route NEW work. Preserve queued jobs and chosen portraits.
  const tail=env[CITY]?.rounds.images?.tail??[];
  const canBackground=!reference&&b.tavole.scene.some((s,i)=>!s.chi.length&&!b.disegni?.[sceneName(i)]?.approved);
+ // Avoid scanning every scene against adapters that have not passed their media test.
+ const hasReview=Object.values(b.disegni??{}).some(d=>d.look);
+ if(!reference&&!hasReview&&!nativeReady&&!hfReady&&!canPoll&&alternate&&b.tavole.scene.some((_,i)=>!b.disegni?.[sceneName(i)]?.approved)){
+  const checks=await mediaSnapshot(db,env);
+  const usable=checks.some(c=>c.state==="verified"&&(c.id==="pixelster_image"||canBackground&&["sogni_image","freeai_image"].includes(c.id)));
+  if(!usable){
+   const times=[route.horde_blocked_until,hfShared?.until_at].filter(t=>t>clock());
+   const back=times.length?new Date(Math.min(...times)).toISOString().slice(11,19)+" UTC":null;
+   return {waiting:true,noDispatch:true,wait:30000,error:"Nessun generatore verificato disponibile per queste scene."+(back?" Prima riapertura prevista alle "+back:"")};
+  }
+ }
  const candidates=[nativeReady&&"Cloudflare",hfReady&&"Hugging Face",canPoll&&"AI Horde",
   !reference&&pixelsterEnabled(env)&&"PixelSter",canBackground&&sogniEnabled(env)&&"Sogni",canBackground&&scoutKey(env,"freeai")&&"Free.ai"].filter(Boolean);
  const ranked=candidates.slice().sort((a,b)=>tail.indexOf(a)-tail.indexOf(b));
@@ -1089,9 +1100,17 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
    }
    // The active episode retains focus even when its next stage is temporarily blocked.
    const work=waiting.find(x=>x.next_at<=now&&trained(x))??spareCreativeEpisode(open,stories,project,now,trained);
-   if(work){
+   const runWork=async work=>{
     await doing({role:OWNER[work.stage],kind:work.stage,episode:work.id});
     return await advance(env,roles,work,episodes.filter(x=>x!==work&&x.body.idea&&(x.body.storia??null)===(work.body.storia??null)&&!(work.body.storia&&x.stage==="stopped")).reverse().map(x=>({titolo:x.title??x.body.idea.titolo,perduto:x.body.idea.perduto,riassunto:x.body.riassunto})),story(work.body.storia),{fetcher,clock});
+   };
+   if(work){
+    const result=await runWork(work);
+    if(work===focus&&result.noDispatch&&clock()-now<15000&&(db.used?.queries??0)+25<QUERY_LIMIT){
+     const spare=spareCreativeEpisode(open,stories,project,now,trained);
+     if(spare)return await runWork(spare);
+    }
+    return result;
    }
    // A failed episode must not trigger an immediate costly loop. Manual start can still retry.
    if(mode!=="production"&&!focus&&roleReady(roles,"ricercatore")&&(startNow||!episodes[0]||now-episodes[0].created_at>=(episodes[0].stage==="stopped"?RETRY:EVERY))){

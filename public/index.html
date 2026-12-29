@@ -401,6 +401,7 @@ summary>.badge{margin-left:10px}
 .staffcount{text-align:center;background:#eeeaf8;padding-top:8px;font-weight:800;font-size:12px}
 .citizen .doll{width:72px;max-width:100%;height:auto;margin:0 auto 5px}
 .office .roster{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));align-items:start}
+.district .office{content-visibility:auto;contain-intrinsic-size:auto 270px}
 .office summary{cursor:pointer;padding:5px 0}
 </style>
 <div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out"></div><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
@@ -759,7 +760,7 @@ async function guardData(force=false){
  guard=next??null;strip();
  // Se la protezione ha fermato tutto non si entra: il motivo e le misure si vedono già qui.
  if(!d&&guard?.paused)login()
- if(d&&page==='control'&&!writing())render()
+ if(d&&page==='control'&&!writing())queuePaint()
 }
 const guardReasons={telemetry_unavailable:'misure non disponibili',storage_unverified:'spazio del database non misurato',storage_limit:'spazio del database',rows_read_limit:'letture del mese',rows_written_limit:'scritture del mese',requests_limit:'avvii del mese',cpu_estimate_limit:'calcolo del mese',daily_d1_limit:'letture o scritture di oggi'}
 const guardWhy=()=>(guard?.reasons||[]).map(x=>guardReasons[x]||x).join(', ')
@@ -819,7 +820,7 @@ async function autonomousData(force=false){
  const stamp=autonomousAt=Date.now(),id=epoch;let result=null;
  try{result=await api('autonomous-work')}catch{}
  if(epoch!==id||autonomousAt!==stamp)return;autonomous=result;
- if(['control','agents','activity'].includes(page)&&!watching()&&!writing())render()
+ if(['control','agents','activity'].includes(page)&&!watching()&&!writing())queuePaint()
 }
 const workState={reviewed_proposal:'Proposta verificata',running:'In corso',queued:'In coda',failed:'Errore',completed:'Completato',done:'Completato',skipped:'Saltato'}
 function autonomousPanel(){
@@ -1093,10 +1094,25 @@ const dayOf=x=>new Date(x).toLocaleDateString('it-IT',{timeZone:'Europe/Rome',we
 const basic=r=>Math.min(st.needed,r.sessions)
 const trained=()=>st.roles.every(r=>r.production_ready??r.sessions>=st.needed)
 const picture=(e,name,alt)=>'<img data-pic="'+e+'/'+name+'" alt="'+E(alt)+'"'+(pictures.get(e+'/'+name)?.src?' src="'+pictures.get(e+'/'+name).src+'"':'')+'>'
-function studioPage(){
- if(st===undefined)return panel('Studio',empty('Lettura in corso…'))
- if(!st?.available)return panel('Studio',empty(st===null?'Lettura dello studio non riuscita. Nuovo tentativo automatico.':'Lo studio si apre al primo turno, entro cinque minuti.'))
- return studioHero()+todoPanel()+workshopPanel()+linePanel()+ideaPanel()+'<div class="split">'+livePanel()+watchPanel()+'</div>'+episodesPanel()+trainingPanel()+toolsPanel()+channelsPanel()
+function studioSections(){
+ if(st===undefined)return [panel('Studio',empty('Lettura in corso…'))]
+ if(!st?.available)return [panel('Studio',empty(st===null?'Lettura dello studio non riuscita. Nuovo tentativo automatico.':'Lo studio si apre al primo turno, entro cinque minuti.'))]
+ return [studioHero(false),professionCity(),todoPanel(),workshopPanel(),linePanel(),ideaPanel(),'<div class="split">'+livePanel()+watchPanel()+'</div>',episodesPanel(),trainingPanel(),toolsPanel(),channelsPanel()]
+}
+function studioPage(){return studioSections().join('')}
+const sectionMarkup=new WeakMap()
+function updateStudio(out,parts){
+ let root=out.firstElementChild
+ if(!root?.hasAttribute('data-studio')||root.children.length!==parts.length){
+  root=document.createElement('div');root.className='stack';root.setAttribute('data-studio','')
+  for(const _ of parts){const part=document.createElement('div');part.style.display='contents';root.append(part)}
+  out.replaceChildren(root)
+ }
+ parts.forEach((html,i)=>{
+  const part=root.children[i]
+  if(sectionMarkup.get(part)===html)return
+  part.innerHTML=html;sectionMarkup.set(part,html)
+ })
 }
 const studioModes=[
  ['auto','Automatica','Priorità al progetto in corso; solo le competenze richieste. Fino a due short già iniziati possono usare turni liberi.'],
@@ -1215,7 +1231,7 @@ function studioState(){
   e?['Episodio '+e.id+(e.title?' · '+e.title:''),st.production?.waiting_for?'Aspetta che '+roleName(st.production.waiting_for)+' finisca di allenarsi. Il lavoro già approvato resta salvato.':(st.roles.find(r=>r.assigned)?.name||'Lo studio')+' '+(stageWork[e.stage]||'lavora')+(e.stage==='draw'?': '+e.pictures.length+' disegni su '+(e.script?.length??'—'):e.stage==='move'?': '+(e.moved??0)+' scene su '+(e.script?.length??'—'):'')+'.']:
   ['Prossimo episodio '+dayOf(st.next_start),done.length?'Intanto i ruoli continuano ad allenarsi.':'Parte al prossimo turno.']
 }
-function studioHero(){
+function studioHero(includeCity=true){
  const e=openEpisode(),done=st.episodes.filter(x=>x.stage==='ready'),sessions=st.roles.reduce((n,r)=>n+basic(r),0),all=st.roles.length*st.needed
  const cover=(e?.pictures.length?e:done[0]),k=e&&st.stages.indexOf(e.stage),[head,text]=studioState()
  const part=!e&&!trained()?sessions/all:e?(k+(e.stage==='draw'&&e.script?e.pictures.length/e.script.length:e.stage==='move'&&e.script?(e.moved??0)/e.script.length:0))/(st.stages.length-1):null
@@ -1223,7 +1239,7 @@ function studioHero(){
   (part===null?'':'<div class="meter" role="progressbar" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(part*100)+'"><i style="width:'+Math.round(part*100)+'%"></i></div>')+
   (e?.camera_fallback?'<p>'+Number(e.camera_fallback)+' scene delegate alla camera 2.5D del montaggio.</p>':'')+(e?.draw_route?.to?'<p>Motore alternativo: '+E(e.draw_route.to)+' · il motore precedente attende la quota.</p>':'')+(e?.error?'<p>'+E(studioErrors[e.error]||'Rimandato indietro: '+e.error)+'</p>':'')+'<div class="row">'+(paused()?pauseButton():'')+'<button data-do="reload">'+icon('sync')+'Aggiorna</button></div></div><div id="avatar">'+avatar+'</div>'+
   (cover?.pictures.length?'<div class="cover">'+picture(cover.id,cover.pictures[0],'Prima scena dell’episodio '+cover.id)+'</div>':'')+'</div>'+
-  '</section>'+professionCity()
+  '</section>'+(includeCity?professionCity():'')
 }
 const moodNames={sleep:'In pausa',work:'Al lavoro adesso',ready:'Pronto per produrre',train:'Si allena'}
 // Che cosa aspetta Master e a che punto siamo, in quattro numeri grandi.
@@ -1283,7 +1299,7 @@ async function lineData(force=false){
  let next=null;try{next=await api('studio/line')}catch(e){if(e.message==='401')return}
  if(epoch!==id||lineAt!==stamp)return
  if(next||!line)line=next
- if(['home','control'].includes(page)&&!watching()&&!writing())render()
+ if(['home','control'].includes(page)&&!watching()&&!writing())queuePaint()
 }
 // Che cosa succede in questo momento, e gli ultimi lavori finiti.
 function livePanel(){
@@ -1476,7 +1492,7 @@ async function releaseData(force=false){
  let next=null;try{next=await api('studio/release')}catch(e){if(e.message==='401')return}
  if(epoch!==id||relAt!==stamp||deciding)return
  if(next||!rel)rel=next
- if(['home','control'].includes(page)&&!watching()&&!writing())render()
+ if(['home','control'].includes(page)&&!watching()&&!writing())queuePaint()
 }
 function channelsPanel(){
  const n=rel?.items?.filter(x=>x.state==='waiting').length||0,out=rel?.items?.filter(x=>Object.values(x.posts).some(p=>p.state==='sent')).length||0
@@ -1526,7 +1542,7 @@ async function statsData(force=false){
  try{next=await api('studio/channels')}catch(e){if(e.message==='401'){if(epoch===id){logout();notice('Accesso scaduto. Riconnettiti.')}return}}
  if(epoch!==id||statsAt!==stamp)return
  if(next||!chan)chan=next
- if(['channels','control'].includes(page)&&!watching()&&!writing())render()
+ if(['channels','control'].includes(page)&&!watching()&&!writing())queuePaint()
 }
 async function studioMedia(e,name){
  const queued=String(e).startsWith('line:'),r=await fetch('/api/studio'+(queued?'/line':'')+'?episode='+String(e).replace('line:','')+'&name='+name,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(60000)})
@@ -1566,7 +1582,7 @@ async function studioData(force=false){
  const stamp=studioAt=Date.now(),id=epoch
  try{const next=await api('studio');if(epoch!==id||studioAt!==stamp)return;st=next;studioFresh=!!next.available}
  catch(e){if(epoch!==id||studioAt!==stamp)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}st??=null;studioFresh=false}
- if(studioPages.includes(page)&&!watching()&&!writing())render()
+ if(studioPages.includes(page)&&!watching()&&!writing())queuePaint()
 }
 const items=()=>d.runs.filter(r=>r.agent!==archive)
 function filtered(){return items().filter(x=>(!filter||filter===x.status)&&[x.agent,...x.s?.study?.questions||[],x.s?.study?.lesson,x.status].join(' ').toLowerCase().includes(q.toLowerCase()))}
@@ -1656,7 +1672,17 @@ function raptorPage(){
   raptor.show(page==='raptor'&&!!d);
  }).catch(()=>{if(id===epoch)$('raptor').innerHTML=panel('Raptor',empty('Console non caricata. Riprova.'))}).finally(()=>{if(id===epoch)raptorLoading=false});
 }
+let deferredPaint=null
+function queuePaint(){
+ if(deferredPaint!==null)return
+ const id=epoch
+ deferredPaint=setTimeout(()=>{
+  deferredPaint=null
+  if(id===epoch&&d&&!writing()&&!watching()&&!document.hidden)render()
+ },90)
+}
 function render(){
+ if(deferredPaint!==null){clearTimeout(deferredPaint);deferredPaint=null}
  $('tip').hidden=true
  shell()
  musicPage()
@@ -1670,9 +1696,10 @@ function render(){
  const view=({home:studioPage,activity:activityPage,control:controlPage,channels:statsPage,roadmap:roadmapPage,archive:archivePage,agents,log:list,manager:managerPage,growth:growthPage,pulse:infrastructurePanel,voice:voicePage})[page]
  // Il video che stai guardando resta lo stesso, al punto in cui era.
  const films=new Map([...document.querySelectorAll('.episode video')].filter(v=>v.currentTime>0).map(v=>[v.getAttribute('src'),v]))
- $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','archive','home','activity','control','channels'].includes(page)?'':assistant())+'</div>'
+ if(page==='home')updateStudio($('out'),studioSections())
+ else $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','archive','home','activity','control','channels'].includes(page)?'':assistant())+'</div>'
  if(place===drawn)document.querySelectorAll('.table').forEach((e,i)=>{if(slid[i])e.scrollLeft=slid[i]})
- for(const v of document.querySelectorAll('.episode video')){const old=films.get(v.getAttribute('src'));if(old)v.replaceWith(old)}
+ for(const v of document.querySelectorAll('.episode video')){const old=films.get(v.getAttribute('src'));if(old&&old!==v)v.replaceWith(old)}
  drawn=place;fillPictures()
  document.body.classList.toggle('off',!moving)
  document.querySelectorAll('[data-key]').forEach(x=>x.open=open.includes(x.dataset.key))
@@ -1712,7 +1739,7 @@ async function growthData(force=false){
  const stamp=growthAt=Date.now(),id=epoch
  try{const next=await api('growth');if(epoch!==id||growthAt!==stamp)return;g=next}
  catch(e){if(epoch!==id||growthAt!==stamp)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}g??=null}
- if(['growth','control'].includes(page)&&!writing())render()
+ if(['growth','control'].includes(page)&&!writing())queuePaint()
 }
 let plan30,planAt=0
 async function roadmapData(force=false){
@@ -1720,7 +1747,7 @@ async function roadmapData(force=false){
  const stamp=planAt=Date.now(),id=epoch
  try{const next=await api('roadmap');if(epoch!==id||planAt!==stamp)return;plan30=next}
  catch(e){if(epoch!==id||planAt!==stamp)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}plan30??=null}
- if(['roadmap','control'].includes(page)&&!writing())render()
+ if(['roadmap','control'].includes(page)&&!writing())queuePaint()
 }
 function extra(force=false){autonomousData(force);studioData(force);lineData(force);releaseData(force);statsData(force);growthData(force);roadmapData(force);guardData(force)}
 let stale=false // C’è un avviso di collegamento da togliere alla prossima lettura riuscita.
@@ -1743,9 +1770,9 @@ async function refresh(force=false){
   const day=date(next.asOf)-86400000,from=date(next.historySince)
   next.history=[...next.history,...d.history.filter(r=>date(r.started_at)<from&&date(r.started_at)>=day)]
  }
- d=next;last=d.asOf;live=true;fail=0;if(stale)notice('');stale=false
+ fullReadAt=Date.now();d=next;last=d.asOf;live=true;fail=0;if(stale)notice('');stale=false
  // Un menu aperto si chiuderebbe: la pagina si ridisegna appena lo lasci.
- if(document.activeElement?.tagName==='SELECT')document.activeElement.addEventListener('blur',()=>{if(d)render()},{once:true});else if(!watching()&&!writing())render()
+ if(document.activeElement?.tagName==='SELECT')document.activeElement.addEventListener('blur',()=>{if(d)render()},{once:true});else if(!watching()&&!writing())queuePaint()
  let r=monitored()[0],nextKey=r?.started_at+r?.status
  if(key&&nextKey!==key&&voice&&!document.hidden)speak(summary())
  key=nextKey;extra(force)
@@ -1820,6 +1847,11 @@ document.addEventListener('scroll',()=>{$('tip').hidden=true},{passive:true})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('side').classList.contains('open')){$('side').classList.remove('open');$('toggle')?.focus()}})
 window.onhashchange=route
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&d)refresh()})
-setInterval(()=>{if(!document.hidden&&d)refresh()},30000)
+let fullReadAt=0
+setInterval(()=>{
+ if(document.hidden||!d||busy)return
+ if(page==='home'&&live&&Date.now()-fullReadAt<55000){studioData();return}
+ refresh()
+},30000)
 route()
 </script></html>

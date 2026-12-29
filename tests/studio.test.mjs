@@ -1040,3 +1040,16 @@ test("unused reserves cannot hold an assigned team in a completed round",async()
  for(let i=1;i<=2;i++)recordAttempt(round,["a","b"],"a",true,i,["a"]);
  assert.equal(round.number,2);
 });
+
+test("unverified image alternatives skip a 30-scene scan and preserve checkpoints",async()=>{
+ const s=studio();await s.ready();s.trained();
+ const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"true",AION_PIXELSTER_ENABLED:"true"};
+ const b={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore,disegni:{s01:{approved:true,done:true}}};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(b),t0,t0);
+ s.db.sql.prepare("INSERT INTO studio_provider_cooldowns VALUES(?,?)").run("horde",t0+600000);
+ const result=await studioTick(env,{clock:s.time,now:t0,idle:false,fetcher:async()=>assert.fail("no dispatch")});
+ assert.equal(result.noDispatch,true);
+ const row=s.db.sql.prepare("SELECT body,tries,next_at FROM studio_episodes").get();
+ assert.deepEqual(JSON.parse(row.body).disegni,b.disegni);
+ assert.equal(row.tries,0);assert.equal(row.next_at,t0+30000);
+});
