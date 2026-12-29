@@ -803,3 +803,15 @@ test("oversized boards shrink, preserve variable checkpoints and resume at the n
  assert.equal(seen[0][0],3);assert.equal(next.best.mark,9);assert.equal(next.best.value.scene.length,30);
  assert.deepEqual(next.best.value.scene.slice(0,2),first.partial.scene);
 });
+
+test("spare creative lane only advances eligible existing shorts",async()=>{
+ const {spareCreativeEpisode}=await import("../src/studio-focus.mjs");
+ const stories=[{id:1,kind:"season"},{id:2,kind:"short"},{id:3,kind:"short"},{id:4,kind:"short"}];
+ const ep=(id,stage,next_at=0)=>({id,stage,next_at,body:{storia:id}});
+ const primary={episode:1,stage:"draw"};
+ const episodes=[ep(1,"draw"),ep(2,"script",t0+1),ep(3,"board"),ep(4,"idea")];
+ assert.equal(spareCreativeEpisode(episodes,stories,primary,t0)?.id,3);
+ assert.equal(spareCreativeEpisode(episodes,stories,primary,t0,()=>false),null);
+ assert.equal(spareCreativeEpisode([ep(1,"draw"),ep(2,"render"),ep(3,"move"),ep(4,"idea")],stories,primary,t0),null);
+ assert.equal(spareCreativeEpisode(episodes,stories,null,t0),null);
+});
