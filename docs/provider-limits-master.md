@@ -215,3 +215,9 @@ No runtime changes.
 - Free.ai https://free.ai/developer/ : 30000 daily tokens shared web/API self-hosted pool, 1000 monthly requests per free key, 60 RPM per pricing table; targets 28500/950/57. FAQ less explicit about throttling; enforce published table. auto model family self-hosted, premium excluded, API video requires token balance or plan; usage beyond free pool can debit purchased tokens. Do not enable paid fallback.
 - Hugging Face ZeroGPU: user-reported account snapshot 1 of 8 turns used, 137 GPU seconds remaining; not official universal quota, reset and automated access unverified. Keep separate from Inference Providers.
 Documentation only. No runtime changes.
+
+## Direct audit: Gonka Broker, AetherComputee, FreeAgent — 2026-12-29
+- Gonka Broker (configured proxy.gonkabroker.com): at least 1M tokens/month equivalent, target 950000 at most expensive model; shared value-based grant, exact model allowance dashboard, resets first calendar day. Paid balance automatically takes over if present; require free balance guard. Numeric RPM not published here. https://gonkabroker.com/free-llm-api/
+- AetherComputee (configured api.aethercomputee.com): Free $0, 5M daily tokens manually claimed in console, 50M monthly cap, 5 RPM and 5 concurrent; targets 4750000/day,47500000/month,4 RPM,4 concurrent. GET /api/get-balance for live telemetry; response quota headers only planned. Current free-tier catalog GLM 5.3 Flash, DeepSeek V4.1 Flash, MiMo 2.6 Flash; configured qwen-4-35b absent from documented catalog, verify GET /v1/models before changing. Provider claims not independent model provenance verification. https://aethercomputee.com/docs
+- FreeAgent configured freeagent.cv (not accounting freeagent.com): official page inaccessible, prior 60 RPM/200000 TPD remain unconfirmed in this pass. No quota increase.
+Documentation only; no runtime changes.
