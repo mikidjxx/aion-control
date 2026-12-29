@@ -23,3 +23,11 @@ export function edgeProvider({ai,model,hardZeroSpend=false,maxRequests=0}){
  if(typeof output!=="string")throw Error("Unsupported response");return output;
  }};
 }
+// Published Workers AI neuron rates per million tokens, reviewed 2026-12-29.
+// https://developers.cloudflare.com/workers-ai/platform/pricing/
+// Text-only estimate; not a hard billing guarantee or a vision estimator.
+export function estimateTextNeurons(model,inputTokens,outputTokens){
+ if(model!=="@cf/google/gemma-4-26b-a4b-it")return null;
+ if(![inputTokens,outputTokens].every(n=>Number.isSafeInteger(n)&&n>=0))return null;
+ return Math.ceil((inputTokens*9091+outputTokens*27273)/1000000);
+}
