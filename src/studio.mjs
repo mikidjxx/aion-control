@@ -535,10 +535,14 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
  let providerFault=false;
  const stop=e=>{providerFault=true;failed=word(e?.message+" "+(e?.says??""),240);providerRest=quotaRest(e?.says)||0;wait=providerRest||(made?0:180000)};
  const http={token:env.HF_TOKEN,fetcher,wait:60000};
+ // Validate user-selected references before any provider request, including a quota probe.
+ if(series.chosen)for(const p of portraitsOf(series,ep).filter(p=>p.episode<0&&seen.has(p.name))){
+  const data=await readMedia(db,p.episode,p.media);if(!data)return {made:0,looked:0,left:names.length,done:false,blocked:false,waiting:true,error:"waiting_for_portrait: "+p.name,wait:1800000};refs[p.name]=data;
+ }
  if(b.tavole.scene.some(needsDraw))try{const quota=await readQuota(http);if(Number.isFinite(quota.turns.left))turns=Math.max(0,quota.turns.left);reset=Date.parse(quota.turns.back)||0;if(quota.seconds.left===0){turns=0;reset=Math.max(reset,Date.parse(quota.seconds.back)||0)}}catch{}
  const quotaWait=()=>{providerFault=true;providerRest=Math.max(60000,Math.min(86400000,reset-clock()||60000));failed="hf_draw_quota_wait";wait=providerRest};
  for(const {name,look,episode:at,media} of portraitsOf(series,ep).filter(p=>seen.has(p.name))){
-  let data=await readMedia(db,at,media);
+  let data=refs[name]??await readMedia(db,at,media);
   // The faces of this story are chosen by Master: nothing is drawn, and no free minute spent, until they are here.
   if(!data&&series.chosen&&at<0)return {made:0,looked:0,left:names.length,done:false,blocked:false,waiting:true,error:"waiting_for_portrait: "+name,wait:1800000};
   if(!data&&!hfPortraitAllowed(series.chosen,turns))continue;
