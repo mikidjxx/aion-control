@@ -722,20 +722,20 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   }
   return result.done?result:{...result,wait:Math.max(30000,result.wait??0)};
  };
- if(!nativeReady||next!=="Cloudflare"||(outstanding&&otherReady)||(route.native_quality_fallback&&(hfReady||alternate||(!reference&&horde&&!(route.horde_blocked_until>clock()))))){
+ if(next!=="Cloudflare"||(outstanding&&otherReady)){
   b.draw_router=route;
   // Give alternatives one turn per quality retry. Configuration alone is not proof of capacity.
   if(nativeReady)delete route.native_quality_fallback;
   // Finish existing asynchronous jobs using the same service; never submit their scenes twice.
   const pending=Object.values(b.disegni??{}).some(d=>d.job);
-  if(!reference&&((canPoll&&pending)||(!outstanding&&next&&next!=="Hugging Face"&&next!=="Cloudflare")||useHordeDraw({horde,reference,pending,route,hf:hfReady,now:clock()}))){
+  if(!reference&&((canPoll&&pending)||(!outstanding&&next&&next!=="Hugging Face"&&next!=="Cloudflare"))){
    route.prefer=pending&&canPoll?"AI Horde":next;
    const result=await hordeStage(env,ep,series,{fetcher,clock,textOnlyFallback});
    delete route.prefer;
    if(result.done)delete b.draw_router;
    return remember(result);
   }
-  if(hfReady){
+  if(next==="Hugging Face"&&hfReady){
    const result=await hfDrawStage(env,ep,series,{fetcher,clock});
    // ZeroGPU can refuse a request for hours. Where no user-selected reference is required,
    // record its cooldown and let the next normal turn use the already approved free alternative.
@@ -748,7 +748,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    if(result.done)delete b.draw_router;
    return remember(result);
   }
-  if((horde||alternate)&&!reference){const result=await hordeStage(env,ep,series,{fetcher,clock,textOnlyFallback});return result.done?result:{...result,wait:30000}}
+  if(outstanding){const result=await hordeStage(env,ep,series,{fetcher,clock,reviewOnly:true,pollOnly:true});return result.done?result:{...result,wait:30000}}
   return {waiting:true,wait:30000,error:freeImages(env)||env.HF_TOKEN?"image_providers_cooling":"image_engine_missing"};
  }
  const result=await nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,route});
