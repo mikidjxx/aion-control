@@ -694,8 +694,8 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   if(!usable){
    // A stalled drawing can restore a free public route in its own turn.
    // Preserve the per-provider cooldown, daily cap and durable diagnostic claim.
-   const check=(db.used?.queries??0)+16<QUERY_LIMIT?await runStudioMediaDiagnostic(env,{fetcher,clock,imageOnly:true,imageBackground:canSogni&&(db.used?.queries??0)+20<QUERY_LIMIT}).catch(()=>null):null;
-   if(check?.state==="verified")return {waiting:true,noDispatch:true,wait:30000,error:"Generatore "+(check.id==="sogni_image"?"Sogni":"PixelSter")+" verificato; ripresa immagini al prossimo turno."};
+   const check=(db.used?.queries??0)+16<QUERY_LIMIT?await runStudioMediaDiagnostic(env,{fetcher,clock,imageOnly:true,imageBackground:(canSogni||canBackground)&&(db.used?.queries??0)+20<QUERY_LIMIT,imageEligible:["pixelster_image",...((db.used?.queries??0)+20<QUERY_LIMIT?[...(canSogni?["sogni_image"]:[]),...(canBackground?["freeai_image"]:[])]:[])]}).catch(()=>null):null;
+   if(check?.state==="verified")return {waiting:true,noDispatch:true,wait:30000,error:"Generatore "+(check.id==="sogni_image"?"Sogni":check.id==="freeai_image"?"Free.ai":"PixelSter")+" verificato; ripresa immagini al prossimo turno."};
    if(check?.state==="pending")return {waiting:true,noDispatch:true,wait:30000,error:"Verifica Sogni in corso; ripresa quando il servizio restituisce un'immagine."};
    const times=[route.horde_blocked_until,hfShared?.until_at].filter(t=>t>clock());
    const back=times.length?new Date(Math.min(...times)).toISOString().slice(11,19)+" UTC":null;

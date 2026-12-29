@@ -164,14 +164,14 @@ export function sogniTerminalRetry(row,now){
  return row?.model===SOGNI_MODEL&&row.state==="failed"&&row.error==="sogni_workflow_failed"&&
   now-row.updated_at>=7200000&&now-row.updated_at<86400000;
 }
-export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now,imageOnly=false,imageBackground=true}={}){
+export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now,imageOnly=false,imageBackground=true,imageEligible=null}={}){
  const db=env.DB;
  if(!db||env.AION_STUDIO==="false"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!env.AGNES_API_KEY&&!svaraConfigured(env)&&!pixelsterEnabled(env)&&!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)||c.kind==="account_preflight"&&accountProbeAvailable(env,c.provider)))return {state:"disabled"};
  await db.prepare(TABLE).run();
  let lastImageResult=null;
  for(const id of ["pixelster_image","sogni_image",...Object.keys(MEDIA_CAPABILITIES).filter(id=>!["sogni_image","pixelster_image"].includes(id))]){
   const capability=MEDIA_CAPABILITIES[id];
-  if(imageOnly&&(capability.kind!=="image"||!imageBackground&&id!=="pixelster_image"))continue;
+  if(imageOnly&&(capability.kind!=="image"||(imageEligible?!imageEligible.includes(id):!imageBackground&&id!=="pixelster_image")))continue;
   if(imageOnly&&lastImageResult&&(db.used?.queries??0)+20>=50)break;
   if(id==="pixelster_image"){
    if(!pixelsterEnabled(env))continue;
@@ -183,7 +183,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
    if(!claim.meta?.changes)continue;
    const result=await pixelsterImage(env,"Original colorful cartoon landscape, red paper kite floating over grassy hills, no people, no text.",{fetcher,clock});
    await db.prepare("UPDATE studio_media_checks SET state=?,error=?,updated_at=? WHERE capability=? AND state='running' AND started_at=?").bind(result.state,result.error??null,clock(),id,now).run();
-   if(imageOnly&&result.state!=="verified"&&result.state!=="pending"&&imageBackground&&(db.used?.queries??0)+20<50){lastImageResult={id,state:result.state,error:result.error??null};continue;}
+   if(imageOnly&&result.state!=="verified"&&result.state!=="pending"&&(imageBackground||imageEligible?.some(id=>id!=="pixelster_image"))&&(db.used?.queries??0)+20<50){lastImageResult={id,state:result.state,error:result.error??null};continue;}
    return {id,state:result.state,error:result.error??null};
   }
   if(id==="agnes_video"){
