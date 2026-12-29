@@ -8,7 +8,7 @@ import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {scoutProviders} from "../manager/scout-providers.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 import {inventory} from "../manager/accounting.mjs";
-import {runStudioMediaDiagnostic,mediaSnapshot,drawFreeAI,talosEyes} from "../src/studio-media-providers.mjs";
+import {runStudioMediaDiagnostic,mediaSnapshot,drawFreeAI,talosEyes,drawPixelster} from "../src/studio-media-providers.mjs";
 import {CLIP_BYTES,CLIP_BUDGET,reserveClipStorage,storeClip,videoCapacity} from "../src/studio-kv-budget.mjs";
 const now=Math.floor(Date.now()/86400000)*86400000+12*3600000,clock=()=>now,png="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC";
 async function setup(name){
@@ -225,4 +225,30 @@ test("Svara free lots route checks current grants before synthesis and honors ex
  const r=await runStudioMediaDiagnostic(env,{clock,fetcher:async url=>{calls++;return url.endsWith("/usage")?Response.json(svaraUsage()):new Response(svaraWav())}});
  assert.equal(r.state,denied?"disabled":"verified");assert.equal(calls,denied?0:2);
  }
+});
+
+test("PixelSter is independent of Horde, requires media evidence, and has an isolated fair-use budget",async()=>{
+ const env={DB:database(),AION_PIXELSTER_ENABLED:"true",AION_HORDE_ENABLED:"false"};let submits=0;
+ const fetcher=async(url,o)=>{
+  assert.equal(o.redirect,"error");assert.equal(o.headers?.Authorization,undefined);
+  if(url==="https://freeapi.pro/api/tti"){submits++;assert.equal(JSON.parse(o.body).ratio,"9:16");return Response.json({success:true,imageUrl:"https://cdn.freeapi.pro/test.png"})}
+  assert.equal(url,"https://cdn.freeapi.pro/test.png");return new Response(Uint8Array.from(atob(png.split(",")[1]),c=>c.charCodeAt(0)));
+ };
+ assert.equal(await drawPixelster(env,"original illustration",{fetcher,clock}),null);
+ assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock})).state,"verified");
+ assert.equal((await mediaSnapshot(env.DB,env)).find(c=>c.id==="pixelster_image").state,"verified");
+ assert.equal(await drawPixelster(env,"original illustration",{fetcher,clock}),null);
+ for(let i=1;i<6;i++)assert.ok(await drawPixelster(env,"original illustration",{fetcher,clock:()=>now+i*120000}));
+ assert.equal(await drawPixelster(env,"original illustration",{fetcher,clock:()=>now+12*60000}),null);
+ assert.equal(submits,6);
+});
+test("PixelSter independently pauses on rate refusal and rejects untrusted assets",async()=>{
+ const env={DB:database(),AION_PIXELSTER_ENABLED:"true"};let calls=0;
+ const unsafe=async()=>{calls++;return Response.json({success:true,imageUrl:"https://example.test/asset.png"})};
+ assert.equal((await runStudioMediaDiagnostic(env,{fetcher:unsafe,clock})).error,"unsafe_asset_url");
+ assert.equal(calls,1);
+ const later=now+7200000;
+ const result=await runStudioMediaDiagnostic(env,{clock:()=>later,fetcher:async()=>new Response("",{status:429,headers:{"Retry-After":"10800"}})});
+ assert.equal(result.error,"HTTP 429");assert.equal(env.DB.sql.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider='pixelster'").get().until_at,later+10800000);
+ assert.equal(env.DB.sql.prepare("SELECT count(*) AS n FROM studio_provider_cooldowns WHERE provider='horde'").get().n,0);
 });
