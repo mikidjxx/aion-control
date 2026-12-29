@@ -138,7 +138,7 @@ async function hfTick(env,{now,fetcher,episode}){
  if(!job)return {did:"nothing"};
  if(!await room(env,job,now)){await rest(db,HF,now+1800000,"no room for the clip");await save(db,job,"waiting",now,{error:"no room for the clip",next:now});return {did:"no_room"}}
  try{await keep(env,job,await moveScene({...http,picture:job.data,prompt:job.prompt,seconds:job.seconds,seed:job.seed+job.tries,...(env.AION_ZEROGPU_ADMISSION==="true"?{admit:zeroGPUAdmission({db,token:env.HF_TOKEN,seconds:90,fetcher:http.fetcher})}:{})}),now,HF);return {did:"ready",name:job.name}}
- catch(e){const wait=quotaRest(e.says);if(!wait)return missed(db,job,now,e);await rest(db,HF,now+wait,wordsOf(e));await save(db,job,"waiting",now,{error:wordsOf(e),next:now});return {did:"rest"}}
+ catch(e){if(e.message==="hf_admission_denied"){await save(db,job,"waiting",now,{error:e.message,next:now+60000});return {did:"quota_wait"}}const wait=quotaRest(e.says);if(!wait)return missed(db,job,now,e);await rest(db,HF,now+wait,wordsOf(e));await save(db,job,"waiting",now,{error:wordsOf(e),next:now});return {did:"rest"}}
 }
 // One turn of the clock. Agnes AI first, because it has no daily count; when it makes nothing new, Hugging Face takes the next waiting scene.
 // What is ready stays, so the work goes on from where it stopped.
