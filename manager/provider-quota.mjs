@@ -40,6 +40,15 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
   const hourly=await db.prepare("INSERT INTO ai_hourly_reservations(provider,minute,used) SELECT ?,?,1 WHERE (SELECT COALESCE(SUM(used),0) FROM ai_hourly_reservations WHERE provider=? AND minute>=?)<95 ON CONFLICT(provider,minute) DO UPDATE SET used=used+1").bind(name,slot,name,slot-60).run();
   if(hourly.meta?.changes!==1)return false;
  }
+ // Monthly request/credit reservations for fixed one-credit research adapters.
+ // Keep existing daily ceilings until account-wide balances and all call paths are verified.
+ const monthlyCap={tavily:950,firecrawl:950,lyrenth:1900}[name];
+ if(monthlyCap){
+  if(!registry)return false;
+  await db.prepare("CREATE TABLE IF NOT EXISTS ai_monthly_reservations (provider TEXT NOT NULL, month TEXT NOT NULL, used INTEGER NOT NULL, PRIMARY KEY(provider,month))").run();
+  const monthly=await db.prepare("INSERT INTO ai_monthly_reservations(provider,month,used) VALUES(?,?,1) ON CONFLICT(provider,month) DO UPDATE SET used=used+1 WHERE used<?").bind(name,day.slice(0,7),monthlyCap).run();
+  if(monthly.meta?.changes!==1)return false;
+ }
  const r=await db.prepare("INSERT INTO provider_quota(provider,day,used,minute,minute_used) "+guard+" ON CONFLICT(provider,day) DO UPDATE SET used=used+1,minute=excluded.minute,minute_used=CASE WHEN minute=excluded.minute THEN minute_used+1 ELSE 1 END WHERE used<? AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used<?))").bind(...args,daily,minute).run();
  return r.meta?.changes===1;
 }
