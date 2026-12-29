@@ -480,7 +480,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
   const name=names[i],d=drawn[name]??={tries:0,mark:null};if(failed||d.done&&d.approved)continue;
   if(!room(16))break;
   if(!d.look){
-   if(d.tries>=HORDE_TRIES){failed="image_quality_failed:"+name;blocked=true;break}
+   // Quality retries retain the scene and its defects; quotas and queue limits still apply.
    const fix=d.defects?.length?" Avoid these mistakes: "+d.defects.join("; ")+".":"";
    try{const prompt=scenePrompt(s,b.idea.ospite,series)+fix;const sogni=s.chi.length===0?await drawSogni(env,ep.id,name,d.tries,prompt,{fetcher,clock}):null;if(sogni?.state==="pending")continue;const alternate=sogni?.state==="ready"?sogni.image:s.chi.length===0?await drawFreeAI(env,prompt,{fetcher,clock}):null;const image=alternate??await drawScene({...http,prompt,refs:s.chi.map(w=>refs[w]),seed:ep.id*1000+i*10+d.tries});d.source=sogni?.state==="ready"?SOGNI_LABEL:alternate?"Free.ai SDXL":HF_DRAW_MODEL;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
    catch(e){stop(e);break}
@@ -524,7 +524,7 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
  let queue=names.filter(n=>drawn[n].job).length;
  for(const [i,name] of names.entries()){
   const d=drawn[name];if(d.job||d.look||d.done&&d.approved)continue;
-  if(d.tries>=HORDE_TRIES){failed="image_quality_failed:"+name;blocked=true;break}
+  // Quality retries retain the scene and its defects; quotas and queue limits still apply.
   if(queue>=IN_QUEUE||clock()-begun>130000)break;
   const retryPrompt=wanted(i)+(d.defects?.length?" Correct these defects: "+d.defects.join("; ")+".":"");
    try{const sogni=b.tavole.scene[i].chi.length===0&&room(16)?await drawSogni(env,ep.id,name,d.tries,retryPrompt,{fetcher,clock}):null;if(sogni?.state==="pending")continue;const alternate=sogni?.state==="ready"?sogni.image:b.tavole.scene[i].chi.length===0&&room(16)?await drawFreeAI(env,retryPrompt,{fetcher,clock}):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source=sogni?.state==="ready"?SOGNI_LABEL:"Free.ai SDXL";made++;continue}d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);rest=e?.rest??0;break}
@@ -532,7 +532,7 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
  const left=names.filter(n=>!drawn[n].approved).length;
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HORDE_MODEL+" (AI Horde)"))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
  // Waiting in the queue is not a failed attempt.
- return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait:!queue&&failed?Math.max(600000,rest):0};
+ return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait:!queue&&failed?Math.max(60000,rest):0};
 }
 // Hugging Face makes every drawing move, a few scenes a turn, for as long as the day's free minutes last. Without its key the episode goes on still.
 const MOVE_TRIES=6;
