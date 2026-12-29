@@ -544,7 +544,7 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
  const wanted=i=>drawingPrompt(b.tavole.scene[i],b.idea.ospite,series).replace(", no black bars","").replace(", no text, no letters, no watermark","");
  const http={key:env.HORDE_API_KEY,fetcher};let made=0,looked=0,failed=null,blocked=false,rest=0;
  const route=b.draw_router??={};
- const pauseHorde=async e=>{if(e?.rest>0||/^horde_(403|429)$/.test(e?.message??"")){rest=Math.max(rest,e.rest||3600000);route.horde_blocked_until=Math.max(route.horde_blocked_until||0,clock()+rest);await db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) VALUES(?,?) ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind("horde",route.horde_blocked_until).run()}};
+ const pauseHorde=async e=>{if(e?.rest>0||/^horde_(403|429)$/.test(e?.message??"")){rest=Math.max(rest,e.rest||(/^horde_403$/.test(e?.message??"")?3600000:60000));route.horde_blocked_until=Math.max(route.horde_blocked_until||0,clock()+rest);await db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) VALUES(?,?) ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind("horde",route.horde_blocked_until).run()}};
  for(const [i,name] of names.entries()){
   const d=drawn[name]??={tries:0,mark:null};if(!d.job||!room(8)||route.horde_blocked_until>clock())continue;
   try{const image=await fromHorde(d.job,http);if(!image)continue;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
