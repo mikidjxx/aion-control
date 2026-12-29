@@ -17,9 +17,12 @@ export function sogniQuoteError(result){
  if(result?.status!==400)return "sogni_http_"+result.status;
  if(typeof d?.estimatedCapacity==="number"&&Number.isFinite(d.estimatedCapacity)&&d.estimatedCapacity>CAP)return "sogni_quote_above_cap";
  if(d?.confirmationRequired!==true)return "sogni_quote_confirmation_missing";
- return "sogni_quote_capacity_invalid";
+ const v=d?.estimatedCapacity;
+ const kind=v===null?"null":Array.isArray(v)?"array":typeof v;
+ const safe=typeof v==="number"&&Number.isFinite(v)||dec(v)?String(v):"unavailable";
+ return "sogni_quote_capacity_invalid:"+kind+":"+safe;
 }
-const fail=e=>/^sogni_(?:http_\d{3}|unsafe_funding|invalid_response|invalid_asset|estimate_unverified|quote_above_cap|quote_confirmation_missing|quote_capacity_invalid|quota|expired|workflow_failed|workflow_paused)$/.test(e?.message??"")?e.message:"sogni_request_failed";
+const fail=e=>/^sogni_quote_capacity_invalid:(?:null|array|undefined|number|string|object|boolean):(?:unavailable|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)$/i.test(e?.message??"")?e.message:/^sogni_(?:http_\d{3}|unsafe_funding|invalid_response|invalid_asset|estimate_unverified|quote_above_cap|quote_confirmation_missing|quote_capacity_invalid|quota|expired|workflow_failed|workflow_paused)$/.test(e?.message??"")?e.message:"sogni_request_failed";
 async function bytes(r,max){
  if(!r.body||Number(r.headers.get("content-length"))>max)throw Error("sogni_invalid_response");
  const reader=r.body.getReader(),parts=[];let total=0;
