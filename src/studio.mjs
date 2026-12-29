@@ -434,7 +434,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   if(drawn[name]?.done&&!drawn[name]?.approved)drawn[name]={tries:0,mark:null};
   const d=drawn[name]??={tries:0,mark:null};
   if(d.done&&d.approved||made>=limit)continue;
-  if(d.tries>=3){failed="image_quality_failed:"+name;break}
+  // Keep approved scenes and retry only the rejected scene, with a new seed and its recorded defects.
   try{
    const fix=d.defects?.length?" Avoid these mistakes: "+d.defects.join("; ")+".":"";
    const prompt=scenePrompt(s,b.idea.ospite,series)+fix;
@@ -455,8 +455,8 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    // Do not store rejected drawings as production assets, even on the last attempt.
    d.approved=mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
    if(d.approved){d.done=true;writes.push(...writeMedia(db,ep.id,name,image))}
-   else if(d.tries>=3){failed="image_quality_failed:"+name;break}
-  }catch(e){failed=d.tries>=3?"image_quality_failed:"+name:word(e?.message,120)||"image_failed";break}
+   else if(d.tries%3===0){failed="image_retry_pending:"+name;break}
+  }catch(e){failed=word(e?.message,120)||"image_failed";break}
  }
  writes.push(spend());
  await db.batch(writes);
