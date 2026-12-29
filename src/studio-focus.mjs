@@ -44,8 +44,10 @@ export const creativeRetryAt=now=>(Math.floor(now/60000)+1)*60000;
 
 // Only already-started shorts may use spare creative turns while the primary
 // project waits. Delivery focus and the primary queue remain unchanged.
+// Preserve fresh deliveries. Only a stalled upload may lend a creative turn.
+const deliveryBusy=(p,now)=>p?.stage==="ready"&&!(p.release_state==="loading"&&Number.isFinite(p.release_updated)&&now-p.release_updated>=15*60000);
 export function spareCreativeEpisode(episodes,stories,primary,now,trained=()=>true){
- if(!primary||!["draw","move","render","ready","idea","script","board","sound","edit","meta"].includes(primary.stage))return null;
+ if(!primary||deliveryBusy(primary,now)||!["draw","move","render","ready","idea","script","board","sound","edit","meta"].includes(primary.stage))return null;
  const active=episodes.filter(e=>!["ready","stopped"].includes(e.stage));
  const shorts=stories.filter(s=>s.kind==="short"&&active.some(e=>e.body?.storia===s.id)).sort((a,b)=>a.id-b.id).slice(0,2);
  const allowed=new Set(shorts.map(s=>s.id));
@@ -56,7 +58,7 @@ export function spareCreativeEpisode(episodes,stories,primary,now,trained=()=>tr
 // Read only the first two active short stories; studioTick still owns the durable lease
 // and revalidates the selected episode and its prerequisites before doing any work.
 export async function spareCreativeDue(db,primary,now){
- if(!primary||!["draw","move","render","idea","script","board","sound","edit","meta"].includes(primary.stage)||primary.busy_until>now)return false;
+ if(!primary||deliveryBusy(primary,now)||!["draw","move","render","ready","idea","script","board","sound","edit","meta"].includes(primary.stage)||primary.busy_until>now)return false;
  try{return !!await db.prepare(`WITH shorts AS (
  SELECT s.id FROM studio_stories s WHERE s.kind='short' AND s.stage='active'
  AND EXISTS(SELECT 1 FROM studio_episodes e WHERE json_extract(e.body,'$.storia')=s.id AND e.stage NOT IN ('ready','stopped'))
