@@ -13,6 +13,9 @@ export async function ensureAccounting(db){
   'ai_documentation(provider TEXT PRIMARY KEY,version TEXT,protocol TEXT,auth TEXT,quota_hint TEXT,updated_at TEXT)'
  ])await db.prepare("CREATE TABLE IF NOT EXISTS "+ddl).run();
  await db.prepare("CREATE INDEX IF NOT EXISTS ai_usage_day ON ai_daily_usage(day)").run();
+ // Reconcile legacy internal cooldowns against the new maximum, measured from
+ // the last recorded failure. Never shorten a provider rate-limit pause.
+ await db.prepare("UPDATE ai_provider_backoff SET cooldown_until=MAX(0,(SELECT updated_at FROM ai_engine_streaks s WHERE s.provider=ai_provider_backoff.provider)+1200000) WHERE reason='repeated_failures' AND EXISTS(SELECT 1 FROM ai_engine_streaks s WHERE s.provider=ai_provider_backoff.provider AND ai_provider_backoff.cooldown_until>s.updated_at+1200000)").run();
 }
 
 // An engine that keeps failing in any way, also with empty answers, rests: 5 minutes after the fourth failure in a row,
