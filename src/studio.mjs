@@ -2,6 +2,7 @@ import {storyboardReferences,visualLibrarySummary} from "./studio-visual-library
 import {reserveClipStorage,abandonClip,storeClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
 import {AGNES_MODEL,FREE_READ,clipJobs,queueClipOnce,retireClip} from "./agnes.mjs";
 import {motionQueueEnabled,motionQueueDecision,motionBuffer} from "./studio-motion-queue.mjs";
+import {MEDIA_HEALTH_SCHEMA,mediaCooldown,mediaFailure,mediaSuccess,mediaRestrict} from "./studio-provider-health.mjs";
 import {drawSogni,SOGNI_LABEL} from "./sogni-image.mjs";
 import {drawFreeAI,mediaSnapshot} from "./studio-media-providers.mjs";
 import {isScout,scoutNames,scoutProviders,scoutDiagnosticVerified} from "../manager/scout-providers.mjs";
@@ -43,7 +44,7 @@ export async function setStudioControl(db,mode,now=Date.now()){
 }
 export const STUDIO_SCHEMA=[
  CONTROL_SCHEMA,RELEASE_SCHEMA[0],
- "CREATE TABLE IF NOT EXISTS studio_provider_cooldowns(provider TEXT PRIMARY KEY,until_at INTEGER NOT NULL)",
+ "CREATE TABLE IF NOT EXISTS studio_provider_cooldowns(provider TEXT PRIMARY KEY,until_at INTEGER NOT NULL)",MEDIA_HEALTH_SCHEMA,
  "CREATE TABLE IF NOT EXISTS studio_state(id INTEGER PRIMARY KEY CHECK(id=1),busy_until INTEGER NOT NULL DEFAULT 0,note TEXT)",
  "INSERT OR IGNORE INTO studio_state(id) VALUES(1)",
  `CREATE TABLE IF NOT EXISTS studio_roles(role TEXT PRIMARY KEY,sessions INTEGER NOT NULL DEFAULT 0,studied INTEGER NOT NULL DEFAULT 0,lessons TEXT NOT NULL DEFAULT '[]',
@@ -117,7 +118,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
    tries++;own++;last.set(quota,clock());let said="",fault=null;
    try{
     const value=await account(env,quota,async measure=>{
-     const signal=AbortSignal.timeout(Math.max(1,Math.min(45000,150000-elapsed())));let stop;
+     const signal=AbortSignal.timeout(Math.max(1,Math.min(30000,150000-elapsed())));let stop;
      const late=new Promise((_,no)=>{stop=()=>no(Error("timeout"));signal.addEventListener("abort",stop,{once:true})});
      try{said=await Promise.race([provider.complete({...request,signal,measure}),late]);return parse(said)}
      // A fault of the second model must not send the first one to rest; only the limit they share, or a request for payment, does.
@@ -427,7 +428,10 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  if(reference&&!freeImages(env)&&!env.HF_TOKEN)return {waiting:true,wait:1800000,error:"waiting_for_reference_engine"};
  const hfShared=env.HF_TOKEN?await db.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider=?").bind("hf_draw").first():null;
  const hfReady=!!env.HF_TOKEN&&!(hfShared?.until_at>clock());
- if(!freeImages(env)||(route.native_quality_fallback&&(hfReady||(!reference&&horde&&!(route.horde_blocked_until>clock()))))){
+ const nativeReady=freeImages(env)&&!(await mediaCooldown(db,"native_draw")>clock());
+ const otherReady=hfReady||(!reference&&horde);
+ const outstanding=Object.values(b.disegni??{}).some(d=>d.job||d.look);
+ if(!nativeReady||(outstanding&&otherReady)||(route.native_quality_fallback&&(hfReady||(!reference&&horde&&!(route.horde_blocked_until>clock()))))){
   // Finish existing asynchronous jobs using the same service; never submit their scenes twice.
   const pending=Object.values(b.disegni??{}).some(d=>d.job);
   if(useHordeDraw({horde,reference,pending,route,hf:hfReady,now:clock()})){
@@ -439,18 +443,29 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    const result=await hfDrawStage(env,ep,series,{fetcher,clock});
    // ZeroGPU can refuse a request for hours. Where no user-selected reference is required,
    // record its cooldown and let the next normal turn use the already approved free alternative.
-   if(!result.done&&result.providerRest>0)await db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) VALUES(?,?) ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind("hf_draw",clock()+result.providerRest).run();
-   if(horde&&!reference&&!(route.horde_blocked_until>clock())&&!result.blocked&&!result.done&&result.wait>=180000&&result.error&&!result.error.startsWith("waiting_for_portrait")){
-    b.draw_router={...route,from:HF_DRAW_MODEL,to:HORDE_MODEL,horde_until:clock()+result.wait,reason:result.error};
+   if(result.providerFault)await mediaFailure(db,"hf_draw",clock(),result.providerRest);
+    else if(result.made>0)await mediaSuccess(db,"hf_draw");
+   if(horde&&!reference&&!(route.horde_blocked_until>clock())&&!result.blocked&&!result.done&&result.providerFault&&result.error&&!result.error.startsWith("waiting_for_portrait")){
+    b.draw_router={...route,from:HF_DRAW_MODEL,to:HORDE_MODEL,horde_until:clock()+Math.max(30000,result.wait),reason:result.error};
     return {...result,wait:0,waiting:true,fallback:HORDE_MODEL};
    }
    if(result.done)delete b.draw_router;
-   return result.providerRest>0?{...result,wait:30000}:result;
+   return result.providerFault?{...result,wait:30000}:result;
   }
   if(horde&&!reference){const result=await hordeStage(env,ep,series,{fetcher,clock});return result.done?result:{...result,wait:30000}}
-  return {waiting:true,wait:30000,error:"image_engine_missing"};
+  return {waiting:true,wait:30000,error:freeImages(env)||env.HF_TOKEN?"image_providers_cooling":"image_engine_missing"};
  }
- const drawn=b.disegni??={},writes=[];let spent=0,made=0,failed=null;
+ const result=await nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,route});
+ if(result.error==="daily_images_used"){
+  await mediaRestrict(db,"native_draw",clock()+midnight(clock()));
+  return otherReady?{...result,waiting:true,wait:30000}:result;
+ }
+ if(result.providerFault){await mediaFailure(db,"native_draw",clock());return {...result,waiting:true,wait:30000}}
+ if(result.made>0)await mediaSuccess(db,"native_draw");
+ return result;
+}
+async function nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,route}){
+ const db=env.DB,b=ep.body,drawn=b.disegni??={},writes=[];let spent=0,made=0,failed=null;
  // Reserve against the existing daily ledger before dispatch. Reservations
  // are never refunded on ambiguous failures; the old ledger remains separate.
  await db.prepare("CREATE TABLE IF NOT EXISTS studio_neuron_reservations (day TEXT PRIMARY KEY, used REAL NOT NULL)").run();
@@ -467,7 +482,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    if(used+spent+IMAGE_NEURONS>DAILY_NEURONS||!await reserve(IMAGE_NEURONS)){if(spent)await spend().run();return {made,wait:midnight(clock()),error:"daily_images_used"}}
    // Even an ambiguous server error may have consumed the free quota.
    spent+=IMAGE_NEURONS;
-   try{data=await draw(env,portrait(look,series.style),[],{width:496,height:496,seed:Math.abs(at)+7+Number(/\d$/.exec(media)??0)*1000})}catch(e){await spend().run();throw e}
+   try{data=await draw(env,portrait(look,series.style),[],{width:496,height:496,seed:Math.abs(at)+7+Number(/\d$/.exec(media)??0)*1000})}catch(e){await spend().run();return {made,providerFault:true,error:word(e?.message,120)||"image_failed"}}
    made++;await db.batch(writeMedia(db,at,media,data));
   }
   refs[name]=data;
@@ -477,7 +492,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   // Old records may say "done" without a successful quality check. Never trust that flag alone.
   if(drawn[name]?.done&&!drawn[name]?.approved)drawn[name]={tries:0,mark:null};
   const d=drawn[name]??={tries:0,mark:null};
-  if(d.done&&d.approved||made>=limit)continue;
+  if(d.job||d.look||d.done&&d.approved||made>=limit)continue;
   // Keep approved scenes and retry only the rejected scene, with a new seed and its recorded defects.
   try{
    const fix=d.defects?.length?" Avoid these mistakes: "+d.defects.join("; ")+".":"";
@@ -505,13 +520,14 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  writes.push(spend());
  await db.batch(writes);
  const left=b.tavole.scene.length-Object.values(drawn).filter(d=>d.done&&d.approved).length;
- return {made,left,done:!left,blocked:!!failed?.startsWith("image_quality_failed:"),...(failed?{error:failed,wait:failed==="daily_images_used"?midnight(clock()):failed.startsWith("image_retry_pending:")?0:600000}:{})};
+ return {made,left,done:!left,blocked:!!failed?.startsWith("image_quality_failed:"),...(failed?{error:failed,providerFault:failed!=="daily_images_used"&&!failed.startsWith("image_retry_pending:"),wait:failed==="daily_images_used"?midnight(clock()):failed.startsWith("image_retry_pending:")?0:30000}:{})};
 }
 // The same work on Hugging Face, with the portraits as references: a few drawings a turn, each looked at by a free engine, for as long as the day's minutes last.
 async function hfDrawStage(env,ep,series,{fetcher,clock}){
  const db=env.DB,b=ep.body,drawn=b.disegni??={},begun=clock(),names=b.tavole.scene.map((_,i)=>sceneName(i)),room=n=>(db.used?.queries??0)+n<=QUERY_LIMIT&&clock()-begun<100000;
  const seen=new Set(b.tavole.scene.flatMap(s=>s.chi)),refs={};let made=0,looked=0,failed=null,wait=0,blocked=false,providerRest=0;
- const stop=e=>{failed=word(e?.message+" "+(e?.says??""),240);providerRest=quotaRest(e?.says)||0;wait=providerRest||(made?0:180000)};
+ let providerFault=false;
+ const stop=e=>{providerFault=true;failed=word(e?.message+" "+(e?.says??""),240);providerRest=quotaRest(e?.says)||0;wait=providerRest||(made?0:180000)};
  const http={token:env.HF_TOKEN,fetcher,wait:60000};
  for(const {name,look,episode:at,media} of portraitsOf(series,ep).filter(p=>seen.has(p.name))){
   let data=await readMedia(db,at,media);
@@ -538,7 +554,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
  }
  const left=names.filter(n=>!drawn[n]?.approved).length;
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HF_DRAW_MODEL))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
- return {made,looked,left,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait,providerRest};
+ return {made,looked,left,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait,providerRest,providerFault};
 }
 // The same work with free engines only: a turn collects what the volunteers of AI Horde have drawn, has it looked at, and asks for more.
 // Without reference pictures the characters stay the same because every prompt repeats their full look in the same words.
@@ -548,10 +564,16 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
  const wanted=i=>drawingPrompt(b.tavole.scene[i],b.idea.ospite,series).replace(", no black bars","").replace(", no text, no letters, no watermark","");
  const http={key:env.HORDE_API_KEY,fetcher};let made=0,looked=0,failed=null,blocked=false,rest=0;
  const route=b.draw_router??={};
- const pauseHorde=async e=>{if(/^horde_(403|429)$/.test(e?.message??"")||(/^horde_/.test(e?.message??"")&&e?.rest>0)){rest=Math.max(rest,e.rest||(/^horde_403$/.test(e?.message??"")?3600000:60000));route.horde_blocked_until=Math.max(route.horde_blocked_until||0,clock()+rest);await db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) VALUES(?,?) ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind("horde",route.horde_blocked_until).run()}};
+ const pauseHorde=async e=>{
+  const explicit=e?.rest||(/^horde_403$/.test(e?.message??"")?3600000:/^horde_429$/.test(e?.message??"")?60000:0);
+  // Expired/missing individual jobs and content rejection are not provider outages.
+  if(/^horde_(?:404|faulted|censored|empty)$/.test(e?.message??""))return;
+  route.horde_blocked_until=Math.max(route.horde_blocked_until||0,await mediaFailure(db,"horde",clock(),explicit));
+  rest=Math.max(0,route.horde_blocked_until-clock());
+ };
  for(const [i,name] of names.entries()){
   const d=drawn[name]??={tries:0,mark:null};if(!d.job||!room(8)||route.horde_blocked_until>clock())continue;
-  try{const image=await fromHorde(d.job,http);if(!image)continue;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
+  try{const image=await fromHorde(d.job,http);await mediaSuccess(db,"horde");if(!image)continue;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
   catch(e){
    // A request that the Horde lost or could not serve is not a bad drawing: it is asked for again.
    if(/^horde_(?:404|faulted|censored|empty)$/.test(e?.message)){delete d.job;d.tries++;d.defects=[]}
@@ -571,14 +593,14 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
  for(const [i,name] of names.entries()){
   const d=drawn[name];if(d.job||d.look||d.done&&d.approved)continue;
   // Quality retries retain the scene and its defects; quotas and queue limits still apply.
-  if(queue>=IN_QUEUE||clock()-begun>130000)break;
+  if(clock()-begun>130000||!room(4))break;
   const retryPrompt=wanted(i)+(d.defects?.length?" Correct these defects: "+d.defects.join("; ")+".":"");
-   try{const sogni=b.tavole.scene[i].chi.length===0&&room(16)?await drawSogni(env,ep.id,name,d.tries,retryPrompt,{fetcher,clock}):null;if(sogni?.state==="pending")continue;const alternate=sogni?.state==="ready"?sogni.image:b.tavole.scene[i].chi.length===0&&room(16)?await drawFreeAI(env,retryPrompt,{fetcher,clock}):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source=sogni?.state==="ready"?SOGNI_LABEL:"Free.ai SDXL";made++;continue}if(route.horde_blocked_until>clock())continue;d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);await pauseHorde(e);if(route.horde_blocked_until>clock())continue;break}
+   try{const sogni=b.tavole.scene[i].chi.length===0&&room(16)?await drawSogni(env,ep.id,name,d.tries,retryPrompt,{fetcher,clock}):null;if(sogni?.state==="pending")continue;const alternate=sogni?.state==="ready"?sogni.image:b.tavole.scene[i].chi.length===0&&room(16)?await drawFreeAI(env,retryPrompt,{fetcher,clock}):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source=sogni?.state==="ready"?SOGNI_LABEL:"Free.ai SDXL";made++;continue}if(queue>=IN_QUEUE||route.horde_blocked_until>clock())continue;d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++;await mediaSuccess(db,"horde")}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);await pauseHorde(e);if(route.horde_blocked_until>clock())continue;break}
  }
  const left=names.filter(n=>!drawn[n].approved).length;
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HORDE_MODEL+" (AI Horde)"))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
  // Waiting in the queue is not a failed attempt.
- return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait:!queue&&failed?30000:0};
+ return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait:failed||route.horde_blocked_until>clock()?30000:0};
 }
 // Hugging Face makes every drawing move, a few scenes a turn, for as long as the day's free minutes last. Without its key the episode goes on still.
 export const clipSeconds=(line,sound)=>{const n=String(line?.testo??"").split(/\s+/).filter(Boolean).length;return Math.round(Math.min(4,Math.max(2,(n?n/(2.6*(sound?.ritmo??1))+(sound?.pausa??.2):(line?.durata??2))+.3))*10)/10};
@@ -783,6 +805,12 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
  await db.batch([
   db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) SELECT 'horde',MAX(next_at) FROM studio_episodes WHERE stage='draw' AND next_at>? AND error LIKE 'horde_403%Timeout%' HAVING COUNT(*)>0 ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind(now),
   db.prepare("UPDATE studio_episodes SET next_at=? WHERE stage='draw' AND next_at>? AND error LIKE 'horde_403%Timeout%' AND EXISTS(SELECT 1 FROM studio_provider_cooldowns WHERE provider='horde' AND until_at>=studio_episodes.next_at)").bind(now,now)
+ ]);
+ // Legacy native quota waits must keep the original deadline on the provider,
+ // not on the episode when an approved alternative route is configured.
+ if(env.HF_TOKEN||env.AION_HORDE_ENABLED==="true")await db.batch([
+  db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) SELECT 'native_draw',MAX(next_at) FROM studio_episodes WHERE stage='draw' AND next_at>? AND error='daily_images_used' HAVING COUNT(*)>0 ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind(now),
+  db.prepare("UPDATE studio_episodes SET next_at=? WHERE stage='draw' AND next_at>? AND error='daily_images_used' AND EXISTS(SELECT 1 FROM studio_provider_cooldowns WHERE provider='native_draw' AND until_at>=studio_episodes.next_at)").bind(now,now)
  ]);
  const lease=now+200000;
  const [lock,r,e,q,c]=await db.batch([

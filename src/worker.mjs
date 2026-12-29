@@ -106,7 +106,9 @@ const worker={async scheduled(controller,env){
   if(controller.cron===POOL_CRON){
    const project=await productionFocus(env.DB);
    if(!project)return;
-   const due=(project.stage==="between_episodes"||project.next_at<=now)&&!(project.busy_until>now);
+   const legacyHorde=project.stage==="draw"&&/^horde_403.*Timeout/i.test(project.error??"");
+   const legacyNative=project.stage==="draw"&&project.error==="daily_images_used"&&(env.HF_TOKEN||env.AION_HORDE_ENABLED==="true");
+   const due=(legacyHorde||legacyNative||project.stage==="between_episodes"||project.next_at<=now)&&!(project.busy_until>now);
    if(due&&["plan","between_episodes","idea","script","board","sound","edit","meta","draw"].includes(project.stage))return studioTick(env,{idle:false});
    if(project.stage==="move"&&due&&minuteOf(controller)%2===0)return studioTick(env,{idle:false});
    if(["move","render","ready"].includes(project.stage)){

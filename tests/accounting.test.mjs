@@ -396,17 +396,18 @@ test("the exact fault is stored without a provider's own words, and a saved key 
  assert.equal(of("cloudflare").costGuard,true);assert.match(of("cloudflare").reason,/protezione costi/);
  assert.ok(!JSON.stringify(rows).includes("secret-test"));
 });
-test("an engine that keeps giving empty answers rests longer each time, and one good answer clears the count",async()=>{
+test("three consecutive failures pause only that engine for two hours, and one good answer clears the count",async()=>{
  const {env,DB,sql,enable}=await fixture();enable();
  const fail=()=>assert.rejects(account(env,"kilo",async()=>{throw Error("empty_response")}));
  const rest=async()=>{const p=(await inventory(DB)).find(x=>x.provider==="kilo");return [p.eligible,p.cooldown_reason,Math.round((p.cooldown_until-Date.now())/60000)];};
  for(let i=1;i<REST_AFTER;i++)await fail();
  assert.equal((await rest())[0],true);
- await fail();assert.deepEqual(await rest(),[false,"repeated_failures",5]);
+ await fail();assert.deepEqual(await rest(),[false,"repeated_failures",120]);
  assert.equal(await reserveProvider(env,"kilo"),false);
- await fail();assert.equal((await rest())[2],10);
+ assert.equal(await reserveProvider(env,"groq"),true,"other providers are not paused");
+ await fail();assert.equal((await rest())[2],120);
  for(let i=0;i<9;i++)await fail();
- assert.equal((await rest())[2],20);
+ assert.equal((await rest())[2],120);
  for(let i=0;i<6;i++)await assert.rejects(account(env,"groq",async()=>{throw Error("Provider unavailable: 429")}));
  assert.equal((await inventory(DB)).find(x=>x.provider==="groq").cooldown_reason,"rate_limit");
  await account(env,"kilo",async()=>"ok");
@@ -451,16 +452,16 @@ test("all scout adapters reject oversized input before reserving quota",async()=
  assert.ok((await inventory(DB)).every(p=>p.used===0));
 });
 
-test("legacy internal cooldown reconciliation preserves rate-limit pauses",async()=>{
+test("legacy internal cooldown reconciliation extends short pauses and preserves longer limits",async()=>{
  const {DB,sql}=await fixture();
  const now=Date.now();
- for(const [name,reason] of [["kilo","repeated_failures"],["groq","rate_limit"]]){
+ for(const [name,reason,delay] of [["kilo","repeated_failures",1200000],["groq","rate_limit",14400000]]){
   sql.prepare("INSERT INTO ai_engine_streaks VALUES(?,?,?)").run(name,8,now);
-  sql.prepare("INSERT INTO ai_provider_backoff VALUES(?,?,?)").run(name,now+14400000,reason);
+  sql.prepare("INSERT INTO ai_provider_backoff VALUES(?,?,?)").run(name,now+delay,reason);
  }
  const {ensureAccounting}=await import("../manager/accounting.mjs");
  await ensureAccounting(DB);await ensureAccounting(DB);
  const get=name=>sql.prepare("SELECT cooldown_until FROM ai_provider_backoff WHERE provider=?").get(name).cooldown_until;
- assert.equal(get("kilo"),now+1200000);
+ assert.equal(get("kilo"),now+7200000);
  assert.equal(get("groq"),now+14400000);
 });
