@@ -52,17 +52,18 @@ test("Missing metadata leaves core reservations usable, never skips cooldown or 
 });
 
 import {spareCreativeDue,spareCreativeEpisode} from "./src/studio-focus.mjs";
-test("A pending delivery can wake an existing short, never a new project or a locked turn",async()=>{
+test("A stalled delivery can wake an existing short, never a new project or a locked turn",async()=>{
  const sql=new DatabaseSync(":memory:");
  sql.exec(`CREATE TABLE studio_stories(id,kind,stage);
  CREATE TABLE studio_episodes(id,body,stage,next_at);
  INSERT INTO studio_stories VALUES(5,'short','active');
  INSERT INTO studio_episodes VALUES(14,'{"storia":5}','board',50);`);
  const db={prepare:q=>({bind:(...args)=>({first:()=>sql.prepare(q).get(...args)})})};
- const project={episode:-2,stage:"ready",busy_until:0};
+ const project={episode:-2,stage:"ready",busy_until:0,release_state:"loading",release_updated:0};
  assert.equal(await spareCreativeDue(db,project,40),false);
  assert.equal(await spareCreativeDue(db,{...project,busy_until:70},60),false);
- assert.equal(await spareCreativeDue(db,project,60),true);
- assert.equal(spareCreativeEpisode([{id:14,body:{storia:5},stage:"board",next_at:50}],[{id:5,kind:"short"}],project,60).id,14);
+ assert.equal(await spareCreativeDue(db,project,60),false);
+ assert.equal(await spareCreativeDue(db,project,900000),true);
+ assert.equal(spareCreativeEpisode([{id:14,body:{storia:5},stage:"board",next_at:50}],[{id:5,kind:"short"}],project,900000).id,14);
  sql.close();
 });
