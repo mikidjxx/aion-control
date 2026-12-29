@@ -1,3 +1,4 @@
+import {specializationWeight,teamSpecialty} from "./provider-specialization.mjs";
 // Complementary work: several engines answer on their own, a second one checks every answer, a third one
 // combines them. Roles go to the engine that measured best at that role, not to a model name.
 export const providerName=p=>p.id.split(":")[0];
@@ -20,30 +21,32 @@ export function parseObject(text){
  return null;
 }
 const known=/^(Provider unavailable: [0-9]{3}|timeout|empty_response|Provider quota unavailable)$/;
-export async function collaborate(task,providers,{scores={},left={},explore=false,cascade=false,precheck=null,solvers=3,maxCalls=8,deadlineMs=120000,callMs=45000}={}){
+export async function collaborate(task,providers,{scores={},left={},explore=false,cascade=false,precheck=null,solvers=3,maxCalls=8,deadlineMs=120000,callMs=45000,specialty="reasoning",routine=false}={}){
  if(typeof task!=="string"||!task.trim()||task.length>12000)throw Error("Invalid task");
  const engines=[...new Map(providers.filter(p=>p.enabled&&p.zeroCostVerified===true&&typeof p.complete==="function").map(p=>[p.id,p])).values()];
  const end=Date.now()+deadlineMs,trace=[],failed=new Set();let calls=0;
  // While exploring, an engine measured fewer than three times in a role goes first.
  const tried=(p,role)=>explore?Math.min(3,scores[providerName(p)]?.[role]?.n??0):0;
- const value=(p,role)=>fit(scores,providerName(p),role,left[providerName(p)]);
+ const value=(p,role)=>{const name=providerName(p);return fit(scores,name,role,left[name])*(explore?1:(p.observedReliability??1)*specializationWeight(name,teamSpecialty(role,specialty),{samples:scores[name]?.[role]?.n,remainingFraction:left[name],dailyCap:p.dailyCap,dailyUnlimited:p.dailyUnlimited,routine}));};
  const order=role=>engines.filter(p=>!failed.has(p.id)&&left[providerName(p)]!==0)
   .sort((a,b)=>tried(a,role)-tried(b,role)||value(b,role)-value(a,role));
  async function call(p,role,instruction,input){
   if(calls>=maxCalls||Date.now()>=end)return null;
+  const request={role:instruction,input,maxTokens:role==="critic"?900:1800};
+  if(p.fitsInput?.(request)===false){trace.push({role,provider:p.id,status:"skipped",error:"input_too_large",ms:0});return null;}
   calls++;
   const started=Date.now(),controller=new AbortController();let timer;
   try{
-   const text=await Promise.race([p.complete({role:instruction,input,signal:controller.signal,maxTokens:role==="critic"?900:1800}),
+   const text=await Promise.race([p.complete({...request,signal:controller.signal}),
     new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error("timeout"));},Math.min(callMs,end-started));})]);
    if(typeof text!=="string"||!text.trim()||text.length>24000)throw Error("Invalid output");
    trace.push({role,provider:p.id,status:"ok",ms:Date.now()-started});
    return {provider:p,text};
   }catch(e){
-   failed.add(p.id);
+   if(e?.message!=="input_too_large")failed.add(p.id);
    // The wrapped provider did not send a request if its quota reservation was rejected.
-   if(e?.message==="Provider quota unavailable")calls--;
-   trace.push({role,provider:p.id,status:"failed",error:known.test(e?.message)?e.message:"provider_error",ms:Date.now()-started});
+   if(e?.message==="Provider quota unavailable"||e?.message==="input_too_large")calls--;
+   trace.push({role,provider:p.id,status:e?.message==="input_too_large"?"skipped":"failed",error:e?.message==="input_too_large"||known.test(e?.message)?e.message:"provider_error",ms:Date.now()-started});
    return null;
   }finally{clearTimeout(timer);controller.abort();}
  }

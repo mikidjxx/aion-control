@@ -95,7 +95,7 @@ export async function roleScores(db){
  const scores={},add=(name,role,points)=>{const s=((scores[name]??={})[role]??={n:0,points:0});s.n++;s.points+=points;};
  for(const r of await results(db)){
   for(const x of r.trace??[]){
-   if(x.error==="Provider quota unavailable")continue;
+   if(x.error==="Provider quota unavailable"||x.status==="skipped")continue;
    const w=((scores[x.provider.split(":")[0]]??={}).work??={calls:0,ok:0,ms:0});
    w.calls++;if(x.status==="ok"){w.ok++;w.ms+=x.ms;}
   }

@@ -1,3 +1,4 @@
+import {providerSpecialization,taskLabels} from "./provider-specialization.mjs";
 import {configuredScoutProviders,isScout,scoutKey,scoutCredentialState,scoutDiagnosticVerified} from "./scout-providers.mjs";
 import {isResearchService,researchKey,researchCredentialState,serviceDiagnosticVerified,researchServices} from "./research-services.mjs";
 import {specialists} from "../src/adviser.mjs";
@@ -117,6 +118,7 @@ export function readiness(env,rows){
   p.configured=manager.has(n)||agentRoutes.has(n)||routes.length>0;
   p.tested=Number(p.successful_calls)>0||Number(p.ok)>0||(p.diagnostic?.status??p.diagnostic_status)==="verified";
   p.operational=p.ready&&p.tested&&!(Number(p.failed)>0&&!Number(p.ok));
+  const sp=providerSpecialization(n);p.specialization={...sp,primaryLabel:taskLabels[sp.primary],secondaryLabels:sp.secondary.map(x=>taskLabels[x])};
   p.routes=routes;
   p.blocks=blocks;
   p.reason=mainReason(p);
