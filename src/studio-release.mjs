@@ -5,9 +5,8 @@ import {CHANNELS,channelsOf,uploadVideo,assetState,createPost,postState,existing
 export const RELEASE_PATH="/api/studio/release",VIDEO_PATH="/api/studio/video/";
 // Whole videos are kept in Workers KV in parts of 5 MiB. The free gigabyte is never exceeded: more would be billed on the paid plan.
 export const PART_BYTES=5*1048576,MOST_BYTES=100*1048576,STORE_BYTES=FILM_BUDGET;
-// Master, 27 December 2026: a video every six hours. Each channel has its own rhythm, because Buffer's free plan sends one Short
-// a day to YouTube. There the hour more is for the time Buffer takes to publish.
-export const GAPS={youtube:25*3600000,tiktok:6*3600000},KEEP=7*86400000;
+// Owner approval determines release timing; no internal publication spacing. Provider quota backoffs remain separate.
+export const GAPS={youtube:0,tiktok:0},KEEP=7*86400000;
 const MINUTE=60000,HOUR=60*MINUTE;
 export const RELEASE_SCHEMA=[
  `CREATE TABLE IF NOT EXISTS studio_releases(episode INTEGER PRIMARY KEY,version TEXT NOT NULL,bytes INTEGER NOT NULL,got INTEGER NOT NULL DEFAULT 0,seconds REAL,credits TEXT NOT NULL DEFAULT '',
@@ -49,7 +48,7 @@ const pacificHour=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles
 export function youtubeRetryAt(error,at){
  const limit=DAILY_YOUTUBE.exec(String(error??""));
  if(!limit||!Number.isFinite(at)||at<0)return null;
- if(Number(limit[1])!==0)return at+GAPS.youtube;
+ if(Number(limit[1])!==0)return at+25*HOUR;
  const day=Math.floor(at/(24*HOUR))*24*HOUR;
  for(let d=0;d<3;d++)for(const h of [7,8]){
   const t=day+d*24*HOUR+h*HOUR+10*MINUTE;
@@ -216,7 +215,7 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
  let work,old,channels,last,mode;
  try{
   [work,old,channels,last]=(await db.batch([
-   db.prepare(`SELECT r.*,${EPISODE} FROM studio_releases r JOIN studio_episodes e ON e.id=r.episode WHERE r.state IN ('approved','sending') OR (r.state='failed' AND r.stored=1 AND r.decided_at IS NOT NULL AND json_extract(r.posts,'$.youtube.state')='error' AND lower(json_extract(r.posts,'$.youtube.error')) LIKE '%maximum number of posts youtube allows in a day (%')`),
+   db.prepare(`SELECT r.*,${EPISODE} FROM studio_releases r JOIN studio_episodes e ON e.id=r.episode WHERE (r.state IN ('approved','sending') AND r.decided_at IS NOT NULL) OR (r.state='failed' AND r.stored=1 AND r.decided_at IS NOT NULL AND json_extract(r.posts,'$.youtube.state')='error' AND lower(json_extract(r.posts,'$.youtube.error')) LIKE '%maximum number of posts youtube allows in a day (%')`),
    db.prepare("SELECT episode,version,bytes FROM studio_releases WHERE stored=1 AND (state IN ('published','rejected') AND updated_at<? OR state='loading' AND updated_at<?) LIMIT 1").bind(now-KEEP,now-86400000),
    db.prepare("SELECT * FROM studio_channels"),db.prepare(LAST)])).map(r=>r.results);
  }catch(e){if(missing(e))return {did:"nothing"};throw e}
