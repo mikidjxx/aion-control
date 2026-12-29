@@ -425,16 +425,17 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   for(const p of portraitsOf(series,ep).filter(p=>p.episode<0))if(!await readMedia(db,p.episode,p.media))return {waiting:true,wait:1800000,error:"waiting_for_portrait: "+p.name};
  }
  if(reference&&!freeImages(env)&&!env.HF_TOKEN)return {waiting:true,wait:1800000,error:"waiting_for_reference_engine"};
- if(!freeImages(env)||(route.native_quality_fallback&&(env.HF_TOKEN||(!reference&&horde&&!(route.horde_blocked_until>clock()))))){
+ const hfShared=env.HF_TOKEN?await db.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider=?").bind("hf_draw").first():null;
+ const hfReady=!!env.HF_TOKEN&&!(hfShared?.until_at>clock());
+ if(!freeImages(env)||(route.native_quality_fallback&&(hfReady||(!reference&&horde&&!(route.horde_blocked_until>clock()))))){
   // Finish existing asynchronous jobs using the same service; never submit their scenes twice.
   const pending=Object.values(b.disegni??{}).some(d=>d.job);
-  if(useHordeDraw({horde,reference,pending,route,hf:!!env.HF_TOKEN,now:clock()})){
+  if(useHordeDraw({horde,reference,pending,route,hf:hfReady,now:clock()})){
    const result=await hordeStage(env,ep,series,{fetcher,clock});
    if(result.done)delete b.draw_router;
    return result;
   }
-  const hfShared=await db.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider=?").bind("hf_draw").first();
-  if(env.HF_TOKEN&&!(hfShared?.until_at>clock())){
+  if(hfReady){
    const result=await hfDrawStage(env,ep,series,{fetcher,clock});
    // ZeroGPU can refuse a request for hours. Where no user-selected reference is required,
    // record its cooldown and let the next normal turn use the already approved free alternative.
