@@ -114,3 +114,17 @@ Nessun parametro operativo modificato in questa revisione. Per riconciliare il r
 | lyrenth | 60 | invalid_response | inspect response contract |
 
 Sogni operator balance: 125 Free Spark, zero Premium Spark; account UI evidence, not live API measurement. Commit 37b7384 pending generation verification. No quota increases or scheduler changes based solely on snapshot.
+
+## Verifica diretta fonti ufficiali — 29 dicembre 2026
+Questa sezione prevale sulle precedenti revisioni in caso di conflitto. Le quote non pubblicate restano sconosciute; non equivalgono a zero né a illimitato.
+
+| Provider | Limite ufficiale letto | Modello / condizioni | Fonte |
+|---|---|---|---|
+| Groq | 10 RPM, 100 RPD, 8000 TPM, 200000 TPD | openai/gpt-oss-120b; contesto 131072, output max 65536; quota organizzazione da confermare | https://console.groq.com/docs/rate-limits ; https://console.groq.com/docs/model/openai%2Fgpt-oss-120b |
+| OpenRouter | 20 RPM, 50 RPD | openrouter/free o :free; tentativi falliti contano; niente plugin a pagamento; tier finanziato escluso | https://openrouter.ai/docs/api_reference/limits |
+| Cloudflare | 10000 neurons/day, reset 00:00 UTC | Workers Paid fattura eccedenze a $0.011/1000 neurons; mantenere guardia economica | https://developers.cloudflare.com/workers-ai/platform/pricing/ |
+| SEA-LION | 10 RPM per utente | nessuna quota giornaliera numerica nella pagina consultata | https://docs.sea-lion.ai/guides/inferencing/api |
+| Requesty | accesso free senza carta, limite giornaliero non numerico nella quickstart; body chat 50 MB | solo modello free esplicito, limite modello separato | https://docs.requesty.ai/quickstart ; https://docs.requesty.ai/features/request-size-limits |
+
+### Inventario residuo D1
+Cerebras, DeepInfra, Fireworks, Gemini, Mistral, SambaNova, Together: quota account/modello da verificare; nessun entitlement attestato. Ollama, llama.cpp, LM Studio, LocalAI, SGLang, vLLM: software locale, nessuna quota cloud gratuita implicita; host mancante. Firecrawl, Tavily, Jina, Turso, Buffer, AI Gateway: limiti specifici servizio da verificare. Tutti gli altri valori delle tabelle precedenti sono ereditati dalle revisioni interne, non riconfermati in questa sessione.
