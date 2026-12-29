@@ -544,7 +544,7 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
  const wanted=i=>drawingPrompt(b.tavole.scene[i],b.idea.ospite,series).replace(", no black bars","").replace(", no text, no letters, no watermark","");
  const http={key:env.HORDE_API_KEY,fetcher};let made=0,looked=0,failed=null,blocked=false,rest=0;
  const route=b.draw_router??={};
- const pauseHorde=async e=>{if(e?.rest>0||/^horde_(403|429)$/.test(e?.message??"")){rest=Math.max(rest,e.rest||3600000);route.horde_blocked_until=Math.max(route.horde_blocked_until||0,clock()+rest);await db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) VALUES(?,?) ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind("horde",route.horde_blocked_until).run()}};
+ const pauseHorde=async e=>{if(e?.rest>0||/^horde_(403|429)$/.test(e?.message??"")){rest=Math.max(rest,e.rest||(/^horde_403$/.test(e?.message??"")?3600000:60000));route.horde_blocked_until=Math.max(route.horde_blocked_until||0,clock()+rest);await db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) VALUES(?,?) ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind("horde",route.horde_blocked_until).run()}};
  for(const [i,name] of names.entries()){
   const d=drawn[name]??={tries:0,mark:null};if(!d.job||!room(8)||route.horde_blocked_until>clock())continue;
   try{const image=await fromHorde(d.job,http);if(!image)continue;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
@@ -775,6 +775,11 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
  const db=env.DB;
  if(!db||env.AION_PAUSED==="true"||env.AION_STUDIO==="false"||env.AION_D1_ROUTING!=="yes")return {did:"nothing",why:"disabled"};
  await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
+ // Preserve the legacy provider restriction before waking a drawing episode.
+ if(env.HF_TOKEN)await db.batch([
+  db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) SELECT 'horde',MAX(next_at) FROM studio_episodes WHERE stage='draw' AND next_at>? AND error LIKE 'horde_403%Timeout%' HAVING COUNT(*)>0 ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind(now),
+  db.prepare("UPDATE studio_episodes SET next_at=? WHERE stage='draw' AND next_at>? AND error LIKE 'horde_403%Timeout%' AND EXISTS(SELECT 1 FROM studio_provider_cooldowns WHERE provider='horde' AND until_at>=studio_episodes.next_at)").bind(now,now)
+ ]);
  const lease=now+200000;
  const [lock,r,e,q,c]=await db.batch([
   db.prepare("UPDATE studio_state SET busy_until=?,note=NULL WHERE id=1 AND busy_until<? RETURNING id").bind(lease,now),
