@@ -1300,9 +1300,9 @@ function trainingPanel(){
 // Con la protezione dei costi attiva Workers AI non disegna: le tavole si fanno nel laboratorio, con lo stesso modello aperto.
 const drawnAtHome=()=>!!d.infrastructure?.providers.some(p=>p.provider==='cloudflare'&&p.costGuard)
 function toolsPanel(){
- const best=st.roles.filter(r=>r.engines.length).map(r=>[E(r.name),E(engineName(r.engines[0].name))+' · '+vote(r.engines[0].mark),E(r.engines.slice(1).map(x=>engineName(x.name)+' '+vote(x.mark)).join(' · ')||'—')]),share=Math.min(100,Math.round(100*st.images.used/st.images.limit))
+ const label=x=>E(engineName(x.name))+' · '+vote(x.mark)+(x.recentCount?' · ultimi '+x.passes+'/'+x.recentCount+' ≥7 · voto '+vote(x.recent):'')+' · '+x.works+' prove';const best=st.roles.filter(r=>r.engines.length).map(r=>[E(r.name),label(r.engines[0]),r.engines.slice(1).map(label).join(' · ')||'—']),share=Math.min(100,Math.round(100*st.images.used/st.images.limit))
  return panel('Le IA dello studio','<div class="usage"><div><small>Disegni</small><b>FLUX.2 klein</b><small>'+(drawnAtHome()?'Nel laboratorio, senza costi</small>':st.images.made+' oggi · '+share+'% della quota gratuita</small><div class="meter"><i style="width:'+share+'%"></i></div>')+'</div><div><small>Voci italiane</small><b>Kokoro</b><small>Nel laboratorio di montaggio</small></div><div><small>Musica ed effetti</small><b>Sintesi propria</b><small>Nessun diritto da pagare</small></div></div>'+
-  '<h3 class="space">Chi scrive meglio, per ruolo</h3>'+table('Ruolo|Motore migliore|Altri',best,'I voti arrivano con le prime sessioni'),'<small>Tutto gratuito</small>')
+  '<h3 class="space">Ranking professionisti · ruoli testuali</h3>'+table('Ruolo|Primo per risultati|Altri compatibili',best,'I voti arrivano con le prime sessioni'),'<small>Tutto gratuito</small>')
 }
 // L’uscita: Master guarda il video intero e decide. Senza un sì dato qui non parte nulla.
 let rel,relAt=0,deciding=false,sure='',refusing=null

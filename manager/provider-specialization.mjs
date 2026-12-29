@@ -37,3 +37,35 @@ export function specializationWeight(name,task,{samples=0,remainingFraction=1,da
  const pressure=routine&&!dailyUnlimited?Math.max(0.55,(left<.25?.65+.35*left/.25:1)*(Number.isFinite(dailyCap)&&dailyCap>0&&dailyCap<=10?.8:1)):1;
  return prior*pressure;
 }
+
+// A textual storyboard is planning, not image generation. Capability checks
+// are deliberately independent of affinity and observed quality.
+const roleCapabilities=Object.freeze({
+ ricercatore:"analysis",sceneggiatore:"planning",disegnatore:"planning",
+ voce:"planning",montatore:"planning",pubblicatore:"planning",
+ controllore:"review",analista:"analysis"
+});
+export function studioCanPerform(provider,role){
+ const capability=roleCapabilities[role];
+ return !!capability&&Array.isArray(provider?.capabilities)&&provider.capabilities.includes(capability);
+}
+// A cautious prior for untested trades. The three most recent independent
+// evaluations have extra weight; an HTTP 200 alone is not a passed task.
+export function studioPerformance(marks=[],start=6){
+ const valid=Array.isArray(marks)?marks.filter(n=>Number.isFinite(n)&&n>=0&&n<=10).slice(-12):[];
+ const latest=valid.slice(-3),average=valid.length?valid.reduce((a,b)=>a+b,0)/valid.length:null;
+ const recent=latest.length?latest.reduce((a,b)=>a+b,0)/latest.length:null;
+ const passes=latest.filter(n=>n>=7).length;
+ const quality=(2*start+valid.reduce((a,b)=>a+b,0)+2*latest.reduce((a,b)=>a+b,0))/(2+valid.length+2*latest.length);
+ // Recent failures matter even for an historically excellent engine. This
+ // never makes a compatible eligible route impossible as a fallback.
+ const factor=latest.length?(passes+1)/(latest.length+1):1;
+ return {samples:valid.length,average,recent,passes,recentCount:latest.length,score:quality*(.4+.6*factor)};
+}
+export function studioRankScore(row,role,marks=[],start=6,{training=false}={}){
+ const performance=studioPerformance(marks,start);
+ const ok=Math.max(0,Number(row.ok)||0),failed=Math.max(0,Number(row.failed)||0);
+ const left=Math.max(0,Math.min(1,(Number(row.remaining)||0)/Math.max(1,Number(row.cap)||1)));
+ return performance.score*(ok+2)/(ok+failed+3)*(.5+.5*left)*
+  specializationWeight(row.provider,studioSpecialty(role),{samples:performance.samples,remainingFraction:left,dailyCap:row.cap,dailyUnlimited:row.daily_unlimited,routine:training});
+}
