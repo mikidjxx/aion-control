@@ -1,7 +1,7 @@
 // Shared circuit breaker across Worker instances. State lives in ai_provider_backoff, the same table
 // accounting.mjs already updates: no extra D1 write for an isolated failure, one row only when the breaker trips.
 // Without a database, or if the read fails, it behaves as before: in memory only.
-export function resilient(provider,{threshold=2,cooldownMs=300000,now=Date.now,db=null}={}){
+export function resilient(provider,{threshold=3,cooldownMs=300000,now=Date.now,db=null}={}){
  let failures=0,until=0,busy=false;
  const name=provider.id.split(":")[0];
  // The longer of the local cooldown and the one another instance wrote.
@@ -26,7 +26,8 @@ export function resilient(provider,{threshold=2,cooldownMs=300000,now=Date.now,d
   const msg=String(e?.message||"");
   if(++failures>=threshold){
    const rate=/(?:HTTP |Provider unavailable: )429$/.test(msg);
-   await rest(rate?15*60000:cooldownMs,rate?"rate_limit":"repeated_failures");
+   const retry=Number.isSafeInteger(e?.retryAfterMs)&&e.retryAfterMs>0?e.retryAfterMs:0;
+   await rest(rate?Math.max(15*60000,retry):Math.max(cooldownMs,retry),rate?"rate_limit":retry>cooldownMs?"temporary_error":"repeated_failures");
    failures=0;
   }
   throw e;
