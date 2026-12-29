@@ -15,7 +15,7 @@ import {parseObject} from "../manager/complementary.mjs";
 import {deepStudy,proven} from "./deep-study.mjs";
 import {techniques} from "../manager/shared-memory.mjs";
 import {ownerNotes,RELEASE_SCHEMA} from "./studio-release.mjs";
-import {productionFocus,creativeRetryAt} from "./studio-focus.mjs";
+import {spareCreativeEpisode,productionFocus,creativeRetryAt} from "./studio-focus.mjs";
 import {askHorde,fromHorde,freeEyes,HORDE_MODEL} from "./horde-draw.mjs";
 import {moveScene,drawScene,HF_DRAW_MODEL,quotaRest,clipKey,canMove,HF_MODEL} from "./hf-motion.mjs";
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,motionPrompt,fill,seriesOf} from "./studio-roles.mjs";
@@ -829,7 +829,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
     if(fresh)return await start(fresh);
    }
    // The active episode retains focus even when its next stage is temporarily blocked.
-   const work=waiting.find(x=>x.next_at<=now&&trained(x));
+   const work=waiting.find(x=>x.next_at<=now&&trained(x))??spareCreativeEpisode(open,stories,project,now,trained);
    if(work){
     await doing({role:OWNER[work.stage],kind:work.stage,episode:work.id});
     return await advance(env,roles,work,episodes.filter(x=>x!==work&&x.body.idea&&(x.body.storia??null)===(work.body.storia??null)&&!(work.body.storia&&x.stage==="stopped")).reverse().map(x=>({titolo:x.title??x.body.idea.titolo,perduto:x.body.idea.perduto,riassunto:x.body.riassunto})),story(work.body.storia),{fetcher,clock});
