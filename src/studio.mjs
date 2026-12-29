@@ -423,7 +423,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  if(!freeImages(env)||(route.native_quality_fallback&&(env.HF_TOKEN||(!reference&&horde)))){
   // Finish existing asynchronous jobs using the same service; never submit their scenes twice.
   const pending=Object.values(b.disegni??{}).some(d=>d.job);
-  if(horde&&!reference&&(pending||route.horde_until>clock()||!env.HF_TOKEN)){
+  if(horde&&!reference&&(!(route.horde_blocked_until>clock())&&(pending||route.horde_until>clock()||!env.HF_TOKEN)||!env.HF_TOKEN)){
    const result=await hordeStage(env,ep,series,{fetcher,clock});
    if(result.done)delete b.draw_router;
    return result;
@@ -432,8 +432,8 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    const result=await hfDrawStage(env,ep,series,{fetcher,clock});
    // ZeroGPU can refuse a request for hours. Where no user-selected reference is required,
    // record its cooldown and let the next normal turn use the already approved free alternative.
-   if(horde&&!reference&&!result.blocked&&!result.done&&result.wait>=180000&&result.error&&!result.error.startsWith("waiting_for_portrait")){
-    b.draw_router={from:HF_DRAW_MODEL,to:HORDE_MODEL,horde_until:clock()+result.wait,reason:result.error};
+   if(horde&&!reference&&!(route.horde_blocked_until>clock())&&!result.blocked&&!result.done&&result.wait>=180000&&result.error&&!result.error.startsWith("waiting_for_portrait")){
+    b.draw_router={...route,from:HF_DRAW_MODEL,to:HORDE_MODEL,horde_until:clock()+result.wait,reason:result.error};
     return {...result,wait:0,waiting:true,fallback:HORDE_MODEL};
    }
    if(result.done)delete b.draw_router;
@@ -512,7 +512,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
   refs[name]=data;
  }
  for(const [i,s] of b.tavole.scene.entries()){
-  const name=names[i],d=drawn[name]??={tries:0,mark:null};if(failed||d.done&&d.approved)continue;
+  const name=names[i],d=drawn[name]??={tries:0,mark:null};if(failed||d.job||d.done&&d.approved)continue;
   if(!room(16))break;
   if(!d.look){
    // Quality retries retain the scene and its defects; quotas and queue limits still apply.
