@@ -535,7 +535,6 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
  return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait:!queue&&failed?Math.max(60000,rest):0};
 }
 // Hugging Face makes every drawing move, a few scenes a turn, for as long as the day's free minutes last. Without its key the episode goes on still.
-const MOVE_TRIES=6;
 export const clipSeconds=(line,sound)=>{const n=String(line?.testo??"").split(/\s+/).filter(Boolean).length;return Math.round(Math.min(4,Math.max(2,(n?n/(2.6*(sound?.ritmo??1))+(sound?.pausa??.2):(line?.durata??2))+.3))*10)/10};
 // The workshop can animate camera and lighting over approved artwork without another external AI call.
 // This is an explicit 2.5D camera fallback, not a claim that the characters themselves are animated.
@@ -597,7 +596,8 @@ async function moveStage(env,ep,series,{fetcher,clock}){
   let writing=false;
   try{
    const seconds=clipSeconds(b.copione.battute[i],b.suono?.righe?.[i]);
-   const film=await moveScene({token:env.HF_TOKEN,picture,prompt,seconds,seed:ep.id*1000+i*10+m.tries,fetcher,wait:90000});
+   const retryPrompt=m.tries?prompt+" Preserve character identity and framing. Use smooth, simple continuous movement, stable anatomy and no abrupt cuts.":prompt;
+   const film=await moveScene({token:env.HF_TOKEN,picture,prompt:retryPrompt,seconds,seed:ep.id*1000+i*10+m.tries,fetcher,wait:90000});
    if(!validClip(film))throw Error("clip_invalid");writing=true;await storeClip(env,key,film);Object.assign(m,{done:true,seconds,source:HF_MODEL});made++;
   }catch(e){
    if(!writing)await abandonClip(env,key);
