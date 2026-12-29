@@ -149,9 +149,9 @@ test("a high score cannot approve a wrong character or composition",async()=>{
  for(const bad of ["coerenza","composizione"]){
   const s=studio({ai:{look:()=>({voto:10,difetti:[],scritte:false,corpo:false,coerenza:true,composizione:true,[bad]:false})}});await s.ready();s.trained();
   s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
-  for(let i=0;i<8;i++){const r=await s.tick({idle:false});s.later(600000);if(r.error?.startsWith("image_quality_failed"))break}
+  for(let i=0;i<8;i++){const r=await s.tick({idle:false});s.later(600000);if(r.error?.startsWith("image_retry_pending"))break}
   const e=s.db.sql.prepare("SELECT * FROM studio_episodes").get(),d=JSON.parse(e.body).disegni.s01;
-  assert.equal(e.stage,"stopped");assert.equal(d.approved,false);assert.ok(d.defects.length);assert.equal(await readMedia(s.db,e.id,"s01"),null);
+  assert.equal(e.stage,"draw");assert.equal(d.approved,false);assert.ok(d.defects.length);assert.equal(await readMedia(s.db,e.id,"s01"),null);
  }
 });
 test("a script is written in three acts, and an act with the wrong measure is written again",async()=>{
@@ -334,11 +334,17 @@ test("editing that fails for good gives the story its episode back, and a story 
 test("a failed episode of Master's story remains active after repeated failures",async()=>{
  const s=studio({mark:()=>6});await s.ready();s.trained();
  s.db.sql.prepare("INSERT INTO studio_stories(kind,idea,total,stage,plan,created_at,updated_at) VALUES('short','Una idea',1,'active',?,?,?)").run(JSON.stringify(PLAN.parse(JSON.stringify(plan(1)))),t0,t0);
- for(let i=1;i<=4;i++){
-  assert.equal((await s.tick({idle:false})).did,"started");s.db.sql.exec("UPDATE studio_episodes SET tries=11 WHERE stage='idea'");
-  await s.tick({idle:false});const retry=s.db.sql.prepare("SELECT made,tries,next_at FROM studio_stories").get();assert.equal(retry.made,0);assert.equal(retry.tries,i);assert.ok(retry.next_at>s.time());s.later(6*3600000);
+ assert.equal((await s.tick({idle:false})).did,"started");
+ s.db.sql.exec("UPDATE studio_episodes SET tries=11 WHERE stage='idea'");
+ const original=s.db.sql.prepare("SELECT id FROM studio_episodes").get().id;
+ for(let i=0;i<4;i++){
+  await s.tick({idle:false});
+  const episode=s.db.sql.prepare("SELECT id,stage FROM studio_episodes").get();
+  assert.equal(episode.id,original);assert.equal(episode.stage,"idea");
+  assert.equal(s.db.sql.prepare("SELECT COUNT(*) AS n FROM studio_episodes").get().n,1);
+  s.later(6*3600000);
  }
- const x=s.db.sql.prepare("SELECT stage,made,tries FROM studio_stories").get();assert.deepEqual({...x},{stage:"active",made:0,tries:4});
+ const x=s.db.sql.prepare("SELECT stage,made,tries FROM studio_stories").get();assert.deepEqual({...x},{stage:"active",made:1,tries:0});
 });
 test("a plan with somebody else's characters or the wrong number of episodes goes back",()=>{
  const p=x=>PLAN.check(PLAN.parse(JSON.stringify(x)),{episodi:3}).join(" ");assert.equal(p(plan(3)),"");assert.match(p(plan(4)),/ne servono 3/);assert.match(p({...plan(3),mondo:"Come in Naruto"}),/altri/);
@@ -350,14 +356,14 @@ test("the text minimum is mandatory after previous failures",async()=>{
  const r=await s.tick();assert.equal(r.moved,null);assert.match(r.error,/sotto il minimo/);
  assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes").get().stage,"idea");
 });
-test("three images with hard faults stop the episode, not approve it or restart it immediately",async()=>{
+test("three images with hard faults preserve the episode without approving the scene",async()=>{
  const s=studio({ai:{look:()=>({voto:10,difetti:["extra hand"],scritte:false,corpo:true,coerenza:true,composizione:true})}});await s.ready();s.trained();
  const body={idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore};
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(body),t0,t0);
- for(let i=0;i<8;i++){const r=await s.tick({idle:false});s.later(600000);if(r.error?.startsWith("image_quality_failed"))break}
+ for(let i=0;i<8;i++){const r=await s.tick({idle:false});s.later(600000);if(r.error?.startsWith("image_retry_pending"))break}
  const e=s.db.sql.prepare("SELECT * FROM studio_episodes").get(),b=JSON.parse(e.body);
- assert.equal(e.stage,"stopped");assert.equal(b.disegni.s01.tries,3);assert.equal(b.disegni.s01.approved,false);
- assert.equal(await readMedia(s.db,e.id,"s01"),null);assert.equal((await s.tick({idle:false})).why,"waiting");
+ assert.equal(e.stage,"draw");assert.equal(b.disegni.s01.tries,3);assert.equal(b.disegni.s01.approved,false);
+ assert.equal(await readMedia(s.db,e.id,"s01"),null);assert.equal(s.db.sql.prepare("SELECT COUNT(*) AS n FROM studio_episodes").get().n,1);
 });
 test("a vision answer missing hard-fault fields cannot approve a drawing",async()=>{
  const s=studio({ai:{look:()=>({voto:10,difetti:[]})}});await s.ready();s.trained();
@@ -544,7 +550,7 @@ test("Hugging Face moves the drawings while the day's minutes last, and the epis
  for(let i=1;i<=n;i++)s.db.sql.prepare("INSERT INTO studio_media VALUES(1,?,0,?)").run("s"+String(i).padStart(2,"0"),"/9j/"+"A".repeat(3000));
  const tick=()=>studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false}),row=()=>s.db.sql.prepare("SELECT stage,tries,error,next_at-updated_at rest,body FROM studio_episodes").get();
  await tick();assert.equal(films.size,5);assert.equal(row().stage,"move");assert.equal(row().tries,0);assert.match(row().error,/exceeded your GPU quota/);assert.ok(row().rest>=3*3600000,"it waits for the minutes to come back");
- assert.ok(asked.every(d=>d[4]>=2&&d[4]<=4));assert.match(asked[0][1],/^Japanese anime style/);
+ assert.ok(asked.every(d=>d[4]>=2&&d[4]<=4));assert.match(asked[0][1],/^Cinematic 2D cartoon/);
  left=99;s.later(4*3600000);await tick();const b=JSON.parse(row().body);
  assert.equal(films.size,n);assert.equal(row().stage,"render");assert.equal(b.controlli.move.scene_ferme,0);
 });

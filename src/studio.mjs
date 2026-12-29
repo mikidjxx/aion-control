@@ -385,7 +385,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   for(const p of portraitsOf(series,ep).filter(p=>p.episode<0))if(!await readMedia(db,p.episode,p.media))return {waiting:true,wait:1800000,error:"waiting_for_portrait: "+p.name};
  }
  if(reference&&!freeImages(env)&&!env.HF_TOKEN)return {waiting:true,wait:1800000,error:"waiting_for_reference_engine"};
- if(!freeImages(env)){
+ if(!freeImages(env)||(route.native_quality_fallback&&(env.HF_TOKEN||(!reference&&horde)))){
   // Finish existing asynchronous jobs using the same service; never submit their scenes twice.
   const pending=Object.values(b.disegni??{}).some(d=>d.job);
   if(horde&&!reference&&(pending||route.horde_until>clock()||!env.HF_TOKEN)){
@@ -434,7 +434,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   if(drawn[name]?.done&&!drawn[name]?.approved)drawn[name]={tries:0,mark:null};
   const d=drawn[name]??={tries:0,mark:null};
   if(d.done&&d.approved||made>=limit)continue;
-  if(d.tries>=3){failed="image_quality_failed:"+name;break}
+  // Keep approved scenes and retry only the rejected scene, with a new seed and its recorded defects.
   try{
    const fix=d.defects?.length?" Avoid these mistakes: "+d.defects.join("; ")+".":"";
    const prompt=scenePrompt(s,b.idea.ospite,series)+fix;
@@ -455,13 +455,13 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    // Do not store rejected drawings as production assets, even on the last attempt.
    d.approved=mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
    if(d.approved){d.done=true;writes.push(...writeMedia(db,ep.id,name,image))}
-   else if(d.tries>=3){failed="image_quality_failed:"+name;break}
-  }catch(e){failed=d.tries>=3?"image_quality_failed:"+name:word(e?.message,120)||"image_failed";break}
+   else if(d.tries%3===0){b.draw_router={...route,native_quality_fallback:true,reason:"image_quality_retry"};failed="image_retry_pending:"+name;break}
+  }catch(e){failed=word(e?.message,120)||"image_failed";break}
  }
  writes.push(spend());
  await db.batch(writes);
  const left=b.tavole.scene.length-Object.values(drawn).filter(d=>d.done&&d.approved).length;
- return {made,left,done:!left,blocked:!!failed?.startsWith("image_quality_failed:"),...(failed?{error:failed,wait:failed==="daily_images_used"?midnight(clock()):600000}:{})};
+ return {made,left,done:!left,blocked:!!failed?.startsWith("image_quality_failed:"),...(failed?{error:failed,wait:failed==="daily_images_used"?midnight(clock()):failed.startsWith("image_retry_pending:")?0:600000}:{})};
 }
 // The same work on Hugging Face, with the portraits as references: a few drawings a turn, each looked at by a free engine, for as long as the day's minutes last.
 async function hfDrawStage(env,ep,series,{fetcher,clock}){
@@ -480,7 +480,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
   const name=names[i],d=drawn[name]??={tries:0,mark:null};if(failed||d.done&&d.approved)continue;
   if(!room(16))break;
   if(!d.look){
-   if(d.tries>=HORDE_TRIES){failed="image_quality_failed:"+name;blocked=true;break}
+   // Quality retries retain the scene and its defects; quotas and queue limits still apply.
    const fix=d.defects?.length?" Avoid these mistakes: "+d.defects.join("; ")+".":"";
    try{const prompt=scenePrompt(s,b.idea.ospite,series)+fix;const sogni=s.chi.length===0?await drawSogni(env,ep.id,name,d.tries,prompt,{fetcher,clock}):null;if(sogni?.state==="pending")continue;const alternate=sogni?.state==="ready"?sogni.image:s.chi.length===0?await drawFreeAI(env,prompt,{fetcher,clock}):null;const image=alternate??await drawScene({...http,prompt,refs:s.chi.map(w=>refs[w]),seed:ep.id*1000+i*10+d.tries});d.source=sogni?.state==="ready"?SOGNI_LABEL:alternate?"Free.ai SDXL":HF_DRAW_MODEL;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
    catch(e){stop(e);break}
@@ -524,7 +524,7 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
  let queue=names.filter(n=>drawn[n].job).length;
  for(const [i,name] of names.entries()){
   const d=drawn[name];if(d.job||d.look||d.done&&d.approved)continue;
-  if(d.tries>=HORDE_TRIES){failed="image_quality_failed:"+name;blocked=true;break}
+  // Quality retries retain the scene and its defects; quotas and queue limits still apply.
   if(queue>=IN_QUEUE||clock()-begun>130000)break;
   const retryPrompt=wanted(i)+(d.defects?.length?" Correct these defects: "+d.defects.join("; ")+".":"");
    try{const sogni=b.tavole.scene[i].chi.length===0&&room(16)?await drawSogni(env,ep.id,name,d.tries,retryPrompt,{fetcher,clock}):null;if(sogni?.state==="pending")continue;const alternate=sogni?.state==="ready"?sogni.image:b.tavole.scene[i].chi.length===0&&room(16)?await drawFreeAI(env,retryPrompt,{fetcher,clock}):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source=sogni?.state==="ready"?SOGNI_LABEL:"Free.ai SDXL";made++;continue}d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);rest=e?.rest??0;break}
@@ -532,10 +532,9 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
  const left=names.filter(n=>!drawn[n].approved).length;
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HORDE_MODEL+" (AI Horde)"))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
  // Waiting in the queue is not a failed attempt.
- return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait:!queue&&failed?Math.max(600000,rest):0};
+ return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait:!queue&&failed?Math.max(60000,rest):0};
 }
 // Hugging Face makes every drawing move, a few scenes a turn, for as long as the day's free minutes last. Without its key the episode goes on still.
-const MOVE_TRIES=6;
 export const clipSeconds=(line,sound)=>{const n=String(line?.testo??"").split(/\s+/).filter(Boolean).length;return Math.round(Math.min(4,Math.max(2,(n?n/(2.6*(sound?.ritmo??1))+(sound?.pausa??.2):(line?.durata??2))+.3))*10)/10};
 // The workshop can animate camera and lighting over approved artwork without another external AI call.
 // This is an explicit 2.5D camera fallback, not a claim that the characters themselves are animated.
@@ -597,14 +596,15 @@ async function moveStage(env,ep,series,{fetcher,clock}){
   let writing=false;
   try{
    const seconds=clipSeconds(b.copione.battute[i],b.suono?.righe?.[i]);
-   const film=await moveScene({token:env.HF_TOKEN,picture,prompt,seconds,seed:ep.id*1000+i*10+m.tries,fetcher,wait:90000});
+   const retryPrompt=m.tries?prompt+" Preserve character identity and framing. Use smooth, simple continuous movement, stable anatomy and no abrupt cuts.":prompt;
+   const film=await moveScene({token:env.HF_TOKEN,picture,prompt:retryPrompt,seconds,seed:ep.id*1000+i*10+m.tries,fetcher,wait:90000});
    if(!validClip(film))throw Error("clip_invalid");writing=true;await storeClip(env,key,film);Object.assign(m,{done:true,seconds,source:HF_MODEL});made++;
   }catch(e){
    if(!writing)await abandonClip(env,key);
    failed=word(e?.message+" "+(e?.says??""),240);wait=quotaRest(e?.says);
    // A long quota wait or a billing/auth refusal must not hold up an available capped workshop.
    if(localMotion(env)&&(wait>=600000||/_(?:401|402|403)$/.test(e?.message??""))){camera(wait?"motion_quota_wait":"motion_route_unavailable");wait=0;break}
-   if(!wait){m.tries++;wait=made?0:180000;if(m.tries>=MOVE_TRIES)Object.assign(m,{still:true,source:"camera_2d",reason:"motion_attempts_exhausted"})}
+   if(!wait){m.tries++;m.last_error=failed;wait=0; /* Retry on the next eligible turn, preserving the approved source and existing clips. */}
    break;
   }
  }
@@ -677,7 +677,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
  }
  // No engine, no independent review, daily cap or missing image binding is a wait, not failed work.
  const attempted=ep.stage==="move"?false:ep.stage==="draw"?(!step.waiting&&!["image_engine_missing","daily_images_used"].includes(error)&&!step.made):step.reviewed;
- const tries=move?0:ep.tries+(attempted?1:0),stage=move??(step.blocked||tries>=12?"stopped":ep.stage);
+ const tries=move?0:ep.tries+(attempted?1:0),stage=move??(step.blocked?"stopped":ep.stage);
  // Stopped by Master in the meantime: it stays stopped.
  await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,title=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage=?").bind(stage,ep.title,JSON.stringify(b),tries,now+wait,error,clock(),ep.id,ep.stage),...(roleUpdate?[roleUpdate]:[]),
   ...(stage==="stopped"&&story?[storyFailed(db,story.id,error,clock())]:[])]);
@@ -696,7 +696,7 @@ async function planStory(env,roles,story,{fetcher,clock}){
  const reviewed=drafts.some(d=>d.hard.length||d.mark!=null),tries=good?0:story.tries+(reviewed?1:0);
  const error=good?null:best?.hard[0]??(best?.mark!=null?"Voto "+best.mark+": sotto il minimo":best?"review_unavailable":desk.blocker()??"query_budget");
  // Stopped by Master in the meantime: the plan stays away.
- await env.DB.prepare("UPDATE studio_stories SET stage=?,plan=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage='plan'").bind(good?"active":tries>=12?"stopped":"plan",good?JSON.stringify({...best.value,voto:best.mark}):JSON.stringify({planning_retry:pick([previous,best].filter(Boolean))}),tries,good?0:creativeRetryAt(clock()),error,clock(),story.id).run();
+ await env.DB.prepare("UPDATE studio_stories SET stage=?,plan=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage='plan'").bind(good?"active":"plan",good?JSON.stringify({...best.value,voto:best.mark}):JSON.stringify({planning_retry:pick([previous,best].filter(Boolean))}),tries,good?0:creativeRetryAt(clock()),error,clock(),story.id).run();
  return {did:"plan",story:story.id,drafts:drafts.length,mark:best?.mark??null,moved:good?"active":null,error,reviewed};
 }
 const toldBefore=async db=>{const {results}=await db.prepare("SELECT json_extract(plan,'$.titolo') t FROM studio_stories WHERE plan IS NOT NULL AND json_extract(plan,'$.titolo') IS NOT NULL ORDER BY id DESC LIMIT 5").all();return results.length?" Diversa da: "+results.map(x=>x.t).join(", ")+".":""};
