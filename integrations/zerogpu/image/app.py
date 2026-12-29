@@ -5,7 +5,7 @@ import torch
 from diffusers import Flux2KleinPipeline
 
 # Deployment is deliberately manual; no paid hardware or inference API.
-if os.environ.get("AION_ZEROGPU_ENABLED") != "true":
+if os.environ.get("AION_ZEROGPU_ENABLED") != "true" or os.environ.get("SPACES_ZERO_GPU") != "1":
     raise RuntimeError("ZeroGPU engine disabled pending free hardware verification")
 
 pipe = Flux2KleinPipeline.from_pretrained(
