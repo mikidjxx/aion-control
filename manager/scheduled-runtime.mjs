@@ -68,14 +68,13 @@ function proven(rows,providers){
  return [...providers].sort((a,b)=>score(b)-score(a));
 }
 // The engines that may be called now, each behind its own quota. The daily review of the system uses them too.
-export async function readyEngines(env,{allowSingle=false}={}){
+export async function readyEngines(env,{allowSingle=false,refreshRegistry=true}={}){
  const db=env.AION_DB||env.DB;
  let providers=configuredProviders(env),rows=null;
  if(env.AION_D1_ROUTING==="yes"){
-  await ensureScoutRegistry(db);
-  await syncContracts(db);
+  if(refreshRegistry){await ensureScoutRegistry(db);await syncContracts(db);}
   // Enroll newly attested accounts even if the radar diagnostic cron is delayed.
-  await activateAttestedScouts(env,providers);
+  if(refreshRegistry)await activateAttestedScouts(env,providers);
   rows=(await inventory(db)).filter(p=>p.eligible&&!["diagnostic_pending","diagnostic_failed"].includes(p.status)&&(!isScout(p.provider)||scoutDiagnosticVerified(p)));
   const names=new Set(rows.map(p=>p.provider));
   providers=providers.filter(p=>names.has(p.id.split(":")[0]));
@@ -98,7 +97,7 @@ export async function scheduledCycle(env,scheduledTime){
   const control=await readStudioControl(db);
   if(!["paused","learning"].includes(control?.mode)&&await productionFocus(db))return {status:"studio_project_in_progress"};
  }
- const ready=await readyEngines(env,{allowSingle:true});
+ const ready=await readyEngines(env,{allowSingle:true,refreshRegistry:slot%12===0});
  if(ready.status!=="ready")return ready;
  const {providers,left}=ready;
  const team=await teamPlan({db,env,providers,slot,left});
