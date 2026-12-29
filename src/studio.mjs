@@ -148,15 +148,18 @@ async function inHalves(desk,r,id,base,shape,input,notes,best,revision,turn,resu
  for(let offset=scene.length;offset<rows.length;offset+=5){
   const part=rows.slice(offset,offset+5);
   const {versione_precedente:_,...rest}=revision,from=part[0].riga-1,old=best?.value?.scene?.length===rows.length?best.value.scene.slice(from,from+part.length):null;
-  const given={...rest,copione:{...input.copione,battute:part},contesto_narrativo:rows.map(b=>`${b.riga}: ${b.chi?b.chi+": ":""}${b.testo||b.azione}`).join("\n"),righe_da_fare:"da "+part[0].riga+" a "+part.at(-1).riga,righe_da_disegnare:part.map(b=>({riga:b.riga,copia:b.testo||b.azione})),...(scene.length?{scena_prima:scene.at(-1)}:{}),...(old?{versione_precedente:{scene:old}}:{}),...(notes.length?{appunti_verificati:notes}:{})};
-  const w=await desk.ask(id,base+" "+fill(r.ask,{...input,copione:{battute:part}})+" Se esiste versione_precedente, conserva le scene corrette identiche e modifica soltanto quelle coinvolte nei difetti, comprese le scene adiacenti se necessario per la continuità. Non inventare eventi assenti dal copione. Il contesto narrativo serve per capire la storia, ma ora rispondi solo per le righe di righe_da_disegnare, in quell'ordine: la prima scena è la riga "+part[0].riga+", l'ultima la riga "+part.at(-1).riga+". Ogni scena comincia con la chiave riga_copiata, che riporta parola per parola la riga che disegna. Usa esattamente queste chiavi: "+shape.replace('{"inquadratura"','{"riga_copiata":"...","inquadratura"'),given,
-   raw=>{const v=r.parse(raw,input);if(v.scene.length!==part.length||strays(parseObject(raw).scene,part).length>0)throw Error("invalid_response");return v},{turn});
-  if(!w)return scene.length?{partial:{scene,engines}}:null;
   // Only preserve unmentioned scenes when every defect explicitly identifies a single scene.
   // Broad or ambiguous feedback requires a full review, not an inferred patch.
   const defects=best?.defects??[], targets=defects.map(d=>/^\s*Scena\s+(\d+)\s*:/i.exec(d));
   const selective=old&&targets.length>0&&targets.every(m=>m&&Number(m[1])>=1&&Number(m[1])<=rows.length)&&best?.engines?.length;
   const selected=new Set(targets.filter(Boolean).map(m=>Number(m[1])));
+  if(selective&&!part.some(b=>selected.has(b.riga))){
+   scene.push(...old);engines.push(best.engine);continue;
+  }
+  const given={...rest,copione:{...input.copione,battute:part},contesto_narrativo:rows.map(b=>`${b.riga}: ${b.chi?b.chi+": ":""}${b.testo||b.azione}`).join("\n"),righe_da_fare:"da "+part[0].riga+" a "+part.at(-1).riga,righe_da_disegnare:part.map(b=>({riga:b.riga,copia:b.testo||b.azione})),...(scene.length?{scena_prima:scene.at(-1)}:{}),...(old?{versione_precedente:{scene:old}}:{}),...(notes.length?{appunti_verificati:notes}:{})};
+  const w=await desk.ask(id,base+" "+fill(r.ask,{...input,copione:{battute:part}})+" Se esiste versione_precedente, conserva le scene corrette identiche e modifica soltanto quelle coinvolte nei difetti, comprese le scene adiacenti se necessario per la continuità. Non inventare eventi assenti dal copione. Il contesto narrativo serve per capire la storia, ma ora rispondi solo per le righe di righe_da_disegnare, in quell'ordine: la prima scena è la riga "+part[0].riga+", l'ultima la riga "+part.at(-1).riga+". Ogni scena comincia con la chiave riga_copiata, che riporta parola per parola la riga che disegna. Usa esattamente queste chiavi: "+shape.replace('{"inquadratura"','{"riga_copiata":"...","inquadratura"'),given,
+   raw=>{const v=r.parse(raw,input);if(v.scene.length!==part.length||strays(parseObject(raw).scene,part).length>0)throw Error("invalid_response");return v},{turn});
+  if(!w)return scene.length?{partial:{scene,engines}}:null;
   scene.push(...(selective?w.value.scene.map((v,i)=>selected.has(from+i+1)?v:old[i]):w.value.scene));
   engines.push(w.engine);
  }
