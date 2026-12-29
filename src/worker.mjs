@@ -1,4 +1,4 @@
-import {productionFocus,studioTurn} from "./studio-focus.mjs";
+import {productionFocus,studioTurn,spareCreativeDue} from "./studio-focus.mjs";
 import {secondaryStatus} from "./secondary-db.mjs";
 import {RAPTOR_PATH,makeRaptorHandler} from "./raptor-chat.mjs";
 import {configuredProviders as raptorProviders} from "../manager/routes.mjs";
@@ -111,6 +111,7 @@ const worker={async scheduled(controller,env){
    const due=(legacyHorde||legacyNative||project.stage==="between_episodes"||project.next_at<=now)&&!(project.busy_until>now);
    if(due&&["plan","between_episodes","idea","script","board","sound","edit","meta","draw"].includes(project.stage))return studioTick(env,{idle:false});
    if(project.stage==="move"&&due&&minuteOf(controller)%2===0)return studioTick(env,{idle:false});
+   if(!(project.busy_until>now)&&minuteOf(controller)%2===0&&await spareCreativeDue(env.DB,project,now))return studioTick(env,{idle:false});
    if(["move","render","ready"].includes(project.stage)){
     try{await clipTick(env,{now})}catch{console.warn("clip_failed")}
     await modalTick(env,{now});
@@ -135,7 +136,7 @@ const worker={async scheduled(controller,env){
   if(project&&["paused","learning"].includes((await readStudioControl(env.DB)).mode))project=null;
   // Give the studio a dedicated turn: no media polling or unrelated work can spend
   // its 50-query allowance before a multi-act draft starts. Other minutes service the media queues.
-  if(studioTurn(project,minuteOf(controller),controller.scheduledTime,env.AION_STUDIO_FAST_LANE!=="false")&&env.AION_STUDIO!=="false"&&env.AION_D1_ROUTING==="yes"){
+  if((studioTurn(project,minuteOf(controller),controller.scheduledTime,env.AION_STUDIO_FAST_LANE!=="false")||(project&&minuteOf(controller)%2===0&&await spareCreativeDue(env.DB,project,controller.scheduledTime)))&&env.AION_STUDIO!=="false"&&env.AION_D1_ROUTING==="yes"){
    try{await studioTick(env,{idle:false});return}
    catch(e){console.warn("studio_failed",String(e?.message).slice(0,120));return}
   }
