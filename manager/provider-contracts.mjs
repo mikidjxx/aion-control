@@ -21,7 +21,7 @@ export const contracts=Object.freeze({
  zai:{official:{minute:null,day:null},aion:{minute:1,day:60},source:"https://docs.z.ai/guides/overview/pricing"},
  inferaft:{official:{minute:null,day:null,concurrent:2,tokensDay:5000000},aion:{minute:4,day:1000,tokensDay:4500000,tokensCall:2000},source:"https://inferaft.com/pricing"},
  ai_horde:{official:{minute:null,day:null},aion:{minute:2,day:null},source:"https://github.com/db0/AI-Horde"},
- openrouter:{official:{minute:20,day:50},aion:{minute:10,day:45},source:"https://openrouter.ai/docs/api-reference/limits"},
+ openrouter:{official:{minute:20,day:50},aion:{minute:19,day:47},source:"https://openrouter.ai/docs/api-reference/limits"},
  ovhcloud:{official:{minute:2,day:null},aion:{minute:1,day:null},source:"https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities"}
 });
 // No published daily number, but finite local paced cap.
