@@ -775,6 +775,11 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
  const db=env.DB;
  if(!db||env.AION_PAUSED==="true"||env.AION_STUDIO==="false"||env.AION_D1_ROUTING!=="yes")return {did:"nothing",why:"disabled"};
  await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
+ // Preserve the legacy provider restriction before waking a drawing episode.
+ if(env.HF_TOKEN)await db.batch([
+  db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) SELECT 'horde',MAX(next_at) FROM studio_episodes WHERE stage='draw' AND next_at>? AND error LIKE 'horde_403%Timeout%' HAVING COUNT(*)>0 ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind(now),
+  db.prepare("UPDATE studio_episodes SET next_at=? WHERE stage='draw' AND next_at>? AND error LIKE 'horde_403%Timeout%' AND EXISTS(SELECT 1 FROM studio_provider_cooldowns WHERE provider='horde' AND until_at>=studio_episodes.next_at)").bind(now,now)
+ ]);
  const lease=now+200000;
  const [lock,r,e,q,c]=await db.batch([
   db.prepare("UPDATE studio_state SET busy_until=?,note=NULL WHERE id=1 AND busy_until<? RETURNING id").bind(lease,now),
