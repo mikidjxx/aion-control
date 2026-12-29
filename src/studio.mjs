@@ -444,7 +444,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    if(result.done)delete b.draw_router;
    return result;
   }
-  return {waiting:true,wait:3600000,error:"image_engine_missing"};
+  return {waiting:true,wait:30000,error:"image_engine_missing"};
  }
  const drawn=b.disegni??={},writes=[];let spent=0,made=0,failed=null;
  // Reserve against the existing daily ledger before dispatch. Reservations
@@ -574,7 +574,7 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
  const left=names.filter(n=>!drawn[n].approved).length;
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HORDE_MODEL+" (AI Horde)"))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
  // Waiting in the queue is not a failed attempt.
- return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait:!queue&&failed?60000:0};
+ return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait:!queue&&failed?30000:0};
 }
 // Hugging Face makes every drawing move, a few scenes a turn, for as long as the day's free minutes last. Without its key the episode goes on still.
 export const clipSeconds=(line,sound)=>{const n=String(line?.testo??"").split(/\s+/).filter(Boolean).length;return Math.round(Math.min(4,Math.max(2,(n?n/(2.6*(sound?.ritmo??1))+(sound?.pausa??.2):(line?.durata??2))+.3))*10)/10};
@@ -776,7 +776,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
  if(!db||env.AION_PAUSED==="true"||env.AION_STUDIO==="false"||env.AION_D1_ROUTING!=="yes")return {did:"nothing",why:"disabled"};
  await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
  // Preserve the legacy provider restriction before waking a drawing episode.
- if(env.HF_TOKEN)await db.batch([
+ await db.batch([
   db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) SELECT 'horde',MAX(next_at) FROM studio_episodes WHERE stage='draw' AND next_at>? AND error LIKE 'horde_403%Timeout%' HAVING COUNT(*)>0 ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind(now),
   db.prepare("UPDATE studio_episodes SET next_at=? WHERE stage='draw' AND next_at>? AND error LIKE 'horde_403%Timeout%' AND EXISTS(SELECT 1 FROM studio_provider_cooldowns WHERE provider='horde' AND until_at>=studio_episodes.next_at)").bind(now,now)
  ]);
