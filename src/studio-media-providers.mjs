@@ -158,9 +158,9 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
   if(id==="pixelster_image"){
    if(!pixelsterEnabled(env))continue;
    const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
-   if(row?.model===PIXELSTER_MODEL&&(row.state==="verified"||now-row.updated_at<7200000))continue;
+   if(row?.model===PIXELSTER_MODEL&&(row.state==="verified"||now-row.updated_at<(row.state==="deferred"?300000:7200000)))continue;
    await db.batch([db.prepare("CREATE TABLE IF NOT EXISTS studio_provider_cooldowns(provider TEXT PRIMARY KEY,until_at INTEGER NOT NULL)"),db.prepare(MEDIA_HEALTH_SCHEMA)]);
-   const claim=await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,error=NULL WHERE model<>excluded.model OR (state<>'verified' AND updated_at<=?)").bind(id,PIXELSTER_MODEL,now,now,now-7200000).run();
+   const claim=await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,error=NULL WHERE model<>excluded.model OR (state<>'verified' AND updated_at<=CASE WHEN state='deferred' THEN ? ELSE ? END)").bind(id,PIXELSTER_MODEL,now,now,now-300000,now-7200000).run();
    if(!claim.meta?.changes)continue;
    const result=await pixelsterImage(env,"Original colorful cartoon landscape, red paper kite floating over grassy hills, no people, no text.",{fetcher,clock});
    await db.prepare("UPDATE studio_media_checks SET state=?,error=?,updated_at=? WHERE capability=? AND state='running' AND started_at=?").bind(result.state,result.error??null,clock(),id,now).run();
