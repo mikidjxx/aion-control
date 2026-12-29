@@ -181,6 +181,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
    if(!claim.meta?.changes)continue;
    const result=await pixelsterImage(env,"Original colorful cartoon landscape, red paper kite floating over grassy hills, no people, no text.",{fetcher,clock});
    await db.prepare("UPDATE studio_media_checks SET state=?,error=?,updated_at=? WHERE capability=? AND state='running' AND started_at=?").bind(result.state,result.error??null,clock(),id,now).run();
+   if(imageOnly&&result.state!=="verified"&&result.state!=="pending"&&imageBackground&&(db.used?.queries??0)+20<50)continue;
    return {id,state:result.state,error:result.error??null};
   }
   if(id==="agnes_video"){
