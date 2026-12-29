@@ -313,8 +313,8 @@ test("an existing episode blocks new planning, then a season remembers what it t
  assert.equal((await s.tick({idle:false})).did,"nothing","no unrelated episode while editing is pending");
  givePass(s,s.time()+3600000);const job=(await (await runnerRequest({env:s.env,request:ask(PASS,{action:"job"})},{now:s.time()})).json()).job;
  assert.equal(job.label,"L'ultimo minuto · 1");assert.deepEqual(job.cast.map(c=>c.nome),["Mira","Tic"]);
- s.db.sql.exec("UPDATE studio_episodes SET stage='ready'");assert.equal((await s.tick({idle:false})).did,"nothing");
- s.later(EVERY);assert.deepEqual(await s.tick({idle:false}),{did:"started",episode:3,story:1});
+ s.db.sql.exec("UPDATE studio_episodes SET stage='ready'");
+ assert.deepEqual(await s.tick({idle:false}),{did:"started",episode:3,story:1},"the next episode of the same project starts without a three-day production delay");
  const m=materials("idea",{numero:2},[{titolo:"a",perduto:"b",riassunto:"Mira trova una lancetta."}],{id:1,kind:"season",total:3,plan:plan(3)});
  assert.equal(m.stagione.episodio,2);assert.match(m.trama_di_questo_episodio,/numero 2/);assert.deepEqual(m.gia_successo,["Mira trova una lancetta."]);
  const snap=await studioSnapshot(s.db,s.time());assert.equal(snap.stories[0].made,2);assert.equal(snap.stories[0].people[0].drawn,true);assert.equal(snap.episodes[0].story,1);

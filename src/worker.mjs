@@ -1,4 +1,4 @@
-import {productionFocus} from "./studio-focus.mjs";
+import {productionFocus,studioTurn} from "./studio-focus.mjs";
 import {secondaryStatus} from "./secondary-db.mjs";
 import {RAPTOR_PATH,makeRaptorHandler} from "./raptor-chat.mjs";
 import {configuredProviders as raptorProviders} from "../manager/routes.mjs";
@@ -110,8 +110,8 @@ const worker={async scheduled(controller,env){
   if(project&&["paused","learning"].includes((await readStudioControl(env.DB)).mode))project=null;
   // Give the studio a dedicated turn: no media polling or unrelated work can spend
   // its 50-query allowance before a multi-act draft starts. Other minutes service the media queues.
-  if(minuteOf(controller)%5===STUDIO_MINUTE&&env.AION_STUDIO!=="false"&&env.AION_D1_ROUTING==="yes"){
-   try{if(project){await studioTick(env,{idle:false});return}}
+  if(studioTurn(project,minuteOf(controller),controller.scheduledTime,env.AION_STUDIO_FAST_LANE!=="false")&&env.AION_STUDIO!=="false"&&env.AION_D1_ROUTING==="yes"){
+   try{await studioTick(env,{idle:false});return}
    catch(e){console.warn("studio_failed",String(e?.message).slice(0,120));return}
   }
   // Scenes left to Agnes AI: one short question a minute, only while there are any.
@@ -264,7 +264,7 @@ export default {
    return Response.json(paid?await paidBudgetSnapshot(env.DB):{plan:"free",paused:null,reasons:["paid_mode_not_enabled"]},{headers});
   }
   // An unauthenticated liveness check must not consume D1 operations on Paid.
-  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v11",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
+  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v12",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
   // Reject unauthorized manual diagnostics before the budget gate touches the database, on either plan.
   if((path==="/api/autonomous-work"||path==="/api/benchmarks"||path===RAPTOR_PATH||path===TURSO_PATH||COMPUTE_PATHS.includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});

@@ -25,3 +25,13 @@ export async function productionFocus(db,{initialize=false}={}){
  FROM candidates ORDER BY priority,begun,episode IS NULL,episode,story LIMIT 1`).first()}
  catch(e){if(/no such table: (studio_episodes|studio_stories|studio_releases)/i.test(String(e?.message)))return null;throw e}
 }
+
+// Reuse an existing minute invocation for a due step of the same project.
+// Media and delivery stay on their lanes; no model is called before its retry time.
+// The additional slot is only for creative progression, not repeated failures.
+const creative=new Set(["plan","between_episodes","idea","script","board","sound","edit","meta"]);
+const studioWork=new Set([...creative,"draw","move"]);
+export function studioTurn(project,minute,now,accelerate=true){
+ if(!project||!studioWork.has(project.stage)||!Number.isFinite(project.next_at)||project.next_at>now)return false;
+ return minute%5===2||accelerate&&minute%5===0&&creative.has(project.stage)&&!project.error;
+}

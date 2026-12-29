@@ -774,8 +774,9 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
    };
    const next_of=x=>x.stage==="active"&&x.made<x.total&&x.next_at<=now;
    if(roleReady(roles,"ricercatore")){
-    // A new idea starts straight away, and so does an episode of a story that has to be made again.
-    const fresh=project?.stage==="between_episodes"&&selected&&next_of(selected)&&(!selected.made||selected.tries>0)?selected:null;
+    // Finish the selected story episode by episode; publication spacing is handled separately by releaseTick.
+    // productionFocus still blocks the next episode until the preceding video is delivered.
+    const fresh=project?.stage==="between_episodes"&&selected&&next_of(selected)?selected:null;
     if(fresh)return await start(fresh);
    }
    // The active episode retains focus even when its next stage is temporarily blocked.
