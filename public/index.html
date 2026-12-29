@@ -749,7 +749,7 @@ function strip(){
  if(d){
   const inv=d.infrastructure,n=inv?awake():0,a=answers(),stop=paused()||stalled()
   out.push(cell('control',inv?n>1?'ok':n?'warn':'bad':'',inv?n+' IA pronte su '+fleet().length:'IA non lette',inv?a.ok.toLocaleString('it-IT')+' risposte oggi, '+a.ko.toLocaleString('it-IT')+' errori':'Registro non disponibile'))
-  out.push(cell('activity',st?.available?st.control?.mode==='paused'?'warn':'ok':'',st?.available?studioModeName():'Studio',st?.available?st.doing?roleName(st.doing.role)+' al lavoro':'Nessun turno in questo istante':'In lettura'))
+  out.push(cell('activity',st?.available?st.control?.mode==='paused'?'warn':'ok':'',st?.available?studioModeName():'Studio',st?.available?st.doing?roleName(st.doing.role)+' al lavoro':studioActivity():'In lettura'))
   out.push(cell('log',paused()?'warn':stop?'bad':'ok',paused()?'AION in pausa':stop?'Agenti fermi':'Agenti attivi','Ultimo ciclo '+fmt(monitored()[0]?.started_at).slice(0,5)))
  }
  // Un candidato vero si vede da ogni pagina.
@@ -792,7 +792,7 @@ function agentSigns(){
  const now=d.history.filter(r=>r.status==='running').length,m=d.infrastructure?.memory
  if(st?.available){
   const open=openEpisode(),valid=st.training.filter(t=>t.counts).length,ready=st.production?.ready??st.roles.filter(r=>r.sessions>=st.needed).length
-  out.push(sign('Modalità dello studio',studioModeName(),st.doing?roleName(st.doing.role)+' al lavoro':'Nessun turno in questo istante',st.control?.mode==='paused'||paused()?'warn':'ok'),
+  out.push(sign('Modalità dello studio',studioModeName(),st.doing?roleName(st.doing.role)+' al lavoro':studioActivity(),st.control?.mode==='paused'||paused()?'warn':'ok'),
    sign('Ruoli pronti',ready+' su '+st.roles.length,'',ready===st.roles.length?'ok':'warn'),
    sign('Episodio aperto',open?open.title||'Episodio '+open.id:'Nessuno',open?stageNames[open.stage]||open.stage:''),
    sign('Episodi finiti',st.episodes.filter(e=>e.stage==='ready').length,st.episodes.filter(e=>e.stage==='stopped').length+' fermati'),
@@ -805,11 +805,23 @@ function agentSigns(){
   sign('Conoscenze condivise',m?count(m.memories)+' appunti':'—',m?'Riusati '+count(m.used)+' volte':'Non lette'))
  return signs('Agenti al lavoro',out,link('activity','Attività'))
 }
+function studioActivity(){
+ const p=st?.project_focus
+ if(st?.control?.mode==='paused'||paused())return 'In pausa'
+ if(line?.services?.agnes?.making)return 'Agnes sta animando una scena'
+ if(line?.videos?.some(v=>v.scenes.some(s=>s.state==='moving')))return 'Hugging Face sta animando una scena'
+ if(!p)return 'Nessun progetto in lavorazione'
+ const label=stageNames[p.stage]||p.stage
+ if(p.stage==='render')return 'In attesa del montaggio'
+ if(p.stage==='ready')return 'In attesa della consegna'
+ return label+(p.next_at>Date.now()?' · ripresa dalle '+fmt(p.next_at,true):' · in coda')+(p.error?' · '+String(p.error).slice(0,100):'')
+}
 function engineSigns(){
  const inv=d.infrastructure;if(!inv)return ''
  const a=answers(),rate=share(a.ok,a.ok+a.ko),t=d.tech,ready=awake(),real=inv.providers.filter(p=>p.infrastructure_type!=='service')
  return signs('Intelligenze artificiali',[
-  sign('Pronte adesso',ready+' su '+fleet().length,fleet().filter(p=>p.ok).length+' hanno risposto oggi',ready>1?'ok':ready?'warn':'bad'),
+  sign('Motori del registro pronti',ready+' su '+fleet().length,fleet().filter(p=>p.ok).length+' hanno risposto oggi',ready>1?'ok':ready?'warn':'bad'),
+  ...(st?.media_capabilities?[sign('Funzioni multimediali verificate',st.media_capabilities.filter(m=>m.production&&m.state==='verified').length,'Prove riuscite per immagini, video, visione e voce. Conteggio separato')]:[]),
   sign('Conosciute in tutto',real.length,real.filter(p=>p.successful_calls>0).length+' hanno risposto almeno una volta'),
   sign('Risposte utili oggi',count(a.ok),rate==null?'Nessuna chiamata':percent(rate)+' delle chiamate',rate==null?'':rate>=80?'ok':rate>=50?'warn':'bad'),
   sign('Errori oggi',count(a.ko),fleet().filter(p=>p.failed>p.ok).map(p=>engineName(p.provider)).join(', ')),
@@ -1142,7 +1154,7 @@ async function lineData(force=false){
 // Che cosa succede in questo momento, e gli ultimi lavori finiti.
 function livePanel(){
  const x=st.doing,role=id=>st.roles.find(r=>r.id===id)?.name||id,act=k=>k==='practice'?'si allena con una prova pratica':k==='study'?'studia il mestiere sul web':stageWork[k]||'lavora'
- const now=x?'<div class="line"><span class="live"></span>'+agentIcon(role(x.role))+'<div><b>'+E(role(x.role))+'</b><small>'+E(act(x.kind))+(x.episode?' · episodio '+x.episode:'')+'</small></div><time>dalle '+fmt(x.since)+'</time></div>':'<p>Nessun turno dello studio registrato in questo istante. Il prossimo parte entro cinque minuti.</p>'
+ const now=x?'<div class="line"><span class="live"></span>'+agentIcon(role(x.role))+'<div><b>'+E(role(x.role))+'</b><small>'+E(act(x.kind))+(x.episode?' · episodio '+x.episode:'')+'</small></div><time>dalle '+fmt(x.since)+'</time></div>':'<p>'+E(studioActivity())+'</p>'
  return panel('In diretta dallo studio',now+'<h3 class="space">Appena finito</h3>'+(st.training.slice(0,5).map(t=>'<div class="line">'+agentIcon(role(t.role))+'<div><b>'+E(role(t.role))+' · '+(t.kind==='study'?'studio':'prova pratica')+'</b><small>'+E(t.lesson||t.rounds+' passaggi in '+secs(t.seconds))+'</small></div><b class="mark">'+(t.last_mark==null?'':vote(t.first_mark)+' → '+vote(t.last_mark))+'</b><time>'+fmt(t.started_at).slice(0,5)+'</time></div>').join('')||empty('Il primo lavoro è in corso')),'<small>Si aggiorna ogni 30 secondi</small>')
 }
 // Il monitoraggio delle IA resta sempre in vista: qui il riassunto, tutto il resto in Monitor IA.

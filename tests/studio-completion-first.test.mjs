@@ -78,6 +78,6 @@ test("an existing minute is reused for due creative work only, without postponin
  assert.equal(creativeRetryAt(now+59999),now+60000);
  assert.equal(creativeRetryAt(now),now+60000);
  assert.equal(studioTurn({...due,error:"quota"},2,now),true);
- for(const stage of ["draw","move"]){assert.equal(studioTurn({...due,stage},0,now),false);assert.equal(studioTurn({...due,stage},2,now),true)}
+ for(const stage of ["draw","move"]){assert.equal(studioTurn({...due,stage},0,now),true);assert.equal(studioTurn({...due,stage},2,now),true);assert.equal(studioTurn({...due,stage},4,now),false);assert.equal(studioTurn({...due,stage},0,now,false),false)}
  for(const stage of ["render","ready","stopped"])for(const minute of [0,2])assert.equal(studioTurn({...due,stage},minute,now),false);
 });

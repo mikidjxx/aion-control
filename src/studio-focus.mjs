@@ -34,7 +34,7 @@ const creative=new Set(["plan","between_episodes","idea","script","board","sound
 const studioWork=new Set([...creative,"draw","move"]);
 export function studioTurn(project,minute,now,accelerate=true){
  if(!project||!studioWork.has(project.stage)||!Number.isFinite(project.next_at)||project.next_at>now||project.busy_until>now)return false;
- return minute%5===2||accelerate&&minute%5!==1&&minute%5!==4&&creative.has(project.stage);
+ return minute%5===2||accelerate&&minute%5!==1&&minute%5!==4&&(creative.has(project.stage)||project.stage==="draw"||minute%5===0&&project.stage==="move");
 }
 
 // An unfinished creative stage may re-enter the scheduler on the next minute.

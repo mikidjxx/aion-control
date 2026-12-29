@@ -217,3 +217,12 @@ test("Agnes diagnostic obeys expiry, retries only explicit rate refusal and neve
  assert.equal((await runStudioMediaDiagnostic({...env,DB:database()},{clock:()=>FREE_READ,fetcher})).state,"no_due_media");
  assert.equal(calls,2);
 });
+
+test("Svara free lots route checks current grants before synthesis and honors explicit denial",async()=>{
+ for(const denied of [true,false]){
+ const env={DB:database(),SVARA_API_KEY:"fake",AION_SVARA_FREE_LOTS_ONLY:"true",...(denied?{AION_SVARA_ZERO_SPEND:"no"}:{})};
+ let calls=0;
+ const r=await runStudioMediaDiagnostic(env,{clock,fetcher:async url=>{calls++;return url.endsWith("/usage")?Response.json(svaraUsage()):new Response(svaraWav())}});
+ assert.equal(r.state,denied?"disabled":"verified");assert.equal(calls,denied?0:2);
+ }
+});

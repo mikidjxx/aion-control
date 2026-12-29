@@ -76,3 +76,13 @@ test("a real scheduled cycle prefers proven engines and keeps eligible fallback 
  sql.close();
 });
 
+
+test("OVHcloud and BlockRun enter the diagnostic queue, without overriding an operator suspension",async()=>{
+ const {database}=await import("./helpers/d1.mjs"),{ensureInfrastructure,activateAttestedScouts}=await import("../manager/infrastructure-registry.mjs");
+ const DB=database(),env={...vars,DB};await ensureInfrastructure(DB);
+ await activateAttestedScouts(env,configuredProviders(env));
+ for(const name of ["ovhcloud","blockrun"])assert.equal(DB.sql.prepare("SELECT status FROM ai_infrastructure WHERE provider=?").get(name).status,"diagnostic_pending");
+ DB.sql.exec("UPDATE ai_infrastructure SET enabled=0,status='suspended' WHERE provider='blockrun'");
+ await activateAttestedScouts(env,configuredProviders(env));
+ assert.equal(DB.sql.prepare("SELECT enabled FROM ai_infrastructure WHERE provider='blockrun'").get().enabled,0);
+});

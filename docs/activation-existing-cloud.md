@@ -1,3 +1,6 @@
 # Automatic enrollment of existing cloud engines
 
 Groq, OpenRouter, Z.ai, Requesty, SEA-LION, Inferaft and Kilo may enroll from a previously untested registry row only with a configured free-only route, explicit ZERO_SPEND confirmation, reviewed quota and enabled global D1 routing. This extends the scout enrollment in the manager and diagnostic cron. Diagnostic_pending and diagnostic_failed rows cannot reserve production calls; only a successful diagnostic unlocks them. The diagnostic uses the configured model. OpenRouter defaults to openrouter/free only with explicit zero-spend confirmation and still requires its existing fresh quota observation. Explicit scout denials override packed credentials. Previously tested, billing-blocked and manually stopped rows with recorded status/history remain excluded; OVHcloud and BlockRun are excluded from automatic enrollment because of documented historical suspensions. No quota ceilings or billing settings increase. This is code-level enrollment, not proof of deployments or successful live calls.
+
+
+v17 allows explicit AION_PUBLIC_MODEL_RETEST=true to enroll only virgin OVHcloud and BlockRun records with confirmed free routes. Existing suspensions and history stay intact. Svara uses current free grant checks before each synthesis.

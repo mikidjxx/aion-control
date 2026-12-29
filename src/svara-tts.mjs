@@ -3,7 +3,7 @@ export const SVARA_MODEL="svara-tts-turbo",SVARA_LIMIT=95000;
 const BASE="https://api.kenpathlabs.com/v1",MAX_BYTES=2_000_000;
 const TABLE="CREATE TABLE IF NOT EXISTS studio_svara_budget (period TEXT PRIMARY KEY,reserved INTEGER NOT NULL,next_at INTEGER NOT NULL)";
 const voices={en:"sv_a5thzx8v",it:"sv_bnaqa3fy"};
-export const svaraConfigured=env=>!!env.DB&&typeof env.SVARA_API_KEY==="string"&&/^[^\s]{1,2048}$/.test(env.SVARA_API_KEY)&&env.AION_SVARA_ZERO_SPEND==="confirmed"&&env.AION_PAUSED!=="true"&&env.AION_STUDIO!=="false";
+export const svaraConfigured=env=>!!env.DB&&typeof env.SVARA_API_KEY==="string"&&/^[^\s]{1,2048}$/.test(env.SVARA_API_KEY)&&(env.AION_SVARA_ZERO_SPEND==="confirmed"||env.AION_SVARA_ZERO_SPEND==null&&env.AION_SVARA_FREE_LOTS_ONLY==="true")&&env.AION_PAUSED!=="true"&&env.AION_STUDIO!=="false";
 const int=n=>Number.isSafeInteger(n)&&n>=0;
 export function freeSvaraUsage(x,now,chars){
  const period=new Date(now).toISOString().slice(0,7),month=x?.month,b=x?.balance;
@@ -48,3 +48,4 @@ export async function svaraSpeech(env,input,lang,{fetcher=fetch,clock=Date.now,d
  if(!pcm||!spoken)throw Error("svara_invalid_audio");
  return out;
 }
+

@@ -31,11 +31,12 @@ export async function recordProvider(db,name,ok,error=null){
 
  // Enroll only virgin rows for accounts explicitly attested free-only. A manually stopped or previously tested row stays stopped.
 // Recovery is limited to explicitly attested free routes awaiting verification; suspended and errored rows stay excluded.
-const enrollableCloud=new Set(["groq","openrouter","zai","requesty","sealion","inferaft","kilo"]);
+const enrollableCloud=new Set(["groq","openrouter","zai","requesty","sealion","inferaft","kilo","ovhcloud","blockrun"]);
 export async function activateAttestedScouts(env,configured=[]){
  const db=env.AION_DB||env.DB;
  if(!db||env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes"||env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return 0;
- const candidates=[...scoutNames.filter(n=>!!scoutKey(env,n)),...researchNames.filter(n=>!!researchKey(env,n)),...configured.filter(p=>p.enabled===true&&p.zeroCostVerified===true&&enrollableCloud.has(p.id.split(":")[0])).map(p=>p.id.split(":")[0]).filter(n=>env["AION_"+n.toUpperCase()+"_ZERO_SPEND"]==="confirmed")];
+ const permitted=n=>enrollableCloud.has(n)&&(!["ovhcloud","blockrun"].includes(n)||env.AION_PUBLIC_MODEL_RETEST==="true");
+ const candidates=[...scoutNames.filter(n=>!!scoutKey(env,n)),...researchNames.filter(n=>!!researchKey(env,n)),...configured.filter(p=>p.enabled===true&&p.zeroCostVerified===true&&permitted(p.id.split(":")[0])).map(p=>p.id.split(":")[0]).filter(n=>env["AION_"+n.toUpperCase()+"_ZERO_SPEND"]==="confirmed")];
  const names=[...new Set(candidates)];
  if(!names.length)return 0;
  await ensureScoutRegistry(db);
@@ -45,8 +46,9 @@ export async function activateAttestedScouts(env,configured=[]){
  AND successful_calls=0 AND failed_calls=0 AND last_check_at IS NULL
  AND NOT EXISTS(SELECT 1 FROM ai_provider_diagnostics d WHERE d.provider=ai_infrastructure.provider)
  AND EXISTS(SELECT 1 FROM ai_provider_limits l WHERE l.provider=ai_infrastructure.provider AND l.reviewed=1 AND length(trim(l.evidence_ref))>0 AND length(trim(l.reviewed_at))>0)`).bind(...names).run();
- const recoveryNames=names.filter(n=>enrollableCloud.has(n)&&env['AION_'+n.toUpperCase()+'_ZERO_SPEND']==='confirmed');
+ const recoveryNames=names.filter(n=>permitted(n)&&!["ovhcloud","blockrun"].includes(n)&&env['AION_'+n.toUpperCase()+'_ZERO_SPEND']==='confirmed');
  if(!recoveryNames.length)return r.meta?.changes??0;
  const recovered=await db.prepare(`UPDATE ai_infrastructure SET enabled=1,status='diagnostic_pending' WHERE provider IN (${recoveryNames.map(()=>'?').join(',')}) AND enabled=0 AND zero_cost_verified=1 AND status='verification_required' AND last_error IS NULL AND EXISTS(SELECT 1 FROM ai_provider_limits l WHERE l.provider=ai_infrastructure.provider AND l.reviewed=1 AND length(trim(l.evidence_ref))>0 AND length(trim(l.reviewed_at))>0)`).bind(...recoveryNames).run();
  return (r.meta?.changes??0)+(recovered.meta?.changes??0);
 }
+
