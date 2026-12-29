@@ -12,8 +12,14 @@ export const SIZES=[[768,1344],[576,1024]];
 const uuid=/^[0-9a-f-]{36}$/i;
 const headers=key=>({apikey:key||"0000000000","Client-Agent":"aion-studio:1:none","Content-Type":"application/json"});
 // An address in timeout is left alone for as long as the answer says, or for an hour. What it says is kept without the address.
+export function retryDelay(value,now=Date.now()){
+ if(!value)return 0;
+ const v=value.trim();
+ const delay=/^\d+$/.test(v)?Number(v)*1000:Date.parse(v)-now;
+ return Number.isFinite(delay)&&delay>0?Math.min(delay,Number.MAX_SAFE_INTEGER-now):0;
+}
 const refused=async r=>{const x=await r.json().catch(()=>null),t=/(\d+) (?:more )?seconds/.exec(String(x?.message??"")),rc=String(x?.rc??"").slice(0,40);
- return Object.assign(Error("horde_"+r.status),{rc,says:String(x?.message??"").replace(/\d+(?:\.\d+){3}|[0-9a-f]*:[0-9a-f:]+/gi,"(address)").slice(0,240),rest:/^Timeout/.test(rc)?t?Math.min(+t[1]*1000,Number.MAX_SAFE_INTEGER-Date.now()):3600000:0})};
+ return Object.assign(Error("horde_"+r.status),{rc,says:String(x?.message??"").replace(/\d+(?:\.\d+){3}|[0-9a-f]*:[0-9a-f:]+/gi,"(address)").slice(0,240),rest:retryDelay(r.headers.get("Retry-After"),Date.now())||(/^Timeout/.test(rc)?t?Math.min(+t[1]*1000,Number.MAX_SAFE_INTEGER-Date.now()):3600000:0)})};
 export async function askHorde(prompt,{key,seed,fetcher=fetch,signal=AbortSignal.timeout(20000)}){
  for(const [i,[width,height]] of SIZES.entries()){
   const r=await fetcher(base+"async",{method:"POST",redirect:"manual",signal,headers:headers(key),body:JSON.stringify({prompt,models:[HORDE_MODEL],nsfw:false,censor_nsfw:true,r2:false,slow_workers:true,
