@@ -414,7 +414,7 @@ export const portrait=(look,style=SERIES.style)=>style+". Character reference sh
 export const sceneName=i=>"s"+String(i+1).padStart(2,"0");
 // A few pictures per run. A scene passes only with an explicit positive verdict; three failures stop the episode.
 export function useHordeDraw({horde,reference,pending,route={},hf,now}){
- return horde&&!reference&&(!hf||(!(route.horde_blocked_until>now)&&(pending||route.horde_until>now)));
+ return horde&&!reference&&!(route.horde_blocked_until>now)&&(!hf||pending||route.horde_until>now);
 }
 async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const db=env.DB,b=ep.body,today=day(clock()),used=(await db.prepare("SELECT neurons FROM studio_days WHERE day=?").bind(today).first())?.neurons??0;
@@ -425,7 +425,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   for(const p of portraitsOf(series,ep).filter(p=>p.episode<0))if(!await readMedia(db,p.episode,p.media))return {waiting:true,wait:1800000,error:"waiting_for_portrait: "+p.name};
  }
  if(reference&&!freeImages(env)&&!env.HF_TOKEN)return {waiting:true,wait:1800000,error:"waiting_for_reference_engine"};
- if(!freeImages(env)||(route.native_quality_fallback&&(env.HF_TOKEN||(!reference&&horde)))){
+ if(!freeImages(env)||(route.native_quality_fallback&&(env.HF_TOKEN||(!reference&&horde&&!(route.horde_blocked_until>clock()))))){
   // Finish existing asynchronous jobs using the same service; never submit their scenes twice.
   const pending=Object.values(b.disegni??{}).some(d=>d.job);
   if(useHordeDraw({horde,reference,pending,route,hf:!!env.HF_TOKEN,now:clock()})){
