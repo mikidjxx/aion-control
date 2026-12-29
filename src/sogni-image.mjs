@@ -82,7 +82,7 @@ export async function sogniImageStep(env,id,prompt,{fetcher=fetch,clock=Date.now
    if(w.status==="completed"){const image=await fetchImage(fetcher,w);await db.prepare("UPDATE studio_sogni_jobs SET state='ready',updated_at=? WHERE id=?").bind(now,id).run();return {state:"ready",image}}
    if(["queued","running"].includes(w.status)){await db.prepare("UPDATE studio_sogni_jobs SET updated_at=? WHERE id=?").bind(now,id).run();return {state:"pending"}}
    throw Error(w.status==="waiting_for_user"?"sogni_workflow_paused":"sogni_workflow_failed");
-  }catch(e){const error=fail(e);await db.prepare("UPDATE studio_sogni_jobs SET state='failed',error=?,updated_at=? WHERE id=?").bind(error,now,id).run();return unavailable(error)}
+  }catch(e){const error=fail(e);if(row.state==='pending'&&/^(sogni_http_(?:408|429|5[0-9]{2})|sogni_request_failed)$/.test(error)){await db.prepare("UPDATE studio_sogni_jobs SET error=?,updated_at=? WHERE id=? AND state='pending'").bind(error,now,id).run();return {state:'pending',error};}await db.prepare("UPDATE studio_sogni_jobs SET state='failed',error=?,updated_at=? WHERE id=?").bind(error,now,id).run();return unavailable(error)}
  }
  // One admitted workflow at a time; a new scene never overwrites an earlier submission.
  const claim=await db.prepare("INSERT OR IGNORE INTO studio_sogni_jobs(id,state,started_at,updated_at) SELECT ?,'claiming',?,? WHERE NOT EXISTS(SELECT 1 FROM studio_sogni_jobs WHERE state IN ('claiming','pending'))").bind(id,now,now).run();
