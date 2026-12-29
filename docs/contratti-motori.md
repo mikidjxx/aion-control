@@ -21,6 +21,8 @@ AION legge i limiti da `manager/provider-contracts.mjs` e li copia nel database 
 | tavily | 1.000 crediti al mese; ricerca base un credito | 1 al minuto, 20 al giorno | [Tavily](https://www.tavily.com/pricing) |
 | lyrenth | 2.000 documenti/mese, piano Free; quota account verificata prima di ogni lettura | 1 al minuto, 61 al giorno (massimo 1.891 in 31 giorni; stop al 95% della quota account) | [Lyrenth](https://www.lyrenth.com/pricing) |
 | firecrawl | 1.000 crediti al mese; scrape base di una pagina | 1 al minuto, 20 al giorno | [Firecrawl](https://www.firecrawl.dev/pricing) |
+| browserbase_search | Free: 1.000 richieste/mese, 120 al minuto | 1 al minuto, 29 al giorno, 950 al mese | [Browserbase](https://docs.browserbase.com/account/billing/plans) |
+| browserbase_fetch | Free: 1.000 richieste raw/mese, 300 al minuto | 1 al minuto, 29 al giorno, 950 al mese | [Browserbase](https://docs.browserbase.com/account/billing/plans) |
 | pollinations | 20 al minuto, 2.000 in 24 ore sui modelli zero-price; saldo Quest positivo | 1 al minuto, 1 al giorno (spento dal 27/12/2026: nessun piano gratuito stabile; sola diagnostica, catalogo verificato prima della chiamata) | [Pollinations](https://gen.pollinations.ai/docs/tag/models) |
 | aisense | 5.000 richieste al giorno/IP | 1 al minuto, 1 al giorno (solo diagnostica) | [AI SENSE](https://aisense.no/free-public-apis) |
 | groq | 10 al minuto, 100 al giorno, 8.000 token al minuto, 200.000 token al giorno | 1 al minuto, 90 al giorno, 180.000 token al giorno (al massimo 8.000 per chiamata; una chiamata senza misura conta 1.500) | [Groq](https://console.groq.com/docs/rate-limits) |
@@ -99,3 +101,22 @@ Il riepilogo è distinto da consumi reali, limiti personalizzati, finestre di ri
 ### Integrazioni pilotate del 27 dicembre
 Master ha confermato che i cinque nuovi conti non hanno carta, crediti acquistati o pagamenti a consumo attivi. Le variabili ZERO_SPEND registrano questa attestazione, non l'esito di un test. I nuovi connettori vengono iscritti nel registro D1 senza scavalcare blocchi precedenti; serve diagnostica verificata prima dell'uso. Free.ai usa solo auto (GPU proprie, niente premium); ModelScope usa il modello Qwen4 fisso (crediti gratuiti, niente chiamate video nel pilota). Tavily usa ricerca basic; Firecrawl una sola pagina in markdown con proxy basic, e solo se la lettura ordinaria non basta. I due servizi mantengono 20 chiamate/giorno (massimo 620 nel mese di 31 giorni), senza attivare ricerche avanzate o crawl. Pollinations usa unicamente una domanda pubblica fissa, dopo controllo del catalogo free=true; nessun prompt privato o generazione media. Una risposta 402 blocca il provider. Nessun limite Cloudflare viene aumentato.
 
+
+### Nuove capacità e professioni · 29 dicembre 2026
+
+L'assegnazione indica il mestiere appropriato, non l'avvenuto collaudo di un servizio. I tool specializzati non sono inseriti nel pool LLM. Restano separati i controlli di licenza, quota, account, capacità e diagnostica.
+
+| Servizio | Professione | Uso e stato di ammissione |
+|---|---|---|
+| Browserbase Search / Fetch | Ricercatore, analista | Adattatori reali, solo fonti pubbliche, D1 e diagnostica obbligatori. Free attestato da Master: 1.000 Search + 1.000 Fetch/mese, 2/s e 5/s rispettivamente. AION: 29/giorno, 1/minuto, 950/mese per capacità; il tetto giornaliero mantiene al massimo 928 chiamate in 32 giorni. |
+| Browserbase sessioni | Controllore, ricercatore | 60 minuti/mese, 3 esecuzioni Agent, 5 USD Model spend indicati nel pannello; non si avviano sessioni o agenti finché minuti e fatturazione modello non sono verificabili. |
+| Browserless | Controllore, ricercatore | Browser e QA; piano/unità, limiti e modalità ammesse da verificare. |
+| Daytona / E2B | Sviluppatore, controllore | Sandbox di test; credito computazionale residuo e fatturazione da verificare. E2B Hobby: 10 concorrenti, sessioni di 1h indicate nel pannello; non equivalgono a credito residuo. |
+| Cohere | Ricercatore, analista | Embedding e reranking; chiave trial e licenza di produzione da verificare. Nessun uso commerciale del trial. |
+| YouTube Data API | Pubblicatore, analista | Metadati/metriche pubbliche; verificare quota progetto e restrizioni API. Nessuna pubblicazione automatica. |
+| Shotstack / Sandbox | Montatore, controllore | Render finale / prova tecnica; verificare origine e saldo dei crediti e limiti di sandbox. |
+| Tripo | Disegnatore, animatore | Modelli 3D originali; API wallet separato dai crediti Studio. Il controllo live del 29/12 ha indicato tripo_api_no_credit. Non effettuare acquisti. |
+
+Browserbase: fonte ufficiale https://docs.browserbase.com/account/billing/plans, https://docs.browserbase.com/platform/search/overview e https://docs.browserbase.com/platform/fetch/overview. Il progetto Free visualizzato da Master indicava 0/1.000 Search e 0/1.000 Fetch, rinnovo 1 gennaio 2027. Usare esclusivamente `BROWSERBASE_API_KEY` (o alias `AION_BROWSERBASE_KEY`), senza Project ID per Search/Fetch; `AION_BROWSERBASE_ZERO_SPEND=confirmed` solo finché il progetto è realmente Free. Ricerca Parallel Fast e lettura raw, mai proxy, Extract, Exa deep, Agents, Model Gateway o sessioni browser. L'account può avere consumi esterni non visibili a D1: verificare sul pannello prima di cambiare piano o usare la quota fuori da AION. Nessuna modifica alle quote AI di Cloudflare.
+
+Il ricercatore prova Search come alternativa a Tavily, e Fetch come alternativa alla lettura diretta/Reader/Firecrawl; prenotazioni e risultati sono contabilizzati separatamente. La modalità Solo produzione non viene interrotta per fare ricerca non necessaria.

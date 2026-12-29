@@ -9,7 +9,7 @@ export async function ensureScoutRegistry(db){
  const rows=scoutNames.map(name=>[name,"cloud","verification_required",0,0]);
  rows.push(...researchNames.map(name=>[name,"service","verification_required",0,0]));
  rows.push(["aisense","service","verification_required",1,1]);
- await db.prepare("INSERT OR IGNORE INTO ai_infrastructure(provider,infrastructure_type,status,enabled,zero_cost_verified) VALUES "+rows.map(()=>"(?,?,?,?,?)").join(",")).bind(...rows.flat()).run();
+ for(let i=0;i<rows.length;i+=20){const part=rows.slice(i,i+20);await db.prepare("INSERT OR IGNORE INTO ai_infrastructure(provider,infrastructure_type,status,enabled,zero_cost_verified) VALUES "+part.map(()=>"(?,?,?,?,?)").join(",")).bind(...part.flat()).run()}
 }
 export async function ensureInfrastructure(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS ai_infrastructure(provider TEXT PRIMARY KEY,infrastructure_type TEXT NOT NULL,enabled INTEGER DEFAULT 0,priority INTEGER DEFAULT 5,status TEXT DEFAULT 'pending',zero_cost_verified INTEGER DEFAULT 0,successful_calls INTEGER DEFAULT 0,failed_calls INTEGER DEFAULT 0,last_check_at TEXT,last_error TEXT)").run();

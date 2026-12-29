@@ -11,7 +11,7 @@ test("AION stays within every published limit and the document shows the same nu
  const doc=readFileSync(new URL("../docs/contratti-motori.md",import.meta.url),"utf8").replace(/(?<=\d)\.(?=\d{3})/g,"");
  for(const [name,{official:o,aion:a}] of Object.entries(contracts)){
   for(const k of ["minute","day","tokensDay","neuronsDay"])if(o[k])assert.ok(a[k]<=o[k],name+" "+k);
-  if(!o.day&&!o.neuronsDay&&!["freeagent","talos","gonka","aether","zai","inferaft","freeai","modelscope","tavily","firecrawl","jina","lyrenth","freeaicom","dlnew"].includes(name))assert.equal(a.day,null,name+" has no published daily limit");
+  if(!o.day&&!o.neuronsDay&&!["freeagent","talos","gonka","aether","zai","inferaft","freeai","modelscope","tavily","firecrawl","jina","lyrenth","freeaicom","dlnew","browserbase_search","browserbase_fetch"].includes(name))assert.equal(a.day,null,name+" has no published daily limit");
   if(o.tokensMonth)assert.ok(a.tokensDay*31<=o.tokensMonth,name+" monthly pilot budget");
   if(o.hour)assert.ok(a.minute*60<=o.hour,name);
   if(o.creditsMonth)assert.ok(a.day*31<=o.creditsMonth,name+" monthly credit pilot");

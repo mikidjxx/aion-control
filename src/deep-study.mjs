@@ -1,7 +1,7 @@
 import {specializationWeight,teamSpecialty} from "../manager/provider-specialization.mjs";
 import {agentReviewProviders} from "../manager/routes.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
-import {tavilySearch,firecrawlPage,jinaReaderPage,lyrenthPage,lyrenthTarget,researchKey} from "../manager/research-services.mjs";
+import {tavilySearch,firecrawlPage,jinaReaderPage,lyrenthPage,lyrenthTarget,researchKey,browserbaseSearch,browserbaseFetch} from "../manager/research-services.mjs";
 import {inventory,usageChanges,restAfter,faultOf,tokensOf,neuronsOf,account} from "../manager/accounting.mjs";
 import {steady,callsLeft} from "../manager/provider-contracts.mjs";
 import {fit,parseObject} from "../manager/complementary.mjs";
@@ -234,7 +234,8 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
    }
    const {question}=plan,searches=queriesOf(plan);asked.push(question);out.questions.push(question);out.rounds++;
    // 3. Prefer a basic, reserved Tavily search once per session, then use the existing search path.
-   const enriched=await extra("tavily",()=>tavilySearch(env,searches[0],go));
+   let enriched=await extra("tavily",()=>tavilySearch(env,searches[0],go));
+   if(!enriched?.length)enriched=await extra("browserbase_search",()=>browserbaseSearch(env,searches[0],go));
    const results=[...(enriched??[]),...(await Promise.all((enriched?.length?searches.slice(1):searches).map(async q=>{
     try{
      const r=await go("https://api.keenable.ai/v1/search"+(env.KEENABLE_API_KEY?"":"/public")+"?query="+encodeURIComponent(q),{method:"POST",headers:{"Content-Type":"application/json",...(env.KEENABLE_API_KEY?{"X-API-Key":env.KEENABLE_API_KEY}:{"X-Keenable-Title":"Read-only research agent"})},body:JSON.stringify({query:q}),signal:AbortSignal.timeout(8000)});
@@ -254,6 +255,7 @@ export async function deepStudy(env,agent,{begun=Date.now(),spare=4,fetched=12,f
     if(body.length<300)body=await extra("jina",()=>jinaReaderPage(env,link.url,go))??body;
     if(body.length<300&&lyrenthTarget(link.url))body=await extra("lyrenth",()=>lyrenthPage(env,link.url,go))??body;
     if(body.length<300)body=await extra("firecrawl",()=>firecrawlPage(env,link.url,go))??body;
+    if(body.length<300){const raw=await extra("browserbase_fetch",()=>browserbaseFetch(env,link.url,go));if(raw)body=pageText(raw)}
     if(body.length<300)continue;
     const text=body.slice(0,3500);
     const r=await ask("reader","Leggi il testo di una pagina e trova il fatto più utile per rispondere alla domanda, diverso da quelli già trovati."+READ+" Se la pagina non aiuta, rispondi {\"useful\":false}. Altrimenti chiavi: useful (true), fact (una frase in italiano, solo ciò che il testo dice), quote (da 20 a 300 caratteri copiati alla lettera dal testo, che dimostrano il fatto).",{domanda:question,gia_trovati:round.map(f=>f.fact),pagina:link.url,testo:text},raw=>findingOf(raw,text));

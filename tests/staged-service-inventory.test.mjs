@@ -6,7 +6,10 @@ test("staged services show binding presence only, never secrets or readiness",()
  const rows=stagedServiceInventory(env);
  assert.equal(rows.length,9);
  assert.equal(rows.find(r=>r.provider==="tripo").credentialPresent,true);
- assert.deepEqual(rows.find(r=>r.provider==="browserbase").missingBindings,["BROWSERBASE_PROJECT_ID"]);
+ assert.deepEqual(rows.find(r=>r.provider==="browserbase").missingBindings,[]);
+ assert.deepEqual(rows.find(r=>r.provider==="shotstack").roles,["montatore"]);
+ assert.ok(rows.find(r=>r.provider==="tripo").operations.includes("original_3d_asset"));
+ assert.deepEqual(rows.find(r=>r.provider==="browserbase").linkedRoutes.map(r=>r.provider),["browserbase_search","browserbase_fetch"]);
  assert.equal(rows.find(r=>r.provider==="cohere").credentialPresent,false);
  assert.ok(rows.every(r=>!r.production&&!r.authenticated&&!r.quotaVerified));
  assert.doesNotMatch(JSON.stringify(rows),/secret-fixture|another-secret| bad /);

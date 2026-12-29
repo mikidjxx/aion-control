@@ -5,6 +5,9 @@ const entries={
  lyrenth:{model:"aidocument-v2-cache-first",source:"https://www.lyrenth.com/pricing",official:{creditsMonth:2000},day:61,minute:1},
  tavily:{model:"basic-search",source:"https://www.tavily.com/pricing",official:{creditsMonth:1000},day:20,minute:1},
  firecrawl:{model:"markdown-scrape",source:"https://www.firecrawl.dev/pricing",official:{creditsMonth:1000},day:20,minute:1},
+ // Free project: distinct monthly pools for ordinary search and raw fetch. No agent/model spend.
+ browserbase_search:{model:"parallel-fast",source:"https://docs.browserbase.com/account/billing/plans",official:{requestsMonth:1000,minute:120},day:29,minute:1,checked:"2026-12-29",credentialNames:["BROWSERBASE_API_KEY","AION_BROWSERBASE_KEY"],confirmationName:"AION_BROWSERBASE_ZERO_SPEND"},
+ browserbase_fetch:{model:"raw-fetch",source:"https://docs.browserbase.com/account/billing/plans",official:{requestsMonth:1000,minute:300},day:29,minute:1,checked:"2026-12-29",credentialNames:["BROWSERBASE_API_KEY","AION_BROWSERBASE_KEY"],confirmationName:"AION_BROWSERBASE_ZERO_SPEND"},
  pollinations:{model:"community/YoannDev90/vercel-nemotron-3.5-lightning:free",source:"https://gen.pollinations.ai/docs/tag/models",official:{day:2000,minute:20},day:1,minute:1,diagnosticOnly:true}
 };
 export const researchServices=Object.freeze(Object.fromEntries(Object.entries(entries).map(([k,v])=>[k,Object.freeze(v)])));
@@ -14,13 +17,14 @@ const keyName=name=>"AION_"+name.toUpperCase()+"_KEY";
 const validKey=k=>typeof k==="string"&&k.trim()===k&&k.length>0&&k.length<=2048&&!/[\s\x00-\x1f\x7f]/.test(k);
 // Accept the provider's standard secret name as well as AION's canonical one. Conflicts fail closed.
 function credential(env,name){
- const names=researchServices[name]?.keyless?[]:[keyName(name),name.toUpperCase()+"_API_KEY"];
+ const names=researchServices[name]?.keyless?[]:researchServices[name]?.credentialNames??[keyName(name),name.toUpperCase()+"_API_KEY"];
+ const confirmationName=researchServices[name]?.confirmationName??"AION_"+name.toUpperCase()+"_ZERO_SPEND";
  const keys=[...new Set(names.map(n=>env[n]).filter(validKey))];
- return {names,keys,confirmed:env["AION_"+name.toUpperCase()+"_ZERO_SPEND"]==="confirmed"};
+ return {names,keys,confirmationName,confirmed:env[confirmationName]==="confirmed"};
 }
 export function researchCredentialState(env,name){
- const {names,keys,confirmed}=credential(env,name),anonymous=researchServices[name]?.keyless===true;
- return {credentialNames:names,keyPresent:anonymous?null:keys.length>0,aliasConflict:keys.length>1,freeConfirmed:confirmed&&(anonymous||keys.length===1)};
+ const {names,keys,confirmed,confirmationName}=credential(env,name),anonymous=researchServices[name]?.keyless===true;
+ return {credentialNames:names,confirmationName,keyPresent:anonymous?null:keys.length>0,aliasConflict:keys.length>1,freeConfirmed:confirmed&&(anonymous||keys.length===1)};
 }
 export function researchKey(env,name){
  if(!isResearchService(name)||env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes"||env.AION_GLOBAL_QUOTA_REVIEWED!=="yes")return null;
@@ -51,6 +55,34 @@ function safeSite(value){
   if(u.protocol!=="https:"||u.username||u.password||u.port||!h.includes(".")||/^[\d.]+$/.test(h)||h.includes(":")||/\.(?:local|internal|localhost|test|invalid)$/.test(h))return null;
   u.hash="";return u.href.length<=2048?u.href:null
  }catch{return null}
+}
+// Browserbase Free: only fixed Parallel Fast and raw Fetch. No browser/agent sessions,
+ // proxies, extraction, redirects, cookies, or separately billed models.
+async function browserbaseJSON(fetcher,path,key,body,signal){
+ const r=await fetcher("https://api.browserbase.com/v1/"+path,{method:"POST",redirect:"error",signal,headers:{"x-bb-api-key":key,"Content-Type":"application/json"},body:JSON.stringify(body)});
+ if(!r.ok){await r.body?.cancel();throw Error("Provider unavailable: "+r.status)}
+ if(!r.body||!/application\/json/i.test(r.headers.get("content-type")??"")){await r.body?.cancel();throw Error("invalid_response")}
+ const reader=r.body.getReader(),decoder=new TextDecoder();let raw="",size=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>512000)throw Error("invalid_response");raw+=decoder.decode(value,{stream:true})}raw+=decoder.decode()}
+ finally{await reader.cancel().catch(()=>{})}
+ try{return JSON.parse(raw)}catch{throw Error("invalid_response")}
+}
+export async function browserbaseSearch(env,query,fetcher=fetch,signal=AbortSignal.timeout(8000)){
+ const key=researchKey(env,"browserbase_search");
+ if(!key||typeof query!=="string"||! /^[\p{L}\p{N}][\p{L}\p{M}\p{N} .'-]{7,99}$/u.test(query))throw Error("invalid_response");
+ const data=await browserbaseJSON(fetcher,"search",key,{query,provider:"parallel",mode:"fast",numResults:3},signal);
+ if(data?.provider!=="parallel"||data.mode!=="fast"||!Array.isArray(data.results))throw Error("invalid_response");
+ return data.results.slice(0,3).flatMap(x=>{const url=safeSite(x?.url);return url&&typeof x.title==="string"?[{url,title:x.title.slice(0,120)}]:[]});
+}
+export async function browserbaseFetch(env,value,fetcher=fetch,signal=AbortSignal.timeout(12000)){
+ const key=researchKey(env,"browserbase_fetch"),site=safeSite(value);
+ if(!key||!site)throw Error("invalid_response");
+ const target=new URL(site);target.search="";
+ // Only public DNS names, no query strings, saved sessions or TLS bypass.
+ if(!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(target.hostname))throw Error("invalid_response");
+ const data=await browserbaseJSON(fetcher,"fetch",key,{url:target.href,format:"raw",proxies:false,allowRedirects:false,allowInsecureSsl:false,allowedDomains:[target.hostname]},signal);
+ if(data?.statusCode!==200||data.encoding!=="utf-8"||!/^text\/(?:html|plain)(?:;|$)/i.test(data.contentType??"")||typeof data.content!=="string"||data.content.length<30)throw Error("invalid_response");
+ return data.content.slice(0,80000);
 }
 // Public basic Reader only, no authenticated tokens, paid features, cookies or query-string secrets.
 export async function jinaReaderPage(env,value,fetcher=fetch,signal=AbortSignal.timeout(12000)){
@@ -129,6 +161,8 @@ export function researchDiagnosticProviders(env,fetcher=fetch){
    id:name+":"+researchServices[name].model,
    async complete({signal}){
     if(name==="pollinations")return pollinationsDiagnostic(env,fetcher,signal);
+    if(name==="browserbase_search"){const results=await browserbaseSearch(env,"Wikipedia public encyclopedia",fetcher,signal);if(!results.length)throw Error("invalid_response")}
+    if(name==="browserbase_fetch"){const body=await browserbaseFetch(env,"https://example.com/",fetcher,signal);if(!/example domain/i.test(body))throw Error("invalid_response")}
     if(name==="tavily"){const results=await tavilySearch(env,"Wikipedia public encyclopedia",fetcher,signal);if(!results.length)throw Error("invalid_response")}
     if(name==="jina"){const body=await jinaReaderPage(env,"https://example.com/",fetcher,signal);if(!/example domain/i.test(body))throw Error("invalid_response")}
     if(name==="lyrenth"){const body=await lyrenthPage(env,"https://example.com/",fetcher,signal);if(!/example domain/i.test(body))throw Error("invalid_response")}

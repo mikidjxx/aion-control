@@ -68,9 +68,9 @@ export function scoutCatalog(env,rows=null){
  });
  for(const name of researchNames){
   const spec=researchServices[name],row=rows?.find(p=>p.provider===name),prefix="AION_"+name.toUpperCase();
-  const {keyPresent,freeConfirmed,aliasConflict,credentialNames}=researchCredentialState(env,name);
+  const {keyPresent,freeConfirmed,aliasConflict,credentialNames,confirmationName}=researchCredentialState(env,name);
   providers.push({provider:name,type:"service",model:spec.model,source:spec.source,day:spec.day,minute:spec.minute,
-   keyPresent,freeConfirmed,aliasConflict,configured:!!researchKey(env,name),credentialNames,confirmationName:prefix+"_ZERO_SPEND",
+   keyPresent,freeConfirmed,aliasConflict,configured:!!researchKey(env,name),credentialNames,confirmationName,
    registered:rows?!!row:null,enabled:row?!!row.enabled:null,ready:row?!!row.ready:null,diagnostic:serviceDiagnosticVerified(row??{})?"verified":row?.diagnostic?.status??null,
    ok:row?.ok??null,failed:row?.failed??null,blocks:row?.blocks??[]});
  }

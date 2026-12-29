@@ -13,7 +13,26 @@ const textProfiles=Object.freeze({
  together:["reasoning","script"],deepinfra:["reasoning","script"],fireworks:["reasoning","script"],mistral:["script","research"],
  ollama:["general"],llamacpp:["general"],vllm:["general"],lmstudio:["general"],localai:["general"],sglang:["general"]
 });
-const serviceProfiles=Object.freeze({tavily:["research"],firecrawl:["research"],jina:["research"],lyrenth:["research"],aisense:["utility"],pollinations:["image"]});
+const serviceProfiles=Object.freeze({tavily:["research"],firecrawl:["research"],jina:["research"],lyrenth:["research"],aisense:["utility"],pollinations:["image"],browserbase_search:["research"],browserbase_fetch:["research"]});
+// Tools are not language models. Explicit operation assignments prevent sending text generation
+// to a renderer, or allocating browser/compute time to a role that only needs a public web search.
+export const toolProfessions=Object.freeze({
+ browserbase:{roles:["ricercatore","analista","controllore"],operations:["web_search","raw_page_fetch","browser_qa"],routes:["browserbase_search","browserbase_fetch"]},
+ browserbase_search:{roles:["ricercatore","analista"],operations:["web_search"]},
+ browserbase_fetch:{roles:["ricercatore","analista"],operations:["raw_page_fetch"]},
+ browserless:{roles:["ricercatore","controllore"],operations:["browser_qa","public_page_inspection"]},
+ daytona:{roles:["sviluppatore","controllore"],operations:["sandbox_execute","sandbox_test"]},
+ e2b:{roles:["sviluppatore","controllore"],operations:["sandbox_execute","sandbox_test"]},
+ cohere:{roles:["ricercatore","analista"],operations:["embedding","rerank"]},
+ youtube:{roles:["pubblicatore","analista"],operations:["public_metadata","channel_metrics"]},
+ shotstack:{roles:["montatore"],operations:["video_render"]},
+ shotstack_sandbox:{roles:["montatore","controllore"],operations:["render_test"]},
+ tripo:{roles:["disegnatore","animatore"],operations:["original_3d_asset"]}
+});
+export function toolAssignment(name){
+ const p=Object.hasOwn(toolProfessions,name)?toolProfessions[name]:null;
+ return p?{roles:[...p.roles],operations:[...p.operations],routes:[...(p.routes??[])]}:null;
+}
 export const taskLabels=Object.freeze({
  reasoning:"Ragionamento",quality:"Controllo qualità",script:"Sceneggiatura",board:"Storyboard",research:"Ricerca e analisi",
  synthesis:"Sintesi",sound:"Pianificazione audio",edit:"Pianificazione montaggio",publication:"Testi pubblicazione",
