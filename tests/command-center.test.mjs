@@ -136,5 +136,5 @@ test("production waits do not create a false agent-stall alert; real roles remai
  assert.equal(see("stalled()"),false);
  assert.ok(!see("blockers()").some(x=>x.name==="Nessun ciclo di ricerca recente"));
  assert.match(see("operationalAgents()"),/Disegnatore[^]*Attende una risorsa[^]*Sceneggiatore[^]*Disponibile/);
- assert.match(see("controlPage()"),/Assegnazioni operative/);
+ assert.match(see("operationalAgents()"),/Assegnazioni operative/);
 });
