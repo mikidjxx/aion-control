@@ -4,7 +4,7 @@ import {database} from "./helpers/d1.mjs";
 import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
-import {dueDiagnostics,runProviderDiagnostic} from "../src/provider-diagnostics.mjs";
+import {dueDiagnostics,runProviderDiagnostic,recoveryDue} from "../src/provider-diagnostics.mjs";
 import {scoutProviders} from "../manager/scout-providers.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 
@@ -16,8 +16,8 @@ test("due selection omits verified current models, unavailable quota and live co
   candidate("clod"),candidate("kitani",{eligible:false,diagnostic_status:null}),
   candidate("freeagent",{diagnostic_status:null}),candidate("inferall",{diagnostic_model:"old"}),
   candidate("talos",{diagnostic_status:"failed",diagnostic_error:"HTTP 502",diagnostic_attempted_at:stamp(now-4*3600000)}),
-  candidate("freeaicom",{diagnostic_status:"failed",diagnostic_error:"HTTP 429",diagnostic_attempted_at:stamp(now-2*3600000)}),
-  candidate("dlnew",{diagnostic_status:"running"}),candidate("gonka",{diagnostic_status:"deferred",diagnostic_attempted_at:stamp(now-16*60000)}),
+  candidate("freeaicom",{diagnostic_status:"failed",diagnostic_error:"HTTP 429",diagnostic_attempted_at:stamp(now-119*60000)}),
+  candidate("dlnew",{diagnostic_status:"running",diagnostic_attempted_at:stamp(now-60000)}),candidate("gonka",{diagnostic_status:"deferred",diagnostic_attempted_at:stamp(now-16*60000)}),
   candidate("sealion",{diagnostic_status:"failed",diagnostic_error:"invalid_response",diagnostic_day:"2020-01-01"}),
   candidate("requesty",{diagnostic_status:"failed",diagnostic_error:"invalid_response"}),
   candidate("aether",{diagnostic_status:null})
@@ -68,7 +68,7 @@ test("recovery probes only a degraded proven free model, once per day, preservin
  assert.equal((await runProviderDiagnostic(env,{now:()=>now+1000,fetcher})).status,"no_due_diagnostic");
  assert.equal(calls,1);
 });
-test("failed recovery is counted as failure, never clears original proof or retries the same day",async()=>{
+test("failed recovery is counted as failure, preserves original proof and avoids premature retries",async()=>{
  const db=database();await ensureInfrastructure(db);await syncIntegrationKnowledge(db);await syncContracts(db);
  db.sql.exec("UPDATE ai_infrastructure SET enabled=0 WHERE provider='aisense'; UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1,status='diagnostic_verified',successful_calls=5,last_error='invalid_response' WHERE provider='kitani'");
  db.sql.prepare("INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model) VALUES('kitani',?,'verified',?,?)").run(day,stamp(now-60000),scoutProviders.kitani.model);
@@ -81,4 +81,31 @@ test("failed recovery is counted as failure, never clears original proof or retr
  assert.equal(db.sql.prepare("SELECT status FROM ai_provider_diagnostics WHERE provider='kitani'").get().status,"verified");
  assert.equal((await runProviderDiagnostic(env,{now:()=>now+60000,fetcher})).status,"no_due_diagnostic");
  assert.equal(calls,1);
+});
+
+test("recovery windows are scoped to state and eligibility, including interrupted claims",()=>{
+ const record=(status,age)=>({status,attempted_at:stamp(now-age)});
+ assert.equal(recoveryDue(record("failed",120*60000),now),true);
+ assert.equal(recoveryDue(record("failed",119*60000),now),false);
+ assert.equal(recoveryDue(record("running",5*60000),now),true);
+ assert.equal(recoveryDue(record("running",4*60000),now),false);
+ assert.equal(recoveryDue(record("deferred",15*60000),now),true);
+ assert.equal(recoveryDue(record("verified",5*3600000),now),false);
+ const rows=[candidate("dlnew",{diagnostic_status:"running",diagnostic_attempted_at:stamp(now-6*60000)}),candidate("talos",{diagnostic_status:"failed",diagnostic_error:"HTTP 503",diagnostic_attempted_at:stamp(now-2*3600000)}),candidate("kitani",{eligible:false,diagnostic_status:"running",diagnostic_attempted_at:stamp(now-6*60000)})];
+ const map=new Map(rows.map(r=>[r.provider,{id:r.provider+":free"}]));
+ assert.deepEqual(new Set(dueDiagnostics(rows,map,now)),new Set(["dlnew","talos"]));
+});
+
+test("a stale recovery claim is reclaimed atomically without discarding the proven model",async()=>{
+ const db=database();await ensureInfrastructure(db);await syncIntegrationKnowledge(db);await syncContracts(db);
+ db.sql.exec("UPDATE ai_infrastructure SET enabled=0 WHERE provider='aisense'; UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1,status='diagnostic_verified',successful_calls=5,last_error='invalid_response' WHERE provider='kitani'");
+ db.sql.prepare("INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model) VALUES('kitani',?,'verified',?,?)").run(day,stamp(now-60000),scoutProviders.kitani.model);
+ db.sql.prepare("INSERT INTO ai_daily_usage(provider,day,ok,failed,measured) VALUES('kitani',?,0,3,0)").run(day);
+ const env={...base,DB:db,AION_KITANI_KEY:"mock-test-key",AION_KITANI_ZERO_SPEND:"confirmed"};
+ let calls=0;const bad=async()=>{calls++;return Response.json({choices:[{message:{content:'{"answer":41}'}}]})};
+ await runProviderDiagnostic(env,{now:()=>now,fetcher:bad});
+ db.sql.prepare("UPDATE ai_provider_recovery_checks SET attempted_at=? WHERE provider='kitani'").run(stamp(now-121*60000));
+ const good=async()=>{calls++;return Response.json({choices:[{message:{content:'{"answer":42}'}}],usage:{total_tokens:12}})};
+ const r=await runProviderDiagnostic(env,{now:()=>now+1000,fetcher:good});
+ assert.equal(r.status,"verified");assert.equal(r.recovery,true);assert.equal(calls,2);
 });

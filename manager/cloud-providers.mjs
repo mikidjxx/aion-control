@@ -1,3 +1,4 @@
+import {providerHttpError} from "./provider-retry.mjs";
 const endpoints={groq:"https://api.groq.com/openai/v1/chat/completions",openrouter:"https://openrouter.ai/api/v1/chat/completions",gemini:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",zai:"https://api.z.ai/api/paas/v4/chat/completions",ovhcloud:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",requesty:"https://router.requesty.ai/v1/chat/completions",sealion:"https://api.sea-lion.ai/v1/chat/completions",kilo:"https://ai-gateway.kilo.ai/api/v1/chat/completions",inferaft:"https://inferaft.com/v1/chat/completions",blockrun:"https://blockrun.ai/api/v1/chat/completions"};
 export const freeVendors=Object.freeze(Object.keys(endpoints));
 // They document anonymous calls to free models, limited per IP address: OVHcloud 2 per minute and model,
@@ -24,7 +25,7 @@ export function pickSecond(ids,first){
 }
 export async function sealionSecond(key,first,fetchImpl=fetch){
  const r=await fetchImpl("https://api.sea-lion.ai/v1/models",{redirect:"error",headers:{Authorization:"Bearer "+key},signal:AbortSignal.timeout(8000)});
- if(!r.ok)throw Error("Provider unavailable: "+r.status);
+ if(!r.ok)throw providerHttpError(r);
  return pickSecond(((await r.json()).data??[]).map(x=>x?.id),first);
 }
 // Nemotron can answer without reasoning first. With "low" it spent the whole answer on it: empty_response, about 2,300 tokens each.
@@ -74,7 +75,7 @@ export function cloudProvider({vendor,model,key,freePlanConfirmed=false,publicDa
  const send=()=>fetchImpl(endpoints[vendor],{method:"POST",redirect:"error",signal,headers:{...(key?{Authorization:"Bearer "+key}:{}),"Content-Type":"application/json"},body:JSON.stringify(body)});
  // Exactly one outbound completion per reservation. Use provider's own free-only router for changing lineups.
  const r=await send();
- if(!r.ok)throw Object.assign(Error("Provider unavailable: "+r.status),{detail:await refusal(r)});
+ if(!r.ok)throw Object.assign(providerHttpError(r),{detail:await refusal(r)});
  const data=await r.json();measure?.(data.usage);let output=data.choices?.[0]?.message?.content;
  if(vendor==="sealion"&&typeof output==="string")output=output.replace(/^[\s\S]*<\/think>/,"").trim();
  if(output==null||output==="")throw Error("empty_response");

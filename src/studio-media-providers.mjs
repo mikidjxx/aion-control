@@ -1,3 +1,4 @@
+import {providerHttpError} from "../manager/provider-retry.mjs";
 import {MEDIA_HEALTH_SCHEMA,mediaCooldown,mediaFailure,mediaSuccess} from "./studio-provider-health.mjs";
 import {AGNES_MODEL,FREE_READ,askClip,readClip,publishFrame} from "./agnes.mjs";
 import {AGNES_TEST_FRAME} from "./agnes-diagnostic-frame.mjs";
@@ -39,7 +40,7 @@ const active=(env,c)=>!!c.key&&!!c.db&&env.AION_PAUSED!=="true"&&env.AION_DIAGNO
 const errorCode=e=>/^(HTTP [0-9]{3}|asset_http_[0-9]{3}|invalid_image|invalid_video|invalid_response|unsafe_asset_url|asset_too_large|video_failed|video_expired)$/.test(e?.message??"")?e.message:"media_request_failed";
 async function request(fetcher,url,key,method="GET",body,extra={}){
  const r=await fetcher(url,{method,redirect:"error",signal:AbortSignal.timeout(45000),headers:{Authorization:"Bearer "+key,...(body?{"Content-Type":"application/json"}:{}),...extra},...(body?{body:JSON.stringify(body)}:{})});
- if(!r.ok)throw Error("HTTP "+r.status);
+ if(!r.ok)throw providerHttpError(r,"HTTP ");
  return r.json();
 }
 function assetUrl(value,domains){
@@ -233,7 +234,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
   const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
   const poll=row?.model===c.model&&row.state==="pending";
   // Only an explicit rate refusal is safe to repeat automatically. A lost generation response is not.
-  const retry=row?.model===c.model&&row.state==="failed"&&row.error==="HTTP 429"&&now-row.updated_at>=3*3600000;
+  const retry=row?.model===c.model&&row.state==="failed"&&row.error==="HTTP 429"&&now-row.updated_at>=2*3600000;
   if(row?.model===c.model&&!poll&&row.state!=="deferred"&&!retry)continue;
   if(poll&&now-row.updated_at<15*60000)continue;
   if(poll&&(row.polls>=3||now-row.started_at>24*3600000)){
@@ -241,7 +242,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
   }
   if(!await reserveProvider(env,c.provider,now,{keepDaily:id==="modelscope_video"&&!poll?1:0,drawing:id==="freeai_image"}))continue;
   const claim=poll?await db.prepare("UPDATE studio_media_checks SET updated_at=?,polls=polls+1 WHERE capability=? AND state='pending' AND updated_at=?").bind(now,id,row.updated_at).run():
-   await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,task=NULL,polls=0,error=NULL WHERE model<>excluded.model OR state='deferred' OR (state='failed' AND error='HTTP 429' AND updated_at<=?)").bind(id,c.model,now,now,now-3*3600000).run();
+   await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,task=NULL,polls=0,error=NULL WHERE model<>excluded.model OR state='deferred' OR (state='failed' AND error='HTTP 429' AND updated_at<=?)").bind(id,c.model,now,now,now-2*3600000).run();
   if(!claim.meta?.changes)continue;
   let state="failed",task=null,error=null;
   try{
