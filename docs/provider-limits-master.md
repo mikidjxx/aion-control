@@ -194,3 +194,9 @@ No runtime changes.
 - NVIDIA Build advertises free serverless APIs for development; no production entitlement or numerical quota established. https://build.nvidia.com/explore/discover?modal=api-key
 - Novita requires sufficient account credit; official API supports balance and billing queries. No recurring free credit established. https://docs.novita.ai/guides/introduction ; https://docs.novita.ai/api-reference/api-reference-overview
 No runtime changes. AIHubMix search did not return sufficient official evidence in this pass.
+
+## Official audit: AIHubMix and Turso — 2026-12-29
+- AIHubMix official free catalog updated 2026-12-28: 41 zero-price models, 10 lifetime trial calls shared before first top-up, target 9 total. Recurring quotas require at least $1 top-up: 100 weighted requests/day, 10/min, 1M shared tokens/day (95/9/950000 targets, conditional only; some models have higher weights). No new top-up authorized. https://aihubmix.com/models/free
+- Turso Free: 100 databases, 5 GB storage, 500M rows read/month, 10M rows written/month, 3 GB sync/month; targets 95 databases, 4.75 GB, 475M reads, 9.5M writes, 2.85 GB sync. One-day point-in-time restore is a feature, not a consumption quota. Disable overages and verify account plan. https://turso.tech/pricing
+- Gemini: search did not retrieve direct official Developer API pricing/rate-limit pages; CLI quotas are not interchangeable with API project quotas. No numerical API quota revalidated in this pass.
+Documentation only; no runtime changes.
