@@ -1000,3 +1000,23 @@ test("one image timeout puts native drawing behind Horde without assigning the s
  assert.equal(urls.length,1);
  assert.match(urls[0],/generate\/async/);
 });
+
+test("a saved image gets visual review during generator cooldown and names a failing reviewer",async()=>{
+ const s=studio();await s.ready();s.trained();
+ const env={...s.env,AI:undefined,HF_TOKEN:"fake"};
+ const b={idea:good.ricercatore,copione:good.sceneggiatore,tavole:{scene:[good.disegnatore.scene[0]]},disegni:{s01:{look:true,tries:0}}};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(b),t0,t0);
+ s.db.sql.prepare("INSERT INTO studio_provider_cooldowns VALUES(?,?)").run("hf_draw",t0+600000);
+ const image="UklGR"+"RAAA".repeat(750);
+ await s.db.batch(writeMedia(s.db,1,"s01",image));
+ const calls=[];
+ await studioTick(env,{clock:s.time,now:t0,idle:false,fetcher:async url=>{calls.push(url);return new Response("",{status:503})}});
+ assert.equal(calls.length,1);assert.match(calls[0],/requesty/);
+ const row=s.db.sql.prepare("SELECT error,body FROM studio_episodes").get();
+ assert.match(row.error,/Visione requesty.*503/);
+ assert.equal(JSON.parse(row.body).disegni.s01.look,true);
+ assert.equal(await readMedia(s.db,1,"s01"),image);
+ const {city}=await studioSnapshot(s.db,s.time(),env);
+ assert.equal(city.vision.results.requesty.ok,false);
+ assert.equal(city.images.results,undefined);
+});

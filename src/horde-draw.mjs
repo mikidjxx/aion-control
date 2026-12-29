@@ -1,3 +1,4 @@
+import {scoutKey} from "../manager/scout-providers.mjs";
 import {talosEyes} from "./studio-media-providers.mjs";
 import {cloudProvider} from "../manager/cloud-providers.mjs";
 import {account} from "../manager/accounting.mjs";
@@ -48,16 +49,31 @@ export async function fromHorde(id,{key,fetcher=fetch,signal=AbortSignal.timeout
 }
 // Free engines that can look at a picture. One of them must answer, or the drawing waits.
 const EYES=[["requesty","AION_REQUESTY_MODEL",/gemma-4/],["kilo","AION_KILO_MODEL",/-vl:free$/]];
-export async function freeEyes(env,messages,parse,{fetcher=fetch,clock=Date.now}={}){
+export function visionTeam(env){
+ return [...EYES.filter(([vendor,setting,sees])=>sees.test(env[setting]??"")&&env[vendor.toUpperCase()+"_API_KEY"]&&env["AION_"+vendor.toUpperCase()+"_FREE_VERIFIED"]==="true").map(([v])=>v),...(scoutKey(env,"talos")?["talos"]:[])];
+}
+export async function freeEyes(env,messages,parse,{fetcher=fetch,clock=Date.now,tail=[],record=()=>{}}={}){
  let why="no_vision_engine";
- for(const [vendor,setting,sees] of EYES){
-  const model=env[setting],key=env[vendor.toUpperCase()+"_API_KEY"];
-  if(!sees.test(model??""))continue;
-  const provider=cloudProvider({vendor,model,key,freePlanConfirmed:env["AION_"+vendor.toUpperCase()+"_FREE_VERIFIED"]==="true",publicDataOnly:true,maxRequests:1,fetchImpl:fetcher});
-  if(!provider.enabled||!await reserveProvider(env,vendor,clock()))continue;
-  try{return {value:await account(env,vendor,async measure=>parse(await provider.complete({...messages,maxTokens:900,signal:AbortSignal.timeout(40000),measure}))),engine:vendor}}
-  catch(e){why=String(e?.message).slice(0,60)}
+ const order=visionTeam(env).sort((a,b)=>tail.indexOf(a)-tail.indexOf(b));
+ for(const vendor of order){
+  let sent=false;
+  const dispatch=(...args)=>{sent=true;return fetcher(...args)};
+  try{
+   let result;
+   if(vendor==="talos"){
+    result=await talosEyes(env,messages,parse,{fetcher:dispatch,clock});
+    if(!result)continue;
+   }else{
+    const setting=EYES.find(([v])=>v===vendor)[1];
+    const provider=cloudProvider({vendor,model:env[setting],key:env[vendor.toUpperCase()+"_API_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,fetchImpl:dispatch});
+    if(!provider.enabled||!await reserveProvider(env,vendor,clock()))continue;
+    result={value:await account(env,vendor,async measure=>parse(await provider.complete({...messages,maxTokens:900,signal:AbortSignal.timeout(40000),measure}))),engine:vendor};
+   }
+   record(vendor,true);return result;
+  }catch(e){
+   if(sent)record(vendor,false);
+   why="Visione "+vendor+" · "+String(e?.message).slice(0,40);
+  }
  }
- try{const result=await talosEyes(env,messages,parse,{fetcher,clock});if(result)return result}catch(e){why=String(e?.message).slice(0,60)}
  throw Object.assign(Error(why),{blind:true});
 }

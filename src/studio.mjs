@@ -17,7 +17,7 @@ import {deepStudy,proven} from "./deep-study.mjs";
 import {techniques} from "../manager/shared-memory.mjs";
 import {ownerNotes,RELEASE_SCHEMA} from "./studio-release.mjs";
 import {spareCreativeEpisode,productionFocus,creativeRetryAt} from "./studio-focus.mjs";
-import {askHorde,fromHorde,freeEyes,HORDE_MODEL} from "./horde-draw.mjs";
+import {askHorde,fromHorde,freeEyes,visionTeam,HORDE_MODEL} from "./horde-draw.mjs";
 import {moveScene,drawScene,HF_DRAW_MODEL,quotaRest,readQuota,clipKey,canMove,HF_MODEL} from "./hf-motion.mjs";
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,motionPrompt,fill,seriesOf} from "./studio-roles.mjs";
 import {WISH_SCHEMA,cleanWishes,wishesFor,withWishes} from "./studio-wishes.mjs";
@@ -137,8 +137,9 @@ function teamsFor(adapters){
 }
 function cityView(env,rounds){
  const teams=env?teamsFor(new Map(agentReviewProviders(env,"Crypto Work",fetch).filter(p=>p.enabled===true&&p.zeroCostVerified===true&&typeof p.complete==="function").map(p=>[p.id.split(":")[0],p]))):{};
+ teams.vision=env?visionTeam(env):[];
  teams.images=env?mediaTeam(env):[];
- return Object.fromEntries([...Object.keys(ROLES),"images"].map(id=>{
+ return Object.fromEntries([...Object.keys(ROLES),"images","vision"].map(id=>{
   const round=rounds[id]??{},team=teams[id]??round.team??[];
   const pos=n=>(round.tail??[]).indexOf(n);
   return [id,{...round,team:[...new Set(team)].sort((a,b)=>pos(a)-pos(b))}];
@@ -540,6 +541,12 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  if(reference&&!freeImages(env)&&!env.HF_TOKEN)return {waiting:true,wait:1800000,error:"waiting_for_reference_engine"};
  const hfShared=env.HF_TOKEN?await db.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider=?").bind("hf_draw").first():null;
  const hfReady=!!env.HF_TOKEN&&!(hfShared?.until_at>clock());
+ // A saved image needs a reviewer even when every generator is resting.
+ if(!hfReady&&Object.values(b.disegni??{}).some(d=>d.look)){
+  const review=await hordeStage(env,ep,series,{fetcher,clock,reviewOnly:true});
+  if(review.done)delete b.draw_router;
+  if(review.done||review.looked||review.error)return review;
+ }
  const nativeReady=freeImages(env)&&!(await mediaCooldown(db,"native_draw")>clock());
  // These providers have their own proof, quota and cost checks at dispatch.
  const alternate=!reference&&!!(pixelsterEnabled(env)||sogniEnabled(env)||scoutKey(env,"freeai"));
@@ -690,7 +697,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
   // A drawing that nobody could look at waits for the next turn, and is not made again.
   try{
    const image=await readMedia(db,ep.id,name);if(!image){delete d.look;continue}
-   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock});
+   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,tail:env[CITY]?.rounds.vision?.tail,record:(n,ok)=>report(env,"vision",n,ok)});
    delete d.look;looked++;d.tries++;d.defects=v.defects;d.by=engine;d.mark=v.mark-(v.text?3:0)-(v.body?3:0);d.approved=d.done=d.mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
   }catch(e){failed=word(e?.message,60);wait=120000}
  }
@@ -701,7 +708,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
 // The same work with free engines only: a turn collects what the volunteers of AI Horde have drawn, has it looked at, and asks for more.
 // Without reference pictures the characters stay the same because every prompt repeats their full look in the same words.
 export const IN_QUEUE=6,HORDE_TRIES=6;
-async function hordeStage(env,ep,series,{fetcher,clock}){
+async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false}){
  const db=env.DB,b=ep.body,drawn=b.disegni??={},begun=clock(),room=n=>(db.used?.queries??0)+n<=QUERY_LIMIT,names=b.tavole.scene.map((_,i)=>sceneName(i));
  const wanted=i=>drawingPrompt(b.tavole.scene[i],b.idea.ospite,series).replace(", no black bars","").replace(", no text, no letters, no watermark","");
  const http={key:env.HORDE_API_KEY,fetcher},horde=env.AION_HORDE_ENABLED==="true";let made=0,looked=0,failed=null,blocked=false,rest=0;
@@ -714,7 +721,7 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
   rest=Math.max(0,route.horde_blocked_until-clock());
  };
  for(const [i,name] of names.entries()){
-  const d=drawn[name]??={tries:0,mark:null};if(!horde||!d.job||!room(8)||route.horde_blocked_until>clock())continue;
+  const d=drawn[name]??={tries:0,mark:null};if(reviewOnly||!horde||!d.job||!room(8)||route.horde_blocked_until>clock())continue;
   try{const image=await trackImage(env,"AI Horde",()=>fromHorde(d.job,http));await mediaSuccess(db,"horde");if(!image)continue;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
   catch(e){
    // A request that the Horde lost or could not serve is not a bad drawing: it is asked for again.
@@ -726,13 +733,14 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
   const d=drawn[name];if(!d.look||!room(16)||clock()-begun>100000)continue;
   try{
    const image=await readMedia(db,ep.id,name);if(!image){delete d.look;continue}
-   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,wanted(i))},seenIn,{fetcher,clock});
+   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,wanted(i))},seenIn,{fetcher,clock,tail:env[CITY]?.rounds.vision?.tail,record:(n,ok)=>report(env,"vision",n,ok)});
    delete d.look;looked++;d.tries++;d.defects=v.defects;d.by=engine;d.mark=v.mark-(v.text?3:0)-(v.body?3:0);
    d.approved=d.done=d.mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
   }catch(e){failed=word(e?.message,60);if(e?.blind)break}
  }
  let queue=names.filter(n=>drawn[n].job).length,pixelsterTried=false;
  for(const [i,name] of names.entries()){
+  if(reviewOnly)break;
   const d=drawn[name];if(d.job||d.look||d.done&&d.approved)continue;
   // Quality retries retain the scene and its defects; quotas and queue limits still apply.
   if(clock()-begun>130000||!room(4))break;
@@ -752,7 +760,7 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
  const left=names.filter(n=>!drawn[n].approved).length;
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HORDE_MODEL+" (AI Horde)"))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
  // Waiting in the queue is not a failed attempt.
- const reason=failed??(left&&!made&&!looked&&!queue?(route.horde_blocked_until>clock()?"Horde in pausa fino alle "+new Date(route.horde_blocked_until).toISOString().slice(11,19)+" UTC. Nessuna alternativa ha prodotto immagini in questo turno.":"image_alternatives_pending"):null);
+ const reason=failed??(!reviewOnly&&left&&!made&&!looked&&!queue?(route.horde_blocked_until>clock()?"Horde in pausa fino alle "+new Date(route.horde_blocked_until).toISOString().slice(11,19)+" UTC. Nessuna alternativa ha prodotto immagini in questo turno.":"image_alternatives_pending"):null);
  return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(reason?{error:reason}:{}),wait:reason||route.horde_blocked_until>clock()?30000:0};
 }
 // Hugging Face makes every drawing move, a few scenes a turn, for as long as the day's free minutes last. Without its key the episode goes on still.
@@ -976,7 +984,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
  const city={rounds:json(roundData.results[0]?.body,{}),teams:{},seen:new Set(),clock};
  try{
   env={...env,[CITY]:city};
-  city.teams.images=mediaTeam(env);
+  city.teams.images=mediaTeam(env);city.teams.vision=visionTeam(env);
   const mode=c.results[0]?.mode??"auto";
   if(mode==="paused")return {did:"nothing",why:"studio_paused"};
   const roles=roleRows(r.results),next=mode==="production"?null:nextTraining(roles);

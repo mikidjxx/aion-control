@@ -1116,7 +1116,7 @@ function activityPage(){
 function professionCity(){
  if(!st?.city)return ''
  const colors=['#ffd44e','#4ee5a3','#ff7675'],labels=['Da provare','Risposta valida','Tentativo fallito']
- const roles=[{id:'images',name:'Disegnatori',does:'Generazione delle immagini'},...st.roles.map(r=>r.id==='disegnatore'?{...r,name:'Storyboard',does:'Scrittura delle scene e delle inquadrature'}:r.id==='voce'?{...r,name:'Direzione audio'}:r.id==='montatore'?{...r,name:'Piano di montaggio'}:r)]
+ const roles=[{id:'images',name:'Disegnatori',does:'Generazione delle immagini'},...Object.hasOwn(st.city,'vision')?[{id:'vision',name:'Revisori visivi',does:'Controllo dei disegni salvati'}]:[],...st.roles.map(r=>r.id==='disegnatore'?{...r,name:'Storyboard',does:'Scrittura delle scene e delle inquadrature'}:r.id==='voce'?{...r,name:'Direzione audio'}:r.id==='montatore'?{...r,name:'Piano di montaggio'}:r)]
  const blocks=roles.map(({id,name,does,working},i)=>{
   const {team=[],number=1,results={},pending={},previous}=st.city[id]||{}
   const counts=[0,0,0]
