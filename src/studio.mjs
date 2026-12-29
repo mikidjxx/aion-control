@@ -43,6 +43,7 @@ export async function setStudioControl(db,mode,now=Date.now()){
 }
 export const STUDIO_SCHEMA=[
  CONTROL_SCHEMA,RELEASE_SCHEMA[0],
+ "CREATE TABLE IF NOT EXISTS studio_provider_cooldowns(provider TEXT PRIMARY KEY,until_at INTEGER NOT NULL)",
  "CREATE TABLE IF NOT EXISTS studio_state(id INTEGER PRIMARY KEY CHECK(id=1),busy_until INTEGER NOT NULL DEFAULT 0,note TEXT)",
  "INSERT OR IGNORE INTO studio_state(id) VALUES(1)",
  `CREATE TABLE IF NOT EXISTS studio_roles(role TEXT PRIMARY KEY,sessions INTEGER NOT NULL DEFAULT 0,studied INTEGER NOT NULL DEFAULT 0,lessons TEXT NOT NULL DEFAULT '[]',
@@ -414,7 +415,8 @@ export const sceneName=i=>"s"+String(i+1).padStart(2,"0");
 // A few pictures per run. A scene passes only with an explicit positive verdict; three failures stop the episode.
 async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const db=env.DB,b=ep.body,today=day(clock()),used=(await db.prepare("SELECT neurons FROM studio_days WHERE day=?").bind(today).first())?.neurons??0;
- const horde=env.AION_HORDE_ENABLED==="true",route=b.draw_router??{},reference=series.chosen===true;
+ const horde=env.AION_HORDE_ENABLED==="true",route=b.draw_router??={},reference=series.chosen===true;
+ if(horde){const shared=await db.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider=?").bind("horde").first();route.horde_blocked_until=Math.max(route.horde_blocked_until||0,shared?.until_at||0)}
  // An explicitly chosen portrait must never be replaced with a generated one or a text-only look.
  if(reference&&freeImages(env)){
   for(const p of portraitsOf(series,ep).filter(p=>p.episode<0))if(!await readMedia(db,p.episode,p.media))return {waiting:true,wait:1800000,error:"waiting_for_portrait: "+p.name};
@@ -539,14 +541,14 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
  const wanted=i=>drawingPrompt(b.tavole.scene[i],b.idea.ospite,series).replace(", no black bars","").replace(", no text, no letters, no watermark","");
  const http={key:env.HORDE_API_KEY,fetcher};let made=0,looked=0,failed=null,blocked=false,rest=0;
  const route=b.draw_router??={};
- const pauseHorde=e=>{if(e?.rest>0||/^horde_(403|429)$/.test(e?.message??"")){rest=Math.max(rest,e.rest||3600000);route.horde_blocked_until=Math.max(route.horde_blocked_until||0,clock()+rest)}};
+ const pauseHorde=async e=>{if(e?.rest>0||/^horde_(403|429)$/.test(e?.message??"")){rest=Math.max(rest,e.rest||3600000);route.horde_blocked_until=Math.max(route.horde_blocked_until||0,clock()+rest);await db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) VALUES(?,?) ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind("horde",route.horde_blocked_until).run()}};
  for(const [i,name] of names.entries()){
   const d=drawn[name]??={tries:0,mark:null};if(!d.job||!room(8)||route.horde_blocked_until>clock())continue;
   try{const image=await fromHorde(d.job,http);if(!image)continue;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
   catch(e){
    // A request that the Horde lost or could not serve is not a bad drawing: it is asked for again.
    if(/^horde_(?:404|faulted|censored|empty)$/.test(e?.message)){delete d.job;d.tries++;d.defects=[]}
-   failed=word(e?.message,60);pauseHorde(e);
+   failed=word(e?.message,60);await pauseHorde(e);
   }
  }
  for(const [i,name] of names.entries()){
@@ -564,7 +566,7 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
   // Quality retries retain the scene and its defects; quotas and queue limits still apply.
   if(queue>=IN_QUEUE||clock()-begun>130000)break;
   const retryPrompt=wanted(i)+(d.defects?.length?" Correct these defects: "+d.defects.join("; ")+".":"");
-   try{const sogni=b.tavole.scene[i].chi.length===0&&room(16)?await drawSogni(env,ep.id,name,d.tries,retryPrompt,{fetcher,clock}):null;if(sogni?.state==="pending")continue;const alternate=sogni?.state==="ready"?sogni.image:b.tavole.scene[i].chi.length===0&&room(16)?await drawFreeAI(env,retryPrompt,{fetcher,clock}):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source=sogni?.state==="ready"?SOGNI_LABEL:"Free.ai SDXL";made++;continue}if(route.horde_blocked_until>clock())continue;d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);pauseHorde(e);if(route.horde_blocked_until>clock())continue;break}
+   try{const sogni=b.tavole.scene[i].chi.length===0&&room(16)?await drawSogni(env,ep.id,name,d.tries,retryPrompt,{fetcher,clock}):null;if(sogni?.state==="pending")continue;const alternate=sogni?.state==="ready"?sogni.image:b.tavole.scene[i].chi.length===0&&room(16)?await drawFreeAI(env,retryPrompt,{fetcher,clock}):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source=sogni?.state==="ready"?SOGNI_LABEL:"Free.ai SDXL";made++;continue}if(route.horde_blocked_until>clock())continue;d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);await pauseHorde(e);if(route.horde_blocked_until>clock())continue;break}
  }
  const left=names.filter(n=>!drawn[n].approved).length;
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HORDE_MODEL+" (AI Horde)"))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
