@@ -139,7 +139,7 @@ const teach=(r,known)=>"Sei "+r.name+" in uno studio che produce episodi animati
 // Lessons about the long lines of the first scripts would undo the rhythm asked for on 27 December 2026.
 const OLD_LENGTH=/165 a 205|1[0-9] parole/;
 const knows=(roles,id)=>[...(roles[id]?.lessons??[]).filter(l=>!OLD_LENGTH.test(l)).slice(-5),...(roles[id]?.read??[]).slice(-2),...(roles[id]?.asked??[])];
-// One answer holds about sixteen drawings. A longer board is asked for in two parts, the second knowing how the first ends.
+// Storyboards are generated in five-scene batches with resumable progress and preceding-scene context.
 // Every scene copies the line it draws: once a second part told the first lines again and nobody noticed.
 const bare=s=>String(s??"").toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(Boolean);
 export const strays=(scenes,rows)=>rows.flatMap((b,i)=>{const said=new Set(bare(scenes[i]?.riga_copiata)),own=bare(b.testo||b.azione);return own.filter(w=>said.has(w)).length*2<own.length?[b.riga]:[]});
@@ -149,8 +149,8 @@ async function inHalves(desk,r,id,base,shape,input,notes,best,revision,turn,resu
   const part=rows.slice(offset,offset+5);
   const {versione_precedente:_,...rest}=revision,from=part[0].riga-1,old=best?.value?.scene?.length===rows.length?best.value.scene.slice(from,from+part.length):null;
   const given={...rest,copione:{...input.copione,battute:part},contesto_narrativo:rows.map(b=>`${b.riga}: ${b.chi?b.chi+": ":""}${b.testo||b.azione}`).join("\n"),righe_da_fare:"da "+part[0].riga+" a "+part.at(-1).riga,righe_da_disegnare:part.map(b=>({riga:b.riga,copia:b.testo||b.azione})),...(scene.length?{scena_prima:scene.at(-1)}:{}),...(old?{versione_precedente:{scene:old}}:{}),...(notes.length?{appunti_verificati:notes}:{})};
-  const w=await desk.ask(id,base+" "+fill(r.ask,{...input,copione:{battute:part}})+" Il contesto narrativo serve per capire la storia, ma ora rispondi solo per le righe di righe_da_disegnare, in quell'ordine: la prima scena è la riga "+part[0].riga+", l'ultima la riga "+part.at(-1).riga+". Ogni scena comincia con la chiave riga_copiata, che riporta parola per parola la riga che disegna. Usa esattamente queste chiavi: "+shape.replace('{"inquadratura"','{"riga_copiata":"...","inquadratura"'),given,
-   raw=>{const v=r.parse(raw,input);if(v.scene.length!==part.length||strays(parseObject(raw).scene,part).length>1)throw Error("invalid_response");return v},{turn});
+  const w=await desk.ask(id,base+" "+fill(r.ask,{...input,copione:{battute:part}})+" Se esiste versione_precedente, conserva le scene corrette identiche e modifica soltanto quelle coinvolte nei difetti, comprese le scene adiacenti se necessario per la continuità. Non inventare eventi assenti dal copione. Il contesto narrativo serve per capire la storia, ma ora rispondi solo per le righe di righe_da_disegnare, in quell'ordine: la prima scena è la riga "+part[0].riga+", l'ultima la riga "+part.at(-1).riga+". Ogni scena comincia con la chiave riga_copiata, che riporta parola per parola la riga che disegna. Usa esattamente queste chiavi: "+shape.replace('{"inquadratura"','{"riga_copiata":"...","inquadratura"'),given,
+   raw=>{const v=r.parse(raw,input);if(v.scene.length!==part.length||strays(parseObject(raw).scene,part).length>0)throw Error("invalid_response");return v},{turn});
   if(!w)return scene.length?{partial:{scene,engines}}:null;
   scene.push(...w.value.scene);engines.push(w.engine);
  }
