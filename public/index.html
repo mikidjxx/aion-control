@@ -960,7 +960,7 @@ function infrastructurePanel(){
  if(!inv)return scoutPanel()+usageSummary()
  const n=inv.cloudflareNeurons
  const neuronPanel=n?panel('Cloudflare AI · neuroni UTC',table('Contatore|Valore',[
- ['Budget applicativo',E(n.limit)],['Testi misurati',E(n.textReported??'—')],['Studio contabilizzato',E(n.studioAccounted??'—')],['Chiamate testi',E(n.textCalls??'—')],['Immagini',E(n.pictures??'—')]])+'<p class="blockers">Telemetria account non verificata. I contatori locali non sono sommati: possibile sovrapposizione. Nessuna autorizzazione di spesa.</p>'):''
+ ['Budget applicativo',E(n.limit)],['Testi misurati',E(n.textReported??'—')],['Studio contabilizzato',E(n.studioAccounted??'—')],['Testi prenotati',E(n.textReserved??'—')],['Studio prenotato',E(n.studioReserved??'—')],['Chiamate testi',E(n.textCalls??'—')],['Immagini',E(n.pictures??'—')]])+'<p class="blockers">Telemetria account non verificata. I contatori locali non sono sommati: possibile sovrapposizione. Nessuna autorizzazione di spesa.</p>'):''
  const view=engineViews.find(v=>v[0]===engineFilter)||engineViews[0]
  const rows=inv.providers.filter(view[2])
  const controls='<div class="controlstrip">'+engineViews.map(([id,label,match])=>'<button data-engine="'+id+'" aria-pressed="'+(view[0]===id)+'">'+label+' · '+inv.providers.filter(match).length+'</button>').join('')+'</div>'
