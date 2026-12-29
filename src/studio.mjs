@@ -144,11 +144,12 @@ const knows=(roles,id)=>[...(roles[id]?.lessons??[]).filter(l=>!OLD_LENGTH.test(
 const bare=s=>String(s??"").toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(Boolean);
 export const strays=(scenes,rows)=>rows.flatMap((b,i)=>{const said=new Set(bare(scenes[i]?.riga_copiata)),own=bare(b.testo||b.azione);return own.filter(w=>said.has(w)).length*2<own.length?[b.riga]:[]});
 async function inHalves(desk,r,id,base,shape,input,notes,best,revision,turn){
- const rows=input.copione.battute.map((b,i)=>({riga:i+1,...b})),cut=Math.ceil(rows.length/2),scene=[],engines=[];
- for(const part of [rows.slice(0,cut),rows.slice(cut)]){
+ const rows=input.copione.battute.map((b,i)=>({riga:i+1,...b})),scene=[],engines=[];
+ for(let offset=0;offset<rows.length;offset+=5){
+  const part=rows.slice(offset,offset+5);
   const {versione_precedente:_,...rest}=revision,from=part[0].riga-1,old=best?.value?.scene?.length===rows.length?best.value.scene.slice(from,from+part.length):null;
-  const given={...rest,copione:{...input.copione,battute:rows},righe_da_fare:"da "+part[0].riga+" a "+part.at(-1).riga,righe_da_disegnare:part.map(b=>({riga:b.riga,copia:b.testo||b.azione})),...(scene.length?{scena_prima:scene.at(-1)}:{}),...(old?{versione_precedente:{scene:old}}:{}),...(notes.length?{appunti_verificati:notes}:{})};
-  const w=await desk.ask(id,base+" "+fill(r.ask,{...input,copione:{battute:part}})+" Il copione serve intero per capire la storia, ma ora rispondi solo per le righe di righe_da_disegnare, in quell'ordine: la prima scena è la riga "+part[0].riga+", l'ultima la riga "+part.at(-1).riga+". Ogni scena comincia con la chiave riga_copiata, che riporta parola per parola la riga che disegna. Usa esattamente queste chiavi: "+shape.replace('{"inquadratura"','{"riga_copiata":"...","inquadratura"'),given,
+  const given={...rest,copione:{...input.copione,battute:part},contesto_narrativo:rows.map(b=>`${b.riga}: ${b.chi?b.chi+": ":""}${b.testo||b.azione}`).join("\n"),righe_da_fare:"da "+part[0].riga+" a "+part.at(-1).riga,righe_da_disegnare:part.map(b=>({riga:b.riga,copia:b.testo||b.azione})),...(scene.length?{scena_prima:scene.at(-1)}:{}),...(old?{versione_precedente:{scene:old}}:{}),...(notes.length?{appunti_verificati:notes}:{})};
+  const w=await desk.ask(id,base+" "+fill(r.ask,{...input,copione:{battute:part}})+" Il contesto narrativo serve per capire la storia, ma ora rispondi solo per le righe di righe_da_disegnare, in quell'ordine: la prima scena è la riga "+part[0].riga+", l'ultima la riga "+part.at(-1).riga+". Ogni scena comincia con la chiave riga_copiata, che riporta parola per parola la riga che disegna. Usa esattamente queste chiavi: "+shape.replace('{"inquadratura"','{"riga_copiata":"...","inquadratura"'),given,
    raw=>{const v=r.parse(raw,input);if(v.scene.length!==part.length||strays(parseObject(raw).scene,part).length>1)throw Error("invalid_response");return v},{turn});
   if(!w)return null;
   scene.push(...w.value.scene);engines.push(w.engine);
