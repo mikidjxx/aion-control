@@ -1,8 +1,9 @@
+import {audioProbe,audioProbeAvailable} from "./studio-audio-preflight.mjs";
 import {freeSvaraUsage} from "./svara-tts.mjs";
 // Account preflights are read-only. A balance never authorizes inference or purchases.
 const validKey=k=>typeof k==="string"&&k.trim()===k&&k.length>0&&k.length<=2048&&!/[\s\x00-\x1f\x7f]/.test(k);
 const binding={sogni:"SOGNI_API_KEY",vercel:"AI_GATEWAY_API_KEY",svara:"SVARA_API_KEY",kie:"KIE_API_KEY",wavespeed:"WAVESPEED_API_KEY",piapi:"PIAPI_API_KEY",novita:"NOVITA_API_KEY",replicate:"REPLICATE_API_TOKEN"};
-export const accountProbeAvailable=(env,name)=>(name!=="svara"||env.AION_SVARA_ACCOUNT_PREFLIGHT==="true"&&env.AION_SVARA_ZERO_SPEND!=="confirmed")&&Object.hasOwn(binding,name)&&validKey(env[binding[name]])&&env.AION_PAUSED!=="true"&&env.AION_DIAGNOSTICS_ENABLED!=="false";
+export const accountProbeAvailable=(env,name)=>audioProbeAvailable(env,name)||(name!=="svara"||env.AION_SVARA_ACCOUNT_PREFLIGHT==="true"&&env.AION_SVARA_ZERO_SPEND!=="confirmed")&&Object.hasOwn(binding,name)&&validKey(env[binding[name]])&&env.AION_PAUSED!=="true"&&env.AION_DIAGNOSTICS_ENABLED!=="false";
 const decimal=v=>typeof v==="string"&&/^-?\d{1,40}(?:\.\d{1,40})?$/.test(v);
 const positive=v=>decimal(v)&&!v.startsWith("-")&&/[1-9]/.test(v);
 const zero=v=>decimal(v)&&!/[1-9]/.test(v);
@@ -18,6 +19,7 @@ async function get(fetcher,url,key,apiKey=false){
 export const accountProbeError=e=>/^account_(http_[0-9]{3}|invalid_response|not_configured)$/.test(e?.message??"")?e.message:"account_probe_failed";
 export async function accountProbe(env,name,fetcher=fetch){
  if(!accountProbeAvailable(env,name))throw Error("account_not_configured");
+ if(audioProbeAvailable(env,name))return audioProbe(env,name,fetcher);
  const key=env[binding[name]];
  // No raw balance, account ID, subscription record or API response is returned or stored.
  if(name==="sogni"){
