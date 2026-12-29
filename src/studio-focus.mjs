@@ -17,7 +17,7 @@ export async function productionFocus(db,{initialize=false}={}){
   SELECT u.*,COALESCE(s.created_at,u.created_at) begun,CASE WHEN u.presentation=1 THEN 0 ELSE 1 END priority
   FROM unfinished u LEFT JOIN studio_stories s ON s.id=u.story
   UNION ALL
-  SELECT NULL,s.idea,CASE WHEN s.stage='plan' THEN 'plan' ELSE 'between_episodes' END,s.next_at,s.error,s.created_at,
+  SELECT NULL,s.idea,CASE WHEN s.stage='plan' THEN 'plan' ELSE 'between_episodes' END,CASE WHEN s.stage='active' THEN 0 ELSE s.next_at END,s.error,s.created_at,
    s.id,0,NULL,NULL,s.created_at,CASE WHEN s.stage='active' THEN 1 ELSE 2 END
   FROM studio_stories s WHERE (s.stage='plan' OR (s.stage='active' AND s.made<s.total))
    AND NOT EXISTS(SELECT 1 FROM unfinished u WHERE u.story=s.id)
