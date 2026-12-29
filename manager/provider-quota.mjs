@@ -69,6 +69,16 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
   const tokens=await db.prepare("INSERT INTO ai_groq_token_reservations(minute,used) SELECT ?,? WHERE (SELECT COALESCE(SUM(used),0) FROM ai_groq_token_reservations WHERE minute>=?)+?<=7600 ON CONFLICT(minute) DO UPDATE SET used=used+excluded.used").bind(slot,reserve,slot-1,reserve).run();
   if(tokens.meta?.changes!==1)return false;
  }
+ // Additional local Inferaft daily token reservation. Keep the existing
+ // contract and account restrictions; do not assume promotional capacity.
+ if(name==="inferaft"){
+  if(!registry)return false;
+  const reserve=tokenReserve;
+  if(!Number.isSafeInteger(reserve)||reserve<1||reserve>14000)return false;
+  await db.prepare("CREATE TABLE IF NOT EXISTS ai_inferaft_token_reservations (day TEXT PRIMARY KEY, used INTEGER NOT NULL)").run();
+  const tokens=await db.prepare("INSERT INTO ai_inferaft_token_reservations(day,used) VALUES(?,?) ON CONFLICT(day) DO UPDATE SET used=used+excluded.used WHERE used+excluded.used<=4500000").bind(day,reserve).run();
+  if(tokens.meta?.changes!==1)return false;
+ }
  const r=await db.prepare("INSERT INTO provider_quota(provider,day,used,minute,minute_used) "+guard+" ON CONFLICT(provider,day) DO UPDATE SET used=used+1,minute=excluded.minute,minute_used=CASE WHEN minute=excluded.minute THEN minute_used+1 ELSE 1 END WHERE used<? AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used<?))").bind(...args,daily,minute).run();
  return r.meta?.changes===1;
 }
@@ -90,6 +100,13 @@ export function wrapProvider(env,p){
    const output=Number.isSafeInteger(args.maxTokens)&&args.maxTokens>0?Math.min(args.maxTokens,1800):1000;
    options={tokenReserve:new TextEncoder().encode(JSON.stringify(messages)).length+output+200};
    if(options.tokenReserve>7600)throw Error("input_too_large");
+  }
+  if(name==="inferaft"){
+   if(typeof args.role!=="string"||typeof args.input!=="string")throw Error("invalid_response");
+   const messages=[{role:"system",content:"Advisory analysis only. No external actions. Role: "+args.role},{role:"user",content:args.input}];
+   const output=Number.isSafeInteger(args.maxTokens)&&args.maxTokens>0?Math.min(args.maxTokens,1800):1000;
+   options={tokenReserve:new TextEncoder().encode(JSON.stringify(messages)).length+output+200};
+   if(options.tokenReserve>14000)throw Error("input_too_large");
   }
   if(!await reserveProvider(env,name,Date.now(),options))throw Error("Provider quota unavailable");
   return account(env,name,measure=>p.complete({...args,measure}));
