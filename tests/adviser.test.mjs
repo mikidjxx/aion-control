@@ -33,16 +33,16 @@ test("no candidate consumes no quota",async()=>{
  assert.equal((await cloudCompute({},"Test",[],0,empty)).status,"no_candidates");
 });
 test("rate limit falls through to another approved provider only once",async()=>{
- const calls=[];const r=await poolReason(env(),"Test",[],0,{brief,fetcher:async(url,opts)=>{
+ const calls=[];const r=await poolReason({...env(),AION_OPENROUTER_FREE_VERIFIED:"true"},"Test",[],0,{brief,fetcher:async(url,opts)=>{
   calls.push(url);assert.ok(!opts.body.includes("fake-key"));
   return calls.length===1?new Response("",{status:429}):Response.json({choices:[{message:{content:answer}}]});
  }});
- assert.equal(r.provider,"gemini");assert.equal(r.attempts[0].error,"HTTP 429");assert.equal(calls.length,2);assert.equal(r.status,"advice");
+ assert.equal(r.provider,"openrouter");assert.equal(r.attempts[0].provider,"gemini");assert.equal(r.attempts[0].error,"HTTP 429");assert.equal(calls.length,2);assert.equal(r.status,"advice");
 });
 test("invalid answers stop after two attempts and preserve hourly reservations",async()=>{
  const e=env();let n=0;const fetcher=async()=>{n++;return Response.json({choices:[{message:{content:""}}]})};
  const r=await poolReason(e,"Test",[],0,{brief,fetcher});assert.equal(r.status,"unavailable");assert.equal(n,2);
- await poolReason(e,"Test",[],0,{brief,fetcher});assert.equal(n,3);
+ await poolReason(e,"Test",[],0,{brief,fetcher});assert.equal(n,2); // Both eligible legacy routes already hold hourly reservations.
 });
 test("specialists are opt-in, quota applies across model changes",async()=>{
  for(const agent of Object.keys(specialists)){
