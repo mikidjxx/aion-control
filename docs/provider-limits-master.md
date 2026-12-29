@@ -128,3 +128,22 @@ Questa sezione prevale sulle precedenti revisioni in caso di conflitto. Le quote
 
 ### Inventario residuo D1
 Cerebras, DeepInfra, Fireworks, Gemini, Mistral, SambaNova, Together: quota account/modello da verificare; nessun entitlement attestato. Ollama, llama.cpp, LM Studio, LocalAI, SGLang, vLLM: software locale, nessuna quota cloud gratuita implicita; host mancante. Firecrawl, Tavily, Jina, Turso, Buffer, AI Gateway: limiti specifici servizio da verificare. Tutti gli altri valori delle tabelle precedenti sono ereditati dalle revisioni interne, non riconfermati in questa sessione.
+
+## Verifica ufficiale supplementare — 29 dicembre 2026
+| Provider | Quota pubblicata e condizioni | Fonte ufficiale |
+|---|---|---|
+| Kitani | 200/day UTC, 20/min per account; 32768 input, 4096 output per call; shared capacity | https://admin.kitani.ai/docs/free-tier |
+| InferAll | 25 successful open-model calls/day UTC unpaid, shared keys/models; initial 25 trial included in daily count; burst/network limits | https://inferall.ai/docs/rate-limits |
+| InferAft | temporary 10M tokens/day and 4M/5h through Jan 8 UTC, 2 concurrent, first 25000 workspaces; standard limits resume Jan 9; DeepSeek V4.1 Flash only | https://inferaft.com/pricing |
+| CLOD | 50 text, 5 images, 3 videos/day; model eligibility must be checked before media calls | https://clod.io/pricing |
+| DL.new | 10M equivalent tokens/week at 95.5% cache; cached tokens weighted 2%, fresh input/output full; DeepSeek V4.1 Flash | https://dl.new/free |
+| Free.ai | 30000 tokens/day self-hosted pool; 1000 requests/month/key, 60/min; premium external models excluded | https://free.ai/developer/ |
+| FreeAI.com | free chat models via models endpoint; numerical quota not established from API reference | https://www.freeai.com/docs |
+| Kilo | billing page does not substantiate 200/hour; paid requests may take balance negative; free models only | https://kilo.ai/docs/gateway/usage-and-billing |
+| BlockRun | nine free OSS models, no wallet/key; 100/hour not established from page | https://blockrun.ai/free |
+| ZAI | GLM-4.7-Flash, GLM-4.5-Flash, GLM-4.6V-Flash free; numeric quota not established from pricing; search/images/video paid | https://docs.z.ai/guides/overview/pricing |
+| Requesty | 200/day, 20/min new organizations, shared free models; zero input/output price; no automatic paid fallback | https://docs.requesty.ai/features/free-models |
+| Firecrawl | 1000 credits/month, 500 searches or 1000 scraped pages, 2 concurrent; extra credits paid | https://www.firecrawl.dev/pricing |
+| Jina | 10M introductory tokens shared across APIs, human-created key; no recurring renewal established | https://jina.ai/api-dashboard/pricing/ |
+
+Do not treat temporary InferAft promotion as permanent or increase runtime quota without account eligibility. CLOD media quotas are not yet integrated. Previous local caps remain unchanged. Other provider reviews remain pending direct revalidation.
