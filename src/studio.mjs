@@ -143,15 +143,15 @@ const knows=(roles,id)=>[...(roles[id]?.lessons??[]).filter(l=>!OLD_LENGTH.test(
 // Every scene copies the line it draws: once a second part told the first lines again and nobody noticed.
 const bare=s=>String(s??"").toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(Boolean);
 export const strays=(scenes,rows)=>rows.flatMap((b,i)=>{const said=new Set(bare(scenes[i]?.riga_copiata)),own=bare(b.testo||b.azione);return own.filter(w=>said.has(w)).length*2<own.length?[b.riga]:[]});
-async function inHalves(desk,r,id,base,shape,input,notes,best,revision,turn){
- const rows=input.copione.battute.map((b,i)=>({riga:i+1,...b})),scene=[],engines=[];
- for(let offset=0;offset<rows.length;offset+=5){
+async function inHalves(desk,r,id,base,shape,input,notes,best,revision,turn,resume=null){
+ const rows=input.copione.battute.map((b,i)=>({riga:i+1,...b})),scene=[...(resume?.scene??[])],engines=[...(resume?.engines??[])];
+ for(let offset=scene.length;offset<rows.length;offset+=5){
   const part=rows.slice(offset,offset+5);
   const {versione_precedente:_,...rest}=revision,from=part[0].riga-1,old=best?.value?.scene?.length===rows.length?best.value.scene.slice(from,from+part.length):null;
   const given={...rest,copione:{...input.copione,battute:part},contesto_narrativo:rows.map(b=>`${b.riga}: ${b.chi?b.chi+": ":""}${b.testo||b.azione}`).join("\n"),righe_da_fare:"da "+part[0].riga+" a "+part.at(-1).riga,righe_da_disegnare:part.map(b=>({riga:b.riga,copia:b.testo||b.azione})),...(scene.length?{scena_prima:scene.at(-1)}:{}),...(old?{versione_precedente:{scene:old}}:{}),...(notes.length?{appunti_verificati:notes}:{})};
   const w=await desk.ask(id,base+" "+fill(r.ask,{...input,copione:{battute:part}})+" Il contesto narrativo serve per capire la storia, ma ora rispondi solo per le righe di righe_da_disegnare, in quell'ordine: la prima scena è la riga "+part[0].riga+", l'ultima la riga "+part.at(-1).riga+". Ogni scena comincia con la chiave riga_copiata, che riporta parola per parola la riga che disegna. Usa esattamente queste chiavi: "+shape.replace('{"inquadratura"','{"riga_copiata":"...","inquadratura"'),given,
    raw=>{const v=r.parse(raw,input);if(v.scene.length!==part.length||strays(parseObject(raw).scene,part).length>1)throw Error("invalid_response");return v},{turn});
-  if(!w)return null;
+  if(!w)return scene.length?{partial:{scene,engines}}:null;
   scene.push(...w.value.scene);engines.push(w.engine);
  }
  return {value:{scene},engine:engines[0],engines};
@@ -215,7 +215,7 @@ export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,p
  const r={...ROLES[id],...brief},ask=fill(r.ask,input),shape=fill(r.shape,input),drafts=[],base=teach(r,knows(roles,id))+(notes.length?" Applica le tecniche in appunti_verificati quando servono a questo lavoro.":"");
  const split=r.halves&&(input.copione?.battute?.length??0)>16,acts=r.acts&&!least&&!!input.idea;
  const inputKey=JSON.stringify(input);
- let checkpoint=acts&&partial?.inputKey===inputKey&&Array.isArray(partial.engines)&&partial.engines.length>0&&partial.engines.length<ACTS.length&&Array.isArray(partial.battute)?partial:null;
+ let checkpoint=partial?.inputKey===inputKey&&Array.isArray(partial.engines)&&partial.engines.length>0&&((acts&&partial.engines.length<ACTS.length&&Array.isArray(partial.battute))||(split&&Array.isArray(partial.scene)&&partial.scene.length===partial.engines.length*5&&partial.scene.length<input.copione.battute.length))?partial:null;
  // A previously written valid draft waits for review instead of being generated again.
  const reviewDraft=async(w,resumed=false)=>{
   const hard=r.check(w.value,input),authors=[...new Set(w.engines??[w.engine])];
@@ -234,7 +234,7 @@ export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,p
  }
  // Three corrections by line, then a new script from the start: a weak story is not saved by its words.
  const mendable=()=>{if(checkpoint)return false;const b=pick(drafts)??previous,n=b?.value?.battute?.length;return acts&&b?.engines?.length&&n>=26&&n<=34&&(b.hard?.length??0)<2&&(attempt+drafts.filter(d=>!d.resumed).length)%4!==3};
- while(drafts.length<rounds&&desk.room(acts?9:split?21:9)){
+ while(drafts.length<rounds&&desk.room(9)){
   const best=pick(drafts)??previous,last=drafts.at(-1)??previous,mend=mendable();
   const includeDraft=best?.value&&JSON.stringify(input).length+JSON.stringify(best.value).length<9000;
   // The same words would bring back the same draft: the number of the version makes every request a new one.
@@ -242,7 +242,7 @@ export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,p
   const given=notes.length?{...revision,appunti_verificati:notes}:revision;
   // In production a draft that was turned down goes to the next good engine: the same one kept handing in the same script.
   const next=turn+(least?0:attempt+drafts.filter(d=>!d.resumed).length);
-  const w=mend?await retouch(desk,r,id,base,input,best,best.defects??[],next):acts?await inActs(desk,r,id,base,input,given,next,checkpoint):split?await inHalves(desk,r,id,base,shape,input,notes,best,revision,next):await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,given,raw=>r.parse(raw,input),{turn:next});
+  const w=mend?await retouch(desk,r,id,base,input,best,best.defects??[],next):acts?await inActs(desk,r,id,base,input,given,next,checkpoint):split?await inHalves(desk,r,id,base,shape,input,notes,best,revision,next,checkpoint):await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,given,raw=>r.parse(raw,input),{turn:next});
   if(!w)break;
   if(w.partial){checkpoint={...w.partial,inputKey};break}
   checkpoint=null;
@@ -652,12 +652,12 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
  }else{
   const desk=await openDesk(env,roles,{fetcher,clock,begun:now}),input=materials(ep.stage,b,past,story);
   const previous=b.feedback?.[ep.stage];
-  const {drafts,best,partial}=await make(desk,roles,role,input,{rounds:4,partial:previous?.partial_script??null,pass:ep.stage==="script"||ep.stage==="idea"?8.5:8,brief:withWishes(ROLES[role],ep.stage,input),previous:previous?.previous??null,attempt:previous?.versions??0});
+  const {drafts,best,partial}=await make(desk,roles,role,input,{rounds:4,partial:previous?.partial_board??previous?.partial_script??null,pass:ep.stage==="script"||ep.stage==="idea"?8.5:8,brief:withWishes(ROLES[role],ep.stage,input),previous:previous?.previous??null,attempt:previous?.versions??0});
   const good=best&&!best.hard.length&&best.mark!=null&&best.critic&&best.critic!==best.engine;
   // The camera plan only accompanies clips that already move: after eight versions a correct one with a 6 is enough. All the rest still needs a 7.
   const accepted=!!(good&&best.mark>=(ep.stage==="edit"&&canMove(env)&&(previous?.versions??0)>=8?6:7));
   const feedback=productionFeedback(previous,drafts,best,accepted,clock());
-  if(partial&&!accepted)feedback.partial_script=partial;
+  if(partial&&!accepted)feedback[ep.stage==="board"?"partial_board":"partial_script"]=partial;
   feedback.provider_errors=[...(previous?.provider_errors??[]),...desk.misses.map(x=>({provider:x.engine,reason:word(x.why,60),at:clock()}))].slice(-8);
   (b.feedback??={})[ep.stage]=feedback;
   step={drafts:drafts.length,mark:best?.mark??null,engine:best?.engine??null,lesson:feedback.lesson,reviewed:drafts.some(d=>d.mark!=null||d.hard.length)};
@@ -672,7 +672,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
    if(ep.stage==="script")ep.title=best.value.titolo;
    move=STAGES[STAGES.indexOf(ep.stage)+1];
   }else{
-   error=best?.hard[0]??(best?.mark!=null?"Voto "+best.mark+": sotto il minimo":best?"review_unavailable":partial?"script_checkpoint":desk.blocker()??"query_budget");
+   error=best?.hard[0]??(best?.mark!=null?"Voto "+best.mark+": sotto il minimo":best?"review_unavailable":partial?(ep.stage==="board"?"board_checkpoint":"script_checkpoint"):desk.blocker()??"query_budget");
    wait=creativeRetryAt(clock())-now;
   }
  }
