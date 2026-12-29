@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {database} from "./helpers/d1.mjs";
 import {STUDIO_SCHEMA,make} from "../src/studio.mjs";
-import {productionFocus,studioTurn} from "../src/studio-focus.mjs";
+import {productionFocus,studioTurn,creativeRetryAt} from "../src/studio-focus.mjs";
 import {modalTick,modalDone,modalUsage,WORST} from "../src/modal-studio.mjs";
 import {clipJobs} from "../src/agnes.mjs";
 import {configuredProviders,agentReviewProviders} from "../manager/routes.mjs";
@@ -68,9 +68,15 @@ test("an existing minute is reused for due creative work only, without postponin
  const due={stage:"script",next_at:now,error:null};
  assert.equal(studioTurn(due,0,now),true);assert.equal(studioTurn(due,2,now),true);
  assert.equal(studioTurn(due,0,now,false),false);
- for(const minute of [1,3,4])assert.equal(studioTurn(due,minute,now),false);
+ for(const minute of [1,4])assert.equal(studioTurn(due,minute,now),false);
  assert.equal(studioTurn({...due,next_at:now+1},2,now),false);
- assert.equal(studioTurn({...due,error:"quota"},0,now),false);
+ assert.equal(studioTurn({...due,error:"quota"},0,now),true);
+ assert.equal(studioTurn({...due,error:"checkpoint"},3,now),true);
+ assert.equal(studioTurn({...due,error:"quota",next_at:now+60000},3,now),false);
+ assert.equal(studioTurn({...due,busy_until:now+60000},3,now),false);
+ assert.equal(studioTurn({...due,busy_until:now+60000},2,now),false);
+ assert.equal(creativeRetryAt(now+59999),now+60000);
+ assert.equal(creativeRetryAt(now),now+60000);
  assert.equal(studioTurn({...due,error:"quota"},2,now),true);
  for(const stage of ["draw","move"]){assert.equal(studioTurn({...due,stage},0,now),false);assert.equal(studioTurn({...due,stage},2,now),true)}
  for(const stage of ["render","ready","stopped"])for(const minute of [0,2])assert.equal(studioTurn({...due,stage},minute,now),false);

@@ -13,7 +13,7 @@ import {parseObject} from "../manager/complementary.mjs";
 import {deepStudy,proven} from "./deep-study.mjs";
 import {techniques} from "../manager/shared-memory.mjs";
 import {ownerNotes,RELEASE_SCHEMA} from "./studio-release.mjs";
-import {productionFocus} from "./studio-focus.mjs";
+import {productionFocus,creativeRetryAt} from "./studio-focus.mjs";
 import {askHorde,fromHorde,freeEyes,HORDE_MODEL} from "./horde-draw.mjs";
 import {moveScene,drawScene,HF_DRAW_MODEL,quotaRest,clipKey,canMove,HF_MODEL} from "./hf-motion.mjs";
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,motionPrompt,fill,seriesOf} from "./studio-roles.mjs";
@@ -664,7 +664,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
    move=STAGES[STAGES.indexOf(ep.stage)+1];
   }else{
    error=best?.hard[0]??(best?.mark!=null?"Voto "+best.mark+": sotto il minimo":best?"review_unavailable":partial?"script_checkpoint":desk.blocker()??"query_budget");
-   wait=(partial||step.reviewed&&Object.keys(ROLES).every(id=>roleReady(roles,id)))?120000:600000;
+   wait=creativeRetryAt(clock())-now;
   }
  }
  // No engine, no independent review, daily cap or missing image binding is a wait, not failed work.
@@ -688,7 +688,7 @@ async function planStory(env,roles,story,{fetcher,clock}){
  const reviewed=drafts.some(d=>d.hard.length||d.mark!=null),tries=good?0:story.tries+(reviewed?1:0);
  const error=good?null:best?.hard[0]??(best?.mark!=null?"Voto "+best.mark+": sotto il minimo":best?"review_unavailable":desk.blocker()??"query_budget");
  // Stopped by Mirko in the meantime: the plan stays away.
- await env.DB.prepare("UPDATE studio_stories SET stage=?,plan=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage='plan'").bind(good?"active":tries>=12?"stopped":"plan",good?JSON.stringify({...best.value,voto:best.mark}):JSON.stringify({planning_retry:pick([previous,best].filter(Boolean))}),tries,good?0:now+(reviewed?120000:600000),error,clock(),story.id).run();
+ await env.DB.prepare("UPDATE studio_stories SET stage=?,plan=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage='plan'").bind(good?"active":tries>=12?"stopped":"plan",good?JSON.stringify({...best.value,voto:best.mark}):JSON.stringify({planning_retry:pick([previous,best].filter(Boolean))}),tries,good?0:creativeRetryAt(clock()),error,clock(),story.id).run();
  return {did:"plan",story:story.id,drafts:drafts.length,mark:best?.mark??null,moved:good?"active":null,error,reviewed};
 }
 const toldBefore=async db=>{const {results}=await db.prepare("SELECT json_extract(plan,'$.titolo') t FROM studio_stories WHERE plan IS NOT NULL AND json_extract(plan,'$.titolo') IS NOT NULL ORDER BY id DESC LIMIT 5").all();return results.length?" Diversa da: "+results.map(x=>x.t).join(", ")+".":""};

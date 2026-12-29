@@ -21,17 +21,22 @@ export async function productionFocus(db,{initialize=false}={}){
    s.id,0,NULL,NULL,s.created_at,CASE WHEN s.stage='active' THEN 1 ELSE 2 END
   FROM studio_stories s WHERE (s.stage='plan' OR (s.stage='active' AND s.made<s.total))
    AND NOT EXISTS(SELECT 1 FROM unfinished u WHERE u.story=s.id)
- ) SELECT episode,title,stage,next_at,error,story,presentation,release_state,release_updated
+ ) SELECT episode,title,stage,next_at,error,story,presentation,release_state,release_updated,
+ (SELECT busy_until FROM studio_state WHERE id=1) busy_until
  FROM candidates ORDER BY priority,begun,episode IS NULL,episode,story LIMIT 1`).first()}
  catch(e){if(/no such table: (studio_episodes|studio_stories|studio_releases)/i.test(String(e?.message)))return null;throw e}
 }
 
 // Reuse an existing minute invocation for a due step of the same project.
 // Media and delivery stay on their lanes; no model is called before its retry time.
-// The additional slot is only for creative progression, not repeated failures.
+// Creative retries use the first available minute, while one minute stays dedicated to media.
 const creative=new Set(["plan","between_episodes","idea","script","board","sound","edit","meta"]);
 const studioWork=new Set([...creative,"draw","move"]);
 export function studioTurn(project,minute,now,accelerate=true){
- if(!project||!studioWork.has(project.stage)||!Number.isFinite(project.next_at)||project.next_at>now)return false;
- return minute%5===2||accelerate&&minute%5===0&&creative.has(project.stage)&&!project.error;
+ if(!project||!studioWork.has(project.stage)||!Number.isFinite(project.next_at)||project.next_at>now||project.busy_until>now)return false;
+ return minute%5===2||accelerate&&minute%5!==1&&minute%5!==4&&creative.has(project.stage);
 }
+
+// An unfinished creative stage may re-enter the scheduler on the next minute.
+// Provider reservations, backoffs and the independent review remain authoritative.
+export const creativeRetryAt=now=>(Math.floor(now/60000)+1)*60000;

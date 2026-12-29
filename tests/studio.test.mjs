@@ -391,7 +391,10 @@ test("a rejected real draft survives its turn, is corrected next turn, and verif
  assert.equal(bad.moved,null);assert.match(bad.error,/titolo supera/i);assert.equal(bad.reviewed,true);
  let b=JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body);
  assert.ok(b.feedback.idea.previous.defects.some(x=>x.includes("titolo")));assert.equal(b.feedback.idea.accepted,false);assert.equal(b.idea,undefined);
- const count=b.feedback.idea.versions;faulty=false;s.later(600000);
+ const count=b.feedback.idea.versions;faulty=false;
+ const due=s.db.sql.prepare("SELECT next_at FROM studio_episodes").get().next_at;
+ assert.ok(due>s.time()&&due-s.time()<=60000,"a corrected draft is due at the next minute");
+ s.later(due-s.time());
  const fixed=await s.tick();assert.equal(fixed.moved,"script");
  b=JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body);
  assert.ok(s.inputs.some(x=>x.id==="ricercatore"&&x.data?.difetti_da_correggere?.some(v=>v.includes("titolo"))),"previous criticism fed to later turn");
