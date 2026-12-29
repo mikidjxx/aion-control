@@ -48,3 +48,18 @@ test("without a database the breaker still works, in memory",async()=>{
  await assert.rejects(p.complete({}),/cooling down/);
  assert.equal(p.health().failures,0);
 });
+
+test("default breaker trips after three failures for five minutes",async()=>{
+ const {sql,db}=memory();
+ const p=resilient(failing(),{db,now:()=>1000});
+ for(let i=0;i<2;i++)await assert.rejects(p.complete({}),/503/);
+ assert.equal(sql.prepare("SELECT COUNT(*) n FROM ai_provider_backoff").get().n,0);
+ await assert.rejects(p.complete({}),/503/);
+ assert.equal(sql.prepare("SELECT cooldown_until FROM ai_provider_backoff").get().cooldown_until,301000);
+});
+test("explicit longer provider retry delay is preserved",async()=>{
+ const {sql,db}=memory();
+ const p=resilient({id:"groq:mock",complete:async()=>{throw Object.assign(Error("Provider unavailable: 429"),{retryAfterMs:3600000})}},{db,now:()=>1000});
+ for(let i=0;i<3;i++)await assert.rejects(p.complete({}),/429/);
+ assert.equal(sql.prepare("SELECT cooldown_until FROM ai_provider_backoff").get().cooldown_until,3601000);
+});
