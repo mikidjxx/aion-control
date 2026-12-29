@@ -21,3 +21,26 @@ test("a refusal says why and never shows the key",async()=>{
  await assert.rejects(askClip({...scene,fetcher:async()=>new Response("no balance for sk-secret",{status:402})}),e=>e.message==="agnes_402"&&e.says==="no balance for (key)");
  await assert.rejects(readClip({key:"k",id:"video_1",fetcher:async()=>Response.json({status:"failed",error:{message:"bad picture"}})}),e=>e.message==="agnes_failed"&&/bad picture/.test(e.says));
 });
+
+
+test("an ambiguous submission never requests another generation, and the next scene proceeds",async()=>{
+ const {queueClipOnce,clipTick,clipJobs}=await import("../src/agnes.mjs"),{database}=await import("./helpers/d1.mjs");
+ const DB=database(),now=FREE_READ-86400000,env={DB,AGNES_API_KEY:"fake",VIDEO:{}},data=btoa("a".repeat(3000));
+ for(const name of ["s01","s02"])await queueClipOnce(DB,{episode:1,name,data,prompt:"Original cartoon animation"},now);
+ let requests=0;
+ const fetcher=async()=>{requests++;if(requests===1)throw new TypeError("network");return Response.json({video_id:"video_2"})};
+ assert.equal((await clipTick(env,{now,fetcher})).error,"agnes_submission_uncertain");
+ assert.equal((await clipTick(env,{now:now+60000,fetcher})).did,"asked");
+ const rows=await clipJobs(DB,1);
+ assert.equal(rows[0].state,"failed");assert.equal(rows[1].number,"video_2");assert.equal(requests,2);
+});
+test("a failed polling authorization preserves an accepted job ID and prevents resubmission",async()=>{
+ const {queueClipOnce,clipTick,clipJobs}=await import("../src/agnes.mjs"),{database}=await import("./helpers/d1.mjs");
+ const DB=database(),now=FREE_READ-86400000,env={DB,AGNES_API_KEY:"fake",VIDEO:{}};
+ await queueClipOnce(DB,{episode:1,name:"s01",data:btoa("a".repeat(3000)),prompt:"Original cartoon"},now);
+ let posts=0;
+ const fetcher=async(url,o)=>o.method==="POST"?(posts++,Response.json({video_id:"video_1"})):new Response("unavailable",{status:402});
+ assert.equal((await clipTick(env,{now,fetcher})).did,"asked");
+ assert.equal((await clipTick(env,{now:now+60000,fetcher})).did,"stopped");
+ const row=(await clipJobs(DB,1))[0];assert.equal(row.state,"making");assert.equal(row.number,"video_1");assert.equal(posts,1);
+});
