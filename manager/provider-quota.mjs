@@ -32,6 +32,14 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
  ) AND (?=0 OR EXISTS(SELECT 1 FROM ai_provider_diagnostics d WHERE d.provider=? AND d.status='verified' AND d.model=?)) AND (?<>'openrouter' OR EXISTS(SELECT 1 FROM ai_quota_observations o JOIN ai_observation_base b USING(provider)
  WHERE o.provider=? AND o.checked_at=? AND b.checked_at=o.checked_at AND b.local_used=? AND o.remaining=?))`:"VALUES(?,?,1,?,1)";
  const args=registry?[name,day,slot,name,Number(diagnostic||isScout(name)||isResearchService(name)),daily+keepDaily,minute,now,Number((isScout(name)||isResearchService(name))&&!diagnostic),name,ceiling?.model??"",name,name,limits.checked_at??null,limits.local_used??null,limits.observed_remaining??null]:[name,day,slot];
+ // Conservative rolling-hour reservation for BlockRun. Reserve before the daily
+ // statement; failed downstream reservations remain charged to avoid overuse.
+ if(name==="blockrun"){
+  if(!registry)return false;
+  await db.prepare("CREATE TABLE IF NOT EXISTS ai_hourly_reservations (provider TEXT NOT NULL, minute INTEGER NOT NULL, used INTEGER NOT NULL, PRIMARY KEY(provider,minute))").run();
+  const hourly=await db.prepare("INSERT INTO ai_hourly_reservations(provider,minute,used) SELECT ?,?,1 WHERE (SELECT COALESCE(SUM(used),0) FROM ai_hourly_reservations WHERE provider=? AND minute>=?)<95 ON CONFLICT(provider,minute) DO UPDATE SET used=used+1").bind(name,slot,name,slot-60).run();
+  if(hourly.meta?.changes!==1)return false;
+ }
  const r=await db.prepare("INSERT INTO provider_quota(provider,day,used,minute,minute_used) "+guard+" ON CONFLICT(provider,day) DO UPDATE SET used=used+1,minute=excluded.minute,minute_used=CASE WHEN minute=excluded.minute THEN minute_used+1 ELSE 1 END WHERE used<? AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used<?))").bind(...args,daily,minute).run();
  return r.meta?.changes===1;
 }
