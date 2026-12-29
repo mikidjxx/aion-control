@@ -604,7 +604,7 @@ async function moveStage(env,ep,series,{fetcher,clock}){
    failed=word(e?.message+" "+(e?.says??""),240);wait=quotaRest(e?.says);
    // A long quota wait or a billing/auth refusal must not hold up an available capped workshop.
    if(localMotion(env)&&(wait>=600000||/_(?:401|402|403)$/.test(e?.message??""))){camera(wait?"motion_quota_wait":"motion_route_unavailable");wait=0;break}
-   if(!wait){m.tries++;wait=made?0:180000;if(m.tries>=MOVE_TRIES)Object.assign(m,{still:true,source:"camera_2d",reason:"motion_attempts_exhausted"})}
+   if(!wait){m.tries++;m.last_error=failed;wait=0; /* Retry on the next eligible turn, preserving the approved source and existing clips. */}
    break;
   }
  }
