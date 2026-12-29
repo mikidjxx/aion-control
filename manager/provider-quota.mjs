@@ -3,7 +3,7 @@ import {isScout,scoutKey,scoutProviders} from "./scout-providers.mjs";
 import {isResearchService,researchKey,researchServices} from "./research-services.mjs";
 import {quotaState,account} from "./accounting.mjs";
 // Explicit reviewed limits only; atomic reservations shared across runtimes.
-export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=false,keepDaily=0,drawing=false}={}){
+export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=false,keepDaily=0,drawing=false,tokenReserve=14000}={}){
  if(!Number.isSafeInteger(keepDaily)||keepDaily<0)return false;
  const name=provider.toLowerCase();
  if(!drawing&&!diagnostic&&isScout(name))keepDaily+=scoutProviders[name].drawings??0;
@@ -54,7 +54,8 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
  if(name==="dlnew"){
   if(!registry)return false;
   const monday=new Date(now);monday.setUTCDate(monday.getUTCDate()-((monday.getUTCDay()+6)%7));
-  const week=monday.toISOString().slice(0,10),reserve=14000;
+  const week=monday.toISOString().slice(0,10),reserve=tokenReserve;
+  if(!Number.isSafeInteger(reserve)||reserve<1||reserve>14000)return false;
   await db.prepare("CREATE TABLE IF NOT EXISTS ai_weekly_token_reservations (provider TEXT NOT NULL, week TEXT NOT NULL, used INTEGER NOT NULL, PRIMARY KEY(provider,week))").run();
   const weekly=await db.prepare("INSERT INTO ai_weekly_token_reservations(provider,week,used) VALUES(?,?,?) ON CONFLICT(provider,week) DO UPDATE SET used=used+excluded.used WHERE used+excluded.used<=?").bind(name,week,reserve,608000).run();
   if(weekly.meta?.changes!==1)return false;
@@ -65,7 +66,16 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
 export function wrapProvider(env,p){
  return {...p,async complete(args){
   const prefix=p.id.split(":")[0],name=prefix==="edge"?"cloudflare":prefix;
-  if(!await reserveProvider(env,name))throw Error("Provider quota unavailable");
+  let options={};
+  if(name==="dlnew"){
+   if(typeof args.role!=="string"||typeof args.input!=="string")throw Error("invalid_response");
+   const messages=[{role:"system",content:"Advisory text only. No external actions. "+args.role},{role:"user",content:args.input}];
+   const bytes=new TextEncoder().encode(JSON.stringify(messages)).length;
+   if(bytes>12000)throw Error("input_too_large");
+   const output=Number.isSafeInteger(args.maxTokens)&&args.maxTokens>0?Math.min(args.maxTokens,1800):1000;
+   options={tokenReserve:bytes+output+200};
+  }
+  if(!await reserveProvider(env,name,Date.now(),options))throw Error("Provider quota unavailable");
   return account(env,name,measure=>p.complete({...args,measure}));
  }};
 }
