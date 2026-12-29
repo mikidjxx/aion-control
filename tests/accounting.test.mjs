@@ -439,3 +439,14 @@ test("oversized requests remain accounted but never suspend an engine or lift a 
  await assert.rejects(account(env,"kilo",async()=>{throw Error("input_too_large")}));
  assert.deepEqual(sql.prepare("SELECT * FROM ai_provider_backoff WHERE provider='kilo'").get(),before);
 });
+
+test("all scout adapters reject oversized input before reserving quota",async()=>{
+ const {env,DB,enable}=await fixture();enable();
+ let calls=0;
+ for(const name of Object.keys(scoutProviders)){
+  const run=wrapProvider(env,{id:name+":mock",complete:async()=>{calls++;return "unexpected"}});
+  await assert.rejects(run.complete({role:"review",input:"è".repeat(13000)}),/input_too_large/);
+ }
+ assert.equal(calls,0);
+ assert.ok((await inventory(DB)).every(p=>p.used===0));
+});
