@@ -5,7 +5,7 @@ import {isResearchService,researchDiagnosticProviders} from "../manager/research
 import {publicUUID} from "../manager/aisense-tools.mjs";
 import {agentReviewProviders,configuredProviders} from "../manager/routes.mjs";
 import {inventory,account} from "../manager/accounting.mjs";
-import {reserveProvider} from "../manager/provider-quota.mjs";
+import {reserveProvider,wrapProvider} from "../manager/provider-quota.mjs";
 
 // A fixed, public arithmetic task. Never include wallet details or candidate data.
 const question="Calcola 19 + 23. Rispondi con il solo oggetto JSON {\"answer\":numero}.";
@@ -35,6 +35,65 @@ export function dueDiagnostics(rows,providers,now){
    (Date.parse(a.diagnostic_attempted_at)||0)-(Date.parse(b.diagnostic_attempted_at)||0)||b.score-a.score||a.provider.localeCompare(b.provider))
   .map(r=>r.provider);
 }
+// A separate daily claim preserves the previous successful model diagnostic.
+ // Only recover already proven text engines with recent failures and free capacity.
+const recoveryFault=/^(timeout|invalid_response|empty_response|input_too_large|provider_error|rate_limit|temporary_error|http_429|http_5[0-9]{2})$/;
+export function recoveryCandidates(rows,providers){
+ return rows.filter(r=>{
+  const p=providers.get(r.provider);
+  return r.eligible&&r.infrastructure_type!=="service"&&r.provider!=="cloudflare"&&
+   p?.enabled===true&&p.zeroCostVerified===true&&r.diagnostic_status==="verified"&&
+   r.diagnostic_model===p.id.slice(r.provider.length+1)&&r.successful_calls>0&&
+   !["diagnostic_pending","diagnostic_failed","billing_blocked"].includes(r.status)&&
+   r.failed>=3&&(!r.ok||r.cooldown_until>0)&&recoveryFault.test(r.last_error??"");
+ }).sort((a,b)=>Number(!b.ok)-Number(!a.ok)||b.failed-a.failed||a.provider.localeCompare(b.provider));
+}
+async function recoverProvenEngine(env,rows,providers,now,timeoutMs){
+ const candidates=recoveryCandidates(rows,providers);
+ if(!candidates.length)return {status:"no_due_diagnostic"};
+ const db=env.DB,day=new Date(now()).toISOString().slice(0,10);
+ await db.prepare("CREATE TABLE IF NOT EXISTS ai_provider_recovery_checks(provider TEXT NOT NULL,day TEXT NOT NULL,model TEXT NOT NULL,status TEXT NOT NULL,attempted_at TEXT NOT NULL,finished_at TEXT,error TEXT,PRIMARY KEY(provider,day))").run();
+ const seen=new Set((await db.prepare("SELECT provider FROM ai_provider_recovery_checks WHERE day=?").bind(day).all()).results.map(r=>r.provider));
+ for(const row of candidates){
+  const name=row.provider;
+  if(seen.has(name))continue;
+  const p=providers.get(name),model=p.id.slice(name.length+1),at=now(),stamp=new Date(at).toISOString();
+  // Recheck active status and cooldown in the claim; the ordinary reservation
+  // independently rechecks quota, account approval, model, and rate limits.
+  const claim=await db.prepare(`INSERT OR IGNORE INTO ai_provider_recovery_checks(provider,day,model,status,attempted_at)
+   SELECT ?,?,?,'running',? WHERE EXISTS(SELECT 1 FROM ai_infrastructure i
+   JOIN ai_provider_diagnostics d USING(provider) LEFT JOIN ai_provider_backoff b USING(provider)
+   JOIN ai_daily_usage u ON u.provider=i.provider AND u.day=?
+   WHERE i.provider=? AND i.enabled=1 AND i.zero_cost_verified=1 AND i.successful_calls>0
+   AND i.status NOT IN ('diagnostic_pending','diagnostic_failed','billing_blocked')
+   AND d.status='verified' AND d.model=? AND COALESCE(b.cooldown_until,0)<=?
+   AND u.failed>=3 AND (u.ok=0 OR COALESCE(b.cooldown_until,0)>0) AND i.last_error=?)`)
+   .bind(name,day,model,stamp,day,name,model,at,row.last_error).run();
+  if(!claim.meta?.changes)continue;
+  let status="failed",error=null;
+  try{
+   // Validate inside accounting: an invalid answer cannot clear the failure streak.
+   const checked=wrapProvider(env,{...p,async complete(args){
+    const signal=AbortSignal.timeout(timeoutMs);
+    let abort;
+    const timeout=new Promise((_,reject)=>{abort=()=>reject(Error("timeout"));signal.addEventListener("abort",abort,{once:true})});
+    try{
+     const raw=await Promise.race([p.complete({...args,signal}),timeout]);
+     if(!verifyDiagnostic(raw))throw Error("invalid_response");
+     return raw;
+    }finally{signal.removeEventListener("abort",abort)}
+   }});
+   await checked.complete({role:"Recovery check. Return only a JSON object.",input:question,maxTokens:400});
+   status="verified";
+  }catch(e){
+   if(/^Provider (quota|concurrency) unavailable$/.test(e?.message??""))status="deferred";
+   error=/^(HTTP [0-9]{3}|Provider unavailable: [0-9]{3}|timeout|invalid_response|empty_response|Provider (quota|concurrency) unavailable)$/.test(e?.message??"")?e.message:"provider_or_storage_error";
+  }
+  await db.prepare("UPDATE ai_provider_recovery_checks SET status=?,finished_at=?,error=? WHERE provider=? AND day=? AND status='running'").bind(status,new Date(now()).toISOString(),error,name,day).run();
+  return {provider:name,status,recovery:true,error};
+ }
+ return {status:"no_due_diagnostic"};
+}
 // Once per approved provider; failed or interrupted attempts may be retried on a later UTC day, and after three hours
 // when the provider itself was unavailable (5xx, 429, timeout).
 // A durable claim prevents two cron deliveries from sending the same test.
@@ -50,7 +109,8 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
  for(const p of researchDiagnosticProviders(env,fetcher))map.set(p.id.split(":")[0],p);
  map.set("aisense",{id:"aisense:uuid",complete:({signal})=>publicUUID({fetcher,signal})});
  const start=now(),day=new Date(start).toISOString().slice(0,10);
- const names=dueDiagnostics(await inventory(db,start),map,start);
+ const rows=await inventory(db,start);
+ const names=dueDiagnostics(rows,map,start);
  // Bound the D1 work even when reservations are concurrently exhausted. Deferred
  // checks become due again; the next cron can reach the remaining candidates.
  for(const name of names.slice(0,3)){
@@ -100,7 +160,10 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
   if(status==="deferred")continue;
   return {provider:name,status,answer,error};
  }
- return {status:names.length>3?"diagnostic_queue_pending":"no_due_diagnostic"};
+ if(names.length>3)return {status:"diagnostic_queue_pending"};
+ // A failed or deferred initial diagnostic already used this turn.
+ if(names.length)return {status:"no_due_diagnostic"};
+ return recoverProvenEngine(env,rows,map,now,timeoutMs);
 }
 
 

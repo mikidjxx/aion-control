@@ -46,3 +46,39 @@ test("previously verified engines need no claim; a newly attested engine is actu
  assert.equal(claims,1);assert.equal(calls,1);
  for(const n of names.slice(0,-1))assert.equal(raw.sql.prepare("SELECT successful_calls FROM ai_infrastructure WHERE provider=?").get(n).successful_calls,100);
 });
+
+test("recovery probes only a degraded proven free model, once per day, preserving original diagnostic",async()=>{
+ const db=database();await ensureInfrastructure(db);await syncIntegrationKnowledge(db);await syncContracts(db);
+ const names=["kitani","inferall","freeaicom","dlnew","clod"];
+ const packed=Object.fromEntries(names.map(n=>[n,{key:"mock-test-key",freeOnly:true}]));
+ for(const n of names){
+  db.sql.prepare("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1,status='diagnostic_verified',successful_calls=100,failed_calls=6,last_error='input_too_large' WHERE provider=?").run(n);
+  db.sql.prepare("INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model) VALUES(?,?,'verified',?,?)").run(n,day,stamp(now-60000),scoutProviders[n].model);
+  db.sql.prepare("INSERT INTO ai_daily_usage(provider,day,ok,failed,measured) VALUES(?,?,0,6,0)").run(n,day);
+ }
+ db.sql.exec("UPDATE ai_infrastructure SET enabled=0 WHERE provider IN ('aisense','clod'); UPDATE ai_infrastructure SET last_error='http_401' WHERE provider='dlnew'; UPDATE ai_daily_usage SET ok=5 WHERE provider='freeaicom'");
+ db.sql.prepare("INSERT INTO ai_provider_backoff VALUES(?,?,?)").run("inferall",now+3600000,"rate_limit");
+ const env={...base,DB:db,AION_SCOUT_KEYS:JSON.stringify(packed)};
+ let calls=0;const fetcher=async url=>{calls++;assert.equal(url,scoutProviders.kitani.url);return Response.json({choices:[{message:{content:'{"answer":42}'}}],usage:{total_tokens:12}})};
+ const r=await runProviderDiagnostic(env,{now:()=>now,fetcher});
+ assert.equal(r.provider,"kitani");assert.equal(r.status,"verified");assert.equal(r.recovery,true);
+ assert.equal(db.sql.prepare("SELECT ok FROM ai_daily_usage WHERE provider='kitani' AND day=?").get(day).ok,1);
+ assert.equal(db.sql.prepare("SELECT attempted_at FROM ai_provider_diagnostics WHERE provider='kitani'").get().attempted_at,stamp(now-60000));
+ assert.equal(db.sql.prepare("SELECT status FROM ai_provider_recovery_checks WHERE provider='kitani'").get().status,"verified");
+ assert.equal((await runProviderDiagnostic(env,{now:()=>now+1000,fetcher})).status,"no_due_diagnostic");
+ assert.equal(calls,1);
+});
+test("failed recovery is counted as failure, never clears original proof or retries the same day",async()=>{
+ const db=database();await ensureInfrastructure(db);await syncIntegrationKnowledge(db);await syncContracts(db);
+ db.sql.exec("UPDATE ai_infrastructure SET enabled=0 WHERE provider='aisense'; UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1,status='diagnostic_verified',successful_calls=5,last_error='invalid_response' WHERE provider='kitani'");
+ db.sql.prepare("INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model) VALUES('kitani',?,'verified',?,?)").run(day,stamp(now-60000),scoutProviders.kitani.model);
+ db.sql.prepare("INSERT INTO ai_daily_usage(provider,day,ok,failed,measured) VALUES('kitani',?,0,3,0)").run(day);
+ const env={...base,DB:db,AION_KITANI_KEY:"mock-test-key",AION_KITANI_ZERO_SPEND:"confirmed"};
+ let calls=0;const fetcher=async()=>{calls++;return Response.json({choices:[{message:{content:'{"answer":41}'}}]})};
+ assert.equal((await runProviderDiagnostic(env,{now:()=>now,fetcher})).error,"invalid_response");
+ const usage=db.sql.prepare("SELECT ok,failed FROM ai_daily_usage WHERE provider='kitani' AND day=?").get(day);
+ assert.equal(usage.ok,0);assert.equal(usage.failed,4);
+ assert.equal(db.sql.prepare("SELECT status FROM ai_provider_diagnostics WHERE provider='kitani'").get().status,"verified");
+ assert.equal((await runProviderDiagnostic(env,{now:()=>now+60000,fetcher})).status,"no_due_diagnostic");
+ assert.equal(calls,1);
+});
