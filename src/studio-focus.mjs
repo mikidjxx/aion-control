@@ -33,7 +33,8 @@ export async function productionFocus(db,{initialize=false}={}){
 const creative=new Set(["plan","between_episodes","idea","script","board","sound","edit","meta"]);
 const studioWork=new Set([...creative,"draw","move"]);
 export function studioTurn(project,minute,now,accelerate=true){
- if(!project||!studioWork.has(project.stage)||!Number.isFinite(project.next_at)||project.next_at>now||project.busy_until>now)return false;
+ const legacyHorde=project?.stage==="draw"&&/^horde_403.*Timeout/i.test(project.error??"");
+ if(!project||!studioWork.has(project.stage)||!Number.isFinite(project.next_at)||(!legacyHorde&&project.next_at>now)||project.busy_until>now)return false;
  return minute%5===2||accelerate&&minute%5!==1&&minute%5!==4&&(creative.has(project.stage)||project.stage==="draw"||minute%5===0&&project.stage==="move");
 }
 
