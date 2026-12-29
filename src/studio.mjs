@@ -794,11 +794,11 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   }
   const blocked=waiting.find(x=>x.next_at<=now&&!trained(x));
   const held=blocked?OWNER[blocked.stage]:project?.stage==="between_episodes"&&selected?.next_at<=now&&!roleReady(roles,"ricercatore")?"ricercatore":null;
-  if(mode==="production")return {did:"nothing",why:held||!open.length&&!roleReady(roles,"ricercatore")?"role_not_ready":"waiting"};
+  if(mode==="production"&&!held)return {did:"nothing",why:held||!open.length&&!roleReady(roles,"ricercatore")?"role_not_ready":"waiting"};
   if(mode==="auto"&&project&&!held)return {did:"nothing",why:project.episode==null?"waiting":"active_project_waiting"};
   if(mode==="auto"&&!idle&&!next.basic)return {did:"nothing",why:"waiting"};
   // When the line waits, advance the next assigned role's training before unrelated extra practice.
-  const r0=held&&roles[held],choice=mode==="auto"&&held?{role:held,kind:r0?.sessions>=1&&!(r0.studied>=1)?"study":"practice",basic:true}:next;
+  const r0=held&&roles[held],choice=mode!=="learning"&&held?{role:held,kind:r0?.sessions>=1&&!(r0.studied>=1)?"study":"practice",basic:true}:next;
   await doing(choice);
   return await train(env,roles,{fetcher,clock,choice});
  }finally{await db.prepare("UPDATE studio_state SET busy_until=0 WHERE id=1 AND busy_until=?").bind(lease).run()}
@@ -817,7 +817,7 @@ export async function studioSnapshot(db,now=Date.now(),env=null){
   const roles=roleRows(r.results),media=m.results,last=e.results.find(x=>x.stage!=="stopped"),stories=storyRows(q.results);
   const faces=s=>seriesOf(s).portraits.map(p=>({name:p.name,look:p.look,episode:p.episode,media:p.media,drawn:media.some(x=>x.episode===p.episode&&x.name===p.media)}));
   const project=await productionFocus(db),open=e.results.find(x=>x.id===project?.episode&&x.stage!=="ready");
-  return {available:true,project_focus:project,media_capabilities:await mediaSnapshot(db,env),control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
+  return {available:true,last_studio_activity:Math.max(0,...e.results.map(x=>x.updated_at||0),...q.results.map(x=>x.updated_at||0),...t.results.map(x=>x.started_at||0),now_doing?.since||0),project_focus:project,media_capabilities:await mediaSnapshot(db,env),control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
    roles:Object.entries(ROLES).map(([id,x])=>({id,name:x.name,does:x.does,sessions:roles[id]?.sessions??0,studied:roles[id]?.studied??0,lessons:roles[id]?.lessons??[],production_ready:roleReady(roles,id),assigned:!!open&&OWNER[open.stage]===id,
     engines:Object.entries(roles[id]?.engines??{}).map(([name,a])=>({name,works:a.length,mark:Math.round(mean(a)*10)/10})).sort((a,b)=>b.mark-a.mark),working:now_doing?.role===id})),doing:now_doing,
    training:t.results,stages:STAGES,production:{ready:Object.keys(ROLES).filter(id=>roleReady(roles,id)).length,total:Object.keys(ROLES).length,can_start:roleReady(roles,"ricercatore"),waiting_for:open&&!roleReady(roles,OWNER[open.stage])?OWNER[open.stage]:null},

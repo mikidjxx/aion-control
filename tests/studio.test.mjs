@@ -754,3 +754,9 @@ test("storage pressure reclaims only tracked clips from published films",async()
  assert.equal(await reserveClipStorage(env,"clip:3:s02",t0),false,"a waiting film is not eligible for cleanup");
 });
 
+
+test("production only prepares the specific missing role when an active episode requires it",async()=>{
+ const s=studio();await s.ready();await setStudioControl(s.db,"production",t0);s.begin();
+ const result=await s.tick();assert.equal(result.did,"training");assert.equal(result.role,"ricercatore");
+ assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes").get().stage,"idea");
+});

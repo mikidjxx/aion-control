@@ -750,7 +750,9 @@ function strip(){
   const inv=d.infrastructure,n=inv?awake():0,a=answers(),stop=paused()||stalled()
   out.push(cell('control',inv?n>1?'ok':n?'warn':'bad':'',inv?n+' IA pronte su '+fleet().length:'IA non lette',inv?a.ok.toLocaleString('it-IT')+' risposte oggi, '+a.ko.toLocaleString('it-IT')+' errori':'Registro non disponibile'))
   out.push(cell('activity',st?.available?st.control?.mode==='paused'?'warn':'ok':'',st?.available?studioModeName():'Studio',st?.available?st.doing?roleName(st.doing.role)+' al lavoro':studioActivity():'In lettura'))
-  out.push(cell('log',paused()?'warn':stop?'bad':'ok',paused()?'AION in pausa':stop?'Agenti fermi':'Agenti attivi','Ultimo ciclo '+fmt(monitored()[0]?.started_at).slice(0,5)))
+  const activityAt=Math.max(st?.last_studio_activity||0,...(line?.videos||[]).flatMap(v=>v.scenes.map(s=>s.updated_at||0)))
+  if(st?.available)out.push(cell('activity',paused()||st.control?.mode==='paused'?'warn':st.doing?'ok':'',paused()||st.control?.mode==='paused'?'Studio in pausa':st.doing?'Turno in corso':'Ultima attività Studio',activityAt?fmt(activityAt,true):'Nessuna attività registrata'))
+  out.push(cell('log',paused()?'warn':stop?'':'ok',paused()?'AION in pausa':stop?'Ricerche inattive':'Ricerche attive','Ultimo ciclo di ricerca '+fmt(monitored()[0]?.started_at).slice(0,5)))
  }
  // Un candidato vero si vede da ogni pagina.
  const film=filmReady();if(film.length)out.push(cell('pulse','ok',film.length===1?'Nuova IA per i video':film.length+' nuove IA per i video',film.map(v=>v.host).join(', ')))
@@ -811,6 +813,7 @@ function studioActivity(){
  if(line?.services?.agnes?.making)return 'Agnes sta animando una scena'
  if(line?.videos?.some(v=>v.scenes.some(s=>s.state==='moving')))return 'Hugging Face sta animando una scena'
  if(!p)return 'Nessun progetto in lavorazione'
+ if(st.production?.waiting_for)return 'In preparazione · '+roleName(st.production.waiting_for)
  const label=stageNames[p.stage]||p.stage
  if(p.stage==='render')return 'In attesa del montaggio'
  if(p.stage==='ready')return 'In attesa della consegna'
