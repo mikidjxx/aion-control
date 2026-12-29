@@ -215,6 +215,28 @@ export const PLAN=Object.freeze({
   if(new Set(v.episodi).size<v.episodi.length)out.push("Due episodi hanno la stessa trama.");return out}
 });
 export const VISUAL_REFERENCE=Object.freeze({character:"expressive stylized cartoon characters, consistent silhouettes and defined contours",environment:"detailed hand-painted layered backgrounds with 2.5D depth",lighting:"warm cinematic lighting, saturated balanced colors and cel shading",camera:"cinematic framing, clear foreground and background separation",motion:"natural expressive movement, stable character design and smooth camera motion",effects:"subtle atmospheric dust and particles when appropriate"});
+
+// Original reusable art direction presets; select by scene content, not by rotation.
+export const VISUAL_LIBRARY=Object.freeze({
+ character:{creature:"expressive creature silhouette, species-consistent anatomy and readable eyes",human:"expressive human cartoon acting, consistent costume and facial proportions",robot:"readable mechanical silhouette, consistent joints and panel shapes",fantasy:"distinctive fantasy character silhouette and consistent costume"},
+ environment:{forest:"layered painted vegetation, atmospheric depth and readable paths",desert:"painted rock formations, warm sand and distant atmospheric haze",city:"layered stylized architecture, coherent perspective and readable streets",ocean:"painted water layers, reflections and atmospheric depth",space:"stylized cosmic depth, coherent silhouettes and restrained luminous accents",interior:"coherent room perspective, layered props and motivated lighting"},
+ lighting:{night:"cool moonlit shadows with controlled warm accents",sunset:"golden rim light and warm painted gradients",storm:"cool diffuse light, dramatic cloud contrast",day:"clear daylight and readable cel shadows"},
+ camera:{close:"expressive facial framing, stable head proportions",wide:"wide establishing composition with layered depth",action:"clear action silhouette and directional composition"},
+ motion:{chase:"readable running cycles, grounded foot contact and directional continuity",dialogue:"subtle facial acting, natural gestures and stable framing",flight:"smooth directional flight, consistent wings and silhouette",quiet:"subtle breathing and natural secondary motion"},
+ effects:{rain:"restrained directional rain and coherent wet reflections",dust:"subtle dust trails following the action",magic:"controlled luminous particles that preserve character readability",snow:"layered gentle snow with consistent wind direction"}
+});
+export function visualPresets(scene){
+ const t=[scene.disegno,scene.moto,scene.inquadratura].filter(Boolean).join(" ").toLowerCase();
+ const rules=[
+ ["character","creature",/\b(dinosaur|dragon|animal|creature|dinosauro|drago)\b/],["character","robot",/\b(robot|android)\b/],["character","human",/\b(human|woman|man|person|uomo|donna)\b/],["character","fantasy",/\b(wizard|elf|mago|elfo)\b/],
+ ["environment","forest",/\b(forest|jungle|woods|foresta|giungla)\b/],["environment","desert",/\b(desert|canyon|deserto)\b/],["environment","city",/\b(city|street|urban|città|strada)\b/],["environment","ocean",/\b(ocean|sea|underwater|mare|oceano)\b/],["environment","space",/\b(space|planet|cosmic|pianeta)\b/],["environment","interior",/\b(room|interior|stanza)\b/],
+ ["lighting","night",/\b(night|moonlight|notte)\b/],["lighting","sunset",/\b(sunset|golden hour|tramonto)\b/],["lighting","storm",/\b(storm|tempesta)\b/],["lighting","day",/\b(daylight|midday|mezzogiorno)\b/],
+ ["camera","close",/close.up|primo piano/],["camera","wide",/wide shot|establishing|campo lungo/],["camera","action",/\b(chase|fight|inseguimento)\b/],
+ ["motion","chase",/\b(run|runs|running|chase|correre|inseguimento)\b/],["motion","dialogue",/\b(speaks|talks|dialogue|parla)\b/],["motion","flight",/\b(fly|flies|flight|vola)\b/],["motion","quiet",/\b(resting|breathing|riposo)\b/],
+ ["effects","rain",/\b(rain|pioggia)\b/],["effects","dust",/\b(dust|polvere)\b/],["effects","magic",/\b(magic|magia)\b/],["effects","snow",/\b(snow|neve)\b/]];
+ const out={};for(const [group,key,pattern] of rules)if(!out[group]&&pattern.test(t))out[group]=VISUAL_LIBRARY[group][key];return out;
+}
+
 const STYLE="2D cinematic cartoon illustration, "+[VISUAL_REFERENCE.character,VISUAL_REFERENCE.environment,VISUAL_REFERENCE.lighting,VISUAL_REFERENCE.camera].join(", ")+", non-photorealistic, ";
 // The series as every role receives it: the studio's own one, or the one planned from an idea.
 export function seriesOf(story){
@@ -234,6 +256,6 @@ const isClose=scene=>/close-up/.test(scene.inquadratura)&&scene.chi.length>0;
 const above=part=>part.split(/\s+(?=(?:and|with|wearing|in|over)\b)/i).filter(x=>!BELOW.test(x)).join(" ").replace(/^and\s+/i,"");
 const seen=(scene,look)=>isClose(scene)?look.split(/,\s*/).map(above).filter(Boolean).join(", "):look;
 // The same rule for the film: told about boots and belt, the camera of a close-up went back to show them and cut off the head.
-export const motionPrompt=(scene,guest,series=SERIES)=>scene.moto?[("Cinematic 2D cartoon, "+VISUAL_REFERENCE.motion)+(isClose(scene)?", close-up of the face, the head stays large and whole in the frame":""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.aspetto:series.looks[w])),scene.moto.replace(/\.\s*$/,"")].join(". ")+".":"";
-export const drawingPrompt=(scene,guest,series=SERIES)=>[series.style,"vertical composition, "+scene.inquadratura+(isClose(scene)?", "+CLOSE:""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.nome+", "+guest.aspetto:series.looks[w])),scene.disegno,VISUAL_REFERENCE.effects,...(series.setting?[series.setting]:[]),"the picture fills the whole frame to every edge, no black bars, main subject in the upper two thirds, no text, no letters, no watermark"].join(". ")+".";
+export const motionPrompt=(scene,guest,series=SERIES)=>scene.moto?[("Cinematic 2D cartoon, "+VISUAL_REFERENCE.motion)+(isClose(scene)?", close-up of the face, the head stays large and whole in the frame":""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.aspetto:series.looks[w])),scene.moto.replace(/\.\s*$/,""),...Object.entries(visualPresets(scene)).filter(([k])=>k==="motion"||k==="camera").map(([,v])=>v)].join(". ")+".":"";
+export const drawingPrompt=(scene,guest,series=SERIES)=>[series.style,"vertical composition, "+scene.inquadratura+(isClose(scene)?", "+CLOSE:""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.nome+", "+guest.aspetto:series.looks[w])),scene.disegno,...Object.entries(visualPresets(scene)).filter(([k])=>k!=="motion").map(([,v])=>v),...(series.setting?[series.setting]:[]),"the picture fills the whole frame to every edge, no black bars, main subject in the upper two thirds, no text, no letters, no watermark"].join(". ")+".";
 
