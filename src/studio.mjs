@@ -18,7 +18,7 @@ import {techniques} from "../manager/shared-memory.mjs";
 import {ownerNotes,RELEASE_SCHEMA} from "./studio-release.mjs";
 import {spareCreativeEpisode,productionFocus,creativeRetryAt} from "./studio-focus.mjs";
 import {askHorde,fromHorde,freeEyes,HORDE_MODEL} from "./horde-draw.mjs";
-import {moveScene,drawScene,HF_DRAW_MODEL,quotaRest,clipKey,canMove,HF_MODEL} from "./hf-motion.mjs";
+import {moveScene,drawScene,HF_DRAW_MODEL,quotaRest,readQuota,clipKey,canMove,HF_MODEL} from "./hf-motion.mjs";
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,motionPrompt,fill,seriesOf} from "./studio-roles.mjs";
 import {WISH_SCHEMA,cleanWishes,wishesFor,withWishes} from "./studio-wishes.mjs";
 import {STUDIO_PROJECT_REQUEST_SCHEMA,queueStudioRequest} from "./studio-project-queue.mjs";
@@ -524,26 +524,35 @@ async function nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,rou
  return {made,left,done:!left,blocked:!!failed?.startsWith("image_quality_failed:"),...(failed?{error:failed,providerFault:failed!=="daily_images_used"&&!failed.startsWith("image_retry_pending:"),wait:failed==="daily_images_used"?midnight(clock()):failed.startsWith("image_retry_pending:")?0:30000}:{})};
 }
 // The same work on Hugging Face, with the portraits as references: a few drawings a turn, each looked at by a free engine, for as long as the day's minutes last.
+// An unchosen cast can use its complete written character descriptions when scarce
+// shared GPU turns would otherwise be spent on preparatory portraits. Explicitly
+// selected references are always mandatory.
+export const hfPortraitAllowed=(chosen,remaining)=>chosen||remaining>1;
 async function hfDrawStage(env,ep,series,{fetcher,clock}){
  const db=env.DB,b=ep.body,drawn=b.disegni??={},begun=clock(),names=b.tavole.scene.map((_,i)=>sceneName(i)),room=n=>(db.used?.queries??0)+n<=QUERY_LIMIT&&clock()-begun<100000;
- const seen=new Set(b.tavole.scene.flatMap(s=>s.chi)),refs={};let made=0,looked=0,failed=null,wait=0,blocked=false,providerRest=0;
+ const needsDraw=(s,i)=>{const d=drawn[names[i]];return !d?.job&&!d?.look&&!(d?.done&&d?.approved)};
+ const seen=new Set(b.tavole.scene.filter(needsDraw).flatMap(s=>s.chi)),refs={};let made=0,looked=0,failed=null,wait=0,blocked=false,providerRest=0,turns=Infinity,reset=0;
  let providerFault=false;
  const stop=e=>{providerFault=true;failed=word(e?.message+" "+(e?.says??""),240);providerRest=quotaRest(e?.says)||0;wait=providerRest||(made?0:180000)};
  const http={token:env.HF_TOKEN,fetcher,wait:60000};
+ if(b.tavole.scene.some(needsDraw))try{const quota=await readQuota(http);if(Number.isFinite(quota.turns.left))turns=Math.max(0,quota.turns.left);reset=Date.parse(quota.turns.back)||0;if(quota.seconds.left===0){turns=0;reset=Math.max(reset,Date.parse(quota.seconds.back)||0)}}catch{}
+ const quotaWait=()=>{providerFault=true;providerRest=Math.max(60000,Math.min(86400000,reset-clock()||60000));failed="hf_draw_quota_wait";wait=providerRest};
  for(const {name,look,episode:at,media} of portraitsOf(series,ep).filter(p=>seen.has(p.name))){
   let data=await readMedia(db,at,media);
   // The faces of this story are chosen by Master: nothing is drawn, and no free minute spent, until they are here.
   if(!data&&series.chosen&&at<0)return {made:0,looked:0,left:names.length,done:false,blocked:false,waiting:true,error:"waiting_for_portrait: "+name,wait:1800000};
-  if(!data)try{data=await drawScene({...http,prompt:portrait(look,series.style),width:512,height:512,seed:Math.abs(at)+7+Number(/\d$/.exec(media)??0)*1000});await db.batch(writeMedia(db,at,media,data));made++}catch(e){stop(e);break}
+  if(!data&&!hfPortraitAllowed(series.chosen,turns))continue;
+  if(!data&&turns===0){quotaWait();break}
+  if(!data)try{data=await drawScene({...http,prompt:portrait(look,series.style),width:512,height:512,seed:Math.abs(at)+7+Number(/\d$/.exec(media)??0)*1000});turns--;await db.batch(writeMedia(db,at,media,data))}catch(e){stop(e);break}
   refs[name]=data;
  }
  for(const [i,s] of b.tavole.scene.entries()){
-  const name=names[i],d=drawn[name]??={tries:0,mark:null};if(failed||d.job||d.done&&d.approved)continue;
+  const name=names[i],d=drawn[name]??={tries:0,mark:null};if(failed&&!d.look||d.job||d.done&&d.approved)continue;
   if(!room(16))break;
   if(!d.look){
    // Quality retries retain the scene and its defects; quotas and queue limits still apply.
    const fix=d.defects?.length?" Avoid these mistakes: "+d.defects.join("; ")+".":"";
-   try{const prompt=scenePrompt(s,b.idea.ospite,series)+fix;const sogni=s.chi.length===0?await drawSogni(env,ep.id,name,d.tries,prompt,{fetcher,clock}):null;if(sogni?.state==="pending")continue;const alternate=sogni?.state==="ready"?sogni.image:s.chi.length===0?await drawFreeAI(env,prompt,{fetcher,clock}):null;const image=alternate??await drawScene({...http,prompt,refs:s.chi.map(w=>refs[w]),seed:ep.id*1000+i*10+d.tries});d.source=sogni?.state==="ready"?SOGNI_LABEL:alternate?"Free.ai SDXL":HF_DRAW_MODEL;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
+   try{const images=s.chi.map(w=>refs[w]),hasRefs=images.every(Boolean),prompt=(hasRefs?scenePrompt(s,b.idea.ospite,series):drawingPrompt(s,b.idea.ospite,series))+fix;const sogni=s.chi.length===0?await drawSogni(env,ep.id,name,d.tries,prompt,{fetcher,clock}):null;if(sogni?.state==="pending")continue;const alternate=sogni?.state==="ready"?sogni.image:s.chi.length===0?await drawFreeAI(env,prompt,{fetcher,clock}):null;if(!alternate&&turns===0){quotaWait();continue}if(!alternate&&series.chosen&&!hasRefs){failed="waiting_for_reference_engine";continue}const image=alternate??await drawScene({...http,prompt,refs:hasRefs?images:[],seed:ep.id*1000+i*10+d.tries});if(!alternate)turns--;d.source=sogni?.state==="ready"?SOGNI_LABEL:alternate?"Free.ai SDXL":HF_DRAW_MODEL;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
    catch(e){stop(e);break}
   }
   // A drawing that nobody could look at waits for the next turn, and is not made again.
