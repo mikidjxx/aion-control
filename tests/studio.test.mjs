@@ -851,9 +851,10 @@ test("Horde cooldown routes to HF even with pending jobs, preserving reference r
  assert.equal(useHordeDraw({...base,now:t0+60000}),true);
  assert.equal(useHordeDraw({...base,reference:true}),false);
  assert.equal(useHordeDraw({...base,horde:false}),false);
- // Without HF, the Horde stage can still review stored images and use other
- // free alternatives; its network calls remain guarded by the cooldown.
- assert.equal(useHordeDraw({...base,hf:false}),true);
+ // A blocked Horde must not be preferred even without HF; the separate
+ // guarded alternative lane can still review and use other free engines.
+ assert.equal(useHordeDraw({...base,hf:false}),false);
+ assert.equal(useHordeDraw({...base,hf:false,now:t0+60000}),true);
 });
 
 test("provider Retry-After accepts seconds and HTTP dates",async()=>{
