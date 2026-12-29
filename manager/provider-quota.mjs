@@ -49,6 +49,16 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
   const monthly=await db.prepare("INSERT INTO ai_monthly_reservations(provider,month,used) VALUES(?,?,1) ON CONFLICT(provider,month) DO UPDATE SET used=used+1 WHERE used<?").bind(name,day.slice(0,7),monthlyCap).run();
   if(monthly.meta?.changes!==1)return false;
  }
+ // DLNew: conservative uncached weekly token budget. Charge the full bounded
+ // input bytes plus output allowance and overhead, even on failed requests.
+ if(name==="dlnew"){
+  if(!registry)return false;
+  const monday=new Date(now);monday.setUTCDate(monday.getUTCDate()-((monday.getUTCDay()+6)%7));
+  const week=monday.toISOString().slice(0,10),reserve=14000;
+  await db.prepare("CREATE TABLE IF NOT EXISTS ai_weekly_token_reservations (provider TEXT NOT NULL, week TEXT NOT NULL, used INTEGER NOT NULL, PRIMARY KEY(provider,week))").run();
+  const weekly=await db.prepare("INSERT INTO ai_weekly_token_reservations(provider,week,used) VALUES(?,?,?) ON CONFLICT(provider,week) DO UPDATE SET used=used+excluded.used WHERE used+excluded.used<=?").bind(name,week,reserve,608000).run();
+  if(weekly.meta?.changes!==1)return false;
+ }
  const r=await db.prepare("INSERT INTO provider_quota(provider,day,used,minute,minute_used) "+guard+" ON CONFLICT(provider,day) DO UPDATE SET used=used+1,minute=excluded.minute,minute_used=CASE WHEN minute=excluded.minute THEN minute_used+1 ELSE 1 END WHERE used<? AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used<?))").bind(...args,daily,minute).run();
  return r.meta?.changes===1;
 }
