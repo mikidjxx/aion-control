@@ -842,3 +842,15 @@ test("shared Studio provider cooldown persists and cannot be shortened",async()=
  assert.equal((await read()).until_at,t0+7200000);
  assert.equal(await db.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider=?").bind("huggingface").first(),null);
 });
+
+test("Horde cooldown routes to HF even with pending jobs, preserving reference restrictions",async()=>{
+ const {useHordeDraw}=await import("../src/studio.mjs");
+ const base={horde:true,reference:false,pending:true,hf:true,now:t0,route:{horde_until:t0+3600000,horde_blocked_until:t0+60000}};
+ assert.equal(useHordeDraw(base),false);
+ assert.equal(useHordeDraw({...base,now:t0+60000}),true);
+ assert.equal(useHordeDraw({...base,reference:true}),false);
+ assert.equal(useHordeDraw({...base,horde:false}),false);
+ // Without HF, the Horde stage can still review stored images and use other
+ // free alternatives; its network calls remain guarded by the cooldown.
+ assert.equal(useHordeDraw({...base,hf:false}),true);
+});
