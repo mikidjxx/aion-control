@@ -252,3 +252,15 @@ test("PixelSter independently pauses on rate refusal and rejects untrusted asset
  assert.equal(result.error,"HTTP 429");assert.equal(env.DB.sql.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider='pixelster'").get().until_at,later+10800000);
  assert.equal(env.DB.sql.prepare("SELECT count(*) AS n FROM studio_provider_cooldowns WHERE provider='horde'").get().n,0);
 });
+
+test("Talos vision retries explicit server failures after two hours, never before its circuit",async()=>{
+ const env=await setup("talos");let calls=0;
+ const fetcher=async()=>{calls++;return calls===1?new Response("",{status:502}):Response.json({choices:[{message:{content:'{"color":"red"}'}}]})};
+ assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock})).error,"HTTP 502");
+ env.DB.sql.prepare("UPDATE ai_provider_backoff SET cooldown_until=? WHERE provider='talos'").run(now+3*3600000);
+ assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock:()=>now+119*60000})).state,"no_due_media");
+ assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock:()=>now+2*3600000})).state,"no_due_media");
+ assert.equal(calls,1);
+ assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock:()=>now+3*3600000+1000})).state,"verified");
+ assert.equal(calls,2);
+});

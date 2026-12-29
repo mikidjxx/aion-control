@@ -886,3 +886,29 @@ test("one remaining HF run produces a scene, not a preparatory portrait",async()
  const row=s.db.sql.prepare("SELECT body FROM studio_episodes").get(),body=JSON.parse(row.body);
  assert.ok(body.disegni.s01?.approved||body.disegni.s01?.look,"the available GPU turn creates a production scene");
 });
+
+test("a verified background engine works independently of Horde, HF and PixelSter",async()=>{
+ const s=studio();await s.ready();s.trained();
+ const {runStudioMediaDiagnostic}=await import("../src/studio-media-providers.mjs");
+ const {scoutProviders}=await import("../manager/scout-providers.mjs");
+ const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"false",AION_PIXELSTER_ENABLED:"false",AION_SCOUT_KEYS:JSON.stringify({freeai:{key:"fake",freeOnly:true}})};
+ s.db.sql.prepare("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider='freeai'").run();
+ s.db.sql.prepare("INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model) VALUES('freeai',?,'verified',?,?)").run(new Date(t0).toISOString().slice(0,10),new Date(t0).toISOString(),scoutProviders.freeai.model);
+ const png="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC";
+ let calls=0;
+ const fetcher=async url=>{assert.equal(url,"https://api.free.ai/v1/image/generate/");calls++;return Response.json({image_url:png})};
+ assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock:s.time})).state,"verified");
+ s.later(60000);
+ const b={idea:good.ricercatore,copione:good.sceneggiatore,tavole:{scene:[good.disegnatore.scene[3]]}};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(b),t0,t0);
+ await studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false});
+ const saved=JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body);
+ assert.equal(saved.disegni.s01.source,"Free.ai SDXL");assert.equal(saved.disegni.s01.look,true);assert.equal(calls,2);
+});
+test("studio snapshot exposes only active media-provider cooldowns",async()=>{
+ const s=studio();await s.ready();
+ s.db.sql.prepare("INSERT INTO studio_provider_cooldowns VALUES(?,?)").run("horde",t0+120000);
+ s.db.sql.prepare("INSERT INTO studio_provider_cooldowns VALUES(?,?)").run("hf_draw",t0-1);
+ const snapshot=await studioSnapshot(s.db,t0,s.env);
+ assert.deepEqual(snapshot.media_cooldowns,{horde:t0+120000});
+});

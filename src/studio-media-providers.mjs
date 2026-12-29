@@ -233,8 +233,9 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
   const c=ctx(env,id);if(!active(env,c))continue;
   const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
   const poll=row?.model===c.model&&row.state==="pending";
-  // Only an explicit rate refusal is safe to repeat automatically. A lost generation response is not.
-  const retry=row?.model===c.model&&row.state==="failed"&&row.error==="HTTP 429"&&now-row.updated_at>=2*3600000;
+  // Vision is a read-only analysis, so an explicit 5xx is also safe to retest.
+  // Never automatically replay ambiguous image/video generation submissions.
+  const retry=row?.model===c.model&&row.state==="failed"&&(row.error==="HTTP 429"||id==="talos_vision"&&/^HTTP 5[0-9]{2}$/.test(row.error??""))&&now-row.updated_at>=2*3600000;
   if(row?.model===c.model&&!poll&&row.state!=="deferred"&&!retry)continue;
   if(poll&&now-row.updated_at<15*60000)continue;
   if(poll&&(row.polls>=3||now-row.started_at>24*3600000)){
@@ -242,7 +243,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
   }
   if(!await reserveProvider(env,c.provider,now,{keepDaily:id==="modelscope_video"&&!poll?1:0,drawing:id==="freeai_image"}))continue;
   const claim=poll?await db.prepare("UPDATE studio_media_checks SET updated_at=?,polls=polls+1 WHERE capability=? AND state='pending' AND updated_at=?").bind(now,id,row.updated_at).run():
-   await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,task=NULL,polls=0,error=NULL WHERE model<>excluded.model OR state='deferred' OR (state='failed' AND error='HTTP 429' AND updated_at<=?)").bind(id,c.model,now,now,now-2*3600000).run();
+   await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,task=NULL,polls=0,error=NULL WHERE model<>excluded.model OR state='deferred' OR (state='failed' AND (error='HTTP 429' OR (capability='talos_vision' AND error GLOB 'HTTP 5[0-9][0-9]')) AND updated_at<=?)").bind(id,c.model,now,now,now-2*3600000).run();
   if(!claim.meta?.changes)continue;
   let state="failed",task=null,error=null;
   try{

@@ -3,9 +3,9 @@ import {reserveClipStorage,abandonClip,storeClip,CLIP_BYTES} from "./studio-kv-b
 import {AGNES_MODEL,FREE_READ,clipJobs,queueClipOnce,retireClip} from "./agnes.mjs";
 import {motionQueueEnabled,motionQueueDecision,motionBuffer} from "./studio-motion-queue.mjs";
 import {MEDIA_HEALTH_SCHEMA,mediaCooldown,mediaFailure,mediaSuccess,mediaRestrict} from "./studio-provider-health.mjs";
-import {drawSogni,SOGNI_LABEL} from "./sogni-image.mjs";
+import {drawSogni,sogniEnabled,SOGNI_LABEL} from "./sogni-image.mjs";
 import {drawFreeAI,mediaSnapshot,drawPixelster,pixelsterEnabled,PIXELSTER_MODEL} from "./studio-media-providers.mjs";
-import {isScout,scoutNames,scoutProviders,scoutDiagnosticVerified} from "../manager/scout-providers.mjs";
+import {isScout,scoutNames,scoutProviders,scoutDiagnosticVerified,scoutKey} from "../manager/scout-providers.mjs";
 import {agentReviewProviders} from "../manager/routes.mjs";
 import {inventory,account,neuronsOf} from "../manager/accounting.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
@@ -429,10 +429,11 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const hfShared=env.HF_TOKEN?await db.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider=?").bind("hf_draw").first():null;
  const hfReady=!!env.HF_TOKEN&&!(hfShared?.until_at>clock());
  const nativeReady=freeImages(env)&&!(await mediaCooldown(db,"native_draw")>clock());
- const alternate=pixelsterEnabled(env)&&!reference;
+ // These providers have their own proof, quota and cost checks at dispatch.
+ const alternate=!reference&&!!(pixelsterEnabled(env)||sogniEnabled(env)||scoutKey(env,"freeai"));
  const otherReady=hfReady||(!reference&&(horde||alternate));
  const outstanding=Object.values(b.disegni??{}).some(d=>d.job||d.look);
- if(!nativeReady||(outstanding&&otherReady)||(route.native_quality_fallback&&(hfReady||(!reference&&horde&&!(route.horde_blocked_until>clock()))))){
+ if(!nativeReady||(outstanding&&otherReady)||(route.native_quality_fallback&&(hfReady||alternate||(!reference&&horde&&!(route.horde_blocked_until>clock()))))){
   // Finish existing asynchronous jobs using the same service; never submit their scenes twice.
   const pending=Object.values(b.disegni??{}).some(d=>d.job);
   if(useHordeDraw({horde,reference,pending,route,hf:hfReady,now:clock()})){
@@ -910,18 +911,18 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
 // --- What the dashboard shows --------------------------------------------------------------------------------------
 export async function studioSnapshot(db,now=Date.now(),env=null){
  try{
-  const [r,t,e,d,m,s,q]=await db.batch([db.prepare("SELECT * FROM studio_roles"),
+  const [r,t,e,d,m,s,q,cooldowns]=await db.batch([db.prepare("SELECT * FROM studio_roles"),
    db.prepare("SELECT id,role,kind,started_at,seconds,rounds,first_mark,last_mark,json_extract(detail,'$.lesson') lesson,json_extract(detail,'$.counts') counts FROM studio_training ORDER BY id DESC LIMIT 60"),
    db.prepare("SELECT * FROM studio_episodes WHERE json_extract(body,'$.presentazione') IS NULL ORDER BY id DESC LIMIT 24"),
    db.prepare("SELECT neurons,pictures FROM studio_days WHERE day=?").bind(day(now)),
    db.prepare("SELECT DISTINCT episode,name FROM studio_media WHERE part=0"),
    db.prepare("SELECT busy_until,note FROM studio_state"),
-   db.prepare("SELECT s.*,w.wishes FROM studio_stories s LEFT JOIN studio_wishes w ON w.story=s.id ORDER BY s.id DESC LIMIT 30")]);
+   db.prepare("SELECT s.*,w.wishes FROM studio_stories s LEFT JOIN studio_wishes w ON w.story=s.id ORDER BY s.id DESC LIMIT 30"),db.prepare("SELECT provider,until_at FROM studio_provider_cooldowns WHERE until_at>? ORDER BY until_at").bind(now)]);
   const now_doing=s.results?.[0]?.busy_until>now?json(s.results[0].note,null):null;
   const roles=roleRows(r.results),media=m.results,last=e.results.find(x=>x.stage!=="stopped"),stories=storyRows(q.results);
   const faces=s=>seriesOf(s).portraits.map(p=>({name:p.name,look:p.look,episode:p.episode,media:p.media,drawn:media.some(x=>x.episode===p.episode&&x.name===p.media)}));
   const project=await productionFocus(db),open=e.results.find(x=>x.id===project?.episode&&x.stage!=="ready");
-  return {available:true,last_studio_activity:Math.max(0,...e.results.map(x=>x.updated_at||0),...q.results.map(x=>x.updated_at||0),...t.results.map(x=>x.started_at||0),now_doing?.since||0),project_focus:project,visual_library:visualLibrarySummary(),media_capabilities:await mediaSnapshot(db,env),control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
+  return {available:true,last_studio_activity:Math.max(0,...e.results.map(x=>x.updated_at||0),...q.results.map(x=>x.updated_at||0),...t.results.map(x=>x.started_at||0),now_doing?.since||0),project_focus:project,media_cooldowns:Object.fromEntries(cooldowns.results.map(r=>[r.provider,r.until_at])),visual_library:visualLibrarySummary(),media_capabilities:await mediaSnapshot(db,env),control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
    roles:Object.entries(ROLES).map(([id,x])=>({id,name:x.name,does:x.does,sessions:roles[id]?.sessions??0,studied:roles[id]?.studied??0,lessons:roles[id]?.lessons??[],production_ready:roleReady(roles,id),assigned:!!open&&OWNER[open.stage]===id,
     engines:Object.entries(roles[id]?.engines??{}).map(([name,a])=>{const p=studioPerformance(a,START[name]??6);return {name,works:p.samples,mark:Math.round((p.average??0)*10)/10,recent:p.recent==null?null:Math.round(p.recent*10)/10,passes:p.passes,recentCount:p.recentCount,rankScore:Math.round(p.score*10)/10}}).sort((a,b)=>b.rankScore-a.rankScore||b.works-a.works||a.name.localeCompare(b.name)),working:now_doing?.role===id})),doing:now_doing,
    training:t.results,stages:STAGES,production:{ready:Object.keys(ROLES).filter(id=>roleReady(roles,id)).length,total:Object.keys(ROLES).length,can_start:roleReady(roles,"ricercatore"),waiting_for:open&&!roleReady(roles,OWNER[open.stage])?OWNER[open.stage]:null},
