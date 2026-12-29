@@ -34,7 +34,7 @@ function studio({mark=()=>9,ai=null,draft=(_id,value)=>value}={}){
   clock+=13000;const q=JSON.parse(init?.body??"{}"),sys=q.messages?.[0].content??"",data=q.messages?JSON.parse(q.messages[1].content):null;let a;calls.push(new URL(url).hostname);
   if(/Due versioni/.test(sys))a={A:6,B:8};else if(/come uno spettatore/.test(sys)){inputs.push({id:"spettatore",data});a={racconto:"Una donna cerca qualcosa sul tram e qualcuno glielo impedisce.",non_chiaro:[{riga:3,motivo:"non risponde alla riga 2"}]}}else if(/Valuta il lavoro/.test(sys)){inputs.push({id:"controllore",data});a={voto:mark(calls.length),difetti:["Più concreto."]}}else if(/Chiave: lezione/.test(sys))a={lezione:"Mostra un gesto preciso invece di spiegare l'emozione."};
   else if(data?.battute?.[0]?.riga)a={difetti:[{riga:2,motivo:"x"}]};else if(data?.video)a={piu_guardato:"A",piu_iscritti:"B",meno_guardato:"C"};
-  else if(sys.includes(PLAN.ask))a=plan(data.episodi);else if(/cambiando solo le righe necessarie/.test(sys)){inputs.push({id:"retouch",data});a={modifiche:[{riga:1,testo:"Cut the rope or we drown."},{riga:99,testo:"x"}]}}else if(data?.atto){inputs.push({id:"sceneggiatore",data});a=draft("sceneggiatore",good.sceneggiatore,data);a={...a,battute:a.battute.slice(data.atto*10-10,data.atto*10)}}else{const id=Object.keys(ROLES).find(id=>sys.includes(fill(ROLES[id].ask,data?.righe_da_fare?{...data,copione:{battute:Array(15)}}:data)));inputs.push({id,data});a=draft(id,good[id],data)}
+  else if(sys.includes(PLAN.ask))a=plan(data.episodi);else if(/cambiando solo le righe necessarie/.test(sys)){inputs.push({id:"retouch",data});a={modifiche:[{riga:1,testo:"Cut the rope or we drown."},{riga:99,testo:"x"}]}}else if(data?.atto){inputs.push({id:"sceneggiatore",data});a=draft("sceneggiatore",good.sceneggiatore,data);a={...a,battute:a.battute.slice(data.atto*10-10,data.atto*10)}}else{const id=Object.keys(ROLES).find(id=>sys.includes(fill(ROLES[id].ask,data)));inputs.push({id,data});a=draft(id,good[id],data)}
   if(data?.righe_da_fare&&a?.scene){const [from,to]=data.righe_da_fare.match(/\d+/g).map(Number);a={scene:a.scene.slice(from-1,to).map((x,i)=>({riga_copiata:data.righe_da_disegnare[i].copia,...x}))}}
   if(data?.nomi&&a?.battute)a={...a,riassunto:"Mira trova una lancetta.",battute:a.battute.map(b=>({...b,chi:{Nina:"Mira",Lumo:"Tic"}[b.chi]??b.chi}))};
   if(data?.nomi&&a?.scene?.[0]?.chi)a={scene:a.scene.map(x=>({...x,chi:x.chi.map(c=>({Nina:"Mira",Lumo:"Tic"})[c]??c)}))};
@@ -85,7 +85,7 @@ test("a script is fast: short lines, silent rows, and the check says which rows 
  for(const id of ["disegnatore","voce"])assert.match(fill(ROLES[id].ask,{copione:{battute}}),/esattamente 30,/);
  assert.match(fill(ROLES.montatore.ask,ROLES.montatore.exercise(0)),/esattamente 5,/);
 });
-test("a long board is drawn up in two parts, with the same rows as the script",async()=>{
+test("a long board is drawn up in five-scene batches, with the same rows as the script",async()=>{
  const asked=[],half=(from,n,at=from)=>({scene:good.disegnatore.scene.slice(from,from+n).map((x,i)=>({riga_copiata:battute[at+i].testo||battute[at+i].azione,...x}))});
  const desk={room:()=>true,elapsed:()=>0,ask:async(id,text,input,parse)=>{
   if(id==="controllore")return {value:{mark:9,defects:[]},engine:"critic"};
@@ -94,7 +94,7 @@ test("a long board is drawn up in two parts, with the same rows as the script",a
   assert.equal(input.righe_da_disegnare[0].riga,from);
   return {value:parse(JSON.stringify(half(from-1,to-from+1))),engine:"writer"+asked.length}}};
  const {best}=await make(desk,{},"disegnatore",{copione:{battute},luogo:"x"});
- assert.deepEqual(asked,["da 1 a 15","da 16 a 30"]);assert.equal(best.value.scene.length,30);assert.deepEqual(best.hard,[]);
+ assert.deepEqual(asked,["da 1 a 5","da 6 a 10","da 11 a 15","da 16 a 20","da 21 a 25","da 26 a 30"]);assert.equal(best.value.scene.length,30);assert.deepEqual(best.hard,[]);
  assert.equal(best.value.scene[29].disegno,good.disegnatore.scene[29].disegno);
 });
 test("exercises with a known answer are marked by code",()=>{
