@@ -815,3 +815,17 @@ test("spare creative lane only advances eligible existing shorts",async()=>{
  assert.equal(spareCreativeEpisode([ep(1,"draw"),ep(2,"render"),ep(3,"move"),ep(4,"idea")],stories,primary,t0),null);
  assert.equal(spareCreativeEpisode(episodes,stories,null,t0),null);
 });
+
+test("Horde IP timeout is surfaced without retrying the submission",async()=>{
+ const {askHorde}=await import("../src/horde-draw.mjs");
+ let calls=0;
+ const fetcher=async()=>{calls++;return new Response(JSON.stringify({rc:"TimeoutIP",message:"Due to abuse prevention, your IP address has been put into timeout."}),{status:403})};
+ await assert.rejects(askHorde("original cartoon landscape",{seed:1,fetcher}),e=>e.message==="horde_403"&&e.rc==="TimeoutIP"&&e.rest===3600000);
+ assert.equal(calls,1);
+});
+test("Horde rate limit does not retry the submission",async()=>{
+ const {askHorde}=await import("../src/horde-draw.mjs");
+ let calls=0;
+ await assert.rejects(askHorde("original cartoon landscape",{seed:1,fetcher:async()=>{calls++;return new Response(JSON.stringify({rc:"RateLimited",message:"Too many requests"}),{status:429})}}),e=>e.message==="horde_429");
+ assert.equal(calls,1);
+});
