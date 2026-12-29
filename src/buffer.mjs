@@ -56,6 +56,26 @@ export async function createPost(key,{service,channel,asset,title,text},fetcher=
   return e.refused?{state:"error",error:word(e.message)}:{state:"unsure",error:"Buffer non ha confermato"};
  }
 }
+// Before re-submitting a refused Short, reconcile with Buffer's own queue (including native ingestions).
+// Exact asset or exact title + description is required; incomplete pagination never authorizes a duplicate.
+export async function existingYouTubePost(key,{channel,organization,asset,title,text,since},fetcher=fetch){
+ let after=null;const matches=[],trim=x=>String(x??"").replace(/\s+/g," ").trim();
+ for(let n=0;n<3;n++){
+  const {posts}=await ask(key,"query($first:Int,$after:String,$input:PostsInput!){posts(first:$first,after:$after,input:$input){edges{node{id text status dueAt sentAt externalLink assets{id} metadata{... on YoutubePostMetadata{title type}}}} pageInfo{hasNextPage endCursor}}}",{first:100,after,input:{organizationId:organization,filter:{status:["scheduled","sending","sent"],channelIds:[channel],startDate:new Date(since).toISOString()}}},fetcher);
+  if(!Array.isArray(posts?.edges)||typeof posts.pageInfo?.hasNextPage!=="boolean")throw fault("Buffer non ha confermato la coda");
+  for(const {node:p} of posts.edges){
+   if(!p?.id||!["scheduled","sending","sent"].includes(p.status))continue;
+   if((asset&&p.assets?.some(a=>a.id===asset))||(p.metadata?.type==="short"&&trim(title)&&trim(title)===trim(p.metadata.title)&&trim(text)===trim(p.text)))matches.push(p);
+  }
+  if(!posts.pageInfo.hasNextPage){
+   if(matches.length>1)return {state:"unsure",error:"Più Short corrispondenti già presenti su Buffer: verificare prima di inviare"};
+   const p=matches[0];if(!p)return null;
+   return p.status==="sent"?{state:"sent",id:String(p.id),url:/^https:\/\//.test(p.externalLink??"")?p.externalLink:null,at:time(p.sentAt)}:{state:"queued",id:String(p.id),at:time(p.dueAt)};
+  }
+  after=posts.pageInfo.endCursor;if(!after)break;
+ }
+ throw fault("Coda di Buffer non completamente verificata");
+}
 export async function postState(key,id,fetcher=fetch){
  const {post:p}=await ask(key,"query($input:PostInput!){post(input:$input){id status externalLink error{message}}}",{input:{id}},fetcher);
  if(p?.status==="sent")return {state:"sent",url:/^https:\/\//.test(p.externalLink??"")?p.externalLink:null};
@@ -87,3 +107,4 @@ export async function sentPosts(key,{channel,organization,insights=true},fetcher
  }
  return out;
 }
+

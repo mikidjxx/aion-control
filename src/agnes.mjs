@@ -126,9 +126,9 @@ async function hfTick(env,{now,fetcher,episode}){
  const db=env.DB,http={token:env.HF_TOKEN,fetcher};if(await resting(db,HF,now))return {did:"nothing"};
  const found=episode===false?null:await first(db,"waiting",episode);if(!found)return {did:"nothing"};
  let quota;try{quota=await readQuota(http)}catch(e){await rest(db,HF,now+1800000,wordsOf(e));return {did:"nothing"}}
- const empty=[quota.turns,quota.seconds].find(x=>!(x.left>0));
- if(!empty&&env.AION_MEDIA_PARALLEL==="true"&&!hfMotionBudget(quota)){await rest(db,HF,Math.max(now+60000,Date.parse(quota.turns.back)||0,Date.parse(quota.seconds.back)||0,now+3600000),"95% free quota ceiling");return {did:"nothing"}}
- if(empty){await rest(db,HF,Math.max(now+60000,Date.parse(empty.back)||now+3600000),"daily quota used");return {did:"nothing"}}
+ const empty=[quota.turns,quota.seconds].filter(x=>!(x.left>0));
+ if(!empty.length&&env.AION_MEDIA_PARALLEL==="true"&&!hfMotionBudget(quota)){await rest(db,HF,Math.max(now+60000,Date.parse(quota.turns.back)||0,Date.parse(quota.seconds.back)||0,now+3600000),"95% free quota ceiling");return {did:"nothing"}}
+ if(empty.length){await rest(db,HF,Math.max(now+60000,...empty.map(q=>Date.parse(q.back)||now+3600000)),"daily quota used");return {did:"nothing"}}
  const job=await take(db,found,"moving",now,now+MOVING_MS);if(!job)return {did:"nothing"};
  if(!await room(env,job,now)){await rest(db,HF,now+1800000,"no room for the clip");await save(db,job,"waiting",now,{error:"no room for the clip",next:now});return {did:"no_room"}}
  try{await keep(env,job,await moveScene({...http,picture:job.data,prompt:job.prompt,seconds:job.seconds,seed:job.seed+job.tries}),now,HF);return {did:"ready",name:job.name}}

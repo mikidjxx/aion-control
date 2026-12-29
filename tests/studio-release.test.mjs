@@ -27,7 +27,7 @@ async function studio({key=true}={}){
  return {env,db,files,film,call,item,say};
 }
 // Buffer, as its documentation describes it.
-function buffer({create=()=>null,services=["youtube","tiktok"],status="sent"}={}){
+function buffer({create=()=>null,services=["youtube","tiktok"],status="sent",queue=()=>[] }={}){
  const seen=[],data=x=>Response.json({data:x});
  const fetcher=async(url,init)=>{
   assert.equal(init.headers.Authorization,"Bearer k");
@@ -36,6 +36,7 @@ function buffer({create=()=>null,services=["youtube","tiktok"],status="sent"}={}
   if(b.query.includes("organizations"))return data({account:{organizations:[{id:"org",name:"o"}]}});
   if(b.query.includes("channels("))return data({channels:services.map(s=>({id:"c-"+s,name:s,displayName:"Studio",service:s,isDisconnected:false,isLocked:false}))});
   if(b.query.includes("createPost")){const i=b.variables.input;seen.push(["create",i]);const r=create(i,seen);return r??data({createPost:{__typename:"PostActionSuccess",post:{id:"p-"+i.channelId}}})}
+  if(b.query.includes("posts(")){seen.push(["queue",b.variables]);return data({posts:{edges:queue().map(node=>({node})),pageInfo:{hasNextPage:false,endCursor:null}}})}
   if(b.query.includes("post("))return data({post:{id:b.variables.input.id,status,externalLink:"https://example.com/v",error:status==="error"?{message:"No"}:null}});
   throw Error("unexpected "+b.query);
  };
@@ -206,3 +207,22 @@ test("the panel shows what waits, asks twice before publishing and never claims 
  assert.match(run("rel=null;releasePanel()"),/non disponibile/);
 });
 
+
+test("an already scheduled YouTube short is reconciled without a second upload or post",async()=>{
+ const s=await studio(),reset=youtubeRetryAt(QUOTA_ZERO,start);
+ const b=buffer({queue:()=>[{id:"existing-youtube",status:"scheduled",assets:[{id:"old"}],dueAt:new Date(reset+3600000).toISOString()}]});
+ await s.film(1,randomBytes(2000));await s.say("approve",1);
+ const old=JSON.stringify({youtube:{state:"error",error:QUOTA_ZERO,at:start},tiktok:{state:"sent",id:"existing-tiktok",at:start}});
+ await s.db.prepare("UPDATE studio_releases SET state='failed',posts=?,asset='old',asset_ready=1,next_at=0 WHERE episode=1").bind(old).run();
+ await run(s,b,reset,60);
+ assert.equal(JSON.parse((await s.db.prepare("SELECT posts FROM studio_releases WHERE episode=1").first()).posts).youtube.id,"existing-youtube");
+ assert.equal(b.posts().length,0);assert.equal(b.seen.filter(p=>p[0]==="upload").length,0);
+});
+test("an unavailable Buffer queue cannot authorize a duplicate retry",async()=>{
+ const s=await studio(),reset=youtubeRetryAt(QUOTA_ZERO,start),b=buffer({queue:()=>{throw Error("unavailable")}});
+ await s.film(1,randomBytes(2000));await s.say("approve",1);
+ const old=JSON.stringify({youtube:{state:"error",error:QUOTA_ZERO,at:start},tiktok:{state:"sent",id:"existing-tiktok",at:start}});
+ await s.db.prepare("UPDATE studio_releases SET state='failed',posts=?,asset='old',asset_ready=1,next_at=0 WHERE episode=1").bind(old).run();
+ await run(s,b,reset,20);
+ assert.equal((await s.item(1)).posts.youtube.state,"deferred");assert.equal(b.posts().length,0);
+});

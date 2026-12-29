@@ -171,11 +171,11 @@ const STRUCTURE=["free LLM inference API no credit card","OpenAI compatible API 
 export const SEARCHES=[""," 2026"].flatMap(year=>STUDIO.flatMap((q,i)=>[q,STRUCTURE[i]].map(x=>x+year)));
 // Fixed priority (Mirko, 27 December 2026): an episode has about 30 scenes to move, and the free sources in use move 8 a day.
 export const VIDEO=[""," 2027"].flatMap(year=>["image to video API free tier monthly credits","free image to video API no watermark commercial use","serverless GPU free monthly credits no credit card","AI video generation API free daily credits for developers","anime image to video API free plan",
- "free GPU cloud recurring credits run jobs from API","Wan image to video API free tier","LTX video API free monthly credits","free GPU hosting for open source AI models no credit card","first frame last frame video generation API free","animate image API free plan commercial license","new AI video model free API"].map(q=>q+year));
+ "free GPU cloud recurring credits run jobs from API","Wan image to video API free tier","LTX video API free monthly credits","free GPU hosting for open source AI models no credit card","first frame last frame video generation API free","animate image API free plan commercial license","new AI video model free API","Kling model official API recurring free daily quota commercial use no credit card"].map(q=>q+year));
 // Read by hand on 27 December 2026 and ruled out: they are not proposed again. To give one a second chance, take it off this list.
 export const RULED_OUT=[["klingai.com","private_use_only"],["kling.ai","private_use_only"],["vidu.com","private_use_only"],["magichour.ai","private_use_only"],["krea.ai","private_use_only"],["modelscope.cn","private_use_only"],["modelscope.ai","private_use_only"],["kaggle.com","private_use_only"],
  ["modal.com","card_required"],["koyeb.com","card_required"],["northflank.com","card_required"],["saturncloud.io","card_required"],["deapi.ai","card_required"],
- ["cerebrium.ai","not_free"],["beam.cloud","not_free"],["replicate.com","not_free"],["fal.ai","not_free"],
+ ["cerebrium.ai","not_free"],["beam.cloud","not_free"],["replicate.com","trial_only"],["wavespeed.ai","trial_only"],["piapi.ai","trial_only"],["kie.ai","trial_only"],["fal.ai","not_free"],
  ["runwayml.com","trial_only"],["hailuoai.com","trial_only"],["hailuoai.video","trial_only"],["alibabacloud.com","trial_only"],
  ["lightning.ai","needs_person"],["colab.research.google.com","needs_person"],["labs.google","needs_person"],["paperspace.com","weak_gpu"]];
 const under=(host,name)=>host===name||host.endsWith("."+name),ruledOut=host=>RULED_OUT.some(([name])=>under(host,name));
@@ -387,3 +387,4 @@ export async function techSnapshot(db){
    finds:finds.results.map(f=>({...f,use:uses[f.use]??null}))};
  }catch{return {available:false}} // Before the first round.
 }
+

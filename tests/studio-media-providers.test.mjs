@@ -149,3 +149,21 @@ test("Svara account preflight is opt-in, read-only and never verifies production
  const rows=await mediaSnapshot(env.DB);assert.equal(rows.find(c=>c.id==="svara_account").production,false);assert.equal(rows.find(c=>c.id==="svara_tts").state,"untested");
  await assert.rejects(svaraSpeech(env,"hello","en"),/not_confirmed/);
 });
+
+
+test("Kling trial account checks are read-only and do not authorize generation",async()=>{
+ for(const [provider,key,url,payload] of [
+ ["kie","KIE_API_KEY","https://api.kie.ai/api/v1/chat/credit",{code:200,data:80}],
+ ["wavespeed","WAVESPEED_API_KEY","https://api.wavespeed.ai/api/v3/balance",{code:200,data:{balance:1}}],
+ ["piapi","PIAPI_API_KEY","https://api.piapi.ai/account/info",{data:{equivalent_in_usd:"0.50"}}]]){
+  const env={DB:database(),[key]:"fake-key"};let calls=0;
+  const r=await runStudioMediaDiagnostic(env,{clock,fetcher:async(u,o)=>{calls++;assert.equal(o.method,"GET");assert.equal(u,url);assert.equal(o.redirect,"error");return Response.json(payload)}});
+  assert.equal(r.state,"account_checked");assert.equal(r.error,provider+"_trial_credit_origin_unverified");assert.equal(calls,1);
+  assert.equal((await mediaSnapshot(env.DB)).find(c=>c.id===provider+"_account").production,false);
+ }
+});
+test("encoded account error cannot be mistaken for free credits",async()=>{
+ const env={DB:database(),KIE_API_KEY:"fake-key"};
+ const r=await runStudioMediaDiagnostic(env,{clock,fetcher:async()=>Response.json({code:401,data:80})});
+ assert.equal(r.state,"failed");assert.equal(r.error,"account_http_401");
+});

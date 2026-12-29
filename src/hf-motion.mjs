@@ -26,7 +26,11 @@ export async function lastEvent(body){
 export async function readQuota({token,fetcher=fetch}){
  if(!token)throw failed("hf_no_token");
  const r=await fetcher("https://huggingface.co/api/spaces/zero-gpu/quota",{redirect:"manual",headers:{Authorization:"Bearer "+token},signal:AbortSignal.timeout(15000)});if(!r.ok)throw failed("hf_quota_"+r.status);
- const x=await r.json(),n=v=>Number.isFinite(v)?v:null,at=v=>Number.isFinite(Date.parse(v))?v:null;
+ const x=await r.json(),n=v=>Number.isFinite(v)?v:null,at=v=>{
+  // The quota endpoint can express reset times in ISO or Unix seconds/milliseconds.
+  const ms=typeof v==="number"?(v<1e12?v*1000:v):typeof v==="string"?Date.parse(v):NaN;
+  return Number.isFinite(ms)&&ms>0&&ms<8640000000000000?new Date(ms).toISOString():null;
+ };
  return {seconds:{left:n(x?.current),of:n(x?.base),back:at(x?.resetsAt)},turns:{left:n(x?.runs?.remaining),of:n(x?.runs?.limit),back:at(x?.runs?.resetsAt)}};
 }
 // "You have exceeded your ZeroGPU runs limit" does not say when to come back: the time is added in the words that quotaRest reads.
@@ -107,9 +111,10 @@ export async function drawScene({token,prompt,refs=[],width=576,height=1024,seed
 }
 // "Try again in 3:12:07": how long until the day's minutes come back.
 export const quotaRest=says=>{
- if(!/quota/i.test(says??""))return 0;
+ if(!/quota|runs limit|rate limit/i.test(says??""))return 0;
  const t=/(\d{1,2}):(\d\d):(\d\d)/.exec(says);return Math.min(Math.max(t?((+t[1]*60+ +t[2])*60+ +t[3])*1000+60000:3600000,600000),86400000);
 };
 export const clipKey=(episode,name)=>"clip:"+episode+":"+name;
 // Without the key or the store the scenes stay drawings, and the workshop may still move them on its own processor.
 export const canMove=env=>!!(env.HF_TOKEN&&env.VIDEO);
+

@@ -41,8 +41,8 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
   const claimed=await db.prepare(`INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model)
    VALUES(?,?,'running',?,?) ON CONFLICT(provider) DO UPDATE SET day=excluded.day,status='running',
    attempted_at=excluded.attempted_at,model=excluded.model,finished_at=NULL,answer=NULL,error=NULL
-   WHERE ai_provider_diagnostics.status='deferred' OR ai_provider_diagnostics.model<>excluded.model OR
-   (ai_provider_diagnostics.status='failed' AND (ai_provider_diagnostics.error='timeout' OR ai_provider_diagnostics.error LIKE 'Provider unavailable: 5%' OR ai_provider_diagnostics.error LIKE 'Provider unavailable: 429%')
+   WHERE (ai_provider_diagnostics.status='deferred' AND julianday(ai_provider_diagnostics.attempted_at)<=julianday(excluded.attempted_at,'-15 minutes')) OR ai_provider_diagnostics.model<>excluded.model OR
+   (ai_provider_diagnostics.status='failed' AND (ai_provider_diagnostics.error='timeout' OR ai_provider_diagnostics.error LIKE 'Provider unavailable: 5%' OR ai_provider_diagnostics.error LIKE 'Provider unavailable: 429%' OR ai_provider_diagnostics.error LIKE 'HTTP 5%' OR ai_provider_diagnostics.error LIKE 'HTTP 429%')
    AND julianday(ai_provider_diagnostics.attempted_at)<julianday(excluded.attempted_at,'-3 hours')) OR
    (ai_provider_diagnostics.status<>'verified' AND ai_provider_diagnostics.day<excluded.day
    AND (ai_provider_diagnostics.status<>'running' OR
@@ -81,4 +81,5 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
  }
  return {status:"no_due_diagnostic"};
 }
+
 

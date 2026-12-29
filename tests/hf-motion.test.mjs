@@ -60,3 +60,10 @@ test("when the turns of the day are over, the time of their return is added",asy
  await assert.rejects(moveScene({...scene,fetcher}),e=>/runs limit/.test(e.says)&&Math.abs(quotaRest(e.says)-2*3600000-60000)<5000);
  assert.deepEqual(await readQuota({token:"hf_secret",fetcher}),{seconds:{left:180,of:300,back:null},turns:{left:0,of:8,back}});
 });
+
+
+test("quota resets normalize seconds and milliseconds and explicit rate-limit errors get a cooldown",async()=>{
+ const ms=1798512000000,back=new Date(ms).toISOString();
+ assert.deepEqual(await readQuota({token:"fake",fetcher:async()=>Response.json({base:300,current:0,resetsAt:ms/1000,runs:{limit:8,remaining:0,resetsAt:ms}})}),{seconds:{left:0,of:300,back},turns:{left:0,of:8,back}});
+ assert.equal(quotaRest("runs limit"),3600000);assert.equal(quotaRest("rate limit"),3600000);
+});

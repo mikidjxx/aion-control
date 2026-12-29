@@ -1,13 +1,13 @@
 import {freeSvaraUsage} from "./svara-tts.mjs";
 // Account preflights are read-only. A balance never authorizes inference or purchases.
 const validKey=k=>typeof k==="string"&&k.trim()===k&&k.length>0&&k.length<=2048&&!/[\s\x00-\x1f\x7f]/.test(k);
-const binding={sogni:"SOGNI_API_KEY",vercel:"AI_GATEWAY_API_KEY",svara:"SVARA_API_KEY"};
+const binding={sogni:"SOGNI_API_KEY",vercel:"AI_GATEWAY_API_KEY",svara:"SVARA_API_KEY",kie:"KIE_API_KEY",wavespeed:"WAVESPEED_API_KEY",piapi:"PIAPI_API_KEY"};
 export const accountProbeAvailable=(env,name)=>(name!=="svara"||env.AION_SVARA_ACCOUNT_PREFLIGHT==="true"&&env.AION_SVARA_ZERO_SPEND!=="confirmed")&&Object.hasOwn(binding,name)&&validKey(env[binding[name]])&&env.AION_PAUSED!=="true"&&env.AION_DIAGNOSTICS_ENABLED!=="false";
 const decimal=v=>typeof v==="string"&&/^-?\d{1,40}(?:\.\d{1,40})?$/.test(v);
 const positive=v=>decimal(v)&&!v.startsWith("-")&&/[1-9]/.test(v);
 const zero=v=>decimal(v)&&!/[1-9]/.test(v);
-async function get(fetcher,url,key){
- const r=await fetcher(url,{method:"GET",redirect:"error",signal:AbortSignal.timeout(12000),headers:{Authorization:"Bearer "+key,Accept:"application/json"}});
+async function get(fetcher,url,key,apiKey=false){
+ const r=await fetcher(url,{method:"GET",redirect:"error",signal:AbortSignal.timeout(12000),headers:{...(apiKey?{"x-api-key":key}:{Authorization:"Bearer "+key}),Accept:"application/json"}});
  if(r.status!==200){await r.body?.cancel();throw Error("account_http_"+r.status)}
  if(!r.body||!/application\/json/i.test(r.headers.get("content-type")??"")){await r.body?.cancel();throw Error("account_invalid_response")}
  const reader=r.body.getReader(),decoder=new TextDecoder();let raw="",bytes=0;
@@ -34,9 +34,25 @@ export async function accountProbe(env,name,fetcher=fetch){
   const usage=await get(fetcher,"https://api.kenpathlabs.com/v1/usage",key);
   return freeSvaraUsage(usage,Date.now(),1)?"svara_free_lots_observed":"svara_free_plan_unverified";
  }
+ // Trial credit balances do not prove renewable quota, commercial-use rights or disabled auto-topups.
+ if(["kie","wavespeed","piapi"].includes(name)){
+  let amount;
+  if(name==="kie"||name==="wavespeed"){
+   const d=await get(fetcher,name==="kie"?"https://api.kie.ai/api/v1/chat/credit":"https://api.wavespeed.ai/api/v3/balance",key);
+   if(d?.code!==200){if(Number.isInteger(d?.code)&&d.code>=400&&d.code<=599)throw Error("account_http_"+d.code);throw Error("account_invalid_response")}
+   amount=name==="kie"?d.data:d.data?.balance;
+  }else{
+   const d=await get(fetcher,"https://api.piapi.ai/account/info",key,true);
+   const v=d?.data??d;amount=v?.equivalent_in_usd??v?.credits?.equivalent_in_usd??v?.remaining_credits?.equivalent_in_usd;
+   if(typeof amount==="string"&&decimal(amount))amount=Number(amount);
+  }
+  if(!Number.isFinite(amount)||amount<0)throw Error("account_invalid_response");
+  return name+(amount>0?"_trial_credit_origin_unverified":"_no_credit");
+ }
  const d=await get(fetcher,"https://ai-gateway.vercel.sh/v1/credits",key);
  if(!decimal(d?.balance)||!decimal(d.total_used)||!Object.hasOwn(d,"token_pass")||!(d.token_pass===null||typeof d.token_pass==="object"))throw Error("account_invalid_response");
  if(d.token_pass!==null)return "vercel_token_pass_present";
  if(!positive(d.balance))return "vercel_no_credit";
  return "vercel_free_credit_origin_unverified";
 }
+

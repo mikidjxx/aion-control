@@ -13,7 +13,10 @@ export const MEDIA_CAPABILITIES=Object.freeze({
  svara_tts:{provider:"svara",model:SVARA_MODEL,kind:"speech"},
  sogni_account:{provider:"sogni",model:"account-balance-subscription",kind:"account_preflight"},
  sogni_image:{provider:"sogni",model:SOGNI_MODEL,kind:"image"},
- vercel_account:{provider:"vercel",model:"gateway-credit-balance",kind:"account_preflight"}
+ vercel_account:{provider:"vercel",model:"gateway-credit-balance",kind:"account_preflight"},
+ kie_account:{provider:"kie",model:"Kling · starter credit balance",kind:"account_preflight"},
+ wavespeed_account:{provider:"wavespeed",model:"Kling · starter credit balance",kind:"account_preflight"},
+ piapi_account:{provider:"piapi",model:"Kling · starter credit balance",kind:"account_preflight"}
 });
 const TABLE="CREATE TABLE IF NOT EXISTS studio_media_checks (capability TEXT PRIMARY KEY, model TEXT NOT NULL, state TEXT NOT NULL, updated_at INTEGER NOT NULL, task TEXT, polls INTEGER NOT NULL DEFAULT 0, started_at INTEGER NOT NULL, error TEXT)";
 const MAX_IMAGE=1000000,API="https://api-inference.modelscope.ai/v1/";
@@ -121,14 +124,16 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
   const c=ctx(env,id);if(!active(env,c))continue;
   const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
   const poll=row?.model===c.model&&row.state==="pending";
-  if(row?.model===c.model&&!poll&&row.state!=="deferred")continue;
+  // Only an explicit rate refusal is safe to repeat automatically. A lost generation response is not.
+  const retry=row?.model===c.model&&row.state==="failed"&&row.error==="HTTP 429"&&now-row.updated_at>=3*3600000;
+  if(row?.model===c.model&&!poll&&row.state!=="deferred"&&!retry)continue;
   if(poll&&now-row.updated_at<15*60000)continue;
   if(poll&&(row.polls>=3||now-row.started_at>24*3600000)){
    await db.prepare("UPDATE studio_media_checks SET state='failed',error='video_expired',task=NULL,updated_at=? WHERE capability=? AND state='pending'").bind(now,id).run();continue;
   }
   if(!await reserveProvider(env,c.provider,now,{keepDaily:id==="modelscope_video"&&!poll?1:0,drawing:id==="freeai_image"}))continue;
   const claim=poll?await db.prepare("UPDATE studio_media_checks SET updated_at=?,polls=polls+1 WHERE capability=? AND state='pending' AND updated_at=?").bind(now,id,row.updated_at).run():
-   await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,task=NULL,polls=0,error=NULL WHERE model<>excluded.model OR state='deferred'").bind(id,c.model,now,now).run();
+   await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,task=NULL,polls=0,error=NULL WHERE model<>excluded.model OR state='deferred' OR (state='failed' AND error='HTTP 429' AND updated_at<=?)").bind(id,c.model,now,now,now-3*3600000).run();
   if(!claim.meta?.changes)continue;
   let state="failed",task=null,error=null;
   try{
@@ -152,9 +157,15 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
     }else if(["PENDING","RUNNING","QUEUED","PROCESSING"].includes(status)){state="pending";task=row.task}
     else throw Error("video_failed");
    });
-  }catch(e){state="failed";task=null;error=errorCode(e)}
+  }catch(e){
+   error=errorCode(e);
+   // A status request costs no new video generation. Keep the existing task ID through network/rate failures.
+   if(poll&&/^(HTTP (429|5[0-9]{2})|media_request_failed)$/.test(error)){state="pending";task=row.task}
+   else{state="failed";task=null}
+  }
   await db.prepare("UPDATE studio_media_checks SET state=?,task=?,error=?,updated_at=? WHERE capability=? AND updated_at=?").bind(state,task,error,clock(),id,now).run();
   return {id,state,error};
  }
  return {state:"no_due_media"};
 }
+

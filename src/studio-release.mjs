@@ -1,5 +1,5 @@
 import {videoCapacity,CLIP_BUDGET,FILM_BUDGET} from "./studio-kv-budget.mjs";
-import {CHANNELS,channelsOf,uploadVideo,assetState,createPost,postState} from "./buffer.mjs";
+import {CHANNELS,channelsOf,uploadVideo,assetState,createPost,postState,existingYouTubePost} from "./buffer.mjs";
 // The way out of the studio. A finished episode waits here until Mirko has watched it in the control centre: only an episode
 // approved there, and only the very file that was watched, goes to YouTube and TikTok (Mirko, 2026-12-27). Nothing here approves by itself.
 export const RELEASE_PATH="/api/studio/release",VIDEO_PATH="/api/studio/video/";
@@ -254,6 +254,15 @@ export async function releaseTick(env,{now=Date.now(),fetcher=fetch,origin="http
  const save=()=>db.prepare("UPDATE studio_releases SET asset=?,asset_ready=?,tries=?,posts=?,state=?,error=?,next_at=?,updated_at=? WHERE episode=? AND version=?").bind(asset,asset_ready,tries,JSON.stringify(posts),state,error,next,now,row.episode,row.version).run();
  // An answer that never arrived: only Mirko can say whether the post exists.
  for(const p of Object.values(posts))if(p.state==="asking")Object.assign(p,{state:"unsure",error:"Buffer non ha confermato"});
+ if(row.open.includes("youtube")&&posts.youtube?.state==="deferred"){
+  try{
+   const found=await existingYouTubePost(env.BUFFER_API_KEY,{channel:channels.find(c=>c.service==="youtube").channel,organization,asset,...textsOf(row).youtube,since:Math.max(0,(row.decided_at??posts.youtube.at)-24*HOUR)},fetcher);
+   if(found){posts.youtube={...found,at:found.at??now};row.open=row.open.filter(s=>s!=="youtube")}
+  }catch{
+   // A missing read permission or unavailable queue must not turn a retry into a duplicate.
+   posts.youtube.retry_at=now+30*MINUTE;row.open=row.open.filter(s=>s!=="youtube");error="Verifica coda YouTube in attesa";
+  }
+ }
  if(row.open.length)try{
   // A deferred post may have waited longer than the old upload's lifetime. Refresh the asset once, not every poll.
   if(row.open.includes("youtube")&&posts.youtube?.state==="deferred"&&!posts.youtube.reupload_started){
