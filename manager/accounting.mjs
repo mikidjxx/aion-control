@@ -50,7 +50,8 @@ export function usageChanges(db,name,{ok=0,failed=0,tokens=null,neurons=null,mea
  ];
  if(backoff)changes.push(db.prepare("INSERT INTO ai_provider_backoff VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET cooldown_until=MAX(cooldown_until,excluded.cooldown_until),reason=CASE WHEN reason='rate_limit' AND cooldown_until>? THEN reason ELSE excluded.reason END").bind(name,now+backoff,reason,now));
  if(ok)changes.push(db.prepare("DELETE FROM ai_engine_streaks WHERE provider=?").bind(name));
- if(row)changes.push(
+ // Request-size failures are not evidence of provider unavailability.
+ if(row&&fault!=="input_too_large")changes.push(
   db.prepare("INSERT INTO ai_engine_streaks VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET failures=failures+excluded.failures,updated_at=excluded.updated_at").bind(name,row,now),
   db.prepare(`INSERT INTO ai_provider_backoff SELECT provider,updated_at+${restMinutes*60000}*(1<<MIN(${restDoublings},failures-${REST_AFTER})),'repeated_failures'
    FROM ai_engine_streaks WHERE provider=? AND failures>=${REST_AFTER}
