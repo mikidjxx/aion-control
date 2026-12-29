@@ -402,11 +402,11 @@ test("an engine that keeps giving empty answers rests longer each time, and one 
  const rest=async()=>{const p=(await inventory(DB)).find(x=>x.provider==="kilo");return [p.eligible,p.cooldown_reason,Math.round((p.cooldown_until-Date.now())/60000)];};
  for(let i=1;i<REST_AFTER;i++)await fail();
  assert.equal((await rest())[0],true);
- await fail();assert.deepEqual(await rest(),[false,"repeated_failures",15]);
+ await fail();assert.deepEqual(await rest(),[false,"repeated_failures",5]);
  assert.equal(await reserveProvider(env,"kilo"),false);
- await fail();assert.equal((await rest())[2],30);
+ await fail();assert.equal((await rest())[2],10);
  for(let i=0;i<9;i++)await fail();
- assert.equal((await rest())[2],240);
+ assert.equal((await rest())[2],20);
  for(let i=0;i<6;i++)await assert.rejects(account(env,"groq",async()=>{throw Error("Provider unavailable: 429")}));
  assert.equal((await inventory(DB)).find(x=>x.provider==="groq").cooldown_reason,"rate_limit");
  await account(env,"kilo",async()=>"ok");
