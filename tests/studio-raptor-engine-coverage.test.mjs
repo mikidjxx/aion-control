@@ -43,3 +43,22 @@ test("Studio ignores turn index and falls back on a failed best engine for the t
  assert.equal((await desk.ask("sceneggiatore","test",{},JSON.parse,{turn:2})).engine,"freeaicom");
  assert.deepEqual(calls,[scoutProviders.kitani.url,scoutProviders.kitani.url,scoutProviders.freeaicom.url]);
 });
+
+test("Studio capability and recent role evaluation change ranking before reservation",async()=>{
+ const db=database();await ensureInfrastructure(db);await syncContracts(db);await syncIntegrationKnowledge(db);
+ const names=["kitani","freeaicom"],env={...base,DB:db,AION_HORDE_ENABLED:"true",AION_SCOUT_KEYS:JSON.stringify(Object.fromEntries(names.map(n=>[n,{key:"fake",freeOnly:true}])))};
+ for(const n of [...names,"ai_horde"]){
+  db.sql.prepare("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider=?").run(n);
+  if(n!=="ai_horde")db.sql.prepare("INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model) VALUES(?,?,'verified',?,?)").run(n,new Date(now).toISOString().slice(0,10),new Date(now).toISOString(),scoutProviders[n].model);
+ }
+ const calls=[],fetcher=async url=>{
+  calls.push(url);return Response.json({choices:[{message:{content:'{"ok":true}'}}],usage:{total_tokens:12}});
+ };
+ const desk=await openDesk(env,{sceneggiatore:{engines:{kitani:[9,9,9],freeaicom:[8,8,8],ai_horde:[10,10,10]}}},{fetcher,clock:()=>now});
+ assert.equal((await desk.ask("sceneggiatore","test",{},JSON.parse)).engine,"kitani");
+ desk.mark("sceneggiatore","kitani",4);desk.mark("sceneggiatore","kitani",4);desk.mark("sceneggiatore","kitani",4);
+ assert.equal((await desk.ask("sceneggiatore","test",{},JSON.parse)).engine,"freeaicom");
+ assert.equal(await desk.ask("image","test",{},JSON.parse),null);
+ assert.deepEqual(calls,[scoutProviders.kitani.url,scoutProviders.freeaicom.url]);
+ assert.equal(db.sql.prepare("SELECT COUNT(*) n FROM provider_quota WHERE provider='ai_horde'").get().n,0);
+});

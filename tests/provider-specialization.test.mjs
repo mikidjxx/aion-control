@@ -49,3 +49,24 @@ test("readiness exposes specialties without enabling an unavailable provider",()
  readiness({},rows);
  assert.equal(rows[0].specialization.primaryLabel,"Ragionamento");assert.equal(rows[0].operational,false);
 });
+
+test("hard capability gate distinguishes textual plans from actual media",async()=>{
+ const {studioCanPerform}=await import("../manager/provider-specialization.mjs");
+ const text={capabilities:["analysis","planning","review"]},image={capabilities:["image"]};
+ assert.equal(studioCanPerform(text,"disegnatore"),true);
+ assert.equal(studioCanPerform(text,"voce"),true);
+ assert.equal(studioCanPerform(image,"disegnatore"),false);
+ assert.equal(studioCanPerform(text,"image"),false);
+ assert.equal(studioCanPerform({capabilities:["analysis"]},"controllore"),false);
+ assert.equal(studioCanPerform({capabilities:["analysis"]},"ricercatore"),true);
+});
+test("recent failed quality reviews demote a historic champion without deleting fallback",async()=>{
+ const {studioPerformance,studioRankScore}=await import("../manager/provider-specialization.mjs");
+ const stale=[9,9,9,9,9,9,9,9,9,4,4,4],good=[8,8,8];
+ assert.ok(studioPerformance(stale).average>0);
+ assert.equal(studioPerformance(stale).passes,0);
+ assert.equal(studioPerformance(good).passes,3);
+ const row={provider:"kitani",ok:10,failed:1,remaining:100,cap:190};
+ assert.ok(studioRankScore(row,"disegnatore",stale)<studioRankScore(row,"disegnatore",good));
+ assert.ok(studioRankScore(row,"disegnatore",stale)>0);
+});
