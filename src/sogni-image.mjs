@@ -12,7 +12,14 @@ export function sogniFreeBalance(balance,subscription){
  if(balance?.status!=="success"||!dec(b?.spark?.net)||!zero(b?.spark?.premiumCredit)||!zero(b?.sogni?.net)||s?.active!==false||!["none","expired","canceled"].includes(s.status))return null;
  return Number(b.spark.net)>=KEEP+CAP?Number(b.spark.net):null;
 }
-const fail=e=>/^sogni_(?:http_\d{3}|unsafe_funding|invalid_response|invalid_asset|estimate_unverified|quota|expired|workflow_failed|workflow_paused)$/.test(e?.message??"")?e.message:"sogni_request_failed";
+export function sogniQuoteError(result){
+ const d=result?.data?.details??result?.data?.error?.details;
+ if(result?.status!==400)return "sogni_http_"+result.status;
+ if(typeof d?.estimatedCapacity==="number"&&Number.isFinite(d.estimatedCapacity)&&d.estimatedCapacity>CAP)return "sogni_quote_above_cap";
+ if(d?.confirmationRequired!==true)return "sogni_quote_confirmation_missing";
+ return "sogni_quote_capacity_invalid";
+}
+const fail=e=>/^sogni_(?:http_\d{3}|unsafe_funding|invalid_response|invalid_asset|estimate_unverified|quote_above_cap|quote_confirmation_missing|quote_capacity_invalid|quota|expired|workflow_failed|workflow_paused)$/.test(e?.message??"")?e.message:"sogni_request_failed";
 async function bytes(r,max){
  if(!r.body||Number(r.headers.get("content-length"))>max)throw Error("sogni_invalid_response");
  const reader=r.body.getReader(),parts=[];let total=0;
@@ -79,7 +86,7 @@ export async function sogniImageStep(env,id,prompt,{fetcher=fetch,clock=Date.now
   const quote=await request(fetcher,key,WORK,sogniWorkflow(prompt,false),"aion-sogni-"+id+"-quote");
   let w;if([200,201,202].includes(quote.status))w=workflow(quote);
   else{
-   if(!sogniQuoteAllowed(quote))throw Error(quote.status===400?"sogni_estimate_unverified":"sogni_http_"+quote.status);
+   if(!sogniQuoteAllowed(quote))throw Error(sogniQuoteError(quote));
    // Re-check the prepaid balance immediately before admitting positive estimated work.
    const fresh=await request(fetcher,key,"/v4/account/balance");
    if(fresh.status!==200||sogniFreeBalance(fresh.data,s.data)===null)throw Error("sogni_unsafe_funding");
