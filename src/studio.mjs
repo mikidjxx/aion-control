@@ -772,7 +772,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
     const row=await db.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) SELECT 'idea','{}',?,? WHERE EXISTS(SELECT 1 FROM studio_state WHERE id=1 AND busy_until=?) RETURNING id").bind(now,now,lease).first();
     return row?{did:"started",episode:row.id}:{did:"nothing",why:"busy"};
    };
-   const next_of=x=>x.stage==="active"&&x.made<x.total&&(mode==="production"||x.next_at<=now);
+   const next_of=x=>x.stage==="active"&&x.made<x.total;
    if(mode==="production"||roleReady(roles,"ricercatore")){
     // Finish the selected story episode by episode; publication spacing is handled separately by releaseTick.
     // productionFocus still blocks the next episode until the preceding video is delivered.
@@ -793,7 +793,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
    }
   }
   const blocked=waiting.find(x=>x.next_at<=now&&!trained(x));
-  const held=blocked?OWNER[blocked.stage]:project?.stage==="between_episodes"&&selected?.next_at<=now&&!roleReady(roles,"ricercatore")?"ricercatore":null;
+  const held=blocked?OWNER[blocked.stage]:project?.stage==="between_episodes"&&selected&&!roleReady(roles,"ricercatore")?"ricercatore":null;
   if(mode==="production")return {did:"nothing",why:held||!open.length&&!roleReady(roles,"ricercatore")?"role_not_ready":"waiting"};
   if(mode==="auto"&&project&&!held)return {did:"nothing",why:project.episode==null?"waiting":"active_project_waiting"};
   if(mode==="auto"&&!idle&&!next.basic)return {did:"nothing",why:"waiting"};
