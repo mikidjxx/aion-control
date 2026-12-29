@@ -829,3 +829,16 @@ test("Horde rate limit does not retry the submission",async()=>{
  await assert.rejects(askHorde("original cartoon landscape",{seed:1,fetcher:async()=>{calls++;return new Response(JSON.stringify({rc:"RateLimited",message:"Too many requests"}),{status:429})}}),e=>e.message==="horde_429");
  assert.equal(calls,1);
 });
+
+test("shared Studio provider cooldown persists and cannot be shortened",async()=>{
+ const db=database();
+ await db.batch(STUDIO_SCHEMA.map(sql=>db.prepare(sql)));
+ const save=until=>db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) VALUES(?,?) ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind("horde",until).run();
+ await save(t0+3600000);
+ await save(t0+60000);
+ const read=()=>db.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider=?").bind("horde").first();
+ assert.equal((await read()).until_at,t0+3600000);
+ await save(t0+7200000);
+ assert.equal((await read()).until_at,t0+7200000);
+ assert.equal(await db.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider=?").bind("huggingface").first(),null);
+});
