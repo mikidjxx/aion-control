@@ -1,3 +1,4 @@
+import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
 import {productionFocus} from "./studio-focus.mjs";
 import {reserveClipStorage,storeClip,abandonClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
 import {moveScene,readQuota,quotaRest} from "./hf-motion.mjs";
@@ -136,7 +137,7 @@ async function hfTick(env,{now,fetcher,episode}){
  if(!job){const another=await first(db,"waiting",episode,now);if(another)job=await take(db,another,"moving",now,now+MOVING_MS)}
  if(!job)return {did:"nothing"};
  if(!await room(env,job,now)){await rest(db,HF,now+1800000,"no room for the clip");await save(db,job,"waiting",now,{error:"no room for the clip",next:now});return {did:"no_room"}}
- try{await keep(env,job,await moveScene({...http,picture:job.data,prompt:job.prompt,seconds:job.seconds,seed:job.seed+job.tries}),now,HF);return {did:"ready",name:job.name}}
+ try{await keep(env,job,await moveScene({...http,picture:job.data,prompt:job.prompt,seconds:job.seconds,seed:job.seed+job.tries,...(env.AION_ZEROGPU_ADMISSION==="true"?{admit:zeroGPUAdmission({db,token:env.HF_TOKEN,seconds:90,fetcher:http.fetcher})}:{})}),now,HF);return {did:"ready",name:job.name}}
  catch(e){const wait=quotaRest(e.says);if(!wait)return missed(db,job,now,e);await rest(db,HF,now+wait,wordsOf(e));await save(db,job,"waiting",now,{error:wordsOf(e),next:now});return {did:"rest"}}
 }
 // One turn of the clock. Agnes AI first, because it has no daily count; when it makes nothing new, Hugging Face takes the next waiting scene.
