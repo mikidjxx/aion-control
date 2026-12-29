@@ -1,3 +1,4 @@
+import {visualPresets} from "./studio-visual-library.mjs";
 import {parseObject} from "../manager/complementary.mjs";
 // The eight trades of the anime line. Each has a handbook, a brief, checks done by code and what a good result looks like.
 // Handbooks are the starting point; what the roles learn by practice is kept in D1 and added to them.
@@ -234,6 +235,11 @@ const isClose=scene=>/close-up/.test(scene.inquadratura)&&scene.chi.length>0;
 const above=part=>part.split(/\s+(?=(?:and|with|wearing|in|over)\b)/i).filter(x=>!BELOW.test(x)).join(" ").replace(/^and\s+/i,"");
 const seen=(scene,look)=>isClose(scene)?look.split(/,\s*/).map(above).filter(Boolean).join(", "):look;
 // The same rule for the film: told about boots and belt, the camera of a close-up went back to show them and cut off the head.
-export const motionPrompt=(scene,guest,series=SERIES)=>scene.moto?[("Cinematic 2D cartoon, "+VISUAL_REFERENCE.motion)+(isClose(scene)?", close-up of the face, the head stays large and whole in the frame":""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.aspetto:series.looks[w])),scene.moto.replace(/\.\s*$/,"")].join(". ")+".":"";
-export const drawingPrompt=(scene,guest,series=SERIES)=>[series.style,"vertical composition, "+scene.inquadratura+(isClose(scene)?", "+CLOSE:""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.nome+", "+guest.aspetto:series.looks[w])),scene.disegno,VISUAL_REFERENCE.effects,...(series.setting?[series.setting]:[]),"the picture fills the whole frame to every edge, no black bars, main subject in the upper two thirds, no text, no letters, no watermark"].join(". ")+".";
+const visualGuides=(scene,series,kind)=>{
+ const selected=visualPresets(scene,series.setting??series.world);
+ const groups=kind==="motion"?["motion","camera"]:["character","environment","lighting","camera","effects"];
+ return groups.filter(g=>selected[g]&&!(kind==="motion"&&g==="motion"&&isClose(scene)&&!["dialogue","quiet","turn"].includes(selected[g].id))).map(g=>selected[g].guide);
+};
+export const motionPrompt=(scene,guest,series=SERIES)=>scene.moto?[("Cinematic 2D cartoon, "+VISUAL_REFERENCE.motion)+(isClose(scene)?", close-up of the face, the head stays large and whole in the frame":""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.aspetto:series.looks[w])),...visualGuides(scene,series,"motion"),scene.moto.replace(/\.\s*$/,"")].join(". ")+".":"";
+export const drawingPrompt=(scene,guest,series=SERIES)=>[series.style,"vertical composition, "+scene.inquadratura+(isClose(scene)?", "+CLOSE:""),...scene.chi.map(w=>seen(scene,w==="Ospite"?guest.nome+", "+guest.aspetto:series.looks[w])),scene.disegno,...visualGuides(scene,series,"drawing"),VISUAL_REFERENCE.effects,...(series.setting?[series.setting]:[]),"the picture fills the whole frame to every edge, no black bars, main subject in the upper two thirds, no text, no letters, no watermark"].join(". ")+".";
 

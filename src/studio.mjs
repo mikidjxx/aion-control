@@ -1,3 +1,4 @@
+import {storyboardReferences,visualLibrarySummary} from "./studio-visual-library.mjs";
 import {reserveClipStorage,abandonClip,storeClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
 import {AGNES_MODEL,FREE_READ,clipJobs,queueClipOnce,retireClip} from "./agnes.mjs";
 import {motionQueueEnabled,motionQueueDecision,motionBuffer} from "./studio-motion-queue.mjs";
@@ -172,7 +173,8 @@ async function inHalves(desk,r,id,base,shape,input,notes,best,revision,turn,resu
     scene.push(...old);engines.push(best.engine);batches.push(size);advanced=true;break;
    }
    const nearby=rows.slice(Math.max(0,from-2),from+size+2);
-   const given={...rest,copione:{...input.copione,battute:part},contesto_narrativo:nearby.map(b=>`${b.riga}: ${b.chi?b.chi+": ":""}${b.testo||b.azione}`).join("\n"),righe_da_fare:"da "+part[0].riga+" a "+part.at(-1).riga,righe_da_disegnare:part.map(b=>({riga:b.riga,copia:b.testo||b.azione})),...(scene.length?{scena_prima:scene.at(-1)}:{}),...(old?{versione_precedente:{scene:old}}:{}),...(notes.length?{appunti_verificati:notes}:{})};
+   const visual=storyboardReferences(part,input.luogo);
+   const given={...rest,copione:{...input.copione,battute:part},contesto_narrativo:nearby.map(b=>`${b.riga}: ${b.chi?b.chi+": ":""}${b.testo||b.azione}`).join("\n"),righe_da_fare:"da "+part[0].riga+" a "+part.at(-1).riga,righe_da_disegnare:part.map(b=>({riga:b.riga,copia:b.testo||b.azione})),...(Object.keys(visual).length?{riferimenti_visivi:visual}:{}),...(scene.length?{scena_prima:scene.at(-1)}:{}),...(old?{versione_precedente:{scene:old}}:{}),...(notes.length?{appunti_verificati:notes}:{})};
    const w=await desk.ask(id,base+" "+fill(r.ask,{...input,copione:{battute:part}})+" Se esiste versione_precedente, conserva le scene corrette identiche e modifica soltanto quelle coinvolte nei difetti, comprese le scene adiacenti se necessario per la continuità. Non inventare eventi assenti dal copione. Il contesto narrativo serve per capire le righe vicine, ma ora rispondi solo per le righe di righe_da_disegnare, in quell'ordine: la prima scena è la riga "+part[0].riga+", l'ultima la riga "+part.at(-1).riga+". Ogni scena comincia con la chiave riga_copiata, che riporta parola per parola la riga che disegna. Usa esattamente queste chiavi: "+shape.replace('{"inquadratura"','{"riga_copiata":"...","inquadratura"'),given,
     raw=>{const v=r.parse(raw,input);if(v.scene.length!==part.length||parseObject(raw).scene.some((x,i)=>String(x.riga_copiata??"").trim()!==String(part[i].testo||part[i].azione).trim()))throw Error("invalid_response");if(v.scene.some(x=>!x.inquadratura?.trim()||!x.disegno?.trim()||!x.moto?.trim()))throw Error("invalid_response");return v},{turn});
    if(!w){if(desk.sizeRejected?.()&&desk.room(6))continue;break}
@@ -239,7 +241,7 @@ async function retouch(desk,r,id,base,input,best,defects,turn){
 }
 // A piece of work: a draft, a check, and new drafts that answer the check, until it is good enough.
 export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,previous=null,brief=null,attempt=0,notes=[],partial=null}={}){
- const r={...ROLES[id],...brief},ask=fill(r.ask,input),shape=fill(r.shape,input),drafts=[],base=teach(r,knows(roles,id))+(notes.length?" Applica le tecniche in appunti_verificati quando servono a questo lavoro.":"");
+ const r={...ROLES[id],...brief},ask=fill(r.ask,input),shape=fill(r.shape,input),drafts=[],base=teach(r,knows(roles,id))+(notes.length?" Applica le tecniche in appunti_verificati quando servono a questo lavoro.":"")+(id==="disegnatore"?" Usa i riferimenti_visivi solo se corrispondono alla singola riga; preserva personaggi, azioni, luogo e continuità del copione.":"");
  const split=r.halves&&(input.copione?.battute?.length??0)>16,acts=r.acts&&!least&&!!input.idea;
  const inputKey=JSON.stringify(input);
  let checkpoint=partial?.inputKey===inputKey&&Array.isArray(partial.engines)&&partial.engines.length>0&&((acts&&partial.engines.length<ACTS.length&&Array.isArray(partial.battute))||(split&&boardBatches(partial)&&partial.scene.length<input.copione.battute.length))?partial:null;
@@ -266,7 +268,8 @@ export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,p
   const includeDraft=best?.value&&JSON.stringify(input).length+JSON.stringify(best.value).length<9000;
   // The same words would bring back the same draft: the number of the version makes every request a new one.
   const revision=best?{...input,...(includeDraft?{versione_precedente:best.value}:{}),versione_numero:attempt+drafts.filter(d=>!d.resumed).length+1,difetti_da_correggere:[...new Set([...(best.defects??[]),...(last?.defects??[])])].slice(0,6)}:input;
-  const given=notes.length?{...revision,appunti_verificati:notes}:revision;
+  const visual=id==="disegnatore"&&!split?storyboardReferences(input.copione?.battute??[],input.luogo):{};
+  const given={...revision,...(notes.length?{appunti_verificati:notes}:{}),...(Object.keys(visual).length?{riferimenti_visivi:visual}:{})};
   // In production a draft that was turned down goes to the next good engine: the same one kept handing in the same script.
   const next=turn+(least?0:attempt+drafts.filter(d=>!d.resumed).length);
   const w=mend?await retouch(desk,r,id,base,input,best,best.defects??[],next):acts?await inActs(desk,r,id,base,input,given,next,checkpoint):split?await inHalves(desk,r,id,base,shape,input,notes,best,revision,next,checkpoint):await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,given,raw=>r.parse(raw,input),{turn:next});
@@ -853,7 +856,7 @@ export async function studioSnapshot(db,now=Date.now(),env=null){
   const roles=roleRows(r.results),media=m.results,last=e.results.find(x=>x.stage!=="stopped"),stories=storyRows(q.results);
   const faces=s=>seriesOf(s).portraits.map(p=>({name:p.name,look:p.look,episode:p.episode,media:p.media,drawn:media.some(x=>x.episode===p.episode&&x.name===p.media)}));
   const project=await productionFocus(db),open=e.results.find(x=>x.id===project?.episode&&x.stage!=="ready");
-  return {available:true,last_studio_activity:Math.max(0,...e.results.map(x=>x.updated_at||0),...q.results.map(x=>x.updated_at||0),...t.results.map(x=>x.started_at||0),now_doing?.since||0),project_focus:project,media_capabilities:await mediaSnapshot(db,env),control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
+  return {available:true,last_studio_activity:Math.max(0,...e.results.map(x=>x.updated_at||0),...q.results.map(x=>x.updated_at||0),...t.results.map(x=>x.started_at||0),now_doing?.since||0),project_focus:project,visual_library:visualLibrarySummary(),media_capabilities:await mediaSnapshot(db,env),control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
    roles:Object.entries(ROLES).map(([id,x])=>({id,name:x.name,does:x.does,sessions:roles[id]?.sessions??0,studied:roles[id]?.studied??0,lessons:roles[id]?.lessons??[],production_ready:roleReady(roles,id),assigned:!!open&&OWNER[open.stage]===id,
     engines:Object.entries(roles[id]?.engines??{}).map(([name,a])=>({name,works:a.length,mark:Math.round(mean(a)*10)/10})).sort((a,b)=>b.mark-a.mark),working:now_doing?.role===id})),doing:now_doing,
    training:t.results,stages:STAGES,production:{ready:Object.keys(ROLES).filter(id=>roleReady(roles,id)).length,total:Object.keys(ROLES).length,can_start:roleReady(roles,"ricercatore"),waiting_for:open&&!roleReady(roles,OWNER[open.stage])?OWNER[open.stage]:null},

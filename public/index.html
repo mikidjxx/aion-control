@@ -835,6 +835,7 @@ function engineSigns(){
    sign('IA collaudate',c.tested,'Almeno una risposta riuscita o diagnosi verificata'),
    sign('IA pronte adesso',ready,'Collaudate, disponibili e con quota',ready>1?'ok':ready?'warn':'bad'),
    sign('IA con risposte oggi',c.today,'Fornitori distinti, giorno UTC'),
+  ...(st?.visual_library?[sign('Profili visuali Studio',st.visual_library.total,'Riferimenti originali selezionati per storyboard, disegno e movimento')]:[]),
   ...(st?.media_capabilities?[sign('Funzioni multimediali verificate',st.media_capabilities.filter(m=>m.production&&m.state==='verified').length,'Prove riuscite per immagini, video, visione e voce. Conteggio separato')]:[]),
   sign('Risposte utili oggi',count(a.ok),rate==null?'Nessuna chiamata':percent(rate)+' delle chiamate',rate==null?'':rate>=80?'ok':rate>=50?'warn':'bad'),
   sign('Errori oggi',count(a.ko),fleet().filter(p=>p.failed>p.ok).map(p=>engineName(p.provider)).join(', ')),
