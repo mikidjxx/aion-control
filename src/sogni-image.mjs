@@ -12,14 +12,19 @@ export function sogniFreeBalance(balance,subscription){
  if(balance?.status!=="success"||!dec(b?.spark?.net)||!zero(b?.spark?.premiumCredit)||!zero(b?.sogni?.net)||s?.active!==false||!["none","expired","canceled"].includes(s.status))return null;
  return Number(b.spark.net)>=KEEP+CAP?Number(b.spark.net):null;
 }
+function quoteCapacity(d){
+ const raw=d?.estimatedCapacity;
+ const v=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw.totalWeightedUnits:raw;
+ return typeof v==="number"&&Number.isFinite(v)?v:dec(v)?Number(v):null;
+}
 export function sogniQuoteError(result){
  const d=result?.data?.details??result?.data?.error?.details;
  if(result?.status!==400)return "sogni_http_"+result.status;
- if(typeof d?.estimatedCapacity==="number"&&Number.isFinite(d.estimatedCapacity)&&d.estimatedCapacity>CAP)return "sogni_quote_above_cap";
+ if(quoteCapacity(d)>CAP)return "sogni_quote_above_cap";
  if(d?.confirmationRequired!==true)return "sogni_quote_confirmation_missing";
  const v=d?.estimatedCapacity;
  const kind=v===null?"null":Array.isArray(v)?"array":typeof v;
- const safe=kind==="object"?Object.keys(v).filter(k=>/^[a-zA-Z][a-zA-Z0-9_]{0,39}$/.test(k)).slice(0,12).join(",")||"unavailable":typeof v==="number"&&Number.isFinite(v)||dec(v)?String(v):"unavailable";
+ const safe=kind==="object"?["weighted",quoteCapacity(d)===null?"unavailable":String(quoteCapacity(d)).replace(".","_"),"totals",...Object.keys(v.totals??{}).filter(k=>/^[a-zA-Z][a-zA-Z0-9_]{0,39}$/.test(k)).slice(0,8)].join(","):typeof v==="number"&&Number.isFinite(v)||dec(v)?String(v):"unavailable";
  return "sogni_quote_capacity_invalid:"+kind+":"+safe;
 }
 const fail=e=>/^sogni_quote_capacity_invalid:(?:null|array|undefined|number|string|object|boolean):(?:unavailable|[a-z][a-z0-9_]*(?:,[a-z][a-z0-9_]*)*|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)$/i.test(e?.message??"")?e.message:/^sogni_(?:http_\d{3}|unsafe_funding|invalid_response|invalid_asset|estimate_unverified|quote_above_cap|quote_confirmation_missing|quote_capacity_invalid|quota|expired|workflow_failed|workflow_paused)$/.test(e?.message??"")?e.message:"sogni_request_failed";
