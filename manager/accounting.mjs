@@ -84,7 +84,7 @@ export async function inventory(db,now=Date.now()){
   COALESCE(q.used,0) used,CASE WHEN q.minute=? THEN q.minute_used ELSE 0 END minute_used,
   o.status observation,o.checked_at,o.used observed_used,o.daily_limit observed_limit,o.remaining observed_remaining,b.local_used,
   COALESCE(a.ok,0) ok,COALESCE(a.failed,0) failed,a.tokens,a.neurons,COALESCE(a.measured,0) measured,
-  COALESCE(f.cooldown_until,0) cooldown_until,f.reason cooldown_reason,c.amount_micros,c.currency,k.adapter_path,k.quota_path,k.observer_path,k.next_step,d.protocol,d.version,d.auth,d.quota_hint,diag.status diagnostic_status,diag.model diagnostic_model
+  COALESCE(f.cooldown_until,0) cooldown_until,f.reason cooldown_reason,c.amount_micros,c.currency,k.adapter_path,k.quota_path,k.observer_path,k.next_step,d.protocol,d.version,d.auth,d.quota_hint,diag.status diagnostic_status,diag.model diagnostic_model,diag.day diagnostic_day,diag.attempted_at diagnostic_attempted_at,diag.error diagnostic_error
   FROM ai_infrastructure i LEFT JOIN ai_provider_limits l USING(provider)
   LEFT JOIN provider_quota q ON q.provider=i.provider AND q.day=?
   LEFT JOIN ai_provider_backoff f ON f.provider=i.provider

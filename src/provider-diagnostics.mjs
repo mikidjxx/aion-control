@@ -4,7 +4,7 @@ import {isScout} from "../manager/scout-providers.mjs";
 import {isResearchService,researchDiagnosticProviders} from "../manager/research-services.mjs";
 import {publicUUID} from "../manager/aisense-tools.mjs";
 import {agentReviewProviders,configuredProviders} from "../manager/routes.mjs";
-import {ranked,account} from "../manager/accounting.mjs";
+import {inventory,account} from "../manager/accounting.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 
 // A fixed, public arithmetic task. Never include wallet details or candidate data.
@@ -15,6 +15,25 @@ export function verifyDiagnostic(raw){
   const result=JSON.parse(raw.trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,""));
   return result!==null&&typeof result==="object"&&!Array.isArray(result)&&Object.keys(result).length===1&&result.answer===42;
  }catch{return false;}
+}
+// Filter completed or not-yet-due checks in memory, before spending D1 writes.
+// The atomic SQL claim below remains authoritative for concurrent workers.
+function diagnosticDue(row,model,now,day){
+ if(!row.diagnostic_status||row.diagnostic_model!==model)return true;
+ const state=row.diagnostic_status,age=now-Date.parse(row.diagnostic_attempted_at);
+ if(state==="deferred"&&age>=15*60000)return true;
+ if(state==="failed"&&/^(timeout$|Provider unavailable: (5|429)|HTTP (5|429))/.test(row.diagnostic_error??"")&&age>3*3600000)return true;
+ return state!=="verified"&&row.diagnostic_day<day&&(state!=="running"||age>2*60000);
+}
+export function dueDiagnostics(rows,providers,now){
+ const day=new Date(now).toISOString().slice(0,10);
+ const model=row=>providers.get(row.provider)?.id.slice(row.provider.length+1);
+ const first=r=>!r.diagnostic_status||r.diagnostic_model!==model(r);
+ const newlyAttested=r=>isScout(r.provider)||isResearchService(r.provider);
+ return rows.filter(r=>r.eligible&&providers.has(r.provider)&&diagnosticDue(r,model(r),now,day))
+  .sort((a,b)=>Number(first(b))-Number(first(a))||Number(newlyAttested(b))-Number(newlyAttested(a))||
+   (Date.parse(a.diagnostic_attempted_at)||0)-(Date.parse(b.diagnostic_attempted_at)||0)||b.score-a.score||a.provider.localeCompare(b.provider))
+  .map(r=>r.provider);
 }
 // Once per approved provider; failed or interrupted attempts may be retried on a later UTC day, and after three hours
 // when the provider itself was unavailable (5xx, 429, timeout).
@@ -31,10 +50,10 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
  for(const p of researchDiagnosticProviders(env,fetcher))map.set(p.id.split(":")[0],p);
  map.set("aisense",{id:"aisense:uuid",complete:({signal})=>publicUUID({fetcher,signal})});
  const start=now(),day=new Date(start).toISOString().slice(0,10);
- const names=await ranked(db);
- // New explicitly confirmed connectors must be tested even if older providers have higher scores.
- names.sort((a,b)=>Number(isScout(b)||isResearchService(b))-Number(isScout(a)||isResearchService(a)));
- for(const name of names){
+ const names=dueDiagnostics(await inventory(db,start),map,start);
+ // Bound the D1 work even when reservations are concurrently exhausted. Deferred
+ // checks become due again; the next cron can reach the remaining candidates.
+ for(const name of names.slice(0,3)){
   const provider=map.get(name);
   if(!provider)continue;
   const stamp=new Date(now()).toISOString(),model=provider.id.slice(name.length+1);
@@ -81,7 +100,7 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
   if(status==="deferred")continue;
   return {provider:name,status,answer,error};
  }
- return {status:"no_due_diagnostic"};
+ return {status:names.length>3?"diagnostic_queue_pending":"no_due_diagnostic"};
 }
 
 
