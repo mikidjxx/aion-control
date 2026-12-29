@@ -450,3 +450,17 @@ test("all scout adapters reject oversized input before reserving quota",async()=
  assert.equal(calls,0);
  assert.ok((await inventory(DB)).every(p=>p.used===0));
 });
+
+test("legacy internal cooldown reconciliation preserves rate-limit pauses",async()=>{
+ const {DB,sql}=await fixture();
+ const now=Date.now();
+ for(const [name,reason] of [["kilo","repeated_failures"],["groq","rate_limit"]]){
+  sql.prepare("INSERT INTO ai_engine_streaks VALUES(?,?,?)").run(name,8,now);
+  sql.prepare("INSERT INTO ai_provider_backoff VALUES(?,?,?)").run(name,now+14400000,reason);
+ }
+ const {ensureAccounting}=await import("../manager/accounting.mjs");
+ await ensureAccounting(DB);await ensureAccounting(DB);
+ const get=name=>sql.prepare("SELECT cooldown_until FROM ai_provider_backoff WHERE provider=?").get(name).cooldown_until;
+ assert.equal(get("kilo"),now+1200000);
+ assert.equal(get("groq"),now+14400000);
+});
