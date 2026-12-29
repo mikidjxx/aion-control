@@ -9,6 +9,8 @@ import {account} from "../manager/accounting.mjs";
 // Separate capability evidence: a successful text request does not verify a media model.
 export const MEDIA_CAPABILITIES=Object.freeze({
  agnes_video:{provider:"agnes",model:AGNES_MODEL,kind:"image_to_video"},
+ deepgram_account:{provider:"deepgram",model:"account-authentication",kind:"account_preflight"},
+ assemblyai_account:{provider:"assemblyai",model:"account-authentication",kind:"account_preflight"},
  novita_account:{provider:"novita",model:"Kling · account balance",kind:"account_preflight"},
  replicate_account:{provider:"replicate",model:"MiniMax Video · account authentication",kind:"account_preflight"},
  freeai_image:{provider:"freeai",model:"sdxl",kind:"image"},
