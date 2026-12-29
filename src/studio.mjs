@@ -677,7 +677,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
  }
  // No engine, no independent review, daily cap or missing image binding is a wait, not failed work.
  const attempted=ep.stage==="move"?false:ep.stage==="draw"?(!step.waiting&&!["image_engine_missing","daily_images_used"].includes(error)&&!step.made):step.reviewed;
- const tries=move?0:ep.tries+(attempted?1:0),stage=move??(step.blocked||tries>=12?"stopped":ep.stage);
+ const tries=move?0:ep.tries+(attempted?1:0),stage=move??(step.blocked?"stopped":ep.stage);
  // Stopped by Master in the meantime: it stays stopped.
  await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,title=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage=?").bind(stage,ep.title,JSON.stringify(b),tries,now+wait,error,clock(),ep.id,ep.stage),...(roleUpdate?[roleUpdate]:[]),
   ...(stage==="stopped"&&story?[storyFailed(db,story.id,error,clock())]:[])]);
