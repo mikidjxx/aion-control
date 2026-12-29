@@ -797,7 +797,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
  const needsDraw=(s,i)=>{const d=drawn[names[i]];return !d?.job&&!d?.look&&!(d?.done&&d?.approved)};
  const seen=new Set(b.tavole.scene.filter(needsDraw).flatMap(s=>s.chi)),refs={};let made=0,looked=0,failed=null,wait=0,blocked=false,providerRest=0,turns=Infinity,reset=0;
  let providerFault=false;
- const stop=e=>{providerFault=true;failed=word(e?.message+" "+(e?.says??""),240);providerRest=quotaRest(e?.says)||0;wait=providerRest||(made?0:180000)};
+ const stop=e=>{if(e?.message==="hf_admission_denied"){failed=e.message;wait=60000;return}providerFault=true;failed=word(e?.message+" "+(e?.says??""),240);providerRest=quotaRest(e?.says)||0;wait=providerRest||(made?0:180000)};
  const http={token:env.HF_TOKEN,fetcher,wait:60000,...(env.AION_ZEROGPU_ADMISSION==="true"?{admit:zeroGPUAdmission({db:env.DB,token:env.HF_TOKEN,seconds:30,fetcher})}:{})};
  // Validate user-selected references before any provider request, including a quota probe.
  if(series.chosen)for(const p of portraitsOf(series,ep).filter(p=>p.episode<0&&seen.has(p.name))){
@@ -960,6 +960,7 @@ async function moveStage(env,ep,series,{fetcher,clock}){
    if(!validClip(film))throw Error("clip_invalid");writing=true;await storeClip(env,key,film);Object.assign(m,{done:true,seconds,source:HF_MODEL});made++;
   }catch(e){
    if(!writing)await abandonClip(env,key);
+   if(e?.message==="hf_admission_denied"){failed=e.message;wait=60000;break}
    failed=word(e?.message+" "+(e?.says??""),240);wait=quotaRest(e?.says);
    // A long quota wait or a billing/auth refusal must not hold up an available capped workshop.
    if(localMotion(env)&&(wait>=600000||/_(?:401|402|403)$/.test(e?.message??""))){camera(wait?"motion_quota_wait":"motion_route_unavailable");wait=0;break}
