@@ -6,6 +6,8 @@ import {reserveProvider} from "../manager/provider-quota.mjs";
 import {account} from "../manager/accounting.mjs";
 // Separate capability evidence: a successful text request does not verify a media model.
 export const MEDIA_CAPABILITIES=Object.freeze({
+ novita_account:{provider:"novita",model:"Kling · account balance",kind:"account_preflight"},
+ replicate_account:{provider:"replicate",model:"MiniMax Video · account authentication",kind:"account_preflight"},
  freeai_image:{provider:"freeai",model:"sdxl",kind:"image"},
  talos_vision:{provider:"talos",model:"llama-3.2-11b-vision:free",kind:"vision"},
  modelscope_video:{provider:"modelscope",model:"Wan-AI/Wan2.2-T2V-A14B-BF16",kind:"text_to_video"},

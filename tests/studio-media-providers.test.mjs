@@ -22,7 +22,7 @@ test("Free.ai draws only after a capability-specific test and shares the daily q
  const fetcher=async(url,o)=>{calls++;assert.equal(url,"https://api.free.ai/v1/image/generate/");assert.equal(JSON.parse(o.body).model,"sdxl");assert.equal(o.redirect,"error");return Response.json({image_url:png})};
  assert.equal(await drawFreeAI(env,"test",{fetcher,clock}),null);
  assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock})).state,"verified");
- assert.equal((await mediaSnapshot(env.DB))[0].state,"verified");
+ assert.equal((await mediaSnapshot(env.DB)).find(c=>c.id==="freeai_image").state,"verified");
  assert.equal(await drawFreeAI(env,"test",{fetcher,clock}),null);
  assert.ok(await drawFreeAI(env,"test",{fetcher,clock:()=>now+60000}));
  const {day,drawings}=scoutProviders.freeai;let minute=2;
@@ -53,7 +53,7 @@ test("ModelScope video is experimental, asynchronous and never submits twice",as
  assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock})).state,"no_due_media");
  assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock:()=>now+16*60000})).state,"verified");
  assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock:()=>now+32*60000})).state,"no_due_media");
- assert.deepEqual([submit,poll,download],[1,1,1]);assert.equal((await mediaSnapshot(env.DB))[2].production,false);
+ assert.deepEqual([submit,poll,download],[1,1,1]);assert.equal((await mediaSnapshot(env.DB)).find(c=>c.id==="modelscope_video").production,false);
 });
 test("Untrusted asset URLs are rejected without a download or a second diagnostic",async()=>{
  const env=await setup("freeai");let calls=0;const fetcher=async()=>{calls++;return Response.json({image_url:"https://malicious.test/image.png"})};
@@ -166,4 +166,25 @@ test("encoded account error cannot be mistaken for free credits",async()=>{
  const env={DB:database(),KIE_API_KEY:"fake-key"};
  const r=await runStudioMediaDiagnostic(env,{clock,fetcher:async()=>Response.json({code:401,data:80})});
  assert.equal(r.state,"failed");assert.equal(r.error,"account_http_401");
+});
+
+test("Novita and Replicate credentials are checked without generation or leaking billing/account details",async()=>{
+ const DB=database(),env={DB,NOVITA_API_KEY:"fake-novita",REPLICATE_API_TOKEN:"fake-replicate"},calls=[];
+ const fetcher=async(url,o)=>{calls.push(url);assert.equal(o.method,"GET");assert.equal(o.redirect,"error");
+  if(url==="https://api.novita.ai/openapi/v1/billing/balance/detail"){assert.equal(o.headers.Authorization,"Bearer fake-novita");return Response.json({availableBalance:"17777",cashBalance:"0",creditLimit:"0",pendingCharges:"0",outstandingInvoices:"0"})}
+  assert.equal(url,"https://api.replicate.com/v1/account");assert.equal(o.headers.Authorization,"Bearer fake-replicate");return Response.json({type:"user",username:"private-account",name:"Private Name"});
+ };
+ for(const [id,error] of [["novita_account","novita_free_credit_origin_unverified"],["replicate_account","replicate_authenticated_quota_unverified"]]){
+  const r=await runStudioMediaDiagnostic(env,{clock,fetcher});assert.deepEqual(r,{id,state:"account_checked",error});
+ }
+ const rows=await mediaSnapshot(DB);for(const id of ["novita_account","replicate_account"])assert.equal(rows.find(c=>c.id===id).production,false);
+ assert.doesNotMatch(JSON.stringify(rows),/17777|private-account|Private Name|fake-novita|fake-replicate/);
+ assert.equal((await runStudioMediaDiagnostic(env,{clock,fetcher})).state,"no_due_media");assert.equal(calls.length,2);
+});
+test("Novita refuses ambiguous balance, debt, credit line, purchased balance and empty credits",async()=>{
+ const base={availableBalance:"100",cashBalance:"0",creditLimit:"0",pendingCharges:"0",outstandingInvoices:"0"};
+ for(const [change,error,state] of [[{creditLimit:"1"},"novita_credit_line_present","account_checked"],[{cashBalance:"1"},"novita_topup_balance_present","account_checked"],[{outstandingInvoices:"1"},"novita_billing_activity","account_checked"],[{availableBalance:"-1"},"novita_billing_activity","account_checked"],[{availableBalance:"0"},"novita_no_credit","account_checked"],[{pendingCharges:null},"account_invalid_response","failed"]]){
+  const r=await runStudioMediaDiagnostic({DB:database(),NOVITA_API_KEY:"fake"},{clock,fetcher:async()=>Response.json({...base,...change})});assert.equal(r.error,error);assert.equal(r.state,state);
+ }
+ const r=await runStudioMediaDiagnostic({DB:database(),REPLICATE_API_TOKEN:"fake"},{clock,fetcher:async()=>Response.json({error:"private"})});assert.equal(r.error,"account_invalid_response");assert.equal(r.state,"failed");
 });

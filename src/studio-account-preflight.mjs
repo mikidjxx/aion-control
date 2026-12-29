@@ -1,13 +1,13 @@
 import {freeSvaraUsage} from "./svara-tts.mjs";
 // Account preflights are read-only. A balance never authorizes inference or purchases.
 const validKey=k=>typeof k==="string"&&k.trim()===k&&k.length>0&&k.length<=2048&&!/[\s\x00-\x1f\x7f]/.test(k);
-const binding={sogni:"SOGNI_API_KEY",vercel:"AI_GATEWAY_API_KEY",svara:"SVARA_API_KEY",kie:"KIE_API_KEY",wavespeed:"WAVESPEED_API_KEY",piapi:"PIAPI_API_KEY"};
+const binding={sogni:"SOGNI_API_KEY",vercel:"AI_GATEWAY_API_KEY",svara:"SVARA_API_KEY",kie:"KIE_API_KEY",wavespeed:"WAVESPEED_API_KEY",piapi:"PIAPI_API_KEY",novita:"NOVITA_API_KEY",replicate:"REPLICATE_API_TOKEN"};
 export const accountProbeAvailable=(env,name)=>(name!=="svara"||env.AION_SVARA_ACCOUNT_PREFLIGHT==="true"&&env.AION_SVARA_ZERO_SPEND!=="confirmed")&&Object.hasOwn(binding,name)&&validKey(env[binding[name]])&&env.AION_PAUSED!=="true"&&env.AION_DIAGNOSTICS_ENABLED!=="false";
 const decimal=v=>typeof v==="string"&&/^-?\d{1,40}(?:\.\d{1,40})?$/.test(v);
 const positive=v=>decimal(v)&&!v.startsWith("-")&&/[1-9]/.test(v);
 const zero=v=>decimal(v)&&!/[1-9]/.test(v);
 async function get(fetcher,url,key,apiKey=false){
- const r=await fetcher(url,{method:"GET",redirect:"error",signal:AbortSignal.timeout(12000),headers:{...(apiKey?{"x-api-key":key}:{Authorization:"Bearer "+key}),Accept:"application/json"}});
+ const r=await fetcher(url,{method:"GET",redirect:"error",signal:AbortSignal.timeout(12000),headers:{...(apiKey?{"x-api-key":key}:{Authorization:"Bearer "+key}),Accept:"application/json","Content-Type":"application/json"}});
  if(r.status!==200){await r.body?.cancel();throw Error("account_http_"+r.status)}
  if(!r.body||!/application\/json/i.test(r.headers.get("content-type")??"")){await r.body?.cancel();throw Error("account_invalid_response")}
  const reader=r.body.getReader(),decoder=new TextDecoder();let raw="",bytes=0;
@@ -33,6 +33,22 @@ export async function accountProbe(env,name,fetcher=fetch){
  if(name==="svara"){
   const usage=await get(fetcher,"https://api.kenpathlabs.com/v1/usage",key);
   return freeSvaraUsage(usage,Date.now(),1)?"svara_free_lots_observed":"svara_free_plan_unverified";
+ }
+ // No inference is needed to validate either credential. Novita's balance can include
+ // purchased funds or a credit line; Replicate's account endpoint exposes no free quota.
+ if(name==="novita"){
+  const d=await get(fetcher,"https://api.novita.ai/openapi/v1/billing/balance/detail",key);
+  const fields=["availableBalance","cashBalance","creditLimit","pendingCharges","outstandingInvoices"];
+  if(!fields.every(f=>typeof d?.[f]==="string"&&/^-?[0-9]{1,40}$/.test(d[f]))||fields.slice(1).some(f=>d[f].startsWith("-")&&!zero(d[f])))throw Error("account_invalid_response");
+  if(positive(d.pendingCharges)||positive(d.outstandingInvoices)||d.availableBalance.startsWith("-")&&!zero(d.availableBalance))return "novita_billing_activity";
+  if(positive(d.creditLimit))return "novita_credit_line_present";
+  if(positive(d.cashBalance))return "novita_topup_balance_present";
+  return positive(d.availableBalance)?"novita_free_credit_origin_unverified":"novita_no_credit";
+ }
+ if(name==="replicate"){
+  const d=await get(fetcher,"https://api.replicate.com/v1/account",key);
+  if(!["user","organization"].includes(d?.type)||typeof d.username!=="string"||!d.username.trim()||d.username.length>256)throw Error("account_invalid_response");
+  return "replicate_authenticated_quota_unverified";
  }
  // Trial credit balances do not prove renewable quota, commercial-use rights or disabled auto-topups.
  if(["kie","wavespeed","piapi"].includes(name)){
