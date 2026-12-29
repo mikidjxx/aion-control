@@ -254,6 +254,14 @@ const worker={async scheduled(controller,env){
  }
  return env.ASSETS.fetch(request);
 }};
+// Expand non-secret provider settings before any routing or budget checks.
+export function expandProviderConfig(env){
+ const config=env.AION_PROVIDER_CONFIG;
+ if(!config||typeof config!=="object"||Array.isArray(config))return env;
+ const defaults={};
+ for(const [key,value] of Object.entries(config))if(/^AION_[A-Z0-9_]+_(MODEL|FREE_VERIFIED|ZERO_SPEND)$/.test(key)&&typeof value==="string")defaults[key]=value;
+ return {...defaults,...env};
+}
 // Paid Workers AI stays fail-closed until account-level neuron telemetry is integrated.
 function safeAI(env){
  if(env.AION_CLOUDFLARE_PLAN!=="paid")return env;
@@ -261,12 +269,12 @@ function safeAI(env){
 }
 export default {
  scheduled(controller,env){
-  env=safeAI(env);
+  env=safeAI(expandProviderConfig(env));
   const special={[LEARNING_MINUTE]:"learning",[REVIEW_MINUTE]:"review",[CARE_MINUTE]:"care"}[minuteOf(controller)];
   return metered(env,special??JOBS[controller.cron]??"agents",counted=>worker.scheduled(controller,counted),controller.scheduledTime);
  },
  async fetch(request,env,ctx){
-  env=safeAI(env);
+  env=safeAI(expandProviderConfig(env));
   const path=new URL(request.url).pathname,paid=env.AION_CLOUDFLARE_PLAN==="paid";
   if(path==="/api/database"&&request.method==="GET"){
    const headers={"Cache-Control":"no-store"};

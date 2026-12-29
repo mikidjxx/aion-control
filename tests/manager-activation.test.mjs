@@ -1,10 +1,11 @@
 import test from "node:test";
+import {expandProviderConfig} from "../src/worker.mjs";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {cloudProvider} from "../manager/cloud-providers.mjs";
 import {configuredProviders,agentReviewProviders} from "../manager/routes.mjs";
 import {scheduledCycle} from "../manager/scheduled-runtime.mjs";
-const {vars}=JSON.parse(readFileSync(new URL("../wrangler.jsonc",import.meta.url),"utf8"));
+const vars=expandProviderConfig(JSON.parse(readFileSync(new URL("../wrangler.jsonc",import.meta.url),"utf8")).vars);
 test("Groq limits reasoning and uses its own token parameter",async()=>{
  let body;
  const p=cloudProvider({vendor:"groq",model:"openai/gpt-oss-20b",key:"fake",freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,
