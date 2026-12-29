@@ -179,3 +179,11 @@ No runtime changes; remaining providers pending.
 - Deepgram: official rate limits per project, endpoint and region; multiple keys do not increase capacity. Credit amount and exact applicable free account concurrency not confirmed in this pass. https://developers.deepgram.com/reference/api-rate-limits
 - Kilo: no sufficient official numeric evidence retrieved in this pass. Remains unresolved.
 No runtime changes.
+
+## Official revalidation: Deepgram, Kilo, Lyrenth, SiliconFlow — 2026-12-29
+- Deepgram: $200 initial non-expiring credit, no card required to start, target $190 if fully unused; not recurring. Aura-2 $0.030/1000 characters; theoretical 6.33M characters at $190, shared with other services. Actual free balance and billing guard required. https://deepgram.com/pricing
+- Kilo: 200 free requests/hour per IP shared by authenticated and anonymous calls, target 190/hour; enforce actual hourly window, not merely minute pacing. Only :free models. https://github.com/Kilo-Org/kilocode/blob/main/packages/kilo-docs/pages/gateway/usage-and-billing.md
+- Lyrenth: 2000 credits/month target 1900; 1 request/sec, local target 57/min with original per-second cap; normal read 1 credit, forced refresh 2, failed fetches free; 429 at cap. https://www.lyrenth.com/pricing
+- SiliconFlow international: $1 initial credit target $0.95 if available; postpaid pricing, explicit billing guard required. https://www.siliconflow.com/pricing . Chinese documentation confirms account/model-specific fixed free limits and identity verification, but these must not be transferred to international accounts. https://siliconflow-37161621.mintlify.app/cn/userguide/rate-limits/rate-limit-and-upgradation . Exact free model limits unresolved.
+- Svara: search surfaced a different voice-note service, not verified as configured TTS provider. No quota recorded from that result.
+No runtime changes.
