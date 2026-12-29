@@ -1,3 +1,4 @@
+import {providerHttpError} from "./provider-retry.mjs";
 import {researchNames,researchServices,researchKey,researchCredentialState,serviceDiagnosticVerified} from "./research-services.mjs";
 // Reviewed, fixed endpoints. No discovered URL, model, credential or paid fallback can enter this adapter.
 export const scoutProviders=Object.freeze({
@@ -99,7 +100,7 @@ export function configuredScoutProviders(env,fetchImpl=fetch){
     left--;
     const r=await fetchImpl(spec.url,{method:"POST",redirect:"error",signal,headers:{...spec.headers,Authorization:"Bearer "+key,"Content-Type":"application/json"},
      body:JSON.stringify({model:spec.model,messages,stream:false,max_tokens:Number.isSafeInteger(maxTokens)&&maxTokens>0?Math.min(maxTokens,MAX_OUTPUT_TOKENS):1000})});
-    if(!r.ok)throw Error("Provider unavailable: "+r.status);
+    if(!r.ok)throw providerHttpError(r);
     const d=await r.json();measure?.(d.usage);const answer=d.choices?.[0]?.message?.content;
     if(typeof answer!=="string"||!answer.trim())throw Error("empty_response");
     return answer;

@@ -21,9 +21,10 @@ export function verifyDiagnostic(raw){
 function diagnosticDue(row,model,now,day){
  if(!row.diagnostic_status||row.diagnostic_model!==model)return true;
  const state=row.diagnostic_status,age=now-Date.parse(row.diagnostic_attempted_at);
+ if(state==="running")return age>=5*60000;
  if(state==="deferred"&&age>=15*60000)return true;
- if(state==="failed"&&/^(timeout$|Provider unavailable: (5|429)|HTTP (5|429))/.test(row.diagnostic_error??"")&&age>3*3600000)return true;
- return state!=="verified"&&row.diagnostic_day<day&&(state!=="running"||age>2*60000);
+ if(state==="failed"&&/^(timeout$|Provider unavailable: (5|429)|HTTP (5|429))/.test(row.diagnostic_error??"")&&age>=2*3600000)return true;
+ return state!=="verified"&&row.diagnostic_day<day;
 }
 export function dueDiagnostics(rows,providers,now){
  const day=new Date(now).toISOString().slice(0,10);
@@ -48,26 +49,35 @@ export function recoveryCandidates(rows,providers){
    r.failed>=3&&(!r.ok||r.cooldown_until>0)&&recoveryFault.test(r.last_error??"");
  }).sort((a,b)=>Number(!b.ok)-Number(!a.ok)||b.failed-a.failed||a.provider.localeCompare(b.provider));
 }
+export function recoveryDue(row,now){
+ if(!row)return true;
+ const age=now-Date.parse(row.attempted_at);
+ return (row.status==="running"&&age>=5*60000)||(row.status==="failed"&&age>=2*3600000)||(row.status==="deferred"&&age>=15*60000);
+}
 async function recoverProvenEngine(env,rows,providers,now,timeoutMs){
  const candidates=recoveryCandidates(rows,providers);
  if(!candidates.length)return {status:"no_due_diagnostic"};
  const db=env.DB,day=new Date(now()).toISOString().slice(0,10);
  await db.prepare("CREATE TABLE IF NOT EXISTS ai_provider_recovery_checks(provider TEXT NOT NULL,day TEXT NOT NULL,model TEXT NOT NULL,status TEXT NOT NULL,attempted_at TEXT NOT NULL,finished_at TEXT,error TEXT,PRIMARY KEY(provider,day))").run();
- const seen=new Set((await db.prepare("SELECT provider FROM ai_provider_recovery_checks WHERE day=?").bind(day).all()).results.map(r=>r.provider));
+ const seen=new Map((await db.prepare("SELECT provider,status,attempted_at FROM ai_provider_recovery_checks WHERE day=?").bind(day).all()).results.map(r=>[r.provider,r]));
  for(const row of candidates){
   const name=row.provider;
-  if(seen.has(name))continue;
+  if(!recoveryDue(seen.get(name),now()))continue;
   const p=providers.get(name),model=p.id.slice(name.length+1),at=now(),stamp=new Date(at).toISOString();
   // Recheck active status and cooldown in the claim; the ordinary reservation
   // independently rechecks quota, account approval, model, and rate limits.
-  const claim=await db.prepare(`INSERT OR IGNORE INTO ai_provider_recovery_checks(provider,day,model,status,attempted_at)
+  const claim=await db.prepare(`INSERT INTO ai_provider_recovery_checks(provider,day,model,status,attempted_at)
    SELECT ?,?,?,'running',? WHERE EXISTS(SELECT 1 FROM ai_infrastructure i
    JOIN ai_provider_diagnostics d USING(provider) LEFT JOIN ai_provider_backoff b USING(provider)
    JOIN ai_daily_usage u ON u.provider=i.provider AND u.day=?
    WHERE i.provider=? AND i.enabled=1 AND i.zero_cost_verified=1 AND i.successful_calls>0
    AND i.status NOT IN ('diagnostic_pending','diagnostic_failed','billing_blocked')
    AND d.status='verified' AND d.model=? AND COALESCE(b.cooldown_until,0)<=?
-   AND u.failed>=3 AND (u.ok=0 OR COALESCE(b.cooldown_until,0)>0) AND i.last_error=?)`)
+   AND u.failed>=3 AND (u.ok=0 OR COALESCE(b.cooldown_until,0)>0) AND i.last_error=?)
+   ON CONFLICT(provider,day) DO UPDATE SET model=excluded.model,status=\x27running\x27,attempted_at=excluded.attempted_at,finished_at=NULL,error=NULL
+   WHERE (ai_provider_recovery_checks.status=\x27running\x27 AND julianday(ai_provider_recovery_checks.attempted_at)<=julianday(excluded.attempted_at,\x27-5 minutes\x27))
+   OR (ai_provider_recovery_checks.status=\x27failed\x27 AND julianday(ai_provider_recovery_checks.attempted_at)<=julianday(excluded.attempted_at,\x27-2 hours\x27))
+   OR (ai_provider_recovery_checks.status=\x27deferred\x27 AND julianday(ai_provider_recovery_checks.attempted_at)<=julianday(excluded.attempted_at,\x27-15 minutes\x27))`)
    .bind(name,day,model,stamp,day,name,model,at,row.last_error).run();
   if(!claim.meta?.changes)continue;
   let status="failed",error=null;
@@ -89,12 +99,12 @@ async function recoverProvenEngine(env,rows,providers,now,timeoutMs){
    if(/^Provider (quota|concurrency) unavailable$/.test(e?.message??""))status="deferred";
    error=/^(HTTP [0-9]{3}|Provider unavailable: [0-9]{3}|timeout|invalid_response|empty_response|Provider (quota|concurrency) unavailable)$/.test(e?.message??"")?e.message:"provider_or_storage_error";
   }
-  await db.prepare("UPDATE ai_provider_recovery_checks SET status=?,finished_at=?,error=? WHERE provider=? AND day=? AND status='running'").bind(status,new Date(now()).toISOString(),error,name,day).run();
+  await db.prepare("UPDATE ai_provider_recovery_checks SET status=?,finished_at=?,error=? WHERE provider=? AND day=? AND status='running' AND attempted_at=?").bind(status,new Date(now()).toISOString(),error,name,day,stamp).run();
   return {provider:name,status,recovery:true,error};
  }
  return {status:"no_due_diagnostic"};
 }
-// Once per approved provider; failed or interrupted attempts may be retried on a later UTC day, and after three hours
+// Once per approved provider; failed or interrupted attempts may be retried on a later UTC day, and after two hours
 // when the provider itself was unavailable (5xx, 429, timeout).
 // A durable claim prevents two cron deliveries from sending the same test.
 export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,timeoutMs=45000}={}){
@@ -122,10 +132,9 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
    attempted_at=excluded.attempted_at,model=excluded.model,finished_at=NULL,answer=NULL,error=NULL
    WHERE (ai_provider_diagnostics.status='deferred' AND julianday(ai_provider_diagnostics.attempted_at)<=julianday(excluded.attempted_at,'-15 minutes')) OR ai_provider_diagnostics.model<>excluded.model OR
    (ai_provider_diagnostics.status='failed' AND (ai_provider_diagnostics.error='timeout' OR ai_provider_diagnostics.error LIKE 'Provider unavailable: 5%' OR ai_provider_diagnostics.error LIKE 'Provider unavailable: 429%' OR ai_provider_diagnostics.error LIKE 'HTTP 5%' OR ai_provider_diagnostics.error LIKE 'HTTP 429%')
-   AND julianday(ai_provider_diagnostics.attempted_at)<julianday(excluded.attempted_at,'-3 hours')) OR
-   (ai_provider_diagnostics.status<>'verified' AND ai_provider_diagnostics.day<excluded.day
-   AND (ai_provider_diagnostics.status<>'running' OR
-   julianday(ai_provider_diagnostics.attempted_at)<julianday(excluded.attempted_at,'-2 minutes')))`)
+   AND julianday(ai_provider_diagnostics.attempted_at)<=julianday(excluded.attempted_at,'-2 hours')) OR
+   (ai_provider_diagnostics.status='running' AND julianday(ai_provider_diagnostics.attempted_at)<=julianday(excluded.attempted_at,'-5 minutes')) OR
+   (ai_provider_diagnostics.status NOT IN ('verified','running') AND ai_provider_diagnostics.day<excluded.day)`)
    .bind(name,day,stamp,model).run();
   if(!claimed.meta.changes)continue;
   let status="deferred",answer=null,error=null;

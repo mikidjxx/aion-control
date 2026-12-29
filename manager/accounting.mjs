@@ -28,8 +28,9 @@ export const neuronsOf=u=>Number.isFinite(u?.neurons)&&u.neurons>=0?u.neurons:nu
 // How long an engine has to be left alone after this error, and why.
 export function restAfter(error){
  const msg=String(error?.message||"");
- if(/(?:HTTP |Provider unavailable: )429$/.test(msg))return {backoff:15*60000,reason:"rate_limit"};
- if(/(?:HTTP |Provider unavailable: )5[0-9]{2}$/.test(msg)||msg==="timeout")return {backoff:5*60000,reason:"temporary_error"};
+ const delay=Number.isSafeInteger(error?.retryAfterMs)&&error.retryAfterMs>0?error.retryAfterMs:0;
+ if(/(?:HTTP |Provider unavailable: )429$/.test(msg))return {backoff:Math.max(15*60000,delay),reason:"rate_limit"};
+ if(/(?:HTTP |Provider unavailable: )5[0-9]{2}$/.test(msg)||msg==="timeout")return {backoff:Math.max(5*60000,delay),reason:"temporary_error"};
  return {backoff:0,reason:"provider_error"};
 }
 // The exact fault, for the dashboard. Only known shapes are kept: a provider's own text never reaches the database.
