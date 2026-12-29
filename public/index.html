@@ -813,7 +813,7 @@ function studioActivity(){
  if(line?.services?.agnes?.making)return 'Agnes sta animando una scena'
  if(line?.videos?.some(v=>v.scenes.some(s=>s.state==='moving')))return 'Hugging Face sta animando una scena'
  if(!p)return 'Nessun progetto in lavorazione'
- if(st.production?.waiting_for)return 'In preparazione · '+roleName(st.production.waiting_for)
+ if(st.control?.mode!=='production'&&st.production?.waiting_for)return 'In preparazione · '+roleName(st.production.waiting_for)
  const label=stageNames[p.stage]||p.stage
  if(p.stage==='render')return 'In attesa del montaggio'
  if(p.stage==='ready')return 'In attesa della consegna'

@@ -98,6 +98,29 @@ const worker={async scheduled(controller,env){
  const {focus:chosen,tuning,models}=await readControls(env.DB,controller.scheduledTime);
  env={...env,AION_TUNING:tuning,AION_FREE_MODELS:models};
  if(chosen==="paused")env={...env,AION_PAUSED:"true"};
+ // Production owns the minute clock. Only the focused project, delivery,
+ // provider diagnostics and essential maintenance may run in this mode.
+ if(chosen==="all"&&env.AION_D1_ROUTING==="yes"&&env.AION_STUDIO!=="false"&&(await readStudioControl(env.DB)).mode==="production"){
+  if(env.AION_PAUSED==="true"||env.AION_CLOUDFLARE_PLAN!=="paid"&&await nearLimit(env.DB,controller.scheduledTime))return;
+  const now=controller.scheduledTime;
+  if(controller.cron===POOL_CRON){
+   const project=await productionFocus(env.DB);
+   if(!project)return;
+   const due=project.next_at<=now&&!(project.busy_until>now);
+   if(due&&["plan","between_episodes","idea","script","board","sound","edit","meta","draw"].includes(project.stage))return studioTick(env,{idle:false});
+   if(project.stage==="move"&&due&&minuteOf(controller)%2===0)return studioTick(env,{idle:false});
+   if(["move","render","ready"].includes(project.stage)){
+    try{await clipTick(env,{now})}catch{console.warn("clip_failed")}
+    await modalTick(env,{now});
+   }
+   return;
+  }
+  if(controller.cron===EXECUTOR_CRON){const sent=await releaseTick(env,{now});if(sent?.did==="nothing")await statsTick(env,{now});return}
+  if(controller.cron===MANAGER_CRON){await observeQuota(env,now).catch(()=>{});await runProviderDiagnostic(env);return}
+  if(controller.cron===RADAR_CRON){await runStudioMediaDiagnostic(env);return}
+  if((await productionFocus(env.DB))?.stage==="draw")await modalTick(env,{now});
+  return;
+ }
  // Free pools are searched again and again: one agent at a time, in turn. "All tasks" includes them.
  // They have their own cron because D1 allows few queries per run.
  if(controller.cron===POOL_CRON){
@@ -264,7 +287,7 @@ export default {
    return Response.json(paid?await paidBudgetSnapshot(env.DB):{plan:"free",paused:null,reasons:["paid_mode_not_enabled"]},{headers});
   }
   // An unauthenticated liveness check must not consume D1 operations on Paid.
-  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v18",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
+  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v19",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
   // Reject unauthorized manual diagnostics before the budget gate touches the database, on either plan.
   if((path==="/api/autonomous-work"||path==="/api/benchmarks"||path===RAPTOR_PATH||path===TURSO_PATH||COMPUTE_PATHS.includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});

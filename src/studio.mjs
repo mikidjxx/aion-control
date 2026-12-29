@@ -653,7 +653,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
   (b.feedback??={})[ep.stage]=feedback;
   step={drafts:drafts.length,mark:best?.mark??null,engine:best?.engine??null,lesson:feedback.lesson,reviewed:drafts.some(d=>d.mark!=null||d.hard.length)};
   // Persist scores from real work, without inflating the initial practice session count.
-  const was=roles[role],engines={...was.engines};
+  const was=roles[role]??{engines:{},lessons:[]},engines={...was.engines};
   for(const d of drafts)if(d.mark!=null)engines[d.engine]=[...(engines[d.engine]??[]),d.mark].slice(-12);
   if(drafts.length)roleUpdate=db.prepare("UPDATE studio_roles SET lessons=?,engines=?,updated_at=? WHERE role=?").bind(
    JSON.stringify([...new Set([...was.lessons,...(feedback.lesson?[feedback.lesson]:[])])].slice(-12)),JSON.stringify(engines),clock(),role);
@@ -733,7 +733,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
  try{
   const mode=c.results[0]?.mode??"auto";
   if(mode==="paused")return {did:"nothing",why:"studio_paused"};
-  const roles=roleRows(r.results),next=nextTraining(roles);
+  const roles=roleRows(r.results),next=mode==="production"?null:nextTraining(roles);
   // The studies of every agent leave lessons for the roles too (src/deep-study.mjs). Advice on searching is of no use here, and techniques are still on trial.
   try{
    for(const x of (await db.prepare("SELECT area,lessons FROM agent_study WHERE area LIKE '%:studio'").all()).results){
@@ -747,7 +747,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   // What is being done is written down first, so that the dashboard can show it while it happens.
   const doing=x=>db.prepare("UPDATE studio_state SET note=? WHERE id=1 AND busy_until=?").bind(JSON.stringify({...x,since:clock()}),lease).run();
   const priority=s=>ownStory(s)?2:s.kind==="short"?0:1;
-  const stories=storyRows(q.results).sort((a,b)=>priority(a)-priority(b)||a.id-b.id),story=id=>stories.find(x=>x.id===id&&x.stage==="active"&&x.plan)??null,trained=x=>roleReady(roles,OWNER[x.stage]);
+  const stories=storyRows(q.results).sort((a,b)=>priority(a)-priority(b)||a.id-b.id),story=id=>stories.find(x=>x.id===id&&x.stage==="active"&&x.plan)??null,trained=x=>mode==="production"||roleReady(roles,OWNER[x.stage]);
   const open=episodes.filter(x=>!["ready","stopped"].includes(x.stage));
   const project=mode==="learning"?null:await productionFocus(db);
   const selected=project?.story!=null?stories.find(s=>s.id===project.story):null;
@@ -773,7 +773,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
     return row?{did:"started",episode:row.id}:{did:"nothing",why:"busy"};
    };
    const next_of=x=>x.stage==="active"&&x.made<x.total&&x.next_at<=now;
-   if(roleReady(roles,"ricercatore")){
+   if(mode==="production"||roleReady(roles,"ricercatore")){
     // Finish the selected story episode by episode; publication spacing is handled separately by releaseTick.
     // productionFocus still blocks the next episode until the preceding video is delivered.
     const fresh=project?.stage==="between_episodes"&&selected&&next_of(selected)?selected:null;
@@ -786,7 +786,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
     return await advance(env,roles,work,episodes.filter(x=>x!==work&&x.body.idea&&(x.body.storia??null)===(work.body.storia??null)&&!(work.body.storia&&x.stage==="stopped")).reverse().map(x=>({titolo:x.title??x.body.idea.titolo,perduto:x.body.idea.perduto,riassunto:x.body.riassunto})),story(work.body.storia),{fetcher,clock});
    }
    // A failed episode must not trigger an immediate costly loop. Manual start can still retry.
-   if(!focus&&roleReady(roles,"ricercatore")&&(startNow||!episodes[0]||now-episodes[0].created_at>=(episodes[0].stage==="stopped"?RETRY:EVERY))){
+   if(mode!=="production"&&!focus&&roleReady(roles,"ricercatore")&&(startNow||!episodes[0]||now-episodes[0].created_at>=(episodes[0].stage==="stopped"?RETRY:EVERY))){
     if(project?.stage==="between_episodes"&&selected&&next_of(selected))return await start(selected);
     // Nothing of Master's is waiting: a new season of the studio's own, unless one is still under way.
     if(!project&&!stories.some(x=>x.stage==="plan"||x.made<x.total)){const id=await addStory(db,{...OWN_SEASON,idea:OWN_SEASON.idea+await toldBefore(db)},now);return {did:"season",story:id}}
@@ -794,7 +794,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   }
   const blocked=waiting.find(x=>x.next_at<=now&&!trained(x));
   const held=blocked?OWNER[blocked.stage]:project?.stage==="between_episodes"&&selected?.next_at<=now&&!roleReady(roles,"ricercatore")?"ricercatore":null;
-  if(mode==="production"&&!held)return {did:"nothing",why:held||!open.length&&!roleReady(roles,"ricercatore")?"role_not_ready":"waiting"};
+  if(mode==="production")return {did:"nothing",why:held||!open.length&&!roleReady(roles,"ricercatore")?"role_not_ready":"waiting"};
   if(mode==="auto"&&project&&!held)return {did:"nothing",why:project.episode==null?"waiting":"active_project_waiting"};
   if(mode==="auto"&&!idle&&!next.basic)return {did:"nothing",why:"waiting"};
   // When the line waits, advance the next assigned role's training before unrelated extra practice.

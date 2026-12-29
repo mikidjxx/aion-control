@@ -755,8 +755,8 @@ test("storage pressure reclaims only tracked clips from published films",async()
 });
 
 
-test("production only prepares the specific missing role when an active episode requires it",async()=>{
+test("production works directly on the assigned episode with no rotating training",async()=>{
  const s=studio();await s.ready();await setStudioControl(s.db,"production",t0);s.begin();
- const result=await s.tick();assert.equal(result.did,"training");assert.equal(result.role,"ricercatore");
- assert.equal(s.db.sql.prepare("SELECT stage FROM studio_episodes").get().stage,"idea");
+ const result=await s.tick();assert.equal(result.did,"episode");assert.equal(result.role,"ricercatore");
+ assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM studio_training").get().n,0);
 });
