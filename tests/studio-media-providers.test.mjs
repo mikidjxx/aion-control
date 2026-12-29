@@ -188,3 +188,32 @@ test("Novita refuses ambiguous balance, debt, credit line, purchased balance and
  }
  const r=await runStudioMediaDiagnostic({DB:database(),REPLICATE_API_TOKEN:"fake"},{clock,fetcher:async()=>Response.json({error:"private"})});assert.equal(r.error,"account_invalid_response");assert.equal(r.state,"failed");
 });
+
+test("Agnes performs a real isolated four-second diagnostic even with no project, and records the returned MP4",async()=>{
+ const {FREE_READ,AGNES_API,serveFrame}=await import("../src/agnes.mjs"),t=FREE_READ-86400000,DB=database(),env={DB,AGNES_API_KEY:"fake-key"};
+ let posts=0,polls=0,downloads=0;
+ const movie=new Uint8Array(6000);movie.set(new TextEncoder().encode("ftyp"),4);
+ const fetcher=async(url,o)=>{
+  if(url===AGNES_API+"/v1/videos"){posts++;const b=JSON.parse(o.body);assert.equal(b.model,"agnes-video-2.5-flash");assert.equal(b.seconds,"4");assert.equal(b.n,1);
+   const img=await serveFrame({env,request:new Request(b.first_frame)},t);assert.equal(img.status,200);assert.equal(new Uint8Array(await img.arrayBuffer())[0],255);return Response.json({video_id:"video_1"})}
+  if(url.startsWith(AGNES_API)){polls++;return Response.json({status:"completed",url:"https://cdn.example/film.mp4"})}
+  downloads++;assert.equal(o.headers?.Authorization,undefined);return new Response(movie);
+ };
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t,fetcher})).state,"pending");
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+1000,fetcher})).state,"no_due_media");
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+60000,fetcher})).state,"verified");
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+120000,fetcher})).state,"no_due_media");
+ assert.deepEqual([posts,polls,downloads],[1,1,1]);
+ assert.equal((await mediaSnapshot(DB)).find(x=>x.id==="agnes_video").state,"verified");
+ assert.equal(DB.sql.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name='studio_clip_jobs'").get().n,0);
+});
+test("Agnes diagnostic obeys expiry, retries only explicit rate refusal and never replays an uncertain submit",async()=>{
+ const {FREE_READ}=await import("../src/agnes.mjs"),env={DB:database(),AGNES_API_KEY:"fake"},t=FREE_READ-86400000;
+ let calls=0;const fetcher=async()=>{calls++;if(calls===1)return new Response("",{status:429});throw new TypeError("network")};
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t,fetcher})).error,"agnes_429");
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+299999,fetcher})).state,"no_due_media");
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+300000,fetcher})).error,"agnes_submission_uncertain");
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+600000,fetcher})).state,"no_due_media");
+ assert.equal((await runStudioMediaDiagnostic({...env,DB:database()},{clock:()=>FREE_READ,fetcher})).state,"no_due_media");
+ assert.equal(calls,2);
+});

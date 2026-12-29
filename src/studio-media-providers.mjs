@@ -1,3 +1,5 @@
+import {AGNES_MODEL,FREE_READ,askClip,readClip,publishFrame} from "./agnes.mjs";
+import {AGNES_TEST_FRAME} from "./agnes-diagnostic-frame.mjs";
 import {SOGNI_MODEL,sogniEnabled,sogniImageStep} from "./sogni-image.mjs";
 import {accountProbeAvailable,accountProbe,accountProbeError} from "./studio-account-preflight.mjs";
 import {SVARA_MODEL,svaraConfigured,svaraSpeech,svaraError} from "./svara-tts.mjs";
@@ -6,6 +8,7 @@ import {reserveProvider} from "../manager/provider-quota.mjs";
 import {account} from "../manager/accounting.mjs";
 // Separate capability evidence: a successful text request does not verify a media model.
 export const MEDIA_CAPABILITIES=Object.freeze({
+ agnes_video:{provider:"agnes",model:AGNES_MODEL,kind:"image_to_video"},
  novita_account:{provider:"novita",model:"Kling · account balance",kind:"account_preflight"},
  replicate_account:{provider:"replicate",model:"MiniMax Video · account authentication",kind:"account_preflight"},
  freeai_image:{provider:"freeai",model:"sdxl",kind:"image"},
@@ -77,9 +80,17 @@ async function ready(env,id){
  const c=ctx(env,id);if(!active(env,c))return false;
  try{return !!await c.db.prepare("SELECT 1 FROM studio_media_checks WHERE capability=? AND model=? AND state='verified'").bind(id,c.model).first()}catch{return false}
 }
-export async function mediaSnapshot(db){
+export async function mediaSnapshot(db,env=null){
  let rows=[];try{rows=(await db.prepare("SELECT capability,model,state,updated_at,polls,error FROM studio_media_checks").all()).results}catch{}
- return Object.entries(MEDIA_CAPABILITIES).map(([id,c])=>({id,...c,...(rows.find(r=>r.capability===id&&r.model===c.model)??{state:"untested"}),production:!["text_to_video","account_preflight"].includes(c.kind)}));
+ return Object.entries(MEDIA_CAPABILITIES).map(([id,c])=>{
+  const row=rows.find(r=>r.capability===id&&r.model===c.model);
+  let state=row?.state??"untested",error=row?.error??null;
+  if(env){
+   const configured=c.kind==="account_preflight"?accountProbeAvailable(env,c.provider):id==="agnes_video"?!!env.AGNES_API_KEY:id==="svara_tts"?svaraConfigured(env):id==="sogni_image"?sogniEnabled(env):!!scoutKey(env,c.provider);
+   if(!configured){state="blocked";error=id==="svara_tts"&&env.SVARA_API_KEY?"svara_zero_spend_not_confirmed":id==="modelscope_video"?"modelscope_free_only_not_confirmed":"credential_or_free_guard_missing"}
+  }
+  return {id,...c,...row,state,error,production:!["text_to_video","account_preflight"].includes(c.kind)};
+ });
 }
 // Only original, public background prompts, never character reference images. Existing QA still applies.
 export async function drawFreeAI(env,prompt,{fetcher=fetch,clock=Date.now}={}){
@@ -94,10 +105,49 @@ export async function talosEyes(env,messages,parse,{fetcher=fetch,clock=Date.now
 // Polls also reserve the ordinary provider's quota; there is no separate unmetered pipeline.
 export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now}={}){
  const db=env.DB;
- if(!db||env.AION_STUDIO==="false"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!svaraConfigured(env)&&!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)||c.kind==="account_preflight"&&accountProbeAvailable(env,c.provider)))return {state:"disabled"};
+ if(!db||env.AION_STUDIO==="false"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!env.AGNES_API_KEY&&!svaraConfigured(env)&&!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)||c.kind==="account_preflight"&&accountProbeAvailable(env,c.provider)))return {state:"disabled"};
  await db.prepare(TABLE).run();
  for(const id of Object.keys(MEDIA_CAPABILITIES)){
   const capability=MEDIA_CAPABILITIES[id];
+  if(id==="agnes_video"){
+   if(!env.AGNES_API_KEY)continue;
+   const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
+   // A successful production clip already constitutes provider evidence; don't waste another turn.
+   if(!row){
+    let proven;try{proven=await db.prepare("SELECT 1 FROM studio_clip_jobs WHERE state='ready' AND number LIKE 'agnes %' LIMIT 1").first()}catch{}
+    if(proven){await db.prepare("INSERT OR IGNORE INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'verified',?,?)").bind(id,AGNES_MODEL,now,now).run();continue}
+   }
+   if(row?.state==="running"&&now-row.started_at>300000){await db.prepare("UPDATE studio_media_checks SET state='failed',error='agnes_submission_uncertain',updated_at=? WHERE capability=? AND state='running' AND started_at=?").bind(now,id,row.started_at).run();continue}
+   const poll=row?.state==="pending",retry=row?.state==="failed"&&row.error==="agnes_429"&&row.polls<2&&now-row.updated_at>=300000;
+   if(row&&!poll&&!retry||!poll&&now>=FREE_READ)continue;
+   if(poll&&now-row.updated_at<60000)continue;
+   if(poll&&(row.polls>=8||now-row.started_at>2*3600000)){
+    await db.prepare("UPDATE studio_media_checks SET state='failed',error='agnes_test_expired',task=NULL,updated_at=? WHERE capability=? AND state='pending'").bind(now,id).run();continue;
+   }
+   // Do not compete for the same provider with an in-flight production scene.
+   let busy;try{busy=await db.prepare("SELECT 1 FROM studio_clip_jobs WHERE state IN ('asking','making') LIMIT 1").first()}catch{}
+   if(busy&&!poll)continue;
+   const claim=poll?await db.prepare("UPDATE studio_media_checks SET updated_at=?,polls=polls+1 WHERE capability=? AND state='pending' AND updated_at=?").bind(now,id,row.updated_at).run():
+    await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,polls=polls+1,error=NULL WHERE state='failed' AND error='agnes_429' AND polls<2 AND updated_at<=?").bind(id,AGNES_MODEL,now,now,now-300000).run();
+   if(!claim.meta?.changes)continue;
+   let state="failed",task=null,error=null;
+   try{
+    if(poll){
+     const clip=await readClip({key:env.AGNES_API_KEY,id:row.task,fetcher});
+     // readClip checks the MP4 signature and minimum file size; no diagnostic media is retained.
+     state=clip?"verified":"pending";task=clip?null:row.task;
+    }else{
+     const path=await publishFrame(db,AGNES_TEST_FRAME,now);
+     task=await askClip({key:env.AGNES_API_KEY,first:"https://aion-control.mikistassi97.workers.dev"+path,prompt:"Original cartoon: the red kite gently sways in the wind as its ribbon tail flutters. Fixed camera, preserve the drawing, no text.",seconds:4,now,fetcher});
+     state="pending";
+    }
+   }catch(e){
+    error=/^agnes_(?:[45][0-9]{2}|file_[45][0-9]{2}|not_a_film|failed|price_unread|no_file)$/.test(e?.message??"")?e.message:"agnes_submission_uncertain";
+    if(poll&&/^(agnes_(?:429|5[0-9]{2}|file_(?:429|5[0-9]{2}))|agnes_submission_uncertain)$/.test(error)){state="pending";task=row.task}
+   }
+   await db.prepare("UPDATE studio_media_checks SET state=?,task=?,error=?,updated_at=? WHERE capability=? AND updated_at=?").bind(state,task,error,clock(),id,now).run();
+   return {id,state,error};
+  }
   if(capability.kind==="account_preflight"){
    if(!accountProbeAvailable(env,capability.provider))continue;
    const now=clock(),claim=await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,error=NULL WHERE studio_media_checks.updated_at<=?").bind(id,capability.model,now,now,now-86400000).run();

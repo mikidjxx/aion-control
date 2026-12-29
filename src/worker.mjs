@@ -155,8 +155,8 @@ const worker={async scheduled(controller,env){
  if(heavy)return;
  try{await executorTick(env,{now:controller.scheduledTime})}catch{console.warn("work_executor_failed")}try{await confirmSales(env,{now:controller.scheduledTime})}catch{console.warn("sales_check_failed")}return}
  if(controller.cron===RADAR_CRON){
- // One protected media slot every fifteen minutes, before text checks spend the D1 budget.
- if(env.AION_D1_ROUTING==="yes"&&env.AION_STUDIO!=="false"&&Math.floor(controller.scheduledTime/60000)%15===7){
+ // A protected media slot on two of every three radar turns; the remaining turn is reserved for text checks.
+ if(env.AION_D1_ROUTING==="yes"&&env.AION_STUDIO!=="false"&&Math.floor(controller.scheduledTime/60000)%15!==12){
   try{const media=await runStudioMediaDiagnostic(env);if(!["disabled","no_due_media"].includes(media.state))return}catch{console.warn("studio_media_diagnostic_failed")}
  }
  try{if(workOn(env)||poolsOn(env))await radarTick(env,controller.scheduledTime)}finally{
@@ -264,7 +264,7 @@ export default {
    return Response.json(paid?await paidBudgetSnapshot(env.DB):{plan:"free",paused:null,reasons:["paid_mode_not_enabled"]},{headers});
   }
   // An unauthenticated liveness check must not consume D1 operations on Paid.
-  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v15",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
+  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v16",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
   // Reject unauthorized manual diagnostics before the budget gate touches the database, on either plan.
   if((path==="/api/autonomous-work"||path==="/api/benchmarks"||path===RAPTOR_PATH||path===TURSO_PATH||COMPUTE_PATHS.includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});

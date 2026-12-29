@@ -832,11 +832,11 @@ function servicesPanel(){
  if(l){
   const [turns,rest,c]=hfTurns(),[ac,aw,an]=agnesState(),q=l.services.huggingface.quota
   row('Hugging Face','Anima e disegna su GPU condivisa',c,c==='ok'?'Disponibile':c==='warn'?'A riposo':turns,q.state==='read'&&q.turns.left!=null?turns:'—',rest)
-  row('Agnes AI','Anima un disegno, da 4 a 12 secondi',ac,aw,'Il servizio non la dice',an+'. Prezzo zero verificato fino al '+fmt(l.services.agnes.free_until,true).slice(0,5))
+  row('Agnes AI','Anima un disegno, da 4 a 12 secondi',ac,aw,'Il servizio non la dice',an+'. Scadenza interna della verifica prezzo: '+fmt(l.services.agnes.free_until,true).slice(0,5))
  }
  row('Motore 2.5D','Anima figure a strati, senza GPU','','Nel laboratorio','Nessun limite','Non scrive ancora qui il suo avanzamento')
  const horde=d.infrastructure?.providers.find(p=>/horde/.test(p.provider));if(horde){const [c,w]=engineState(horde);row('AI Horde','Testi; i disegni li rifiuta',c,w,'Nessun tetto',horde.ok+' risposte oggi')}
- for(const m of st?.media_capabilities||[]){const [c,w]=({verified:['ok',m.production?'Provato':'Solo diagnostica'],account_checked:['warn','Account verificato, produzione non attiva'],failed:['bad','Prova fallita'],untested:['','Mai provato'],deferred:['warn','Senza quota'],pending:['','In attesa'],running:['','In prova']})[m.state]||['',m.state];row(E(({freeai:'Free.ai',talos:'TalosAPI',modelscope:'ModelScope',kie:'Kie.ai',wavespeed:'WaveSpeedAI',piapi:'PiAPI',novita:'Novita AI',replicate:'Replicate'})[m.provider]||m.provider),({image:'Immagini di sfondo',vision:'Controllo delle immagini',text_to_video:'Video da testo',account_preflight:'Solo verifica account e crediti'})[m.kind]||E(m.kind),c,w,'—',m.error?faultWord(m.error.replace(/^HTTP /,'http_')):'')}
+ for(const m of (st?.media_capabilities||[]).filter(m=>m.id!=='agnes_video')){const [c,w]=({verified:['ok',m.production?'Provato':'Solo diagnostica'],account_checked:['warn','Account verificato, produzione non attiva'],failed:['bad','Prova fallita'],untested:['','In attesa di prova'],blocked:['warn','Configurazione da completare'],deferred:['warn','Senza quota'],pending:['','In attesa'],running:['','In prova']})[m.state]||['',m.state];row(E(({freeai:'Free.ai',talos:'TalosAPI',modelscope:'ModelScope',kie:'Kie.ai',wavespeed:'WaveSpeedAI',piapi:'PiAPI',novita:'Novita AI',replicate:'Replicate'})[m.provider]||m.provider),({image:'Immagini di sfondo',vision:'Controllo delle immagini',text_to_video:'Video da testo',account_preflight:'Solo verifica account e crediti'})[m.kind]||E(m.kind),c,w,'—',m.error?faultWord(m.error.replace(/^HTTP /,'http_')):'')}
  for(const c of l?.services.compute||[]){const [k,w]=computeWords[c.status]||['',c.status||'Non letto'];row(c.provider==='saturn'?'Saturn Cloud':'ModelScope Studio','Calcolo esterno',k,w,'Non comunicata',[c.error?faultWord(c.error):'','provato il '+fmt(c.checked_at,true).slice(0,-3)].filter(Boolean).join(' · '))}
  if(l)row('Modal','Calcolo esterno',l.services.modal.key?'':'bad',l.services.modal.key?'Chiave salvata':'Chiave assente','Non letta','Le sue GPU chiedono una carta: restano spente')
  const mb=v=>Math.round(v/1e6)
@@ -1122,7 +1122,14 @@ function agnesState(){
  if(!a.key)return ['','Spenta','Chiave assente']
  if(a.rest)return ['bad','Ferma',sceneError(a.rest.error)+', '+back(a.rest.until)]
  const err=line.videos.flatMap(v=>v.scenes).find(x=>x.state!=='ready'&&/agnes/i.test(x.error??''))
- return a.making?['ok','Al lavoro',a.making+' scene in corso']:err?['warn','In fila',sceneError(err.error)]:['ok','Libera','Nessun errore registrato']
+ if((line.asOf??Date.now())>=a.free_until)return ['warn','Prezzo da verificare','Finestra gratuita da riconfermare']
+ if(a.making)return ['ok','Al lavoro',a.making+' scene in corso']
+ if(a.ready>0)return ['ok','Provata',a.ready+' scene prodotte']
+ const t=a.diagnostic
+ if(t?.state==='verified')return ['ok','Test video riuscito','MP4 verificato '+fmt(t.updated_at,true)]
+ if(t?.state==='pending'||t?.state==='running')return ['warn','In prova','Generazione diagnostica in corso']
+ if(t?.state==='failed')return ['bad','Prova fallita',sceneError(t.error)]
+ return err?['warn','In fila',sceneError(err.error)]:['warn','Mai provata','Chiave presente, nessun video verificato']
 }
 async function lineData(force=false){
  if(!d||!['home','control'].includes(page)||(!force&&Date.now()-lineAt<(line?60000:25000)))return

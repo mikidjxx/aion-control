@@ -804,7 +804,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
  }finally{await db.prepare("UPDATE studio_state SET busy_until=0 WHERE id=1 AND busy_until=?").bind(lease).run()}
 }
 // --- What the dashboard shows --------------------------------------------------------------------------------------
-export async function studioSnapshot(db,now=Date.now()){
+export async function studioSnapshot(db,now=Date.now(),env=null){
  try{
   const [r,t,e,d,m,s,q]=await db.batch([db.prepare("SELECT * FROM studio_roles"),
    db.prepare("SELECT id,role,kind,started_at,seconds,rounds,first_mark,last_mark,json_extract(detail,'$.lesson') lesson,json_extract(detail,'$.counts') counts FROM studio_training ORDER BY id DESC LIMIT 60"),
@@ -817,7 +817,7 @@ export async function studioSnapshot(db,now=Date.now()){
   const roles=roleRows(r.results),media=m.results,last=e.results.find(x=>x.stage!=="stopped"),stories=storyRows(q.results);
   const faces=s=>seriesOf(s).portraits.map(p=>({name:p.name,look:p.look,episode:p.episode,media:p.media,drawn:media.some(x=>x.episode===p.episode&&x.name===p.media)}));
   const project=await productionFocus(db),open=e.results.find(x=>x.id===project?.episode&&x.stage!=="ready");
-  return {available:true,project_focus:project,media_capabilities:await mediaSnapshot(db),control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
+  return {available:true,project_focus:project,media_capabilities:await mediaSnapshot(db,env),control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
    roles:Object.entries(ROLES).map(([id,x])=>({id,name:x.name,does:x.does,sessions:roles[id]?.sessions??0,studied:roles[id]?.studied??0,lessons:roles[id]?.lessons??[],production_ready:roleReady(roles,id),assigned:!!open&&OWNER[open.stage]===id,
     engines:Object.entries(roles[id]?.engines??{}).map(([name,a])=>({name,works:a.length,mark:Math.round(mean(a)*10)/10})).sort((a,b)=>b.mark-a.mark),working:now_doing?.role===id})),doing:now_doing,
    training:t.results,stages:STAGES,production:{ready:Object.keys(ROLES).filter(id=>roleReady(roles,id)).length,total:Object.keys(ROLES).length,can_start:roleReady(roles,"ricercatore"),waiting_for:open&&!roleReady(roles,OWNER[open.stage])?OWNER[open.stage]:null},

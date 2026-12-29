@@ -115,9 +115,9 @@ async function agnesTick(env,{now,fetcher,origin,episode}){
   // No credit, no right or a price to read again: Agnes AI is not asked again for a day, and the scenes stay for the other service.
   if(/^agnes_(40[123]|price_unread)$/.test(e.message)){await rest(db,"agnes",now+86400000,error);await save(db,job,job.state==="making"?"making":"waiting",now,{number:job.state==="making"?job.number:null,error,next:now});return {did:"stopped",error}}
   // A full queue is asked again after three minutes. "Too many requests" means slow down: a quarter of an hour.
-  if(/^agnes_(429|5\d\d|file_(429|5\d\d))$/.test(e.message)||job.state==="making"&&(e.name==="TimeoutError"||e.name==="TypeError")){if(e.message==="agnes_429")await rest(db,"agnes",now+900000,error);await save(db,job,job.state==="asking"?"waiting":job.state,now,{number:job.number,error,next:now+(e.message==="agnes_429"?900000:170000)});return {did:"full",error}}
+  if(e.message==="agnes_429"||e.message==="agnes_503"&&/"code"\s*:\s*"video_queue_full"/.test(e.says??"")||job.state==="making"&&(/^agnes_(5\d\d|file_(429|5\d\d))$/.test(e.message)||e.name==="TimeoutError"||e.name==="TypeError")){if(e.message==="agnes_429")await rest(db,"agnes",now+900000,error);await save(db,job,job.state==="asking"?"waiting":job.state,now,{number:job.number,error,next:now+(e.message==="agnes_429"?900000:170000)});return {did:"full",error}}
   // An ambiguous POST cannot safely be repeated; use the local fallback, rather than request a second clip.
-  if(job.state==="asking"&&(e.name==="TimeoutError"||e.name==="TypeError"||/^agnes_(answer|no_id)$/.test(e.message))){await save(db,job,"failed",now,{error:"agnes_submission_uncertain"});return {did:"failed",error:"agnes_submission_uncertain"}}
+  if(job.state==="asking"&&(e.name==="TimeoutError"||e.name==="TypeError"||/^agnes_(answer|no_id|5\d\d)$/.test(e.message))){await save(db,job,"failed",now,{error:"agnes_submission_uncertain"});return {did:"failed",error:"agnes_submission_uncertain"}}
   return missed(db,job,now,e);
  }
 }
@@ -126,12 +126,15 @@ const resting=async(db,service,now)=>!!await db.prepare("SELECT 1 ok FROM studio
 // Hugging Face gives eight turns a day: its own counter is read before a turn is spent, and until they come back it is left alone.
 async function hfTick(env,{now,fetcher,episode}){
  const db=env.DB,http={token:env.HF_TOKEN,fetcher};if(await resting(db,HF,now))return {did:"nothing"};
- const found=episode===false?null:await first(db,"waiting",episode);if(!found)return {did:"nothing"};
+ const found=episode===false?null:await first(db,"waiting",episode,now);if(!found)return {did:"nothing"};
  let quota;try{quota=await readQuota(http)}catch(e){await rest(db,HF,now+1800000,wordsOf(e));return {did:"nothing"}}
  const empty=[quota.turns,quota.seconds].filter(x=>!(x.left>0));
  if(!empty.length&&env.AION_MEDIA_PARALLEL==="true"&&!hfMotionBudget(quota)){await rest(db,HF,Math.max(now+60000,Date.parse(quota.turns.back)||0,Date.parse(quota.seconds.back)||0,now+3600000),"95% free quota ceiling");return {did:"nothing"}}
  if(empty.length){await rest(db,HF,Math.max(now+60000,...empty.map(q=>Date.parse(q.back)||now+3600000)),"daily quota used");return {did:"nothing"}}
- const job=await take(db,found,"moving",now,now+MOVING_MS);if(!job)return {did:"nothing"};
+ let job=await take(db,found,"moving",now,now+MOVING_MS);
+ // The other provider may have claimed this scene while the free quota was read.
+ if(!job){const another=await first(db,"waiting",episode,now);if(another)job=await take(db,another,"moving",now,now+MOVING_MS)}
+ if(!job)return {did:"nothing"};
  if(!await room(env,job,now)){await rest(db,HF,now+1800000,"no room for the clip");await save(db,job,"waiting",now,{error:"no room for the clip",next:now});return {did:"no_room"}}
  try{await keep(env,job,await moveScene({...http,picture:job.data,prompt:job.prompt,seconds:job.seconds,seed:job.seed+job.tries}),now,HF);return {did:"ready",name:job.name}}
  catch(e){const wait=quotaRest(e.says);if(!wait)return missed(db,job,now,e);await rest(db,HF,now+wait,wordsOf(e));await save(db,job,"waiting",now,{error:wordsOf(e),next:now});return {did:"rest"}}
@@ -145,7 +148,19 @@ export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https:/
  await db.prepare(RESTS).run();
  // A cut-off local motion can resume; an unacknowledged remote submission must not be sent twice.
  await db.prepare("UPDATE studio_clip_jobs SET state=CASE WHEN state='asking' THEN 'failed' ELSE 'waiting' END,error=CASE WHEN state='asking' THEN 'agnes_submission_uncertain' ELSE error END,updated_at=? WHERE state IN ('moving','asking') AND next_at<=?").bind(now,now).run();
- const one=env.AGNES_API_KEY&&!await resting(db,"agnes",now)?await agnesTick(env,{now,fetcher,origin,episode}):{did:"nothing"};
+ let diagnostic=false;
+ try{diagnostic=!!await db.prepare("SELECT 1 FROM studio_media_checks WHERE capability='agnes_video' AND state IN ('running','pending') AND started_at>?").bind(now-2*3600000).first()}catch{}
+ const agnes=env.AGNES_API_KEY&&!diagnostic&&!await resting(db,"agnes",now);
+ // Independent scenes use distinct remote services concurrently. Atomic claims
+ // prevent the same scene from being submitted to both; keep the D1 budget bounded.
+ if(agnes&&env.AION_MEDIA_PARALLEL==="true"&&env.HF_TOKEN&&(db.used?.queries??0)<=15){
+  const firstLane=agnesTick(env,{now,fetcher,origin,episode});
+  const secondLane=hfTick(env,{now,fetcher,episode});
+  const [a,h]=await Promise.allSettled([firstLane,secondLane]);
+  const one=a.status==="fulfilled"?a.value:{did:"failed",error:"agnes_lane_failed"},two=h.status==="fulfilled"?h.value:{did:"failed",error:"hf_lane_failed"};
+  return two.did==="nothing"?one:one.did==="nothing"?two:{...two,lanes:[one,two]};
+ }
+ const one=agnes?await agnesTick(env,{now,fetcher,origin,episode}):{did:"nothing"};
  if(!runSecondLane(env,one,db.used?.queries??0))return one;
  const two=await hfTick(env,{now,fetcher,episode});return two.did==="nothing"?one:one.did==="nothing"?two:{...two,lanes:[one,two]};
 }

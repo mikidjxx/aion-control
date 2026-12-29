@@ -5,7 +5,7 @@ const headers={"Cache-Control":"no-store"};
 export async function onRequestGet({env,request}){
  if(!env.AION_VIEW_TOKEN||request?.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN)return Response.json({error:"Unauthorized"},{status:401,headers});
  const q=new URL(request.url).searchParams,name=q.get("name"),episode=Number(q.get("episode"));
- if(!name)return Response.json(await studioSnapshot(env.DB),{headers});
+ if(!name)return Response.json(await studioSnapshot(env.DB,Date.now(),env),{headers});
  if(!/^(?:s\d\d|preview|ref-(?:Nina|Lumo|Ospite|[1-3]))$/.test(name)||!Number.isInteger(episode))return Response.json({error:"Invalid request"},{status:400,headers});
  const data=await readMedia(env.DB,episode,name);
  if(!data)return Response.json({error:"Not found"},{status:404,headers});
@@ -19,7 +19,7 @@ export async function onRequestPost({env,request}){
  try{const raw=await request.text();if(raw.length<=16000)x=JSON.parse(raw)}catch{}
  try{
   if(x?.stop!==undefined)await stopStory(env.DB,x.stop);else await addStory(env.DB,x??{});
-  return reply(await studioSnapshot(env.DB));
+  return reply(await studioSnapshot(env.DB,Date.now(),env));
  }catch(e){return e?.message==="Invalid idea"?reply({error:"Invalid idea"},400):e?.message==="Too many ideas"?reply({error:"Too many ideas"},409):reply({error:"Idea not saved"},503)}
 }
 export async function onControlGet({env,request}){
