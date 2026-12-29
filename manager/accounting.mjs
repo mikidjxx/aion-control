@@ -138,6 +138,10 @@ export async function cloudflareNeuronSnapshot(db,now=Date.now()){
  try{
   const a=await db.prepare("SELECT neurons,ok,failed FROM ai_daily_usage WHERE provider='cloudflare' AND day=?").bind(day).first();
   const s=await db.prepare("SELECT neurons,pictures FROM studio_days WHERE day=?").bind(day).first();
-  return {day,limit,textReported:a?.neurons??null,studioAccounted:s?.neurons??null,textCalls:(a?.ok??0)+(a?.failed??0),pictures:s?.pictures??0,accountVerified:false,scope:"local_ledgers_not_reconciled"};
+  const readReserved=async table=>{
+   try{return (await db.prepare("SELECT used FROM "+table+" WHERE day=?").bind(day).first())?.used??null}catch{return null}
+  };
+  const textReserved=await readReserved("ai_cf_text_reservations"),studioReserved=await readReserved("studio_neuron_reservations");
+  return {day,limit,textReported:a?.neurons??null,studioAccounted:s?.neurons??null,textReserved,studioReserved,textCalls:(a?.ok??0)+(a?.failed??0),pictures:s?.pictures??0,accountVerified:false,scope:"local_ledgers_not_reconciled"};
  }catch{return {day,limit,textReported:null,studioAccounted:null,accountVerified:false,scope:"telemetry_unavailable"}}
 }
