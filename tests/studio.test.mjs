@@ -855,3 +855,15 @@ test("Horde cooldown routes to HF even with pending jobs, preserving reference r
  // free alternatives; its network calls remain guarded by the cooldown.
  assert.equal(useHordeDraw({...base,hf:false}),true);
 });
+
+test("provider Retry-After accepts seconds and HTTP dates",async()=>{
+ const {retryDelay,askHorde}=await import("../src/horde-draw.mjs");
+ assert.equal(retryDelay("120",t0),120000);
+ assert.equal(retryDelay(new Date(t0+180000).toUTCString(),t0),180000);
+ assert.equal(retryDelay("invalid",t0),0);
+ assert.equal(retryDelay(new Date(t0-1000).toUTCString(),t0),0);
+ assert.equal(retryDelay(null,t0),0);
+ let calls=0;
+ await assert.rejects(askHorde("original cartoon landscape",{seed:1,fetcher:async()=>{calls++;return new Response(JSON.stringify({rc:"RateLimited"}),{status:429,headers:{"Retry-After":"120"}})}}),e=>e.message==="horde_429"&&e.rest===120000);
+ assert.equal(calls,1);
+});
