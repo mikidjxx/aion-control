@@ -5,7 +5,7 @@ import {reserveZeroGPU} from "./zerogpu-admission.mjs";
 // No automatic release on timeout: the provider may have accepted the work.
 export function zeroGPUAdmission({db,token,seconds,fetcher=fetch,clock=Date.now}){
  return async()=>{
-  if(!db||!token)return false;
+  if(!db||!token||!Number.isSafeInteger(seconds)||seconds<=0)return false;
   try{
    const observedAt=clock();
    const quota=await readQuota({token,fetcher});
