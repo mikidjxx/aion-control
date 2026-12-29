@@ -23,7 +23,7 @@ export const answering=p=>p.ok+p.failed<4||p.ok/(p.ok+p.failed)>=.6;
 // steady: engines without a published daily limit go first ("only": no others), which saves the counted calls of the rest.
 // Prefer task fit and real availability rather than a fixed turn. remember: keep the advice for a day.
 // The same reviewed D1 ceilings apply to the main agents and the optional cognitive manager.
-export async function routeAgentReview(env,agent,brief,{fetcher=fetch,now=Date.now,timeoutMs=1000*(env.AION_TUNING?.review_timeout??45),steady=false,turn=0,remember=true}={}){
+export async function routeAgentReview(env,agent,brief,{fetcher=fetch,now=Date.now,timeoutMs=1000*Math.min(30,env.AION_TUNING?.review_timeout??30),steady=false,turn=0,remember=true}={}){
  const attempts=[],finish=(status)=>({status,attempts,authorizedAction:false});
  if(env.AION_PAUSED==="true"||env.AION_D1_ROUTING!=="yes")return finish("disabled");
  if(!brief?.items?.length)return finish("no_candidates");
