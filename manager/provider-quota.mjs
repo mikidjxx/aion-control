@@ -60,6 +60,15 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
   const weekly=await db.prepare("INSERT INTO ai_weekly_token_reservations(provider,week,used) VALUES(?,?,?) ON CONFLICT(provider,week) DO UPDATE SET used=used+excluded.used WHERE used+excluded.used<=?").bind(name,week,reserve,608000).run();
   if(weekly.meta?.changes!==1)return false;
  }
+ // Shared conservative Groq budget, across all models on the same account.
+ if(name==="groq"){
+  if(!registry)return false;
+  const reserve=tokenReserve===14000?7600:tokenReserve;
+  if(!Number.isSafeInteger(reserve)||reserve<1||reserve>7600)return false;
+  await db.prepare("CREATE TABLE IF NOT EXISTS ai_groq_token_reservations (minute INTEGER PRIMARY KEY, used INTEGER NOT NULL)").run();
+  const tokens=await db.prepare("INSERT INTO ai_groq_token_reservations(minute,used) SELECT ?,? WHERE (SELECT COALESCE(SUM(used),0) FROM ai_groq_token_reservations WHERE minute>=?)+?<=7600 ON CONFLICT(minute) DO UPDATE SET used=used+excluded.used").bind(slot,reserve,slot-1,reserve).run();
+  if(tokens.meta?.changes!==1)return false;
+ }
  const r=await db.prepare("INSERT INTO provider_quota(provider,day,used,minute,minute_used) "+guard+" ON CONFLICT(provider,day) DO UPDATE SET used=used+1,minute=excluded.minute,minute_used=CASE WHEN minute=excluded.minute THEN minute_used+1 ELSE 1 END WHERE used<? AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used<?))").bind(...args,daily,minute).run();
  return r.meta?.changes===1;
 }
@@ -74,6 +83,13 @@ export function wrapProvider(env,p){
    if(bytes>12000)throw Error("input_too_large");
    const output=Number.isSafeInteger(args.maxTokens)&&args.maxTokens>0?Math.min(args.maxTokens,1800):1000;
    options={tokenReserve:bytes+output+200};
+  }
+  if(name==="groq"){
+   if(typeof args.role!=="string"||typeof args.input!=="string")throw Error("invalid_response");
+   const messages=[{role:"system",content:"Advisory analysis only. No external actions. Role: "+args.role},{role:"user",content:args.input}];
+   const output=Number.isSafeInteger(args.maxTokens)&&args.maxTokens>0?Math.min(args.maxTokens,1800):1000;
+   options={tokenReserve:new TextEncoder().encode(JSON.stringify(messages)).length+output+200};
+   if(options.tokenReserve>7600)throw Error("input_too_large");
   }
   if(!await reserveProvider(env,name,Date.now(),options))throw Error("Provider quota unavailable");
   return account(env,name,measure=>p.complete({...args,measure}));
