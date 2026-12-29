@@ -171,3 +171,11 @@ No runtime changes; remaining providers pending.
 - Jina: 10M initial free tokens shared across APIs, target 9.5M, no recurring renewal established. Reader 500 RPM (475 target), Search 100 RPM (95), embeddings/rerank 100 RPM and 100000 TPM (95 and 95000); page also lists generic free key 100 RPM/100000 TPM, enforce stricter applicable combined limit until clarified. Search starts at 10000 tokens/request. https://jina.ai/api-dashboard/pricing/
 - AssemblyAI: $50 introductory credit advertised, target $47.50 if entire credit actually available; recurring credit not established. https://www.assemblyai.com/pricing
 - Deepgram pricing inaccessible in this audit; no new confirmation. OpenRouter official limits page reopened but exact free numeric paragraph not extracted. No runtime changes.
+
+## Revalidation of uncertain providers — 2026-12-29
+- OpenRouter: official 50 RPD and 20 RPM for unfunded free tier, target 47/19. Failed attempts count. GET /api/v1/key exposes free_model_daily_requests. Higher purchased-credit tier excluded. Use openrouter/free or exclusively :free variants, no paid plugins or fallbacks. https://openrouter.ai/docs/api_reference/limits ; https://openrouter.ai/pricing/ ; https://www.openrouter.ai/docs/guides/routing/model-variants/free
+- BlockRun: free chat models with billing_mode free, 10 RPM and 100 requests/hour per source IP, targets 9 RPM and 95/hour; no wallet or payment. Both windows must be enforced; shared egress can reduce available capacity. https://blockrun.ai/docs/api-reference/rate-limits
+- Z.AI: GLM-4.7-Flash, GLM-4.5-Flash, GLM-4.6V-Flash free input/output/cache; numerical quota unresolved. Search, image and video priced separately. https://docs.z.ai/guides/overview/pricing
+- Deepgram: official rate limits per project, endpoint and region; multiple keys do not increase capacity. Credit amount and exact applicable free account concurrency not confirmed in this pass. https://developers.deepgram.com/reference/api-rate-limits
+- Kilo: no sufficient official numeric evidence retrieved in this pass. Remains unresolved.
+No runtime changes.
