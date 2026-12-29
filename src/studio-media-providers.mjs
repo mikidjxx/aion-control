@@ -150,18 +150,28 @@ export async function talosEyes(env,messages,parse,{fetcher=fetch,clock=Date.now
 }
 // One durable test per capability/model. Ambiguous submissions are not automatically repeated.
 // Polls also reserve the ordinary provider's quota; there is no separate unmetered pipeline.
-export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now}={}){
+// Explicit 5xx failures on the free public image endpoint can recover quickly.
+export function pixelsterDiagnosticDue(row,now,cooldown=0){
+ if(cooldown>now)return false;
+ if(!row||row.model!==PIXELSTER_MODEL)return true;
+ if(row.state==="verified")return false;
+ const retry=row.state==="deferred"||row.state==="failed"&&/^HTTP 5[0-9]{2}$/.test(row.error??"")?300000:7200000;
+ return now-row.updated_at>=retry;
+}
+export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now,imageOnly=false}={}){
  const db=env.DB;
  if(!db||env.AION_STUDIO==="false"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!env.AGNES_API_KEY&&!svaraConfigured(env)&&!pixelsterEnabled(env)&&!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)||c.kind==="account_preflight"&&accountProbeAvailable(env,c.provider)))return {state:"disabled"};
  await db.prepare(TABLE).run();
  for(const id of ["pixelster_image","sogni_image",...Object.keys(MEDIA_CAPABILITIES).filter(id=>!["sogni_image","pixelster_image"].includes(id))]){
   const capability=MEDIA_CAPABILITIES[id];
+  if(imageOnly&&id!=="pixelster_image")continue;
   if(id==="pixelster_image"){
    if(!pixelsterEnabled(env))continue;
    const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
-   if(row?.model===PIXELSTER_MODEL&&(row.state==="verified"||now-row.updated_at<(row.state==="deferred"?300000:7200000)))continue;
    await db.batch([db.prepare("CREATE TABLE IF NOT EXISTS studio_provider_cooldowns(provider TEXT PRIMARY KEY,until_at INTEGER NOT NULL)"),db.prepare(MEDIA_HEALTH_SCHEMA)]);
-   const claim=await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,error=NULL WHERE model<>excluded.model OR (state<>'verified' AND updated_at<=CASE WHEN state='deferred' THEN ? ELSE ? END)").bind(id,PIXELSTER_MODEL,now,now,now-300000,now-7200000).run();
+   if(!pixelsterDiagnosticDue(row,now,await mediaCooldown(db,"pixelster")))continue;
+   // Compare the exact observed row; concurrent diagnostics cannot duplicate an image.
+   const claim=await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,error=NULL WHERE model<>excluded.model OR (state<>'verified' AND state=? AND updated_at=?)").bind(id,PIXELSTER_MODEL,now,now,row?.state??"",row?.updated_at??-1).run();
    if(!claim.meta?.changes)continue;
    const result=await pixelsterImage(env,"Original colorful cartoon landscape, red paper kite floating over grassy hills, no people, no text.",{fetcher,clock});
    await db.prepare("UPDATE studio_media_checks SET state=?,error=?,updated_at=? WHERE capability=? AND state='running' AND started_at=?").bind(result.state,result.error??null,clock(),id,now).run();

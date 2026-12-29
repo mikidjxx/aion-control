@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {PIXELSTER_MODEL,pixelsterDiagnosticDue,runStudioMediaDiagnostic} from "../src/studio-media-providers.mjs";
+const now=1700000000000;
+test("PixelSter recovers explicit 5xx after five minutes, respecting actual provider cooldown",()=>{
+ const row={model:PIXELSTER_MODEL,state:"failed",error:"HTTP 503",updated_at:now-300000};
+ assert.equal(pixelsterDiagnosticDue(row,now),true);
+ assert.equal(pixelsterDiagnosticDue(row,now,now+1),false);
+ assert.equal(pixelsterDiagnosticDue({...row,error:"HTTP 403"},now),false);
+ assert.equal(pixelsterDiagnosticDue({...row,error:"HTTP 429"},now),false);
+ assert.equal(pixelsterDiagnosticDue({...row,error:"media_request_failed"},now),false);
+ assert.equal(pixelsterDiagnosticDue({...row,state:"verified"},now),false);
+});
+test("image-only recovery retries 503 but never dispatches when cooling or over local cap",async()=>{
+ const sql=new DatabaseSync(":memory:");
+ const db={prepare(q){const prepare=args=>({first:async()=>sql.prepare(q).get(...args),all:async()=>({results:sql.prepare(q).all(...args)}),run:async()=>({meta:sql.prepare(q).run(...args)})});return {...prepare([]),bind:(...args)=>prepare(args)}},batch:async l=>Promise.all(l.map(x=>x.run()))};
+ const env={DB:db,AION_PIXELSTER_ENABLED:"true"};let called=0;
+ const options={clock:()=>now,imageOnly:true,fetcher:async()=>{called++;return new Response("",{status:503})}};
+ assert.equal((await runStudioMediaDiagnostic(env,options)).state,"failed");
+ sql.prepare("UPDATE studio_media_checks SET updated_at=?").run(now-300000);
+ sql.prepare("UPDATE studio_pixelster_budget SET last_at=?").run(now-300000);
+ sql.exec("INSERT INTO studio_provider_cooldowns VALUES('pixelster',"+(now+50000)+")");
+ assert.equal((await runStudioMediaDiagnostic(env,options)).state,"no_due_media");assert.equal(called,1);
+ sql.exec("UPDATE studio_provider_cooldowns SET until_at=0");
+ assert.equal((await runStudioMediaDiagnostic(env,options)).state,"failed");assert.equal(called,2);
+ sql.prepare("UPDATE studio_media_checks SET updated_at=?").run(now-300000);
+ sql.exec("UPDATE studio_pixelster_budget SET used=6,last_at=0");
+ assert.equal((await runStudioMediaDiagnostic(env,options)).state,"deferred");assert.equal(called,2);
+ sql.close();
+});
