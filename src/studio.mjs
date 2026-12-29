@@ -158,14 +158,9 @@ async function inHalves(desk,r,id,base,shape,input,notes,best,revision,turn,resu
   }
   const given={...rest,copione:{...input.copione,battute:part},contesto_narrativo:rows.map(b=>`${b.riga}: ${b.chi?b.chi+": ":""}${b.testo||b.azione}`).join("\n"),righe_da_fare:"da "+part[0].riga+" a "+part.at(-1).riga,righe_da_disegnare:part.map(b=>({riga:b.riga,copia:b.testo||b.azione})),...(scene.length?{scena_prima:scene.at(-1)}:{}),...(old?{versione_precedente:{scene:old}}:{}),...(notes.length?{appunti_verificati:notes}:{})};
   const w=await desk.ask(id,base+" "+fill(r.ask,{...input,copione:{battute:part}})+" Se esiste versione_precedente, conserva le scene corrette identiche e modifica soltanto quelle coinvolte nei difetti, comprese le scene adiacenti se necessario per la continuità. Non inventare eventi assenti dal copione. Il contesto narrativo serve per capire la storia, ma ora rispondi solo per le righe di righe_da_disegnare, in quell'ordine: la prima scena è la riga "+part[0].riga+", l'ultima la riga "+part.at(-1).riga+". Ogni scena comincia con la chiave riga_copiata, che riporta parola per parola la riga che disegna. Usa esattamente queste chiavi: "+shape.replace('{"inquadratura"','{"riga_copiata":"...","inquadratura"'),given,
-   raw=>{const v=r.parse(raw,input);if(v.scene.length!==part.length||strays(parseObject(raw).scene,part).length>0)throw Error("invalid_response");if(v.scene.some(x=>!x.inquadratura?.trim()||!x.disegno?.trim()||!x.moto?.trim()))throw Error("invalid_response");return v},{turn});
+   raw=>{const v=r.parse(raw,input);if(v.scene.length!==part.length||parseObject(raw).scene.some((x,i)=>String(x.riga_copiata??"").trim()!==String(part[i].testo||part[i].azione).trim()))throw Error("invalid_response");if(v.scene.some(x=>!x.inquadratura?.trim()||!x.disegno?.trim()||!x.moto?.trim()))throw Error("invalid_response");return v},{turn});
   if(!w)return scene.length?{partial:{scene,engines}}:null;
   const candidate=selective?w.value.scene.map((v,i)=>selected.has(from+i+1)?v:old[i]):w.value.scene;
-  // Reject repeated adjacent framing before accepting a new batch, including its boundary.
-  const sequence=[...(scene.length?[scene.at(-1)]:[]),...candidate];
-  if(sequence.some((v,i)=>i>0&&v.inquadratura.trim().toLowerCase()===sequence[i-1].inquadratura.trim().toLowerCase())){
-   return scene.length?{partial:{scene,engines}}:null;
-  }
   scene.push(...candidate);
   engines.push(w.engine);
  }
