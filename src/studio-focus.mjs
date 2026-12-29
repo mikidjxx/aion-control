@@ -40,3 +40,13 @@ export function studioTurn(project,minute,now,accelerate=true){
 // An unfinished creative stage may re-enter the scheduler on the next minute.
 // Provider reservations, backoffs and the independent review remain authoritative.
 export const creativeRetryAt=now=>(Math.floor(now/60000)+1)*60000;
+
+// Only already-started shorts may use spare creative turns while the primary
+// project waits. Delivery focus and the primary queue remain unchanged.
+export function spareCreativeEpisode(episodes,stories,primary,now,trained=()=>true){
+ if(!primary||!["draw","move","render","ready","idea","script","board","sound","edit","meta"].includes(primary.stage))return null;
+ const active=episodes.filter(e=>!["ready","stopped"].includes(e.stage));
+ const shorts=stories.filter(s=>s.kind==="short"&&active.some(e=>e.body?.storia===s.id)).sort((a,b)=>a.id-b.id).slice(0,2);
+ const allowed=new Set(shorts.map(s=>s.id));
+ return active.filter(e=>e.id!==primary.episode&&allowed.has(e.body?.storia)&&["idea","script","board","sound","edit","meta"].includes(e.stage)&&e.next_at<=now&&trained(e)).sort((a,b)=>a.id-b.id)[0]??null;
+}
