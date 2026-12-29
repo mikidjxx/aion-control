@@ -470,7 +470,7 @@ function blockers(){
  const out=[],add=(level,name,text,to,cta)=>out.push({level,name,text,to,cta}),inv=d.infrastructure,r=monitored()[0]
  if(paused())add('warn','AION è in pausa','Nessun lavoro finché non lo riavvii.','manager','Regia')
  else if(studioFresh&&st?.available&&st.project_focus&&st.project_focus.error&&!st.doing)add('warn','Fase in attesa', (st.project_focus.title||'Progetto corrente')+' · '+(studioErrors[st.project_focus.error]||st.project_focus.error),'activity','Attività')
- else if(stalled()&&studioFresh)add('warn','Nessun ciclo di ricerca recente',r?'Ultimo avvio '+fmt(r.started_at,true)+'.':'Nessun ciclo nel registro.','log','Registro')
+ else if(stalled())add(studioFresh?'warn':'unknown','Nessun ciclo di ricerca recente',(r?'Ultimo avvio '+fmt(r.started_at,true)+'.':'Nessun ciclo nel registro.')+(studioFresh?'':' Modalità Studio non ancora confermata.'),'log','Registro')
  if(!inv)add('unknown','Stato dei motori IA sconosciuto','Il registro delle infrastrutture non ha risposto.','pulse','Monitor IA')
  else{
   const rows=inv.providers,ok=rows.reduce((n,p)=>n+Number(p.successful_calls||0),0),ko=rows.reduce((n,p)=>n+Number(p.failed_calls||0),0)

@@ -26,7 +26,7 @@ test("blockers come from the registry and disappear when solved",()=>{
 });
 test("missing inventory and stale agents are reported, not hidden",()=>{
  const rows=dashboard({infrastructure:null,runs:[{agent:"Ricercatore",status:"research_complete",started_at:at(60),finished_at:at(59),s:{}}]})("blockers()");
- assert.ok(rows.some(b=>b.name==="Gli agenti non partono"));
+ assert.ok(rows.some(b=>b.name==="Nessun ciclo di ricerca recente"&&b.level==="unknown"));
  assert.ok(rows.some(b=>b.level==="unknown"));
 });
 test("charts draw registry rows only and stay empty without data",()=>{
@@ -127,4 +127,14 @@ test("provider counts separate registry, setup, enablement, proof, now and today
  ]}});
  assert.deepEqual(run("engineCounts()"),{catalogued:4,services:1,configured:3,enabled:2,tested:2,ready:1,today:1});
  assert.deepEqual(run("engineState(d.infrastructure.providers[1])"),["warn","Test da completare"]);
+});
+
+test("production waits do not create a false agent-stall alert; real roles remain visible",()=>{
+ const run=dashboard({focus:{focus:"all"},runs:[{agent:"Ricercatore",status:"research_complete",started_at:at(60),finished_at:at(59),s:{}}]});
+ const state={control:{mode:"production"},project_focus:{episode:9,title:"Episode",stage:"draw",next_at:Date.now()+3600000,error:"horde_provider_cooling"},roles:[{id:"disegnatore",name:"Disegnatore",production_ready:true,sessions:2,studied:1,lessons:[],engines:[]},{id:"sceneggiatore",name:"Sceneggiatore",production_ready:true,sessions:2,studied:1,lessons:[],engines:[]}]};
+ const see=x=>run("("+studio(state)+",studioFresh=true,"+x+")");
+ assert.equal(see("stalled()"),false);
+ assert.ok(!see("blockers()").some(x=>x.name==="Nessun ciclo di ricerca recente"));
+ assert.match(see("operationalAgents()"),/Disegnatore[^]*Attende una risorsa[^]*Sceneggiatore[^]*Disponibile/);
+ assert.match(see("controlPage()"),/Assegnazioni operative/);
 });
