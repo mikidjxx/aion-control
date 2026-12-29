@@ -33,6 +33,8 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
  ) AND (?=0 OR EXISTS(SELECT 1 FROM ai_provider_diagnostics d WHERE d.provider=? AND d.status='verified' AND d.model=?)) AND (?<>'openrouter' OR EXISTS(SELECT 1 FROM ai_quota_observations o JOIN ai_observation_base b USING(provider)
  WHERE o.provider=? AND o.checked_at=? AND b.checked_at=o.checked_at AND b.local_used=? AND o.remaining=?))`:"VALUES(?,?,1,?,1)";
  const args=registry?[name,day,slot,name,Number(diagnostic||isScout(name)||isResearchService(name)),daily+keepDaily,minute,now,Number((isScout(name)||isResearchService(name))&&!diagnostic),name,ceiling?.model??"",name,name,limits.checked_at??null,limits.local_used??null,limits.observed_remaining??null]:[name,day,slot];
+ const r=await db.prepare("INSERT INTO provider_quota(provider,day,used,minute,minute_used) "+guard+" ON CONFLICT(provider,day) DO UPDATE SET used=used+1,minute=excluded.minute,minute_used=CASE WHEN minute=excluded.minute THEN minute_used+1 ELSE 1 END WHERE used<? AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used<?))").bind(...args,daily,minute).run();
+ if(r.meta?.changes!==1)return false;
  // Conservative rolling-hour reservation for BlockRun. Reserve before the daily
  // statement; failed downstream reservations remain charged to avoid overuse.
  if(name==="blockrun"){
@@ -95,8 +97,7 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
   const reserved=await db.prepare("INSERT INTO ai_cf_text_reservations(day,used) SELECT ?,COALESCE((SELECT neurons FROM ai_daily_usage WHERE provider='cloudflare' AND day=?),0)+? WHERE COALESCE((SELECT neurons FROM ai_daily_usage WHERE provider='cloudflare' AND day=?),0)+?<=7000 ON CONFLICT(day) DO UPDATE SET used=MAX(used,excluded.used-?)+? WHERE MAX(used,excluded.used-?)+?<=7000").bind(day,day,neuronReserve,day,neuronReserve,neuronReserve,neuronReserve,neuronReserve,neuronReserve).run();
   if(reserved.meta?.changes!==1)return false;
  }
- const r=await db.prepare("INSERT INTO provider_quota(provider,day,used,minute,minute_used) "+guard+" ON CONFLICT(provider,day) DO UPDATE SET used=used+1,minute=excluded.minute,minute_used=CASE WHEN minute=excluded.minute THEN minute_used+1 ELSE 1 END WHERE used<? AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used<?))").bind(...args,daily,minute).run();
- return r.meta?.changes===1;
+ return true;
 }
 export function wrapProvider(env,p){
  return {...p,async complete(args){
