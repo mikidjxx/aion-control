@@ -109,7 +109,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
  const db=env.DB;
  if(!db||env.AION_STUDIO==="false"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!env.AGNES_API_KEY&&!svaraConfigured(env)&&!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)||c.kind==="account_preflight"&&accountProbeAvailable(env,c.provider)))return {state:"disabled"};
  await db.prepare(TABLE).run();
- for(const id of Object.keys(MEDIA_CAPABILITIES)){
+ for(const id of ["sogni_image",...Object.keys(MEDIA_CAPABILITIES).filter(id=>id!=="sogni_image")]){
   const capability=MEDIA_CAPABILITIES[id];
   if(id==="agnes_video"){
    if(!env.AGNES_API_KEY)continue;
