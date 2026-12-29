@@ -15,7 +15,7 @@ import {parseObject} from "../manager/complementary.mjs";
 import {deepStudy,proven} from "./deep-study.mjs";
 import {techniques} from "../manager/shared-memory.mjs";
 import {ownerNotes,RELEASE_SCHEMA} from "./studio-release.mjs";
-import {productionFocus,creativeRetryAt} from "./studio-focus.mjs";
+import {spareCreativeEpisode,productionFocus,creativeRetryAt} from "./studio-focus.mjs";
 import {askHorde,fromHorde,freeEyes,HORDE_MODEL} from "./horde-draw.mjs";
 import {moveScene,drawScene,HF_DRAW_MODEL,quotaRest,clipKey,canMove,HF_MODEL} from "./hf-motion.mjs";
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,motionPrompt,fill,seriesOf} from "./studio-roles.mjs";
@@ -43,6 +43,7 @@ export async function setStudioControl(db,mode,now=Date.now()){
 }
 export const STUDIO_SCHEMA=[
  CONTROL_SCHEMA,RELEASE_SCHEMA[0],
+ "CREATE TABLE IF NOT EXISTS studio_provider_cooldowns(provider TEXT PRIMARY KEY,until_at INTEGER NOT NULL)",
  "CREATE TABLE IF NOT EXISTS studio_state(id INTEGER PRIMARY KEY CHECK(id=1),busy_until INTEGER NOT NULL DEFAULT 0,note TEXT)",
  "INSERT OR IGNORE INTO studio_state(id) VALUES(1)",
  `CREATE TABLE IF NOT EXISTS studio_roles(role TEXT PRIMARY KEY,sessions INTEGER NOT NULL DEFAULT 0,studied INTEGER NOT NULL DEFAULT 0,lessons TEXT NOT NULL DEFAULT '[]',
@@ -412,9 +413,13 @@ export const scenePrompt=(scene,guest,series)=>drawingPrompt(scene,guest,series)
 export const portrait=(look,style=SERIES.style)=>style+". Character reference sheet, single full-body character facing the viewer, plain light grey background. "+look+". No text.";
 export const sceneName=i=>"s"+String(i+1).padStart(2,"0");
 // A few pictures per run. A scene passes only with an explicit positive verdict; three failures stop the episode.
+export function useHordeDraw({horde,reference,pending,route={},hf,now}){
+ return horde&&!reference&&(!hf||(!(route.horde_blocked_until>now)&&(pending||route.horde_until>now)));
+}
 async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const db=env.DB,b=ep.body,today=day(clock()),used=(await db.prepare("SELECT neurons FROM studio_days WHERE day=?").bind(today).first())?.neurons??0;
- const horde=env.AION_HORDE_ENABLED==="true",route=b.draw_router??{},reference=series.chosen===true;
+ const horde=env.AION_HORDE_ENABLED==="true",route=b.draw_router??={},reference=series.chosen===true;
+ if(horde){const shared=await db.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider=?").bind("horde").first();route.horde_blocked_until=Math.max(route.horde_blocked_until||0,shared?.until_at||0)}
  // An explicitly chosen portrait must never be replaced with a generated one or a text-only look.
  if(reference&&freeImages(env)){
   for(const p of portraitsOf(series,ep).filter(p=>p.episode<0))if(!await readMedia(db,p.episode,p.media))return {waiting:true,wait:1800000,error:"waiting_for_portrait: "+p.name};
@@ -423,7 +428,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  if(!freeImages(env)||(route.native_quality_fallback&&(env.HF_TOKEN||(!reference&&horde)))){
   // Finish existing asynchronous jobs using the same service; never submit their scenes twice.
   const pending=Object.values(b.disegni??{}).some(d=>d.job);
-  if(horde&&!reference&&(pending||route.horde_until>clock()||!env.HF_TOKEN)){
+  if(useHordeDraw({horde,reference,pending,route,hf:!!env.HF_TOKEN,now:clock()})){
    const result=await hordeStage(env,ep,series,{fetcher,clock});
    if(result.done)delete b.draw_router;
    return result;
@@ -432,8 +437,8 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    const result=await hfDrawStage(env,ep,series,{fetcher,clock});
    // ZeroGPU can refuse a request for hours. Where no user-selected reference is required,
    // record its cooldown and let the next normal turn use the already approved free alternative.
-   if(horde&&!reference&&!result.blocked&&!result.done&&result.wait>=180000&&result.error&&!result.error.startsWith("waiting_for_portrait")){
-    b.draw_router={from:HF_DRAW_MODEL,to:HORDE_MODEL,horde_until:clock()+result.wait,reason:result.error};
+   if(horde&&!reference&&!(route.horde_blocked_until>clock())&&!result.blocked&&!result.done&&result.wait>=180000&&result.error&&!result.error.startsWith("waiting_for_portrait")){
+    b.draw_router={...route,from:HF_DRAW_MODEL,to:HORDE_MODEL,horde_until:clock()+result.wait,reason:result.error};
     return {...result,wait:0,waiting:true,fallback:HORDE_MODEL};
    }
    if(result.done)delete b.draw_router;
@@ -512,7 +517,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
   refs[name]=data;
  }
  for(const [i,s] of b.tavole.scene.entries()){
-  const name=names[i],d=drawn[name]??={tries:0,mark:null};if(failed||d.done&&d.approved)continue;
+  const name=names[i],d=drawn[name]??={tries:0,mark:null};if(failed||d.job||d.done&&d.approved)continue;
   if(!room(16))break;
   if(!d.look){
    // Quality retries retain the scene and its defects; quotas and queue limits still apply.
@@ -538,13 +543,15 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
  const db=env.DB,b=ep.body,drawn=b.disegni??={},begun=clock(),room=n=>(db.used?.queries??0)+n<=QUERY_LIMIT,names=b.tavole.scene.map((_,i)=>sceneName(i));
  const wanted=i=>drawingPrompt(b.tavole.scene[i],b.idea.ospite,series).replace(", no black bars","").replace(", no text, no letters, no watermark","");
  const http={key:env.HORDE_API_KEY,fetcher};let made=0,looked=0,failed=null,blocked=false,rest=0;
+ const route=b.draw_router??={};
+ const pauseHorde=async e=>{if(e?.rest>0||/^horde_(403|429)$/.test(e?.message??"")){rest=Math.max(rest,e.rest||3600000);route.horde_blocked_until=Math.max(route.horde_blocked_until||0,clock()+rest);await db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) VALUES(?,?) ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind("horde",route.horde_blocked_until).run()}};
  for(const [i,name] of names.entries()){
-  const d=drawn[name]??={tries:0,mark:null};if(!d.job||!room(8))continue;
+  const d=drawn[name]??={tries:0,mark:null};if(!d.job||!room(8)||route.horde_blocked_until>clock())continue;
   try{const image=await fromHorde(d.job,http);if(!image)continue;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
   catch(e){
    // A request that the Horde lost or could not serve is not a bad drawing: it is asked for again.
    if(/^horde_(?:404|faulted|censored|empty)$/.test(e?.message)){delete d.job;d.tries++;d.defects=[]}
-   failed=word(e?.message,60);
+   failed=word(e?.message,60);await pauseHorde(e);
   }
  }
  for(const [i,name] of names.entries()){
@@ -562,12 +569,12 @@ async function hordeStage(env,ep,series,{fetcher,clock}){
   // Quality retries retain the scene and its defects; quotas and queue limits still apply.
   if(queue>=IN_QUEUE||clock()-begun>130000)break;
   const retryPrompt=wanted(i)+(d.defects?.length?" Correct these defects: "+d.defects.join("; ")+".":"");
-   try{const sogni=b.tavole.scene[i].chi.length===0&&room(16)?await drawSogni(env,ep.id,name,d.tries,retryPrompt,{fetcher,clock}):null;if(sogni?.state==="pending")continue;const alternate=sogni?.state==="ready"?sogni.image:b.tavole.scene[i].chi.length===0&&room(16)?await drawFreeAI(env,retryPrompt,{fetcher,clock}):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source=sogni?.state==="ready"?SOGNI_LABEL:"Free.ai SDXL";made++;continue}d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);rest=e?.rest??0;break}
+   try{const sogni=b.tavole.scene[i].chi.length===0&&room(16)?await drawSogni(env,ep.id,name,d.tries,retryPrompt,{fetcher,clock}):null;if(sogni?.state==="pending")continue;const alternate=sogni?.state==="ready"?sogni.image:b.tavole.scene[i].chi.length===0&&room(16)?await drawFreeAI(env,retryPrompt,{fetcher,clock}):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source=sogni?.state==="ready"?SOGNI_LABEL:"Free.ai SDXL";made++;continue}if(route.horde_blocked_until>clock())continue;d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++}catch(e){failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);await pauseHorde(e);if(route.horde_blocked_until>clock())continue;break}
  }
  const left=names.filter(n=>!drawn[n].approved).length;
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HORDE_MODEL+" (AI Horde)"))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
  // Waiting in the queue is not a failed attempt.
- return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait:!queue&&failed?Math.max(60000,rest):0};
+ return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(failed?{error:failed}:{}),wait:!queue&&failed?60000:0};
 }
 // Hugging Face makes every drawing move, a few scenes a turn, for as long as the day's free minutes last. Without its key the episode goes on still.
 export const clipSeconds=(line,sound)=>{const n=String(line?.testo??"").split(/\s+/).filter(Boolean).length;return Math.round(Math.min(4,Math.max(2,(n?n/(2.6*(sound?.ritmo??1))+(sound?.pausa??.2):(line?.durata??2))+.3))*10)/10};
@@ -825,7 +832,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
     if(fresh)return await start(fresh);
    }
    // The active episode retains focus even when its next stage is temporarily blocked.
-   const work=waiting.find(x=>x.next_at<=now&&trained(x));
+   const work=waiting.find(x=>x.next_at<=now&&trained(x))??spareCreativeEpisode(open,stories,project,now,trained);
    if(work){
     await doing({role:OWNER[work.stage],kind:work.stage,episode:work.id});
     return await advance(env,roles,work,episodes.filter(x=>x!==work&&x.body.idea&&(x.body.storia??null)===(work.body.storia??null)&&!(work.body.storia&&x.stage==="stopped")).reverse().map(x=>({titolo:x.title??x.body.idea.titolo,perduto:x.body.idea.perduto,riassunto:x.body.riassunto})),story(work.body.storia),{fetcher,clock});
