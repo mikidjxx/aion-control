@@ -152,9 +152,15 @@ async function inHalves(desk,r,id,base,shape,input,notes,best,revision,turn,resu
   const w=await desk.ask(id,base+" "+fill(r.ask,{...input,copione:{battute:part}})+" Se esiste versione_precedente, conserva le scene corrette identiche e modifica soltanto quelle coinvolte nei difetti, comprese le scene adiacenti se necessario per la continuità. Non inventare eventi assenti dal copione. Il contesto narrativo serve per capire la storia, ma ora rispondi solo per le righe di righe_da_disegnare, in quell'ordine: la prima scena è la riga "+part[0].riga+", l'ultima la riga "+part.at(-1).riga+". Ogni scena comincia con la chiave riga_copiata, che riporta parola per parola la riga che disegna. Usa esattamente queste chiavi: "+shape.replace('{"inquadratura"','{"riga_copiata":"...","inquadratura"'),given,
    raw=>{const v=r.parse(raw,input);if(v.scene.length!==part.length||strays(parseObject(raw).scene,part).length>0)throw Error("invalid_response");return v},{turn});
   if(!w)return scene.length?{partial:{scene,engines}}:null;
-  scene.push(...w.value.scene);engines.push(w.engine);
+  // Only preserve unmentioned scenes when every defect explicitly identifies a single scene.
+  // Broad or ambiguous feedback requires a full review, not an inferred patch.
+  const defects=best?.defects??[], targets=defects.map(d=>/^\s*Scena\s+(\d+)\s*:/i.exec(d));
+  const selective=old&&targets.length>0&&targets.every(m=>m&&Number(m[1])>=1&&Number(m[1])<=rows.length)&&best?.engines?.length;
+  const selected=new Set(targets.filter(Boolean).map(m=>Number(m[1])));
+  scene.push(...(selective?w.value.scene.map((v,i)=>selected.has(from+i+1)?v:old[i]):w.value.scene));
+  engines.push(w.engine);
  }
- return {value:{scene},engine:engines[0],engines};
+ return {value:{scene},engine:engines[0],engines:[...new Set([...engines,...(best?.engines??[])])]};
 }
 // Engines lose count over thirty lines: a script for production is written in three acts, each with its own measure, and every act reads the ones before.
 export const ACTS=[
