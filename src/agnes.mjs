@@ -27,7 +27,7 @@ export async function serveFrame({env,request},now=Date.now()){
 }
 async function talk(url,key,init,fetcher){
  const r=await fetcher(url,{...init,redirect:"manual",headers:{Authorization:"Bearer "+key,...(init.body?{"Content-Type":"application/json"}:{})},signal:AbortSignal.timeout(60000)}),text=await r.text();
- if(!r.ok)throw failed("agnes_"+r.status,text,key);
+ if(!r.ok){const e=failed("agnes_"+r.status,text,key),h=r.headers.get("Retry-After");const ms=h&&(/^\d+$/.test(h)?Number(h)*1000:Date.parse(h)-Date.now());if(Number.isFinite(ms)&&ms>0)e.retryAfterMs=ms;throw e;}
  try{return JSON.parse(text)}catch{throw failed("agnes_answer",text,key)}
 }
 // Leaves one scene to be made and returns its number. The clip has the shape of the drawing: a shape asked for here is refused. "last" is the drawing to end on, if there is one.
@@ -115,7 +115,7 @@ async function agnesTick(env,{now,fetcher,origin,episode}){
   // No credit, no right or a price to read again: Agnes AI is not asked again for a day, and the scenes stay for the other service.
   if(/^agnes_(40[123]|price_unread)$/.test(e.message)){await rest(db,"agnes",now+86400000,error);await save(db,job,job.state==="making"?"making":"waiting",now,{number:job.state==="making"?job.number:null,error,next:now});return {did:"stopped",error}}
   // A full queue is asked again after three minutes. "Too many requests" means slow down: a quarter of an hour.
-  if(e.message==="agnes_429"||e.message==="agnes_503"&&/"code"\s*:\s*"video_queue_full"/.test(e.says??"")||job.state==="making"&&(/^agnes_(5\d\d|file_(429|5\d\d))$/.test(e.message)||e.name==="TimeoutError"||e.name==="TypeError")){if(e.message==="agnes_429")await rest(db,"agnes",now+900000,error);await save(db,job,job.state==="asking"?"waiting":job.state,now,{number:job.number,error,next:now+(e.message==="agnes_429"?900000:170000)});return {did:"full",error}}
+  if(e.message==="agnes_429"||e.message==="agnes_503"&&/"code"\s*:\s*"video_queue_full"/.test(e.says??"")||job.state==="making"&&(/^agnes_(5\d\d|file_(429|5\d\d))$/.test(e.message)||e.name==="TimeoutError"||e.name==="TypeError")){const delay=Math.max(e.message==="agnes_429"?900000:170000,e.retryAfterMs||0);if(e.message==="agnes_429"||e.retryAfterMs)await rest(db,"agnes",now+delay,error);await save(db,job,job.state==="asking"?"waiting":job.state,now,{number:job.number,error,next:now+delay});return {did:"full",error}}
   // An ambiguous POST cannot safely be repeated; use the local fallback, rather than request a second clip.
   if(job.state==="asking"&&(e.name==="TimeoutError"||e.name==="TypeError"||/^agnes_(answer|no_id|5\d\d)$/.test(e.message))){await save(db,job,"failed",now,{error:"agnes_submission_uncertain"});return {did:"failed",error:"agnes_submission_uncertain"}}
   return missed(db,job,now,e);
