@@ -1099,12 +1099,12 @@ test("three malformed role outputs rest only that trade while normal outages sti
   formatOutcome(audio,"kilo",false,t0+i);
   await s.db.batch(usageChanges(s.db,"kilo",{failed:1,fault:"studio_role_format"}));
  }
- assert.equal(audio.formats.kilo.until,t0+2+7200000);
+ assert.equal(audio.formats.kilo.until,t0+2+300000);
  assert.equal(board.formats,undefined);
  assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM ai_engine_streaks WHERE provider='kilo'").get().n,0);
  await s.db.batch(usageChanges(s.db,"kilo",{failed:1,fault:"timeout"}));
  assert.equal(s.db.sql.prepare("SELECT failures FROM ai_engine_streaks WHERE provider='kilo'").get().failures,1);
- formatOutcome(audio,"kilo",true,t0+7200003);
+ formatOutcome(audio,"kilo",true,t0+300003);
  assert.equal(audio.formats.kilo,undefined);
 });
 
