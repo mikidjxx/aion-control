@@ -165,3 +165,9 @@ No runtime changes. Audit incomplete.
 - Z.AI GLM-4.7-Flash zero token price confirmed; numeric request quota not established from pricing. Paid search, image and video excluded. https://docs.z.ai/guides/overview/pricing
 - OpenRouter page reopened; exact free numerical limits not extracted in this pass. Do not mark revalidated.
 No runtime changes; remaining providers pending.
+
+## Audit media e ricerca — 2026-12-29
+- Sogni: 400 free Spark/month, target 380; 800 free balance accumulation cap (not consumption quota); verified payment method required. Free Spark API/SDK restricted to Krea 2 Turbo; reference 1024px/8 steps 2.43 Spark, about 156 images at 380 Spark, not guaranteed. https://docs.sogni.ai/pricing/ . Do not alter pending test.
+- Jina: 10M initial free tokens shared across APIs, target 9.5M, no recurring renewal established. Reader 500 RPM (475 target), Search 100 RPM (95), embeddings/rerank 100 RPM and 100000 TPM (95 and 95000); page also lists generic free key 100 RPM/100000 TPM, enforce stricter applicable combined limit until clarified. Search starts at 10000 tokens/request. https://jina.ai/api-dashboard/pricing/
+- AssemblyAI: $50 introductory credit advertised, target $47.50 if entire credit actually available; recurring credit not established. https://www.assemblyai.com/pricing
+- Deepgram pricing inaccessible in this audit; no new confirmation. OpenRouter official limits page reopened but exact free numeric paragraph not extracted. No runtime changes.
