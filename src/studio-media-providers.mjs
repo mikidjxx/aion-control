@@ -171,7 +171,8 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
  let lastImageResult=null;
  for(const id of ["pixelster_image","sogni_image",...Object.keys(MEDIA_CAPABILITIES).filter(id=>!["sogni_image","pixelster_image"].includes(id))]){
   const capability=MEDIA_CAPABILITIES[id];
-  if(imageOnly&&(id!=="pixelster_image"&&!(imageBackground&&id==="sogni_image")))continue;
+  if(imageOnly&&(capability.kind!=="image"||!imageBackground&&id!=="pixelster_image"))continue;
+  if(imageOnly&&lastImageResult&&(db.used?.queries??0)+20>=50)break;
   if(id==="pixelster_image"){
    if(!pixelsterEnabled(env))continue;
    const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
@@ -253,6 +254,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
    let result;try{result=await sogniImageStep(env,task,"Original flat cartoon background, a sunny green valley with distant mountains, no characters or lettering.",{fetcher,clock})}catch{result={state:"unavailable",error:"sogni_request_failed"}}
    const state=result.state==="ready"?"verified":result.state==="pending"?"pending":"failed",error=result.error??null;
    await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at,task,error) VALUES(?,?,?,?,?,?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state=excluded.state,updated_at=excluded.updated_at,task=excluded.task,error=excluded.error").bind(id,SOGNI_MODEL,state,now,now,task,error).run();
+   if(imageOnly&&state==="failed"){lastImageResult={id,state,error};continue;}
    return {id,state,error};
   }
   if(id==="svara_tts"){
