@@ -158,13 +158,19 @@ export function pixelsterDiagnosticDue(row,now,cooldown=0){
  const retry=row.state==="deferred"||row.state==="failed"&&/^HTTP 5[0-9]{2}$/.test(row.error??"")?300000:7200000;
  return now-row.updated_at>=retry;
 }
-export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now,imageOnly=false}={}){
+// A confirmed terminal Sogni workflow may be tested once more in the same UTC day.
+ // Unknown submissions, funding/quote errors and paused jobs are never replayed early.
+export function sogniTerminalRetry(row,now){
+ return row?.model===SOGNI_MODEL&&row.state==="failed"&&row.error==="sogni_workflow_failed"&&
+  now-row.updated_at>=7200000&&now-row.updated_at<86400000;
+}
+export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now,imageOnly=false,imageBackground=true}={}){
  const db=env.DB;
  if(!db||env.AION_STUDIO==="false"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!env.AGNES_API_KEY&&!svaraConfigured(env)&&!pixelsterEnabled(env)&&!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)||c.kind==="account_preflight"&&accountProbeAvailable(env,c.provider)))return {state:"disabled"};
  await db.prepare(TABLE).run();
  for(const id of ["pixelster_image","sogni_image",...Object.keys(MEDIA_CAPABILITIES).filter(id=>!["sogni_image","pixelster_image"].includes(id))]){
   const capability=MEDIA_CAPABILITIES[id];
-  if(imageOnly&&id!=="pixelster_image")continue;
+  if(imageOnly&&(id!=="pixelster_image"&&!(imageBackground&&id==="sogni_image")))continue;
   if(id==="pixelster_image"){
    if(!pixelsterEnabled(env))continue;
    const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
@@ -227,11 +233,24 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
   if(id==="sogni_image"){
    if(!sogniEnabled(env))continue;
    const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
-   if(row?.model===SOGNI_MODEL&&(row.state==="verified"||row.state==="failed"&&now-row.updated_at<86400000))continue;
-   const task=row?.state==="pending"&&row.task?row.task:"diag-"+new Date(now).toISOString().slice(0,10);
+   if(row?.model===SOGNI_MODEL&&row.state==="verified")continue;
+   const baseTask="diag-"+new Date(now).toISOString().slice(0,10);
+   let task=row?.state==="pending"&&row.task?row.task:baseTask;
+   if(row?.model===SOGNI_MODEL&&row.state==="failed"&&now-row.updated_at<86400000){
+    if(!sogniTerminalRetry(row,now))continue;
+    // The durable job must prove that the previous workflow actually reached failure.
+    // Avoid creating a duplicate if the last submit was ambiguous or the extra test already ran.
+    const previous=row.task??"diag-"+new Date(row.updated_at).toISOString().slice(0,10);
+    try{
+     const failed=await db.prepare("SELECT state,error FROM studio_sogni_jobs WHERE id=?").bind(previous).first();
+     if(failed?.state!=="failed"||failed.error!=="sogni_workflow_failed")continue;
+     task=baseTask+"-retry";
+     if(await db.prepare("SELECT 1 FROM studio_sogni_jobs WHERE id=?").bind(task).first())continue;
+    }catch{continue}
+   }
    let result;try{result=await sogniImageStep(env,task,"Original flat cartoon background, a sunny green valley with distant mountains, no characters or lettering.",{fetcher,clock})}catch{result={state:"unavailable",error:"sogni_request_failed"}}
    const state=result.state==="ready"?"verified":result.state==="pending"?"pending":"failed",error=result.error??null;
-   await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at,task,error) VALUES(?,?,?,?,?,?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state=excluded.state,updated_at=excluded.updated_at,task=excluded.task,error=excluded.error").bind(id,SOGNI_MODEL,state,now,now,state==="pending"?task:null,error).run();
+   await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at,task,error) VALUES(?,?,?,?,?,?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state=excluded.state,updated_at=excluded.updated_at,task=excluded.task,error=excluded.error").bind(id,SOGNI_MODEL,state,now,now,task,error).run();
    return {id,state,error};
   }
   if(id==="svara_tts"){
