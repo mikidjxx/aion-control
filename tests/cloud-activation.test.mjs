@@ -29,7 +29,7 @@ test("a configured existing cloud engine is enrolled and must pass diagnosis bef
  }});
  assert.equal(r.provider,"groq");assert.equal(r.status,"verified");
  assert.equal(db.sql.prepare("SELECT status FROM ai_infrastructure WHERE provider='groq'").get().status,"diagnostic_verified");
- assert.equal(await reserveProvider(env,"groq",now+60000),true);
+ assert.equal(await reserveProvider(env,"groq",now+60000,{tokenReserve:1000}),true);
  db.sql.exec("UPDATE ai_infrastructure SET enabled=0,zero_cost_verified=0 WHERE provider='groq'");
  assert.equal(await activateAttestedScouts(env,configuredProviders(env)),0);
 });

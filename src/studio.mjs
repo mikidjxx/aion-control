@@ -26,7 +26,7 @@ import {STUDIO_PROJECT_REQUEST_SCHEMA,queueStudioRequest} from "./studio-project
 export const TRAINING_SESSIONS=2,EVERY=3*86400000,PRACTICE_MS=60000,RETRY=6*3600000;
 export const IMAGE_MODEL="@cf/black-forest-labs/flux-2-klein-4b",IMAGE_NEURONS=110;
 // Cloudflare gives 10,000 neurons a day; the text engines may use 7,000 of them (manager/provider-contracts.mjs).
-export const DAILY_NEURONS=2700;
+export const DAILY_NEURONS=2500;
 const QUERY_LIMIT=47,CHUNK=900000,WIDTH=768,HEIGHT=1360;
 export const STUDIO_MODES=["auto","learning","production","paused"];
 export const CONTROL_SCHEMA="CREATE TABLE IF NOT EXISTS studio_control(id INTEGER PRIMARY KEY CHECK(id=1),mode TEXT NOT NULL CHECK(mode IN ('auto','learning','production','paused')),updated_at INTEGER NOT NULL)";
@@ -407,13 +407,20 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   return {waiting:true,wait:3600000,error:"image_engine_missing"};
  }
  const drawn=b.disegni??={},writes=[];let spent=0,made=0,failed=null;
+ // Reserve against the existing daily ledger before dispatch. Reservations
+ // are never refunded on ambiguous failures; the old ledger remains separate.
+ await db.prepare("CREATE TABLE IF NOT EXISTS studio_neuron_reservations (day TEXT PRIMARY KEY, used REAL NOT NULL)").run();
+ const reserve=async amount=>{
+  const r=await db.prepare("INSERT INTO studio_neuron_reservations(day,used) SELECT ?,?+? WHERE ?+?<=? ON CONFLICT(day) DO UPDATE SET used=MAX(used,?)+? WHERE MAX(used,?)+?<=?").bind(today,used,amount,used,amount,DAILY_NEURONS,used,amount,used,amount,DAILY_NEURONS).run();
+  return r.meta?.changes===1;
+ };
  const refs={};
  // Whatever happens next, the neurons already used are counted.
  const spend=()=>db.prepare("INSERT INTO studio_days VALUES(?,?,?) ON CONFLICT(day) DO UPDATE SET neurons=neurons+excluded.neurons,pictures=pictures+excluded.pictures").bind(today,spent,made);
  for(const {name,look,episode:at,media} of portraitsOf(series,ep)){
   let data=await readMedia(db,at,media);
   if(!data){
-   if(used+spent+IMAGE_NEURONS>DAILY_NEURONS){if(spent)await spend().run();return {made,wait:midnight(clock()),error:"daily_images_used"}}
+   if(used+spent+IMAGE_NEURONS>DAILY_NEURONS||!await reserve(IMAGE_NEURONS)){if(spent)await spend().run();return {made,wait:midnight(clock()),error:"daily_images_used"}}
    // Even an ambiguous server error may have consumed the free quota.
    spent+=IMAGE_NEURONS;
    try{data=await draw(env,portrait(look,series.style),[],{width:496,height:496,seed:Math.abs(at)+7+Number(/\d$/.exec(media)??0)*1000})}catch(e){await spend().run();throw e}
@@ -428,12 +435,13 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   const d=drawn[name]??={tries:0,mark:null};
   if(d.done&&d.approved||made>=limit)continue;
   if(d.tries>=3){failed="image_quality_failed:"+name;break}
-  if(used+spent+2*IMAGE_NEURONS>DAILY_NEURONS){failed="daily_images_used";break}
   try{
    const fix=d.defects?.length?" Avoid these mistakes: "+d.defects.join("; ")+".":"";
    const prompt=scenePrompt(s,b.idea.ospite,series)+fix;
    const sogni=s.chi.length===0?await drawSogni(env,ep.id,name,d.tries,prompt,{fetcher,clock}):null;
    if(sogni?.state==="pending")continue;
+   const requiredNeurons=(sogni?.state==="ready"?1:2)*IMAGE_NEURONS;
+   if(used+spent+requiredNeurons>DAILY_NEURONS||!await reserve(requiredNeurons)){failed="daily_images_used";break}
    d.tries++;
    if(sogni?.state!=="ready")spent+=IMAGE_NEURONS;
    const image=sogni?.state==="ready"?sogni.image:await draw(env,prompt,s.chi.map(w=>refs[w]),{seed:ep.id*1000+i*10+d.tries-1});
@@ -675,8 +683,8 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
   ...(stage==="stopped"&&story?[storyFailed(db,story.id,error,clock())]:[])]);
  return {did:"episode",episode:ep.id,stage:ep.stage,moved:move,role,...step,error};
 }
-// A failed episode of one of Master's stories gives its number back: the story tries again later, three times in a row at most.
-export const storyFailed=(db,id,error,now)=>db.prepare("UPDATE studio_stories SET made=made-1,tries=tries+1,next_at=?,error=?,stage=CASE WHEN tries>=2 THEN 'stopped' ELSE stage END,updated_at=? WHERE id=? AND stage='active' AND made>0").bind(creativeRetryAt(now),error,now,id);
+// A failed episode of one of Master's stories gives its number back: the story tries again later, without a terminal retry limit; retain the failure count for diagnosis.
+export const storyFailed=(db,id,error,now)=>db.prepare("UPDATE studio_stories SET made=made-1,tries=tries+1,next_at=?,error=?,updated_at=? WHERE id=? AND stage='active' AND made>0").bind(creativeRetryAt(now),error,now,id);
 export const storyWorked=(db,id)=>db.prepare("UPDATE studio_stories SET tries=0,error=NULL WHERE id=?").bind(id);
 // The plan of a story: written by the Sceneggiatore, checked like every other work.
 async function planStory(env,roles,story,{fetcher,clock}){

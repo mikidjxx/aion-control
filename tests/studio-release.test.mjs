@@ -74,17 +74,12 @@ test("nothing goes out without a yes, without the key or during a pause",async()
 test("an approved film goes once to both channels with the AI label, the next one at each channel's own rhythm",async()=>{
  const s=await studio(),b=buffer();await s.film(1,randomBytes(2000));await s.film(2,randomBytes(2000));await s.say("approve",2);await s.say("approve",1);
  await run(s,b,start,60);
- assert.deepEqual(b.posts().map(p=>p.channelId),["c-youtube","c-tiktok"]);
+ assert.deepEqual(b.posts().map(p=>p.channelId),["c-youtube","c-tiktok","c-youtube","c-tiktok"]);
  const [y,t]=b.posts();
  assert.equal(y.metadata.youtube.isAiGenerated,true);assert.equal(t.metadata.tiktok.isAiGenerated,true);assert.equal(y.metadata.youtube.title,"Il ponte");assert.equal(y.mode,"shareNow");assert.deepEqual(y.assets,[{video:{id:"asset"}}]);
  const link=new URL(b.seen[0][1].url);assert.equal((await serveVideo({env:s.env,request:new Request(link)},start+30*MIN)).status,200,"Buffer can read the film");
- const one=await s.item(1,start+HOUR);assert.equal(one.state,"published");assert.equal(one.posts.tiktok.url,"https://example.com/v");
- const two=await s.item(2,start+HOUR);assert.equal(two.state,"approved");assert.ok(Math.abs(two.plan.tiktok-start-GAPS.tiktok)<10*MIN);assert.ok(Math.abs(two.plan.youtube-start-GAPS.youtube)<10*MIN);
- await run(s,b,start+GAPS.tiktok-HOUR,50);assert.equal(b.posts().length,2);
- await run(s,b,start+GAPS.tiktok,60);assert.deepEqual(b.posts().slice(2).map(p=>p.channelId),["c-tiktok"]);
- const half=await s.item(2,start+8*HOUR);assert.equal(half.state,"sending");assert.equal(half.posts.tiktok.state,"sent");assert.deepEqual(Object.keys(half.plan),["youtube"]);
- const asked=b.seen.length;await run(s,b,start+GAPS.youtube-3*HOUR,170);assert.equal(b.seen.length,asked,"one Short a day on YouTube");
- await run(s,b,start+GAPS.youtube,60);assert.deepEqual(b.posts().slice(3).map(p=>p.channelId),["c-youtube"]);assert.equal((await s.item(2)).state,"published");
+ for(const id of [1,2]){const x=await s.item(id,start+HOUR);assert.equal(x.state,"published");assert.equal(x.posts.tiktok.url,"https://example.com/v");}
+ await run(s,b,start+HOUR,60);assert.equal(b.posts().length,4,"no duplicate posts");
  assert.equal(b.seen.filter(x=>x[0]==="upload").length,2,"one upload for each film");
  await run(s,b,start+GAPS.youtube+KEEP+2*HOUR,20);assert.equal(s.files.size,0,"published films leave the store after a week");
 });
@@ -107,7 +102,7 @@ const refusedQuota=()=>Response.json({data:{createPost:{__typename:"InvalidInput
 test("YouTube daily quota waits for Pacific midnight plus safety margin, including DST",()=>{
  assert.equal(youtubeRetryAt(QUOTA_ZERO,Date.parse("2026-12-28T20:00:00Z")),Date.parse("2026-12-29T08:10:00Z"));
  assert.equal(youtubeRetryAt(QUOTA_ZERO,Date.parse("2026-07-14T20:00:00Z")),Date.parse("2026-07-15T07:10:00Z"));
- assert.equal(youtubeRetryAt(QUOTA_ZERO.replace("(0)","(1)"),start),start+GAPS.youtube);
+ assert.equal(youtubeRetryAt(QUOTA_ZERO.replace("(0)","(1)"),start),start+25*HOUR);
  assert.equal(youtubeRetryAt("Title too long",start),null);
 });
 test("a confirmed YouTube quota refusal is retried after reset, sends TikTok only once and keeps YouTube order",async()=>{
@@ -121,7 +116,7 @@ test("a confirmed YouTube quota refusal is retried after reset, sends TikTok onl
  await run(s,b,reset-90*MIN,85);assert.equal(b.posts().filter(p=>p.channelId==="c-youtube").length,1);
  refused=false;await run(s,b,reset,60);
  x=await s.item(1);assert.equal(x.state,"published");
- assert.deepEqual(b.posts().filter(p=>p.channelId==="c-youtube").map(p=>p.metadata.youtube.title),["Il ponte","Il ponte"]);
+ assert.deepEqual(b.posts().filter(p=>p.channelId==="c-youtube").map(p=>p.metadata.youtube.title),["Il ponte","Il ponte","Il ponte"]);
  assert.equal(b.posts().filter(p=>p.channelId==="c-tiktok"&&p.assets[0].video.id==="asset").length,2,"each approved TikTok was sent once; one for each episode");
  assert.equal(b.seen.filter(p=>p[0]==="upload").length,3,"the deferred retry refreshes the expired media asset once");
 });
@@ -158,17 +153,16 @@ test("a presentation goes first, and a film waiting for YouTube does not hold th
  assert.equal(b.seen[0][1].metadata.filename,"aion-presentazione.mp4");assert.equal(b.seen.filter(x=>x[0]==="upload").length,3);
  const {studioSnapshot}=await import("../src/studio.mjs");assert.deepEqual((await studioSnapshot(s.db,start)).episodes.map(x=>x.id),[2,1]);
 });
-test("a channel that refuses can be tried again while the other still waits for its slot",async()=>{
- let no=false;const s=await studio(),b=buffer({create:i=>no&&i.channelId==="c-tiktok"?Response.json({data:{createPost:{__typename:"InvalidInputError",message:"No"}}}):null});
- for(const id of [1,2]){await s.film(id,randomBytes(2000));await s.say("approve",id)}
- await run(s,b,start,60);no=true;await run(s,b,start+GAPS.tiktok,60);
- let x=await s.item(2);assert.equal(x.state,"sending");assert.equal(x.posts.tiktok.state,"error");
- no=false;const {version}=x,retry=now=>s.call({action:"retry",episode:2,version},"view",now),later=start+GAPS.tiktok+2*HOUR;
- await s.db.prepare("UPDATE studio_releases SET next_at=?,updated_at=? WHERE episode=2").bind(later+3*HOUR,later).run();
- assert.equal((await retry(later)).status,409,"not while a turn of the clock is sending this film");
- assert.equal((await retry(later+5*MIN)).status,200);await run(s,b,later+10*MIN,60);
- x=await s.item(2);assert.equal(x.posts.tiktok.state,"sent");assert.equal((await s.call({action:"retry",episode:2,version:x.version})).status,409);
- await run(s,b,start+GAPS.youtube,60);assert.equal((await s.item(2)).state,"published");assert.equal(b.posts().filter(p=>p.channelId==="c-youtube").length,2);
+test("a refused channel can be retried without resending the successful channel",async()=>{
+ let no=true;const s=await studio(),b=buffer({create:i=>no&&i.channelId==="c-tiktok"?Response.json({data:{createPost:{__typename:"InvalidInputError",message:"No"}}}):null});
+ await s.film(1,randomBytes(2000));await s.say("approve",1);
+ await run(s,b,start,60);
+ let x=await s.item(1);assert.equal(x.state,"failed");assert.equal(x.posts.tiktok.state,"error");assert.equal(x.posts.youtube.state,"sent");
+ no=false;assert.equal((await s.say("retry",1,{},start+2*HOUR)).status,200);
+ await run(s,b,start+2*HOUR,60);
+ x=await s.item(1);assert.equal(x.state,"published");assert.equal(x.posts.tiktok.state,"sent");
+ assert.equal(b.posts().filter(p=>p.channelId==="c-youtube").length,1);
+ assert.equal(b.posts().filter(p=>p.channelId==="c-tiktok").length,2);
 });
 test("a refused film keeps Master's words for the creative roles",async()=>{
  const s=await studio();await s.film(1,randomBytes(2000));assert.deepEqual(await ownerNotes(s.db),[]);

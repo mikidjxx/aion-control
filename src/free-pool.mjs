@@ -20,6 +20,7 @@ export async function poolReason(env,agent,results,slot,context={}){
   ordered=names.map(name=>providers.find(p=>p.id===name)).filter(Boolean);
  }
  for(const p of ordered){
+ if(p.id==="groq"&&!dynamic)continue; // Shared token ceilings require the reviewed D1 registry.
  if(env["AION_"+p.id.toUpperCase()+"_FREE_VERIFIED"]!=="true"||!env[p.key])continue;
  const hour=new Date().toISOString().slice(0,13),id="pool:"+p.id+":"+(dynamic?new Date().toISOString().slice(0,16)+":"+agent:hour);
  if(!dynamic){
@@ -33,7 +34,9 @@ export async function poolReason(env,agent,results,slot,context={}){
  let model=p.model;
  try{
  // Use the official free-only router; no manually selected vision or expired variants.
- if(!await reserveProvider(env,p.id))throw Error("provider_quota");
+ const tokenReserve=new TextEncoder().encode(JSON.stringify(brief.messages)).length+2248;
+ if(p.id==="groq"&&tokenReserve>7600)throw Error("provider_quota");
+ if(!await reserveProvider(env,p.id,Date.now(),{tokenReserve}))throw Error("provider_quota");
  outcome=await account(env,p.id,async measure=>{
  const r=await fetcher(p.url,{method:"POST",redirect:"manual",signal:AbortSignal.timeout(60000),headers:{Authorization:"Bearer "+env[p.key],"Content-Type":"application/json"},body:JSON.stringify({model,max_tokens:2048,messages:brief.messages,...(p.id==="openrouter"?{provider:{allow_fallbacks:false,max_price:{prompt:0,completion:0}}}:{})})});
  if(!r.ok)throw Error("HTTP "+r.status);

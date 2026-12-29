@@ -958,6 +958,9 @@ function teamPanel(){
 function infrastructurePanel(){
  const inv=d.infrastructure
  if(!inv)return scoutPanel()+usageSummary()
+ const n=inv.cloudflareNeurons
+ const neuronPanel=n?panel('Cloudflare AI · neuroni UTC',table('Contatore|Valore',[
+ ['Budget applicativo',E(n.limit)],['Testi misurati',E(n.textReported??'—')],['Studio contabilizzato',E(n.studioAccounted??'—')],['Testi prenotati',E(n.textReserved??'—')],['Studio prenotato',E(n.studioReserved??'—')],['Chiamate testi',E(n.textCalls??'—')],['Immagini',E(n.pictures??'—')]])+'<p class="blockers">Telemetria account non verificata. I contatori locali non sono sommati: possibile sovrapposizione. Nessuna autorizzazione di spesa.</p>'):''
  const view=engineViews.find(v=>v[0]===engineFilter)||engineViews[0]
  const rows=inv.providers.filter(view[2])
  const controls='<div class="controlstrip">'+engineViews.map(([id,label,match])=>'<button data-engine="'+id+'" aria-pressed="'+(view[0]===id)+'">'+label+' · '+inv.providers.filter(match).length+'</button>').join('')+'</div>'
@@ -981,7 +984,7 @@ function infrastructurePanel(){
     '<p>'+E(p.adapter_path)+'<br>'+E(p.quota_path)+'<br>'+E(p.observer_path)+'</p></details>'
   }).join('')+'</div>')
  }
- return '<div class="split">'+engineComb()+'<div class="stack">'+gauges()+week+'</div></div>'+scoutPanel()+usageSummary()+panel('Consumi per infrastruttura',controls+ '<p>Aggiornato alle '+fmt(inv.asOf,true)+' · '+awake()+' IA pronte su '+fleet().length+' accese. Il trattino indica una misura assente.</p>'+
+ return neuronPanel+'<div class="split">'+engineComb()+'<div class="stack">'+gauges()+week+'</div></div>'+scoutPanel()+usageSummary()+panel('Consumi per infrastruttura',controls+ '<p>Aggiornato alle '+fmt(inv.asOf,true)+' · '+awake()+' IA pronte su '+fleet().length+' accese. Il trattino indica una misura assente.</p>'+
  table('Fornitore|Prenotate|OK|KO|Token|Neuroni|Costo documentato|Residuo D1 / limite',rows.map(p=>[E(engineName(p.provider)),p.used,p.ok,p.failed,E(p.tokens??'—'),E(p.neurons??'—'),p.amount_micros==null?'—':E((p.amount_micros/1e6).toLocaleString('it-IT',{maximumFractionDigits:6})+' '+p.currency),p.daily_unlimited?'Nessun tetto':E(p.remaining??'—')+' / '+E(p.reviewed?p.daily_limit:'—')])))+
  group('cloud','Cloud')+group('local','Motori locali raggiunti da AION (non serve per quelli su questo computer)')+group('distributed','Rete distribuita')+group('service','Strumenti e dati pubblici')
 }

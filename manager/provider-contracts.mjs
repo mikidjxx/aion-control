@@ -15,13 +15,13 @@ export const contracts=Object.freeze({
  groq:{official:{minute:10,day:100,tokensMinute:8000,tokensDay:200000},aion:{minute:1,day:90,tokensDay:180000,tokensCall:1500},source:"https://console.groq.com/docs/rate-limits"},
  cloudflare:{official:{minute:300,day:null,neuronsDay:10000},aion:{minute:20,day:700,neuronsDay:7000,neuronsCall:10},source:"https://developers.cloudflare.com/workers-ai/platform/pricing/"},
  sealion:{official:{minute:10,day:null},aion:{minute:9,day:null},source:"https://docs.sea-lion.ai/guides/inferencing/api"},
- requesty:{official:{minute:20,day:200},aion:{minute:10,day:180},source:"https://docs.requesty.ai/features/free-models"},
+ requesty:{official:{minute:20,day:200},aion:{minute:19,day:190},source:"https://docs.requesty.ai/features/free-models"},
  kilo:{official:{minute:null,hour:200,day:null},aion:{minute:3,day:null},source:"https://kilo.ai/docs/gateway/usage-and-billing"},
  blockrun:{official:{minute:10,hour:100,day:null},aion:{minute:1,day:null},source:"https://blockrun.ai/free"},
  zai:{official:{minute:null,day:null},aion:{minute:1,day:60},source:"https://docs.z.ai/guides/overview/pricing"},
  inferaft:{official:{minute:null,day:null,concurrent:2,tokensDay:5000000},aion:{minute:4,day:1000,tokensDay:4500000,tokensCall:2000},source:"https://inferaft.com/pricing"},
  ai_horde:{official:{minute:null,day:null},aion:{minute:2,day:null},source:"https://github.com/db0/AI-Horde"},
- openrouter:{official:{minute:20,day:50},aion:{minute:10,day:45},source:"https://openrouter.ai/docs/api-reference/limits"},
+ openrouter:{official:{minute:20,day:50},aion:{minute:19,day:47},source:"https://openrouter.ai/docs/api-reference/limits"},
  ovhcloud:{official:{minute:2,day:null},aion:{minute:1,day:null},source:"https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities"}
 });
 // No published daily number, but finite local paced cap.

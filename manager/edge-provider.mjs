@@ -23,3 +23,21 @@ export function edgeProvider({ai,model,hardZeroSpend=false,maxRequests=0}){
  if(typeof output!=="string")throw Error("Unsupported response");return output;
  }};
 }
+// Published Workers AI neuron rates per million tokens, reviewed 2026-12-29.
+// https://developers.cloudflare.com/workers-ai/platform/pricing/
+// Text-only estimate; not a hard billing guarantee or a vision estimator.
+export function estimateTextNeurons(model,inputTokens,outputTokens){
+ if(model!=="@cf/google/gemma-4-26b-a4b-it")return null;
+ if(![inputTokens,outputTokens].every(n=>Number.isSafeInteger(n)&&n>=0))return null;
+ return Math.ceil((inputTokens*9091+outputTokens*27273)/1000000);
+}
+
+// Conservative local estimate including serialized system and user messages.
+// UTF-8 bytes plus template allowance are a heuristic, not tokenizer telemetry.
+export function estimateEdgeRequest(model,{role,input,maxTokens}){
+ if(typeof role!=="string"||typeof input!=="string")return null;
+ const output=Math.min(maxTokens||1000,1800);
+ if(!Number.isSafeInteger(output)||output<1)return null;
+ const messages=[{role:"system",content:"Advisory text only. Role: "+role},{role:"user",content:input}];
+ return estimateTextNeurons(model,new TextEncoder().encode(JSON.stringify(messages)).length+256,output);
+}

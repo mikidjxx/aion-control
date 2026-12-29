@@ -51,7 +51,9 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
   if(!claimed.meta.changes)continue;
   let status="deferred",answer=null,error=null;
   try{
-   if(await reserveProvider(env,name,now(),{diagnostic:true})){
+   const diagnosticRole="Test diagnostico. Restituisci solo un oggetto JSON.";
+   const tokenReserve=new TextEncoder().encode(JSON.stringify([{role:"system",content:"Advisory analysis only. No external actions. Role: "+diagnosticRole},{role:"user",content:question}])).length+1700;
+   if(await reserveProvider(env,name,now(),{diagnostic:true,tokenReserve})){
     status="failed";
     await account(env,name,async measure=>{
      const signal=AbortSignal.timeout(timeoutMs);
@@ -60,7 +62,7 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
       abort=()=>reject(Error("timeout"));signal.addEventListener("abort",abort,{once:true});
      });
      try{
-      const raw=await Promise.race([provider.complete({role:"Test diagnostico. Restituisci solo un oggetto JSON.",input:question,maxTokens:1500,signal,measure}),timeout]);
+      const raw=await Promise.race([provider.complete({role:diagnosticRole,input:question,maxTokens:1500,signal,measure}),timeout]);
       if(name!=="aisense"){if(!verifyDiagnostic(raw))throw Error("invalid_response");answer=42;}
      }finally{signal.removeEventListener("abort",abort);}
     });
