@@ -91,3 +91,26 @@ Fonte: manager/provider-contracts.mjs e manager/scout-providers.mjs, letti il 29
 - Gemini, altri provider bloccati, servizi complementari e compute richiedono inventario live; nessun valore inventato.
 
 Nessun parametro operativo modificato in questa revisione. Per riconciliare il runtime effettivo usare aion_provider_health e ai_provider_limits; per le condizioni pubbliche usare le fonti dei contratti e verificare aggiornamenti.
+
+## D1 operator snapshot — 2026-12-29, observations through 02:09 UTC
+42 registry rows. OpenRouter observed 50/day, 49 remaining; local 45/day, 44 remaining. Cloudflare ready registry but billing_guard_paused observation: preserve guard. Other account quotas not numerically observed. Historical errors are not proof of current outage.
+
+| Route | Local remaining | Last error / observation | Next action |
+|---|---:|---|---|
+| groq | 84 | input_too_large | inspect prompt/token admission |
+| clod | 26 | input_too_large | inspect prompt/token admission |
+| dlnew | 59 | input_too_large | inspect prompt/token admission |
+| kitani | 185 | input_too_large | inspect prompt/token admission |
+| freeai | 18 | input_too_large | inspect prompt/token admission |
+| freeaicom | 999 | input_too_large | inspect prompt/token admission |
+| inferaft | 997 | HTTP 429 | inspect concurrency/backoff |
+| blockrun | 1439 | HTTP 429 | inspect shared rate window |
+| ovhcloud | 1436 | HTTP 429 | inspect shared rate window |
+| zai | 57 | HTTP 429 | inspect backoff |
+| requesty | 177 | timeout | inspect deadline/fallback |
+| jina | 19 | HTTP 401 | inspect credential configuration, no secret logging |
+| talos | 10 | HTTP 502 | bounded retry/backoff |
+| inferall | 23 | empty_response | inspect response contract |
+| lyrenth | 60 | invalid_response | inspect response contract |
+
+Sogni operator balance: 125 Free Spark, zero Premium Spark; account UI evidence, not live API measurement. Commit 37b7384 pending generation verification. No quota increases or scheduler changes based solely on snapshot.
