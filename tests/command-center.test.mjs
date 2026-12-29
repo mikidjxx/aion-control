@@ -171,3 +171,11 @@ test("Studio keeps unchanged city and form nodes across production refreshes",()
   return [writes,city===out.firstElementChild.children[1]];
  })()`),[4,true]);
 });
+
+test("Studio shows saved images separately from approvals and preserves failure explanations",()=>{
+ const city={images:{team:[],quality:{}},ricercatore:{team:["groq"],incidents:[{provider:"groq",reason:"timeout",at:now}]}};
+ const episode={id:14,title:"Studio",stage:"draw",pictures:["s01","s02","s03"],script:Array(30).fill({}),scene_status:{s01:"rejected",s02:"rejected",s03:"review"}};
+ const page=dashboard({})("("+studio({city,episodes:[episode]})+",studioHero())");
+ assert.match(page,/0 approvati · 3 salvati su 30/);
+ assert.match(page,/Ultimi errori/);assert.match(page,/timeout/);
+});

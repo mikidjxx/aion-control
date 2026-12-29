@@ -1157,6 +1157,8 @@ function professionCity(){
  const roles=[{id:'images',name:'Disegnatori',does:'Generazione delle immagini'},...Object.hasOwn(st.city,'vision')?[{id:'vision',name:'Revisori visivi',does:'Controllo dei disegni salvati'}]:[],...st.roles.map(r=>r.id==='disegnatore'?{...r,name:'Storyboard',does:'Scrittura delle scene e delle inquadrature'}:r.id==='voce'?{...r,name:'Direzione audio'}:r.id==='montatore'?{...r,name:'Piano di montaggio'}:r)]
  const weak=[],solo=[],offline=[]
  function availability(id,n){
+  const until=st.city[id]?.formats?.[n]?.until
+  if(until>Date.now())return 'Formato non valido · pausa fino al '+fmt(until,true)
   const media=id==='images'?{'Sogni':'sogni_image','PixelSter':'pixelster_image','Free.ai':'freeai_image'}[n]:id==='vision'&&n==='talos'?'talos_vision':null
   if(media){
    const check=st.media_capabilities?.find(m=>m.id===media)
@@ -1175,6 +1177,8 @@ function professionCity(){
   const {team=[],number=1,results={},pending={},previous}=st.city[id]||{}
   const assigned=st.city[id]?.specialists??team
   const backup=team.filter(n=>!assigned.includes(n))
+  const incidents=st.city[id]?.incidents||[]
+  const errors=incidents.length?'<details data-key="failures-'+E(id)+'"><summary>Ultimi errori</summary>'+incidents.slice().reverse().map(x=>'<p>'+E(engineName(x.provider))+' · '+E(x.reason)+' · '+fmt(x.at,true)+'</p>').join('')+'</details>':''
   const usage=st.city[id]?.usage??{}
   const measured=Object.entries(usage).filter(([,u])=>u.measured>0)
   const costs=measured.length?'<details data-key="tokens-'+E(id)+'"><summary>Token per risposta valida</summary>'+measured.map(([n,u])=>'<p>'+E(engineName(n))+' · '+(u.valid?Math.round(u.tokens/u.valid).toLocaleString('it-IT'):'—')+' · '+u.valid+' valide su '+u.measured+' misurate</p>').join('')+'<small>Media recente, inclusi i token dei tentativi falliti misurati.</small></details>':''
@@ -1186,12 +1190,13 @@ function professionCity(){
   const people=assigned.map(n=>{
    const result=results[n],k=pending[n]?1:!result?0:result.ok?1:2
    counts[k]++
+   const qa=st.city[id]?.quality?.[n]
    const tip=engineName(n)+' · '+(pending[n]?'In coda dal '+fmt(pending[n],true):labels[k]+(result?' · '+fmt(result.at,true):''))
-   return '<div class="citizen" title="'+E(tip)+'" aria-label="'+E(tip)+'">'+littleAgent(n,id,k,colors[k])+'<b>'+E(engineName(n))+'</b><small>'+E(availability(id,n))+'</small></div>'
+   return '<div class="citizen" title="'+E(tip)+'" aria-label="'+E(tip)+'">'+littleAgent(n,id,k,colors[k])+'<b>'+E(engineName(n))+'</b><small>'+E(availability(id,n))+'</small>'+(qa?'<small>'+Number(qa.approved)+'/'+Number(qa.checked)+' approvati</small>':'')+'</div>'
   }).join('')
   const paint=['#ffa973','#b79aff','#68c9f8','#ff9cbc','#76d9cb'][i%5]
   const windows=Array.from({length:5+i%3},(_,j)=>'<rect x="'+(12+j*23)+'" y="12" width="12" height="14" rx="2" fill="'+((i+j)%3?'#fff5bf':'#716593')+'"/>').join('')
-  return '<article class="office"><div class="facade"><svg aria-hidden="true" width="180" height="44" viewBox="0 0 180 44"><g stroke="#231936" stroke-width="2.5"><rect x="4" y="5" width="168" height="43" rx="4" fill="'+paint+'"/>'+windows+'<path d="M2 34h173v9H2z" fill="#fff"/></g></svg><h3>'+E(name)+'</h3></div><div class="staffcount">'+assigned.length+(assigned.length===1?' assegnata':' assegnate')+' · '+valid+' con esito valido</div><div class="roster">'+(people||'<small>Nessuno specialista assegnato</small>')+'</div><footer><b>Giro '+Number(number)+(team.length&&(assigned.length?assigned:team).every(n=>results[n]&&!pending[n])?' completato':'')+'</b><span>✓ '+counts[1]+'　× '+counts[2]+'　? '+counts[0]+'</span></footer><small>'+E(does||'')+(working?' · In attività':'')+'</small>'+costs+(backup.length?'<details data-key="reserves-'+E(id)+'"><summary>'+backup.length+(backup.length===1?' riserva compatibile':' riserve compatibili')+'</summary>'+backup.map(n=>'<p>'+E(engineName(n))+' · '+labels[!results[n]?0:results[n].ok?1:2]+'</p>').join('')+'</details>':'')+(previous?'<details data-key="city-'+E(id)+'"><summary>Giro precedente</summary>'+Object.entries(previous.results).map(([n,r])=>'<p>'+E(engineName(n))+' · '+labels[r.ok?1:2]+'</p>').join('')+'</details>':'')+'</article>'
+  return '<article class="office"><div class="facade"><svg aria-hidden="true" width="180" height="44" viewBox="0 0 180 44"><g stroke="#231936" stroke-width="2.5"><rect x="4" y="5" width="168" height="43" rx="4" fill="'+paint+'"/>'+windows+'<path d="M2 34h173v9H2z" fill="#fff"/></g></svg><h3>'+E(name)+'</h3></div><div class="staffcount">'+assigned.length+(assigned.length===1?' assegnata':' assegnate')+' · '+valid+' con esito valido</div><div class="roster">'+(people||'<small>Nessuno specialista assegnato</small>')+'</div><footer><b>Giro '+Number(number)+(team.length&&(assigned.length?assigned:team).every(n=>results[n]&&!pending[n])?' completato':'')+'</b><span>✓ '+counts[1]+'　× '+counts[2]+'　? '+counts[0]+'</span></footer><small>'+E(does||'')+(working?' · In attività':'')+'</small>'+errors+costs+(backup.length?'<details data-key="reserves-'+E(id)+'"><summary>'+backup.length+(backup.length===1?' riserva compatibile':' riserve compatibili')+'</summary>'+backup.map(n=>'<p>'+E(engineName(n))+' · '+labels[!results[n]?0:results[n].ok?1:2]+'</p>').join('')+'</details>':'')+(previous?'<details data-key="city-'+E(id)+'"><summary>Giro precedente</summary>'+Object.entries(previous.results).map(([n,r])=>'<p>'+E(engineName(n))+' · '+labels[r.ok?1:2]+'</p>').join('')+'</details>':'')+'</article>'
  }).join('')
  const note=(offline.length?'<p><b>Specialisti indisponibili</b> · '+E(offline.join(', '))+'</p>':'')+(weak.length?'<p><b>Ruoli scoperti</b> · '+E(weak.join(', '))+'</p>':'')+(solo.length?'<p><b>Un solo specialista</b> · '+E(solo.join(', '))+'</p>':'')
  return panel('Città delle IA','<p>🟢 In corso o risposta valida　🔴 Tentativo fallito　🟡 Da provare</p>'+note+'<small>Gli esiti riguardano il giro corrente. Le assegnazioni indicano le competenze, la disponibilità dipende dalle quote. Le riserve possono coprire più ruoli.</small><div class="district">'+blocks+'</div>')
@@ -1219,6 +1224,9 @@ const openEpisode=()=>{const open=st.episodes.filter(e=>!['ready','stopped'].inc
 const storyOf=e=>e.story&&st.stories.find(x=>x.id===e.story)
 const placeOf=e=>{const s=storyOf(e);return s?s.kind==='short'?'Short da una tua idea':(s.plan?.titolo||'Stagione')+' · episodio '+e.number+' di '+s.total:st.series}
 const speaker=(b,e)=>b.chi==='Ospite'?e.idea?.ospite?.nome||b.chi:b.chi
+function approvedScenes(e){
+ return e.pictures.filter(n=>e.scene_status?.[n]==='approved').length
+}
 function studioState(){
  const e=openEpisode(),done=st.episodes.filter(x=>x.stage==='ready'),sessions=st.roles.reduce((n,r)=>n+basic(r),0),all=st.roles.length*st.needed
  return paused()?['Studio in pausa','Riprende quando lo fai ripartire.']:
@@ -1228,16 +1236,16 @@ function studioState(){
   st.project_focus?.stage==='ready'?[(st.project_focus.title||'Episodio '+st.project_focus.episode)+' · consegna',st.project_focus.error?studioErrors[st.project_focus.error]||st.project_focus.error:'File finale non ancora confermato. Nessun nuovo progetto finché il video non è consegnato.']:
   !e&&st.project_focus?['Progetto '+(st.project_focus.story??''),(st.project_focus.stage==='plan'?'Piano in attesa o in lavorazione.':'Prossimo episodio dello stesso progetto.')+' Le altre idee restano in coda.']:
   !e&&!st.production?.can_start&&!trained()?['Allenamento dei ruoli',sessions+' sessioni di pratica su '+all+'. Il primo episodio parte appena il Ricercatore è pronto.']:
-  e?['Episodio '+e.id+(e.title?' · '+e.title:''),st.production?.waiting_for?'Aspetta che '+roleName(st.production.waiting_for)+' finisca di allenarsi. Il lavoro già approvato resta salvato.':(st.roles.find(r=>r.assigned)?.name||'Lo studio')+' '+(stageWork[e.stage]||'lavora')+(e.stage==='draw'?': '+e.pictures.length+' disegni su '+(e.script?.length??'—'):e.stage==='move'?': '+(e.moved??0)+' scene su '+(e.script?.length??'—'):'')+'.']:
+  e?['Episodio '+e.id+(e.title?' · '+e.title:''),st.production?.waiting_for?'Aspetta che '+roleName(st.production.waiting_for)+' finisca di allenarsi. Il lavoro già approvato resta salvato.':(st.roles.find(r=>r.assigned)?.name||'Lo studio')+' '+(stageWork[e.stage]||'lavora')+(e.stage==='draw'?': '+approvedScenes(e)+' approvati · '+e.pictures.length+' salvati su '+(e.script?.length??'—'):e.stage==='move'?': '+(e.moved??0)+' scene su '+(e.script?.length??'—'):'')+'.']:
   ['Prossimo episodio '+dayOf(st.next_start),done.length?'Intanto i ruoli continuano ad allenarsi.':'Parte al prossimo turno.']
 }
 function studioHero(includeCity=true){
  const e=openEpisode(),done=st.episodes.filter(x=>x.stage==='ready'),sessions=st.roles.reduce((n,r)=>n+basic(r),0),all=st.roles.length*st.needed
  const cover=(e?.pictures.length?e:done[0]),k=e&&st.stages.indexOf(e.stage),[head,text]=studioState()
- const part=!e&&!trained()?sessions/all:e?(k+(e.stage==='draw'&&e.script?e.pictures.length/e.script.length:e.stage==='move'&&e.script?(e.moved??0)/e.script.length:0))/(st.stages.length-1):null
+ const part=!e&&!trained()?sessions/all:e?(k+(e.stage==='draw'&&e.script?approvedScenes(e)/e.script.length:e.stage==='move'&&e.script?(e.moved??0)/e.script.length:0))/(st.stages.length-1):null
  return '<section class="hero studio cityhead"><div class="splash"><div class="bubble"><div class="cap">'+E(e?placeOf(e):st.project_focus?.presentation?'Presentazione Studio':st.series)+'</div><h2>'+E(head)+'</h2><p>'+E(text)+'</p>'+
   (part===null?'':'<div class="meter" role="progressbar" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(part*100)+'"><i style="width:'+Math.round(part*100)+'%"></i></div>')+
-  (e?.camera_fallback?'<p>'+Number(e.camera_fallback)+' scene delegate alla camera 2.5D del montaggio.</p>':'')+(e?.draw_route?.to?'<p>Motore alternativo: '+E(e.draw_route.to)+' · il motore precedente attende la quota.</p>':'')+(e?.error?'<p>'+E(studioErrors[e.error]||'Rimandato indietro: '+e.error)+'</p>':'')+'<div class="row">'+(paused()?pauseButton():'')+'<button data-do="reload">'+icon('sync')+'Aggiorna</button></div></div><div id="avatar">'+avatar+'</div>'+
+  (e?.camera_fallback?'<p>'+Number(e.camera_fallback)+' scene delegate alla camera 2.5D del montaggio.</p>':'')+(e?.draw_route?.to?'<p>Ultimo instradamento registrato · '+E(e.draw_route.to)+'</p>':'')+(e?.error?'<p>'+E(studioErrors[e.error]||'Rimandato indietro: '+e.error)+'</p>':'')+'<div class="row">'+(paused()?pauseButton():'')+'<button data-do="reload">'+icon('sync')+'Aggiorna</button></div></div><div id="avatar">'+avatar+'</div>'+
   (cover?.pictures.length?'<div class="cover">'+picture(cover.id,cover.pictures[0],'Prima scena dell’episodio '+cover.id)+'</div>':'')+'</div>'+
   '</section>'+(includeCity?professionCity():'')
 }
@@ -1253,12 +1261,12 @@ function todoPanel(){
 }
 // L'officina: ogni video scena per scena. I dati vengono dalla coda vera; il laboratorio, che lavora fuori, non scrive qui.
 let line,lineAt=0
-const sceneStates={waiting:['wait','In coda'],asking:['go','Chiesta ad Agnes AI'],making:['go','Agnes AI la anima'],moving:['go','Hugging Face la anima'],ready:['done','Animata'],failed:['ko','Non riuscita'],drawn:['wait','Disegnata'],empty:['','Da disegnare']}
+const sceneStates={approved:['done','Approvata'],review:['wait','Da verificare'],queued:['go','Richiesta'],rejected:['ko','Da correggere'],waiting:['wait','In coda'],asking:['go','Chiesta ad Agnes AI'],making:['go','Agnes AI la anima'],moving:['go','Hugging Face la anima'],ready:['done','Animata'],failed:['ko','Non riuscita'],drawn:['wait','Disegnata'],empty:['','Da disegnare']}
 const sceneError=x=>{const t=String(x??'');return /429|queue_full|video_queue/i.test(t)?'servizio pieno, riprova da sola':/quota/i.test(t)?'quota finita, aspetta':/no room/i.test(t)?'spazio finito':/price_unread|40[123]/.test(t)?'accesso o prezzo da ricontrollare':t?'ultimo tentativo non riuscito':''}
 const sceneCell=(n,key,state,note,sec)=>'<li class="'+sceneStates[state][0]+'">'+(key?'<img data-pic="'+key+'" alt="Scena '+n+'"'+(pictures.get(key)?.src?' src="'+pictures.get(key).src+'"':'')+'>':'<span class="blank">?</span>')+'<b>'+n+'</b><span class="st">'+sceneStates[state][1]+'</span>'+(sec||note?'<small>'+[sec?vote(sec)+' s':'',E(note)].filter(Boolean).join(' · ')+'</small>':'')+'</li>'
 function sceneBoards(){
  const queue=(line?.available?line.videos:[]).map(v=>({id:v.episode,title:v.title||'Episodio '+v.episode,done:v.scenes.filter(x=>x.state==='ready').length,of:v.scenes.length,cells:v.scenes.map(x=>sceneCell(Number(x.name.slice(1)),'line:'+v.episode+'/'+x.name,x.state,x.state==='ready'?'':sceneError(x.error),x.seconds))}))
- const open=(st?.episodes||[]).filter(e=>!['ready','stopped'].includes(e.stage)&&!queue.some(q=>q.id===e.id)&&e.script?.length).map(e=>{const has=n=>e.pictures.includes(n);return {id:e.id,title:e.title||'Episodio '+e.id,stage:stageNames[e.stage]||e.stage,done:e.moved??0,of:e.script.length,cells:e.script.map((_,i)=>{const n='s'+String(i+1).padStart(2,'0');return sceneCell(i+1,has(n)?e.id+'/'+n:'',has(n)?'drawn':'empty','')})}})
+ const open=(st?.episodes||[]).filter(e=>!['ready','stopped'].includes(e.stage)&&!queue.some(q=>q.id===e.id)&&e.script?.length).map(e=>{const has=n=>e.pictures.includes(n);return {id:e.id,title:e.title||'Episodio '+e.id,stage:stageNames[e.stage]||e.stage,done:e.moved??0,of:e.script.length,cells:e.script.map((_,i)=>{const n='s'+String(i+1).padStart(2,'0');return sceneCell(i+1,has(n)?e.id+'/'+n:'',e.scene_status?.[n]||(has(n)?'drawn':'empty'),'')})}})
  return [...queue,...open]
 }
 function workshopPanel(){
@@ -1343,7 +1351,7 @@ function episodeCard(e){
    (e.edit_plan?.length?'<details data-key="edit-'+e.id+'"><summary>Piano di montaggio approvato</summary>'+table('Scena|Movimento|Effetto|Intensità',e.edit_plan.map((x,i)=>[i+1,E(x.movimento),E(x.effetto),E(x.forza)]))+'</details>':'')+
   (Object.keys(e.checks).length?'<details data-key="checks-'+e.id+'"><summary>Controlli</summary>'+table('Passo|Voto|Fatto da|Controllato da|Versioni',Object.entries(e.checks).map(([k,c])=>[E(stageNames[k]||k),vote(c.voto),E(c.scritto_da),E(c.controllato_da),E(c.versioni)]))+'</details>':'')+
   (e.release?'<details data-key="release-'+e.id+'"><summary>Titolo e testo per la pubblicazione</summary><p><b>'+E(e.release.titolo)+'</b></p><p>'+E(e.release.descrizione)+'</p><p>TikTok · '+E(e.release.didascalia)+'</p><p>'+E(e.release.hashtag.join(' '))+'</p></details>':'')+
-  (e.camera_fallback?'<p>'+Number(e.camera_fallback)+' scene con movimento camera 2.5D.</p>':'')+(e.draw_route?.to?'<p>Motore alternativo: '+E(e.draw_route.to)+'</p>':'')+(e.error?'<p class="blockers">'+E(studioErrors[e.error]||e.error)+'</p>':'')+'</article>'
+  (e.camera_fallback?'<p>'+Number(e.camera_fallback)+' scene con movimento camera 2.5D.</p>':'')+(e.draw_route?.to?'<p>Ultimo instradamento registrato · '+E(e.draw_route.to)+'</p>':'')+(e.error?'<p class="blockers">'+E(studioErrors[e.error]||e.error)+'</p>':'')+'</article>'
 }
 function episodesPanel(){
  if(!st.episodes.length)return panel('Episodi',empty('Nessun episodio ancora. Il primo parte appena finisce l’allenamento.'))

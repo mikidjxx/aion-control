@@ -7,7 +7,7 @@ import {drawSogni,sogniEnabled,SOGNI_LABEL} from "./sogni-image.mjs";
 import {drawFreeAI,mediaSnapshot,drawPixelster,pixelsterEnabled,PIXELSTER_MODEL} from "./studio-media-providers.mjs";
 import {isScout,scoutNames,scoutProviders,scoutDiagnosticVerified,scoutKey} from "../manager/scout-providers.mjs";
 import {agentReviewProviders} from "../manager/routes.mjs";
-import {inventory,account,tokensOf,neuronsOf} from "../manager/accounting.mjs";
+import {inventory,account,tokensOf,neuronsOf,REST_AFTER,REST_MS,faultOf} from "../manager/accounting.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 import {studioCanPerform,studioPerformance,studioRankScore} from "../manager/provider-specialization.mjs";
 import {cloudProvider,SEALION_SECOND,sealionSecond} from "../manager/cloud-providers.mjs";
@@ -164,9 +164,20 @@ export function tradePlan(teams,roles,rounds){
  }
  return {primary,scores,factors};
 }
-function trackText(env,role,name,ok,tokens){
+export function formatOutcome(round,name,valid,at){
+ const byName=round.formats??={};
+ if(valid){delete byName[name];return}
+ const failures=(byName[name]?.failures??0)+1;
+ byName[name]={failures,until:failures>=REST_AFTER?at+REST_MS:0};
+}
+function trackText(env,role,name,ok,tokens,error=null,formatFailed=false){
  report(env,role,name,ok);
  const round=env[CITY]?.rounds[role];if(!round)return;
+ if(ok||formatFailed)formatOutcome(round,name,ok,env[CITY].clock());
+ if(!ok){
+  const item={provider:name,reason:faultOf(error),at:env[CITY].clock()};
+  round.incidents=[...(round.incidents??[]),item].slice(-8);
+ }
  const u=(round.usage??={})[name]??={calls:0,success:0,measured:0,valid:0,tokens:0};
  if(u.calls>=100)for(const k of Object.keys(u))u[k]=Math.floor(u[k]/2);
  u.calls++;if(ok)u.success++;
@@ -193,9 +204,19 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
   Object.assign(env[CITY].teams,teams);
   env[CITY].assigned=Object.fromEntries(Object.entries(teams).map(([id,team])=>[id,team.filter(n=>plan.primary[n]===id)]));
  }
- const db=env.DB,rows=(await inventory(db,clock())).flatMap(p=>p.provider==="cloudflare"&&typeof env.AI?.run==="function"&&availableProviders.has("cloudflare")&&env.AION_EDGE_ZERO_SPEND==="confirmed"?[p,{...p,provider:SECOND,quota:p.provider}]:p.provider==="sealion"?[p,{...p,provider:SEALION_SECOND,quota:p.provider}]:[p]).filter(p=>p.eligible&&!["diagnostic_pending","diagnostic_failed"].includes(p.status)&&(availableProviders.has(p.provider)||p.provider===SECOND||p.provider===SEALION_SECOND)&&(!isScout(p.provider)||scoutDiagnosticVerified(p))),out=new Set(),roleOut=new Set(),last=new Map(),misses=[];let other=null,blocker=rows.length?null:"no_engine",sizeRejected=false;
+ const db=env.DB,rows=(await inventory(db,clock())).flatMap(p=>p.provider==="cloudflare"&&typeof env.AI?.run==="function"&&availableProviders.has("cloudflare")&&env.AION_EDGE_ZERO_SPEND==="confirmed"?[p,{...p,provider:SECOND,quota:p.provider}]:p.provider==="sealion"&&teams.controllore.includes(SEALION_SECOND)?[p,{...p,provider:SEALION_SECOND,quota:p.provider}]:[p]).filter(p=>p.eligible&&!["diagnostic_pending","diagnostic_failed"].includes(p.status)&&(availableProviders.has(p.provider)||p.provider===SECOND||p.provider===SEALION_SECOND)&&(!isScout(p.provider)||scoutDiagnosticVerified(p))),out=new Set(),roleOut=new Set(),last=new Map(),misses=[];let other=null,blocker=rows.length?null:"no_engine",sizeRejected=false;
  let own=0;const first=db.used?.queries??0,assessments=new Map();
- const mark=(role,engine,value)=>{const key=role+":"+engine;assessments.set(key,[...(assessments.get(key)??[]),value].slice(-12))};
+ const mark=(role,engine,value)=>{
+  const key=role+":"+engine;
+  assessments.set(key,[...(assessments.get(key)??[]),value].slice(-12));
+  if(!env[CITY]||training)return;
+  const round=rounds[role]??={};
+  // A poor draft is a trade-specific result, not a provider outage.
+  round.tail=(round.tail??[]).filter(n=>n!==engine);
+  if(value<7)round.tail.push(engine);
+  if(round.results?.[engine])Object.assign(round.results[engine],{ok:value>=7,mark:value});
+  env[CITY].changed=true;
+ };
  const queries=()=>db.used?.queries??first+own,room=n=>queries()+n<=QUERY_LIMIT;
  const elapsed=()=>clock()-begun;
  const score=(role,p)=>studioRankScore(p,role,[...(roles[role]?.engines?.[p.provider]??[]),...(assessments.get(role+":"+p.provider)??[])],START[p.provider]??6,{training});
@@ -204,7 +225,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
   sizeRejected=false;blocker=null;
   const request={role:DATA+instruction,input:JSON.stringify(input),maxTokens};
   // The second model of SEA-LION only checks: it is there for when no other engine is awake to do it.
-  const order=rows.filter(p=>studioCanPerform(p.provider===SECOND||p.provider===SEALION_SECOND?{capabilities:["analysis","planning","review"]}:availableProviders.get(p.provider),role)&&!out.has(p.provider)&&!roleOut.has(role+":"+p.provider)&&(p.provider!==SEALION_SECOND||role==="controllore")&&!avoid.includes(p.provider)&&!(training&&!p.daily_unlimited&&!p.provider.startsWith("cloudflare")&&(isScout(p.provider)?p.remaining<=trainingReserve(p.provider):p.remaining<20))).sort((a,b)=>score(role,b)-score(role,a)||a.provider.localeCompare(b.provider));
+  const order=rows.filter(p=>!(rounds[role]?.formats?.[p.provider]?.until>clock())&&studioCanPerform(p.provider===SECOND||p.provider===SEALION_SECOND?{capabilities:["analysis","planning","review"]}:availableProviders.get(p.provider),role)&&!out.has(p.provider)&&!roleOut.has(role+":"+p.provider)&&(p.provider!==SEALION_SECOND||role==="controllore")&&!avoid.includes(p.provider)&&!(training&&!p.daily_unlimited&&!p.provider.startsWith("cloudflare")&&(isScout(p.provider)?p.remaining<=trainingReserve(p.provider):p.remaining<20))).sort((a,b)=>score(role,b)-score(role,a)||a.provider.localeCompare(b.provider));
   const round=rounds[role];
   // No exploratory calls. A failure goes behind all compatible alternatives.
   const utility=p=>{
@@ -244,24 +265,29 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
    own+=2;
    // A disabled, exhausted or failing reservation must not consume an inference attempt or stop the desk.
    try{if(!await reserveProvider(env,quota,clock(),{keepDaily:training?trainingReserve(quota):0})){out.add(p.provider);if(misses.length<12)misses.push({engine:p.provider,role,why:"quota_unavailable"});continue;}}catch{out.add(p.provider);if(misses.length<12)misses.push({engine:p.provider,role,why:"reservation_failed"});continue;}
-   let sent=false,spentTokens=null;tries++;own++;last.set(quota,clock());let said="",fault=null;
+   let sent=false,spentTokens=null,formatFailed=false;tries++;own++;last.set(quota,clock());let said="",fault=null;
    try{
     const value=await account(env,quota,async measure=>{
      const signal=AbortSignal.timeout(Math.max(1,Math.min(30000,150000-elapsed())));let stop;
      const late=new Promise((_,no)=>{stop=()=>no(Error("timeout"));signal.addEventListener("abort",stop,{once:true})});
-     try{sent=true;said=await Promise.race([provider.complete({...request,signal,measure:u=>{spentTokens=tokensOf(u);measure(u)}}),late]);return parse(said)}
+     try{sent=true;said=await Promise.race([provider.complete({...request,signal,measure:u=>{spentTokens=tokensOf(u);measure(u)}}),late]);
+      try{return parse(said)}catch(e){
+       if(env[CITY]&&e?.message==="invalid_response"){fault=e;formatFailed=true;throw Error("studio_role_format")}
+       throw e
+      }
+     }
      // A fault of the second model must not send the first one to rest; only the limit they share, or a request for payment, does.
-     catch(e){fault=e;throw second&&!/(?:402|429)$/.test(e?.message)?Error("second_model"):e}
+     catch(e){fault??=e;if(formatFailed)throw e;throw second&&!/(?:402|429)$/.test(e?.message)?Error("second_model"):e}
      finally{signal.removeEventListener("abort",stop)}
     });
     trackText(env,role,p.provider,true,spentTokens);blocker=null;return {value,engine:p.provider};
    }catch(e){
-    if(sent)trackText(env,role,p.provider,false,spentTokens);
-    // An unusable answer is forgiven once a turn; an engine that is out of calls or unreachable is left alone. What went wrong is kept.
+    if(sent)trackText(env,role,p.provider,false,spentTokens,fault??e,formatFailed);
+    // Do not pay a second token budget for the same malformed output in this trade.
     const why=word((fault??e)?.message,60),again=misses.some(m=>m.engine===p.provider&&m.role===role);
     if(why==="invalid_response"||why==="empty_response")mark(role,p.provider,0);
     if(why==="input_too_large")sizeRejected=true;
-     else if(why==="invalid_response"||why==="empty_response"){if(again)roleOut.add(role+":"+p.provider)}
+     else if(why==="invalid_response"||why==="empty_response"){if(!training||again)roleOut.add(role+":"+p.provider)}
      else out.add(p.provider);
     if(misses.length<12)misses.push({engine:p.provider,role,why,...(typeof said==="string"&&said?{length:said.length,start:said.slice(0,120),end:said.slice(-80)}:{})});
    }
@@ -418,7 +444,7 @@ export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,p
   const seen=acts&&!hard.length&&desk.room(15)?(await readAlone(desk,w.value,authors))?.value??null:null;
   const instruction="Sei il Controllore di uno studio di animazione, severo e concreto. Valuta il lavoro del "+r.name+". Criteri: "+r.criteria+". Giudica solo ciò che la richiesta lascia scegliere"+(r.fixed?": "+r.fixed:"")+". Un lavoro corretto ma prevedibile vale 5, uno pubblicabile 8."+(seen?" In letto_da_uno_spettatore c'è ciò che ha capito chi ha letto solo il copione: se non ha capito chi vuole che cosa, la scelta o il finale, oppure ha capito una storia diversa da quella richiesta, il voto è al massimo 5 e i difetti dicono quali righe cambiare e come.":"")+" Chiavi: voto (numero da 0 a 10), difetti (lista di massimo 3 frasi che dicono che cosa cambiare e dove).";
   const resumeReview=split&&w.reviewKey===inputKey&&Array.isArray(w.reviewParts);
-  let c=resumeReview?null:await desk.ask("controllore",instruction,{richiesta:ask,materiale:input,lavoro:w.value,...(seen?{letto_da_uno_spettatore:seen}:{})},verdict,{avoid:authors,maxTokens:1500});
+  let c=resumeReview||hard.length&&!least?null:await desk.ask("controllore",instruction,{richiesta:ask,materiale:input,lavoro:w.value,...(seen?{letto_da_uno_spettatore:seen}:{})},verdict,{avoid:authors,maxTokens:1500});
   if(c&&authors.includes(c.engine))c=null;
   let segmented=null;
   if(!c&&split&&!hard.length&&(resumeReview||desk.sizeRejected?.())){segmented=await reviewBoardParts(desk,input,resumeReview?w:{...w,reviewParts:[]},authors,instruction,ask);c=segmented.verdict;}
@@ -443,14 +469,28 @@ export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,p
   const given={...revision,...(notes.length?{appunti_verificati:notes}:{}),...(Object.keys(visual).length?{riferimenti_visivi:visual}:{})};
   // In production a draft that was turned down goes to the next good engine: the same one kept handing in the same script.
   const next=turn+(least?0:attempt+drafts.filter(d=>!d.resumed).length);
-  const w=mend?await retouch(desk,r,id,base,input,best,best.defects??[],next):acts?await inActs(desk,r,id,base,input,given,next,checkpoint):split?await inHalves(desk,r,id,base,shape,input,notes,best,revision,next,checkpoint):await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+shape,given,raw=>r.parse(raw,input),{turn:next});
+  // Sound plans with 30+ lines fit short output windows as triples.
+  const compactSound=id==="voce"&&!least&&input.copione?.battute?.length>=16;
+  const schema=compactSound?'{"musica":{"atmosfera":"tesa","tempo":80},"righe":[[1.05,0.12,"none"]]} Per ogni battuta usa una terna [ritmo,pausa,suono]. Varia pause e ritmo. Non aggiungere testo.':shape;
+  const parseDraft=raw=>{
+   if(!compactSound)return r.parse(raw,input);
+   const v=parseObject(raw);
+   if(!Array.isArray(v?.righe))return r.parse(raw,input);
+   v.righe=v.righe.map(t=>{
+    if(!Array.isArray(t))return t;
+    if(t.length!==3)throw Error("invalid_response");
+    return {ritmo:t[0],pausa:t[1],suono:t[2]};
+   });
+   return r.parse(JSON.stringify(v),input);
+  };
+  const w=mend?await retouch(desk,r,id,base,input,best,best.defects??[],next):acts?await inActs(desk,r,id,base,input,given,next,checkpoint):split?await inHalves(desk,r,id,base,shape,input,notes,best,revision,next,checkpoint):await desk.ask(id,base+" "+ask+" Usa esattamente queste chiavi: "+schema,given,parseDraft,{turn:next});
   if(!w)break;
   if(w.partial){checkpoint={...w.partial,inputKey};break}
   checkpoint=null;
   // A line edit inherits every author whose material is still present.
   if(mend)w.engines=[...new Set([...(best.engines??[best.engine]),...(w.engines??[w.engine])])];
   const c=await reviewDraft(w);
-  if(!c)break;
+  if(!c){if(drafts.at(-1)?.hard.length)continue;break}
   const now=pick(drafts);
   if(desk.elapsed()>=least&&now.mark>=pass&&!now.hard.length)break;
  }
@@ -579,6 +619,27 @@ export async function inspect(env,image,wanted){
 export const portraitsOf=(series,ep)=>[...series.portraits,{name:"Ospite",look:ep.body.idea.ospite.nome+", "+ep.body.idea.ospite.aspetto,episode:ep.id,media:"ref-Ospite"}];
 export const scenePrompt=(scene,guest,series)=>drawingPrompt(scene,guest,series)+(scene.chi.length?" Keep the same characters as in the reference images, in a new natural pose that fits this scene, not the pose of the reference.":"");
 export const portrait=(look,style=SERIES.style)=>style+". Character reference sheet, single full-body character facing the viewer, plain light grey background. "+look+". No text.";
+function recordDrawingReview(env,d){
+ const name=d.source===HF_DRAW_MODEL?"Hugging Face":d.source===IMAGE_MODEL?"Cloudflare":d.source===PIXELSTER_MODEL?"PixelSter":d.source===SOGNI_LABEL?"Sogni":d.source==="Free.ai SDXL"?"Free.ai":d.source?.startsWith(HORDE_MODEL)?"AI Horde":null;
+ if(!name||!env[CITY])return;
+ // A bad drawing is not a network outage. Keep the scene available for correction.
+ const round=env[CITY].rounds.images??={};
+ const stats=(round.quality??={})[name]??={checked:0,approved:0};
+ stats.checked++;
+ if(d.approved)stats.approved++;
+ if(!d.approved&&d.tries>=2){
+  round.tail=[...(round.tail??[]).filter(n=>n!==name),name];
+  if(round.results?.[name])Object.assign(round.results[name],{ok:false,mark:d.mark});
+ }
+ env[CITY].changed=true;
+}
+export function correctedPrompt(prompt,d){
+ const defects=[...new Set((d?.defects??[]).filter(x=>typeof x==="string"&&x.trim()))];
+ if(!defects.length)return prompt;
+ // Put concrete visual errors first, before long generic review boilerplate.
+ const specific=defects.filter(x=>!/^Match the (specified action|exact character count)/i.test(x));
+ return "Avoid these mistakes: "+(specific.length?specific:defects).slice(0,3).join("; ").slice(0,350)+". "+prompt;
+}
 export const sceneName=i=>"s"+String(i+1).padStart(2,"0");
 // A few pictures per run. A scene passes only with an explicit positive verdict; three failures stop the episode.
 export function useHordeDraw({horde,reference,pending,route={},hf,now}){
@@ -622,7 +683,9 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  }
  const candidates=[nativeReady&&"Cloudflare",hfReady&&"Hugging Face",canPoll&&"AI Horde",
   !reference&&pixelsterEnabled(env)&&"PixelSter",canBackground&&sogniEnabled(env)&&"Sogni",canBackground&&scoutKey(env,"freeai")&&"Free.ai"].filter(Boolean);
- const ranked=candidates.slice().sort((a,b)=>tail.indexOf(a)-tail.indexOf(b));
+ const quality=env[CITY]?.rounds.images?.quality??{};
+ const reliability=n=>((quality[n]?.approved??0)+2)/((quality[n]?.checked??0)+3);
+ const ranked=candidates.slice().sort((a,b)=>tail.indexOf(a)-tail.indexOf(b)||reliability(b)-reliability(a));
  const next=route.resume_primary?candidates[0]:ranked[0];
  delete route.resume_primary;
  const outstanding=Object.values(b.disegni??{}).some(d=>d.look||(d.job&&canPoll));
@@ -696,8 +759,7 @@ async function nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,rou
   if(d.job||d.look||d.done&&d.approved||made>=limit)continue;
   // Keep approved scenes and retry only the rejected scene, with a new seed and its recorded defects.
   try{
-   const fix=d.defects?.length?" Avoid these mistakes: "+d.defects.join("; ")+".":"";
-   const prompt=scenePrompt(s,b.idea.ospite,series)+fix;
+   const prompt=correctedPrompt(scenePrompt(s,b.idea.ospite,series),d);
    const sogni=s.chi.length===0&&!env[CITY]?.rounds.images?.tail?.includes("Sogni")?await mediaCall(env,"Sogni",fetcher,clock,opts=>drawSogni(env,ep.id,name,d.tries,prompt,opts)):null;
    if(sogni?.state==="pending")continue;
    const requiredNeurons=(sogni?.state==="ready"?1:2)*IMAGE_NEURONS;
@@ -714,6 +776,7 @@ async function nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,rou
    d.mark=mark;
    // Do not store rejected drawings as production assets, even on the last attempt.
    d.approved=mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
+   recordDrawingReview(env,d);
    if(d.approved){d.done=true;writes.push(...writeMedia(db,ep.id,name,image))}
    else if(d.tries%3===0){b.draw_router={...route,native_quality_fallback:true,reason:"image_quality_retry"};failed="image_retry_pending:"+name;break}
   }catch(e){failed=word(e?.message,120)||"image_failed";break}
@@ -755,8 +818,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
   if(!room(16))break;
   if(!d.look){
    // Quality retries retain the scene and its defects; quotas and queue limits still apply.
-   const fix=d.defects?.length?" Avoid these mistakes: "+d.defects.join("; ")+".":"";
-   try{const images=s.chi.map(w=>refs[w]),hasRefs=images.every(Boolean),prompt=(hasRefs?scenePrompt(s,b.idea.ospite,series):drawingPrompt(s,b.idea.ospite,series))+fix;const sogni=s.chi.length===0&&!env[CITY]?.rounds.images?.tail?.includes("Sogni")?await mediaCall(env,"Sogni",fetcher,clock,opts=>drawSogni(env,ep.id,name,d.tries,prompt,opts)):null;if(sogni?.state==="pending")continue;const alternate=sogni?.state==="ready"?sogni.image:s.chi.length===0&&!env[CITY]?.rounds.images?.tail?.includes("Free.ai")?await mediaCall(env,"Free.ai",fetcher,clock,opts=>drawFreeAI(env,prompt,opts)):null;if(!alternate&&turns===0){quotaWait();continue}if(!alternate&&series.chosen&&!hasRefs){failed="waiting_for_reference_engine";continue}const image=alternate??await trackImage(env,"Hugging Face",()=>drawScene({...http,prompt,refs:hasRefs?images:[],seed:ep.id*1000+i*10+d.tries}));if(!alternate)turns--;d.source=sogni?.state==="ready"?SOGNI_LABEL:alternate?"Free.ai SDXL":HF_DRAW_MODEL;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
+   try{const images=s.chi.map(w=>refs[w]),hasRefs=images.every(Boolean),prompt=correctedPrompt(hasRefs?scenePrompt(s,b.idea.ospite,series):drawingPrompt(s,b.idea.ospite,series),d);const sogni=s.chi.length===0&&!env[CITY]?.rounds.images?.tail?.includes("Sogni")?await mediaCall(env,"Sogni",fetcher,clock,opts=>drawSogni(env,ep.id,name,d.tries,prompt,opts)):null;if(sogni?.state==="pending")continue;const alternate=sogni?.state==="ready"?sogni.image:s.chi.length===0&&!env[CITY]?.rounds.images?.tail?.includes("Free.ai")?await mediaCall(env,"Free.ai",fetcher,clock,opts=>drawFreeAI(env,prompt,opts)):null;if(!alternate&&turns===0){quotaWait();continue}if(!alternate&&series.chosen&&!hasRefs){failed="waiting_for_reference_engine";continue}const image=alternate??await trackImage(env,"Hugging Face",()=>drawScene({...http,prompt,refs:hasRefs?images:[],seed:ep.id*1000+i*10+d.tries}));if(!alternate)turns--;d.source=sogni?.state==="ready"?SOGNI_LABEL:alternate?"Free.ai SDXL":HF_DRAW_MODEL;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
    catch(e){stop(e);break}
   }
   // A drawing that nobody could look at waits for the next turn, and is not made again.
@@ -764,7 +826,8 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
    const image=await readMedia(db,ep.id,name);if(!image){delete d.look;continue}
    const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,tail:env[CITY]?.rounds.vision?.tail,record:(n,ok)=>report(env,"vision",n,ok)});
    delete d.look;looked++;d.tries++;d.defects=v.defects;d.by=engine;d.mark=v.mark-(v.text?3:0)-(v.body?3:0);d.approved=d.done=d.mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
-  }catch(e){failed=word(e?.message,60);wait=120000}
+   recordDrawingReview(env,d);
+  }catch(e){failed=word(e?.message,60);wait=30000;if(e?.blind)break}
  }
  const left=names.filter(n=>!drawn[n]?.approved).length;
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HF_DRAW_MODEL))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
@@ -801,7 +864,8 @@ async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false}){
    const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,wanted(i))},seenIn,{fetcher,clock,tail:env[CITY]?.rounds.vision?.tail,record:(n,ok)=>report(env,"vision",n,ok)});
    delete d.look;looked++;d.tries++;d.defects=v.defects;d.by=engine;d.mark=v.mark-(v.text?3:0)-(v.body?3:0);
    d.approved=d.done=d.mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
-  }catch(e){failed=word(e?.message,60);if(e?.blind)break}
+   recordDrawingReview(env,d);
+  }catch(e){failed=word(e?.message,60);if(e?.blind){reviewOnly=true;break}}
  }
  let queue=names.filter(n=>drawn[n].job).length,pixelsterTried=false;
  for(const [i,name] of names.entries()){
@@ -809,7 +873,7 @@ async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false}){
   const d=drawn[name];if(d.job||d.look||d.done&&d.approved)continue;
   // Quality retries retain the scene and its defects; quotas and queue limits still apply.
   if(clock()-begun>130000||!room(4))break;
-  const retryPrompt=wanted(i)+(d.defects?.length?" Correct these defects: "+d.defects.join("; ")+".":"");
+  const retryPrompt=correctedPrompt(wanted(i),d);
   const prefer=route.prefer;
   const canUseOther=horde&&!(route.horde_blocked_until>clock())&&queue<IN_QUEUE;
   if(prefer==="PixelSter"&&!pixelsterTried&&room(12)){
@@ -1157,6 +1221,7 @@ export async function studioSnapshot(db,now=Date.now(),env=null){
    episodes:e.results.map(x=>{const b=json(x.body,{});return {id:x.id,stage:x.stage,title:x.title??b.idea?.titolo??null,error:x.error,created_at:x.created_at,updated_at:x.updated_at,story:b.storia??null,number:b.numero??null,sound:b.suono??null,summary:b.copione?.riassunto||null,guest:media.some(p=>p.episode===x.id&&p.name==="ref-Ospite"),idea:b.idea??null,script:b.copione?.battute??null,checks:b.controlli??{},release:b.uscita??null,report:b.montato??null,
     storyboard:b.tavole?.scene??null,sound_plan:b.suono??null,edit_plan:b.montaggio?.scene??null,
     feedback:Object.fromEntries(Object.entries(b.feedback??{}).map(([stage,f])=>[stage,{versions:f.versions,first_mark:f.first_mark,last_mark:f.last_mark,accepted:f.accepted,lesson:f.lesson,history:f.history,provider_errors:f.provider_errors??[]}])),
+    scene_status:Object.fromEntries(Object.entries(b.disegni??{}).filter(([n])=>/^s\d\d$/.test(n)).map(([n,d])=>[n,d.approved?"approved":d.look?"review":d.job?"queued":d.mark!=null?"rejected":"empty"])),
     draw_route:b.draw_router??null,camera_fallback:Object.values(b.mosse??{}).filter(m=>m.source==="camera_2d").length,moved:Object.values(b.mosse??{}).filter(m=>m.done).length,pictures:media.filter(p=>p.episode===x.id&&/^s\d\d$/.test(p.name)).map(p=>p.name).sort(),preview:media.some(p=>p.episode===x.id&&p.name==="preview")}}),
    stories:stories.map(({id,kind,idea,total,stage,plan,wishes,made,error,created_at})=>({id,kind,idea,wishes,total,stage,made,error,created_at,plan,people:plan?faces({id,plan}):[]})),own:{title:SERIES.title,world:SERIES.world,people:faces(null)},
    images:{used:Math.round(d.results?.[0]?.neurons??0),limit:DAILY_NEURONS,made:d.results?.[0]?.pictures??0},next_start:project?null:last?last.created_at+EVERY:now,channels:[]};

@@ -1053,3 +1053,69 @@ test("unverified image alternatives skip a 30-scene scan and preserve checkpoint
  assert.deepEqual(JSON.parse(row.body).disegni,b.disegni);
  assert.equal(row.tries,0);assert.equal(row.next_at,t0+30000);
 });
+
+test("compact audio keeps every line, expands triples and requires independent review",async()=>{
+ const input={copione:good.sceneggiatore},calls=[];
+ const desk={elapsed:()=>0,room:()=>true,ask:async(id,text,data,parse)=>{
+  calls.push(id);
+  if(id==="controllore"){
+   assert.deepEqual(data.lavoro.righe,good.voce.righe);
+   return {engine:"other",value:{mark:9,defects:[]}};
+  }
+  assert.match(text,/terna/);
+  const tuples=good.voce.righe.map(r=>[r.ritmo,r.pausa,r.suono]);
+  const raw=righe=>JSON.stringify({musica:good.voce.musica,righe});
+  assert.throws(()=>parse(raw([[1,0.2]])),/invalid_response/);
+  assert.throws(()=>parse(raw([[1,0.2,"wrong"]])),/invalid_response/);
+  return {engine:"author",value:parse(raw(tuples))};
+ }};
+ const {best}=await make(desk,{},"voce",input,{rounds:1});
+ assert.deepEqual(calls,["voce","controllore"]);assert.equal(best.mark,9);
+});
+test("local audio rule failures do not spend a reviewer request",async()=>{
+ const calls=[],desk={elapsed:()=>0,room:()=>true,ask:async(id)=>{
+  calls.push(id);return {engine:"author",value:{...good.voce,righe:good.voce.righe.slice(0,5)}};
+ }};
+ const {best}=await make(desk,{},"voce",{copione:good.sceneggiatore},{rounds:1});
+ assert.deepEqual(calls,["voce"]);assert.ok(best.hard.length);assert.equal(best.mark,null);
+});
+test("image retry prioritizes specific defects; snapshot distinguishes rejected from pending and approved",async()=>{
+ const {correctedPrompt}=await import("../src/studio.mjs");
+ const prompt=correctedPrompt("a scene",{defects:["Match the exact character count","wrong arm","wrong arm"]});
+ assert.equal(prompt,"Avoid these mistakes: wrong arm. a scene");
+ const s=studio();await s.ready();s.trained();
+ const disegni={s01:{mark:3,approved:false},s02:{look:true},s03:{approved:true},s04:{job:"secret-job"}};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({disegni}),t0,t0);
+ const snapshot=await studioSnapshot(s.db,t0,s.env);
+ assert.deepEqual(snapshot.episodes[0].scene_status,{s01:"rejected",s02:"review",s03:"approved",s04:"queued"});
+});
+
+test("three malformed role outputs rest only that trade while normal outages still count",async()=>{
+ const {formatOutcome}=await import("../src/studio.mjs");
+ const {usageChanges}=await import("../manager/accounting.mjs");
+ const s=studio();await s.ready();
+ const audio={},board={};
+ for(let i=0;i<3;i++){
+  formatOutcome(audio,"kilo",false,t0+i);
+  await s.db.batch(usageChanges(s.db,"kilo",{failed:1,fault:"studio_role_format"}));
+ }
+ assert.equal(audio.formats.kilo.until,t0+2+7200000);
+ assert.equal(board.formats,undefined);
+ assert.equal(s.db.sql.prepare("SELECT COUNT(*) n FROM ai_engine_streaks WHERE provider='kilo'").get().n,0);
+ await s.db.batch(usageChanges(s.db,"kilo",{failed:1,fault:"timeout"}));
+ assert.equal(s.db.sql.prepare("SELECT failures FROM ai_engine_streaks WHERE provider='kilo'").get().failures,1);
+ formatOutcome(audio,"kilo",true,t0+7200003);
+ assert.equal(audio.formats.kilo,undefined);
+});
+
+test("a rejected author yields the next draft to another eligible writer",async()=>{
+ const s=studio({mark:()=>6});await s.ready();s.trained();s.begin();
+ const writers=[];
+ await s.tick({fetcher:async(url,init)=>{
+  const sys=JSON.parse(init?.body??"{}").messages?.[0]?.content??"";
+  if(sys.includes("Sei Ricercatore"))writers.push(new URL(url).hostname);
+  return s.fetcher(url,init);
+ }});
+ assert.ok(writers.length>=2,JSON.stringify(writers));
+ assert.notEqual(writers[0],writers[1]);
+});
