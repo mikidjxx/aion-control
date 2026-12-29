@@ -138,3 +138,13 @@ test("production waits do not create a false agent-stall alert; real roles remai
  assert.match(see("operationalAgents()"),/Disegnatore[^]*Attende una risorsa[^]*Sceneggiatore[^]*Disponibile/);
  assert.match(see("operationalAgents()"),/Assegnazioni operative/);
 });
+
+test("profession city renders nine buildings and distinguishes attempted from untested providers",()=>{
+ const roles=Array.from({length:8},(_,id)=>({id,name:"Role "+id}));
+ const view=dashboard({studio:{roles,city:{images:{team:["Horde","PixelSter","Free.ai"],results:{Horde:{ok:false,at:now},PixelSter:{ok:true,at:now}}}}}})("(st=data.studio,professionCity())");
+ assert.equal(view.match(/class="office"/g).length,9);
+ assert.equal(view.match(/class="citizen"/g).length,3);
+ assert.match(view,/Horde · Tentativo fallito/);
+ assert.match(view,/PixelSter · Risposta valida/);
+ assert.match(view,/Free.ai · Da provare/);
+});

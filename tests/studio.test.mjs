@@ -959,3 +959,44 @@ test("a configured but unusable alternative cannot starve native drawing during 
  assert.equal(calls,0);
  assert.equal(JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body).disegni.s01.approved,true);
 });
+
+test("profession rounds restart independently on the next actual dispatch",async()=>{
+ const {recordAttempt}=await import("../src/studio.mjs");
+ const team=["a","b"],writer={},reviewer={};
+ recordAttempt(writer,team,"a",true,1);
+ recordAttempt(reviewer,team,"a",false,2);
+ recordAttempt(writer,team,"a",true,3);
+ assert.equal(writer.number,1);
+ recordAttempt(writer,team,"b",false,4);
+ recordAttempt(writer,team,"b",true,5);
+ assert.equal(writer.number,2);
+ assert.equal(writer.previous.results.b.ok,false);
+ assert.equal(writer.results.a,undefined);
+ assert.equal(reviewer.results.a.ok,false);
+});
+test("the dashboard reads real role outcomes across ticks",async()=>{
+ const s=studio();await s.ready();s.trained();
+ s.begin();await s.tick();
+ const snapshot=await studioSnapshot(s.db,s.time(),s.env);
+ assert.ok(Object.values(snapshot.city.ricercatore.results).some(x=>x.ok));
+ assert.equal(snapshot.city.images.results,undefined);
+});
+
+test("one image timeout puts native drawing behind Horde without assigning the scene to a text engine",async()=>{
+ const s=studio({ai:{draw(){throw Error("timeout")}}});await s.ready();s.trained();
+ const env={...s.env,AION_HORDE_ENABLED:"true"};
+ const b={idea:good.ricercatore,copione:good.sceneggiatore,tavole:{scene:[good.disegnatore.scene[0]]}};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(b),t0,t0);
+ const urls=[];
+ const fetcher=async url=>{urls.push(url);return Response.json({id:crypto.randomUUID()},{status:202})};
+ for(let i=0;i<2;i++){
+  await studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false});
+  s.later(60000);
+ }
+ const {city}=await studioSnapshot(s.db,s.time(),env);
+ assert.equal(city.images.results.Cloudflare.ok,false);
+ assert.equal(city.images.team.at(-1),"Cloudflare");
+ assert.equal(city.images.team.includes("groq"),false);
+ assert.equal(urls.length,1);
+ assert.match(urls[0],/generate\/async/);
+});

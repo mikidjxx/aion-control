@@ -386,6 +386,16 @@ summary>.badge{margin-left:10px}
 @media(max-width:1120px){#strip,.focus{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.services li{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.services li>div:last-child{grid-column:1/-1}.services li>div:last-child small{display:inline;margin-right:8px}.jump{gap:6px}.jump a{padding:4px 9px;font-size:14px}.focus{grid-template-columns:minmax(0,1fr)}#strip{gap:8px}#strip a{padding:8px 10px}#strip small{font-size:11px}.signs{grid-template-columns:repeat(2,minmax(0,1fr))}.signs b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
+.district{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;margin-top:18px}
+.office{border:2px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;min-width:0;box-shadow:3px 4px var(--line);padding-bottom:10px}
+.facade{background:linear-gradient(#c8eaff,#ecf8ff);text-align:center;padding-top:10px}
+.facade svg{display:block;margin:auto}
+.facade h3{margin:0;padding:5px;background:#271c42;color:white;font-size:16px}
+.roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:8px 3px;padding:12px 6px;background:linear-gradient(#eeeaf8,#fff)}
+.citizen{text-align:center;font-size:11px;line-height:1.15;overflow-wrap:anywhere}
+.citizen svg{display:block;margin:auto}
+.office footer{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:12px;padding:6px 12px;border-top:1px solid #dedbe7}
+.office>small,.office>details{display:block;margin:0 12px;font-size:12px}
 </style>
 <div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out"></div><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
 <script>
@@ -1103,12 +1113,31 @@ function activityPage(){
  const production=panel('Registro episodi',table('Ultimo aggiornamento|Episodio|Fase|Fasi approvate|Errore registrato',st.episodes.map(e=>[fmt(e.updated_at,true),E(e.title||'Episodio '+e.id),E(stageNames[e.stage]||e.stage),Object.keys(e.checks||{}).length,E(e.error?studioErrors[e.error]||e.error:'—')])));
  return summary+roles+production+productionPanel()+history;
 }
+function professionCity(){
+ if(!st?.city)return ''
+ const colors=['#ffd44e','#4ee5a3','#ff7675'],labels=['Da provare','Risposta valida','Tentativo fallito']
+ const roles=[{id:'images',name:'Disegnatori',does:'Generazione delle immagini'},...st.roles.map(r=>r.id==='disegnatore'?{...r,name:'Storyboard',does:'Scrittura delle scene e delle inquadrature'}:r.id==='voce'?{...r,name:'Direzione audio'}:r.id==='montatore'?{...r,name:'Piano di montaggio'}:r)]
+ const blocks=roles.map(({id,name,does,working},i)=>{
+  const {team=[],number=1,results={},pending={},previous}=st.city[id]||{}
+  const counts=[0,0,0]
+  const people=team.map(n=>{
+   const result=results[n],k=pending[n]?1:!result?0:result.ok?1:2
+   counts[k]++
+   const tip=engineName(n)+' · '+(pending[n]?'In coda dal '+fmt(pending[n],true):labels[k]+(result?' · '+fmt(result.at,true):''))
+   return '<div class="citizen" title="'+E(tip)+'" aria-label="'+E(tip)+'"><svg aria-hidden="true" viewBox="0 0 48 53" width="38" height="43"><ellipse cx="24" cy="48" rx="19" ry="3" fill="#24194226"/><g stroke="#221938" stroke-width="2.6" stroke-linecap="round" fill="'+colors[k]+'"><path d="M17 38v8m14-8v8M13 29l-5 7m27-7 5 7" stroke-width="5"/><rect x="13" y="24" width="22" height="18" rx="7"/><path d="M24 9V4"/><circle cx="24" cy="4" r="2"/><rect x="6" y="8" width="36" height="21" rx="9"/><rect x="12" y="14" width="24" height="10" rx="5" fill="#221938"/><path d="M19 18v2m10-2v2" stroke="white"/></g><text x="24" y="39" text-anchor="middle" font-size="12" font-weight="900">'+['?','✓','×'][k]+'</text></svg><b>'+E(engineName(n))+'</b></div>'
+  }).join('')
+  const paint=['#ffa973','#b79aff','#68c9f8','#ff9cbc','#76d9cb'][i%5]
+  const windows=Array.from({length:5+i%3},(_,j)=>'<rect x="'+(12+j*23)+'" y="12" width="12" height="14" rx="2" fill="'+((i+j)%3?'#fff5bf':'#716593')+'"/>').join('')
+  return '<article class="office"><div class="facade"><svg aria-hidden="true" width="180" height="44" viewBox="0 0 180 44"><g stroke="#231936" stroke-width="2.5"><rect x="4" y="5" width="168" height="43" rx="4" fill="'+paint+'"/>'+windows+'<path d="M2 34h173v9H2z" fill="#fff"/></g></svg><h3>'+E(name)+'</h3></div><div class="roster">'+(people||'<small>Nessuna IA configurata</small>')+'</div><footer><b>Giro '+Number(number)+(team.length&&!counts[0]&&!team.some(n=>pending[n])?' completato':'')+'</b><span>✓ '+counts[1]+'　× '+counts[2]+'　? '+counts[0]+'</span></footer><small>'+E(does||'')+(working?' · In attività':'')+'</small>'+(previous?'<details data-key="city-'+E(id)+'"><summary>Giro precedente</summary>'+Object.entries(previous.results).map(([n,r])=>'<p>'+E(engineName(n))+' · '+labels[r.ok?1:2]+'</p>').join('')+'</details>':'')+'</article>'
+ }).join('')
+ return panel('Città delle IA','<p>🟢 In corso o risposta valida　🔴 Tentativo fallito　🟡 Da provare</p><p>Ogni palazzo riparte alla prima richiesta dopo il completamento del giro. Le quote e le pause restano valide.</p><div class="district">'+blocks+'</div>')
+}
 function controlPage(){
  const f=d.focus?.focus,globalPaused=f==='paused',mode=st?.control?.mode,enabled=st?.available&&studioFresh&&!!mode
  const commands=panel('Comandi','<div class="line"><div><b>'+(f?(globalPaused?'AION è in pausa':'AION è al lavoro'):'Stato non disponibile')+'</b><small>La pausa generale ferma tutto. Chi ha già cominciato può finire il turno.</small></div><button class="primary" data-focus="'+(globalPaused?'all':'paused')+'" '+(!f||choosing?'disabled':'')+'>'+(globalPaused?'Riprendi':'Metti in pausa')+'</button></div>'+
  '<h3 class="space">Modalità dello studio</h3><div class="focus" role="radiogroup" aria-label="Modalità dello studio">'+studioModes.map(([k,n,desc])=>'<button type="button" role="radio" data-studio-mode="'+k+'" aria-checked="'+(mode===k)+'" '+(!enabled||modeSaving||mode===k?'disabled':'')+'><b>'+n+'</b><small>'+desc+'</small></button>').join('')+'</div><small>'+(enabled?'Vale dal prossimo turno e riguarda gli otto ruoli. Quote gratuite e controlli di qualità non cambiano.':'Modalità non ancora letta: aggiorna prima di cambiare.')+(st?.control?.updated_at?' Salvata il '+fmt(st.control.updated_at,true)+'.':'')+'</small>')
  const week=d.infrastructure?panel('Risposte delle IA, ultimi 7 giorni',weekChart()||empty('Nessuna chiamata nel periodo'),'<small>Giorni UTC</small>'):''
- const parts={adesso:['Adesso',blockersPanel()+commands],uscite:['Uscite',releasePanel()+outSigns()],video:['Video',videoSigns()+servicesPanel()],agenti:['Agenti',operationalAgents()+agentSigns()+autonomousPanel()],ia:['IA',engineSigns()+enginePanel()+week],costi:['Costi',costSigns()+guardPanel()+carePanel()]}
+ const parts={adesso:['Adesso',blockersPanel()+commands],uscite:['Uscite',releasePanel()+outSigns()],video:['Video',videoSigns()+servicesPanel()],agenti:['Agenti',professionCity()+operationalAgents()+agentSigns()+autonomousPanel()],ia:['IA',engineSigns()+enginePanel()+week],costi:['Costi',costSigns()+guardPanel()+carePanel()]}
  return '<nav class="jump" aria-label="Sezioni del centro operativo">'+Object.entries(parts).map(([k,[n]])=>'<a href="#control/'+k+'">'+n+'</a>').join('')+'</nav>'+Object.entries(parts).map(([k,[n,body]])=>'<section class="stack zone" id="zone-'+k+'" aria-label="'+n+'">'+body+'</section>').join('')
 }
 async function chooseStudioMode(mode){
