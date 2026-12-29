@@ -1,3 +1,4 @@
+import {MEDIA_HEALTH_SCHEMA,mediaCooldown,mediaFailure,mediaSuccess} from "./studio-provider-health.mjs";
 import {AGNES_MODEL,FREE_READ,askClip,readClip,publishFrame} from "./agnes.mjs";
 import {AGNES_TEST_FRAME} from "./agnes-diagnostic-frame.mjs";
 import {SOGNI_MODEL,sogniEnabled,sogniImageStep} from "./sogni-image.mjs";
@@ -7,7 +8,10 @@ import {scoutKey} from "../manager/scout-providers.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 import {account} from "../manager/accounting.mjs";
 // Separate capability evidence: a successful text request does not verify a media model.
+export const PIXELSTER_MODEL="PixelSter · Flux Dev";
+export const pixelsterEnabled=env=>!!env.DB&&env.AION_PIXELSTER_ENABLED==="true"&&env.AION_PAUSED!=="true"&&env.AION_STUDIO!=="false";
 export const MEDIA_CAPABILITIES=Object.freeze({
+ pixelster_image:{provider:"pixelster",model:PIXELSTER_MODEL,kind:"image"},
  agnes_video:{provider:"agnes",model:AGNES_MODEL,kind:"image_to_video"},
  deepgram_account:{provider:"deepgram",model:"account-authentication",kind:"account_preflight"},
  assemblyai_account:{provider:"assemblyai",model:"account-authentication",kind:"account_preflight"},
@@ -26,6 +30,8 @@ export const MEDIA_CAPABILITIES=Object.freeze({
  piapi_account:{provider:"piapi",model:"Kling · starter credit balance",kind:"account_preflight"}
 });
 const TABLE="CREATE TABLE IF NOT EXISTS studio_media_checks (capability TEXT PRIMARY KEY, model TEXT NOT NULL, state TEXT NOT NULL, updated_at INTEGER NOT NULL, task TEXT, polls INTEGER NOT NULL DEFAULT 0, started_at INTEGER NOT NULL, error TEXT)";
+const PIXELSTER_BUDGET="CREATE TABLE IF NOT EXISTS studio_pixelster_budget(day TEXT PRIMARY KEY,used INTEGER NOT NULL,last_at INTEGER NOT NULL)";
+const PIXELSTER_DAILY=6,PIXELSTER_INTERVAL=120000;
 const MAX_IMAGE=1000000,API="https://api-inference.modelscope.ai/v1/";
 const red="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC";
 const ctx=(env,id)=>({db:env.DB,key:scoutKey(env,MEDIA_CAPABILITIES[id].provider),...MEDIA_CAPABILITIES[id]});
@@ -72,6 +78,43 @@ async function draw(fetcher,key,prompt,measure){
  }
  return image64(await assetBytes(fetcher,assetUrl(url,["free.ai"]),MAX_IMAGE));
 }
+// Public, credential-free API. AION's own conservative fair-use cap includes tests and ambiguous failures.
+async function reservePixelster(db,now){
+ await db.prepare(PIXELSTER_BUDGET).run();
+ if(await mediaCooldown(db,"pixelster")>now)return false;
+ const day=new Date(now).toISOString().slice(0,10);
+ const claim=await db.prepare("INSERT INTO studio_pixelster_budget(day,used,last_at) VALUES(?,1,?) ON CONFLICT(day) DO UPDATE SET used=used+1,last_at=excluded.last_at WHERE used<? AND last_at<=?").bind(day,now,PIXELSTER_DAILY,now-PIXELSTER_INTERVAL).run();
+ return !!claim.meta?.changes;
+}
+function pixelsterRest(response,now){
+ const header=response.headers.get("Retry-After");const parsed=header&&(/^[0-9]+$/.test(header)?Number(header)*1000:Date.parse(header)-now);
+ return Math.max(response.status===429||response.status===403?7200000:0,Number.isFinite(parsed)?parsed:0);
+}
+async function pixelsterImage(env,prompt,{fetcher,clock}){
+ const db=env.DB;
+ if(!await reservePixelster(db,clock()))return {state:"deferred",error:"pixelster_quota_or_cooldown"};
+ let rest=0;
+ try{
+  const r=await fetcher("https://freeapi.pro/api/tti",{method:"POST",redirect:"error",signal:AbortSignal.timeout(25000),headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,ratio:"9:16"})});
+  if(!r.ok){rest=pixelsterRest(r,clock());throw Error("HTTP "+r.status)}
+  const data=await r.json();
+  if(data.success!==true||typeof data.imageUrl!=="string")throw Error("invalid_response");
+  const image=image64(await assetBytes(fetcher,assetUrl(data.imageUrl,["freeapi.pro"]),MAX_IMAGE));
+  await mediaSuccess(db,"pixelster");return {state:"verified",image};
+ }catch(e){
+  await mediaFailure(db,"pixelster",clock(),rest);
+  return {state:"failed",error:errorCode(e)};
+ }
+}
+export async function drawPixelster(env,prompt,{fetcher=fetch,clock=Date.now}={}){
+ if(!pixelsterEnabled(env)||typeof prompt!=="string"||!prompt.trim()||prompt.length>4000)return null;
+ const db=env.DB;
+ if(!await db.prepare("SELECT 1 FROM studio_media_checks WHERE capability='pixelster_image' AND model=? AND state='verified'").bind(PIXELSTER_MODEL).first().catch(()=>null))return null;
+ const result=await pixelsterImage(env,prompt,{fetcher,clock});
+ if(result.state==="failed")await db.prepare("UPDATE studio_media_checks SET error=?,updated_at=? WHERE capability='pixelster_image' AND state='verified'").bind(result.error,clock()).run();
+ else if(result.state==="verified")await db.prepare("UPDATE studio_media_checks SET error=NULL,updated_at=? WHERE capability='pixelster_image' AND state='verified'").bind(clock()).run();
+ return result.image??null;
+}
 async function vision(fetcher,key,role,input,measure){
  if(!Array.isArray(input)||input.length!==2||input[0]?.type!=="text"||input[1]?.type!=="image_url"||typeof input[0].text!=="string"||input[0].text.length>10000||!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(input[1].image_url?.url??"")||input[1].image_url.url.length>1400000)throw Error("invalid_response");
  const r=await request(fetcher,"https://talosapi.com/v1/chat/completions",key,"POST",{model:MEDIA_CAPABILITIES.talos_vision.model,messages:[{role:"system",content:role},{role:"user",content:input}],max_tokens:900,stream:false});
@@ -88,7 +131,7 @@ export async function mediaSnapshot(db,env=null){
   const row=rows.find(r=>r.capability===id&&r.model===c.model);
   let state=row?.state??"untested",error=row?.error??null;
   if(env){
-   const configured=c.kind==="account_preflight"?accountProbeAvailable(env,c.provider):id==="agnes_video"?!!env.AGNES_API_KEY:id==="svara_tts"?svaraConfigured(env):id==="sogni_image"?sogniEnabled(env):!!scoutKey(env,c.provider);
+   const configured=c.kind==="account_preflight"?accountProbeAvailable(env,c.provider):id==="agnes_video"?!!env.AGNES_API_KEY:id==="svara_tts"?svaraConfigured(env):id==="sogni_image"?sogniEnabled(env):id==="pixelster_image"?pixelsterEnabled(env):!!scoutKey(env,c.provider);
    if(!configured){state="blocked";error=id==="svara_tts"&&env.SVARA_API_KEY?"svara_zero_spend_not_confirmed":id==="modelscope_video"?"modelscope_free_only_not_confirmed":"credential_or_free_guard_missing"}
   }
   return {id,...c,...row,state,error,production:!["text_to_video","account_preflight"].includes(c.kind)};
@@ -107,10 +150,21 @@ export async function talosEyes(env,messages,parse,{fetcher=fetch,clock=Date.now
 // Polls also reserve the ordinary provider's quota; there is no separate unmetered pipeline.
 export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now}={}){
  const db=env.DB;
- if(!db||env.AION_STUDIO==="false"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!env.AGNES_API_KEY&&!svaraConfigured(env)&&!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)||c.kind==="account_preflight"&&accountProbeAvailable(env,c.provider)))return {state:"disabled"};
+ if(!db||env.AION_STUDIO==="false"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!env.AGNES_API_KEY&&!svaraConfigured(env)&&!pixelsterEnabled(env)&&!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)||c.kind==="account_preflight"&&accountProbeAvailable(env,c.provider)))return {state:"disabled"};
  await db.prepare(TABLE).run();
- for(const id of ["sogni_image",...Object.keys(MEDIA_CAPABILITIES).filter(id=>id!=="sogni_image")]){
+ for(const id of ["pixelster_image","sogni_image",...Object.keys(MEDIA_CAPABILITIES).filter(id=>!["sogni_image","pixelster_image"].includes(id))]){
   const capability=MEDIA_CAPABILITIES[id];
+  if(id==="pixelster_image"){
+   if(!pixelsterEnabled(env))continue;
+   const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
+   if(row?.model===PIXELSTER_MODEL&&(row.state==="verified"||now-row.updated_at<7200000))continue;
+   await db.batch([db.prepare("CREATE TABLE IF NOT EXISTS studio_provider_cooldowns(provider TEXT PRIMARY KEY,until_at INTEGER NOT NULL)"),db.prepare(MEDIA_HEALTH_SCHEMA)]);
+   const claim=await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,error=NULL WHERE model<>excluded.model OR (state<>'verified' AND updated_at<=?)").bind(id,PIXELSTER_MODEL,now,now,now-7200000).run();
+   if(!claim.meta?.changes)continue;
+   const result=await pixelsterImage(env,"Original colorful cartoon landscape, red paper kite floating over grassy hills, no people, no text.",{fetcher,clock});
+   await db.prepare("UPDATE studio_media_checks SET state=?,error=?,updated_at=? WHERE capability=? AND state='running' AND started_at=?").bind(result.state,result.error??null,clock(),id,now).run();
+   return {id,state:result.state,error:result.error??null};
+  }
   if(id==="agnes_video"){
    if(!env.AGNES_API_KEY)continue;
    const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
