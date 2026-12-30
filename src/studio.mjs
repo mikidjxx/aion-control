@@ -692,6 +692,12 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const candidates=[nativeReady&&"Cloudflare",hfReady&&"Hugging Face",canPoll&&"AI Horde",
   !reference&&pixelsterEnabled(env)&&verified("pixelster_image")&&"PixelSter",canSogni&&sogniEnabled(env)&&verified("sogni_image")&&"Sogni",canBackground&&scoutKey(env,"freeai")&&verified("freeai_image")&&"Free.ai"].filter(Boolean);
  const order=STUDIO_PROVIDER_LIBRARY.image;
+ // Recover a stale circular pending marker only when no saved job or review remains.
+ const hasSavedWork=Object.values(b.disegni??{}).some(d=>d.job||d.look);
+ if(route.circular?.pending&&!hasSavedWork&&clock()>=(route.circular.nextAt??0)){
+  route.circular={...route.circular,pending:false,failed:true};
+  b.draw_router=route;
+ }
  const next=selectCircularProvider(order.map(id=>({id,eligible:candidates.includes(id)})),route.circular??{},clock());
  delete route.resume_primary;
  const outstanding=Object.values(b.disegni??{}).some(d=>d.look||(d.job&&canPoll));
