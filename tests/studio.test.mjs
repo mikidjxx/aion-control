@@ -1174,3 +1174,27 @@ test("visual specialists are not removed by textual primary assignments and unde
  const {primary}=tradePlan({ricercatore:["a","b"],montatore:["a","b"]},{ricercatore:{engines:{a:[10,10],b:[10,10]}},montatore:{engines:{a:[1,1],b:[1,1]}}},{});
  assert.equal(Object.values(primary).filter(x=>x==="montatore").length,1);
 });
+
+test("Cloudflare independently reviews a saved external image within the existing shared image budget",async()=>{
+ const s=studio();await s.ready();s.trained();
+ const env={...s.env,REQUESTY_API_KEY:undefined,AION_HORDE_ENABLED:"false"};
+ const b={idea:good.ricercatore,copione:good.sceneggiatore,tavole:{scene:[good.disegnatore.scene[0]]},disegni:{s01:{look:true,tries:0,source:"PixelSter"}}};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(b),t0,t0);
+ const image="UklGR"+"RAAA".repeat(750);await s.db.batch(writeMedia(s.db,1,"s01",image));
+ await studioTick(env,{clock:s.time,now:t0,idle:false,fetcher:async()=>assert.fail("no external review")});
+ const row=s.db.sql.prepare("SELECT stage,body FROM studio_episodes").get(),saved=JSON.parse(row.body);
+ assert.equal(row.stage,"render");assert.equal(saved.disegni.s01.by,"cloudflare");assert.equal(saved.disegni.s01.approved,true);
+ assert.equal(s.db.sql.prepare("SELECT used FROM studio_neuron_reservations").get().used,110);
+ assert.equal(s.db.sql.prepare("SELECT neurons FROM studio_days").get().neurons,110);
+ assert.equal((await studioSnapshot(s.db,s.time(),env)).city.vision.results.cloudflare.ok,true);
+});
+test("Cloudflare image reviewer does not run once the Studio neuron share is reserved",async()=>{
+ const s=studio();await s.ready();s.trained();
+ const env={...s.env,REQUESTY_API_KEY:undefined,AION_HORDE_ENABLED:"false"};
+ const b={idea:good.ricercatore,copione:good.sceneggiatore,tavole:{scene:[good.disegnatore.scene[0]]},disegni:{s01:{look:true,tries:0,source:"PixelSter"}}};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(b),t0,t0);
+ const image="UklGR"+"RAAA".repeat(750);await s.db.batch(writeMedia(s.db,1,"s01",image));
+ s.db.sql.prepare("INSERT INTO studio_days VALUES('2026-12-26',?,0)").run(DAILY_NEURONS);
+ await studioTick(env,{clock:s.time,now:t0,idle:false,fetcher:async()=>assert.fail("no external review")});
+ assert.equal(s.calls.length,0);assert.equal(JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body).disegni.s01.look,true);
+});
