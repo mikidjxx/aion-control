@@ -56,3 +56,11 @@ test("Sogni does not replay an uncertain workflow POST",async()=>{
  const fetcher=async(url,o)=>{if(url.endsWith("/balance"))return Response.json(balance());if(url.endsWith("/subscriptions/status"))return Response.json(sub(false));posts++;throw new TypeError("network")};
  const opts={fetcher,clock:()=>t};assert.equal((await sogniImageStep(env,"uncertain-1","scene",opts)).error,"sogni_request_failed");t+=60000;assert.equal((await sogniImageStep(env,"uncertain-1","scene",opts)).error,"sogni_request_failed");assert.equal(posts,1);
 });
+
+test("Sogni recovery diagnostic uses the documented minimal Krea recipe without altering free guards",()=>{
+ const x=sogniWorkflow("original valley",false,{defaultSize:true});
+ assert.deepEqual(x.input.steps[0].arguments,{prompt:"original valley",model:SOGNI_MODEL});
+ assert.equal(x.confirm_cost,false);assert.equal(x.max_estimated_capacity_units,3);
+ assert.equal(x.token_type,"spark");
+ assert.equal(sogniWorkflow("original valley",true).input.steps[0].arguments.width,576);
+});
