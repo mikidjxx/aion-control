@@ -843,7 +843,7 @@ function operationalAgents(){
   if(hold)return ['warn','In pausa','Checkpoint conservato'];
   if(mode==='learning')return ['','Disponibile per studio','Nessuna produzione'];
   if(r.id===owner||r.assigned){if(p?.stage==='ready')return ['warn','Consegna in attesa',stages+' · nessuna pubblicazione automatica senza autorizzazione'];return [wait?'warn':'ok',wait?'Attende una risorsa':'Assegnato',stages+(wait?' · ripresa '+fmt(p.next_at,true):'')]}
-  return ['',mode==='production'?'Non richiesto':r.production_ready?'Disponibile':'Da formare','Non richiesto dalla fase corrente'];
+  return ['',r.production_ready?'Disponibile':mode==='production'?'Non richiesto':'Da formare','Non richiesto dalla fase corrente'];
  };
  const rows=st.roles.map(r=>{const [c,label,task]=roleStatus(r);return ['<b>'+E(r.name)+'</b>','<span class="badge '+c+'">'+E(label)+'</span>',E(task)]});
  return panel('Assegnazioni operative · su richiesta',
