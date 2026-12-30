@@ -124,7 +124,7 @@ const worker={async scheduled(controller,env){
   if(controller.cron===EXECUTOR_CRON){const sent=await releaseTick(env,{now});if(sent?.did==="nothing")await statsTick(env,{now});return}
   if(controller.cron===MANAGER_CRON){
    // Keep registry diagnostics independent of the minute supervisor and avoid stacking both workloads.
-   if(minuteOf(controller)%10===4)await observeQuota(env,now).catch(()=>{});else await runProviderDiagnostic(env);return;
+   if(Math.floor(now/60000)%10===4)await observeQuota(env,now).catch(()=>{});else await runProviderDiagnostic(env);return;
   }
   if(controller.cron===RADAR_CRON){await runStudioMediaDiagnostic(env);return}
   if((await productionFocus(env.DB))?.stage==="draw")await modalTick(env,{now});
@@ -217,7 +217,7 @@ const worker={async scheduled(controller,env){
    const exists=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type=\x27table\x27 AND name=\x27ai_idle_work\x27").first();
    if(!exists)return Response.json({status:"not_initialized",counts:[],recent:[]},{headers});
    const counts=await env.DB.prepare("SELECT status,COUNT(*) AS total FROM ai_idle_work GROUP BY status").all();
-   const recent=await env.DB.prepare("SELECT slot,task,status,result,created_at FROM ai_idle_work ORDER BY slot DESC LIMIT 20").all();
+   const recent=await env.DB.prepare("SELECT slot,task,status,result,created_at FROM ai_idle_work ORDER BY created_at DESC LIMIT 20").all();
    return Response.json({status:"initialized",counts:counts.results,recent:recent.results},{headers});
   }catch{return Response.json({error:"Backend unavailable"},{status:503,headers});}
  }
