@@ -44,19 +44,18 @@ test("a failed polling authorization preserves an accepted job ID and prevents r
  assert.equal((await clipTick(env,{now:now+60000,fetcher})).did,"stopped");
  const row=(await clipJobs(DB,1))[0];assert.equal(row.state,"making");assert.equal(row.number,"video_1");assert.equal(posts,1);
 });
-test("two different providers can work concurrently on different scenes of the same queue",async()=>{
+test("legacy parallel configuration still dispatches only one video provider",async()=>{
  const {queueClipOnce,clipTick,clipJobs}=await import("../src/agnes.mjs"),{database}=await import("./helpers/d1.mjs");
  const DB=database(),now=FREE_READ-86400000,films=new Map(),env={DB,AGNES_API_KEY:"fake",HF_TOKEN:"hf_fake",AION_MEDIA_PARALLEL:"true",VIDEO:{list:async()=>({keys:[...films.keys()].map(name=>({name})),list_complete:true}),put:async(k,v)=>films.set(k,v),get:async k=>films.get(k)??null}};
  for(const name of ["s01","s02"])await queueClipOnce(DB,{episode:1,name,data:btoa("a".repeat(3000)),prompt:name},now);
- let agnesStarted=false,hfStarted=false,release;
- const handshake=new Promise(r=>release=r);
+ let agnesStarted=false,hfStarted=false;
  const fetcher=async(url,o)=>{
-  if(url===AGNES_API+"/v1/videos"){agnesStarted=true;await Promise.race([handshake,new Promise((_,reject)=>setTimeout(()=>reject(Error("not concurrent")),500))]);return Response.json({video_id:"video_1"})}
+  if(url===AGNES_API+"/v1/videos"){agnesStarted=true;return Response.json({video_id:"video_1"})}
   if(url.endsWith("/zero-gpu/quota"))return Response.json({base:300,current:200,runs:{remaining:8,limit:8}});
   if(url.endsWith("/upload"))return Response.json(["/tmp/a.jpg"]);
-  if(url.endsWith("/call/generate_video")){hfStarted=true;release();return Response.json({event_id:"0123456789"})}
+  if(url.endsWith("/call/generate_video")){hfStarted=true;return Response.json({event_id:"0123456789"})}
   return new Response(url.includes("/file=")?mp4:'event: complete\ndata: [{"video":{"path":"/tmp/b.mp4"}}]\n\n');
  };
- const x=await clipTick(env,{now,fetcher});assert.equal(agnesStarted&&hfStarted,true);
- assert.deepEqual((await clipJobs(DB,1)).map(x=>x.state).sort(),["making","ready"]);assert.equal(x.lanes.length,2);
+ const x=await clipTick(env,{now,fetcher});assert.equal(agnesStarted,true);assert.equal(hfStarted,false);
+ assert.deepEqual((await clipJobs(DB,1)).map(x=>x.state).sort(),["making","waiting"]);assert.equal(x.did,"asked");
 });
