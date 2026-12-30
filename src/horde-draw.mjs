@@ -1,7 +1,7 @@
 import {selectCircularProvider,completeCircularProvider,nextCircleAt} from "../manager/circular-provider-router.mjs";
 import {scoutKey} from "../manager/scout-providers.mjs";
 import {talosEyes} from "./studio-media-providers.mjs";
-import {cloudProvider} from "../manager/cloud-providers.mjs";
+import {cloudProvider,keyless} from "../manager/cloud-providers.mjs";
 import {account} from "../manager/accounting.mjs";
 import {reserveProvider} from "../manager/provider-quota.mjs";
 // Drawings without Workers AI: AI Horde, where volunteers lend their graphics cards. A request joins a queue and is collected at a later turn.
@@ -50,17 +50,28 @@ export async function fromHorde(id,{key,fetcher=fetch,signal=AbortSignal.timeout
 }
 // Free engines that can look at a picture. One of them must answer, or the drawing waits.
 const EYES=[["requesty","AION_REQUESTY_MODEL",/gemma-4/],["kilo","AION_KILO_MODEL",/-vl:free$/]];
+// The production registry already knows the free OpenRouter VLM and enforces
+// observed account quota; pin it instead of using a text-only/free auto-router.
+const OPENROUTER_VISION="nvidia/nemotron-3.5-super-vl:free";
+const openrouterKey=env=>env.OPENROUTER_API_KEY||env.AION_OPENROUTER_KEY;
+const openrouterVision=env=>env.AION_D1_ROUTING==="yes"&&env.AION_OPENROUTER_ZERO_SPEND==="confirmed"&&!!openrouterKey(env)&&!(env.OPENROUTER_API_KEY&&env.AION_OPENROUTER_KEY&&env.OPENROUTER_API_KEY!==env.AION_OPENROUTER_KEY);
 export const nativeVisionConfigured=env=>env.AION_EDGE_ZERO_SPEND==="confirmed"&&typeof env.AI?.run==="function"&&env.AION_EDGE_MODEL==="@cf/google/gemma-4-26b-a4b-it";
 export function visionTeam(env){
- return [...EYES.filter(([vendor,setting,sees])=>sees.test(env[setting]??"")&&env[vendor.toUpperCase()+"_API_KEY"]&&env["AION_"+vendor.toUpperCase()+"_FREE_VERIFIED"]==="true").map(([v])=>v),...(scoutKey(env,"talos")?["talos"]:[]),...(nativeVisionConfigured(env)?["cloudflare"]:[])];
+ return [...EYES.filter(([vendor,setting,sees])=>sees.test(env[setting]??"")&&(env[vendor.toUpperCase()+"_API_KEY"]||keyless.includes(vendor))&&env["AION_"+vendor.toUpperCase()+"_FREE_VERIFIED"]==="true").map(([v])=>v),...(openrouterVision(env)?["openrouter"]:[]),...(scoutKey(env,"talos")?["talos"]:[]),...(nativeVisionConfigured(env)?["cloudflare"]:[])];
 }
-export async function freeEyes(env,messages,parse,{fetcher=fetch,clock=Date.now,tail=[],record=()=>{},circle={},nativeReview=null}={}){
- let why="no_vision_engine";
- const order=visionTeam(env).filter(id=>id!=="cloudflare"||nativeReview),ids=order.map(id=>({id,eligible:!(circle.visited??[]).includes(id)}));
+export async function freeEyes(env,messages,parse,{fetcher=fetch,clock=Date.now,tail=[],record=()=>{},circle={},nativeReview=null,onState=()=>{}}={}){
+ const order=visionTeam(env).filter(id=>id!=="cloudflare"||nativeReview);
+ if(!order.length)throw Object.assign(Error("no_vision_engine"),{blind:true});
+ if(clock()<(circle.nextAt??0))throw Object.assign(Error("vision_circular_wait"),{blind:true});
+ // A full failed lap must restart even when the previous tick did not save
+ // the reset (no provider was called and therefore no result was recorded).
+ if(order.every(id=>(circle.visited??[]).includes(id))){circle.visited=[];onState();}
+ let why="vision_quota_or_cooldown";
+ const ids=order.map(id=>({id,eligible:!(circle.visited??[]).includes(id)}));
  const save=(id,outcome)=>Object.assign(circle,completeCircularProvider(id,outcome,clock()),{position:order.indexOf(id)+1,total:order.length,visited:outcome==="success"?[]:[...new Set([...(circle.visited??[]),id])]});
  for(let i=0;i<order.length;i++){
   const delay=Math.max(0,(circle.nextAt??0)-clock());if(delay)break;
-  const vendor=selectCircularProvider(ids,circle,clock());if(!vendor){circle.nextAt=nextCircleAt(clock());circle.visited=[];break;}ids.find(p=>p.id===vendor).eligible=false;
+  const vendor=selectCircularProvider(ids,circle,clock());if(!vendor){circle.nextAt=nextCircleAt(clock());circle.visited=[];onState();break;}ids.find(p=>p.id===vendor).eligible=false;
   let sent=false;
   const dispatch=(...args)=>{sent=true;return fetcher(...args)};
   try{
@@ -73,8 +84,8 @@ export async function freeEyes(env,messages,parse,{fetcher=fetch,clock=Date.now,
     result=await talosEyes(env,messages,parse,{fetcher:dispatch,clock});
     if(!result)continue;
    }else{
-    const setting=EYES.find(([v])=>v===vendor)[1];
-    const provider=cloudProvider({vendor,model:env[setting],key:env[vendor.toUpperCase()+"_API_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,fetchImpl:dispatch});
+    const setting=EYES.find(([v])=>v===vendor)?.[1];
+    const provider=cloudProvider({vendor,model:vendor==="openrouter"?OPENROUTER_VISION:env[setting],key:vendor==="openrouter"?openrouterKey(env):env[vendor.toUpperCase()+"_API_KEY"],freePlanConfirmed:true,publicDataOnly:true,maxRequests:1,fetchImpl:dispatch});
     if(!provider.enabled||!await reserveProvider(env,vendor,clock()))continue;
     result={value:await account(env,vendor,async measure=>parse(await provider.complete({...messages,maxTokens:900,signal:AbortSignal.timeout(40000),measure}))),engine:vendor};
    }
@@ -84,6 +95,6 @@ export async function freeEyes(env,messages,parse,{fetcher=fetch,clock=Date.now,
    why="Visione "+vendor+" · "+String(e?.message).slice(0,40);
   }
  }
- if(ids.length&&ids.every(p=>!p.eligible)&&clock()>=(circle.nextAt??0)){circle.nextAt=nextCircleAt(clock());circle.visited=[];}
+ if(ids.length&&ids.every(p=>!p.eligible)&&clock()>=(circle.nextAt??0)){circle.nextAt=nextCircleAt(clock());circle.visited=[];onState();}
  throw Object.assign(Error(why),{blind:true});
 }
