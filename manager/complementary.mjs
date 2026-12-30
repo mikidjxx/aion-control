@@ -22,7 +22,7 @@ export function parseObject(text){
  return null;
 }
 const known=/^(Provider unavailable: [0-9]{3}|timeout|empty_response|Provider quota unavailable)$/;
-export async function collaborate(task,providers,{scores={},left={},explore=false,cascade=false,precheck=null,solvers=3,maxCalls=8,deadlineMs=120000,callMs=45000,specialty="reasoning",routine=false,circular=true,circleStore=null}={}){
+export async function collaborate(task,providers,{scores={},left={},explore=false,cascade=false,precheck=null,solvers=3,maxCalls=8,deadlineMs=120000,callMs=45000,specialty="reasoning",routine=false,circleStore=null,circular=!!circleStore}={}){
  if(typeof task!=="string"||!task.trim()||task.length>12000)throw Error("Invalid task");
  const engines=[...new Map(providers.filter(p=>p.enabled&&p.zeroCostVerified===true&&typeof p.complete==="function").map(p=>[p.id,p])).values()];
  const end=Date.now()+deadlineMs,trace=[],failed=new Set();let calls=0;
@@ -54,12 +54,12 @@ export async function collaborate(task,providers,{scores={},left={},explore=fals
  const circles=new Map();
  async function first(role,instruction,input,avoid,never){
   if(circular){
-   const list=order(role).filter(p=>p!==never).sort((a,b)=>a.id.localeCompare(b.id));
+   const ranked=order(role).filter(p=>p!==never);const list=[...ranked.filter(p=>p!==avoid),...ranked.filter(p=>p===avoid)];
    let state=circles.get(role)??await circleStore?.load(role)??{};const skipped=new Set(state.failed&&state.nextAt>Date.now()?[]:state.visited??[]);
    while(calls<maxCalls&&Date.now()<end){
     const delay=Math.max(0,(state.nextAt??0)-Date.now());
     if(delay>=end-Date.now())break;
-    if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+    if(delay)break;
     const id=selectCircularProvider(list.map(p=>({id:p.id,eligible:left[providerName(p)]!==0&&!skipped.has(p.id)})),state,Date.now());
     if(!id){state={...state,visited:[],nextAt:nextCircleAt(Date.now())};circles.set(role,state);await circleStore?.save(role,state);break;}
     const p=list.find(p=>p.id===id);
