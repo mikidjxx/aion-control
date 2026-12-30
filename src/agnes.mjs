@@ -1,3 +1,4 @@
+import {shortFormat,shortComboChoice} from "./studio-adaptive.mjs";
 import {pixelsterAvailability,pixelsterVideo,pixelsterVideoReady} from "./pixelster.mjs";
 import {selectCircularProvider,completeCircularProvider,nextCircleAt} from "../manager/circular-provider-router.mjs";
 import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
@@ -180,17 +181,25 @@ export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https:/
  await db.prepare("CREATE TABLE IF NOT EXISTS studio_motion_circle(id INTEGER PRIMARY KEY,state TEXT NOT NULL)").run();
  const row=await db.prepare("SELECT state FROM studio_motion_circle WHERE id=1").first();
  let state=row?JSON.parse(row.state):{};
+ let shortBody=null;
+ if(Number.isInteger(episode)){
+  const current=await db.prepare("SELECT body FROM studio_episodes WHERE id=?").bind(episode).first();
+  const body=current?JSON.parse(current.body):null;
+  if(shortFormat(body?.production_profile))shortBody=body;
+ }
+ if(shortBody&&state.comboEpisode!==episode)state={...state,last:null,visited:[],comboEpisode:episode,combo:null};
  // Change preference once, without shortening an already scheduled retry.
  if(state.policy!=="direct-i2v-v2")state={policy:"direct-i2v-v2",nextAt:state.nextAt??0};
  const pixelster=await pixelsterVideoReady(env)&&(await pixelsterAvailability(db,now)).reason==="available";
  const providers=[{id:"huggingface",eligible:!!env.HF_TOKEN&&!await resting(db,HF,now)},{id:"pixelster",eligible:pixelster},{id:"agnes",eligible:!!agnes&&!pending&&now<FREE_READ}];
  for(let attempt=0;attempt<providers.length;attempt++){
- const id=selectCircularProvider(providers.map(p=>({...p,eligible:p.eligible&&!(state.visited??[]).includes(p.id)})),state,now);
+ const combo=shortBody?shortComboChoice({stage:"motion",eligible:providers.filter(p=>p.eligible).map(p=>p.id),preferred:state.combo??shortBody.short_combo?.id,state,now}):null;
+ const id=combo?.provider??selectCircularProvider(providers.map(p=>({...p,eligible:p.eligible&&!(state.visited??[]).includes(p.id)})),state,now);
  if(!id){if(now>=(state.nextAt??0)){await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify({...state,visited:[],nextAt:nextCircleAt(now)})).run();}return {did:"nothing",wait:60000};}
  const result=id==="agnes"?await agnesTick(env,{now,fetcher,origin,episode}):id==="pixelster"?await pixelsterTick(env,{now,fetcher,episode}):await hfTick(env,{now,fetcher,episode});
  const ok=["asked","ready","making"].includes(result.did);
  const completedAt=now+Math.max(0,clock()-started);
- state={policy:"direct-i2v-v2",...completeCircularProvider(id,ok?"success":"failure",completedAt),position:providers.findIndex(p=>p.id===id)+1,total:providers.length,visited:ok?[]:[...new Set([...(state.visited??[]),id])]};
+ state={policy:"direct-i2v-v2",...completeCircularProvider(id,ok?"success":"failure",completedAt),...(shortBody?{comboEpisode:episode,combo:combo?.combo??null,comboMode:combo?.mode??"circle",comboProvider:id}:{}),position:providers.findIndex(p=>p.id===id)+1,total:providers.length,visited:ok?[]:[...new Set([...(state.visited??[]),id])]};
  if(!ok&&providers.every(p=>!p.eligible||state.visited.includes(p.id))){state.nextAt=nextCircleAt(completedAt);state.visited=[];}
  await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify(state)).run();
  if(ok||state.nextAt>now)return result;

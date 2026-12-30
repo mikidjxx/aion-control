@@ -46,3 +46,23 @@ test("due drawing is not preempted by a running Modal workshop",async()=>{
  assert.equal(await productionMediaTurn({stage:"render"},true,tracks),true,"the active render callback must still be respected");
  assert.deepEqual(calls,["clip","modal"]);
 });
+
+import {shortComboChoice,rememberShortCombo,SHORT_COMBOS} from "../src/studio-adaptive.mjs";
+test("short combos first: use a complete compatible recipe, then another recipe, then the circle",()=>{
+ const available={image:["Hugging Face","PixelSter"],motion:["huggingface","pixelster"]};
+ const first=shortComboChoice({stage:"writer",eligible:["groq","kitani","zai"],available,now:0});
+ assert.deepEqual(first,{mode:"combo",provider:"groq",combo:"groq-hf"});
+ const b={copione:{titolo:"finished"}};
+ rememberShortCombo(b,"script",first,0);
+ const fail=complete("Hugging Face","failure",0);
+ assert.equal(shortComboChoice({stage:"image",eligible:available.image,preferred:b.short_combo.id,available,state:{...fail,visited:["Hugging Face"]},now:59999}).mode,"wait");
+ const next=shortComboChoice({stage:"image",eligible:available.image,preferred:b.short_combo.id,available,state:{...fail,visited:["Hugging Face"]},now:60000});
+ assert.deepEqual(next,{mode:"combo",provider:"PixelSter",combo:"groq-pixel-hf"});
+ rememberShortCombo(b,"draw",next,60000);
+ const motion=shortComboChoice({stage:"motion",eligible:["pixelster"],preferred:b.short_combo.id,now:120000});
+ assert.equal(motion.provider,"pixelster");
+ assert.equal(b.copione.titolo,"finished");assert.equal(b.short_combo.history.length,2);
+ assert.equal(shortComboChoice({stage:"writer",eligible:["zai"],available,now:0}).mode,"circle");
+ assert.equal(shortComboChoice({stage:"writer",eligible:["groq"],available:{image:[],motion:[]},now:0}).mode,"circle");
+ assert.ok(SHORT_COMBOS.length>=8);
+});

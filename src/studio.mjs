@@ -1,5 +1,5 @@
 import {pixelsterVideoReady,PIXELSTER_VIDEO_MODEL} from "./pixelster.mjs";
-import {SHORT_PROFILE,shortFormat,adaptivePlan,chooseVideoRoute,randomShortSeed} from "./studio-adaptive.mjs";
+import {SHORT_PROFILE,shortFormat,adaptivePlan,chooseVideoRoute,randomShortSeed,shortComboChoice,rememberShortCombo,SHORT_COMBOS} from "./studio-adaptive.mjs";
 import {STUDIO_PROVIDER_LIBRARY,STUDIO_STAGE_CAPABILITIES,studioProviderInventory} from "../manager/studio-provider-library.mjs";
 import {selectCircularProvider,completeCircularProvider,nextCircleAt} from "../manager/circular-provider-router.mjs";
 import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
@@ -208,7 +208,7 @@ function cityView(env,rounds,roles){
   return [id,{...round,team:ordered,specialists}];
  }));
 }
-export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clock(),training=false,shortScriptScope=null}={}){
+export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clock(),training=false,shortScriptScope=null,comboContext=null}={}){
  const availableProviders=new Map(agentReviewProviders(env,"Crypto Work",fetcher).filter(p=>p.enabled===true&&p.zeroCostVerified===true&&typeof p.complete==="function").map(p=>[p.id.split(":")[0],p]));
  const teams=teamsFor(availableProviders,env),rounds=env[CITY]?.rounds??{};
  const plan=tradePlan(teams,roles,rounds);
@@ -259,17 +259,21 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
   // For a new short, start the writer circle at Groq when configured and
   // admitted. Do not disturb ongoing retries or force an unavailable provider.
   const preferred=role==="sceneggiatore"&&!training&&shortScriptScope!==null;
+  const comboWriter=!training&&role!=="controllore"&&comboContext;
   if(preferred)order.sort((a,b)=>Number(b.provider==="groq")-Number(a.provider==="groq"));
   // Preserve capability and measured-quality ranking when initializing the circle.
   let circle=deskCircles.get(role)??round?.circular??{},tries=0;
   if(preferred&&circle.shortScriptScope!==shortScriptScope&&!circle.pending&&clock()>=(circle.nextAt??0))circle={shortScriptScope};
+  const comboScope=comboWriter?comboContext.scope+":"+role:null;
+  if(comboWriter&&circle.comboScope!==comboScope&&!circle.pending&&clock()>=(circle.nextAt??0))circle={comboScope};
   const ids=order.map(p=>({id:p.provider,eligible:!(circle.visited??[]).includes(p.provider)}));
-  const saveCircle=(id,outcome)=>{circle={...completeCircularProvider(id,outcome,clock()),position:ids.findIndex(p=>p.id===id)+1,total:ids.length,...(preferred?{shortScriptScope}:{}),visited:outcome==="success"?[]:[...new Set([...(circle.visited??[]),id])]};if(outcome==="failure"&&ids.every(p=>!p.eligible||circle.visited.includes(p.id))){circle.nextAt=nextCircleAt(clock());circle.visited=[];}deskCircles.set(role,circle);if(env[CITY]&&!training){(rounds[role]??={}).circular=circle;env[CITY].changed=true;}};
+  const saveCircle=(id,outcome)=>{circle={...completeCircularProvider(id,outcome,clock()),position:ids.findIndex(p=>p.id===id)+1,total:ids.length,...(preferred?{shortScriptScope}:{}),...(comboWriter?{comboScope}:{}),visited:outcome==="success"?[]:[...new Set([...(circle.visited??[]),id])]};if(outcome==="failure"&&ids.every(p=>!p.eligible||circle.visited.includes(p.id))){circle.nextAt=nextCircleAt(clock());circle.visited=[];}deskCircles.set(role,circle);if(env[CITY]&&!training){(rounds[role]??={}).circular=circle;env[CITY].changed=true;}};
   for(let step=0;step<order.length;step++){
    const delay=Math.max(0,(circle.nextAt??0)-clock());
    if(elapsed()+delay>=150000){blocker="time_budget";break;}
    if(delay){blocker="circle_wait";break;}
-   const id=selectCircularProvider(ids,circle,clock());
+   const combo=comboWriter?shortComboChoice({stage:"writer",eligible:ids.filter(x=>x.eligible).map(x=>x.id),preferred:comboContext.body.short_combo?.id,available:comboContext.available,state:circle,now:clock()}):null;
+   const id=combo?.provider??selectCircularProvider(ids,circle,clock());
    const p=order.find(p=>p.provider===id);if(!p){if(ids.length&&ids.every(x=>!x.eligible)){circle={...circle,visited:[],nextAt:nextCircleAt(clock())};deskCircles.set(role,circle);if(env[CITY]&&!training){(rounds[role]??={}).circular=circle;env[CITY].changed=true;}blocker="circle_wait";}break;}
    // Skip unavailable candidates locally; keep their stable identity in the next desk.
    ids.find(x=>x.id===id).eligible=false;
@@ -293,6 +297,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
    own+=2;
    // A disabled, exhausted or failing reservation must not consume an inference attempt or stop the desk.
    try{if(!await reserveProvider(env,quota,clock(),{keepDaily:training?trainingReserve(quota):0,...(quota==="freeai"?{tokenReserve:new TextEncoder().encode(JSON.stringify([{role:"system",content:"Advisory text only. No external actions. "+request.role},{role:"user",content:request.input}])).length+Math.min(request.maxTokens??1000,1800)+200}:{})})){out.add(p.provider);if(misses.length<12)misses.push({engine:p.provider,role,why:"quota_unavailable"});continue;}}catch{out.add(p.provider);if(misses.length<12)misses.push({engine:p.provider,role,why:"reservation_failed"});continue;}
+   if(comboWriter)rememberShortCombo(comboContext.body,comboContext.stage,{...combo,provider:id},clock());
    let sent=false,spentTokens=null,formatFailed=false;tries++;own++;last.set(quota,clock());let said="",fault=null;
    try{
     const value=await account(env,quota,async measure=>{
@@ -690,6 +695,23 @@ export function useHordeDraw({horde,reference,pending,route={},hf,now}){
 export function sogniSceneEligible(scene,series,textOnlyFallback=false){
  return series.chosen!==true&&(scene.chi.length===0||textOnlyFallback);
 }
+// Availability is a planning hint only: each adapter still performs actual
+// quota, cooldown, credential and cost admission at the moment of dispatch.
+async function shortComboAvailability(env,now,checks=null){
+ checks??=await mediaSnapshot(env.DB,env,now);
+ const verified=id=>checks.some(c=>c.id===id&&c.state==="verified");
+ const rests=new Set((await env.DB.prepare("SELECT provider FROM studio_provider_cooldowns WHERE until_at>?").bind(now).all()).results.map(r=>r.provider));
+ const cooling=id=>rests.has(id);
+ const image=[env.HF_TOKEN&&!cooling("hf_draw")&&"Hugging Face",freeImages(env)&&!cooling("native_draw")&&"Cloudflare",
+  pixelsterEnabled(env)&&verified("pixelster_image")&&checks.some(c=>c.id==="pixelster_image"&&c.availability?.reason==="available")&&"PixelSter",
+  sogniEnabled(env)&&verified("sogni_image")&&"Sogni",scoutKey(env,"freeai")&&verified("freeai_image")&&"Free.ai",
+  env.AION_HORDE_ENABLED==="true"&&!cooling("horde")&&"AI Horde"].filter(Boolean);
+ let motionRests=new Set();
+ try{motionRests=new Set((await env.DB.prepare("SELECT service FROM studio_service_rests WHERE until>?").bind(now).all()).results.map(r=>r.service))}catch(e){if(!/no such table/i.test(String(e?.message)))throw e}
+ const motion=env.VIDEO?[env.HF_TOKEN&&!motionRests.has("huggingface")&&"huggingface",verified("pixelster_video")&&await pixelsterVideoReady(env)&&checks.some(c=>c.id==="pixelster_video"&&c.availability?.reason==="available")&&"pixelster",
+  env.AGNES_API_KEY&&now<FREE_READ&&verified("agnes_video")&&!motionRests.has("agnes")&&"agnes"].filter(Boolean):[];
+ return {image,motion};
+}
 async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const db=env.DB,b=ep.body,today=day(clock()),used=(await db.prepare("SELECT neurons FROM studio_days WHERE day=?").bind(today).first())?.neurons??0;
  const horde=env.AION_HORDE_ENABLED==="true",route=b.draw_router??{},reference=series.chosen===true;
@@ -765,7 +787,8 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   b.draw_router=route;
  }
  if(route.circular?.visited?.length&&candidates.length&&candidates.every(id=>route.circular.visited.includes(id))){const boundary=route.circular.nextAt??nextCircleAt(clock());route.circular={...route.circular,visited:[],nextAt:boundary};b.draw_router=route;}
- const next=selectCircularProvider(order.map(id=>({id,eligible:candidates.includes(id)&&!(route.circular?.visited??[]).includes(id)})),route.circular??{},clock());
+ const combo=shortFormat(b.production_profile)?shortComboChoice({stage:"image",eligible:candidates,preferred:b.short_combo?.id,available:await shortComboAvailability(env,clock(),checks.length?checks:null),state:route.circular??{},now:clock()}):null;
+ const next=combo?.provider??selectCircularProvider(order.map(id=>({id,eligible:candidates.includes(id)&&!(route.circular?.visited??[]).includes(id)})),route.circular??{},clock());
  delete route.resume_primary;
  const outstanding=Object.values(b.disegni??{}).some(d=>d.look||(d.job&&canPoll));
  if(Object.values(b.disegni??{}).filter(d=>d.job&&canPoll).length>=IN_QUEUE){
@@ -790,6 +813,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   if(result.done)delete b.draw_router;
   return result.done?result:{...result,wait:60000};
  }
+ if(combo&&next)rememberShortCombo(b,"draw",{...combo,provider:next},clock());
  const remember=result=>{
   if(next&&!result.done&&(!result.looked||result.made>0||result.providerFault)){
    // A queue belonging to an older dispatch is not a success for the selected provider.
@@ -1123,7 +1147,8 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
   try{step=await drawStage(env,ep,seriesOf(story),{fetcher,clock})}catch(e){step={error:word(e?.message,120)||"image_failed",wait:60000}}
   if(step.done){const motion=canMove(env)||motionQueueEnabled(env,clock(),FREE_READ,await pixelsterVideoReady(env));if(shortFormat(b.production_profile))b.production_route=chooseVideoRoute({imageToVideo:motion,workshop:localMotion(env),requiresReference:seriesOf(story).chosen===true});move=motion?"move":"render";}else{error=step.error??null;wait=step.wait??0}
  }else{
-  const desk=await openDesk(env,roles,{fetcher,clock,begun:now,shortScriptScope:ep.stage==="script"&&shortFormat(b.production_profile)?ep.id:null}),input=materials(ep.stage,b,past,story);
+  const comboContext=shortFormat(b.production_profile)?{scope:ep.id,stage:ep.stage,body:b,available:await shortComboAvailability(env,now)}:null;
+  const desk=await openDesk(env,roles,{fetcher,clock,begun:now,shortScriptScope:ep.stage==="script"&&shortFormat(b.production_profile)?ep.id:null,comboContext}),input=materials(ep.stage,b,past,story);
   const combined=ep.stage==="sound"&&shortFormat(b.production_profile)&&!b.direction_split&&!b.suono&&!b.montaggio&&!b.uscita;
   if(combined)Object.assign(input,materials("edit",b,past,story),materials("meta",b,past,story));
   const previous=b.feedback?.[ep.stage];
@@ -1343,16 +1368,17 @@ export async function studioSnapshot(db,now=Date.now(),env=null){
   const roles=roleRows(r.results),media=m.results,last=e.results.find(x=>x.stage!=="stopped"),stories=storyRows(q.results);
   const faces=s=>seriesOf(s).portraits.map(p=>({name:p.name,look:p.look,episode:p.episode,media:p.media,drawn:media.some(x=>x.episode===p.episode&&x.name===p.media)}));
   const project=await productionFocus(db),open=e.results.find(x=>x.id===project?.episode&&x.stage!=="ready");
-  let rounds={};
+  let rounds={},motionCombo=null;
+  try{motionCombo=json((await db.prepare("SELECT state FROM studio_motion_circle WHERE id=1").first())?.state,null)}catch{}
   try{rounds=json((await db.prepare("SELECT body FROM studio_rounds WHERE id=1").first())?.body,{})}catch{} // Before first tick
-  return {available:true,city:cityView(env,rounds,roles),last_studio_activity:Math.max(0,...e.results.map(x=>x.updated_at||0),...q.results.map(x=>x.updated_at||0),...t.results.map(x=>x.started_at||0),now_doing?.since||0),project_focus:project,media_cooldowns:Object.fromEntries(cooldowns.results.map(r=>[r.provider,r.until_at])),visual_library:visualLibrarySummary(),media_capabilities:await mediaSnapshot(db,env),provider_library:studioProviderInventory(),stage_capabilities:STUDIO_STAGE_CAPABILITIES,control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
+  return {available:true,city:cityView(env,rounds,roles),last_studio_activity:Math.max(0,...e.results.map(x=>x.updated_at||0),...q.results.map(x=>x.updated_at||0),...t.results.map(x=>x.started_at||0),now_doing?.since||0),project_focus:project,media_cooldowns:Object.fromEntries(cooldowns.results.map(r=>[r.provider,r.until_at])),visual_library:visualLibrarySummary(),media_capabilities:await mediaSnapshot(db,env),provider_library:studioProviderInventory(),short_combos:SHORT_COMBOS,stage_capabilities:STUDIO_STAGE_CAPABILITIES,control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
    roles:Object.entries(ROLES).map(([id,x])=>({id,name:x.name,does:x.does,sessions:roles[id]?.sessions??0,studied:roles[id]?.studied??0,lessons:roles[id]?.lessons??[],production_ready:roleReady(roles,id),assigned:!!open&&OWNER[open.stage]===id,
     engines:Object.entries(roles[id]?.engines??{}).map(([name,a])=>{const p=studioPerformance(a,START[name]??6);return {name,works:p.samples,mark:Math.round((p.average??0)*10)/10,recent:p.recent==null?null:Math.round(p.recent*10)/10,passes:p.passes,recentCount:p.recentCount,rankScore:Math.round(p.score*10)/10}}).sort((a,b)=>b.rankScore-a.rankScore||b.works-a.works||a.name.localeCompare(b.name)),working:now_doing?.role===id})),doing:now_doing,
    training:t.results,stages:STAGES,production:{ready:Object.keys(ROLES).filter(id=>roleReady(roles,id)).length,total:Object.keys(ROLES).length,can_start:roleReady(roles,"ricercatore"),waiting_for:open&&!roleReady(roles,OWNER[open.stage])?OWNER[open.stage]:null},
    episodes:e.results.map(x=>{const b=json(x.body,{});return {id:x.id,stage:x.stage,title:x.title??b.idea?.titolo??null,error:x.error,created_at:x.created_at,updated_at:x.updated_at,story:b.storia??null,number:b.numero??null,sound:b.suono??null,summary:b.copione?.riassunto||null,guest:media.some(p=>p.episode===x.id&&p.name==="ref-Ospite"),idea:b.idea??null,script:b.copione?.battute??null,checks:b.controlli??{},release:b.uscita??null,report:b.montato??null,
     storyboard:b.tavole?.scene??null,sound_plan:b.suono??null,edit_plan:b.montaggio?.scene??null,
     feedback:Object.fromEntries(Object.entries(b.feedback??{}).map(([stage,f])=>[stage,{versions:f.versions,first_mark:f.first_mark,last_mark:f.last_mark,accepted:f.accepted,lesson:f.lesson,history:f.history,provider_errors:f.provider_errors??[]}])),
-    production_plan:adaptivePlan(b.production_profile,b.production_route??null),scene_status:Object.fromEntries(Object.entries(b.disegni??{}).filter(([n])=>/^s\d\d$/.test(n)).map(([n,d])=>[n,d.approved?"approved":d.look?"review":d.job?"queued":d.mark!=null?"rejected":"empty"])),
+    production_plan:adaptivePlan(b.production_profile,b.production_route??null),short_combo:b.short_combo??null,motion_combo:motionCombo?.comboEpisode===x.id?{id:motionCombo.combo,mode:motionCombo.comboMode,provider:motionCombo.comboProvider}:null,scene_status:Object.fromEntries(Object.entries(b.disegni??{}).filter(([n])=>/^s\d\d$/.test(n)).map(([n,d])=>[n,d.approved?"approved":d.look?"review":d.job?"queued":d.mark!=null?"rejected":"empty"])),
     draw_route:b.draw_router??null,camera_fallback:Object.values(b.mosse??{}).filter(m=>m.source==="camera_2d").length,moved:Object.values(b.mosse??{}).filter(m=>m.done).length,pictures:media.filter(p=>p.episode===x.id&&/^s\d\d$/.test(p.name)).map(p=>p.name).sort(),preview:media.some(p=>p.episode===x.id&&p.name==="preview")}}),
    stories:stories.map(({id,kind,idea,total,stage,plan,wishes,made,error,created_at})=>({id,kind,idea,wishes,total,stage,made,error,created_at,plan,people:plan?faces({id,plan}):[]})),own:{title:SERIES.title,world:SERIES.world,people:faces(null)},
    images:{used:Math.round(d.results?.[0]?.neurons??0),limit:DAILY_NEURONS,made:d.results?.[0]?.pictures??0},next_start:project?null:last?last.created_at+EVERY:now,channels:[]};
