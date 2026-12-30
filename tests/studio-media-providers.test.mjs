@@ -356,3 +356,21 @@ test("Sogni diagnostic recovers a transient account read using the same durable 
  assert.equal((await run(t+59999)).state,"no_due_media");assert.equal(calls,1);
  assert.equal((await run(t+60000)).state,"pending");assert.equal(posts,1);assert.equal(DB.sql.prepare("SELECT task FROM studio_media_checks WHERE capability='sogni_image'").get().task,task);
 });
+
+test("Free.ai reserves text and image tokens together and leaves unverified external models unused",async()=>{
+ const env=await setup("freeai");
+ assert.equal(scoutProviders.freeai.model,"qwen7b");assert.equal(scoutProviders.freeai.url,"https://api.free.ai/v1/chat/");
+ assert.equal(await reserveProvider(env,"freeai",now,{tokenReserve:10000}),true);
+ assert.equal(await reserveProvider(env,"freeai",now+60000,{tokenReserve:10000}),true);
+ for(let i=2;i<9;i++)assert.equal(await reserveProvider(env,"freeai",now+i*60000,{drawing:true}),true);
+ assert.equal(await reserveProvider(env,"freeai",now+9*60000,{drawing:true}),false);
+ assert.equal(env.DB.sql.prepare("SELECT used FROM ai_freeai_token_reservations").get().used,27000);
+});
+
+test("Free.ai text explicitly uses the documented self-hosted model and measures supplier usage",async()=>{
+ const {configuredScoutProviders}=await import("../manager/scout-providers.mjs"),env=await setup("freeai");let measured;
+ const p=configuredScoutProviders(env,async(url,o)=>{assert.equal(url,"https://api.free.ai/v1/chat/");assert.equal(JSON.parse(o.body).model,"qwen7b");return Response.json({choices:[{message:{content:"ok"}}],free_ai_usage:{source:"self_hosted",tokens_charged:120,tokens_used:130}})})[0];
+ assert.equal(await p.complete({role:"Test",input:"Test",measure:u=>measured=u}),"ok");assert.equal(measured.total_tokens,130);
+ const wrong=configuredScoutProviders(env,async()=>Response.json({choices:[{message:{content:"external"}}],free_ai_usage:{source:"external",tokens_charged:100}}))[0];
+ await assert.rejects(wrong.complete({role:"Test",input:"Test"}),/freeai_unverified_source/);
+});
