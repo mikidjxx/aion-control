@@ -167,6 +167,13 @@ export function tradePlan(teams,roles,rounds){
   const role=choices.filter(r=>scores[r][name]>=scores[best][name]*.94).sort((a,b)=>load[a]-load[b])[0];
   primary[name]=role;load[role]++;
  }
+ // Fill unattended compatible trades by moving a specialist from a trade with reserves.
+ // This is a preference only: one primary per model, all compatible fallbacks remain.
+ for(const role of Object.keys(teams).filter(r=>load[r]===0)){
+  const candidate=teams[role].filter(n=>primary[n]&&load[primary[n]]>1)
+   .sort((a,b)=>(scores[primary[a]][a]-scores[role][a])-(scores[primary[b]][b]-scores[role][b])||a.localeCompare(b))[0];
+  if(candidate){load[primary[candidate]]--;primary[candidate]=role;load[role]++;}
+ }
  return {primary,scores,factors};
 }
 export function formatOutcome(round,name,valid,at){
@@ -197,7 +204,7 @@ function cityView(env,rounds,roles){
   const round=rounds[id]??{},team=teams[id]??round.team??[];
   const pos=n=>(round.tail??[]).indexOf(n);
   const ordered=[...new Set(team)].sort((a,b)=>pos(a)-pos(b));
-  const specialists=ordered.filter(n=>!primary[n]||primary[n]===id);
+  const specialists=id==="vision"||id==="images"?ordered:ordered.filter(n=>!primary[n]||primary[n]===id);
   return [id,{...round,team:ordered,specialists}];
  }));
 }
@@ -716,6 +723,10 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const candidates=[nativeReady&&"Cloudflare",hfReady&&"Hugging Face",canPoll&&"AI Horde",
   !reference&&pixelsterEnabled(env)&&checks.some(c=>c.id==="pixelster_image"&&c.state==="verified"&&c.availability?.reason==="available")&&"PixelSter",canSogni&&sogniEnabled(env)&&verified("sogni_image")&&"Sogni",canBackground&&scoutKey(env,"freeai")&&verified("freeai_image")&&"Free.ai"].filter(Boolean);
  const order=STUDIO_PROVIDER_LIBRARY.image;
+ // A historical blocked Horde route must not regain priority over other eligible engines.
+ if(route.circular?.last==="AI Horde"&&route.last_error?.includes("TimeoutIP")&&!route.circular.failed){
+  route.circular={...route.circular,failed:true};b.draw_router=route;
+ }
  // Poll an admitted Sogni scene before choosing a new generator. The durable job ID
  // is authoritative even when a previous invocation lost its in-memory routing state.
  if(!reference&&sogniEnabled(env)){
@@ -932,15 +943,19 @@ async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false,textOnly
  const http={key:env.HORDE_API_KEY,fetcher},horde=env.AION_HORDE_ENABLED==="true";let made=0,looked=0,failed=null,blocked=false,rest=0;
  const route=b.draw_router??={};
  const pauseHorde=async e=>{
-  const explicit=e?.rest||(/^horde_403$/.test(e?.message??"")?3600000:/^horde_429$/.test(e?.message??"")?60000:0);
+  let explicit=e?.rest||(/^horde_403$/.test(e?.message??"")?3600000:/^horde_429$/.test(e?.message??"")?60000:0);
+  if(/^TimeoutIP/.test(e?.rc??"")){
+   route.horde_ip_refusals=(route.horde_ip_refusals??0)+1;
+   explicit=Math.max(explicit,route.horde_ip_refusals>=3?7200000:900000);
+  }
   // Expired/missing individual jobs and content rejection are not provider outages.
   if(/^horde_(?:404|faulted|censored|empty)$/.test(e?.message??""))return;
   route.horde_blocked_until=Math.max(route.horde_blocked_until||0,await mediaFailure(db,"horde",clock(),explicit,/^TimeoutIP/.test(e?.rc??"")?7200000:undefined));
   rest=Math.max(0,route.horde_blocked_until-clock());
  };
  for(const [i,name] of names.entries()){
-  const d=drawn[name]??={tries:0,mark:null};if((reviewOnly&&!pollOnly)||!horde||!d.job||!room(8)||route.horde_blocked_until>clock())continue;
-  try{const image=await trackImage(env,"AI Horde",()=>fromHorde(d.job,http));await mediaSuccess(db,"horde");if(!image)continue;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
+  const d=drawn[name]??={tries:0,mark:null};if((reviewOnly&&!pollOnly)||(!reviewOnly&&route.prefer&&route.prefer!=="AI Horde")||!horde||!d.job||!room(8)||route.horde_blocked_until>clock())continue;
+  try{const image=await trackImage(env,"AI Horde",()=>fromHorde(d.job,http));await mediaSuccess(db,"horde");delete route.horde_ip_refusals;if(!image)continue;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
   catch(e){
    // A request that the Horde lost or could not serve is not a bad drawing: it is asked for again.
    if(/^horde_(?:404|faulted|censored|empty)$/.test(e?.message)){delete d.job;d.tries++;d.defects=[]}
@@ -974,7 +989,7 @@ async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false,textOnly
   const background=b.tavole.scene[i].chi.length===0;
   const sogni=sogniSceneEligible(b.tavole.scene[i],series,textOnlyFallback)&&room(16)&&(!prefer||prefer==="Sogni")?await mediaCall(env,"Sogni",fetcher,clock,opts=>drawSogni(env,ep.id,name,d.tries,retryPrompt,opts)):null;if(sogni?.state==="pending"){sogniPending=true;if(prefer)break;continue}const alternate=sogni?.state==="ready"?sogni.image:background&&room(16)&&(!prefer||prefer==="Free.ai")?await mediaCall(env,"Free.ai",fetcher,clock,opts=>drawFreeAI(env,retryPrompt,opts)):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source=sogni?.state==="ready"?SOGNI_LABEL:"Free.ai SDXL";made++;if(prefer)break;continue}if(prefer&&prefer!=="AI Horde"){if(sogni?.state==="pending")break;failed="image_selected_provider_unavailable";break}if(!horde||route.horde_blocked_until>clock()||queue>=IN_QUEUE){if(!prefer&&!pixelsterTried&&room(12)){pixelsterTried=true;const independent=await mediaCall(env,"PixelSter",fetcher,clock,opts=>drawPixelster(env,retryPrompt,opts)).catch(()=>null);if(independent){await db.batch(writeMedia(db,ep.id,name,independent));d.look=true;d.source=PIXELSTER_MODEL;made++;}}continue}
   try{d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++;submitted++;pendingImage(env,"AI Horde")}catch(e){report(env,"images","AI Horde",false);failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);await pauseHorde(e);route.last_error=failed;if(route.horde_blocked_until>clock())continue;break}
-  await mediaSuccess(db,"horde");
+  await mediaSuccess(db,"horde");delete route.horde_ip_refusals;
   if(prefer)break;
  }
  const left=names.filter(n=>!drawn[n].approved).length;
@@ -1172,6 +1187,9 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
  const db=env.DB;
  if(!db||env.AION_PAUSED==="true"||env.AION_STUDIO==="false"||env.AION_D1_ROUTING!=="yes")return {did:"nothing",why:"disabled"};
  await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
+ // Recover a persisted short abuse-prevention refusal using the actual event time.
+ // Updating the episode's next_at must never make this provider available prematurely.
+ await db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) SELECT 'horde',MAX(updated_at+900000) FROM studio_episodes WHERE stage='draw' AND error GLOB 'horde_403 TimeoutIP [1-9]min*' AND updated_at+900000>? HAVING COUNT(*)>0 ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind(now).run();
  // Preserve the legacy provider restriction before waking a drawing episode.
  await db.batch([
   db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) SELECT 'horde',MAX(next_at) FROM studio_episodes WHERE stage='draw' AND next_at>?+60000 AND error LIKE 'horde_403%Timeout%' HAVING COUNT(*)>0 ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind(now),
