@@ -27,10 +27,11 @@ test("an ambiguous submission never requests another generation, and the next sc
  const {queueClipOnce,clipTick,clipJobs}=await import("../src/agnes.mjs"),{database}=await import("./helpers/d1.mjs");
  const DB=database(),now=FREE_READ-86400000,env={DB,AGNES_API_KEY:"fake",VIDEO:{}},data=btoa("a".repeat(3000));
  for(const name of ["s01","s02"])await queueClipOnce(DB,{episode:1,name,data,prompt:"Original cartoon animation"},now);
- let requests=0;
- const fetcher=async()=>{requests++;if(requests===1)throw new TypeError("network");return Response.json({video_id:"video_2"})};
- assert.equal((await clipTick(env,{now,fetcher})).error,"agnes_submission_uncertain");
- assert.equal((await clipTick(env,{now:now+60000,fetcher})).did,"asked");
+ let requests=0,clock=now;
+ const fetcher=async()=>{requests++;if(requests===1){clock+=5000;throw new TypeError("network")}return Response.json({video_id:"video_2"})};
+ assert.equal((await clipTick(env,{now,clock:()=>clock,fetcher})).error,"agnes_submission_uncertain");
+ clock=now+64999;assert.equal((await clipTick(env,{now:clock,clock:()=>clock,fetcher})).did,"nothing");
+ clock++;assert.equal((await clipTick(env,{now:clock,clock:()=>clock,fetcher})).did,"asked");
  const rows=await clipJobs(DB,1);
  assert.equal(rows[0].state,"failed");assert.equal(rows[1].number,"video_2");assert.equal(requests,2);
 });
