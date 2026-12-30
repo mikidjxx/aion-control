@@ -8,7 +8,7 @@ export const scoutProviders=Object.freeze({
  aether:Object.freeze({url:"https://api.aethercomputee.com/v1/chat/completions",model:"qwen-4-35b",source:"https://aethercomputee.com/docs",official:{minute:5,tokensDay:5000000,tokensMonth:50000000},day:60,minute:2}),
  // Account-only free capacity. Fixed models; no model chosen by an agent may enter these adapters.
  // drawings: calls of the day kept for the studio's pictures (about 1,000 tokens each), so that text cannot use up the pool.
- freeai:Object.freeze({url:"https://api.free.ai/v1/chat/completions",model:"auto",source:"https://free.ai/developer/",official:{minute:60,tokensDay:30000,requestsMonth:1000},day:20,drawings:18,minute:1}),
+ freeai:Object.freeze({url:"https://api.free.ai/v1/chat/",model:"qwen7b",source:"https://free.ai/developer/",official:{minute:60,tokensDay:30000,requestsMonth:1000},day:20,drawings:18,minute:1}),
  modelscope:Object.freeze({url:"https://api-inference.modelscope.ai/v1/chat/completions",model:"Qwen/Qwen4-35B-A3B",source:"https://www.modelscope.ai/models/Qwen/Qwen4-35B-A3B",official:{},day:2,minute:1}),
  // Three free models share 50 requests and 200,000 tokens a day; past the limit it answers with an error, never a paid reply.
  clod:Object.freeze({url:"https://api.clod.io/v1/chat/completions",model:"clod/gemma-4-31b-it",source:"https://clod.io/pricing",official:{day:50,tokensDay:200000},day:47,minute:3}),
@@ -101,7 +101,10 @@ export function configuredScoutProviders(env,fetchImpl=fetch){
     const r=await fetchImpl(spec.url,{method:"POST",redirect:"error",signal,headers:{...spec.headers,Authorization:"Bearer "+key,"Content-Type":"application/json"},
      body:JSON.stringify({model:spec.model,messages,stream:false,max_tokens:Number.isSafeInteger(maxTokens)&&maxTokens>0?Math.min(maxTokens,MAX_OUTPUT_TOKENS):1000})});
     if(!r.ok)throw providerHttpError(r);
-    const d=await r.json();measure?.(d.usage);const answer=d.choices?.[0]?.message?.content;
+    const d=await r.json();
+    if(name==="freeai"&&d.free_ai_usage){const u=d.free_ai_usage;const used=Math.max(Number(u.tokens_used)||0,Number(u.tokens_charged)||0);measure?.({total_tokens:used});if(u.source!=="self_hosted")throw Error("freeai_unverified_source")}
+    else measure?.(d.usage);
+    const answer=d.choices?.[0]?.message?.content;
     if(typeof answer!=="string"||!answer.trim())throw Error("empty_response");
     return answer;
    }}];
