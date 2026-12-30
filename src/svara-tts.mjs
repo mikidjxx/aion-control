@@ -1,3 +1,4 @@
+import {retryAfterMs} from "../manager/provider-retry.mjs";
 // Svara: documented prepaid free plan only. Never buy credits or fall back to a billable tier.
 export const SVARA_MODEL="svara-tts-turbo",SVARA_LIMIT=95000;
 const BASE="https://api.kenpathlabs.com/v1",MAX_BYTES=2_000_000;
@@ -14,11 +15,11 @@ export function freeSvaraUsage(x,now,chars){
   Array.isArray(b.lots)&&b.lots.length>0&&b.lots.every(l=>l.kind==="plan_grant"&&int(l.remaining)&&Date.parse(l.expires_at)>now)&&
   b.lots.reduce((sum,l)=>sum+l.remaining,0)===b.characters_remaining;
 }
-const error=e=>/^svara_http_[0-9]{3}$|^svara_(?:not_confirmed|quota_or_rate|unsafe_plan|invalid_audio|invalid_input|not_verified)$/.test(e?.message??"")?e.message:"svara_request_failed";
+const error=e=>/^svara_http_[0-9]{3}$|^svara_(?:not_confirmed|quota_or_rate|unsafe_plan|invalid_audio|invalid_input|not_verified|preflight_transient)$/.test(e?.message??"")?e.message:"svara_request_failed";
 export {error as svaraError};
-async function request(fetcher,key,path,body){
+async function request(fetcher,key,path,body,now){
  const r=await fetcher(BASE+path,{method:body?"POST":"GET",redirect:"error",signal:AbortSignal.timeout(25000),headers:{Authorization:"Bearer "+key,...(body?{"Content-Type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{})});
- if(!r.ok)throw Error("svara_http_"+r.status);return r;
+ if(!r.ok)throw Object.assign(Error("svara_http_"+r.status),{status:r.status,retryAfterMs:retryAfterMs(r,now)});return r;
 }
 export async function svaraSpeech(env,input,lang,{fetcher=fetch,clock=Date.now,diagnostic=false}={}){
  if(!svaraConfigured(env))throw Error("svara_not_confirmed");
@@ -29,9 +30,23 @@ export async function svaraSpeech(env,input,lang,{fetcher=fetch,clock=Date.now,d
  // Reserve before any external request; failed/ambiguous attempts are never refunded. One attempt per minute.
  const slot=await db.prepare("INSERT INTO studio_svara_budget(period,reserved,next_at) VALUES(?,?,?) ON CONFLICT(period) DO UPDATE SET reserved=reserved+excluded.reserved,next_at=excluded.next_at WHERE reserved+excluded.reserved<=? AND next_at<=?").bind(period,chars,now+60000,SVARA_LIMIT,now).run();
  if(!slot.meta?.changes)throw Error("svara_quota_or_rate");
- const usage=await (await request(fetcher,env.SVARA_API_KEY,"/usage")).json();
+ let usage;
+ try{usage=await (await request(fetcher,env.SVARA_API_KEY,"/usage",undefined,clock())).json()}
+ catch(e){
+  if(e.status===429||e.status>=500||!e.status){
+   const delay=Math.max(e.status===429?7200000:60000,e.retryAfterMs||0);
+   await db.prepare("UPDATE studio_svara_budget SET next_at=MAX(next_at,?) WHERE period=?").bind(clock()+delay,period).run();
+   throw Error("svara_preflight_transient");
+  }
+  throw e;
+ }
  if(!freeSvaraUsage(usage,clock(),chars))throw Error("svara_unsafe_plan");
- const r=await request(fetcher,env.SVARA_API_KEY,"/audio/speech",{input,voice:voices[lang],lang,response_format:"wav",sample_rate:24000,stream:false});
+ let r;
+ try{r=await request(fetcher,env.SVARA_API_KEY,"/audio/speech",{input,voice:voices[lang],lang,response_format:"wav",sample_rate:24000,stream:false},clock())}
+ catch(e){
+  if(e.status===429||e.retryAfterMs)await db.prepare("UPDATE studio_svara_budget SET next_at=MAX(next_at,?) WHERE period=?").bind(clock()+Math.max(e.status===429?7200000:60000,e.retryAfterMs||0),period).run();
+  throw e;
+ }
  if(Number(r.headers.get("content-length"))>MAX_BYTES)throw Error("svara_invalid_audio");
  const reader=r.body?.getReader();if(!reader)throw Error("svara_invalid_audio");
  let size=0;const chunks=[];try{for(;;){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>MAX_BYTES)throw Error("svara_invalid_audio");chunks.push(value)}}finally{await reader.cancel().catch(()=>{})}
