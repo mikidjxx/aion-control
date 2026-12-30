@@ -1,3 +1,4 @@
+import {selectCircularProvider,completeCircularProvider} from "./circular-provider-router.mjs";
 import {specializationWeight,teamSpecialty} from "./provider-specialization.mjs";
 // Complementary work: several engines answer on their own, a second one checks every answer, a third one
 // combines them. Roles go to the engine that measured best at that role, not to a model name.
@@ -21,7 +22,7 @@ export function parseObject(text){
  return null;
 }
 const known=/^(Provider unavailable: [0-9]{3}|timeout|empty_response|Provider quota unavailable)$/;
-export async function collaborate(task,providers,{scores={},left={},explore=false,cascade=false,precheck=null,solvers=3,maxCalls=8,deadlineMs=120000,callMs=45000,specialty="reasoning",routine=false}={}){
+export async function collaborate(task,providers,{scores={},left={},explore=false,cascade=false,precheck=null,solvers=3,maxCalls=8,deadlineMs=120000,callMs=45000,specialty="reasoning",routine=false,circular=false}={}){
  if(typeof task!=="string"||!task.trim()||task.length>12000)throw Error("Invalid task");
  const engines=[...new Map(providers.filter(p=>p.enabled&&p.zeroCostVerified===true&&typeof p.complete==="function").map(p=>[p.id,p])).values()];
  const end=Date.now()+deadlineMs,trace=[],failed=new Set();let calls=0;
@@ -50,7 +51,25 @@ export async function collaborate(task,providers,{scores={},left={},explore=fals
    return null;
   }finally{clearTimeout(timer);controller.abort();}
  }
+ const circles=new Map();
  async function first(role,instruction,input,avoid,never){
+  if(circular){
+   const list=order(role).filter(p=>p!==never);
+   let state=circles.get(role)??{};
+   while(calls<maxCalls&&Date.now()<end){
+    const delay=Math.max(0,(state.nextAt??0)-Date.now());
+    if(delay>=end-Date.now())break;
+    if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+    const id=selectCircularProvider(list.map(p=>({id:p.id,eligible:!failed.has(p.id)})),state,Date.now());
+    if(!id)break;
+    const p=list.find(p=>p.id===id);
+    const r=await call(p,role,instruction,input);
+    state=completeCircularProvider(id,r?"success":"failure",Date.now());circles.set(role,state);
+    if(r)return r;
+    failed.add(id);
+   }
+   return null;
+  }
   const list=order(role);
   for(const p of [...list.filter(p=>p!==avoid),...list.filter(p=>p===avoid)].filter(p=>p!==never)){
    if(calls>=maxCalls||Date.now()>=end)break;
