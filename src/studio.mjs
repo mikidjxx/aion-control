@@ -699,6 +699,14 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  // These providers have their own proof, quota and cost checks at dispatch.
  const alternate=!reference&&!!(pixelsterEnabled(env)||sogniEnabled(env)||scoutKey(env,"freeai"));
  const canPoll=horde&&!reference&&!(route.horde_blocked_until>clock());
+ // A suspended Horde job must not lock its scene against every other generator.
+ // Keep the remote ID for recovery, never resubmit to Horde while it is parked,
+ // and never discard approved art or a pending independent visual review.
+ for(const d of Object.values(b.disegni??{})){
+  if(!canPoll&&d.job){d.parked_horde_job=d.job;delete d.job;}
+  if(canPoll&&d.parked_horde_job&&!d.job&&!d.look&&!d.approved){d.job=d.parked_horde_job;delete d.parked_horde_job;}
+ }
+ if(Object.values(b.disegni??{}).some(d=>d.parked_horde_job))b.draw_router=route;
  // Only route NEW work. Preserve queued jobs and chosen portraits.
  const canBackground=!reference&&b.tavole.scene.some((s,i)=>!s.chi.length&&!b.disegni?.[sceneName(i)]?.approved);
  const textOnlyFallback=!reference&&!nativeReady&&!hfReady;
@@ -752,7 +760,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
     return {waiting:true,noDispatch:true,wait:60000,error:"image_recovery:"+recovery.state+(recovery.error?":"+recovery.error:"")};
    }
   }
-  return {waiting:true,noDispatch:true,wait:60000,error:route.horde_blocked_until>clock()&&route.last_error?route.last_error:candidates.length?"image_circular_wait":"image_no_eligible_provider"};
+  return {waiting:true,noDispatch:true,wait:60000,error:candidates.length?"image_circular_wait":route.horde_blocked_until>clock()?"image_no_eligible_provider: horde_cooldown":"image_no_eligible_provider"};
  }
  if(!next&&outstanding){
   b.draw_router=route;
@@ -761,8 +769,9 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   return result.done?result:{...result,wait:60000};
  }
  const remember=result=>{
-  if(next&&(result.made>0||result.queue>0||result.sogniPending||result.providerFault||result.error&&!result.looked)){
-   const success=!result.providerFault&&(result.made>0||result.queue>0||result.sogniPending);
+  if(next&&!result.done&&(!result.looked||result.made>0||result.providerFault)){
+   // A queue belonging to an older dispatch is not a success for the selected provider.
+   const success=!result.providerFault&&(result.made>0||result.submitted>0||result.sogniPending||next==="AI Horde"&&result.queue>0&&!(route.horde_blocked_until>clock()));
    route.circular={...completeCircularProvider(next,success?"success":"failure",clock()),position:order.indexOf(next)+1,total:order.length,visited:success?[]:[...new Set([...(route.circular?.visited??[]),next])]};
    if(!result.done)b.draw_router=route;
   }
@@ -948,7 +957,7 @@ async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false,textOnly
    recordDrawingReview(env,d);
   }catch(e){failed=word(e?.message,60);if(e?.blind){reviewOnly=true;break}}
  }
- let queue=names.filter(n=>drawn[n].job).length,pixelsterTried=false,sogniPending=false;
+ let queue=names.filter(n=>drawn[n].job).length,submitted=0,pixelsterTried=false,sogniPending=false;
  for(const [i,name] of names.entries()){
   if(reviewOnly)break;
   const d=drawn[name];if(d.job||d.look||d.done&&d.approved)continue;
@@ -964,7 +973,7 @@ async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false,textOnly
   }
   const background=b.tavole.scene[i].chi.length===0;
   const sogni=sogniSceneEligible(b.tavole.scene[i],series,textOnlyFallback)&&room(16)&&(!prefer||prefer==="Sogni")?await mediaCall(env,"Sogni",fetcher,clock,opts=>drawSogni(env,ep.id,name,d.tries,retryPrompt,opts)):null;if(sogni?.state==="pending"){sogniPending=true;if(prefer)break;continue}const alternate=sogni?.state==="ready"?sogni.image:background&&room(16)&&(!prefer||prefer==="Free.ai")?await mediaCall(env,"Free.ai",fetcher,clock,opts=>drawFreeAI(env,retryPrompt,opts)):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source=sogni?.state==="ready"?SOGNI_LABEL:"Free.ai SDXL";made++;if(prefer)break;continue}if(prefer&&prefer!=="AI Horde"){if(sogni?.state==="pending")break;failed="image_selected_provider_unavailable";break}if(!horde||route.horde_blocked_until>clock()||queue>=IN_QUEUE){if(!prefer&&!pixelsterTried&&room(12)){pixelsterTried=true;const independent=await mediaCall(env,"PixelSter",fetcher,clock,opts=>drawPixelster(env,retryPrompt,opts)).catch(()=>null);if(independent){await db.batch(writeMedia(db,ep.id,name,independent));d.look=true;d.source=PIXELSTER_MODEL;made++;}}continue}
-  try{d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++;pendingImage(env,"AI Horde")}catch(e){report(env,"images","AI Horde",false);failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);await pauseHorde(e);route.last_error=failed;if(route.horde_blocked_until>clock())continue;break}
+  try{d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++;submitted++;pendingImage(env,"AI Horde")}catch(e){report(env,"images","AI Horde",false);failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);await pauseHorde(e);route.last_error=failed;if(route.horde_blocked_until>clock())continue;break}
   await mediaSuccess(db,"horde");
   if(prefer)break;
  }
@@ -972,7 +981,7 @@ async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false,textOnly
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HORDE_MODEL+" (AI Horde)"))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
  // Waiting in the queue is not a failed attempt.
  const reason=failed??(!reviewOnly&&left&&!made&&!looked&&!queue&&!sogniPending?(route.horde_blocked_until>clock()?"Horde in pausa fino alle "+new Date(route.horde_blocked_until).toISOString().slice(11,19)+" UTC. Nessuna alternativa ha prodotto immagini in questo turno.":"image_alternatives_pending"):null);
- return {made,looked,left,queue,sogniPending,done:!left,blocked,waiting:!blocked,...(reason?{error:reason}:{}),wait:reason||route.horde_blocked_until>clock()?60000:0};
+ return {made,looked,left,queue,submitted,sogniPending,done:!left,blocked,waiting:!blocked,...(reason?{error:reason}:{}),wait:reason||route.horde_blocked_until>clock()?60000:0};
 }
 // Hugging Face makes every drawing move, a few scenes a turn, for as long as the day's free minutes last. Without its key the episode goes on still.
 export const clipSeconds=(line,sound)=>{const n=String(line?.testo??"").split(/\s+/).filter(Boolean).length;return Math.round(Math.min(4,Math.max(2,(n?n/(2.6*(sound?.ritmo??1))+(sound?.pausa??.2):(line?.durata??2))+.3))*10)/10};
@@ -1194,8 +1203,8 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
  await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
  // Preserve the legacy provider restriction before waking a drawing episode.
  await db.batch([
-  db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) SELECT 'horde',MAX(next_at) FROM studio_episodes WHERE stage='draw' AND next_at>? AND error LIKE 'horde_403%Timeout%' HAVING COUNT(*)>0 ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind(now),
-  db.prepare("UPDATE studio_episodes SET next_at=? WHERE stage='draw' AND next_at>? AND error LIKE 'horde_403%Timeout%' AND EXISTS(SELECT 1 FROM studio_provider_cooldowns WHERE provider='horde' AND until_at>=studio_episodes.next_at)").bind(now,now)
+  db.prepare("INSERT INTO studio_provider_cooldowns(provider,until_at) SELECT 'horde',MAX(next_at) FROM studio_episodes WHERE stage='draw' AND next_at>?+60000 AND error LIKE 'horde_403%Timeout%' HAVING COUNT(*)>0 ON CONFLICT(provider) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)").bind(now),
+  db.prepare("UPDATE studio_episodes SET next_at=? WHERE stage='draw' AND next_at>?+60000 AND error LIKE 'horde_403%Timeout%' AND EXISTS(SELECT 1 FROM studio_provider_cooldowns WHERE provider='horde' AND until_at>=studio_episodes.next_at)").bind(now,now)
  ]);
  // Legacy native quota waits must keep the original deadline on the provider,
  // not on the episode when an approved alternative route is configured.
