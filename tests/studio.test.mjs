@@ -779,7 +779,9 @@ test("Studio skips oversized Groq without a reservation and sends the next route
  assert.equal(s.db.sql.prepare("SELECT used FROM provider_quota WHERE provider='groq'").get(),undefined);
  assert.equal(s.db.sql.prepare("SELECT used FROM provider_quota WHERE provider='requesty'").get().used,1);
  const small=await desk.ask("disegnatore","test",{data:"short"},raw=>raw);
- assert.equal(small.engine,"groq","a size rejection does not blacklist the provider");
+ assert.equal(small.engine,"requesty","successful fallback remains sticky");
+ const fresh=await openDesk(s.env,{}, {clock:s.time,fetcher:async()=>Response.json({choices:[{message:{content:"ok"}}]})});
+ assert.equal((await fresh.ask("disegnatore","test",{data:"short"},raw=>raw)).engine,"groq","size rejection does not blacklist the provider");
 });
 test("Studio never proposes the Cloudflare alias without the AI binding",async()=>{
  const s=studio();await s.ready();s.db.sql.exec("UPDATE ai_infrastructure SET enabled=0; UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider='cloudflare'");
