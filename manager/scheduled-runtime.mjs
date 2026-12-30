@@ -25,19 +25,19 @@ const idleTasks=["Studio Director: progetta una scena cartoon 2.5D originale di 
 async function idleWork(db,providers,slot,left,minuteCircles=false){
  await db.prepare("CREATE TABLE IF NOT EXISTS ai_idle_work(slot INTEGER PRIMARY KEY,task TEXT NOT NULL,status TEXT NOT NULL,result TEXT,created_at TEXT NOT NULL)").run();
  // Recover abandoned records without repeating a possibly charged request.
- await db.prepare("UPDATE ai_idle_work SET status='interrupted' WHERE status='running' AND slot<?").bind(slot-(minuteCircles?10:2)).run();
+ await db.prepare("UPDATE ai_idle_work SET status='interrupted' WHERE status='running' AND created_at<?").bind(new Date(Date.now()-600000).toISOString()).run();
  const remaining=Object.values(left).filter(Number.isFinite);
  const available=remaining.length?Math.max(...remaining):0;
  if(available<0.1)return {status:"idle_quota_reserved"};
  const interval=available>=0.5?1:available>=0.25?3:6;
  if(!minuteCircles&&slot%interval!==0)return {status:"idle_wait"};
- const previous=await db.prepare("SELECT task,status,result FROM ai_idle_work ORDER BY slot DESC LIMIT 1").first();
+ const previous=await db.prepare("SELECT task,status,result FROM ai_idle_work ORDER BY created_at DESC LIMIT 1").first();
  const index=previous?idleTasks.indexOf(previous.task):-1;
  const task=previous&&previous.status!=="reviewed_proposal"&&index>=0?idleTasks[index]:idleTasks[(index+1)%idleTasks.length];
  if(previous?.status==="running")return {status:"active_task_running"};
- const claim=await db.prepare("INSERT OR IGNORE INTO ai_idle_work(slot,task,status,created_at) VALUES(?,?,?,?)").bind(slot,task,"running",new Date().toISOString()).run();
+ const claim=await db.prepare("INSERT OR IGNORE INTO ai_idle_work(slot,task,status,created_at) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM ai_idle_work WHERE status=\x27running\x27)").bind(slot,task,"running",new Date().toISOString()).run();
  if(claim.meta?.changes!==1)return {status:"idle_slot_used"};
- const history=(await db.prepare("SELECT result FROM ai_idle_work WHERE task=? AND status=\x27reviewed_proposal\x27 AND result IS NOT NULL AND slot<? ORDER BY slot DESC LIMIT 2").bind(task,slot).all()).results??[];
+ const history=(await db.prepare("SELECT result FROM ai_idle_work WHERE task=? AND status=\x27reviewed_proposal\x27 AND result IS NOT NULL ORDER BY created_at DESC LIMIT 2").bind(task).all()).results??[];
  // Retrieve bounded, relevant shared knowledge without additional model calls.
  const terms=[...new Set(task.toLowerCase().match(/[\p{L}]{5,}/gu)??[])].slice(0,12);
  let memories=[];
@@ -98,6 +98,14 @@ export async function scheduledCycle(env,scheduledTime){
  if(env.AION_STUDIO!=="false"&&env.AION_COMPLETION_FIRST!=="off"){
   const control=await readStudioControl(db);
   if(!["paused","learning"].includes(control?.mode)&&await productionFocus(db))return {status:"studio_project_in_progress"};
+ }
+ const minuteMode=env.AION_MINUTE_CIRCLES==="yes";
+ if(minuteMode){
+  try{if(await db.prepare("SELECT 1 ok FROM ai_idle_work WHERE status=\x27running\x27 AND created_at>=? LIMIT 1").bind(new Date(Date.now()-600000).toISOString()).first())return {status:"active_task_running"};}catch{}
+  if(env.AION_D1_ROUTING!=="yes"||env.AION_IDLE_WORK==="off")return {status:"no_work"};
+  const ready=await readyEngines(env,{allowSingle:true,refreshRegistry:false});
+  if(ready.status!=="ready")return ready;
+  return idleWork(db,ready.providers,slot,ready.left,true);
  }
  const ready=await readyEngines(env,{allowSingle:true,refreshRegistry:slot%12===0});
  if(ready.status!=="ready")return ready;
