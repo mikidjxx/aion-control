@@ -686,22 +686,6 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const canBackground=!reference&&b.tavole.scene.some((s,i)=>!s.chi.length&&!b.disegni?.[sceneName(i)]?.approved);
  const textOnlyFallback=!reference&&!nativeReady&&!hfReady;
  const canSogni=!reference&&b.tavole.scene.some((s,i)=>sogniSceneEligible(s,series,textOnlyFallback)&&!b.disegni?.[sceneName(i)]?.approved);
- // Avoid scanning every scene against adapters that have not passed their media test.
- const hasReview=Object.values(b.disegni??{}).some(d=>d.look);
- if(!reference&&!hasReview&&!nativeReady&&!hfReady&&!canPoll&&alternate&&b.tavole.scene.some((_,i)=>!b.disegni?.[sceneName(i)]?.approved)){
-  const checks=await mediaSnapshot(db,env);
-  const usable=checks.some(c=>c.state==="verified"&&(c.id==="pixelster_image"||canSogni&&c.id==="sogni_image"||canBackground&&c.id==="freeai_image"));
-  if(!usable){
-   // A stalled drawing can restore a free public route in its own turn.
-   // Preserve the per-provider cooldown, daily cap and durable diagnostic claim.
-   const check=(db.used?.queries??0)+16<QUERY_LIMIT?await runStudioMediaDiagnostic(env,{fetcher,clock,imageOnly:true,imageBackground:(canSogni||canBackground)&&(db.used?.queries??0)+20<QUERY_LIMIT,imageEligible:["pixelster_image",...((db.used?.queries??0)+20<QUERY_LIMIT?[...(canSogni?["sogni_image"]:[]),...(canBackground?["freeai_image"]:[])]:[])]}).catch(()=>null):null;
-   if(check?.state==="verified")return {waiting:true,noDispatch:true,wait:30000,error:"Generatore "+(check.id==="sogni_image"?"Sogni":check.id==="freeai_image"?"Free.ai":"PixelSter")+" verificato; ripresa immagini al prossimo turno."};
-   if(check?.state==="pending")return {waiting:true,noDispatch:true,wait:30000,error:"Verifica Sogni in corso; ripresa quando il servizio restituisce un'immagine."};
-   const times=[route.horde_blocked_until,hfShared?.until_at].filter(t=>t>clock());
-   const back=times.length?new Date(Math.min(...times)).toISOString().slice(11,19)+" UTC":null;
-   return {waiting:true,noDispatch:true,wait:30000,error:"Nessun generatore verificato disponibile per queste scene."+(back?" Prima riapertura prevista alle "+back:"")};
-  }
- }
  const candidates=[nativeReady&&"Cloudflare",hfReady&&"Hugging Face",canPoll&&"AI Horde",
   !reference&&pixelsterEnabled(env)&&"PixelSter",canSogni&&sogniEnabled(env)&&"Sogni",canBackground&&scoutKey(env,"freeai")&&"Free.ai"].filter(Boolean);
  const order=["Cloudflare","Hugging Face","AI Horde","PixelSter","Sogni","Free.ai"];
@@ -728,14 +712,14 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   }
   return result.done?result:{...result,wait:Math.max(30000,result.wait??0)};
  };
- if(next!=="Cloudflare"||(outstanding&&otherReady)){
+ if(next!=="Cloudflare"){
   b.draw_router=route;
   // Give alternatives one turn per quality retry. Configuration alone is not proof of capacity.
   if(nativeReady)delete route.native_quality_fallback;
   // Finish existing asynchronous jobs using the same service; never submit their scenes twice.
   const pending=Object.values(b.disegni??{}).some(d=>d.job);
-  if(!reference&&((canPoll&&pending)||(!outstanding&&next&&next!=="Hugging Face"&&next!=="Cloudflare"))){
-   route.prefer=pending&&canPoll?"AI Horde":next;
+  if(!reference&&next&&next!=="Hugging Face"&&next!=="Cloudflare"){
+   route.prefer=next;
    const result=await hordeStage(env,ep,series,{fetcher,clock,textOnlyFallback});
    delete route.prefer;
    if(result.done)delete b.draw_router;
@@ -747,10 +731,6 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    // record its cooldown and let the next normal turn use the already approved free alternative.
    if(result.providerFault)await mediaFailure(db,"hf_draw",clock(),result.providerRest);
     else if(result.made>0)await mediaSuccess(db,"hf_draw");
-   if(horde&&!reference&&!(route.horde_blocked_until>clock())&&!result.blocked&&!result.done&&result.providerFault&&result.error&&!result.error.startsWith("waiting_for_portrait")){
-    b.draw_router={...route,from:HF_DRAW_MODEL,to:HORDE_MODEL,horde_until:clock()+Math.max(30000,result.wait),reason:result.error};
-    return remember({...result,wait:30000,waiting:true,fallback:HORDE_MODEL});
-   }
    if(result.done)delete b.draw_router;
    return remember(result);
   }
