@@ -116,14 +116,19 @@ async function agnesTick(env,{now,fetcher,origin,episode}){
   const error=wordsOf(e);
   // No credit, no right or a price to read again: Agnes AI is not asked again for a day, and the scenes stay for the other service.
   if(/^agnes_(40[123]|price_unread)$/.test(e.message)){await rest(db,"agnes",now+86400000,error);await save(db,job,job.state==="making"?"making":"waiting",now,{number:job.state==="making"?job.number:null,error,next:now});return {did:"stopped",error}}
-  // A full queue is asked again after three minutes. "Too many requests" means slow down: a quarter of an hour.
-  if(e.message==="agnes_429"||e.message==="agnes_503"&&/"code"\s*:\s*"video_queue_full"/.test(e.says??"")||job.state==="making"&&(/^agnes_(5\d\d|file_(429|5\d\d))$/.test(e.message)||e.name==="TimeoutError"||e.name==="TypeError")){const delay=Math.max(e.message==="agnes_429"?900000:170000,e.retryAfterMs||0);if(e.message==="agnes_429"||e.retryAfterMs)await rest(db,"agnes",now+delay,error);await save(db,job,job.state==="asking"?"waiting":job.state,now,{number:job.number,error,next:now+delay});return {did:"full",error}}
+  // Only an explicit refusal permits a retry. The vendor cooldown must not delay a scene on another free route.
+  if(e.message==="agnes_429"||e.message==="agnes_503"&&/"code"\s*:\s*"video_queue_full"/.test(e.says??"")||job.state==="making"&&(/^agnes_(5\d\d|file_(429|5\d\d))$/.test(e.message)||e.name==="TimeoutError"||e.name==="TypeError")){
+   const delay=Math.max(e.message==="agnes_429"?900000:60000,e.retryAfterMs||0);
+   await rest(db,"agnes",now+delay,error);
+   await save(db,job,job.state==="asking"?"waiting":job.state,now,{number:job.number,error,next:now+(job.state==="asking"?60000:delay)});
+   return {did:"full",error};
+  }
   // An ambiguous POST cannot safely be repeated; use the local fallback, rather than request a second clip.
   if(job.state==="asking"&&(e.name==="TimeoutError"||e.name==="TypeError"||/^agnes_(answer|no_id|5\d\d)$/.test(e.message))){await save(db,job,"failed",now,{error:"agnes_submission_uncertain"});return {did:"failed",error:"agnes_submission_uncertain"}}
   return missed(db,job,now,e);
  }
 }
-const rest=(db,service,until,error)=>db.prepare("INSERT OR REPLACE INTO studio_service_rests VALUES(?,?,?)").bind(service,until,String(error).slice(0,300)).run();
+const rest=(db,service,until,error)=>db.prepare("INSERT INTO studio_service_rests VALUES(?,?,?) ON CONFLICT(service) DO UPDATE SET until=MAX(until,excluded.until),error=excluded.error").bind(service,until,String(error).slice(0,300)).run();
 const resting=async(db,service,now)=>!!await db.prepare("SELECT 1 ok FROM studio_service_rests WHERE service=? AND until>?").bind(service,now).first();
 // Hugging Face gives eight turns a day: its own counter is read before a turn is spent, and until they come back it is left alone.
 async function hfTick(env,{now,fetcher,episode}){
@@ -143,7 +148,8 @@ async function hfTick(env,{now,fetcher,episode}){
 }
 // One turn of the clock. Agnes AI first, because it has no daily count; when it makes nothing new, Hugging Face takes the next waiting scene.
 // What is ready stays, so the work goes on from where it stopped.
-export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https://aion-control.mikistassi97.workers.dev"}={}){
+export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https://aion-control.mikistassi97.workers.dev",clock=Date.now}={}){
+ const started=clock();
  const db=env.DB;if(env.AION_PAUSED==="true"||env.AION_STUDIO==="false"||!env.VIDEO)return {did:"nothing"};
  try{if(!await db.prepare("SELECT 1 ok FROM studio_clip_jobs WHERE state IN ('making','waiting','asking','moving') LIMIT 1").first())return {did:"nothing"}}catch{return {did:"nothing"}}
  const focus=await productionFocus(db),episode=focus?(focus.episode!=null&&["draw","move","ready","render"].includes(focus.stage)?focus.episode:false):null;
@@ -166,8 +172,9 @@ export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https:/
  if(!id){if(now>=(state.nextAt??0)){await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify({...state,visited:[],nextAt:nextCircleAt(now)})).run();}return {did:"nothing",wait:60000};}
  const result=id==="agnes"?await agnesTick(env,{now,fetcher,origin,episode}):await hfTick(env,{now,fetcher,episode});
  const ok=["asked","ready","making"].includes(result.did);
- state={...completeCircularProvider(id,ok?"success":"failure",now),position:providers.findIndex(p=>p.id===id)+1,total:providers.length,visited:ok?[]:[...new Set([...(state.visited??[]),id])]};
- if(!ok&&providers.every(p=>!p.eligible||state.visited.includes(p.id))){state.nextAt=nextCircleAt(now);state.visited=[];}
+ const completedAt=now+Math.max(0,clock()-started);
+ state={...completeCircularProvider(id,ok?"success":"failure",completedAt),position:providers.findIndex(p=>p.id===id)+1,total:providers.length,visited:ok?[]:[...new Set([...(state.visited??[]),id])]};
+ if(!ok&&providers.every(p=>!p.eligible||state.visited.includes(p.id))){state.nextAt=nextCircleAt(completedAt);state.visited=[];}
  await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify(state)).run();
  if(ok||state.nextAt>now)return result;
  }
