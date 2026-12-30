@@ -714,7 +714,7 @@ test("an unavailable HF image route hands pending work to Horde without re-submi
   throw Error("unexpected request "+url);
  };
  const tick=()=>studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false});
- const first=await tick();assert.equal(first.fallback,"Z-Image-Turbo");const prior=hf;
+ const first=await tick();assert.ok(first.error);assert.equal(submissions,0,"no same-turn fallback");const prior=hf;
  s.later(300000);await tick();assert.equal(submissions,1);assert.equal(hf,prior);
  s.later(300000);await tick();assert.ok(polls>=1);assert.equal(hf,prior);
  assert.equal(s.db.sql.prepare("SELECT tries FROM studio_episodes").get().tries,0);
