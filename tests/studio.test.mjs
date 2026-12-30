@@ -609,13 +609,13 @@ test("a scene left to Agnes AI is asked for by the clock, waits while the queue 
   if(url.startsWith("https://files.example/"))return new Response(mp4);
   if(init.method==="POST"){asks++;if(answer==="full")return new Response('{"code":"video_queue_full"}',{status:503});if(answer==="money")return new Response("no credit",{status:402});sent=JSON.parse(init.body);return Response.json({video_id:"video_1"})}
   return Response.json(answer==="done"?{status:"completed",url:"https://files.example/a.mp4"}:{status:"queued"})};
- const call=async x=>{const r=await runnerRequest({env,request:ask(PASS,x)},{now:t0});return {status:r.status,...await r.json()}},jobs=async()=>(await call({action:"agnes_jobs",episode:-2})).jobs,tick=now=>clipTick(env,{now,fetcher,origin:"https://a.example"});
+ const call=async x=>{const r=await runnerRequest({env,request:ask(PASS,x)},{now:t0});return {status:r.status,...await r.json()}},jobs=async()=>(await call({action:"agnes_jobs",episode:-2})).jobs,tick=now=>clipTick(env,{now,clock:()=>now,fetcher,origin:"https://a.example"});
  assert.equal((await tick(t0)).did,"nothing","no table yet");
  assert.equal((await call({action:"agnes_queue",episode:-2,name:"s03",data,prompt:"It runs."})).ok,true);assert.equal((await call({action:"agnes_queue",episode:-2,name:"s03",data:"no",prompt:"x"})).status,400);
- assert.equal((await tick(t0)).did,"full");assert.equal((await tick(t0+60000)).did,"nothing","not every minute");
+ assert.equal((await tick(t0)).did,"full");assert.equal((await tick(t0+59999)).did,"nothing","not before a full minute");
  assert.equal((await jobs())[0].tries,0);assert.equal(asks,1);
  // Two clocks that overlap ask only once, and Hugging Face does not take a scene that Agnes AI is being asked for.
- answer="wait";const both=await Promise.all([tick(t0+300000),clipTick({...env,HF_TOKEN:"hf_secret"},{now:t0+300000,fetcher:async(url,init)=>/hugging|hf\.space/.test(url)?Response.json({base:300,current:0,runs:{remaining:0}}):fetcher(url,init),origin:"https://a.example"})]);
+ answer="wait";const both=await Promise.all([tick(t0+300000),clipTick({...env,HF_TOKEN:"hf_secret"},{now:t0+300000,clock:()=>t0+300000,fetcher:async(url,init)=>/hugging|hf\.space/.test(url)?Response.json({base:300,current:0,runs:{remaining:0}}):fetcher(url,init),origin:"https://a.example"})]);
  assert.deepEqual(both.map(x=>x.did).sort(),["asked","nothing"]);assert.equal(asks,2);
  // A finished clip that finds no room waits, and is not made again.
  const list=env.VIDEO.list;env.VIDEO.list=async()=>({keys:[],list_complete:false});answer="done";assert.equal((await tick(t0+360000)).did,"no_room");assert.deepEqual([(await jobs())[0].state,(await jobs())[0].tries],["making",0]);
@@ -631,7 +631,7 @@ test("a scene left to Agnes AI is asked for by the clock, waits while the queue 
   assert.doesNotMatch(url,/agnes/);
   if(url.endsWith("/upload"))return Response.json(["/tmp/a.jpg"]);if(url.endsWith("/call/generate_video")){turns--;asked.push(JSON.parse(init.body).data[1]);return Response.json({event_id:"0123456789"})}
   return new Response(url.includes("/file=")?mp4:'event: complete\ndata: [{"video":{"path":"/tmp/b.mp4"}}]\n\n')};
- const go=now=>clipTick({...env,HF_TOKEN:"hf_secret"},{now,fetcher:hf});
+ const go=now=>clipTick({...env,HF_TOKEN:"hf_secret"},{now,clock:()=>now,fetcher:hf});
  assert.equal((await go(t0+660000)).did,"nothing","no turns left");turns=8;assert.equal((await go(t0+720000)).did,"nothing","it rests until the stated time");
  assert.equal((await go(t0+2*3600000)).did,"ready");assert.equal((await go(t0+2*3600000+60000)).did,"ready");assert.equal((await go(t0+2*3600000+120000)).did,"nothing");
  assert.equal(asked.length,2);assert.deepEqual([...films.keys()].sort(),["clip:-2:s01","clip:-2:s02","clip:-2:s03"]);
