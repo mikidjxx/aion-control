@@ -710,7 +710,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   route.circular={...route.circular,pending:false,failed:true};
   b.draw_router=route;
  }
- if(route.circular?.visited?.length&&candidates.length&&candidates.every(id=>route.circular.visited.includes(id))){route.circular={...route.circular,visited:[],nextAt:nextCircleAt(clock())};b.draw_router=route;}
+ if(route.circular?.visited?.length&&candidates.length&&candidates.every(id=>route.circular.visited.includes(id))){const boundary=nextCircleAt(route.circular.nextAt??clock());route.circular={...route.circular,visited:[],nextAt:boundary};b.draw_router=route;}
  const next=selectCircularProvider(order.map(id=>({id,eligible:candidates.includes(id)&&!(route.circular?.visited??[]).includes(id)})),route.circular??{},clock());
  delete route.resume_primary;
  const outstanding=Object.values(b.disegni??{}).some(d=>d.look||(d.job&&canPoll));
