@@ -88,7 +88,7 @@ async function take(db,job,state,now,until){
 const save=(db,job,state,now,x={})=>db.prepare("UPDATE studio_clip_jobs SET state=?,number=?,error=?,tries=?,asked=?,next_at=?,updated_at=? WHERE episode=? AND name=? AND updated_at=?")
  .bind(state,x.number??null,x.error??null,x.tries??job.tries,x.asked??job.asked,x.next??now+WAIT_MS-10000,now,job.episode,job.name,job.updated_at).run();
 const wordsOf=e=>(e.message+" "+(e.says??"")).trim().slice(0,300);
-const missed=async(db,job,now,e)=>{try{await db.prepare("DELETE FROM studio_clip_storage WHERE key=?").bind(clipName(job.episode,job.name)).run();}catch{}const tries=job.tries+1,error=wordsOf(e);await save(db,job,tries>=TRIES?"failed":"waiting",now,{error,tries,next:now+300000});return {did:"failed",error}};
+const missed=async(db,job,now,e)=>{try{await db.prepare("DELETE FROM studio_clip_storage WHERE key=?").bind(clipName(job.episode,job.name)).run();}catch{}const tries=job.tries+1,error=wordsOf(e);await save(db,job,tries>=TRIES?"failed":"waiting",now,{error,tries,next:now+60000});return {did:"failed",error}};
 // Room is found before a counted turn is spent, and before a finished clip is fetched.
 async function room(env,job,now){const key=clipName(job.episode,job.name);await abandonClip(env,key).catch(()=>{});return reserveClipStorage(env,key,now)}
 async function keep(env,job,film,now,number){
@@ -160,7 +160,7 @@ async function pixelsterTick(env,{now,fetcher,episode}){
  const retry=result.state==="deferred"||["HTTP 429","HTTP 403"].includes(result.error);
  await save(db,job,retry?"waiting":"failed",now,{error:result.error,next:now+60000});return {did:"failed",error:result.error};
 }
-// One turn of the clock. Agnes AI first, because it has no daily count; when it makes nothing new, Hugging Face takes the next waiting scene.
+// Direct image + prompt video first. Keep a successful route sticky; rotate only when it fails or cannot be admitted.
 // What is ready stays, so the work goes on from where it stopped.
 export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https://aion-control.mikistassi97.workers.dev",clock=Date.now}={}){
  const started=clock();
@@ -180,15 +180,17 @@ export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https:/
  await db.prepare("CREATE TABLE IF NOT EXISTS studio_motion_circle(id INTEGER PRIMARY KEY,state TEXT NOT NULL)").run();
  const row=await db.prepare("SELECT state FROM studio_motion_circle WHERE id=1").first();
  let state=row?JSON.parse(row.state):{};
+ // Change preference once, without shortening an already scheduled retry.
+ if(state.policy!=="direct-i2v-v2")state={policy:"direct-i2v-v2",nextAt:state.nextAt??0};
  const pixelster=await pixelsterVideoReady(env)&&(await pixelsterAvailability(db,now)).reason==="available";
- const providers=[{id:"agnes",eligible:!!agnes&&!pending&&now<FREE_READ},{id:"huggingface",eligible:!!env.HF_TOKEN&&!await resting(db,HF,now)},{id:"pixelster",eligible:pixelster}];
+ const providers=[{id:"huggingface",eligible:!!env.HF_TOKEN&&!await resting(db,HF,now)},{id:"pixelster",eligible:pixelster},{id:"agnes",eligible:!!agnes&&!pending&&now<FREE_READ}];
  for(let attempt=0;attempt<providers.length;attempt++){
  const id=selectCircularProvider(providers.map(p=>({...p,eligible:p.eligible&&!(state.visited??[]).includes(p.id)})),state,now);
  if(!id){if(now>=(state.nextAt??0)){await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify({...state,visited:[],nextAt:nextCircleAt(now)})).run();}return {did:"nothing",wait:60000};}
  const result=id==="agnes"?await agnesTick(env,{now,fetcher,origin,episode}):id==="pixelster"?await pixelsterTick(env,{now,fetcher,episode}):await hfTick(env,{now,fetcher,episode});
  const ok=["asked","ready","making"].includes(result.did);
  const completedAt=now+Math.max(0,clock()-started);
- state={...completeCircularProvider(id,ok?"success":"failure",completedAt),position:providers.findIndex(p=>p.id===id)+1,total:providers.length,visited:ok?[]:[...new Set([...(state.visited??[]),id])]};
+ state={policy:"direct-i2v-v2",...completeCircularProvider(id,ok?"success":"failure",completedAt),position:providers.findIndex(p=>p.id===id)+1,total:providers.length,visited:ok?[]:[...new Set([...(state.visited??[]),id])]};
  if(!ok&&providers.every(p=>!p.eligible||state.visited.includes(p.id))){state.nextAt=nextCircleAt(completedAt);state.visited=[];}
  await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify(state)).run();
  if(ok||state.nextAt>now)return result;
