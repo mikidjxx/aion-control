@@ -157,7 +157,7 @@ export function sogniTerminalRetry(row,now){
  return row?.model===SOGNI_MODEL&&row.state==="failed"&&row.error==="sogni_workflow_failed"&&
   now-row.updated_at>=7200000&&now-row.updated_at<86400000;
 }
-export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now,imageOnly=false,imageBackground=true,imageEligible=null}={}){
+export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now,imageOnly=false,imageBackground=true,imageEligible=null,onlyCapabilities=null}={}){
  const db=env.DB;
  if(!db||env.AION_STUDIO==="false"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!env.AGNES_API_KEY&&!svaraConfigured(env)&&!pixelsterEnabled(env)&&!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)||c.kind==="account_preflight"&&accountProbeAvailable(env,c.provider)))return {state:"disabled"};
  await db.prepare(TABLE).run();
@@ -167,6 +167,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
  order.sort((a,b)=>(history.get(a)??-1)-(history.get(b)??-1));
  for(const id of order){
   const capability=MEDIA_CAPABILITIES[id];
+  if(onlyCapabilities&&!onlyCapabilities.includes(id))continue;
   if(imageOnly&&(capability.kind!=="image"||(imageEligible?!imageEligible.includes(id):!imageBackground&&id!=="pixelster_image")))continue;
   if(imageOnly&&lastImageResult&&(db.used?.queries??0)+20>=50)break;
   if(id==="pixelster_image"||id==="pixelster_video"){
