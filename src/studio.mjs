@@ -1,5 +1,5 @@
 import {STUDIO_PROVIDER_LIBRARY,STUDIO_STAGE_CAPABILITIES,studioProviderInventory} from "../manager/studio-provider-library.mjs";
-import {selectCircularProvider,completeCircularProvider} from "../manager/circular-provider-router.mjs";
+import {selectCircularProvider,completeCircularProvider,nextCircleAt} from "../manager/circular-provider-router.mjs";
 import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
 import {storyboardReferences,visualLibrarySummary} from "./studio-visual-library.mjs";
 import {reserveClipStorage,abandonClip,storeClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
@@ -709,7 +709,8 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   route.circular={...route.circular,pending:false,failed:true};
   b.draw_router=route;
  }
- const next=selectCircularProvider(order.map(id=>({id,eligible:candidates.includes(id)})),route.circular??{},clock());
+ if(route.circular?.visited?.length&&candidates.length&&candidates.every(id=>route.circular.visited.includes(id))){route.circular={...route.circular,visited:[],nextAt:nextCircleAt(clock())};b.draw_router=route;}
+ const next=selectCircularProvider(order.map(id=>({id,eligible:candidates.includes(id)&&!(route.circular?.visited??[]).includes(id)})),route.circular??{},clock());
  delete route.resume_primary;
  const outstanding=Object.values(b.disegni??{}).some(d=>d.look||(d.job&&canPoll));
  if(Object.values(b.disegni??{}).filter(d=>d.job&&canPoll).length>=IN_QUEUE){
@@ -736,7 +737,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  }
  const remember=result=>{
   if(next&&(result.made>0||result.queue>0||result.providerFault||result.error&&!result.looked)){
-   route.circular={...completeCircularProvider(next,result.made>0||result.queue>0?"success":"failure",clock()),position:order.indexOf(next)+1,total:order.length};
+   route.circular={...completeCircularProvider(next,result.made>0||result.queue>0?"success":"failure",clock()),position:order.indexOf(next)+1,total:order.length,visited:result.made>0||result.queue>0?[]:[...new Set([...(route.circular?.visited??[]),next])]};
    if(!result.done)b.draw_router=route;
   }
   return result.done?result:{...result,wait:Math.max(30000,result.wait??0)};
@@ -817,7 +818,7 @@ async function nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,rou
    d.source=sogni?.state==="ready"?SOGNI_LABEL:IMAGE_MODEL;
    made++;
    spent+=IMAGE_NEURONS; // Conservative reservation if the vision call fails.
-   let v;try{v=await inspect(env,image,drawingPrompt(s,b.idea.ospite,series));spent+=v.neurons-IMAGE_NEURONS;}catch(e){if(!visionTeam(env).length)throw e;await new Promise(r=>setTimeout(r,30000));const review=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});v=review.value;}
+   let v;try{v=await inspect(env,image,drawingPrompt(s,b.idea.ospite,series));spent+=v.neurons-IMAGE_NEURONS;}catch(e){if(!visionTeam(env).length)throw e;const review=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});v=review.value;}
    d.defects=v.defects;
    const mark=v.mark-(v.text?3:0)-(v.body?3:0);
    d.mark=mark;
