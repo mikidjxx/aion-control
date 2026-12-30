@@ -113,13 +113,12 @@ const worker={async scheduled(controller,env){
    const due=(legacyHorde||legacyNative||project.stage==="between_episodes"||project.next_at<=now)&&!(project.busy_until>now);
    if(due&&["plan","between_episodes","idea","script","board","sound","edit","meta","draw"].includes(project.stage))return studioTick(env,{idle:false});
    if(project.stage==="move"&&due&&minuteOf(controller)%2===0)return studioTick(env,{idle:false});
-   if(!(project.busy_until>now)&&minuteOf(controller)%2===0&&await spareCreativeDue(env.DB,project,now))return studioTick(env,{idle:false});
    if(["move","render","ready"].includes(project.stage)){
     try{await clipTick(env,{now})}catch{console.warn("clip_failed")}
     await modalTick(env,{now});
    }
    return;
-   };const results=await Promise.allSettled([studioTurn(),agentTurn()]);for(const [i,result] of results.entries())if(result.status==="rejected")console.warn(i===0?"studio_turn_failed":"supervisor_turn_failed",String(result.reason?.message??result.reason).slice(0,120));return;
+   };const project=await productionFocus(env.DB);try{if(project)await studioTurn();else await agentTurn();}catch(e){console.warn(project?"studio_turn_failed":"supervisor_turn_failed",String(e?.message??e).slice(0,120));}return;
   }
   if(controller.cron===EXECUTOR_CRON){const sent=await releaseTick(env,{now});if(sent?.did==="nothing")await statsTick(env,{now});return}
   if(controller.cron===MANAGER_CRON){
