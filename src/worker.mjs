@@ -104,6 +104,8 @@ const worker={async scheduled(controller,env){
   if(env.AION_PAUSED==="true"||env.AION_CLOUDFLARE_PLAN!=="paid"&&await nearLimit(env.DB,controller.scheduledTime))return;
   const now=controller.scheduledTime;
   if(controller.cron===POOL_CRON){
+   const agentTurn=async()=>{if(env.AION_SCHEDULER_ENABLED==="yes")await scheduledCycle({...env,AION_DB:env.DB,AION_COMPLETION_FIRST:"off",AION_IDLE_STUDIO:"off"},now);};
+   const studioTurn=async()=>{
    const project=await productionFocus(env.DB);
    if(!project)return;
    const legacyHorde=project.stage==="draw"&&/^horde_403.*Timeout/i.test(project.error??"");
@@ -117,13 +119,10 @@ const worker={async scheduled(controller,env){
     await modalTick(env,{now});
    }
    return;
+   };await Promise.allSettled([studioTurn(),agentTurn()]);return;
   }
   if(controller.cron===EXECUTOR_CRON){const sent=await releaseTick(env,{now});if(sent?.did==="nothing")await statsTick(env,{now});return}
   if(controller.cron===MANAGER_CRON){
-   // Run agent work on every manager turn; Studio keeps its own clock.
-   if(env.AION_SCHEDULER_ENABLED==="yes"){
-    await Promise.allSettled([scheduledCycle({...env,AION_DB:env.DB,AION_COMPLETION_FIRST:"off",AION_IDLE_STUDIO:"off"},now),observeQuota(env,now).then(()=>runProviderDiagnostic(env))]);return;
-   }
    await observeQuota(env,now).catch(()=>{});await runProviderDiagnostic(env);return;
   }
   if(controller.cron===RADAR_CRON){await runStudioMediaDiagnostic(env);return}
