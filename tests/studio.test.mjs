@@ -1129,3 +1129,19 @@ test("HF drawing fails closed when quota is unreadable, with a minute recovery c
  const r=await studioTick(env,{clock:s.time,now:t0,idle:false,fetcher:async url=>{calls.push(url);assert.match(url,/zero-gpu\/quota/);return new Response("",{status:503})}});
  assert.match(r.error,/quota_wait/);assert.equal(calls.length,1);assert.equal(s.db.sql.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider='hf_draw'").get().until_at,t0+60000);
 });
+
+test("Horde IP cooldown parks outstanding jobs and lets native drawing complete the same scene",async()=>{
+ const s=studio();await s.ready();s.trained();
+ const env={...s.env,AION_HORDE_ENABLED:"true"};
+ const b={idea:good.ricercatore,copione:good.sceneggiatore,tavole:{scene:good.disegnatore.scene.slice(0,2).map(x=>({...x,chi:[]}))},disegni:{
+  s01:{tries:0,mark:null,job:"00000000-0000-0000-0000-000000000001"},s02:{tries:1,mark:9,done:true,approved:true}
+ },draw_router:{circular:{last:"AI Horde",failed:true,nextAt:t0},horde_blocked_until:t0+3600000}};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(b),t0,t0);
+ s.db.sql.prepare("INSERT INTO studio_provider_cooldowns VALUES(?,?)").run("horde",t0+3600000);
+ let result;for(let i=0;i<4;i++){result=await studioTick(env,{clock:s.time,now:s.time(),idle:false,fetcher:async url=>assert.fail("Unexpected external dispatch "+url)});if(result.moved==="render")break;s.later(60000)}
+ const row=s.db.sql.prepare("SELECT stage,body FROM studio_episodes").get(),saved=JSON.parse(row.body);
+ assert.equal(row.stage,"render",JSON.stringify(result));assert.equal(saved.disegni.s01.approved,true);
+ assert.equal(saved.disegni.s01.parked_horde_job,b.disegni.s01.job);assert.equal(saved.disegni.s01.job,undefined);
+ assert.deepEqual(saved.disegni.s02,b.disegni.s02);
+ assert.equal(s.db.sql.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider='horde'").get().until_at,t0+3600000);
+});
