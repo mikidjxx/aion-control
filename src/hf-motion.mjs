@@ -5,6 +5,7 @@ import {retryAfterMs} from "../manager/provider-retry.mjs";
 export const HF_SPACE="https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space",HF_MODEL="Wan 2.2 14B (Hugging Face ZeroGPU)";
 // Official Lightricks Space, public ZeroGPU; same account quota as Wan.
 export const HF_LTX_SPACE="https://lightricks-ltx-2-5.hf.space",HF_LTX_MODEL="LTX-2.5 (Hugging Face ZeroGPU)",HF_LTX_SECONDS=130;
+export const HF_LTX_FAST_SPACE="https://lightricks-ltx-video-distilled.hf.space",HF_LTX_FAST_MODEL="LTX Video 0.9.8 Distilled (Hugging Face ZeroGPU)",HF_LTX_FAST_SECONDS=120;
 const STEPS=4;
 const plain=s=>String(s??"").replace(/hf_\w+/g,"(key)").replace(/\s+/g," ").trim().slice(0,300);
 // "c3pbze2a-2xrdb" is copy 2xrdb of that release: the address wants only the last part.
@@ -110,6 +111,15 @@ export async function moveLtxScene({token,picture,prompt,seconds=2,seed=1,fetche
  if(typeof admit!=="function")throw failed("hf_admission_denied");
  const bytes=await turn({space:HF_LTX_SPACE,call:"run",token,pictures:[picture],fetcher,wait,admit,retryQueue:false,
   data:([p])=>[prompt,p,896,512,Math.max(1,Math.min(3,Number(seconds)||2)),seed,"conv",false,false,false]});
+ if(bytes.length<5000||bytes.length>30000000||new TextDecoder().decode(bytes.slice(4,8))!=="ftyp")throw failed("hf_not_a_film");
+ return bytes;
+}
+// Official distilled 13B I2V route, separate model and endpoint, same free
+// ZeroGPU account. Its xlarge request is 60s doubled for clips <=7s.
+export async function moveLtxFastScene({token,picture,prompt,seconds=2,seed=1,fetcher=fetch,wait=240000,admit}){
+ if(typeof admit!=="function")throw failed("hf_admission_denied");
+ const bytes=await turn({space:HF_LTX_FAST_SPACE,call:"image_to_video",token,pictures:[picture],fetcher,wait,admit,retryQueue:false,
+  data:([p])=>[prompt,NEGATIVE,p,null,896,512,"image-to-video",Math.max(1,Math.min(4,Number(seconds)||2)),9,seed,false,3,false]});
  if(bytes.length<5000||bytes.length>30000000||new TextDecoder().decode(bytes.slice(4,8))!=="ftyp")throw failed("hf_not_a_film");
  return bytes;
 }
