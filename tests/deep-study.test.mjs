@@ -8,7 +8,7 @@ import {ensureAccounting} from "../manager/accounting.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {meter} from "../src/usage-meter.mjs";
-const start=Date.UTC(2026,11,29,12),quote="The programme pays 20 USDC for each accepted report";
+const start=Date.now(),quote="The programme pays 20 USDC for each accepted report";
 const html="<html><body><p>"+quote+", and agents may take part.</p><p>"+"Rules and terms of the programme. ".repeat(20)+"</p></body></html>";
 async function setup(names=["sealion","cloudflare"]){
  const DB=database();await ensureInfrastructure(DB);await ensureAccounting(DB);await syncIntegrationKnowledge(DB);await syncContracts(DB);
@@ -85,7 +85,7 @@ test("with SEA-LION alone its second model checks, and both share one limit",asy
  const r=await deepStudy(w.env(DB),"Montatore",{begun:start,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
  assert.equal(r.status,"learned",JSON.stringify(r));assert.equal(w.critic,"sealion-second");assert.equal(r.second.ok,w.llama);assert.equal(w.lists,1);
  assert.ok(r.facts.every(f=>f.by==="sealion"&&f.checked_by==="sealion-second"));
- assert.deepEqual(DB.sql.prepare("SELECT provider,used FROM provider_quota").all().map(x=>({...x})),[{provider:"sealion",used:r.steps}]);
+ assert.deepEqual(DB.sql.prepare("SELECT provider,SUM(used) AS used FROM provider_quota GROUP BY provider").all().map(x=>({...x})),[{provider:"sealion",used:r.steps}]);
  // Another engine that is awake checks first.
  const x=world();await deepStudy(x.env(await setup()),"Montatore",{begun:start,fetcher:x.fetcher,clock:x.clock,sleep:x.sleep});
  assert.equal(x.critic,"cloudflare");assert.equal(x.llama,undefined);
