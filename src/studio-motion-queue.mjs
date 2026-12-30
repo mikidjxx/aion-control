@@ -1,5 +1,5 @@
 // Keep the free offer's expiry guard and distinguish a real clip from a camera fallback.
-export const motionQueueEnabled=(env,now,freeUntil,pixelsterReady=false)=>!!(env.VIDEO&&(pixelsterReady||env.AGNES_API_KEY&&now<freeUntil||env.AION_MEDIA_PARALLEL==="true"&&env.HF_TOKEN));
+export const motionQueueEnabled=(env,now,freeUntil,pixelsterReady=false)=>!!(env.VIDEO&&(pixelsterReady||env.AGNES_API_KEY&&now<freeUntil||env.HF_TOKEN));
 export const MOTION_DEADLINE=2*3600000;
 export function motionQueueDecision(job,now,cameraAvailable){
  if(!job)return "submit";
