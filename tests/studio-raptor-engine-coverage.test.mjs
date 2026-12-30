@@ -84,3 +84,15 @@ test("short writer prefers verified Groq, preserves its 60-second failure rotati
  clock++;assert.equal((await desk.ask("sceneggiatore","short",{},JSON.parse)).engine,"kitani");
  assert.equal(calls.length,2);
 });
+
+test("the actual writer desk prefers a viable complete short combo over a standalone writer",async()=>{
+ const db=database();await ensureInfrastructure(db);await syncContracts(db);await syncIntegrationKnowledge(db);
+ const env={...envFor("kitani"),DB:db,GROQ_API_KEY:"fake",AION_GROQ_FREE_VERIFIED:"true",AION_GROQ_ZERO_SPEND:"confirmed",AION_GROQ_MODEL:"openai/gpt-oss-120b",AION_GROQ_ENABLED:"true"};
+ for(const n of ["groq","kitani"])db.sql.prepare("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider=?").run(n);
+ db.sql.prepare("INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model) VALUES('kitani',?,'verified',?,?)").run(new Date(now).toISOString().slice(0,10),new Date(now).toISOString(),scoutProviders.kitani.model);
+ const body={},calls=[];
+ const fetcher=async url=>{calls.push(url);return Response.json({choices:[{message:{content:'{"ok":true}'}}],usage:{total_tokens:12}})};
+ const desk=await openDesk(env,{},{fetcher,clock:()=>now,shortScriptScope:88,comboContext:{scope:88,stage:"script",body,available:{image:["Sogni"],motion:["huggingface"]}}});
+ assert.equal((await desk.ask("sceneggiatore","short",{},JSON.parse)).engine,"kitani");
+ assert.equal(body.short_combo.id,"kitani-sogni-hf");assert.equal(calls.length,1);
+});
