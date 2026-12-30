@@ -31,7 +31,7 @@ test("queue reset archives unfinished work once, preserves delivered items, prov
 });
 test("empty production creates one original short without a manual brief",async()=>{
  const db=await setup();await setStudioControl(db,"production",now);
- const result=await studioTick({DB:db,AION_D1_ROUTING:"yes"},{now,idle:false,fetcher:()=>{throw Error("unexpected request")}});
+ const result=await studioTick({DB:db,AION_D1_ROUTING:"yes",AION_STUDIO_AUTONOMOUS:"true"},{now,idle:false,fetcher:()=>{throw Error("unexpected request")}});
  assert.equal(result.did,"season");
  const story=db.sql.prepare("SELECT kind,idea,total FROM studio_stories").get();
  assert.equal(story.kind,"short");assert.equal(story.total,1);assert.match(story.idea,/2.5D/);

@@ -1234,7 +1234,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
     return result;
    }
    // Production can originate its own short; the existing planner and independent QA own the creative work.
-   if(mode==="production"&&!project&&!open.length&&!stories.some(x=>x.stage==="plan"||x.made<x.total)){
+   if(mode==="production"&&env.AION_STUDIO_AUTONOMOUS==="true"&&!project&&!open.length&&!stories.some(x=>x.stage==="plan"||x.made<x.total)){
     const idea="AION Studio: inventa uno short originale di 15–20 secondi, cartoon cinematografico 2.5D dettagliato, leggibile in verticale. Un solo conflitto visivo, un gancio immediato, azione chiara e finale sorprendente ma coerente. Personaggi e ambienti originali, profondità multiplane, animazione articolata; nessuna imitazione di proprietà esistenti. Usa solo capacità e risorse disponibili, senza abbassare il controllo qualità."+await toldBefore(db);
     const row=await db.prepare("INSERT INTO studio_stories(kind,idea,total,created_at,updated_at) SELECT 'short',?,1,?,? WHERE NOT EXISTS(SELECT 1 FROM studio_stories WHERE stage='plan' OR stage='active' AND made<total) AND EXISTS(SELECT 1 FROM studio_state WHERE id=1 AND busy_until=?) RETURNING id").bind(idea,now,now,lease).first();
     if(row)return {did:"season",story:row.id};
