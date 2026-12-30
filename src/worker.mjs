@@ -104,6 +104,8 @@ const worker={async scheduled(controller,env){
   if(env.AION_PAUSED==="true"||env.AION_CLOUDFLARE_PLAN!=="paid"&&await nearLimit(env.DB,controller.scheduledTime))return;
   const now=controller.scheduledTime;
   if(controller.cron===POOL_CRON){
+   const agentTurn=async()=>{if(env.AION_SCHEDULER_ENABLED==="yes")await scheduledCycle({...env,AION_DB:env.DB,AION_COMPLETION_FIRST:"off",AION_IDLE_STUDIO:"off",AION_MINUTE_CIRCLES:"yes"},now);};
+   const studioTurn=async()=>{
    const project=await productionFocus(env.DB);
    if(!project)return;
    const legacyHorde=project.stage==="draw"&&/^horde_403.*Timeout/i.test(project.error??"");
@@ -117,9 +119,13 @@ const worker={async scheduled(controller,env){
     await modalTick(env,{now});
    }
    return;
+   };const results=await Promise.allSettled([studioTurn(),agentTurn()]);for(const [i,result] of results.entries())if(result.status==="rejected")console.warn(i===0?"studio_turn_failed":"supervisor_turn_failed",String(result.reason?.message??result.reason).slice(0,120));return;
   }
   if(controller.cron===EXECUTOR_CRON){const sent=await releaseTick(env,{now});if(sent?.did==="nothing")await statsTick(env,{now});return}
-  if(controller.cron===MANAGER_CRON){await observeQuota(env,now).catch(()=>{});await runProviderDiagnostic(env);return}
+  if(controller.cron===MANAGER_CRON){
+   // Keep registry diagnostics independent of the minute supervisor and avoid stacking both workloads.
+   if(minuteOf(controller)%10===4)await observeQuota(env,now).catch(()=>{});else await runProviderDiagnostic(env);return;
+  }
   if(controller.cron===RADAR_CRON){await runStudioMediaDiagnostic(env);return}
   if((await productionFocus(env.DB))?.stage==="draw")await modalTick(env,{now});
   return;
