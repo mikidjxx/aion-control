@@ -119,11 +119,12 @@ const worker={async scheduled(controller,env){
     await modalTick(env,{now});
    }
    return;
-   };await Promise.allSettled([studioTurn(),agentTurn()]);return;
+   };const results=await Promise.allSettled([studioTurn(),agentTurn()]);for(const [i,result] of results.entries())if(result.status==="rejected")console.warn(i===0?"studio_turn_failed":"supervisor_turn_failed",String(result.reason?.message??result.reason).slice(0,120));return;
   }
   if(controller.cron===EXECUTOR_CRON){const sent=await releaseTick(env,{now});if(sent?.did==="nothing")await statsTick(env,{now});return}
   if(controller.cron===MANAGER_CRON){
-   await observeQuota(env,now).catch(()=>{});await runProviderDiagnostic(env);return;
+   // Keep registry diagnostics independent of the minute supervisor and avoid stacking both workloads.
+   if(minuteOf(controller)%10===4)await observeQuota(env,now).catch(()=>{});else await runProviderDiagnostic(env);return;
   }
   if(controller.cron===RADAR_CRON){await runStudioMediaDiagnostic(env);return}
   if((await productionFocus(env.DB))?.stage==="draw")await modalTick(env,{now});
