@@ -708,6 +708,7 @@ test("an unavailable HF image route hands pending work to Horde without re-submi
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
  let hf=0,submissions=0,polls=0;
  const fetcher=async(url,init={})=>{
+  if(url.endsWith("/zero-gpu/quota"))return Response.json({current:300,base:300,runs:{remaining:8,limit:8}});
   if(url.includes("hf.space")){hf++;if(url.endsWith("/call/infer"))return Response.json({event_id:"0123456789"});return new Response('event: error\ndata: "You have exceeded your GPU quota. Try again in 2:00:00"\n\n')}
   if(url.includes("aihorde.net")&&url.endsWith("/async")){submissions++;return Response.json({id:"00000000-0000-0000-0000-"+String(submissions).padStart(12,"0")},{status:202})}
   if(url.includes("aihorde.net")&&url.includes("/check/")){polls++;return Response.json({done:false})}
@@ -872,11 +873,11 @@ test("provider Retry-After accepts seconds and HTTP dates",async()=>{
  assert.equal(calls,1);
 });
 
-test("one remaining HF run produces a scene, not a preparatory portrait",async()=>{
+test("one usable HF run produces a scene, preserving the last free run",async()=>{
  const s=studio();await s.ready();s.trained();const picture=new Uint8Array(6000);picture.set([0xff,0xd8,0xff,0xe0]);const calls=[];
  const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"false",HF_TOKEN:"hf_secret",VIDEO:{}};
  const fetcher=async(url,init)=>{
-  if(url.endsWith("/zero-gpu/quota"))return Response.json({current:137,base:300,runs:{remaining:1,limit:8}});
+  if(url.endsWith("/zero-gpu/quota"))return Response.json({current:137,base:300,runs:{remaining:2,limit:8}});
   if(url.endsWith("/call/infer")){calls.push(JSON.parse(init.body).data);return Response.json({event_id:"0123456789"})}
   if(url.includes("/call/infer/"))return new Response('event: complete\ndata: [{"path":"/tmp/out.jpg"},1]\n\n');
   if(url.includes("/file="))return new Response(picture);
@@ -1120,4 +1121,11 @@ test("a rejected author yields the next draft to another eligible writer",async(
  }});
  assert.ok(writers.length>=2,JSON.stringify(writers));
  assert.notEqual(writers[0],writers[1]);
+});
+
+test("HF drawing fails closed when quota is unreadable, with a minute recovery clock",async()=>{
+ const s=studio();await s.ready();s.trained();const env={...s.env,AI:undefined,HF_TOKEN:"fake"},calls=[];
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
+ const r=await studioTick(env,{clock:s.time,now:t0,idle:false,fetcher:async url=>{calls.push(url);assert.match(url,/zero-gpu\/quota/);return new Response("",{status:503})}});
+ assert.match(r.error,/quota_wait/);assert.equal(calls.length,1);assert.equal(s.db.sql.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider='hf_draw'").get().until_at,t0+60000);
 });
