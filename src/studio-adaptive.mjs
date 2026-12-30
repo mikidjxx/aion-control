@@ -53,6 +53,9 @@ export const SHORT_COMBOS=Object.freeze([
  {id:"groq-hf-ltx",writer:"groq",image:"Hugging Face",motion:"huggingface-ltx"},
  {id:"kitani-sogni-ltx",writer:"kitani",image:"Sogni",motion:"huggingface-ltx"},
  {id:"clod-pixel-ltx",writer:"clod",image:"PixelSter",motion:"huggingface-ltx"},
+ {id:"groq-hf-ltx-fast",writer:"groq",image:"Hugging Face",motion:"huggingface-ltx-fast"},
+ {id:"kitani-sogni-ltx-fast",writer:"kitani",image:"Sogni",motion:"huggingface-ltx-fast"},
+ {id:"requesty-pixel-ltx-fast",writer:"requesty",image:"PixelSter",motion:"huggingface-ltx-fast"},
  {id:"kitani-horde-hf",writer:"kitani",image:"AI Horde",motion:"huggingface"},
 ].map(Object.freeze));
 
