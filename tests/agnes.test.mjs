@@ -123,3 +123,21 @@ test("failed PixelSter generation retains the scene and rotates to Agnes in one 
  await clipTick(env,{now:now+60000,clock:()=>now+60000,fetcher});
  assert.deepEqual(urls,["https://freeapi.pro/api/ptv",AGNES_API+"/v1/videos"]);assert.equal((await clipJobs(DB,1))[0].number,"video_2");
 });
+
+test("official distilled LTX Fast I2V selects image mode and the bounded portrait settings",async()=>{
+ const {moveLtxFastScene,HF_LTX_FAST_SPACE}=await import("../src/hf-motion.mjs");
+ let posts=0,admitted=0;
+ const fetcher=async(url,o)=>{
+  assert.ok(url.startsWith(HF_LTX_FAST_SPACE+"/"));
+  if(url.endsWith("/upload"))return Response.json(["/tmp/frame.jpg"]);
+  if(url.endsWith("/call/image_to_video")){
+   posts++;const x=JSON.parse(o.body).data;
+   assert.equal(x[0],"Original cartoon");assert.equal(x[2].path,"/tmp/frame.jpg");
+   assert.deepEqual(x.slice(3),[null,896,512,"image-to-video",4,9,7,false,3,false]);assert.equal(admitted,1);
+   return Response.json({event_id:"abcdefgh"});
+  }
+  return new Response(url.includes("/file=")?mp4:'event: complete\ndata: [{"video":{"path":"/tmp/ltx.mp4"}}]\n\n');
+ };
+ const x=await moveLtxFastScene({token:"hf_test",picture:btoa("picture"),prompt:"Original cartoon",seconds:20,seed:7,fetcher,admit:async()=>{admitted++;return true}});
+ assert.equal(x.length,mp4.length);assert.equal(posts,1);
+});
