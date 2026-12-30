@@ -741,7 +741,12 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    route.circular={...completeCircularProvider(next,result.made>0||result.queue>0?"success":"failure",clock()),position:order.indexOf(next)+1,total:order.length,visited:result.made>0||result.queue>0?[]:[...new Set([...(route.circular?.visited??[]),next])]};
    if(!result.done)b.draw_router=route;
   }
-  return result.done?result:{...result,wait:Math.max(30000,result.wait??0)};
+  if(result.done)return result;
+  const state=route.circular??{};
+  const remaining=candidates.some(id=>!(state.visited??[]).includes(id));
+  if(state.failed&&remaining)return {...result,waiting:true,wait:0};
+  if(state.failed&&!remaining){state.nextAt=nextCircleAt(clock());state.visited=[];route.circular=state;b.draw_router=route;return {...result,waiting:true,wait:Math.max(0,state.nextAt-clock())};}
+  return {...result,wait:result.wait??0};
  };
  if(next!=="Cloudflare"){
   b.draw_router=route;
