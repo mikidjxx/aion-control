@@ -29,7 +29,7 @@ export async function collaborate(task,providers,{scores={},left={},explore=fals
  // While exploring, an engine measured fewer than three times in a role goes first.
  const tried=(p,role)=>explore?Math.min(3,scores[providerName(p)]?.[role]?.n??0):0;
  const value=(p,role)=>{const name=providerName(p);return fit(scores,name,role,left[name])*(explore?1:(p.observedReliability??1)*specializationWeight(name,teamSpecialty(role,specialty),{samples:scores[name]?.[role]?.n,remainingFraction:left[name],dailyCap:p.dailyCap,dailyUnlimited:p.dailyUnlimited,routine}));};
- const order=role=>engines.filter(p=>!failed.has(p.id)&&left[providerName(p)]!==0)
+ const order=role=>engines.filter(p=>(circular||!failed.has(p.id))&&left[providerName(p)]!==0)
   .sort((a,b)=>tried(a,role)-tried(b,role)||value(b,role)-value(a,role));
  async function call(p,role,instruction,input){
   if(calls>=maxCalls||Date.now()>=end)return null;
@@ -54,19 +54,19 @@ export async function collaborate(task,providers,{scores={},left={},explore=fals
  const circles=new Map();
  async function first(role,instruction,input,avoid,never){
   if(circular){
-   const list=order(role).filter(p=>p!==never);
+   const list=order(role).filter(p=>p!==never).sort((a,b)=>a.id.localeCompare(b.id));
    let state=circles.get(role)??{};
    while(calls<maxCalls&&Date.now()<end){
     const delay=Math.max(0,(state.nextAt??0)-Date.now());
     if(delay>=end-Date.now())break;
     if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
-    const id=selectCircularProvider(list.map(p=>({id:p.id,eligible:!failed.has(p.id)})),state,Date.now());
+    const id=selectCircularProvider(list.map(p=>({id:p.id,eligible:left[providerName(p)]!==0})),state,Date.now());
     if(!id)break;
     const p=list.find(p=>p.id===id);
     const r=await call(p,role,instruction,input);
     state=completeCircularProvider(id,r?"success":"failure",Date.now());circles.set(role,state);
     if(r)return r;
-    failed.add(id);
+    // A failed provider remains in the circle for the next pass.
    }
    return null;
   }
