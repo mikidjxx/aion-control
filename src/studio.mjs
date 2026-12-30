@@ -7,7 +7,7 @@ import {reserveClipStorage,abandonClip,storeClip,CLIP_BYTES} from "./studio-kv-b
 import {AGNES_MODEL,FREE_READ,clipJobs,queueClipOnce,retireClip} from "./agnes.mjs";
 import {motionQueueEnabled,motionQueueDecision,motionBuffer} from "./studio-motion-queue.mjs";
 import {MEDIA_HEALTH_SCHEMA,mediaCooldown,mediaFailure,mediaSuccess,mediaRestrict} from "./studio-provider-health.mjs";
-import {drawSogni,sogniEnabled,SOGNI_LABEL} from "./sogni-image.mjs";
+import {drawSogni,sogniEnabled,sogniImageStep,SOGNI_LABEL} from "./sogni-image.mjs";
 import {drawFreeAI,mediaSnapshot,runStudioMediaDiagnostic,drawPixelster,pixelsterEnabled,PIXELSTER_MODEL} from "./studio-media-providers.mjs";
 import {isScout,scoutNames,scoutProviders,scoutDiagnosticVerified,scoutKey} from "../manager/scout-providers.mjs";
 import {agentReviewProviders} from "../manager/routes.mjs";
@@ -213,7 +213,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
  const mark=(role,engine,value)=>{
   const key=role+":"+engine;
   assessments.set(key,[...(assessments.get(key)??[]),value].slice(-12));
-  if(value<7){const state=deskCircles.get(role)??rounds[role]?.circular;if(state?.last===engine){const failed={...state,failed:true,nextAt:clock(),visited:[...new Set([...(state.visited??[]),engine])]};deskCircles.set(role,failed);if(env[CITY]&&!training){(rounds[role]??={}).circular=failed;env[CITY].changed=true;}}}
+  if(value<7){const state=deskCircles.get(role)??rounds[role]?.circular;if(state?.last===engine){const failed={...state,failed:true,nextAt:Math.max(state.nextAt??0,clock()),visited:[...new Set([...(state.visited??[]),engine])]};deskCircles.set(role,failed);if(env[CITY]&&!training){(rounds[role]??={}).circular=failed;env[CITY].changed=true;}}}
   if(!env[CITY]||training)return;
   const round=rounds[role]??={};
   // A poor draft is a trade-specific result, not a provider outage.
@@ -697,7 +697,6 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const nativeReady=freeImages(env)&&!(await mediaCooldown(db,"native_draw")>clock());
  // These providers have their own proof, quota and cost checks at dispatch.
  const alternate=!reference&&!!(pixelsterEnabled(env)||sogniEnabled(env)||scoutKey(env,"freeai"));
- const otherReady=hfReady||(!reference&&(horde||alternate));
  const canPoll=horde&&!reference&&!(route.horde_blocked_until>clock());
  // Only route NEW work. Preserve queued jobs and chosen portraits.
  const canBackground=!reference&&b.tavole.scene.some((s,i)=>!s.chi.length&&!b.disegni?.[sceneName(i)]?.approved);
@@ -708,13 +707,33 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const candidates=[nativeReady&&"Cloudflare",hfReady&&"Hugging Face",canPoll&&"AI Horde",
   !reference&&pixelsterEnabled(env)&&verified("pixelster_image")&&"PixelSter",canSogni&&sogniEnabled(env)&&verified("sogni_image")&&"Sogni",canBackground&&scoutKey(env,"freeai")&&verified("freeai_image")&&"Free.ai"].filter(Boolean);
  const order=STUDIO_PROVIDER_LIBRARY.image;
+ // Poll an admitted Sogni scene before choosing a new generator. The durable job ID
+ // is authoritative even when a previous invocation lost its in-memory routing state.
+ if(!reference&&sogniEnabled(env)){
+  let jobs=[];
+  try{jobs=(await db.prepare("SELECT id FROM studio_sogni_jobs WHERE state IN ('claiming','pending','ready') AND id LIKE ? ORDER BY started_at").bind("ep-"+ep.id+"-%").all()).results}catch(e){if(!/no such table/i.test(String(e?.message)))throw e}
+  for(const job of jobs){
+   const match=/^ep-\d+-(s\d+)-(\d+)$/.exec(job.id);
+   const name=match?.[1],index=name?b.tavole.scene.findIndex((_,i)=>sceneName(i)===name):-1;
+   if(index<0)continue;
+   const d=(b.disegni??={})[name]??={tries:0,mark:null};
+   if(d.done||d.look||d.job||Number(match[2])!==d.tries)continue;
+   const prompt=correctedPrompt(drawingPrompt(b.tavole.scene[index],b.idea.ospite,series),d);
+   const result=await mediaCall(env,"Sogni",fetcher,clock,opts=>sogniImageStep(env,job.id,prompt,opts));
+   if(result.state==="ready"){await db.batch(writeMedia(db,ep.id,name,result.image));d.look=true;d.source=SOGNI_LABEL;route.circular={...completeCircularProvider("Sogni","success",clock()),visited:[]};b.draw_router=route;return {made:1,waiting:true,wait:60000}}
+   if(result.state==="pending")return {waiting:true,noDispatch:true,wait:60000,error:"sogni_pending"};
+   if(/^sogni_workflow_(failed|cancelled|partial_failure|invalid_input)$/.test(result.error??""))d.tries++;
+   route.circular={...completeCircularProvider("Sogni","failure",clock()),visited:["Sogni"]};b.draw_router=route;
+   return {waiting:true,wait:60000,error:result.error??"sogni_failed"};
+  }
+ }
  // Recover a stale circular pending marker only when no saved job or review remains.
  const hasSavedWork=Object.values(b.disegni??{}).some(d=>d.job||d.look);
  if(route.circular?.pending&&!hasSavedWork&&clock()>=(route.circular.nextAt??0)){
   route.circular={...route.circular,pending:false,failed:true};
   b.draw_router=route;
  }
- if(route.circular?.visited?.length&&candidates.length&&candidates.every(id=>route.circular.visited.includes(id))){const boundary=nextCircleAt(route.circular.nextAt??clock());route.circular={...route.circular,visited:[],nextAt:boundary};b.draw_router=route;}
+ if(route.circular?.visited?.length&&candidates.length&&candidates.every(id=>route.circular.visited.includes(id))){const boundary=route.circular.nextAt??nextCircleAt(clock());route.circular={...route.circular,visited:[],nextAt:boundary};b.draw_router=route;}
  const next=selectCircularProvider(order.map(id=>({id,eligible:candidates.includes(id)&&!(route.circular?.visited??[]).includes(id)})),route.circular??{},clock());
  delete route.resume_primary;
  const outstanding=Object.values(b.disegni??{}).some(d=>d.look||(d.job&&canPoll));
@@ -722,35 +741,36 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   b.draw_router=route;
   const result=await hordeStage(env,ep,series,{fetcher,clock,reviewOnly:true,pollOnly:true});
   if(result.done)delete b.draw_router;
-  return result.done?result:{...result,wait:30000};
+  return result.done?result:{...result,wait:60000};
  }
  if(!next&&!outstanding){
   if(!candidates.length&&alternate){
    const imageEligible=[pixelsterEnabled(env)&&"pixelster_image",canSogni&&sogniEnabled(env)&&"sogni_image",canBackground&&scoutKey(env,"freeai")&&"freeai_image"].filter(Boolean);
    if(imageEligible.length){
     const recovery=await runStudioMediaDiagnostic(env,{fetcher,clock,imageOnly:true,imageEligible});
-    return {waiting:true,noDispatch:true,wait:30000,error:"image_recovery:"+recovery.state+(recovery.error?":"+recovery.error:"")};
+    return {waiting:true,noDispatch:true,wait:60000,error:"image_recovery:"+recovery.state+(recovery.error?":"+recovery.error:"")};
    }
   }
-  return {waiting:true,noDispatch:true,wait:30000,error:route.horde_blocked_until>clock()&&route.last_error?route.last_error:candidates.length?"image_circular_wait":"image_no_eligible_provider"};
+  return {waiting:true,noDispatch:true,wait:60000,error:route.horde_blocked_until>clock()&&route.last_error?route.last_error:candidates.length?"image_circular_wait":"image_no_eligible_provider"};
  }
  if(!next&&outstanding){
   b.draw_router=route;
   const result=await hordeStage(env,ep,series,{fetcher,clock,reviewOnly:true,pollOnly:true});
   if(result.done)delete b.draw_router;
-  return result.done?result:{...result,wait:30000};
+  return result.done?result:{...result,wait:60000};
  }
  const remember=result=>{
-  if(next&&(result.made>0||result.queue>0||result.providerFault||result.error&&!result.looked)){
-   route.circular={...completeCircularProvider(next,result.made>0||result.queue>0?"success":"failure",clock()),position:order.indexOf(next)+1,total:order.length,visited:result.made>0||result.queue>0?[]:[...new Set([...(route.circular?.visited??[]),next])]};
+  if(next&&(result.made>0||result.queue>0||result.sogniPending||result.providerFault||result.error&&!result.looked)){
+   const success=!result.providerFault&&(result.made>0||result.queue>0||result.sogniPending);
+   route.circular={...completeCircularProvider(next,success?"success":"failure",clock()),position:order.indexOf(next)+1,total:order.length,visited:success?[]:[...new Set([...(route.circular?.visited??[]),next])]};
    if(!result.done)b.draw_router=route;
   }
   if(result.done||String(result.error??"").startsWith("waiting_for_portrait"))return result;
   const state=route.circular??{};
   const remaining=candidates.some(id=>!(state.visited??[]).includes(id));
-  if(state.failed&&remaining)return {...result,waiting:true,wait:0};
-  if(state.failed&&!remaining){state.nextAt=nextCircleAt(clock());state.visited=[];route.circular=state;b.draw_router=route;return {...result,waiting:true,wait:Math.max(0,state.nextAt-clock())};}
-  return {...result,wait:result.wait??0};
+  if(state.failed&&remaining)return {...result,waiting:true,wait:Math.max(0,state.nextAt-clock())};
+  if(state.failed&&!remaining){state.nextAt=Math.max(state.nextAt??0,clock());state.visited=[];route.circular=state;b.draw_router=route;return {...result,waiting:true,wait:Math.max(0,state.nextAt-clock())};}
+  return {...result,wait:result.sogniPending?60000:result.wait??0};
  };
  if(next!=="Cloudflare"){
   b.draw_router=route;
@@ -772,17 +792,17 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    if(result.providerFault)await mediaFailure(db,"hf_draw",clock(),result.providerRest);
     else if(result.made>0)await mediaSuccess(db,"hf_draw");
    if(result.done)delete b.draw_router;
-   return remember(result.providerFault?{...result,wait:30000}:result);
+   return remember(result.providerFault?{...result,wait:60000}:result);
   }
-  if(outstanding){const result=await hordeStage(env,ep,series,{fetcher,clock,reviewOnly:true,pollOnly:true});return result.done?result:{...result,wait:30000}}
-  return {waiting:true,wait:30000,error:freeImages(env)||env.HF_TOKEN?"image_providers_cooling":"image_engine_missing"};
+  if(outstanding){const result=await hordeStage(env,ep,series,{fetcher,clock,reviewOnly:true,pollOnly:true});return result.done?result:{...result,wait:60000}}
+  return {waiting:true,wait:60000,error:freeImages(env)||env.HF_TOKEN?"image_providers_cooling":"image_engine_missing"};
  }
  const result=await nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,route});
  if(result.error==="daily_images_used"){
   await mediaRestrict(db,"native_draw",clock()+midnight(clock()));
-  return otherReady?{...result,waiting:true,wait:30000}:result;
+  return remember({...result,waiting:true,wait:60000});
  }
- if(result.providerFault){await mediaFailure(db,"native_draw",clock());return remember({...result,waiting:true,wait:30000})}
+ if(result.providerFault){await mediaFailure(db,"native_draw",clock());return remember({...result,waiting:true,wait:60000})}
  if(result.made>0)await mediaSuccess(db,"native_draw");
  return remember(result);
 }
@@ -818,14 +838,12 @@ async function nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,rou
   // Keep approved scenes and retry only the rejected scene, with a new seed and its recorded defects.
   try{
    const prompt=correctedPrompt(scenePrompt(s,b.idea.ospite,series),d);
-   const sogni=s.chi.length===0&&!env[CITY]?.rounds.images?.tail?.includes("Sogni")?await mediaCall(env,"Sogni",fetcher,clock,opts=>drawSogni(env,ep.id,name,d.tries,prompt,opts)):null;
-   if(sogni?.state==="pending")continue;
-   const requiredNeurons=(sogni?.state==="ready"?1:2)*IMAGE_NEURONS;
+   const requiredNeurons=2*IMAGE_NEURONS;
    if(used+spent+requiredNeurons>DAILY_NEURONS||!await reserve(requiredNeurons)){failed="daily_images_used";break}
    d.tries++;
-   if(sogni?.state!=="ready")spent+=IMAGE_NEURONS;
-   const image=sogni?.state==="ready"?sogni.image:await draw(env,prompt,s.chi.map(w=>refs[w]),{seed:ep.id*1000+i*10+d.tries-1});
-   d.source=sogni?.state==="ready"?SOGNI_LABEL:IMAGE_MODEL;
+   spent+=IMAGE_NEURONS;
+   const image=await draw(env,prompt,s.chi.map(w=>refs[w]),{seed:ep.id*1000+i*10+d.tries-1});
+   d.source=IMAGE_MODEL;
    made++;
    spent+=IMAGE_NEURONS; // Conservative reservation if the vision call fails.
    let v;try{v=await inspect(env,image,drawingPrompt(s,b.idea.ospite,series));spent+=v.neurons-IMAGE_NEURONS;}catch(e){if(e?.message==="invalid_response"||!visionTeam(env).length)throw e;const review=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});v=review.value;}
@@ -842,7 +860,7 @@ async function nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,rou
  writes.push(spend());
  await db.batch(writes);
  const left=b.tavole.scene.length-Object.values(drawn).filter(d=>d.done&&d.approved).length;
- return {made,left,done:!left,blocked:!!failed?.startsWith("image_quality_failed:"),...(failed?{error:failed,providerFault:failed!=="daily_images_used"&&!failed.startsWith("image_retry_pending:"),wait:failed==="daily_images_used"?midnight(clock()):failed.startsWith("image_retry_pending:")?0:30000}:{})};
+ return {made,left,done:!left,blocked:!!failed?.startsWith("image_quality_failed:"),...(failed?{error:failed,providerFault:failed!=="daily_images_used"&&!failed.startsWith("image_retry_pending:"),wait:failed==="daily_images_used"?midnight(clock()):failed.startsWith("image_retry_pending:")?0:60000}:{})};
 }
 // The same work on Hugging Face, with the portraits as references: a few drawings a turn, each looked at by a free engine, for as long as the day's minutes last.
 // An unchosen cast can use its complete written character descriptions when scarce
@@ -885,7 +903,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
    const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,tail:env[CITY]?.rounds.vision?.tail,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});
    delete d.look;looked++;d.tries++;d.defects=v.defects;d.by=engine;d.mark=v.mark-(v.text?3:0)-(v.body?3:0);d.approved=d.done=d.mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
    recordDrawingReview(env,d);
-  }catch(e){failed=word(e?.message,60);wait=30000;if(e?.blind)break}
+  }catch(e){failed=word(e?.message,60);wait=60000;if(e?.blind)break}
  }
  const left=names.filter(n=>!drawn[n]?.approved).length;
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HF_DRAW_MODEL))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
@@ -925,7 +943,7 @@ async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false,textOnly
    recordDrawingReview(env,d);
   }catch(e){failed=word(e?.message,60);if(e?.blind){reviewOnly=true;break}}
  }
- let queue=names.filter(n=>drawn[n].job).length,pixelsterTried=false;
+ let queue=names.filter(n=>drawn[n].job).length,pixelsterTried=false,sogniPending=false;
  for(const [i,name] of names.entries()){
   if(reviewOnly)break;
   const d=drawn[name];if(d.job||d.look||d.done&&d.approved)continue;
@@ -940,7 +958,7 @@ async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false,textOnly
    if(image){await db.batch(writeMedia(db,ep.id,name,image));d.look=true;d.source=PIXELSTER_MODEL;made++;if(prefer)break;continue}
   }
   const background=b.tavole.scene[i].chi.length===0;
-  const sogni=sogniSceneEligible(b.tavole.scene[i],series,textOnlyFallback)&&room(16)&&(!prefer||prefer==="Sogni")?await mediaCall(env,"Sogni",fetcher,clock,opts=>drawSogni(env,ep.id,name,d.tries,retryPrompt,opts)):null;if(sogni?.state==="pending"){if(prefer)break;continue}const alternate=sogni?.state==="ready"?sogni.image:background&&room(16)&&(!prefer||prefer==="Free.ai")?await mediaCall(env,"Free.ai",fetcher,clock,opts=>drawFreeAI(env,retryPrompt,opts)):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source=sogni?.state==="ready"?SOGNI_LABEL:"Free.ai SDXL";made++;if(prefer)break;continue}if(prefer&&prefer!=="AI Horde"){if(sogni?.state==="pending")break;failed="image_selected_provider_unavailable";break}if(!horde||route.horde_blocked_until>clock()||queue>=IN_QUEUE){if(!prefer&&!pixelsterTried&&room(12)){pixelsterTried=true;const independent=await mediaCall(env,"PixelSter",fetcher,clock,opts=>drawPixelster(env,retryPrompt,opts)).catch(()=>null);if(independent){await db.batch(writeMedia(db,ep.id,name,independent));d.look=true;d.source=PIXELSTER_MODEL;made++;}}continue}
+  const sogni=sogniSceneEligible(b.tavole.scene[i],series,textOnlyFallback)&&room(16)&&(!prefer||prefer==="Sogni")?await mediaCall(env,"Sogni",fetcher,clock,opts=>drawSogni(env,ep.id,name,d.tries,retryPrompt,opts)):null;if(sogni?.state==="pending"){sogniPending=true;if(prefer)break;continue}const alternate=sogni?.state==="ready"?sogni.image:background&&room(16)&&(!prefer||prefer==="Free.ai")?await mediaCall(env,"Free.ai",fetcher,clock,opts=>drawFreeAI(env,retryPrompt,opts)):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source=sogni?.state==="ready"?SOGNI_LABEL:"Free.ai SDXL";made++;if(prefer)break;continue}if(prefer&&prefer!=="AI Horde"){if(sogni?.state==="pending")break;failed="image_selected_provider_unavailable";break}if(!horde||route.horde_blocked_until>clock()||queue>=IN_QUEUE){if(!prefer&&!pixelsterTried&&room(12)){pixelsterTried=true;const independent=await mediaCall(env,"PixelSter",fetcher,clock,opts=>drawPixelster(env,retryPrompt,opts)).catch(()=>null);if(independent){await db.batch(writeMedia(db,ep.id,name,independent));d.look=true;d.source=PIXELSTER_MODEL;made++;}}continue}
   try{d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++;pendingImage(env,"AI Horde")}catch(e){report(env,"images","AI Horde",false);failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);await pauseHorde(e);route.last_error=failed;if(route.horde_blocked_until>clock())continue;break}
   await mediaSuccess(db,"horde");
   if(prefer)break;
@@ -948,8 +966,8 @@ async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false,textOnly
  const left=names.filter(n=>!drawn[n].approved).length;
  if(!left)(b.controlli??={}).draw={voto:Math.min(...names.map(n=>drawn[n].mark)),scritto_da:[...new Set(names.map(n=>drawn[n].source??HORDE_MODEL+" (AI Horde)"))].join(", "),controllato_da:[...new Set(names.map(n=>drawn[n].by))].join(", ")};
  // Waiting in the queue is not a failed attempt.
- const reason=failed??(!reviewOnly&&left&&!made&&!looked&&!queue?(route.horde_blocked_until>clock()?"Horde in pausa fino alle "+new Date(route.horde_blocked_until).toISOString().slice(11,19)+" UTC. Nessuna alternativa ha prodotto immagini in questo turno.":"image_alternatives_pending"):null);
- return {made,looked,left,queue,done:!left,blocked,waiting:!blocked,...(reason?{error:reason}:{}),wait:reason||route.horde_blocked_until>clock()?30000:0};
+ const reason=failed??(!reviewOnly&&left&&!made&&!looked&&!queue&&!sogniPending?(route.horde_blocked_until>clock()?"Horde in pausa fino alle "+new Date(route.horde_blocked_until).toISOString().slice(11,19)+" UTC. Nessuna alternativa ha prodotto immagini in questo turno.":"image_alternatives_pending"):null);
+ return {made,looked,left,queue,sogniPending,done:!left,blocked,waiting:!blocked,...(reason?{error:reason}:{}),wait:reason||route.horde_blocked_until>clock()?60000:0};
 }
 // Hugging Face makes every drawing move, a few scenes a turn, for as long as the day's free minutes last. Without its key the episode goes on still.
 export const clipSeconds=(line,sound)=>{const n=String(line?.testo??"").split(/\s+/).filter(Boolean).length;return Math.round(Math.min(4,Math.max(2,(n?n/(2.6*(sound?.ritmo??1))+(sound?.pausa??.2):(line?.durata??2))+.3))*10)/10};
@@ -1073,10 +1091,10 @@ export function compactDirectionBrief(){
 async function advance(env,roles,ep,past,story,{fetcher,clock}){
  const db=env.DB,b=ep.body,now=clock(),role=OWNER[ep.stage];let step,move=null,error=null,wait=0,roleUpdate=null;
  if(ep.stage==="move"){
-  try{step=await moveStage(env,ep,seriesOf(story),{fetcher,clock})}catch(e){step={error:word(e?.message,120)||"move_failed",wait:600000,waiting:true}}
+  try{step=await moveStage(env,ep,seriesOf(story),{fetcher,clock})}catch(e){step={error:word(e?.message,120)||"move_failed",wait:60000,waiting:true}}
   if(step.needsDraw){move="draw";error=step.error??null}else if(step.done)move="render";else{error=step.error??null;wait=step.wait??0}
  }else if(ep.stage==="draw"){
-  try{step=await drawStage(env,ep,seriesOf(story),{fetcher,clock})}catch(e){step={error:word(e?.message,120)||"image_failed",wait:600000}}
+  try{step=await drawStage(env,ep,seriesOf(story),{fetcher,clock})}catch(e){step={error:word(e?.message,120)||"image_failed",wait:60000}}
   if(step.done){const motion=canMove(env)||motionQueueEnabled(env,clock(),FREE_READ);if(shortFormat(b.production_profile))b.production_route=chooseVideoRoute({imageToVideo:motion,workshop:localMotion(env),requiresReference:seriesOf(story).chosen===true});move=motion?"move":"render";}else{error=step.error??null;wait=step.wait??0}
  }else{
   const desk=await openDesk(env,roles,{fetcher,clock,begun:now}),input=materials(ep.stage,b,past,story);
@@ -1112,8 +1130,9 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
  // No engine, no independent review, daily cap or missing image binding is a wait, not failed work.
  const attempted=ep.stage==="move"?false:ep.stage==="draw"?(!step.waiting&&!["image_engine_missing","daily_images_used"].includes(error)&&!step.made):step.reviewed;
  const tries=move?0:ep.tries+(attempted?1:0),stage=move??(step.blocked?"stopped":ep.stage);
+ const nextAt=move?clock():["move","draw"].includes(ep.stage)?clock()+wait:now+wait;
  // Stopped by Master in the meantime: it stays stopped.
- await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,title=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage=?").bind(stage,ep.title,JSON.stringify(b),tries,now+wait,error,clock(),ep.id,ep.stage),...(roleUpdate?[roleUpdate]:[]),
+ await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,title=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage=?").bind(stage,ep.title,JSON.stringify(b),tries,nextAt,error,clock(),ep.id,ep.stage),...(roleUpdate?[roleUpdate]:[]),
   ...(stage==="stopped"&&story?[storyFailed(db,story.id,error,clock())]:[])]);
  return {did:"episode",episode:ep.id,stage:ep.stage,moved:move,role,...step,error,wait};
 }
