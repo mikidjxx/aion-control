@@ -288,3 +288,23 @@ test("Tripo refuses missing, inconsistent, error and empty balance as production
  assert.equal((await mediaSnapshot(env.DB)).find(c=>c.id==="tripo_account").production,false);
  }
 });
+
+test("Agnes recovers a legacy task-less 503 once after a day, but never replays a new ambiguous 503",async()=>{
+ const {FREE_READ,AGNES_MODEL}=await import("../src/agnes.mjs"),DB=database(),env={DB,AGNES_API_KEY:"fake"},t=FREE_READ-3*86400000;
+ await runStudioMediaDiagnostic(env,{clock:()=>t,fetcher:async()=>new Response("",{status:503})});
+ assert.equal(DB.sql.prepare("SELECT error FROM studio_media_checks WHERE capability='agnes_video'").get().error,"agnes_submission_uncertain");
+ DB.sql.prepare("UPDATE studio_media_checks SET error='agnes_503' WHERE capability='agnes_video'").run();
+ let calls=0;const fetcher=async()=>{calls++;return new Response("",{status:503})};
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+86399999,fetcher})).state,"no_due_media");
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+86400000,fetcher})).error,"agnes_submission_uncertain");
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+2*86400000,fetcher})).state,"no_due_media");
+ assert.equal(calls,1);
+});
+test("Agnes retries an explicit full queue only after the service's retry window",async()=>{
+ const {FREE_READ}=await import("../src/agnes.mjs"),DB=database(),env={DB,AGNES_API_KEY:"fake"},t=FREE_READ-86400000;
+ let calls=0;const fetcher=async()=>{calls++;return calls===1?Response.json({code:"video_queue_full"},{status:503,headers:{"Retry-After":"900"}}):Response.json({video_id:"video_2"})};
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t,fetcher})).error,"agnes_queue_full");
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+300000,fetcher})).state,"no_due_media");
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+900000,fetcher})).state,"pending");
+ assert.equal(calls,2);
+});

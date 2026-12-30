@@ -190,12 +190,17 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
    if(!env.AGNES_API_KEY)continue;
    const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
    // A successful production clip already constitutes provider evidence; don't waste another turn.
-   if(!row){
-    let proven;try{proven=await db.prepare("SELECT 1 FROM studio_clip_jobs WHERE state='ready' AND number LIKE 'agnes %' LIMIT 1").first()}catch{}
-    if(proven){await db.prepare("INSERT OR IGNORE INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'verified',?,?)").bind(id,AGNES_MODEL,now,now).run();continue}
+   if(!row||row.state==="failed"){
+    let proven;try{proven=await db.prepare("SELECT 1 FROM studio_clip_jobs WHERE state='ready' AND number LIKE 'agnes %' AND updated_at>=? LIMIT 1").bind(row?.updated_at??0).first()}catch{}
+    if(proven){await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'verified',?,?) ON CONFLICT(capability) DO UPDATE SET state='verified',updated_at=excluded.updated_at,task=NULL,error=NULL WHERE state='failed' AND updated_at=?").bind(id,AGNES_MODEL,now,now,row?.updated_at??-1).run();continue}
    }
    if(row?.state==="running"&&now-row.started_at>300000){await db.prepare("UPDATE studio_media_checks SET state='failed',error='agnes_submission_uncertain',updated_at=? WHERE capability=? AND state='running' AND started_at=?").bind(now,id,row.started_at).run();continue}
-   const poll=row?.state==="pending",retry=row?.state==="failed"&&row.error==="agnes_429"&&row.polls<2&&now-row.updated_at>=300000;
+   // A historic, task-less generic 503 gets one independent diagnostic after a full day.
+   // New ambiguous submissions are never replayed; only explicit queue refusal is retryable.
+   const poll=row?.state==="pending",retry=row?.state==="failed"&&!row.task&&row.model===AGNES_MODEL&&(
+    ["agnes_429","agnes_queue_full"].includes(row.error)&&row.polls<2&&now-row.updated_at>=300000||
+    row.error==="agnes_503"&&row.polls===0&&now-row.updated_at>=86400000);
+   if(!poll){let rest;try{rest=await db.prepare("SELECT until FROM studio_service_rests WHERE service='agnes' AND until>?").bind(now).first()}catch{}if(rest)continue;}
    if(row&&!poll&&!retry||!poll&&now>=FREE_READ)continue;
    if(poll&&now-row.updated_at<60000)continue;
    if(poll&&(row.polls>=8||now-row.started_at>2*3600000)){
@@ -205,7 +210,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
    let busy;try{busy=await db.prepare("SELECT 1 FROM studio_clip_jobs WHERE state IN ('asking','making') LIMIT 1").first()}catch{}
    if(busy&&!poll)continue;
    const claim=poll?await db.prepare("UPDATE studio_media_checks SET updated_at=?,polls=polls+1 WHERE capability=? AND state='pending' AND updated_at=?").bind(now,id,row.updated_at).run():
-    await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,polls=polls+1,error=NULL WHERE state='failed' AND error='agnes_429' AND polls<2 AND updated_at<=?").bind(id,AGNES_MODEL,now,now,now-300000).run();
+    await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,polls=polls+1,error=NULL WHERE state='failed' AND model=excluded.model AND task IS NULL AND error=? AND polls=? AND updated_at=?").bind(id,AGNES_MODEL,now,now,row?.error??'',row?.polls??-1,row?.updated_at??-1).run();
    if(!claim.meta?.changes)continue;
    let state="failed",task=null,error=null;
    try{
@@ -220,6 +225,11 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
     }
    }catch(e){
     error=/^agnes_(?:[45][0-9]{2}|file_[45][0-9]{2}|not_a_film|failed|price_unread|no_file)$/.test(e?.message??"")?e.message:"agnes_submission_uncertain";
+    if(!poll&&error==="agnes_503")error=/"code"\s*:\s*"video_queue_full"/.test(e.says??"")?"agnes_queue_full":"agnes_submission_uncertain";
+    if(!poll&&["agnes_429","agnes_queue_full"].includes(error)&&e.retryAfterMs>0){
+     await db.prepare("CREATE TABLE IF NOT EXISTS studio_service_rests(service TEXT PRIMARY KEY,until INTEGER NOT NULL,error TEXT)").run();
+     await db.prepare("INSERT INTO studio_service_rests(service,until,error) VALUES('agnes',?,?) ON CONFLICT(service) DO UPDATE SET until=MAX(until,excluded.until),error=excluded.error").bind(clock()+e.retryAfterMs,error).run();
+    }
     if(poll&&/^(agnes_(?:429|5[0-9]{2}|file_(?:429|5[0-9]{2}))|agnes_submission_uncertain)$/.test(error)){state="pending";task=row.task}
    }
    await db.prepare("UPDATE studio_media_checks SET state=?,task=?,error=?,updated_at=? WHERE capability=? AND updated_at=?").bind(state,task,error,clock(),id,now).run();
