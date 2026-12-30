@@ -212,6 +212,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
  const mark=(role,engine,value)=>{
   const key=role+":"+engine;
   assessments.set(key,[...(assessments.get(key)??[]),value].slice(-12));
+  if(value<7){const state=deskCircles.get(role)??rounds[role]?.circular;if(state?.last===engine){const failed={...state,failed:true,nextAt:clock(),visited:[...new Set([...(state.visited??[]),engine])]};deskCircles.set(role,failed);if(env[CITY]&&!training){(rounds[role]??={}).circular=failed;env[CITY].changed=true;}}}
   if(!env[CITY]||training)return;
   const round=rounds[role]??={};
   // A poor draft is a trade-specific result, not a provider outage.
