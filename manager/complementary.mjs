@@ -22,7 +22,7 @@ export function parseObject(text){
  return null;
 }
 const known=/^(Provider unavailable: [0-9]{3}|timeout|empty_response|Provider quota unavailable)$/;
-export async function collaborate(task,providers,{scores={},left={},explore=false,cascade=false,precheck=null,solvers=3,maxCalls=8,deadlineMs=120000,callMs=45000,specialty="reasoning",routine=false,circular=true}={}){
+export async function collaborate(task,providers,{scores={},left={},explore=false,cascade=false,precheck=null,solvers=3,maxCalls=8,deadlineMs=120000,callMs=45000,specialty="reasoning",routine=false,circular=true,circleStore=null}={}){
  if(typeof task!=="string"||!task.trim()||task.length>12000)throw Error("Invalid task");
  const engines=[...new Map(providers.filter(p=>p.enabled&&p.zeroCostVerified===true&&typeof p.complete==="function").map(p=>[p.id,p])).values()];
  const end=Date.now()+deadlineMs,trace=[],failed=new Set();let calls=0;
@@ -55,7 +55,7 @@ export async function collaborate(task,providers,{scores={},left={},explore=fals
  async function first(role,instruction,input,avoid,never){
   if(circular){
    const list=order(role).filter(p=>p!==never).sort((a,b)=>a.id.localeCompare(b.id));
-   let state=circles.get(role)??{};
+   let state=circles.get(role)??await circleStore?.load(role)??{};
    while(calls<maxCalls&&Date.now()<end){
     const delay=Math.max(0,(state.nextAt??0)-Date.now());
     if(delay>=end-Date.now())break;
@@ -64,7 +64,7 @@ export async function collaborate(task,providers,{scores={},left={},explore=fals
     if(!id)break;
     const p=list.find(p=>p.id===id);
     const r=await call(p,role,instruction,input);
-    state=completeCircularProvider(id,r?"success":"failure",Date.now());circles.set(role,state);
+    state=completeCircularProvider(id,r?"success":"failure",Date.now());circles.set(role,state);await circleStore?.save(role,state);
     if(r)return r;
     // A failed provider remains in the circle for the next pass.
    }
