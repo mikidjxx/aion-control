@@ -686,8 +686,10 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const canBackground=!reference&&b.tavole.scene.some((s,i)=>!s.chi.length&&!b.disegni?.[sceneName(i)]?.approved);
  const textOnlyFallback=!reference&&!nativeReady&&!hfReady;
  const canSogni=!reference&&b.tavole.scene.some((s,i)=>sogniSceneEligible(s,series,textOnlyFallback)&&!b.disegni?.[sceneName(i)]?.approved);
+ const checks=alternate?await mediaSnapshot(db,env):[];
+ const verified=id=>checks.some(c=>c.id===id&&c.state==="verified");
  const candidates=[nativeReady&&"Cloudflare",hfReady&&"Hugging Face",canPoll&&"AI Horde",
-  !reference&&pixelsterEnabled(env)&&"PixelSter",canSogni&&sogniEnabled(env)&&"Sogni",canBackground&&scoutKey(env,"freeai")&&"Free.ai"].filter(Boolean);
+  !reference&&pixelsterEnabled(env)&&verified("pixelster_image")&&"PixelSter",canSogni&&sogniEnabled(env)&&verified("sogni_image")&&"Sogni",canBackground&&scoutKey(env,"freeai")&&verified("freeai_image")&&"Free.ai"].filter(Boolean);
  const order=["Cloudflare","Hugging Face","AI Horde","PixelSter","Sogni","Free.ai"];
  const next=selectCircularProvider(order.map(id=>({id,eligible:candidates.includes(id)})),route.circular??{},clock());
  delete route.resume_primary;
