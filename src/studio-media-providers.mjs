@@ -217,9 +217,9 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
    // A historic, task-less generic 503 gets one independent diagnostic after a full day.
    // New ambiguous submissions are never replayed; only explicit queue refusal is retryable.
    const poll=row?.state==="pending",retry=row?.state==="failed"&&!row.task&&row.model===AGNES_MODEL&&(
-    ["agnes_429","agnes_queue_full"].includes(row.error)&&row.polls<2&&now-row.updated_at>=300000||
+    ["agnes_429","agnes_queue_full"].includes(row.error)&&now-row.updated_at>=(row.error==="agnes_429"?300000:60000)||
     row.error==="agnes_503"&&row.polls===0&&now-row.updated_at>=86400000);
-   if(!poll){let rest;try{rest=await db.prepare("SELECT until FROM studio_service_rests WHERE service='agnes' AND until>?").bind(now).first()}catch{}if(rest)continue;}
+   let rest;try{rest=await db.prepare("SELECT until FROM studio_service_rests WHERE service='agnes' AND until>?").bind(now).first()}catch{}if(rest)continue;
    if(row&&!poll&&!retry||!poll&&now>=FREE_READ)continue;
    if(poll&&now-row.updated_at<60000)continue;
    if(poll&&(row.polls>=8||now-row.started_at>2*3600000)){
@@ -245,7 +245,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
    }catch(e){
     error=/^agnes_(?:[45][0-9]{2}|file_[45][0-9]{2}|not_a_film|failed|price_unread|no_file)$/.test(e?.message??"")?e.message:"agnes_submission_uncertain";
     if(!poll&&error==="agnes_503")error=/"code"\s*:\s*"video_queue_full"/.test(e.says??"")?"agnes_queue_full":"agnes_submission_uncertain";
-    if(!poll&&["agnes_429","agnes_queue_full"].includes(error)&&e.retryAfterMs>0){
+    if((poll||["agnes_429","agnes_queue_full"].includes(error))&&e.retryAfterMs>0){
      await db.prepare("CREATE TABLE IF NOT EXISTS studio_service_rests(service TEXT PRIMARY KEY,until INTEGER NOT NULL,error TEXT)").run();
      await db.prepare("INSERT INTO studio_service_rests(service,until,error) VALUES('agnes',?,?) ON CONFLICT(service) DO UPDATE SET until=MAX(until,excluded.until),error=excluded.error").bind(clock()+e.retryAfterMs,error).run();
     }
