@@ -540,20 +540,22 @@ test("the film of a close-up never names what is below the shoulders",()=>{
  assert.match(near,/ginger hair/);assert.doesNotMatch(near,/belt|trousers|boots/);assert.match(far,/boots/);assert.match(far,/The boy runs\.$/);
  assert.equal(motionPrompt({inquadratura:"close-up",chi:[],moto:""},guest,series),"");
 });
-test("Hugging Face moves the drawings while the day's minutes last, and the episode waits for the rest",async()=>{
- const s=studio();await s.ready();s.trained();const films=new Map(),n=good.disegnatore.scene.length,mp4=new Uint8Array(6000);mp4.set(new TextEncoder().encode("ftyp"),4);let left=5,asked=[];
+test("Hugging Face alone uses the managed clip queue, observes free quota and resumes the same project",async()=>{
+ const s=studio();await s.ready();s.trained();const films=new Map(),n=3,mp4=new Uint8Array(6000);mp4.set(new TextEncoder().encode("ftyp"),4);let left=0,asked=[];
  const env={...s.env,HF_TOKEN:"hf_secret",VIDEO:{list:async()=>({keys:[...films.keys()].map(name=>({name})),list_complete:true}),put:async(k,v)=>films.set(k,v),get:async k=>films.get(k)??null}};
  const fetcher=async(url,init)=>{
+  if(url.endsWith("/zero-gpu/quota"))return Response.json({base:300,current:left?200:0,runs:{remaining:left,limit:8,resetsAt:new Date(t0+3600000).toISOString()}});
   if(url.endsWith("/upload"))return Response.json(["/tmp/a.jpg"]);if(url.endsWith("/call/generate_video")){asked.push(JSON.parse(init.body).data);return Response.json({event_id:"0123456789"})}
-  if(url.includes("/file="))return new Response(mp4);
-  return new Response(left-->0?'event: complete\ndata: [{"video":{"path":"/tmp/b.mp4"}}]\n\n':'event: error\ndata: "You have exceeded your GPU quota. Try again in 3:00:00"\n\n')};
- s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('move',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore,suono:good.voce}),t0,t0);
- for(let i=1;i<=n;i++)s.db.sql.prepare("INSERT INTO studio_media VALUES(1,?,0,?)").run("s"+String(i).padStart(2,"0"),"/9j/"+"A".repeat(3000));
- const tick=()=>studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false}),row=()=>s.db.sql.prepare("SELECT stage,tries,error,next_at-updated_at rest,body FROM studio_episodes").get();
- await tick();assert.equal(films.size,5);assert.equal(row().stage,"move");assert.equal(row().tries,0);assert.match(row().error,/exceeded your GPU quota/);assert.ok(row().rest>=3*3600000,"it waits for the minutes to come back");
+  return new Response(url.includes("/file=")?mp4:'event: complete\ndata: [{"video":{"path":"/tmp/b.mp4"}}]\n\n');
+ };
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('move',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:{battute:battute.slice(0,n)},tavole:{scene:good.disegnatore.scene.slice(0,n)},suono:{righe:good.voce.righe.slice(0,n)}}),t0,t0);
+ for(let i=1;i<=n;i++)s.db.sql.prepare("INSERT INTO studio_media VALUES(1,?,0,?)").run("s0"+i,"/9j/"+"A".repeat(3000));
+ const tick=()=>studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false}),clip=()=>clipTick(env,{fetcher,clock:s.time,now:s.time()}),row=()=>s.db.sql.prepare("SELECT stage,body FROM studio_episodes").get();
+ await tick();await clip();assert.equal(asked.length,0);assert.equal(row().stage,"move");
+ left=8;s.later(3600000);
+ for(let i=0;i<8&&row().stage==="move";i++){await clip();await tick();s.later(60000)}
+ assert.equal(films.size,n);assert.equal(row().stage,"render");assert.equal(JSON.parse(row().body).controlli.move.scene_ferme,0);
  assert.ok(asked.every(d=>d[4]>=2&&d[4]<=4));assert.match(asked[0][1],/^Cinematic 2D cartoon/);
- left=99;s.later(4*3600000);await tick();const b=JSON.parse(row().body);
- assert.equal(films.size,n);assert.equal(row().stage,"render");assert.equal(b.controlli.move.scene_ferme,0);
 });
 test("Hugging Face draws with the portraits, a free engine looks, and a drawing nobody saw is not made twice",async()=>{
  const s=studio();await s.ready();s.trained();const n=good.disegnatore.scene.length,picture=new Uint8Array(6000);picture.set([0xff,0xd8,0xff,0xe0]);let turns=0,looks=0,minutes=true;
@@ -721,7 +723,7 @@ test("an unavailable HF image route hands pending work to Horde without re-submi
  assert.equal(s.db.sql.prepare("SELECT tries FROM studio_episodes").get().tries,0);
 });
 
-test("long ZeroGPU quota exhaustion hands all remaining scenes to the configured workshop without repeated requests",async()=>{
+test("long ZeroGPU quota exhaustion hands all remaining scenes to the configured workshop after the managed queue deadline without repeated requests",async()=>{
  const s=studio();await s.ready();s.trained();const clips=new Map(),num=3;
  const b={idea:good.ricercatore,copione:{battute:battute.slice(0,num)},tavole:{scene:good.disegnatore.scene.slice(0,num)},suono:{righe:good.voce.righe.slice(0,num)}};
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('move',?,?,?)").run(JSON.stringify(b),t0,t0);
@@ -729,12 +731,13 @@ test("long ZeroGPU quota exhaustion hands all remaining scenes to the configured
  const cached=new Uint8Array(6000);cached.set(new TextEncoder().encode("ftyp"),4);clips.set("clip:1:s01",cached);
  const env={...s.env,MODAL_TOKEN_SECRET:"test",HF_TOKEN:"hf_secret",VIDEO:{list:async()=>({keys:[...clips.keys()].map(name=>({name})),list_complete:true}),put:async(k,v)=>clips.set(k,v),get:async k=>clips.get(k)??null}};
  let generated=0;const fetcher=async url=>{
+  if(url.endsWith("/zero-gpu/quota"))return Response.json({base:300,current:0,runs:{remaining:0,limit:8,resetsAt:new Date(t0+3*3600000).toISOString()}});
   if(url.endsWith("/upload"))return Response.json(["/tmp/a.jpg"]);
   if(url.endsWith("/call/generate_video")){generated++;return Response.json({event_id:"0123456789"})}
   return new Response('event: error\ndata: "You have exceeded your GPU quota. Try again in 3:00:00"\n\n');
  };
- const x=await studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false}),row=s.db.sql.prepare("SELECT stage,body FROM studio_episodes").get(),body=JSON.parse(row.body);
- assert.equal(generated,1);assert.equal(x.recovered,1);assert.equal(row.stage,"render");assert.equal(body.mosse.s01.done,true);
+ const x=await studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false});await clipTick(env,{fetcher,clock:s.time,now:s.time()});s.later(2*3600000);await studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false});const row=s.db.sql.prepare("SELECT stage,body FROM studio_episodes").get(),body=JSON.parse(row.body);
+ assert.equal(generated,0);assert.equal(x.recovered,1);assert.equal(row.stage,"render");assert.equal(body.mosse.s01.done,true);
  assert.equal(body.mosse.s02.source,"camera_2d");assert.equal(body.mosse.s03.source,"camera_2d");
  assert.equal(body.controlli.move.scene_camera_2d,2);
 });
