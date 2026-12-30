@@ -129,7 +129,7 @@ test("the best draft respects the rules first",()=>{
 test("an episode goes through every stage and waits for its editing",async()=>{
  const s=studio();await s.ready();s.trained();
  s.begin();
- const seen=[];for(let i=0;i<34;i++){const r=await s.tick();if(r.did!=="episode")break;seen.push(r.stage);s.later(Math.max(60000,r.wait??0))}
+ const seen=[];for(let i=0;i<34;i++){const r=await s.tick();if(r.did!=="episode")break;seen.push(r.stage);const reset=r.error==="daily_images_used"?s.db.sql.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider='native_draw'").get()?.until_at:0;s.later(Math.max(60000,r.wait??0,(reset??0)-s.time()))}
  assert.deepEqual([...new Set(seen)],STAGES.slice(0,7));
  const e=s.db.sql.prepare("SELECT * FROM studio_episodes").get(),b=JSON.parse(e.body);assert.equal(e.stage,"render");assert.equal(e.title,"Il guanto spaiato");assert.equal(Object.keys(b.disegni).length,30);
  for(const c of Object.values(b.controlli))assert.notEqual(c.scritto_da,c.controllato_da);
@@ -213,7 +213,7 @@ test("without Workers AI the volunteers of AI Horde draw, a free engine looks, a
 test("drawings stop at the free daily share",async()=>{
  const s=studio();await s.ready();s.trained();s.db.sql.prepare("INSERT INTO studio_days VALUES('2026-12-26',?,0)").run(DAILY_NEURONS-50);
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
- const r=await s.tick();assert.equal(r.error,"daily_images_used");assert.ok(!s.calls.includes(IMAGE_MODEL));assert.ok(s.db.sql.prepare("SELECT next_at FROM studio_episodes").get().next_at>Date.parse("2026-12-27T00:00:00Z"));
+ const r=await s.tick();assert.equal(r.error,"daily_images_used");assert.ok(!s.calls.includes(IMAGE_MODEL));assert.equal(s.db.sql.prepare("SELECT next_at FROM studio_episodes").get().next_at,t0+60000);assert.ok(s.db.sql.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider='native_draw'").get().until_at>Date.parse("2026-12-27T00:00:00Z"));
 });
 test("portraits made before the free share ends are counted",async()=>{
  const s=studio();await s.ready();s.trained();s.db.sql.prepare("INSERT INTO studio_days VALUES('2026-12-26',?,0)").run(DAILY_NEURONS-150);
@@ -309,7 +309,7 @@ test("an existing episode blocks new planning, then a season remembers what it t
  assert.equal((await s.tick()).did,"training","the episodes wait for the basic training");
  s.db.sql.exec("DELETE FROM studio_roles");s.trained();
  assert.deepEqual(await s.tick(),{did:"started",episode:2,story:1});
- for(let i=0;i<20;i++){const r=await s.tick({idle:false});if(r.moved==="render")break;assert.equal(r.episode,2,"Master's story first");s.later(Math.max(60000,r.wait??0))}
+ for(let i=0;i<20;i++){const r=await s.tick({idle:false});if(r.moved==="render")break;assert.equal(r.episode,2,"Master's story first");const reset=r.error==="daily_images_used"?s.db.sql.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider='native_draw'").get()?.until_at:0;s.later(Math.max(60000,r.wait??0,(reset??0)-s.time()))}
  const b=JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes WHERE id=2").get().body);assert.equal(b.copione.battute[0].chi,"Mira");assert.ok(await readMedia(s.db,-1,"ref-2"),"the cast of the story is kept");
  assert.equal((await s.tick({idle:false})).did,"nothing","no unrelated episode while editing is pending");
  givePass(s,s.time()+3600000);const job=(await (await runnerRequest({env:s.env,request:ask(PASS,{action:"job"})},{now:s.time()})).json()).job;
@@ -568,7 +568,7 @@ test("Hugging Face draws with the portraits, a free engine looks, and a drawing 
  s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify({idea:good.ricercatore,copione:good.sceneggiatore,tavole:good.disegnatore}),t0,t0);
  const tick=()=>studioTick(env,{fetcher,clock:s.time,now:s.time(),idle:false}),row=()=>s.db.sql.prepare("SELECT stage,tries,error,next_at-updated_at rest,body FROM studio_episodes").get();
  for(let i=0;i<60&&row().stage==="draw";i++){
-  if(i===3){minutes=false;for(let k=0;k<6&&!/exceeded/.test(row().error);k++){await tick();if(!/exceeded/.test(row().error))s.later(300000)}assert.match(row().error,/exceeded/);assert.ok(row().rest>=2*3600000);assert.equal(row().tries,0);minutes=true;s.later(3*3600000)}
+  if(i===3){minutes=false;for(let k=0;k<6&&!/exceeded/.test(row().error);k++){await tick();if(!/exceeded/.test(row().error))s.later(300000)}assert.match(row().error,/exceeded/);assert.equal(row().rest,60000);assert.ok(s.db.sql.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider='hf_draw'").get().until_at>=s.time()+2*3600000);assert.equal(row().tries,0);minutes=true;s.later(3*3600000)}
   await tick();s.later(300000);
  }
  const b=JSON.parse(row().body),people=new Set(good.disegnatore.scene.flatMap(x=>x.chi)).size;assert.equal(row().stage,"move",row().error);assert.match(b.controlli.draw.scritto_da,/FLUX/);
@@ -1053,7 +1053,7 @@ test("unverified image alternatives skip a 30-scene scan and preserve checkpoint
  assert.equal(result.noDispatch,true);
  const row=s.db.sql.prepare("SELECT body,tries,next_at FROM studio_episodes").get();
  assert.deepEqual(JSON.parse(row.body).disegni,b.disegni);
- assert.equal(row.tries,0);assert.equal(row.next_at,t0+30000);
+ assert.equal(row.tries,0);assert.equal(row.next_at,t0+60000);
 });
 
 test("compact audio keeps every line, expands triples and requires independent review",async()=>{
