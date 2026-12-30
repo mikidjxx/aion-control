@@ -50,6 +50,9 @@ export const SHORT_COMBOS=Object.freeze([
  {id:"freeai-hf",writer:"freeai",image:"Free.ai",motion:"huggingface"},
  {id:"requesty-edge-hf",writer:"requesty",image:"Cloudflare",motion:"huggingface"},
  {id:"sealion-pixel-agnes",writer:"sealion",image:"PixelSter",motion:"agnes"},
+ {id:"groq-hf-ltx",writer:"groq",image:"Hugging Face",motion:"huggingface-ltx"},
+ {id:"kitani-sogni-ltx",writer:"kitani",image:"Sogni",motion:"huggingface-ltx"},
+ {id:"clod-pixel-ltx",writer:"clod",image:"PixelSter",motion:"huggingface-ltx"},
  {id:"kitani-horde-hf",writer:"kitani",image:"AI Horde",motion:"huggingface"},
 ].map(Object.freeze));
 

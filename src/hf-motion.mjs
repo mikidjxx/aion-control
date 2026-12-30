@@ -3,6 +3,8 @@ import {retryAfterMs} from "../manager/provider-retry.mjs";
 // five minutes of graphics card a day and no payment card, so nothing can be billed. The token goes only to the Spaces named here and to
 // huggingface.co itself, which says how much of the day is left.
 export const HF_SPACE="https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space",HF_MODEL="Wan 2.2 14B (Hugging Face ZeroGPU)";
+// Official Lightricks Space, public ZeroGPU; same account quota as Wan.
+export const HF_LTX_SPACE="https://lightricks-ltx-2-5.hf.space",HF_LTX_MODEL="LTX-2.5 (Hugging Face ZeroGPU)",HF_LTX_SECONDS=130;
 const STEPS=4;
 const plain=s=>String(s??"").replace(/hf_\w+/g,"(key)").replace(/\s+/g," ").trim().slice(0,300);
 // "c3pbze2a-2xrdb" is copy 2xrdb of that release: the address wants only the last part.
@@ -64,7 +66,7 @@ async function askQueue({root,call,inputs,headers,fetcher,signal}){
 }
 const kindOf=b64=>b64.startsWith("UklGR")?"image/webp":b64.startsWith("iVBOR")?"image/png":"image/jpeg";
 // One turn in a public Space: pictures go up, "data" builds the inputs from where they are, and the bytes of the first result come back.
-async function turn({space,call,token,pictures=[],data,fetcher,wait,admit}){
+async function turn({space,call,token,pictures=[],data,fetcher,wait,admit,retryQueue=true}){
  if(!token)throw failed("hf_no_token");
  const headers={Authorization:"Bearer "+token},signal=AbortSignal.timeout(wait),say=async(why,r)=>failed(why+"_"+r.status,await r.text().catch(()=>""));
  // The Space runs in several copies, and the pictures and the turn exist only in the one that received them.
@@ -82,7 +84,7 @@ async function turn({space,call,token,pictures=[],data,fetcher,wait,admit}){
  const id=(await ask.json())?.event_id;if(!/^[\w-]{8,80}$/.test(id??""))throw failed("hf_no_event");
  const line=await fetcher(at()+"call/"+call+"/"+id,{redirect:"manual",headers,signal});if(!line.ok)throw await say("hf_line",line);
  let {event,data:said}=await lastEvent(line.body);
- if(event==="error"&&said==="null"){if(admit&&!(await admit()))throw failed("hf_admission_denied");said=await askQueue({root:space+(copy?"/--replicas/"+copy:""),call,inputs,headers,fetcher,signal});event="complete"}
+ if(retryQueue&&event==="error"&&said==="null"){if(admit&&!(await admit()))throw failed("hf_admission_denied");said=await askQueue({root:space+(copy?"/--replicas/"+copy:""),call,inputs,headers,fetcher,signal});event="complete"}
  if(event!=="complete")throw failed("hf_"+event,said+" copies:"+[copy,copyOf(ask),copyOf(line)].join(","));
  let out;try{out=JSON.parse(said)?.[0]}catch{throw failed("hf_answer",said)}
  const file=out?.video?.path??out?.path;if(typeof file!=="string"||!file.startsWith("/"))throw failed("hf_no_file",said);
@@ -98,6 +100,16 @@ async function turn({space,call,token,pictures=[],data,fetcher,wait,admit}){
 // picture: base64 of a drawing. Returns the bytes of an MP4 at 16 frames a second.
 export async function moveScene({token,picture,prompt,seconds=2,seed=1,fetcher=fetch,wait=240000,admit}){
  const bytes=await turn({space:HF_SPACE,call:"generate_video",token,pictures:[picture],fetcher,wait,admit,data:([p])=>[p,prompt,STEPS,NEGATIVE,Math.max(1,Math.min(5,seconds)),1,1,seed,false]});
+ if(bytes.length<5000||bytes.length>30000000||new TextDecoder().decode(bytes.slice(4,8))!=="ftyp")throw failed("hf_not_a_film");
+ return bytes;
+}
+// The official /run handler takes prompt, image, H, W, length, seed, decoder,
+ // auto length, randomize, enhancement. Keep portrait and cap the lease; no
+ // prompt-enhancer GPU, auto length, paid endpoint or replay of uncertain work.
+export async function moveLtxScene({token,picture,prompt,seconds=2,seed=1,fetcher=fetch,wait=240000,admit}){
+ if(typeof admit!=="function")throw failed("hf_admission_denied");
+ const bytes=await turn({space:HF_LTX_SPACE,call:"run",token,pictures:[picture],fetcher,wait,admit,retryQueue:false,
+  data:([p])=>[prompt,p,896,512,Math.max(1,Math.min(3,Number(seconds)||2)),seed,"conv",false,false,false]});
  if(bytes.length<5000||bytes.length>30000000||new TextDecoder().decode(bytes.slice(4,8))!=="ftyp")throw failed("hf_not_a_film");
  return bytes;
 }

@@ -4,8 +4,8 @@ import {selectCircularProvider,completeCircularProvider,nextCircleAt} from "../m
 import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
 import {productionFocus} from "./studio-focus.mjs";
 import {reserveClipStorage,storeClip,abandonClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
-import {moveScene,readQuota,quotaRest} from "./hf-motion.mjs";
-import {hfMotionBudget,runSecondLane} from "./studio-motion-queue.mjs";
+import {moveScene,moveLtxScene,HF_LTX_SECONDS,readQuota,quotaRest} from "./hf-motion.mjs";
+import {hfMotionBudget,hfQuotaAvailable,runSecondLane} from "./studio-motion-queue.mjs";
 // Moving scenes with Agnes AI: agnes-video-2.5-flash, from a drawing to a clip of 4 to 12 seconds, 720x1280. The model costs $0 a second "for a limited
 // time" (page read on 27 December 2026), and the account has no payment method. Only this model is ever asked for: the one without "flash" is paid.
 // The offer has no end date, so FREE_READ says until when that reading is trusted: later nothing is asked before somebody reads the price again.
@@ -79,7 +79,7 @@ export async function clipJobs(db,episode){
  return (await db.prepare("SELECT name,state,number,error,tries,asked,seconds,seed,created_at,updated_at FROM studio_clip_jobs WHERE episode=? ORDER BY created_at,name").bind(episode).all()).results;
 }
 // Which service made each clip, and until when a service with a daily quota rests.
-const RESTS="CREATE TABLE IF NOT EXISTS studio_service_rests (service TEXT PRIMARY KEY,until INTEGER NOT NULL,error TEXT)",HF="huggingface",MOVING_MS=300000;
+const RESTS="CREATE TABLE IF NOT EXISTS studio_service_rests (service TEXT PRIMARY KEY,until INTEGER NOT NULL,error TEXT)",HF="huggingface",LTX="huggingface-ltx",MOVING_MS=300000;
 const first=(db,state,episode=null,due=null)=>db.prepare("SELECT * FROM studio_clip_jobs WHERE state=? AND NOT EXISTS(SELECT 1 FROM studio_episodes e WHERE e.id=studio_clip_jobs.episode AND e.stage='stopped') AND (? IS NULL OR episode=?) AND (? IS NULL OR next_at<=?) ORDER BY created_at,name LIMIT 1").bind(state,episode,episode,due,due).first();
 // A scene is taken before a service is asked: two clocks that overlap never spend two turns on it. Null means that another one has it.
 async function take(db,job,state,now,until){
@@ -133,20 +133,21 @@ async function agnesTick(env,{now,fetcher,origin,episode}){
 const rest=(db,service,until,error)=>db.prepare("INSERT INTO studio_service_rests VALUES(?,?,?) ON CONFLICT(service) DO UPDATE SET until=MAX(until,excluded.until),error=excluded.error").bind(service,until,String(error).slice(0,300)).run();
 const resting=async(db,service,now)=>!!await db.prepare("SELECT 1 ok FROM studio_service_rests WHERE service=? AND until>?").bind(service,now).first();
 // Hugging Face gives eight turns a day: its own counter is read before a turn is spent, and until they come back it is left alone.
-async function hfTick(env,{now,fetcher,episode}){
- const db=env.DB,http={token:env.HF_TOKEN,fetcher};if(await resting(db,HF,now))return {did:"nothing"};
+async function hfTick(env,{now,fetcher,episode,route=HF}){
+ const db=env.DB,http={token:env.HF_TOKEN,fetcher};if(await resting(db,HF,now)||route===LTX&&await resting(db,LTX,now))return {did:"nothing"};
  const found=episode===false?null:await first(db,"waiting",episode,now);if(!found)return {did:"nothing"};
  let quota;try{quota=await readQuota(http)}catch(e){const delay=Math.max(60000,e.retryAfterMs??0,/_(?:401|402|403)$/.test(e.message)?86400000:0);await rest(db,HF,now+delay,wordsOf(e));return {did:"nothing"}}
  const empty=[quota.turns,quota.seconds].filter(x=>x.left===0);
  if(!empty.length&&!hfMotionBudget(quota)){await rest(db,HF,Math.max(now+60000,Date.parse(quota.turns.back)||0,Date.parse(quota.seconds.back)||0),"95% free quota ceiling or unverified counters");return {did:"nothing"}}
  if(empty.length){await rest(db,HF,Math.max(now+60000,...empty.map(q=>Date.parse(q.back)||now+3600000)),"daily quota used");return {did:"nothing"}}
+ if(route===LTX&&(hfQuotaAvailable(quota)?.seconds??0)<HF_LTX_SECONDS)return {did:"quota_wait"};
  let job=await take(db,found,"moving",now,now+MOVING_MS);
  // The other provider may have claimed this scene while the free quota was read.
  if(!job){const another=await first(db,"waiting",episode,now);if(another)job=await take(db,another,"moving",now,now+MOVING_MS)}
  if(!job)return {did:"nothing"};
  if(!await room(env,job,now)){await rest(db,HF,now+1800000,"no room for the clip");await save(db,job,"waiting",now,{error:"no room for the clip",next:now});return {did:"no_room"}}
- try{await keep(env,job,await moveScene({...http,picture:job.data,prompt:job.prompt,seconds:job.seconds,seed:job.seed+job.tries,...(env.AION_ZEROGPU_ADMISSION==="true"?{admit:zeroGPUAdmission({db,token:env.HF_TOKEN,seconds:90,fetcher:http.fetcher})}:{})}),now,HF);return {did:"ready",name:job.name}}
- catch(e){if(e.message==="hf_admission_denied"){await save(db,job,"waiting",now,{error:e.message,next:now+60000});return {did:"quota_wait"}}const wait=quotaRest(e.says);if(!wait)return missed(db,job,now,e);await rest(db,HF,now+wait,wordsOf(e));await save(db,job,"waiting",now,{error:wordsOf(e),next:now});return {did:"rest"}}
+ try{await keep(env,job,await (route===LTX?moveLtxScene:moveScene)({...http,picture:job.data,prompt:job.prompt,seconds:job.seconds,seed:job.seed+job.tries,...(route===LTX||env.AION_ZEROGPU_ADMISSION==="true"?{admit:zeroGPUAdmission({db,token:env.HF_TOKEN,seconds:route===LTX?HF_LTX_SECONDS:90,fetcher:http.fetcher})}:{})}),now,route);return {did:"ready",name:job.name}}
+ catch(e){if(e.message==="hf_admission_denied"){await save(db,job,"waiting",now,{error:e.message,next:now+60000});return {did:"quota_wait"}}const wait=quotaRest(e.says);if(!wait){if(route===LTX)await rest(db,LTX,now+60000,wordsOf(e));return missed(db,job,now,e)};await rest(db,HF,now+wait,wordsOf(e));await save(db,job,"waiting",now,{error:wordsOf(e),next:now});return {did:"rest"}}
 }
 async function pixelsterTick(env,{now,fetcher,episode}){
  const db=env.DB,found=episode===false?null:await first(db,"waiting",episode,now);
@@ -158,8 +159,8 @@ async function pixelsterTick(env,{now,fetcher,episode}){
  if(result.state==="verified"){await keep(env,job,result.film,now,"pixelster");return {did:"ready",name:job.name}}
  await abandonClip(env,clipName(job.episode,job.name)).catch(()=>{});
  // Explicit refusal or failure on a free endpoint can rotate the scene without replaying on the same invocation.
- const retry=result.state==="deferred"||["HTTP 429","HTTP 403"].includes(result.error);
- await save(db,job,retry?"waiting":"failed",now,{error:result.error,next:now+60000});return {did:"failed",error:result.error};
+ // Keep the same scene eligible for another provider; PixelSter has its own cooldown.
+ await save(db,job,"waiting",now,{error:result.error,next:now+60000});return {did:"failed",error:result.error};
 }
 // Direct image + prompt video first. Keep a successful route sticky; rotate only when it fails or cannot be admitted.
 // What is ready stays, so the work goes on from where it stopped.
@@ -191,12 +192,13 @@ export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https:/
  // Change preference once, without shortening an already scheduled retry.
  if(state.policy!=="direct-i2v-v2")state={policy:"direct-i2v-v2",nextAt:state.nextAt??0};
  const pixelster=await pixelsterVideoReady(env)&&(await pixelsterAvailability(db,now)).reason==="available";
- const providers=[{id:"huggingface",eligible:!!env.HF_TOKEN&&!await resting(db,HF,now)},{id:"pixelster",eligible:pixelster},{id:"agnes",eligible:!!agnes&&!pending&&now<FREE_READ}];
+ const hfReady=!!env.HF_TOKEN&&!await resting(db,HF,now);
+ const providers=[{id:HF,eligible:hfReady},{id:"pixelster",eligible:pixelster},{id:"agnes",eligible:!!agnes&&!pending&&now<FREE_READ},{id:LTX,eligible:hfReady&&env.AION_HF_LTX!=="false"&&!await resting(db,LTX,now)}];
  for(let attempt=0;attempt<providers.length;attempt++){
  const combo=shortBody?shortComboChoice({stage:"motion",eligible:providers.filter(p=>p.eligible).map(p=>p.id),preferred:state.combo??shortBody.short_combo?.id,state,now}):null;
  const id=combo?.provider??selectCircularProvider(providers.map(p=>({...p,eligible:p.eligible&&!(state.visited??[]).includes(p.id)})),state,now);
  if(!id){if(now>=(state.nextAt??0)){await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify({...state,visited:[],nextAt:nextCircleAt(now)})).run();}return {did:"nothing",wait:60000};}
- const result=id==="agnes"?await agnesTick(env,{now,fetcher,origin,episode}):id==="pixelster"?await pixelsterTick(env,{now,fetcher,episode}):await hfTick(env,{now,fetcher,episode});
+ const result=id==="agnes"?await agnesTick(env,{now,fetcher,origin,episode}):id==="pixelster"?await pixelsterTick(env,{now,fetcher,episode}):await hfTick(env,{now,fetcher,episode,route:id});
  const ok=["asked","ready","making"].includes(result.did);
  const completedAt=now+Math.max(0,clock()-started);
  state={policy:"direct-i2v-v2",...completeCircularProvider(id,ok?"success":"failure",completedAt),...(shortBody?{comboEpisode:episode,combo:combo?.combo??null,comboMode:combo?.mode??"circle",comboProvider:id}:{}),position:providers.findIndex(p=>p.id===id)+1,total:providers.length,visited:ok?[]:[...new Set([...(state.visited??[]),id])]};
