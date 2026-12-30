@@ -112,7 +112,7 @@ const worker={async scheduled(controller,env){
    const legacyNative=project.stage==="draw"&&project.error==="daily_images_used"&&(env.HF_TOKEN||env.AION_HORDE_ENABLED==="true");
    const due=(legacyHorde||legacyNative||project.stage==="between_episodes"||project.next_at<=now)&&!(project.busy_until>now);
    if(due&&["plan","between_episodes","idea","script","board","sound","edit","meta","draw"].includes(project.stage))return studioTick(env,{idle:false});
-   if(project.stage==="move"&&due&&minuteOf(controller)%2===0)return studioTick(env,{idle:false});
+   if(project.stage==="move"&&due)return studioTick(env,{idle:false});
    if(["move","render","ready"].includes(project.stage)){
     try{await clipTick(env,{now})}catch{console.warn("clip_failed")}
     await modalTick(env,{now});
@@ -122,7 +122,7 @@ const worker={async scheduled(controller,env){
    await env.DB.prepare("CREATE TABLE IF NOT EXISTS aion_production_lock (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL)").run();
    const owner=crypto.randomUUID(), acquired=await env.DB.prepare("INSERT INTO aion_production_lock(id,owner,expires) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET owner=excluded.owner,expires=excluded.expires WHERE aion_production_lock.expires<=?").bind(owner,Date.now()+900000,Date.now()).run();
    if(acquired.meta?.changes!==1)return;
-   try{const project=await productionFocus(env.DB);if(project)await studioTurn();else await agentTurn();}
+   try{const project=await productionFocus(env.DB);const runnable=project&&!(project.busy_until>now)&&(project.next_at<=now||project.stage==="between_episodes"||["move","render","ready"].includes(project.stage)||project.stage==="draw"&&(/^horde_403.*Timeout/i.test(project.error??"")||project.error==="daily_images_used"&&(env.HF_TOKEN||env.AION_HORDE_ENABLED==="true")));if(runnable)await studioTurn();else await agentTurn();}
    catch(e){console.warn("production_turn_failed",String(e?.message??e).slice(0,120));}
    finally{await env.DB.prepare("DELETE FROM aion_production_lock WHERE id=1 AND owner=?").bind(owner).run();}
    return;
