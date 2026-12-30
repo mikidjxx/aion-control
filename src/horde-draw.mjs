@@ -1,3 +1,4 @@
+import {selectCircularProvider,completeCircularProvider,nextCircleAt} from "../manager/circular-provider-router.mjs";
 import {scoutKey} from "../manager/scout-providers.mjs";
 import {talosEyes} from "./studio-media-providers.mjs";
 import {cloudProvider} from "../manager/cloud-providers.mjs";
@@ -52,10 +53,13 @@ const EYES=[["requesty","AION_REQUESTY_MODEL",/gemma-4/],["kilo","AION_KILO_MODE
 export function visionTeam(env){
  return [...EYES.filter(([vendor,setting,sees])=>sees.test(env[setting]??"")&&env[vendor.toUpperCase()+"_API_KEY"]&&env["AION_"+vendor.toUpperCase()+"_FREE_VERIFIED"]==="true").map(([v])=>v),...(scoutKey(env,"talos")?["talos"]:[])];
 }
-export async function freeEyes(env,messages,parse,{fetcher=fetch,clock=Date.now,tail=[],record=()=>{}}={}){
+export async function freeEyes(env,messages,parse,{fetcher=fetch,clock=Date.now,tail=[],record=()=>{},circle={}}={}){
  let why="no_vision_engine";
- const order=visionTeam(env).sort((a,b)=>tail.indexOf(a)-tail.indexOf(b));
- for(const vendor of order){
+ const order=visionTeam(env),ids=order.map(id=>({id,eligible:!(circle.visited??[]).includes(id)}));
+ const save=(id,outcome)=>Object.assign(circle,completeCircularProvider(id,outcome,clock()),{position:order.indexOf(id)+1,total:order.length,visited:outcome==="success"?[]:[...new Set([...(circle.visited??[]),id])]});
+ for(let i=0;i<order.length;i++){
+  const delay=Math.max(0,(circle.nextAt??0)-clock());if(delay)break;
+  const vendor=selectCircularProvider(ids,circle,clock());if(!vendor){circle.nextAt=nextCircleAt(clock());circle.visited=[];break;}ids.find(p=>p.id===vendor).eligible=false;
   let sent=false;
   const dispatch=(...args)=>{sent=true;return fetcher(...args)};
   try{
@@ -69,11 +73,12 @@ export async function freeEyes(env,messages,parse,{fetcher=fetch,clock=Date.now,
     if(!provider.enabled||!await reserveProvider(env,vendor,clock()))continue;
     result={value:await account(env,vendor,async measure=>parse(await provider.complete({...messages,maxTokens:900,signal:AbortSignal.timeout(40000),measure}))),engine:vendor};
    }
-   record(vendor,true);return result;
+   save(vendor,"success");record(vendor,true);return result;
   }catch(e){
-   if(sent)record(vendor,false);
+   if(sent){save(vendor,"failure");record(vendor,false);}
    why="Visione "+vendor+" · "+String(e?.message).slice(0,40);
   }
  }
+ if(ids.length&&ids.every(p=>!p.eligible)&&clock()>=(circle.nextAt??0)){circle.nextAt=nextCircleAt(clock());circle.visited=[];}
  throw Object.assign(Error(why),{blind:true});
 }

@@ -1,5 +1,5 @@
 import {STUDIO_PROVIDER_LIBRARY,STUDIO_STAGE_CAPABILITIES,studioProviderInventory} from "../manager/studio-provider-library.mjs";
-import {selectCircularProvider,completeCircularProvider} from "../manager/circular-provider-router.mjs";
+import {selectCircularProvider,completeCircularProvider,nextCircleAt} from "../manager/circular-provider-router.mjs";
 import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
 import {storyboardReferences,visualLibrarySummary} from "./studio-visual-library.mjs";
 import {reserveClipStorage,abandonClip,storeClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
@@ -208,10 +208,11 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
   env[CITY].assigned=Object.fromEntries(Object.entries(teams).map(([id,team])=>[id,team.filter(n=>plan.primary[n]===id)]));
  }
  const db=env.DB,rows=(await inventory(db,clock())).flatMap(p=>p.provider==="cloudflare"&&typeof env.AI?.run==="function"&&availableProviders.has("cloudflare")&&env.AION_EDGE_ZERO_SPEND==="confirmed"?[p,{...p,provider:SECOND,quota:p.provider}]:p.provider==="sealion"&&teams.controllore.includes(SEALION_SECOND)?[p,{...p,provider:SEALION_SECOND,quota:p.provider}]:[p]).filter(p=>p.eligible&&!["diagnostic_pending","diagnostic_failed"].includes(p.status)&&(availableProviders.has(p.provider)||p.provider===SECOND||p.provider===SEALION_SECOND)&&(!isScout(p.provider)||scoutDiagnosticVerified(p))),out=new Set(),roleOut=new Set(),last=new Map(),misses=[];let other=null,blocker=rows.length?null:"no_engine",sizeRejected=false;
- let own=0;const first=db.used?.queries??0,assessments=new Map();
+ let own=0;const first=db.used?.queries??0,assessments=new Map(),deskCircles=new Map();
  const mark=(role,engine,value)=>{
   const key=role+":"+engine;
   assessments.set(key,[...(assessments.get(key)??[]),value].slice(-12));
+  if(value<7){const state=deskCircles.get(role)??rounds[role]?.circular;if(state?.last===engine){const failed={...state,failed:true,nextAt:clock(),visited:[...new Set([...(state.visited??[]),engine])]};deskCircles.set(role,failed);if(env[CITY]&&!training){(rounds[role]??={}).circular=failed;env[CITY].changed=true;}}}
   if(!env[CITY]||training)return;
   const round=rounds[role]??={};
   // A poor draft is a trade-specific result, not a provider outage.
@@ -228,7 +229,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
   sizeRejected=false;blocker=null;
   const request={role:DATA+instruction,input:JSON.stringify(input),maxTokens};
   // The second model of SEA-LION only checks: it is there for when no other engine is awake to do it.
-  const order=rows.filter(p=>!(rounds[role]?.formats?.[p.provider]?.until>clock())&&studioCanPerform(p.provider===SECOND||p.provider===SEALION_SECOND?{capabilities:["analysis","planning","review"]}:availableProviders.get(p.provider),role)&&!out.has(p.provider)&&!roleOut.has(role+":"+p.provider)&&(p.provider!==SEALION_SECOND||role==="controllore")&&!avoid.includes(p.provider)&&!(training&&!p.daily_unlimited&&!p.provider.startsWith("cloudflare")&&(isScout(p.provider)?p.remaining<=trainingReserve(p.provider):p.remaining<20))).sort((a,b)=>score(role,b)-score(role,a)||a.provider.localeCompare(b.provider));
+  const order=rows.filter(p=>!(rounds[role]?.formats?.[p.provider]?.until>clock())&&studioCanPerform(p.provider===SECOND||p.provider===SEALION_SECOND?{capabilities:["analysis","planning","review"]}:availableProviders.get(p.provider),role)&&(p.provider!==SEALION_SECOND||role==="controllore")&&!avoid.includes(p.provider)&&!(training&&!p.daily_unlimited&&!p.provider.startsWith("cloudflare")&&(isScout(p.provider)?p.remaining<=trainingReserve(p.provider):p.remaining<20))).sort((a,b)=>score(role,b)-score(role,a)||a.provider.localeCompare(b.provider));
   const round=rounds[role];
   // No exploratory calls. A failure goes behind all compatible alternatives.
   const utility=p=>{
@@ -246,8 +247,18 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
    };
    order.sort((a,b)=>lane(a)-lane(b)||rank.get(b)-rank.get(a));
   }
-  let tries=0;
-  for(const p of order){
+  // Preserve capability and measured-quality ranking when initializing the circle.
+  let circle=deskCircles.get(role)??round?.circular??{},tries=0;
+  const ids=order.map(p=>({id:p.provider,eligible:!(circle.visited??[]).includes(p.provider)}));
+  const saveCircle=(id,outcome)=>{circle={...completeCircularProvider(id,outcome,clock()),position:ids.findIndex(p=>p.id===id)+1,total:ids.length,visited:outcome==="success"?[]:[...new Set([...(circle.visited??[]),id])]};if(outcome==="failure"&&ids.every(p=>!p.eligible||circle.visited.includes(p.id))){circle.nextAt=nextCircleAt(clock());circle.visited=[];}deskCircles.set(role,circle);if(env[CITY]&&!training){(rounds[role]??={}).circular=circle;env[CITY].changed=true;}};
+  for(let step=0;step<order.length;step++){
+   const delay=Math.max(0,(circle.nextAt??0)-clock());
+   if(elapsed()+delay>=150000){blocker="time_budget";break;}
+   if(delay){blocker="circle_wait";break;}
+   const id=selectCircularProvider(ids,circle,clock());
+   const p=order.find(p=>p.provider===id);if(!p){if(ids.length&&ids.every(x=>!x.eligible)){circle={...circle,visited:[],nextAt:nextCircleAt(clock())};deskCircles.set(role,circle);if(env[CITY]&&!training){(rounds[role]??={}).circular=circle;env[CITY].changed=true;}blocker="circle_wait";}break;}
+   // Skip unavailable candidates locally; keep their stable identity in the next desk.
+   ids.find(x=>x.id===id).eligible=false;
    if(!room(6)){blocker="query_budget";break}
    if(elapsed()>150000){blocker="time_budget";break}
    const quota=p.quota??p.provider,second=p.provider===SEALION_SECOND;
@@ -283,8 +294,9 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
      catch(e){fault??=e;if(formatFailed)throw e;throw second&&!/(?:402|429)$/.test(e?.message)?Error("second_model"):e}
      finally{signal.removeEventListener("abort",stop)}
     });
-    trackText(env,role,p.provider,true,spentTokens);blocker=null;return {value,engine:p.provider};
+    saveCircle(p.provider,"success");trackText(env,role,p.provider,true,spentTokens);blocker=null;return {value,engine:p.provider};
    }catch(e){
+    if(sent)saveCircle(p.provider,"failure");
     if(sent)trackText(env,role,p.provider,false,spentTokens,fault??e,formatFailed);
     // Do not pay a second token budget for the same malformed output in this trade.
     const why=word((fault??e)?.message,60),again=misses.some(m=>m.engine===p.provider&&m.role===role);
@@ -698,7 +710,8 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   route.circular={...route.circular,pending:false,failed:true};
   b.draw_router=route;
  }
- const next=selectCircularProvider(order.map(id=>({id,eligible:candidates.includes(id)})),route.circular??{},clock());
+ if(route.circular?.visited?.length&&candidates.length&&candidates.every(id=>route.circular.visited.includes(id))){const boundary=nextCircleAt(route.circular.nextAt??clock());route.circular={...route.circular,visited:[],nextAt:boundary};b.draw_router=route;}
+ const next=selectCircularProvider(order.map(id=>({id,eligible:candidates.includes(id)&&!(route.circular?.visited??[]).includes(id)})),route.circular??{},clock());
  delete route.resume_primary;
  const outstanding=Object.values(b.disegni??{}).some(d=>d.look||(d.job&&canPoll));
  if(Object.values(b.disegni??{}).filter(d=>d.job&&canPoll).length>=IN_QUEUE){
@@ -715,7 +728,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
     return {waiting:true,noDispatch:true,wait:30000,error:"image_recovery:"+recovery.state+(recovery.error?":"+recovery.error:"")};
    }
   }
-  return {waiting:true,noDispatch:true,wait:30000,error:candidates.length?"image_circular_wait":"image_no_eligible_provider"};
+  return {waiting:true,noDispatch:true,wait:30000,error:route.horde_blocked_until>clock()&&route.last_error?route.last_error:candidates.length?"image_circular_wait":"image_no_eligible_provider"};
  }
  if(!next&&outstanding){
   b.draw_router=route;
@@ -725,7 +738,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  }
  const remember=result=>{
   if(next&&(result.made>0||result.queue>0||result.providerFault||result.error&&!result.looked)){
-   route.circular=completeCircularProvider(next,result.made>0||result.queue>0?"success":"failure",clock());
+   route.circular={...completeCircularProvider(next,result.made>0||result.queue>0?"success":"failure",clock()),position:order.indexOf(next)+1,total:order.length,visited:result.made>0||result.queue>0?[]:[...new Set([...(route.circular?.visited??[]),next])]};
    if(!result.done)b.draw_router=route;
   }
   return result.done?result:{...result,wait:Math.max(30000,result.wait??0)};
@@ -806,7 +819,7 @@ async function nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,rou
    d.source=sogni?.state==="ready"?SOGNI_LABEL:IMAGE_MODEL;
    made++;
    spent+=IMAGE_NEURONS; // Conservative reservation if the vision call fails.
-   const v=await inspect(env,image,drawingPrompt(s,b.idea.ospite,series));spent+=v.neurons-IMAGE_NEURONS;
+   let v;try{v=await inspect(env,image,drawingPrompt(s,b.idea.ospite,series));spent+=v.neurons-IMAGE_NEURONS;}catch(e){if(e?.message==="invalid_response"||!visionTeam(env).length)throw e;const review=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});v=review.value;}
    d.defects=v.defects;
    const mark=v.mark-(v.text?3:0)-(v.body?3:0);
    d.mark=mark;
@@ -860,7 +873,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
   // A drawing that nobody could look at waits for the next turn, and is not made again.
   try{
    const image=await readMedia(db,ep.id,name);if(!image){delete d.look;continue}
-   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,tail:env[CITY]?.rounds.vision?.tail,record:(n,ok)=>report(env,"vision",n,ok)});
+   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,tail:env[CITY]?.rounds.vision?.tail,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});
    delete d.look;looked++;d.tries++;d.defects=v.defects;d.by=engine;d.mark=v.mark-(v.text?3:0)-(v.body?3:0);d.approved=d.done=d.mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
    recordDrawingReview(env,d);
   }catch(e){failed=word(e?.message,60);wait=30000;if(e?.blind)break}
@@ -897,7 +910,7 @@ async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false,textOnly
   const d=drawn[name];if(!d.look||!room(16)||clock()-begun>100000)continue;
   try{
    const image=await readMedia(db,ep.id,name);if(!image){delete d.look;continue}
-   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,wanted(i))},seenIn,{fetcher,clock,tail:env[CITY]?.rounds.vision?.tail,record:(n,ok)=>report(env,"vision",n,ok)});
+   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,wanted(i))},seenIn,{fetcher,clock,tail:env[CITY]?.rounds.vision?.tail,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});
    delete d.look;looked++;d.tries++;d.defects=v.defects;d.by=engine;d.mark=v.mark-(v.text?3:0)-(v.body?3:0);
    d.approved=d.done=d.mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
    recordDrawingReview(env,d);
@@ -919,7 +932,7 @@ async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false,textOnly
   }
   const background=b.tavole.scene[i].chi.length===0;
   const sogni=sogniSceneEligible(b.tavole.scene[i],series,textOnlyFallback)&&room(16)&&(!prefer||prefer==="Sogni")?await mediaCall(env,"Sogni",fetcher,clock,opts=>drawSogni(env,ep.id,name,d.tries,retryPrompt,opts)):null;if(sogni?.state==="pending"){if(prefer)break;continue}const alternate=sogni?.state==="ready"?sogni.image:background&&room(16)&&(!prefer||prefer==="Free.ai")?await mediaCall(env,"Free.ai",fetcher,clock,opts=>drawFreeAI(env,retryPrompt,opts)):null;if(alternate){await db.batch(writeMedia(db,ep.id,name,alternate));d.look=true;d.source=sogni?.state==="ready"?SOGNI_LABEL:"Free.ai SDXL";made++;if(prefer)break;continue}if(prefer&&prefer!=="AI Horde"){if(sogni?.state==="pending")break;failed="image_selected_provider_unavailable";break}if(!horde||route.horde_blocked_until>clock()||queue>=IN_QUEUE){if(!prefer&&!pixelsterTried&&room(12)){pixelsterTried=true;const independent=await mediaCall(env,"PixelSter",fetcher,clock,opts=>drawPixelster(env,retryPrompt,opts)).catch(()=>null);if(independent){await db.batch(writeMedia(db,ep.id,name,independent));d.look=true;d.source=PIXELSTER_MODEL;made++;}}continue}
-  try{d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++;pendingImage(env,"AI Horde")}catch(e){report(env,"images","AI Horde",false);failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);await pauseHorde(e);if(route.horde_blocked_until>clock())continue;break}
+  try{d.job=await askHorde(retryPrompt,{...http,seed:ep.id*1000+i*10+d.tries});d.source=HORDE_MODEL+" (AI Horde)";queue++;pendingImage(env,"AI Horde")}catch(e){report(env,"images","AI Horde",false);failed=word(e?.message+(e?.rc?" "+e.rc:"")+(e?.rest?" "+Math.ceil(e.rest/60000)+"min":"")+(e?.says?" "+e.says:""),300);await pauseHorde(e);route.last_error=failed;if(route.horde_blocked_until>clock())continue;break}
   await mediaSuccess(db,"horde");
   if(prefer)break;
  }

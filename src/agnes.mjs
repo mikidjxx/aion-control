@@ -1,3 +1,4 @@
+import {selectCircularProvider,completeCircularProvider,nextCircleAt} from "../manager/circular-provider-router.mjs";
 import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
 import {productionFocus} from "./studio-focus.mjs";
 import {reserveClipStorage,storeClip,abandonClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
@@ -86,7 +87,7 @@ async function take(db,job,state,now,until){
 const save=(db,job,state,now,x={})=>db.prepare("UPDATE studio_clip_jobs SET state=?,number=?,error=?,tries=?,asked=?,next_at=?,updated_at=? WHERE episode=? AND name=? AND updated_at=?")
  .bind(state,x.number??null,x.error??null,x.tries??job.tries,x.asked??job.asked,x.next??now+WAIT_MS-10000,now,job.episode,job.name,job.updated_at).run();
 const wordsOf=e=>(e.message+" "+(e.says??"")).trim().slice(0,300);
-const missed=async(db,job,now,e)=>{await db.prepare("DELETE FROM studio_clip_storage WHERE key=?").bind(clipName(job.episode,job.name)).run().catch(()=>{});const tries=job.tries+1,error=wordsOf(e);await save(db,job,tries>=TRIES?"failed":"waiting",now,{error,tries,next:now+300000});return {did:"failed",error}};
+const missed=async(db,job,now,e)=>{try{await db.prepare("DELETE FROM studio_clip_storage WHERE key=?").bind(clipName(job.episode,job.name)).run();}catch{}const tries=job.tries+1,error=wordsOf(e);await save(db,job,tries>=TRIES?"failed":"waiting",now,{error,tries,next:now+300000});return {did:"failed",error}};
 // Room is found before a counted turn is spent, and before a finished clip is fetched.
 async function room(env,job,now){const key=clipName(job.episode,job.name);await abandonClip(env,key).catch(()=>{});return reserveClipStorage(env,key,now)}
 async function keep(env,job,film,now,number){
@@ -152,17 +153,28 @@ export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https:/
  let diagnostic=false;
  try{diagnostic=!!await db.prepare("SELECT 1 FROM studio_media_checks WHERE capability='agnes_video' AND state IN ('running','pending') AND started_at>?").bind(now-2*3600000).first()}catch{}
  const agnes=env.AGNES_API_KEY&&!diagnostic&&!await resting(db,"agnes",now);
- // Independent scenes use distinct remote services concurrently. Atomic claims
- // prevent the same scene from being submitted to both; keep the D1 budget bounded.
+ // Independent scenes retain their own atomic claims and may run concurrently.
  if(agnes&&env.AION_MEDIA_PARALLEL==="true"&&env.HF_TOKEN&&(db.used?.queries??0)<=15){
-  const firstLane=agnesTick(env,{now,fetcher,origin,episode});
-  const secondLane=hfTick(env,{now,fetcher,episode});
-  const [a,h]=await Promise.allSettled([firstLane,secondLane]);
+  const [a,h]=await Promise.allSettled([agnesTick(env,{now,fetcher,origin,episode}),hfTick(env,{now,fetcher,episode})]);
   const one=a.status==="fulfilled"?a.value:{did:"failed",error:"agnes_lane_failed"},two=h.status==="fulfilled"?h.value:{did:"failed",error:"hf_lane_failed"};
   return two.did==="nothing"?one:one.did==="nothing"?two:{...two,lanes:[one,two]};
  }
- const one=agnes?await agnesTick(env,{now,fetcher,origin,episode}):{did:"nothing"};
- if(!runSecondLane(env,one,db.used?.queries??0))return one;
- const two=await hfTick(env,{now,fetcher,episode});return two.did==="nothing"?one:one.did==="nothing"?two:{...two,lanes:[one,two]};
+ // Existing remote jobs must be polled independently of new dispatch.
+ const pending=await db.prepare("SELECT 1 ok FROM studio_clip_jobs WHERE state='making' LIMIT 1").first();
+ if(pending&&agnes){const poll=await agnesTick(env,{now,fetcher,origin,episode});if(["ready","asked"].includes(poll.did))return poll;if(!env.HF_TOKEN)return poll;}
+ await db.prepare("CREATE TABLE IF NOT EXISTS studio_motion_circle(id INTEGER PRIMARY KEY,state TEXT NOT NULL)").run();
+ const row=await db.prepare("SELECT state FROM studio_motion_circle WHERE id=1").first();
+ let state=row?JSON.parse(row.state):{};
+ const providers=[{id:"agnes",eligible:!!agnes&&!pending&&now<FREE_READ},{id:"huggingface",eligible:!!env.HF_TOKEN&&!await resting(db,HF,now)}];
+ for(let attempt=0;attempt<providers.length;attempt++){
+ const id=selectCircularProvider(providers.map(p=>({...p,eligible:p.eligible&&!(state.visited??[]).includes(p.id)})),state,now);
+ if(!id){if(now>=(state.nextAt??0)){await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify({...state,visited:[],nextAt:nextCircleAt(now)})).run();}return {did:"nothing",wait:60000};}
+ const result=id==="agnes"?await agnesTick(env,{now,fetcher,origin,episode}):await hfTick(env,{now,fetcher,episode});
+ const ok=["asked","ready","making"].includes(result.did);
+ state={...completeCircularProvider(id,ok?"success":"failure",now),position:providers.findIndex(p=>p.id===id)+1,total:providers.length,visited:ok?[]:[...new Set([...(state.visited??[]),id])]};
+ if(!ok&&providers.every(p=>!p.eligible||state.visited.includes(p.id))){state.nextAt=nextCircleAt(now);state.visited=[];}
+ await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify(state)).run();
+ if(ok||state.nextAt>now)return result;
+ }
+ return {did:"nothing",wait:60000};
 }
-
