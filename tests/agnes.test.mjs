@@ -57,6 +57,23 @@ test("legacy parallel configuration still dispatches only one video provider",as
   if(url.endsWith("/call/generate_video")){hfStarted=true;return Response.json({event_id:"0123456789"})}
   return new Response(url.includes("/file=")?mp4:'event: complete\ndata: [{"video":{"path":"/tmp/b.mp4"}}]\n\n');
  };
- const x=await clipTick(env,{now,fetcher});assert.equal(agnesStarted,true);assert.equal(hfStarted,false);
- assert.deepEqual((await clipJobs(DB,1)).map(x=>x.state).sort(),["making","waiting"]);assert.equal(x.did,"asked");
+ const x=await clipTick(env,{now,fetcher});assert.equal(agnesStarted,false);assert.equal(hfStarted,true);
+ assert.deepEqual((await clipJobs(DB,1)).map(x=>x.state).sort(),["ready","waiting"]);assert.equal(x.did,"ready");
+});
+
+
+test("direct HF is preferred, an exhausted quota rotates to Agnes after a full minute",async()=>{
+ const {queueClipOnce,clipTick,clipJobs}=await import("../src/agnes.mjs"),{database}=await import("./helpers/d1.mjs");
+ const DB=database(),now=FREE_READ-86400000,env={DB,AGNES_API_KEY:"fake",HF_TOKEN:"hf_fake",VIDEO:{}};
+ await queueClipOnce(DB,{episode:1,name:"s01",data:btoa("a".repeat(3000)),prompt:"Original cartoon"},now);
+ const calls=[];
+ const fetcher=async url=>{
+  calls.push(url);
+  if(url.endsWith("/zero-gpu/quota"))return Response.json({base:300,current:0,runs:{remaining:0,limit:8}});
+  assert.equal(url,AGNES_API+"/v1/videos");return Response.json({video_id:"video_1"});
+ };
+ await clipTick(env,{now,clock:()=>now,fetcher});assert.equal(calls.length,1);
+ await clipTick(env,{now:now+59999,clock:()=>now+59999,fetcher});assert.equal(calls.length,1);
+ assert.equal((await clipTick(env,{now:now+60000,clock:()=>now+60000,fetcher})).did,"asked");
+ assert.equal(calls.length,2);assert.equal((await clipJobs(DB,1))[0].number,"video_1");
 });

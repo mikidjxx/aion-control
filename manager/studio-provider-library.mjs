@@ -6,7 +6,7 @@ export const STUDIO_PROVIDER_LIBRARY=Object.freeze({
  text,
  image:group("Cloudflare","Hugging Face","AI Horde","PixelSter","Sogni","Free.ai"),
  vision:group("cloudflare","requesty","kilo","talos"),
- video:group("Agnes","Hugging Face","PixelSter","ModelScope"),
+ video:group("Hugging Face","PixelSter","Agnes","ModelScope"),
  speech:group("Svara"),
  research:group("tavily","firecrawl","jina","lyrenth","browserbase_search","browserbase_fetch"),
  transcription:group("Deepgram","AssemblyAI"),

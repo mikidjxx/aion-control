@@ -4,7 +4,7 @@ import {STUDIO_PROVIDER_LIBRARY,STUDIO_STAGE_CAPABILITIES,studioProviderInventor
 import {selectCircularProvider,completeCircularProvider,nextCircleAt} from "../manager/circular-provider-router.mjs";
 import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
 import {storyboardReferences,visualLibrarySummary} from "./studio-visual-library.mjs";
-import {reserveClipStorage,abandonClip,storeClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
+import {CLIP_BYTES} from "./studio-kv-budget.mjs";
 import {AGNES_MODEL,FREE_READ,clipJobs,queueClipOnce,retireClip} from "./agnes.mjs";
 import {motionQueueEnabled,motionQueueDecision,motionBuffer,hfQuotaAvailable} from "./studio-motion-queue.mjs";
 import {MEDIA_HEALTH_SCHEMA,mediaCooldown,mediaFailure,mediaSuccess,mediaRestrict} from "./studio-provider-health.mjs";
@@ -23,7 +23,7 @@ import {techniques} from "../manager/shared-memory.mjs";
 import {ownerNotes,RELEASE_SCHEMA} from "./studio-release.mjs";
 import {spareCreativeEpisode,productionFocus,creativeRetryAt} from "./studio-focus.mjs";
 import {askHorde,fromHorde,freeEyes,visionTeam,HORDE_MODEL} from "./horde-draw.mjs";
-import {moveScene,drawScene,HF_DRAW_MODEL,quotaRest,readQuota,clipKey,canMove,HF_MODEL} from "./hf-motion.mjs";
+import {drawScene,HF_DRAW_MODEL,quotaRest,readQuota,clipKey,canMove,HF_MODEL} from "./hf-motion.mjs";
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,motionPrompt,fill,seriesOf} from "./studio-roles.mjs";
 import {WISH_SCHEMA,cleanWishes,wishesFor,withWishes} from "./studio-wishes.mjs";
 import {STUDIO_PROJECT_REQUEST_SCHEMA,queueStudioRequest} from "./studio-project-queue.mjs";
@@ -1030,36 +1030,7 @@ async function moveStage(env,ep,series,{fetcher,clock}){
   }
   wait=60000;return {...finish(),queued:submitted,pending:active};
  }
- if(!canMove(env)){camera("motion_engine_missing");return finish()}
- for(const [i,name] of names.entries()){
-  const m=moved[name]??={tries:0};if(m.done||m.still)continue;
-  if(clock()-begun>90000||(env.DB.used?.queries??0)+12>QUERY_LIMIT)break;
-  const prompt=motionPrompt(b.tavole.scene[i],b.idea.ospite,series),picture=await readMedia(env.DB,ep.id,name);
-  // A missing approved source is not an animation fallback. Rebuild that drawing before editing.
-  if(!picture){delete (b.disegni??={})[name];delete moved[name];if(b.controlli)delete b.controlli.draw;return {...finish(),done:false,needsDraw:true,error:"missing_approved_picture:"+name,wait:0}}
-  if(!prompt){Object.assign(m,{still:true,source:"camera_2d",reason:"no_motion_prompt"});continue}
-  const key=clipKey(ep.id,name);let existing=null;
-  try{existing=await env.VIDEO.get?.(key,"arrayBuffer")}catch{}
-  // An interrupted Worker may have saved the clip but not the episode checkpoint. Reuse it.
-  if(validClip(existing)){Object.assign(m,{done:true,seconds:clipSeconds(b.copione.battute[i],b.suono?.righe?.[i]),source:HF_MODEL,recovered:true});recovered++;continue}
-  if(!await reserveClipStorage(env,key,clock())){failed="clip_storage_budget";wait=3600000;if(localMotion(env)){camera(failed);wait=0}break}
-  let writing=false;
-  try{
-   const seconds=clipSeconds(b.copione.battute[i],b.suono?.righe?.[i]);
-   const retryPrompt=m.tries?prompt+" Preserve character identity and framing. Use smooth, simple continuous movement, stable anatomy and no abrupt cuts.":prompt;
-   const film=await moveScene({token:env.HF_TOKEN,picture,prompt:retryPrompt,seconds,seed:ep.id*1000+i*10+m.tries,fetcher,wait:90000,...(env.AION_ZEROGPU_ADMISSION==="true"?{admit:zeroGPUAdmission({db:env.DB,token:env.HF_TOKEN,seconds:90,fetcher})}:{})});
-   if(!validClip(film))throw Error("clip_invalid");writing=true;await storeClip(env,key,film);Object.assign(m,{done:true,seconds,source:HF_MODEL});made++;
-  }catch(e){
-   if(!writing)await abandonClip(env,key);
-   if(e?.message==="hf_admission_denied"){failed=e.message;wait=60000;break}
-   failed=word(e?.message+" "+(e?.says??""),240);wait=quotaRest(e?.says);
-   // A long quota wait or a billing/auth refusal must not hold up an available capped workshop.
-   if(localMotion(env)&&(wait>=600000||/_(?:401|402|403)$/.test(e?.message??""))){camera(wait?"motion_quota_wait":"motion_route_unavailable");wait=0;break}
-   if(!wait){m.tries++;m.last_error=failed;wait=0; /* Retry on the next eligible turn, preserving the approved source and existing clips. */}
-   break;
-  }
- }
- return finish();
+ camera("motion_engine_missing");return finish();
 }
 const midnight=now=>86400000-now%86400000+60000;
 // --- The line ----------------------------------------------------------------------------------------------------
