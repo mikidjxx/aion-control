@@ -1198,3 +1198,47 @@ test("Cloudflare image reviewer does not run once the Studio neuron share is res
  await studioTick(env,{clock:s.time,now:t0,idle:false,fetcher:async()=>assert.fail("no external review")});
  assert.equal(s.calls.length,0);assert.equal(JSON.parse(s.db.sql.prepare("SELECT body FROM studio_episodes").get().body).disegni.s01.look,true);
 });
+
+test("short creative bundle commits script and storyboard together with independent QA",async()=>{
+ const s=studio();await s.ready();s.trained();await setStudioControl(s.db,"production",s.time());
+ const body={production_profile:"short-vertical-v1",idea:good.ricercatore};
+ const bundle={copione:{titolo:"Il guanto",riassunto:"Nina salva il guanto.",battute:Array.from({length:5},(_,i)=>({chi:"",testo:"",azione:"Nina corre sulla passerella "+(i+1),durata:3}))},tavole:{scene:good.disegnatore.scene.slice(0,5)}};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('script',?,?,?)").run(JSON.stringify(body),s.time(),s.time());
+ let writes=0,checks=0,writers=[],reviewers=[];
+ const fetcher=async(url,init)=>{
+  const sys=JSON.parse(init.body).messages[0].content;
+  if(sys.includes("Valuta il lavoro")){checks++;reviewers.push(url);return Response.json({choices:[{message:{content:JSON.stringify({voto:9,difetti:[]})}}]});}
+  assert.ok(sys.includes("Produci insieme il copione"));writes++;writers.push(url);
+  return Response.json({choices:[{message:{content:JSON.stringify(bundle)}}]});
+ };
+ const r=await s.tick({fetcher,idle:false});
+ assert.equal(r.moved,"sound");
+ const row=s.db.sql.prepare("SELECT stage,body,title FROM studio_episodes").get(),b=JSON.parse(row.body);
+ assert.equal(row.stage,"sound");assert.equal(row.title,"Il guanto");assert.equal(b.creative_bundle,true);
+ assert.equal(b.copione.battute.length,5);assert.equal(b.tavole.scene.length,5);
+ assert.equal(b.controlli.script.combined,true);assert.equal(b.controlli.board.combined,true);
+ assert.notEqual(b.controlli.script.scritto_da,b.controlli.script.controllato_da);
+ assert.equal(writes,1);assert.equal(checks,1);assert.notEqual(writers[0],reviewers[0]);
+});
+
+test("failed bundle keeps the same project and falls back without passing invalid storyboard",async()=>{
+ const s=studio();await s.ready();s.trained();await setStudioControl(s.db,"production",s.time());
+ const body={production_profile:"short-vertical-v1",idea:good.ricercatore};
+ const copione={titolo:"Il guanto",riassunto:"Nina salva il guanto.",battute:Array.from({length:5},(_,i)=>({chi:"",testo:"",azione:"Nina corre sulla passerella "+(i+1),durata:3}))};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('script',?,?,?)").run(JSON.stringify(body),s.time(),s.time());
+ let plain=false;
+ const fetcher=async(url,init)=>{
+  const sys=JSON.parse(init.body).messages[0].content;
+  if(sys.includes("Valuta il lavoro"))return Response.json({choices:[{message:{content:'{"voto":9,"difetti":[]}'}}]});
+  const result=sys.includes("Produci insieme il copione")?{copione,tavole:{scene:good.disegnatore.scene.slice(0,1)}}:copione;
+  if(result===copione)plain=true;
+  return Response.json({choices:[{message:{content:JSON.stringify(result)}}]});
+ };
+ await s.tick({fetcher,idle:false});
+ let row=s.db.sql.prepare("SELECT id,stage,body FROM studio_episodes").get(),b=JSON.parse(row.body);
+ assert.equal(row.stage,"script");assert.equal(b.creative_split,true);assert.equal(b.copione,undefined);assert.equal(b.tavole,undefined);
+ s.later(60000);
+ await s.tick({fetcher,idle:false});
+ row=s.db.sql.prepare("SELECT id,stage,body FROM studio_episodes").get();b=JSON.parse(row.body);
+ assert.equal(row.id,1);assert.equal(row.stage,"board");assert.equal(b.copione.titolo,"Il guanto");assert.equal(b.tavole,undefined);assert.equal(plain,true);
+});
