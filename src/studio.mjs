@@ -208,7 +208,7 @@ function cityView(env,rounds,roles){
   return [id,{...round,team:ordered,specialists}];
  }));
 }
-export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clock(),training=false}={}){
+export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clock(),training=false,shortScriptScope=null}={}){
  const availableProviders=new Map(agentReviewProviders(env,"Crypto Work",fetcher).filter(p=>p.enabled===true&&p.zeroCostVerified===true&&typeof p.complete==="function").map(p=>[p.id.split(":")[0],p]));
  const teams=teamsFor(availableProviders,env),rounds=env[CITY]?.rounds??{};
  const plan=tradePlan(teams,roles,rounds);
@@ -256,10 +256,15 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
    };
    order.sort((a,b)=>lane(a)-lane(b)||rank.get(b)-rank.get(a));
   }
+  // For a new short, start the writer circle at Groq when configured and
+  // admitted. Do not disturb ongoing retries or force an unavailable provider.
+  const preferred=role==="sceneggiatore"&&!training&&shortScriptScope!==null;
+  if(preferred)order.sort((a,b)=>Number(b.provider==="groq")-Number(a.provider==="groq"));
   // Preserve capability and measured-quality ranking when initializing the circle.
   let circle=deskCircles.get(role)??round?.circular??{},tries=0;
+  if(preferred&&circle.shortScriptScope!==shortScriptScope&&!circle.pending&&clock()>=(circle.nextAt??0))circle={shortScriptScope};
   const ids=order.map(p=>({id:p.provider,eligible:!(circle.visited??[]).includes(p.provider)}));
-  const saveCircle=(id,outcome)=>{circle={...completeCircularProvider(id,outcome,clock()),position:ids.findIndex(p=>p.id===id)+1,total:ids.length,visited:outcome==="success"?[]:[...new Set([...(circle.visited??[]),id])]};if(outcome==="failure"&&ids.every(p=>!p.eligible||circle.visited.includes(p.id))){circle.nextAt=nextCircleAt(clock());circle.visited=[];}deskCircles.set(role,circle);if(env[CITY]&&!training){(rounds[role]??={}).circular=circle;env[CITY].changed=true;}};
+  const saveCircle=(id,outcome)=>{circle={...completeCircularProvider(id,outcome,clock()),position:ids.findIndex(p=>p.id===id)+1,total:ids.length,...(preferred?{shortScriptScope}:{}),visited:outcome==="success"?[]:[...new Set([...(circle.visited??[]),id])]};if(outcome==="failure"&&ids.every(p=>!p.eligible||circle.visited.includes(p.id))){circle.nextAt=nextCircleAt(clock());circle.visited=[];}deskCircles.set(role,circle);if(env[CITY]&&!training){(rounds[role]??={}).circular=circle;env[CITY].changed=true;}};
   for(let step=0;step<order.length;step++){
    const delay=Math.max(0,(circle.nextAt??0)-clock());
    if(elapsed()+delay>=150000){blocker="time_budget";break;}
@@ -728,7 +733,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const verified=id=>checks.some(c=>c.id===id&&c.state==="verified");
  const candidates=[nativeReady&&"Cloudflare",hfReady&&"Hugging Face",canPoll&&"AI Horde",
   !reference&&pixelsterEnabled(env)&&checks.some(c=>c.id==="pixelster_image"&&c.state==="verified"&&c.availability?.reason==="available")&&"PixelSter",canSogni&&sogniEnabled(env)&&verified("sogni_image")&&"Sogni",canBackground&&scoutKey(env,"freeai")&&verified("freeai_image")&&"Free.ai"].filter(Boolean);
- const order=STUDIO_PROVIDER_LIBRARY.image;
+ const order=shortFormat(b.production_profile)?["Hugging Face",...STUDIO_PROVIDER_LIBRARY.image.filter(id=>id!=="Hugging Face")]:STUDIO_PROVIDER_LIBRARY.image;
  // A historical blocked Horde route must not regain priority over other eligible engines.
  if(route.circular?.last==="AI Horde"&&route.last_error?.includes("TimeoutIP")&&!route.circular.failed){
   route.circular={...route.circular,failed:true};b.draw_router=route;
@@ -928,6 +933,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
   // The faces of this story are chosen by Master: nothing is drawn, and no free minute spent, until they are here.
   if(!data&&series.chosen&&at<0)return {made:0,looked:0,left:names.length,done:false,blocked:false,waiting:true,error:"waiting_for_portrait: "+name,wait:1800000};
   if(!data&&!hfPortraitAllowed(series.chosen,turns))continue;
+  if(!data&&shortFormat(b.production_profile)&&!series.chosen)continue;
   if(!data&&turns===0){quotaWait();break}
   if(!data)try{data=await trackImage(env,"Hugging Face",()=>drawScene({...http,prompt:portrait(look,series.style),width:512,height:512,seed:Math.abs(at)+7+Number(/\d$/.exec(media)??0)*1000}));turns--;await db.batch(writeMedia(db,at,media,data))}catch(e){stop(e);break}
   refs[name]=data;
@@ -936,6 +942,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
   const name=names[i],d=drawn[name]??={tries:0,mark:null};if(failed&&!d.look||d.job||d.done&&d.approved)continue;
   if(!room(16))break;
   if(!d.look){
+   if(shortFormat(b.production_profile)&&made>0)break;
    // Quality retries retain the scene and its defects; quotas and queue limits still apply.
    try{const images=s.chi.map(w=>refs[w]),hasRefs=images.every(Boolean),prompt=correctedPrompt(hasRefs?scenePrompt(s,b.idea.ospite,series):drawingPrompt(s,b.idea.ospite,series),d);const sogni=null,alternate=null;if(!alternate&&turns===0){quotaWait();continue}if(!alternate&&series.chosen&&!hasRefs){failed="waiting_for_reference_engine";continue}const image=alternate??await trackImage(env,"Hugging Face",()=>drawScene({...http,prompt,refs:hasRefs?images:[],seed:ep.id*1000+i*10+d.tries}));if(!alternate)turns--;d.source=sogni?.state==="ready"?SOGNI_LABEL:alternate?"Free.ai SDXL":HF_DRAW_MODEL;await db.batch(writeMedia(db,ep.id,name,image));delete d.job;d.look=true;made++}
    catch(e){stop(e);break}
@@ -1116,7 +1123,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
   try{step=await drawStage(env,ep,seriesOf(story),{fetcher,clock})}catch(e){step={error:word(e?.message,120)||"image_failed",wait:60000}}
   if(step.done){const motion=canMove(env)||motionQueueEnabled(env,clock(),FREE_READ,await pixelsterVideoReady(env));if(shortFormat(b.production_profile))b.production_route=chooseVideoRoute({imageToVideo:motion,workshop:localMotion(env),requiresReference:seriesOf(story).chosen===true});move=motion?"move":"render";}else{error=step.error??null;wait=step.wait??0}
  }else{
-  const desk=await openDesk(env,roles,{fetcher,clock,begun:now}),input=materials(ep.stage,b,past,story);
+  const desk=await openDesk(env,roles,{fetcher,clock,begun:now,shortScriptScope:ep.stage==="script"&&shortFormat(b.production_profile)?ep.id:null}),input=materials(ep.stage,b,past,story);
   const combined=ep.stage==="sound"&&shortFormat(b.production_profile)&&!b.direction_split&&!b.suono&&!b.montaggio&&!b.uscita;
   if(combined)Object.assign(input,materials("edit",b,past,story),materials("meta",b,past,story));
   const previous=b.feedback?.[ep.stage];
