@@ -280,7 +280,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
    if(wait>0)await new Promise(r=>setTimeout(r,wait));
    own+=2;
    // A disabled, exhausted or failing reservation must not consume an inference attempt or stop the desk.
-   try{if(!await reserveProvider(env,quota,clock(),{keepDaily:training?trainingReserve(quota):0})){out.add(p.provider);if(misses.length<12)misses.push({engine:p.provider,role,why:"quota_unavailable"});continue;}}catch{out.add(p.provider);if(misses.length<12)misses.push({engine:p.provider,role,why:"reservation_failed"});continue;}
+   try{if(!await reserveProvider(env,quota,clock(),{keepDaily:training?trainingReserve(quota):0,...(quota==="freeai"?{tokenReserve:new TextEncoder().encode(JSON.stringify([{role:"system",content:"Advisory text only. No external actions. "+request.role},{role:"user",content:request.input}])).length+Math.min(request.maxTokens??1000,1800)+200}:{})})){out.add(p.provider);if(misses.length<12)misses.push({engine:p.provider,role,why:"quota_unavailable"});continue;}}catch{out.add(p.provider);if(misses.length<12)misses.push({engine:p.provider,role,why:"reservation_failed"});continue;}
    let sent=false,spentTokens=null,formatFailed=false;tries++;own++;last.set(quota,clock());let said="",fault=null;
    try{
     const value=await account(env,quota,async measure=>{
