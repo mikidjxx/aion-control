@@ -48,7 +48,7 @@ test("Pollinations never calls an absent, paid or safety-surcharged model",async
 });
 test("Free.ai and ModelScope have fixed models, low daily limits and no paid fallback",async()=>{
  for(const provider of configuredScoutProviders(env,async(url,init)=>{
-  const body=JSON.parse(init.body);assert.equal(body.stream,false);assert.ok(["auto","Qwen/Qwen4-35B-A3B"].includes(body.model));return Response.json({choices:[{message:{content:"ok"}}]})
+  const body=JSON.parse(init.body);assert.equal(body.stream,false);assert.ok(["qwen7b","Qwen/Qwen4-35B-A3B"].includes(body.model));return Response.json({choices:[{message:{content:"ok"}}]})
  })){
   assert.ok(["freeai","modelscope"].includes(provider.id.split(":")[0]));assert.equal(await provider.complete({role:"review",input:"public test"}),"ok");
  }

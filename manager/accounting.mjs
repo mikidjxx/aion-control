@@ -68,7 +68,7 @@ export async function account(env,name,execute){
   Object.assign(call,{ok:1,failed:0});
   return result;
  }catch(e){Object.assign(call,restAfter(e),{fault:faultOf(e)});
-  if(/^(?:Provider unavailable: |HTTP )402$/.test(e?.message??"")){
+  if(/^(?:Provider unavailable: |HTTP )402$/.test(e?.message??"")||name==="freeai"&&e?.message==="freeai_unverified_source"){
    await db.prepare("UPDATE ai_infrastructure SET enabled=0,zero_cost_verified=0,status='billing_blocked' WHERE provider=?").bind(name).run();
   }
   throw e}

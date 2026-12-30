@@ -43,6 +43,15 @@ export async function reserveProvider(env,provider,now=Date.now(),{diagnostic=fa
  const args=registry?[name,day,slot,name,Number(diagnostic||isScout(name)||isResearchService(name)),daily+keepDaily,minute,now,...(needsDiagnostic?[name,ceiling?.model??""]:[]),name,name,limits.checked_at??null,limits.local_used??null,limits.observed_remaining??null]:[name,day,slot];
  const r=await db.prepare("INSERT INTO provider_quota(provider,day,used,minute,minute_used) "+guard+" ON CONFLICT(provider,day) DO UPDATE SET used=used+1,minute=excluded.minute,minute_used=CASE WHEN minute=excluded.minute THEN minute_used+1 ELSE 1 END WHERE used<? AND (minute<excluded.minute OR (minute=excluded.minute AND minute_used<?))").bind(...args,daily,minute).run();
  if(r.meta?.changes!==1)return false;
+ // Free.ai uses one daily token pool across text and images. Reserve conservatively before any dispatch.
+ if(name==="freeai"){
+  if(!registry)return false;
+  const reserve=drawing?1000:Math.min(tokenReserve,10000);
+  if(!Number.isSafeInteger(reserve)||reserve<1)return false;
+  await db.prepare("CREATE TABLE IF NOT EXISTS ai_freeai_token_reservations (day TEXT PRIMARY KEY, used INTEGER NOT NULL)").run();
+  const tokens=await db.prepare("INSERT INTO ai_freeai_token_reservations(day,used) SELECT ?,COALESCE((SELECT tokens FROM ai_daily_usage WHERE provider='freeai' AND day=?),0)+? WHERE COALESCE((SELECT tokens FROM ai_daily_usage WHERE provider='freeai' AND day=?),0)+?<=27000 ON CONFLICT(day) DO UPDATE SET used=MAX(used,excluded.used-?)+? WHERE MAX(used,excluded.used-?)+?<=27000").bind(day,day,reserve,day,reserve,reserve,reserve,reserve,reserve).run();
+  if(tokens.meta?.changes!==1)return false;
+ }
  // Conservative rolling-hour reservation for BlockRun after daily admission.
  // Failed secondary reservations may consume a local daily slot, never a paid call.
  if(name==="blockrun"){
@@ -122,7 +131,7 @@ export function wrapProvider(env,p){
    const bytes=new TextEncoder().encode(JSON.stringify(messages)).length;
    if(bytes>(name==="freeai"?8000:12000))throw Error("input_too_large");
    const output=Number.isSafeInteger(args.maxTokens)&&args.maxTokens>0?Math.min(args.maxTokens,1800):1000;
-   if(name==="dlnew")options={tokenReserve:bytes+output+200};
+   if(name==="dlnew"||name==="freeai")options={tokenReserve:bytes+output+200};
   }
   if(name==="groq"){
    if(typeof args.role!=="string"||typeof args.input!=="string")throw Error("invalid_response");
