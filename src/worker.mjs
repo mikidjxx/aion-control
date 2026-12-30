@@ -1,5 +1,5 @@
 import {resetStudioQueue} from "./studio-queue-reset.mjs";
-import {productionFocus,studioTurn,spareCreativeDue} from "./studio-focus.mjs";
+import {productionFocus,studioTurn,spareCreativeDue,productionMediaTurn} from "./studio-focus.mjs";
 import {secondaryStatus} from "./secondary-db.mjs";
 import {RAPTOR_PATH,makeRaptorHandler} from "./raptor-chat.mjs";
 import {configuredProviders as raptorProviders} from "../manager/routes.mjs";
@@ -117,19 +117,10 @@ const worker={async scheduled(controller,env){
     const legacy=project.stage==="draw"&&(/^horde_403.*Timeout/i.test(project.error??"")||project.error==="daily_images_used"&&(env.HF_TOKEN||env.AION_HORDE_ENABLED==="true"));
     const due=!(project.busy_until>Date.now())&&(legacy||project.stage==="between_episodes"||project.next_at<=now);
     if(project.busy_until>Date.now())return;
-    if(["draw","move","render","ready"].includes(project.stage)){
-     // Poll and advance existing media work before queuing additional work.
-     if(["move","render","ready"].includes(project.stage)){
-      const clip=await clipTick(env,{now});
-      if(clip.did!=="nothing")return;
-     }
-     if(["draw","render","ready"].includes(project.stage)||!due){
-      const modal=await modalTick(env,{now});
-      if(modal.did!=="nothing")return;
-      if(modal.why==="running")return;
-     }
-    }
-    if(due&&["plan","between_episodes","idea","script","board","sound","edit","meta","draw","move"].includes(project.stage)){
+    if(["draw","move","render","ready"].includes(project.stage)&&await productionMediaTurn(project,due,{
+     studio:()=>studioTick(env,{idle:false}),clip:()=>clipTick(env,{now}),modal:()=>modalTick(env,{now})
+    }))return;
+    if(due&&["plan","between_episodes","idea","script","board","sound","edit","meta","move"].includes(project.stage)){
      const step=await studioTick(env,{idle:false});
      if(step.did!=="nothing")return;
     }
@@ -320,7 +311,7 @@ export default {
    return Response.json(paid?await paidBudgetSnapshot(env.DB):{plan:"free",paused:null,reasons:["paid_mode_not_enabled"]},{headers});
   }
   // An unauthenticated liveness check must not consume D1 operations on Paid.
-  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v20",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
+  if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v21",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
   // Reject unauthorized manual diagnostics before the budget gate touches the database, on either plan.
   if((path==="/api/autonomous-work"||path==="/api/benchmarks"||path===RAPTOR_PATH||path===TURSO_PATH||COMPUTE_PATHS.includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});

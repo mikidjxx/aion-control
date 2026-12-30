@@ -28,3 +28,21 @@ test("exhausted circle resumes after a full minute",()=>{
  assert.equal(select(providers,state,72344),null);
  assert.equal(select(providers,state,72345),1);
 });
+
+
+import {productionMediaTurn} from "../src/studio-focus.mjs";
+test("due drawing is not preempted by a running Modal workshop",async()=>{
+ const calls=[],tracks={
+  studio:async()=>{calls.push("studio");return {did:"episode"}},
+  clip:async()=>{calls.push("clip");return {did:"nothing"}},
+  modal:async()=>{calls.push("modal");return {did:"nothing",why:"running"}}
+ };
+ assert.equal(await productionMediaTurn({stage:"draw"},true,tracks),true);
+ assert.deepEqual(calls,["studio"]);
+ calls.length=0;
+ assert.equal(await productionMediaTurn({stage:"draw"},false,tracks),false,"other diagnostics may recover while the drawing waits");
+ assert.deepEqual(calls,["modal"]);
+ calls.length=0;
+ assert.equal(await productionMediaTurn({stage:"render"},true,tracks),true,"the active render callback must still be respected");
+ assert.deepEqual(calls,["clip","modal"]);
+});

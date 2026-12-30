@@ -66,3 +66,16 @@ export async function spareCreativeDue(db,primary,now){
  ) SELECT 1 FROM studio_episodes e JOIN shorts s ON json_extract(e.body,'$.storia')=s.id
  WHERE e.id<>? AND e.stage IN ('idea','script','board','sound','edit','meta') AND e.next_at<=? LIMIT 1`).bind(primary.episode??-1,now).first()}catch{return false}
 }
+
+
+// One production minute: drawing has priority over the workshop. An outstanding
+// Modal callback owns only its lane, never the independent generators.
+export async function productionMediaTurn(project,due,{studio,clip,modal}){
+ if(due&&project.stage==="draw"&&(await studio()).did!=="nothing")return true;
+ if(["move","render","ready"].includes(project.stage)&&(await clip()).did!=="nothing")return true;
+ if(["draw","render","ready"].includes(project.stage)||!due){
+  const step=await modal();
+  if(step.did!=="nothing"||step.why==="running"&&["render","ready"].includes(project.stage))return true;
+ }
+ return false;
+}
