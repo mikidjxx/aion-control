@@ -1,3 +1,4 @@
+import {STUDIO_PROVIDER_LIBRARY} from "../manager/studio-provider-library.mjs";
 import {selectCircularProvider,completeCircularProvider} from "../manager/circular-provider-router.mjs";
 import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
 import {storyboardReferences,visualLibrarySummary} from "./studio-visual-library.mjs";
@@ -690,7 +691,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const verified=id=>checks.some(c=>c.id===id&&c.state==="verified");
  const candidates=[nativeReady&&"Cloudflare",hfReady&&"Hugging Face",canPoll&&"AI Horde",
   !reference&&pixelsterEnabled(env)&&verified("pixelster_image")&&"PixelSter",canSogni&&sogniEnabled(env)&&verified("sogni_image")&&"Sogni",canBackground&&scoutKey(env,"freeai")&&verified("freeai_image")&&"Free.ai"].filter(Boolean);
- const order=["Cloudflare","Hugging Face","AI Horde","PixelSter","Sogni","Free.ai"];
+ const order=STUDIO_PROVIDER_LIBRARY.image;
  const next=selectCircularProvider(order.map(id=>({id,eligible:candidates.includes(id)})),route.circular??{},clock());
  delete route.resume_primary;
  const outstanding=Object.values(b.disegni??{}).some(d=>d.look||(d.job&&canPoll));
