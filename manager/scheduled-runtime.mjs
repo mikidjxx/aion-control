@@ -90,7 +90,7 @@ export async function readyEngines(env,{allowSingle=false,refreshRegistry=true}=
 // Runs with every five-minute cron, and calls an engine only when there is something useful to do.
 export async function scheduledCycle(env,scheduledTime){
  if(env.AION_PAUSED==="true")return {status:"paused"};
- const slot=scheduledSlot(scheduledTime,Date.now(),env.AION_MINUTE_CIRCLES==="yes"?60000:300000);
+ const slot=scheduledSlot(scheduledTime,Date.now(),300000);
  if(slot===null)return {status:"stale_schedule"};
  if(!(env.AION_DB||env.DB))return {status:"storage_unavailable"};
  if(env.AION_SCHEDULER_ENABLED!=="yes")return {status:"disabled"};
@@ -105,7 +105,9 @@ export async function scheduledCycle(env,scheduledTime){
   if(env.AION_D1_ROUTING!=="yes"||env.AION_IDLE_WORK==="off")return {status:"no_work"};
   const ready=await readyEngines(env,{allowSingle:true,refreshRegistry:false});
   if(ready.status!=="ready")return ready;
-  return idleWork(db,ready.providers,slot,ready.left,true);
+  // Negative minute keys keep legacy five-minute keys collision-free; chronological queries use created_at.
+  const minuteSlot=-1-Math.floor(scheduledTime/60000);
+  return idleWork(db,ready.providers,minuteSlot,ready.left,true);
  }
  const ready=await readyEngines(env,{allowSingle:true,refreshRegistry:slot%12===0});
  if(ready.status!=="ready")return ready;
