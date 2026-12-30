@@ -8,7 +8,7 @@ import {ensureAccounting} from "../manager/accounting.mjs";
 import {syncContracts} from "../manager/provider-contracts.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 import {meter} from "../src/usage-meter.mjs";
-const start=Date.now(),quote="The programme pays 20 USDC for each accepted report";
+const start=Date.UTC(2026,11,29,12),quote="The programme pays 20 USDC for each accepted report";
 const html="<html><body><p>"+quote+", and agents may take part.</p><p>"+"Rules and terms of the programme. ".repeat(20)+"</p></body></html>";
 async function setup(names=["sealion","cloudflare"]){
  const DB=database();await ensureInfrastructure(DB);await ensureAccounting(DB);await syncIntegrationKnowledge(DB);await syncContracts(DB);
