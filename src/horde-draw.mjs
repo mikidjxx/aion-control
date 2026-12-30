@@ -50,12 +50,13 @@ export async function fromHorde(id,{key,fetcher=fetch,signal=AbortSignal.timeout
 }
 // Free engines that can look at a picture. One of them must answer, or the drawing waits.
 const EYES=[["requesty","AION_REQUESTY_MODEL",/gemma-4/],["kilo","AION_KILO_MODEL",/-vl:free$/]];
+export const nativeVisionConfigured=env=>env.AION_EDGE_ZERO_SPEND==="confirmed"&&typeof env.AI?.run==="function"&&env.AION_EDGE_MODEL==="@cf/google/gemma-4-26b-a4b-it";
 export function visionTeam(env){
- return [...EYES.filter(([vendor,setting,sees])=>sees.test(env[setting]??"")&&env[vendor.toUpperCase()+"_API_KEY"]&&env["AION_"+vendor.toUpperCase()+"_FREE_VERIFIED"]==="true").map(([v])=>v),...(scoutKey(env,"talos")?["talos"]:[])];
+ return [...EYES.filter(([vendor,setting,sees])=>sees.test(env[setting]??"")&&env[vendor.toUpperCase()+"_API_KEY"]&&env["AION_"+vendor.toUpperCase()+"_FREE_VERIFIED"]==="true").map(([v])=>v),...(scoutKey(env,"talos")?["talos"]:[]),...(nativeVisionConfigured(env)?["cloudflare"]:[])];
 }
-export async function freeEyes(env,messages,parse,{fetcher=fetch,clock=Date.now,tail=[],record=()=>{},circle={}}={}){
+export async function freeEyes(env,messages,parse,{fetcher=fetch,clock=Date.now,tail=[],record=()=>{},circle={},nativeReview=null}={}){
  let why="no_vision_engine";
- const order=visionTeam(env),ids=order.map(id=>({id,eligible:!(circle.visited??[]).includes(id)}));
+ const order=visionTeam(env).filter(id=>id!=="cloudflare"||nativeReview),ids=order.map(id=>({id,eligible:!(circle.visited??[]).includes(id)}));
  const save=(id,outcome)=>Object.assign(circle,completeCircularProvider(id,outcome,clock()),{position:order.indexOf(id)+1,total:order.length,visited:outcome==="success"?[]:[...new Set([...(circle.visited??[]),id])]});
  for(let i=0;i<order.length;i++){
   const delay=Math.max(0,(circle.nextAt??0)-clock());if(delay)break;
@@ -64,7 +65,11 @@ export async function freeEyes(env,messages,parse,{fetcher=fetch,clock=Date.now,
   const dispatch=(...args)=>{sent=true;return fetcher(...args)};
   try{
    let result;
-   if(vendor==="talos"){
+   if(vendor==="cloudflare"){
+    const value=await nativeReview(()=>{sent=true});
+    if(!value)continue;
+    result={value,engine:vendor};
+   }else if(vendor==="talos"){
     result=await talosEyes(env,messages,parse,{fetcher:dispatch,clock});
     if(!result)continue;
    }else{
