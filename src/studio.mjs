@@ -734,7 +734,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    if(result.providerFault)await mediaFailure(db,"hf_draw",clock(),result.providerRest);
     else if(result.made>0)await mediaSuccess(db,"hf_draw");
    if(result.done)delete b.draw_router;
-   return remember(result);
+   return remember(result.providerFault?{...result,wait:30000}:result);
   }
   if(outstanding){const result=await hordeStage(env,ep,series,{fetcher,clock,reviewOnly:true,pollOnly:true});return result.done?result:{...result,wait:30000}}
   return {waiting:true,wait:30000,error:freeImages(env)||env.HF_TOKEN?"image_providers_cooling":"image_engine_missing"};
