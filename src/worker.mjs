@@ -1,3 +1,4 @@
+import {resetStudioQueue} from "./studio-queue-reset.mjs";
 import {productionFocus,studioTurn,spareCreativeDue} from "./studio-focus.mjs";
 import {secondaryStatus} from "./secondary-db.mjs";
 import {RAPTOR_PATH,makeRaptorHandler} from "./raptor-chat.mjs";
@@ -103,37 +104,46 @@ const worker={async scheduled(controller,env){
  if(chosen==="all"&&env.AION_D1_ROUTING==="yes"&&env.AION_STUDIO!=="false"&&(await readStudioControl(env.DB)).mode==="production"){
   if(env.AION_PAUSED==="true"||env.AION_CLOUDFLARE_PLAN!=="paid"&&await nearLimit(env.DB,controller.scheduledTime))return;
   const now=controller.scheduledTime;
-  if(controller.cron===POOL_CRON){
-   const agentTurn=async()=>{if(env.AION_SCHEDULER_ENABLED==="yes")await scheduledCycle({...env,AION_DB:env.DB,AION_COMPLETION_FIRST:"off",AION_IDLE_STUDIO:"off",AION_MINUTE_CIRCLES:"yes"},now);};
-   const studioTurn=async()=>{
-   const project=await productionFocus(env.DB);
-   if(!project)return;
-   const legacyHorde=project.stage==="draw"&&/^horde_403.*Timeout/i.test(project.error??"");
-   const legacyNative=project.stage==="draw"&&project.error==="daily_images_used"&&(env.HF_TOKEN||env.AION_HORDE_ENABLED==="true");
-   const due=(legacyHorde||legacyNative||project.stage==="between_episodes"||project.next_at<=now)&&!(project.busy_until>now);
-   if(due&&["plan","between_episodes","idea","script","board","sound","edit","meta","draw"].includes(project.stage))return studioTick(env,{idle:false});
-   if(project.stage==="move"&&due&&minuteOf(controller)%2===0)return studioTick(env,{idle:false});
-   if(["move","render","ready"].includes(project.stage)){
-    try{await clipTick(env,{now})}catch{console.warn("clip_failed")}
-    await modalTick(env,{now});
+  // All production clocks share one lease. Diagnostics cannot race a live turn.
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS aion_production_lock (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL)").run();
+  const owner=crypto.randomUUID(),acquired=await env.DB.prepare("INSERT INTO aion_production_lock(id,owner,expires) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET owner=excluded.owner,expires=excluded.expires WHERE aion_production_lock.expires<=?").bind(owner,Date.now()+900000,Date.now()).run();
+  if(acquired.meta?.changes!==1)return;
+  try{
+   const reset=await resetStudioQueue(env.DB,env.AION_STUDIO_QUEUE_RESET,Date.now());
+   if(reset.status==="busy"||reset.status==="reset"){console.log("studio_queue_reset",JSON.stringify(reset));return;}
+   if(controller.cron===POOL_CRON){
+    const project=await productionFocus(env.DB);
+    if(!project){await studioTick(env,{idle:false});return;}
+    const legacy=project.stage==="draw"&&(/^horde_403.*Timeout/i.test(project.error??"")||project.error==="daily_images_used"&&(env.HF_TOKEN||env.AION_HORDE_ENABLED==="true"));
+    const due=!(project.busy_until>Date.now())&&(legacy||project.stage==="between_episodes"||project.next_at<=now);
+    if(project.busy_until>Date.now())return;
+    if(["draw","move","render","ready"].includes(project.stage)){
+     // Poll and advance existing media work before queuing additional work.
+     if(["move","render","ready"].includes(project.stage)){
+      const clip=await clipTick(env,{now});
+      if(clip.did!=="nothing")return;
+     }
+     if(["draw","render","ready"].includes(project.stage)||!due){
+      const modal=await modalTick(env,{now});
+      if(modal.did!=="nothing")return;
+      if(modal.why==="running")return;
+     }
+    }
+    if(due&&["plan","between_episodes","idea","script","board","sound","edit","meta","draw","move"].includes(project.stage)){
+     const step=await studioTick(env,{idle:false});
+     if(step.did!=="nothing")return;
+    }
+    // When the current phase cannot work yet, verify only infrastructure;
+    // never start a second creative task merely to increase the counter.
+    if(["draw","move","render","ready"].includes(project.stage))await runStudioMediaDiagnostic(env);
+    else await runProviderDiagnostic(env);
+    return;
    }
-   return;
-   };
-   await env.DB.prepare("CREATE TABLE IF NOT EXISTS aion_production_lock (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL)").run();
-   const owner=crypto.randomUUID(), acquired=await env.DB.prepare("INSERT INTO aion_production_lock(id,owner,expires) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET owner=excluded.owner,expires=excluded.expires WHERE aion_production_lock.expires<=?").bind(owner,Date.now()+900000,Date.now()).run();
-   if(acquired.meta?.changes!==1)return;
-   try{const project=await productionFocus(env.DB);if(project)await studioTurn();else await agentTurn();}
-   catch(e){console.warn("production_turn_failed",String(e?.message??e).slice(0,120));}
-   finally{await env.DB.prepare("DELETE FROM aion_production_lock WHERE id=1 AND owner=?").bind(owner).run();}
-   return;
-  }
-  if(controller.cron===EXECUTOR_CRON){const sent=await releaseTick(env,{now});if(sent?.did==="nothing")await statsTick(env,{now});return}
-  if(controller.cron===MANAGER_CRON){
-   // Keep registry diagnostics independent of the minute supervisor and avoid stacking both workloads.
-   if(Math.floor(now/60000)%10===4)await observeQuota(env,now).catch(()=>{});else await runProviderDiagnostic(env);return;
-  }
-  if(controller.cron===RADAR_CRON){await runStudioMediaDiagnostic(env);return}
-  if((await productionFocus(env.DB))?.stage==="draw")await modalTick(env,{now});
+   if(controller.cron===EXECUTOR_CRON){const sent=await releaseTick(env,{now});if(sent?.did==="nothing")await statsTick(env,{now});return}
+   if(controller.cron===MANAGER_CRON){if(Math.floor(now/60000)%10===4)await observeQuota(env,now).catch(()=>{});else await runProviderDiagnostic(env);return;}
+   if(controller.cron===RADAR_CRON){await runStudioMediaDiagnostic(env);return;}
+  }catch(e){console.warn("production_turn_failed",String(e?.message??e).slice(0,120));}
+  finally{await env.DB.prepare("DELETE FROM aion_production_lock WHERE id=1 AND owner=?").bind(owner).run();}
   return;
  }
  // Free pools are searched again and again: one agent at a time, in turn. "All tasks" includes them.
