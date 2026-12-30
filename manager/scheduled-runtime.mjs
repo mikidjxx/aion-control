@@ -109,7 +109,9 @@ export async function scheduledCycle(env,scheduledTime){
   const minuteSlot=-1-Math.floor(scheduledTime/60000);
   return idleWork(db,ready.providers,minuteSlot,ready.left,true);
  }
- const ready=await readyEngines(env,{allowSingle:true,refreshRegistry:slot%12===0});
+ // Registry maintenance has its own diagnostic clock; do not combine it with a full manager turn.
+ if(env.AION_D1_ROUTING==="yes"&&slot%12===0){await ensureScoutRegistry(db);await syncContracts(db);await activateAttestedScouts(env,configuredProviders(env));return {status:"registry_maintenance"};}
+ const ready=await readyEngines(env,{allowSingle:true,refreshRegistry:false});
  if(ready.status!=="ready")return ready;
  const {providers,left}=ready;
  const team=await teamPlan({db,env,providers,slot,left});
