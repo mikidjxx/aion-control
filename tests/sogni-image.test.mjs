@@ -42,3 +42,17 @@ test("Sogni classifies funding, approval, terminal status and unknown state with
  assert.equal(sogniWorkflowStatus({status:"partial_failure"}),"sogni_workflow_partial_failure");
  assert.equal(sogniWorkflowStatus({status:"new_status"}),"sogni_workflow_unknown_status");
 });
+
+test("Sogni retries read-only preflight after sixty seconds, without reserving or duplicating a workflow",async()=>{
+ const {env,sql}=fixture();let t=now,posts=0,calls=0;
+ const fetcher=async(url,o)=>{calls++;if(url.endsWith("/balance"))return calls===1?new Response("unavailable",{status:503}):Response.json(balance());if(url.endsWith("/subscriptions/status"))return Response.json(sub(false));posts++;return Response.json({data:{workflow:{workflowId:"wf_recovered",status:"queued"}}},{status:201})};
+ const opts={fetcher,clock:()=>t};
+ assert.equal((await sogniImageStep(env,"safe-1","scene",opts)).error,"sogni_preflight_transient");assert.equal(sql.prepare("SELECT COUNT(*) n FROM studio_sogni_budget").get().n,0);
+ t+=59999;assert.equal((await sogniImageStep(env,"safe-1","scene",opts)).error,"sogni_preflight_transient");assert.equal(calls,1);
+ t++;assert.equal((await sogniImageStep(env,"safe-1","scene",opts)).state,"pending");assert.equal(posts,1);assert.equal(sql.prepare("SELECT reserved FROM studio_sogni_budget").get().reserved,3);
+});
+test("Sogni does not replay an uncertain workflow POST",async()=>{
+ const {env}=fixture();let t=now,posts=0;
+ const fetcher=async(url,o)=>{if(url.endsWith("/balance"))return Response.json(balance());if(url.endsWith("/subscriptions/status"))return Response.json(sub(false));posts++;throw new TypeError("network")};
+ const opts={fetcher,clock:()=>t};assert.equal((await sogniImageStep(env,"uncertain-1","scene",opts)).error,"sogni_request_failed");t+=60000;assert.equal((await sogniImageStep(env,"uncertain-1","scene",opts)).error,"sogni_request_failed");assert.equal(posts,1);
+});

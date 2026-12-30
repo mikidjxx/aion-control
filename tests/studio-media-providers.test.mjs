@@ -347,3 +347,12 @@ test("Agnes explicit queue refusal recovers indefinitely every complete minute w
  for(let i=0;i<4;i++){assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+i*60000,fetcher})).error,"agnes_queue_full");assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+i*60000+59999,fetcher})).state,"no_due_media")}
  assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+240000,fetcher})).state,"pending");assert.equal(calls,5);
 });
+
+test("Sogni diagnostic recovers a transient account read using the same durable job",async()=>{
+ const DB=database(),env={DB,SOGNI_API_KEY:"fake",AION_SOGNI_FREE_ONLY:"true"},t=Date.UTC(2026,11,30);let calls=0,posts=0;
+ const fetcher=async(url,o)=>{calls++;if(url.endsWith("/balance"))return calls===1?new Response("unavailable",{status:503}):Response.json({status:"success",data:{spark:{net:"400",premiumCredit:"0"},sogni:{net:"0"}}});if(url.endsWith("/subscriptions/status"))return Response.json({data:{subscription:{active:false,status:"none"}}});posts++;return Response.json({data:{workflow:{workflowId:"wf_recovered",status:"queued"}}},{status:201})};
+ const run=now=>runStudioMediaDiagnostic(env,{clock:()=>now,fetcher,imageOnly:true,imageEligible:["sogni_image"]});
+ assert.equal((await run(t)).error,"sogni_preflight_transient");const task=DB.sql.prepare("SELECT task FROM studio_media_checks WHERE capability='sogni_image'").get().task;
+ assert.equal((await run(t+59999)).state,"no_due_media");assert.equal(calls,1);
+ assert.equal((await run(t+60000)).state,"pending");assert.equal(posts,1);assert.equal(DB.sql.prepare("SELECT task FROM studio_media_checks WHERE capability='sogni_image'").get().task,task);
+});

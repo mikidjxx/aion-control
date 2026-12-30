@@ -268,8 +268,9 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
    if(row?.model===SOGNI_MODEL&&row.state==="verified")continue;
    if(row?.model===SOGNI_MODEL&&["pending","deferred"].includes(row.state)&&now-row.updated_at<PROVIDER_INTERVAL_MS)continue;
    const baseTask="diag-"+new Date(now).toISOString().slice(0,10);
-   let task=row?.state==="pending"&&row.task?row.task:baseTask;
-   if(row?.model===SOGNI_MODEL&&row.state==="failed"&&now-row.updated_at<86400000){
+   let task=(row?.state==="pending"||row?.state==="failed"&&row.error==="sogni_preflight_transient")&&row.task?row.task:baseTask;
+   if(row?.model===SOGNI_MODEL&&row.state==="failed"&&row.error==="sogni_preflight_transient"&&now-row.updated_at<PROVIDER_INTERVAL_MS)continue;
+   if(row?.model===SOGNI_MODEL&&row.state==="failed"&&row.error!=="sogni_preflight_transient"&&now-row.updated_at<86400000){
     if(!sogniTerminalRetry(row,now))continue;
     // The durable job must prove that the previous workflow actually reached failure.
     // Avoid creating a duplicate if the last submit was ambiguous or the extra test already ran.
