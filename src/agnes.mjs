@@ -1,4 +1,4 @@
-import {selectCircularProvider,completeCircularProvider} from "../manager/circular-provider-router.mjs";
+import {selectCircularProvider,completeCircularProvider,nextCircleAt} from "../manager/circular-provider-router.mjs";
 import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
 import {productionFocus} from "./studio-focus.mjs";
 import {reserveClipStorage,storeClip,abandonClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
@@ -160,10 +160,10 @@ export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https:/
  const row=await db.prepare("SELECT state FROM studio_motion_circle WHERE id=1").first();
  const state=row?JSON.parse(row.state):{};
  const providers=[{id:"agnes",eligible:!!agnes&&now<FREE_READ},{id:"huggingface",eligible:!!env.HF_TOKEN}];
- const id=selectCircularProvider(providers,state,now);
- if(!id)return {did:"nothing",wait:30000};
+ const id=selectCircularProvider(providers.map(p=>({...p,eligible:p.eligible&&!(state.visited??[]).includes(p.id)})),state,now);
+ if(!id){if(now>=(state.nextAt??0)){await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify({...state,visited:[],nextAt:nextCircleAt(now)})).run();}return {did:"nothing",wait:30000};}
  const result=id==="agnes"?await agnesTick(env,{now,fetcher,origin,episode}):await hfTick(env,{now,fetcher,episode});
- const next={...completeCircularProvider(id,["asked","ready"].includes(result.did)?"success":"failure",Date.now()),position:providers.findIndex(p=>p.id===id)+1,total:providers.length};
+ const next={...completeCircularProvider(id,["asked","ready"].includes(result.did)?"success":"failure",Date.now()),position:providers.findIndex(p=>p.id===id)+1,total:providers.length,visited:["asked","ready"].includes(result.did)?[]:[...new Set([...(state.visited??[]),id])]};
  await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify(next)).run();
  return result;
 }
