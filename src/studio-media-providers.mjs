@@ -81,6 +81,18 @@ async function draw(fetcher,key,prompt,measure){
  return image64(await assetBytes(fetcher,assetUrl(url,["free.ai"]),MAX_IMAGE));
 }
 // Public, credential-free API. AION's own conservative fair-use cap includes tests and ambiguous failures.
+// Independent, read-only view of the local fair-use allowance, never a provider quota.
+export async function pixelsterAvailability(db,now=Date.now()){
+ const day=new Date(now).toISOString().slice(0,10),resetAt=Date.parse(day+"T00:00:00Z")+86400000;
+ let row=null,cooldown=0;
+ try{row=await db.prepare("SELECT used,last_at FROM studio_pixelster_budget WHERE day=?").bind(day).first()}catch(e){if(!/no such table/i.test(String(e?.message)))return {reason:"unknown"}}
+ try{cooldown=await mediaCooldown(db,"pixelster")}catch(e){if(!/no such table/i.test(String(e?.message)))return {reason:"unknown"}}
+ const used=Number(row?.used??0),remaining=Math.max(0,PIXELSTER_DAILY-used);
+ if(!Number.isFinite(used)||used<0)return {reason:"unknown"};
+ const localAt=remaining===0?resetAt:Math.max(now,Number(row?.last_at??0)+PIXELSTER_INTERVAL);
+ const nextAt=Math.max(localAt,cooldown);
+ return {limit:PIXELSTER_DAILY,used,remaining,resetAt,nextAt,reason:cooldown>now?"provider_cooldown":remaining===0?"daily_budget":localAt>now?"local_interval":"available"};
+}
 async function reservePixelster(db,now){
  await db.prepare(PIXELSTER_BUDGET).run();
  if(await mediaCooldown(db,"pixelster")>now)return false;
@@ -127,8 +139,9 @@ async function ready(env,id){
  const c=ctx(env,id);if(!active(env,c))return false;
  try{return !!await c.db.prepare("SELECT 1 FROM studio_media_checks WHERE capability=? AND model=? AND state='verified'").bind(id,c.model).first()}catch{return false}
 }
-export async function mediaSnapshot(db,env=null){
+export async function mediaSnapshot(db,env=null,now=Date.now()){
  let rows=[];try{rows=(await db.prepare("SELECT capability,model,state,updated_at,polls,error FROM studio_media_checks").all()).results}catch{}
+ const pixelster=await pixelsterAvailability(db,now);
  return Object.entries(MEDIA_CAPABILITIES).map(([id,c])=>{
   const row=rows.find(r=>r.capability===id&&r.model===c.model);
   let state=row?.state??"untested",error=row?.error??null;
@@ -136,7 +149,7 @@ export async function mediaSnapshot(db,env=null){
    const configured=c.kind==="account_preflight"?accountProbeAvailable(env,c.provider):id==="agnes_video"?!!env.AGNES_API_KEY:id==="svara_tts"?svaraConfigured(env):id==="sogni_image"?sogniEnabled(env):id==="pixelster_image"?pixelsterEnabled(env):!!scoutKey(env,c.provider);
    if(!configured){state="blocked";error=id==="svara_tts"&&env.SVARA_API_KEY?"svara_zero_spend_not_confirmed":id==="modelscope_video"?"modelscope_free_only_not_confirmed":"credential_or_free_guard_missing"}
   }
-  return {id,...c,...row,state,error,production:!["text_to_video","account_preflight"].includes(c.kind)};
+  return {id,...c,...row,state,error,...(id==="pixelster_image"?{availability:pixelster}:{}),production:!["text_to_video","account_preflight"].includes(c.kind)};
  });
 }
 // Only original, public background prompts, never character reference images. Existing QA still applies.
@@ -178,11 +191,13 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
    const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
    await db.batch([db.prepare("CREATE TABLE IF NOT EXISTS studio_provider_cooldowns(provider TEXT PRIMARY KEY,until_at INTEGER NOT NULL)"),db.prepare(MEDIA_HEALTH_SCHEMA)]);
    if(!pixelsterDiagnosticDue(row,now,await mediaCooldown(db,"pixelster")))continue;
+   if((await pixelsterAvailability(db,now)).reason!=="available"){lastImageResult={id,state:"deferred",error:"pixelster_quota_or_cooldown"};continue;}
    // Compare the exact observed row; concurrent diagnostics cannot duplicate an image.
    const claim=await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,error=NULL WHERE model<>excluded.model OR (state<>'verified' AND state=? AND updated_at=?)").bind(id,PIXELSTER_MODEL,now,now,row?.state??"",row?.updated_at??-1).run();
    if(!claim.meta?.changes)continue;
    const result=await pixelsterImage(env,"Original colorful cartoon landscape, red paper kite floating over grassy hills, no people, no text.",{fetcher,clock});
    await db.prepare("UPDATE studio_media_checks SET state=?,error=?,updated_at=? WHERE capability=? AND state='running' AND started_at=?").bind(result.state,result.error??null,clock(),id,now).run();
+   if(result.state==="deferred"){lastImageResult={id,state:result.state,error:result.error??null};continue;}
    if(imageOnly&&result.state!=="verified"&&result.state!=="pending"&&(imageBackground||imageEligible?.some(id=>id!=="pixelster_image"))&&(db.used?.queries??0)+20<50){lastImageResult={id,state:result.state,error:result.error??null};continue;}
    return {id,state:result.state,error:result.error??null};
   }

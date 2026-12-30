@@ -308,3 +308,24 @@ test("Agnes retries an explicit full queue only after the service's retry window
  assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+900000,fetcher})).state,"pending");
  assert.equal(calls,2);
 });
+
+test("PixelSter reports the local allowance separately and skips exhausted diagnostics for other capabilities",async()=>{
+ const {pixelsterAvailability}=await import("../src/studio-media-providers.mjs");
+ const DB=database(),env={DB,AION_PIXELSTER_ENABLED:"true",AGNES_API_KEY:"fake-key"};
+ const {FREE_READ}=await import("../src/agnes.mjs"),now=FREE_READ-86400000,clock=()=>now;
+ await DB.prepare("CREATE TABLE studio_pixelster_budget(day TEXT PRIMARY KEY,used INTEGER NOT NULL,last_at INTEGER NOT NULL)").run();
+ await DB.prepare("INSERT INTO studio_pixelster_budget VALUES(?,?,?)").bind(new Date(now).toISOString().slice(0,10),6,now-120000).run();
+ const a=await pixelsterAvailability(DB,now);assert.equal(a.reason,"daily_budget");assert.equal(a.remaining,0);assert.equal(a.limit,6);
+ const snapshot=(await mediaSnapshot(DB,env,now)).find(x=>x.id==="pixelster_image");assert.equal(snapshot.availability.reason,"daily_budget");
+ let calls=[];const r=await runStudioMediaDiagnostic(env,{clock,fetcher:async url=>{calls.push(url);return new Response("",{status:429})}});assert.equal(r.id,"agnes_video");assert.equal(calls.length,1);assert.match(calls[0],/agnes-ai/);
+ assert.equal((await pixelsterAvailability(DB,a.resetAt)).remaining,6);
+});
+test("PixelSter distinguishes the two-minute local interval from the provider's longer cooldown",async()=>{
+ const {pixelsterAvailability}=await import("../src/studio-media-providers.mjs");
+ const DB=database();await DB.prepare("CREATE TABLE studio_pixelster_budget(day TEXT PRIMARY KEY,used INTEGER NOT NULL,last_at INTEGER NOT NULL)").run();
+ await DB.prepare("INSERT INTO studio_pixelster_budget VALUES(?,?,?)").bind(new Date(now).toISOString().slice(0,10),1,now).run();
+ assert.equal((await pixelsterAvailability(DB,now)).reason,"local_interval");
+ await DB.prepare("CREATE TABLE studio_provider_cooldowns(provider TEXT PRIMARY KEY,until_at INTEGER NOT NULL)").run();
+ await DB.prepare("INSERT INTO studio_provider_cooldowns VALUES('pixelster',?)").bind(now+3600000).run();
+ const a=await pixelsterAvailability(DB,now);assert.equal(a.reason,"provider_cooldown");assert.equal(a.nextAt,now+3600000);assert.equal(a.remaining,5);
+});
