@@ -1,3 +1,4 @@
+import {shortFormat,shortScriptIssues} from "./studio-adaptive.mjs";
 import {visualPresets} from "./studio-visual-library.mjs";
 import {parseObject} from "../manager/complementary.mjs";
 // The eight trades of the anime line. Each has a handbook, a brief, checks done by code and what a good result looks like.
@@ -123,8 +124,9 @@ export const ROLES=Object.freeze({
   criteria:"prima riga che ferma chi scorre, scontro tra due volontà in ogni scambio, scelta che costa, rivelazione che cambia un rapporto, ultima riga che obbliga a vedere il seguito, inglese parlato e naturale, come lo direbbe un attore. Una battuta che spiega ciò che si vede o che l'altro sa già, personaggi sempre d'accordo o un finale che riassume valgono al massimo 5",
   parse(raw,given){const x=object(raw),guest=given?.idea?.ospite?.nome,who=c=>c===guest||c==="Ospite ("+guest+")"?"Ospite":c;return {titolo:word(x.titolo,60)||bad(),riassunto:word(x.riassunto,400),battute:list(x.battute,4,40).map(b=>{const testo=word(b?.testo,220).replace(/[*_#\[\]"“”«»]/g,"").replace(/^(?:\.{3}|…|-)$/,"");
     if(testo)return {chi:one(who(b?.chi),cast(given)),testo};
-    const d=Number(b?.durata);return {chi:"",testo:"",azione:word(b?.azione,140)||bad(),durata:Math.round(10*Math.min(FORMAT.seconds[1],Math.max(FORMAT.seconds[0],Number.isFinite(d)&&d>0?d:1.8)))/10}})}},
+    const d=Number(b?.durata),bounds=shortFormat(given?.formato_produzione)?[2,3.5]:FORMAT.seconds;return {chi:"",testo:"",azione:word(b?.azione,140)||bad(),durata:Math.round(10*Math.min(bounds[1],Math.max(bounds[0],Number.isFinite(d)&&d>0?d:1.8)))/10}})}},
   check(v,x){const out=ownedIn(v),n=v.battute.reduce((s,b)=>s+words(b.testo),0);
+   if(shortFormat(x?.formato_produzione)){out.push(...shortScriptIssues(v),...strayed(v,x));if(v.battute.some(b=>/[()]/.test(b.testo)||ITALIAN_WORDS.test(b.testo)||/\bsubscrib|\biscriv|\blike (?:and|this video)\b|\bfollow (?:us|the channel|for more)\b/i.test(b.testo)))out.push("Dialogo non valido o promozionale.");return out.slice(0,6);}
    const rows=v.battute.length,mute=v.battute.filter(isMute).length;
    if(rows<FORMAT.rows[0]||rows>FORMAT.rows[1])out.push("Le righe sono "+rows+": ne servono da 28 a 32.");
    if(mute<FORMAT.mute[0]||mute>FORMAT.mute[1])out.push("Le righe mute sono "+mute+": ne servono da 6 a 10.");

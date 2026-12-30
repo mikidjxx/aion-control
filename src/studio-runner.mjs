@@ -1,3 +1,4 @@
+import {durationForProfile} from "./studio-adaptive.mjs";
 import {productionFocus} from "./studio-focus.mjs";
 import {svaraSpeech,svaraError} from "./svara-tts.mjs";
 import {readFocus} from "./focus.mjs";
@@ -87,7 +88,7 @@ export async function runnerRequest({env,request},options={}){
   const series=seriesOf(s?.plan?{...s,plan:JSON.parse(s.plan)}:null);
   const track=await nextTrack(db);
   // Voices speak English since Master's choice of 27 December 2026; "sottotitolo" in a line, if there is one, is what is read on screen.
-  return reply({job:{...(track?{track}:{}),episode:e.id,series:series.title,label:s?.kind==="short"?series.title:series.title+" · "+(s?b.numero:e.id),cast:series.cast,lingua:b.lingua==="it"?"it":"en",title:e.title,idea:b.idea,lines:b.copione.battute,scenes:b.tavole.scene,sound:b.suono,edit:b.montaggio,release:b.uscita}});
+  return reply({job:{...(track?{track}:{}),episode:e.id,production_profile:b.production_profile??null,duration:durationForProfile(b.production_profile),series:series.title,label:s?.kind==="short"?series.title:series.title+" · "+(s?b.numero:e.id),cast:series.cast,lingua:b.lingua==="it"?"it":"en",title:e.title,idea:b.idea,lines:b.copione.battute,scenes:b.tavole.scene,sound:b.suono,edit:b.montaggio,release:b.uscita}});
  }
  // One scene moved by Hugging Face, with the key that only the Worker holds.
  if(x.action==="move"){
@@ -158,7 +159,7 @@ export async function runnerRequest({env,request},options={}){
  }
  if(x.action==="result"){
   const b=JSON.parse(row.body),r=x.report??{},report=x.error?null:{seconds:num(r.seconds),width:num(r.width),height:num(r.height),loudness:num(r.loudness),peak:num(r.peak),black:num(r.black),silence:num(r.silence),megabytes:num(r.megabytes)};
-  const wrong=report?finalCheck(report):[word(x.error,200)||"Montaggio fallito"],tries=row.tries+1;
+  const wrong=report?finalCheck(report,durationForProfile(b.production_profile)):[word(x.error,200)||"Montaggio fallito"],tries=row.tries+1;
   if(report)b.montato={...report,difetti:wrong,at:now};
   const stage=!wrong.length?"ready":tries>=4?"stopped":"render";
   await db.batch([db.prepare("UPDATE studio_episodes SET stage=?,body=?,tries=?,next_at=?,error=?,updated_at=? WHERE id=? AND stage='render'").bind(stage,JSON.stringify(b),stage==="ready"?0:tries,now+(wrong.length?1800000:0),wrong[0]??null,now,episode),

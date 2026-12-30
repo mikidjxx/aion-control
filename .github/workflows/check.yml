@@ -25,4 +25,5 @@ jobs:
       - name: Motion runtime policy tests
         run: |
           python3 -m unittest discover -s tests -p test_motion_runtime.py
+          python3 -m unittest discover -s tests -p test_adaptive_timing.py
           python3 -m py_compile studio/motion.py studio/motion_runtime.py
