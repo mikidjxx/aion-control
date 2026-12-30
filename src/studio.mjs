@@ -1,3 +1,4 @@
+import {STUDIO_PROVIDER_LIBRARY,STUDIO_STAGE_CAPABILITIES,studioProviderInventory} from "../manager/studio-provider-library.mjs";
 import {selectCircularProvider,completeCircularProvider} from "../manager/circular-provider-router.mjs";
 import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
 import {storyboardReferences,visualLibrarySummary} from "./studio-visual-library.mjs";
@@ -690,7 +691,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const verified=id=>checks.some(c=>c.id===id&&c.state==="verified");
  const candidates=[nativeReady&&"Cloudflare",hfReady&&"Hugging Face",canPoll&&"AI Horde",
   !reference&&pixelsterEnabled(env)&&verified("pixelster_image")&&"PixelSter",canSogni&&sogniEnabled(env)&&verified("sogni_image")&&"Sogni",canBackground&&scoutKey(env,"freeai")&&verified("freeai_image")&&"Free.ai"].filter(Boolean);
- const order=["Cloudflare","Hugging Face","AI Horde","PixelSter","Sogni","Free.ai"];
+ const order=STUDIO_PROVIDER_LIBRARY.image;
  const next=selectCircularProvider(order.map(id=>({id,eligible:candidates.includes(id)})),route.circular??{},clock());
  delete route.resume_primary;
  const outstanding=Object.values(b.disegni??{}).some(d=>d.look||(d.job&&canPoll));
@@ -700,7 +701,16 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   if(result.done)delete b.draw_router;
   return result.done?result:{...result,wait:30000};
  }
- if(!next&&!outstanding)return {waiting:true,noDispatch:true,wait:30000,error:"image_circular_wait"};
+ if(!next&&!outstanding){
+  if(!candidates.length&&alternate){
+   const imageEligible=[pixelsterEnabled(env)&&"pixelster_image",canSogni&&sogniEnabled(env)&&"sogni_image",canBackground&&scoutKey(env,"freeai")&&"freeai_image"].filter(Boolean);
+   if(imageEligible.length){
+    const recovery=await runStudioMediaDiagnostic(env,{fetcher,clock,imageOnly:true,imageEligible});
+    return {waiting:true,noDispatch:true,wait:30000,error:"image_recovery:"+recovery.state+(recovery.error?":"+recovery.error:"")};
+   }
+  }
+  return {waiting:true,noDispatch:true,wait:30000,error:candidates.length?"image_circular_wait":"image_no_eligible_provider"};
+ }
  if(!next&&outstanding){
   b.draw_router=route;
   const result=await hordeStage(env,ep,series,{fetcher,clock,reviewOnly:true,pollOnly:true});
@@ -1236,7 +1246,7 @@ export async function studioSnapshot(db,now=Date.now(),env=null){
   const project=await productionFocus(db),open=e.results.find(x=>x.id===project?.episode&&x.stage!=="ready");
   let rounds={};
   try{rounds=json((await db.prepare("SELECT body FROM studio_rounds WHERE id=1").first())?.body,{})}catch{} // Before first tick
-  return {available:true,city:cityView(env,rounds,roles),last_studio_activity:Math.max(0,...e.results.map(x=>x.updated_at||0),...q.results.map(x=>x.updated_at||0),...t.results.map(x=>x.started_at||0),now_doing?.since||0),project_focus:project,media_cooldowns:Object.fromEntries(cooldowns.results.map(r=>[r.provider,r.until_at])),visual_library:visualLibrarySummary(),media_capabilities:await mediaSnapshot(db,env),control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
+  return {available:true,city:cityView(env,rounds,roles),last_studio_activity:Math.max(0,...e.results.map(x=>x.updated_at||0),...q.results.map(x=>x.updated_at||0),...t.results.map(x=>x.started_at||0),now_doing?.since||0),project_focus:project,media_cooldowns:Object.fromEntries(cooldowns.results.map(r=>[r.provider,r.until_at])),visual_library:visualLibrarySummary(),media_capabilities:await mediaSnapshot(db,env),provider_library:studioProviderInventory(),stage_capabilities:STUDIO_STAGE_CAPABILITIES,control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
    roles:Object.entries(ROLES).map(([id,x])=>({id,name:x.name,does:x.does,sessions:roles[id]?.sessions??0,studied:roles[id]?.studied??0,lessons:roles[id]?.lessons??[],production_ready:roleReady(roles,id),assigned:!!open&&OWNER[open.stage]===id,
     engines:Object.entries(roles[id]?.engines??{}).map(([name,a])=>{const p=studioPerformance(a,START[name]??6);return {name,works:p.samples,mark:Math.round((p.average??0)*10)/10,recent:p.recent==null?null:Math.round(p.recent*10)/10,passes:p.passes,recentCount:p.recentCount,rankScore:Math.round(p.score*10)/10}}).sort((a,b)=>b.rankScore-a.rankScore||b.works-a.works||a.name.localeCompare(b.name)),working:now_doing?.role===id})),doing:now_doing,
    training:t.results,stages:STAGES,production:{ready:Object.keys(ROLES).filter(id=>roleReady(roles,id)).length,total:Object.keys(ROLES).length,can_start:roleReady(roles,"ricercatore"),waiting_for:open&&!roleReady(roles,OWNER[open.stage])?OWNER[open.stage]:null},
