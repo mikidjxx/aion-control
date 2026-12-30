@@ -11,7 +11,7 @@ import {reserveProvider} from "../manager/provider-quota.mjs";
 import {account} from "../manager/accounting.mjs";
 import {publicUUID,AISENSE_URL} from "../manager/aisense-tools.mjs";
 import {runProviderDiagnostic} from "../src/provider-diagnostics.mjs";
-const now=Date.now();
+const now=Date.UTC(2026,11,29,12);
 const base={AION_D1_ROUTING:"yes",AION_GLOBAL_QUOTA_REVIEWED:"yes"};
 const envFor=name=>({...base,AION_SCOUT_KEYS:JSON.stringify({[name]:{key:"fake-test-token",freeOnly:true}})});
 async function setup(name){

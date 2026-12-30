@@ -59,7 +59,7 @@ test("a doable job waits for its delivery and is closed when it leaves the list"
  await scoutJobs(DB,{fetcher,now});
  const rows=()=>DB.sql.prepare("SELECT host,job_key,verdict FROM place_jobs ORDER BY job_key").all().map(r=>Object.values(r).join(" "));
  assert.deepEqual(rows(),["a.example j1 doable","a.example j2 doable"]);
- let s=await placesSnapshot(DB);
+ let s=await placesSnapshot(DB,now);
  assert.equal(s.exam.doable,1);assert.equal(s.exam.covered,1);assert.equal(s.jobs[0].title,"Summarize a page");assert.deepEqual(s.rows.find(r=>r.host==="a.example").outcome,{state:"doable",jobs:2,need:"free_key",reasons:[]});
  list=list.slice(1);await scoutJobs(DB,{fetcher,now:now+7*hour});
  assert.deepEqual(rows(),["a.example j1 closed","a.example j2 doable"]);
@@ -71,6 +71,6 @@ test("a doable job waits for its delivery and is closed when it leaves the list"
  await scoutJobs(DB,{fetcher:async()=>new Response("",{status:500}),now:now+27*hour});
  assert.deepEqual(rows(),["a.example j1 closed","a.example j2 doable"]);
  // A place that fails a later check offers nothing.
- DB.sql.exec("UPDATE work_places SET verdict='rejected'");assert.deepEqual((await placesSnapshot(DB)).jobs,[]);
+ DB.sql.exec("UPDATE work_places SET verdict='rejected'");assert.deepEqual((await placesSnapshot(DB,now)).jobs,[]);
  await scoutJobs(DB,{fetcher,now:now+28*hour});assert.deepEqual(rows(),["a.example j1 closed","a.example j2 closed"]);
 });

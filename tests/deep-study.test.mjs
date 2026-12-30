@@ -85,7 +85,7 @@ test("with SEA-LION alone its second model checks, and both share one limit",asy
  const r=await deepStudy(w.env(DB),"Montatore",{begun:start,fetcher:w.fetcher,clock:w.clock,sleep:w.sleep});
  assert.equal(r.status,"learned",JSON.stringify(r));assert.equal(w.critic,"sealion-second");assert.equal(r.second.ok,w.llama);assert.equal(w.lists,1);
  assert.ok(r.facts.every(f=>f.by==="sealion"&&f.checked_by==="sealion-second"));
- assert.deepEqual(DB.sql.prepare("SELECT provider,used FROM provider_quota").all().map(x=>({...x})),[{provider:"sealion",used:r.steps}]);
+ assert.deepEqual(DB.sql.prepare("SELECT provider,SUM(used) AS used FROM provider_quota GROUP BY provider").all().map(x=>({...x})),[{provider:"sealion",used:r.steps}]);
  // Another engine that is awake checks first.
  const x=world();await deepStudy(x.env(await setup()),"Montatore",{begun:start,fetcher:x.fetcher,clock:x.clock,sleep:x.sleep});
  assert.equal(x.critic,"cloudflare");assert.equal(x.llama,undefined);
@@ -138,7 +138,7 @@ test("every outside request counts, redirects included",async()=>{
  assert.ok(n<=50&&n>30,String(n));assert.equal(r.stop,"request_limit");
 });
 test("the daily allowance of an engine also counts the calls of the session itself",async()=>{
- const DB=await setup(["cloudflare"]),w=world(),day=new Date().toISOString().slice(0,10);
+ const DB=await setup(["cloudflare"]),w=world(),day=new Date(start).toISOString().slice(0,10);
  DB.sql.prepare("INSERT INTO ai_daily_usage VALUES('cloudflare',?,100,0,NULL,6400,100)").run(day);
  DB.sql.prepare("INSERT INTO provider_quota VALUES('cloudflare',?,100,0,0)").run(day);
  const env=w.env(DB),run=env.AI.run;env.AI.run=async(m,i)=>{const r=await run(m,i);return i.text?r:{...r,usage:{total_tokens:100,neurons:70}}};

@@ -137,9 +137,9 @@ export async function placesCycle(env,{fetcher=fetch,now=Date.now(),checks=3,eno
   .bind(now,PLACES_RULES,JSON.stringify(done)).run();
  return {status:"ok",search,inserted,checked:done.length,promising:done.filter(x=>x.verdict==="promising").length};
 }
-export async function placesSnapshot(db){
+export async function placesSnapshot(db,now=Date.now()){
  try{
-  const outcomes=await placeOutcomes(db);
+  const outcomes=await placeOutcomes(db,now);
   const [counts,rows,searches,scouted]=await db.batch([
    db.prepare("SELECT verdict,reasons,COUNT(*) count FROM work_places GROUP BY verdict,reasons"),
    db.prepare("SELECT p.host,p.title,p.origin,p.verdict,p.reasons,p.quote,p.checked_at,j.open_jobs,j.sample,j.reward,j.list_url,j.checked_at scouted_at FROM work_places p LEFT JOIN work_place_jobs j ON j.host=p.host AND p.verdict='promising' WHERE p.verdict IN ('promising','needs_human') ORDER BY COALESCE(j.open_jobs,0)>0 DESC,p.verdict DESC,j.open_jobs DESC,p.checked_at DESC LIMIT 40"),

@@ -58,12 +58,12 @@ test("Sogni may retry only a known terminal workflow, with account checks before
  sql.close();
 });
 
-test("repeated Horde IP refusals can rest only Horde for two hours without shortening the server delay",async()=>{
+test("repeated Horde IP refusals preserve only the explicit server delay",async()=>{
  const {MEDIA_HEALTH_SCHEMA,mediaFailure,mediaCooldown}=await import("../src/studio-provider-health.mjs");
  const sql=new DatabaseSync(":memory:");sql.exec(MEDIA_HEALTH_SCHEMA+"; CREATE TABLE studio_provider_cooldowns(provider TEXT PRIMARY KEY,until_at INTEGER NOT NULL)");
  const db={prepare(q){const prepare=args=>({first:async()=>sql.prepare(q).get(...args),run:async()=>({meta:sql.prepare(q).run(...args)})});return {...prepare([]),bind:(...args)=>prepare(args)}},batch:async l=>Promise.all(l.map(x=>x.run()))};
  for(let i=0;i<3;i++)await mediaFailure(db,"horde",now+i*60000,60000,7200000);
- assert.equal(await mediaCooldown(db,"horde"),now+120000+7200000);
+ assert.equal(await mediaCooldown(db,"horde"),now+120000+60000);
  assert.equal(await mediaCooldown(db,"pixelster"),0);
  await mediaFailure(db,"horde",now+180000,10800000,7200000);
  assert.equal(await mediaCooldown(db,"horde"),now+180000+10800000);
