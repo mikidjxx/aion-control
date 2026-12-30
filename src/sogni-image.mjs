@@ -27,7 +27,7 @@ export function sogniQuoteError(result){
  const safe=kind==="object"?["weighted",quoteCapacity(d)===null?"unavailable":String(quoteCapacity(d)).replace(/[^a-zA-Z0-9_]/g,"_"),"totals",...Object.keys(v.totals??{}).filter(k=>/^[a-zA-Z][a-zA-Z0-9_]{0,39}$/.test(k)).slice(0,8).map(k=>{const n=v.totals[k];return k+"_"+((typeof n==="number"&&Number.isFinite(n)||dec(n))?String(n).replace(/[^a-zA-Z0-9_]/g,"_"):"non_numeric")})].join(","):typeof v==="number"&&Number.isFinite(v)||dec(v)?String(v):"unavailable";
  return "sogni_quote_capacity_invalid:"+kind+":"+safe;
 }
-const fail=e=>/^sogni_quote_capacity_invalid:(?:null|array|undefined|number|string|object|boolean):(?:unavailable|[a-z0-9_]+(?:,[a-z0-9_]+)*|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)$/i.test(e?.message??"")?e.message:/^sogni_(?:http_\d{3}|unsafe_funding|spark_cost_unverified|invalid_response|invalid_asset|estimate_unverified|quote_above_cap|quote_confirmation_missing|quote_capacity_invalid|quota|expired|workflow_failed|workflow_paused)$/.test(e?.message??"")?e.message:"sogni_request_failed";
+const fail=e=>/^sogni_quote_capacity_invalid:(?:null|array|undefined|number|string|object|boolean):(?:unavailable|[a-z0-9_]+(?:,[a-z0-9_]+)*|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)$/i.test(e?.message??"")?e.message:/^sogni_(?:http_\d{3}|unsafe_funding|spark_cost_unverified|invalid_response|invalid_asset|estimate_unverified|quote_above_cap|quote_confirmation_missing|quote_capacity_invalid|quota|expired|workflow_failed|workflow_paused|workflow_cancelled|workflow_partial_failure|workflow_credit|workflow_cost_approval|workflow_permission|workflow_safety|workflow_invalid_input|workflow_unknown_status)$/.test(e?.message??"")?e.message:"sogni_request_failed";
 async function bytes(r,max){
  if(!r.body||Number(r.headers.get("content-length"))>max)throw Error("sogni_invalid_response");
  const reader=r.body.getReader(),parts=[];let total=0;
@@ -52,8 +52,35 @@ function workflow(result){
  if(![200,201,202].includes(result?.status)||!w||typeof w.workflowId!=="string"||!/^[-_a-zA-Z0-9]{1,160}$/.test(w.workflowId)||typeof w.status!=="string")throw Error(result?.status>=400?"sogni_http_"+result.status:"sogni_invalid_response");
  return w;
 }
+// Current REST recipe exposes the generated image on the single step; older responses
+// also expose the aggregate artifact array. Never pick an unrelated or ambiguous image.
+export function sogniImageArtifacts(w){
+ if(Array.isArray(w.steps)&&w.steps.length){
+  if(w.steps.length!==1||w.steps[0]?.id&&w.steps[0].id!=="image1")throw Error("sogni_invalid_asset");
+  if(Array.isArray(w.steps[0]?.artifacts)&&w.steps[0].artifacts.length)return w.steps[0].artifacts;
+ }
+ return w.artifacts;
+}
+// Keep only safe, actionable classifications; never copy arbitrary provider error text.
+export function sogniWorkflowStatus(w){
+ if(["queued","running","completed"].includes(w.status))return w.status;
+ if(w.status==="waiting_for_user"){
+  const reason={insufficient_credit:"workflow_credit",cost_approval_required:"workflow_cost_approval",permission_required:"workflow_permission",safety_review_required:"workflow_safety"}[w.waitingReason];
+  return "sogni_"+(reason??"workflow_paused");
+ }
+ if(w.status==="cancelled")return "sogni_workflow_cancelled";
+ if(w.status==="partial_failure")return "sogni_workflow_partial_failure";
+ if(w.status==="failed"){
+  const code=w.steps?.[0]?.error?.code??w.error?.code;
+  if(["insufficient_credit","insufficient_funds"].includes(code))return "sogni_workflow_credit";
+  if(["invalid_input","invalid_arguments","validation_error"].includes(code))return "sogni_workflow_invalid_input";
+  if(["permission_required","permission_denied","model_not_allowed"].includes(code))return "sogni_workflow_permission";
+  return "sogni_workflow_failed";
+ }
+ return "sogni_workflow_unknown_status";
+}
 async function fetchImage(fetcher,w){
- const artifacts=w.artifacts;
+ const artifacts=sogniImageArtifacts(w);
  if(!Array.isArray(artifacts)||artifacts.length!==1)throw Error("sogni_invalid_asset");
  const a=artifacts[0],kind=a?.mediaType??a?.kind??a?.type;
  if(kind!=="image"||typeof a.url!=="string")throw Error("sogni_invalid_asset");
@@ -79,9 +106,10 @@ export async function sogniImageStep(env,id,prompt,{fetcher=fetch,clock=Date.now
   if(row.state==="pending"&&now-row.updated_at<60000)return {state:"pending"};
   try{const w=workflow(await request(fetcher,key,WORK+"/"+row.workflow));
    if(w.workflowId!==row.workflow)throw Error("sogni_invalid_response");
-   if(w.status==="completed"){const image=await fetchImage(fetcher,w);await db.prepare("UPDATE studio_sogni_jobs SET state='ready',updated_at=? WHERE id=?").bind(now,id).run();return {state:"ready",image}}
-   if(["queued","running"].includes(w.status)){await db.prepare("UPDATE studio_sogni_jobs SET updated_at=? WHERE id=?").bind(now,id).run();return {state:"pending"}}
-   throw Error(w.status==="waiting_for_user"?"sogni_workflow_paused":"sogni_workflow_failed");
+   const status=sogniWorkflowStatus(w);
+   if(status==="completed"){const image=await fetchImage(fetcher,w);await db.prepare("UPDATE studio_sogni_jobs SET state='ready',error=NULL,updated_at=? WHERE id=?").bind(now,id).run();return {state:"ready",image}}
+   if(["queued","running","sogni_workflow_unknown_status"].includes(status)){await db.prepare("UPDATE studio_sogni_jobs SET error=?,updated_at=? WHERE id=?").bind(status==="sogni_workflow_unknown_status"?status:null,now,id).run();return {state:"pending",...(status==="sogni_workflow_unknown_status"?{error:status}:{})}}
+   throw Error(status);
   }catch(e){const error=fail(e);if(row.state==='pending'&&/^(sogni_http_(?:408|429|5[0-9]{2})|sogni_request_failed)$/.test(error)){await db.prepare("UPDATE studio_sogni_jobs SET error=?,updated_at=? WHERE id=? AND state='pending'").bind(error,now,id).run();return {state:'pending',error};}await db.prepare("UPDATE studio_sogni_jobs SET state='failed',error=?,updated_at=? WHERE id=?").bind(error,now,id).run();return unavailable(error)}
  }
  // One admitted workflow at a time; a new scene never overwrites an earlier submission.
