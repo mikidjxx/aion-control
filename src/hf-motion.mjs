@@ -1,3 +1,4 @@
+import {retryAfterMs} from "../manager/provider-retry.mjs";
 // Moving scenes on Hugging Face ZeroGPU: Wan 2.2 14B image-to-video (Apache 2.0), in a public Space. The free account behind HF_TOKEN has
 // five minutes of graphics card a day and no payment card, so nothing can be billed. The token goes only to the Spaces named here and to
 // huggingface.co itself, which says how much of the day is left.
@@ -25,7 +26,7 @@ export async function lastEvent(body){
 // What is left today: seconds of graphics card and, counted apart, number of turns. Each has its own time of return.
 export async function readQuota({token,fetcher=fetch}){
  if(!token)throw failed("hf_no_token");
- const r=await fetcher("https://huggingface.co/api/spaces/zero-gpu/quota",{redirect:"manual",headers:{Authorization:"Bearer "+token},signal:AbortSignal.timeout(15000)});if(!r.ok)throw failed("hf_quota_"+r.status);
+ const r=await fetcher("https://huggingface.co/api/spaces/zero-gpu/quota",{redirect:"manual",headers:{Authorization:"Bearer "+token},signal:AbortSignal.timeout(15000)});if(!r.ok){const e=failed("hf_quota_"+r.status);e.retryAfterMs=retryAfterMs(r);throw e;}
  const x=await r.json(),n=v=>Number.isFinite(v)?v:null,at=v=>{
   // The quota endpoint can express reset times in ISO or Unix seconds/milliseconds.
   const ms=typeof v==="number"?(v<1e12?v*1000:v):typeof v==="string"?Date.parse(v):NaN;
