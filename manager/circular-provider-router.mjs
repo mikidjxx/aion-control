@@ -1,5 +1,5 @@
 // Pure policy: callers persist state and enforce verified quota, cooldown and admission.
-export const PROVIDER_INTERVAL_MS=30000;
+export const PROVIDER_INTERVAL_MS=60000;
 export const nextCircleAt=now=>(Math.floor(now/PROVIDER_INTERVAL_MS)+1)*PROVIDER_INTERVAL_MS;
 export function selectCircularProvider(providers,state={},now=Date.now()){
  if(now<(state.nextAt??0)||state.pending)return null;
