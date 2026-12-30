@@ -262,7 +262,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
      if(await db.prepare("SELECT 1 FROM studio_sogni_jobs WHERE id=?").bind(task).first())continue;
     }catch{continue}
    }
-   let result;try{result=await sogniImageStep(env,task,"Original flat cartoon background, a sunny green valley with distant mountains, no characters or lettering.",{fetcher,clock})}catch{result={state:"unavailable",error:"sogni_request_failed"}}
+   let result;try{result=await sogniImageStep(env,task,"Original flat cartoon background, a sunny green valley with distant mountains, no characters or lettering.",{fetcher,clock,defaultSize:task.endsWith("-retry")})}catch{result={state:"unavailable",error:"sogni_request_failed"}}
    const state=result.state==="ready"?"verified":result.state==="pending"?"pending":result.error==="sogni_busy"?"deferred":"failed",error=result.error??null;
    await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at,task,error) VALUES(?,?,?,?,?,?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state=excluded.state,updated_at=excluded.updated_at,task=excluded.task,error=excluded.error").bind(id,SOGNI_MODEL,state,now,now,task,error).run();
    if(state==="deferred"||imageOnly&&state==="failed"){lastImageResult={id,state,error};continue;}
