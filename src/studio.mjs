@@ -213,7 +213,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
  const mark=(role,engine,value)=>{
   const key=role+":"+engine;
   assessments.set(key,[...(assessments.get(key)??[]),value].slice(-12));
-  if(value<7){const state=deskCircles.get(role)??rounds[role]?.circular;if(state?.last===engine){const failed={...state,failed:true,nextAt:nextCircleAt(clock()),visited:[...new Set([...(state.visited??[]),engine])]};deskCircles.set(role,failed);if(env[CITY]&&!training){(rounds[role]??={}).circular=failed;env[CITY].changed=true;}}}
+  if(value<7){const state=deskCircles.get(role)??rounds[role]?.circular;if(state?.last===engine){const failed={...state,failed:true,nextAt:Math.max(state.nextAt??0,clock()),visited:[...new Set([...(state.visited??[]),engine])]};deskCircles.set(role,failed);if(env[CITY]&&!training){(rounds[role]??={}).circular=failed;env[CITY].changed=true;}}}
   if(!env[CITY]||training)return;
   const round=rounds[role]??={};
   // A poor draft is a trade-specific result, not a provider outage.
@@ -838,14 +838,12 @@ async function nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,rou
   // Keep approved scenes and retry only the rejected scene, with a new seed and its recorded defects.
   try{
    const prompt=correctedPrompt(scenePrompt(s,b.idea.ospite,series),d);
-   const sogni=null;
-   if(sogni?.state==="pending")continue;
-   const requiredNeurons=(sogni?.state==="ready"?1:2)*IMAGE_NEURONS;
+   const requiredNeurons=2*IMAGE_NEURONS;
    if(used+spent+requiredNeurons>DAILY_NEURONS||!await reserve(requiredNeurons)){failed="daily_images_used";break}
    d.tries++;
-   if(sogni?.state!=="ready")spent+=IMAGE_NEURONS;
-   const image=sogni?.state==="ready"?sogni.image:await draw(env,prompt,s.chi.map(w=>refs[w]),{seed:ep.id*1000+i*10+d.tries-1});
-   d.source=sogni?.state==="ready"?SOGNI_LABEL:IMAGE_MODEL;
+   spent+=IMAGE_NEURONS;
+   const image=await draw(env,prompt,s.chi.map(w=>refs[w]),{seed:ep.id*1000+i*10+d.tries-1});
+   d.source=IMAGE_MODEL;
    made++;
    spent+=IMAGE_NEURONS; // Conservative reservation if the vision call fails.
    let v;try{v=await inspect(env,image,drawingPrompt(s,b.idea.ospite,series));spent+=v.neurons-IMAGE_NEURONS;}catch(e){if(e?.message==="invalid_response"||!visionTeam(env).length)throw e;const review=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});v=review.value;}
