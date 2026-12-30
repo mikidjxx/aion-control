@@ -65,3 +65,22 @@ test("Studio capability and recent role evaluation change ranking before reserva
  assert.deepEqual(calls,[scoutProviders.kitani.url,scoutProviders.freeaicom.url]);
  assert.equal(db.sql.prepare("SELECT COUNT(*) n FROM provider_quota WHERE provider='ai_horde'").get().n,0);
 });
+
+test("short writer prefers verified Groq, preserves its 60-second failure rotation and fallback",async()=>{
+ const db=database();await ensureInfrastructure(db);await syncContracts(db);await syncIntegrationKnowledge(db);
+ const env={...envFor("kitani"),DB:db,GROQ_API_KEY:"fake",AION_GROQ_FREE_VERIFIED:"true",AION_GROQ_ZERO_SPEND:"confirmed",AION_GROQ_MODEL:"openai/gpt-oss-120b",AION_GROQ_ENABLED:"true"};
+ for(const n of ["groq","kitani"])db.sql.prepare("UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1 WHERE provider=?").run(n);
+ db.sql.prepare("INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model) VALUES('kitani',?,'verified',?,?)").run(new Date(now).toISOString().slice(0,10),new Date(now).toISOString(),scoutProviders.kitani.model);
+ let clock=now;const calls=[];
+ const fetcher=async url=>{
+  calls.push(url);
+  if(url.includes("groq.com"))return new Response("",{status:429});
+  return Response.json({choices:[{message:{content:'{"ok":true}'}}],usage:{total_tokens:12}});
+ };
+ const desk=await openDesk(env,{sceneggiatore:{engines:{kitani:[10,10,10],groq:[4,4,4]}}},{fetcher,clock:()=>clock,shortScriptScope:55});
+ assert.equal(await desk.ask("sceneggiatore","short",{},JSON.parse),null);
+ assert.equal(calls.length,1);assert.ok(calls[0].includes("groq.com"));
+ clock+=59999;assert.equal(await desk.ask("sceneggiatore","short",{},JSON.parse),null);
+ clock++;assert.equal((await desk.ask("sceneggiatore","short",{},JSON.parse)).engine,"kitani");
+ assert.equal(calls.length,2);
+});
