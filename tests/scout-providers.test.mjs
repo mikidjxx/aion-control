@@ -138,17 +138,20 @@ test("CLOD calls one free model with its own key and keeps under the published f
  assert.equal(body.model,"clod/gemma-4-31b-it");assert.ok(body.max_tokens<=2000);
  assert.equal(configuredScoutProviders({...env,AION_CLOD_ZERO_SPEND:"no"}).length,0);
 });
-test("a provider that was unavailable is tested again after two hours, a wrong answer only the next day",async()=>{
+test("transient transport and invalid diagnostic answers are retried after one minute when admission allows",async()=>{
  const db=await setup("talos");db.sql.exec("UPDATE ai_infrastructure SET enabled=0 WHERE provider='aisense'");
- const env={...envFor("talos"),DB:db},t=Date.UTC(2026,11,26,1),hour=3600000;let calls=0,answer=()=>new Response("",{status:502});
+ const env={...envFor("talos"),DB:db},t=Date.UTC(2026,11,26,1);let calls=0,answer=()=>new Response("",{status:502});
  const run=at=>runProviderDiagnostic(env,{now:()=>at,fetcher:async()=>{calls++;return answer()}});
  assert.equal((await run(t)).status,"failed");
  db.sql.exec("DELETE FROM ai_provider_backoff");
- assert.equal((await run(t+2*hour-60000)).status,"no_due_diagnostic");
+ assert.equal((await run(t+59999)).status,"no_due_diagnostic");
  answer=()=>Response.json({choices:[{message:{content:'{"answer":41}'}}]});
- assert.equal((await run(t+2*hour+1000)).error,"invalid_response");
- assert.equal((await run(t+9*hour)).status,"no_due_diagnostic");
- assert.equal(calls,2);
+ assert.equal((await run(t+60000)).error,"invalid_response");
+ db.sql.exec("DELETE FROM ai_provider_backoff");
+ assert.equal((await run(t+119999)).status,"no_due_diagnostic");
+ answer=()=>Response.json({choices:[{message:{content:'{"answer":42}'}}]});
+ assert.equal((await run(t+120000)).status,"verified");
+ assert.equal(calls,3);
 });
 
 test("InferAll uses the current zero-price model, exact routing and a 23-call cap",async()=>{const spec=scoutProviders.inferall;assert.equal(spec.model,"nvidia/nemotron-3.5-lightning-30b-a3b");assert.equal(spec.day,23);let called=0;const [p]=configuredScoutProviders(envFor("inferall"),async(url,o)=>{called++;assert.equal(url,spec.url);assert.equal(o.headers["X-Inferall-Routing"],"exact");assert.equal(JSON.parse(o.body).model,spec.model);return Response.json({choices:[{message:{content:"42"}}]})});assert.equal(await p.complete({role:"test",input:"19+23"}),"42");assert.equal(called,1)});
