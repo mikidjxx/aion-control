@@ -700,7 +700,16 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
   if(result.done)delete b.draw_router;
   return result.done?result:{...result,wait:30000};
  }
- if(!next&&!outstanding)return {waiting:true,noDispatch:true,wait:30000,error:"image_circular_wait"};
+ if(!next&&!outstanding){
+  if(!candidates.length&&alternate){
+   const imageEligible=[pixelsterEnabled(env)&&"pixelster_image",canSogni&&sogniEnabled(env)&&"sogni_image",canBackground&&scoutKey(env,"freeai")&&"freeai_image"].filter(Boolean);
+   if(imageEligible.length){
+    const recovery=await runStudioMediaDiagnostic(env,{fetcher,clock,imageOnly:true,imageEligible});
+    return {waiting:true,noDispatch:true,wait:30000,error:"image_recovery:"+recovery.state+(recovery.error?":"+recovery.error:"")};
+   }
+  }
+  return {waiting:true,noDispatch:true,wait:30000,error:candidates.length?"image_circular_wait":"image_no_eligible_provider"};
+ }
  if(!next&&outstanding){
   b.draw_router=route;
   const result=await hordeStage(env,ep,series,{fetcher,clock,reviewOnly:true,pollOnly:true});
