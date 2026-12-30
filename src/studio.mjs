@@ -6,7 +6,7 @@ import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
 import {storyboardReferences,visualLibrarySummary} from "./studio-visual-library.mjs";
 import {reserveClipStorage,abandonClip,storeClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
 import {AGNES_MODEL,FREE_READ,clipJobs,queueClipOnce,retireClip} from "./agnes.mjs";
-import {motionQueueEnabled,motionQueueDecision,motionBuffer} from "./studio-motion-queue.mjs";
+import {motionQueueEnabled,motionQueueDecision,motionBuffer,hfQuotaAvailable} from "./studio-motion-queue.mjs";
 import {MEDIA_HEALTH_SCHEMA,mediaCooldown,mediaFailure,mediaSuccess,mediaRestrict} from "./studio-provider-health.mjs";
 import {drawSogni,sogniEnabled,sogniImageStep,SOGNI_LABEL} from "./sogni-image.mjs";
 import {drawFreeAI,mediaSnapshot,runStudioMediaDiagnostic,drawPixelster,pixelsterEnabled,PIXELSTER_MODEL} from "./studio-media-providers.mjs";
@@ -879,7 +879,11 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
  if(series.chosen)for(const p of portraitsOf(series,ep).filter(p=>p.episode<0&&seen.has(p.name))){
   const data=await readMedia(db,p.episode,p.media);if(!data)return {made:0,looked:0,left:names.length,done:false,blocked:false,waiting:true,error:"waiting_for_portrait: "+p.name,wait:1800000};refs[p.name]=data;
  }
- if(b.tavole.scene.some(needsDraw))try{const quota=await readQuota(http);if(Number.isFinite(quota.turns.left))turns=Math.max(0,quota.turns.left);reset=Date.parse(quota.turns.back)||0;if(quota.seconds.left===0){turns=0;reset=Math.max(reset,Date.parse(quota.seconds.back)||0)}}catch{}
+ if(b.tavole.scene.some(needsDraw))try{
+  const quota=await readQuota(http),usable=hfQuotaAvailable(quota);
+  if(!usable){turns=0;reset=clock()+60000;}
+  else{turns=Math.min(usable.turns,Math.floor(usable.seconds/30));reset=Math.max(Date.parse(quota.turns.back)||0,Date.parse(quota.seconds.back)||0);}
+ }catch(e){turns=0;reset=clock()+Math.max(60000,e.retryAfterMs??0,/_(?:401|402|403)$/.test(e.message)?86400000:0);}
  const quotaWait=()=>{providerFault=true;providerRest=Math.max(60000,Math.min(86400000,reset-clock()||60000));failed="hf_draw_quota_wait";wait=providerRest};
  for(const {name,look,episode:at,media} of portraitsOf(series,ep).filter(p=>seen.has(p.name))){
   let data=refs[name]??await readMedia(db,at,media);

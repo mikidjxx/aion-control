@@ -13,7 +13,10 @@ export function runSecondLane(env,first,queries=0){
  return !!env.HF_TOKEN&&queries<=18&&(env.AION_MEDIA_PARALLEL==="true"||!["asked","ready"].includes(first.did));
 }
 // Leave the last 5% of both observed ZeroGPU quota dimensions unused. Missing counters fail closed.
-export function hfMotionBudget(quota){
- return [quota?.turns,quota?.seconds].every(q=>Number.isFinite(q?.left)&&Number.isFinite(q?.of)&&q.of>0&&q.left<=q.of&&q.left>Math.ceil(q.of*.05));
+export function hfQuotaAvailable(quota){
+ const valid=q=>Number.isFinite(q?.left)&&Number.isFinite(q?.of)&&q.of>0&&q.left>=0&&q.left<=q.of;
+ if(!valid(quota?.turns)||!valid(quota?.seconds))return null;
+ return {turns:Math.max(0,quota.turns.left-Math.ceil(quota.turns.of*.05)),seconds:Math.max(0,quota.seconds.left-Math.ceil(quota.seconds.of*.05))};
 }
+export function hfMotionBudget(quota){const q=hfQuotaAvailable(quota);return !!q&&q.turns>0&&q.seconds>0;}
 export const motionBuffer=env=>env.AION_MEDIA_PARALLEL==="true"&&env.AGNES_API_KEY&&env.HF_TOKEN?4:2;

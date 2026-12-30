@@ -135,9 +135,9 @@ const resting=async(db,service,now)=>!!await db.prepare("SELECT 1 ok FROM studio
 async function hfTick(env,{now,fetcher,episode}){
  const db=env.DB,http={token:env.HF_TOKEN,fetcher};if(await resting(db,HF,now))return {did:"nothing"};
  const found=episode===false?null:await first(db,"waiting",episode,now);if(!found)return {did:"nothing"};
- let quota;try{quota=await readQuota(http)}catch(e){await rest(db,HF,now+1800000,wordsOf(e));return {did:"nothing"}}
- const empty=[quota.turns,quota.seconds].filter(x=>!(x.left>0));
- if(!empty.length&&env.AION_MEDIA_PARALLEL==="true"&&!hfMotionBudget(quota)){await rest(db,HF,Math.max(now+60000,Date.parse(quota.turns.back)||0,Date.parse(quota.seconds.back)||0,now+3600000),"95% free quota ceiling");return {did:"nothing"}}
+ let quota;try{quota=await readQuota(http)}catch(e){const delay=Math.max(60000,e.retryAfterMs??0,/_(?:401|402|403)$/.test(e.message)?86400000:0);await rest(db,HF,now+delay,wordsOf(e));return {did:"nothing"}}
+ const empty=[quota.turns,quota.seconds].filter(x=>x.left===0);
+ if(!empty.length&&!hfMotionBudget(quota)){await rest(db,HF,Math.max(now+60000,Date.parse(quota.turns.back)||0,Date.parse(quota.seconds.back)||0),"95% free quota ceiling or unverified counters");return {did:"nothing"}}
  if(empty.length){await rest(db,HF,Math.max(now+60000,...empty.map(q=>Date.parse(q.back)||now+3600000)),"daily quota used");return {did:"nothing"}}
  let job=await take(db,found,"moving",now,now+MOVING_MS);
  // The other provider may have claimed this scene while the free quota was read.
