@@ -741,7 +741,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
    route.circular={...completeCircularProvider(next,result.made>0||result.queue>0?"success":"failure",clock()),position:order.indexOf(next)+1,total:order.length,visited:result.made>0||result.queue>0?[]:[...new Set([...(route.circular?.visited??[]),next])]};
    if(!result.done)b.draw_router=route;
   }
-  if(result.done)return result;
+  if(result.done||String(result.error??"").startsWith("waiting_for_portrait"))return result;
   const state=route.circular??{};
   const remaining=candidates.some(id=>!(state.visited??[]).includes(id));
   if(state.failed&&remaining)return {...result,waiting:true,wait:0};
