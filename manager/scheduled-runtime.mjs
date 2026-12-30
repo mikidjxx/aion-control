@@ -22,15 +22,15 @@ async function promoteStudio(db,env){
 }
 export {configuredProviders};
 const idleTasks=["Studio Director: progetta una scena cartoon 2.5D originale di 15 secondi con storyboard e tempi.","AI Trainer: proponi un esercizio verificabile di ragionamento con soluzione e criteri di verifica.","Quality Agent: progetta una procedura di controllo qualità per uno short animato.","Guardian: proponi una strategia di recupero per una pipeline video interrotta.","Studio Creative: scrivi una microstoria originale con un gancio iniziale e finale.","Studio Visual: definisci una scheda personaggio cartoon coerente tra inquadrature.","Sound Agent: progetta una timeline di effetti sonori originali per una scena.","Developer Agent: progetta casi di test per code idempotenti senza presumere accesso al codice.","Knowledge Agent: sintetizza principi di gestione delle quote API distinguendo ipotesi e fatti.","Technology Scout: definisci criteri di verifica di API gratuite senza inventare servizi o verifiche online."];
-async function idleWork(db,providers,slot,left){
+async function idleWork(db,providers,slot,left,minuteCircles=false){
  await db.prepare("CREATE TABLE IF NOT EXISTS ai_idle_work(slot INTEGER PRIMARY KEY,task TEXT NOT NULL,status TEXT NOT NULL,result TEXT,created_at TEXT NOT NULL)").run();
  // Recover abandoned records without repeating a possibly charged request.
- await db.prepare("UPDATE ai_idle_work SET status='interrupted' WHERE status='running' AND slot<?").bind(slot-2).run();
+ await db.prepare("UPDATE ai_idle_work SET status='interrupted' WHERE status='running' AND slot<?").bind(slot-(minuteCircles?10:2)).run();
  const remaining=Object.values(left).filter(Number.isFinite);
  const available=remaining.length?Math.max(...remaining):0;
  if(available<0.1)return {status:"idle_quota_reserved"};
  const interval=available>=0.5?1:available>=0.25?3:6;
- if(slot%interval!==0)return {status:"idle_wait"};
+ if(!minuteCircles&&slot%interval!==0)return {status:"idle_wait"};
  const previous=await db.prepare("SELECT task,status,result FROM ai_idle_work ORDER BY slot DESC LIMIT 1").first();
  const index=previous?idleTasks.indexOf(previous.task):-1;
  const task=previous&&previous.status!=="reviewed_proposal"&&index>=0?idleTasks[index]:idleTasks[(index+1)%idleTasks.length];
@@ -90,7 +90,7 @@ export async function readyEngines(env,{allowSingle=false,refreshRegistry=true}=
 // Runs with every five-minute cron, and calls an engine only when there is something useful to do.
 export async function scheduledCycle(env,scheduledTime){
  if(env.AION_PAUSED==="true")return {status:"paused"};
- const slot=scheduledSlot(scheduledTime);
+ const slot=scheduledSlot(scheduledTime,Date.now(),env.AION_MINUTE_CIRCLES==="yes"?60000:300000);
  if(slot===null)return {status:"stale_schedule"};
  if(!(env.AION_DB||env.DB))return {status:"storage_unavailable"};
  if(env.AION_SCHEDULER_ENABLED!=="yes")return {status:"disabled"};
@@ -107,7 +107,7 @@ export async function scheduledCycle(env,scheduledTime){
  if(providers.length>=2&&env.AION_TEAM_EVAL!=="off"&&(slot%evalEvery===0||await evalCount(db)<evalWarmup))return teamEval({db,providers,slot});
  if(env.AION_INDIVIDUAL_BENCHMARK==="yes"&&env.AION_D1_ROUTING==="yes")return scheduledBenchmark({db,providers,slot,left});
  if(env.AION_D1_ROUTING==="yes"&&env.AION_IDLE_WORK!=="off"){
- const result=await idleWork(db,providers,slot,left);
+ const result=await idleWork(db,providers,slot,left,env.AION_MINUTE_CIRCLES==="yes");
  try{await promoteStudio(db,env);}catch(e){return {...result,studioPromotion:"deferred"};}
  return result;
 }
