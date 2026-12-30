@@ -269,7 +269,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
   }
   if(id==="svara_tts"){
    if(!svaraConfigured(env))continue;
-   const now=clock(),claim=await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,\'running\',?,?) ON CONFLICT(capability) DO UPDATE SET state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,error=NULL WHERE state='failed' AND error GLOB 'svara_http_5[0-9][0-9]' AND updated_at<=?").bind(id,SVARA_MODEL,now,now,now-PROVIDER_INTERVAL_MS).run();
+   const now=clock(),claim=await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,error=NULL WHERE state='failed' AND error IN ('svara_preflight_transient','svara_quota_or_rate') AND updated_at<=?").bind(id,SVARA_MODEL,now,now,now-PROVIDER_INTERVAL_MS).run();
    if(!claim.meta?.changes)continue;
    let state="verified",error=null;try{await svaraSpeech(env,"AION voice check.","en",{fetcher,clock,diagnostic:true})}catch(e){state="failed";error=svaraError(e)}
    await db.prepare("UPDATE studio_media_checks SET state=?,error=?,updated_at=? WHERE capability=? AND state=\'running\'").bind(state,error,clock(),id).run();return {id,state,error};
