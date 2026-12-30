@@ -65,7 +65,8 @@ def timeline(job, engine, folder=None):
     said = [say(i, l, r) for i, (l, r) in enumerate(zip(job["lines"], rows), 1)]
     spoken = sum(len(x) for x, l in zip(said, job["lines"]) if l["testo"]) / sound.SR
     pauses = [max(0.05, r["pausa"]) if l["testo"] else len(x) / sound.SR for x, l, r in zip(said, job["lines"], rows)]
-    pauses = fit_pauses(spoken, pauses, [not l["testo"] for l in job["lines"]], tail=TAIL)
+    duration = job.get("duration") or {"min": 61, "max": 120}
+    pauses = fit_pauses(spoken, pauses, [not l["testo"] for l in job["lines"]], tail=TAIL, minimum=duration["min"], maximum=duration["max"])
     at, voices, scenes = 0.2, [], []
     for i, (x, p) in enumerate(zip(said, pauses)):
         length = len(x) / sound.SR if job["lines"][i]["testo"] else 0.0  # A scene of action is all pause.

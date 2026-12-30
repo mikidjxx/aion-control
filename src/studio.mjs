@@ -1,3 +1,4 @@
+import {SHORT_PROFILE,shortFormat,adaptivePlan,chooseVideoRoute,randomShortSeed} from "./studio-adaptive.mjs";
 import {STUDIO_PROVIDER_LIBRARY,STUDIO_STAGE_CAPABILITIES,studioProviderInventory} from "../manager/studio-provider-library.mjs";
 import {selectCircularProvider,completeCircularProvider,nextCircleAt} from "../manager/circular-provider-router.mjs";
 import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
@@ -452,7 +453,10 @@ async function reviewBoardParts(desk,input,w,authors,instruction,ask){
 }
 // A piece of work: a draft, a check, and new drafts that answer the check, until it is good enough.
 export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,previous=null,brief=null,attempt=0,notes=[],partial=null}={}){
- const r={...ROLES[id],...brief},ask=fill(r.ask,input),shape=fill(r.shape,input),drafts=[],base=teach(r,knows(roles,id))+(notes.length?" Applica le tecniche in appunti_verificati quando servono a questo lavoro.":"")+(id==="disegnatore"?" Usa i riferimenti_visivi solo se corrispondono alla singola riga; preserva personaggi, azioni, luogo e continuità del copione.":"");
+ const r={...ROLES[id],...brief};
+ if(id==="ricercatore"&&shortFormat(input.formato_produzione))Object.assign(r,{ask:r.ask.replace("circa 70 secondi","15–20 secondi")+" Una sola azione centrale, gancio anche visivo senza dialogo, conclusione leggibile in 5–6 scene. Nessuna trama secondaria.",criteria:"originalità, immediatezza visiva, conflitto leggibile, finale compiuto, fattibilità in 15–20 secondi"});
+ if(id==="sceneggiatore"&&shortFormat(input.formato_produzione)&&input.idea){Object.assign(r,{acts:false,handbook:["Un unico conflitto visivo, inizio nel vivo dell’azione, movimento leggibile e finale compiuto o sorprendente. Non spiegare ciò che si vede."],ask:"Scrivi uno short cartoon cinematografico verticale di 15–20 secondi, ESATTAMENTE 5 o 6 scene in ordine. Almeno due mute: chi e testo vuoti, azione in italiano e durata 2–3.5 secondi. Dialogo opzionale, massimo 24 parole inglesi in tutto e 7 per battuta. Se tutto muto, usa 5 scene da circa 3 secondi. Chiavi: titolo, battute, riassunto.",fixed:"5–6 scene; durata 15–20 secondi; niente tre atti lunghi",criteria:"gancio immediato, azione cinematografica leggibile, coerenza, finale memorabile e ritmo adatto a 15–20 secondi"});}
+ const ask=fill(r.ask,input),shape=fill(r.shape,input),drafts=[],base=teach(r,knows(roles,id))+(notes.length?" Applica le tecniche in appunti_verificati quando servono a questo lavoro.":"")+(id==="disegnatore"?" Usa i riferimenti_visivi solo se corrispondono alla singola riga; preserva personaggi, azioni, luogo e continuità del copione.":"");
  const canSegment=r.halves&&!least&&input.copione?.battute?.length>0;
  const split=r.halves&&(input.copione?.battute?.length??0)>16,acts=r.acts&&!least&&!!input.idea;
  const inputKey=JSON.stringify(input);
@@ -1037,7 +1041,7 @@ export function materials(stage,b,past=[],story=null){
   board:{...nomi,luogo:b.idea?.luogo,ospite:b.idea?.ospite,copione:lines},sound:{luogo:b.idea?.luogo,copione:lines},
   edit:{scene:b.tavole?.scene.map((s,i)=>({riga:i+1,disegno:s.disegno,battuta:b.copione.battute[i].testo||b.copione.battute[i].azione}))},
   meta:{serie:series.title,idea:b.idea,copione:lines}}[stage];
- return given&&{...given,...(story?{progetto_condiviso:{id:story.id,brief_originale:story.idea,tipo:story.kind,episodio:b.numero,totale:story.total}}:{}),...wish};
+ return given&&{...given,...(shortFormat(b.production_profile)?{formato_produzione:b.production_profile,durata_target:"15-20 secondi",scene_target:"5-6"}:{}),...(story?{progetto_condiviso:{id:story.id,brief_originale:story.idea,tipo:story.kind,episodio:b.numero,totale:story.total}}:{}),...wish};
 }
 const feedbackDraft=d=>({engine:d.engine,...(d.engines?.length?{engines:d.engines}:{}),critic:d.critic,...(d.critics?{critics:d.critics}:{}),...(d.mark==null&&Array.isArray(d.reviewParts)?{reviewParts:d.reviewParts,reviewKey:d.reviewKey}:{}),mark:d.mark,hard:d.hard.slice(0,4).map(x=>word(x,200)),defects:d.defects.slice(0,6).map(x=>word(x,200)),
  ...(d.value&&JSON.stringify(d.value).length<=(Array.isArray(d.reviewParts)?36000:20000)?{value:d.value}:{})});
@@ -1054,6 +1058,18 @@ function productionFeedback(old,drafts,best,accepted,at){
   last_mark:best?.mark??old?.last_mark??null,accepted,lesson:lesson??old?.lesson??null,
   ...(retry?{previous:feedbackDraft(retry)}:{})};
 }
+// A compact short can use one independently reviewed direction package instead of
+// three separate planning calls. It still runs every existing structural checker.
+export function compactDirectionBrief(){
+ const a=ROLES.voce,e=ROLES.montatore,p=ROLES.pubblicatore;
+ return {name:"Direzione audio, montaggio e pubblicazione",handbook:[...a.handbook.slice(0,3),...e.handbook.slice(0,3),...p.handbook.slice(0,2)],
+  ask:"Per questo short produci insieme tre piani. Suono: "+a.ask+" Montaggio: "+e.ask+" Pubblicazione: "+p.ask,
+  shape:'{"suono":'+a.shape+',"montaggio":'+e.shape+',"uscita":'+p.shape+'}',fixed:"non modificare il copione o lo storyboard; ciascuna lista ha esattamente lo stesso numero di scene",criteria:a.criteria+"; "+e.criteria+"; "+p.criteria,
+  parse(raw,input){const x=parseObject(raw);return {suono:a.parse(JSON.stringify(x?.suono),input),montaggio:e.parse(JSON.stringify(x?.montaggio),input),uscita:p.parse(JSON.stringify(x?.uscita),input)}},
+  check(v,input){return [...a.check(v.suono,input),...e.check(v.montaggio,input),...p.check(v.uscita,input)]}
+ };
+}
+
 async function advance(env,roles,ep,past,story,{fetcher,clock}){
  const db=env.DB,b=ep.body,now=clock(),role=OWNER[ep.stage];let step,move=null,error=null,wait=0,roleUpdate=null;
  if(ep.stage==="move"){
@@ -1061,11 +1077,13 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
   if(step.needsDraw){move="draw";error=step.error??null}else if(step.done)move="render";else{error=step.error??null;wait=step.wait??0}
  }else if(ep.stage==="draw"){
   try{step=await drawStage(env,ep,seriesOf(story),{fetcher,clock})}catch(e){step={error:word(e?.message,120)||"image_failed",wait:600000}}
-  if(step.done)move=(canMove(env)||motionQueueEnabled(env,clock(),FREE_READ))?"move":"render";else{error=step.error??null;wait=step.wait??0}
+  if(step.done){const motion=canMove(env)||motionQueueEnabled(env,clock(),FREE_READ);if(shortFormat(b.production_profile))b.production_route=chooseVideoRoute({imageToVideo:motion,workshop:localMotion(env),requiresReference:seriesOf(story).chosen===true});move=motion?"move":"render";}else{error=step.error??null;wait=step.wait??0}
  }else{
   const desk=await openDesk(env,roles,{fetcher,clock,begun:now}),input=materials(ep.stage,b,past,story);
+  const combined=ep.stage==="sound"&&shortFormat(b.production_profile)&&!b.direction_split&&!b.suono&&!b.montaggio&&!b.uscita;
+  if(combined)Object.assign(input,materials("edit",b,past,story),materials("meta",b,past,story));
   const previous=b.feedback?.[ep.stage];
-  const {drafts,best,partial}=await make(desk,roles,role,input,{rounds:4,partial:previous?.partial_board??previous?.partial_script??null,pass:ep.stage==="script"||ep.stage==="idea"?8.5:8,brief:withWishes(ROLES[role],ep.stage,input),previous:previous?.previous??null,attempt:previous?.versions??0});
+  const {drafts,best,partial}=await make(desk,roles,role,input,{rounds:combined?2:4,partial:previous?.partial_board??previous?.partial_script??null,pass:ep.stage==="script"||ep.stage==="idea"?8.5:8,brief:combined?compactDirectionBrief():withWishes(ROLES[role],ep.stage,input),previous:previous?.previous??null,attempt:previous?.versions??0});
   const good=best&&!best.hard.length&&best.mark!=null&&best.critic&&best.critic!==best.engine;
   // The camera plan only accompanies clips that already move: after eight versions a correct one with a 6 is enough. All the rest still needs a 7.
   const accepted=!!(good&&best.mark>=(ep.stage==="edit"&&canMove(env)&&(previous?.versions??0)>=8?6:7));
@@ -1081,10 +1099,12 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
    JSON.stringify([...new Set([...was.lessons,...(feedback.lesson?[feedback.lesson]:[])])].slice(-12)),JSON.stringify(engines),clock(),role);
   // A score below the bar never passes; neither does a draft without independent review.
   if(accepted){
-   b[KEY[ep.stage]]=best.value;(b.controlli??={})[ep.stage]={voto:best.mark,scritto_da:best.engine,autori:best.engines??[best.engine],controllato_da:best.critics?.join(", ")??best.critic,versioni:feedback.versions};
+   if(combined){Object.assign(b,best.value);for(const stage of ["edit","meta"])(b.controlli??={})[stage]={voto:best.mark,scritto_da:best.engine,controllato_da:best.critic,combined:true};b.direction_bundle=true;}
+   else b[KEY[ep.stage]]=best.value;(b.controlli??={})[ep.stage]={voto:best.mark,scritto_da:best.engine,autori:best.engines??[best.engine],controllato_da:best.critics?.join(", ")??best.critic,versioni:feedback.versions};
    if(ep.stage==="script")ep.title=best.value.titolo;
-   move=STAGES[STAGES.indexOf(ep.stage)+1];
+   move=combined?"draw":STAGES[STAGES.indexOf(ep.stage)+1];
   }else{
+   if(combined&&(!best||best.hard.length||best.mark!=null)){b.direction_split=true;delete b.feedback[ep.stage];} // Preserve valid drafts waiting for an independent reviewer; otherwise use the normal phases.
    error=best?.hard[0]??(best?.mark!=null?"Voto "+best.mark+": sotto il minimo":best?Array.isArray(best.reviewParts)?"board_review_checkpoint":"review_unavailable":partial?(ep.stage==="board"?"board_checkpoint":"script_checkpoint"):desk.blocker()??"query_budget");
    wait=creativeRetryAt(clock())-now;
   }
@@ -1104,7 +1124,7 @@ export const storyWorked=(db,id)=>db.prepare("UPDATE studio_stories SET tries=0,
 async function planStory(env,roles,story,{fetcher,clock}){
  const now=clock(),desk=await openDesk(env,roles,{fetcher,clock,begun:now}),input={idea_ricevuta:story.idea,tipo:story.kind==="season"?"stagione":"short singolo",episodi:story.total,...wishesFor("plan",story.wishes)};
  const prior=json(story.plan,null),previous=prior?.planning_retry??null;
- const {drafts,best}=await make(desk,roles,"sceneggiatore",input,{rounds:5,pass:8.5,attempt:story.tries,previous,brief:withWishes(PLAN,"plan",input)});
+ const {drafts,best}=await make(desk,roles,"sceneggiatore",input,{rounds:5,pass:8.5,attempt:story.tries,previous,brief:withWishes(story.kind==="short"&&env.AION_STUDIO_ADAPTIVE==="true"?{...PLAN,ask:PLAN.ask+" È uno short di 15–20 secondi: una sola azione centrale, massimo due personaggi necessari, 5–6 inquadrature, gancio immediato e finale visivo; niente trama da un minuto."}:PLAN,"plan",input)});
  const good=!!(best&&!best.hard.length&&best.mark!=null&&best.mark>=7&&best.critic&&best.critic!==best.engine);
  // A shortage of writers or independent reviewers is a resource wait, not a rejected plan.
  const reviewed=drafts.some(d=>d.hard.length||d.mark!=null),tries=good?0:story.tries+(reviewed?1:0);
@@ -1202,7 +1222,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
     // Claim a story episode and increment its counter in one D1 transaction. Cancellation or
     // a stale scheduler snapshot cannot produce an orphan or double-start the number.
     if(s){
-     const body=JSON.stringify({storia:s.id,numero:s.made+1});
+     const body=JSON.stringify({storia:s.id,numero:s.made+1,...(s.kind==="short"&&env.AION_STUDIO_ADAPTIVE==="true"?{production_profile:SHORT_PROFILE}:{})});
      const [added]=await db.batch([
       db.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) SELECT 'idea',?,?,? WHERE EXISTS(SELECT 1 FROM studio_stories WHERE id=? AND stage='active' AND made=? AND made<total) AND EXISTS(SELECT 1 FROM studio_state WHERE id=1 AND busy_until=?) RETURNING id").bind(body,now,now,s.id,s.made,lease),
       db.prepare("UPDATE studio_stories SET made=made+1,updated_at=? WHERE id=? AND stage='active' AND made=? AND changes()=1").bind(now,s.id,s.made)]);
@@ -1235,7 +1255,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
    }
    // Production can originate its own short; the existing planner and independent QA own the creative work.
    if(mode==="production"&&env.AION_STUDIO_AUTONOMOUS==="true"&&!project&&!open.length&&!stories.some(x=>x.stage==="plan"||x.made<x.total)){
-    const idea="AION Studio: inventa uno short originale di 15–20 secondi, cartoon cinematografico 2.5D dettagliato, leggibile in verticale. Un solo conflitto visivo, un gancio immediato, azione chiara e finale sorprendente ma coerente. Personaggi e ambienti originali, profondità multiplane, animazione articolata; nessuna imitazione di proprietà esistenti. Usa solo capacità e risorse disponibili, senza abbassare il controllo qualità."+await toldBefore(db);
+    const idea="AION Studio: inventa uno short originale di 15–20 secondi, cartoon cinematografico 2.5D dettagliato, leggibile in verticale. Un solo conflitto visivo, un gancio immediato, azione chiara e finale sorprendente ma coerente. Personaggi e ambienti originali, profondità multiplane, animazione articolata; nessuna imitazione di proprietà esistenti. Usa solo capacità e risorse disponibili, senza abbassare il controllo qualità."+(env.AION_STUDIO_ADAPTIVE==="true"?randomShortSeed():"")+await toldBefore(db);
     const row=await db.prepare("INSERT INTO studio_stories(kind,idea,total,created_at,updated_at) SELECT 'short',?,1,?,? WHERE NOT EXISTS(SELECT 1 FROM studio_stories WHERE stage='plan' OR stage='active' AND made<total) AND EXISTS(SELECT 1 FROM studio_state WHERE id=1 AND busy_until=?) RETURNING id").bind(idea,now,now,lease).first();
     if(row)return {did:"season",story:row.id};
    }
@@ -1284,7 +1304,7 @@ export async function studioSnapshot(db,now=Date.now(),env=null){
    episodes:e.results.map(x=>{const b=json(x.body,{});return {id:x.id,stage:x.stage,title:x.title??b.idea?.titolo??null,error:x.error,created_at:x.created_at,updated_at:x.updated_at,story:b.storia??null,number:b.numero??null,sound:b.suono??null,summary:b.copione?.riassunto||null,guest:media.some(p=>p.episode===x.id&&p.name==="ref-Ospite"),idea:b.idea??null,script:b.copione?.battute??null,checks:b.controlli??{},release:b.uscita??null,report:b.montato??null,
     storyboard:b.tavole?.scene??null,sound_plan:b.suono??null,edit_plan:b.montaggio?.scene??null,
     feedback:Object.fromEntries(Object.entries(b.feedback??{}).map(([stage,f])=>[stage,{versions:f.versions,first_mark:f.first_mark,last_mark:f.last_mark,accepted:f.accepted,lesson:f.lesson,history:f.history,provider_errors:f.provider_errors??[]}])),
-    scene_status:Object.fromEntries(Object.entries(b.disegni??{}).filter(([n])=>/^s\d\d$/.test(n)).map(([n,d])=>[n,d.approved?"approved":d.look?"review":d.job?"queued":d.mark!=null?"rejected":"empty"])),
+    production_plan:adaptivePlan(b.production_profile,b.production_route??null),scene_status:Object.fromEntries(Object.entries(b.disegni??{}).filter(([n])=>/^s\d\d$/.test(n)).map(([n,d])=>[n,d.approved?"approved":d.look?"review":d.job?"queued":d.mark!=null?"rejected":"empty"])),
     draw_route:b.draw_router??null,camera_fallback:Object.values(b.mosse??{}).filter(m=>m.source==="camera_2d").length,moved:Object.values(b.mosse??{}).filter(m=>m.done).length,pictures:media.filter(p=>p.episode===x.id&&/^s\d\d$/.test(p.name)).map(p=>p.name).sort(),preview:media.some(p=>p.episode===x.id&&p.name==="preview")}}),
    stories:stories.map(({id,kind,idea,total,stage,plan,wishes,made,error,created_at})=>({id,kind,idea,wishes,total,stage,made,error,created_at,plan,people:plan?faces({id,plan}):[]})),own:{title:SERIES.title,world:SERIES.world,people:faces(null)},
    images:{used:Math.round(d.results?.[0]?.neurons??0),limit:DAILY_NEURONS,made:d.results?.[0]?.pictures??0},next_start:project?null:last?last.created_at+EVERY:now,channels:[]};
