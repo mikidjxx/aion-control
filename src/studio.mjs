@@ -22,7 +22,7 @@ import {deepStudy,proven} from "./deep-study.mjs";
 import {techniques} from "../manager/shared-memory.mjs";
 import {ownerNotes,RELEASE_SCHEMA} from "./studio-release.mjs";
 import {spareCreativeEpisode,productionFocus,creativeRetryAt} from "./studio-focus.mjs";
-import {askHorde,fromHorde,freeEyes,visionTeam,HORDE_MODEL} from "./horde-draw.mjs";
+import {askHorde,fromHorde,freeEyes,visionTeam,nativeVisionConfigured,HORDE_MODEL} from "./horde-draw.mjs";
 import {drawScene,HF_DRAW_MODEL,quotaRest,readQuota,clipKey,canMove,HF_MODEL} from "./hf-motion.mjs";
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,motionPrompt,fill,seriesOf} from "./studio-roles.mjs";
 import {WISH_SCHEMA,cleanWishes,wishesFor,withWishes} from "./studio-wishes.mjs";
@@ -827,15 +827,27 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  if(result.made>0)await mediaSuccess(db,"native_draw");
  return remember(result);
 }
+// Atomic shared daily image and image-review reservation; a failed request is never refunded.
+const ensureStudioNeuronReservations=db=>db.prepare("CREATE TABLE IF NOT EXISTS studio_neuron_reservations (day TEXT PRIMARY KEY, used REAL NOT NULL)").run();
+async function reserveStudioNeurons(db,today,used,amount){
+ const r=await db.prepare("INSERT INTO studio_neuron_reservations(day,used) SELECT ?,?+? WHERE ?+?<=? ON CONFLICT(day) DO UPDATE SET used=MAX(used,?)+? WHERE MAX(used,?)+?<=?").bind(today,used,amount,used,amount,DAILY_NEURONS,used,amount,used,amount,DAILY_NEURONS).run();
+ return r.meta?.changes===1;
+}
+async function reviewSavedDrawing(env,image,wanted,source,{fetcher,clock}){
+ const nativeReview=source!==IMAGE_MODEL&&nativeVisionConfigured(env)?async sent=>{
+  const db=env.DB,today=day(clock()),used=(await db.prepare("SELECT neurons FROM studio_days WHERE day=?").bind(today).first())?.neurons??0;
+  await ensureStudioNeuronReservations(db);
+  if(!await reserveStudioNeurons(db,today,used,IMAGE_NEURONS))return null;
+  let spent=IMAGE_NEURONS;
+  try{sent();const v=await inspect(env,image,wanted);spent=Math.max(spent,v.neurons);return v;}
+  finally{await db.prepare("INSERT INTO studio_days VALUES(?,?,0) ON CONFLICT(day) DO UPDATE SET neurons=neurons+excluded.neurons").bind(today,spent).run();}
+ }:null;
+ return freeEyes(env,{role:LOOK,input:shown(image,wanted)},seenIn,{fetcher,clock,nativeReview,tail:env[CITY]?.rounds.vision?.tail,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});
+}
 async function nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,route}){
  const db=env.DB,b=ep.body,drawn=b.disegni??={},writes=[];let spent=0,made=0,failed=null;
- // Reserve against the existing daily ledger before dispatch. Reservations
- // are never refunded on ambiguous failures; the old ledger remains separate.
- await db.prepare("CREATE TABLE IF NOT EXISTS studio_neuron_reservations (day TEXT PRIMARY KEY, used REAL NOT NULL)").run();
- const reserve=async amount=>{
-  const r=await db.prepare("INSERT INTO studio_neuron_reservations(day,used) SELECT ?,?+? WHERE ?+?<=? ON CONFLICT(day) DO UPDATE SET used=MAX(used,?)+? WHERE MAX(used,?)+?<=?").bind(today,used,amount,used,amount,DAILY_NEURONS,used,amount,used,amount,DAILY_NEURONS).run();
-  return r.meta?.changes===1;
- };
+ await ensureStudioNeuronReservations(db);
+ const reserve=amount=>reserveStudioNeurons(db,today,used,amount);
  const refs={};
  // Whatever happens next, the neurons already used are counted.
  const spend=()=>db.prepare("INSERT INTO studio_days VALUES(?,?,?) ON CONFLICT(day) DO UPDATE SET neurons=neurons+excluded.neurons,pictures=pictures+excluded.pictures").bind(today,spent,made);
@@ -867,7 +879,7 @@ async function nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,rou
    d.source=IMAGE_MODEL;
    made++;
    spent+=IMAGE_NEURONS; // Conservative reservation if the vision call fails.
-   let v;try{v=await inspect(env,image,drawingPrompt(s,b.idea.ospite,series));spent+=v.neurons-IMAGE_NEURONS;}catch(e){if(e?.message==="invalid_response"||!visionTeam(env).length)throw e;const review=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});v=review.value;}
+   let v;try{v=await inspect(env,image,drawingPrompt(s,b.idea.ospite,series));spent+=v.neurons-IMAGE_NEURONS;d.by="cloudflare";report(env,"vision","cloudflare",true);}catch(e){if(e?.message==="invalid_response"||!visionTeam(env).length)throw e;const review=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});v=review.value;d.by=review.engine;}
    d.defects=v.defects;
    const mark=v.mark-(v.text?3:0)-(v.body?3:0);
    d.mark=mark;
@@ -925,7 +937,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
   // A drawing that nobody could look at waits for the next turn, and is not made again.
   try{
    const image=await readMedia(db,ep.id,name);if(!image){delete d.look;continue}
-   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,tail:env[CITY]?.rounds.vision?.tail,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});
+   const {value:v,engine}=await reviewSavedDrawing(env,image,drawingPrompt(s,b.idea.ospite,series),d.source,{fetcher,clock});
    delete d.look;looked++;d.tries++;d.defects=v.defects;d.by=engine;d.mark=v.mark-(v.text?3:0)-(v.body?3:0);d.approved=d.done=d.mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
    recordDrawingReview(env,d);
   }catch(e){failed=word(e?.message,60);wait=60000;if(e?.blind)break}
@@ -966,7 +978,7 @@ async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false,textOnly
   const d=drawn[name];if(!d.look||!room(16)||clock()-begun>100000)continue;
   try{
    const image=await readMedia(db,ep.id,name);if(!image){delete d.look;continue}
-   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,wanted(i))},seenIn,{fetcher,clock,tail:env[CITY]?.rounds.vision?.tail,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});
+   const {value:v,engine}=await reviewSavedDrawing(env,image,wanted(i),d.source,{fetcher,clock});
    delete d.look;looked++;d.tries++;d.defects=v.defects;d.by=engine;d.mark=v.mark-(v.text?3:0)-(v.body?3:0);
    d.approved=d.done=d.mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
    recordDrawingReview(env,d);
