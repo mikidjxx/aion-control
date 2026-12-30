@@ -120,8 +120,8 @@ const worker={async scheduled(controller,env){
   }
   if(controller.cron===EXECUTOR_CRON){const sent=await releaseTick(env,{now});if(sent?.did==="nothing")await statsTick(env,{now});return}
   if(controller.cron===MANAGER_CRON){
-   // Reserve alternating manager turns for real agent work; Studio keeps its own clock.
-   if(env.AION_SCHEDULER_ENABLED==="yes"&&Math.floor(now/300000)%2===0){
+   // Run agent work on every manager turn; Studio keeps its own clock.
+   if(env.AION_SCHEDULER_ENABLED==="yes"){
     await scheduledCycle({...env,AION_DB:env.DB,AION_COMPLETION_FIRST:"off",AION_IDLE_STUDIO:"off"},now);return;
    }
    await observeQuota(env,now).catch(()=>{});await runProviderDiagnostic(env);return;
