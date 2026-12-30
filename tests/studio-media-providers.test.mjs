@@ -340,3 +340,10 @@ test("Sogni pending diagnostics do not starve an untested alternative image engi
  assert.equal(r.id,"freeai_image");assert.equal(r.state,"verified");assert.equal(calls,1);
  assert.equal(env.DB.sql.prepare("SELECT task FROM studio_media_checks WHERE capability='sogni_image'").get().task,"diag-existing");
 });
+
+test("Agnes explicit queue refusal recovers indefinitely every complete minute without duplicate ambiguous submissions",async()=>{
+ const {FREE_READ}=await import("../src/agnes.mjs"),env={DB:database(),AGNES_API_KEY:"fake"},t=FREE_READ-86400000;let calls=0;
+ const fetcher=async()=>{calls++;return calls<=4?Response.json({code:"video_queue_full"},{status:503}):Response.json({video_id:"video_2"})};
+ for(let i=0;i<4;i++){assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+i*60000,fetcher})).error,"agnes_queue_full");assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+i*60000+59999,fetcher})).state,"no_due_media")}
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>t+240000,fetcher})).state,"pending");assert.equal(calls,5);
+});
