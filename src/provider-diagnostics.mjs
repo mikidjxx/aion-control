@@ -1,3 +1,4 @@
+import {PROVIDER_INTERVAL_MS} from "../manager/circular-provider-router.mjs";
 import {recoverRateLimitedEngines} from "../manager/rate-limit-recovery.mjs";
 import {activateAttestedScouts} from "../manager/infrastructure-registry.mjs";
 import {isScout} from "../manager/scout-providers.mjs";
@@ -22,8 +23,8 @@ function diagnosticDue(row,model,now,day){
  if(!row.diagnostic_status||row.diagnostic_model!==model)return true;
  const state=row.diagnostic_status,age=now-Date.parse(row.diagnostic_attempted_at);
  if(state==="running")return age>=5*60000;
- if(state==="deferred"&&age>=15*60000)return true;
- if(state==="failed"&&/^(timeout$|Provider unavailable: (5|429)|HTTP (5|429))/.test(row.diagnostic_error??"")&&age>=2*3600000)return true;
+ if(state==="deferred"&&age>=PROVIDER_INTERVAL_MS)return true;
+ if(state==="failed"&&/^(timeout$|invalid_response$|empty_response$|Provider unavailable: (5|429)|HTTP (5|429))/.test(row.diagnostic_error??"")&&age>=PROVIDER_INTERVAL_MS)return true;
  return state!=="verified"&&row.diagnostic_day<day;
 }
 export function dueDiagnostics(rows,providers,now){
@@ -52,7 +53,7 @@ export function recoveryCandidates(rows,providers){
 export function recoveryDue(row,now){
  if(!row)return true;
  const age=now-Date.parse(row.attempted_at);
- return (row.status==="running"&&age>=5*60000)||(row.status==="failed"&&age>=2*3600000)||(row.status==="deferred"&&age>=15*60000);
+ return (row.status==="running"&&age>=5*60000)||(row.status==="failed"&&age>=PROVIDER_INTERVAL_MS)||(row.status==="deferred"&&age>=PROVIDER_INTERVAL_MS);
 }
 async function recoverProvenEngine(env,rows,providers,now,timeoutMs){
  const candidates=recoveryCandidates(rows,providers);
@@ -104,8 +105,8 @@ async function recoverProvenEngine(env,rows,providers,now,timeoutMs){
  }
  return {status:"no_due_diagnostic"};
 }
-// Once per approved provider; failed or interrupted attempts may be retried on a later UTC day, and after two hours
-// when the provider itself was unavailable (5xx, 429, timeout).
+// Successful proof is retained. Retry safe transient failures after one minute,
+// subject to provider-specific quota, cooldown and admission checks.
 // A durable claim prevents two cron deliveries from sending the same test.
 export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,timeoutMs=45000}={}){
  if(env.AION_D1_ROUTING!=="yes"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false")return {status:"disabled"};
@@ -130,9 +131,9 @@ export async function runProviderDiagnostic(env,{fetcher=fetch,now=Date.now,time
   const claimed=await db.prepare(`INSERT INTO ai_provider_diagnostics(provider,day,status,attempted_at,model)
    VALUES(?,?,'running',?,?) ON CONFLICT(provider) DO UPDATE SET day=excluded.day,status='running',
    attempted_at=excluded.attempted_at,model=excluded.model,finished_at=NULL,answer=NULL,error=NULL
-   WHERE (ai_provider_diagnostics.status='deferred' AND julianday(ai_provider_diagnostics.attempted_at)<=julianday(excluded.attempted_at,'-15 minutes')) OR ai_provider_diagnostics.model<>excluded.model OR
-   (ai_provider_diagnostics.status='failed' AND (ai_provider_diagnostics.error='timeout' OR ai_provider_diagnostics.error LIKE 'Provider unavailable: 5%' OR ai_provider_diagnostics.error LIKE 'Provider unavailable: 429%' OR ai_provider_diagnostics.error LIKE 'HTTP 5%' OR ai_provider_diagnostics.error LIKE 'HTTP 429%')
-   AND julianday(ai_provider_diagnostics.attempted_at)<=julianday(excluded.attempted_at,'-2 hours')) OR
+   WHERE (ai_provider_diagnostics.status='deferred' AND julianday(ai_provider_diagnostics.attempted_at)<=julianday(excluded.attempted_at,'-1 minute')) OR ai_provider_diagnostics.model<>excluded.model OR
+   (ai_provider_diagnostics.status='failed' AND (ai_provider_diagnostics.error IN ('timeout','invalid_response','empty_response') OR ai_provider_diagnostics.error LIKE 'Provider unavailable: 5%' OR ai_provider_diagnostics.error LIKE 'Provider unavailable: 429%' OR ai_provider_diagnostics.error LIKE 'HTTP 5%' OR ai_provider_diagnostics.error LIKE 'HTTP 429%')
+   AND julianday(ai_provider_diagnostics.attempted_at)<=julianday(excluded.attempted_at,'-1 minute')) OR
    (ai_provider_diagnostics.status='running' AND julianday(ai_provider_diagnostics.attempted_at)<=julianday(excluded.attempted_at,'-5 minutes')) OR
    (ai_provider_diagnostics.status NOT IN ('verified','running') AND ai_provider_diagnostics.day<excluded.day)`)
    .bind(name,day,stamp,model).run();
