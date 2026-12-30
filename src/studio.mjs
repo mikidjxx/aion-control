@@ -727,7 +727,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
     return {waiting:true,noDispatch:true,wait:30000,error:"image_recovery:"+recovery.state+(recovery.error?":"+recovery.error:"")};
    }
   }
-  return {waiting:true,noDispatch:true,wait:30000,error:candidates.length?"image_circular_wait":"image_no_eligible_provider"};
+  return {waiting:true,noDispatch:true,wait:30000,error:route.horde_blocked_until>clock()&&route.last_error?route.last_error:candidates.length?"image_circular_wait":"image_no_eligible_provider"};
  }
  if(!next&&outstanding){
   b.draw_router=route;
@@ -818,7 +818,7 @@ async function nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,rou
    d.source=sogni?.state==="ready"?SOGNI_LABEL:IMAGE_MODEL;
    made++;
    spent+=IMAGE_NEURONS; // Conservative reservation if the vision call fails.
-   let v;try{v=await inspect(env,image,drawingPrompt(s,b.idea.ospite,series));spent+=v.neurons-IMAGE_NEURONS;}catch(e){if(!visionTeam(env).length)throw e;const review=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});v=review.value;}
+   let v;try{v=await inspect(env,image,drawingPrompt(s,b.idea.ospite,series));spent+=v.neurons-IMAGE_NEURONS;}catch(e){if(e?.message==="invalid_response"||!visionTeam(env).length)throw e;const review=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});v=review.value;}
    d.defects=v.defects;
    const mark=v.mark-(v.text?3:0)-(v.body?3:0);
    d.mark=mark;
