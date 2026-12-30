@@ -208,7 +208,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
   env[CITY].assigned=Object.fromEntries(Object.entries(teams).map(([id,team])=>[id,team.filter(n=>plan.primary[n]===id)]));
  }
  const db=env.DB,rows=(await inventory(db,clock())).flatMap(p=>p.provider==="cloudflare"&&typeof env.AI?.run==="function"&&availableProviders.has("cloudflare")&&env.AION_EDGE_ZERO_SPEND==="confirmed"?[p,{...p,provider:SECOND,quota:p.provider}]:p.provider==="sealion"&&teams.controllore.includes(SEALION_SECOND)?[p,{...p,provider:SEALION_SECOND,quota:p.provider}]:[p]).filter(p=>p.eligible&&!["diagnostic_pending","diagnostic_failed"].includes(p.status)&&(availableProviders.has(p.provider)||p.provider===SECOND||p.provider===SEALION_SECOND)&&(!isScout(p.provider)||scoutDiagnosticVerified(p))),out=new Set(),roleOut=new Set(),last=new Map(),misses=[];let other=null,blocker=rows.length?null:"no_engine",sizeRejected=false;
- let own=0;const first=db.used?.queries??0,assessments=new Map();
+ let own=0;const first=db.used?.queries??0,assessments=new Map(),deskCircles=new Map();
  const mark=(role,engine,value)=>{
   const key=role+":"+engine;
   assessments.set(key,[...(assessments.get(key)??[]),value].slice(-12));
@@ -246,8 +246,18 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
    };
    order.sort((a,b)=>lane(a)-lane(b)||rank.get(b)-rank.get(a));
   }
-  let tries=0;
-  for(const p of order){
+  order.sort((a,b)=>a.provider.localeCompare(b.provider));
+  const ids=order.map(p=>({id:p.provider,eligible:true}));
+  let circle=deskCircles.get(role)??round?.circular??{},tries=0;
+  const saveCircle=(id,outcome)=>{circle={...completeCircularProvider(id,outcome,clock()),position:ids.findIndex(p=>p.id===id)+1,total:ids.length};deskCircles.set(role,circle);if(env[CITY]&&!training){(rounds[role]??={}).circular=circle;env[CITY].changed=true;}};
+  for(let step=0;step<order.length;step++){
+   const delay=Math.max(0,(circle.nextAt??0)-clock());
+   if(elapsed()+delay>=150000){blocker="time_budget";break;}
+   if(delay)await new Promise(r=>setTimeout(r,delay));
+   const id=selectCircularProvider(ids,circle,Math.max(clock(),circle.nextAt??0));
+   const p=order.find(p=>p.provider===id);if(!p)break;
+   // Skip unavailable candidates locally; keep their stable identity in the next desk.
+   ids.find(x=>x.id===id).eligible=false;
    if(!room(6)){blocker="query_budget";break}
    if(elapsed()>150000){blocker="time_budget";break}
    const quota=p.quota??p.provider,second=p.provider===SEALION_SECOND;
@@ -283,8 +293,9 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
      catch(e){fault??=e;if(formatFailed)throw e;throw second&&!/(?:402|429)$/.test(e?.message)?Error("second_model"):e}
      finally{signal.removeEventListener("abort",stop)}
     });
-    trackText(env,role,p.provider,true,spentTokens);blocker=null;return {value,engine:p.provider};
+    saveCircle(p.provider,"success");trackText(env,role,p.provider,true,spentTokens);blocker=null;return {value,engine:p.provider};
    }catch(e){
+    if(sent)saveCircle(p.provider,"failure");
     if(sent)trackText(env,role,p.provider,false,spentTokens,fault??e,formatFailed);
     // Do not pay a second token budget for the same malformed output in this trade.
     const why=word((fault??e)?.message,60),again=misses.some(m=>m.engine===p.provider&&m.role===role);
