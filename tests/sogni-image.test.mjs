@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {DatabaseSync} from "node:sqlite";
-import {sogniFreeBalance,sogniWorkflow,sogniQuoteAllowed,sogniImageStep,SOGNI_MODEL} from "../src/sogni-image.mjs";
+import {sogniFreeBalance,sogniWorkflow,sogniQuoteAllowed,sogniImageStep,SOGNI_MODEL,sogniImageArtifacts,sogniWorkflowStatus} from "../src/sogni-image.mjs";
 const now=Date.now();
 const balance=(net="400",premiumCredit="0",sogni="0")=>({status:"success",data:{spark:{net,premiumCredit},sogni:{net:sogni}}});
 const sub=active=>({data:{subscription:{active,status:active?"active":"none"}}});
@@ -18,3 +18,27 @@ test("A confirmed workflow is submitted once, polled after a minute and decoded 
  const opts={fetcher,clock:()=>current};assert.equal((await sogniImageStep(env,"ep-1-s01-0","scene",opts)).state,"pending");assert.equal((await sogniImageStep(env,"ep-1-s01-0","scene",opts)).state,"pending");assert.equal((await sogniImageStep(env,"ep-1-s02-0","scene",opts)).error,"sogni_busy");current+=61000;
  assert.equal((await sogniImageStep(env,"ep-1-s01-0","scene",opts)).state,"ready");assert.equal(calls.filter(x=>x[1]==="POST").length,2);assert.equal(sql.prepare("SELECT reserved FROM studio_sogni_budget").get().reserved,3)});
 test("Paid balance or excessive estimate stops without generating",async()=>{for(const scenario of ["premium","estimate"]){const {env}=fixture();let render=0;const fetcher=async(url,o)=>{if(url.endsWith("/balance"))return Response.json(balance("400",scenario==="premium"?"2":"0"));if(url.endsWith("/subscriptions/status"))return Response.json(sub(false));const body=JSON.parse(o.body);if(body.confirm_cost)render++;return Response.json({details:{confirmationRequired:true,estimatedCapacity:10}},{status:400})};assert.equal((await sogniImageStep(env,"bad-"+scenario,"scene",{fetcher,clock:()=>now})).state,"unavailable");assert.equal(render,0)}});
+
+test("Sogni accepts the documented step artifact and retains the legacy aggregate form",async()=>{
+ const {env,sql}=fixture();let current=now,posts=0,downloads=0;
+ const png=new Uint8Array(64);png.set([137,80,78,71,13,10,26,10]);
+ const fetcher=async(url,o)=>{
+  if(url==="https://storage.example/step.png"){downloads++;assert.equal(o.headers,undefined);return new Response(png,{headers:{"Content-Type":"image/png"}})}
+  if(url.endsWith("/balance"))return Response.json(balance());
+  if(url.endsWith("/subscriptions/status"))return Response.json(sub(false));
+  if(o.method==="POST"){posts++;return Response.json({data:{workflow:{workflowId:"wf_step",status:"queued"}}},{status:201})}
+  return Response.json({data:{workflow:{workflowId:"wf_step",status:"completed",artifacts:[],steps:[{id:"image1",artifacts:[{mediaType:"image",url:"https://storage.example/step.png"}]}]}}});
+ };
+ const opts={fetcher,clock:()=>current};assert.equal((await sogniImageStep(env,"step-1","scene",opts)).state,"pending");
+ current+=60000;assert.equal((await sogniImageStep(env,"step-1","scene",opts)).state,"ready");assert.equal(posts,1);assert.equal(downloads,1);
+ assert.equal(sql.prepare("SELECT reserved FROM studio_sogni_budget").get().reserved,3);
+ assert.throws(()=>sogniImageArtifacts({steps:[{id:"unrelated",artifacts:[]}]}),/invalid_asset/);
+});
+test("Sogni classifies funding, approval, terminal status and unknown state without raw error text",()=>{
+ assert.equal(sogniWorkflowStatus({status:"waiting_for_user",waitingReason:"insufficient_credit"}),"sogni_workflow_credit");
+ assert.equal(sogniWorkflowStatus({status:"waiting_for_user",waitingReason:"cost_approval_required"}),"sogni_workflow_cost_approval");
+ assert.equal(sogniWorkflowStatus({status:"failed",steps:[{error:{code:"invalid_arguments",message:"private"}}]}),"sogni_workflow_invalid_input");
+ assert.equal(sogniWorkflowStatus({status:"cancelled"}),"sogni_workflow_cancelled");
+ assert.equal(sogniWorkflowStatus({status:"partial_failure"}),"sogni_workflow_partial_failure");
+ assert.equal(sogniWorkflowStatus({status:"new_status"}),"sogni_workflow_unknown_status");
+});
