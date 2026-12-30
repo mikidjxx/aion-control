@@ -13,5 +13,5 @@ export function selectCircularProvider(providers,state={},now=Date.now()){
 }
 export function completeCircularProvider(id,outcome,now=Date.now()){
  if(!["success","failure","pending"].includes(outcome))throw Error("invalid_provider_outcome");
- return {last:id,failed:outcome==="failure",pending:outcome==="pending",nextAt:now+PROVIDER_INTERVAL_MS};
+ return {last:id,failed:outcome==="failure",pending:outcome==="pending",nextAt:now};
 }
