@@ -1203,6 +1203,15 @@ function circleClock(){return panel("Orologio dei cerchi",'<div class="row"><svg
 function paintCircleClock(){if(document.hidden)return;const t=Date.now()%60000,r=document.getElementById("circle-clock-ring"),v=document.getElementById("circle-clock-time");if(r&&v){r.setAttribute("stroke-dasharray",(t/60000*264)+" 264");v.textContent=Math.ceil((60000-t)/1000)+"s";}}
 // The scheduler is measured from persisted activity, not a local decorative countdown.
 const foldPanel=(label,content,key)=>'<details class="panel" data-key="operational-'+E(key)+'"><summary><b>'+E(label)+'</b></summary><div class="space">'+content+'</div></details>';
+function shortComboLine(e){
+ const route=e?.stage==="move"&&e?.motion_combo?e.motion_combo:e?.short_combo;
+ if(!route)return '';
+ const recipe=(st?.short_combos||[]).find(c=>c.id===route.id);
+ const triplet=recipe?[engineName(recipe.writer),recipe.image,engineName(recipe.motion)].join(" + "):null;
+ if(route.mode==="circle")return '<p><b>Cerchio di recupero</b>'+(route.provider?' · '+E(engineName(route.provider)):'')+' · conserva il lavoro già approvato</p>';
+ if(route.mode!=="combo"||!triplet)return '';
+ return '<p><b>Combinazione selezionata</b> · '+E(triplet)+(route.provider?' · turno: '+E(engineName(route.provider)):'')+'</p>';
+}
 function activeProjectPanel(){
  if(!st?.available)return panel('Progetto corrente',empty('Registro Studio non disponibile'));
  if(!studioFresh)return panel('Progetto corrente',empty('Dati non aggiornati: attendi la prossima lettura'));
@@ -1212,7 +1221,7 @@ function activeProjectPanel(){
  const heading=ep?.title||story?.plan?.titolo||(p.episode!=null?'Episodio '+p.episode:story?.kind==='short'?'Short in preparazione':'Progetto in preparazione');
  return panel('Progetto corrente','<div class="bar"><h3>'+E(heading)+'</h3><span class="badge '+(phase?'warn':x?'ok':'')+'">'+E(stage)+'</span></div>'+
  '<div class="signs">'+sign('Formato',story?.kind==='short'?'Short':story?.kind==='season'?'Stagione':'—',plan?.duration?plan.duration.min+'–'+plan.duration.max+' secondi':'Formato non ancora definito')+sign('Scene',ep?.script?.length??'—',Array.isArray(plan?.scenes)?plan.scenes.join('–')+' previste':'Dato effettivo quando disponibile')+sign('Controlli approvati',checks)+sign('Agente',roleName(x?.role||jobOwner[p.stage]),x?'Turno in corso':'Responsabile della fase')+'</div>'+
- (phase?'<p class="blockers">'+E(phase)+'</p>':'')+(p.next_at>Date.now()?'<p><small>Prossimo tentativo non prima delle '+fmt(p.next_at,true)+'</small></p>':'')+
+ shortComboLine(ep)+(phase?'<p class="blockers">'+E(phase)+'</p>':'')+(p.next_at>Date.now()?'<p><small>Prossimo tentativo non prima delle '+fmt(p.next_at,true)+'</small></p>':'')+
  '<p><small>Ultima attività Studio '+fmt(st.last_studio_activity,true)+' · nessun nuovo progetto finché il corrente è in lavorazione</small></p>',link('activity','Attività reale'));
 }
 function activeQueuePanel(){
@@ -1286,7 +1295,7 @@ function studioHero(includeCity=true){
  const part=!e&&!trained()?sessions/all:e?(k+(e.stage==='draw'&&e.script?approvedScenes(e)/e.script.length:e.stage==='move'&&e.script?(e.moved??0)/e.script.length:0))/(st.stages.length-1):null
  return '<section class="hero studio cityhead"><div class="splash"><div class="bubble"><div class="cap">'+E(e?placeOf(e):st.project_focus?.presentation?'Presentazione Studio':st.series)+'</div><h2>'+E(head)+'</h2><p>'+E(text)+'</p>'+
   (part===null?'':'<div class="meter" role="progressbar" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(part*100)+'"><i style="width:'+Math.round(part*100)+'%"></i></div>')+
-  (e?.camera_fallback?'<p>'+Number(e.camera_fallback)+' scene delegate alla camera 2.5D del montaggio.</p>':'')+(e?.draw_route?.to?'<p>Ultimo instradamento registrato · '+E(e.draw_route.to)+'</p>':'')+(e?.error?'<p>'+E(studioErrors[e.error]||'Rimandato indietro: '+e.error)+'</p>':'')+'<div class="row">'+(paused()?pauseButton():'')+'<button data-do="reload">'+icon('sync')+'Aggiorna</button></div></div><div id="avatar">'+avatar+'</div>'+
+  shortComboLine(e)+(e?.camera_fallback?'<p>'+Number(e.camera_fallback)+' scene delegate alla camera 2.5D del montaggio.</p>':'')+(e?.draw_route?.to?'<p>Ultimo instradamento registrato · '+E(e.draw_route.to)+'</p>':'')+(e?.error?'<p>'+E(studioErrors[e.error]||'Rimandato indietro: '+e.error)+'</p>':'')+'<div class="row">'+(paused()?pauseButton():'')+'<button data-do="reload">'+icon('sync')+'Aggiorna</button></div></div><div id="avatar">'+avatar+'</div>'+
   (cover?.pictures.length?'<div class="cover">'+picture(cover.id,cover.pictures[0],'Prima scena dell’episodio '+cover.id)+'</div>':'')+'</div>'+
   '</section>'+(includeCity?professionCity():'')
 }

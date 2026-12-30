@@ -26,7 +26,7 @@ export function chooseVideoRoute({direct=false,imageToVideo=false,workshop=false
 }
 export const adaptivePlan=(profile,route=null)=>shortFormat(profile)?{
  profile,duration:durationForProfile(profile),scenes:SHORT_ROWS,video:route,
- phases:["plan","idea","script","board","direction_bundle","draw","move_or_local","render","quality","manual_release"]
+ phases:["plan","idea","script_board_bundle","direction_bundle","draw","move_or_local","render","quality","manual_release"]
 }:{profile:"episode-v1",duration:durationForProfile(profile),video:route,phases:["plan","idea","script","board","sound","edit","meta","draw","move_or_local","render","quality","manual_release"]};
 
 // Randomize the creative seed, never the provider or the cost decision. All seeds

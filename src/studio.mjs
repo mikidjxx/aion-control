@@ -473,7 +473,7 @@ async function reviewBoardParts(desk,input,w,authors,instruction,ask){
 export async function make(desk,roles,id,input,{rounds=3,least=0,pass=8,turn=0,previous=null,brief=null,attempt=0,notes=[],partial=null}={}){
  const r={...ROLES[id],...brief};
  if(id==="ricercatore"&&shortFormat(input.formato_produzione))Object.assign(r,{ask:r.ask.replace("circa 70 secondi","15–20 secondi")+" Una sola azione centrale, gancio anche visivo senza dialogo, conclusione leggibile in 5–6 scene. Nessuna trama secondaria.",criteria:"originalità, immediatezza visiva, conflitto leggibile, finale compiuto, fattibilità in 15–20 secondi"});
- if(id==="sceneggiatore"&&shortFormat(input.formato_produzione)&&input.idea){Object.assign(r,{acts:false,handbook:["Un unico conflitto visivo, inizio nel vivo dell’azione, movimento leggibile e finale compiuto o sorprendente. Non spiegare ciò che si vede."],ask:"Scrivi uno short cartoon cinematografico verticale di 15–20 secondi, ESATTAMENTE 5 o 6 scene in ordine. Almeno due mute: chi e testo vuoti, azione in italiano e durata 2–3.5 secondi. Dialogo opzionale, massimo 24 parole inglesi in tutto e 7 per battuta. Se tutto muto, usa 5 scene da circa 3 secondi. Chiavi: titolo, battute, riassunto.",fixed:"5–6 scene; durata 15–20 secondi; niente tre atti lunghi",criteria:"gancio immediato, azione cinematografica leggibile, coerenza, finale memorabile e ritmo adatto a 15–20 secondi"});}
+ if(id==="sceneggiatore"&&shortFormat(input.formato_produzione)&&input.idea&&!brief?.creativeBundle){Object.assign(r,{acts:false,handbook:["Un unico conflitto visivo, inizio nel vivo dell’azione, movimento leggibile e finale compiuto o sorprendente. Non spiegare ciò che si vede."],ask:"Scrivi uno short cartoon cinematografico verticale di 15–20 secondi, ESATTAMENTE 5 o 6 scene in ordine. Almeno due mute: chi e testo vuoti, azione in italiano e durata 2–3.5 secondi. Dialogo opzionale, massimo 24 parole inglesi in tutto e 7 per battuta. Se tutto muto, usa 5 scene da circa 3 secondi. Chiavi: titolo, battute, riassunto.",fixed:"5–6 scene; durata 15–20 secondi; niente tre atti lunghi",criteria:"gancio immediato, azione cinematografica leggibile, coerenza, finale memorabile e ritmo adatto a 15–20 secondi"});}
  const ask=fill(r.ask,input),shape=fill(r.shape,input),drafts=[],base=teach(r,knows(roles,id))+(notes.length?" Applica le tecniche in appunti_verificati quando servono a questo lavoro.":"")+(id==="disegnatore"?" Usa i riferimenti_visivi solo se corrispondono alla singola riga; preserva personaggi, azioni, luogo e continuità del copione.":"");
  const canSegment=r.halves&&!least&&input.copione?.battute?.length>0;
  const split=r.halves&&(input.copione?.battute?.length??0)>16,acts=r.acts&&!least&&!!input.idea;
@@ -1126,6 +1126,22 @@ function productionFeedback(old,drafts,best,accepted,at){
   last_mark:best?.mark??old?.last_mark??null,accepted,lesson:lesson??old?.lesson??null,
   ...(retry?{previous:feedbackDraft(retry)}:{})};
 }
+// A short's script and visual prompts are one creative deliverable. The
+// original script and storyboard validators remain authoritative; a rejected
+// bundle can fall back to the separate stages without touching approved work.
+export function compactCreativeBrief(){
+ const a=ROLES.sceneggiatore,b=ROLES.disegnatore;
+ const context=(input,copione)=>({...input,luogo:input.idea?.luogo,ospite:input.idea?.ospite,copione,richieste_dell_autore:input.board_wishes??null});
+ return {creativeBundle:true,acts:false,halves:false,name:"Copione e storyboard dello short",
+  handbook:["Un unico conflitto visivo originale, gancio immediato, azione leggibile e finale compiuto.",...b.handbook.slice(0,5)],
+  ask:"Produci insieme il copione e lo storyboard di uno short cartoon cinematografico verticale di 15–20 secondi. ESATTAMENTE 5 o 6 scene; almeno due mute (chi e testo vuoti, azione in italiano, durata 2–3.5 secondi). Dialogo opzionale, massimo 24 parole inglesi in tutto e 7 per battuta. Per ogni battuta crea una scena nello stesso ordine: inquadratura diversa dalla precedente, chi appare tra {NOMI} e Ospite, disegno in inglese (15–40 parole: azione, luogo, luce), moto in inglese (15–35 parole: un gesto completo del corpo con al massimo un movimento camera). Usa le chiavi copione e tavole. Rispetta richieste_dell_autore per il copione e board_wishes per lo storyboard. Non scrivere testo dentro le immagini.",
+  shape:'{"copione":'+a.shape+',"tavole":'+b.shape+'}',
+  fixed:"5–6 scene corrispondenti alle battute; durata 15–20 secondi; coerenza dei personaggi e del luogo; nessuna ripetizione del lavoro precedente",
+  criteria:"gancio immediato, storia originale, azione cinematografica leggibile, finale compiuto, inglese naturale, scene coerenti con ogni riga, varietà di inquadrature e moto del corpo",
+  parse(raw,input){const x=parseObject(raw),copione=a.parse(JSON.stringify(x?.copione),input);return {copione,tavole:b.parse(JSON.stringify(x?.tavole),context(input,copione))}},
+  check(v,input){const x=context(input,v.copione);return [...withWishes(a,"script",input).check(v.copione,input),...withWishes(b,"board",x).check(v.tavole,x)]}
+ };
+}
 // A compact short can use one independently reviewed direction package instead of
 // three separate planning calls. It still runs every existing structural checker.
 export function compactDirectionBrief(){
@@ -1149,10 +1165,12 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
  }else{
   const comboContext=shortFormat(b.production_profile)?{scope:ep.id,stage:ep.stage,body:b,available:await shortComboAvailability(env,now)}:null;
   const desk=await openDesk(env,roles,{fetcher,clock,begun:now,shortScriptScope:ep.stage==="script"&&shortFormat(b.production_profile)?ep.id:null,comboContext}),input=materials(ep.stage,b,past,story);
+  const creative=ep.stage==="script"&&shortFormat(b.production_profile)&&!b.creative_split&&!b.copione&&!b.tavole&&(!b.feedback?.script||b.creative_bundle_attempted===true);
+  if(creative){b.creative_bundle_attempted=true;input.board_wishes=wishesFor("board",story?.wishes,b.numero,story?.total).richieste_dell_autore??null;}
   const combined=ep.stage==="sound"&&shortFormat(b.production_profile)&&!b.direction_split&&!b.suono&&!b.montaggio&&!b.uscita;
   if(combined)Object.assign(input,materials("edit",b,past,story),materials("meta",b,past,story));
   const previous=b.feedback?.[ep.stage];
-  const {drafts,best,partial}=await make(desk,roles,role,input,{rounds:combined?2:4,partial:previous?.partial_board??previous?.partial_script??null,pass:ep.stage==="script"||ep.stage==="idea"?8.5:8,brief:combined?compactDirectionBrief():withWishes(ROLES[role],ep.stage,input),previous:previous?.previous??null,attempt:previous?.versions??0});
+  const {drafts,best,partial}=await make(desk,roles,role,input,{rounds:combined||creative?2:4,partial:previous?.partial_board??previous?.partial_script??null,pass:ep.stage==="script"||ep.stage==="idea"?8.5:8,brief:creative?compactCreativeBrief():combined?compactDirectionBrief():withWishes(ROLES[role],ep.stage,input),previous:previous?.previous??null,attempt:previous?.versions??0});
   const good=best&&!best.hard.length&&best.mark!=null&&best.critic&&best.critic!==best.engine;
   // The camera plan only accompanies clips that already move: after eight versions a correct one with a 6 is enough. All the rest still needs a 7.
   const accepted=!!(good&&best.mark>=(ep.stage==="edit"&&canMove(env)&&(previous?.versions??0)>=8?6:7));
@@ -1168,11 +1186,17 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
    JSON.stringify([...new Set([...was.lessons,...(feedback.lesson?[feedback.lesson]:[])])].slice(-12)),JSON.stringify(engines),clock(),role);
   // A score below the bar never passes; neither does a draft without independent review.
   if(accepted){
-   if(combined){Object.assign(b,best.value);for(const stage of ["edit","meta"])(b.controlli??={})[stage]={voto:best.mark,scritto_da:best.engine,controllato_da:best.critic,combined:true};b.direction_bundle=true;}
-   else b[KEY[ep.stage]]=best.value;(b.controlli??={})[ep.stage]={voto:best.mark,scritto_da:best.engine,autori:best.engines??[best.engine],controllato_da:best.critics?.join(", ")??best.critic,versioni:feedback.versions};
-   if(ep.stage==="script")ep.title=best.value.titolo;
-   move=combined?"draw":STAGES[STAGES.indexOf(ep.stage)+1];
+   if(creative){Object.assign(b,best.value);for(const stage of ["script","board"])(b.controlli??={})[stage]={voto:best.mark,scritto_da:best.engine,controllato_da:best.critic,combined:true};b.creative_bundle=true;}
+   else if(combined){Object.assign(b,best.value);for(const stage of ["sound","edit","meta"])(b.controlli??={})[stage]={voto:best.mark,scritto_da:best.engine,controllato_da:best.critic,combined:true};b.direction_bundle=true;}
+   else {b[KEY[ep.stage]]=best.value;(b.controlli??={})[ep.stage]={voto:best.mark,scritto_da:best.engine,autori:best.engines??[best.engine],controllato_da:best.critics?.join(", ")??best.critic,versioni:feedback.versions};}
+   if(ep.stage==="script")ep.title=creative?best.value.copione.titolo:best.value.titolo;
+   move=creative?"sound":combined?"draw":STAGES[STAGES.indexOf(ep.stage)+1];
   }else{
+   // Only an actual rejected package or a request-size/format mismatch
+   // justifies splitting; an unreviewed valid draft remains a checkpoint.
+   if(creative&&(best&&(best.hard.length||best.mark!=null)||desk.sizeRejected()||desk.misses.some(m=>m.role===role&&m.why==="invalid_response"))){
+    b.creative_split=true;b.feedback.script_bundle=feedback;delete b.feedback.script;
+   }
    if(combined&&(!best||best.hard.length||best.mark!=null)){b.direction_split=true;delete b.feedback[ep.stage];} // Preserve valid drafts waiting for an independent reviewer; otherwise use the normal phases.
    error=best?.hard[0]??(best?.mark!=null?"Voto "+best.mark+": sotto il minimo":best?Array.isArray(best.reviewParts)?"board_review_checkpoint":"review_unavailable":partial?(ep.stage==="board"?"board_checkpoint":"script_checkpoint"):desk.blocker()??"query_budget");
    wait=creativeRetryAt(clock())-now;
