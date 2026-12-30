@@ -104,7 +104,7 @@ const worker={async scheduled(controller,env){
   if(env.AION_PAUSED==="true"||env.AION_CLOUDFLARE_PLAN!=="paid"&&await nearLimit(env.DB,controller.scheduledTime))return;
   const now=controller.scheduledTime;
   if(controller.cron===POOL_CRON){
-   const agentTurn=async()=>{if(env.AION_SCHEDULER_ENABLED==="yes")await scheduledCycle({...env,AION_DB:env.DB,AION_COMPLETION_FIRST:"off",AION_IDLE_STUDIO:"off"},now);};
+   const agentTurn=async()=>{if(env.AION_SCHEDULER_ENABLED==="yes")await scheduledCycle({...env,AION_DB:env.DB,AION_COMPLETION_FIRST:"off",AION_IDLE_STUDIO:"off",AION_MINUTE_CIRCLES:"yes"},now);};
    const studioTurn=async()=>{
    const project=await productionFocus(env.DB);
    if(!project)return;
