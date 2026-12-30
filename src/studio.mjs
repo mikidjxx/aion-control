@@ -23,7 +23,7 @@ import {techniques} from "../manager/shared-memory.mjs";
 import {ownerNotes,RELEASE_SCHEMA} from "./studio-release.mjs";
 import {spareCreativeEpisode,productionFocus,creativeRetryAt} from "./studio-focus.mjs";
 import {askHorde,fromHorde,freeEyes,visionTeam,nativeVisionConfigured,HORDE_MODEL} from "./horde-draw.mjs";
-import {drawScene,HF_DRAW_MODEL,quotaRest,readQuota,clipKey,canMove,HF_MODEL} from "./hf-motion.mjs";
+import {drawScene,HF_DRAW_MODEL,quotaRest,readQuota,clipKey,canMove,HF_MODEL,HF_LTX_MODEL} from "./hf-motion.mjs";
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,motionPrompt,fill,seriesOf} from "./studio-roles.mjs";
 import {WISH_SCHEMA,cleanWishes,wishesFor,withWishes} from "./studio-wishes.mjs";
 import {STUDIO_PROJECT_REQUEST_SCHEMA,queueStudioRequest} from "./studio-project-queue.mjs";
@@ -709,7 +709,7 @@ async function shortComboAvailability(env,now,checks=null){
  let motionRests=new Set();
  try{motionRests=new Set((await env.DB.prepare("SELECT service FROM studio_service_rests WHERE until>?").bind(now).all()).results.map(r=>r.service))}catch(e){if(!/no such table/i.test(String(e?.message)))throw e}
  const motion=env.VIDEO?[env.HF_TOKEN&&!motionRests.has("huggingface")&&"huggingface",verified("pixelster_video")&&await pixelsterVideoReady(env)&&checks.some(c=>c.id==="pixelster_video"&&c.availability?.reason==="available")&&"pixelster",
-  env.AGNES_API_KEY&&now<FREE_READ&&verified("agnes_video")&&!motionRests.has("agnes")&&"agnes"].filter(Boolean):[];
+  env.AGNES_API_KEY&&now<FREE_READ&&verified("agnes_video")&&!motionRests.has("agnes")&&"agnes",env.HF_TOKEN&&env.AION_HF_LTX!=="false"&&!motionRests.has("huggingface")&&!motionRests.has("huggingface-ltx")&&"huggingface-ltx"].filter(Boolean):[];
  return {image,motion};
 }
 async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
@@ -1079,7 +1079,7 @@ async function moveStage(env,ep,series,{fetcher,clock}){
    const job=jobs.get(name),seconds=clipSeconds(b.copione.battute[i],b.suono?.righe?.[i]);
    // Reuse a committed clip if the previous clock was interrupted.
    let existing=null;try{existing=await env.VIDEO?.get(clipKey(ep.id,name),"arrayBuffer")}catch{continue}
-   if(validClip(existing)){Object.assign(m,{done:true,seconds,source:job?.number?.startsWith("agnes ")?AGNES_MODEL:job?.number==="pixelster"?PIXELSTER_VIDEO_MODEL:HF_MODEL,recovered:true});recovered++;continue}
+   if(validClip(existing)){Object.assign(m,{done:true,seconds,source:job?.number?.startsWith("agnes ")?AGNES_MODEL:job?.number==="pixelster"?PIXELSTER_VIDEO_MODEL:job?.number==="huggingface-ltx"?HF_LTX_MODEL:HF_MODEL,recovered:true});recovered++;continue}
    const action=motionQueueDecision(job,clock(),localMotion(env));
    if(action==="camera"){Object.assign(m,{still:true,source:"camera_2d",reason:job?.error??"motion_clip_missing"});continue}
    if(action==="retire"){if(await retireClip(env.DB,ep.id,job,clock())){Object.assign(m,{still:true,source:"camera_2d",reason:"motion_queue_deadline"});active--;}continue}
