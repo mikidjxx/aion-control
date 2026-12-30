@@ -249,11 +249,11 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
   order.sort((a,b)=>a.provider.localeCompare(b.provider));
   const ids=order.map(p=>({id:p.provider,eligible:true}));
   let circle=deskCircles.get(role)??round?.circular??{},tries=0;
-  const saveCircle=(id,outcome)=>{circle={...completeCircularProvider(id,outcome,clock()),position:ids.findIndex(p=>p.id===id)+1,total:ids.length};deskCircles.set(role,circle);if(env[CITY]&&!training){(rounds[role]??={}).circular=circle;env[CITY].changed=true;}};
+  const saveCircle=(id,outcome)=>{circle={...completeCircularProvider(id,outcome,clock()),position:ids.findIndex(p=>p.id===id)+1,total:ids.length,visited:outcome==="success"?[]:[...new Set([...(circle.visited??[]),id])]};if(outcome==="failure"&&ids.every(p=>!p.eligible||circle.visited.includes(p.id))){circle.nextAt=nextCircleAt(clock());circle.visited=[];}deskCircles.set(role,circle);if(env[CITY]&&!training){(rounds[role]??={}).circular=circle;env[CITY].changed=true;}};
   for(let step=0;step<order.length;step++){
    const delay=Math.max(0,(circle.nextAt??0)-clock());
    if(elapsed()+delay>=150000){blocker="time_budget";break;}
-   if(delay)await new Promise(r=>setTimeout(r,delay));
+   if(delay){blocker="circle_wait";break;}
    const id=selectCircularProvider(ids,circle,clock());
    const p=order.find(p=>p.provider===id);if(!p)break;
    // Skip unavailable candidates locally; keep their stable identity in the next desk.
