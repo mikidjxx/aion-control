@@ -5,7 +5,7 @@ const text=group("groq","openrouter","cloudflare","cloudflare-oss","clod","kitan
 export const STUDIO_PROVIDER_LIBRARY=Object.freeze({
  text,
  image:group("Cloudflare","Hugging Face","AI Horde","PixelSter","Sogni","Free.ai"),
- vision:group("cloudflare","groq","openrouter","talos"),
+ vision:group("cloudflare","requesty","kilo","talos"),
  video:group("Agnes","Hugging Face","ModelScope"),
  speech:group("Svara"),
  research:group("tavily","firecrawl","jina","lyrenth","browserbase_search","browserbase_fetch"),
