@@ -388,3 +388,25 @@ test("Svara retries read-only preflight on its own cycle and honors Retry-After 
  assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>now+120000,fetcher})).state,"verified");
  assert.equal(reads,2);assert.equal(submits,1);
 });
+
+test("media diagnostics and verified media are independent of failed text diagnostics, but retain shared quota and cooldown",async()=>{
+ const env=await setup("freeai");let calls=0;
+ env.DB.sql.prepare("UPDATE ai_provider_diagnostics SET status='failed' WHERE provider='freeai'").run();
+ env.DB.sql.prepare("UPDATE ai_infrastructure SET status='diagnostic_failed' WHERE provider='freeai'").run();
+ const fetcher=async()=>{calls++;return Response.json({image_url:png})};
+ assert.equal(await reserveProvider(env,"freeai",now),false,"ordinary text still needs its own verification");
+ assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock})).state,"verified");
+ assert.ok(await drawFreeAI(env,"public original illustration",{fetcher,clock:()=>now+60000}));
+ env.DB.sql.prepare("INSERT INTO ai_provider_backoff VALUES('freeai',?,'rate_limit')").run(now+3600000);
+ assert.equal(await drawFreeAI(env,"public original illustration",{fetcher,clock:()=>now+120000}),null);
+ assert.equal(calls,2);
+});
+test("Talos visual verification is independent of its text model",async()=>{
+ const env=await setup("talos");let calls=0;
+ env.DB.sql.prepare("DELETE FROM ai_provider_diagnostics WHERE provider='talos'").run();
+ const fetcher=async()=>{calls++;return Response.json({choices:[{message:{content:'{"color":"red"}'}}]})};
+ assert.equal((await runStudioMediaDiagnostic(env,{fetcher,clock})).state,"verified");
+ assert.ok(await talosEyes(env,{role:"Review",input:[{type:"text",text:"Look"},{type:"image_url",image_url:{url:png}}]},JSON.parse,{fetcher,clock:()=>now+60000}));
+ assert.equal(await reserveProvider(env,"talos",now+120000),false);
+ assert.equal(calls,2);
+});
