@@ -33,7 +33,7 @@ import {ensureInfrastructure} from "../manager/infrastructure-registry.mjs";
 import {syncIntegrationKnowledge} from "../manager/integration-knowledge.mjs";
 test("a real scheduled cycle prefers proven engines and keeps eligible fallback engines when needed",async t=>{
  // Use a non-evaluation slot; a clock on a three-hour boundary otherwise re-runs the team evaluation.
- const instant=Date.now(),slot=Math.floor(instant/300000),fixed=slot%36===0?instant+300000:instant;
+ const instant=Date.now(),slot=Math.floor(instant/300000),fixed=slot%12===0?instant+300000:instant;
  t.mock.method(Date,"now",()=>fixed);
  const sql=new DatabaseSync(":memory:"),dir=new URL("../migrations/",import.meta.url);
  for(const f of readdirSync(dir).sort())sql.exec(readFileSync(new URL(f,dir),"utf8"));

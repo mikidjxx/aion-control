@@ -153,12 +153,7 @@ export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https:/
  let diagnostic=false;
  try{diagnostic=!!await db.prepare("SELECT 1 FROM studio_media_checks WHERE capability='agnes_video' AND state IN ('running','pending') AND started_at>?").bind(now-2*3600000).first()}catch{}
  const agnes=env.AGNES_API_KEY&&!diagnostic&&!await resting(db,"agnes",now);
- // Independent scenes retain their own atomic claims and may run concurrently.
- if(agnes&&env.AION_MEDIA_PARALLEL==="true"&&env.HF_TOKEN&&(db.used?.queries??0)<=15){
-  const [a,h]=await Promise.allSettled([agnesTick(env,{now,fetcher,origin,episode}),hfTick(env,{now,fetcher,episode})]);
-  const one=a.status==="fulfilled"?a.value:{did:"failed",error:"agnes_lane_failed"},two=h.status==="fulfilled"?h.value:{did:"failed",error:"hf_lane_failed"};
-  return two.did==="nothing"?one:one.did==="nothing"?two:{...two,lanes:[one,two]};
- }
+ // Production dispatch is sequential even when legacy parallel configuration is present.
  // Existing remote jobs must be polled independently of new dispatch.
  const pending=await db.prepare("SELECT 1 ok FROM studio_clip_jobs WHERE state='making' LIMIT 1").first();
  if(pending&&agnes){const poll=await agnesTick(env,{now,fetcher,origin,episode});if(["ready","asked"].includes(poll.did))return poll;if(!env.HF_TOKEN)return poll;}
