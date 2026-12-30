@@ -122,7 +122,7 @@ const worker={async scheduled(controller,env){
   if(controller.cron===MANAGER_CRON){
    // Run agent work on every manager turn; Studio keeps its own clock.
    if(env.AION_SCHEDULER_ENABLED==="yes"){
-    await scheduledCycle({...env,AION_DB:env.DB,AION_COMPLETION_FIRST:"off",AION_IDLE_STUDIO:"off"},now);return;
+    await Promise.allSettled([scheduledCycle({...env,AION_DB:env.DB,AION_COMPLETION_FIRST:"off",AION_IDLE_STUDIO:"off"},now),observeQuota(env,now).then(()=>runProviderDiagnostic(env))]);return;
    }
    await observeQuota(env,now).catch(()=>{});await runProviderDiagnostic(env);return;
   }
