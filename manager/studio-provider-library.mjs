@@ -4,7 +4,7 @@ const group=(...ids)=>Object.freeze(ids);
 const text=group("groq","openrouter","cloudflare","cloudflare-oss","clod","kitani","dlnew","inferall","freeai","freeaicom","inferaft","requesty","sealion","sealion-second","kilo","zai","blockrun","ovhcloud","ai_horde","talos","freeagent","gonka","aether","modelscope");
 export const STUDIO_PROVIDER_LIBRARY=Object.freeze({
  text,
- image:group("Cloudflare","Hugging Face","AI Horde","PixelSter","Sogni","Free.ai"),
+ image:group("Cloudflare","Hugging Face","PixelSter","Sogni","Free.ai","AI Horde"),
  vision:group("cloudflare","requesty","kilo","talos"),
  video:group("Hugging Face","PixelSter","Agnes","ModelScope"),
  speech:group("Svara"),
