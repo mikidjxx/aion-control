@@ -191,7 +191,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
    const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
    await db.batch([db.prepare("CREATE TABLE IF NOT EXISTS studio_provider_cooldowns(provider TEXT PRIMARY KEY,until_at INTEGER NOT NULL)"),db.prepare(MEDIA_HEALTH_SCHEMA)]);
    if(!pixelsterDiagnosticDue(row,now,await mediaCooldown(db,"pixelster")))continue;
-   if((await pixelsterAvailability(db,now)).reason!=="available")continue;
+   if((await pixelsterAvailability(db,now)).reason!=="available"){lastImageResult={id,state:"deferred",error:"pixelster_quota_or_cooldown"};continue;}
    // Compare the exact observed row; concurrent diagnostics cannot duplicate an image.
    const claim=await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,error=NULL WHERE model<>excluded.model OR (state<>'verified' AND state=? AND updated_at=?)").bind(id,PIXELSTER_MODEL,now,now,row?.state??"",row?.updated_at??-1).run();
    if(!claim.meta?.changes)continue;
