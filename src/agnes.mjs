@@ -155,15 +155,20 @@ export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https:/
  const agnes=env.AGNES_API_KEY&&!diagnostic&&!await resting(db,"agnes",now);
  // Existing remote jobs must be polled independently of new dispatch.
  const pending=await db.prepare("SELECT 1 ok FROM studio_clip_jobs WHERE state='making' LIMIT 1").first();
- if(pending&&agnes)return agnesTick(env,{now,fetcher,origin,episode});
+ if(pending&&agnes){const poll=await agnesTick(env,{now,fetcher,origin,episode});if(["ready","asked"].includes(poll.did))return poll;if(!env.HF_TOKEN)return poll;}
  await db.prepare("CREATE TABLE IF NOT EXISTS studio_motion_circle(id INTEGER PRIMARY KEY,state TEXT NOT NULL)").run();
  const row=await db.prepare("SELECT state FROM studio_motion_circle WHERE id=1").first();
- const state=row?JSON.parse(row.state):{};
- const providers=[{id:"agnes",eligible:!!agnes&&now<FREE_READ},{id:"huggingface",eligible:!!env.HF_TOKEN}];
+ let state=row?JSON.parse(row.state):{};
+ const providers=[{id:"agnes",eligible:!!agnes&&!pending&&now<FREE_READ},{id:"huggingface",eligible:!!env.HF_TOKEN&&!await resting(db,HF,now)}];
+ for(let attempt=0;attempt<providers.length;attempt++){
  const id=selectCircularProvider(providers.map(p=>({...p,eligible:p.eligible&&!(state.visited??[]).includes(p.id)})),state,now);
- if(!id){if(now>=(state.nextAt??0)){await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify({...state,visited:[],nextAt:nextCircleAt(now)})).run();}return {did:"nothing",wait:30000};}
+ if(!id){if(now>=(state.nextAt??0)){await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify({...state,visited:[],nextAt:nextCircleAt(now)})).run();}return {did:"nothing",wait:60000};}
  const result=id==="agnes"?await agnesTick(env,{now,fetcher,origin,episode}):await hfTick(env,{now,fetcher,episode});
- const next={...completeCircularProvider(id,["asked","ready"].includes(result.did)?"success":"failure",Date.now()),position:providers.findIndex(p=>p.id===id)+1,total:providers.length,visited:["asked","ready"].includes(result.did)?[]:[...new Set([...(state.visited??[]),id])]};
- await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify(next)).run();
- return result;
+ const ok=["asked","ready","making"].includes(result.did);
+ state={...completeCircularProvider(id,ok?"success":"failure",now),position:providers.findIndex(p=>p.id===id)+1,total:providers.length,visited:ok?[]:[...new Set([...(state.visited??[]),id])]};
+ if(!ok&&providers.every(p=>!p.eligible||state.visited.includes(p.id))){state.nextAt=nextCircleAt(now);state.visited=[];}
+ await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify(state)).run();
+ if(ok||state.nextAt>now)return result;
+ }
+ return {did:"nothing",wait:60000};
 }
