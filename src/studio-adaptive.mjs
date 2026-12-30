@@ -35,3 +35,41 @@ const themes=["fuga e inseguimento","commedia visiva","mistero con rivelazione",
 const worlds=["foresta preistorica","metropoli fantastica","rovine sospese","oceano luminoso","deserto colorato","laboratorio immaginario","villaggio tra le nuvole","grotta cristallina","pianeta alieno","montagne innevate"];
 const pick=(xs,random)=>xs[Math.min(xs.length-1,Math.max(0,Math.floor(random()*xs.length)))];
 export function randomShortSeed(random=Math.random){return " Spunto creativo del turno: "+pick(themes,random)+" in "+pick(worlds,random)+". Inventane una storia distinta; non trattare lo spunto come una trama obbligatoria.";}
+
+// A short is one package, not independent engine assignments. Each recipe names
+// executable adapters; audio/render and independent QA remain the shared gates.
+// Order encodes preference, not verified live availability.
+export const SHORT_COMBOS=Object.freeze([
+ {id:"groq-hf",writer:"groq",image:"Hugging Face",motion:"huggingface"},
+ {id:"groq-pixel-hf",writer:"groq",image:"PixelSter",motion:"huggingface"},
+ {id:"groq-pixel",writer:"groq",image:"PixelSter",motion:"pixelster"},
+ {id:"kitani-sogni-hf",writer:"kitani",image:"Sogni",motion:"huggingface"},
+ {id:"clod-sogni-pixel",writer:"clod",image:"Sogni",motion:"pixelster"},
+ {id:"inferaft-pixel-agnes",writer:"inferaft",image:"PixelSter",motion:"agnes"},
+ {id:"ovh-hf-agnes",writer:"ovhcloud",image:"Hugging Face",motion:"agnes"},
+ {id:"freeai-hf",writer:"freeai",image:"Free.ai",motion:"huggingface"},
+ {id:"requesty-edge-hf",writer:"requesty",image:"Cloudflare",motion:"huggingface"},
+ {id:"sealion-pixel-agnes",writer:"sealion",image:"PixelSter",motion:"agnes"},
+ {id:"kitani-horde-hf",writer:"kitani",image:"AI Horde",motion:"huggingface"},
+].map(Object.freeze));
+
+// Retain the current recipe when possible. A failed component is excluded from
+// all recipes sharing it for this round; completed artifacts are never revisited.
+export function shortComboChoice({stage,eligible,preferred=null,available={},state={},now=Date.now()}){
+ if(state.pending||now<(state.nextAt??0))return {mode:"wait",provider:null,combo:null};
+ if(!["writer","image","motion"].includes(stage))return {mode:"circle",provider:null,combo:null};
+ const ready=new Set(eligible.filter(id=>!(state.visited??[]).includes(id)));
+ const pending=stage==="writer"?["image","motion"]:stage==="image"?["motion"]:[];
+ const ordered=[...SHORT_COMBOS].sort((a,b)=>Number(b.id===preferred)-Number(a.id===preferred));
+ const combo=ordered.find(c=>ready.has(c[stage])&&pending.every(k=>available[k]===undefined||available[k].includes(c[k])));
+ return combo?{mode:"combo",provider:combo[stage],combo:combo.id}:{mode:"circle",provider:null,combo:null};
+}
+export function rememberShortCombo(body,stage,choice,at){
+ const prior=body.short_combo??{};
+ // Keep actual completed outputs and only record changes of routing decision.
+ const entry={stage,mode:choice.mode,combo:choice.combo??null,provider:choice.provider??null,at};
+ const last=prior.history?.at(-1);
+ body.short_combo={...prior,id:choice.combo??prior.id??null,mode:choice.mode,stage,provider:choice.provider??null,
+  history:last&&last.stage===stage&&last.mode===entry.mode&&last.combo===entry.combo&&last.provider===entry.provider?prior.history:[...(prior.history??[]),entry].slice(-20)};
+ return body.short_combo;
+}
