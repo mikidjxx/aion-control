@@ -877,7 +877,7 @@ async function reviewSavedDrawing(env,image,wanted,source,{fetcher,clock}){
   try{sent();const v=await inspect(env,image,wanted);spent=Math.max(spent,v.neurons);return v;}
   finally{await db.prepare("INSERT INTO studio_days VALUES(?,?,0) ON CONFLICT(day) DO UPDATE SET neurons=neurons+excluded.neurons").bind(today,spent).run();}
  }:null;
- return freeEyes(env,{role:LOOK,input:shown(image,wanted)},seenIn,{fetcher,clock,nativeReview,tail:env[CITY]?.rounds.vision?.tail,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});
+ return freeEyes(env,{role:LOOK,input:shown(image,wanted)},seenIn,{fetcher,clock,nativeReview,tail:env[CITY]?.rounds.vision?.tail,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},onState:()=>{if(env[CITY])env[CITY].changed=true;},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});
 }
 async function nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,route}){
  const db=env.DB,b=ep.body,drawn=b.disegni??={},writes=[];let spent=0,made=0,failed=null;
@@ -914,7 +914,7 @@ async function nativeDrawStage(env,ep,series,{fetcher,clock,limit,used,today,rou
    d.source=IMAGE_MODEL;
    made++;
    spent+=IMAGE_NEURONS; // Conservative reservation if the vision call fails.
-   let v;try{v=await inspect(env,image,drawingPrompt(s,b.idea.ospite,series));spent+=v.neurons-IMAGE_NEURONS;d.by="cloudflare";report(env,"vision","cloudflare",true);}catch(e){if(e?.message==="invalid_response"||!visionTeam(env).length)throw e;const review=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});v=review.value;d.by=review.engine;}
+   let v;try{v=await inspect(env,image,drawingPrompt(s,b.idea.ospite,series));spent+=v.neurons-IMAGE_NEURONS;d.by="cloudflare";report(env,"vision","cloudflare",true);}catch(e){if(e?.message==="invalid_response"||!visionTeam(env).length)throw e;const review=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},onState:()=>{if(env[CITY])env[CITY].changed=true;},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});v=review.value;d.by=review.engine;}
    d.defects=v.defects;
    const mark=v.mark-(v.text?3:0)-(v.body?3:0);
    d.mark=mark;
