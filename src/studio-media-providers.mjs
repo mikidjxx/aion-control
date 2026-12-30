@@ -134,11 +134,11 @@ export async function mediaSnapshot(db,env=null,now=Date.now()){
 }
 // Only original, public background prompts, never character reference images. Existing QA still applies.
 export async function drawFreeAI(env,prompt,{fetcher=fetch,clock=Date.now}={}){
- if(typeof prompt!=="string"||prompt.length>4000||!await ready(env,"freeai_image")||!await reserveProvider(env,"freeai",clock(),{drawing:true}))return null;
+ if(typeof prompt!=="string"||prompt.length>4000||!await ready(env,"freeai_image")||!await reserveProvider(env,"freeai",clock(),{drawing:true,mediaCapability:"freeai_image"}))return null;
  try{return await account(env,"freeai",measure=>draw(fetcher,scoutKey(env,"freeai"),prompt,measure))}catch{return null}
 }
 export async function talosEyes(env,messages,parse,{fetcher=fetch,clock=Date.now}={}){
- if(!await ready(env,"talos_vision")||!await reserveProvider(env,"talos",clock()))return null;
+ if(!await ready(env,"talos_vision")||!await reserveProvider(env,"talos",clock(),{mediaCapability:"talos_vision"}))return null;
  return {value:await account(env,"talos",async measure=>parse(await vision(fetcher,scoutKey(env,"talos"),messages.role,messages.input,measure))),engine:"talos"};
 }
 // One durable test per capability/model. Ambiguous submissions are not automatically repeated.
@@ -285,7 +285,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
   if(poll&&(row.polls>=3||now-row.started_at>24*3600000)){
    await db.prepare("UPDATE studio_media_checks SET state='failed',error='video_expired',task=NULL,updated_at=? WHERE capability=? AND state='pending'").bind(now,id).run();continue;
   }
-  if(!await reserveProvider(env,c.provider,now,{keepDaily:id==="modelscope_video"&&!poll?1:0,drawing:id==="freeai_image"}))continue;
+  if(!await reserveProvider(env,c.provider,now,{diagnostic:true,keepDaily:id==="modelscope_video"&&!poll?1:0,drawing:id==="freeai_image"}))continue;
   const claim=poll?await db.prepare("UPDATE studio_media_checks SET updated_at=?,polls=polls+1 WHERE capability=? AND state='pending' AND updated_at=?").bind(now,id,row.updated_at).run():
    await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,task=NULL,polls=0,error=NULL WHERE model<>excluded.model OR state='deferred' OR (state='failed' AND (error='HTTP 429' OR (capability='talos_vision' AND (error GLOB 'HTTP 5[0-9][0-9]' OR error IN ('invalid_response','media_request_failed')))) AND updated_at<=?)").bind(id,c.model,now,now,now-(id==="talos_vision"?PROVIDER_INTERVAL_MS:2*3600000)).run();
   if(!claim.meta?.changes)continue;
