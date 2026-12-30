@@ -246,7 +246,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
    };
    order.sort((a,b)=>lane(a)-lane(b)||rank.get(b)-rank.get(a));
   }
-  order.sort((a,b)=>a.provider.localeCompare(b.provider));
+  // Preserve capability and measured-quality ranking when initializing the circle.
   const ids=order.map(p=>({id:p.provider,eligible:true}));
   let circle=deskCircles.get(role)??round?.circular??{},tries=0;
   const saveCircle=(id,outcome)=>{circle={...completeCircularProvider(id,outcome,clock()),position:ids.findIndex(p=>p.id===id)+1,total:ids.length,visited:outcome==="success"?[]:[...new Set([...(circle.visited??[]),id])]};if(outcome==="failure"&&ids.every(p=>!p.eligible||circle.visited.includes(p.id))){circle.nextAt=nextCircleAt(clock());circle.visited=[];}deskCircles.set(role,circle);if(env[CITY]&&!training){(rounds[role]??={}).circular=circle;env[CITY].changed=true;}};
