@@ -77,3 +77,49 @@ test("direct HF is preferred, an exhausted quota rotates to Agnes after a full m
  assert.equal((await clipTick(env,{now:now+60000,clock:()=>now+60000,fetcher})).did,"asked");
  assert.equal(calls.length,2);assert.equal((await clipJobs(DB,1))[0].number,"video_1");
 });
+
+test("official LTX I2V sends a portrait with explicit bounded duration and no enhancement or automatic length",async()=>{
+ const {moveLtxScene,HF_LTX_SPACE}=await import("../src/hf-motion.mjs");
+ const picture=btoa("original frame"),seen=[];let admitted=0;
+ const fetcher=async(url,o)=>{
+  seen.push(url);assert.ok(url.startsWith(HF_LTX_SPACE+"/"));
+  if(url.endsWith("/upload"))return Response.json(["/tmp/frame.jpg"]);
+  if(url.endsWith("/call/run")){
+   const x=JSON.parse(o.body).data;
+   assert.deepEqual(x,["Original cartoon action",{path:"/tmp/frame.jpg",meta:{_type:"gradio.FileData"}},896,512,3,7,"conv",false,false,false]);
+   assert.equal(admitted,1);return Response.json({event_id:"abcdefgh"});
+  }
+  return new Response(url.includes("/file=")?mp4:'event: complete\ndata: [{"video":{"path":"/tmp/ltx.mp4"}}]\n\n');
+ };
+ const x=await moveLtxScene({token:"hf_test",picture,prompt:"Original cartoon action",seconds:20,seed:7,fetcher,admit:async()=>{admitted++;return true}});
+ assert.equal(x.length,mp4.length);assert.equal(seen.length,4);
+ await assert.rejects(moveLtxScene({token:"hf_test",picture,prompt:"x",fetcher:()=>assert.fail("no request")}),/hf_admission_denied/);
+});
+
+test("LTX uncertain Gradio completion is not submitted a second time",async()=>{
+ const {moveLtxScene}=await import("../src/hf-motion.mjs");
+ let posts=0;
+ const fetcher=async(url,o)=>{
+  if(url.endsWith("/upload"))return Response.json(["/tmp/frame.jpg"]);
+  if(o.method==="POST"){posts++;return Response.json({event_id:"abcdefgh"})}
+  return new Response("event: error\ndata: null\n\n");
+ };
+ await assert.rejects(moveLtxScene({token:"hf_test",picture:btoa("picture"),prompt:"cartoon",fetcher,admit:async()=>true}),/hf_error/);
+ assert.equal(posts,1);
+});
+
+test("failed PixelSter generation retains the scene and rotates to Agnes in one minute",async()=>{
+ const {queueClipOnce,clipTick,clipJobs}=await import("../src/agnes.mjs"),{database}=await import("./helpers/d1.mjs");
+ const {PIXELSTER_VIDEO_MODEL}=await import("../src/pixelster.mjs");
+ const DB=database(),now=FREE_READ-86400000,env={DB,AION_PIXELSTER_ENABLED:"true",AGNES_API_KEY:"fake",VIDEO:{list:async()=>({keys:[],list_complete:true})}};
+ await DB.prepare("CREATE TABLE IF NOT EXISTS studio_media_checks (capability TEXT PRIMARY KEY,model TEXT,state TEXT,updated_at INTEGER,started_at INTEGER)").run();
+ await DB.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES('pixelster_video',?,'verified',?,?)").bind(PIXELSTER_VIDEO_MODEL,now,now).run();
+ await queueClipOnce(DB,{episode:1,name:"s01",data:"/9j/"+btoa("abc".repeat(1000)),prompt:"Original cartoon"},now);
+ const urls=[];
+ const fetcher=async url=>{urls.push(url);return url.includes("freeapi.pro")?new Response("unavailable",{status:503}):Response.json({video_id:"video_2"});};
+ await clipTick(env,{now,clock:()=>now,fetcher});
+ assert.equal((await clipJobs(DB,1))[0].state,"waiting");
+ await clipTick(env,{now:now+59999,clock:()=>now+59999,fetcher});assert.equal(urls.length,1);
+ await clipTick(env,{now:now+60000,clock:()=>now+60000,fetcher});
+ assert.deepEqual(urls,["https://freeapi.pro/api/ptv",AGNES_API+"/v1/videos"]);assert.equal((await clipJobs(DB,1))[0].number,"video_2");
+});
