@@ -39,8 +39,8 @@ async function request(fetcher,key,path,body,id){
  let data;try{data=JSON.parse(new TextDecoder().decode(await bytes(r,128000)))}catch{throw Error("sogni_http_"+r.status)}
  return {status:r.status,data};
 }
-export function sogniWorkflow(prompt,confirm){
- return {input:{title:"AION original background",steps:[{id:"image1",toolName:"generate_image",arguments:{prompt,model:SOGNI_MODEL,width:576,height:1024}}]},token_type:"spark",billing_mode:"tokens",safe_content_filter:true,max_estimated_capacity_units:CAP,confirm_cost:confirm};
+export function sogniWorkflow(prompt,confirm,{defaultSize=false}={}){
+ return {input:{title:"AION original background",steps:[{id:"image1",toolName:"generate_image",arguments:{prompt,model:SOGNI_MODEL,...(defaultSize?{}:{width:576,height:1024})}}]},token_type:"spark",billing_mode:"tokens",safe_content_filter:true,max_estimated_capacity_units:CAP,confirm_cost:confirm};
 }
 export function sogniQuoteAllowed(result){
  const d=result?.data?.details??result?.data?.error?.details;
@@ -94,7 +94,7 @@ async function fetchImage(fetcher,w){
  let out="";for(let i=0;i<b.length;i+=8190)out+=btoa(ascii(b.subarray(i,i+8190)));return out;
 }
 const unavailable=error=>({state:"unavailable",error});
-export async function sogniImageStep(env,id,prompt,{fetcher=fetch,clock=Date.now}={}){
+export async function sogniImageStep(env,id,prompt,{fetcher=fetch,clock=Date.now,defaultSize=false}={}){
  if(!sogniEnabled(env)||!/^[-a-zA-Z0-9_]{1,100}$/.test(id)||typeof prompt!=="string"||!prompt.trim()||prompt.length>4000)return unavailable("sogni_not_configured");
  const db=env.DB,key=env.SOGNI_API_KEY,now=clock();
  await db.prepare(JOBS).run();await db.prepare(BUDGET).run();
@@ -124,7 +124,7 @@ export async function sogniImageStep(env,id,prompt,{fetcher=fetch,clock=Date.now
   if(b.status!==200||s.status!==200||sogniFreeBalance(b.data,s.data)===null)throw Error("sogni_unsafe_funding");
   const period=new Date(now).toISOString().slice(0,7),res=await db.prepare("INSERT INTO studio_sogni_budget VALUES(?,?) ON CONFLICT(period) DO UPDATE SET reserved=reserved+excluded.reserved WHERE reserved+excluded.reserved<=?").bind(period,CAP,MONTH).run();
   if(!res.meta?.changes)throw Error("sogni_quota");
-  const quote=await request(fetcher,key,WORK,sogniWorkflow(prompt,false),"aion-sogni-"+id+"-quote");
+  const quote=await request(fetcher,key,WORK,sogniWorkflow(prompt,false,{defaultSize}),"aion-sogni-"+id+"-quote");
   let w;if([200,201,202].includes(quote.status))w=workflow(quote);
   else{
    if(!sogniQuoteAllowed(quote))throw Error(sogniQuoteError(quote));
@@ -132,7 +132,7 @@ export async function sogniImageStep(env,id,prompt,{fetcher=fetch,clock=Date.now
    // Re-check the prepaid balance immediately before admitting positive estimated work.
    const fresh=await request(fetcher,key,"/v4/account/balance"),freshSubscription=await request(fetcher,key,"/v1/subscriptions/status");
    if(fresh.status!==200||freshSubscription.status!==200||sogniFreeBalance(fresh.data,freshSubscription.data)===null)throw Error("sogni_unsafe_funding");
-   w=workflow(await request(fetcher,key,WORK,sogniWorkflow(prompt,true),"aion-sogni-"+id+"-render"));
+   w=workflow(await request(fetcher,key,WORK,sogniWorkflow(prompt,true,{defaultSize}),"aion-sogni-"+id+"-render"));
   }
   await db.prepare("UPDATE studio_sogni_jobs SET state='pending',workflow=?,updated_at=? WHERE id=? AND state='claiming'").bind(w.workflowId,now,id).run();return {state:"pending"};
  }catch(e){const error=fail(e);await db.prepare("UPDATE studio_sogni_jobs SET state='failed',error=?,updated_at=? WHERE id=?").bind(error,clock(),id).run();return unavailable(error)}
