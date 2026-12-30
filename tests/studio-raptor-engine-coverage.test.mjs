@@ -38,9 +38,12 @@ test("Studio ignores turn index and falls back on a failed best engine for the t
   calls.push(url);if(url===scoutProviders.kitani.url&&calls.length===2)return new Response("",{status:429});
   return Response.json({choices:[{message:{content:'{"ok":true}'}}],usage:{total_tokens:12}});
  };
- const desk=await openDesk(env,{sceneggiatore:{engines:{kitani:[10,10,10],freeaicom:[1,1,1]}}},{fetcher,clock:()=>now});
+ let clock=now;
+ const desk=await openDesk(env,{sceneggiatore:{engines:{kitani:[10,10,10],freeaicom:[1,1,1]}}},{fetcher,clock:()=>clock});
  assert.equal((await desk.ask("sceneggiatore","test",{},JSON.parse,{turn:1})).engine,"kitani");
- assert.equal((await desk.ask("sceneggiatore","test",{},JSON.parse,{turn:2})).engine,"freeaicom");
+ assert.equal(await desk.ask("sceneggiatore","test",{},JSON.parse,{turn:2}),null);
+ clock+=59999;assert.equal(await desk.ask("sceneggiatore","test",{},JSON.parse,{turn:2}),null);assert.equal(calls.length,2);
+ clock++;assert.equal((await desk.ask("sceneggiatore","test",{},JSON.parse,{turn:2})).engine,"freeaicom");
  assert.deepEqual(calls,[scoutProviders.kitani.url,scoutProviders.kitani.url,scoutProviders.freeaicom.url]);
 });
 
