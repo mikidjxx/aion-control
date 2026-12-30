@@ -1,3 +1,4 @@
+import {selectCircularProvider,completeCircularProvider} from "../manager/circular-provider-router.mjs";
 import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
 import {productionFocus} from "./studio-focus.mjs";
 import {reserveClipStorage,storeClip,abandonClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
@@ -152,17 +153,17 @@ export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https:/
  let diagnostic=false;
  try{diagnostic=!!await db.prepare("SELECT 1 FROM studio_media_checks WHERE capability='agnes_video' AND state IN ('running','pending') AND started_at>?").bind(now-2*3600000).first()}catch{}
  const agnes=env.AGNES_API_KEY&&!diagnostic&&!await resting(db,"agnes",now);
- // Independent scenes use distinct remote services concurrently. Atomic claims
- // prevent the same scene from being submitted to both; keep the D1 budget bounded.
- if(agnes&&env.AION_MEDIA_PARALLEL==="true"&&env.HF_TOKEN&&(db.used?.queries??0)<=15){
-  const firstLane=agnesTick(env,{now,fetcher,origin,episode});
-  const secondLane=hfTick(env,{now,fetcher,episode});
-  const [a,h]=await Promise.allSettled([firstLane,secondLane]);
-  const one=a.status==="fulfilled"?a.value:{did:"failed",error:"agnes_lane_failed"},two=h.status==="fulfilled"?h.value:{did:"failed",error:"hf_lane_failed"};
-  return two.did==="nothing"?one:one.did==="nothing"?two:{...two,lanes:[one,two]};
- }
- const one=agnes?await agnesTick(env,{now,fetcher,origin,episode}):{did:"nothing"};
- if(!runSecondLane(env,one,db.used?.queries??0))return one;
- const two=await hfTick(env,{now,fetcher,episode});return two.did==="nothing"?one:one.did==="nothing"?two:{...two,lanes:[one,two]};
+ // Existing remote jobs must be polled independently of new dispatch.
+ const pending=await db.prepare("SELECT 1 ok FROM studio_clip_jobs WHERE state='making' LIMIT 1").first();
+ if(pending&&agnes)return agnesTick(env,{now,fetcher,origin,episode});
+ await db.prepare("CREATE TABLE IF NOT EXISTS studio_motion_circle(id INTEGER PRIMARY KEY,state TEXT NOT NULL)").run();
+ const row=await db.prepare("SELECT state FROM studio_motion_circle WHERE id=1").first();
+ const state=row?JSON.parse(row.state):{};
+ const providers=[{id:"agnes",eligible:!!agnes&&now<FREE_READ},{id:"huggingface",eligible:!!env.HF_TOKEN}];
+ const id=selectCircularProvider(providers,state,now);
+ if(!id)return {did:"nothing",wait:30000};
+ const result=id==="agnes"?await agnesTick(env,{now,fetcher,origin,episode}):await hfTick(env,{now,fetcher,episode});
+ const next={...completeCircularProvider(id,["asked","ready"].includes(result.did)?"success":"failure",Date.now()),position:providers.findIndex(p=>p.id===id)+1,total:providers.length};
+ await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify(next)).run();
+ return result;
 }
-
