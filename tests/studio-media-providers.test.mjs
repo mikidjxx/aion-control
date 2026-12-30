@@ -374,3 +374,17 @@ test("Free.ai text explicitly uses the documented self-hosted model and measures
  const wrong=configuredScoutProviders(env,async()=>Response.json({choices:[{message:{content:"external"}}],free_ai_usage:{source:"external",tokens_charged:100}}))[0];
  await assert.rejects(wrong.complete({role:"Test",input:"Test"}),/freeai_unverified_source/);
 });
+
+test("Svara retries read-only preflight on its own cycle and honors Retry-After without synthesis replay",async()=>{
+ const env={DB:database(),SVARA_API_KEY:"fake",AION_SVARA_ZERO_SPEND:"confirmed"};let reads=0,submits=0;
+ const fetcher=async url=>{
+  if(url.endsWith("/usage")){reads++;return reads===1?new Response("busy",{status:503,headers:{"Retry-After":"120"}}):Response.json(svaraUsage())}
+  submits++;return new Response(svaraWav());
+ };
+ assert.equal((await runStudioMediaDiagnostic(env,{clock,fetcher})).error,"svara_preflight_transient");
+ assert.equal(submits,0);
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>now+60000,fetcher})).error,"svara_quota_or_rate");
+ assert.equal(reads,1);
+ assert.equal((await runStudioMediaDiagnostic(env,{clock:()=>now+120000,fetcher})).state,"verified");
+ assert.equal(reads,2);assert.equal(submits,1);
+});
