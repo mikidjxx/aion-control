@@ -16,12 +16,12 @@ async function quotaOf(env,now,fetcher){
  kept={token:env.HF_TOKEN,at:now,value};return value;
 }
 // The first word of "number" says who made a finished clip: "agnes 123" or "huggingface".
-const makerOf=x=>x.state==="ready"?/^agnes/.test(x.number??"")?"agnes":/^huggingface/.test(x.number??"")?"huggingface":null:x.state==="moving"?"huggingface":["asking","making"].includes(x.state)?"agnes":null;
+const makerOf=x=>x.state==="ready"?/^agnes/.test(x.number??"")?"agnes":/^huggingface/.test(x.number??"")?"huggingface":x.number==="pixelster"?"pixelster":null:x.state==="moving"?"huggingface":x.state==="pixelster_moving"?"pixelster":["asking","making"].includes(x.state)?"agnes":null;
 export async function lineSnapshot(env,{now=Date.now(),fetcher=fetch}={}){
  const db=env.DB;
  const [jobs,totals,rests,clips,films,media,made,sound,checks,agnesCheck,quota]=await Promise.all([
   rows(db,"SELECT j.episode,j.name,j.state,j.number,j.error,j.tries,j.asked,j.seconds,j.next_at,j.created_at,j.updated_at,e.title FROM studio_clip_jobs j LEFT JOIN studio_episodes e ON e.id=j.episode WHERE j.episode IN (SELECT episode FROM studio_clip_jobs GROUP BY episode ORDER BY SUM(state NOT IN ('ready','failed'))>0 DESC,MAX(updated_at) DESC LIMIT 6) ORDER BY j.episode DESC,j.name"),
-  rows(db,"SELECT state,CASE WHEN number LIKE 'agnes%' THEN 'agnes' WHEN number LIKE 'huggingface%' THEN 'huggingface' END maker,tries>0 again,COUNT(*) n,AVG(CASE WHEN asked>0 THEN updated_at-asked END) ms FROM studio_clip_jobs GROUP BY 1,2,3"),
+  rows(db,"SELECT state,CASE WHEN number LIKE 'agnes%' THEN 'agnes' WHEN number LIKE 'huggingface%' THEN 'huggingface' WHEN number='pixelster' THEN 'pixelster' END maker,tries>0 again,COUNT(*) n,AVG(CASE WHEN asked>0 THEN updated_at-asked END) ms FROM studio_clip_jobs GROUP BY 1,2,3"),
   rows(db,"SELECT service,until,error FROM studio_service_rests WHERE until>?",now),
   rows(db,"SELECT COALESCE(SUM(bytes),0) n FROM studio_clip_storage WHERE expires_at>?",now),
   rows(db,"SELECT COUNT(*) n,COALESCE(SUM(seconds),0) seconds,COALESCE(SUM(CASE WHEN state='published' THEN 1 END),0) out,COALESCE(SUM(CASE WHEN stored=1 THEN bytes END),0) bytes FROM studio_releases WHERE state<>'loading'"),

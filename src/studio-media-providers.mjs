@@ -11,9 +11,11 @@ import {reserveProvider} from "../manager/provider-quota.mjs";
 import {account} from "../manager/accounting.mjs";
 // Separate capability evidence: a successful text request does not verify a media model.
 export const PIXELSTER_MODEL="PixelSter · Flux Dev";
-export const pixelsterEnabled=env=>!!env.DB&&env.AION_PIXELSTER_ENABLED==="true"&&env.AION_PAUSED!=="true"&&env.AION_STUDIO!=="false";
+import {pixelsterEnabled,pixelsterAvailability,reservePixelster,pixelsterRest,pixelsterVideo,pixelsterVideoEnabled,PIXELSTER_VIDEO_MODEL} from "./pixelster.mjs";
+export {pixelsterEnabled,pixelsterAvailability};
 export const MEDIA_CAPABILITIES=Object.freeze({
  pixelster_image:{provider:"pixelster",model:PIXELSTER_MODEL,kind:"image"},
+ pixelster_video:{provider:"pixelster",model:PIXELSTER_VIDEO_MODEL,kind:"image_to_video"},
  agnes_video:{provider:"agnes",model:AGNES_MODEL,kind:"image_to_video"},
  deepgram_account:{provider:"deepgram",model:"account-authentication",kind:"account_preflight"},
  assemblyai_account:{provider:"assemblyai",model:"account-authentication",kind:"account_preflight"},
@@ -33,8 +35,6 @@ export const MEDIA_CAPABILITIES=Object.freeze({
  tripo_account:{provider:"tripo",model:"Tripo API wallet · read-only",kind:"account_preflight"}
 });
 const TABLE="CREATE TABLE IF NOT EXISTS studio_media_checks (capability TEXT PRIMARY KEY, model TEXT NOT NULL, state TEXT NOT NULL, updated_at INTEGER NOT NULL, task TEXT, polls INTEGER NOT NULL DEFAULT 0, started_at INTEGER NOT NULL, error TEXT)";
-const PIXELSTER_BUDGET="CREATE TABLE IF NOT EXISTS studio_pixelster_budget(day TEXT PRIMARY KEY,used INTEGER NOT NULL,last_at INTEGER NOT NULL)";
-const PIXELSTER_DAILY=6,PIXELSTER_INTERVAL=120000;
 const MAX_IMAGE=1000000,API="https://api-inference.modelscope.ai/v1/";
 const red="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC";
 const ctx=(env,id)=>({db:env.DB,key:scoutKey(env,MEDIA_CAPABILITIES[id].provider),...MEDIA_CAPABILITIES[id]});
@@ -83,28 +83,6 @@ async function draw(fetcher,key,prompt,measure){
 }
 // Public, credential-free API. AION's own conservative fair-use cap includes tests and ambiguous failures.
 // Independent, read-only view of the local fair-use allowance, never a provider quota.
-export async function pixelsterAvailability(db,now=Date.now()){
- const day=new Date(now).toISOString().slice(0,10),resetAt=Date.parse(day+"T00:00:00Z")+86400000;
- let row=null,cooldown=0;
- try{row=await db.prepare("SELECT used,last_at FROM studio_pixelster_budget WHERE day=?").bind(day).first()}catch(e){if(!/no such table/i.test(String(e?.message)))return {reason:"unknown"}}
- try{cooldown=await mediaCooldown(db,"pixelster")}catch(e){if(!/no such table/i.test(String(e?.message)))return {reason:"unknown"}}
- const used=Number(row?.used??0),remaining=Math.max(0,PIXELSTER_DAILY-used);
- if(!Number.isFinite(used)||used<0)return {reason:"unknown"};
- const localAt=remaining===0?resetAt:Math.max(now,Number(row?.last_at??0)+PIXELSTER_INTERVAL);
- const nextAt=Math.max(localAt,cooldown);
- return {limit:PIXELSTER_DAILY,used,remaining,resetAt,nextAt,reason:cooldown>now?"provider_cooldown":remaining===0?"daily_budget":localAt>now?"local_interval":"available"};
-}
-async function reservePixelster(db,now){
- await db.prepare(PIXELSTER_BUDGET).run();
- if(await mediaCooldown(db,"pixelster")>now)return false;
- const day=new Date(now).toISOString().slice(0,10);
- const claim=await db.prepare("INSERT INTO studio_pixelster_budget(day,used,last_at) VALUES(?,1,?) ON CONFLICT(day) DO UPDATE SET used=used+1,last_at=excluded.last_at WHERE used<? AND last_at<=?").bind(day,now,PIXELSTER_DAILY,now-PIXELSTER_INTERVAL).run();
- return !!claim.meta?.changes;
-}
-function pixelsterRest(response,now){
- const header=response.headers.get("Retry-After");const parsed=header&&(/^[0-9]+$/.test(header)?Number(header)*1000:Date.parse(header)-now);
- return Math.max(response.status===429||response.status===403?7200000:0,Number.isFinite(parsed)?parsed:0);
-}
 async function pixelsterImage(env,prompt,{fetcher,clock}){
  const db=env.DB;
  if(!await reservePixelster(db,clock()))return {state:"deferred",error:"pixelster_quota_or_cooldown"};
@@ -147,10 +125,10 @@ export async function mediaSnapshot(db,env=null,now=Date.now()){
   const row=rows.find(r=>r.capability===id&&r.model===c.model);
   let state=row?.state??"untested",error=row?.error??null;
   if(env){
-   const configured=c.kind==="account_preflight"?accountProbeAvailable(env,c.provider):id==="agnes_video"?!!env.AGNES_API_KEY:id==="svara_tts"?svaraConfigured(env):id==="sogni_image"?sogniEnabled(env):id==="pixelster_image"?pixelsterEnabled(env):!!scoutKey(env,c.provider);
+   const configured=c.kind==="account_preflight"?accountProbeAvailable(env,c.provider):id==="agnes_video"?!!env.AGNES_API_KEY:id==="svara_tts"?svaraConfigured(env):id==="sogni_image"?sogniEnabled(env):id==="pixelster_video"?pixelsterVideoEnabled(env):id==="pixelster_image"?pixelsterEnabled(env):!!scoutKey(env,c.provider);
    if(!configured){state="blocked";error=id==="svara_tts"&&env.SVARA_API_KEY?"svara_zero_spend_not_confirmed":id==="modelscope_video"?"modelscope_free_only_not_confirmed":"credential_or_free_guard_missing"}
   }
-  return {id,...c,...row,state,error,...(id==="pixelster_image"?{availability:pixelster}:{}),production:!["text_to_video","account_preflight"].includes(c.kind)};
+  return {id,...c,...row,state,error,...(id.startsWith("pixelster_")?{availability:pixelster}:{}),production:!["text_to_video","account_preflight"].includes(c.kind)};
  });
 }
 // Only original, public background prompts, never character reference images. Existing QA still applies.
@@ -165,11 +143,11 @@ export async function talosEyes(env,messages,parse,{fetcher=fetch,clock=Date.now
 // One durable test per capability/model. Ambiguous submissions are not automatically repeated.
 // Polls also reserve the ordinary provider's quota; there is no separate unmetered pipeline.
 // Explicit 5xx failures on the free public image endpoint can recover quickly.
-export function pixelsterDiagnosticDue(row,now,cooldown=0){
+export function pixelsterDiagnosticDue(row,now,cooldown=0,model=PIXELSTER_MODEL){
  if(cooldown>now)return false;
- if(!row||row.model!==PIXELSTER_MODEL)return true;
+ if(!row||row.model!==model)return true;
  if(row.state==="verified")return false;
- const retry=row.state==="deferred"||row.state==="failed"&&/^HTTP 5[0-9]{2}$/.test(row.error??"")?300000:7200000;
+ const retry=row.state==="deferred"||row.state==="failed"&&/^HTTP 5[0-9]{2}$/.test(row.error??"")?PROVIDER_INTERVAL_MS:7200000;
  return now-row.updated_at>=retry;
 }
 // A confirmed terminal Sogni workflow may be tested once more in the same UTC day.
@@ -190,16 +168,16 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
   const capability=MEDIA_CAPABILITIES[id];
   if(imageOnly&&(capability.kind!=="image"||(imageEligible?!imageEligible.includes(id):!imageBackground&&id!=="pixelster_image")))continue;
   if(imageOnly&&lastImageResult&&(db.used?.queries??0)+20>=50)break;
-  if(id==="pixelster_image"){
-   if(!pixelsterEnabled(env))continue;
+  if(id==="pixelster_image"||id==="pixelster_video"){
+   if(id==="pixelster_video"?!pixelsterVideoEnabled(env):!pixelsterEnabled(env))continue;
    const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
    await db.batch([db.prepare("CREATE TABLE IF NOT EXISTS studio_provider_cooldowns(provider TEXT PRIMARY KEY,until_at INTEGER NOT NULL)"),db.prepare(MEDIA_HEALTH_SCHEMA)]);
-   if(!pixelsterDiagnosticDue(row,now,await mediaCooldown(db,"pixelster")))continue;
+   if(!pixelsterDiagnosticDue(row,now,await mediaCooldown(db,"pixelster"),capability.model))continue;
    if((await pixelsterAvailability(db,now)).reason!=="available"){lastImageResult={id,state:"deferred",error:"pixelster_quota_or_cooldown"};continue;}
    // Compare the exact observed row; concurrent diagnostics cannot duplicate an image.
-   const claim=await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,error=NULL WHERE model<>excluded.model OR (state<>'verified' AND state=? AND updated_at=?)").bind(id,PIXELSTER_MODEL,now,now,row?.state??"",row?.updated_at??-1).run();
+   const claim=await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,error=NULL WHERE model<>excluded.model OR (state<>'verified' AND state=? AND updated_at=?)").bind(id,capability.model,now,now,row?.state??"",row?.updated_at??-1).run();
    if(!claim.meta?.changes)continue;
-   const result=await pixelsterImage(env,"Original colorful cartoon landscape, red paper kite floating over grassy hills, no people, no text.",{fetcher,clock});
+   const result=id==="pixelster_image"?await pixelsterImage(env,"Original colorful cartoon landscape, red paper kite floating over grassy hills, no people, no text.",{fetcher,clock}):await pixelsterVideo(env,AGNES_TEST_FRAME,"Original cartoon red kite gently sways; fixed camera, no text.",5,{fetcher,clock});
    await db.prepare("UPDATE studio_media_checks SET state=?,error=?,updated_at=? WHERE capability=? AND state='running' AND started_at=?").bind(result.state,result.error??null,clock(),id,now).run();
    if(result.state==="deferred"){lastImageResult={id,state:result.state,error:result.error??null};continue;}
    if(imageOnly&&result.state!=="verified"&&result.state!=="pending"&&(imageBackground||imageEligible?.some(id=>id!=="pixelster_image"))&&(db.used?.queries??0)+20<50){lastImageResult={id,state:result.state,error:result.error??null};continue;}

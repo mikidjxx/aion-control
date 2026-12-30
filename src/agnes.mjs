@@ -1,3 +1,4 @@
+import {pixelsterAvailability,pixelsterVideo,pixelsterVideoReady} from "./pixelster.mjs";
 import {selectCircularProvider,completeCircularProvider,nextCircleAt} from "../manager/circular-provider-router.mjs";
 import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
 import {productionFocus} from "./studio-focus.mjs";
@@ -81,7 +82,7 @@ const RESTS="CREATE TABLE IF NOT EXISTS studio_service_rests (service TEXT PRIMA
 const first=(db,state,episode=null,due=null)=>db.prepare("SELECT * FROM studio_clip_jobs WHERE state=? AND NOT EXISTS(SELECT 1 FROM studio_episodes e WHERE e.id=studio_clip_jobs.episode AND e.stage='stopped') AND (? IS NULL OR episode=?) AND (? IS NULL OR next_at<=?) ORDER BY created_at,name LIMIT 1").bind(state,episode,episode,due,due).first();
 // A scene is taken before a service is asked: two clocks that overlap never spend two turns on it. Null means that another one has it.
 async function take(db,job,state,now,until){
- const r=await db.prepare("UPDATE studio_clip_jobs SET state=?,next_at=?,updated_at=? WHERE episode=? AND name=? AND state=? AND updated_at=? AND (?<>\'moving\' OR NOT EXISTS(SELECT 1 FROM studio_clip_jobs WHERE state=\'moving\')) AND (?<>\'asking\' OR NOT EXISTS(SELECT 1 FROM studio_clip_jobs WHERE state IN (\'asking\',\'making\')))").bind(state,until,now,job.episode,job.name,job.state,job.updated_at,state,state).run();
+ const r=await db.prepare("UPDATE studio_clip_jobs SET state=?,next_at=?,updated_at=? WHERE episode=? AND name=? AND state=? AND updated_at=? AND (? NOT IN (\'moving\',\'pixelster_moving\') OR NOT EXISTS(SELECT 1 FROM studio_clip_jobs WHERE state IN (\'moving\',\'pixelster_moving\'))) AND (?<>\'asking\' OR NOT EXISTS(SELECT 1 FROM studio_clip_jobs WHERE state IN (\'asking\',\'making\')))").bind(state,until,now,job.episode,job.name,job.state,job.updated_at,state,state).run();
  return r.meta?.changes===1?{...job,state,updated_at:now}:null;
 }
 const save=(db,job,state,now,x={})=>db.prepare("UPDATE studio_clip_jobs SET state=?,number=?,error=?,tries=?,asked=?,next_at=?,updated_at=? WHERE episode=? AND name=? AND updated_at=?")
@@ -146,31 +147,45 @@ async function hfTick(env,{now,fetcher,episode}){
  try{await keep(env,job,await moveScene({...http,picture:job.data,prompt:job.prompt,seconds:job.seconds,seed:job.seed+job.tries,...(env.AION_ZEROGPU_ADMISSION==="true"?{admit:zeroGPUAdmission({db,token:env.HF_TOKEN,seconds:90,fetcher:http.fetcher})}:{})}),now,HF);return {did:"ready",name:job.name}}
  catch(e){if(e.message==="hf_admission_denied"){await save(db,job,"waiting",now,{error:e.message,next:now+60000});return {did:"quota_wait"}}const wait=quotaRest(e.says);if(!wait)return missed(db,job,now,e);await rest(db,HF,now+wait,wordsOf(e));await save(db,job,"waiting",now,{error:wordsOf(e),next:now});return {did:"rest"}}
 }
+async function pixelsterTick(env,{now,fetcher,episode}){
+ const db=env.DB,found=episode===false?null:await first(db,"waiting",episode,now);
+ if(!found)return {did:"nothing"};
+ const job=await take(db,found,"pixelster_moving",now,now+MOVING_MS);
+ if(!job)return {did:"nothing"};
+ if(!await room(env,job,now)){await save(db,job,"waiting",now,{error:"no room for the clip",next:now+60000});return {did:"no_room"}}
+ const result=await pixelsterVideo(env,job.data,job.prompt,job.seconds,{fetcher,clock:()=>now});
+ if(result.state==="verified"){await keep(env,job,result.film,now,"pixelster");return {did:"ready",name:job.name}}
+ await abandonClip(env,clipName(job.episode,job.name)).catch(()=>{});
+ // Explicit refusal or failure on a free endpoint can rotate the scene without replaying on the same invocation.
+ const retry=result.state==="deferred"||["HTTP 429","HTTP 403"].includes(result.error);
+ await save(db,job,retry?"waiting":"failed",now,{error:result.error,next:now+60000});return {did:"failed",error:result.error};
+}
 // One turn of the clock. Agnes AI first, because it has no daily count; when it makes nothing new, Hugging Face takes the next waiting scene.
 // What is ready stays, so the work goes on from where it stopped.
 export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https://aion-control.mikistassi97.workers.dev",clock=Date.now}={}){
  const started=clock();
  const db=env.DB;if(env.AION_PAUSED==="true"||env.AION_STUDIO==="false"||!env.VIDEO)return {did:"nothing"};
- try{if(!await db.prepare("SELECT 1 ok FROM studio_clip_jobs WHERE state IN ('making','waiting','asking','moving') LIMIT 1").first())return {did:"nothing"}}catch{return {did:"nothing"}}
+ try{if(!await db.prepare("SELECT 1 ok FROM studio_clip_jobs WHERE state IN ('making','waiting','asking','moving','pixelster_moving') LIMIT 1").first())return {did:"nothing"}}catch{return {did:"nothing"}}
  const focus=await productionFocus(db),episode=focus?(focus.episode!=null&&["draw","move","ready","render"].includes(focus.stage)?focus.episode:false):null;
  await db.prepare(RESTS).run();
  // A cut-off local motion can resume; an unacknowledged remote submission must not be sent twice.
- await db.prepare("UPDATE studio_clip_jobs SET state=CASE WHEN state='asking' THEN 'failed' ELSE 'waiting' END,error=CASE WHEN state='asking' THEN 'agnes_submission_uncertain' ELSE error END,updated_at=? WHERE state IN ('moving','asking') AND next_at<=?").bind(now,now).run();
+ await db.prepare("UPDATE studio_clip_jobs SET state=CASE WHEN state IN ('asking','pixelster_moving') THEN 'failed' ELSE 'waiting' END,error=CASE WHEN state='asking' THEN 'agnes_submission_uncertain' WHEN state='pixelster_moving' THEN 'pixelster_submission_uncertain' ELSE error END,updated_at=? WHERE state IN ('moving','asking','pixelster_moving') AND next_at<=?").bind(now,now).run();
  let diagnostic=false;
  try{diagnostic=!!await db.prepare("SELECT 1 FROM studio_media_checks WHERE capability='agnes_video' AND state IN ('running','pending') AND started_at>?").bind(now-2*3600000).first()}catch{}
  const agnes=env.AGNES_API_KEY&&!diagnostic&&!await resting(db,"agnes",now);
  // Production dispatch is sequential even when legacy parallel configuration is present.
  // Existing remote jobs must be polled independently of new dispatch.
  const pending=await db.prepare("SELECT 1 ok FROM studio_clip_jobs WHERE state='making' AND NOT EXISTS(SELECT 1 FROM studio_episodes e WHERE e.id=studio_clip_jobs.episode AND e.stage='stopped') LIMIT 1").first();
- if(pending&&agnes){const poll=await agnesTick(env,{now,fetcher,origin,episode});if(["ready","asked"].includes(poll.did))return poll;if(!env.HF_TOKEN)return poll;}
+ if(pending&&agnes){const poll=await agnesTick(env,{now,fetcher,origin,episode});if(["ready","asked"].includes(poll.did))return poll;if(!env.HF_TOKEN&&!await pixelsterVideoReady(env))return poll;}
  await db.prepare("CREATE TABLE IF NOT EXISTS studio_motion_circle(id INTEGER PRIMARY KEY,state TEXT NOT NULL)").run();
  const row=await db.prepare("SELECT state FROM studio_motion_circle WHERE id=1").first();
  let state=row?JSON.parse(row.state):{};
- const providers=[{id:"agnes",eligible:!!agnes&&!pending&&now<FREE_READ},{id:"huggingface",eligible:!!env.HF_TOKEN&&!await resting(db,HF,now)}];
+ const pixelster=await pixelsterVideoReady(env)&&(await pixelsterAvailability(db,now)).reason==="available";
+ const providers=[{id:"agnes",eligible:!!agnes&&!pending&&now<FREE_READ},{id:"huggingface",eligible:!!env.HF_TOKEN&&!await resting(db,HF,now)},{id:"pixelster",eligible:pixelster}];
  for(let attempt=0;attempt<providers.length;attempt++){
  const id=selectCircularProvider(providers.map(p=>({...p,eligible:p.eligible&&!(state.visited??[]).includes(p.id)})),state,now);
  if(!id){if(now>=(state.nextAt??0)){await db.prepare("INSERT OR REPLACE INTO studio_motion_circle(id,state) VALUES(1,?)").bind(JSON.stringify({...state,visited:[],nextAt:nextCircleAt(now)})).run();}return {did:"nothing",wait:60000};}
- const result=id==="agnes"?await agnesTick(env,{now,fetcher,origin,episode}):await hfTick(env,{now,fetcher,episode});
+ const result=id==="agnes"?await agnesTick(env,{now,fetcher,origin,episode}):id==="pixelster"?await pixelsterTick(env,{now,fetcher,episode}):await hfTick(env,{now,fetcher,episode});
  const ok=["asked","ready","making"].includes(result.did);
  const completedAt=now+Math.max(0,clock()-started);
  state={...completeCircularProvider(id,ok?"success":"failure",completedAt),position:providers.findIndex(p=>p.id===id)+1,total:providers.length,visited:ok?[]:[...new Set([...(state.visited??[]),id])]};

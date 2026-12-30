@@ -1,3 +1,4 @@
+import {pixelsterVideoReady,PIXELSTER_VIDEO_MODEL} from "./pixelster.mjs";
 import {SHORT_PROFILE,shortFormat,adaptivePlan,chooseVideoRoute,randomShortSeed} from "./studio-adaptive.mjs";
 import {STUDIO_PROVIDER_LIBRARY,STUDIO_STAGE_CAPABILITIES,studioProviderInventory} from "../manager/studio-provider-library.mjs";
 import {selectCircularProvider,completeCircularProvider,nextCircleAt} from "../manager/circular-provider-router.mjs";
@@ -702,10 +703,10 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  const canBackground=!reference&&b.tavole.scene.some((s,i)=>!s.chi.length&&!b.disegni?.[sceneName(i)]?.approved);
  const textOnlyFallback=!reference&&!nativeReady&&!hfReady;
  const canSogni=!reference&&b.tavole.scene.some((s,i)=>sogniSceneEligible(s,series,textOnlyFallback)&&!b.disegni?.[sceneName(i)]?.approved);
- const checks=alternate?await mediaSnapshot(db,env):[];
+ const checks=alternate?await mediaSnapshot(db,env,clock()):[];
  const verified=id=>checks.some(c=>c.id===id&&c.state==="verified");
  const candidates=[nativeReady&&"Cloudflare",hfReady&&"Hugging Face",canPoll&&"AI Horde",
-  !reference&&pixelsterEnabled(env)&&verified("pixelster_image")&&"PixelSter",canSogni&&sogniEnabled(env)&&verified("sogni_image")&&"Sogni",canBackground&&scoutKey(env,"freeai")&&verified("freeai_image")&&"Free.ai"].filter(Boolean);
+  !reference&&pixelsterEnabled(env)&&checks.some(c=>c.id==="pixelster_image"&&c.state==="verified"&&c.availability?.reason==="available")&&"PixelSter",canSogni&&sogniEnabled(env)&&verified("sogni_image")&&"Sogni",canBackground&&scoutKey(env,"freeai")&&verified("freeai_image")&&"Free.ai"].filter(Boolean);
  const order=STUDIO_PROVIDER_LIBRARY.image;
  // Poll an admitted Sogni scene before choosing a new generator. The durable job ID
  // is authoritative even when a previous invocation lost its in-memory routing state.
@@ -991,7 +992,8 @@ async function moveStage(env,ep,series,{fetcher,clock}){
  const present=new Set((await env.DB.prepare("SELECT name FROM studio_media WHERE episode=? AND part=0").bind(ep.id).all()).results.map(x=>x.name));
  const missing=names.filter(name=>!present.has(name));
  if(missing.length){for(const name of missing){delete (b.disegni??={})[name];delete moved[name]}if(b.controlli){delete b.controlli.draw;delete b.controlli.move}return {made,recovered,done:false,needsDraw:true,error:"missing_approved_picture:"+missing[0],wait:0}}
- if(motionQueueEnabled(env,clock(),FREE_READ)||Object.values(moved).some(m=>m.queued&&!m.done&&!m.still)){
+ const pixelsterReady=await pixelsterVideoReady(env);
+ if(motionQueueEnabled(env,clock(),FREE_READ,pixelsterReady)||Object.values(moved).some(m=>m.queued&&!m.done&&!m.still)){
   const jobs=new Map((await clipJobs(env.DB,ep.id)).map(j=>[j.name,j]));
   let active=names.filter(n=>!moved[n]?.done&&!moved[n]?.still&&jobs.has(n)&&!["ready","failed"].includes(jobs.get(n).state)).length,submitted=0;
   for(const [i,name] of names.entries()){
@@ -1000,13 +1002,13 @@ async function moveStage(env,ep,series,{fetcher,clock}){
    const job=jobs.get(name),seconds=clipSeconds(b.copione.battute[i],b.suono?.righe?.[i]);
    // Reuse a committed clip if the previous clock was interrupted.
    let existing=null;try{existing=await env.VIDEO?.get(clipKey(ep.id,name),"arrayBuffer")}catch{continue}
-   if(validClip(existing)){Object.assign(m,{done:true,seconds,source:job?.number?.startsWith("agnes ")?AGNES_MODEL:HF_MODEL,recovered:true});recovered++;continue}
+   if(validClip(existing)){Object.assign(m,{done:true,seconds,source:job?.number?.startsWith("agnes ")?AGNES_MODEL:job?.number==="pixelster"?PIXELSTER_VIDEO_MODEL:HF_MODEL,recovered:true});recovered++;continue}
    const action=motionQueueDecision(job,clock(),localMotion(env));
    if(action==="camera"){Object.assign(m,{still:true,source:"camera_2d",reason:job?.error??"motion_clip_missing"});continue}
    if(action==="retire"){if(await retireClip(env.DB,ep.id,job,clock())){Object.assign(m,{still:true,source:"camera_2d",reason:"motion_queue_deadline"});active--;}continue}
    if(action==="wait"){m.queued=true;continue}
    if(submitted+active>=motionBuffer(env))continue;
-   if(!motionQueueEnabled(env,clock(),FREE_READ)){Object.assign(m,{still:true,source:"camera_2d",reason:"motion_offer_unavailable"});continue}
+   if(!motionQueueEnabled(env,clock(),FREE_READ,pixelsterReady)){Object.assign(m,{still:true,source:"camera_2d",reason:"motion_offer_unavailable"});continue}
    const picture=await readMedia(env.DB,ep.id,name),prompt=motionPrompt(b.tavole.scene[i],b.idea.ospite,series);
    if(!picture){delete (b.disegni??={})[name];delete moved[name];if(b.controlli)delete b.controlli.draw;return {...finish(),done:false,needsDraw:true,error:"missing_approved_picture:"+name,wait:0}}
    if(!prompt){Object.assign(m,{still:true,source:"camera_2d",reason:"no_motion_prompt"});continue}
@@ -1095,7 +1097,7 @@ async function advance(env,roles,ep,past,story,{fetcher,clock}){
   if(step.needsDraw){move="draw";error=step.error??null}else if(step.done)move="render";else{error=step.error??null;wait=step.wait??0}
  }else if(ep.stage==="draw"){
   try{step=await drawStage(env,ep,seriesOf(story),{fetcher,clock})}catch(e){step={error:word(e?.message,120)||"image_failed",wait:60000}}
-  if(step.done){const motion=canMove(env)||motionQueueEnabled(env,clock(),FREE_READ);if(shortFormat(b.production_profile))b.production_route=chooseVideoRoute({imageToVideo:motion,workshop:localMotion(env),requiresReference:seriesOf(story).chosen===true});move=motion?"move":"render";}else{error=step.error??null;wait=step.wait??0}
+  if(step.done){const motion=canMove(env)||motionQueueEnabled(env,clock(),FREE_READ,await pixelsterVideoReady(env));if(shortFormat(b.production_profile))b.production_route=chooseVideoRoute({imageToVideo:motion,workshop:localMotion(env),requiresReference:seriesOf(story).chosen===true});move=motion?"move":"render";}else{error=step.error??null;wait=step.wait??0}
  }else{
   const desk=await openDesk(env,roles,{fetcher,clock,begun:now}),input=materials(ep.stage,b,past,story);
   const combined=ep.stage==="sound"&&shortFormat(b.production_profile)&&!b.direction_split&&!b.suono&&!b.montaggio&&!b.uscita;
