@@ -410,3 +410,17 @@ test("Talos visual verification is independent of its text model",async()=>{
  assert.equal(await reserveProvider(env,"talos",now+120000),false);
  assert.equal(calls,2);
 });
+
+test("a pending drawing can request only the visual diagnostic without using image or video quota",async()=>{
+ const env=await setup("talos");
+ env.AION_PIXELSTER_ENABLED="true";
+ let calls=0;
+ const fetcher=async url=>{
+  calls++;assert.equal(url,scoutProviders.talos.url);
+  return Response.json({choices:[{message:{content:'{"color":"red"}'}}]});
+ };
+ const r=await runStudioMediaDiagnostic(env,{fetcher,clock,onlyCapabilities:["talos_vision"]});
+ assert.equal(r.id,"talos_vision");assert.equal(r.state,"verified");
+ assert.equal(calls,1);
+ assert.equal((await mediaSnapshot(env.DB)).find(c=>c.id==="pixelster_image").state,"untested");
+});
