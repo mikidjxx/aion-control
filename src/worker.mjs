@@ -259,7 +259,7 @@ export function expandProviderConfig(env){
  const config=env.AION_PROVIDER_CONFIG;
  if(!config||typeof config!=="object"||Array.isArray(config))return env;
  const defaults={};
- for(const [key,value] of Object.entries(config))if(/^AION_[A-Z0-9_]+_(MODEL|FREE_VERIFIED|ZERO_SPEND)$/.test(key)&&typeof value==="string")defaults[key]=value;
+ for(const [key,value] of Object.entries(config))if((/^AION_[A-Z0-9_]+_(MODEL|FREE_VERIFIED|ZERO_SPEND)$/.test(key)||["AION_SVARA_ACCOUNT_PREFLIGHT","AION_SVARA_FREE_LOTS_ONLY","AION_SOGNI_FREE_ONLY","AION_HORDE_ENABLED","AION_PIXELSTER_ENABLED","AION_GROQ_ENABLED","AION_PUBLIC_MODEL_RETEST"].includes(key))&&typeof value==="string")defaults[key]=value;
  return {...defaults,...env};
 }
 // Paid Workers AI stays fail-closed until account-level neuron telemetry is integrated.
