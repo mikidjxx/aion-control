@@ -29,8 +29,8 @@ export async function recordProvider(db,name,ok,error=null){
 }
 
 
- // Enroll only virgin rows for accounts explicitly attested free-only. A manually stopped or previously tested row stays stopped.
-// Recovery is limited to explicitly attested free routes awaiting verification; suspended and errored rows stay excluded.
+// Admit configured free-only routes with documented limits. Historical failures are telemetry,
+ // not an admission gate. Explicit operator suspensions and other blocked states remain untouched.
 const enrollableCloud=new Set(["groq","openrouter","zai","requesty","sealion","inferaft","kilo","ovhcloud","blockrun"]);
 export async function activateAttestedScouts(env,configured=[]){
  const db=env.AION_DB||env.DB;
@@ -42,13 +42,7 @@ export async function activateAttestedScouts(env,configured=[]){
  await ensureScoutRegistry(db);
  await syncContracts(db);
  const r=await db.prepare(`UPDATE ai_infrastructure SET enabled=1,zero_cost_verified=1,status='diagnostic_pending'
- WHERE provider IN (${names.map(()=>"?").join(",")}) AND status='verification_required' AND enabled=0 AND zero_cost_verified=0
- AND successful_calls=0 AND failed_calls=0 AND last_check_at IS NULL
- AND NOT EXISTS(SELECT 1 FROM ai_provider_diagnostics d WHERE d.provider=ai_infrastructure.provider)
+ WHERE provider IN (${names.map(()=>"?").join(",")}) AND status='verification_required' AND enabled=0
  AND EXISTS(SELECT 1 FROM ai_provider_limits l WHERE l.provider=ai_infrastructure.provider AND l.reviewed=1 AND length(trim(l.evidence_ref))>0 AND length(trim(l.reviewed_at))>0)`).bind(...names).run();
- const recoveryNames=names.filter(n=>permitted(n)&&!["ovhcloud","blockrun"].includes(n)&&env['AION_'+n.toUpperCase()+'_ZERO_SPEND']==='confirmed');
- if(!recoveryNames.length)return r.meta?.changes??0;
- const recovered=await db.prepare(`UPDATE ai_infrastructure SET enabled=1,status='diagnostic_pending' WHERE provider IN (${recoveryNames.map(()=>'?').join(',')}) AND enabled=0 AND zero_cost_verified=1 AND status='verification_required' AND last_error IS NULL AND EXISTS(SELECT 1 FROM ai_provider_limits l WHERE l.provider=ai_infrastructure.provider AND l.reviewed=1 AND length(trim(l.evidence_ref))>0 AND length(trim(l.reviewed_at))>0)`).bind(...recoveryNames).run();
- return (r.meta?.changes??0)+(recovered.meta?.changes??0);
+ return r.meta?.changes??0;
 }
-
