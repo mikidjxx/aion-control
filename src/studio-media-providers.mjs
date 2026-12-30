@@ -73,7 +73,8 @@ function image64(b){
 const DRAW_TOKENS=1000;
 async function draw(fetcher,key,prompt,measure){
  const result=await request(fetcher,"https://api.free.ai/v1/image/generate/",key,"POST",{model:MEDIA_CAPABILITIES.freeai_image.model,prompt,width:576,height:1024});
- measure?.({total_tokens:DRAW_TOKENS});
+ const usage=result.free_ai_usage;measure?.({total_tokens:Math.max(DRAW_TOKENS,Number(usage?.tokens_used)||0,Number(usage?.tokens_charged)||0,Number(result.credits_used)||0)});
+ if(usage&&usage.source!=="self_hosted")throw Error("freeai_unverified_source");
  const url=result.image_url??result.output_url??result.data?.[0]?.url;
  if(typeof url==="string"&&/^data:image\/(?:png|jpeg|webp);base64,/.test(url)){
   if(url.length>MAX_IMAGE*4/3+128)throw Error("asset_too_large");
