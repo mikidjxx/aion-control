@@ -118,7 +118,14 @@ const worker={async scheduled(controller,env){
     await modalTick(env,{now});
    }
    return;
-   };const project=await productionFocus(env.DB);try{if(project)await studioTurn();else await agentTurn();}catch(e){console.warn(project?"studio_turn_failed":"supervisor_turn_failed",String(e?.message??e).slice(0,120));}return;
+   };
+   await env.DB.prepare("CREATE TABLE IF NOT EXISTS aion_production_lock (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL)").run();
+   const owner=crypto.randomUUID(), acquired=await env.DB.prepare("INSERT INTO aion_production_lock(id,owner,expires) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET owner=excluded.owner,expires=excluded.expires WHERE aion_production_lock.expires<=?").bind(owner,Date.now()+900000,Date.now()).run();
+   if(acquired.meta?.changes!==1)return;
+   try{const project=await productionFocus(env.DB);if(project)await studioTurn();else await agentTurn();}
+   catch(e){console.warn("production_turn_failed",String(e?.message??e).slice(0,120));}
+   finally{await env.DB.prepare("DELETE FROM aion_production_lock WHERE id=1 AND owner=?").bind(owner).run();}
+   return;
   }
   if(controller.cron===EXECUTOR_CRON){const sent=await releaseTick(env,{now});if(sent?.did==="nothing")await statsTick(env,{now});return}
   if(controller.cron===MANAGER_CRON){
