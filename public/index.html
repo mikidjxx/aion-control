@@ -1203,7 +1203,7 @@ function professionCity(){
 }
 function circleClock(){return panel("Orologio dei cerchi",'<div class="row"><svg viewBox="0 0 100 100" width="92" height="92" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--track)" stroke-width="8"/><circle id="circle-clock-ring" cx="50" cy="50" r="42" fill="none" stroke="var(--ok)" stroke-width="8" transform="rotate(-90 50 50)"/><text id="circle-clock-time" x="50" y="56" text-anchor="middle" fill="currentColor" font-size="22">--</text></svg><div><b>Ciclo comune: 60 secondi</b><small>Riferimento temporale locale; non indica una chiamata IA né garantisce un turno dello scheduler.</small></div></div>')}
 function paintCircleClock(){if(document.hidden)return;const t=Date.now()%60000,r=document.getElementById("circle-clock-ring"),v=document.getElementById("circle-clock-time");if(r&&v){r.setAttribute("stroke-dasharray",(t/60000*264)+" 264");v.textContent=Math.ceil((60000-t)/1000)+"s";}}
-setInterval(paintCircleClock,250);
+if(typeof setInterval==="function")setInterval(paintCircleClock,250);
 function controlPage(){
  const f=d.focus?.focus,globalPaused=f==='paused',mode=st?.control?.mode,enabled=st?.available&&studioFresh&&!!mode
  const commands=panel('Comandi','<div class="line"><div><b>'+(f?(globalPaused?'AION è in pausa':'AION è al lavoro'):'Stato non disponibile')+'</b><small>La pausa generale ferma tutto. Chi ha già cominciato può finire il turno.</small></div><button class="primary" data-focus="'+(globalPaused?'all':'paused')+'" '+(!f||choosing?'disabled':'')+'>'+(globalPaused?'Riprendi':'Metti in pausa')+'</button></div>'+
