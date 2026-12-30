@@ -1148,3 +1148,29 @@ test("Horde IP cooldown parks outstanding jobs and lets native drawing complete 
  assert.deepEqual(saved.disegni.s02,b.disegni.s02);
  assert.equal(s.db.sql.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider='horde'").get().until_at,t0+3600000);
 });
+
+test("short Horde abuse timeout protects only Horde and admits alternative diagnostics before the next attempt",async()=>{
+ const s=studio();await s.ready();s.trained();
+ const env={...s.env,AI:undefined,AION_HORDE_ENABLED:"true",AION_PIXELSTER_ENABLED:"true"};
+ const b={idea:good.ricercatore,copione:good.sceneggiatore,tavole:{scene:[good.disegnatore.scene[0]]}};
+ s.db.sql.prepare("INSERT INTO studio_episodes(stage,body,created_at,updated_at) VALUES('draw',?,?,?)").run(JSON.stringify(b),t0,t0);
+ let horde=0,pixel=0;
+ const fetcher=async url=>{
+  if(url.includes("aihorde.net")){horde++;return Response.json({rc:"TimeoutIP",message:"Due to abuse prevention, your IP address has been put into timeout."},{status:403,headers:{"Retry-After":"60"}})}
+  if(url.includes("freeapi.pro")){pixel++;return new Response("",{status:503})}
+  throw Error("unexpected "+url);
+ };
+ await studioTick(env,{clock:s.time,now:t0,idle:false,fetcher});
+ assert.equal(horde,1);
+ assert.equal(s.db.sql.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider='horde'").get().until_at,t0+900000);
+ s.later(60000);await studioTick(env,{clock:s.time,now:s.time(),idle:false,fetcher});
+ assert.equal(horde,1);assert.equal(pixel,1);
+});
+test("visual specialists are not removed by textual primary assignments and understaffed text trades get compatible coverage",async()=>{
+ const s=studio();await s.ready();s.trained();
+ const {city}=await studioSnapshot(s.db,s.time(),s.env);
+ assert.ok(city.vision.team.includes("requesty"));assert.ok(city.vision.specialists.includes("requesty"));
+ const {tradePlan}=await import("../src/studio.mjs");
+ const {primary}=tradePlan({ricercatore:["a","b"],montatore:["a","b"]},{ricercatore:{engines:{a:[10,10],b:[10,10]}},montatore:{engines:{a:[1,1],b:[1,1]}}},{});
+ assert.equal(Object.values(primary).filter(x=>x==="montatore").length,1);
+});
