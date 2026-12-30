@@ -725,7 +725,7 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  }
  const remember=result=>{
   if(next&&(result.made>0||result.queue>0||result.providerFault||result.error&&!result.looked)){
-   route.circular=completeCircularProvider(next,result.made>0||result.queue>0?"success":"failure",clock());
+   route.circular={...completeCircularProvider(next,result.made>0||result.queue>0?"success":"failure",clock()),position:order.indexOf(next)+1,total:order.length};
    if(!result.done)b.draw_router=route;
   }
   return result.done?result:{...result,wait:Math.max(30000,result.wait??0)};
