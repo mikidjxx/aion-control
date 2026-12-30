@@ -1,4 +1,4 @@
-import {STUDIO_PROVIDER_LIBRARY} from "../manager/studio-provider-library.mjs";
+import {STUDIO_PROVIDER_LIBRARY,STUDIO_STAGE_CAPABILITIES,studioProviderInventory} from "../manager/studio-provider-library.mjs";
 import {selectCircularProvider,completeCircularProvider} from "../manager/circular-provider-router.mjs";
 import {zeroGPUAdmission} from "./zerogpu-controller.mjs";
 import {storyboardReferences,visualLibrarySummary} from "./studio-visual-library.mjs";
@@ -1246,7 +1246,7 @@ export async function studioSnapshot(db,now=Date.now(),env=null){
   const project=await productionFocus(db),open=e.results.find(x=>x.id===project?.episode&&x.stage!=="ready");
   let rounds={};
   try{rounds=json((await db.prepare("SELECT body FROM studio_rounds WHERE id=1").first())?.body,{})}catch{} // Before first tick
-  return {available:true,city:cityView(env,rounds,roles),last_studio_activity:Math.max(0,...e.results.map(x=>x.updated_at||0),...q.results.map(x=>x.updated_at||0),...t.results.map(x=>x.started_at||0),now_doing?.since||0),project_focus:project,media_cooldowns:Object.fromEntries(cooldowns.results.map(r=>[r.provider,r.until_at])),visual_library:visualLibrarySummary(),media_capabilities:await mediaSnapshot(db,env),control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
+  return {available:true,city:cityView(env,rounds,roles),last_studio_activity:Math.max(0,...e.results.map(x=>x.updated_at||0),...q.results.map(x=>x.updated_at||0),...t.results.map(x=>x.started_at||0),now_doing?.since||0),project_focus:project,media_cooldowns:Object.fromEntries(cooldowns.results.map(r=>[r.provider,r.until_at])),visual_library:visualLibrarySummary(),media_capabilities:await mediaSnapshot(db,env),provider_library:studioProviderInventory(),stage_capabilities:STUDIO_STAGE_CAPABILITIES,control:await readStudioControl(db),series:SERIES.title,every_days:EVERY/86400000,needed:TRAINING_SESSIONS,
    roles:Object.entries(ROLES).map(([id,x])=>({id,name:x.name,does:x.does,sessions:roles[id]?.sessions??0,studied:roles[id]?.studied??0,lessons:roles[id]?.lessons??[],production_ready:roleReady(roles,id),assigned:!!open&&OWNER[open.stage]===id,
     engines:Object.entries(roles[id]?.engines??{}).map(([name,a])=>{const p=studioPerformance(a,START[name]??6);return {name,works:p.samples,mark:Math.round((p.average??0)*10)/10,recent:p.recent==null?null:Math.round(p.recent*10)/10,passes:p.passes,recentCount:p.recentCount,rankScore:Math.round(p.score*10)/10}}).sort((a,b)=>b.rankScore-a.rankScore||b.works-a.works||a.name.localeCompare(b.name)),working:now_doing?.role===id})),doing:now_doing,
    training:t.results,stages:STAGES,production:{ready:Object.keys(ROLES).filter(id=>roleReady(roles,id)).length,total:Object.keys(ROLES).length,can_start:roleReady(roles,"ricercatore"),waiting_for:open&&!roleReady(roles,OWNER[open.stage])?OWNER[open.stage]:null},
