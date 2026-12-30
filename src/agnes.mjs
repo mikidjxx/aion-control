@@ -87,7 +87,7 @@ async function take(db,job,state,now,until){
 const save=(db,job,state,now,x={})=>db.prepare("UPDATE studio_clip_jobs SET state=?,number=?,error=?,tries=?,asked=?,next_at=?,updated_at=? WHERE episode=? AND name=? AND updated_at=?")
  .bind(state,x.number??null,x.error??null,x.tries??job.tries,x.asked??job.asked,x.next??now+WAIT_MS-10000,now,job.episode,job.name,job.updated_at).run();
 const wordsOf=e=>(e.message+" "+(e.says??"")).trim().slice(0,300);
-const missed=async(db,job,now,e)=>{await db.prepare("DELETE FROM studio_clip_storage WHERE key=?").bind(clipName(job.episode,job.name)).run().catch(()=>{});const tries=job.tries+1,error=wordsOf(e);await save(db,job,tries>=TRIES?"failed":"waiting",now,{error,tries,next:now+300000});return {did:"failed",error}};
+const missed=async(db,job,now,e)=>{try{await db.prepare("DELETE FROM studio_clip_storage WHERE key=?").bind(clipName(job.episode,job.name)).run();}catch{}const tries=job.tries+1,error=wordsOf(e);await save(db,job,tries>=TRIES?"failed":"waiting",now,{error,tries,next:now+300000});return {did:"failed",error}};
 // Room is found before a counted turn is spent, and before a finished clip is fetched.
 async function room(env,job,now){const key=clipName(job.episode,job.name);await abandonClip(env,key).catch(()=>{});return reserveClipStorage(env,key,now)}
 async function keep(env,job,film,now,number){
