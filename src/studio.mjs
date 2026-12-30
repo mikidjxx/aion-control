@@ -1192,7 +1192,8 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
   const selected=project?.story!=null?stories.find(s=>s.id===project.story):null;
   const focus=project?.episode!=null?open.find(x=>x.id===project.episode):null;
   const waiting=focus&&focus.stage!=="render"?[focus]:[];
-  if(project?.stage==="ready"&&!spareCreativeEpisode(open,stories,project,now,trained))return {did:"nothing",why:"video_not_delivered",episode:project.episode};
+  const spare=()=>mode==="production"?null:spareCreativeEpisode(open,stories,project,now,trained);
+  if(project?.stage==="ready"&&!spare())return {did:"nothing",why:"video_not_delivered",episode:project.episode};
   if(mode!=="learning"){
    // An idea of Master's gets its plan at once; its episodes wait for the training of each role, like all the others.
    const plan=project?.stage==="plan"&&selected?.next_at<=now?selected:null;
@@ -1219,7 +1220,7 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
     if(fresh)return await start(fresh);
    }
    // The active episode retains focus even when its next stage is temporarily blocked.
-   const work=waiting.find(x=>x.next_at<=now&&trained(x))??spareCreativeEpisode(open,stories,project,now,trained);
+   const work=waiting.find(x=>x.next_at<=now&&trained(x))??spare();
    const runWork=async work=>{
     await doing({role:OWNER[work.stage],kind:work.stage,episode:work.id});
     return await advance(env,roles,work,episodes.filter(x=>x!==work&&x.body.idea&&(x.body.storia??null)===(work.body.storia??null)&&!(work.body.storia&&x.stage==="stopped")).reverse().map(x=>({titolo:x.title??x.body.idea.titolo,perduto:x.body.idea.perduto,riassunto:x.body.riassunto})),story(work.body.storia),{fetcher,clock});
@@ -1227,10 +1228,16 @@ export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.no
    if(work){
     const result=await runWork(work);
     if(work===focus&&result.noDispatch&&clock()-now<15000&&(db.used?.queries??0)+25<QUERY_LIMIT){
-     const spare=spareCreativeEpisode(open,stories,project,now,trained);
-     if(spare)return await runWork(spare);
+     const alternative=spare();
+     if(alternative)return await runWork(alternative);
     }
     return result;
+   }
+   // Production can originate its own short; the existing planner and independent QA own the creative work.
+   if(mode==="production"&&!project&&!open.length&&!stories.some(x=>x.stage==="plan"||x.made<x.total)){
+    const idea="AION Studio: inventa uno short originale di 15–20 secondi, cartoon cinematografico 2.5D dettagliato, leggibile in verticale. Un solo conflitto visivo, un gancio immediato, azione chiara e finale sorprendente ma coerente. Personaggi e ambienti originali, profondità multiplane, animazione articolata; nessuna imitazione di proprietà esistenti. Usa solo capacità e risorse disponibili, senza abbassare il controllo qualità."+await toldBefore(db);
+    const row=await db.prepare("INSERT INTO studio_stories(kind,idea,total,created_at,updated_at) SELECT 'short',?,1,?,? WHERE NOT EXISTS(SELECT 1 FROM studio_stories WHERE stage='plan' OR stage='active' AND made<total) AND EXISTS(SELECT 1 FROM studio_state WHERE id=1 AND busy_until=?) RETURNING id").bind(idea,now,now,lease).first();
+    if(row)return {did:"season",story:row.id};
    }
    // A failed episode must not trigger an immediate costly loop. Manual start can still retry.
    if(mode!=="production"&&!focus&&roleReady(roles,"ricercatore")&&(startNow||!episodes[0]||now-episodes[0].created_at>=(episodes[0].stage==="stopped"?RETRY:EVERY))){

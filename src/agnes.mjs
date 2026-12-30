@@ -78,7 +78,7 @@ export async function clipJobs(db,episode){
 }
 // Which service made each clip, and until when a service with a daily quota rests.
 const RESTS="CREATE TABLE IF NOT EXISTS studio_service_rests (service TEXT PRIMARY KEY,until INTEGER NOT NULL,error TEXT)",HF="huggingface",MOVING_MS=300000;
-const first=(db,state,episode=null,due=null)=>db.prepare("SELECT * FROM studio_clip_jobs WHERE state=? AND (? IS NULL OR episode=?) AND (? IS NULL OR next_at<=?) ORDER BY created_at,name LIMIT 1").bind(state,episode,episode,due,due).first();
+const first=(db,state,episode=null,due=null)=>db.prepare("SELECT * FROM studio_clip_jobs WHERE state=? AND NOT EXISTS(SELECT 1 FROM studio_episodes e WHERE e.id=studio_clip_jobs.episode AND e.stage='stopped') AND (? IS NULL OR episode=?) AND (? IS NULL OR next_at<=?) ORDER BY created_at,name LIMIT 1").bind(state,episode,episode,due,due).first();
 // A scene is taken before a service is asked: two clocks that overlap never spend two turns on it. Null means that another one has it.
 async function take(db,job,state,now,until){
  const r=await db.prepare("UPDATE studio_clip_jobs SET state=?,next_at=?,updated_at=? WHERE episode=? AND name=? AND state=? AND updated_at=? AND (?<>\'moving\' OR NOT EXISTS(SELECT 1 FROM studio_clip_jobs WHERE state=\'moving\')) AND (?<>\'asking\' OR NOT EXISTS(SELECT 1 FROM studio_clip_jobs WHERE state IN (\'asking\',\'making\')))").bind(state,until,now,job.episode,job.name,job.state,job.updated_at,state,state).run();
@@ -155,7 +155,7 @@ export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https:/
  const agnes=env.AGNES_API_KEY&&!diagnostic&&!await resting(db,"agnes",now);
  // Production dispatch is sequential even when legacy parallel configuration is present.
  // Existing remote jobs must be polled independently of new dispatch.
- const pending=await db.prepare("SELECT 1 ok FROM studio_clip_jobs WHERE state='making' LIMIT 1").first();
+ const pending=await db.prepare("SELECT 1 ok FROM studio_clip_jobs WHERE state='making' AND NOT EXISTS(SELECT 1 FROM studio_episodes e WHERE e.id=studio_clip_jobs.episode AND e.stage='stopped') LIMIT 1").first();
  if(pending&&agnes){const poll=await agnesTick(env,{now,fetcher,origin,episode});if(["ready","asked"].includes(poll.did))return poll;if(!env.HF_TOKEN)return poll;}
  await db.prepare("CREATE TABLE IF NOT EXISTS studio_motion_circle(id INTEGER PRIMARY KEY,state TEXT NOT NULL)").run();
  const row=await db.prepare("SELECT state FROM studio_motion_circle WHERE id=1").first();

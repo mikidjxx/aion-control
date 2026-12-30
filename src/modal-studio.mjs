@@ -143,7 +143,7 @@ export async function modalTick(env,{now=Date.now(),fetcher=fetch}={}){
   }else return {did:"nothing",why:"presentation_delivery_required",episode};
  }
  if(!job&&(!focus||episode!=null&&["draw","move","render"].includes(focus.stage)))
-  job=await db.prepare("SELECT episode,name,'scene' kind FROM studio_scene_jobs WHERE state='waiting' AND (? IS NULL OR episode=?) ORDER BY updated_at,name LIMIT 1").bind(episode,episode).first();
+  job=await db.prepare("SELECT episode,name,'scene' kind FROM studio_scene_jobs WHERE state='waiting' AND NOT EXISTS(SELECT 1 FROM studio_episodes e WHERE e.id=studio_scene_jobs.episode AND e.stage='stopped') AND (? IS NULL OR episode=?) ORDER BY updated_at,name LIMIT 1").bind(episode,episode).first();
  if(!job&&mode!=="learning"&&focus?.stage==="render")
   job=await db.prepare("SELECT id episode,'' name,'edit' kind,body,updated_at FROM studio_episodes e WHERE id=? AND stage='render' AND next_at<=? AND (SELECT COUNT(*) FROM studio_modal_runs r WHERE r.kind='edit' AND r.episode=e.id AND r.state IN ('failed','lost'))<?").bind(episode,now,TRIES).first();
  if(!job)return {did:"nothing",why:"no_job"};

@@ -38,6 +38,7 @@
   },
   "vars": {
     "AION_D1_ROUTING": "yes",
+    "AION_STUDIO_QUEUE_RESET": "2026-12-30-production-retest",
     "AION_AI_ENABLED": "false",
     "AION_MEDIA_PARALLEL": "true",
     "AION_SHARED_MEMORY": "yes",
