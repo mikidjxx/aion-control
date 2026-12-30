@@ -871,7 +871,7 @@ async function hfDrawStage(env,ep,series,{fetcher,clock}){
   // A drawing that nobody could look at waits for the next turn, and is not made again.
   try{
    const image=await readMedia(db,ep.id,name);if(!image){delete d.look;continue}
-   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,tail:env[CITY]?.rounds.vision?.tail,record:(n,ok)=>report(env,"vision",n,ok)});
+   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,drawingPrompt(s,b.idea.ospite,series))},seenIn,{fetcher,clock,tail:env[CITY]?.rounds.vision?.tail,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});
    delete d.look;looked++;d.tries++;d.defects=v.defects;d.by=engine;d.mark=v.mark-(v.text?3:0)-(v.body?3:0);d.approved=d.done=d.mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
    recordDrawingReview(env,d);
   }catch(e){failed=word(e?.message,60);wait=30000;if(e?.blind)break}
@@ -908,7 +908,7 @@ async function hordeStage(env,ep,series,{fetcher,clock,reviewOnly=false,textOnly
   const d=drawn[name];if(!d.look||!room(16)||clock()-begun>100000)continue;
   try{
    const image=await readMedia(db,ep.id,name);if(!image){delete d.look;continue}
-   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,wanted(i))},seenIn,{fetcher,clock,tail:env[CITY]?.rounds.vision?.tail,record:(n,ok)=>report(env,"vision",n,ok)});
+   const {value:v,engine}=await freeEyes(env,{role:LOOK,input:shown(image,wanted(i))},seenIn,{fetcher,clock,tail:env[CITY]?.rounds.vision?.tail,circle:env[CITY]?((env[CITY].rounds.vision??={}).circular??={}):{},record:(n,ok)=>{report(env,"vision",n,ok);if(env[CITY])env[CITY].changed=true;}});
    delete d.look;looked++;d.tries++;d.defects=v.defects;d.by=engine;d.mark=v.mark-(v.text?3:0)-(v.body?3:0);
    d.approved=d.done=d.mark>=7&&!v.text&&!v.body&&v.coherence&&v.composition;
    recordDrawingReview(env,d);
