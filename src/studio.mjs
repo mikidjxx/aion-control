@@ -228,7 +228,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
   sizeRejected=false;blocker=null;
   const request={role:DATA+instruction,input:JSON.stringify(input),maxTokens};
   // The second model of SEA-LION only checks: it is there for when no other engine is awake to do it.
-  const order=rows.filter(p=>!(rounds[role]?.formats?.[p.provider]?.until>clock())&&studioCanPerform(p.provider===SECOND||p.provider===SEALION_SECOND?{capabilities:["analysis","planning","review"]}:availableProviders.get(p.provider),role)&&!out.has(p.provider)&&!roleOut.has(role+":"+p.provider)&&(p.provider!==SEALION_SECOND||role==="controllore")&&!avoid.includes(p.provider)&&!(training&&!p.daily_unlimited&&!p.provider.startsWith("cloudflare")&&(isScout(p.provider)?p.remaining<=trainingReserve(p.provider):p.remaining<20))).sort((a,b)=>score(role,b)-score(role,a)||a.provider.localeCompare(b.provider));
+  const order=rows.filter(p=>!(rounds[role]?.formats?.[p.provider]?.until>clock())&&studioCanPerform(p.provider===SECOND||p.provider===SEALION_SECOND?{capabilities:["analysis","planning","review"]}:availableProviders.get(p.provider),role)&&(p.provider!==SEALION_SECOND||role==="controllore")&&!avoid.includes(p.provider)&&!(training&&!p.daily_unlimited&&!p.provider.startsWith("cloudflare")&&(isScout(p.provider)?p.remaining<=trainingReserve(p.provider):p.remaining<20))).sort((a,b)=>score(role,b)-score(role,a)||a.provider.localeCompare(b.provider));
   const round=rounds[role];
   // No exploratory calls. A failure goes behind all compatible alternatives.
   const utility=p=>{
@@ -254,7 +254,7 @@ export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clo
    const delay=Math.max(0,(circle.nextAt??0)-clock());
    if(elapsed()+delay>=150000){blocker="time_budget";break;}
    if(delay)await new Promise(r=>setTimeout(r,delay));
-   const id=selectCircularProvider(ids,circle,Math.max(clock(),circle.nextAt??0));
+   const id=selectCircularProvider(ids,circle,clock());
    const p=order.find(p=>p.provider===id);if(!p)break;
    // Skip unavailable candidates locally; keep their stable identity in the next desk.
    ids.find(x=>x.id===id).eligible=false;
