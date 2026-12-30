@@ -64,7 +64,7 @@ export async function collaborate(task,providers,{scores={},left={},explore=fals
     if(!id)break;
     const p=list.find(p=>p.id===id);
     const r=await call(p,role,instruction,input);
-    state=completeCircularProvider(id,r?"success":"failure",Date.now());circles.set(role,state);await circleStore?.save(role,state);
+    state={...completeCircularProvider(id,r?"success":"failure",Date.now()),position:list.findIndex(p=>p.id===id)+1,total:list.length};circles.set(role,state);await circleStore?.save(role,state);
     if(r)return r;
     // A failed provider remains in the circle for the next pass.
    }
