@@ -55,15 +55,16 @@ export async function collaborate(task,providers,{scores={},left={},explore=fals
  async function first(role,instruction,input,avoid,never){
   if(circular){
    const list=order(role).filter(p=>p!==never).sort((a,b)=>a.id.localeCompare(b.id));
-   let state=circles.get(role)??await circleStore?.load(role)??{};
+   let state=circles.get(role)??await circleStore?.load(role)??{};const skipped=new Set();
    while(calls<maxCalls&&Date.now()<end){
     const delay=Math.max(0,(state.nextAt??0)-Date.now());
     if(delay>=end-Date.now())break;
     if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
-    const id=selectCircularProvider(list.map(p=>({id:p.id,eligible:left[providerName(p)]!==0})),state,Date.now());
+    const id=selectCircularProvider(list.map(p=>({id:p.id,eligible:left[providerName(p)]!==0&&!skipped.has(p.id)})),state,Date.now());
     if(!id)break;
     const p=list.find(p=>p.id===id);
-    const r=await call(p,role,instruction,input);
+    const before=calls;const r=await call(p,role,instruction,input);
+    if(!r&&calls===before){skipped.add(id);continue;}
     state={...completeCircularProvider(id,r?"success":"failure",Date.now()),position:list.findIndex(p=>p.id===id)+1,total:list.length};circles.set(role,state);await circleStore?.save(role,state);
     if(r)return r;
     // A failed provider remains in the circle for the next pass.
