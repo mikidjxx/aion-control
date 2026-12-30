@@ -1,3 +1,4 @@
+import {PROVIDER_INTERVAL_MS} from "../manager/circular-provider-router.mjs";
 import {providerHttpError} from "../manager/provider-retry.mjs";
 import {MEDIA_HEALTH_SCHEMA,mediaCooldown,mediaFailure,mediaSuccess} from "./studio-provider-health.mjs";
 import {AGNES_MODEL,FREE_READ,askClip,readClip,publishFrame} from "./agnes.mjs";
@@ -182,7 +183,10 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
  if(!db||env.AION_STUDIO==="false"||env.AION_PAUSED==="true"||env.AION_DIAGNOSTICS_ENABLED==="false"||!env.AGNES_API_KEY&&!svaraConfigured(env)&&!pixelsterEnabled(env)&&!Object.values(MEDIA_CAPABILITIES).some(c=>scoutKey(env,c.provider)||c.kind==="account_preflight"&&accountProbeAvailable(env,c.provider)))return {state:"disabled"};
  await db.prepare(TABLE).run();
  let lastImageResult=null;
- for(const id of ["pixelster_image","sogni_image",...Object.keys(MEDIA_CAPABILITIES).filter(id=>!["sogni_image","pixelster_image"].includes(id))]){
+ const history=new Map((await db.prepare("SELECT capability,updated_at FROM studio_media_checks").all()).results.map(r=>[r.capability,r.updated_at]));
+ const order=["pixelster_image","sogni_image",...Object.keys(MEDIA_CAPABILITIES).filter(id=>!["sogni_image","pixelster_image"].includes(id))];
+ order.sort((a,b)=>(history.get(a)??-1)-(history.get(b)??-1));
+ for(const id of order){
   const capability=MEDIA_CAPABILITIES[id];
   if(imageOnly&&(capability.kind!=="image"||(imageEligible?!imageEligible.includes(id):!imageBackground&&id!=="pixelster_image")))continue;
   if(imageOnly&&lastImageResult&&(db.used?.queries??0)+20>=50)break;
@@ -262,6 +266,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
    if(!sogniEnabled(env))continue;
    const now=clock(),row=await db.prepare("SELECT * FROM studio_media_checks WHERE capability=?").bind(id).first();
    if(row?.model===SOGNI_MODEL&&row.state==="verified")continue;
+   if(row?.model===SOGNI_MODEL&&["pending","deferred"].includes(row.state)&&now-row.updated_at<PROVIDER_INTERVAL_MS)continue;
    const baseTask="diag-"+new Date(now).toISOString().slice(0,10);
    let task=row?.state==="pending"&&row.task?row.task:baseTask;
    if(row?.model===SOGNI_MODEL&&row.state==="failed"&&now-row.updated_at<86400000){
@@ -277,14 +282,14 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
     }catch{continue}
    }
    let result;try{result=await sogniImageStep(env,task,"Original flat cartoon background, a sunny green valley with distant mountains, no characters or lettering.",{fetcher,clock})}catch{result={state:"unavailable",error:"sogni_request_failed"}}
-   const state=result.state==="ready"?"verified":result.state==="pending"?"pending":"failed",error=result.error??null;
+   const state=result.state==="ready"?"verified":result.state==="pending"?"pending":result.error==="sogni_busy"?"deferred":"failed",error=result.error??null;
    await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at,task,error) VALUES(?,?,?,?,?,?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state=excluded.state,updated_at=excluded.updated_at,task=excluded.task,error=excluded.error").bind(id,SOGNI_MODEL,state,now,now,task,error).run();
-   if(imageOnly&&state==="failed"){lastImageResult={id,state,error};continue;}
+   if(state==="deferred"||imageOnly&&state==="failed"){lastImageResult={id,state,error};continue;}
    return {id,state,error};
   }
   if(id==="svara_tts"){
    if(!svaraConfigured(env))continue;
-   const now=clock(),claim=await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,\'running\',?,?) ON CONFLICT(capability) DO UPDATE SET state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,error=NULL WHERE state='failed' AND error GLOB 'svara_http_5[0-9][0-9]' AND updated_at<=?").bind(id,SVARA_MODEL,now,now,now-30000).run();
+   const now=clock(),claim=await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,\'running\',?,?) ON CONFLICT(capability) DO UPDATE SET state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,error=NULL WHERE state='failed' AND error GLOB 'svara_http_5[0-9][0-9]' AND updated_at<=?").bind(id,SVARA_MODEL,now,now,now-PROVIDER_INTERVAL_MS).run();
    if(!claim.meta?.changes)continue;
    let state="verified",error=null;try{await svaraSpeech(env,"AION voice check.","en",{fetcher,clock,diagnostic:true})}catch(e){state="failed";error=svaraError(e)}
    await db.prepare("UPDATE studio_media_checks SET state=?,error=?,updated_at=? WHERE capability=? AND state=\'running\'").bind(state,error,clock(),id).run();return {id,state,error};
@@ -294,7 +299,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
   const poll=row?.model===c.model&&row.state==="pending";
   // Vision is a read-only analysis, so an explicit 5xx is also safe to retest.
   // Never automatically replay ambiguous image/video generation submissions.
-  const retry=row?.model===c.model&&row.state==="failed"&&(row.error==="HTTP 429"||id==="talos_vision"&&/^HTTP 5[0-9]{2}$/.test(row.error??""))&&now-row.updated_at>=(id==="talos_vision"?30000:2*3600000);
+  const retry=row?.model===c.model&&row.state==="failed"&&(row.error==="HTTP 429"||id==="talos_vision"&&/^(HTTP 5[0-9]{2}|invalid_response|media_request_failed)$/.test(row.error??""))&&now-row.updated_at>=(id==="talos_vision"?PROVIDER_INTERVAL_MS:2*3600000);
   if(row?.model===c.model&&!poll&&row.state!=="deferred"&&!retry)continue;
   if(poll&&now-row.updated_at<15*60000)continue;
   if(poll&&(row.polls>=3||now-row.started_at>24*3600000)){
@@ -302,7 +307,7 @@ export async function runStudioMediaDiagnostic(env,{fetcher=fetch,clock=Date.now
   }
   if(!await reserveProvider(env,c.provider,now,{keepDaily:id==="modelscope_video"&&!poll?1:0,drawing:id==="freeai_image"}))continue;
   const claim=poll?await db.prepare("UPDATE studio_media_checks SET updated_at=?,polls=polls+1 WHERE capability=? AND state='pending' AND updated_at=?").bind(now,id,row.updated_at).run():
-   await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,task=NULL,polls=0,error=NULL WHERE model<>excluded.model OR state='deferred' OR (state='failed' AND (error='HTTP 429' OR (capability='talos_vision' AND error GLOB 'HTTP 5[0-9][0-9]')) AND updated_at<=?)").bind(id,c.model,now,now,now-(id==="talos_vision"?30000:2*3600000)).run();
+   await db.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,started_at) VALUES(?,?,'running',?,?) ON CONFLICT(capability) DO UPDATE SET model=excluded.model,state='running',updated_at=excluded.updated_at,started_at=excluded.started_at,task=NULL,polls=0,error=NULL WHERE model<>excluded.model OR state='deferred' OR (state='failed' AND (error='HTTP 429' OR (capability='talos_vision' AND (error GLOB 'HTTP 5[0-9][0-9]' OR error IN ('invalid_response','media_request_failed')))) AND updated_at<=?)").bind(id,c.model,now,now,now-(id==="talos_vision"?PROVIDER_INTERVAL_MS:2*3600000)).run();
   if(!claim.meta?.changes)continue;
   let state="failed",task=null,error=null;
   try{

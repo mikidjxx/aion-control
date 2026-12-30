@@ -23,7 +23,7 @@ test("due selection omits verified current models, unavailable quota and live co
   candidate("aether",{diagnostic_status:null})
  ];
  const map=new Map(rows.filter(r=>r.provider!=="aether").map(r=>[r.provider,{id:r.provider+":free"}]));
- assert.deepEqual(dueDiagnostics(rows,map,now),["freeagent","inferall","talos","gonka","sealion"]);
+ assert.deepEqual(dueDiagnostics(rows,map,now),["freeagent","inferall","talos","freeaicom","gonka","requesty","sealion"]);
 });
 test("previously verified engines need no claim; a newly attested engine is actually tested before production access",async()=>{
  const raw=database();await ensureInfrastructure(raw);await syncIntegrationKnowledge(raw);await syncContracts(raw);
@@ -79,17 +79,18 @@ test("failed recovery is counted as failure, preserves original proof and avoids
  const usage=db.sql.prepare("SELECT ok,failed FROM ai_daily_usage WHERE provider='kitani' AND day=?").get(day);
  assert.equal(usage.ok,0);assert.equal(usage.failed,4);
  assert.equal(db.sql.prepare("SELECT status FROM ai_provider_diagnostics WHERE provider='kitani'").get().status,"verified");
- assert.equal((await runProviderDiagnostic(env,{now:()=>now+60000,fetcher})).status,"no_due_diagnostic");
+ assert.equal((await runProviderDiagnostic(env,{now:()=>now+59999,fetcher})).status,"no_due_diagnostic");
  assert.equal(calls,1);
 });
 
 test("recovery windows are scoped to state and eligibility, including interrupted claims",()=>{
  const record=(status,age)=>({status,attempted_at:stamp(now-age)});
- assert.equal(recoveryDue(record("failed",120*60000),now),true);
- assert.equal(recoveryDue(record("failed",119*60000),now),false);
+ assert.equal(recoveryDue(record("failed",60000),now),true);
+ assert.equal(recoveryDue(record("failed",59999),now),false);
  assert.equal(recoveryDue(record("running",5*60000),now),true);
  assert.equal(recoveryDue(record("running",4*60000),now),false);
- assert.equal(recoveryDue(record("deferred",15*60000),now),true);
+ assert.equal(recoveryDue(record("deferred",60000),now),true);
+ assert.equal(recoveryDue(record("deferred",59999),now),false);
  assert.equal(recoveryDue(record("verified",5*3600000),now),false);
  const rows=[candidate("dlnew",{diagnostic_status:"running",diagnostic_attempted_at:stamp(now-6*60000)}),candidate("talos",{diagnostic_status:"failed",diagnostic_error:"HTTP 503",diagnostic_attempted_at:stamp(now-2*3600000)}),candidate("kitani",{eligible:false,diagnostic_status:"running",diagnostic_attempted_at:stamp(now-6*60000)})];
  const map=new Map(rows.map(r=>[r.provider,{id:r.provider+":free"}]));

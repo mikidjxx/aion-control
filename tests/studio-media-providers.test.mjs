@@ -329,3 +329,14 @@ test("PixelSter distinguishes the two-minute local interval from the provider's 
  await DB.prepare("INSERT INTO studio_provider_cooldowns VALUES('pixelster',?)").bind(now+3600000).run();
  const a=await pixelsterAvailability(DB,now);assert.equal(a.reason,"provider_cooldown");assert.equal(a.nextAt,now+3600000);assert.equal(a.remaining,5);
 });
+
+test("Sogni pending diagnostics do not starve an untested alternative image engine",async()=>{
+ const env=await setup("freeai");env.AION_SOGNI_FREE_ONLY="true";env.SOGNI_API_KEY="fake";
+ const {SOGNI_MODEL}=await import("../src/sogni-image.mjs");
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS studio_media_checks (capability TEXT PRIMARY KEY, model TEXT NOT NULL, state TEXT NOT NULL, updated_at INTEGER NOT NULL, task TEXT, polls INTEGER NOT NULL DEFAULT 0, started_at INTEGER NOT NULL, error TEXT)").run();
+ await env.DB.prepare("INSERT INTO studio_media_checks(capability,model,state,updated_at,task,started_at) VALUES(?,?,'pending',?,?,?)").bind("sogni_image",SOGNI_MODEL,now,"diag-existing",now).run();
+ let calls=0;
+ const r=await runStudioMediaDiagnostic(env,{clock:()=>now+1000,imageOnly:true,imageEligible:["sogni_image","freeai_image"],fetcher:async url=>{calls++;assert.match(url,/api\.free\.ai/);return Response.json({image_url:png})}});
+ assert.equal(r.id,"freeai_image");assert.equal(r.state,"verified");assert.equal(calls,1);
+ assert.equal(env.DB.sql.prepare("SELECT task FROM studio_media_checks WHERE capability='sogni_image'").get().task,"diag-existing");
+});
