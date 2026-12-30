@@ -696,6 +696,12 @@ async function drawStage(env,ep,series,{fetcher,clock,limit=3}){
  if(reference&&!freeImages(env)&&!env.HF_TOKEN)return {waiting:true,wait:1800000,error:"waiting_for_reference_engine"};
  const hfShared=env.HF_TOKEN?await db.prepare("SELECT until_at FROM studio_provider_cooldowns WHERE provider=?").bind("hf_draw").first():null;
  const hfReady=!!env.HF_TOKEN&&!(hfShared?.until_at>clock());
+ // In production, a pending drawing must actively recover an untested visual
+ // capability, not repeatedly ask a reviewer whose model was never verified.
+ if(Object.values(b.disegni??{}).some(d=>d.look)&&scoutKey(env,"talos")){
+  const recovery=await runStudioMediaDiagnostic(env,{fetcher,clock,onlyCapabilities:["talos_vision"]});
+  if(recovery.id==="talos_vision")return {waiting:true,wait:60000,error:"vision_recovery:"+recovery.state+(recovery.error?":"+recovery.error:"")};
+ }
  // A saved image needs a reviewer even when every generator is resting.
  if(!hfReady&&Object.values(b.disegni??{}).some(d=>d.look)){
   const review=await hordeStage(env,ep,series,{fetcher,clock,reviewOnly:true});
