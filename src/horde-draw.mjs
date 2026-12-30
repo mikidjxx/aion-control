@@ -55,7 +55,7 @@ export function visionTeam(env){
 }
 export async function freeEyes(env,messages,parse,{fetcher=fetch,clock=Date.now,tail=[],record=()=>{},circle={}}={}){
  let why="no_vision_engine";
- const order=visionTeam(env).sort(),ids=order.map(id=>({id,eligible:true}));
+ const order=visionTeam(env),ids=order.map(id=>({id,eligible:!(circle.visited??[]).includes(id)}));
  const save=(id,outcome)=>Object.assign(circle,completeCircularProvider(id,outcome,clock()),{position:order.indexOf(id)+1,total:order.length,visited:outcome==="success"?[]:[...new Set([...(circle.visited??[]),id])]});
  for(let i=0;i<order.length;i++){
   const delay=Math.max(0,(circle.nextAt??0)-clock());if(delay)break;
@@ -79,5 +79,6 @@ export async function freeEyes(env,messages,parse,{fetcher=fetch,clock=Date.now,
    why="Visione "+vendor+" · "+String(e?.message).slice(0,40);
   }
  }
+ if(ids.length&&ids.every(p=>!p.eligible)&&clock()>=(circle.nextAt??0)){circle.nextAt=nextCircleAt(clock());circle.visited=[];}
  throw Object.assign(Error(why),{blind:true});
 }
