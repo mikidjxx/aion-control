@@ -1,3 +1,0 @@
-# AION quota policy — operator decision 2026-12-28
-
-Use at most 95% of each verified free allowance, rounded down in its native unit and reset window. No paid fallback, purchases or extra Cloudflare charges. Enforce all simultaneous limits independently; preserve stricter technical or safety constraints. Unknown quotas must not be invented. Credit-based services require verified free-only balance and durable reservations. Examples based on previously documented allowances, subject to verification: Kitani 190/day and 19/min; InferAll 23/day; Lyrenth 1900 credits/month; Svara 95000 characters/month; Sogni 380 free Spark/month. Existing disabled providers remain disabled until eligible. This document records policy, not runtime implementation or live verification.
