@@ -48,11 +48,15 @@ class ProgressReporter:
     def __init__(self, job, mode="film", template="", brief="",
                  state_path=None, preview_path=None, endpoint=None,
                  token_env="AION_ENGINE_TOKEN", min_interval_s=0.5,
-                 total_frames=0, workers=1):
+                 total_frames=0, workers=1, plan=None, description=""):
         self.job = str(job)
         self.mode = mode
         self.template = template
         self.brief = brief
+        # Piano capito dalla descrizione (describe_25d): il monitor lo mostra
+        # accanto alle fasi. Solo metadati leggeri, mai blocca il render.
+        self.plan = plan if isinstance(plan, dict) else None
+        self.description = str(description or brief or "")[:600]
         self.state_path = Path(state_path) if state_path else None
         self.preview_path = Path(preview_path) if preview_path else None
         self._token = (os.environ.get(token_env)
@@ -117,6 +121,8 @@ class ProgressReporter:
             "mode": self.mode,
             "template": self.template,
             "brief": self.brief,
+            "description": self.description,
+            "plan": self.plan,
             "phase": self.phase,
             "production_phase": self.production_phase,
             "production_phase_nome": self.production_phase_nome,

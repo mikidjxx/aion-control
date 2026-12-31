@@ -8,6 +8,8 @@ import {SOCIAL_PRESETS,validateSocial} from "./social-presets.mjs";
 import {youtubeSetup,youtubeConnected,youtubeQueueStep,decodeSession} from "./youtube-direct.mjs";
 import {alwaysOnState,classifyEngineJob,fuelPlan} from "./engine-alwayson.mjs";
 export {classifyEngineJob,fuelPlan,FUEL_SOURCES,PRODUCTION_PHASES} from "./engine-alwayson.mjs";
+import {parseDescription,sanitizePlan,planSummary,DESCRIBE_EXAMPLES} from "./describe-plan.mjs";
+export {parseDescription,DESCRIBE_EXAMPLES} from "./describe-plan.mjs";
 export {youtubeSetup} from "./youtube-direct.mjs";
 export {SOCIAL_PRESETS} from "./social-presets.mjs";
 export const CONTROL_PATH="/api/control-panel";
@@ -152,6 +154,8 @@ export const ENGINE25D={
   "Accetta parametri: durata, formato, umore, battute, seme, velocità camera, nebbia e scintille.",
   "Dialoghi doppiati locali (studio/dialogue_tts_25d.py): copione IT/EN per personaggio con voce/pitch/velocità, scratch track prima dell'animazione, lip-sync da inviluppo vocale + visemi, bolle/sottotitoli IT-EN e captions accessibili. Voci gratuite offline: Piper/Kokoro/eSpeak se installati in locale, flite ffmpeg per l'inglese, blip onesti come fallback."
  ],
+ describe:{examples:DESCRIBE_EXAMPLES,
+  hint:"Descrivi il video in italiano con parole tue: AION capisce tipo, personaggi, ambientazione, vincitore, durata e formato, ti mostra il piano e con un tocco lo mette in coda."},
  parameters:[
   {id:"title",label:"Titolo",type:"text",default:"AION presenta"},
   {id:"lines",label:"Battute (una per riga)",type:"lines",default:["Ciao! Sono AION.","Oggi facciamo un video.","Pronti? Via!"]},
@@ -161,14 +165,14 @@ export const ENGINE25D={
   {id:"camera",label:"Camera",type:"choice",options:["lenta","normale","veloce"],default:"normale"},
   {id:"fog",label:"Nebbia (0-1)",type:"number",min:0,max:1,default:0.15},
   {id:"sparks",label:"Scintille",type:"number",min:0,max:300,default:80},
-  {id:"mode",label:"Modalità",type:"choice",options:["presentazione","gara","arena","cartone"],default:"presentazione"},
+  {id:"mode",label:"Modalità",type:"choice",options:["presentazione","gara","arena","cartone","film","regia"],default:"presentazione"},
   {id:"story_template",label:"Template storia (cartone)",type:"choice",options:["arena","gara","caccia","inseguimento","salvataggio","contest"],default:"arena"},
   {id:"episode",label:"Numero episodio",type:"number",min:1,max:999,default:1},
   {id:"series",label:"Serie",type:"text",default:"AION CARTOONS"},
   {id:"human",label:"Umano arena",type:"choice",options:["cavernicolo","guerriero","cavaliere","arciere","mago"],default:"cavernicolo"},
   {id:"monster",label:"Mostro arena",type:"choice",options:["gorilla","tigre","bufalo","orco","drago"],default:"gorilla"},
   {id:"theme",label:"Tema gara",type:"choice",options:["vulcano","fantasy","neon","caramelle","neve","deserto"],default:"vulcano"},
-  {id:"winner",label:"Vincitore gara",type:"choice",options:["banana","criceto","fragola","gorilla","pinguino","cipolla","papera","aion"],default:"criceto"},
+  {id:"winner",label:"Vincitore (gara: pilota · arena: umano/mostro)",type:"choice",options:["banana","criceto","fragola","gorilla","pinguino","cipolla","papera","aion","umano","mostro"],default:"criceto"},
   {id:"racers",label:"Piloti gara (separati da virgola)",type:"text",default:"banana,criceto,fragola,gorilla,pinguino,cipolla,papera,aion"},
   {id:"hud",label:"HUD broadcast",type:"choice",options:["off","base","completo"],default:"base"},
   {id:"replay",label:"Replay fotofinish",type:"choice",options:["no","si"],default:"no"},
@@ -300,6 +304,10 @@ export async function enqueuePublish(db,x,env={},now=Date.now()){
 
 export function validateEngineParams(x){
  const p={};
+ // Metadati "descrivi il video": descrizione originale + piano capito viaggiano
+ // col job (coda, monitor live, Libreria). Sanitizzati e limitati in dimensione.
+ if(x?.description||x?.brief)p.description=word(x.description||x.brief,600);
+ const plan=sanitizePlan(x?.plan);if(plan)p.plan=plan;
  for(const spec of ENGINE25D.parameters){
   let v=x?.[spec.id]??spec.default;
   if(spec.type==="number"){v=Number(v);if(!Number.isFinite(v)||v<spec.min||v>spec.max)throw Error("Invalid "+spec.id)}
@@ -308,6 +316,11 @@ export function validateEngineParams(x){
   else v=word(v,120)||spec.default;
   p[spec.id]=v;
  }
+ // Vincitore coerente col modo: gara=pilota, arena/cartone-arena/film=umano|mostro.
+ const racers=["banana","criceto","fragola","gorilla","pinguino","cipolla","papera","aion"];
+ if(p.mode==="gara"&&!racers.includes(p.winner))p.winner="criceto";
+ if((p.mode==="arena"||p.mode==="film"||(p.mode==="cartone"&&p.story_template==="arena"))
+    &&!["umano","mostro"].includes(p.winner))p.winner="umano";
  return p;
 }
 
@@ -315,14 +328,39 @@ export function validateEngineParams(x){
 // torna al default ENGINE25D invece di far fallire il job. Il runner riceve sempre params completi.
 export function normalizeEngineParams(x){
  const out={};
+ if(x?.description||x?.brief)out.description=word(x.description||x.brief,600);
+ const plan=sanitizePlan(x?.plan);if(plan)out.plan=plan;
  for(const spec of ENGINE25D.parameters){
   try{out[spec.id]=validateEngineParams({[spec.id]:x?.[spec.id]})[spec.id]}
   catch{out[spec.id]=Array.isArray(spec.default)?[...spec.default]:spec.default}
  }
+ const racers=["banana","criceto","fragola","gorilla","pinguino","cipolla","papera","aion"];
+ if(out.mode==="gara"&&!racers.includes(out.winner))out.winner="criceto";
+ if((out.mode==="arena"||out.mode==="film"||(out.mode==="cartone"&&out.story_template==="arena"))
+    &&!["umano","mostro"].includes(out.winner))out.winner="umano";
  return out;
 }
 
+// "Descrivi il video": anteprima del piano capito (nessun job) e accodamento
+// diretto dalla descrizione. Parser procedurale sempre attivo, zero spesa;
+// l'IA gratuita resta una combo manuale opzionale (describeWithOptionalAi).
+export function describePreview(x={}){
+ const description=word(x?.description||x?.brief,600);
+ const plan=parseDescription(description,x?.overrides??{});
+ return {plan,summary:planSummary(plan),question:plan.question,
+  hint:plan.question?"Ho preparato un piano sensato: se vuoi, rispondi alla domanda con un tocco, altrimenti conferma e lo metto in coda."
+   :"Ecco cosa ho capito: conferma con un tocco e lo metto in coda, oppure cambia durata/formato/vincitore coi chip."};
+}
+export async function queueDescribedJob(db,x={},now=Date.now()){
+ const {plan,summary}=describePreview(x);
+ const job=await queueEngineJob(db,{...plan.params,
+  description:plan.description,plan},now);
+ return {...job,plan,summary,
+  hint:"«"+plan.title+"» in coda: "+summary+". Il runner locale lo prende da solo quando è acceso."};
+}
 export async function queueEngineJob(db,x,now=Date.now()){
+ // Una descrizione libera senza parametri espliciti passa dal parser.
+ if((x?.description||x?.brief)&&!x?.mode)return queueDescribedJob(db,x,now);
  const params=validateEngineParams(x);await ensureControlSchema(db);
  const row=await db.prepare("INSERT INTO engine25d_jobs(params,created_at,updated_at) VALUES(?,?,?) RETURNING id")
   .bind(JSON.stringify(params),now,now).first();
@@ -483,6 +521,47 @@ export async function storyboardFromBrief(env,x={},now=Date.now()){
  const lines=text.split("\n").map(l=>word(l.replace(/^[-*\d.)\s]+/,""),90)).filter(Boolean).slice(0,6);
  if(!lines.length)throw Error("Invalid storyboard");
  return {...st,lines,used_today:used.used};
+}
+
+// Arricchimento IA FACOLTATIVO e MANUALE del piano descritto: parte solo se
+// Master preme il pulsante e solo se la combo gratuita è verificata/attiva
+// (stesso cancello zero-spesa dello storyboard). In ogni altro caso — spenta,
+// tetto raggiunto, risposta illeggibile — torna il piano procedurale, che
+// basta già per accodare il job: mai bloccante, mai automatico, mai a pagamento.
+export async function describeWithOptionalAi(env,x={},now=Date.now()){
+ const base=describePreview(x),st=storyboardState(env);
+ if(!st.available)return {...base,ai:{used:false,reason:st.reason}};
+ await ensureControlSchema(env.DB);
+ const day=new Date(now).toISOString().slice(0,10);
+ const used=await env.DB.prepare("INSERT INTO ai_storyboard_usage(day,used) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET used=used+1 WHERE used<? RETURNING used")
+  .bind(day,st.cap).first();
+ if(!used)return {...base,ai:{used:false,
+  reason:"Tetto giornaliero IA gratuita raggiunto ("+st.cap+"): uso il piano procedurale, che è già pronto."}};
+ try{
+  const out=await env.AI.run(st.model,{max_tokens:400,messages:[
+   {role:"system",content:"Sei il regista di AION-STUDIO. Dato un piano cartoon già capito, rispondi SOLO con JSON {\"title\":\"...\",\"beats\":[\"scena 1\",...]}: titolo breve in italiano e al massimo 6 scene brevi, una azione leggibile per scena, coerenti con personaggi ed esito del piano. Niente commenti."},
+   {role:"user",content:JSON.stringify({descrizione:base.plan.description,
+    tipo:base.plan.mode+"/"+base.plan.template,
+    personaggi:base.plan.characters.map(c=>c.name+" ("+c.role+")"),
+    esito:base.plan.outcome,scene_attuali:base.plan.beats.map(b=>b.label)})}]});
+  const text=String(out?.response??out?.result?.response??"");
+  const parsed=JSON.parse(text.slice(text.indexOf("{"),text.lastIndexOf("}")+1));
+  const beats=(Array.isArray(parsed.beats)?parsed.beats:[])
+   .map(b=>word(b,140)).filter(Boolean).slice(0,6);
+  if(!beats.length)throw Error("empty");
+  const plan={...base.plan,source:"procedurale+ia-gratuita-manuale",
+   title:word(parsed.title,90)||base.plan.title,
+   beats:beats.map((label,i)=>({at:Math.round(base.plan.duration*i/beats.length*10)/10,
+    until:Math.round(base.plan.duration*(i+1)/beats.length*10)/10,label}))};
+  plan.params={...base.plan.params,title:plan.title,
+   lines:beats.map(b=>b.slice(0,90))};
+  return {plan,summary:planSummary(plan),question:plan.question,
+   ai:{used:true,used_today:used.used},
+   hint:"Piano arricchito con l'IA gratuita (combo manuale): conferma e lo metto in coda."};
+ }catch{
+  return {...base,ai:{used:false,
+   reason:"L'IA gratuita non ha risposto in modo leggibile: uso il piano procedurale, già pronto."}};
+ }
 }
 
 
@@ -685,7 +764,8 @@ export function validateEngineLive(x,now=Date.now()){
  const previews=[...(Array.isArray(x.previews)?x.previews:[]),...(x.preview?[x.preview]:[])]
   .map(cleanPreview).filter(Boolean).slice(-ENGINE_PREVIEW_MAX);
  return {job,mode:word(x.mode,60)||null,template:word(x.template,60)||null,
-  brief:word(x.brief,600)||null,phase,status,
+  brief:word(x.brief,600)||null,description:word(x.description,600)||null,
+  plan:sanitizePlan(x.plan),phase,status,
   scene:x.scene==null?null:word(x.scene,80),shot:x.shot==null?null:word(x.shot,80),
   frame,total_frames:total,percent,eta_s:num(x.eta_s??x.eta,0,86400),
   elapsed_s:num(x.elapsed_s??x.elapsed,0,86400),workers,queue,log,previews,
@@ -716,9 +796,18 @@ export async function engineLiveSnapshot(env,now=Date.now()){
   db.prepare("SELECT id,params,state,attempts,error,created_at FROM engine25d_jobs WHERE state IN ('queued','running') ORDER BY id LIMIT 10")]);
  let state=null;try{state=row.results[0]?JSON.parse(row.results[0].state):null}catch{}
  const queuedJobs=jobs.results.map(j=>{let params={};try{params=JSON.parse(j.params)}catch{}
-  return {id:j.id,title:params.title||"Video del motore",mode:params.mode||null,state:j.state,attempts:j.attempts??0,error:j.error||null,created_at:j.created_at,classification:classifyEngineJob(params),fuel:fuelPlan(params).map(f=>({phase:f.phase,source:f.source,mode:f.mode}))}});
+  return {id:j.id,title:params.title||"Video del motore",mode:params.mode||null,state:j.state,attempts:j.attempts??0,error:j.error||null,created_at:j.created_at,classification:classifyEngineJob(params),fuel:fuelPlan(params).map(f=>({phase:f.phase,source:f.source,mode:f.mode})),
+   description:params.description||null,plan:sanitizePlan(params.plan),
+   summary:params.plan?planSummary(sanitizePlan(params.plan)):null}});
  const runner=await engineRunnerState(db,now);
  const alwaysOn=await alwaysOnState(env,now).catch(()=>null);
+ // Il piano capito si vede nel monitor anche se il runner (vecchio) non lo
+ // riporta: lo prendiamo dai metadati del job in lavorazione/in coda.
+ if(state&&!state.plan){
+  const cur=queuedJobs.find(j=>String(j.id)===String(state.job?.id))
+   ??queuedJobs.find(j=>j.state==="running")??queuedJobs[0];
+  if(cur?.plan){state.plan=cur.plan;state.description=cur.description;
+   if(!state.brief)state.brief=cur.description}}
  if(!state)return {live:false,state:null,last_activity_at:null,age_s:null,queuedJobs,runner,alwaysOn,server_at:now,
   hint:"Nessun runner ha ancora riportato lo stato: il motore non sta lavorando adesso (o il runner locale è spento)."};
  const ageMs=Math.max(0,now-state.updated_at),fresh=ageMs<=ENGINE_LIVE_FRESH_MS;
@@ -813,6 +902,9 @@ export async function controlPanelRequest({env,request},now=Date.now()){
   if(path===ENGINE25D_PATH&&x?.action==="fail")return reply(await failEngineJob(env.DB,x,now));
   if(path===ENGINE25D_PATH&&x?.action==="retry")return reply(await retryEngineJob(env.DB,x,now));
   if(path===ENGINE25D_PATH&&x?.action==="storyboard")return reply(await storyboardFromBrief(env,x,now));
+  if(path===ENGINE25D_PATH&&x?.action==="describe")return reply(describePreview(x));
+  if(path===ENGINE25D_PATH&&x?.action==="describe-ai")return reply(await describeWithOptionalAi(env,x,now));
+  if(path===ENGINE25D_PATH&&x?.action==="describe-queue")return reply(await queueDescribedJob(env.DB,x,now));
   if(path===ENGINE25D_PATH)return reply(await queueEngineJob(env.DB,x,now));
   return reply({error:"Not found"},404);
  }catch(e){

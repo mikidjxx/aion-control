@@ -185,58 +185,32 @@ def load_asset_pack(pack_dir):
 # --- Scene director ----------------------------------------------------------------------------
 
 def direct(brief):
-    """Da un brief breve (testo o dict) a parametri + shot list completa."""
+    """Da una descrizione in italiano (o dict) a parametri + shot list + piano.
+
+    Il testo libero lo capisce describe_25d (sinonimi, refusi, numeri in
+    lettere, vincitore/esito, mossa speciale, ambientazione): mai bloccante,
+    default dichiarati nel piano. Stessa forma di ritorno di sempre, in piu'
+    la chiave "plan" con il piano capito (metadati job/monitor).
+    """
+    plan = None
     if isinstance(brief, str):
-        text = brief.lower()
-        b = {}
-        tpl = next((k for k, words in {
-            "caccia": ("caccia", "who eats", "bufalo", "cavernicol"),
-            "inseguimento": ("inseguimento", "tesoro", "ruba"),
-            "salvataggio": ("salvataggio", "salva", "aiuto"),
-            "contest": ("contest", "concorso", "prova"),
-            "arena": ("arena", "scontro", "mostr", " vs "),
-            "gara": ("gara", "corsa", "gran premio")}.items()
-            if any(w in text for w in words)), None)
-        if tpl and any(k in text for k in ("episodio", "cartone", "serie", "caccia", "inseguimento", "salvataggio", "contest")):
-            b["mode"] = "cartone"; b["story_template"] = tpl
-        elif tpl:
-            b["mode"] = tpl if tpl in ("arena", "gara") else "cartone"
-            if b["mode"] == "cartone":
-                b["story_template"] = tpl
-        else:
-            b["mode"] = "presentazione"
-        for fid in list(arena_25d.HUMANS) + list(arena_25d.MONSTERS):
-            if fid in text:
-                b["human" if fid in arena_25d.HUMANS else "monster"] = fid
-        if "vince il mostro" in text or "vince mostro" in text:
-            b["winner"] = "mostro"
-        elif "vince" in text:
-            b["winner"] = "umano" if b["mode"] == "arena" else "criceto"
-        for mood in ("notte", "tramonto", "giorno"):
-            if mood in text:
-                b["lighting"] = mood
-        m = re.search(r"(\d{1,2})\s*(?:secondi|s\b)", text)
-        if m:
-            b["duration"] = float(m.group(1))
-        if b["mode"] in ("arena", "cartone"):
-            b["title"] = (arena_25d.HUMANS[b.get("human", "cavernicolo")]["name"] + " vs " +
-                          arena_25d.MONSTERS[b.get("monster", "gorilla")]["name"])
-        else:
-            b["title"] = brief.strip()[:60]
-        brief = b
+        import describe_25d
+        plan = describe_25d.parse_description(brief)
+        brief = {k: v for k, v in plan["params"].items()
+                 if k not in ("description", "plan")}
     p = {"mode": "arena", "human": "cavernicolo", "monster": "gorilla", "winner": "umano",
          "duration": 22, "render_quality": "standard", "hud": "completo",
          "cinematography": True, "depth_of_field": True, "thumbnail": True,
          "metadata": True, "contact_sheet": True, **brief}
     dur = float(p["duration"])
     if p["mode"] == "arena":
-        plan = arena_25d.battle_plan({**p, "seed": int(p.get("seed", 7))})
+        battle = arena_25d.battle_plan({**p, "seed": int(p.get("seed", 7))})
         shots = []
         for frac, label in [(0.0, "wide_establishing"), (0.07, "face_off_closeup")]:
             shots.append({"at": round(frac * dur, 2), "shot": label, "camera": "push-in lento",
                           "effects": ["pulviscolo", "folla"], "audio": "tamburi lontani"})
         fight0, fight1 = 0.12 * dur, 0.84 * dur
-        for ex in plan["exchanges"]:
+        for ex in battle["exchanges"]:
             at = fight0 + ex["at"] * (fight1 - fight0)
             shots.append({"at": round(at, 2),
                           "shot": "special_closeup" if ex["special"] else "medium_action",
@@ -253,10 +227,10 @@ def direct(brief):
                       "audio": "festa finale"})
     elif p["mode"] == "cartone":
         import cartoon_25d
-        plan = cartoon_25d.episode_plan({**p, "seed": int(p.get("seed", 7))})
+        episode = cartoon_25d.episode_plan({**p, "seed": int(p.get("seed", 7))})
         shots = [{"at": sc["at"], "shot": sc["kind"], "camera": "transizione " + sc["transition"],
                   "effects": [sc["gag"]] if sc.get("gag") else [], "audio": "blip vocali + musica",
-                  "line": sc["line"]} for sc in plan["scenes"]]
+                  "line": sc["line"]} for sc in episode["scenes"]]
     elif p["mode"] == "gara":
         shots = [{"at": round(f * dur, 2), "shot": name, "camera": cam,
                   "effects": fx, "audio": au} for f, name, cam, fx, au in [
@@ -269,8 +243,8 @@ def direct(brief):
     else:
         shots = [{"at": 0.0, "shot": "presentazione AION", "camera": "parallasse lenta",
                   "effects": ["particelle"], "audio": "musichetta"}]
-    return {"params": p, "shot_list": shots,
-            "brief": brief if isinstance(brief, dict) else str(brief)}
+    return {"params": p, "shot_list": shots, "plan": plan,
+            "brief": (plan or {}).get("description") or brief}
 
 
 # --- Render pipeline: parallelo, ripresa, QA, coda ---------------------------------------------
@@ -353,10 +327,10 @@ def render_pipeline(params, out_path, workers=2, resume=True, work_dir=None):
         cartoon_25d.cartoon_audio_wav(wav, p)
     elif p["mode"] == "cartone":
         import cartoon_25d
-        plan = cartoon_25d.episode_plan({**p, "seed": int(p.get("seed", 7))})
+        episode = cartoon_25d.episode_plan({**p, "seed": int(p.get("seed", 7))})
         shots = [{"at": sc["at"], "shot": sc["kind"], "camera": "transizione " + sc["transition"],
                   "effects": [sc["gag"]] if sc.get("gag") else [], "audio": "blip vocali + musica",
-                  "line": sc["line"]} for sc in plan["scenes"]]
+                  "line": sc["line"]} for sc in episode["scenes"]]
     elif p["mode"] == "gara":
         import race_25d
         race_25d.race_audio_wav(wav, p)
