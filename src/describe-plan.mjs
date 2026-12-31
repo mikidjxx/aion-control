@@ -220,13 +220,10 @@ export function parseDescription(raw,overrides={}){
   :H(["tramonto","alba","sera","crepuscolo"])?"tramonto":"giorno";
  let mood=lighting;
  if(H(["festa","divertente","comico","buffo","gag","risate"]))mood="festa";
- const classic=H(["stile disney","disney","classico animato","film animato classico","cartoni disney"]);
+ const classic=H(["stile disney","disney","classico animato","film animato classico","cartoni disney","dipinto","pittorico","stile dipinto"]);
  if(classic)understood.push("stile: classico animato AION (appeal da film animato, personaggi e identita' nostri)");
- const visual_style=classic?"classico-animato-aion":"3d-cartoon";
- const style=classic?"classico animato AION":H(["epico","drammatico","eroico"])?"epico"
-  :H(["divertente","comico","buffo","gag"])?"comico cartoonesco"
-  :H(["tenero","dolce","cuore"])?"tenero"
-  :H(["spaventoso","horror","paura"])?"brivido leggero":"cartoonesco vivace";
+ const visual_style=classic?"classico-animato-aion":"aion-rubber-hose";
+ const style=classic?"classico animato AION":"Stile AION Rubber-Hose";
  const technique=H(["plastilina","stop motion","a scatti"])?"plastilina a scatti (stop-motion)"
   :H(["pixel","8 bit","retro game"])?"pixel art animata"
   :H(["acquerello","pittura"])?"acquerello animato"
@@ -249,6 +246,10 @@ export function parseDescription(raw,overrides={}){
 
  // Serie / episodio / titolo citato.
  let episode=1,series=mode==="film"?"AION FILM":"AION CARTOONS";
+ if(H(["astronauta","teleport","teletrasporto","pianeta","spazio","alieno","aion orbit"])){
+  series="AION ORBIT";
+  understood.push("serie: AION ORBIT (astronauta che si teleporta, pianeta diverso e cosa assurda ogni episodio, niente voci: gag visive)");
+ }
  const epM=text.match(/(?:episodio|puntata|ep) (\d{1,3}|[a-z]+)/);
  if(epM){const n=numOf(epM[1]);if(n&&n>=1&&n<=999){episode=n;understood.push("episodio "+n)}}
  const quoted=description.match(/[«“"]([^»”"]{2,60})[»”"]/);
@@ -411,9 +412,9 @@ export function planToParams(plan){
   quality:"standard",render_quality:"standard",
   audio_mode:"completo",music_tempo:plan.style==="epico"?"lento":"veloce",
   captions:"si",subtitle:plan.outcome??"",
-  visual_style:plan.visual_style??"3d-cartoon",
-  sprite_style:plan.visual_style==="classico-animato-aion"?"dipinto":"geometrico",
-  fluid_preset:"fluido",pipeline:"painted-layered",painted_assets:"auto",layered_cel:"si",
+  visual_style:plan.visual_style??"aion-rubber-hose",
+  sprite_style:plan.visual_style==="classico-animato-aion"?"dipinto":"rubber-hose",
+  fluid_preset:"fluido",pipeline:plan.visual_style==="classico-animato-aion"?"painted-layered":"rubber-hose-layered",painted_assets:"auto",layered_cel:"si",
   thumbnail:"si",metadata:"si",contact_sheet:"si",
   cinematography:"si",depth_of_field:"si",
  };

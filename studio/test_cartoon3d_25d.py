@@ -17,9 +17,9 @@ import film_25d as film
 
 class PresetTest(unittest.TestCase):
     def test_presets_and_default(self):
-        self.assertEqual(c3d.DEFAULT_STYLE, "3d-cartoon")
+        self.assertEqual(c3d.DEFAULT_STYLE, "aion-rubber-hose")
         self.assertEqual(set(c3d.STYLE_PRESETS),
-                         {"2.5d-classico", "3d-cartoon", "3d-cartoon-blender", "classico-animato-aion"})
+                         {"2.5d-classico", "3d-cartoon", "3d-cartoon-blender", "classico-animato-aion", "aion-rubber-hose"})
         self.assertTrue(c3d.is_3d("3d-cartoon"))
         self.assertTrue(c3d.is_3d("3d-cartoon-blender"))
         self.assertFalse(c3d.is_3d("2.5d-classico"))
@@ -28,13 +28,13 @@ class PresetTest(unittest.TestCase):
 
     def test_engine_and_film_defaults(self):
         self.assertEqual(engine.validate({"mode": "arena"})["visual_style"],
-                         "3d-cartoon")
+                         "aion-rubber-hose")
         self.assertEqual(
             engine.validate({"visual_style": "2.5d-classico"})["visual_style"],
             "2.5d-classico")
         with self.assertRaises(ValueError):
             engine.validate({"visual_style": "spazio"})
-        self.assertEqual(film.validate_film({})["visual_style"], "3d-cartoon")
+        self.assertEqual(film.validate_film({})["visual_style"], "aion-rubber-hose")
         self.assertEqual(
             film.validate_film({"visual_style": "2.5d-classico"})["visual_style"],
             "2.5d-classico")

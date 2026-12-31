@@ -276,16 +276,16 @@ def parse_description(raw, overrides=None):
     mood = "festa" if H(["festa", "divertente", "comico", "buffo", "gag",
                          "risate"]) else lighting
     classic = H(["stile disney", "disney", "classico animato",
-                 "film animato classico", "cartoni disney"])
+                 "film animato classico", "cartoni disney", "dipinto",
+                 "pittorico", "stile dipinto"])
+    rubber = H(["rubber hose", "rubber-hose", "stile semplice",
+                "cartonato semplice", "cartone semplice", "retro",
+                "vintage", "anni 30", "stile 4"])
     if classic:
         understood.append("stile: classico animato AION (appeal da film "
                           "animato, personaggi e identita' nostri)")
     style = ("classico animato AION" if classic
-             else "epico" if H(["epico", "drammatico", "eroico"])
-             else "comico cartoonesco" if H(["divertente", "comico", "buffo", "gag"])
-             else "tenero" if H(["tenero", "dolce", "cuore"])
-             else "brivido leggero" if H(["spaventoso", "horror", "paura"])
-             else "cartoonesco vivace")
+             else "Stile AION Rubber-Hose")
     technique = ("plastilina a scatti (stop-motion)"
                  if H(["plastilina", "stop motion", "a scatti"])
                  else "pixel art animata" if H(["pixel", "8 bit", "retro game"])
@@ -307,6 +307,12 @@ def parse_description(raw, overrides=None):
         defaults.append("formato: verticale 9:16 (short/reel)")
 
     episode, series = 1, "AION FILM" if mode == "film" else "AION CARTOONS"
+    if H(["astronauta", "teleport", "teletrasporto", "pianeta", "spazio",
+          "alieno", "aion orbit"]):
+        series = "AION ORBIT"
+        understood.append("serie: AION ORBIT (astronauta che si teleporta, "
+                          "pianeta diverso e cosa assurda ogni episodio, "
+                          "niente voci: gag visive)")
     m = re.search(r"(?:episodio|puntata|ep) (\d{1,3}|[a-z]+)", text)
     if m and _num(m.group(1)) and 1 <= _num(m.group(1)) <= 999:
         episode = _num(m.group(1))
@@ -445,7 +451,7 @@ def parse_description(raw, overrides=None):
             "outcome": outcome or (("vince " + who(winner)) if winner else None),
             "special_move": special_move, "mood": mood, "lighting": lighting,
             "style": style, "technique": technique,
-            "visual_style": "classico-animato-aion" if classic else "3d-cartoon", "duration": duration,
+            "visual_style": "classico-animato-aion" if classic else "aion-rubber-hose", "duration": duration,
             "format": fmt, "confidence": confidence, "question": question,
             "understood": understood, "defaults": defaults}
     if mode == "gara":
@@ -526,12 +532,12 @@ def plan_to_params(plan):
                     else "coriandoli" if plan["mood"] == "festa" else "nessuno"),
         "shake": "leggera", "format_preset": plan["format"],
         "quality": "standard", "render_quality": "standard",
-        "visual_style": plan.get("visual_style", "3d-cartoon"),
-        "sprite_style": "dipinto" if plan.get("visual_style") == "classico-animato-aion" else "geometrico",
+        "visual_style": plan.get("visual_style", "aion-rubber-hose"),
+        "sprite_style": "dipinto" if plan.get("visual_style") == "classico-animato-aion" else "rubber-hose",
         "fluid_preset": "fluido",
-        # Pipeline dipinta multi-strato di default quando gli asset esistono
-        # (il runner ricade sul procedurale se il manifest manca).
-        "pipeline": "painted-layered",
+        # Default ufficiale: Stile AION Rubber-Hose (semplice, riproducibile).
+        # Dipinto/classico resta opzione esplicita nella descrizione.
+        "pipeline": "painted-layered" if plan.get("visual_style") == "classico-animato-aion" else "rubber-hose-layered",
         "painted_assets": "auto",
         "layered_cel": True,
         "audio_mode": "completo",
