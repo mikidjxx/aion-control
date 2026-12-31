@@ -158,3 +158,33 @@ mossa speciale, KO, posa del vincitore, folla in festa, telecronaca e audio proc
 (tamburi, colpi, ruggiti sintetizzati, folla). Grafica arricchita in tutti i modi:
 personaggi geometrici dettagliati con espressioni, cel shading, rim light, ombre morbide,
 gradienti con dithering, prospettiva atmosferica, glow e preset premium con supersampling.
+
+
+## Motore cartoni e strumenti autonomi (iterazione 2, locale)
+
+Il motore è diventato praticamente un motore per fare cartoni, sempre zero chiavi/offline:
+
+- **Regia cinematografica arena**: shot system (wide, face-off close-up, speciale in primo piano,
+  impatto slow-motion, KO, vincitore low-angle), profondità di campo, foreground pubblico sfocato,
+  letterbox, personaggi articolati (gomiti/ginocchia), espressioni con blink e sguardo, mantelli e
+  scie d'arma, shockwave/detriti/sudore/stelle KO, ombre di contatto.
+- **Modalità cartone** (`--mode cartone --story-template arena|gara|caccia|inseguimento|salvataggio|contest`):
+  struttura episodio con title card, scene con transizioni (wipe/iris/zoom/match cut), gag, climax con
+  freeze frame, outro con teaser del prossimo episodio, numero episodio e serie. Mondi a strati
+  (arena, savana, vulcano, caramelle, città neon, foresta, spiaggia), acting con bolle di testo/pensiero,
+  linguaggio cartoon (BOOM/POW, cuori, ?!, stelle), blip vocali procedurali.
+- **Strumenti autonomi** (`studio/autonomous_tools_25d.py`): asset factory da seme (sprite, rig a strati,
+  props, texture, palette in pacchetti JSON+PNG riusabili), scene director da brief di una riga
+  (`--brief "arena cavaliere contro drago, vince umano, tramonto, 22 secondi"`), render pipeline con
+  frame paralleli su più core, ripresa dopo interruzione, QA frame vuoti/rotti, thumbnail/metadata/
+  contact-sheet automatici, coda job JSON (`--queue`), storyboard e scene-list JSON editabile.
+- **Blender**: non installato; Eevee headless richiede contesto OpenGL/GPU e Cycles CPU è pesante in RAM.
+  Con poca RAM libera il percorso scelto è pupazzi 2.5D + asset factory. Check: `--blender-status`.
+
+Esempi:
+
+```bash
+python studio/autonomous_25d.py --brief "episodio caccia cavernicolo contro gorilla, 25 secondi" --workers 2 --out caccia.mp4
+python studio/autonomous_25d.py --mode cartone --story-template salvataggio --episode 2 --duration 22 --out salvataggio.mp4
+python studio/autonomous_25d.py --asset-pack ./aion-asset-pack --seed 7
+```

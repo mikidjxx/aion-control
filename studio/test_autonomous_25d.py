@@ -233,3 +233,79 @@ class Arena25dTest(unittest.TestCase):
             arena_25d.arena_audio_wav(wav, p)
             with wave.open(str(wav)) as fh:
                 self.assertTrue(any(b != 0 for b in fh.readframes(fh.getnframes())))
+
+
+class AutonomousToolsTest(unittest.TestCase):
+    def test_shot_system_and_joints(self):
+        import arena_25d
+        self.assertEqual(arena_25d.shot_at(0.01)["name"], "wide_establishing")
+        self.assertEqual(arena_25d.shot_at(0.10)["name"], "face_off_closeup")
+        special = {"special": True, "attacker": "umano", "defender": "mostro"}
+        self.assertEqual(arena_25d.shot_at(0.5, special, 0.1)["name"], "special_closeup")
+        self.assertEqual(arena_25d.shot_at(0.95)["name"], "winner_low_angle")
+        j = arena_25d.joint_position((0, 0), (100, 0), 0.5)
+        self.assertEqual(j[0], 50.0)
+        self.assertGreater(abs(j[1]), 5)
+
+    def test_director_from_brief(self):
+        import autonomous_tools_25d as auto
+        out = auto.direct("arena cavaliere contro drago, vince il mostro, notte, 20 secondi")
+        self.assertEqual(out["params"]["human"], "cavaliere")
+        self.assertEqual(out["params"]["monster"], "drago")
+        self.assertEqual(out["params"]["winner"], "mostro")
+        self.assertEqual(out["params"]["lighting"], "notte")
+        self.assertGreater(len(out["shot_list"]), 10)
+        self.assertEqual(out["shot_list"][-1]["shot"], "winner_low_angle")
+
+    def test_asset_pack_and_qa_and_resume(self):
+        import autonomous_tools_25d as auto, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            man = auto.make_asset_pack(Path(tmp) / "pack", seed=3, variants=1)
+            self.assertGreater(len(man["assets"]), 37)
+            self.assertEqual(len(man["rigs"]), 10)
+            loaded = auto.load_asset_pack(Path(tmp) / "pack")
+            self.assertEqual(loaded["seed"], 3)
+            # QA rileva frame vuoto
+            from PIL import Image
+            blank = Path(tmp) / "blank.png"
+            Image.new("RGB", (64, 64), (10, 10, 10)).save(blank)
+            self.assertFalse(auto.qa_frames([str(blank)])["ok"])
+            # Pipeline con ripresa: secondo render riusa i frame
+            params = {"mode": "arena", "human": "mago", "monster": "orco",
+                      "duration": 3, "width": 270, "height": 480, "fps": 12,
+                      "render_quality": "bozza", "title": "Mago vs Orco"}
+            out = Path(tmp) / "mini.mp4"
+            r1 = auto.render_pipeline(params, out, workers=2)
+            self.assertTrue(out.exists() and r1["qa"]["ok"])
+            r2 = auto.render_pipeline(params, out, workers=2)
+            self.assertEqual(r2["reused_frames"], r2["frames"])
+
+
+class CartoonEngineTest(unittest.TestCase):
+    def test_episode_structure_all_templates(self):
+        import cartoon_25d
+        for tpl in cartoon_25d.TEMPLATES:
+            p = engine.validate({"mode": "cartone", "story_template": tpl,
+                                 "duration": 22, "episode": 3, "width": 360, "height": 640})
+            spec = engine.scene_spec(p)
+            self.assertEqual(spec["scenes"][0]["kind"], "title_card")
+            self.assertEqual(spec["scenes"][-1]["kind"], "outro")
+            self.assertTrue(any(s.get("climax") for s in spec["scenes"]))
+            for t in (0.5, 8.0, 15.0, 21.0):
+                img = engine.frame(p, spec, t, random.Random(7))
+                self.assertEqual(img.size, (360, 640))
+
+    def test_director_cartoon_brief_and_sidecar(self):
+        import autonomous_tools_25d as auto, cartoon_25d, tempfile
+        from pathlib import Path
+        out = auto.direct("episodio caccia cavernicolo contro gorilla, chi mangia stasera, 25 secondi")
+        self.assertEqual(out["params"]["mode"], "cartone")
+        self.assertEqual(out["params"]["story_template"], "caccia")
+        p = engine.validate({**out["params"], "duration": 12})
+        with tempfile.TemporaryDirectory() as tmp:
+            data = cartoon_25d.episode_sidecar(p, Path(tmp) / "ep.json")
+            self.assertIn("#caccia", data["hashtags"])
+            wav = Path(tmp) / "a.wav"
+            cartoon_25d.cartoon_audio_wav(wav, p)
+            self.assertGreater(wav.stat().st_size, 1000)
