@@ -29,6 +29,8 @@ import animation_quality_25d as anim
 import arena_25d
 import autonomous_tools_25d as auto_tools
 import cartoon_25d
+import film_25d
+import progress_25d
 import engine_tools_25d as tools
 import race_25d
 
@@ -49,7 +51,7 @@ DEFAULTS = {"title": "AION presenta", "lines": ["Ciao! Sono AION.", "Oggi faccia
             "width": 720, "height": 1280, "fps": 24,
             "mode": "presentazione", "theme": "vulcano", "winner": "criceto",
             "racers": list(race_25d.DEFAULT_RACERS), "human": "cavernicolo", "monster": "gorilla",
-            "story_template": "arena", "episode": 1, "series": "AION CARTOONS",
+            "story_template": "arena", "episode": 1, "series": "AION CARTOONS", "film_title": "",
             # Strumenti (engine_tools_25d): effetti, HUD, export, audio.
             "lighting": "giorno", "grading": "nessuno", "weather": "nessuno",
             "hud": "base", "shake": "leggera", "replay": False, "speed_lines": True,
@@ -67,7 +69,7 @@ def validate(params):
     p["title"] = str(p["title"]).strip()[:90] or DEFAULTS["title"]
     lines = p["lines"] if isinstance(p["lines"], list) else str(p["lines"]).split("\n")
     p["lines"] = [str(x).strip()[:90] for x in lines if str(x).strip()][:12] or DEFAULTS["lines"]
-    p["duration"] = float(min(60, max(3, float(p["duration"]))))
+    p["duration"] = float(min(120 if p.get("mode") == "film" else 60, max(3, float(p["duration"]))))
     if p["mood"] not in MOODS:
         raise ValueError("mood non valido: " + str(p["mood"]))
     if p["camera"] not in CAMERA_SPEED:
@@ -78,7 +80,7 @@ def validate(params):
     p["width"] = int(min(1080, max(270, int(p["width"])))) // 2 * 2
     p["height"] = int(min(1920, max(480, int(p["height"])))) // 2 * 2
     p["fps"] = int(min(30, max(12, int(p["fps"]))))
-    if p["mode"] not in ("presentazione", "gara", "arena", "cartone"):
+    if p["mode"] not in ("presentazione", "gara", "arena", "cartone", "film"):
         raise ValueError("mode non valido: " + str(p["mode"]))
     p = tools.validate_tools(p)
     if p["mode"] == "gara":
@@ -91,7 +93,25 @@ def validate(params):
         if p.get("winner") not in ("umano", "mostro", p["human"], p["monster"]):
             p["winner"] = "umano"
         p = arena_25d.validate_arena(p)
+    if p["mode"] == "film":
+        film_p = film_25d.validate_film({
+            "duration": p["duration"], "seed": p["seed"], "width": p["width"],
+            "height": p["height"], "fps": p["fps"], "episode": p["episode"],
+            "series": p["series"] if p["series"] != "AION CARTOONS" else "AION FILM",
+            "title": p["film_title"] or (p["title"] if p["title"] != DEFAULTS["title"]
+            else "La Battaglia delle Tre Stelle")})
+        p.update({k: film_p[k] for k in ("duration", "episode")})
+        p["film_title"] = film_p["title"]
+        if p["series"] == "AION CARTOONS":
+            p["series"] = "AION FILM"
     return p
+
+
+def _film_params(p):
+    return {"duration": p["duration"], "seed": p["seed"], "width": p["width"],
+            "height": p["height"], "fps": p["fps"], "episode": p["episode"],
+            "series": p["series"],
+            "title": p.get("film_title") or "La Battaglia delle Tre Stelle"}
 
 
 def scene_spec(params):
@@ -103,6 +123,8 @@ def scene_spec(params):
         return arena_25d.arena_spec(p)
     if p["mode"] == "cartone":
         return cartoon_25d.cartoon_spec(p)
+    if p["mode"] == "film":
+        return {**film_25d.film_spec(_film_params(p)), "mode": "film"}
     each = p["duration"] / max(1, len(p["lines"]))
     return {**p, "engine": "aion-25d-autonomo", "external_services": [],
             "scenes": [{"at": round(i * each, 2), "until": round((i + 1) * each, 2), "line": line,
@@ -209,6 +231,8 @@ def frame(params, spec, t, rng):
         return arena_25d.frame_arena(params, t, font, draw_aion)
     if params.get("mode") == "cartone":
         return cartoon_25d.frame_cartoon(params, t, font, draw_aion)
+    if params.get("mode") == "film":
+        return film_25d.frame_film(_film_params(params), t, font)
     p, mood = params, MOODS[params["mood"]]
     w, h = p["width"], p["height"]
     img = Image.new("RGB", (w, h), mood["sky"])
@@ -317,6 +341,8 @@ def render(params, out_path):
             arena_25d.arena_audio_wav(wav, p)
         elif p["mode"] == "cartone":
             cartoon_25d.cartoon_audio_wav(wav, p)
+        elif p["mode"] == "film":
+            film_25d.film_audio_wav(wav, _film_params(p))
         else:
             music_wav(wav, p["duration"], p["mood"])
         cmd = ["ffmpeg", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{p['width']}x{p['height']}",
@@ -370,7 +396,11 @@ def info():
     return {"engine": "aion-25d-autonomo", "entry": "studio/autonomous_25d.py",
             "needs": ["python3", "Pillow", "numpy", "ffmpeg"], "external_services": [], "keys": [],
             "moods": list(MOODS), "camera": list(CAMERA_SPEED), "defaults": DEFAULTS,
-            "modes": ["presentazione", "gara", "arena", "cartone"],
+            "modes": ["presentazione", "gara", "arena", "cartone", "film"],
+            "film": {"name": "AION FILM v3: episodio multi-scena 3v3",
+                     "cast": list(film_25d.CAST),
+                     "acts": ["setup", "escalation", "climax", "payoff", "cliffhanger"],
+                     "ai_hooks": "--export-shotlist DIR / --composite DIR (combo manuali)"},
             "story_templates": list(cartoon_25d.TEMPLATES), "worlds": list(cartoon_25d.WORLDS),
             "arena": {"name": arena_25d.ARENA_NAME, "humans": list(arena_25d.HUMANS),
                       "monsters": list(arena_25d.MONSTERS)}, "race_themes": list(race_25d.THEMES),
@@ -397,7 +427,7 @@ def main(argv=None):
     ap.add_argument("--line", action="append", dest="lines")
     ap.add_argument("--duration", type=float)
     ap.add_argument("--mood", choices=list(MOODS))
-    ap.add_argument("--mode", choices=["presentazione", "gara", "arena", "cartone"])
+    ap.add_argument("--mode", choices=["presentazione", "gara", "arena", "cartone", "film"])
     ap.add_argument("--story-template", choices=list(cartoon_25d.TEMPLATES))
     ap.add_argument("--episode", type=int)
     ap.add_argument("--series")
@@ -426,6 +456,15 @@ def main(argv=None):
     ap.add_argument("--no-sfx", action="store_true")
     ap.add_argument("--no-speed-lines", action="store_true")
     ap.add_argument("--brief", help="brief di una riga: il director genera shot list e parametri")
+    ap.add_argument("--film-brief", help="brief film: episodio multi-scena v3 da una riga")
+    ap.add_argument("--export-shotlist", metavar="DIR",
+                    help="esporta shot-list + reference per combo AI manuali")
+    ap.add_argument("--composite", metavar="DIR",
+                    help="ricompone clip AI shot-XX.mp4 con audio/didascalie motore")
+    ap.add_argument("--progress-file", help="JSON di stato live per il monitor del sito")
+    ap.add_argument("--preview-file", help="miniatura JPEG dell'ultimo frame")
+    ap.add_argument("--progress-endpoint",
+                    help="URL monitor live (predefinito /api/engine-live se AION_ENGINE_TOKEN e' in env; 'off' disattiva)")
     ap.add_argument("--asset-pack", help="genera un pacchetto asset riusabile in questa cartella")
     ap.add_argument("--queue", help="file JSON coda job [{brief|params, out}]")
     ap.add_argument("--workers", type=int, default=2, help="core per il render parallelo")
@@ -472,6 +511,43 @@ def main(argv=None):
                          default=str)); return 0
     if args.scene_only:
         print(json.dumps(scene_spec(params), ensure_ascii=False, indent=2)); return 0
+    if args.export_shotlist or args.composite or args.film_brief:
+        film_p = film_25d.direct_film(args.film_brief)["params"] if args.film_brief else {}
+        film_p = {**film_p, "duration": args.duration or film_p.get("duration", 60),
+                  "seed": args.seed or film_p.get("seed", 7),
+                  "episode": args.episode or film_p.get("episode", 1)}
+        if args.title:
+            film_p["title"] = args.title
+        if args.series:
+            film_p["series"] = args.series
+        if args.export_shotlist:
+            data = film_25d.export_shot_list(film_p, args.export_shotlist)
+            print(json.dumps({"shotlist": args.export_shotlist,
+                              "shots": len(data["shots"])}, ensure_ascii=False))
+            return 0
+        if args.composite:
+            print(json.dumps(film_25d.composite_ai_clips(film_p, args.composite, args.out),
+                             ensure_ascii=False))
+            return 0
+        reporter = None
+        if (args.progress_file or args.progress_endpoint
+                or os.environ.get("AION_ENGINE_TOKEN")
+                or os.environ.get("ENGINE_RUNNER_TOKEN")):
+            reporter = progress_25d.ProgressReporter(
+                job=Path(args.out).stem, mode="film", template="battaglia-squadre",
+                brief=args.film_brief or film_p.get("title", ""),
+                state_path=args.progress_file,
+                preview_path=args.preview_file or (
+                    str(Path(args.progress_file).with_suffix(".preview.jpg"))
+                    if args.progress_file
+                    else str(Path(args.out).with_suffix(".preview.jpg"))),
+                endpoint=args.progress_endpoint, workers=args.workers)
+        result = film_25d.render_film(film_p, args.out, workers=args.workers,
+                                      reporter=reporter)
+        print(json.dumps({k: result[k] for k in
+                          ("file", "bytes", "duration", "render_seconds", "loudness")},
+                         ensure_ascii=False))
+        return 0
     if args.brief:
         directed = auto_tools.direct(args.brief)
         params = {**directed["params"], **params}
