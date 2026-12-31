@@ -5,6 +5,7 @@ Pannello di controllo per fare video direttamente, importarli e pubblicarli sui 
 - Cruscotto: https://aion-control.mikistassi97.workers.dev (serve il token di accesso)
 - Come è fatto: [docs/architettura.md](docs/architettura.md)
 - Perché è fatto così: [docs/decisioni.md](docs/decisioni.md)
+- Look 3D cartoon (pseudo-3D + Blender vero): [docs/3d-cartoon.md](docs/3d-cartoon.md)
 - Upload: pagina Import center, con scelta dello scopo (pubblicazione, revisione, archivio, test 2.5D…) e hashtag/caption preimpostati consigliati per TikTok, Instagram Reels e YouTube Shorts
 
 ## Pubblicazione

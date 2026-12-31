@@ -29,6 +29,7 @@ import animation_quality_25d as anim
 import arena_25d
 import autonomous_tools_25d as auto_tools
 import cartoon_25d
+import cartoon3d_25d
 import director_system_25d as director
 import film_25d
 import motion_acting_25d as acting
@@ -70,7 +71,9 @@ DEFAULTS = {"title": "AION presenta", "lines": ["Ciao! Sono AION.", "Oggi faccia
             "fuel_keyframe": "", "fuel_source": "manuale",
             # Dialoghi doppiati locali (dialogue_tts_25d): blip/voci/sottotitoli.
             "dialogue_mode": "blip", "dialogue_language": "it-en",
-            "tts_backend": "auto", "speech_bubbles": True}
+            "tts_backend": "auto", "speech_bubbles": True,
+            # Look 3D cartoon di default (Mirko: «Deve essere un 3D cartoon»).
+            "visual_style": cartoon3d_25d.DEFAULT_STYLE}
 
 
 def validate(params):
@@ -98,6 +101,7 @@ def validate(params):
         raise ValueError("tts_backend non valido: " + str(p.get("tts_backend")))
     if isinstance(p.get("speech_bubbles"), str):
         p["speech_bubbles"] = p["speech_bubbles"] != "no"
+    p["visual_style"] = cartoon3d_25d.validate_style(p["visual_style"])
     if p["mode"] not in ("presentazione", "gara", "arena", "cartone", "film", "regia"):
         raise ValueError("mode non valido: " + str(p["mode"]))
     p = tools.validate_tools(p)
@@ -132,6 +136,7 @@ def _film_params(p):
     return {"duration": p["duration"], "seed": p["seed"], "width": p["width"],
             "height": p["height"], "fps": p["fps"], "episode": p["episode"],
             "series": p["series"],
+            "visual_style": p.get("visual_style", cartoon3d_25d.DEFAULT_STYLE),
             "title": p.get("film_title") or "La Battaglia delle Tre Stelle"}
 
 
@@ -255,13 +260,20 @@ def draw_aion(draw, cx, cy, s, t, action, ink):
                      outline=ink, width=max(1, int(3 * s)))
 
 
+def _styled(img, params, t):
+    style = params.get("visual_style", cartoon3d_25d.DEFAULT_STYLE)
+    if cartoon3d_25d.is_3d(style):
+        return cartoon3d_25d.postprocess(img, t, style, math.sin(t * 0.45))
+    return img
+
+
 def frame(params, spec, t, rng):
     if params.get("mode") == "gara":
-        return race_25d.frame_race(params, t, font, draw_aion)
+        return _styled(race_25d.frame_race(params, t, font, draw_aion), params, t)
     if params.get("mode") == "arena":
-        return arena_25d.frame_arena(params, t, font, draw_aion)
+        return _styled(arena_25d.frame_arena(params, t, font, draw_aion), params, t)
     if params.get("mode") == "cartone":
-        return cartoon_25d.frame_cartoon(params, t, font, draw_aion)
+        return _styled(cartoon_25d.frame_cartoon(params, t, font, draw_aion), params, t)
     if params.get("mode") == "film":
         return film_25d.frame_film(_film_params(params), t, font)
     p, mood = params, MOODS[params["mood"]]
@@ -331,7 +343,7 @@ def frame(params, spec, t, rng):
             y = h * (0.55 + (i % 3) * 0.11)
             fd.ellipse([x - 190, y - 42, x + 190, y + 42], fill=(255, 255, 255, int(120 * p["fog"])))
         img = Image.alpha_composite(img.convert("RGBA"), fog).convert("RGB")
-    return tools.finish_frame(img, p, t)
+    return _styled(tools.finish_frame(img, p, t), p, t)
 
 
 def music_wav(path, seconds, mood):
@@ -431,6 +443,15 @@ def render(params, out_path):
         extras["contact_sheet"] = tools.make_contact_sheet(frames, str(stem) + ".contact.png")
     if p["metadata"]:
         extras["metadata"] = tools.write_metadata(p, spec, out_path, str(stem) + ".json")
+    if p["visual_style"] == "3d-cartoon-blender":
+        # Onesta': la coda rende il pseudo-3D veloce; il 3D vero Blender
+        # (Cycles CPU, minuti per clip) si lancia da studio/blender3d_25d.py.
+        import blender3d_25d
+        extras["visual_style_note"] = (
+            "preset Blender richiesto: in coda applicato il look pseudo-3D; "
+            "Blender locale " + ("presente" if blender3d_25d.find_blender()
+                                 else "assente") +
+            ", render 3D vero con studio/blender3d_25d.py")
     return {"file": str(out_path), "bytes": out_path.stat().st_size, "spec": spec,
             "extras": extras}
 
@@ -475,6 +496,9 @@ def info():
             "fuel_inputs": painted.fuel_report({}),
             "animation_principles": [{"id": i, "what": w} for i, w in anim.PRINCIPLES],
             "racers": [{"id": r, "name": race_25d.RACERS[r]["name"]} for r in race_25d.DEFAULT_RACERS],
+            "visual_style": {"default": cartoon3d_25d.DEFAULT_STYLE,
+                             "presets": cartoon3d_25d.STYLE_PRESETS,
+                             "blender": "studio/blender3d_25d.py --probe"},
             "secondary_paths": "Hugging Face e simili non sono chiamati: solo combo manuali dal pannello."}
 
 
@@ -486,6 +510,10 @@ def main(argv=None):
     ap.add_argument("--duration", type=float)
     ap.add_argument("--mood", choices=list(MOODS))
     ap.add_argument("--mode", choices=["presentazione", "gara", "arena", "cartone", "film", "regia"])
+    ap.add_argument("--visual-style", choices=list(cartoon3d_25d.STYLE_PRESETS),
+                    help="look: 3d-cartoon (default pseudo-3D), "
+                         "3d-cartoon-blender (3D vero se Blender presente), "
+                         "2.5d-classico")
     ap.add_argument("--story-template", choices=list(cartoon_25d.TEMPLATES))
     ap.add_argument("--episode", type=int)
     ap.add_argument("--series")
@@ -588,7 +616,7 @@ def main(argv=None):
     if args.params:
         params = json.loads(Path(args.params).read_text(encoding="utf-8"))
         params = params.get("params", params)
-    for key in ("title", "lines", "duration", "mood", "seed", "mode", "theme", "winner",
+    for key in ("title", "lines", "duration", "mood", "seed", "mode", "visual_style", "theme", "winner",
                 "racers", "human", "monster", "story_template", "episode", "series", "lighting", "grading", "weather", "hud", "shake", "audio_mode",
                 "music_tempo", "format_preset", "quality", "render_quality", "subtitle", "racer_names",
                 "sprite_style", "fuel_sheet", "fuel_plate", "fuel_keyframe", "fuel_source",
