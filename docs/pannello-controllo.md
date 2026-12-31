@@ -60,10 +60,37 @@ Serve solo Python con Pillow e numpy, più ffmpeg. Nessuna chiave, nessun serviz
 python studio/autonomous_25d.py --info
 python studio/autonomous_25d.py --title "AION presenta" --line "Ciao! Sono AION." --out aion.mp4
 python studio/autonomous_25d.py --params job.json --out aion.mp4
+python studio/autonomous_25d.py --mode gara --theme vulcano --winner criceto --duration 25 --out gara.mp4
+python studio/autonomous_25d.py --mode gara --theme neon --hud completo --replay --grading neon --weather scintille --thumbnail --metadata --contact-sheet --out gara-neon.mp4
+python studio/autonomous_25d.py --tournament 5 --seed 7
+python studio/autonomous_25d.py --batch 3 --seed 7
 ```
 
+Con `--mode gara` (o `"mode": "gara"` nel JSON del job) il motore fa un episodio di corsa verticale
+come quello della gara: presentazione degli 8 piloti (banana, criceto in vasca turbo, fragola,
+gorilla sul formaggio, pinguino nel frigo monster, cipolla nel tostapane, papera sull'anguria,
+AION in auto squalo nero e oro), griglia con semaforo, sorpassi veri con classifica che cambia,
+ostacoli rotolanti per tema (massi sul vulcano, arance nel fantasy, coni nel neon, caramelle,
+palle di neve, cactus nel deserto), turbo, fotofinish col vincitore
+scelto (`--winner`), podio con AION che consegna il trofeo, coriandoli e audio procedurale
+(musica arcade, motori, bip del semaforo, pubblico). Piloti, tema, durata e seme sono parametri;
+a parità di seme la gara è identica. È cartone procedurale 2.5D, non animazione IA.
+
+Strumenti aggiuntivi (`studio/engine_tools_25d.py`, stessi parametri in CLI e JSON): temi
+neon/caramelle/neve/deserto, replay slow-motion del fotofinish (`--replay`), HUD broadcast
+completo con torre classifica/distacchi/minimappa/tachimetro/telecronaca (`--hud completo`),
+luce giorno/tramonto/notte, color grading (vivace/cinema/vintage/neon), meteo
+(cenere/pioggia/neve/scintille/coriandoli), vibrazione camera, zoom dinamico e speed lines,
+nomi e colori piloti personalizzati (`--racer-names criceto=Turbo --racer-colors criceto=#ff8800`),
+preset social verticale/quadrato/orizzontale, qualità bozza/standard/alta, sottotitoli bruciati,
+thumbnail PNG, contact sheet e metadata JSON pronti per import/pubblicazione
+(`--thumbnail --metadata --contact-sheet`, file affiancati all'mp4), torneo a punti
+(`--tournament N`) e batch di episodi con temi/vincitori a rotazione (`--batch N`),
+audio completo/musica/motori/muto con tempo lento/normale/veloce e SFX disattivabili.
+
 La pagina **Motore 2.5D** mostra informazioni, parametri (titolo, battute, durata, umore, seme, camera,
-nebbia, scintille), anteprima animata e coda dei job. Il Worker non esegue Python: accoda il job in
+nebbia, scintille, modalità, tema, vincitore, piloti, HUD, replay, luce, grading, meteo,
+formato social, qualità, audio e sidecar export), anteprima animata e coda dei job. Il Worker non esegue Python: accoda il job in
 `engine25d_jobs` e il runner locale lo rende e importa il file finito.
 
 ## Grafica
@@ -86,3 +113,35 @@ Tenuti di proposito: migrazioni D1 e tabelle legacy (inerti, servono a ricostrui
 percorsi Buffer/studio), chiusura delle combo manuali (Hugging Face, Horde, Modal), pipeline
 studio e workshop locale (consegna episodi e motore 2.5D), manager/ (chiusura di import delle
 combo e del pannello), pagine dashboard esistenti oltre a panel/import/engine.
+
+
+### Movimento cartonato geometrico e qualità
+
+Il motore incorpora i 12 principi dell'animazione in forma procedurale
+(`studio/animation_quality_25d.py`): squash & stretch in accelerazione e impatto,
+anticipazione prima del turbo, staging con silhouette leggibili e leader in evidenza,
+pose chiave, follow-through elastico (bolle, toast, code, alettoni), easing
+slow-in/slow-out, traiettorie ad arco, azione secondaria (ruote con blur a velocità,
+sospensioni, scarichi), timing con tagli sul battito e impact frame al traguardo,
+esagerazione, disegno solido (forme geometriche, contorni spessi coerenti, cel shading,
+ombre morbide, rim light) e appeal (palette per tema, composizione a terzi).
+Smear frame e speed lines rendono la velocità; il replay è uno speed ramp slow-motion.
+
+Preset `--render-quality bozza|standard|premium`: supersampling antialiasing
+(1x/1.5x/2x, disegna più grande e ridimensiona, movimento sub-pixel senza jitter),
+intensità smear/particelle, CRF e bitrate audio, tag colore bt709 e profilo High.
+È qualità procedurale curata, non animazione IA: resta cartone 2.5D di lato.
+
+
+### Modalità arena e grafica
+
+`--mode arena` è la modalità flagship: scontri umani vs mostri in una grande arena
+firma sempre uguale (AION ARENA: colosseo con arcate e folla individuale animata,
+colonne, stendardi viola con emblema, torce con alone, sabbia con anello ed emblema
+centrale, raggi di luce). Cambiano sfidanti (`--human cavernicolo|guerriero|cavaliere|arciere|mago`,
+`--monster gorilla|tigre|bufalo|orco|drago`), vincitore (`--winner umano|mostro`), seme e luce.
+Barre salute, anticipazione/affondo ad arco/impatto con scintille e numeri di danno,
+mossa speciale, KO, posa del vincitore, folla in festa, telecronaca e audio procedurale
+(tamburi, colpi, ruggiti sintetizzati, folla). Grafica arricchita in tutti i modi:
+personaggi geometrici dettagliati con espressioni, cel shading, rim light, ombre morbide,
+gradienti con dithering, prospettiva atmosferica, glow e preset premium con supersampling.
