@@ -2180,6 +2180,13 @@ function engineLivePage(){
      :'<p><b>Progresso non ancora riportato dal runner.</b></p>'))
  +panel('Chi sta lavorando',st.workers?.length?st.workers.map(w=>'<div class="line"><div class="grow"><b>'+E(w.name)+'</b>'+(w.detail?'<small>'+E(w.detail)+'</small>':'')+'</div><span class="badge '+(x.live?'ok':'')+'">'+E(w.state)+'</span></div>').join('')
    :empty('Il runner non ha riportato i worker paralleli.'))
+ +(st.vgpu?panel('Scheda video virtuale','<p>'+(st.vgpu.gpu_reale?'<span class="badge ok">GPU reale</span>':'<span class="badge warn">Nessuna GPU fisica: software-GPU su CPU</span>')
+   +' <span class="badge">Encoder '+E(st.vgpu.encoder||'—')+(st.vgpu.encoder_hardware?' (hardware)':' (CPU)')+'</span>'
+   +(st.vgpu.quality?' <span class="badge">Qualità '+E(st.vgpu.quality)+'</span>':'')
+   +(st.vgpu.workers!=null?' <span class="badge">'+E(st.vgpu.workers)+' worker</span>':'')
+   +(st.vgpu.qa_media!=null?' <span class="badge">QA segmenti '+E(st.vgpu.qa_media)+'/100'+(st.vgpu.qa_trend!=null?' (trend '+(st.vgpu.qa_trend>=0?'+':'')+E(st.vgpu.qa_trend)+')':'')+'</span>':'')+'</p>'
+   +(st.vgpu.verdetto_it?'<p><small>'+E(st.vgpu.verdetto_it)+'</small></p>':'')
+   +'<p><small>Tile/segmenti paralleli, cache layer, rendering incrementale e scaling di risoluzione: è il layer software più vicino a una scheda video, senza fingere hardware che non c’è.</small></p>'):'')
  +runnerPanel+queuePanel
  +((st.queue&&st.queue.length)?panel('Coda riportata dal runner',st.queue.map(q=>'<div class="line"><div class="grow"><b>'+E(q.title)+'</b>'+(q.mode?'<small>'+E(q.mode)+'</small>':'')+'</div><span class="badge">In coda</span></div>').join('')):'')
  +panel('Log del motore',st.log?.length?'<div class="live-log">'+st.log.map(E).join('\n')+'</div>':empty('Nessuna riga di log riportata ancora.'))

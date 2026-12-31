@@ -28,6 +28,22 @@ test("contratto stato live: campi normalizzati, percento dai frame, alias fasi",
  assert.equal(big.log.length,30);assert.equal(big.previews.length,0);
 });
 
+test("scheda video virtuale: stato vgpu normalizzato, mai GPU finta",()=>{
+ const s=validateEngineLive(report({vgpu:{backend:"vgpu_25d (software-GPU)",
+  gpu_reale:false,encoder:"libx264",encoder_hardware:false,cpu_core:4,
+  ram_disponibile_mb:900,worker_consigliati:2,workers:3,quality:"draft",
+  cache:{primo_piano_dof:{hit:10,miss:2,hit_rate:0.833,bytes:1234}},
+  verdetto_it:"GPU reale: NO",extra:"scartato"}}),1000);
+ assert.equal(s.vgpu.gpu_reale,false);assert.equal(s.vgpu.encoder,"libx264");
+ assert.equal(s.vgpu.quality,"draft");assert.equal(s.vgpu.cache.primo_piano_dof.hit,10);
+ assert.equal(s.vgpu.extra,undefined);
+ assert.equal(validateEngineLive(report({vgpu:"finta"}),0).vgpu,null);
+ assert.equal(validateEngineLive(report({vgpu:{quality:"ultra"}}),0).vgpu.quality,null);
+ const html=fs.readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
+ assert.ok(html.includes("Scheda video virtuale"));
+ assert.ok(html.includes("Nessuna GPU fisica"));
+});
+
 test("live solo con report fresco: runner spento detto chiaro, mai finto",async()=>{
  const db=database(),env={DB:db};
  const none=await engineLiveSnapshot(env,1000);

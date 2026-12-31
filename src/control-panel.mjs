@@ -629,6 +629,22 @@ function cleanPreview(x){
  if(!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image)||image.length>ENGINE_PREVIEW_MAX_CHARS)return null;
  return {frame:num(x?.frame,0,1e9),at:num(x?.at,0,4e12),image};
 }
+// Scheda video virtuale (studio/vgpu_25d.py rack_status): stato compatto e
+// onesto dal runner; campi tagliati come tutto il resto del contratto live.
+function cleanVgpu(v){
+ if(!v||typeof v!=="object")return null;
+ const cache=v.cache&&typeof v.cache==="object"?Object.fromEntries(
+  Object.entries(v.cache).slice(0,6).map(([k,c])=>[word(k,40),
+   c&&typeof c==="object"?{hit:num(c.hit,0,1e9),miss:num(c.miss,0,1e9),
+    hit_rate:num(c.hit_rate,0,1),bytes:num(c.bytes,0,1e12)}:num(c,0,1e12)])):{};
+ return {backend:word(v.backend,80)||null,gpu_reale:v.gpu_reale===true,
+  encoder:word(v.encoder,40)||null,encoder_hardware:v.encoder_hardware===true,
+  cpu_core:num(v.cpu_core,0,1024),ram_disponibile_mb:num(v.ram_disponibile_mb,0,1e7),
+  worker_consigliati:num(v.worker_consigliati,0,64),workers:num(v.workers,0,64),
+  quality:["draft","standard","premium"].includes(v.quality)?v.quality:null,
+  qa_media:num(v.qa_media,0,100),qa_trend:num(v.qa_trend,-100,100),
+  cache,verdetto_it:word(v.verdetto_it,400)||null};
+}
 export function validateEngineLive(x,now=Date.now()){
  if(!x||typeof x!=="object")throw Error("Invalid live state");
  const phaseRaw=word(x.phase,30).toLowerCase();
@@ -658,6 +674,7 @@ export function validateEngineLive(x,now=Date.now()){
   scene:x.scene==null?null:word(x.scene,80),shot:x.shot==null?null:word(x.shot,80),
   frame,total_frames:total,percent,eta_s:num(x.eta_s??x.eta,0,86400),
   elapsed_s:num(x.elapsed_s??x.elapsed,0,86400),workers,queue,log,previews,
+  vgpu:cleanVgpu(x.vgpu??x.rack?.virtual_gpu?.vgpu),
   // updated_at del runner è informativo; la freschezza si misura sull'arrivo al server.
   runner_updated_at:word(x.updated_at,40)||null,updated_at:now};
 }
