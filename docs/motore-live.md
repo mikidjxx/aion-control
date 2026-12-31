@@ -90,6 +90,21 @@ Payload massimo 400 KB per report.
 `{live, state, last_activity_at, age_s, queuedJobs, server_at, hint}` dove `live` è vero solo
 con report fresco e `status: "running"`, e `hint` è la frase onesta da mostrare a Mirko.
 
+### Runner film v3 (comando pronto)
+
+Il motore FILM v3 (`studio/film_25d.py`, `studio/progress_25d.py`,
+`docs/film-25d.md`) riporta già in questo formato: basta il token in env.
+
+```bash
+export AION_ENGINE_TOKEN='…'   # stesso valore di ENGINE_RUNNER_TOKEN (o token dashboard)
+python3 studio/autonomous_25d.py --mode film --duration 60 \
+  --film-brief "epico: La Battaglia delle Tre Stelle" --out episodio.mp4
+```
+
+Senza altre flag POSTa a `/api/engine-live` (anteprima data-URL inclusa);
+`--progress-endpoint off` disattiva, `--progress-file stato.json` aggiunge
+il JSON locale.
+
 Implementazione: `validateEngineLive` / `reportEngineLive` / `engineLiveSnapshot` in
 `src/control-panel.mjs`, rotta in `src/worker.mjs`, pagina `engineLivePage` in
 `public/index.html`. Test: `tests/engine-live.test.mjs`.
