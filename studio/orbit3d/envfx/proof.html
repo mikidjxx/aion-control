@@ -1,0 +1,90 @@
+<!doctype html><html><head><meta charset="utf-8">
+<title>AION ORBIT — ambienti / luci / effetti / stile</title>
+<style>
+ body{margin:0;background:#12082e;color:#fff;font-family:system-ui,sans-serif;padding:18px}
+ h1{margin:0 0 4px;font-size:30px;letter-spacing:.5px} .sub{color:#cdbfff;margin-bottom:14px;font-size:15px}
+ .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+ .cell{background:#1d0f42;border-radius:12px;padding:8px}
+ .cell canvas{width:100%;display:block;border-radius:8px}
+ .lab{font-weight:800;font-size:15px;margin:6px 2px 2px}.note{color:#b9a8ff;font-size:12.5px;margin:0 2px 4px}
+ .rowlab{grid-column:1/-1;font-weight:900;font-size:19px;margin:12px 0 0;color:#ffc91f}
+ .wrap{position:relative}.thirds{position:absolute;inset:0;pointer-events:none;border-radius:8px;
+   background:
+    linear-gradient(to right,transparent calc(33.33% - 1px),rgba(255,255,255,.55) calc(33.33% - 1px),rgba(255,255,255,.55) calc(33.33% + 1px),transparent calc(33.33% + 1px)),
+    linear-gradient(to right,transparent calc(66.66% - 1px),rgba(255,255,255,.55) calc(66.66% - 1px),rgba(255,255,255,.55) calc(66.66% + 1px),transparent calc(66.66% + 1px)),
+    linear-gradient(to bottom,transparent calc(33.33% - 1px),rgba(255,255,255,.55) calc(33.33% - 1px),rgba(255,255,255,.55) calc(33.33% + 1px),transparent calc(33.33% + 1px)),
+    linear-gradient(to bottom,transparent calc(66.66% - 1px),rgba(255,255,255,.55) calc(66.66% - 1px),rgba(255,255,255,.55) calc(66.66% + 1px),transparent calc(66.66% + 1px));
+   box-shadow:inset 0 0 0 2px rgba(255,201,31,.75)}
+ .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+ .thumbs canvas{width:100%;height:auto;border-radius:8px;display:block}
+</style>
+<script type="importmap">{"imports":{"three":"../../../../tools/threejs/node_modules/three/build/three.module.js"}}</script>
+</head><body>
+<h1>AION ORBIT — Ambienti · Luci · Effetti · Stile</h1>
+<div class="sub">Prima / dopo per pianeta + varianti toon/outline/grading · three.js WebGL headless (SwiftShader) · deterministico, zero spesa</div>
+<div class="grid" id="grid"></div>
+<div class="rowlab">TITLE / THUMBNAIL DESIGN (modulo thumbnail, safe-zone aware)</div>
+<div class="thumbs" id="thumbs" style="margin-top:10px"></div>
+<script type="module">
+import * as THREE from 'three';
+import { buildPlanetScene, PLANETS, drawThumbnail, compositionQA, projectToFrame } from './index.mjs';
+
+const W=380,H=470, planets=['gelatina','specchio','bolle','formaggio'];
+const styleGrade={gelatina:'retroRubber',specchio:'nightNeon',bolle:'candyPop',formaggio:'nightNeon'};
+const styleFx={gelatina:['confetti','trail'],specchio:['speedLines','shockwave'],bolle:['bubbles','trail'],formaggio:['confetti','sparks']};
+const rows=[
+ {lab:'PRIMA — disco piatto, 1 luce, niente effetti', rich:false},
+ {lab:'DOPO — terreno, cielo/nebula, scatter, props, abitanti, rig luci, meteo, FX, grading+glow', rich:true},
+ {lab:'STILE — toon/cel + outline inchiostro + grading alternativo + griglia terzi (composition QA)', rich:true, toon:true},
+];
+const grid=document.getElementById('grid'); const timings={}; const qa={};
+for(const row of rows){
+  const rl=document.createElement('div'); rl.className='rowlab'; rl.textContent=row.lab; grid.appendChild(rl);
+  for(const id of planets){
+    const p=PLANETS[id];
+    const cell=document.createElement('div'); cell.className='cell';
+    const wrap=document.createElement('div'); wrap.className='wrap';
+    const canvas=document.createElement('canvas'); canvas.width=W; canvas.height=H;
+    wrap.appendChild(canvas);
+    if(row.toon){ const o=document.createElement('div'); o.className='thirds'; wrap.appendChild(o); }
+    const lab=document.createElement('div'); lab.className='lab';
+    lab.textContent=`Ep.${p.ep} ${p.name}`;
+    const note=document.createElement('div'); note.className='note';
+    note.textContent=row.toon?`toon 4 step · outline · grade ${styleGrade[id]} · FX ${styleFx[id].join('+')}`
+      : row.rich?`${p.surface} · meteo ${p.weather} · rig ${p.lightRig} · abitanti ${p.inhabitants.join('/')}`
+      : `regola: ${p.rule}`;
+    cell.append(wrap,lab,note); grid.appendChild(cell);
+    const t0=performance.now();
+    const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+    renderer.setSize(W,H,false); renderer.setPixelRatio(1);
+    const scene=new THREE.Scene();
+    const camera=new THREE.PerspectiveCamera(48,W/H,0.1,120);
+    camera.position.set(0.5,2.85,9.4); camera.lookAt(0,1.5,0);
+    const env=buildPlanetScene(THREE,scene,renderer,id,{
+      rich:row.rich, width:W, height:H,
+      toon:!!row.toon, outlines:!!row.toon, outlineWidth:0.045,
+      grade:row.toon?styleGrade[id]:undefined,
+      effects:row.toon?styleFx[id]:['teleportSpiral','impactRing','dust','sparks'],
+      effectStrength:0.7, grain:0.03, vignette:0.38, glow:0.5, density:0.72,
+    });
+    const t=2.35 + planets.indexOf(id)*0.37;
+    env.update(t); env.render(camera,t);
+    if(row.rich && !row.toon){
+      const pts=projectToFrame(THREE,camera,[
+        {pos:[0,1.6,0.65],label:'astronauta'},{pos:[-2.15,1.0,0.15],label:'abitante L'},
+        {pos:[2.2,1.0,-0.1],label:'abitante R'}]);
+      qa[id]=compositionQA(pts);
+      note.textContent+=` · QA composizione ${qa[id].score}/100`;
+    }
+    timings[`${id}:${row.toon?'style':row.rich?'after':'before'}`]=Math.round(performance.now()-t0);
+    renderer.dispose();
+  }
+}
+const thumbs=document.getElementById('thumbs');
+const titles={gelatina:'PIANETA GELATINA',specchio:'PIANETA SPECCHIO',bolle:'PIANETA BOLLE',formaggio:'PIANETA FORMAGGIO'};
+for(const id of planets){
+  const c=document.createElement('canvas'); thumbs.appendChild(c);
+  drawThumbnail(c.getContext('2d'),PLANETS[id],{preset:'landscape',title:titles[id],epLabel:`EP. ${PLANETS[id].ep}`});
+}
+window.__timings=timings; window.__qa=qa; window.__done=true;
+</script></body></html>
