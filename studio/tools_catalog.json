@@ -1,0 +1,286 @@
+{
+ "date": "2026-12-31",
+ "base_main": "2230009 (PR #397)",
+ "ram": "7.8Gi total, ~1.5Gi avail at start, 4 cores",
+ "installs": "dept-deps 228MB pip --target --no-deps; groups: tiny-pure 15s/+11MB, wheels 10s/+20MB, audio-image-colour 22s/+153MB, ocio 5s/+21MB, missing-deps 12s/+23MB",
+ "tests": [
+  {
+   "tool": "opensimplex 0.4.5.1",
+   "dept": "materials/textures+volumetrics+environment",
+   "status": "PASS",
+   "evidence": "128x128 texture + 64x64 3D-noise fog slice range[-0.83,0.82] fog_mean=-0.079",
+   "seconds": 0.545,
+   "peak_rss_mb": 41
+  },
+  {
+   "tool": "perlin-noise 1.14",
+   "dept": "materials/textures",
+   "status": "PASS",
+   "evidence": "20 samples range[-0.355,0.374]",
+   "seconds": 0.003,
+   "peak_rss_mb": 41
+  },
+  {
+   "tool": "easing-functions 1.0.4",
+   "dept": "rigging/animation+movement timing",
+   "status": "PASS",
+   "evidence": "anticipation/overshoot curves {'BackEaseOut': [0.0, 1.375, 1.11, 1.0], 'BounceEaseOut': [0.0, 0.719, 0.912, 1.0], 'ElasticEaseOut': [0.0, 1.022, 1.003, 1.0], 'QuadEaseInOut': [0.0, 0.5, 0.92, 1.0]} (Back overshoots >1 at t=.8)",
+   "seconds": 0.001,
+   "peak_rss_mb": 41
+  },
+  {
+   "tool": "transforms3d 0.4.2",
+   "dept": "camera+movement rigs",
+   "status": "PASS",
+   "evidence": "24-frame dolly/orbit/shake rig first=[ 0.  2. 10.] last=[5.99 1.99 0.39] quat0=[1. 0. 0. 0.]",
+   "seconds": 0.004,
+   "peak_rss_mb": 42
+  },
+  {
+   "tool": "svgwrite 1.4.3",
+   "dept": "asset generation+typography/poster",
+   "status": "PASS",
+   "evidence": "poster.svg 470B",
+   "seconds": 0.074,
+   "peak_rss_mb": 46
+  },
+  {
+   "tool": "Pillow 10.2.0 + DejaVu/Noto fonts",
+   "dept": "typography/thumbnail/poster",
+   "status": "PASS",
+   "evidence": "thumbnail_pillow.png 6970B, 1875 system fonts (fc-list)",
+   "seconds": 0.011,
+   "peak_rss_mb": 49
+  },
+  {
+   "tool": "ffmpeg-python 0.2.0",
+   "dept": "editing/finishing",
+   "status": "PASS",
+   "evidence": "ffmpegpy.mp4 4534B via graph API",
+   "seconds": 0.214,
+   "peak_rss_mb": 49
+  },
+  {
+   "tool": "pysubs2 1.9.1",
+   "dept": "editing/finishing subtitles",
+   "status": "PASS",
+   "evidence": "1 | 00:00:00,000 --> 00:00:01,500 | AION ORBIT",
+   "seconds": 0.045,
+   "peak_rss_mb": 49
+  },
+  {
+   "tool": "pretty_midi 0.2.11+mido 1.3.3",
+   "dept": "audio/music synthesis",
+   "status": "PASS",
+   "evidence": "jingle.mid 81B tracks=2 synth_samples=42997 peak=1.000",
+   "seconds": 0.056,
+   "peak_rss_mb": 52
+  },
+  {
+   "tool": "soundfile 0.14.0+pedalboard 0.9.26",
+   "dept": "audio/SFX synthesis+FX",
+   "status": "PASS",
+   "evidence": "raw+sfx_pedalboard.wav 44144B peak=1.000 rms=0.4639",
+   "seconds": 0.072,
+   "peak_rss_mb": 58
+  },
+  {
+   "tool": "pygltflib 1.16.5",
+   "dept": "rigging/animation+facial blendshapes container",
+   "status": "PASS",
+   "evidence": "rerun after mypy-extensions: rig.gltf skin joints=[0,1] nodes=['hips','spine']",
+   "seconds": 0.068,
+   "peak_rss_mb": 61
+  },
+  {
+   "tool": "blendmodes 2025",
+   "dept": "compositing",
+   "status": "PASS",
+   "evidence": "SCREEN composite px=(138, 108, 91, 255)",
+   "seconds": 0.022,
+   "peak_rss_mb": 66
+  },
+  {
+   "tool": "bvh 0.3",
+   "dept": "movement mocap/retargeting",
+   "status": "PASS",
+   "evidence": "joints=['Hips', 'Spine'] frames=3 frame_time=0.033 (retarget source format; free data e.g. CMU/AMASS license-check needed)",
+   "seconds": 0.001,
+   "peak_rss_mb": 66
+  },
+  {
+   "tool": "pymunk 7.4.0",
+   "dept": "physics ragdoll/cloth-approx/particles",
+   "status": "PASS",
+   "evidence": "ragdoll head y 204->4.2 after 2s, cloth corner 145,-1630",
+   "seconds": 0.101,
+   "peak_rss_mb": 66
+  },
+  {
+   "tool": "shapely 2.2.0",
+   "dept": "environment generation/layout",
+   "status": "PASS",
+   "evidence": "set/crater polygon area=93.0 eroded_safe_area=59.4 contains_center=True",
+   "seconds": 0.11,
+   "peak_rss_mb": 67
+  },
+  {
+   "tool": "meshio 5.3.5+fast-simplification 0.2.0",
+   "dept": "modeling/sculpting IO+decimation",
+   "status": "PASS",
+   "evidence": "ply roundtrip verts=812 faces=1568 decimated verts=250 faces=470",
+   "seconds": 0.244,
+   "peak_rss_mb": 72
+  },
+  {
+   "tool": "scikit-image 0.26.0",
+   "dept": "QA/vision+post+toon/outline+style match",
+   "status": "PASS",
+   "evidence": "SSIM=0.880 hist-match mean 0.200->0.293 (ref 0.340) cel_bands=4 outline_px=512",
+   "seconds": 0.165,
+   "peak_rss_mb": 90
+  },
+  {
+   "tool": "opencv-headless (existing pydeps)",
+   "dept": "QA/vision+optical-flow inbetween+cleanup/upscale",
+   "status": "PASS",
+   "evidence": "cv2 4.14.0 optical-flow mean_dx=1.28 (true 6px in disc) upscale256+sharpen+denoise ok",
+   "seconds": 0.255,
+   "peak_rss_mb": 116
+  },
+  {
+   "tool": "colour-science 0.4.7",
+   "dept": "lighting/HDRI colour+palette harmony+grading",
+   "status": "PASS",
+   "evidence": "sRGB[ 1.    0.69  0.13]->Lab[ 77.5  18.6  75.6] complementary=[ 0.13  0.44  1.  ] illuminant D65 xy=[ 0.3127  0.329 ]",
+   "seconds": 1.6,
+   "peak_rss_mb": 191
+  },
+  {
+   "tool": "colorspacious 1.1.2",
+   "dept": "palette/grading (light)",
+   "status": "PASS",
+   "evidence": "sRGB1->CIELab [ 77.5  18.6  75.6] (lightweight alt to colour-science)",
+   "seconds": 0.017,
+   "peak_rss_mb": 191
+  },
+  {
+   "tool": "opencolorio 2.6.0",
+   "dept": "color grading/OCIO",
+   "status": "PASS",
+   "evidence": "OCIO 2.6.0 builtin config, sRGB->ACEScg [ 0.761  0.468  0.081  1.   ] spaces=25",
+   "seconds": 0.083,
+   "peak_rss_mb": 203
+  },
+  {
+   "tool": "ikpy 5.1.1",
+   "dept": "movement IK/FK",
+   "status": "PASS",
+   "evidence": "IK target=[1.2, 0.8, 0] reached=[ 1.2  0.8  0. ] joints=[ 0.    -0.177  1.531  0.   ]",
+   "seconds": 0.022,
+   "peak_rss_mb": 205
+  },
+  {
+   "tool": "numpy procedural (own code)",
+   "dept": "gait/blendshapes/gag choreography",
+   "status": "PASS",
+   "evidence": "gait foot_x range[-1.00,1.00] lift_max=0.30 morph@0.7=[ 0.5   1.21] gag_squashY=[1, 0.85, 0.7, 1.25, 1.1, 1.0]",
+   "seconds": 0.0,
+   "peak_rss_mb": 205
+  },
+  {
+   "tool": "numpy+Pillow (own code)",
+   "dept": "LUT generation+grain/vignette/glow",
+   "status": "PASS",
+   "evidence": "warm_grade.cube 117926B + grain/vignette/glow png",
+   "seconds": 0.087,
+   "peak_rss_mb": 210
+  },
+  {
+   "tool": "opencolorio 2.6.0 / ffmpeg lut3d+vignette+noise",
+   "dept": "graphic grading/LUT",
+   "status": "PASS",
+   "evidence": "graded_grain.mp4 51718B; OCIO in results"
+  },
+  {
+   "tool": "ffmpeg tblend (motion blur)",
+   "dept": "movement",
+   "status": "PASS",
+   "evidence": "motionblur.mp4 6541B; minterpolate filter present"
+  },
+  {
+   "tool": "three r170 examples/jsm postprocessing",
+   "dept": "post/toon/outline/decals/IK/retarget",
+   "status": "PASS (Node import; WebGL per coordinator)",
+   "evidence": "MeshToonMaterial, EffectComposer, OutlinePass, UnrealBloomPass, LUTPass load; SkeletonUtils exports clone/retarget/retargetClip; DecalGeometry/CCDIKSolver present"
+  },
+  {
+   "tool": "pymunk pinned cloth (rerun)",
+   "dept": "cloth",
+   "status": "PASS",
+   "evidence": "bottom corner (145.0,153.2), top pinned (100,200) after 2s"
+  }
+ ],
+ "deferred": [
+  {
+   "tool": "pybullet 3.2.7",
+   "status": "DEFER",
+   "evidence": "PyPI wheel max 103.2MB; pymunk+Godot physics cover"
+  },
+  {
+   "tool": "pymeshlab 2025.7.post1",
+   "status": "DEFER",
+   "evidence": "wheel 106.6MB; meshio+fast-simplification cover"
+  },
+  {
+   "tool": "open3d 0.20.0",
+   "status": "REJECT",
+   "evidence": "wheel 400.8MB"
+  },
+  {
+   "tool": "torch/Real-ESRGAN/rembg/mediapipe",
+   "status": "DEFER/REJECT",
+   "evidence": "torch wheel 547.2MB+deps; rembg needs onnxruntime+model; OpenCV upscale/denoise PASS instead"
+  },
+  {
+   "tool": "moviepy 2.2.1",
+   "status": "DEFER",
+   "evidence": "wheel 58.4MB; ffmpeg-python PASS covers"
+  },
+  {
+   "tool": "pyopenvdb 0.1.4",
+   "status": "REJECT",
+   "evidence": "sdist only, source build"
+  },
+  {
+   "tool": "sox",
+   "status": "ABSENT",
+   "evidence": "not installed; pedalboard PASS covers FX"
+  },
+  {
+   "tool": "Godot/Blender 3rd-party addons, Material Maker",
+   "status": "NOT DOWNLOADED",
+   "evidence": "GUI/unvetted; built-ins + three examples/jsm used"
+  }
+ ],
+ "existing_context_verified": [
+  "three.js r170 WebGL headless",
+  "Godot 4.8 Xvfb+llvmpipe",
+  "trimesh 5.2.6",
+  "Babylon 9.40",
+  "pyrender 0.1.45",
+  "Mitsuba",
+  "Blender 4.2.9 Cycles",
+  "OpenCV 4.14",
+  "ffmpeg 9.1",
+  "Pencil2D"
+ ],
+ "wire_next": [
+  "three toon+outline+bloom+LUT in ORBIT",
+  "pymunk ragdoll/gag + ikpy + easing in director",
+  "opensimplex texture/heightmap/fog + shapely layouts",
+  "pretty_midi+pedalboard+loudnorm audio preset",
+  "skimage SSIM/OpenCV flow QA gate + colorspacious palette",
+  "OCIO only if colour mismatch; ffmpeg lut3d cheap path"
+ ]
+}

@@ -29,6 +29,27 @@ class Tool3dTest(unittest.TestCase):
         self.assertIn("renderFrame(t)", js)
         self.assertIn("chrome-headless-shell", js)
 
+    def test_dept_catalog_23_tools_honest(self):
+        dept = tool3d_25d.detect()["dept"]
+        self.assertEqual(dept["total"], 23)
+        self.assertEqual(len(dept["tools"]), 23)
+        self.assertEqual(dept["ready_count"],
+                         sum(x["ready"] for x in dept["tools"].values()))
+        for name in ("meshio", "pymunk", "ikpy", "opencolorio", "bvh"):
+            self.assertIn(name, dept["tools"])
+
+    def test_dept_catalog_files_in_repo(self):
+        here = Path(__file__).parent
+        self.assertTrue((here / "tools_catalog.json").exists())
+        self.assertTrue((here.parent / "docs/tool-catalogo-reparti.md").exists())
+
+    def test_dynamism_gate_first_class(self):
+        d = tool3d_25d.detect()["dynamism"]
+        for rig in ("whip_pan", "speed_ramp", "tracking", "shake"):
+            self.assertIn(rig, d["camera_rigs"])
+        for m in ("motion_energy", "cut_rate", "jerk", "frozen_pct"):
+            self.assertIn(m, d["qa_metrics"])
+
 
 if __name__ == "__main__":
     unittest.main()
