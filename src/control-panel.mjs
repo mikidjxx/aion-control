@@ -147,7 +147,8 @@ export const ENGINE25D={
   "Modalità arena (flagship): scontri umani vs mostri nella grande AION ARENA sempre uguale (colosseo, folla, torce, stendardi, emblema), barre salute, anticipazione/affondi/impatto, mossa speciale, KO, posa vincitore, telecronaca e audio battaglia. Umani cavernicolo/guerriero/cavaliere/arciere/mago, mostri gorilla/tigre/bufalo/orco/drago.",
   "Modalità gara: episodio di corsa verticale con 8 piloti cartoneschi (banana, criceto, fragola, gorilla, pinguino, cipolla, papera, AION), presentazione, semaforo, sorpassi veri, ostacoli, fotofinish, podio col trofeo e audio motori/arcade. Temi vulcano, fantasy, neon, caramelle, neve e deserto, vincitore e piloti scelti da te, seme deterministico. Strumenti: replay slow-motion del fotofinish, HUD broadcast (torre classifica, minimappa, tachimetro, telecronaca), luce giorno/tramonto/notte, color grading, meteo, zoom e speed lines, nomi/colori piloti personalizzati, preset social 9:16/1:1/16:9, thumbnail, contact sheet e metadata per la pubblicazione, torneo a punti e batch di episodi, audio con tempo e modalità musica/motori/muto.",
   "Monta il video verticale con musica procedurale e lo consegna come mp4 pronto da importare.",
-  "Accetta parametri: durata, formato, umore, battute, seme, velocità camera, nebbia e scintille."
+  "Accetta parametri: durata, formato, umore, battute, seme, velocità camera, nebbia e scintille.",
+  "Dialoghi doppiati locali (studio/dialogue_tts_25d.py): copione IT/EN per personaggio con voce/pitch/velocità, scratch track prima dell'animazione, lip-sync da inviluppo vocale + visemi, bolle/sottotitoli IT-EN e captions accessibili. Voci gratuite offline: Piper/Kokoro/eSpeak se installati in locale, flite ffmpeg per l'inglese, blip onesti come fallback."
  ],
  parameters:[
   {id:"title",label:"Titolo",type:"text",default:"AION presenta"},
@@ -185,7 +186,11 @@ export const ENGINE25D={
   {id:"metadata",label:"Metadata JSON",type:"choice",options:["no","si"],default:"no"},
   {id:"contact_sheet",label:"Contact sheet",type:"choice",options:["no","si"],default:"no"},
   {id:"cinematography",label:"Regia cinematografica (shot system)",type:"choice",options:["si","no"],default:"si"},
-  {id:"depth_of_field",label:"Profondità di campo",type:"choice",options:["si","no"],default:"si"}
+  {id:"depth_of_field",label:"Profondità di campo",type:"choice",options:["si","no"],default:"si"},
+  {id:"dialogue_mode",label:"Dialoghi",type:"choice",options:["blip","voci","sottotitoli"],default:"blip"},
+  {id:"dialogue_language",label:"Lingua dialoghi",type:"choice",options:["it","en","it-en"],default:"it-en"},
+  {id:"tts_backend",label:"Voce locale (TTS)",type:"choice",options:["auto","piper","kokoro","espeak","flite","blip"],default:"auto"},
+  {id:"speech_bubbles",label:"Bolle di dialogo",type:"choice",options:["si","no"],default:"si"}
  ]
 };
 

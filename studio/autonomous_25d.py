@@ -67,7 +67,10 @@ DEFAULTS = {"title": "AION presenta", "lines": ["Ciao! Sono AION.", "Oggi faccia
             "thumbnail": False, "metadata": False, "contact_sheet": False,
             "racer_names": {}, "racer_colors": {},
             "sprite_style": "geometrico", "fuel_sheet": "", "fuel_plate": "",
-            "fuel_keyframe": "", "fuel_source": "manuale"}
+            "fuel_keyframe": "", "fuel_source": "manuale",
+            # Dialoghi doppiati locali (dialogue_tts_25d): blip/voci/sottotitoli.
+            "dialogue_mode": "blip", "dialogue_language": "it-en",
+            "tts_backend": "auto", "speech_bubbles": True}
 
 
 def validate(params):
@@ -87,6 +90,14 @@ def validate(params):
     p["width"] = int(min(1080, max(270, int(p["width"])))) // 2 * 2
     p["height"] = int(min(1920, max(480, int(p["height"])))) // 2 * 2
     p["fps"] = int(min(30, max(12, int(p["fps"]))))
+    if p.get("dialogue_mode") not in ("blip", "voci", "sottotitoli"):
+        raise ValueError("dialogue_mode non valido: " + str(p.get("dialogue_mode")))
+    if p.get("dialogue_language") not in ("it", "en", "it-en"):
+        raise ValueError("dialogue_language non valida: " + str(p.get("dialogue_language")))
+    if p.get("tts_backend") not in ("auto", "piper", "kokoro", "espeak", "flite", "blip"):
+        raise ValueError("tts_backend non valido: " + str(p.get("tts_backend")))
+    if isinstance(p.get("speech_bubbles"), str):
+        p["speech_bubbles"] = p["speech_bubbles"] != "no"
     if p["mode"] not in ("presentazione", "gara", "arena", "cartone", "film", "regia"):
         raise ValueError("mode non valido: " + str(p["mode"]))
     p = tools.validate_tools(p)
@@ -523,6 +534,12 @@ def main(argv=None):
                     help="URL monitor live (predefinito /api/engine-live se AION_ENGINE_TOKEN e' in env; 'off' disattiva)")
     ap.add_argument("--asset-pack", help="genera un pacchetto asset riusabile in questa cartella")
     ap.add_argument("--queue", help="file JSON coda job [{brief|params, out}]")
+    ap.add_argument("--dialogue-script", help="copione dialoghi JSON: scratch vocale prima, lip-sync, render")
+    ap.add_argument("--dialogue-sample", action="store_true", help="scena dialogata campione criceto/papera/AION")
+    ap.add_argument("--tts-check", action="store_true", help="quali backend TTS locali girano davvero qui")
+    ap.add_argument("--dialogue-mode", choices=["blip", "voci", "sottotitoli"])
+    ap.add_argument("--dialogue-language", choices=["it", "en", "it-en"])
+    ap.add_argument("--tts-backend", choices=["auto", "piper", "kokoro", "espeak", "flite", "blip"])
     ap.add_argument("--workers", type=int, default=2, help="core per il render parallelo")
     ap.add_argument("--blender-status", action="store_true")
     ap.add_argument("--tools-status", action="store_true",
@@ -535,6 +552,17 @@ def main(argv=None):
     ap.add_argument("--info", action="store_true")
     ap.add_argument("--scene-only", action="store_true", help="stampa solo la specifica della scena")
     args = ap.parse_args(argv)
+    if args.tts_check or args.dialogue_sample or args.dialogue_script:
+        import dialogue_tts_25d as dialogue
+        if args.tts_check:
+            print(json.dumps(dialogue.detect_backends(), ensure_ascii=False, indent=2)); return 0
+        script = dialogue.SAMPLE_SCRIPT if args.dialogue_sample else \
+            json.loads(Path(args.dialogue_script).read_text(encoding="utf-8"))
+        out_dir = str(Path(args.out).resolve().parent)
+        result = dialogue.render_dialogue(script, out_dir, backend=args.tts_backend or "auto",
+                                          prefix=Path(args.out).stem)
+        print(json.dumps({k: v for k, v in result.items() if k != "timeline"},
+                         ensure_ascii=False, indent=2)); return 0
     if args.tools_status:
         import software_studio_25d as software_studio
         status = software_studio.tools_status()
@@ -563,7 +591,8 @@ def main(argv=None):
                 "music_tempo", "format_preset", "quality", "render_quality", "subtitle", "racer_names",
                 "sprite_style", "fuel_sheet", "fuel_plate", "fuel_keyframe", "fuel_source",
                 "racer_colors", "replay", "vignette", "captions", "thumbnail", "metadata",
-                "contact_sheet", "cinematography", "depth_of_field"):
+                "contact_sheet", "cinematography", "depth_of_field", "dialogue_mode",
+                "dialogue_language", "tts_backend"):
         if getattr(args, key) is not None:
             params[key] = getattr(args, key)
     if args.no_sfx:
