@@ -17,10 +17,10 @@ export const ENGINE25D_PATH="/api/engine-25d";
 export const VIDEO_SOURCES=[
  {id:"muse",name:"Muse (qui, con AION)",kind:"direct",state:"ready",
   how:"Chiedi il video ad AION in chat: lo genera, lo corregge e te lo consegna. Poi importalo qui sotto con la sua scheda.",
-  importHint:"Salva il file dal telefono o dal PC, poi registralo nell'Import center con titolo e sorgente Muse."},
+  importHint:"Salva il file dal telefono o dal PC, poi registralo nella pagina Importa con titolo e sorgente Muse."},
  {id:"engine25d",name:"Motore 2.5D autonomo",kind:"direct",state:"ready",
   how:"Gira in locale senza chiavi né servizi esterni: studio/autonomous_25d.py disegna, anima e monta da solo.",
-  importHint:"Il file prodotto si registra da solo nella coda quando il runner locale lo consegna, oppure importalo a mano."},
+  importHint:"Il file prodotto si registra da solo nella coda quando il runner locale lo consegna, oppure importalo a mano dalla pagina Importa."},
  {id:"chatgpt",name:"ChatGPT",kind:"direct",state:"locked",
   how:"Se sblocchi la generazione video su ChatGPT, fai il video lì con lo stesso prompt e scarica il file.",
   importHint:"Importa il file scaricato indicando sorgente ChatGPT: titolo, durata e canali si scelgono qui."},
@@ -78,6 +78,58 @@ export const CHANNELS_PANEL=[
  {id:"tiktok",name:"TikTok",via:"Buffer"},
  {id:"instagram",name:"Instagram Reels",via:"Buffer"}
 ];
+
+// Il percorso del sito, in parole semplici: quattro passi, sempre nello stesso ordine.
+// La home li mostra grandi; ogni pagina dice a che passo sei e qual è il prossimo.
+export const SITE_FLOW=[
+ {n:1,id:"engine",page:"engine",name:"Crea video",does:"Fai il video col motore 2.5D, oppure chiedilo ad AION in chat (Muse).",cta:"Crea un video"},
+ {n:2,id:"import",page:"import",name:"Importa",does:"Carica il file sul sito e scegli per cosa serve: pubblicazione, revisione, archivio…",cta:"Importa un video"},
+ {n:3,id:"publish",page:"publish",name:"Pubblica",does:"Metti in coda YouTube, TikTok e Instagram. Parte solo se il canale è collegato davvero.",cta:"Vai a Pubblica"},
+ {n:4,id:"library",page:"library",name:"Libreria e statistiche",does:"Riguarda i tuoi video, controlla la coda e leggi i numeri dei canali.",cta:"Apri la libreria"}
+];
+
+// Checklist di partenza: stati veri, mai finti. "done" solo se il collegamento c'è davvero,
+// "todo" con il prossimo passo concreto, "info" per ciò che è pronto ma va verificato al primo uso.
+export function siteGuide(env={},data={}){
+ const yt=youtubeSetup(env),buffer=!!env.BUFFER_API_KEY;
+ const imports=data.imports??[],queue=data.queue??[],jobs=data.engineJobs??[];
+ const published=queue.filter(q=>q.state==="sent").length;
+ const waiting=queue.filter(q=>["queued","connect_channel","needs_public_url","sent_to_buffer","uploading_youtube"].includes(q.state)).length;
+ const channels=CHANNELS_PANEL.map(c=>{
+  if(c.id==="youtube"&&yt.connected)return {...c,connected:true,via:"Diretto (API YouTube)",state:"Collegato in modo diretto, senza Buffer"};
+  if(buffer&&BUFFER_CHANNELS.includes(c.id))return {...c,connected:true,via:"Buffer",state:"Chiave Buffer presente: il canale si verifica al primo invio"};
+  return {...c,connected:false,state:c.id==="youtube"?"Da collegare: diretto YouTube (guida sotto) o Buffer":"Da collegare su Buffer"};
+ });
+ const anyChannel=channels.some(c=>c.connected);
+ const checklist=[
+  {id:"engine",name:"Motore 2.5D per creare video",state:"done",detail:"Pronto: gira in locale, senza chiavi e senza spesa. I job si accodano dal sito.",next:"Crea il primo video",page:"engine"},
+  {id:"youtube-direct",name:"YouTube diretto (senza Buffer)",
+   state:yt.connected?"done":"todo",
+   detail:yt.connected?"Collegato: i segreti YT_ sono nel Worker e la coda carica da sola su YouTube."
+    :"Non ancora collegato. Mancano i segreti "+yt.missing.join(", ")+" nel Worker Cloudflare: finché mancano, YouTube diretto non parte (niente è finto).",
+   next:yt.connected?"Pubblica un video":"Segui la guida YouTube diretto qui sotto",page:yt.connected?"publish":"panel"},
+  {id:"buffer",name:"Buffer (TikTok, Instagram e YouTube di riserva)",
+   state:buffer?"info":"todo",
+   detail:buffer?"Chiave Buffer presente nel Worker. I singoli canali si verificano al primo invio: se un canale non è collegato su Buffer, la coda lo dice e si ferma lì."
+    :"Nessuna chiave Buffer nel Worker: TikTok e Instagram non possono partire finché non la colleghi.",
+   next:buffer?"Controlla la coda":"Collega Buffer o usa YouTube diretto",page:"publish"},
+  {id:"channels",name:"Canali pronti a ricevere video",
+   state:anyChannel?"info":"todo",
+   detail:channels.map(c=>c.name+": "+c.state).join(" · "),
+   next:anyChannel?"Scegli i canali in Importa":"Collega almeno un canale",page:anyChannel?"import":"publish"},
+  {id:"library",name:"Libreria video",
+   state:imports.length?"done":"info",
+   detail:imports.length?imports.length+(imports.length===1?" video sul sito":" video sul sito")+", "+published+(published===1?" pubblicazione confermata":" pubblicazioni confermate")+(waiting?", "+waiting+" in attesa in coda":"")+"."
+    :"Ancora nessun video sul sito: importa il primo e lo ritrovi qui.",
+   next:imports.length?"Apri la libreria":"Importa il primo video",page:imports.length?"library":"import"}
+ ];
+ // Il prossimo passo consigliato: se non c'è nessun video si parte da Crea/Importa,
+ // se c'è un video ma nessun canale si collega il canale, altrimenti si pubblica.
+ const nextStep=!imports.length?SITE_FLOW[0]:!anyChannel?SITE_FLOW[2]:waiting?SITE_FLOW[2]:SITE_FLOW[1];
+ return {flow:SITE_FLOW,checklist,channels,nextStep:{...nextStep},
+  counts:{imports:imports.length,queue:queue.length,waiting,published,engineJobs:jobs.length},
+  bufferConfigured:buffer};
+}
 
 export const ENGINE25D={
  name:"Motore 2.5D autonomo AION",
@@ -403,6 +455,7 @@ export async function controlSnapshot(env,now=Date.now()){
    src:v.stored&&v.version&&env.AION_VIEW_TOKEN?await videoLink(env.AION_VIEW_TOKEN,v,(Math.floor(now/21600000)+2)*21600000):v.url}))),
   queue:queue.results,
   engineJobs:jobs.results.map(j=>({...j,params:JSON.parse(j.params)})),
+  guide:siteGuide(env,{imports:imports.results,queue:queue.results,engineJobs:jobs.results}),
   at:now
  };
 }

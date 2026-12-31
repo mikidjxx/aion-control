@@ -3,6 +3,27 @@
 Obiettivo nuovo (2026-12-31): **fare video direttamente, importarli e pubblicarli**. AION Control non è più
 solo la parte produttiva: è il pannello da cui Master decide dove nasce un video, lo importa e lo manda sui canali.
 
+## Il sito in quattro passi (chiarezza)
+
+La home (**Inizia qui**, `/#panel`) mostra il percorso sempre nello stesso ordine, con il prossimo
+passo consigliato evidenziato e una **checklist onesta** (motore pronto; YouTube diretto con i segreti
+`YT_` mancanti finché Master non li mette in Cloudflare; Buffer; canali; libreria): nessuno stato
+«collegato» o «pubblicato» viene mostrato se non è vero, e «inviato a Buffer» non conta come pubblicato.
+
+1. **Crea video** (`/#engine`) — motore 2.5D con impostazioni base in vista e avanzate richiuse,
+   oppure video chiesto ad AION in chat / fatto fuori dal sito.
+2. **Importa** (`/#import`) — upload a pezzi riprendibile, scopo («per cosa lo carichiamo?»),
+   canali e hashtag/caption preimpostati.
+3. **Pubblica** (`/#publish`) — stato vero dei canali, coda con il prossimo passo per ogni stato,
+   video pronti da accodare e guida YouTube diretto.
+4. **Libreria e statistiche** (`/#library`, numeri in `/#channels`) — video sul sito, coda,
+   pubblicazioni confermate e statistiche Buffer.
+
+Su telefono c'è una barra in basso con i cinque tocchi del percorso; gli altri strumenti
+(produzione, diagnosi) restano nel menu sotto «Altri strumenti», senza funzioni rimosse.
+La guida/checklist arriva dal server (`SITE_FLOW`/`siteGuide` in `src/control-panel.mjs`,
+campo `guide` dello snapshot), così home e pagine dicono sempre la stessa cosa.
+
 ## Dove si fanno i video
 
 | Sorgente | Stato | Come |
@@ -13,16 +34,16 @@ solo la parte produttiva: è il pannello da cui Master decide dove nasce un vide
 | Claude | Da sbloccare | Come ChatGPT: genera lì, scarica, importa qui. |
 | File già pronto | Pronta | Telefono, PC o `public/videos/` nel repository. |
 
-## Import center e canali
+## Importa e canali
 
-La pagina **Import center** (`/#import` sulla dashboard) è la porta principale: Master trascina il file
+La pagina **2 · Importa** (`/#import` sulla dashboard) è la porta principale: Master trascina il file
 video nella dropzone (o lo sceglie dal telefono/PC), aggiunge titolo e sorgente, e il browser lo carica
 direttamente sul sito a pezzi da 5 MiB con barra di progresso. Prima di caricare si sceglie
 **per cosa lo carichiamo**: pubblicazione sui canali (con scelta YouTube/TikTok/Instagram, accodata
 automaticamente a upload finito), revisione e approvazione (resta in attesa, nessuna coda),
 episodio della serie, archivio dello studio, test motore 2.5D o altro (registrazione senza coda).
 Lo scopo è salvato nei metadati, mostrato con un badge nell'elenco e filtrabile; la coda canali
-rifiuta i video caricati per uno scopo diverso dalla pubblicazione. Se la connessione cade, **Riprendi upload**
+rifiuta i video caricati per uno scopo diverso dalla pubblicazione. Se la connessione cade, **Riprendi caricamento**
 rimanda solo i pezzi mancanti. I pezzi vivono nello stesso KV dei film dello studio
 (`video/<versione>/<pezzo>`, budget condiviso, massimo 100 MiB per file), il video si guarda subito nel
 pannello con un indirizzo firmato e il pulsante **Pubblica sui canali** accoda YouTube, TikTok e

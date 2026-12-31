@@ -470,9 +470,55 @@ background:linear-gradient(180deg,#8fd8ff,#dff6ff 55%,#ffb84d 56%);overflow:hidd
 .social-card small{font-weight:700;word-break:break-word}
 .steps{line-height:1.55;padding-left:22px}.steps li{margin:7px 0;font-weight:600}
 .caption-pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;font:inherit;font-weight:600}
+
+/* === Chiarezza: percorso in 4 passi, checklist, tocchi grandi === */
+:root{--muted:#543d82}
+body{font-size:15.5px;line-height:1.55}
+button,input,select,textarea{min-height:46px}
+button.primary,a.primary{font-size:17px;display:inline-flex;align-items:center;gap:10px;border:2.5px solid var(--line);border-radius:999px;background:var(--fill);color:var(--on-fill);font-weight:800;padding:13px 24px;box-shadow:3px 4px 0 var(--line);min-height:52px}button.primary{font-size:17px;padding:13px 24px;box-shadow:3px 4px 0 var(--line)}
+nav a{min-height:48px;font-size:15.5px}
+nav a .stepn{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:#fff;color:var(--ink);border:2.5px solid var(--line);font:700 15px var(--display)}
+nav a.current .stepn{background:var(--glow);color:#fff}
+aside details{border:0;padding:4px 0}
+aside details summary{color:#ffe9ff;font-weight:700;padding:10px 12px;min-height:44px}
+.page-help{display:block;color:var(--ink);font-weight:600;max-width:62ch}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:14px;margin:16px 0 4px}
+.flow-card{display:grid;gap:6px;align-content:start;border:3px solid var(--line);border-radius:22px;padding:16px;background:#fff;box-shadow:4px 5px 0 #2b145026;color:var(--ink)}
+.flow-card:hover{background:#fff7e0;color:var(--ink);transform:translateY(-2px)}
+.flow-card .n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:3px solid var(--line);font:700 23px var(--display);color:var(--ink)}
+.flow-card:nth-child(1) .n{background:#ff9fb2}.flow-card:nth-child(2) .n{background:#ffd23f}.flow-card:nth-child(3) .n{background:#8fd0ff}.flow-card:nth-child(4) .n{background:#b5e07f}
+.flow-card h3{font-size:20px}.flow-card p{font-size:14.5px}
+.flow-card .go{font-weight:800;color:var(--blue)}
+.flow-card.next{outline:4px solid var(--glow);background:#fff3f8}
+.flow-card .next-tag{justify-self:start;background:var(--glow);color:#fff;border:2.5px solid var(--line);border-radius:999px;padding:1px 11px;font-weight:800;font-size:13px}
+.step-banner{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:3px solid var(--line);border-radius:22px;padding:14px 18px;margin-bottom:22px;background:linear-gradient(120deg,#ffe9f6,#dff6ff);box-shadow:4px 5px 0 #2b145026}
+.step-banner .n{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:50%;background:#ffd23f;border:3px solid var(--line);font:700 27px var(--display)}
+.step-banner h2{font-size:23px}.step-banner p{color:var(--ink);font-weight:600}
+.step-banner .aion-mascot{width:74px;margin-left:auto}
+.checklist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+.checklist li{display:flex;gap:13px;align-items:flex-start;border:3px solid var(--line);border-radius:18px;padding:13px 15px;background:#fff}
+.checklist .mark{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;border:3px solid var(--line);font:700 19px var(--display)}
+.checklist .done .mark{background:#a9ea9b}.checklist .todo .mark{background:#ffd23f}.checklist .info .mark{background:#8fd0ff}
+.checklist b{font-size:16.5px}.checklist p{margin:2px 0 6px}
+.checklist a{font-weight:800;color:var(--blue);min-height:40px}
+.mini-steps{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;list-style:none;padding:0}
+.mini-steps li{border:2.5px solid var(--line);border-radius:999px;background:#fff;padding:6px 14px;font-weight:800}
+.empty .aion-mascot{width:110px}
+.loading{text-align:center;padding:26px 12px}.loading .aion-mascot{width:130px}
+#flowbar{display:none}
+@media(max-width:800px){
+ main{padding-bottom:104px}
+ #flowbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:#fffaf0;border:3px solid var(--line);border-radius:22px;box-shadow:4px 5px 0 #2b145055;padding:6px;gap:4px}
+ #flowbar a{display:grid;place-items:center;gap:1px;min-height:58px;border-radius:16px;font:700 12.5px var(--display);color:var(--ink);padding:5px 2px;text-align:center}
+ #flowbar a.current{background:#ffd23f;border:2.5px solid var(--line)}
+ #flowbar svg.i{width:22px;height:22px}
+ .step-banner .aion-mascot{display:none}
+ .checklist li{padding:12px}
+ button.primary{width:100%;justify-content:center}
+}
 .import-video{width:150px;max-width:42vw;aspect-ratio:9/16;object-fit:cover;border:3px solid var(--line);border-radius:18px;background:#000}
 </style>
-<div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out"></div><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
+<div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out"></div><nav id="flowbar" aria-label="Percorso video in quattro passi"></nav><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
 <script>
 const $=id=>document.getElementById(id), E=x=>String(x??'—').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const paths={
@@ -489,9 +535,11 @@ const paths={
  music:'M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M9 9l12-2',
  raptor:'M3 5h18v13H9l-6 4V5m4 5h10m-10 4h6',voice:'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4',log:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',
  sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5m-5 5a9 9 0 0 0 15 6l3-3m0 5v-5h-5',next:'M4 12h16m-6-6 6 6-6 6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',menu:'M3 6h18M3 12h18M3 18h18',
- pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',panel:'M4 5h16v14H4z M4 10h16 M9 10v9',import:'M12 3v12m0 0 5-5m-5 5-5-5 M4 19h16',engine:'M5 19a7 7 0 1 1 14 0z M12 19l4-6 M3 21h18'}
+ pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',panel:'M4 5h16v14H4z M4 10h16 M9 10v9',import:'M12 3v12m0 0 5-5m-5 5-5-5 M4 19h16',engine:'M5 19a7 7 0 1 1 14 0z M12 19l4-6 M3 21h18',publish:'M22 2L11 13 M22 2l-7 20-4-9-9-4z',library:'M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13'}
 const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-const pages={panel:'Pannello di controllo',import:'Import center',engine:'Motore 2.5D',home:'Studio',activity:'Attività in diretta',control:'Centro operativo',channels:'Statistiche canali',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',raptor:'Chat Raptor',voice:'Assistente vocale',pulse:'Infrastrutture IA'}
+const pages={panel:'Inizia qui',engine:'1 · Crea video',import:'2 · Importa',publish:'3 · Pubblica',library:'4 · Libreria e statistiche',home:'Studio',activity:'Attività in diretta',control:'Centro operativo',channels:'Statistiche canali',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',raptor:'Chat Raptor',voice:'Assistente vocale',pulse:'Infrastrutture IA'}
+const pageHelp={panel:'Quattro passi semplici: crea, importa, pubblica, guarda i risultati. AION ti dice sempre qual è il prossimo.',engine:'Passo 1 di 4 · Fai il video col motore 2.5D, oppure chiedilo ad AION in chat e poi importalo.',import:'Passo 2 di 4 · Carica il file sul sito e scegli per cosa serve. Gli hashtag sono già pronti.',publish:'Passo 3 di 4 · Metti il video in coda per i canali. Se un canale non è collegato, te lo diciamo chiaro: niente finte pubblicazioni.',library:'Passo 4 di 4 · I tuoi video, la coda e i numeri dei canali, tutti in un posto.',channels:'I numeri veri dei canali, letti da Buffer. Ciò che manca resta un trattino, mai uno zero inventato.'}
+const flowPages=['panel','engine','import','publish','library']
 // Gli agenti sono i mestieri dello studio. Le cinque postazioni che li ospitano a turno tengono nel registro i nomi di
 // quando cercavano lavori: qui un ciclo prende il nome del mestiere studiato, uno senza mestiere «Ciclo precedente».
 const names=['Ricercatore','Sceneggiatore','Disegnatore','Voce e suono','Montatore','Controllore','Pubblicatore','Analista']
@@ -510,8 +558,9 @@ function wave(){
  '<rect y="168" width="720" height="52" fill="#231446"/><g class="tram"><g fill="#ffb84d" opacity=".32"><rect x="436" y="190" width="160" height="4" rx="2"/><rect x="456" y="201" width="116" height="3" rx="1.5"/></g><path d="M516 112l12-16h22" fill="none" stroke="#0a0618" stroke-width="3"/><rect x="430" y="112" width="172" height="52" rx="13" fill="#1c6f78" stroke="#0a0618" stroke-width="3"/><path d="M431 145h170" stroke="#ffc35c" stroke-width="4"/><g fill="#ffe3a3" stroke="#0a0618" stroke-width="2.5"><rect x="443" y="121" width="27" height="19" rx="4"/><rect x="477" y="121" width="27" height="19" rx="4"/><rect x="511" y="121" width="27" height="19" rx="4"/><rect x="545" y="121" width="42" height="19" rx="4"/></g><path d="M486 140v-8a5 5 0 0 1 10 0v8zM558 140v-8a6 6 0 0 1 12 0v8z" fill="#2a1a4d"/><circle cx="462" cy="165" r="8" fill="#2a1a4d" stroke="#0a0618" stroke-width="3"/><circle cx="570" cy="165" r="8" fill="#2a1a4d" stroke="#0a0618" stroke-width="3"/></g><path d="M0 174H720" stroke="#0a0618" stroke-width="3"/></svg>'
 }
 
-let page='control',token='',d,g,cp,cpAt=0,cpDraft={},purposeFilter='',growthAt=0,last=0,live=false,epoch=0,busy=false,range=6,filter='',q='',voice=false,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,key='',fail=0
+let page='panel',token='',d,g,cp,cpAt=0,cpDraft={},purposeFilter='',growthAt=0,last=0,live=false,epoch=0,busy=false,range=6,filter='',q='',voice=false,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,key='',fail=0
 const nav=k=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'>'+icon(k)+pages[k]+'</a>'
+const flowNav=(k,n,label)=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'><span class="stepn">'+n+'</span>'+label+'</a>'
 const link=(k,s)=>'<a class="action" href="#'+k+'">'+s+icon('next')+'</a>'
 const labels={research_complete:'Concluso',running:'In corso',failed:'Errore',interrupted:'Interrotto',paused:'In pausa',discovered:'Individuata',eligible:'Idonea',submitted:'Consegnata',paid:'Pagata',completed:'Completata',pending:'In attesa',unavailable:'Non disponibile',advice:'Analisi pronta',approved:'Approvata',rejected:'Rifiutata',in_progress:'In lavorazione',accepted:'Accettata',local_fallback:'Regole locali',no_new_exact_match:'Nessuna nuova corrispondenza',review_required:'Da verificare',no_candidates:'Nessun candidato',no_task_details:'Senza dettagli',configured:'Configurato',key_missing:'Chiave assente',available:'Disponibile',simulated:'Simulato',test_failed:'Test fallito',requires_free_plan_verification:'Piano gratuito da verificare',requires_endpoint_verification:'Indirizzo del servizio da verificare',requires_local_host:'Serve un computer locale',protocol_discovery_only:'Solo consultazione',open_source_requires_compatible_host:'Gratuito, serve un server compatibile',account_and_quota_required:'Servono account e quota',open_source_simulator_requires_python_host:'Gratuito, serve un server Python',randomness_only_optional_key:'Solo numeri casuali, chiave facoltativa',local:'Regole locali'}
 const title=k=>Object.hasOwn(labels,k)?labels[k]:k
@@ -726,14 +775,26 @@ function showTip(e){
 }
 function shell(){
  document.title=pages[page]+' · AION'
- $('side').innerHTML='<a href="#panel" class="brand">'+logo+'AION</a><nav><div class="cap">Pannello di controllo</div>'+['panel','import','engine','channels'].map(nav).join('')+'<div class="cap">Produzione</div>'+['control','home','activity','agents','archive'].map(nav).join('')+'<div class="cap">Strumenti</div>'+['raptor','music'].map(nav).join('')+'<div class="cap">Diagnostica</div>'+['pulse','manager','log'].map(nav).join('')+'</nav><div class="aion-side">'+aionMascot(page==='engine'?'dance':page==='import'?'point':'saluta')+'<small>'+(page==='engine'?'AION balla col motore 2.5D':page==='import'?'AION indica: importa qui!':'AION è in regia')+'</small></div><div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
- $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Menu" data-do="menu" class="icon">'+icon('menu')+'</button><h1>'+pages[page]+'</h1></div><div class="row">'+(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Live':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
+ const flow=[['panel','⌂','Inizia qui'],['engine','1','Crea video'],['import','2','Importa'],['publish','3','Pubblica'],['library','4','Libreria']]
+ $('side').innerHTML='<a href="#panel" class="brand">'+logo+'AION</a><nav aria-label="Percorso video"><div class="cap">Il percorso, in ordine</div>'
+  +flow.map(([k,n,label])=>flowNav(k,n,label)).join('')
+  +'<details'+(flowPages.includes(page)?'':' open')+'><summary>Altri strumenti</summary>'
+  +'<div class="cap">Produzione</div>'+['control','home','activity','agents','archive'].map(nav).join('')
+  +'<div class="cap">Strumenti e diagnosi</div>'+['channels','raptor','music','pulse','manager','log'].map(nav).join('')
+  +'</details></nav><div class="aion-side">'+aionMascot(page==='engine'?'dance':page==='import'||page==='publish'?'point':'saluta')
+  +'<small>'+({panel:'Ciao! Partiamo dal passo 1',engine:'AION balla col motore 2.5D',import:'AION indica: importa qui!',publish:'AION indica: si pubblica da qui',library:'AION guarda i risultati con te'}[page]||'AION è in regia')+'</small></div>'
+  +'<div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')
+  +'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
+ const bar=$('flowbar');if(bar)bar.innerHTML=flow.map(([k,n,label])=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'>'+icon(k)+label+'</a>').join('')
+ $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Menu" data-do="menu" class="icon">'+icon('menu')+'</button><div><h1>'+pages[page]+'</h1>'
+  +(pageHelp[page]?'<small class="page-help">'+pageHelp[page]+'</small>':'')+'</div></div><div class="row">'
+  +(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Aggiornato':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
  strip()
 }
 function login(){
  music?.stop();$('music').hidden=true;$('raptor').hidden=true;$('out').hidden=false
  shell()
- $('out').innerHTML='<div class="login stack"><section class="hero"><div class="hero-aion">'+aionMascot('saluta')+'<div><div class="cap">AION STUDIO</div><h2>Il pannello di controllo dei video</h2><p>Fai video direttamente, importali da Muse, ChatGPT o Claude e pubblicali sui canali. AION pupino è in regia.</p></div></div></section>'+panel('Accedi alla dashboard','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Token di visualizzazione" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">Usa il token AION_VIEW_TOKEN del Worker. Resta in memoria solo finché la pagina è aperta. Non vengono richieste le chiavi dei provider.</p>')+(token&&guard?.paused?guardPanel():'')+(catalogFallback?scoutPanel(catalogFallback)+'<button data-do="catalog-retry">Riprova accesso al monitor</button>':'')+'</div>'
+ $('out').innerHTML='<div class="login stack"><section class="hero"><div class="hero-aion">'+aionMascot('saluta')+'<div><div class="cap">AION STUDIO</div><h2>Crea, importa, pubblica. In quattro passi.</h2><p><b>1</b> Crea il video · <b>2</b> Importalo sul sito · <b>3</b> Pubblicalo sui canali · <b>4</b> Guarda libreria e statistiche. AION ti guida passo passo.</p></div></div></section>'+panel('Accedi','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Incolla qui il token" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">È il token AION_VIEW_TOKEN del Worker. Resta solo in questa pagina aperta: se chiudi, lo reinserisci. Non servono altre chiavi per entrare.</p>')+(token&&guard?.paused?guardPanel():'')+(catalogFallback?scoutPanel(catalogFallback)+'<button data-do="catalog-retry">Riprova accesso al monitor</button>':'')+'</div>'
  $('login').onsubmit=e=>{e.preventDefault();if(busy)return;catalogFallback=null;token=e.target.querySelector('input').value.trim();refresh()}
 }
 function graph(){
@@ -837,7 +898,7 @@ const guardPeak=()=>Math.max(0,...guardBars().map(x=>share(x[1],x[2])||0))
 const guardState=()=>!guard?['','Non letta']:guard.plan!=='paid'?['','Piano gratuito']:guard.paused?['bad','Lavori sospesi']:['ok','Sotto le soglie']
 function strip(){
  const box=$('strip');if(!box)return
- box.hidden=!token||(!d&&!guard);if(box.hidden){box.innerHTML='';return}
+ box.hidden=!token||(!d&&!guard)||flowPages.includes(page)||page==='channels';if(box.hidden){box.innerHTML='';return}
  const cell=(to,c,head,note)=>'<a href="#'+to+'"><i class="lamp '+c+'"></i><span><b>'+E(head)+'</b><small>'+E(note)+'</small></span></a>',out=[]
  if(d){
   const inv=d.infrastructure,n=inv?awake():0,a=answers(),stop=paused()||stalled()
@@ -1657,8 +1718,8 @@ function channelStats(c){
   (c.read_at?'<p class="space"><small>Letto da Buffer il '+fmt(c.read_at,true).slice(0,-3)+'</small></p>':'')+'</section>'
 }
 function statsPage(){
- if(!chan)return panel('Statistiche canali',empty(chan===undefined?'Lettura in corso…':'Statistiche non disponibili. Nuovo tentativo automatico.'))
- return '<div class="channels">'+chan.channels.map(channelStats).join('')+'</div>'+
+ if(!chan)return chan===undefined?loadingPanel('Statistiche canali'):panel('Statistiche canali',empty('Statistiche non disponibili in questo momento. Riprovo da solo tra poco: i numeri non sono andati persi.'))
+ return stepBanner(4,'Statistiche dei canali','Numeri veri letti da Buffer. Torna alla libreria per i tuoi video.')+'<div class="channels">'+chan.channels.map(channelStats).join('')+'</div>'+
   panel('Come leggerle','<p>Ogni canale ha i suoi numeri, che Buffer aggiorna una volta al giorno. Uno zero può anche voler dire che il canale non ha comunicato il dato. Contano solo i video usciti tramite Buffer. Iscritti e follower Buffer non li fornisce: si vedono nell’app del canale.</p>',link('control','Video da approvare'))
 }
 async function statsData(force=false){
@@ -1836,33 +1897,79 @@ function aionMascot(action='saluta'){
  +'</g></svg>'
 }
 async function controlData(force=false){
- if(!token||!['panel','import','engine'].includes(page))return
+ if(!token||!flowPages.includes(page))return
  if(cp&&!force&&Date.now()-cpAt<30000)return
  const stamp=Date.now(),id=epoch;cpAt=stamp
  try{const next=await api('control-panel');if(epoch!==id)return;cp=next;queuePaint()}
- catch(e){if(epoch!==id)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.')}else notice('Pannello non disponibile. Nuovo tentativo automatico.')}
+ catch(e){if(epoch!==id)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.')}else notice('Non riesco a leggere i dati del sito. Riprovo da solo tra poco: non hai perso niente.')}
 }
 async function controlPost(path,body){
  const r=await fetch('/api/'+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
  const x=await r.json().catch(()=>({}));if(!r.ok)throw Error(x.error||String(r.status));return x
 }
-const stateLabel=s=>({ready:'Pronto',locked:'Da sbloccare',imported:'Importato',queued:'In coda',connect_channel:'Canale da collegare',needs_public_url:'Serve URL pubblico',uploading:'Caricamento in corso',awaiting_review:'In attesa di revisione',sent:'Pubblicato',sent_to_buffer:'Inviato a Buffer',uploading_youtube:'Caricamento diretto su YouTube',error:'Errore',unsure:'Da verificare su Buffer'}[s]||s)
-function sourceCards(){return '<div class="cards">'+cp.sources.map(x=>'<article class="source-card"><h3>'+E(x.name)+'</h3><p class="state">'+E(stateLabel(x.state))+' · video diretto</p><p>'+E(x.how)+'</p><p><b>Import:</b> '+E(x.importHint)+'</p></article>').join('')+'</div>'}
+const stateLabel=s=>({ready:'Pronto',locked:'Da sbloccare',imported:'Sul sito, pronto',queued:'In coda',connect_channel:'Canale da collegare',needs_public_url:'Manca il file sul sito',uploading:'Caricamento in corso',awaiting_review:'Aspetta la tua revisione',sent:'Pubblicato ✓',sent_to_buffer:'Inviato a Buffer, in attesa del canale',uploading_youtube:'Caricamento diretto su YouTube',error:'Errore',unsure:'Da verificare su Buffer'}[s]||s)
+const queueNext=s=>({queued:'Parte da sola al prossimo giro, se il canale è collegato.',connect_channel:'Collega il canale (guida qui sotto): la coda riparte da sola, non serve ricaricare il video.',needs_public_url:'Ricarica il file dalla pagina Importa, così la coda lo può prendere.',sent_to_buffer:'Buffer lo sta consegnando al canale: non è ancora pubblicato finché non leggi «Pubblicato ✓».',uploading_youtube:'YouTube sta ricevendo il file a pezzi: lascia fare, riprende anche se si interrompe.',sent:'Fatto: il canale ha confermato la pubblicazione.',error:'Qualcosa è andato storto: leggi il motivo e riprova da Pubblica.',unsure:'Esito incerto: controlla su Buffer prima di riprovare, per non pubblicare due volte.'}[s]||'')
+const guideOf=()=>cp.guide||{flow:[{n:1,page:'engine',name:'Crea video',does:'Col motore 2.5D o chiedendolo ad AION in chat.',cta:'Crea un video'},{n:2,page:'import',name:'Importa',does:'Carica il file sul sito.',cta:'Importa un video'},{n:3,page:'publish',name:'Pubblica',does:'Metti in coda i canali.',cta:'Vai a Pubblica'},{n:4,page:'library',name:'Libreria e statistiche',does:'Video, coda e numeri.',cta:'Apri la libreria'}],checklist:[],nextStep:{page:'import',cta:'Importa un video'},counts:{imports:cp.imports.length,waiting:cp.queue.filter(q=>q.state==='queued').length,published:cp.queue.filter(q=>q.state==='sent').length,engineJobs:cp.engineJobs.length}}
+const loadingPanel=t=>panel(t,'<div class="loading">'+aionMascot('saluta')+'<p><b>Un attimo…</b> AION sta leggendo i tuoi video e i canali.</p></div>')
+function stepBanner(n,title,text,action){
+ return '<div class="step-banner"><span class="n">'+n+'</span><div><h2>'+title+'</h2><p>'+text+'</p></div>'+(action||'')+aionMascot(n===1?'dance':'point')+'</div>'
+}
+function flowCards(){
+ const g=guideOf(),next=g.nextStep?.page
+ return '<div class="flow">'+g.flow.map(f=>'<a class="flow-card'+(f.page===next?' next':'')+'" href="#'+f.page+'">'
+  +(f.page===next?'<span class="next-tag">Prossimo passo per te</span>':'')
+  +'<span class="n">'+f.n+'</span><h3>'+E(f.name)+'</h3><p>'+E(f.does)+'</p><span class="go">'+E(f.cta)+' →</span></a>').join('')+'</div>'
+}
+function checklistPanel(){
+ const g=guideOf();if(!g.checklist?.length)return ''
+ const mark={done:'✓',todo:'!',info:'i'},word={done:'Pronto',todo:'Da fare',info:'Da verificare'}
+ return panel('Controllo rapido: cosa è pronto e cosa manca','<p>Stati veri, letti dal sito adesso. Se qualcosa manca, AION te lo dice e ti indica il prossimo passo: niente collegamenti finti.</p><ul class="checklist">'
+  +g.checklist.map(c=>'<li class="'+E(c.state)+'"><span class="mark" aria-hidden="true">'+mark[c.state]+'</span><div><b>'+E(c.name)+'</b> <span class="badge '+(c.state==='done'?'ok':c.state==='todo'?'warn':'')+'">'+word[c.state]+'</span><p>'+E(c.detail)+'</p><a href="#'+E(c.page)+'">'+E(c.next)+' →</a></div></li>').join('')+'</ul>')
+}
+function channelCards(){
+ return '<div class="cards">'+cp.channels.map(c=>'<article class="source-card"><h3>'+E(c.name)+'</h3><p class="state">'+(c.connected?'✓ ':'! ')+E(c.state)+'</p><p>Tramite '+E(c.via)+'.</p>'
+  +(c.connected?'<p>Quando metti un video in coda, parte da solo.</p>':'<p>Finché non è collegato, i video restano in coda e non escono: è normale, non hai sbagliato niente.</p>')+'</article>').join('')+'</div>'
+}
+function queueList(){
+ if(!cp.queue.length)return empty(aionMascot('saluta')+'<p><b>Nessuna pubblicazione in coda.</b><br>Importa un video con scopo «Pubblicazione sui canali» e comparirà qui.</p><p><a class="primary" href="#import">Importa un video</a></p>')
+ return cp.queue.map(q=>'<div class="line"><div class="grow"><b>'+E(q.title)+' → '+E(q.channel)+'</b><small>'+E(stateLabel(q.state))+(q.error?' · '+E(q.error):'')+'</small><small>'+E(queueNext(q.state))+'</small>'
+  +(q.post_url?'<small>'+external(q.post_url,'Apri il video pubblicato')+'</small>':'')+'</div>'
+  +'<span class="badge '+(q.state==='sent'?'ok':['error','connect_channel'].includes(q.state)?'warn':'')+'">'+E(stateLabel(q.state))+'</span></div>').join('')
+}
+function importListHtml(onlyPublish=false){
+ const rows=cp.imports.filter(v=>(!purposeFilter||v.purpose===purposeFilter)&&(!onlyPublish||v.purpose==='publish'))
+ if(!rows.length)return empty(aionMascot('point')+'<p><b>'+(onlyPublish?'Nessun video pronto da pubblicare.':'Nessun video qui, per ora.')+'</b><br>'
+  +(onlyPublish?'Importa un video e scegli lo scopo «Pubblicazione sui canali».':'Il primo video che importi comparirà in questa lista, pronto da guardare e pubblicare.')+'</p><p><a class="primary" href="#import">Importa un video</a></p>')
+ return rows.map(v=>{
+  const pct=v.parts?Math.round(100*[...Array(v.parts)].filter((_,i)=>v.got>>i&1).length/v.parts):100
+  return '<div class="line">'+(v.src&&v.state!=='uploading'?'<video class="import-video" controls preload="metadata" playsinline src="'+E(v.src)+'"></video>':'')
+  +'<div class="grow"><b>'+E(v.title)+'</b> <span class="purpose-badge">'+E(v.purposeName||v.purpose)+'</span><small>Da '+E(v.source)+' · '+E(stateLabel(v.state))+(v.channels&&v.channels.length?' · canali: '+E(v.channels.join(', ')):'')+(v.filename?' · '+E(v.filename):'')+(v.bytes?' · '+(v.bytes/1048576).toFixed(1)+' MB':'')+(v.seconds?' · '+Math.round(v.seconds)+' s':'')+'</small>'
+  +(v.social&&v.social.hashtags?'<small>'+E(v.social.hashtags.join(' '))+'</small>':'')
+  +(v.state==='uploading'?'<div class="progress" role="progressbar" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div><small>'+pct+'% caricato: riseleziona lo stesso file per riprendere dai pezzi mancanti, senza ricominciare.</small>':'')
+  +'</div>'+(v.state==='uploading'?'<button data-resume="'+v.id+'">Riprendi caricamento</button>':v.purpose==='publish'?'<button class="primary" data-publish="'+v.id+'">Pubblica sui canali</button>':'<span class="badge">'+E(stateLabel(v.state))+'</span>')+'</div>'}).join('')
+}
+const purposeFilterHtml=()=>'<label><b>Mostra solo:</b> <select id="purpose-filter"><option value="">Tutti i video</option>'+cp.purposes.map(x=>'<option value="'+E(x.id)+'"'+(purposeFilter===x.id?' selected':'')+'>'+E(x.name)+'</option>').join('')+'</select></label>'
+function sourceCards(){return '<div class="cards">'+cp.sources.map(x=>'<article class="source-card"><h3>'+E(x.name)+'</h3><p class="state">'+E(stateLabel(x.state))+'</p><p>'+E(x.how)+'</p><p><b>Poi:</b> '+E(x.importHint)+'</p></article>').join('')+'</div>'}
 function panelPage(){
- if(!cp)return panel('Pannello di controllo',empty('Lettura del pannello in corso…'))
- const queued=cp.queue.filter(q=>q.state==='queued').length
- return panel('Regia video','<div class="hero-aion">'+aionMascot('saluta')+'<div><h2>'+E(cp.objective)+'</h2><p>Video importati: <b>'+cp.imports.length+'</b> · Pubblicazioni in coda: <b>'+queued+'</b> · Job motore 2.5D: <b>'+cp.engineJobs.length+'</b></p><p>'+link('import','Importa un video')+' '+link('engine','Apri il motore 2.5D')+'</p></div></div>')
- +panel('Dove fare i video',sourceCards())
- +panel('Canali di pubblicazione','<div class="cards">'+cp.channels.map(c=>'<article class="source-card"><h3>'+E(c.name)+'</h3><p class="state">'+E(c.state)+'</p><p>Tramite '+E(c.via)+'. La coda parte da sola quando il canale è collegato e Master ha approvato il video.</p></article>').join('')+'</div>')
+ if(!cp)return loadingPanel('Inizia qui')
+ const g=guideOf(),c=g.counts||{}
+ return panel('Ciao! Cosa vuoi fare adesso?','<div class="hero-aion">'+aionMascot('saluta')+'<div><h2>Un video alla volta, in quattro passi.</h2>'
+  +'<p>Hai <b>'+(c.imports||0)+'</b> video sul sito · <b>'+(c.waiting||0)+'</b> in attesa in coda · <b>'+(c.published||0)+'</b> pubblicazioni confermate dai canali.</p>'
+  +'<p>Il prossimo passo consigliato è evidenziato in rosa qui sotto.</p></div></div>'+flowCards())
+ +checklistPanel()
+ +panel('I tuoi canali',channelCards()+'<p class="space"><a class="primary" href="#publish">Vai a Pubblica →</a></p>')
  +youtubePanel()
- +panel('Combo secondarie · solo manuali','<p>Hugging Face e simili non partono mai da soli: li attivi tu, una finalizzazione alla volta.</p><div class="cards">'+cp.combos.map(c=>'<article class="source-card"><h3>'+E(c.name)+'</h3><p>'+E(c.does)+'</p><p><b>Serve:</b> '+E(c.needs)+'</p><button data-combo="'+E(c.id)+'">Attiva combo a mano</button></article>').join('')+'</div>')
- +panel('IA spente dal nuovo obiettivo','<p>Non fanno video direttamente: non consumano più giri automatici. Restano nel codice e si riaccendono a mano dal flag indicato.</p>'+cp.disabledAI.map(a=>'<div class="line"><div class="grow"><b>'+E(a.name)+'</b><small>'+E(a.reason)+' Flag: '+E(a.flag)+'</small></div><span class="badge">Spenta</span></div>').join(''))
+ +panel('Altre possibilità (solo se ti servono)','<details><summary><b>Dove altro puoi fare video</b> — Muse, ChatGPT, Claude, file già pronti</summary>'+sourceCards()+'</details>'
+  +'<details><summary><b>Combo secondarie</b> — Hugging Face e simili, solo a mano</summary><p>Non partono mai da soli: li attivi tu, una finalizzazione alla volta.</p><div class="cards">'
+  +cp.combos.map(x=>'<article class="source-card"><h3>'+E(x.name)+'</h3><p>'+E(x.does)+'</p><p><b>Serve:</b> '+E(x.needs)+'</p><button data-combo="'+E(x.id)+'">Attiva combo a mano</button></article>').join('')+'</div></details>'
+  +'<details><summary><b>IA spente</b> — non fanno video, non consumano giri automatici</summary><p>Restano nel codice e si riaccendono a mano dal flag indicato.</p>'
+  +cp.disabledAI.map(x=>'<div class="line"><div class="grow"><b>'+E(x.name)+'</b><small>'+E(x.reason)+' Flag: '+E(x.flag)+'</small></div><span class="badge">Spenta</span></div>').join('')+'</details>')
 }
 
 function youtubePanel(){
  const y=cp.youtube;if(!y)return ''
- if(y.connected)return panel('YouTube diretto · senza Buffer','<div class="hero-aion">'+aionMascot('saluta')+'<div><h2>Collegato in modo diretto 🎉</h2><p>I video con scopo «Pubblicazione sui canali» e canale YouTube caricano da soli dal sito su YouTube, con titolo, descrizione, hashtag e dichiarazione IA. Privacy richiesta: <b>'+E(y.privacy)+'</b>.</p><p><small>'+y.warnings.map(E).join('<br>')+'</small></p></div></div>')
- return panel('Collega YouTube diretto · senza Buffer','<div class="hero-aion">'+aionMascot('point')+'<div><h2>Una volta sola, poi carica da solo</h2><p>Segui i passi: servono i segreti <b>'+E(y.secrets.join(', '))+'</b> nel Worker Cloudflare. Mancano ancora: <b>'+E(y.missing.join(', '))+'</b>. Non incollare mai le chiavi in chat o nel codice.</p></div></div>'
+ if(y.connected)return panel('YouTube diretto · senza Buffer','<div class="hero-aion">'+aionMascot('saluta')+'<div><h2>✓ Collegato in modo diretto</h2><p>I video con scopo «Pubblicazione sui canali» e canale YouTube caricano da soli dal sito su YouTube, con titolo, descrizione, hashtag e dichiarazione IA. Privacy richiesta: <b>'+E(y.privacy)+'</b>.</p><p><small>'+y.warnings.map(E).join('<br>')+'</small></p></div></div>')
+ return panel('Collega YouTube diretto · senza Buffer','<div class="hero-aion">'+aionMascot('point')+'<div><h2>Da fare una volta sola, poi carica da solo</h2><p>Adesso <b>non è ancora collegato</b>: mancano i segreti <b>'+E(y.missing.join(', '))+'</b> nel Worker Cloudflare. Segui i passi qui sotto con calma; non incollare mai le chiavi in chat o nel codice.</p></div></div>'
   +'<ol class="steps">'+y.steps.map(x=>'<li>'+E(x)+'</li>').join('')+'</ol>'
   +'<p><small>'+y.warnings.map(E).join('<br>')+'</small></p>')
 }
@@ -1870,7 +1977,7 @@ function youtubePanel(){
 function socialFields(){
  const sp=cp.socialPresets;if(!sp)return ''
  const def=sp.contentTypes[0]
- return '<fieldset class="wide social-box"><legend><b>Hashtag consigliati già pronti</b></legend>'
+ return '<fieldset class="wide social-box"><legend><b>4 · Hashtag consigliati già pronti</b></legend>'
  +'<p><small>'+E(sp.note)+' Inglese preselezionato per più portata; puoi modificare gli hashtag prima di salvare.</small></p>'
  +'<div class="social-grid">'+sp.contentTypes.map((c,i)=>'<label class="social-card"><span><input type="radio" name="contentType" value="'+E(c.id)+'"'+(i===0?' checked':'')+'> <b>'+E(c.emoji+' '+c.name)+'</b></span><small>'+E(c.hashtags.en.join(' '))+'</small></label>').join('')+'</div>'
  +'<div class="form-grid"><label>Lingua caption<select name="socialLang">'+sp.langs.map(l=>'<option value="'+E(l.id)+'">'+E(l.name)+'</option>').join('')+'</select></label>'
@@ -1913,34 +2020,29 @@ function socialFrom(form){
 }
 
 function importPage(){
- if(!cp)return panel('Import center',empty('Lettura del pannello in corso…'))
+ if(!cp)return loadingPanel('2 · Importa')
  const options=cp.sources.map(x=>'<option value="'+E(x.id)+'">'+E(x.name)+'</option>').join('')
- const purposeCards='<fieldset class="wide"><legend><b>Per cosa lo carichiamo?</b></legend><div class="purpose-grid">'
+ const purposeCards='<fieldset class="wide"><legend><b>3 · Per cosa lo carichiamo?</b></legend><p><small>Lo scopo decide cosa succede dopo: se scegli «Pubblicazione», il video va in coda per i canali che spunti.</small></p><div class="purpose-grid">'
   +cp.purposes.map((x,i)=>'<label class="purpose-card"><span><input type="radio" name="purpose" value="'+E(x.id)+'"'+(i===0?' checked':'')+'> <b>'+E(x.name)+'</b></span><small>'+E(x.does)+'</small></label>').join('')+'</div>'
-  +'<div class="channel-picks" id="purpose-channels"><span>Canali:</span>'+cp.channels.map(c=>'<label><input type="checkbox" name="channels" value="'+E(c.id)+'" checked> '+E(c.name)+'</label>').join('')+'</div></fieldset>'
+  +'<div class="channel-picks" id="purpose-channels"><span>Canali:</span>'+cp.channels.map(c=>'<label><input type="checkbox" name="channels" value="'+E(c.id)+'" checked> '+E(c.name)+(c.connected?' ✓':' (da collegare)')+'</label>').join('')+'</div></fieldset>'
  const purposeSelect='<label>Per cosa lo carichiamo?<select name="purpose">'+cp.purposes.map(x=>'<option value="'+E(x.id)+'">'+E(x.name)+'</option>').join('')+'</select></label>'
-  +'<div class="channel-picks wide" id="url-purpose-channels"><span>Canali:</span>'+cp.channels.map(c=>'<label><input type="checkbox" name="channels" value="'+E(c.id)+'" checked> '+E(c.name)+'</label>').join('')+'</div>'
- const list=cp.imports.filter(v=>!purposeFilter||v.purpose===purposeFilter).map(v=>{
-  const pct=v.parts?Math.round(100*[...Array(v.parts)].filter((_,i)=>v.got>>i&1).length/v.parts):100
-  return '<div class="line">'+(v.src&&v.state!=='uploading'?'<video class="import-video" controls preload="metadata" src="'+E(v.src)+'"></video>':'')
-  +'<div class="grow"><b>'+E(v.title)+'</b> <span class="purpose-badge">'+E(v.purposeName||v.purpose)+'</span><small>'+E(v.source)+' · '+E(stateLabel(v.state))+(v.channels&&v.channels.length?' · canali: '+E(v.channels.join(', ')):'')+(v.filename?' · '+E(v.filename):'')+(v.bytes?' · '+(v.bytes/1048576).toFixed(1)+' MB':'')+(v.seconds?' · '+Math.round(v.seconds)+' s':'')+'</small>'+(v.social&&v.social.hashtags?'<small>'+E(v.social.hashtags.join(' '))+'</small>':'')
-  +(v.state==='uploading'?'<div class="progress" role="progressbar" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div><small>'+pct+'% caricato: riseleziona lo stesso file per riprendere dai pezzi mancanti.</small>':'')
-  +'</div>'+(v.state==='uploading'?'<button data-resume="'+v.id+'">Riprendi upload</button>':v.purpose==='publish'?'<button data-publish="'+v.id+'">Pubblica sui canali</button>':'')+'</div>'}).join('')
- const queue=cp.queue.map(q=>'<div class="line"><div class="grow"><b>'+E(q.title)+' → '+E(q.channel)+'</b><small>'+E(stateLabel(q.state))+(q.error?' · '+E(q.error):'')+'</small></div></div>').join('')
- return panel('Carica un video sul sito','<div class="hero-aion">'+aionMascot('point')+'<div><h2>Trascina qui il video, lo carico io</h2><p>Da Muse, ChatGPT, Claude o dal tuo PC: il file resta sul sito, si guarda dal pannello e va in coda per YouTube, TikTok e Instagram. Se la connessione cade, riprende dai pezzi mancanti.</p></div></div>'
-  +'<form id="import-form"><div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Scegli o trascina un video">'+aionMascot('saluta')+'<p><b>Trascina il video qui</b> oppure tocca per sceglierlo</p><small id="drop-name">MP4 verticale, fino a 100 MB</small></div>'
+  +'<div class="channel-picks wide" id="url-purpose-channels"><span>Canali:</span>'+cp.channels.map(c=>'<label><input type="checkbox" name="channels" value="'+E(c.id)+'" checked> '+E(c.name)+(c.connected?' ✓':' (da collegare)')+'</label>').join('')+'</div>'
+ return stepBanner(2,'Importa il video sul sito','Caricalo da telefono o PC. Se la connessione cade, riprende dai pezzi mancanti: non ricominci da capo.')
+ +panel('Carica il file','<ol class="mini-steps"><li>1 · Scegli il file</li><li>2 · Titolo</li><li>3 · Scopo e canali</li><li>4 · Hashtag già pronti</li><li>5 · Carica</li></ol>'
+  +'<form id="import-form"><div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Scegli o trascina un video">'+aionMascot('saluta')+'<p><b>1 · Trascina il video qui</b> oppure tocca per sceglierlo</p><small id="drop-name">MP4 verticale, fino a 100 MB</small></div>'
   +'<input name="file" id="import-file" type="file" accept="video/*" hidden>'
-  +'<div class="form-grid"><label>Sorgente<select name="source">'+options+'</select></label>'
-  +'<label>Titolo<input name="title" required maxlength="140" placeholder="La gara pazza di AION"></label>'
-  +'<label class="wide">Note<input name="note" maxlength="400" placeholder="Prompt, versione, cosa correggere…"></label></div>'+purposeCards+socialFields()
+  +'<div class="form-grid"><label>Da dove viene?<select name="source">'+options+'</select></label>'
+  +'<label>2 · Titolo<input name="title" required maxlength="140" placeholder="La gara pazza di AION"></label>'
+  +'<label class="wide">Note (facoltative)<input name="note" maxlength="400" placeholder="Prompt, versione, cosa correggere…"></label></div>'+purposeCards+socialFields()
   +'<div class="progress" id="upload-progress" hidden><i style="width:0%"></i></div><p id="upload-status" role="status"></p>'
-  +'<button class="primary" type="submit">Carica sul sito</button></form>'
-  +'<details><summary>oppure registra un URL pubblico già esistente</summary><form id="import-url-form" class="form-grid">'
-  +'<label>Sorgente<select name="source">'+options+'</select></label><label>Titolo<input name="title" required maxlength="140"></label>'+purposeSelect
-  +socialFields()+'<label class="wide">URL pubblico<input name="url" type="url" required placeholder="https://…/video.mp4"></label>'
-  +'<button type="submit">Registra URL</button></form></details>')
- +panel('Video sul sito','<label>Filtra per scopo <select id="purpose-filter"><option value="">Tutti gli scopi</option>'+cp.purposes.map(x=>'<option value="'+E(x.id)+'"'+(purposeFilter===x.id?' selected':'')+'>'+E(x.name)+'</option>').join('')+'</select></label>'+(list||empty('Nessun video con questo scopo')))
- +panel('Coda canali',queue||empty('Nessuna pubblicazione in coda'))
+  +'<button class="primary" type="submit">5 · Carica il video sul sito</button>'
+  +'<p><small>Finito il caricamento, vai al passo 3 «Pubblica» per controllare la coda dei canali.</small></p></form>'
+  +'<details><summary>Hai già un link pubblico al video? Registralo senza caricarlo</summary><form id="import-url-form" class="form-grid">'
+  +'<label>Da dove viene?<select name="source">'+options+'</select></label><label>Titolo<input name="title" required maxlength="140"></label>'+purposeSelect
+  +socialFields()+'<label class="wide">Link pubblico (URL)<input name="url" type="url" required placeholder="https://…/video.mp4"></label>'
+  +'<button type="submit">Registra il link</button></form></details>')
+ +panel('I tuoi video sul sito',purposeFilterHtml()+importListHtml())
+ +panel('Coda di pubblicazione',queueList()+'<p class="space"><a class="primary" href="#publish">Controlla in Pubblica →</a></p>')
 }
 async function uploadVideoFile(file,meta,resumeId){
  const status=$('upload-status'),bar=$('upload-progress')
@@ -1968,16 +2070,43 @@ async function uploadVideoFile(file,meta,resumeId){
  return open
 }
 function enginePage(){
- if(!cp)return panel('Motore 2.5D',empty('Lettura del pannello in corso…'))
- const e=cp.engine,fields=e.parameters.map(p=>{
+ if(!cp)return loadingPanel('1 · Crea video')
+ const e=cp.engine
+ const field=p=>{
   if(p.type==='choice')return '<label>'+E(p.label)+'<select name="'+E(p.id)+'" data-engine-param>'+p.options.map(o=>'<option'+(o===p.default?' selected':'')+'>'+E(o)+'</option>').join('')+'</select></label>'
   if(p.type==='lines')return '<label class="wide">'+E(p.label)+'<textarea name="'+E(p.id)+'" rows="4">'+E(p.default.join('\n'))+'</textarea></label>'
-  return '<label>'+E(p.label)+'<input name="'+E(p.id)+'" type="'+(p.type==='number'?'number':'text')+'" value="'+E(p.default)+'"'+(p.min!=null?' min="'+p.min+'" max="'+p.max+'" step="any"':'')+'></label>'}).join('')
- const jobs=cp.engineJobs.map(j=>'<div class="line"><div class="grow"><b>Job '+j.id+' · '+E(j.params.title)+'</b><small>'+E(stateLabel(j.state))+' · '+E(j.params.duration)+' s · '+E(j.params.mood)+(j.error?' · '+E(j.error):'')+'</small></div></div>').join('')
- return panel('Motore 2.5D autonomo','<div class="engine-preview giorno" id="engine-preview">'+aionMascot('dance')+'</div>'
-  +'<p><b>'+E(e.name)+'</b> · <code>'+E(e.entry)+'</code></p><p>'+E(e.needs)+'</p><ul>'+e.does.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul>')
- +panel('Controlla il motore','<form id="engine-form" class="form-grid">'+fields+'<button class="primary" type="submit">Metti in coda il render</button></form><p><small>Il Worker accoda il job con i parametri; il runner locale lo rende senza chiavi e importa il file finito. Anteprima qui sopra: AION balla già.</small></p>')
- +panel('Job del motore',jobs||empty('Nessun job in coda'))
+  return '<label>'+E(p.label)+'<input name="'+E(p.id)+'" type="'+(p.type==='number'?'number':'text')+'" value="'+E(p.default)+'"'+(p.min!=null?' min="'+p.min+'" max="'+p.max+'" step="any"':'')+'></label>'}
+ const baseIds=['mode','title','duration','theme','winner','human','monster','mood','lines']
+ const base=e.parameters.filter(p=>baseIds.includes(p.id)),advanced=e.parameters.filter(p=>!baseIds.includes(p.id))
+ const jobs=cp.engineJobs.map(j=>'<div class="line"><div class="grow"><b>Video '+j.id+' · '+E(j.params.title)+'</b><small>'+E(stateLabel(j.state))+' · '+E(j.params.duration)+' s · '+E(j.params.mood)+(j.error?' · '+E(j.error):'')+'</small><small>'+(j.state==='queued'?'In attesa del runner locale: quando il file è pronto lo importi dal passo 2.':'')+'</small></div><span class="badge">'+E(stateLabel(j.state))+'</span></div>').join('')
+ return stepBanner(1,'Crea il video','Scegli il tipo di video e premi il pulsante grande. Il motore 2.5D è pronto: nessuna chiave, nessuna spesa.')
+ +panel('Motore 2.5D autonomo','<div class="engine-preview giorno" id="engine-preview">'+aionMascot('dance')+'</div>'
+  +'<p><b>'+E(e.name)+'</b> · '+E(e.needs)+'</p>'
+  +'<details><summary><b>Cosa sa fare il motore</b> (gara, arena, cartone…)</summary><ul>'+e.does.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul><p><small>Programma locale: <code>'+E(e.entry)+'</code></small></p></details>')
+ +panel('Crea un nuovo video','<form id="engine-form"><div class="form-grid">'+base.map(field).join('')+'</div>'
+  +'<details><summary><b>Impostazioni avanzate</b> (facoltative: luce, meteo, formato social, audio…)</summary><div class="form-grid">'+advanced.map(field).join('')+'</div></details>'
+  +'<p class="space"><button class="primary" type="submit">Crea il video · metti in coda</button></p>'
+  +'<p><small>Come funziona, in chiaro: il sito accoda la richiesta; il runner locale sul computer la rende senza chiavi e produce il file MP4. Poi lo importi dal passo 2 e lo pubblichi dal passo 3. Finché il runner non lo rende, il video non è ancora pronto: lo vedi qui sotto in «Video richiesti».</small></p></form>')
+ +panel('Video richiesti al motore',jobs||empty(aionMascot('saluta')+'<p><b>Nessun video richiesto, per ora.</b><br>Scegli gara, arena o cartone qui sopra e premi «Crea il video».</p>'))
+ +panel('Oppure crea il video fuori dal sito','<p>Puoi anche chiedere il video ad AION in chat (Muse) o farlo su ChatGPT/Claude: poi lo carichi dal passo 2.</p>'+sourceCards()+'<p class="space"><a class="primary" href="#import">Ho già il file · Importa →</a></p>')
+}
+function publishPage(){
+ if(!cp)return loadingPanel('3 · Pubblica')
+ return stepBanner(3,'Pubblica sui canali','Qui vedi cosa è in coda, cosa è uscito davvero e cosa manca. «Pubblicato ✓» compare solo quando il canale conferma.')
+ +panel('I canali sono pronti?',channelCards())
+ +panel('Coda di pubblicazione',queueList())
+ +panel('Video pronti da mettere in coda',importListHtml(true))
+ +youtubePanel()
+ +panel('Come funziona, in breve','<ol class="steps"><li>Importa il video (passo 2) con scopo «Pubblicazione sui canali» e spunta i canali.</li><li>Il video entra in coda qui sopra.</li><li>Se il canale è collegato, parte da solo: YouTube diretto carica dal sito, TikTok e Instagram passano da Buffer.</li><li>Se un canale non è collegato, la coda aspetta e te lo dice: collega il canale e riparte da sola, senza ricaricare il video.</li></ol>')
+}
+function libraryPage(){
+ if(!cp)return loadingPanel('4 · Libreria e statistiche')
+ const g=guideOf(),c=g.counts||{}
+ return stepBanner(4,'Libreria e statistiche','Tutti i tuoi video in un posto, con la coda e i numeri dei canali.')
+ +panel('A colpo d’occhio','<div class="usage"><div><small>Video sul sito</small><b>'+(c.imports||0)+'</b></div><div><small>In attesa in coda</small><b>'+(c.waiting||0)+'</b></div><div><small>Pubblicazioni confermate</small><b>'+(c.published||0)+'</b></div><div><small>Video richiesti al motore</small><b>'+(c.engineJobs||0)+'</b></div></div>'
+  +'<p><a class="primary" href="#channels">Guarda le statistiche dei canali →</a></p><p><small>I numeri (visualizzazioni, mi piace, commenti) li legge Buffer dai canali: se un dato manca, resta un trattino.</small></p>')
+ +panel('I tuoi video',purposeFilterHtml()+importListHtml())
+ +panel('Coda di pubblicazione',queueList())
 }
 function bindControlForms(){
  // Il refresh ogni 30 secondi non deve cancellare quello che Master sta scrivendo nei form.
@@ -2030,11 +2159,11 @@ function render(){
  const open=[...document.querySelectorAll('details[open]')].map(e=>e.dataset.key).filter(Boolean)
  const slid=[...document.querySelectorAll('.table')].map(e=>e.scrollLeft),place=page+location.hash
  const active=document.activeElement,field=active.id,val=active.value,pos=active.selectionStart
- const view=({panel:panelPage,import:importPage,engine:enginePage,home:studioPage,activity:activityPage,control:controlPage,channels:statsPage,roadmap:roadmapPage,archive:archivePage,agents,log:list,manager:managerPage,growth:growthPage,pulse:infrastructurePanel,voice:voicePage})[page]
+ const view=({panel:panelPage,import:importPage,engine:enginePage,publish:publishPage,library:libraryPage,home:studioPage,activity:activityPage,control:controlPage,channels:statsPage,roadmap:roadmapPage,archive:archivePage,agents,log:list,manager:managerPage,growth:growthPage,pulse:infrastructurePanel,voice:voicePage})[page]
  // Il video che stai guardando resta lo stesso, al punto in cui era.
  const films=new Map([...document.querySelectorAll('.episode video')].filter(v=>v.currentTime>0).map(v=>[v.getAttribute('src'),v]))
  if(page==='home')updateStudio($('out'),studioSections())
- else $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','archive','home','activity','control','channels','panel','import','engine'].includes(page)?'':assistant())+'</div>'
+ else $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','archive','home','activity','control','channels','panel','import','engine','publish','library'].includes(page)?'':assistant())+'</div>'
  if(place===drawn)document.querySelectorAll('.table').forEach((e,i)=>{if(slid[i])e.scrollLeft=slid[i]})
  for(const v of document.querySelectorAll('.episode video')){const old=films.get(v.getAttribute('src'));if(old&&old!==v)v.replaceWith(old)}
  drawn=place;fillPictures();bindControlForms()
@@ -2125,7 +2254,7 @@ async function refresh(force=false){
 }
 function route(){
  let k=location.hash.slice(1).split('/')[0]
- page=Object.hasOwn(pages,k)?k:'control';q=filter='';$('side').classList.remove('open')
+ page=Object.hasOwn(pages,k)?k:'panel';q=filter='';$('side').classList.remove('open')
  if(d){render();extra()}else login()
  const anchor=location.hash.split('/')[1],zone=page==='control'&&anchor&&$('zone-'+anchor)
  if(zone?.scrollIntoView)zone.scrollIntoView();else scrollTo(0,0)

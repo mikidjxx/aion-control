@@ -153,7 +153,7 @@ export async function youtubeQueueStep(env,row,readChunk,{fetcher=fetch,now=Date
  if(row.post_id)return {state:"sent",post_id:row.post_id,post_url:row.post_url||youtubeUrl(row.post_id),error:null};
  const total=Number(row.bytes);
  if(!Number.isSafeInteger(total)||total<1)
-  return {state:"needs_public_url",error:"Per l'upload diretto YouTube serve il file caricato sul sito (dimensione nota): ricaricalo dall'Import center."};
+  return {state:"needs_public_url",error:"Per l'upload diretto YouTube serve il file caricato sul sito (dimensione nota): ricaricalo dalla pagina Importa."};
  try{
   const token=await refreshAccessToken(env,fetcher,now);
   let saved=decodeSession(row.asset),offset=0;
