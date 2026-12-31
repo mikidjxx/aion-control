@@ -413,7 +413,7 @@ export function planToParams(plan){
   captions:"si",subtitle:plan.outcome??"",
   visual_style:plan.visual_style??"3d-cartoon",
   sprite_style:plan.visual_style==="classico-animato-aion"?"dipinto":"geometrico",
-  fluid_preset:"fluido",
+  fluid_preset:"fluido",pipeline:"painted-layered",painted_assets:"auto",layered_cel:"si",
   thumbnail:"si",metadata:"si",contact_sheet:"si",
   cinematography:"si",depth_of_field:"si",
  };
