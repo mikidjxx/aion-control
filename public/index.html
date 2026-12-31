@@ -570,11 +570,11 @@ const paths={
  music:'M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M9 9l12-2',
  raptor:'M3 5h18v13H9l-6 4V5m4 5h10m-10 4h6',voice:'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4',log:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',
  sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5m-5 5a9 9 0 0 0 15 6l3-3m0 5v-5h-5',next:'M4 12h16m-6-6 6 6-6 6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',menu:'M3 6h18M3 12h18M3 18h18',
- pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',panel:'M4 5h16v14H4z M4 10h16 M9 10v9',import:'M12 3v12m0 0 5-5m-5 5-5-5 M4 19h16',engine:'M5 19a7 7 0 1 1 14 0z M12 19l4-6 M3 21h18','engine-live':'M2 12h5l3-9 4 18 3-9h5',publish:'M22 2L11 13 M22 2l-7 20-4-9-9-4z',library:'M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13'}
+ pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',panel:'M4 5h16v14H4z M4 10h16 M9 10v9',import:'M12 3v12m0 0 5-5m-5 5-5-5 M4 19h16',engine:'M5 19a7 7 0 1 1 14 0z M12 19l4-6 M3 21h18','engine-live':'M2 12h5l3-9 4 18 3-9h5',publish:'M22 2L11 13 M22 2l-7 20-4-9-9-4z',library:'M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13',design:'M12 19l7-7 3 3-7 7-3-3z M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z'}
 const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-const pages={panel:'Inizia qui',engine:'1 · Crea video',import:'2 · Importa',publish:'3 · Pubblica',library:'4 · Libreria e statistiche','engine-live':'Motore live',home:'Studio',activity:'Attività in diretta',control:'Centro operativo',channels:'Statistiche canali',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',raptor:'Chat Raptor',voice:'Assistente vocale',pulse:'Infrastrutture IA'}
-const pageHelp={panel:'Quattro passi semplici: crea, importa, pubblica, guarda i risultati. AION ti dice sempre qual è il prossimo.',engine:'Passo 1 di 4 · Descrivi il video in italiano: AION capisce tutto, ti mostra il piano e lo mette in coda.',import:'Passo 2 di 4 · Carica il file sul sito e scegli per cosa serve. Gli hashtag sono già pronti.',publish:'Passo 3 di 4 · Metti il video in coda per i canali. Se un canale non è collegato, te lo diciamo chiaro: niente finte pubblicazioni.',library:'Passo 4 di 4 · I tuoi video, la coda e i numeri dei canali, tutti in un posto.','engine-live':'Guarda il cartone mentre nasce: frame, fase, progresso e log del motore, aggiornati da soli.',channels:'I numeri veri dei canali, letti da Buffer. Ciò che manca resta un trattino, mai uno zero inventato.'}
-const flowPages=['panel','engine','import','publish','library']
+const pages={panel:'Inizia qui',engine:'1 · Crea video',import:'2 · Importa',publish:'3 · Pubblica',library:'4 · Libreria e statistiche','engine-live':'Motore live',design:'Disegna',home:'Studio',activity:'Attività in diretta',control:'Centro operativo',channels:'Statistiche canali',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',raptor:'Chat Raptor',voice:'Assistente vocale',pulse:'Infrastrutture IA'}
+const pageHelp={panel:'Quattro passi semplici: crea, importa, pubblica, guarda i risultati. AION ti dice sempre qual è il prossimo.',engine:'Passo 1 di 4 · Descrivi il video in italiano: AION capisce tutto, ti mostra il piano e lo mette in coda.',import:'Passo 2 di 4 · Carica il file sul sito e scegli per cosa serve. Gli hashtag sono già pronti.',publish:'Passo 3 di 4 · Metti il video in coda per i canali. Se un canale non è collegato, te lo diciamo chiaro: niente finte pubblicazioni.',library:'Passo 4 di 4 · I tuoi video, la coda e i numeri dei canali, tutti in un posto.','engine-live':'Guarda il cartone mentre nasce: frame, fase, progresso e log del motore, aggiornati da soli.',design:'Copertine, ritocco e blueprint: i tre strumenti di design del motore, semplici e nostri.',channels:'I numeri veri dei canali, letti da Buffer. Ciò che manca resta un trattino, mai uno zero inventato.'}
+const flowPages=['panel','engine','import','publish','library','design']
 // Gli agenti sono i mestieri dello studio. Le cinque postazioni che li ospitano a turno tengono nel registro i nomi di
 // quando cercavano lavori: qui un ciclo prende il nome del mestiere studiato, uno senza mestiere «Ciclo precedente».
 const names=['Ricercatore','Sceneggiatore','Disegnatore','Voce e suono','Montatore','Controllore','Pubblicatore','Analista']
@@ -810,17 +810,17 @@ function showTip(e){
 }
 function shell(){
  document.title=pages[page]+' · AION'
- const flow=[['panel','⌂','Inizia qui'],['engine','1','Crea video'],['engine-live','●','Motore live'],['import','2','Importa'],['publish','3','Pubblica'],['library','4','Libreria']]
+ const flow=[['panel','⌂','Inizia qui'],['engine','1','Crea video'],['engine-live','●','Motore live'],['design','✎','Disegna'],['import','2','Importa'],['publish','3','Pubblica'],['library','4','Libreria']]
  $('side').innerHTML='<a href="#panel" class="brand">'+logo+'AION</a><nav aria-label="Percorso video"><div class="cap">Il percorso, in ordine</div>'
   +flow.map(([k,n,label])=>flowNav(k,n,label)).join('')
   +'<details'+(flowPages.includes(page)?'':' open')+'><summary>Altri strumenti</summary>'
   +'<div class="cap">Produzione</div>'+['control','home','activity','agents','archive'].map(nav).join('')
   +'<div class="cap">Strumenti e diagnosi</div>'+['channels','raptor','music','pulse','manager','log'].map(nav).join('')
   +'</details></nav><div class="aion-side">'+aionMascot(page==='engine'?'dance':page==='import'||page==='publish'?'point':'saluta')
-  +'<small>'+({panel:'Ciao! Partiamo dal passo 1',engine:'AION balla col motore 2.5D',import:'AION indica: importa qui!',publish:'AION indica: si pubblica da qui',library:'AION guarda i risultati con te','engine-live':'AION presenta: il cartone sta nascendo!'}[page]||'AION è in regia')+'</small></div>'
+  +'<small>'+({panel:'Ciao! Partiamo dal passo 1',engine:'AION balla col motore 2.5D',import:'AION indica: importa qui!',publish:'AION indica: si pubblica da qui',library:'AION guarda i risultati con te','engine-live':'AION presenta: il cartone sta nascendo!',design:'AION disegna con te!'}[page]||'AION è in regia')+'</small></div>'
   +'<div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')
   +'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
- const bar=$('flowbar');if(bar)bar.innerHTML=flow.filter(([k])=>k!=='engine-live').map(([k,n,label])=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'>'+icon(k)+label+'</a>').join('')
+ const bar=$('flowbar');if(bar)bar.innerHTML=flow.filter(([k])=>k!=='engine-live'&&k!=='design').map(([k,n,label])=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'>'+icon(k)+label+'</a>').join('')
  $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Menu" data-do="menu" class="icon">'+icon('menu')+'</button><div><h1>'+pages[page]+'</h1>'
   +(pageHelp[page]?'<small class="page-help">'+pageHelp[page]+'</small>':'')+'</div></div><div class="row">'
   +(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Aggiornato':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
@@ -2297,6 +2297,14 @@ function engineLivePage(){
  +panel('Log del motore',st.log?.length?'<div class="live-log">'+st.log.map(E).join('\n')+'</div>':empty('Nessuna riga di log riportata ancora.'))
 }
 
+function designPage(){
+ const card=(t,d,c)=>panel(t,'<p>'+d+'</p><p><code>'+c+'</code></p>')
+ return stepBanner('✎','Disegna','Tre strumenti nostri, identici per ciò che ci serve: copertine come Canva, ritocco come Photoshop, blueprint come AutoCAD. Toni cartonati a 4-6 bande, superfici definite, profondità vera.','<a class="primary" href="#engine">1 · Crea video</a>')
+ +card('🎨 Design Studio · copertine e poster','Template, brand kit rosa/viola/giallo/azzurro, sticker, rimozione sfondo, ridimensionamento magico 9:16 · 1:1 · 16:9.','python3 -m studio.design_tools.design_studio')
+ +card('🖼️ Photo Lab · ritocco e toni cartoon','Livelli, maschere, ritocco, materiali definiti (gelatina, specchio, metallo, tessuto), bande di tono cartonate, profondità atmosferica e sfocatura.','python3 -m studio.design_tools.photo_lab')
+ +card('📐 Drafting · blueprint del set','Pianta, prospetto e isometrica in millimetri, quote e vincoli verificati, coni camera, export SVG e DXF. Ambienti coerenti, niente forme a caso.','python3 -m studio.design_tools.drafting')
+ +panel('🤖 Episodio da una frase','Descrivi il pianeta assurdo: il motore fa piano, storyboard, animazione dinamica a 60fps, audio senza voci, controllo qualità e caption. Personaggi Livello 2: forme tonde, occhi grandi, 4 toni cel.','<p><code>python3 studio/autonomy_fast_lane_25d.py --describe "astronauta teleportato sul pianeta Lumache Turbo" --out out/episodio</code></p><p>Guida completa: <code>docs/design-tools.md</code> · <code>docs/autonomia-fast-lane.md</code> · <code>docs/personaggi-livello2.md</code></p>')
+}
 function bindControlForms(){
  // Il refresh ogni 30 secondi non deve cancellare quello che Master sta scrivendo nei form.
  for(const form of [$('import-form'),$('engine-form')])if(form){
@@ -2383,11 +2391,11 @@ function render(){
  const open=[...document.querySelectorAll('details[open]')].map(e=>e.dataset.key).filter(Boolean)
  const slid=[...document.querySelectorAll('.table')].map(e=>e.scrollLeft),place=page+location.hash
  const active=document.activeElement,field=active.id,val=active.value,pos=active.selectionStart
- const view=({panel:panelPage,import:importPage,engine:enginePage,publish:publishPage,library:libraryPage,'engine-live':engineLivePage,home:studioPage,activity:activityPage,control:controlPage,channels:statsPage,roadmap:roadmapPage,archive:archivePage,agents,log:list,manager:managerPage,growth:growthPage,pulse:infrastructurePanel,voice:voicePage})[page]
+ const view=({panel:panelPage,import:importPage,engine:enginePage,publish:publishPage,library:libraryPage,'engine-live':engineLivePage,design:designPage,home:studioPage,activity:activityPage,control:controlPage,channels:statsPage,roadmap:roadmapPage,archive:archivePage,agents,log:list,manager:managerPage,growth:growthPage,pulse:infrastructurePanel,voice:voicePage})[page]
  // Il video che stai guardando resta lo stesso, al punto in cui era.
  const films=new Map([...document.querySelectorAll('.episode video')].filter(v=>v.currentTime>0).map(v=>[v.getAttribute('src'),v]))
  if(page==='home')updateStudio($('out'),studioSections())
- else $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','archive','home','activity','control','channels','panel','import','engine','publish','library','engine-live'].includes(page)?'':assistant())+'</div>'
+ else $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','archive','home','activity','control','channels','panel','import','engine','publish','library','engine-live','design'].includes(page)?'':assistant())+'</div>'
  if(place===drawn)document.querySelectorAll('.table').forEach((e,i)=>{if(slid[i])e.scrollLeft=slid[i]})
  for(const v of document.querySelectorAll('.episode video')){const old=films.get(v.getAttribute('src'));if(old&&old!==v)v.replaceWith(old)}
  drawn=place;fillPictures();bindControlForms()
