@@ -1,6 +1,6 @@
 // First look at the accessibility of one public page: one read of its HTML, no script run, nothing sent.
 // It finds only what the markup shows. Contrast, keyboard use and content added by scripts need the full
-// check in a browser (scripts/site-audit.cjs) and a person. A clean result is not a statement of conformity.
+// check in a browser and a person. A clean result is not a statement of conformity.
 export const SITE_SCHEMA="CREATE TABLE IF NOT EXISTS site_checks(url TEXT PRIMARY KEY,title TEXT,findings TEXT NOT NULL,previous INTEGER,truncated INTEGER NOT NULL DEFAULT 0,checked_at INTEGER NOT NULL)";
 // id: [problem, who meets it, what to do, WCAG 2.1 criterion]
 export const SITE_RULES={

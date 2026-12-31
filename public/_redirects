@@ -8,7 +8,3 @@
 /tasks /#log 301
 /wallets /#control 301
 /compute /#pulse 301
-/aionc-candidate.html /#control 302
-/aionc-check.html /#control 302
-/aionc-candidate /#control 302
-/aionc-check /#control 302
