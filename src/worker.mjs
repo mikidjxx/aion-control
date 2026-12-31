@@ -63,7 +63,7 @@ import {aioncSiteCheck,CHECK_PATH} from "./aionc-check.mjs";
 import {onRequestGet as status} from "../functions/api/status.js";
 import {onRequestGet as growth} from "../functions/api/growth.js";
 import {onRequestGet as health} from "../functions/api/health.js";
-import {controlPanelRequest,CONTROL_PATH,IMPORT_PATH,IMPORT_PART_PATH,ENGINE25D_PATH} from "./control-panel.mjs";
+import {controlPanelRequest,importQueueTick,CONTROL_PATH,IMPORT_PATH,IMPORT_PART_PATH,ENGINE25D_PATH} from "./control-panel.mjs";
 // Three times an hour one pool round gives way: at minute 9 for the lessons and the plan of the day, at minute 26 for
 // AION's care of itself, at minute 39 for the daily review.
 export const LEARNING_MINUTE=9,REVIEW_MINUTE=39,TURSO_MINUTE=18;
@@ -97,19 +97,24 @@ const worker={async scheduled(controller,env){
  if(env.AION_CLOUDFLARE_PLAN==="paid"&&await nearLimit(env.DB,controller.scheduledTime,.8,"paid")){
   console.warn("budget_guard_workloads_paused");return;
  }
- const {focus:chosen,tuning,models}=await readControls(env.DB,controller.scheduledTime);
- env={...env,AION_TUNING:tuning,AION_FREE_MODELS:models};
- if(chosen==="paused")env={...env,AION_PAUSED:"true"};
- // Nuovo obiettivo: solo video diretti. Con questo flag gli orologi non chiamano più IA di testo,
- // ricerca, diagnostica o percorsi secondari (Hugging Face e simili partono solo a mano, con le combo).
+ // Nuovo obiettivo: solo video diretti. Il controllo viene prima di ogni lettura legacy:
+ // gli orologi non chiamano più IA di testo, ricerca, diagnostica o percorsi secondari
+ // (Hugging Face e simili partono solo a mano, con le combo). Resta solo consegna e statistiche.
  if(env.AION_DIRECT_VIDEO_ONLY==="true"){
   if(env.AION_PAUSED==="true")return;
+  try{const f=await env.DB.prepare("SELECT focus FROM agent_focus WHERE id=1").first();
+   if(f?.focus==="paused")return}catch{}
   if(controller.cron===EXECUTOR_CRON){
    let sent;try{sent=await releaseTick(env,{now:controller.scheduledTime})}catch(e){console.warn("release_failed",String(e?.message).slice(0,120))}
+   if(sent?.did==="nothing")try{sent=await importQueueTick(env,{now:controller.scheduledTime})}
+    catch(e){console.warn("import_queue_failed",String(e?.message).slice(0,120))}
    if(sent?.did==="nothing")try{await statsTick(env,{now:controller.scheduledTime})}catch(e){console.warn("channel_stats_failed",String(e?.message).slice(0,120))}
   }
   return;
  }
+ const {focus:chosen,tuning,models}=await readControls(env.DB,controller.scheduledTime);
+ env={...env,AION_TUNING:tuning,AION_FREE_MODELS:models};
+ if(chosen==="paused")env={...env,AION_PAUSED:"true"};
  // Production owns the minute clock. Only the focused project, delivery,
  // provider diagnostics and essential maintenance may run in this mode.
  if(chosen==="all"&&env.AION_D1_ROUTING==="yes"&&env.AION_STUDIO!=="false"&&(await readStudioControl(env.DB)).mode==="production"){

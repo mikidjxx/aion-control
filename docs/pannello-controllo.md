@@ -17,7 +17,12 @@ solo la parte produttiva: è il pannello da cui Master decide dove nasce un vide
 
 La pagina **Import center** (`/#import` sulla dashboard) è la porta principale: Master trascina il file
 video nella dropzone (o lo sceglie dal telefono/PC), aggiunge titolo e sorgente, e il browser lo carica
-direttamente sul sito a pezzi da 5 MiB con barra di progresso. Se la connessione cade, **Riprendi upload**
+direttamente sul sito a pezzi da 5 MiB con barra di progresso. Prima di caricare si sceglie
+**per cosa lo carichiamo**: pubblicazione sui canali (con scelta YouTube/TikTok/Instagram, accodata
+automaticamente a upload finito), revisione e approvazione (resta in attesa, nessuna coda),
+episodio della serie, archivio dello studio, test motore 2.5D o altro (registrazione senza coda).
+Lo scopo è salvato nei metadati, mostrato con un badge nell'elenco e filtrabile; la coda canali
+rifiuta i video caricati per uno scopo diverso dalla pubblicazione. Se la connessione cade, **Riprendi upload**
 rimanda solo i pezzi mancanti. I pezzi vivono nello stesso KV dei film dello studio
 (`video/<versione>/<pezzo>`, budget condiviso, massimo 100 MiB per file), il video si guarda subito nel
 pannello con un indirizzo firmato e il pulsante **Pubblica sui canali** accoda YouTube, TikTok e
@@ -65,3 +70,19 @@ nebbia, scintille), anteprima animata e coda dei job. Il Worker non esegue Pytho
 
 Palette cartonesca nuova (rosa, viola, giallo sole, azzurro), forme tonde con contorno spesso e il
 pupino AION animato in sidebar, login, pannello, import center e motore 2.5D.
+
+## Pulizia delle cose vecchie (2026-12-31)
+
+Cancellati perché fuori dal nuovo obiettivo e non più raggiungibili da Worker o dashboard
+(la storia resta in git): contratto e pagine AIONC, miner e worker AIONC, pagina Jarvis e
+`aion-ui.js`, immagini root `desk.png`/`refuse.png`, scheduler d'esempio, operatore locale (cartella `local/` tenuta con un README per il workflow di controllo, che l'app GitHub non può modificare senza permesso workflows),
+script di audit/salute e i loro workflow, endpoint `guardian/manager/observer` mai importati,
+moduli `src/` irraggiungibili (adaptive-policy, agent-capabilities, ai, aionc-transfer,
+coordinator, evidence, free-inference, free-router, horde, identity-review, optional-providers,
+revenue-pipeline, silicon-wage) con i loro test, e la documentazione vecchia di audit/provider/
+ricerca lavori/Turso/roadmap. Redirect AIONC e origine Sepolia nella CSP rimossi.
+
+Tenuti di proposito: migrazioni D1 e tabelle legacy (inerti, servono a ricostruire il DB e ai
+percorsi Buffer/studio), chiusura delle combo manuali (Hugging Face, Horde, Modal), pipeline
+studio e workshop locale (consegna episodi e motore 2.5D), manager/ (chiusura di import delle
+combo e del pannello), pagine dashboard esistenti oltre a panel/import/engine.

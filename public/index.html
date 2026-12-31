@@ -457,6 +457,12 @@ background:linear-gradient(180deg,#8fd8ff,#dff6ff 55%,#ffb84d 56%);overflow:hidd
 .dropzone .aion-mascot{width:130px}
 .progress{height:22px;border:3px solid var(--line);border-radius:999px;background:#fff;overflow:hidden}
 .progress i{display:block;height:100%;background:repeating-linear-gradient(45deg,#ffcf3f 0 14px,#ff8a3d 14px 28px);transition:width .25s}
+.purpose-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}
+.purpose-card{display:grid;gap:3px;border:3px solid var(--line);border-radius:18px;padding:12px;background:#fff;cursor:pointer;box-shadow:3px 3px 0 #2b145026}
+.purpose-card:has(input:checked){background:#ffe9a8;outline:3px solid var(--glow)}
+.purpose-card small{font-weight:600}
+.channel-picks{display:flex;gap:14px;flex-wrap:wrap;font-weight:800;margin:8px 0}
+.purpose-badge{display:inline-block;border:2px solid var(--line);border-radius:999px;padding:1px 9px;background:#dff6ff;font-weight:800}
 .import-video{width:150px;max-width:42vw;aspect-ratio:9/16;object-fit:cover;border:3px solid var(--line);border-radius:18px;background:#000}
 </style>
 <div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out"></div><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
@@ -497,7 +503,7 @@ function wave(){
  '<rect y="168" width="720" height="52" fill="#231446"/><g class="tram"><g fill="#ffb84d" opacity=".32"><rect x="436" y="190" width="160" height="4" rx="2"/><rect x="456" y="201" width="116" height="3" rx="1.5"/></g><path d="M516 112l12-16h22" fill="none" stroke="#0a0618" stroke-width="3"/><rect x="430" y="112" width="172" height="52" rx="13" fill="#1c6f78" stroke="#0a0618" stroke-width="3"/><path d="M431 145h170" stroke="#ffc35c" stroke-width="4"/><g fill="#ffe3a3" stroke="#0a0618" stroke-width="2.5"><rect x="443" y="121" width="27" height="19" rx="4"/><rect x="477" y="121" width="27" height="19" rx="4"/><rect x="511" y="121" width="27" height="19" rx="4"/><rect x="545" y="121" width="42" height="19" rx="4"/></g><path d="M486 140v-8a5 5 0 0 1 10 0v8zM558 140v-8a6 6 0 0 1 12 0v8z" fill="#2a1a4d"/><circle cx="462" cy="165" r="8" fill="#2a1a4d" stroke="#0a0618" stroke-width="3"/><circle cx="570" cy="165" r="8" fill="#2a1a4d" stroke="#0a0618" stroke-width="3"/></g><path d="M0 174H720" stroke="#0a0618" stroke-width="3"/></svg>'
 }
 
-let page='control',token='',d,g,cp,cpAt=0,cpDraft={},growthAt=0,last=0,live=false,epoch=0,busy=false,range=6,filter='',q='',voice=false,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,key='',fail=0
+let page='control',token='',d,g,cp,cpAt=0,cpDraft={},purposeFilter='',growthAt=0,last=0,live=false,epoch=0,busy=false,range=6,filter='',q='',voice=false,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,key='',fail=0
 const nav=k=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'>'+icon(k)+pages[k]+'</a>'
 const link=(k,s)=>'<a class="action" href="#'+k+'">'+s+icon('next')+'</a>'
 const labels={research_complete:'Concluso',running:'In corso',failed:'Errore',interrupted:'Interrotto',paused:'In pausa',discovered:'Individuata',eligible:'Idonea',submitted:'Consegnata',paid:'Pagata',completed:'Completata',pending:'In attesa',unavailable:'Non disponibile',advice:'Analisi pronta',approved:'Approvata',rejected:'Rifiutata',in_progress:'In lavorazione',accepted:'Accettata',local_fallback:'Regole locali',no_new_exact_match:'Nessuna nuova corrispondenza',review_required:'Da verificare',no_candidates:'Nessun candidato',no_task_details:'Senza dettagli',configured:'Configurato',key_missing:'Chiave assente',available:'Disponibile',simulated:'Simulato',test_failed:'Test fallito',requires_free_plan_verification:'Piano gratuito da verificare',requires_endpoint_verification:'Indirizzo del servizio da verificare',requires_local_host:'Serve un computer locale',protocol_discovery_only:'Solo consultazione',open_source_requires_compatible_host:'Gratuito, serve un server compatibile',account_and_quota_required:'Servono account e quota',open_source_simulator_requires_python_host:'Gratuito, serve un server Python',randomness_only_optional_key:'Solo numeri casuali, chiave facoltativa',local:'Regole locali'}
@@ -1833,7 +1839,7 @@ async function controlPost(path,body){
  const r=await fetch('/api/'+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
  const x=await r.json().catch(()=>({}));if(!r.ok)throw Error(x.error||String(r.status));return x
 }
-const stateLabel=s=>({ready:'Pronto',locked:'Da sbloccare',imported:'Importato',queued:'In coda',connect_channel:'Canale da collegare',needs_public_url:'Serve URL pubblico',uploading:'Caricamento in corso'}[s]||s)
+const stateLabel=s=>({ready:'Pronto',locked:'Da sbloccare',imported:'Importato',queued:'In coda',connect_channel:'Canale da collegare',needs_public_url:'Serve URL pubblico',uploading:'Caricamento in corso',awaiting_review:'In attesa di revisione',sent:'Pubblicato',sent_to_buffer:'Inviato a Buffer',error:'Errore',unsure:'Da verificare su Buffer'}[s]||s)
 function sourceCards(){return '<div class="cards">'+cp.sources.map(x=>'<article class="source-card"><h3>'+E(x.name)+'</h3><p class="state">'+E(stateLabel(x.state))+' · video diretto</p><p>'+E(x.how)+'</p><p><b>Import:</b> '+E(x.importHint)+'</p></article>').join('')+'</div>'}
 function panelPage(){
  if(!cp)return panel('Pannello di controllo',empty('Lettura del pannello in corso…'))
@@ -1848,26 +1854,31 @@ function panelPage(){
 function importPage(){
  if(!cp)return panel('Import center',empty('Lettura del pannello in corso…'))
  const options=cp.sources.map(x=>'<option value="'+E(x.id)+'">'+E(x.name)+'</option>').join('')
- const list=cp.imports.map(v=>{
+ const purposeCards='<fieldset class="wide"><legend><b>Per cosa lo carichiamo?</b></legend><div class="purpose-grid">'
+  +cp.purposes.map((x,i)=>'<label class="purpose-card"><span><input type="radio" name="purpose" value="'+E(x.id)+'"'+(i===0?' checked':'')+'> <b>'+E(x.name)+'</b></span><small>'+E(x.does)+'</small></label>').join('')+'</div>'
+  +'<div class="channel-picks" id="purpose-channels"><span>Canali:</span>'+cp.channels.map(c=>'<label><input type="checkbox" name="channels" value="'+E(c.id)+'" checked> '+E(c.name)+'</label>').join('')+'</div></fieldset>'
+ const purposeSelect='<label>Per cosa lo carichiamo?<select name="purpose">'+cp.purposes.map(x=>'<option value="'+E(x.id)+'">'+E(x.name)+'</option>').join('')+'</select></label>'
+  +'<div class="channel-picks wide" id="url-purpose-channels"><span>Canali:</span>'+cp.channels.map(c=>'<label><input type="checkbox" name="channels" value="'+E(c.id)+'" checked> '+E(c.name)+'</label>').join('')+'</div>'
+ const list=cp.imports.filter(v=>!purposeFilter||v.purpose===purposeFilter).map(v=>{
   const pct=v.parts?Math.round(100*[...Array(v.parts)].filter((_,i)=>v.got>>i&1).length/v.parts):100
   return '<div class="line">'+(v.src&&v.state!=='uploading'?'<video class="import-video" controls preload="metadata" src="'+E(v.src)+'"></video>':'')
-  +'<div class="grow"><b>'+E(v.title)+'</b><small>'+E(v.source)+' · '+E(stateLabel(v.state))+(v.filename?' · '+E(v.filename):'')+(v.bytes?' · '+(v.bytes/1048576).toFixed(1)+' MB':'')+(v.seconds?' · '+Math.round(v.seconds)+' s':'')+'</small>'
+  +'<div class="grow"><b>'+E(v.title)+'</b> <span class="purpose-badge">'+E(v.purposeName||v.purpose)+'</span><small>'+E(v.source)+' · '+E(stateLabel(v.state))+(v.channels&&v.channels.length?' · canali: '+E(v.channels.join(', ')):'')+(v.filename?' · '+E(v.filename):'')+(v.bytes?' · '+(v.bytes/1048576).toFixed(1)+' MB':'')+(v.seconds?' · '+Math.round(v.seconds)+' s':'')+'</small>'
   +(v.state==='uploading'?'<div class="progress" role="progressbar" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div><small>'+pct+'% caricato: riseleziona lo stesso file per riprendere dai pezzi mancanti.</small>':'')
-  +'</div>'+(v.state==='uploading'?'<button data-resume="'+v.id+'">Riprendi upload</button>':'<button data-publish="'+v.id+'">Pubblica sui canali</button>')+'</div>'}).join('')
+  +'</div>'+(v.state==='uploading'?'<button data-resume="'+v.id+'">Riprendi upload</button>':v.purpose==='publish'?'<button data-publish="'+v.id+'">Pubblica sui canali</button>':'')+'</div>'}).join('')
  const queue=cp.queue.map(q=>'<div class="line"><div class="grow"><b>'+E(q.title)+' → '+E(q.channel)+'</b><small>'+E(stateLabel(q.state))+(q.error?' · '+E(q.error):'')+'</small></div></div>').join('')
  return panel('Carica un video sul sito','<div class="hero-aion">'+aionMascot('point')+'<div><h2>Trascina qui il video, lo carico io</h2><p>Da Muse, ChatGPT, Claude o dal tuo PC: il file resta sul sito, si guarda dal pannello e va in coda per YouTube, TikTok e Instagram. Se la connessione cade, riprende dai pezzi mancanti.</p></div></div>'
   +'<form id="import-form"><div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Scegli o trascina un video">'+aionMascot('saluta')+'<p><b>Trascina il video qui</b> oppure tocca per sceglierlo</p><small id="drop-name">MP4 verticale, fino a 100 MB</small></div>'
   +'<input name="file" id="import-file" type="file" accept="video/*" hidden>'
   +'<div class="form-grid"><label>Sorgente<select name="source">'+options+'</select></label>'
   +'<label>Titolo<input name="title" required maxlength="140" placeholder="La gara pazza di AION"></label>'
-  +'<label class="wide">Note<input name="note" maxlength="400" placeholder="Prompt, versione, cosa correggere…"></label></div>'
+  +'<label class="wide">Note<input name="note" maxlength="400" placeholder="Prompt, versione, cosa correggere…"></label></div>'+purposeCards
   +'<div class="progress" id="upload-progress" hidden><i style="width:0%"></i></div><p id="upload-status" role="status"></p>'
   +'<button class="primary" type="submit">Carica sul sito</button></form>'
   +'<details><summary>oppure registra un URL pubblico già esistente</summary><form id="import-url-form" class="form-grid">'
-  +'<label>Sorgente<select name="source">'+options+'</select></label><label>Titolo<input name="title" required maxlength="140"></label>'
+  +'<label>Sorgente<select name="source">'+options+'</select></label><label>Titolo<input name="title" required maxlength="140"></label>'+purposeSelect
   +'<label class="wide">URL pubblico<input name="url" type="url" required placeholder="https://…/video.mp4"></label>'
   +'<button type="submit">Registra URL</button></form></details>')
- +panel('Video sul sito',list||empty('Nessun video caricato ancora'))
+ +panel('Video sul sito','<label>Filtra per scopo <select id="purpose-filter"><option value="">Tutti gli scopi</option>'+cp.purposes.map(x=>'<option value="'+E(x.id)+'"'+(purposeFilter===x.id?' selected':'')+'>'+E(x.name)+'</option>').join('')+'</select></label>'+(list||empty('Nessun video con questo scopo')))
  +panel('Coda canali',queue||empty('Nessuna pubblicazione in coda'))
 }
 async function uploadVideoFile(file,meta,resumeId){
@@ -1912,6 +1923,12 @@ function bindControlForms(){
  for(const form of [$('import-form'),$('engine-form')])if(form){
   for(const el of form.elements)if(el.name&&el.type!=='file'&&cpDraft[form.id+':'+el.name]!=null)el.value=cpDraft[form.id+':'+el.name]
   form.oninput=e=>{if(e.target.name&&e.target.type!=='file')cpDraft[form.id+':'+e.target.name]=e.target.value}}
+ const pf=$('purpose-filter');if(pf)pf.onchange=()=>{purposeFilter=pf.value;render()}
+ const toggleChannels=(form,boxId)=>{if(!form)return;const box=$(boxId);if(!box)return;
+  const sync=()=>{const sel=form.querySelector('[name=purpose]:checked')||form.querySelector('[name=purpose]');
+   box.hidden=!(sel&&sel.value==='publish')};
+  form.addEventListener('change',e=>{if(e.target.name==='purpose')sync()});sync()}
+ toggleChannels($('import-form'),'purpose-channels');toggleChannels($('import-url-form'),'url-purpose-channels')
  const imp=$('import-form')
  if(imp){
   const drop=$('dropzone'),picker=$('import-file')
@@ -1924,13 +1941,13 @@ function bindControlForms(){
    picker.onchange=()=>chosen(picker.files[0])}
   imp.onsubmit=async e=>{e.preventDefault();const f=new FormData(imp),file=picker._file||picker.files[0]
    if(!file){notice('Scegli prima il file video da caricare.');return}
-   try{await uploadVideoFile(file,{source:f.get('source'),title:f.get('title'),note:f.get('note')||null})
+   try{await uploadVideoFile(file,{source:f.get('source'),title:f.get('title'),note:f.get('note')||null,purpose:f.get('purpose'),channels:f.getAll('channels')})
     notice('Video caricato sul sito.');cpAt=0;await controlData(true);render()}
    catch(x){notice('Upload non riuscito: '+x.message);cpAt=0;await controlData(true);render()}}
  }
  const urlForm=$('import-url-form')
  if(urlForm)urlForm.onsubmit=async e=>{e.preventDefault();const f=new FormData(urlForm)
-  try{await controlPost('video-imports',{source:f.get('source'),title:f.get('title'),url:f.get('url')})
+  try{await controlPost('video-imports',{source:f.get('source'),title:f.get('title'),url:f.get('url'),purpose:f.get('purpose'),channels:f.getAll('channels')})
    notice('URL registrato nel pannello.');cpAt=0;await controlData(true);render()}
   catch(x){notice('Registrazione non riuscita: '+x.message)}}
  const eng=$('engine-form')
@@ -2070,7 +2087,7 @@ document.addEventListener('click',e=>{
    try{await uploadVideoFile(file,{},+resume.dataset.resume);notice('Upload completato.');cpAt=0;await controlData(true);render()}
    catch(x){notice('Ripresa non riuscita: '+x.message)}};picker.click();return}
  const pub=e.target.closest('[data-publish]')
- if(pub){controlPost('video-imports',{action:'publish',import_id:+pub.dataset.publish,channels:['youtube','tiktok','instagram']})
+ if(pub){controlPost('video-imports',{action:'publish',import_id:+pub.dataset.publish,channels:(()=>{const v=cp.imports.find(x=>x.id===+pub.dataset.publish);return v&&v.channels&&v.channels.length?v.channels:['youtube','tiktok','instagram']})()})
   .then(async r=>{notice(r.hint);cpAt=0;await controlData(true);render()}).catch(x=>notice('Pubblicazione non accodata: '+x.message));return}
  const combo=e.target.closest('[data-combo]')
  if(combo){const c=cp?.combos.find(x=>x.id===combo.dataset.combo);notice(c?('Combo manuale: '+c.name+'. '+c.needs+' Non parte nessuna automazione.'):'Combo non disponibile.');return}
