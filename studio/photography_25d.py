@@ -335,7 +335,7 @@ def nvidia_status() -> dict:
     }
 
 # ---------------------------------------------------------------- dinamismo
-DYNAMISM_GATE = dict(motion_per_sec_min=650.0,  # diff/frame x fps: confronto equo 24 vs 60fps frozen_pct_max=0.5, low_pct_max=2.0,
+DYNAMISM_GATE = dict(motion_per_sec_min=650.0, frozen_pct_max=0.5, low_pct_max=2.0,
                      shots_per_min_min=18.0, camera_path_min=18.0)
 
 def dynamism_verdict(metrics: dict) -> dict:
