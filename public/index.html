@@ -2285,6 +2285,12 @@ function engineLivePage(){
    +(st.vgpu.qa_media!=null?' <span class="badge">QA segmenti '+E(st.vgpu.qa_media)+'/100'+(st.vgpu.qa_trend!=null?' (trend '+(st.vgpu.qa_trend>=0?'+':'')+E(st.vgpu.qa_trend)+')':'')+'</span>':'')+'</p>'
    +(st.vgpu.verdetto_it?'<p><small>'+E(st.vgpu.verdetto_it)+'</small></p>':'')
    +'<p><small>Tile/segmenti paralleli, cache layer, rendering incrementale e scaling di risoluzione: è il layer software più vicino a una scheda video, senza fingere hardware che non c’è.</small></p>'):'')
+ +(st.tool_rack?panel('Tool di animazione e software','<p>'
+   +(st.tool_rack.counts?'<span class="badge ok">'+E(st.tool_rack.counts.pronto||0)+' pronti</span> <span class="badge warn">'+E(st.tool_rack.counts.mancante||0)+' mancanti</span> <span class="badge">'+E(st.tool_rack.counts.troppo_pesante||0)+' troppo pesanti ora</span>':'')
+   +(st.tool_rack.ram_disponibile_mb!=null?' <span class="badge">RAM libera ~'+E(st.tool_rack.ram_disponibile_mb)+' MB</span>':'')+'</p>'
+   +st.tool_rack.tools.map(t=>'<div class="line"><div class="grow"><b>'+E(t.name)+'</b>'+(t.version?'<small>'+E(t.version)+'</small>':'')+(t.source?'<small>'+E(t.source)+'</small>':'')+'</div><span class="badge '+(t.status==='pronto'?'ok':t.status==='mancante'?'warn':'')+'">'+E(t.status_label_it||t.status)+'</span></div>').join('')
+   +(st.tool_rack.routes.length?'<p><small><b>Routing fasi:</b> '+st.tool_rack.routes.map(r=>E(r.phase_label_it||r.phase)+' → '+E(r.chosen_label_it||'fallback interno')).join(' · ')+'</small></p>':'')
+   +'<p><small>Stati rilevati dal runner locale (which/portable/RAM): pronto = gira davvero, mancante = contratto pronto ma tool assente. Nessun tool finto.</small></p>'):'')
  +runnerPanel+queuePanel
  +alwaysOnPanel(x.alwaysOn)
  +((st.queue&&st.queue.length)?panel('Coda riportata dal runner',st.queue.map(q=>'<div class="line"><div class="grow"><b>'+E(q.title)+'</b>'+(q.mode?'<small>'+E(q.mode)+'</small>':'')+'</div><span class="badge">In coda</span></div>').join('')):'')
