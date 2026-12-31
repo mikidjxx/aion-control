@@ -44,6 +44,9 @@ export const SECONDARY_COMBOS=[
  {id:"horde-draw-finalize",name:"Combo Horde · disegno finalizza",provider:"ai_horde",automatic:false,manualOnly:true,
   does:"Un disegno sostitutivo via AI Horde, in coda volontaria, solo su richiesta manuale.",
   needs:"Nessuna chiave; tempi lunghi e incerti."},
+ {id:"workers-ai-storyboard",name:"Combo Workers AI · brief → storyboard",provider:"workers_ai",automatic:false,manualOnly:true,
+  does:"Trasforma un brief in battute/storyboard con Workers AI, solo quando Master preme la combo. Tetto giornaliero nel Worker.",
+  needs:"Binding AI attivo e AION_STORYBOARD_AI=true dopo verifica quota gratuita (oggi spenta: piano paid senza telemetria neuroni, zero-spesa non garantita)."},
  {id:"modal-25d-finalize",name:"Combo Modal · scena 2.5D",provider:"modal",automatic:false,manualOnly:true,
   does:"Manda una singola scena 2.5D pesante a Modal invece che al motore autonomo locale.",
   needs:"Credenziali Modal già configurate nel Worker."}
@@ -186,6 +189,12 @@ const headers={"Cache-Control":"no-store"};
 const reply=(body,status=200)=>Response.json(body,{status,headers});
 const word=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
 const authed=(env,request)=>!!env.AION_VIEW_TOKEN&&request.headers.get("Authorization")==="Bearer "+env.AION_VIEW_TOKEN;
+// Runner locale: token dashboard oppure segreto dedicato ENGINE_RUNNER_TOKEN (mai nel repo).
+const runnerAuthed=(env,request)=>{
+ const auth=request.headers.get("Authorization");
+ return (!!env.AION_VIEW_TOKEN&&auth==="Bearer "+env.AION_VIEW_TOKEN)
+  ||(!!env.ENGINE_RUNNER_TOKEN&&auth==="Bearer "+env.ENGINE_RUNNER_TOKEN);
+};
 
 export const CONTROL_SCHEMA=[
  `CREATE TABLE IF NOT EXISTS video_imports(id INTEGER PRIMARY KEY AUTOINCREMENT,source TEXT NOT NULL,title TEXT NOT NULL,
@@ -197,7 +206,10 @@ export const CONTROL_SCHEMA=[
   UNIQUE(import_id,channel))`,
  `CREATE TABLE IF NOT EXISTS engine25d_jobs(id INTEGER PRIMARY KEY AUTOINCREMENT,params TEXT NOT NULL,
   state TEXT NOT NULL DEFAULT 'queued',result TEXT,error TEXT,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)`,
- `CREATE TABLE IF NOT EXISTS engine_live(id INTEGER PRIMARY KEY CHECK(id=1),state TEXT NOT NULL,updated_at INTEGER NOT NULL)`
+ `CREATE TABLE IF NOT EXISTS engine_live(id INTEGER PRIMARY KEY CHECK(id=1),state TEXT NOT NULL,updated_at INTEGER NOT NULL)`,
+ `CREATE TABLE IF NOT EXISTS engine_runner(id INTEGER PRIMARY KEY CHECK(id=1),name TEXT,state TEXT NOT NULL DEFAULT 'idle',
+  current_job INTEGER,updated_at INTEGER NOT NULL)`,
+ `CREATE TABLE IF NOT EXISTS ai_storyboard_usage(day TEXT PRIMARY KEY,used INTEGER NOT NULL DEFAULT 0)`
 ];
 export async function ensureControlSchema(db){
  await db.batch(CONTROL_SCHEMA.map(s=>db.prepare(s)));
@@ -207,7 +219,12 @@ export async function ensureControlSchema(db){
   "ALTER TABLE video_imports ADD COLUMN social TEXT",
   "ALTER TABLE channel_queue ADD COLUMN asset TEXT",
   "ALTER TABLE channel_queue ADD COLUMN post_id TEXT",
-  "ALTER TABLE channel_queue ADD COLUMN post_url TEXT"])
+  "ALTER TABLE channel_queue ADD COLUMN post_url TEXT",
+  "ALTER TABLE engine25d_jobs ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0",
+  "ALTER TABLE engine25d_jobs ADD COLUMN runner TEXT",
+  "ALTER TABLE engine25d_jobs ADD COLUMN lease_until INTEGER",
+  "ALTER TABLE engine25d_jobs ADD COLUMN heartbeat_at INTEGER",
+  "ALTER TABLE engine25d_jobs ADD COLUMN progress TEXT"])
   try{await db.prepare(alter).run()}catch{}
 }
 
@@ -283,13 +300,171 @@ export function validateEngineParams(x){
  return p;
 }
 
+// Parametri vecchi o incompleti (job accodati da versioni precedenti): ogni campo invalido
+// torna al default ENGINE25D invece di far fallire il job. Il runner riceve sempre params completi.
+export function normalizeEngineParams(x){
+ const out={};
+ for(const spec of ENGINE25D.parameters){
+  try{out[spec.id]=validateEngineParams({[spec.id]:x?.[spec.id]})[spec.id]}
+  catch{out[spec.id]=Array.isArray(spec.default)?[...spec.default]:spec.default}
+ }
+ return out;
+}
+
 export async function queueEngineJob(db,x,now=Date.now()){
  const params=validateEngineParams(x);await ensureControlSchema(db);
  const row=await db.prepare("INSERT INTO engine25d_jobs(params,created_at,updated_at) VALUES(?,?,?) RETURNING id")
   .bind(JSON.stringify(params),now,now).first();
  return {id:row.id,params,state:"queued",
-  command:"python studio/autonomous_25d.py --params engine25d-job-"+row.id+".json --out aion-25d-"+row.id+".mp4",
-  hint:"Il Worker non può eseguire Python: il job resta in coda per il runner locale, che lo rende senza chiavi e poi importa il file."};
+  command:"AION_ENGINE_TOKEN=… python3 studio/queue_runner.py",
+  hint:"In coda per il runner locale: quando è acceso (studio/queue_runner.py) prende il job da solo, lo rende senza chiavi e lo carica in Libreria. Se il runner è spento, il job aspetta qui: lo stato «runner» nel pannello lo dice chiaro."};
+}
+
+// --- Consumatore della coda motore --------------------------------------------------------------------------------
+// Il Worker non esegue Python: il runner locale reclama il job più vecchio (claim), rinnova il
+// lease con heartbeat, carica l'mp4 in Libreria e chiude con complete. Lease scaduto = runner
+// morto: il job torna in coda. Massimo 3 tentativi, poi failed con errore in italiano semplice.
+export const ENGINE_JOB_MAX_ATTEMPTS=3;
+export const ENGINE_JOB_LEASE_MS=120000;
+export const ENGINE_RUNNER_FRESH_MS=30000;
+const runnerName=x=>word(x?.runner,60)||"runner-locale";
+async function touchRunner(db,name,state,currentJob,now){
+ await db.prepare("INSERT INTO engine_runner(id,name,state,current_job,updated_at) VALUES(1,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,state=excluded.state,current_job=excluded.current_job,updated_at=excluded.updated_at")
+  .bind(name,state,currentJob,now).run();
+}
+export async function engineRunnerState(db,now=Date.now()){
+ await ensureControlSchema(db);
+ const row=await db.prepare("SELECT name,state,current_job,updated_at FROM engine_runner WHERE id=1").first();
+ if(!row)return {online:false,name:null,state:"mai-visto",current_job:null,last_seen_at:null,age_s:null,
+  hint:"Runner mai visto: accendilo sul computer con AION_ENGINE_TOKEN=… python3 studio/queue_runner.py — finché è spento i job restano in coda."};
+ const ageMs=Math.max(0,now-row.updated_at),online=ageMs<=ENGINE_RUNNER_FRESH_MS;
+ return {online,name:row.name,state:online?row.state:"offline",current_job:online?row.current_job:null,
+  last_seen_at:row.updated_at,age_s:Math.round(ageMs/1000),
+  hint:online?(row.current_job?"Runner acceso: sta lavorando al job "+row.current_job+".":"Runner acceso e in attesa: prende il prossimo job da solo.")
+   :"Runner spento o irraggiungibile (ultimo segnale "+Math.round(ageMs/1000)+" s fa): i job in coda aspettano. Riaccendilo con AION_ENGINE_TOKEN=… python3 studio/queue_runner.py"};
+}
+async function reapStaleJobs(db,now){
+ // Lease scaduto: se i tentativi sono finiti il job fallisce chiaro, altrimenti torna in coda.
+ await db.prepare("UPDATE engine25d_jobs SET state='failed',lease_until=NULL,error=?,updated_at=? WHERE state='running' AND lease_until IS NOT NULL AND lease_until<? AND attempts>=?")
+  .bind("Il runner si è fermato durante il render e i "+ENGINE_JOB_MAX_ATTEMPTS+" tentativi sono finiti. Controlla il computer del runner, poi premi Riprova.",now,now,ENGINE_JOB_MAX_ATTEMPTS).run();
+ await db.prepare("UPDATE engine25d_jobs SET state='queued',lease_until=NULL,runner=NULL,error=?,updated_at=? WHERE state='running' AND lease_until IS NOT NULL AND lease_until<?")
+  .bind("Il runner si è fermato a metà: il job è tornato in coda e riparte da solo.",now,now).run();
+}
+export async function claimEngineJob(db,x={},now=Date.now()){
+ await ensureControlSchema(db);await reapStaleJobs(db,now);
+ const name=runnerName(x);
+ for(let tries=0;tries<5;tries++){
+  const next=await db.prepare("SELECT id FROM engine25d_jobs WHERE state='queued' ORDER BY id LIMIT 1").first();
+  if(!next){
+   await touchRunner(db,name,"idle",null,now);
+   return {job:null,queued:0,runner:await engineRunnerState(db,now)};
+  }
+  const row=await db.prepare("UPDATE engine25d_jobs SET state='running',attempts=attempts+1,runner=?,lease_until=?,heartbeat_at=?,error=NULL,updated_at=? WHERE id=? AND state='queued' RETURNING id,params,attempts,created_at")
+   .bind(name,now+ENGINE_JOB_LEASE_MS,now,now,next.id).first();
+  if(!row)continue; // un altro runner l'ha preso: prova il prossimo
+  let raw={};try{raw=JSON.parse(row.params)}catch{}
+  const params=normalizeEngineParams(raw);
+  if(JSON.stringify(params)!==row.params)
+   await db.prepare("UPDATE engine25d_jobs SET params=? WHERE id=?").bind(JSON.stringify(params),row.id).run();
+  await touchRunner(db,name,"running",row.id,now);
+  const queued=await db.prepare("SELECT COUNT(*) AS n FROM engine25d_jobs WHERE state='queued'").first();
+  return {job:{id:row.id,params,attempt:row.attempts,max_attempts:ENGINE_JOB_MAX_ATTEMPTS,
+   lease_until:now+ENGINE_JOB_LEASE_MS,created_at:row.created_at},queued:queued?.n??0};
+ }
+ await touchRunner(db,name,"idle",null,now);
+ return {job:null,queued:0,runner:await engineRunnerState(db,now)};
+}
+async function ownedJob(db,x){
+ const id=Number(x?.id);
+ if(!Number.isInteger(id)||id<1)throw Error("Invalid job");
+ const row=await db.prepare("SELECT id,params,state,attempts,runner FROM engine25d_jobs WHERE id=?").bind(id).first();
+ if(!row)throw Error("Job not found");
+ return row;
+}
+export async function heartbeatEngineJob(db,x={},now=Date.now()){
+ await ensureControlSchema(db);
+ const row=await ownedJob(db,x),name=runnerName(x);
+ if(row.state!=="running")return {ok:false,state:row.state,hint:"Il job non è più in lavorazione (stato: "+row.state+")."};
+ const progress=x?.progress&&typeof x.progress==="object"?JSON.stringify(x.progress).slice(0,2000):null;
+ await db.prepare("UPDATE engine25d_jobs SET lease_until=?,heartbeat_at=?,progress=COALESCE(?,progress),updated_at=? WHERE id=? AND state='running'")
+  .bind(now+ENGINE_JOB_LEASE_MS,now,progress,now,row.id).run();
+ await touchRunner(db,name,"running",row.id,now);
+ return {ok:true,id:row.id,lease_until:now+ENGINE_JOB_LEASE_MS};
+}
+export async function completeEngineJob(db,x={},now=Date.now()){
+ await ensureControlSchema(db);
+ const row=await ownedJob(db,x),name=runnerName(x);
+ const importId=Number(x?.import_id);
+ if(!Number.isInteger(importId)||importId<1)throw Error("Invalid import");
+ const imp=await db.prepare("SELECT id,title,state,stored FROM video_imports WHERE id=?").bind(importId).first();
+ if(!imp)throw Error("Import not found");
+ if(row.state==="done")return {ok:true,id:row.id,state:"done",import_id:importId,already:true};
+ if(row.state!=="running")throw Error("Invalid job state: "+row.state);
+ const result={import_id:importId,title:imp.title,filename:word(x?.filename,180)||null,
+  bytes:Number.isSafeInteger(Number(x?.bytes))?Number(x.bytes):null,
+  seconds:Number(x?.seconds)>0?Number(x.seconds):null,
+  thumbnail:word(x?.thumbnail,180)||null,metadata:word(x?.metadata,180)||null,finished_at:now};
+ await db.prepare("UPDATE engine25d_jobs SET state='done',result=?,error=NULL,lease_until=NULL,heartbeat_at=?,updated_at=? WHERE id=?")
+  .bind(JSON.stringify(result),now,now,row.id).run();
+ await touchRunner(db,name,"idle",null,now);
+ return {ok:true,id:row.id,state:"done",import_id:importId,result,
+  hint:"Video pronto in Libreria (import "+importId+"): guardalo dal passo 4 e pubblicalo dal passo 3 quando vuoi."};
+}
+export async function failEngineJob(db,x={},now=Date.now()){
+ await ensureControlSchema(db);
+ const row=await ownedJob(db,x),name=runnerName(x);
+ const why=word(x?.error,300)||"errore sconosciuto durante il render";
+ const exhausted=row.attempts>=ENGINE_JOB_MAX_ATTEMPTS||x?.fatal===true;
+ const state=exhausted?"failed":"queued";
+ const error=exhausted
+  ?"Render non riuscito dopo "+row.attempts+" tentativi: "+why+" — correggi la causa e premi Riprova."
+  :"Tentativo "+row.attempts+" di "+ENGINE_JOB_MAX_ATTEMPTS+" non riuscito ("+why+"): il job torna in coda e riprova da solo.";
+ await db.prepare("UPDATE engine25d_jobs SET state=?,error=?,lease_until=NULL,runner=NULL,updated_at=? WHERE id=?")
+  .bind(state,error,now,row.id).run();
+ await touchRunner(db,name,"idle",null,now);
+ return {ok:true,id:row.id,state,attempts:row.attempts,error};
+}
+export async function retryEngineJob(db,x={},now=Date.now()){
+ await ensureControlSchema(db);await reapStaleJobs(db,now);
+ const row=await ownedJob(db,x);
+ if(row.state==="queued"||row.state==="running")
+  return {ok:true,id:row.id,state:row.state,hint:"Il job è già "+(row.state==="queued"?"in coda":"in lavorazione")+": non serve riprovarlo."};
+ await db.prepare("UPDATE engine25d_jobs SET state='queued',attempts=0,error=NULL,runner=NULL,lease_until=NULL,updated_at=? WHERE id=?")
+  .bind(now,row.id).run();
+ return {ok:true,id:row.id,state:"queued",hint:"Job rimesso in coda: il runner lo prende appena è acceso."};
+}
+
+// --- Storyboard Workers AI (combo manuale, tetto giornaliero) ----------------------------------------------------
+// Oggi NON attiva di proposito: il piano Cloudflare è paid e safeAI() in worker.mjs spegne Workers AI
+// finché non c'è telemetria dei neuroni: senza, la zero-spesa non è garantita. Il percorso è pronto e
+// limitato (solo su pressione di Master, tetto giornaliero duro); si accende con AION_STORYBOARD_AI=true
+// solo dopo aver verificato la quota gratuita. AI Horde/HF restano combo manuali qui sopra.
+export const STORYBOARD_DAILY_CAP_DEFAULT=10;
+export function storyboardState(env={}){
+ const cap=Math.min(50,Math.max(1,Number(env.AION_STORYBOARD_DAILY_CAP)||STORYBOARD_DAILY_CAP_DEFAULT));
+ if(env.AION_STORYBOARD_AI!=="true"||typeof env.AI?.run!=="function")
+  return {available:false,cap,model:env.AION_AI_MODEL||"@cf/google/gemma-4-26b-a4b-it",
+   reason:"Storyboard Workers AI spento di proposito: piano Cloudflare paid senza telemetria neuroni, la quota gratuita non è verificabile e la zero-spesa non è garantita. Si accende a mano (AION_STORYBOARD_AI=true) solo dopo la verifica. Intanto: battute a mano, combo manuali Horde/HF per disegni e lastre."};
+ return {available:true,cap,model:env.AION_AI_MODEL||"@cf/google/gemma-4-26b-a4b-it",reason:null};
+}
+export async function storyboardFromBrief(env,x={},now=Date.now()){
+ const st=storyboardState(env);
+ if(!st.available)return {...st,lines:null};
+ const brief=word(x?.brief,600);
+ if(!brief)throw Error("Invalid brief");
+ await ensureControlSchema(env.DB);
+ const day=new Date(now).toISOString().slice(0,10);
+ const used=await env.DB.prepare("INSERT INTO ai_storyboard_usage(day,used) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET used=used+1 WHERE used<? RETURNING used")
+  .bind(day,st.cap).first();
+ if(!used)return {...st,available:false,lines:null,
+  reason:"Tetto giornaliero storyboard raggiunto ("+st.cap+" al giorno): riprova domani, niente chiamate extra."};
+ const out=await env.AI.run(st.model,{max_tokens:400,messages:[
+  {role:"system",content:"Sei il regista di AION-STUDIO. Dal brief scrivi al massimo 6 battute brevi in italiano per un cartoon, una per riga, senza numerazione né commenti."},
+  {role:"user",content:brief}]});
+ const text=String(out?.response??out?.result?.response??"");
+ const lines=text.split("\n").map(l=>word(l.replace(/^[-*\d.)\s]+/,""),90)).filter(Boolean).slice(0,6);
+ if(!lines.length)throw Error("Invalid storyboard");
+ return {...st,lines,used_today:used.used};
 }
 
 
@@ -316,7 +491,7 @@ export async function resumeImportUpload(env,x){
  return {id:row.id,version:row.version,part_bytes:PART_BYTES,parts:Math.ceil(row.bytes/PART_BYTES),got:row.got,state:row.state,filename:row.filename};
 }
 export async function receiveImportPart({env,request},now=Date.now()){
- if(!authed(env,request))return reply({error:"Unauthorized"},401);
+ if(!runnerAuthed(env,request))return reply({error:"Unauthorized"},401);
  const q=new URL(request.url).searchParams,id=Number(q.get("id")),part=Number(q.get("part")),version=q.get("version");
  await ensureControlSchema(env.DB);
  const row=await env.DB.prepare("SELECT version,bytes,got,state,purpose,publish_channels FROM video_imports WHERE id=?").bind(id).first();
@@ -503,32 +678,27 @@ export async function engineLiveSnapshot(env,now=Date.now()){
  const db=env.DB;await ensureControlSchema(db);
  const [row,jobs]=await db.batch([
   db.prepare("SELECT state,updated_at FROM engine_live WHERE id=1"),
-  db.prepare("SELECT id,params,state,created_at FROM engine25d_jobs WHERE state='queued' ORDER BY id LIMIT 10")]);
+  db.prepare("SELECT id,params,state,attempts,error,created_at FROM engine25d_jobs WHERE state IN ('queued','running') ORDER BY id LIMIT 10")]);
  let state=null;try{state=row.results[0]?JSON.parse(row.results[0].state):null}catch{}
  const queuedJobs=jobs.results.map(j=>{let params={};try{params=JSON.parse(j.params)}catch{}
-  return {id:j.id,title:params.title||"Video del motore",mode:params.mode||null,state:j.state,created_at:j.created_at}});
- if(!state)return {live:false,state:null,last_activity_at:null,age_s:null,queuedJobs,server_at:now,
+  return {id:j.id,title:params.title||"Video del motore",mode:params.mode||null,state:j.state,attempts:j.attempts??0,error:j.error||null,created_at:j.created_at}});
+ const runner=await engineRunnerState(db,now);
+ if(!state)return {live:false,state:null,last_activity_at:null,age_s:null,queuedJobs,runner,server_at:now,
   hint:"Nessun runner ha ancora riportato lo stato: il motore non sta lavorando adesso (o il runner locale è spento)."};
  const ageMs=Math.max(0,now-state.updated_at),fresh=ageMs<=ENGINE_LIVE_FRESH_MS;
  const live=fresh&&state.status==="running";
- return {live,state,last_activity_at:state.updated_at,age_s:Math.round(ageMs/1000),queuedJobs,server_at:now,
+ return {live,state,last_activity_at:state.updated_at,age_s:Math.round(ageMs/1000),queuedJobs,runner,server_at:now,
   hint:live?"Il runner sta riportando lo stato adesso."
    :state.status==="done"&&fresh?"Ultimo video completato dal runner."
    :state.status==="error"&&fresh?"Il runner ha segnalato un errore: leggi il log."
    :"Nessun runner attivo adesso: questa è l'ultima attività riportata, non è live."};
 }
-const runnerAuthed=(env,request)=>{
- const auth=request.headers.get("Authorization");
- return (!!env.AION_VIEW_TOKEN&&auth==="Bearer "+env.AION_VIEW_TOKEN)
-  ||(!!env.ENGINE_RUNNER_TOKEN&&auth==="Bearer "+env.ENGINE_RUNNER_TOKEN);
-};
-
 export async function controlSnapshot(env,now=Date.now()){
  const db=env.DB;await ensureControlSchema(db);
  const [imports,queue,jobs]=await db.batch([
   db.prepare("SELECT id,source,title,url,filename,bytes,seconds,note,version,got,stored,state,purpose,publish_channels,social,created_at FROM video_imports ORDER BY id DESC LIMIT 30"),
   db.prepare("SELECT q.id,q.import_id,q.channel,q.state,q.error,q.post_url,q.updated_at,i.title FROM channel_queue q JOIN video_imports i ON i.id=q.import_id ORDER BY q.id DESC LIMIT 40"),
-  db.prepare("SELECT id,params,state,result,error,created_at FROM engine25d_jobs ORDER BY id DESC LIMIT 15")]);
+  db.prepare("SELECT id,params,state,result,error,attempts,runner,heartbeat_at,created_at,updated_at FROM engine25d_jobs ORDER BY id DESC LIMIT 15")]);
  return {
   objective:"Fare video direttamente, importarli e pubblicarli. Nient'altro consuma giri automatici.",
   sources:VIDEO_SOURCES,purposes:VIDEO_PURPOSES,socialPresets:SOCIAL_PRESETS,combos:SECONDARY_COMBOS,disabledAI:DISABLED_AI,engine:ENGINE25D,
@@ -548,7 +718,10 @@ export async function controlSnapshot(env,now=Date.now()){
    parts:v.bytes?Math.ceil(v.bytes/PART_BYTES):0,
    src:v.stored&&v.version&&env.AION_VIEW_TOKEN?await videoLink(env.AION_VIEW_TOKEN,v,(Math.floor(now/21600000)+2)*21600000):v.url}))),
   queue:queue.results,
-  engineJobs:jobs.results.map(j=>({...j,params:JSON.parse(j.params)})),
+  engineJobs:jobs.results.map(j=>{let params={},result=null;try{params=JSON.parse(j.params)}catch{}try{result=j.result?JSON.parse(j.result):null}catch{}
+   return {...j,params:normalizeEngineParams(params),result}}),
+  runner:await engineRunnerState(db,now),
+  storyboard:storyboardState(env),
   guide:siteGuide(env,{imports:imports.results,queue:queue.results,engineJobs:jobs.results}),
   at:now
  };
@@ -574,7 +747,18 @@ export async function controlPanelRequest({env,request},now=Date.now()){
    return reply({error:known?e.message:"Engine live unavailable"},known?400:503);
   }
  }
- if(!authed(env,request))return reply({error:"Unauthorized"},401);
+ // Azioni del runner locale (claim/heartbeat/complete/fail, apertura upload e pezzi):
+ // token dashboard o ENGINE_RUNNER_TOKEN. Creazione job, retry, storyboard e pubblicazione
+ // restano solo dashboard: il runner non può accodare né pubblicare da solo.
+ const isRunnerAction=async()=>{
+  if(path===IMPORT_PART_PATH&&request.method==="PUT")return true;
+  if(request.method!=="POST"||![ENGINE25D_PATH,IMPORT_PATH].includes(path))return false;
+  try{const peek=await request.clone().json();
+   return path===ENGINE25D_PATH?["claim","heartbeat","complete","fail"].includes(peek?.action)
+    :["open","resume"].includes(peek?.action)}catch{return false}
+ };
+ if(!authed(env,request)&&!(runnerAuthed(env,request)&&await isRunnerAction()))
+  return reply({error:"Unauthorized"},401);
  try{
   if(request.method==="GET"&&path===ENGINE_LIVE_PATH)return reply(await engineLiveSnapshot(env,now));
   if(request.method==="GET"&&(path===CONTROL_PATH||path===IMPORT_PATH||path===ENGINE25D_PATH))
@@ -586,10 +770,16 @@ export async function controlPanelRequest({env,request},now=Date.now()){
   if(path===IMPORT_PATH&&x?.action==="open")return reply(await openImportUpload(env,x,now));
   if(path===IMPORT_PATH&&x?.action==="resume")return reply(await resumeImportUpload(env,x));
   if(path===IMPORT_PATH)return reply(await registerImport(env.DB,{...x,env},now));
+  if(path===ENGINE25D_PATH&&x?.action==="claim")return reply(await claimEngineJob(env.DB,x,now));
+  if(path===ENGINE25D_PATH&&x?.action==="heartbeat")return reply(await heartbeatEngineJob(env.DB,x,now));
+  if(path===ENGINE25D_PATH&&x?.action==="complete")return reply(await completeEngineJob(env.DB,x,now));
+  if(path===ENGINE25D_PATH&&x?.action==="fail")return reply(await failEngineJob(env.DB,x,now));
+  if(path===ENGINE25D_PATH&&x?.action==="retry")return reply(await retryEngineJob(env.DB,x,now));
+  if(path===ENGINE25D_PATH&&x?.action==="storyboard")return reply(await storyboardFromBrief(env,x,now));
   if(path===ENGINE25D_PATH)return reply(await queueEngineJob(env.DB,x,now));
   return reply({error:"Not found"},404);
  }catch(e){
-  const known=/^Invalid|^Missing|^Import not found|^Too large|^Video store full|^No video store/.test(e.message);
+  const known=/^Invalid|^Missing|^Import not found|^Job not found|^Too large|^Video store full|^No video store/.test(e.message);
   return reply({error:known?e.message:"Control panel unavailable"},known?400:503);
  }
 }
