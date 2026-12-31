@@ -40,6 +40,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import animation_quality_25d as anim
+import cartoon3d_25d
 import engine_tools_25d as tools
 import progress_25d
 import vgpu_25d as vgpu
@@ -152,6 +153,9 @@ def validate_film(p):
     p["series"] = str(p.get("series", "AION FILM"))[:40]
     p["episode"] = int(min(999, max(1, int(p.get("episode", 1)))))
     p["weather"] = str(p.get("weather", "auto"))
+    # Look: default 3D cartoon (Mirko), classico selezionabile.
+    p["visual_style"] = cartoon3d_25d.validate_style(
+        p.get("visual_style", cartoon3d_25d.DEFAULT_STYLE))
     return p
 
 
@@ -1716,7 +1720,8 @@ def frame_film(p, t, font_fn):
     for fk, kind, *_ in shot["fx"]:
         if kind in ("impact", "shockwave") and 0 <= (k - fk) * shot["dur"] < 0.35:
             impact_shake = max(impact_shake, 1 - (k - fk) * shot["dur"] / 0.35)
-    cam = Cam(w, h, _lerp(z0, z1, e), _lerp(cx0, cx1, e), cy,
+    orbit = math.sin(t * 0.45) if cartoon3d_25d.is_3d(p["visual_style"]) else 0.0
+    cam = Cam(w, h, _lerp(z0, z1, e), _lerp(cx0, cx1, e) + orbit * 0.035, cy,
               shake * 0.6 + impact_shake * 1.1, t)
     excitement = 0.25 + shot["tension"] * 0.75
     img = Image.new("RGBA", (w, h), (0, 0, 0, 255))
@@ -1796,7 +1801,12 @@ def frame_film(p, t, font_fn):
         if flash:
             od.rectangle([0, 0, w, h], fill=(255, 250, 230, flash))
         img.alpha_composite(overlay)
-    return _finish(img, cam, shot, t, p["seed"])
+    finished = _finish(img, cam, shot, t, p["seed"])
+    if cartoon3d_25d.is_3d(p["visual_style"]):
+        # Volume/luce/rim/DOF del look 3D cartoon sopra il film v3.
+        finished = cartoon3d_25d.postprocess(
+            finished, t, p["visual_style"], orbit)
+    return finished
 
 
 # --- Audio cinema ---------------------------------------------------------------
@@ -2447,6 +2457,10 @@ def main(argv=None):
                     help="minterpolate ffmpeg 24->48fps (opt-in, pesante)")
     ap.add_argument("--export-gpu-package", metavar="DIR",
                     help="pacchetto shot per GPU esterna manuale (HF Wan 2.2)")
+    ap.add_argument("--visual-style", choices=list(cartoon3d_25d.STYLE_PRESETS),
+                    default=cartoon3d_25d.DEFAULT_STYLE,
+                    help="look: 3d-cartoon (default), 3d-cartoon-blender, "
+                         "2.5d-classico")
     args = ap.parse_args(argv)
     if args.gpu_status or args.gpu_json:
         caps = vgpu.detect_capabilities()
@@ -2454,7 +2468,8 @@ def main(argv=None):
               else vgpu.status_text(caps))
         return 0
     p = {"duration": args.duration, "seed": args.seed, "width": args.width,
-         "height": args.height, "fps": args.fps, "episode": args.episode or 1}
+         "height": args.height, "fps": args.fps, "episode": args.episode or 1,
+         "visual_style": args.visual_style}
     if args.title:
         p["title"] = args.title
     if args.series:

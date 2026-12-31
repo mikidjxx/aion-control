@@ -2179,7 +2179,7 @@ function enginePage(){
   if(p.type==='choice')return '<label>'+E(p.label)+'<select name="'+E(p.id)+'" data-engine-param>'+p.options.map(o=>'<option'+(o===p.default?' selected':'')+'>'+E(o)+'</option>').join('')+'</select></label>'
   if(p.type==='lines')return '<label class="wide">'+E(p.label)+'<textarea name="'+E(p.id)+'" rows="4">'+E(p.default.join('\n'))+'</textarea></label>'
   return '<label>'+E(p.label)+'<input name="'+E(p.id)+'" type="'+(p.type==='number'?'number':'text')+'" value="'+E(p.default)+'"'+(p.min!=null?' min="'+p.min+'" max="'+p.max+'" step="any"':'')+'></label>'}
- const baseIds=['mode','title','duration','theme','winner','human','monster','mood','lines']
+ const baseIds=['mode','visual_style','title','duration','theme','winner','human','monster','mood','lines']
  const base=e.parameters.filter(p=>baseIds.includes(p.id)),advanced=e.parameters.filter(p=>!baseIds.includes(p.id))
  const runner=cp.runner||{online:false,hint:'Runner mai visto.'}
  const runnerPanel=panel('Runner locale: '+(runner.online?'acceso ●':'spento ○'),
