@@ -63,7 +63,7 @@ import {aioncSiteCheck,CHECK_PATH} from "./aionc-check.mjs";
 import {onRequestGet as status} from "../functions/api/status.js";
 import {onRequestGet as growth} from "../functions/api/growth.js";
 import {onRequestGet as health} from "../functions/api/health.js";
-import {controlPanelRequest,importQueueTick,CONTROL_PATH,IMPORT_PATH,IMPORT_PART_PATH,ENGINE25D_PATH} from "./control-panel.mjs";
+import {controlPanelRequest,importQueueTick,CONTROL_PATH,IMPORT_PATH,IMPORT_PART_PATH,ENGINE25D_PATH,ENGINE_LIVE_PATH} from "./control-panel.mjs";
 // Three times an hour one pool round gives way: at minute 9 for the lessons and the plan of the day, at minute 26 for
 // AION's care of itself, at minute 39 for the daily review.
 export const LEARNING_MINUTE=9,REVIEW_MINUTE=39,TURSO_MINUTE=18;
@@ -251,7 +251,7 @@ const worker={async scheduled(controller,env){
   try{return Response.json(await benchmarkDashboard(env.DB),{headers});}catch{return Response.json({error:"Backend unavailable"},{status:503,headers});}
  }
  if(path.startsWith("/api/")){
- if([CONTROL_PATH,IMPORT_PATH,IMPORT_PART_PATH,ENGINE25D_PATH].includes(path))return controlPanelRequest({env,request});
+ if([CONTROL_PATH,IMPORT_PATH,IMPORT_PART_PATH,ENGINE25D_PATH,ENGINE_LIVE_PATH].includes(path))return controlPanelRequest({env,request});
  if(path===RAPTOR_PATH)return raptorRequest({env,request});
  if(path===TURSO_PATH)return tursoDiagnosticRequest({env,request});
  if(COMPUTE_PATHS.includes(path))return computeDiagnosticRequest({env,request});
@@ -331,7 +331,7 @@ export default {
   if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v29",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
   // Reject unauthorized manual diagnostics before the budget gate touches the database, on either plan.
-  if((path==="/api/autonomous-work"||path==="/api/benchmarks"||path===RAPTOR_PATH||path===TURSO_PATH||COMPUTE_PATHS.includes(path)||[CONTROL_PATH,IMPORT_PATH,IMPORT_PART_PATH,ENGINE25D_PATH].includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
+  if((path==="/api/autonomous-work"||path==="/api/benchmarks"||path===RAPTOR_PATH||path===TURSO_PATH||COMPUTE_PATHS.includes(path)||[CONTROL_PATH,IMPORT_PATH,IMPORT_PART_PATH,ENGINE25D_PATH,ENGINE_LIVE_PATH].includes(path))&&!(path===ENGINE_LIVE_PATH&&request.method==="POST")&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   // Reject known unauthenticated dashboard routes before touching the database.
   if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure","/api/studio/control",RELEASE_PATH,STATS_PATH,LINE_PATH,"/api/tracks"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   return metered(env,"dashboard",async counted=>{

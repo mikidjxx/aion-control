@@ -12,6 +12,7 @@ export const CONTROL_PATH="/api/control-panel";
 export const IMPORT_PART_PATH="/api/video-imports/part";
 export const IMPORT_PATH="/api/video-imports";
 export const ENGINE25D_PATH="/api/engine-25d";
+export const ENGINE_LIVE_PATH="/api/engine-live";
 
 // Dove si fanno i video, in ordine di preferenza. "direct" = produce il file video, non solo testo o immagini.
 export const VIDEO_SOURCES=[
@@ -195,7 +196,8 @@ export const CONTROL_SCHEMA=[
   channel TEXT NOT NULL,state TEXT NOT NULL DEFAULT 'queued',error TEXT,asset TEXT,post_id TEXT,post_url TEXT,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,
   UNIQUE(import_id,channel))`,
  `CREATE TABLE IF NOT EXISTS engine25d_jobs(id INTEGER PRIMARY KEY AUTOINCREMENT,params TEXT NOT NULL,
-  state TEXT NOT NULL DEFAULT 'queued',result TEXT,error TEXT,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)`
+  state TEXT NOT NULL DEFAULT 'queued',result TEXT,error TEXT,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)`,
+ `CREATE TABLE IF NOT EXISTS engine_live(id INTEGER PRIMARY KEY CHECK(id=1),state TEXT NOT NULL,updated_at INTEGER NOT NULL)`
 ];
 export async function ensureControlSchema(db){
  await db.batch(CONTROL_SCHEMA.map(s=>db.prepare(s)));
@@ -429,6 +431,98 @@ export async function importQueueTick(env,{now=Date.now(),fetcher=fetch,origin="
  }
 }
 
+
+// --- Monitor live del motore -----------------------------------------------------------------------------------
+// Il runner locale (motore v3) riporta qui lo stato JSON ogni pochi secondi; la pagina #engine-live
+// lo mostra con anteprime dei frame. Contratto completo: docs/motore-live.md.
+// Onestà prima di tutto: "live" solo se l'ultimo report è fresco (<=30 s) e lo stato è running.
+// Anteprime leggere: massimo 6 thumbnail data-URL piccole, una sola riga in D1 sovrascritta.
+export const ENGINE_PHASES=["regista","storyboard","render","audio","qa","encode","pubblicazione"];
+const PHASE_ALIASES={director:"regista",regia:"regista",boards:"storyboard",rendering:"render",
+ sound:"audio",musica:"audio",quality:"qa",controllo:"qa",encoding:"encode",montaggio:"encode",
+ publish:"pubblicazione",upload:"pubblicazione",done:"completato",completato:"completato",
+ error:"errore",errore:"errore",waiting:"in-attesa","in-attesa":"in-attesa",idle:"in-attesa"};
+export const ENGINE_LIVE_FRESH_MS=30000;
+export const ENGINE_PREVIEW_MAX=6;
+export const ENGINE_PREVIEW_MAX_CHARS=45000; // ~33 KB per thumbnail: 6 al massimo, niente esplosione KV/D1
+const num=(v,min,max)=>{const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):null};
+function cleanPreview(x){
+ const image=String(x?.image??x?.data_url??x?.src??"");
+ if(!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image)||image.length>ENGINE_PREVIEW_MAX_CHARS)return null;
+ return {frame:num(x?.frame,0,1e9),at:num(x?.at,0,4e12),image};
+}
+export function validateEngineLive(x,now=Date.now()){
+ if(!x||typeof x!=="object")throw Error("Invalid live state");
+ const phaseRaw=word(x.phase,30).toLowerCase();
+ const phase=ENGINE_PHASES.includes(phaseRaw)?phaseRaw:PHASE_ALIASES[phaseRaw];
+ if(!phase)throw Error("Invalid phase");
+ const statusRaw=word(x.status,20).toLowerCase();
+ const status=["running","idle","done","error"].includes(statusRaw)?statusRaw
+  :phase==="completato"?"done":phase==="errore"?"error":phase==="in-attesa"?"idle":"running";
+ const frame=num(x.frame,0,1e9),total=num(x.total_frames??x.totalFrames,0,1e9);
+ let percent=num(x.percent,0,100);
+ if(percent==null&&frame!=null&&total>0)percent=Math.round(1000*frame/total)/10;
+ if(status==="done")percent=100;
+ const job=x.job&&typeof x.job==="object"?{id:word(x.job.id,60)||null,title:word(x.job.title,160)||null}
+  :{id:null,title:word(x.job,160)||null};
+ const workers=Array.isArray(x.workers)?x.workers.slice(0,16).map(w=>typeof w==="object"
+   ?{name:word(w.name,60)||"worker",state:word(w.state,40)||"attivo",detail:word(w.detail,160)||null}
+   :{name:word(w,60),state:"attivo",detail:null})
+  :num(x.workers,0,64)!=null?[{name:"worker paralleli",state:String(num(x.workers,0,64))+" attivi",detail:null}]:[];
+ const queue=Array.isArray(x.queue)?x.queue.slice(0,20).map(q=>typeof q==="object"
+   ?{id:word(q.id,60)||null,title:word(q.title,160)||"Video in coda",mode:word(q.mode,40)||null}
+   :{id:null,title:word(q,160),mode:null}):[];
+ const log=Array.isArray(x.log)?x.log.slice(-30).map(l=>word(typeof l==="object"?(l.text??l.message):l,300)).filter(Boolean):[];
+ const previews=[...(Array.isArray(x.previews)?x.previews:[]),...(x.preview?[x.preview]:[])]
+  .map(cleanPreview).filter(Boolean).slice(-ENGINE_PREVIEW_MAX);
+ return {job,mode:word(x.mode,60)||null,template:word(x.template,60)||null,
+  brief:word(x.brief,600)||null,phase,status,
+  scene:x.scene==null?null:word(x.scene,80),shot:x.shot==null?null:word(x.shot,80),
+  frame,total_frames:total,percent,eta_s:num(x.eta_s??x.eta,0,86400),
+  elapsed_s:num(x.elapsed_s??x.elapsed,0,86400),workers,queue,log,previews,
+  // updated_at del runner è informativo; la freschezza si misura sull'arrivo al server.
+  runner_updated_at:word(x.updated_at,40)||null,updated_at:now};
+}
+export async function reportEngineLive(db,x,now=Date.now()){
+ const state=validateEngineLive(x,now);await ensureControlSchema(db);
+ // Le anteprime si accumulano (ultime 6 per frame) così la striscia mostra il cartone che nasce,
+ // anche se ogni report ne manda una sola. Un nuovo job riparte pulito.
+ const prevRow=await db.prepare("SELECT state FROM engine_live WHERE id=1").first();
+ let prev=null;try{prev=prevRow?JSON.parse(prevRow.state):null}catch{}
+ const sameJob=prev&&(prev.job?.id&&state.job.id?prev.job.id===state.job.id:prev.job?.title===state.job.title);
+ if(sameJob&&prev.previews?.length){
+  const byFrame=new Map(prev.previews.map(p=>[String(p.frame??p.image.slice(-24)),p]));
+  for(const p of state.previews)byFrame.set(String(p.frame??p.image.slice(-24)),p);
+  state.previews=[...byFrame.values()].sort((a,b)=>(a.frame??0)-(b.frame??0)).slice(-ENGINE_PREVIEW_MAX);
+ }
+ await db.prepare("INSERT INTO engine_live(id,state,updated_at) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state,updated_at=excluded.updated_at")
+  .bind(JSON.stringify(state),now).run();
+ return {ok:true,updated_at:now,previews:state.previews.length};
+}
+export async function engineLiveSnapshot(env,now=Date.now()){
+ const db=env.DB;await ensureControlSchema(db);
+ const [row,jobs]=await db.batch([
+  db.prepare("SELECT state,updated_at FROM engine_live WHERE id=1"),
+  db.prepare("SELECT id,params,state,created_at FROM engine25d_jobs WHERE state='queued' ORDER BY id LIMIT 10")]);
+ let state=null;try{state=row.results[0]?JSON.parse(row.results[0].state):null}catch{}
+ const queuedJobs=jobs.results.map(j=>{let params={};try{params=JSON.parse(j.params)}catch{}
+  return {id:j.id,title:params.title||"Video del motore",mode:params.mode||null,state:j.state,created_at:j.created_at}});
+ if(!state)return {live:false,state:null,last_activity_at:null,age_s:null,queuedJobs,server_at:now,
+  hint:"Nessun runner ha ancora riportato lo stato: il motore non sta lavorando adesso (o il runner locale è spento)."};
+ const ageMs=Math.max(0,now-state.updated_at),fresh=ageMs<=ENGINE_LIVE_FRESH_MS;
+ const live=fresh&&state.status==="running";
+ return {live,state,last_activity_at:state.updated_at,age_s:Math.round(ageMs/1000),queuedJobs,server_at:now,
+  hint:live?"Il runner sta riportando lo stato adesso."
+   :state.status==="done"&&fresh?"Ultimo video completato dal runner."
+   :state.status==="error"&&fresh?"Il runner ha segnalato un errore: leggi il log."
+   :"Nessun runner attivo adesso: questa è l'ultima attività riportata, non è live."};
+}
+const runnerAuthed=(env,request)=>{
+ const auth=request.headers.get("Authorization");
+ return (!!env.AION_VIEW_TOKEN&&auth==="Bearer "+env.AION_VIEW_TOKEN)
+  ||(!!env.ENGINE_RUNNER_TOKEN&&auth==="Bearer "+env.ENGINE_RUNNER_TOKEN);
+};
+
 export async function controlSnapshot(env,now=Date.now()){
  const db=env.DB;await ensureControlSchema(db);
  const [imports,queue,jobs]=await db.batch([
@@ -466,9 +560,23 @@ async function readJson(request){
 }
 
 export async function controlPanelRequest({env,request},now=Date.now()){
- if(!authed(env,request))return reply({error:"Unauthorized"},401);
  const path=new URL(request.url).pathname;
+ // Il runner locale riporta lo stato live con il token dashboard o un segreto dedicato
+ // (ENGINE_RUNNER_TOKEN nei segreti del Worker, mai nel repository). La lettura resta dashboard.
+ if(path===ENGINE_LIVE_PATH&&request.method==="POST"){
+  if(!runnerAuthed(env,request))return reply({error:"Unauthorized"},401);
+  try{
+   const raw=await request.text();
+   if(raw.length>400000)throw Error("Too large");
+   return reply(await reportEngineLive(env.DB,JSON.parse(raw||"{}"),now));
+  }catch(e){
+   const known=/^Invalid|^Too large/.test(e.message);
+   return reply({error:known?e.message:"Engine live unavailable"},known?400:503);
+  }
+ }
+ if(!authed(env,request))return reply({error:"Unauthorized"},401);
  try{
+  if(request.method==="GET"&&path===ENGINE_LIVE_PATH)return reply(await engineLiveSnapshot(env,now));
   if(request.method==="GET"&&(path===CONTROL_PATH||path===IMPORT_PATH||path===ENGINE25D_PATH))
    return reply(await controlSnapshot(env,now));
   if(path===IMPORT_PART_PATH&&request.method==="PUT")return receiveImportPart({env,request},now);
