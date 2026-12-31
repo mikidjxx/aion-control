@@ -80,7 +80,14 @@ def parse_description(desc, bible=None):
         (20, "cliffhanger", f"teleport in carica, saluti, clandestino: {planet['stowaway_it']}", "push"),
         (22, "cliffhanger", "pulsante rosso, spirale, via: prossimo pianeta", "whip"),
     ]
+    try:  # memoria asset: riusa dalla libreria prima di generare
+        sys.path.insert(0, HERE)
+        import asset_memory_25d as _mem
+        asset_memory = _mem.retrieve_for_plan(_mem.load_manifest(), desc)
+    except Exception:
+        asset_memory = {}
     return {
+        "asset_memory": asset_memory,
         "description": desc, "series": "AION ORBIT", "episode": planet["ep"],
         "planet_id": planet["id"], "planet": planet["name_it"],
         "planet_en": planet["name_en"], "rule_it": rule, "rule_en": planet["rule_en"],

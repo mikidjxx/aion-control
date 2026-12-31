@@ -142,6 +142,20 @@ export function siteGuide(env={},data={}){
   bufferConfigured:buffer};
 }
 
+// Memoria asset AION: libreria continua in stile Livello 2 da cui il motore
+// parte (retrieve-first) invece di generare da zero a ogni episodio.
+export const ASSET_MEMORY={
+ name:"Memoria asset AION",
+ style:"Livello 2 medio cel shading",
+ total:476, files:110,
+ categories:{personaggi:14,pose:84,espressioni:84,parti:84,ambienti:18,
+  stratiSfondo:54,variantiAmbiente:36,oggetti:24,effetti:18,luci:8,
+  camera:12,gagBeat:16,palette:12,materiali:12},
+ does:"Ambienti, sfondi, personaggi, oggetti, effetti, luci, camera e gag sempre nel nostro stile: descrivi e autonomia cercano prima in libreria, poi generano solo cio' che manca e lo aggiungono alla memoria.",
+ grow:"python3 studio/scripts/libreria_asset.py grow --batch 24",
+ page:"library"
+};
+
 export const ENGINE25D={
  name:"Motore 2.5D autonomo AION",
  entry:"studio/autonomous_25d.py",
