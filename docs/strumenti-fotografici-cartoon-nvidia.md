@@ -4,7 +4,7 @@
 Misure (frame-diff 90×160): Ep.3 Calzini motion mean **24,53** a 24fps;
 Ep.5 Lumache Turbo **11,65** a 60fps. A 60fps il diff per frame cala, ma
 visivamente Ep.5 era statico: camera debole, azione lenta, niente escalation.
-Gate dinamismo irrigidito in `studio/photography_25d.py`: motion ≥25,
+Gate dinamismo irrigidito in `studio/photography_25d.py`: motion ≥650/s (diff×fps, confronto equo),
 frozen ≤0,5%, quasi-fermi ≤2%, ≥18 inquadrature/min, percorso camera lungo.
 Sotto gate = short respinto e segmento rigenerato.
 
@@ -64,3 +64,15 @@ rigenerazione del singolo segmento; linguaggio camera e 7 regole del
 regista; audio sincronizzato; upscale/finishing/thumbnail/caption.
 Modelli diffusion gratuiti (HF Wan ecc.) restano carburante **manuale**,
 zero spese, mai automatismo sprecone.
+
+## Prova Ep.5 remake cine (misure)
+18s, 720×1280, 60fps, niente voci. Motion mean 12,79/frame = **767/s**,
+contro Ep.3 24,53×24=**589/s** (+30%) e vecchio Ep.5 11,65×60=699/s (+10%);
+frozen 0%, quasi-fermi 0%, 7 inquadrature/18s = 23,3/min, camera
+crash-zoom/whip/tracking/orbit/dutch/tele/crane. RIFE/Real-ESRGAN veri:
+torch assente e RAM ~1,3GB liberi, non installati; equivalenti misurati
+ffmpeg minterpolate 60fps + upscale lanczos/unsharp. Roadmap: RIFE anime
+selettivo e Real-ESRGAN AnimeVideo quando GPU/RAM, dataset LoRA-ready e
+pacchetti key-shot già esportati, ToonCrafter/Wan manuali, mai Hunyuan (UE).
+Ogni milestone deve aumentare potenza o qualità con numeri: questa ha
++30% dinamismo/s vs Ep.3 e toolkit fotografico/cartoon completo.

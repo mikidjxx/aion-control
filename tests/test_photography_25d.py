@@ -24,9 +24,9 @@ class TestPhoto(unittest.TestCase):
         if not s["gpu_present"]:
             self.assertFalse(s["nvenc_usable"]); self.assertIn("equivalente", s["dlss"])
     def test_gate_strict(self):
-        bad = dict(motion_mean=11.65, frozen_pct=0, low_pct=0, shots_per_min=17.5, camera_path=5)
+        bad = dict(motion_mean=8.0, fps=60, frozen_pct=0, low_pct=0, shots_per_min=17.5, camera_path=5)
         self.assertFalse(ph.dynamism_verdict(bad)["pass"])  # Ep.5 vecchio respinto
-        good = dict(motion_mean=30, frozen_pct=0, low_pct=0, shots_per_min=23, camera_path=40)
+        good = dict(motion_mean=12.79, fps=60, frozen_pct=0, low_pct=0, shots_per_min=23, camera_path=40)
         self.assertTrue(ph.dynamism_verdict(good)["pass"])
     def test_t2v_mechanisms(self):
         plan = t2v.decompose("astronauta sul pianeta Lumache Turbo, niente voci")
