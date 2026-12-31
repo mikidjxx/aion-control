@@ -77,3 +77,80 @@ test("direct browser upload stores chunks in KV, resumes and becomes playable",a
  // Pezzo sbagliato e senza token vengono rifiutati.
  assert.equal((await receiveImportPart({env,request:new Request("https://x/api/video-imports/part?id="+open.id+"&version="+open.version+"&part=0",{method:"PUT",body:new Uint8Array(3)})})).status,401);
 });
+
+test("upload purpose decides what happens after import",async()=>{
+ const {VIDEO_PURPOSES}=await import("../src/control-panel.mjs");
+ assert.deepEqual(VIDEO_PURPOSES.map(p=>p.id),["publish","review","series","archive","engine-test","other"]);
+ assert.throws(()=>validateImport({source:"muse",title:"x",filename:"a.mp4",purpose:"boh"}),/Invalid purpose/);
+ const db=database();
+ // Revisione: in attesa, nessuna coda, pubblicazione rifiutata.
+ const review=await registerImport(db,{source:"muse",title:"Da guardare",filename:"a.mp4",purpose:"review",channels:["youtube"]},1000);
+ assert.equal(review.state,"awaiting_review");assert.deepEqual(review.channels,[]);
+ await assert.rejects(()=>enqueuePublish(db,{import_id:review.id,channels:["youtube"]},{}),/Invalid purpose/);
+ // Archivio e test motore: registrati, mai in coda.
+ for(const purpose of ["archive","engine-test","series","other"]){
+  const row=await registerImport(db,{source:"upload",title:purpose,filename:"a.mp4",purpose},2000);
+  assert.equal(row.state,"imported");
+  await assert.rejects(()=>enqueuePublish(db,{import_id:row.id,channels:["youtube"]},{}),/Invalid purpose/);
+ }
+ // Pubblicazione con canali scelti: accodata subito con quei canali.
+ const pub=await registerImport(db,{source:"claude",title:"Pronto",url:"https://example.com/a.mp4",
+  purpose:"publish",channels:["tiktok","youtube","tiktok","boh"],env:{BUFFER_API_KEY:"x"}},3000);
+ assert.deepEqual(pub.channels,["tiktok","youtube"]);
+ assert.equal(pub.queue.state,"queued");assert.deepEqual(pub.queue.channels,["tiktok","youtube"]);
+ const snap=await controlSnapshot({DB:db},4000);
+ assert.equal(snap.purposes.length,6);
+ const byTitle=Object.fromEntries(snap.imports.map(v=>[v.title,v]));
+ assert.equal(byTitle["Da guardare"].purposeName,"Revisione e approvazione");
+ assert.deepEqual(byTitle["Pronto"].channels,["tiktok","youtube"]);
+ assert.equal(snap.queue.length,2);
+});
+
+test("chunked upload completion respects purpose: review waits, publish queues chosen channels",async()=>{
+ const db=database(),store=new Map();
+ const env={DB:db,AION_VIEW_TOKEN:"segreto",BUFFER_API_KEY:"x",VIDEO:{
+  list:async()=>({keys:[...store.keys()].map(name=>({name})),list_complete:true}),
+  put:async(k,v)=>store.set(k,v),get:async k=>store.get(k)??null,delete:async k=>store.delete(k)}};
+ const put=(open,data)=>receiveImportPart({env,request:new Request(
+  "https://x/api/video-imports/part?id="+open.id+"&version="+open.version+"&part=0",
+  {method:"PUT",headers:{Authorization:"Bearer segreto","Content-Length":String(data.byteLength)},body:data})},2000);
+ const rev=await openImportUpload(env,{source:"muse",title:"Revisione",filename:"r.mp4",bytes:2000,purpose:"review"},1000);
+ assert.equal((await (await put(rev,new Uint8Array(2000))).json()).state,"awaiting_review");
+ const pub=await openImportUpload(env,{source:"muse",title:"Pubblica",filename:"p.mp4",bytes:2000,
+  purpose:"publish",channels:["instagram"]},1000);
+ const done=await (await put(pub,new Uint8Array(2000))).json();
+ assert.equal(done.state,"queued");assert.deepEqual(done.queue.channels,["instagram"]);
+ const snap=await controlSnapshot(env,3000);
+ assert.equal(snap.queue.length,1);assert.equal(snap.queue[0].channel,"instagram");
+});
+
+test("channel queue consumer sends publish-purpose imports through Buffer, once",async()=>{
+ const {importQueueTick}=await import("../src/control-panel.mjs");
+ const db=database();
+ const row=await registerImport(db,{source:"muse",title:"Gara",url:"https://example.com/gara.mp4",
+  purpose:"publish",channels:["youtube"],env:{}},1000);
+ assert.equal(row.queue.state,"connect_channel");
+ // Senza chiave Buffer non si muove niente e non si finge niente.
+ assert.equal((await importQueueTick({DB:db},{now:2000})).did,"nothing");
+ const calls=[];
+ const fetcher=async(url,init={})=>{
+  const body=JSON.parse(init.body||"{}");calls.push(url);
+  const json=x=>new Response(JSON.stringify(x),{status:200,headers:{"Content-Type":"application/json"}});
+  if(url.includes("uploads.buffer.com"))return json({id:"asset1",status:"ready"});
+  if(body.query?.includes("organizations"))return json({data:{account:{organizations:[{id:"org1",name:"AION"}]}}});
+  if(body.query?.includes("channels(input"))return json({data:{channels:[
+   {id:"ch1",name:"AION",displayName:"AION",service:"youtube",isDisconnected:false,isLocked:false}]}});
+  if(body.query?.includes("createPost"))return json({data:{createPost:{__typename:"PostActionSuccess",post:{id:"post1"}}}});
+  if(body.query?.includes("post(input"))return json({data:{post:{id:"post1",status:"sent",externalLink:"https://youtube.com/shorts/x",error:null}}});
+  throw Error("unexpected "+url+" "+body.query);
+ };
+ const env={DB:db,BUFFER_API_KEY:"k",AION_VIEW_TOKEN:"segreto"};
+ const first=await importQueueTick(env,{now:3000,fetcher});
+ assert.equal(first.state,"sent_to_buffer");
+ const second=await importQueueTick(env,{now:4000,fetcher});
+ assert.equal(second.state,"sent");
+ const snap=await controlSnapshot(env,5000);
+ assert.equal(snap.queue[0].state,"sent");
+ assert.equal(snap.queue[0].post_url,"https://youtube.com/shorts/x");
+ assert.equal(calls.filter(u=>u.includes("uploads.buffer.com")).length,1);
+});

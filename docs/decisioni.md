@@ -13,13 +13,13 @@ Decisioni in vigore, dalla più recente. Date in ora italiana, dicembre 2026.
 | 24 | Pausa dal cruscotto e statistiche D1 aggiornate ogni giorno | Un comando di arresto senza entrare in Cloudflare; le letture stavano per superare il limite gratuito |
 | 24 | Vecchie pagine del cruscotto sostituite da rinvii | Mostravano gli stessi dati, con meno dettagli |
 | 24 | Una regola di esclusione vale solo se provata su quella fonte | Evitare di scartare fonti buone per errori altrui |
-| 24 | Nessun mining di Monero o Bitcoin | L'elettricità di casa costa più del ricavo ([numeri](roadmap-30.md)) |
+| 24 | Nessun mining di Monero o Bitcoin | L'elettricità di casa costa più del ricavo |
 | 24 | Modifiche piccole e annullabili pubblicate senza chiedere | Scelta di Master. Spese, firme e invii del suo indirizzo restano da chiedere |
 | 25 | (Fermato) AION inserisce da sola l'indirizzo pubblico sulle pagine che chiedono solo quello | Richiesta di Master. Solo dove i programmi sono permessi, senza controlli umani. Anche per pochi centesimi, su sua correzione; da 5 euro in su serve un pagamento già visto ([regole](work-executor.md)) |
 | 24 | (Fermata il 25) Consegna automatica su Silicon Wage e, con il conto di AION, su MoltJobs | Richiesta di Master: "devi automatizzare la consegna delle task in automatico". Nessuna spesa e nessun nuovo invio del suo indirizzo |
 | 24 | Vendita automatica del controllo di accessibilità spenta (`AION_PAID_API=false`) | Scelta di Master |
 | 25 | Dopo 30 giorni si cancellano solo gli avvii doppi o inutili | Risposta di Master; il resto dello storico resta |
-| 25 | AIONC in pausa (`AION_AIONC=false`) | Scelta di Master: per ora irrealizzabile. Codice, contratto di prova e registro restano ([come riprendere](../aionc/README.md)) |
+| 25 | AIONC in pausa (`AION_AIONC=false`) | Scelta di Master: per ora irrealizzabile. Codice e contratto rimossi nella pulizia 2026-12-31; la storia resta in git |
 | 24 | AIONC solo sulla rete di prova | La rete reale richiede la firma di Master e un parere legale |
 | 24 | Motori scelti per risultato misurato, senza turni fissi | Richiesta di Master: lavoro continuo, senza sprechi |
 | 24 | Nessun gateway esterno, il manager fa da instradatore | Diversi motori non sarebbero supportati senza funzioni in prova |

@@ -8,7 +8,7 @@ No deposits, paid inference, paid browser services or automatic purchases. Do no
 - Apply migrations: `npx wrangler d1 migrations apply aion-db --remote`.
 - Set AION_VIEW_TOKEN as a secret; configure public wallet addresses if desired.
 - Deploy with `npx wrangler deploy`.
-- Verify /api/health, authenticated /api/status and /api/wallets, /jarvis.html, cron logs and voice permissions.
+- Verify /api/health, authenticated /api/status and /api/wallets, cron logs.
 - Verify public source responses and marketplace permissions before claiming any task.
 
 ## Revenue gate
