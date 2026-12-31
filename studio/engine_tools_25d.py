@@ -196,9 +196,9 @@ def draw_speed_lines(d, w, h, t, intensity):
                width=max(1, int(3 * s)))
 
 
-def finish_frame(img, p, t, zoom=1.0, speed_intensity=0.0, impact=0.0):
-    """Pipeline effetti finale: zoom, meteo, speed lines, luce, grading, vignetta."""
-    img = zoom_crop(img, zoom)
+def finish_frame(img, p, t, zoom=1.0, speed_intensity=0.0, impact=0.0, focus=(0.5, 0.55), letterbox=0.0):
+    """Pipeline effetti finale: camera con fuoco, meteo, speed lines, luce, grading, vignetta, letterbox."""
+    img = zoom_crop(img, zoom, focus[0], focus[1])
     if p.get("weather", "nessuno") != "nessuno" or (p.get("speed_lines") and speed_intensity > 0):
         d = ImageDraw.Draw(img, "RGBA")
         draw_weather(d, img.width, img.height, t, p.get("weather", "nessuno"), p.get("seed", 7))
@@ -211,6 +211,11 @@ def finish_frame(img, p, t, zoom=1.0, speed_intensity=0.0, impact=0.0):
     img = apply_grading(img, p.get("grading", "nessuno"))
     if p.get("vignette"):
         img = apply_vignette(img)
+    if letterbox > 0:
+        d = ImageDraw.Draw(img, "RGBA")
+        bar = int(img.height * min(0.11, letterbox))
+        d.rectangle([0, 0, img.width, bar], fill=(8, 6, 20, 255))
+        d.rectangle([0, img.height - bar, img.width, img.height], fill=(8, 6, 20, 255))
     return img
 
 

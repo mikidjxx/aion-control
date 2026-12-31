@@ -99,7 +99,10 @@ export const ENGINE25D={
   {id:"camera",label:"Camera",type:"choice",options:["lenta","normale","veloce"],default:"normale"},
   {id:"fog",label:"Nebbia (0-1)",type:"number",min:0,max:1,default:0.15},
   {id:"sparks",label:"Scintille",type:"number",min:0,max:300,default:80},
-  {id:"mode",label:"Modalità",type:"choice",options:["presentazione","gara","arena"],default:"presentazione"},
+  {id:"mode",label:"Modalità",type:"choice",options:["presentazione","gara","arena","cartone"],default:"presentazione"},
+  {id:"story_template",label:"Template storia (cartone)",type:"choice",options:["arena","gara","caccia","inseguimento","salvataggio","contest"],default:"arena"},
+  {id:"episode",label:"Numero episodio",type:"number",min:1,max:999,default:1},
+  {id:"series",label:"Serie",type:"text",default:"AION CARTOONS"},
   {id:"human",label:"Umano arena",type:"choice",options:["cavernicolo","guerriero","cavaliere","arciere","mago"],default:"cavernicolo"},
   {id:"monster",label:"Mostro arena",type:"choice",options:["gorilla","tigre","bufalo","orco","drago"],default:"gorilla"},
   {id:"theme",label:"Tema gara",type:"choice",options:["vulcano","fantasy","neon","caramelle","neve","deserto"],default:"vulcano"},
@@ -120,7 +123,9 @@ export const ENGINE25D={
   {id:"subtitle",label:"Testo sottotitolo",type:"text",default:""},
   {id:"thumbnail",label:"Thumbnail PNG",type:"choice",options:["no","si"],default:"no"},
   {id:"metadata",label:"Metadata JSON",type:"choice",options:["no","si"],default:"no"},
-  {id:"contact_sheet",label:"Contact sheet",type:"choice",options:["no","si"],default:"no"}
+  {id:"contact_sheet",label:"Contact sheet",type:"choice",options:["no","si"],default:"no"},
+  {id:"cinematography",label:"Regia cinematografica (shot system)",type:"choice",options:["si","no"],default:"si"},
+  {id:"depth_of_field",label:"Profondità di campo",type:"choice",options:["si","no"],default:"si"}
  ]
 };
 

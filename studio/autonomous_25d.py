@@ -27,6 +27,8 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import animation_quality_25d as anim
 import arena_25d
+import autonomous_tools_25d as auto_tools
+import cartoon_25d
 import engine_tools_25d as tools
 import race_25d
 
@@ -47,13 +49,14 @@ DEFAULTS = {"title": "AION presenta", "lines": ["Ciao! Sono AION.", "Oggi faccia
             "width": 720, "height": 1280, "fps": 24,
             "mode": "presentazione", "theme": "vulcano", "winner": "criceto",
             "racers": list(race_25d.DEFAULT_RACERS), "human": "cavernicolo", "monster": "gorilla",
+            "story_template": "arena", "episode": 1, "series": "AION CARTOONS",
             # Strumenti (engine_tools_25d): effetti, HUD, export, audio.
             "lighting": "giorno", "grading": "nessuno", "weather": "nessuno",
             "hud": "base", "shake": "leggera", "replay": False, "speed_lines": True,
             "vignette": False, "captions": False, "subtitle": "",
             "audio_mode": "completo", "music_tempo": "normale", "sfx": True,
             "format_preset": "personalizzato", "quality": "standard",
-            "render_quality": "standard", "squash": True, "smear": True,
+            "render_quality": "standard", "squash": True, "smear": True, "cinematography": True, "depth_of_field": True,
             "thumbnail": False, "metadata": False, "contact_sheet": False,
             "racer_names": {}, "racer_colors": {}}
 
@@ -75,11 +78,15 @@ def validate(params):
     p["width"] = int(min(1080, max(270, int(p["width"])))) // 2 * 2
     p["height"] = int(min(1920, max(480, int(p["height"])))) // 2 * 2
     p["fps"] = int(min(30, max(12, int(p["fps"]))))
-    if p["mode"] not in ("presentazione", "gara", "arena"):
+    if p["mode"] not in ("presentazione", "gara", "arena", "cartone"):
         raise ValueError("mode non valido: " + str(p["mode"]))
     p = tools.validate_tools(p)
     if p["mode"] == "gara":
         p = race_25d.validate_race(p)
+    if p["mode"] == "cartone":
+        p = cartoon_25d.validate_cartoon(p)
+        if p["story_template"] == "arena" and p.get("winner") not in ("umano", "mostro", p["human"], p["monster"]):
+            p["winner"] = "umano"
     if p["mode"] == "arena":
         if p.get("winner") not in ("umano", "mostro", p["human"], p["monster"]):
             p["winner"] = "umano"
@@ -94,6 +101,8 @@ def scene_spec(params):
         return race_25d.race_spec(p)
     if p["mode"] == "arena":
         return arena_25d.arena_spec(p)
+    if p["mode"] == "cartone":
+        return cartoon_25d.cartoon_spec(p)
     each = p["duration"] / max(1, len(p["lines"]))
     return {**p, "engine": "aion-25d-autonomo", "external_services": [],
             "scenes": [{"at": round(i * each, 2), "until": round((i + 1) * each, 2), "line": line,
@@ -198,6 +207,8 @@ def frame(params, spec, t, rng):
         return race_25d.frame_race(params, t, font, draw_aion)
     if params.get("mode") == "arena":
         return arena_25d.frame_arena(params, t, font, draw_aion)
+    if params.get("mode") == "cartone":
+        return cartoon_25d.frame_cartoon(params, t, font, draw_aion)
     p, mood = params, MOODS[params["mood"]]
     w, h = p["width"], p["height"]
     img = Image.new("RGB", (w, h), mood["sky"])
@@ -304,6 +315,8 @@ def render(params, out_path):
             race_25d.race_audio_wav(wav, p)
         elif p["mode"] == "arena":
             arena_25d.arena_audio_wav(wav, p)
+        elif p["mode"] == "cartone":
+            cartoon_25d.cartoon_audio_wav(wav, p)
         else:
             music_wav(wav, p["duration"], p["mood"])
         cmd = ["ffmpeg", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{p['width']}x{p['height']}",
@@ -357,7 +370,8 @@ def info():
     return {"engine": "aion-25d-autonomo", "entry": "studio/autonomous_25d.py",
             "needs": ["python3", "Pillow", "numpy", "ffmpeg"], "external_services": [], "keys": [],
             "moods": list(MOODS), "camera": list(CAMERA_SPEED), "defaults": DEFAULTS,
-            "modes": ["presentazione", "gara", "arena"],
+            "modes": ["presentazione", "gara", "arena", "cartone"],
+            "story_templates": list(cartoon_25d.TEMPLATES), "worlds": list(cartoon_25d.WORLDS),
             "arena": {"name": arena_25d.ARENA_NAME, "humans": list(arena_25d.HUMANS),
                       "monsters": list(arena_25d.MONSTERS)}, "race_themes": list(race_25d.THEMES),
             "tools": {"lighting": list(tools.LIGHTING), "grading": list(tools.GRADING),
@@ -383,7 +397,10 @@ def main(argv=None):
     ap.add_argument("--line", action="append", dest="lines")
     ap.add_argument("--duration", type=float)
     ap.add_argument("--mood", choices=list(MOODS))
-    ap.add_argument("--mode", choices=["presentazione", "gara", "arena"])
+    ap.add_argument("--mode", choices=["presentazione", "gara", "arena", "cartone"])
+    ap.add_argument("--story-template", choices=list(cartoon_25d.TEMPLATES))
+    ap.add_argument("--episode", type=int)
+    ap.add_argument("--series")
     ap.add_argument("--theme", choices=list(race_25d.THEMES))
     ap.add_argument("--winner", help="gara: id pilota; arena: umano|mostro")
     ap.add_argument("--human", choices=list(arena_25d.HUMANS))
@@ -404,16 +421,30 @@ def main(argv=None):
     ap.add_argument("--subtitle")
     ap.add_argument("--racer-names", help="es. criceto=Turbo,papera=Saetta")
     ap.add_argument("--racer-colors", help="es. criceto=#ff8800,papera=#00ccff")
-    for flag in ("replay", "vignette", "captions", "thumbnail", "metadata", "contact-sheet"):
+    for flag in ("replay", "vignette", "captions", "thumbnail", "metadata", "contact-sheet", "cinematography", "depth-of-field"):
         ap.add_argument("--" + flag, action="store_true", default=None)
     ap.add_argument("--no-sfx", action="store_true")
     ap.add_argument("--no-speed-lines", action="store_true")
+    ap.add_argument("--brief", help="brief di una riga: il director genera shot list e parametri")
+    ap.add_argument("--asset-pack", help="genera un pacchetto asset riusabile in questa cartella")
+    ap.add_argument("--queue", help="file JSON coda job [{brief|params, out}]")
+    ap.add_argument("--workers", type=int, default=2, help="core per il render parallelo")
+    ap.add_argument("--blender-status", action="store_true")
     ap.add_argument("--tournament", type=int, help="stampa classifica torneo a punti (N gare)")
     ap.add_argument("--batch", type=int, help="stampa specifiche di N episodi in serie")
     ap.add_argument("--out", default="aion-25d.mp4")
     ap.add_argument("--info", action="store_true")
     ap.add_argument("--scene-only", action="store_true", help="stampa solo la specifica della scena")
     args = ap.parse_args(argv)
+    if args.blender_status:
+        print(json.dumps(auto_tools.blender_status(), ensure_ascii=False, indent=2)); return 0
+    if args.asset_pack:
+        man = auto_tools.make_asset_pack(args.asset_pack, seed=args.seed or 7)
+        print(json.dumps({"pack": args.asset_pack, "assets": len(man["assets"]),
+                          "rigs": len(man["rigs"])}, ensure_ascii=False)); return 0
+    if args.queue:
+        print(json.dumps(auto_tools.run_queue(args.queue, workers=args.workers),
+                         ensure_ascii=False, indent=2)); return 0
     if args.info:
         print(json.dumps(info(), ensure_ascii=False, indent=2)); return 0
     params = {}
@@ -421,10 +452,10 @@ def main(argv=None):
         params = json.loads(Path(args.params).read_text(encoding="utf-8"))
         params = params.get("params", params)
     for key in ("title", "lines", "duration", "mood", "seed", "mode", "theme", "winner",
-                "racers", "human", "monster", "lighting", "grading", "weather", "hud", "shake", "audio_mode",
+                "racers", "human", "monster", "story_template", "episode", "series", "lighting", "grading", "weather", "hud", "shake", "audio_mode",
                 "music_tempo", "format_preset", "quality", "render_quality", "subtitle", "racer_names",
                 "racer_colors", "replay", "vignette", "captions", "thumbnail", "metadata",
-                "contact_sheet"):
+                "contact_sheet", "cinematography", "depth_of_field"):
         if getattr(args, key) is not None:
             params[key] = getattr(args, key)
     if args.no_sfx:
@@ -441,6 +472,15 @@ def main(argv=None):
                          default=str)); return 0
     if args.scene_only:
         print(json.dumps(scene_spec(params), ensure_ascii=False, indent=2)); return 0
+    if args.brief:
+        directed = auto_tools.direct(args.brief)
+        params = {**directed["params"], **params}
+        print(json.dumps({"shot_list": directed["shot_list"]}, ensure_ascii=False))
+        result = auto_tools.render_pipeline(params, args.out, workers=args.workers)
+        print(json.dumps({"file": result["file"], "bytes": result["bytes"],
+                          "qa": result["qa"], "extras": result["extras"],
+                          "reused_frames": result["reused_frames"]}, ensure_ascii=False))
+        return 0
     result = render(params, args.out)
     print(json.dumps({"file": result["file"], "bytes": result["bytes"],
                       "duration": result["spec"]["duration"],

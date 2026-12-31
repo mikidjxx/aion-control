@@ -146,30 +146,51 @@ def _gradient(img, top, bottom, upto):
     img.paste(grad, (0, 0))
 
 
+
+_CROWD_CACHE = {}
+
+def _crowd_specs(seed):
+    if seed in _CROWD_CACHE:
+        return _CROWD_CACHE[seed]
+    cols = [(255,120,140),(255,205,80),(110,200,255),(140,230,150),(200,150,255),(255,170,100),(240,240,250),(255,110,90)]
+    skins = [(244,205,165),(232,180,135),(198,140,100),(160,105,72),(255,220,190)]
+    hairs = [(52,40,34),(110,72,42),(240,210,120),(200,90,60),(40,40,70),(230,230,235)]
+    specs=[]
+    for row in range(5):
+        n = 22 + row*3
+        for i in range(n):
+            r=random.Random(seed*977+row*131+i*17)
+            specs.append((row,i,n,r.random(),cols[r.randrange(len(cols))],skins[r.randrange(len(skins))],hairs[r.randrange(len(hairs))],r.random()))
+    _CROWD_CACHE[seed]=specs
+    return specs
+
 def _crowd(d, w, h, t, seed, excitement):
-    """Folla individuale animata sugli spalti: teste, colori, salti."""
-    s = w / 720
-    cols = [(255, 120, 140), (255, 205, 80), (110, 200, 255), (140, 230, 150),
-            (200, 150, 255), (255, 170, 100), (240, 240, 250)]
-    for row in range(4):
-        y = h * (0.238 + row * 0.034) if row < 2 else h * (0.392 + (row - 2) * 0.034)
-        for i in range(26):
-            r = random.Random(seed * 977 + row * 131 + i)
-            x = (i + 0.5) * w / 26 + (r.random() - 0.5) * 8 * s
-            jump = abs(math.sin(t * (3 + excitement * 6) + i * 1.3 + row)) \
-                * (3 + excitement * 13) * s
-            rad = (9.5 - row * 0.6) * s
-            d.rounded_rectangle([x - rad * 1.25, y - jump + rad * 0.55,
-                                 x + rad * 1.25, y - jump + rad * 2.1], radius=max(1.0, rad * 0.45),
-                                fill=cols[(i + row * 3) % len(cols)], outline=INK,
-                                width=max(1, int(1.6 * s)))
-            d.ellipse([x - rad, y - jump - rad, x + rad, y - jump + rad],
-                      fill=(244, 205, 165), outline=INK, width=max(1, int(2 * s)))
-            if excitement > 0.55 and i % 3 == 0:  # braccia alzate
-                d.line([(x - rad, y - jump), (x - rad * 1.7, y - jump - rad * 1.5)],
-                       fill=INK, width=max(2, int(3.5 * s)))
-                d.line([(x + rad, y - jump), (x + rad * 1.7, y - jump - rad * 1.5)],
-                       fill=INK, width=max(2, int(3.5 * s)))
+    """Folla a profondità: 5 file, spettatori variati (pelle/capelli/cappelli/sciarpe),
+    file lontane più piccole e velate, vicine più grandi e sature."""
+    s=w/720
+    for row,i,n,jit,col,skin,hair,kind in _crowd_specs(seed):
+        depth=row/4
+        y=h*(0.222+row*0.041) if row<3 else h*(0.372+(row-3)*0.040)
+        x=(i+0.5)*w/n+(jit-0.5)*10*s
+        jump=abs(math.sin(t*(3+excitement*6)+i*1.3+row*0.7))*(2+excitement*14)*s*(0.55+depth*0.7)
+        rad=(7.2+depth*4.6)*s
+        veil=int(70*(1-depth)) if row<2 else 0
+        body=tuple(min(255,c+veil) for c in col)
+        d.rounded_rectangle([int(x-rad*1.3),int(y-jump+rad*0.55),int(x+rad*1.3),int(y-jump+rad*2.25)],radius=max(0.5,rad*0.26),fill=body,outline=INK,width=max(1,int(1.5*s)))
+        if kind>0.72:  # sciarpa
+            d.rectangle([x-rad*0.9,y-jump+rad*0.62,x+rad*0.9,y-jump+rad*0.95],fill=(255,235,150),outline=INK,width=max(1,int(s)))
+        d.ellipse([x-rad,y-jump-rad,x+rad,y-jump+rad],fill=skin,outline=INK,width=max(1,int(1.8*s)))
+        d.pieslice([x-rad,y-jump-rad*1.08,x+rad,y-jump+rad*0.35],180,360,fill=hair)
+        if kind>0.86:  # cappellino
+            d.rectangle([x-rad*1.15,y-jump-rad*0.72,x+rad*1.15,y-jump-rad*0.38],fill=(70,90,220),outline=INK,width=max(1,int(s)))
+        if excitement>0.5 and i%3==0:
+            sway=math.sin(t*7+i)*rad*0.35
+            d.line([(x-rad,y-jump),(x-rad*1.75+sway,y-jump-rad*1.6)],fill=INK,width=max(2,int(3.2*s)))
+            d.line([(x+rad,y-jump),(x+rad*1.75+sway,y-jump-rad*1.6)],fill=INK,width=max(2,int(3.2*s)))
+        if row>=3 and i%4==1:  # bandierine nelle file vicine
+            fx=x+rad*1.55; fy=y-jump-rad*2.0+math.sin(t*6+i)*3*s
+            d.line([(x+rad,y-jump),(fx,fy+rad*1.2)],fill=INK,width=max(1,int(2*s)))
+            d.polygon([(fx,fy),(fx+rad*1.7,fy+rad*0.42),(fx,fy+rad*0.85)],fill=(255,196,0),outline=INK,width=max(1,int(s)))
 
 
 def _torch(img, x, y, s, t, phase):
@@ -235,6 +256,13 @@ def draw_arena(img, p, t, excitement=0.3):
                   outline=INK, width=max(2, int(4 * s)))
         d.polygon([(x - 12 * s, h * 0.268), (x + 12 * s, h * 0.268), (x, h * 0.242)],
                   fill=(30, 28, 58))
+    for fx in (0.10, 0.90):  # pieghe degli stendardi che ondeggiano
+        x = w * fx
+        for j in range(3):
+            off = math.sin(t * 3.2 + j * 1.4 + fx * 9) * 6 * s
+            d.line([(x - 22 * s + j * 22 * s + off, h * 0.178),
+                    (x - 22 * s + j * 22 * s - off, h * 0.40)],
+                   fill=(90, 40, 145, 150), width=max(2, int(7 * s)))
     _crowd(d, w, h, t, p["seed"], excitement)
     # Colonne laterali e statue AION.
     for fx in (0.045, 0.955):
@@ -263,9 +291,56 @@ def draw_arena(img, p, t, excitement=0.3):
     cx, cy = w * 0.5, h * 0.81
     d.polygon([(cx - 42 * s, cy - 26 * s), (cx + 42 * s, cy - 26 * s), (cx, cy + 38 * s)],
               fill=(255, 196, 0, 215), outline=INK, width=max(2, int(4 * s)))
+    # Pozze di luce delle torce sulla sabbia, tremolanti con la fiamma.
+    for i, fx in enumerate((0.13, 0.87)):
+        flick = 1 + math.sin(t * 11 + i * 2.4) * 0.13
+        d.ellipse([w * fx - 150 * s * flick, h * 0.655, w * fx + 150 * s * flick, h * 0.745],
+                  fill=(255, 176, 80, 42))
+    # Pulviscolo dorato nella luce (dust motes) a profondità diverse.
+    for i in range(46):
+        r = random.Random(4000 + i)
+        depth = r.random()
+        x = (r.random() * w + t * (7 + depth * 17) * s + math.sin(t * 0.9 + i) * 9 * s) % w
+        y = h * (0.16 + r.random() * 0.62) + math.sin(t * 1.3 + i * 2.1) * 7 * s
+        rad = (1.4 + depth * 3.2) * s
+        d.ellipse([x - rad, y - rad, x + rad, y + rad],
+                  fill=(255, 238, 190, int(45 + depth * 95)))
     # Torce ai lati dell'anello.
     for i, fx in enumerate((0.13, 0.87)):
         _torch(img, w * fx, h * 0.575, s, t, i * 2.4)
+    return img
+
+
+def draw_foreground(img, t, excitement=0.4):
+    """Primo piano sfocato: teste e mani del pubblico in basso, pilastri laterali.
+    Dà profondità vera: la camera è dentro l'arena, non davanti a un fondale."""
+    w, h = img.size
+    s = w / 720
+    fg = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(fg, "RGBA")
+    ink = (24, 16, 44, 235)
+    for side in (-1, 1):  # pilastri vicini alla camera
+        x = w * (0.012 if side < 0 else 0.988)
+        d.rectangle([x - 30 * s, h * 0.30, x + 30 * s, h], fill=(92, 64, 96, 205))
+        d.rectangle([x - 38 * s, h * 0.285, x + 38 * s, h * 0.325], fill=(70, 48, 78, 220))
+    for i in range(9):
+        r = random.Random(900 + i)
+        x = (i + 0.5) * w / 9 + (r.random() - 0.5) * 26 * s
+        bob = abs(math.sin(t * (2.6 + excitement * 5) + i * 1.7)) * (4 + excitement * 15) * s
+        rad = (34 + r.random() * 20) * s
+        y = h + rad * 0.28 - bob
+        d.ellipse([x - rad, y - rad, x + rad, y + rad], fill=ink)
+        d.rounded_rectangle([x - rad * 1.45, min(y + rad * 0.55, h - 12 * s), x + rad * 1.45, h + 8 * s],
+                            radius=rad * 0.6, fill=ink)
+        if excitement > 0.55 and i % 2 == 0:  # mani alzate in silhouette
+            sway = math.sin(t * 8 + i * 2) * 12 * s
+            for side in (-1, 1):
+                hx = x + side * rad * 1.25 + sway
+                d.line([(x + side * rad * 0.8, y + rad * 0.5), (hx, y - rad * 1.35)],
+                       fill=ink, width=max(6, int(15 * s)))
+                d.ellipse([hx - 13 * s, y - rad * 1.35 - 13 * s, hx + 13 * s,
+                           y - rad * 1.35 + 13 * s], fill=ink)
+    img.alpha_composite(fg.filter(ImageFilter.GaussianBlur(max(1.0, 3.2 * s))))
     return img
 
 
@@ -288,7 +363,7 @@ def _gradient_sand(img, h):
 
 # --- Sfidanti: costruzione geometrica ricca ---------------------------------------------------
 
-def _face(d, x, y, s, mood, skin=(244, 190, 140)):
+def _face(d, x, y, s, mood, skin=(244, 190, 140), t=0.0, look=0.0):
     """Occhi, sopracciglia, bocca: l'espressione cambia con l'azione."""
     for side in (-1, 1):
         ex = x + side * 17 * s
@@ -297,14 +372,29 @@ def _face(d, x, y, s, mood, skin=(244, 190, 140)):
                    width=max(2, int(4 * s)))
             d.line([(ex - 8 * s, y + 8 * s), (ex + 8 * s, y - 8 * s)], fill=INK,
                    width=max(2, int(4 * s)))
+        elif mood != "ko" and (t * 0.55 + (0.31 if side > 0 else 0.0)) % 1.0 > 0.965:
+            d.line([(ex - 9 * s, y), (ex + 9 * s, y)], fill=INK, width=max(2, int(4 * s)))  # blink
         else:
             d.ellipse([ex - 9 * s, y - 11 * s, ex + 9 * s, y + 11 * s], fill=(255, 255, 255),
                       outline=INK, width=max(1, int(3 * s)))
-            d.ellipse([ex - 4 * s, y - 5 * s, ex + 4 * s, y + 5 * s], fill=INK)
+            px = ex + max(-4.0, min(4.0, look * 4)) * s
+            py = y + (2 * s if mood == "colpito" else 0)
+            d.ellipse([px - 4 * s, py - 5 * s, px + 4 * s, py + 5 * s], fill=INK)
+            d.ellipse([px - 1.6 * s, py - 3.6 * s, px + 1.2 * s, py - 0.8 * s], fill=(255,255,255))
         brow_y = y - 20 * s + (7 * s if mood in ("attacco", "colpito") else 0)
         d.line([(ex - 11 * s, brow_y + (5 * s if side < 0 and mood == "attacco" else 0)),
                 (ex + 11 * s, brow_y + (5 * s if side > 0 and mood == "attacco" else 0))],
                fill=INK, width=max(2, int(5 * s)))
+    for side in (-1, 1):  # guance
+        d.ellipse([x + side * 30 * s - 9 * s, y + 12 * s, x + side * 30 * s + 9 * s, y + 24 * s],
+                  fill=(255, 130, 130, 105))
+    d.line([(x + look * 3 * s, y + 2 * s), (x + look * 3 * s - 4 * s, y + 12 * s)],
+           fill=tuple(int(c * 0.72) for c in skin), width=max(2, int(3.5 * s)))  # naso
+    if mood == "attacco":  # vena della rabbia cartoon
+        vx, vy = x + 34 * s, y - 30 * s
+        for a in (0.4, 2.0, 3.6, 5.2):
+            d.line([(vx, vy), (vx + math.cos(a) * 11 * s, vy + math.sin(a) * 11 * s)],
+                   fill=(235, 70, 80), width=max(2, int(4 * s)))
     if mood == "attacco":
         d.ellipse([x - 13 * s, y + 14 * s, x + 13 * s, y + 34 * s], fill=(120, 45, 45),
                   outline=INK, width=max(1, int(3 * s)))
@@ -320,6 +410,27 @@ def _face(d, x, y, s, mood, skin=(244, 190, 140)):
                width=max(2, int(5 * s)))
 
 
+def joint_position(start, end, bend=0.35):
+    """Articolazione (gomito/ginocchio): punto medio spinto in fuori.
+    bend>0 piega in un verso, <0 nell'altro; la silhouette resta leggibile."""
+    mx, my = (start[0] + end[0]) / 2, (start[1] + end[1]) / 2
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    length = max(1.0, math.hypot(dx, dy))
+    return (mx - dy / length * bend * length * 0.34, my + dx / length * bend * length * 0.34)
+
+
+def _limb(d, start, end, width, color, bend=0.35, joint_color=None):
+    """Arto articolato in due segmenti con giunto tondo e contorno."""
+    joint = joint_position(start, end, bend)
+    for a, b, wdt in ((start, joint, width), (joint, end, width * 0.82)):
+        d.line([a, b], fill=INK, width=int(wdt + max(3.0, wdt * 0.22)))
+        d.line([a, b], fill=color, width=int(wdt))
+    r = width * 0.52
+    d.ellipse([joint[0] - r, joint[1] - r, joint[0] + r, joint[1] + r],
+              fill=joint_color or color, outline=INK, width=max(1, int(width * 0.10)))
+    return joint
+
+
 def draw_human(d, hid, cx, cy, s, t, mood="pronto", swing=0.0, facing=1):
     """Umano geometrico dettagliato: gambe, torso, braccia, arma, accessori."""
     info = HUMANS[hid]
@@ -333,9 +444,22 @@ def draw_human(d, hid, cx, cy, s, t, mood="pronto", swing=0.0, facing=1):
         hip = (cx + side * 26 * s, cy + 78 * s)
         knee = (cx + side * (52 + bend * 14) * s, cy + 126 * s)
         foot = (cx + side * 66 * s, cy + 178 * s)
-        d.line([hip, knee, foot], fill=tuple(int(c * 0.82) for c in skin), width=max(6, int(25 * s)))
+        _limb(d, hip, foot, max(7, int(24 * s)), tuple(int(c * 0.88) for c in skin),
+              bend=side * (0.42 + bend * 0.18))
         d.ellipse([foot[0] - 20 * s, foot[1] - 9 * s, foot[0] + 26 * s, foot[1] + 11 * s],
                   fill=(70, 48, 32), outline=INK, width=max(1, int(3 * s)))
+    # Mantello/sciarpa con follow-through elastico dietro al corpo.
+    if hid in ("cavaliere", "guerriero", "mago", "arciere"):
+        sway = anim.spring_lag(t, 4.6, 0.4, 20 * s) - swing * facing * 26 * s
+        cape = {"cavaliere": (215, 55, 80), "guerriero": (190, 60, 70),
+                "mago": (70, 45, 150), "arciere": (255, 190, 70)}[hid]
+        d.polygon([(cx - facing * 34 * s, cy - 44 * s), (cx + facing * 10 * s, cy - 50 * s),
+                   (cx - facing * 88 * s + sway, cy + 118 * s),
+                   (cx - facing * 30 * s + sway * 0.5, cy + 96 * s)],
+                  fill=cape, outline=INK, width=max(2, int(4 * s)))
+        d.polygon([(cx - facing * 34 * s, cy - 44 * s), (cx - facing * 60 * s + sway * 0.7, cy + 112 * s),
+                   (cx - facing * 30 * s + sway * 0.5, cy + 96 * s)],
+                  fill=tuple(int(c * 0.78) for c in cape))
     # Torso/abito con cel shading: lato luce e lato ombra.
     d.polygon([(cx - 52 * s, cy - 42 * s), (cx + 52 * s, cy - 42 * s),
                (cx + 42 * s, cy + 86 * s), (cx - 42 * s, cy + 86 * s)],
@@ -367,8 +491,8 @@ def draw_human(d, hid, cx, cy, s, t, mood="pronto", swing=0.0, facing=1):
                        (cx + dx * s, cy + (dy + 10) * s), (cx + (dx - 4) * s, cy + dy * s)],
                       fill=accent)
     # Braccio posteriore (guardia) e braccio arma con swing ad arco.
-    d.line([(cx - facing * 44 * s, cy - 28 * s), (cx - facing * 84 * s, cy + 26 * s)],
-           fill=skin, width=max(6, int(24 * s)))
+    _limb(d, (cx - facing * 44 * s, cy - 28 * s), (cx - facing * 84 * s, cy + 26 * s),
+          max(7, int(23 * s)), skin, bend=-facing * 0.55)
     d.ellipse([cx - facing * 84 * s - 15 * s, cy + 26 * s - 15 * s,
                cx - facing * 84 * s + 15 * s, cy + 26 * s + 15 * s],
               fill=skin, outline=INK, width=max(1, int(3 * s)))
@@ -377,7 +501,16 @@ def draw_human(d, hid, cx, cy, s, t, mood="pronto", swing=0.0, facing=1):
     hand = (shoulder[0] + math.cos(ang) * 92 * s, shoulder[1] + math.sin(ang) * 92 * s)
     if mood == "vittoria":
         hand = (cx + facing * 66 * s, cy - 150 * s)
-    d.line([shoulder, hand], fill=skin, width=max(6, int(25 * s)))
+    if swing > 0.12 and mood == "attacco":  # scia dell'arma (weapon trail)
+        for i in range(4):
+            a0 = ang - facing * (0.16 + i * 0.17)
+            tip0 = (shoulder[0] + math.cos(a0) * 205 * s, shoulder[1] + math.sin(a0) * 205 * s)
+            d.line([hand, tip0], fill=accent + (int(95 - i * 20),), width=max(3, int((15 - i * 3) * s)))
+    _limb(d, shoulder, hand, max(7, int(24 * s)), skin, bend=facing * (0.62 - swing * 0.45))
+    for sx in (-1, 1):  # spallacci
+        d.ellipse([cx + sx * 46 * s - 19 * s, cy - 52 * s, cx + sx * 46 * s + 19 * s, cy - 18 * s],
+                  fill=accent if hid in ("cavaliere", "guerriero") else cloth,
+                  outline=INK, width=max(1, int(3 * s)))
     _weapon(d, info["weapon"], hand, ang, s, accent, t, mood)
     d.ellipse([hand[0] - 16 * s, hand[1] - 16 * s, hand[0] + 16 * s, hand[1] + 16 * s],
               fill=skin, outline=INK, width=max(1, int(3 * s)))
@@ -387,7 +520,7 @@ def draw_human(d, hid, cx, cy, s, t, mood="pronto", swing=0.0, facing=1):
               outline=INK, width=max(3, int(6 * s)))
     d.pieslice([cx - 44 * s, hy - 48 * s, cx + 44 * s, hy + 48 * s], 300, 60,
                fill=tuple(int(c * 0.88) for c in skin))
-    _face(d, cx + facing * 6 * s, hy - 4 * s, s, mood, skin)
+    _face(d, cx + facing * 6 * s, hy - 4 * s, s, mood, skin, t=t, look=facing)
     if hid == "cavernicolo":
         for i in range(7):
             a = math.pi * (1.05 + i * 0.16)
@@ -499,8 +632,7 @@ def draw_monster(d, mid, cx, cy, s, t, mood="pronto", swing=0.0, facing=-1):
     for side in (-1, 1):
         hip = (cx + side * 52 * s, cy + 96 * s)
         foot = (cx + side * 88 * s, cy + 190 * s)
-        d.line([hip, (cx + side * 76 * s, cy + 148 * s), foot], fill=body,
-               width=max(9, int(40 * s)))
+        _limb(d, hip, foot, max(10, int(39 * s)), body, bend=side * 0.38)
         d.ellipse([foot[0] - 30 * s, foot[1] - 12 * s, foot[0] + 36 * s, foot[1] + 14 * s],
                   fill=tuple(int(c * 0.8) for c in body), outline=INK,
                   width=max(1, int(4 * s)))
@@ -516,6 +648,22 @@ def draw_monster(d, mid, cx, cy, s, t, mood="pronto", swing=0.0, facing=-1):
                fill=tuple(int(c * 0.82) for c in body))
     d.ellipse([cx - 58 * s, cy - 28 * s, cx + 58 * s, cy + 112 * s], fill=belly,
               outline=INK, width=max(1, int(3 * s)))
+    if mid in ("drago", "orco"):  # scaglie sul corpo
+        for row in range(4):
+            for col in range(5):
+                x = cx + (col - 2) * 34 * s + (17 * s if row % 2 else 0)
+                y = cy + (-58 + row * 38) * s
+                if abs(col - 2) < 2 and row > 0:
+                    continue
+                d.arc([x - 17 * s, y - 13 * s, x + 17 * s, y + 13 * s], 15, 165,
+                      fill=tuple(int(c * 0.72) for c in body), width=max(2, int(4 * s)))
+    if mid == "gorilla":  # ciuffi di pelliccia sulle spalle
+        for side in (-1, 1):
+            for i in range(5):
+                x = cx + side * (72 + i * 7) * s
+                d.polygon([(x - 9 * s, cy - 62 * s), (x + 9 * s, cy - 62 * s),
+                           (x + side * 12 * s, cy - 102 * s)], fill=body, outline=INK,
+                          width=max(1, int(2 * s)))
     if mid == "tigre":
         for i, dy in enumerate((-60, -26, 8, 42)):
             for side in (-1, 1):
@@ -527,14 +675,19 @@ def draw_monster(d, mid, cx, cy, s, t, mood="pronto", swing=0.0, facing=-1):
             d.arc([cx - 52 * s, y - 18 * s, cx + 52 * s, y + 18 * s], 15, 165,
                   fill=(220, 190, 120), width=max(2, int(5 * s)))
     # Braccio/zampa d'attacco con swing, altro in guardia.
-    d.line([(cx - facing * 88 * s, cy - 40 * s), (cx - facing * 142 * s, cy + 44 * s)],
-           fill=body, width=max(9, int(38 * s)))
+    _limb(d, (cx - facing * 88 * s, cy - 40 * s), (cx - facing * 142 * s, cy + 44 * s),
+          max(10, int(37 * s)), body, bend=-facing * 0.5)
     ang = math.radians(295 - swing * 150) if facing < 0 else math.radians(-115 + swing * 150)
     shoulder = (cx + facing * 88 * s, cy - 46 * s)
     hand = (shoulder[0] + math.cos(ang) * 126 * s, shoulder[1] + math.sin(ang) * 126 * s)
     if mood == "vittoria":
         hand = (cx + facing * 110 * s, cy - 190 * s)
-    d.line([shoulder, hand], fill=body, width=max(9, int(40 * s)))
+    if swing > 0.12 and mood == "attacco":  # scia degli artigli
+        for i in range(4):
+            a0 = ang - facing * (0.15 + i * 0.16)
+            tip0 = (shoulder[0] + math.cos(a0) * 235 * s, shoulder[1] + math.sin(a0) * 235 * s)
+            d.line([hand, tip0], fill=(255, 240, 210, int(90 - i * 19)), width=max(3, int((16 - i * 3) * s)))
+    _limb(d, shoulder, hand, max(10, int(39 * s)), body, bend=facing * (0.55 - swing * 0.4))
     d.ellipse([hand[0] - 34 * s, hand[1] - 34 * s, hand[0] + 34 * s, hand[1] + 34 * s],
               fill=tuple(int(c * 0.88) for c in body), outline=INK, width=max(2, int(5 * s)))
     for i in range(3):
@@ -600,7 +753,7 @@ def draw_monster(d, mid, cx, cy, s, t, mood="pronto", swing=0.0, facing=-1):
                   outline=INK, width=max(3, int(6 * s)))
         d.ellipse([cx + facing * 18 * s - 44 * s, hy + 2 * s, cx + facing * 18 * s + 52 * s,
                    hy + 52 * s], fill=belly, outline=INK, width=max(1, int(3 * s)))
-    _face(d, cx + facing * 8 * s, hy - 8 * s, 1.18 * s, mood, belly)
+    _face(d, cx + facing * 8 * s, hy - 8 * s, 1.18 * s, mood, belly, t=t + 0.7, look=facing)
     # Zanne visibili in attacco/vittoria.
     if mood in ("attacco", "vittoria"):
         for side in (-1, 1):
@@ -673,6 +826,81 @@ def _sprite(draw_fn, w_px, h_px, squash=(1.0, 1.0), cel=True):
     return sprite
 
 
+
+def shot_at(frac, active=None, local=0.0):
+    """Regia cinematografica: inquadratura scelta sul momento narrativo.
+    Ritorna nome, zoom, lato da seguire, letterbox e profondità di campo."""
+    ph = phases(1.0)
+    if frac < ph["intro"][1] * 0.55:
+        return {"name": "wide_establishing", "zoom": 1.0, "focus": "centro", "letterbox": 0.0, "dof": 0.5}
+    if frac < ph["intro"][1]:
+        return {"name": "face_off_closeup", "zoom": 1.24, "focus": "centro", "letterbox": 0.045, "dof": 0.8}
+    if frac >= ph["victory"][0]:
+        return {"name": "winner_low_angle", "zoom": 1.20, "focus": "vincitore", "letterbox": 0.05, "dof": 0.7}
+    if frac >= ph["ko"][0]:
+        return {"name": "ko_slowmo", "zoom": 1.30, "focus": "perdente", "letterbox": 0.08, "dof": 0.9}
+    if active and active.get("special") and local < 0.30:
+        return {"name": "special_closeup", "zoom": 1.42, "focus": "attaccante", "letterbox": 0.075, "dof": 1.0}
+    if active and local >= 0.50:
+        return {"name": "impact_slowmo", "zoom": 1.30 if active.get("special") else 1.20,
+                "focus": "difensore", "letterbox": 0.06 if active.get("special") else 0.0, "dof": 0.85}
+    if active:
+        return {"name": "medium_action", "zoom": 1.13, "focus": "centro", "letterbox": 0.0, "dof": 0.55}
+    return {"name": "medium_idle", "zoom": 1.06, "focus": "centro", "letterbox": 0.0, "dof": 0.45}
+
+
+def _shockwave(d, x, y, s, k, special=False):
+    if k <= 0 or k >= 1:
+        return
+    for i in range(3):
+        kk = max(0.0, k - i * 0.13)
+        if kk <= 0:
+            continue
+        r = (30 + kk * (230 if special else 165)) * s
+        d.ellipse([x - r, y - r * 0.42, x + r, y + r * 0.42],
+                  outline=(255, 244, 200, int(190 * (1 - kk))), width=max(2, int((7 - i * 2) * s)))
+
+
+def _debris(d, x, y, s, k, seed=7):
+    if k <= 0 or k >= 1:
+        return
+    for i in range(16):
+        r = random.Random(seed * 31 + i)
+        a = r.uniform(-2.7, -0.45)
+        dist = k * (120 + r.random() * 150) * s
+        px = x + math.cos(a) * dist
+        py = y + math.sin(a) * dist + k * k * 190 * s
+        rad = (4 + r.random() * 9) * s * (1 - k * 0.35)
+        col = (150, 108, 72, int(235 * (1 - k))) if i % 3 else (255, 214, 90, int(235 * (1 - k)))
+        d.polygon([(px - rad, py), (px, py - rad), (px + rad, py), (px, py + rad * 0.7)], fill=col)
+
+
+def _ko_stars(d, x, y, s, t):
+    for i in range(5):
+        a = t * 3.4 + i / 5 * math.tau
+        px, py = x + math.cos(a) * 62 * s, y + math.sin(a) * 20 * s
+        r = 13 * s
+        pts = []
+        for j in range(10):
+            aa = -math.pi / 2 + j * math.pi / 5
+            rr = r if j % 2 == 0 else r * 0.45
+            pts.append((px + math.cos(aa) * rr, py + math.sin(aa) * rr))
+        d.polygon(pts, fill=(255, 214, 64), outline=INK, width=max(1, int(2 * s)))
+
+
+def _sweat(d, x, y, s, k, direction=1):
+    if k <= 0 or k >= 1:
+        return
+    for i in range(6):
+        a = -0.5 - i * 0.42
+        dist = k * (70 + i * 13) * s
+        px = x + direction * math.cos(a) * dist
+        py = y + math.sin(a) * dist + k * k * 60 * s
+        r = 7 * s
+        d.polygon([(px, py - r * 1.5), (px - r, py + r * 0.6), (px + r, py + r * 0.6)],
+                  fill=(130, 220, 255, int(230 * (1 - k))), outline=INK, width=max(1, int(1.6 * s)))
+
+
 def frame_arena(p, t, font_fn, draw_aion_fn):
     plan = battle_plan(p)
     w, h, dur = p["width"], p["height"], p["duration"]
@@ -689,6 +917,17 @@ def frame_arena(p, t, font_fn, draw_aion_fn):
     excitement = 0.25 + fight_x * 0.4 + (0.35 if frac >= ph["ko"][0] else 0)
     img = Image.new("RGBA", (w, h), (92, 190, 250, 255))
     draw_arena(img, p, t, min(1.0, excitement))
+    shot = shot_at(frac, active, local) if p.get("cinematography", True) else {
+        "name": "medium_idle", "zoom": 1.0, "focus": "centro", "letterbox": 0.0, "dof": 0.0}
+    if p.get("depth_of_field", True) and shot["dof"] > 0 and p.get("render_quality") != "bozza":
+        # Profondità di campo: spalti/arcate morbidi, sfidanti netti in primo piano.
+        blurred = img.filter(ImageFilter.GaussianBlur(max(1.0, (2.2 + shot["dof"] * 3.4) * s)))
+        mask = Image.new("L", (w, h), 0)
+        md = ImageDraw.Draw(mask)
+        top = int(h * 0.52)
+        for yy in range(top):
+            md.line([(0, yy), (w, yy)], fill=int(235 * (1 - yy / top) ** 1.4))
+        img.paste(blurred, (0, 0), mask)
     d = ImageDraw.Draw(img, "RGBA")
     ground = h * 0.795
     # Posizioni base e cinematica dello scambio.
@@ -749,6 +988,12 @@ def frame_arena(p, t, font_fn, draw_aion_fn):
                       fill=(226, 196, 150, 120))
     # Sprite sfidanti con smear durante l'affondo.
     cel = p.get("render_quality", "standard") != "bozza"
+    for side in ("umano", "mostro"):  # respiro e spostamento del peso a riposo
+        if mood[side] in ("pronto", "vittoria"):
+            breath = math.sin(t * 2.4 + (0 if side == "umano" else 1.9))
+            squash[side] = (squash[side][0] * (1 + breath * 0.012),
+                            squash[side][1] * (1 - breath * 0.016))
+            pos[side][0] += math.sin(t * 1.7 + (0 if side == "umano" else 2.2)) * 5 * s
     sprites = {}
     sprites["umano"] = _sprite(
         lambda sd: draw_human(sd, p["human"], 210 * s, 275 * s, 0.86 * s, t, mood["umano"],
@@ -758,8 +1003,21 @@ def frame_arena(p, t, font_fn, draw_aion_fn):
         lambda sd: draw_monster(sd, p["monster"], 270 * s, 300 * s, 0.88 * s, t, mood["mostro"],
                                 swing["mostro"], facing=-1),
         int(540 * s), int(620 * s), squash["mostro"] if p.get("squash", True) else (1, 1), cel)
+    for side in ("mostro", "umano"):  # ombre di contatto che reagiscono ai salti
+        cx0, cy0 = pos[side]
+        height_above = max(0.0, (ground - 168 * s) - cy0)
+        shrink = max(0.45, 1 - height_above / (340 * s))
+        sw = (118 if side == "mostro" else 92) * s * shrink
+        d.ellipse([cx0 - sw, ground + 2 * s, cx0 + sw, ground + 30 * s * shrink],
+                  fill=(80, 52, 28, int(105 * shrink)))
     for side in ("mostro", "umano"):
         sprite = sprites[side]
+        if active and active["defender"] == side and impact_k > 0:  # reazione al colpo
+            sprite = sprite.rotate((1 if side == "umano" else -1) * 7 * max(0.0, 1 - impact_k * 1.6),
+                                   resample=Image.BICUBIC, center=(sprite.width / 2, sprite.height * 0.78))
+        elif mood[side] == "vittoria":
+            sprite = sprite.rotate(math.sin(t * 5) * 2.4, resample=Image.BICUBIC,
+                                   center=(sprite.width / 2, sprite.height * 0.82))
         cx, cy = pos[side]
         if active and active["attacker"] == side and 0.3 < local < 0.62 \
                 and p.get("smear", True):
@@ -781,6 +1039,32 @@ def frame_arena(p, t, font_fn, draw_aion_fn):
             d.text((impact_at[0] - d.textlength(txt, font=fnt) / 2, y), txt, font=fnt,
                    fill=(255, 235, 90, int(255 * (1 - impact_k * 1.4))),
                    stroke_width=max(2, int(4 * s)), stroke_fill=INK)
+    if active and active["special"] and 0.30 < local < 0.62:
+        # Proiettile speciale a strati: fuoco/magia con alone e scia.
+        atk, dfn = active["attacker"], active["defender"]
+        k = (local - 0.30) / 0.32
+        x0, y0 = pos[atk][0], pos[atk][1] - 130 * s
+        x1, y1 = pos[dfn][0], pos[dfn][1] - 130 * s
+        for i in range(7):
+            kk = max(0.0, k - i * 0.045)
+            px = x0 + (x1 - x0) * kk
+            py = y0 + (y1 - y0) * kk - anim.arc_height(kk, 46 * s)
+            r = (34 - i * 3.6) * s
+            col = (255, 120, 50) if atk == "mostro" else (120, 225, 255)
+            d.ellipse([px - r, py - r, px + r, py + r], fill=col + (int(215 - i * 26),))
+            d.ellipse([px - r * 0.45, py - r * 0.45, px + r * 0.45, py + r * 0.45],
+                      fill=(255, 248, 205, int(230 - i * 26)))
+    if impact_at:
+        _shockwave(d, impact_at[0], ground + 10 * s, s, impact_k, active["special"])
+        _debris(d, impact_at[0], impact_at[1] + 90 * s, s, impact_k, p["seed"])
+        _sweat(d, impact_at[0], impact_at[1] - 46 * s, s, impact_k,
+               direction=1 if active["attacker"] == "umano" else -1)
+    if frac >= ph["ko"][0]:
+        loser = "mostro" if plan["winner"] == "umano" else "umano"
+        _ko_stars(d, pos[loser][0], pos[loser][1] - 150 * s, s, t)
+    if p.get("cinematography", True):
+        draw_foreground(img, t, min(1.0, excitement))
+        d = ImageDraw.Draw(img, "RGBA")
     # HUD: barre salute, titolo, ticker telecronaca.
     if p.get("hud", "base") != "off":
         _health_bars(d, w, h, font_fn, p, hp)
@@ -811,13 +1095,21 @@ def frame_arena(p, t, font_fn, draw_aion_fn):
         tools.draw_caption(d, w, h, font_fn, p.get("subtitle") or
                            HUMANS[p["human"]]["name"] + " contro " +
                            MONSTERS[p["monster"]]["name"] + "!")
-    zoom = 1.14 if active and local > 0.5 else 1.07 if ph["ko"][0] <= frac < ph["victory"][0] else 1.0
+    zoom = shot["zoom"]
+    focus_side = {"attaccante": active["attacker"] if active else "umano",
+                  "difensore": active["defender"] if active else "mostro",
+                  "vincitore": plan["winner"],
+                  "perdente": "mostro" if plan["winner"] == "umano" else "umano"}.get(shot["focus"])
+    if focus_side:
+        focus = (pos[focus_side][0] / w, max(0.30, min(0.72, (pos[focus_side][1] - 70 * s) / h)))
+    else:
+        focus = (0.5, 0.58 if shot["name"] != "face_off_closeup" else 0.50)
     impact = max(0.0, 1.0 - impact_k * 2.4) if impact_at else 0.0
     if frac >= ph["ko"][0] and frac < ph["ko"][0] + 0.018:
         impact = 0.9
     return tools.finish_frame(img.convert("RGB"), p, t, zoom=zoom,
-                              speed_intensity=0.7 if active and 0.3 < local < 0.62 else 0.0,
-                              impact=impact)
+                              speed_intensity=0.85 if active and 0.3 < local < 0.62 else 0.0,
+                              impact=impact, focus=focus, letterbox=shot["letterbox"])
 
 
 def arena_audio_wav(path, p):
