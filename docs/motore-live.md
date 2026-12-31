@@ -43,6 +43,7 @@ mai in chat.** La lettura (`GET /api/engine-live`) richiede sempre il token dash
 | `percent` | numero 0–100 | Facoltativo se ci sono frame/total_frames. |
 | `eta_s`, `elapsed_s` | numeri (secondi) | Tempo stimato rimanente e trascorso. |
 | `workers` | array o numero | `[{name, state, detail}]` per i worker paralleli, oppure il conteggio. |
+| `vgpu` | oggetto | Stato scheda video virtuale (`vgpu_25d.rack_status()`): `backend`, `gpu_reale`, `encoder`, `encoder_hardware`, `cpu_core`, `ram_disponibile_mb`, `worker_consigliati`, `workers`, `quality` (`draft`/`standard`/`premium`), `cache`, `verdetto_it`. Il pannello Motore live lo mostra come «Scheda video virtuale»; onesto: senza GPU fisica dichiara software-GPU su CPU ed encoder `libx264`. Vedi `docs/scheda-video-virtuale.md`. |
 | `queue` | array | Prossimi job: `[{id, title, mode}]`. |
 | `log` | array di stringhe | Ultime righe in italiano semplice (il server tiene le ultime 30). |
 | `preview` | `{frame, image}` | Thumbnail dell'ultimo frame (vedi limiti sotto). |

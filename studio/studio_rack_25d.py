@@ -48,12 +48,17 @@ class VirtualGPU:
 
     def capabilities(self):
         caps = {"backend": self.backend, "real_gpu": False,
+                "vgpu_status": None,
                 "opencv": photo.HAS_CV2,
                 "note": "nessuna GPU fisica aggiunta: accelerazione = "
                         "numpy vettorizzato + cache + tiling lato motore"}
         if self._vgpu and hasattr(self._vgpu, "detect_capabilities"):
             try:
-                caps["vgpu"] = self._vgpu.detect_capabilities(probe=False)
+                full = self._vgpu.detect_capabilities(probe=False)
+                caps["vgpu"] = full
+                caps["real_gpu"] = bool(full.get("gpu_reale"))
+                if hasattr(self._vgpu, "rack_status"):
+                    caps["vgpu_status"] = self._vgpu.rack_status(full)
             except Exception as exc:  # mai bloccare lo studio
                 caps["vgpu_error"] = str(exc)[:120]
         return caps
@@ -66,10 +71,15 @@ class VirtualGPU:
         return out
 
     def status(self):
-        return {"backend": self.backend, "ops": self.ops,
-                "busy_s": round(self.seconds, 3),
-                "avg_op_ms": round(1000 * self.seconds / self.ops, 2)
-                if self.ops else 0}
+        out = {"backend": self.backend, "ops": self.ops,
+               "busy_s": round(self.seconds, 3),
+               "avg_op_ms": round(1000 * self.seconds / self.ops, 2)
+               if self.ops else 0}
+        caps = self.capabilities()
+        out["real_gpu"] = caps["real_gpu"]
+        if caps.get("vgpu_status"):
+            out["vgpu"] = caps["vgpu_status"]
+        return out
 
 
 # ---------------------------------------------------------------- nodi
@@ -247,8 +257,10 @@ def needs_inventory(studio_dir=None):
         {"need": "monitoraggio live", "status": "presente",
          "detail": "progress_25d.py -> JSON per #engine-live; rack.status() "
                    "usa le stesse chiavi base"},
-        {"need": "GPU", "status": "virtuale (contratto software)",
-         "detail": VirtualGPU().backend + "; nessuna GPU fisica aggiunta"},
+        {"need": "GPU", "status": "virtuale (software-GPU vgpu_25d)",
+         "detail": VirtualGPU().backend + "; tile/cache/incrementale/"
+                   "segmenti su CPU, encoder hardware solo se device vero; "
+                   "nessuna GPU fisica aggiunta"},
         {"need": "AI esterne (immagini/video)", "status": "solo manuale",
          "detail": "nessuna automazione a pagamento; import manuale dal sito"},
     ]

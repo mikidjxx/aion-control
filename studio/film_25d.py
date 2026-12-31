@@ -42,6 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import animation_quality_25d as anim
 import engine_tools_25d as tools
 import progress_25d
+import vgpu_25d as vgpu
 
 INK = (26, 18, 48)
 
@@ -570,7 +571,7 @@ def _gradient(w, h, top, bottom, upto=1.0):
         _GRAD_CACHE[key] = Image.fromarray(np.repeat(arr, w, axis=1))
         if len(_GRAD_CACHE) > 24:
             _GRAD_CACHE.pop(next(iter(_GRAD_CACHE)))
-    return _GRAD_CACHE[key].copy()
+    return _GRAD_CACHE[key]  # sola lettura: i chiamanti fanno solo paste
 
 
 class Cam:
@@ -598,7 +599,10 @@ def _rr(d, box, radius=10, **kw):
     x0, y0, x1, y1 = box
     radius = max(0, min(radius, (x1 - x0) / 2 - 1, (y1 - y0) / 2 - 1))
     try:
-        _rr(d, box, radius=radius, **kw)
+        # Bug storico corretto: qui c'era una chiamata ricorsiva a _rr
+        # (~1000 livelli fino a RecursionError, poi rettangolo piatto):
+        # costava ~0,15 s/frame. Ora rettangolo arrotondato vero, in C.
+        d.rounded_rectangle(box, radius=radius, **kw)
     except Exception:
         d.rectangle(box, **{k: v for k, v in kw.items() if k in ("fill", "outline", "width")})
 
@@ -757,20 +761,44 @@ def draw_world_film(img, cam, t, light_name, seed, excitement=0.4, weather="ness
     return L
 
 
+_FG_CACHE = vgpu.ByteLRU(max_bytes=6 * 1024 * 1024)
+
+
+def _foreground_layer(w, h, cam, light_name):
+    """Pilastri DOF sfocati, cache scheda-virtuale.
+
+    Prima: blur gaussiano a pieno frame ogni frame (~0,20 s/frame, il 30%
+    del render). Ora: disegno+blur a meta' risoluzione (il bordo e' gia'
+    morbido: differenza visiva trascurabile), cache LRU con chiave
+    quantizzata sulla posizione camera, ingrandimento bilineare al riuso.
+    """
+    xs = [cam.pt(bx, 0, 1.35)[0] for bx in (-0.055, 1.0)]
+    pw = 74 * cam.sc(1.35)
+    key = (w, h, light_name, round(xs[0] / 4), round(xs[1] / 4), round(pw / 2))
+
+    def build():
+        hw, hh = max(2, w // 2), max(2, h // 2)
+        layer = Image.new("RGBA", (hw, hh), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer, "RGBA")
+        col = (30, 22, 54, 205) if light_name != "giorno" else (52, 40, 84, 190)
+        for x in (key[3] * 2, key[4] * 2):  # coordinate gia' a meta' scala
+            pw2 = key[5] / 2
+            _rr(d, [x - pw2 / 2, -10, x + pw2 / 2, hh + 10],
+                radius=pw2 * 0.3, fill=col)
+            d.rectangle([x - pw2 * 0.62, hh * 0.16, x + pw2 * 0.62, hh * 0.20],
+                        fill=col)
+            d.rectangle([x - pw2 * 0.62, hh * 0.78, x + pw2 * 0.62, hh * 0.82],
+                        fill=col)
+        return layer.filter(ImageFilter.GaussianBlur(3.5 * w / 720))
+
+    small = _FG_CACHE.get(key, build)
+    return small.resize((w, h), Image.BILINEAR)
+
+
 def draw_foreground_film(img, cam, t, light_name):
     """Pilastri sfocati in primo piano (DOF) + polvere sospesa."""
     w, h = img.size
-    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer, "RGBA")
-    col = (30, 22, 54, 205) if light_name != "giorno" else (52, 40, 84, 190)
-    for bx in (-0.055, 1.0):
-        x, _ = cam.pt(bx, 0, 1.35)
-        pw = 74 * cam.sc(1.35)
-        _rr(d, [x - pw / 2, -20, x + pw / 2, h + 20], radius=pw * 0.3, fill=col)
-        d.rectangle([x - pw * 0.62, h * 0.16, x + pw * 0.62, h * 0.20], fill=col)
-        d.rectangle([x - pw * 0.62, h * 0.78, x + pw * 0.62, h * 0.82], fill=col)
-    layer = layer.filter(ImageFilter.GaussianBlur(7 * w / 720))
-    img.alpha_composite(layer)
+    img.alpha_composite(_foreground_layer(w, h, cam, light_name))
     d = ImageDraw.Draw(img, "RGBA")
     rng = random.Random(99)
     for i in range(26):
@@ -1237,6 +1265,11 @@ def draw_character(img, cid, state, cam, t, mouth_open=0.0, look=0.0, light=None
 
 # --- FX, meteo, grading ---------------------------------------------------------
 def _fx_layer(img, cam, shot, k, t, seed, font_fn, only=None):
+    # Niente layer a pieno frame se nessun effetto e' attivo in questo istante.
+    active = [f for f in shot["fx"]
+              if (only is None or f[1] in only) and (k - f[0]) * shot["dur"] >= 0]
+    if not active:
+        return
     w, h = img.size
     layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer, "RGBA")
@@ -1506,36 +1539,56 @@ def _weather(img, cam, t, kind, seed):
 
 _VIG_CACHE = {}
 _GRAIN = None
+_LUT_CACHE = {}
+_FINISH_OVERLAY = vgpu.ByteLRU(max_bytes=16 * 1024 * 1024)
+
+
+def _finish_overlay(w, h, seed, grain_idx):
+    """Vignetta+grana precomposti in cache (scheda virtuale).
+
+    Prima: due alpha_composite a pieno frame + resize grana ogni frame.
+    Ora: un solo overlay riusato per (dimensione, seme, fase grana);
+    sequenza di compositing identica, quindi stessi pixel.
+    """
+    def build():
+        key = (w, h)
+        if key not in _VIG_CACHE:
+            y, x = np.mgrid[0:h, 0:w]
+            dist = np.sqrt(((x - w / 2) / (w * 0.72)) ** 2 +
+                           ((y - h / 2) / (h * 0.62)) ** 2)
+            alpha = np.clip((dist - 0.62) * 190, 0, 128).astype(np.uint8)
+            vig = np.zeros((h, w, 4), dtype=np.uint8)
+            vig[..., 3] = alpha
+            _VIG_CACHE.clear()
+            _VIG_CACHE[key] = Image.fromarray(vig)
+        global _GRAIN
+        if _GRAIN is None or _GRAIN[0] != seed:
+            rng = np.random.default_rng(seed)
+            _GRAIN = (seed, [Image.fromarray(
+                np.dstack([np.full((360, 202), 128, np.uint8)] * 3 +
+                          [rng.integers(0, 26, (360, 202),
+                                        dtype=np.uint8)]).astype(np.uint8))
+                for _ in range(4)])
+        overlay = _VIG_CACHE[key].copy()
+        overlay.alpha_composite(
+            _GRAIN[1][grain_idx].resize((w, h), Image.NEAREST))
+        return overlay
+    return _FINISH_OVERLAY.get((w, h, seed, grain_idx), build)
 
 
 def _finish(img, cam, shot, t, seed):
-    """Grading per atto, vignetta, grana film, letterbox cinematografico."""
+    """Grading per atto, vignetta, grana film, letterbox cinematografico.
+
+    Grading via LUT (vgpu.grade_lut): stessa formula float32 dell'originale,
+    applicata in C da PIL invece di tre passaggi float32 a pieno frame.
+    """
     w, h = img.size
-    arr = np.asarray(img.convert("RGB")).astype(np.float32)
     L = LIGHTS[shot["light"]]
-    tint = np.array(L["tint"], dtype=np.float32) / 255.0
-    arr *= (0.72 + 0.28 * tint) * L["amb"]
-    # Contrasto a S leggero.
-    arr = np.clip((arr - 128) * 1.07 + 128, 0, 255)
-    img = Image.fromarray(arr.astype(np.uint8)).convert("RGBA")
-    key = (w, h)
-    if key not in _VIG_CACHE:
-        y, x = np.mgrid[0:h, 0:w]
-        dist = np.sqrt(((x - w / 2) / (w * 0.72)) ** 2 + ((y - h / 2) / (h * 0.62)) ** 2)
-        alpha = np.clip((dist - 0.62) * 190, 0, 128).astype(np.uint8)
-        vig = np.zeros((h, w, 4), dtype=np.uint8)
-        vig[..., 3] = alpha
-        _VIG_CACHE[key] = Image.fromarray(vig)
-    img.alpha_composite(_VIG_CACHE[key])
-    global _GRAIN
-    if _GRAIN is None:
-        rng = np.random.default_rng(seed)
-        _GRAIN = [Image.fromarray(
-            np.dstack([np.full((360, 202), 128, np.uint8)] * 3 +
-                      [rng.integers(0, 26, (360, 202), dtype=np.uint8)]).astype(np.uint8))
-            for _ in range(4)]
-    grain = _GRAIN[int(t * 24) % 4].resize((w, h), Image.NEAREST)
-    img.alpha_composite(grain)
+    lut = _LUT_CACHE.get(shot["light"])
+    if lut is None:
+        lut = _LUT_CACHE[shot["light"]] = vgpu.grade_lut(L["tint"], L["amb"])
+    img = img.convert("RGBA").point(lut)
+    img.alpha_composite(_finish_overlay(w, h, seed, int(t * 24) % 4))
     d = ImageDraw.Draw(img, "RGBA")
     bar = int(h * shot.get("letterbox", 0.045))
     d.rectangle([0, 0, w, bar], fill=(8, 6, 18, 255))
@@ -1733,14 +1786,16 @@ def frame_film(p, t, font_fn):
         _bubble(d, head[0], head[1] - 58 * cs, shown, font_fn, s, w)
     # Transizione morbida tra shot (dip breve) e flash d'impatto.
     edge = min(k_raw, 1 - k_raw) * shot["dur"]
-    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    od = ImageDraw.Draw(overlay, "RGBA")
-    if edge < 0.16 and shot["index"] > 0:
-        od.rectangle([0, 0, w, h], fill=(6, 4, 16, int(165 * (1 - edge / 0.16))))
-    if impact_shake > 0.72:
-        od.rectangle([0, 0, w, h],
-                     fill=(255, 250, 230, int(85 * (impact_shake - 0.72) / 0.28)))
-    img.alpha_composite(overlay)
+    dip = int(165 * (1 - edge / 0.16)) if edge < 0.16 and shot["index"] > 0 else 0
+    flash = int(85 * (impact_shake - 0.72) / 0.28) if impact_shake > 0.72 else 0
+    if dip or flash:  # niente composite a pieno frame se l'overlay e' vuoto
+        overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        od = ImageDraw.Draw(overlay, "RGBA")
+        if dip:
+            od.rectangle([0, 0, w, h], fill=(6, 4, 16, dip))
+        if flash:
+            od.rectangle([0, 0, w, h], fill=(255, 250, 230, flash))
+        img.alpha_composite(overlay)
     return _finish(img, cam, shot, t, p["seed"])
 
 
@@ -1937,22 +1992,42 @@ def _font_fn():
     return font
 
 
+def vgpu_cache_stats():
+    """Statistiche cache scheda virtuale del processo corrente."""
+    return {"primo_piano_dof": _FG_CACHE.stats(),
+            "overlay_finish": _FINISH_OVERLAY.stats(),
+            "gradienti": len(_GRAD_CACHE), "lut_grading": len(_LUT_CACHE)}
+
+
 def _chunk_job(job):
+    """Un segmento della render-farm: frame -> ffmpeg (encoder scheda virtuale).
+
+    job = (params, start, end, seg_path[, progress, preview[, opts]])
+    opts: quality (draft/standard/premium), threads encoder, caps encoder.
+    """
     p, start_frame, end_frame, seg_path = job[:4]
     progress_path = job[4] if len(job) > 4 else None
     preview_path = job[5] if len(job) > 5 else None
+    opts = job[6] if len(job) > 6 and job[6] else {}
     p = validate_film(p)
     p["_plan"] = film_plan(p)
     font = _font_fn()
-    cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-           "-s", f"{p['width']}x{p['height']}", "-r", str(p["fps"]), "-i", "-",
-           "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "19", "-preset", "veryfast",
-           "-profile:v", "high", "-color_primaries", "bt709", "-color_trc", "bt709",
-           "-colorspace", "bt709", seg_path]
+    quality = opts.get("quality", "standard")
+    cmd = (["ffmpeg", "-y", "-v", "error"]
+           + vgpu.encoder_input_args(opts.get("caps"))
+           + ["-f", "rawvideo", "-pix_fmt", "rgb24",
+              "-s", f"{p['width']}x{p['height']}", "-r", str(p["fps"]),
+              "-i", "-"]
+           + vgpu.encoder_args(opts.get("caps"),
+                                 threads=opts.get("threads", 1),
+                                 vf=vgpu.ffmpeg_finish_filter(quality)) + [
+           "-color_primaries", "bt709", "-color_trc", "bt709",
+           "-colorspace", "bt709", seg_path])
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
         for i in range(start_frame, end_frame):
-            img = frame_film(p, i / p["fps"], font)
+            img = vgpu.frame_at_profile(sys.modules[__name__], p,
+                                        i / p["fps"], font, quality)
             proc.stdin.write(img.tobytes())
             if progress_path and (i - start_frame) % 48 == 0:
                 try:
@@ -1989,98 +2064,152 @@ def _copy_preview(reporter, newest_preview):
         pass
 
 
-def render_film(p, out_path, workers=3, work_dir=None, resume=True, reporter=None):
-    """Render completo: chunk paralleli (cache per hash parametri) + audio + mux."""
+def render_film(p, out_path, workers=3, work_dir=None, resume=True,
+                reporter=None, quality="standard", regen_segments=(),
+                smooth=False, qa_segments=True):
+    """Render completo via render-farm scheda virtuale + audio + mux.
+
+    workers=0/"auto": scelti da core e RAM disponibile (vgpu). Segmenti
+    paralleli riprendibili (manifesto queue-*.json, hash verificato),
+    regen_segments=(i, ...) rigenera solo quei segmenti. quality:
+    draft (meta' risoluzione), standard, premium (supersampling primi piani).
+    Encoder hardware se una GPU vera esiste, altrimenti libx264 CPU.
+    """
     p = validate_film(p)
+    if quality not in vgpu.PROFILES:
+        raise ValueError(f"quality sconosciuta: {quality}")
+    # probe=True: se un encoder hardware candidato esiste va provato con
+    # un encode vero; se fallisce si ripiega su libx264 CPU (mai finto).
+    caps = vgpu.detect_capabilities(probe=True)
+    if workers in (0, "auto", None):
+        workers = caps["worker_consigliati"]
+    workers = max(1, int(workers))
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     work = Path(work_dir) if work_dir else out_path.parent / (out_path.stem + ".film-work")
     work.mkdir(parents=True, exist_ok=True)
-    key = hashlib.sha256(json.dumps(
-        {k: p[k] for k in sorted(p) if not k.startswith("_")},
-        sort_keys=True, default=str).encode()).hexdigest()[:12]
+    key_src = {k: p[k] for k in sorted(p) if not k.startswith("_")}
+    if quality != "standard":
+        key_src["quality"] = quality
+    if smooth:
+        key_src["smooth"] = True
+    key = hashlib.sha256(json.dumps(key_src, sort_keys=True,
+                                    default=str).encode()).hexdigest()[:12]
     frames = int(round(p["duration"] * p["fps"]))
     plan = film_plan(p)
+    budget = vgpu.render_budget(p, workers=workers, quality=quality,
+                                caps=caps, smooth=smooth, work_dir=work)
     if reporter is not None:
         reporter.update(phase="director", total_frames=frames, workers=workers,
+                        vgpu=vgpu.rack_status(caps, quality=quality,
+                                              workers=workers),
                         scene=plan["shots"][0]["line"], shot=0,
                         message=f"Regia pronta: {len(plan['shots'])} shot, "
-                                f"{frames} frame da disegnare", force=True)
-    n_chunks = max(1, min(workers * 3, frames // 120 or 1))
-    bounds = [(round(i * frames / n_chunks), round((i + 1) * frames / n_chunks))
-              for i in range(n_chunks)]
-    jobs, reused = [], 0
-    for i, (a, b) in enumerate(bounds):
-        seg = work / f"seg-{key}-{i:02d}.mp4"
-        if resume and seg.exists() and seg.stat().st_size > 10000:
-            reused += 1
-        else:
-            jobs.append(({k: v for k, v in p.items() if not k.startswith("_")},
-                         a, b, str(seg),
-                         str(work / f"prog-{key}-{i:02d}.json") if reporter else None,
-                         str(work / f"prev-{key}-{i:02d}.jpg") if reporter else None))
+                                f"{frames} frame da disegnare "
+                                f"(stima ~{budget['secondi_stimati']}s"
+                                + ("; avvisi budget: "
+                                   + "; ".join(budget["avvisi"])
+                                   if budget["avvisi"] else "") + ")",
+                        force=True)
+    # Segmenti da ~48+ frame: anche gli short (192 frame) usano i worker
+    # paralleli invece di un unico chunk seriale.
+    n_chunks = max(1, min(workers * 3, frames // 48 or 1))
+    bounds = vgpu.plan_segments(frames, -(-frames // n_chunks))
+    n_chunks = len(bounds)
+    queue = vgpu.RenderQueue(work, key, bounds)
+    if not resume:
+        regen_segments = tuple(range(n_chunks))
+    opts = {"quality": quality,
+            "threads": max(1, (os.cpu_count() or 1) // workers),
+            "caps": {"encoder_scelto": caps["encoder_scelto"]}}
+    plain = {k: v for k, v in p.items() if not k.startswith("_")}
+
+    def job_for(i):
+        a, b = bounds[i]
+        return (_chunk_job, (plain, a, b, str(queue.seg_path(i)),
+                             str(work / f"prog-{key}-{i:02d}.json") if reporter else None,
+                             str(work / f"prev-{key}-{i:02d}.jpg") if reporter else None,
+                             opts))
+
+    def on_poll():
+        # Monitor live: frame dai file di progresso dei segmenti in corso.
+        if reporter is None:
+            return
+        done_frames, newest_preview, newest_at = 0, None, 0
+        for i, (a, b) in enumerate(bounds):
+            if queue.is_done(i):
+                done_frames += b - a
+                continue
+            try:
+                info = json.loads(
+                    (work / f"prog-{key}-{i:02d}.json").read_text())
+                done_frames += max(0, min(b - a, info["frame"] - a))
+                if info["at"] > newest_at:
+                    newest_at = info["at"]
+                    newest_preview = work / f"prev-{key}-{i:02d}.jpg"
+            except Exception:
+                pass
+        shot = _shot_at(plan, min(p["duration"] - 0.01,
+                                  done_frames / p["fps"]))
+        reporter.update(frame=min(frames, done_frames), scene=shot["line"],
+                        shot=shot["index"], queue=len(queue.pending()))
+        _copy_preview(reporter, newest_preview)
+
     t0 = time.time()
-    reused_frames = sum(b - a for i, (a, b) in enumerate(bounds)
-                        if not any(j[1] == a for j in jobs))
-    if reporter is not None:
-        reporter.update(phase="render", frame=reused_frames,
-                        message=(f"Render avviato con {workers} worker"
-                                 + (f", {reused} chunk gia' pronti riusati"
-                                    if reused else "")), force=True)
-    if jobs:
-        if workers > 1 and len(jobs) > 1:
-            import multiprocessing as mp
-            with mp.get_context("fork").Pool(min(workers, len(jobs))) as pool:
-                async_result = pool.map_async(_chunk_job, jobs)
-                while not async_result.ready():
-                    if reporter is not None:
-                        done_frames = reused_frames
-                        newest_preview, newest_at = None, 0
-                        for job in jobs:
-                            try:
-                                info = json.loads(Path(job[4]).read_text())
-                                done_frames += max(0, info["frame"] - job[1])
-                                if info["at"] > newest_at:
-                                    newest_at, newest_preview = info["at"], job[5]
-                            except Exception:
-                                pass
-                        shot = _shot_at(plan, min(p["duration"] - 0.01,
-                                                  done_frames / p["fps"]))
-                        reporter.update(frame=min(frames, done_frames),
-                                        scene=shot["line"], shot=shot["index"])
-                        _copy_preview(reporter, newest_preview)
-                    time.sleep(0.5)
-                async_result.get()
-        else:
-            for job in jobs:
-                _chunk_job(job)
-                if reporter is not None:
-                    # Anche con un solo chunk l'anteprima deve arrivare
-                    # al monitor, non solo nel percorso parallelo.
-                    _copy_preview(reporter, job[5] if len(job) > 5 else None)
-                    reporter.update(frame=job[2], force=True)
+    qres = queue.run(job_for, workers=workers, regen=regen_segments,
+                     reporter=reporter, total_frames=frames, on_poll=on_poll)
+    reused = qres["reused"]
     render_s = time.time() - t0
     if reporter is not None:
-        reporter.update(phase="audio", frame=frames,
+        reporter.update(phase="audio", frame=frames, queue=0,
                         message="Frame completi, compongo la colonna sonora",
                         force=True)
     wav = work / f"audio-{key}.wav"
     loud = film_audio_wav(wav, p)
     concat = work / f"concat-{key}.txt"
     concat.write_text("".join(
-        f"file '{(work / f'seg-{key}-{i:02d}.mp4').resolve()}'\n" for i in range(n_chunks)))
-    cmd = ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(concat),
-           "-i", str(wav), "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
-           "-shortest", "-movflags", "+faststart", str(out_path)]
+        f"file '{queue.seg_path(i).resolve()}'\n" for i in range(n_chunks)))
+    if smooth:
+        # Movimenti piu' fluidi: minterpolate ffmpeg (re-encode, opt-in).
+        cmd = ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0",
+               "-i", str(concat), "-i", str(wav),
+               "-vf", vgpu.motion_smooth_filter(p["fps"]),
+               "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "19",
+               "-preset", "veryfast", "-c:a", "aac", "-b:a", "160k",
+               "-shortest", "-movflags", "+faststart", str(out_path)]
+    else:
+        cmd = ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(concat),
+               "-i", str(wav), "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+               "-shortest", "-movflags", "+faststart", str(out_path)]
     if reporter is not None:
         reporter.update(phase="encode", message="Assemblo video e audio", force=True)
     subprocess.run(cmd, check=True, capture_output=True, text=True)
+    qa = None
+    if qa_segments:
+        try:
+            qa = vgpu.segment_qa(work, key, bounds)
+        except Exception:
+            qa = None  # QA dashboard mai bloccante per il render
+    cleanup = vgpu.cleanup_intermediates(work, dry_run=False,
+                                         keep_segments=True)
     if reporter is not None:
+        status = vgpu.rack_status(caps, quality=quality, workers=workers,
+                                  cache=vgpu_cache_stats())
+        if qa:
+            status["qa_media"] = qa["media"]
+            status["qa_trend"] = qa["trend_vs_precedente"]
+        reporter.update(vgpu=status)
         reporter.done(f"Video pronto: {out_path.name} "
                       f"({out_path.stat().st_size // 1024} KB)")
     return {"file": str(out_path), "bytes": out_path.stat().st_size,
             "duration": p["duration"], "frames": frames, "chunks": n_chunks,
             "reused_chunks": reused, "render_seconds": round(render_s, 1),
+            "quality": quality, "workers": workers, "smooth": bool(smooth),
+            "encoder": caps["encoder_scelto"], "queue": qres,
+            "vgpu": vgpu.rack_status(caps, quality=quality, workers=workers,
+                                     cache=vgpu_cache_stats()),
+            "budget": budget, "qa": qa,
+            "storage": cleanup["storage"], "cleanup": cleanup,
             "loudness": loud, "spec": film_spec(p)}
 
 
@@ -2292,7 +2421,8 @@ def main(argv=None):
     ap.add_argument("--width", type=int, default=720)
     ap.add_argument("--height", type=int, default=1280)
     ap.add_argument("--fps", type=int, default=24)
-    ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--workers", type=int, default=3,
+                    help="0 = automatico da core/RAM (scheda virtuale)")
     ap.add_argument("--out", default="aion-film.mp4")
     ap.add_argument("--brief")
     ap.add_argument("--export-shotlist", metavar="DIR")
@@ -2306,7 +2436,23 @@ def main(argv=None):
     ap.add_argument("--progress-endpoint",
                     help="URL monitor live (predefinito /api/engine-live se AION_ENGINE_TOKEN e' in env; 'off' disattiva)")
     ap.add_argument("--scene-only", action="store_true")
+    ap.add_argument("--gpu-status", action="store_true",
+                    help="scheda video virtuale: capacita' reali in italiano")
+    ap.add_argument("--gpu-json", action="store_true")
+    ap.add_argument("--quality", choices=vgpu.PROFILES, default="standard",
+                    help="draft veloce, premium supersampling primi piani")
+    ap.add_argument("--regen-segments", default="",
+                    help="segmenti da rigenerare, es. 1,3")
+    ap.add_argument("--smooth", action="store_true",
+                    help="minterpolate ffmpeg 24->48fps (opt-in, pesante)")
+    ap.add_argument("--export-gpu-package", metavar="DIR",
+                    help="pacchetto shot per GPU esterna manuale (HF Wan 2.2)")
     args = ap.parse_args(argv)
+    if args.gpu_status or args.gpu_json:
+        caps = vgpu.detect_capabilities()
+        print(json.dumps(caps, ensure_ascii=False, indent=2) if args.gpu_json
+              else vgpu.status_text(caps))
+        return 0
     p = {"duration": args.duration, "seed": args.seed, "width": args.width,
          "height": args.height, "fps": args.fps, "episode": args.episode or 1}
     if args.title:
@@ -2322,6 +2468,12 @@ def main(argv=None):
     p = validate_film(p)
     if args.scene_only:
         print(json.dumps(film_spec(p), ensure_ascii=False, indent=2, default=str))
+        return 0
+    if args.export_gpu_package:
+        manifest = vgpu.export_external_package(p, args.export_gpu_package,
+                                                film=sys.modules[__name__])
+        print(json.dumps({"pacchetto": args.export_gpu_package,
+                          "shot": len(manifest["shots"])}, ensure_ascii=False))
         return 0
     if args.export_shotlist:
         data = export_shot_list(p, args.export_shotlist)
@@ -2344,7 +2496,10 @@ def main(argv=None):
                 if args.progress_file
                 else str(Path(args.out).with_suffix(".preview.jpg"))),
             endpoint=args.progress_endpoint, workers=args.workers)
-    result = render_film(p, args.out, workers=args.workers, reporter=reporter)
+    regen = tuple(int(x) for x in args.regen_segments.split(",") if x.strip())
+    result = render_film(p, args.out, workers=args.workers, reporter=reporter,
+                         quality=args.quality, regen_segments=regen,
+                         smooth=args.smooth)
     stem = Path(args.out).with_suffix("")
     extras = {}
     if args.thumbnail:
@@ -2366,7 +2521,8 @@ def main(argv=None):
             reporter.done("Controllo qualita' superato, video pronto")
     print(json.dumps({k: result[k] for k in
                       ("file", "bytes", "duration", "frames", "chunks",
-                       "reused_chunks", "render_seconds", "loudness")},
+                       "reused_chunks", "render_seconds", "loudness",
+                       "quality", "workers", "encoder")},
                      ensure_ascii=False))
     if extras:
         print(json.dumps({"extras": extras}, ensure_ascii=False, default=str))

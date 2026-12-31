@@ -74,6 +74,7 @@ class ProgressReporter:
         self.crew_role = ""
         self.tecnica = ""
         self.scene = ""
+        self.vgpu = None  # stato scheda video virtuale (vgpu_25d.rack_status)
         self.shot = 0
         self.frame = 0
         self.queue = 0
@@ -129,6 +130,7 @@ class ProgressReporter:
             "eta_s": self.eta_s(),
             "elapsed_s": round(time.time() - self.started, 1),
             "workers": self.workers,
+            "vgpu": self.vgpu,
             "queue": self.queue,
             "log": list(self.log[-40:]),
             "preview": self.preview,
@@ -146,7 +148,7 @@ class ProgressReporter:
                total_frames=None, workers=None, queue=None, message=None,
                preview_img=None, force=False, production_phase=None,
                production_phase_nome=None, crew_role=None, tecnica=None,
-               pipeline_state=None):
+               pipeline_state=None, vgpu=None):
         # pipeline_state: dict da production_pipeline_25d.PipelineJob.live_state()
         if pipeline_state:
             production_phase = pipeline_state.get("production_phase", production_phase)
@@ -162,6 +164,8 @@ class ProgressReporter:
             self.crew_role = str(crew_role)
         if tecnica is not None:
             self.tecnica = str(tecnica)
+        if vgpu is not None:
+            self.vgpu = dict(vgpu) if isinstance(vgpu, dict) else None
         now = time.time()
         phase_changed = phase is not None and phase != self.phase
         if phase is not None:
