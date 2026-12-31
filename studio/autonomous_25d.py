@@ -519,7 +519,9 @@ def main(argv=None):
         ap.add_argument("--" + flag, action="store_true", default=None)
     ap.add_argument("--no-sfx", action="store_true")
     ap.add_argument("--no-speed-lines", action="store_true")
-    ap.add_argument("--brief", help="brief di una riga: il director genera shot list e parametri")
+    ap.add_argument("--brief", help="descrivi il video in italiano: il motore capisce piano, parametri e shot list")
+    ap.add_argument("--plan-only", action="store_true",
+                    help="con --brief: stampa solo il piano capito in JSON, senza render")
     ap.add_argument("--film-brief", help="brief film: episodio multi-scena v3 da una riga")
     ap.add_argument("--director-brief", help="brief Director System: clip corte, una azione, beat, camera semplice")
     ap.add_argument("--production-dir", default="produzione-regia",
@@ -661,7 +663,13 @@ def main(argv=None):
     if args.brief:
         directed = auto_tools.direct(args.brief)
         params = {**directed["params"], **params}
-        print(json.dumps({"shot_list": directed["shot_list"]}, ensure_ascii=False))
+        if args.plan_only:
+            print(json.dumps({"plan": directed["plan"], "params": params,
+                              "shot_list": directed["shot_list"]},
+                             ensure_ascii=False, indent=2))
+            return 0
+        print(json.dumps({"plan": directed["plan"],
+                          "shot_list": directed["shot_list"]}, ensure_ascii=False))
         result = auto_tools.render_pipeline(params, args.out, workers=args.workers)
         print(json.dumps({"file": result["file"], "bytes": result["bytes"],
                           "qa": result["qa"], "extras": result["extras"],

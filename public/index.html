@@ -532,6 +532,25 @@ aside details summary{color:#ffe9ff;font-weight:700;padding:10px 12px;min-height
 .phase-steps li.now{background:#ffd23f;color:var(--ink);outline:3px solid var(--glow)}
 .live-log{background:#241243;color:#ffe9ff;border:3px solid var(--line);border-radius:18px;padding:14px 16px;font:600 13.5px/1.65 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto}
 .live-big{font:700 clamp(30px,6vw,52px)/1 var(--display)}
+
+/* Descrivi il video: scatola grande, esempi e chip toccabili (mobile-first) */
+.describe-hero{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.describe-hero .aion-mascot{width:120px;flex:none}
+.describe-hero h3{font-size:21px}
+.describe-label{display:block;font:700 19px var(--display);margin:12px 0 6px}
+#describe-text{font-size:18px;min-height:96px;border-width:3.5px;border-radius:20px;background:#fffdf4}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.plan-chip{border:2.5px solid var(--line);border-radius:999px;background:#fff;padding:9px 15px;font-weight:800;min-height:46px;box-shadow:2px 3px 0 #2b145026;text-align:left}
+.plan-chip.on{background:#ffd23f;outline:3px solid var(--glow)}
+.plan-chip.example{background:#dff6ff;font-weight:700}
+.plan-chip.static{box-shadow:none;cursor:default}
+.plan-chip small{font-weight:700;color:var(--muted)}
+.describe-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:8px}
+.describe-opts label{display:grid;gap:5px;font-weight:700}
+.plan-card{border:3.5px solid var(--line);border-radius:22px;background:linear-gradient(160deg,#fff8e6,#ffe9f6);padding:16px 18px;margin-top:16px;box-shadow:4px 5px 0 #2b145026}
+.plan-card h3{font-size:20px;margin-bottom:8px}
+.plan-beats{line-height:1.6;padding-left:22px;font-weight:600}
+@media(max-width:800px){.describe-hero .aion-mascot{width:84px}#describe-text{font-size:17px}.plan-chip{flex:1 1 auto}}
 .import-video{width:150px;max-width:42vw;aspect-ratio:9/16;object-fit:cover;border:3px solid var(--line);border-radius:18px;background:#000}
 </style>
 <div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out"></div><nav id="flowbar" aria-label="Percorso video in quattro passi"></nav><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
@@ -554,7 +573,7 @@ const paths={
  pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',panel:'M4 5h16v14H4z M4 10h16 M9 10v9',import:'M12 3v12m0 0 5-5m-5 5-5-5 M4 19h16',engine:'M5 19a7 7 0 1 1 14 0z M12 19l4-6 M3 21h18','engine-live':'M2 12h5l3-9 4 18 3-9h5',publish:'M22 2L11 13 M22 2l-7 20-4-9-9-4z',library:'M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13'}
 const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 const pages={panel:'Inizia qui',engine:'1 · Crea video',import:'2 · Importa',publish:'3 · Pubblica',library:'4 · Libreria e statistiche','engine-live':'Motore live',home:'Studio',activity:'Attività in diretta',control:'Centro operativo',channels:'Statistiche canali',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',raptor:'Chat Raptor',voice:'Assistente vocale',pulse:'Infrastrutture IA'}
-const pageHelp={panel:'Quattro passi semplici: crea, importa, pubblica, guarda i risultati. AION ti dice sempre qual è il prossimo.',engine:'Passo 1 di 4 · Fai il video col motore 2.5D, oppure chiedilo ad AION in chat e poi importalo.',import:'Passo 2 di 4 · Carica il file sul sito e scegli per cosa serve. Gli hashtag sono già pronti.',publish:'Passo 3 di 4 · Metti il video in coda per i canali. Se un canale non è collegato, te lo diciamo chiaro: niente finte pubblicazioni.',library:'Passo 4 di 4 · I tuoi video, la coda e i numeri dei canali, tutti in un posto.','engine-live':'Guarda il cartone mentre nasce: frame, fase, progresso e log del motore, aggiornati da soli.',channels:'I numeri veri dei canali, letti da Buffer. Ciò che manca resta un trattino, mai uno zero inventato.'}
+const pageHelp={panel:'Quattro passi semplici: crea, importa, pubblica, guarda i risultati. AION ti dice sempre qual è il prossimo.',engine:'Passo 1 di 4 · Descrivi il video in italiano: AION capisce tutto, ti mostra il piano e lo mette in coda.',import:'Passo 2 di 4 · Carica il file sul sito e scegli per cosa serve. Gli hashtag sono già pronti.',publish:'Passo 3 di 4 · Metti il video in coda per i canali. Se un canale non è collegato, te lo diciamo chiaro: niente finte pubblicazioni.',library:'Passo 4 di 4 · I tuoi video, la coda e i numeri dei canali, tutti in un posto.','engine-live':'Guarda il cartone mentre nasce: frame, fase, progresso e log del motore, aggiornati da soli.',channels:'I numeri veri dei canali, letti da Buffer. Ciò che manca resta un trattino, mai uno zero inventato.'}
 const flowPages=['panel','engine','import','publish','library']
 // Gli agenti sono i mestieri dello studio. Le cinque postazioni che li ospitano a turno tengono nel registro i nomi di
 // quando cercavano lavori: qui un ciclo prende il nome del mestiere studiato, uno senza mestiere «Ciclo precedente».
@@ -574,7 +593,7 @@ function wave(){
  '<rect y="168" width="720" height="52" fill="#231446"/><g class="tram"><g fill="#ffb84d" opacity=".32"><rect x="436" y="190" width="160" height="4" rx="2"/><rect x="456" y="201" width="116" height="3" rx="1.5"/></g><path d="M516 112l12-16h22" fill="none" stroke="#0a0618" stroke-width="3"/><rect x="430" y="112" width="172" height="52" rx="13" fill="#1c6f78" stroke="#0a0618" stroke-width="3"/><path d="M431 145h170" stroke="#ffc35c" stroke-width="4"/><g fill="#ffe3a3" stroke="#0a0618" stroke-width="2.5"><rect x="443" y="121" width="27" height="19" rx="4"/><rect x="477" y="121" width="27" height="19" rx="4"/><rect x="511" y="121" width="27" height="19" rx="4"/><rect x="545" y="121" width="42" height="19" rx="4"/></g><path d="M486 140v-8a5 5 0 0 1 10 0v8zM558 140v-8a6 6 0 0 1 12 0v8z" fill="#2a1a4d"/><circle cx="462" cy="165" r="8" fill="#2a1a4d" stroke="#0a0618" stroke-width="3"/><circle cx="570" cy="165" r="8" fill="#2a1a4d" stroke="#0a0618" stroke-width="3"/></g><path d="M0 174H720" stroke="#0a0618" stroke-width="3"/></svg>'
 }
 
-let page='panel',token='',d,g,cp,cpAt=0,cpDraft={},purposeFilter='',engineLive,engineLiveAt=0,growthAt=0,last=0,live=false,epoch=0,busy=false,range=6,filter='',q='',voice=false,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,key='',fail=0
+let page='panel',token='',d,g,cp,cpAt=0,cpDraft={},describeState={text:'',plan:null,overrides:{},busy:false,aiNote:''},purposeFilter='',engineLive,engineLiveAt=0,growthAt=0,last=0,live=false,epoch=0,busy=false,range=6,filter='',q='',voice=false,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,key='',fail=0
 const nav=k=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'>'+icon(k)+pages[k]+'</a>'
 const flowNav=(k,n,label)=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'><span class="stepn">'+n+'</span>'+label+'</a>'
 const link=(k,s)=>'<a class="action" href="#'+k+'">'+s+icon('next')+'</a>'
@@ -2085,6 +2104,74 @@ async function uploadVideoFile(file,meta,resumeId){
  if(status)status.textContent='Video caricato sul sito. Ora puoi guardarlo qui sotto e pubblicarlo sui canali.'
  return open
 }
+// --- Descrivi il video che vuoi: la via principale, in italiano semplice ---
+// Scrivi/descrivi, AION capisce (server, parser a regole zero-spesa), mostra
+// il piano con chip toccabili per correggere, un tocco e il job va in coda.
+const modeNames={arena:'Scontro in arena',gara:'Gara',cartone:'Episodio cartoon',film:'Film a squadre',presentazione:'Presentazione AION'}
+function planCardHtml(plan,editable){
+ if(!plan)return ''
+ const chars=(plan.characters||[]).map(c=>'<span class="plan-chip static">'+(c.count>1?c.count+'× ':'')+E(c.name)+' <small>'+E(c.role)+'</small></span>').join('')
+ const beats=(plan.beats||[]).map(b=>'<li><b>'+E(b.at)+'–'+E(b.until)+' s</b> '+E(b.label)+'</li>').join('')
+ const chip=(kind,value,label,on)=>editable?'<button type="button" class="plan-chip'+(on?' on':'')+'" data-plan-chip="'+kind+':'+value+'" aria-pressed="'+!!on+'">'+E(label)+'</button>':''
+ const winnerChips=editable&&plan.mode==='gara'
+  ?['criceto','papera','banana','aion'].map(w=>chip('winner',w,'Vince '+w,plan.winner?.id===w)).join('')
+  :editable&&(plan.human||plan.monster)
+   ?[plan.human,plan.monster].filter(Boolean).map(w=>chip('winner',w,'Vince '+w,plan.winner?.id===w)).join(''):''
+ return '<div class="plan-card" id="describe-plan"><h3>Ho capito così: «'+E(plan.title)+'»</h3>'
+  +'<p><span class="badge ok">'+E(modeNames[plan.mode]||plan.mode)+'</span> '
+  +(plan.template?'<span class="badge">'+E(plan.template)+'</span> ':'')
+  +'<span class="badge">'+E(plan.duration)+' secondi</span> <span class="badge">'+E(plan.format)+'</span> '
+  +'<span class="badge">'+E(plan.mood)+'</span></p>'
+  +'<p><b>Personaggi:</b></p><div class="chip-row">'+(chars||'<span class="plan-chip static">AION</span>')+'</div>'
+  +'<p><b>Ambientazione:</b> '+E(plan.setting?.label||'—')
+  +(plan.outcome?'<br><b>Esito:</b> '+E(plan.outcome):'')
+  +(plan.special_move?'<br><b>Mossa speciale:</b> '+E(plan.special_move):'')
+  +'<br><b>Stile:</b> '+E(plan.style)+' · '+E(plan.technique)
+  +(plan.episode?'<br><b>Serie:</b> '+E(plan.series)+' · Episodio '+E(plan.episode):'')+'</p>'
+  +'<p><b>Scene:</b></p><ol class="plan-beats">'+beats+'</ol>'
+  +((plan.defaults||[]).length?'<p><small>Scelto da me (puoi cambiarlo coi chip): '+E(plan.defaults.join('; '))+'</small></p>':'')
+  +(plan.question&&editable?'<p><b>'+E(plan.question.text)+'</b> <small>(facoltativo: il piano è già pronto)</small></p><div class="chip-row">'
+    +plan.question.options.map((o,i)=>'<button type="button" class="plan-chip" data-plan-question="'+i+'">'+E(o.label)+'</button>').join('')+'</div>':'')
+  +(editable?'<p><b>Cambia al volo:</b></p><div class="chip-row">'
+    +[15,25,35,45].map(d=>chip('duration',d,d+' s',Number(plan.duration)===d)).join('')
+    +['verticale','quadrato','orizzontale'].map(f=>chip('format',f,f,plan.format===f)).join('')
+    +['giorno','tramonto','notte','festa'].map(m=>chip('mood',m,m,plan.mood===m)).join('')
+    +winnerChips+'</div>'
+    +'<p class="space"><button type="button" class="primary" id="describe-queue"'+(describeState.busy?' disabled':'')+'>✓ Va bene così · metti in coda</button></p>'
+    +'<p><small>Confermi e il job va in coda da solo: il runner locale lo rende e lo carica in Libreria. '
+    +'Vuoi scene più ricche? <button type="button" id="describe-ai">Arricchisci con IA gratuita (manuale, se attiva)</button> — se è spenta uso questo piano, senza blocchi e senza spesa.</small></p>'
+    +(describeState.aiNote?'<p><small>'+E(describeState.aiNote)+'</small></p>':''):'')
+  +'</div>'
+}
+function describePanel(){
+ const examples=cp.engine.describe?.examples||[]
+ return panel('Descrivi il video che vuoi','<div class="describe-hero">'+aionMascot('dance')
+  +'<div><h3>Scrivilo con parole tue, in italiano. Al resto penso io.</h3>'
+  +'<p>Tipo di video, personaggi, posto, chi vince, durata: capisco tutto dalla descrizione. Niente moduli lunghi.</p></div></div>'
+  +'<form id="describe-form"><label class="describe-label" for="describe-text">Descrivi il video che vuoi</label>'
+  +'<textarea id="describe-text" rows="3" maxlength="600" placeholder="Esempio: cavernicolo contro gorilla nell\'arena, vince il cavernicolo con una mossa speciale, 25 secondi">'+E(describeState.text)+'</textarea>'
+  +'<div class="chip-row" aria-label="Esempi da toccare">'
+  +examples.map((x,i)=>'<button type="button" class="plan-chip example" data-describe-example="'+i+'">'+E(x)+'</button>').join('')+'</div>'
+  +'<div class="describe-opts"><label>Durata (facoltativa)<select id="describe-duration"><option value="">Decidi tu</option>'
+  +[15,25,35,45].map(d=>'<option value="'+d+'"'+(describeState.overrides.duration===d?' selected':'')+'>'+d+' secondi</option>').join('')+'</select></label>'
+  +'<label>Formato (facoltativo)<select id="describe-format"><option value="">Decidi tu</option>'
+  +['verticale','quadrato','orizzontale'].map(f=>'<option value="'+f+'"'+(describeState.overrides.format===f?' selected':'')+'>'+f+'</option>').join('')+'</select></label></div>'
+  +'<p class="space"><button class="primary" type="submit"'+(describeState.busy?' disabled':'')+'>✨ Capisci e prepara il video</button></p></form>'
+  +planCardHtml(describeState.plan,true))
+}
+async function describePreviewCall(extra={}){
+ const text=($('describe-text')?.value??describeState.text).trim()
+ if(!text){notice('Scrivi prima una descrizione, anche corta: per esempio «gara nel vulcano, vince il criceto».');return}
+ describeState.text=text;describeState.busy=true;render()
+ try{
+  const out=await controlPost('engine-25d',{action:extra.ai?'describe-ai':'describe',
+   description:text,overrides:{...describeState.overrides,...(extra.overrides||{})}})
+  describeState.plan=out.plan
+  describeState.aiNote=out.ai?(out.ai.used?'Scene arricchite con IA gratuita (combo manuale).':out.ai.reason):''
+  notice(out.hint||'Ecco cosa ho capito.')
+ }catch(x){notice('Non sono riuscito a capire la descrizione: '+x.message+'. Riprova con parole più semplici.')}
+ describeState.busy=false;render()
+}
 function enginePage(){
  if(!cp)return loadingPanel('1 · Crea video')
  const e=cp.engine
@@ -2098,15 +2185,16 @@ function enginePage(){
  const runnerPanel=panel('Runner locale: '+(runner.online?'acceso ●':'spento ○'),
   '<p>'+E(runner.hint)+'</p>'+(runner.online?'':'<p><small>Comando sul computer: <code>AION_ENGINE_TOKEN=… python3 studio/queue_runner.py</code> (token = segreto Worker ENGINE_RUNNER_TOKEN, mai nel repo). Finché è spento, i job restano in coda: il sito da solo non può renderli.</small></p>'))
  const jobs=cp.engineJobs.map(j=>'<div class="line"><div class="grow"><b>Video '+j.id+' · '+E(j.params.title)+'</b><small>'+E(stateLabel(j.state))+' · '+E(j.params.duration)+' s · '+E(j.params.mode)+(j.attempts?' · tentativo '+E(j.attempts)+'/3':'')+(j.error?' · '+E(j.error):'')+'</small><small>'+(j.state==='queued'?(runner.online?'Il runner lo prende da solo, in ordine.':'Aspetta il runner: accendilo e parte da solo, in ordine.'):j.state==='running'?'Il runner lo sta renderizzando: guardalo in Motore live.':j.state==='done'&&j.result?'Pronto: lo trovi in Libreria (import '+E(j.result.import_id)+'), poi lo pubblichi dal passo 3.':'')+'</small></div>'+(j.state==='failed'?'<button data-retry-job="'+j.id+'">Riprova</button>':'<span class="badge '+(j.state==='done'||j.state==='running'?'ok':'')+'">'+E(stateLabel(j.state))+'</span>')+'</div>').join('')
- return stepBanner(1,'Crea il video','Scegli il tipo di video e premi il pulsante grande. Il motore 2.5D è pronto: nessuna chiave, nessuna spesa.','<a class="primary" href="#engine-live">● Guarda il motore live</a>')
+ return stepBanner(1,'Crea il video','Descrivi il video in italiano e premi il pulsante grande: AION capisce tutto e lo mette in coda. Nessuna chiave, nessuna spesa.','<a class="primary" href="#engine-live">● Guarda il motore live</a>')
+ +describePanel()
  +panel('Motore 2.5D autonomo','<div class="engine-preview giorno" id="engine-preview">'+aionMascot('dance')+'</div>'
   +'<p><b>'+E(e.name)+'</b> · '+E(e.needs)+'</p>'
   +'<details><summary><b>Cosa sa fare il motore</b> (gara, arena, cartone…)</summary><ul>'+e.does.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul><p><small>Programma locale: <code>'+E(e.entry)+'</code></small></p></details>')
- +panel('Crea un nuovo video','<form id="engine-form"><div class="form-grid">'+base.map(field).join('')+'</div>'
+ +panel('Comandi manuali (solo se li vuoi)','<details><summary><b>Impostazioni a mano</b> — la descrizione qui sopra basta quasi sempre</summary><form id="engine-form"><div class="form-grid">'+base.map(field).join('')+'</div>'
   +'<details><summary><b>Impostazioni avanzate</b> (facoltative: luce, meteo, formato social, audio…)</summary><div class="form-grid">'+advanced.map(field).join('')+'</div></details>'
   +'<p class="space"><button class="primary" type="submit">Crea il video · metti in coda</button></p>'
   +'<p><small>Come funziona, in chiaro: il sito accoda la richiesta e il motore always-on gratuito la sorveglia ogni 5 minuti. I video leggeri (presentazione breve) li rende il cloud da solo anche a runner spento, come SVG animato in Libreria; arena, gara e cartone sono pesanti: li rende il runner locale in MP4 premium appena è acceso. Niente finti progressi: qui sopra vedi sempre chi sta lavorando e chi aspetta.</small></p>'
-  +(cp.storyboard&&!cp.storyboard.available?'<p><small>'+E(cp.storyboard.reason)+'</small></p>':'')+'</form>')
+  +(cp.storyboard&&!cp.storyboard.available?'<p><small>'+E(cp.storyboard.reason)+'</small></p>':'')+'</form></details>')
  +alwaysOnPanel(cp.alwaysOn)+runnerPanel+panel('Video richiesti al motore',jobs||empty(aionMascot('saluta')+'<p><b>Nessun video richiesto, per ora.</b><br>Scegli gara, arena o cartone qui sopra e premi «Crea il video».</p>'))
  +panel('Oppure crea il video fuori dal sito','<p>Puoi anche chiedere il video ad AION in chat (Muse) o farlo su ChatGPT/Claude: poi lo carichi dal passo 2.</p>'+sourceCards()+'<p class="space"><a class="primary" href="#import">Ho già il file · Importa →</a></p>')
 }
@@ -2159,7 +2247,7 @@ function engineLivePage(){
  const x=engineLive,st=x.state,queued=x.queuedJobs||[]
  const runner=x.runner||{online:false,hint:'Runner mai visto.'}
  const runnerPanel=panel('Runner locale: '+(runner.online?'acceso ●':'spento ○'),'<p>'+E(runner.hint)+'</p>')
- const queuePanel=panel('Prossimi video in coda',queued.length?queued.map(j=>'<div class="line"><div class="grow"><b>'+E(j.title)+'</b><small>Job '+E(j.id)+(j.mode?' · '+E(j.mode):'')+(j.classification?' · '+E(j.classification.class)+' → '+E(j.classification.route):'')+(j.state==='running'?' · in lavorazione adesso':' · in coda, in ordine')+(j.error?' · '+E(j.error):'')+'</small></div><span class="badge '+(j.state==='running'?'ok':'')+'">'+E(stateLabel(j.state))+'</span></div>').join('')
+ const queuePanel=panel('Prossimi video in coda',queued.length?queued.map(j=>'<div class="line"><div class="grow"><b>'+E(j.title)+'</b><small>Job '+E(j.id)+(j.mode?' · '+E(j.mode):'')+(j.classification?' · '+E(j.classification.class)+' → '+E(j.classification.route):'')+(j.state==='running'?' · in lavorazione adesso':' · in coda, in ordine')+(j.error?' · '+E(j.error):'')+'</small>'+(j.summary?'<small><b>Piano:</b> '+E(j.summary)+'</small>':'')+'</div><span class="badge '+(j.state==='running'?'ok':'')+'">'+E(stateLabel(j.state))+'</span></div>').join('')
   :empty('Nessun video in coda. <a href="#engine"><b>Creane uno dal passo 1</b></a>.'))
  if(!st)return head+panel('Nessun runner attivo adesso','<div class="hero-aion">'+aionMascot('saluta')+'<div><h2>Il motore non sta lavorando in questo momento</h2>'
   +'<p>'+E(x.hint)+'</p><p>Quando il runner locale sul computer parte e riporta lo stato, qui vedrai <b>live</b> il frame che sta disegnando, la fase e il progresso. Niente finti live: se è spento, te lo diciamo.</p>'
@@ -2175,7 +2263,7 @@ function engineLivePage(){
    +'<p>'+(x.live?'<span class="badge ok">● Live adesso</span>':'<span class="badge warn">Non live</span>')
    +' <span class="badge">'+E(phaseNames[st.phase]||st.phase)+'</span>'
    +(st.mode?' <span class="badge">'+E(st.mode)+'</span>':'')+(st.template?' <span class="badge">'+E(st.template)+'</span>':'')+'</p>'
-   +(st.brief?'<p><b>Brief:</b> '+E(st.brief)+'</p>':'')
+   +(st.description||st.brief?'<p><b>Descrizione:</b> '+E(st.description||st.brief)+'</p>':'')
    +'<p>'+E(x.hint)+(x.last_activity_at?' Ultima attività: '+fmt(x.last_activity_at,true)+(x.age_s!=null?' ('+x.age_s+' s fa)':'')+'.':'')+'</p>'
    +'</div></div>'
    +'<div class="live-stage">'+(last?'<img alt="Ultimo frame renderizzato'+(last.frame!=null?' (frame '+E(last.frame)+')':'')+'" src="'+E(last.image)+'">'
@@ -2187,6 +2275,7 @@ function engineLivePage(){
      +(st.scene?'Scena '+E(st.scene)+(st.shot?' · inquadratura '+E(st.shot):'')+' · ':'')
      +'Tempo trascorso '+etaText(st.elapsed_s)+' · manca circa '+etaText(st.eta_s)+'</small></div></div>'
      :'<p><b>Progresso non ancora riportato dal runner.</b></p>'))
+ +(st.plan?panel('Piano capito dalla descrizione',planCardHtml(st.plan,false)):'')
  +panel('Chi sta lavorando',st.workers?.length?st.workers.map(w=>'<div class="line"><div class="grow"><b>'+E(w.name)+'</b>'+(w.detail?'<small>'+E(w.detail)+'</small>':'')+'</div><span class="badge '+(x.live?'ok':'')+'">'+E(w.state)+'</span></div>').join('')
    :empty('Il runner non ha riportato i worker paralleli.'))
  +(st.vgpu?panel('Scheda video virtuale','<p>'+(st.vgpu.gpu_reale?'<span class="badge ok">GPU reale</span>':'<span class="badge warn">Nessuna GPU fisica: software-GPU su CPU</span>')
@@ -2240,6 +2329,37 @@ function bindControlForms(){
    try{const job=await controlPost('engine-25d',body);notice('Job '+job.id+' in coda per il motore 2.5D.');cpAt=0;await controlData(true);render()}
    catch(x){notice('Job non accodato: '+x.message)}}
   const mood=eng.querySelector('[name=mood]');if(mood)mood.onchange=()=>{const prev=$('engine-preview');if(prev)prev.className='engine-preview '+mood.value}}
+
+ const dform=$('describe-form')
+ if(dform){
+  const dtext=$('describe-text')
+  if(dtext)dtext.oninput=()=>{describeState.text=dtext.value}
+  dform.onsubmit=async e=>{e.preventDefault()
+   const dur=$('describe-duration')?.value,fmt=$('describe-format')?.value
+   describeState.overrides={...(dur?{duration:Number(dur)}:{}),...(fmt?{format:fmt}:{})}
+   await describePreviewCall()}
+  document.querySelectorAll('[data-describe-example]').forEach(b=>b.onclick=async()=>{
+   describeState.text=(cp.engine.describe?.examples||[])[Number(b.dataset.describeExample)]||''
+   describeState.overrides={};await describePreviewCall()})
+  document.querySelectorAll('[data-plan-chip]').forEach(b=>b.onclick=async()=>{
+   const [kind,value]=b.dataset.planChip.split(':')
+   describeState.overrides={...describeState.overrides,
+    [kind]:kind==='duration'?Number(value):value}
+   await describePreviewCall()})
+  document.querySelectorAll('[data-plan-question]').forEach(b=>b.onclick=async()=>{
+   const opt=describeState.plan?.question?.options?.[Number(b.dataset.planQuestion)]
+   if(opt)await describePreviewCall({overrides:opt.overrides})})
+  const dq=$('describe-queue')
+  if(dq)dq.onclick=async()=>{describeState.busy=true;render()
+   try{const job=await controlPost('engine-25d',{action:'describe-queue',
+     description:describeState.text,overrides:describeState.overrides})
+    notice(job.hint||('Job '+job.id+' in coda.'));describeState.plan=job.plan||describeState.plan
+    cpAt=0;await controlData(true)}
+   catch(x){notice('Job non accodato: '+x.message)}
+   describeState.busy=false;render()}
+  const dai=$('describe-ai')
+  if(dai)dai.onclick=async()=>{await describePreviewCall({ai:true})}
+ }
  document.querySelectorAll('[data-retry-job]').forEach(b=>b.onclick=async()=>{
   try{const out=await controlPost('engine-25d',{action:'retry',id:Number(b.dataset.retryJob)})
    notice(out.hint||'Job rimesso in coda.');cpAt=0;await controlData(true);render()}
