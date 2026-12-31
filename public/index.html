@@ -516,6 +516,22 @@ aside details summary{color:#ffe9ff;font-weight:700;padding:10px 12px;min-height
  .checklist li{padding:12px}
  button.primary{width:100%;justify-content:center}
 }
+
+/* Monitor live del motore */
+.live-dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:#ff3355;border:2.5px solid var(--line);animation:blink 1.2s infinite;vertical-align:-1px}
+.live-stage{border:4px solid var(--line);border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#8fd8ff,#dff6ff 55%,#ffb84d 56%);box-shadow:5px 6px 0 #2b145026;text-align:center}
+.live-stage img{display:block;width:100%;max-height:62vh;object-fit:contain;background:#1b1333}
+.live-stage .aion-mascot{width:190px;margin:18px auto}
+.live-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:10px;margin-top:12px}
+.live-strip figure{margin:0;border:3px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.live-strip img{display:block;width:100%;aspect-ratio:9/12;object-fit:cover;background:#1b1333}
+.live-strip figcaption{font-size:12px;font-weight:800;padding:4px 6px;text-align:center}
+.phase-steps{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:14px 0;padding:0}
+.phase-steps li{border:2.5px solid var(--line);border-radius:999px;background:#fff;padding:7px 14px;font-weight:800;color:var(--muted)}
+.phase-steps li.done{background:#a9ea9b;color:var(--ink)}
+.phase-steps li.now{background:#ffd23f;color:var(--ink);outline:3px solid var(--glow)}
+.live-log{background:#241243;color:#ffe9ff;border:3px solid var(--line);border-radius:18px;padding:14px 16px;font:600 13.5px/1.65 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto}
+.live-big{font:700 clamp(30px,6vw,52px)/1 var(--display)}
 .import-video{width:150px;max-width:42vw;aspect-ratio:9/16;object-fit:cover;border:3px solid var(--line);border-radius:18px;background:#000}
 </style>
 <div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out"></div><nav id="flowbar" aria-label="Percorso video in quattro passi"></nav><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
@@ -535,10 +551,10 @@ const paths={
  music:'M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M9 9l12-2',
  raptor:'M3 5h18v13H9l-6 4V5m4 5h10m-10 4h6',voice:'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4',log:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',
  sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5m-5 5a9 9 0 0 0 15 6l3-3m0 5v-5h-5',next:'M4 12h16m-6-6 6 6-6 6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',menu:'M3 6h18M3 12h18M3 18h18',
- pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',panel:'M4 5h16v14H4z M4 10h16 M9 10v9',import:'M12 3v12m0 0 5-5m-5 5-5-5 M4 19h16',engine:'M5 19a7 7 0 1 1 14 0z M12 19l4-6 M3 21h18',publish:'M22 2L11 13 M22 2l-7 20-4-9-9-4z',library:'M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13'}
+ pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',panel:'M4 5h16v14H4z M4 10h16 M9 10v9',import:'M12 3v12m0 0 5-5m-5 5-5-5 M4 19h16',engine:'M5 19a7 7 0 1 1 14 0z M12 19l4-6 M3 21h18','engine-live':'M2 12h5l3-9 4 18 3-9h5',publish:'M22 2L11 13 M22 2l-7 20-4-9-9-4z',library:'M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13'}
 const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-const pages={panel:'Inizia qui',engine:'1 · Crea video',import:'2 · Importa',publish:'3 · Pubblica',library:'4 · Libreria e statistiche',home:'Studio',activity:'Attività in diretta',control:'Centro operativo',channels:'Statistiche canali',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',raptor:'Chat Raptor',voice:'Assistente vocale',pulse:'Infrastrutture IA'}
-const pageHelp={panel:'Quattro passi semplici: crea, importa, pubblica, guarda i risultati. AION ti dice sempre qual è il prossimo.',engine:'Passo 1 di 4 · Fai il video col motore 2.5D, oppure chiedilo ad AION in chat e poi importalo.',import:'Passo 2 di 4 · Carica il file sul sito e scegli per cosa serve. Gli hashtag sono già pronti.',publish:'Passo 3 di 4 · Metti il video in coda per i canali. Se un canale non è collegato, te lo diciamo chiaro: niente finte pubblicazioni.',library:'Passo 4 di 4 · I tuoi video, la coda e i numeri dei canali, tutti in un posto.',channels:'I numeri veri dei canali, letti da Buffer. Ciò che manca resta un trattino, mai uno zero inventato.'}
+const pages={panel:'Inizia qui',engine:'1 · Crea video',import:'2 · Importa',publish:'3 · Pubblica',library:'4 · Libreria e statistiche','engine-live':'Motore live',home:'Studio',activity:'Attività in diretta',control:'Centro operativo',channels:'Statistiche canali',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',raptor:'Chat Raptor',voice:'Assistente vocale',pulse:'Infrastrutture IA'}
+const pageHelp={panel:'Quattro passi semplici: crea, importa, pubblica, guarda i risultati. AION ti dice sempre qual è il prossimo.',engine:'Passo 1 di 4 · Fai il video col motore 2.5D, oppure chiedilo ad AION in chat e poi importalo.',import:'Passo 2 di 4 · Carica il file sul sito e scegli per cosa serve. Gli hashtag sono già pronti.',publish:'Passo 3 di 4 · Metti il video in coda per i canali. Se un canale non è collegato, te lo diciamo chiaro: niente finte pubblicazioni.',library:'Passo 4 di 4 · I tuoi video, la coda e i numeri dei canali, tutti in un posto.','engine-live':'Guarda il cartone mentre nasce: frame, fase, progresso e log del motore, aggiornati da soli.',channels:'I numeri veri dei canali, letti da Buffer. Ciò che manca resta un trattino, mai uno zero inventato.'}
 const flowPages=['panel','engine','import','publish','library']
 // Gli agenti sono i mestieri dello studio. Le cinque postazioni che li ospitano a turno tengono nel registro i nomi di
 // quando cercavano lavori: qui un ciclo prende il nome del mestiere studiato, uno senza mestiere «Ciclo precedente».
@@ -558,7 +574,7 @@ function wave(){
  '<rect y="168" width="720" height="52" fill="#231446"/><g class="tram"><g fill="#ffb84d" opacity=".32"><rect x="436" y="190" width="160" height="4" rx="2"/><rect x="456" y="201" width="116" height="3" rx="1.5"/></g><path d="M516 112l12-16h22" fill="none" stroke="#0a0618" stroke-width="3"/><rect x="430" y="112" width="172" height="52" rx="13" fill="#1c6f78" stroke="#0a0618" stroke-width="3"/><path d="M431 145h170" stroke="#ffc35c" stroke-width="4"/><g fill="#ffe3a3" stroke="#0a0618" stroke-width="2.5"><rect x="443" y="121" width="27" height="19" rx="4"/><rect x="477" y="121" width="27" height="19" rx="4"/><rect x="511" y="121" width="27" height="19" rx="4"/><rect x="545" y="121" width="42" height="19" rx="4"/></g><path d="M486 140v-8a5 5 0 0 1 10 0v8zM558 140v-8a6 6 0 0 1 12 0v8z" fill="#2a1a4d"/><circle cx="462" cy="165" r="8" fill="#2a1a4d" stroke="#0a0618" stroke-width="3"/><circle cx="570" cy="165" r="8" fill="#2a1a4d" stroke="#0a0618" stroke-width="3"/></g><path d="M0 174H720" stroke="#0a0618" stroke-width="3"/></svg>'
 }
 
-let page='panel',token='',d,g,cp,cpAt=0,cpDraft={},purposeFilter='',growthAt=0,last=0,live=false,epoch=0,busy=false,range=6,filter='',q='',voice=false,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,key='',fail=0
+let page='panel',token='',d,g,cp,cpAt=0,cpDraft={},purposeFilter='',engineLive,engineLiveAt=0,growthAt=0,last=0,live=false,epoch=0,busy=false,range=6,filter='',q='',voice=false,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,key='',fail=0
 const nav=k=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'>'+icon(k)+pages[k]+'</a>'
 const flowNav=(k,n,label)=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'><span class="stepn">'+n+'</span>'+label+'</a>'
 const link=(k,s)=>'<a class="action" href="#'+k+'">'+s+icon('next')+'</a>'
@@ -775,17 +791,17 @@ function showTip(e){
 }
 function shell(){
  document.title=pages[page]+' · AION'
- const flow=[['panel','⌂','Inizia qui'],['engine','1','Crea video'],['import','2','Importa'],['publish','3','Pubblica'],['library','4','Libreria']]
+ const flow=[['panel','⌂','Inizia qui'],['engine','1','Crea video'],['engine-live','●','Motore live'],['import','2','Importa'],['publish','3','Pubblica'],['library','4','Libreria']]
  $('side').innerHTML='<a href="#panel" class="brand">'+logo+'AION</a><nav aria-label="Percorso video"><div class="cap">Il percorso, in ordine</div>'
   +flow.map(([k,n,label])=>flowNav(k,n,label)).join('')
   +'<details'+(flowPages.includes(page)?'':' open')+'><summary>Altri strumenti</summary>'
   +'<div class="cap">Produzione</div>'+['control','home','activity','agents','archive'].map(nav).join('')
   +'<div class="cap">Strumenti e diagnosi</div>'+['channels','raptor','music','pulse','manager','log'].map(nav).join('')
   +'</details></nav><div class="aion-side">'+aionMascot(page==='engine'?'dance':page==='import'||page==='publish'?'point':'saluta')
-  +'<small>'+({panel:'Ciao! Partiamo dal passo 1',engine:'AION balla col motore 2.5D',import:'AION indica: importa qui!',publish:'AION indica: si pubblica da qui',library:'AION guarda i risultati con te'}[page]||'AION è in regia')+'</small></div>'
+  +'<small>'+({panel:'Ciao! Partiamo dal passo 1',engine:'AION balla col motore 2.5D',import:'AION indica: importa qui!',publish:'AION indica: si pubblica da qui',library:'AION guarda i risultati con te','engine-live':'AION presenta: il cartone sta nascendo!'}[page]||'AION è in regia')+'</small></div>'
   +'<div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')
   +'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
- const bar=$('flowbar');if(bar)bar.innerHTML=flow.map(([k,n,label])=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'>'+icon(k)+label+'</a>').join('')
+ const bar=$('flowbar');if(bar)bar.innerHTML=flow.filter(([k])=>k!=='engine-live').map(([k,n,label])=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'>'+icon(k)+label+'</a>').join('')
  $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Menu" data-do="menu" class="icon">'+icon('menu')+'</button><div><h1>'+pages[page]+'</h1>'
   +(pageHelp[page]?'<small class="page-help">'+pageHelp[page]+'</small>':'')+'</div></div><div class="row">'
   +(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Aggiornato':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
@@ -898,7 +914,7 @@ const guardPeak=()=>Math.max(0,...guardBars().map(x=>share(x[1],x[2])||0))
 const guardState=()=>!guard?['','Non letta']:guard.plan!=='paid'?['','Piano gratuito']:guard.paused?['bad','Lavori sospesi']:['ok','Sotto le soglie']
 function strip(){
  const box=$('strip');if(!box)return
- box.hidden=!token||(!d&&!guard)||flowPages.includes(page)||page==='channels';if(box.hidden){box.innerHTML='';return}
+ box.hidden=!token||(!d&&!guard)||flowPages.includes(page)||page==='channels'||page==='engine-live';if(box.hidden){box.innerHTML='';return}
  const cell=(to,c,head,note)=>'<a href="#'+to+'"><i class="lamp '+c+'"></i><span><b>'+E(head)+'</b><small>'+E(note)+'</small></span></a>',out=[]
  if(d){
   const inv=d.infrastructure,n=inv?awake():0,a=answers(),stop=paused()||stalled()
@@ -2079,7 +2095,7 @@ function enginePage(){
  const baseIds=['mode','title','duration','theme','winner','human','monster','mood','lines']
  const base=e.parameters.filter(p=>baseIds.includes(p.id)),advanced=e.parameters.filter(p=>!baseIds.includes(p.id))
  const jobs=cp.engineJobs.map(j=>'<div class="line"><div class="grow"><b>Video '+j.id+' · '+E(j.params.title)+'</b><small>'+E(stateLabel(j.state))+' · '+E(j.params.duration)+' s · '+E(j.params.mood)+(j.error?' · '+E(j.error):'')+'</small><small>'+(j.state==='queued'?'In attesa del runner locale: quando il file è pronto lo importi dal passo 2.':'')+'</small></div><span class="badge">'+E(stateLabel(j.state))+'</span></div>').join('')
- return stepBanner(1,'Crea il video','Scegli il tipo di video e premi il pulsante grande. Il motore 2.5D è pronto: nessuna chiave, nessuna spesa.')
+ return stepBanner(1,'Crea il video','Scegli il tipo di video e premi il pulsante grande. Il motore 2.5D è pronto: nessuna chiave, nessuna spesa.','<a class="primary" href="#engine-live">● Guarda il motore live</a>')
  +panel('Motore 2.5D autonomo','<div class="engine-preview giorno" id="engine-preview">'+aionMascot('dance')+'</div>'
   +'<p><b>'+E(e.name)+'</b> · '+E(e.needs)+'</p>'
   +'<details><summary><b>Cosa sa fare il motore</b> (gara, arena, cartone…)</summary><ul>'+e.does.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul><p><small>Programma locale: <code>'+E(e.entry)+'</code></small></p></details>')
@@ -2108,6 +2124,61 @@ function libraryPage(){
  +panel('I tuoi video',purposeFilterHtml()+importListHtml())
  +panel('Coda di pubblicazione',queueList())
 }
+
+// Monitor live: il runner locale riporta lo stato a /api/engine-live, qui si rilegge ogni 3 secondi.
+// "Live" lo decide il server (report fresco): se il runner è spento, la pagina lo dice chiaro.
+async function engineLiveData(force=false){
+ if(!token||page!=='engine-live')return
+ if(!force&&Date.now()-engineLiveAt<2500)return
+ const stamp=engineLiveAt=Date.now(),id=epoch
+ try{const next=await api('engine-live');if(epoch!==id||engineLiveAt!==stamp)return
+  const changed=JSON.stringify(next)!==JSON.stringify(engineLive);engineLive=next
+  if(changed&&page==='engine-live'&&!document.hidden)render()}
+ catch(e){if(epoch!==id)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.')}
+  else if(engineLive===undefined){engineLive=null;if(page==='engine-live')render()}}
+}
+const phaseNames={regista:'Regista',storyboard:'Storyboard',render:'Render',audio:'Audio',qa:'Controllo qualità',encode:'Montaggio',pubblicazione:'Pubblicazione',completato:'Completato',errore:'Errore','in-attesa':'In attesa'}
+const etaText=v=>v==null?'—':v<60?Math.round(v)+' s':Math.floor(v/60)+' min '+Math.round(v%60)+' s'
+function engineLivePage(){
+ if(engineLive===undefined)return loadingPanel('Motore live')
+ const head=stepBanner('●','Motore live','Il cartone mentre nasce: ultimo frame, fase, progresso e log. Si aggiorna da solo ogni pochi secondi.','<a class="primary" href="#engine">Crea un video</a>')
+ if(!engineLive)return head+panel('Monitor non raggiungibile',empty(aionMascot('saluta')+'<p><b>Non riesco a leggere lo stato del motore.</b><br>Riprovo da solo tra poco.</p>'))
+ const x=engineLive,st=x.state,queued=x.queuedJobs||[]
+ const queuePanel=panel('Prossimi video in coda',queued.length?queued.map(j=>'<div class="line"><div class="grow"><b>'+E(j.title)+'</b><small>Job '+E(j.id)+(j.mode?' · '+E(j.mode):'')+' · in attesa del runner locale</small></div><span class="badge">In coda</span></div>').join('')
+  :empty('Nessun video in coda. <a href="#engine"><b>Creane uno dal passo 1</b></a>.'))
+ if(!st)return head+panel('Nessun runner attivo adesso','<div class="hero-aion">'+aionMascot('saluta')+'<div><h2>Il motore non sta lavorando in questo momento</h2>'
+  +'<p>'+E(x.hint)+'</p><p>Quando il runner locale sul computer parte e riporta lo stato, qui vedrai <b>live</b> il frame che sta disegnando, la fase e il progresso. Niente finti live: se è spento, te lo diciamo.</p>'
+  +'<p><a class="primary" href="#engine">1 · Crea un video</a></p></div></div>')+queuePanel
+ const previews=st.previews||[],last=previews[previews.length-1]
+ const phases=['regista','storyboard','render','audio','qa','encode','pubblicazione']
+ const nowIdx=phases.indexOf(st.phase)
+ const pct=st.percent==null?null:Math.round(st.percent*10)/10
+ const title=st.job?.title||'Video del motore'
+ return head
+ +panel((x.live?'<span class="live-dot" aria-hidden="true"></span> LIVE · ':'')+E(title),
+   '<div class="hero-aion">'+aionMascot(x.live?'dance':'saluta')+'<div>'
+   +'<p>'+(x.live?'<span class="badge ok">● Live adesso</span>':'<span class="badge warn">Non live</span>')
+   +' <span class="badge">'+E(phaseNames[st.phase]||st.phase)+'</span>'
+   +(st.mode?' <span class="badge">'+E(st.mode)+'</span>':'')+(st.template?' <span class="badge">'+E(st.template)+'</span>':'')+'</p>'
+   +(st.brief?'<p><b>Brief:</b> '+E(st.brief)+'</p>':'')
+   +'<p>'+E(x.hint)+(x.last_activity_at?' Ultima attività: '+fmt(x.last_activity_at,true)+(x.age_s!=null?' ('+x.age_s+' s fa)':'')+'.':'')+'</p>'
+   +'</div></div>'
+   +'<div class="live-stage">'+(last?'<img alt="Ultimo frame renderizzato'+(last.frame!=null?' (frame '+E(last.frame)+')':'')+'" src="'+E(last.image)+'">'
+     :aionMascot('dance')+'<p><b>Ancora nessuna anteprima frame.</b><br>Appena il runner manda la prima thumbnail, la vedi qui.</p>')+'</div>'
+   +(previews.length>1?'<div class="live-strip">'+previews.map(pv=>'<figure><img alt="Frame '+(pv.frame??'')+'" src="'+E(pv.image)+'"><figcaption>'+(pv.frame!=null?'frame '+E(pv.frame):'frame')+'</figcaption></figure>').join('')+'</div>':'')
+   +'<ol class="phase-steps">'+phases.map((ph,i)=>'<li class="'+(st.status==='done'||i<nowIdx?'done':i===nowIdx?'now':'')+'">'+(st.status==='done'||i<nowIdx?'✓ ':'')+phaseNames[ph]+'</li>').join('')+'</ol>'
+   +(pct!=null?'<div class="row"><span class="live-big">'+pct+'%</span><div class="grow"><div class="progress" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div>'
+     +'<small>'+(st.frame!=null?'Frame '+E(st.frame)+(st.total_frames?' di '+E(st.total_frames):'')+' · ':'')
+     +(st.scene?'Scena '+E(st.scene)+(st.shot?' · inquadratura '+E(st.shot):'')+' · ':'')
+     +'Tempo trascorso '+etaText(st.elapsed_s)+' · manca circa '+etaText(st.eta_s)+'</small></div></div>'
+     :'<p><b>Progresso non ancora riportato dal runner.</b></p>'))
+ +panel('Chi sta lavorando',st.workers?.length?st.workers.map(w=>'<div class="line"><div class="grow"><b>'+E(w.name)+'</b>'+(w.detail?'<small>'+E(w.detail)+'</small>':'')+'</div><span class="badge '+(x.live?'ok':'')+'">'+E(w.state)+'</span></div>').join('')
+   :empty('Il runner non ha riportato i worker paralleli.'))
+ +queuePanel
+ +((st.queue&&st.queue.length)?panel('Coda riportata dal runner',st.queue.map(q=>'<div class="line"><div class="grow"><b>'+E(q.title)+'</b>'+(q.mode?'<small>'+E(q.mode)+'</small>':'')+'</div><span class="badge">In coda</span></div>').join('')):'')
+ +panel('Log del motore',st.log?.length?'<div class="live-log">'+st.log.map(E).join('\n')+'</div>':empty('Nessuna riga di log riportata ancora.'))
+}
+
 function bindControlForms(){
  // Il refresh ogni 30 secondi non deve cancellare quello che Master sta scrivendo nei form.
  for(const form of [$('import-form'),$('engine-form')])if(form){
@@ -2159,11 +2230,11 @@ function render(){
  const open=[...document.querySelectorAll('details[open]')].map(e=>e.dataset.key).filter(Boolean)
  const slid=[...document.querySelectorAll('.table')].map(e=>e.scrollLeft),place=page+location.hash
  const active=document.activeElement,field=active.id,val=active.value,pos=active.selectionStart
- const view=({panel:panelPage,import:importPage,engine:enginePage,publish:publishPage,library:libraryPage,home:studioPage,activity:activityPage,control:controlPage,channels:statsPage,roadmap:roadmapPage,archive:archivePage,agents,log:list,manager:managerPage,growth:growthPage,pulse:infrastructurePanel,voice:voicePage})[page]
+ const view=({panel:panelPage,import:importPage,engine:enginePage,publish:publishPage,library:libraryPage,'engine-live':engineLivePage,home:studioPage,activity:activityPage,control:controlPage,channels:statsPage,roadmap:roadmapPage,archive:archivePage,agents,log:list,manager:managerPage,growth:growthPage,pulse:infrastructurePanel,voice:voicePage})[page]
  // Il video che stai guardando resta lo stesso, al punto in cui era.
  const films=new Map([...document.querySelectorAll('.episode video')].filter(v=>v.currentTime>0).map(v=>[v.getAttribute('src'),v]))
  if(page==='home')updateStudio($('out'),studioSections())
- else $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','archive','home','activity','control','channels','panel','import','engine','publish','library'].includes(page)?'':assistant())+'</div>'
+ else $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','archive','home','activity','control','channels','panel','import','engine','publish','library','engine-live'].includes(page)?'':assistant())+'</div>'
  if(place===drawn)document.querySelectorAll('.table').forEach((e,i)=>{if(slid[i])e.scrollLeft=slid[i]})
  for(const v of document.querySelectorAll('.episode video')){const old=films.get(v.getAttribute('src'));if(old&&old!==v)v.replaceWith(old)}
  drawn=place;fillPictures();bindControlForms()
@@ -2198,7 +2269,7 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){cp=undefined;cpAt=0;autonomous=undefined;autonomousAt=0;raptor?.close();raptor=undefined;raptorLoading=false;computeChecks={};computeBusy={};engineFilter="all";guard=undefined;guardAt=0;epoch++;choosing=sending=draft.idea='';draft.wishes=noWishes();stopping=0;token='';d=g=undefined;growthAt=studioAt=relAt=statsAt=lineAt=0;st=rel=chan=line=undefined;deciding=false;sure='';refusing=null;catalogFallback=null;plan30=undefined;planAt=0;modeSaving=studioFresh=false;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){cp=undefined;cpAt=0;engineLive=undefined;engineLiveAt=0;autonomous=undefined;autonomousAt=0;raptor?.close();raptor=undefined;raptorLoading=false;computeChecks={};computeBusy={};engineFilter="all";guard=undefined;guardAt=0;epoch++;choosing=sending=draft.idea='';draft.wishes=noWishes();stopping=0;token='';d=g=undefined;growthAt=studioAt=relAt=statsAt=lineAt=0;st=rel=chan=line=undefined;deciding=false;sure='';refusing=null;catalogFallback=null;plan30=undefined;planAt=0;modeSaving=studioFresh=false;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||page!=='growth'||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
@@ -2215,7 +2286,7 @@ async function roadmapData(force=false){
  catch(e){if(epoch!==id||planAt!==stamp)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}plan30??=null}
  if(page==='roadmap'&&!writing())queuePaint()
 }
-function extra(force=false){controlData(force);autonomousData(force);studioData(force);lineData(force);releaseData(force);statsData(force);growthData(force);roadmapData(force);guardData(force)}
+function extra(force=false){controlData(force);engineLiveData(force);autonomousData(force);studioData(force);lineData(force);releaseData(force);statsData(force);growthData(force);roadmapData(force);guardData(force)}
 let stale=false // C’è un avviso di collegamento da togliere alla prossima lettura riuscita.
 async function refresh(force=false){
  if(busy||!token)return
@@ -2324,6 +2395,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('side').classList
 window.onhashchange=route
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&d)refresh()})
 let fullReadAt=0
+setInterval(()=>{if(!document.hidden&&d&&page==='engine-live')engineLiveData()},3000)
 setInterval(()=>{
  if(document.hidden||!d||busy)return
  if(page==='home'&&live&&Date.now()-fullReadAt<55000){studioData();return}
