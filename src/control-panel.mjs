@@ -176,6 +176,7 @@ export const ENGINE25D={
   {id:"format_preset",label:"Formato social",type:"choice",options:["personalizzato","verticale","quadrato","orizzontale"],default:"personalizzato"},
   {id:"quality",label:"Qualità export",type:"choice",options:["bozza","standard","alta"],default:"standard"},
   {id:"render_quality",label:"Qualità render/movimento",type:"choice",options:["bozza","standard","premium"],default:"standard"},
+  {id:"sprite_style",label:"Stile personaggi (sprite dipinti)",type:"choice",options:["geometrico","dipinto","dipinto_premium"],default:"dipinto"},
   {id:"audio_mode",label:"Audio",type:"choice",options:["completo","musica","motori","muto"],default:"completo"},
   {id:"music_tempo",label:"Tempo musica",type:"choice",options:["lento","normale","veloce"],default:"normale"},
   {id:"captions",label:"Sottotitoli bruciati",type:"choice",options:["no","si"],default:"no"},

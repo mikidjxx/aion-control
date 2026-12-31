@@ -31,6 +31,10 @@ import autonomous_tools_25d as auto_tools
 import cartoon_25d
 import director_system_25d as director
 import film_25d
+import motion_acting_25d as acting
+import painted_sprites_25d as painted
+import series_bible_25d as bible
+import software_bridge_25d as software_bridge
 import progress_25d
 import engine_tools_25d as tools
 import race_25d
@@ -61,7 +65,9 @@ DEFAULTS = {"title": "AION presenta", "lines": ["Ciao! Sono AION.", "Oggi faccia
             "format_preset": "personalizzato", "quality": "standard",
             "render_quality": "standard", "squash": True, "smear": True, "cinematography": True, "depth_of_field": True,
             "thumbnail": False, "metadata": False, "contact_sheet": False,
-            "racer_names": {}, "racer_colors": {}}
+            "racer_names": {}, "racer_colors": {},
+            "sprite_style": "geometrico", "fuel_sheet": "", "fuel_plate": "",
+            "fuel_keyframe": "", "fuel_source": "manuale"}
 
 
 def validate(params):
@@ -84,6 +90,9 @@ def validate(params):
     if p["mode"] not in ("presentazione", "gara", "arena", "cartone", "film", "regia"):
         raise ValueError("mode non valido: " + str(p["mode"]))
     p = tools.validate_tools(p)
+    p["sprite_style"] = painted.validate_sprite_style(p.get("sprite_style"))
+    for key in ("fuel_sheet", "fuel_plate", "fuel_keyframe", "fuel_source"):
+        p[key] = str(p.get(key) or "")[:400]
     if p["mode"] == "gara":
         p = race_25d.validate_race(p)
     if p["mode"] == "cartone":
@@ -448,6 +457,11 @@ def info():
                       "custom": ["racer_names", "racer_colors", "subtitle"],
                       "tournament": "--tournament N", "batch": "--batch N"},
             "render_quality": {k: v for k, v in anim.RENDER_QUALITY.items()},
+            "painted_sprites": painted.capabilities(),
+            "motion_acting": acting.capabilities(),
+            "series_bible": bible.capabilities(),
+            "software_bridge": software_bridge.status(),
+            "fuel_inputs": painted.fuel_report({}),
             "animation_principles": [{"id": i, "what": w} for i, w in anim.PRINCIPLES],
             "racers": [{"id": r, "name": race_25d.RACERS[r]["name"]} for r in race_25d.DEFAULT_RACERS],
             "secondary_paths": "Hugging Face e simili non sono chiamati: solo combo manuali dal pannello."}
@@ -481,6 +495,12 @@ def main(argv=None):
     ap.add_argument("--quality", choices=list(tools.QUALITY_PRESETS))
     ap.add_argument("--render-quality", choices=list(anim.RENDER_QUALITY),
                     help="bozza/standard/premium: supersampling, smear, codifica")
+    ap.add_argument("--sprite-style", choices=list(painted.SPRITE_STYLES),
+                    help="geometrico/dipinto/dipinto_premium: sprite dipinti sui rig")
+    ap.add_argument("--fuel-sheet", help="scheda personaggio fuel (file gia' generato, fallback procedurale)")
+    ap.add_argument("--fuel-plate", help="plate ambiente fuel (file gia' generato, fallback procedurale)")
+    ap.add_argument("--fuel-keyframe", help="keyframe fuel (provenienza/monitor)")
+    ap.add_argument("--fuel-source", help="fonte fuel: manuale/API gratuita/combo (solo provenienza)")
     ap.add_argument("--subtitle")
     ap.add_argument("--racer-names", help="es. criceto=Turbo,papera=Saetta")
     ap.add_argument("--racer-colors", help="es. criceto=#ff8800,papera=#00ccff")
@@ -525,7 +545,8 @@ def main(argv=None):
     if args.blender_status:
         print(json.dumps(auto_tools.blender_status(), ensure_ascii=False, indent=2)); return 0
     if args.asset_pack:
-        man = auto_tools.make_asset_pack(args.asset_pack, seed=args.seed or 7)
+        man = auto_tools.make_asset_pack(args.asset_pack, seed=args.seed or 7,
+                                         sprite_style=args.sprite_style or "geometrico")
         print(json.dumps({"pack": args.asset_pack, "assets": len(man["assets"]),
                           "rigs": len(man["rigs"])}, ensure_ascii=False)); return 0
     if args.queue:
@@ -540,6 +561,7 @@ def main(argv=None):
     for key in ("title", "lines", "duration", "mood", "seed", "mode", "theme", "winner",
                 "racers", "human", "monster", "story_template", "episode", "series", "lighting", "grading", "weather", "hud", "shake", "audio_mode",
                 "music_tempo", "format_preset", "quality", "render_quality", "subtitle", "racer_names",
+                "sprite_style", "fuel_sheet", "fuel_plate", "fuel_keyframe", "fuel_source",
                 "racer_colors", "replay", "vignette", "captions", "thumbnail", "metadata",
                 "contact_sheet", "cinematography", "depth_of_field"):
         if getattr(args, key) is not None:

@@ -92,7 +92,7 @@ def _prop(kind, palette, size=256):
     return img
 
 
-def _fighter_sprite(kind, fid, mood="pronto", swing=0.35):
+def _fighter_sprite(kind, fid, mood="pronto", swing=0.35, style="geometrico"):
     if kind == "umano":
         img = Image.new("RGBA", (420, 560), (0, 0, 0, 0))
         arena_25d.draw_human(ImageDraw.Draw(img, "RGBA"), fid, 210, 275, 0.86, 0.8,
@@ -101,6 +101,9 @@ def _fighter_sprite(kind, fid, mood="pronto", swing=0.35):
         img = Image.new("RGBA", (540, 620), (0, 0, 0, 0))
         arena_25d.draw_monster(ImageDraw.Draw(img, "RGBA"), fid, 270, 300, 0.88, 0.8,
                                mood, swing, facing=-1)
+    if style != "geometrico":
+        import painted_sprites_25d as painted
+        img = painted.apply_painted(img, fid, mood, 0.8, style)
     return img
 
 
@@ -120,15 +123,17 @@ def rig_for(kind, fid):
             "poses": ["pronto", "attacco", "colpito", "vittoria", "ko"]}
 
 
-def make_asset_pack(out_dir, seed=7, variants=2):
+def make_asset_pack(out_dir, seed=7, variants=2, sprite_style="geometrico"):
     """Genera un pacchetto asset riusabile: sprite, rig, props, texture, palette."""
     out = Path(out_dir)
     (out / "sprites").mkdir(parents=True, exist_ok=True)
     (out / "props").mkdir(exist_ok=True)
     (out / "textures").mkdir(exist_ok=True)
     palette = palette_from_seed(seed)
+    import painted_sprites_25d as painted
+    sprite_style = painted.validate_sprite_style(sprite_style)
     manifest = {"engine": "aion-25d-autonomo", "seed": seed, "palette": palette,
-                "assets": [], "rigs": []}
+                "sprite_style": sprite_style, "assets": [], "rigs": []}
     def save(img, rel, kind, meta=None):
         path = out / rel
         img.save(path)
@@ -137,10 +142,26 @@ def make_asset_pack(out_dir, seed=7, variants=2):
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest()[:16], **(meta or {})})
     for kind, table in (("umano", arena_25d.HUMANS), ("mostro", arena_25d.MONSTERS)):
         for fid in table:
-            for pose in ("pronto", "attacco", "vittoria"):
-                save(_fighter_sprite(kind, fid, pose), f"sprites/{fid}-{pose}.png",
-                     "fighter", {"id": fid, "pose": pose})
+            for pose in ("pronto", "attacco", "colpito", "vittoria", "ko"):
+                save(_fighter_sprite(kind, fid, pose, style=sprite_style),
+                     f"sprites/{fid}-{pose}.png",
+                     "fighter", {"id": fid, "pose": pose, "style": sprite_style})
             manifest["rigs"].append(rig_for(kind, fid))
+            if sprite_style != "geometrico":
+                # Espressioni + model sheet: coerenza identità tra scene.
+                (out / "expressions").mkdir(exist_ok=True)
+                (out / "model-sheets").mkdir(exist_ok=True)
+                for expr in painted.EXPRESSIONS:
+                    save(painted.render_painted_sprite(fid, style=sprite_style,
+                                                       expression=expr),
+                         f"expressions/{fid}-{expr}.png", "expression",
+                         {"id": fid, "expression": expr, "style": sprite_style})
+                sheet = painted.model_sheet(fid)
+                (out / "model-sheets" / (fid + ".json")).write_text(
+                    json.dumps(sheet, ensure_ascii=False, indent=2),
+                    encoding="utf-8")
+                save(painted.model_sheet_image(fid, sprite_style),
+                     f"model-sheets/{fid}.png", "model_sheet", {"id": fid})
     for v in range(max(1, variants)):
         pal = palette_from_seed(seed + v * 101)
         for prop in ("torcia", "stendardo", "stella", "emblema"):

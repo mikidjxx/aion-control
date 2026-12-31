@@ -310,7 +310,17 @@ def _stage_characters(img, p, t, scene_idx, font_fn):
             draw_fn(sd, fid, size[0] * s / 2, size[1] * s / 2, 0.86 * s, t, mood, swing, facing)
         else:
             draw_fn(sd, fid, size[0] * s / 2, size[1] * s / 2, 0.88 * s, t, mood, swing, facing)
-        sprite = anim.cel_shade_sprite(sprite)
+        style = p.get("sprite_style", "geometrico")
+        if style != "geometrico":
+            import painted_sprites_25d as painted
+            import motion_acting_25d as acting
+            sprite = painted.apply_painted(sprite, fid, mood, t, style)
+            state = acting.acting_state(t, mood, 0.25 * math.sin(t * 2),
+                                        seed=p.get("seed", 7),
+                                        target_dx=1.0 if facing > 0 else -1.0)
+            sprite = painted.acting_overlay(sprite, fid, state, mood, t)
+        else:
+            sprite = anim.cel_shade_sprite(sprite)
         img.paste(sprite, (int(x - sprite.width / 2),
                            int(ground - sprite.height * 0.82 - bounce)), sprite)
     d = ImageDraw.Draw(img, "RGBA")

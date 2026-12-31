@@ -202,6 +202,10 @@ Il motore è diventato praticamente un motore per fare cartoni, sempre zero chia
   (`--brief "arena cavaliere contro drago, vince umano, tramonto, 22 secondi"`), render pipeline con
   frame paralleli su più core, ripresa dopo interruzione, QA frame vuoti/rotti, thumbnail/metadata/
   contact-sheet automatici, coda job JSON (`--queue`), storyboard e scene-list JSON editabile.
+- **Sprite dipinti + acting** (`sprite_style`: geometrico/dipinto/dipinto_premium, scelta in #engine,
+  default dipinto per i nuovi job): model sheet per personaggio, pittura a strati sui rig, peso/inerzia,
+  blink/gaze/lip-sync, moto secondario, series bible + QA segmenti, fuel inputs manuali/API gratuite
+  con fallback procedurale, OpenCV headless per rotoscope/QA. Dettagli: `docs/sprite-dipinti.md`.
 - **Blender**: non installato; Eevee headless richiede contesto OpenGL/GPU e Cycles CPU è pesante in RAM.
   Con poca RAM libera il percorso scelto è pupazzi 2.5D + asset factory. Check: `--blender-status`.
 
@@ -210,5 +214,6 @@ Esempi:
 ```bash
 python studio/autonomous_25d.py --brief "episodio caccia cavernicolo contro gorilla, 25 secondi" --workers 2 --out caccia.mp4
 python studio/autonomous_25d.py --mode cartone --story-template salvataggio --episode 2 --duration 22 --out salvataggio.mp4
-python studio/autonomous_25d.py --asset-pack ./aion-asset-pack --seed 7
+python studio/autonomous_25d.py --asset-pack ./aion-asset-pack --seed 7 --sprite-style dipinto_premium
+python studio/autonomous_25d.py --mode arena --human cavaliere --monster drago --sprite-style dipinto_premium --duration 16 --out arena-dipinta.mp4
 ```
