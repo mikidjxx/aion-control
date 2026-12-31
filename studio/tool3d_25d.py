@@ -68,7 +68,66 @@ def detect():
             "note": "alternativa WebGL, stessa pipeline headless"},
         "trimesh": {"ready": _exists(TOOLS / "trimesh-deps/trimesh"),
                     "note": "mesh gen/export GLB/OBJ per asset 3D"},
+        "dept": detect_dept(),
+        "dynamism": DYNAMISM,
     }
+
+# Mega-espansione reparti (2026-12-31): 23 tool portable in
+# tools/dept-deps, test reali 24/24 PASS (docs/tool-catalogo-reparti.md,
+# registro studio/tools_catalog.json). ready = pacchetto presente su
+# disco; mai dichiarati pronti se assenti.
+DEPT_TOOLS = {
+    "meshio": ("meshio", "modellazione: IO mesh PLY/OBJ/STL"),
+    "fast_simplification": ("fast_simplification", "decimazione mesh"),
+    "pygltflib": ("pygltflib", "rigging: skin/morph glTF"),
+    "easing_functions": ("easing_functions", "timing: Back/Bounce/Elastic"),
+    "opensimplex": ("opensimplex", "texture/heightmap/fog procedurali"),
+    "perlin_noise": ("perlin_noise", "rumore procedurale"),
+    "colour_science": ("colour", "colore/HDRI (import pesante, uso offline)"),
+    "colorspacious": ("colorspacious", "Lab/palette leggero, uso quotidiano"),
+    "pymunk": ("pymunk", "fisica 2D: ragdoll/cloth/gag"),
+    "scikit_image": ("skimage", "post/QA: SSIM, cel, outline"),
+    "blendmodes": ("blendmodes", "compositing blend modes"),
+    "pretty_midi": ("pretty_midi", "musica/jingle MIDI"),
+    "mido": ("mido", "MIDI IO"),
+    "soundfile": ("soundfile.py", "audio WAV IO"),
+    "pedalboard": ("pedalboard", "FX audio: chorus/reverb/limiter"),
+    "svgwrite": ("svgwrite", "asset vettoriali/poster"),
+    "shapely": ("shapely", "environment: geometria set/safe-zone"),
+    "transforms3d": ("transforms3d", "camera rig dolly/orbit/shake"),
+    "ffmpeg_python": ("ffmpeg", "editing/finishing ffmpeg"),
+    "pysubs2": ("pysubs2", "sottotitoli SRT"),
+    "opencolorio": ("PyOpenColorIO", "grading OCIO/ACEScg"),
+    "bvh": ("bvh.py", "mocap BVH parse/retarget"),
+    "ikpy": ("ikpy", "IK/FK arti"),
+}
+
+
+def detect_dept():
+    deps = TOOLS / "dept-deps"
+    tools = {name: {"ready": _exists(deps / pkg), "role": role}
+             for name, (pkg, role) in DEPT_TOOLS.items()}
+    return {"deps_dir": str(deps),
+            "ready_count": sum(t["ready"] for t in tools.values()),
+            "total": len(tools),
+            "tests": "24/24 PASS (dept-tests, 2026-12-31)",
+            "catalog": "docs/tool-catalogo-reparti.md",
+            "tools": tools}
+
+# DINAMISMO: quality gate nominato da Mirko (2026-12-31).
+DYNAMISM = {
+    "gate": "dinamismo",
+    "camera_rigs": ["whip_pan", "push_in", "orbit", "tracking",
+                    "shake", "speed_ramp"],
+    "physics_chaos": ["pymunk ragdoll/cloth", "godot physics"],
+    "fx": ["particles", "trails", "shockwaves", "speed_lines"],
+    "pacing": ["beat_cutting", "easing anticipation/overshoot"],
+    "qa_metrics": ["motion_energy", "camera_movement", "cut_rate",
+                   "frame_diff", "jerk", "frozen_pct"],
+    "qa_tools": ["opencv farneback", "scikit-image ssim",
+                 "ffmpeg signalstats"],
+    "rule": "frozen % alta o motion energy piatta = short respinto",
+}
 
 
 def render_orbit3d(out_dir, duration=18.0):
