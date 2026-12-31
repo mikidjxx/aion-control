@@ -4,10 +4,10 @@ import {readFileSync} from "node:fs";
 import vm from "node:vm";
 const html=readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-test("dashboard's inline script parses and defaults to the operational center",()=>{
+test("dashboard's inline script parses and defaults to the clear start page",()=>{
  assert.doesNotThrow(()=>new vm.Script(script));
- assert.match(script,/let page='control'/);
- assert.match(script,/page=Object\.hasOwn\(pages,k\)\?k:'control'/);
+ assert.match(script,/let page='panel'/);
+ assert.match(script,/page=Object\.hasOwn\(pages,k\)\?k:'panel'/);
 });
 const source=script.slice(script.indexOf("const foldPanel="),script.indexOf("async function chooseStudioMode("));
 const panel=(title,body,act="")=>"<h2>"+title+"</h2>"+body+act;
