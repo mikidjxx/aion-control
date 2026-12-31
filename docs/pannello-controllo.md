@@ -75,7 +75,7 @@ pupino AION animato in sidebar, login, pannello, import center e motore 2.5D.
 
 Cancellati perché fuori dal nuovo obiettivo e non più raggiungibili da Worker o dashboard
 (la storia resta in git): contratto e pagine AIONC, miner e worker AIONC, pagina Jarvis e
-`aion-ui.js`, immagini root `desk.png`/`refuse.png`, scheduler d'esempio, operatore locale,
+`aion-ui.js`, immagini root `desk.png`/`refuse.png`, scheduler d'esempio, operatore locale (cartella `local/` tenuta con un README per il workflow di controllo, che l'app GitHub non può modificare senza permesso workflows),
 script di audit/salute e i loro workflow, endpoint `guardian/manager/observer` mai importati,
 moduli `src/` irraggiungibili (adaptive-policy, agent-capabilities, ai, aionc-transfer,
 coordinator, evidence, free-inference, free-router, horde, identity-review, optional-providers,
