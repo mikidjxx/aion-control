@@ -39,9 +39,9 @@ e l'astronauta deve farsi aiutare dagli abitanti di tutti i pianeti.
 | 1 | Gelatina | il suolo rimbalza | rimbalza sempre più in alto… poi il pianeta apre un occhio |
 | 2 | Specchio | tutto si muove al contrario | saluta e il suo riflesso scappa |
 | 3 | Calzini | piovono calzini giganti | un calzino lo ingoia come un sacco a pelo |
-| 4 | Lumache Turbo | lumache velocissime | gara persa contro una lumaca con casco |
+| 5 | Lumache Turbo | lumache velocissime | gara persa contro una lumaca con casco |
 | 5 | Gravità Pazza | la gravità cambia direzione | cade in su, poi di lato, poi in diagonale |
-| 6 | Bolle | tutto vive dentro bolle | la sua bolla si innamora di un'altra bolla |
+| 4 | Bolle | tutto vive dentro bolle | la sua bolla si innamora di un'altra bolla |
 | 7 | Denti | montagne che sorridono | una montagna gli fa l'occhiolino |
 | 8 | Eco Visiva | ogni gesto si ripete in ritardo | si stringe la mano da solo, tre volte |
 | 9 | Formaggio | topi giganti astronauti | il criceto spaziale viene scambiato per re |
@@ -76,3 +76,5 @@ Caption inglese:
 > #shorts #cartoon #astronaut #space #rubberhose #aionorbit #animation
 
 AI-generated animation disclosure da mantenere in pubblicazione.
+
+Stato reale (bible `studio/orbit_bible.json`): Ep.1 Gelatina, Ep.2 Specchio, Ep.3 Calzini, Ep.4 Bolle, Ep.5 Lumache Turbo completati; prossimi Gravità Pazza, Denti, Eco Visiva, Formaggio, Punto Interrogativo. Personaggi Livello 2 cel shading, preset fluido60, niente voci.
