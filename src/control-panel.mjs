@@ -81,6 +81,8 @@ export const ENGINE25D={
  needs:"Solo Python con Pillow e numpy, più ffmpeg. Nessuna chiave, nessun servizio esterno, nessuna spesa.",
  does:[
   "Genera la scena da titolo e battute: sfondo a strati con parallasse, AION pupino animato, bolle di testo, particelle e camera che si muove.",
+  "Modalità arena (flagship): scontri umani vs mostri nella grande AION ARENA sempre uguale (colosseo, folla, torce, stendardi, emblema), barre salute, anticipazione/affondi/impatto, mossa speciale, KO, posa vincitore, telecronaca e audio battaglia. Umani cavernicolo/guerriero/cavaliere/arciere/mago, mostri gorilla/tigre/bufalo/orco/drago.",
+  "Modalità gara: episodio di corsa verticale con 8 piloti cartoneschi (banana, criceto, fragola, gorilla, pinguino, cipolla, papera, AION), presentazione, semaforo, sorpassi veri, ostacoli, fotofinish, podio col trofeo e audio motori/arcade. Temi vulcano, fantasy, neon, caramelle, neve e deserto, vincitore e piloti scelti da te, seme deterministico. Strumenti: replay slow-motion del fotofinish, HUD broadcast (torre classifica, minimappa, tachimetro, telecronaca), luce giorno/tramonto/notte, color grading, meteo, zoom e speed lines, nomi/colori piloti personalizzati, preset social 9:16/1:1/16:9, thumbnail, contact sheet e metadata per la pubblicazione, torneo a punti e batch di episodi, audio con tempo e modalità musica/motori/muto.",
   "Monta il video verticale con musica procedurale e lo consegna come mp4 pronto da importare.",
   "Accetta parametri: durata, formato, umore, battute, seme, velocità camera, nebbia e scintille."
  ],
@@ -92,7 +94,29 @@ export const ENGINE25D={
   {id:"seed",label:"Seme",type:"number",min:0,max:999999,default:7},
   {id:"camera",label:"Camera",type:"choice",options:["lenta","normale","veloce"],default:"normale"},
   {id:"fog",label:"Nebbia (0-1)",type:"number",min:0,max:1,default:0.15},
-  {id:"sparks",label:"Scintille",type:"number",min:0,max:300,default:80}
+  {id:"sparks",label:"Scintille",type:"number",min:0,max:300,default:80},
+  {id:"mode",label:"Modalità",type:"choice",options:["presentazione","gara","arena"],default:"presentazione"},
+  {id:"human",label:"Umano arena",type:"choice",options:["cavernicolo","guerriero","cavaliere","arciere","mago"],default:"cavernicolo"},
+  {id:"monster",label:"Mostro arena",type:"choice",options:["gorilla","tigre","bufalo","orco","drago"],default:"gorilla"},
+  {id:"theme",label:"Tema gara",type:"choice",options:["vulcano","fantasy","neon","caramelle","neve","deserto"],default:"vulcano"},
+  {id:"winner",label:"Vincitore gara",type:"choice",options:["banana","criceto","fragola","gorilla","pinguino","cipolla","papera","aion"],default:"criceto"},
+  {id:"racers",label:"Piloti gara (separati da virgola)",type:"text",default:"banana,criceto,fragola,gorilla,pinguino,cipolla,papera,aion"},
+  {id:"hud",label:"HUD broadcast",type:"choice",options:["off","base","completo"],default:"base"},
+  {id:"replay",label:"Replay fotofinish",type:"choice",options:["no","si"],default:"no"},
+  {id:"lighting",label:"Luce",type:"choice",options:["giorno","tramonto","notte"],default:"giorno"},
+  {id:"grading",label:"Color grading",type:"choice",options:["nessuno","vivace","cinema","vintage","neon"],default:"nessuno"},
+  {id:"weather",label:"Meteo/particelle",type:"choice",options:["nessuno","cenere","pioggia","neve","scintille","coriandoli"],default:"nessuno"},
+  {id:"shake",label:"Vibrazione camera",type:"choice",options:["off","leggera","forte"],default:"leggera"},
+  {id:"format_preset",label:"Formato social",type:"choice",options:["personalizzato","verticale","quadrato","orizzontale"],default:"personalizzato"},
+  {id:"quality",label:"Qualità export",type:"choice",options:["bozza","standard","alta"],default:"standard"},
+  {id:"render_quality",label:"Qualità render/movimento",type:"choice",options:["bozza","standard","premium"],default:"standard"},
+  {id:"audio_mode",label:"Audio",type:"choice",options:["completo","musica","motori","muto"],default:"completo"},
+  {id:"music_tempo",label:"Tempo musica",type:"choice",options:["lento","normale","veloce"],default:"normale"},
+  {id:"captions",label:"Sottotitoli bruciati",type:"choice",options:["no","si"],default:"no"},
+  {id:"subtitle",label:"Testo sottotitolo",type:"text",default:""},
+  {id:"thumbnail",label:"Thumbnail PNG",type:"choice",options:["no","si"],default:"no"},
+  {id:"metadata",label:"Metadata JSON",type:"choice",options:["no","si"],default:"no"},
+  {id:"contact_sheet",label:"Contact sheet",type:"choice",options:["no","si"],default:"no"}
  ]
 };
 
