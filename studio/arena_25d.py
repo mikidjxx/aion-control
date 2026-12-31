@@ -16,6 +16,8 @@ from PIL import Image, ImageDraw, ImageFilter
 
 import animation_quality_25d as anim
 import engine_tools_25d as tools
+import motion_acting_25d as acting
+import painted_sprites_25d as painted
 
 INK = (27, 19, 51)
 HUMANS = {
@@ -815,10 +817,31 @@ def _sparks(d, x, y, s, k, special=False):
     d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 244, 190, int(220 * (1 - k))))
 
 
-def _sprite(draw_fn, w_px, h_px, squash=(1.0, 1.0), cel=True):
+def _sprite(draw_fn, w_px, h_px, squash=(1.0, 1.0), cel=True, fid=None,
+            mood="pronto", t=0.8, style="geometrico", velocity=0.0,
+            impact_age=None, anticipation_k=0.0, seed=7, target_dx=1.0,
+            fuel_sheet=None, fuel_source="manuale"):
     sprite = Image.new("RGBA", (w_px, h_px), (0, 0, 0, 0))
     draw_fn(ImageDraw.Draw(sprite, "RGBA"))
-    if cel:
+    if fid and style != "geometrico":
+        # Sprite dipinto sul rig + recitazione (peso/inerzia/blink/gaze/
+        # secondari). Fuel sheet opzionale con fallback procedurale.
+        if fuel_sheet:
+            fuel_img, _rec = painted.fuel_sprite(
+                fuel_sheet, fid, style, target_h=h_px, source=fuel_source)
+            if fuel_img is not None:
+                canvas = Image.new("RGBA", (w_px, h_px), (0, 0, 0, 0))
+                canvas.paste(fuel_img, ((w_px - fuel_img.width) // 2,
+                                        h_px - fuel_img.height), fuel_img)
+                sprite = canvas
+            else:
+                sprite = painted.apply_painted(sprite, fid, mood, t, style)
+        else:
+            sprite = painted.apply_painted(sprite, fid, mood, t, style)
+        state = acting.acting_state(t, mood, velocity, impact_age, seed,
+                                    target_dx, anticipation_k=anticipation_k)
+        sprite = painted.acting_overlay(sprite, fid, state, mood, t)
+    elif cel:
         sprite = anim.cel_shade_sprite(sprite)
     if squash != (1.0, 1.0):
         sprite = sprite.resize((max(8, int(w_px * squash[0])),
@@ -928,6 +951,15 @@ def frame_arena(p, t, font_fn, draw_aion_fn):
         for yy in range(top):
             md.line([(0, yy), (w, yy)], fill=int(235 * (1 - yy / top) ** 1.4))
         img.paste(blurred, (0, 0), mask)
+    style = painted.validate_sprite_style(p.get("sprite_style", "geometrico"))
+    if p.get("fuel_plate"):
+        plate_img, _rec = painted.fuel_plate(
+            p["fuel_plate"], (w, h), p.get("seed", 7), style,
+            p.get("fuel_source", "manuale"))
+        if plate_img is not None:
+            img = plate_img
+    elif style != "geometrico":
+        img = painted.paint_plate(img, p.get("seed", 7), style)
     d = ImageDraw.Draw(img, "RGBA")
     ground = h * 0.795
     # Posizioni base e cinematica dello scambio.
@@ -994,15 +1026,41 @@ def frame_arena(p, t, font_fn, draw_aion_fn):
             squash[side] = (squash[side][0] * (1 + breath * 0.012),
                             squash[side][1] * (1 - breath * 0.016))
             pos[side][0] += math.sin(t * 1.7 + (0 if side == "umano" else 2.2)) * 5 * s
+    # Peso/inerzia: velocita' stimata dalla cinematica dello scambio.
+    velocity = {"umano": 0.08 * math.sin(t * 1.7), "mostro": 0.08 * math.cos(t * 1.5)}
+    impact_age = {"umano": None, "mostro": None}
+    anticipation_k = {"umano": 0.0, "mostro": 0.0}
+    if active:
+        atk, dfn = active["attacker"], active["defender"]
+        direction = 1 if atk == "umano" else -1
+        if local < 0.30:
+            anticipation_k[atk] = local / 0.30
+            velocity[atk] = -direction * 0.35
+        elif local < 0.58:
+            velocity[atk] = direction * (1.35 if active["special"] else 1.1)
+        else:
+            velocity[atk] = -direction * 0.45 * (1 - local)
+            velocity[dfn] = direction * 0.8 * max(0.0, 1 - (local - 0.58) * 2.4)
+            impact_age[dfn] = (local - 0.58) * 0.12 * 0.72 * dur
+            impact_age[atk] = impact_age[dfn] + 0.05
     sprites = {}
     sprites["umano"] = _sprite(
         lambda sd: draw_human(sd, p["human"], 210 * s, 275 * s, 0.86 * s, t, mood["umano"],
                               swing["umano"], facing=1),
-        int(420 * s), int(560 * s), squash["umano"] if p.get("squash", True) else (1, 1), cel)
+        int(420 * s), int(560 * s), squash["umano"] if p.get("squash", True) else (1, 1), cel,
+        fid=p["human"], mood=mood["umano"], t=t, style=style,
+        velocity=velocity["umano"], impact_age=impact_age["umano"],
+        anticipation_k=anticipation_k["umano"], seed=p.get("seed", 7),
+        target_dx=1.0, fuel_sheet=p.get("fuel_sheet"),
+        fuel_source=p.get("fuel_source", "manuale"))
     sprites["mostro"] = _sprite(
         lambda sd: draw_monster(sd, p["monster"], 270 * s, 300 * s, 0.88 * s, t, mood["mostro"],
                                 swing["mostro"], facing=-1),
-        int(540 * s), int(620 * s), squash["mostro"] if p.get("squash", True) else (1, 1), cel)
+        int(540 * s), int(620 * s), squash["mostro"] if p.get("squash", True) else (1, 1), cel,
+        fid=p["monster"], mood=mood["mostro"], t=t, style=style,
+        velocity=velocity["mostro"], impact_age=impact_age["mostro"],
+        anticipation_k=anticipation_k["mostro"], seed=p.get("seed", 7) + 3,
+        target_dx=-1.0)
     for side in ("mostro", "umano"):  # ombre di contatto che reagiscono ai salti
         cx0, cy0 = pos[side]
         height_above = max(0.0, (ground - 168 * s) - cy0)
