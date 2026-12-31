@@ -61,6 +61,19 @@ STYLE_PRESETS = {
         "volumetrico": True, "parallasse": 1.6, "orbita": 1.0,
         "dof": 1.0, "rim": 1.0, "saturazione": 1.12, "blender": True,
     },
+    "aion-rubber-hose": {
+        "label": "Stile AION Rubber-Hose (semplice ufficiale)",
+        "descrizione": ("Cartoon retro semplice da riprodurre sempre uguale: "
+                        "arti a tubo flessibili, occhi pie-cut, guanti bianchi, "
+                        "contorni spessi, palette rosa/viola/giallo-sole/azzurro, "
+                        "sfondi vintage semplici a strati, rimbalzo squash & "
+                        "stretch. Identita' AION intatta. Modulo: "
+                        "studio/simple_style_25d.py, bibbia: "
+                        "docs/stile-aion-rubber-hose.md."),
+        "volumetrico": False, "parallasse": 1.2, "orbita": 0.3,
+        "dof": 0.0, "rim": 0.2, "saturazione": 1.15, "blender": False,
+        "semplice": True, "rubber_hose": True,
+    },
     "classico-animato-aion": {
         "label": "Classico animato AION (appeal da film animato, identita' nostra)",
         "descrizione": ("Forme tonde e appeal, occhi grandi e acting facciale, "
@@ -82,7 +95,7 @@ STYLE_PRESETS = {
                           "comicita' assurda, DNA geometrico-cartoon evoluto"],
     },
 }
-DEFAULT_STYLE = "3d-cartoon"
+DEFAULT_STYLE = "aion-rubber-hose"
 
 
 def validate_style(style):

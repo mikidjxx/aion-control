@@ -37,7 +37,7 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 INK = (27, 19, 51)
-SPRITE_STYLES = ("geometrico", "dipinto", "dipinto_premium")
+SPRITE_STYLES = ("geometrico", "dipinto", "dipinto_premium", "rubber-hose")
 EXPRESSIONS = ("neutro", "grinta", "colpito", "vittoria", "ko", "sorpresa")
 _EXPRESSION_MOOD = {"neutro": "pronto", "grinta": "attacco", "colpito": "colpito",
                     "vittoria": "vittoria", "ko": "ko", "sorpresa": "pronto"}
@@ -197,7 +197,7 @@ def paint_sprite(sprite, fid, style="dipinto", _half=False):
     """Livelli di pittura su uno sprite RGBA del rig. La silhouette (alpha)
     non cambia mai: cambia solo la luce dentro la forma."""
     style = validate_sprite_style(style)
-    if style == "geometrico" or fid not in MODEL_SHEETS:
+    if style in ("geometrico", "rubber-hose") or fid not in MODEL_SHEETS:
         return sprite
     sheet = MODEL_SHEETS[fid]
     premium = style == "dipinto_premium"

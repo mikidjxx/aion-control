@@ -184,7 +184,7 @@ export const ENGINE25D={
   {id:"format_preset",label:"Formato social",type:"choice",options:["personalizzato","verticale","quadrato","orizzontale"],default:"personalizzato"},
   {id:"quality",label:"Qualità export",type:"choice",options:["bozza","standard","alta"],default:"standard"},
   {id:"render_quality",label:"Qualità render/movimento",type:"choice",options:["bozza","standard","premium"],default:"standard"},
-  {id:"sprite_style",label:"Stile personaggi (sprite dipinti)",type:"choice",options:["geometrico","dipinto","dipinto_premium"],default:"dipinto"},
+  {id:"sprite_style",label:"Stile personaggi (sprite dipinti)",type:"choice",options:["rubber-hose","geometrico","dipinto","dipinto_premium"],default:"rubber-hose"},
   {id:"audio_mode",label:"Audio",type:"choice",options:["completo","musica","motori","muto"],default:"completo"},
   {id:"music_tempo",label:"Tempo musica",type:"choice",options:["lento","normale","veloce"],default:"normale"},
   {id:"captions",label:"Sottotitoli bruciati",type:"choice",options:["no","si"],default:"no"},
@@ -198,7 +198,7 @@ export const ENGINE25D={
   {id:"dialogue_language",label:"Lingua dialoghi",type:"choice",options:["it","en","it-en"],default:"it-en"},
   {id:"tts_backend",label:"Voce locale (TTS)",type:"choice",options:["auto","piper","kokoro","espeak","flite","blip"],default:"auto"},
   {id:"speech_bubbles",label:"Bolle di dialogo",type:"choice",options:["si","no"],default:"si"},
-  {id:"visual_style",label:"Stile visivo",type:"choice",options:["3d-cartoon","classico-animato-aion","3d-cartoon-blender","2.5d-classico"],default:"3d-cartoon"}
+  {id:"visual_style",label:"Stile visivo",type:"choice",options:["aion-rubber-hose","classico-animato-aion","3d-cartoon","3d-cartoon-blender","2.5d-classico"],default:"aion-rubber-hose"}
  ]
 };
 
