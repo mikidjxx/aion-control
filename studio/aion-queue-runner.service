@@ -1,0 +1,26 @@
+# Runner coda AION come servizio utente systemd: parte da solo al login,
+# si riavvia se cade. Così i job pesanti non dipendono dall'avvio manuale.
+# Installazione (una volta, sul computer del runner):
+#   mkdir -p ~/.config/systemd/user ~/.config/aion
+#   cp studio/aion-queue-runner.service ~/.config/systemd/user/
+#   # crea ~/.config/aion/runner.env con una riga: AION_ENGINE_TOKEN=<segreto>
+#   chmod 600 ~/.config/aion/runner.env
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now aion-queue-runner.service
+# Il token non va mai nel repository: vive solo in runner.env (chmod 600).
+# Adatta WorkingDirectory/ExecStart al percorso del tuo clone.
+[Unit]
+Description=AION queue runner (motore 2.5D, job pesanti premium)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/aion-control
+EnvironmentFile=%h/.config/aion/runner.env
+ExecStart=/usr/bin/python3 studio/queue_runner.py --poll 10
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=default.target

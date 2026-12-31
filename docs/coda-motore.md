@@ -69,3 +69,14 @@ Implementazione: `claimEngineJob`/`heartbeatEngineJob`/`completeEngineJob`/
 `src/control-panel.mjs`, gate runner in `src/worker.mjs`, runner in
 `studio/queue_runner.py`. Test: `tests/engine-queue.test.mjs`,
 `studio/test_queue_runner.py`.
+
+## Always-on gratuito (aggiornamento)
+
+Ora un watchdog cloud (cron executor ogni 5 minuti, `src/engine-alwayson.mjs`)
+sorveglia la coda anche a runner spento: recupera i lease scaduti e rende da
+solo i job **leggeri** (presentazione breve) come SVG animato in Libreria,
+con tetto giornaliero e stato onesto in `#engine-live`. I job pesanti
+(arena/gara/cartone) restano al runner locale premium. Le API gratuite
+alimentano le 8 fasi come carburante (combo manuali + fallback procedurale
++ cache): architettura, quote verificate e fonti in
+`docs/always-on-gratuito.md`.

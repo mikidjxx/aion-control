@@ -64,6 +64,7 @@ import {onRequestGet as status} from "../functions/api/status.js";
 import {onRequestGet as growth} from "../functions/api/growth.js";
 import {onRequestGet as health} from "../functions/api/health.js";
 import {controlPanelRequest,importQueueTick,CONTROL_PATH,IMPORT_PATH,IMPORT_PART_PATH,ENGINE25D_PATH,ENGINE_LIVE_PATH} from "./control-panel.mjs";
+import {alwaysOnTick} from "./engine-alwayson.mjs";
 // Three times an hour one pool round gives way: at minute 9 for the lessons and the plan of the day, at minute 26 for
 // AION's care of itself, at minute 39 for the daily review.
 export const LEARNING_MINUTE=9,REVIEW_MINUTE=39,TURSO_MINUTE=18;
@@ -105,6 +106,8 @@ const worker={async scheduled(controller,env){
   try{const f=await env.DB.prepare("SELECT focus FROM agent_focus WHERE id=1").first();
    if(f?.focus==="paused")return}catch{}
   if(controller.cron===EXECUTOR_CRON){
+   // Always-on gratuito: watchdog coda motore + render cloud dei job leggeri, ogni 5 minuti.
+   try{const ao=await alwaysOnTick(env,controller.scheduledTime);if(ao.did!=="watchdog")console.log("engine_alwayson",JSON.stringify(ao))}catch(e){console.warn("engine_alwayson_failed",String(e?.message).slice(0,120))}
    let sent;try{sent=await releaseTick(env,{now:controller.scheduledTime})}catch(e){console.warn("release_failed",String(e?.message).slice(0,120))}
    if(sent?.did==="nothing")try{sent=await importQueueTick(env,{now:controller.scheduledTime})}
     catch(e){console.warn("import_queue_failed",String(e?.message).slice(0,120))}
