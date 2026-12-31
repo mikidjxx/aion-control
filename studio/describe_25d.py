@@ -529,6 +529,11 @@ def plan_to_params(plan):
         "visual_style": plan.get("visual_style", "3d-cartoon"),
         "sprite_style": "dipinto" if plan.get("visual_style") == "classico-animato-aion" else "geometrico",
         "fluid_preset": "fluido",
+        # Pipeline dipinta multi-strato di default quando gli asset esistono
+        # (il runner ricade sul procedurale se il manifest manca).
+        "pipeline": "painted-layered",
+        "painted_assets": "auto",
+        "layered_cel": True,
         "audio_mode": "completo",
         "music_tempo": "lento" if plan["style"] == "epico" else "veloce",
         "captions": True, "subtitle": plan.get("outcome") or "",
