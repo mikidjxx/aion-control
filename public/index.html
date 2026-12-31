@@ -1923,7 +1923,7 @@ async function controlPost(path,body){
  const r=await fetch('/api/'+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
  const x=await r.json().catch(()=>({}));if(!r.ok)throw Error(x.error||String(r.status));return x
 }
-const stateLabel=s=>({ready:'Pronto',locked:'Da sbloccare',imported:'Sul sito, pronto',queued:'In coda',connect_channel:'Canale da collegare',needs_public_url:'Manca il file sul sito',uploading:'Caricamento in corso',awaiting_review:'Aspetta la tua revisione',sent:'Pubblicato ✓',sent_to_buffer:'Inviato a Buffer, in attesa del canale',uploading_youtube:'Caricamento diretto su YouTube',error:'Errore',unsure:'Da verificare su Buffer'}[s]||s)
+const stateLabel=s=>({ready:'Pronto',locked:'Da sbloccare',imported:'Sul sito, pronto',queued:'In coda',connect_channel:'Canale da collegare',needs_public_url:'Manca il file sul sito',uploading:'Caricamento in corso',awaiting_review:'Aspetta la tua revisione',sent:'Pubblicato ✓',sent_to_buffer:'Inviato a Buffer, in attesa del canale',uploading_youtube:'Caricamento diretto su YouTube',running:'In lavorazione sul runner',done:'Pronto in Libreria ✓',failed:'Fallito',error:'Errore',unsure:'Da verificare su Buffer'}[s]||s)
 const queueNext=s=>({queued:'Parte da sola al prossimo giro, se il canale è collegato.',connect_channel:'Collega il canale (guida qui sotto): la coda riparte da sola, non serve ricaricare il video.',needs_public_url:'Ricarica il file dalla pagina Importa, così la coda lo può prendere.',sent_to_buffer:'Buffer lo sta consegnando al canale: non è ancora pubblicato finché non leggi «Pubblicato ✓».',uploading_youtube:'YouTube sta ricevendo il file a pezzi: lascia fare, riprende anche se si interrompe.',sent:'Fatto: il canale ha confermato la pubblicazione.',error:'Qualcosa è andato storto: leggi il motivo e riprova da Pubblica.',unsure:'Esito incerto: controlla su Buffer prima di riprovare, per non pubblicare due volte.'}[s]||'')
 const guideOf=()=>cp.guide||{flow:[{n:1,page:'engine',name:'Crea video',does:'Col motore 2.5D o chiedendolo ad AION in chat.',cta:'Crea un video'},{n:2,page:'import',name:'Importa',does:'Carica il file sul sito.',cta:'Importa un video'},{n:3,page:'publish',name:'Pubblica',does:'Metti in coda i canali.',cta:'Vai a Pubblica'},{n:4,page:'library',name:'Libreria e statistiche',does:'Video, coda e numeri.',cta:'Apri la libreria'}],checklist:[],nextStep:{page:'import',cta:'Importa un video'},counts:{imports:cp.imports.length,waiting:cp.queue.filter(q=>q.state==='queued').length,published:cp.queue.filter(q=>q.state==='sent').length,engineJobs:cp.engineJobs.length}}
 const loadingPanel=t=>panel(t,'<div class="loading">'+aionMascot('saluta')+'<p><b>Un attimo…</b> AION sta leggendo i tuoi video e i canali.</p></div>')
@@ -2094,7 +2094,10 @@ function enginePage(){
   return '<label>'+E(p.label)+'<input name="'+E(p.id)+'" type="'+(p.type==='number'?'number':'text')+'" value="'+E(p.default)+'"'+(p.min!=null?' min="'+p.min+'" max="'+p.max+'" step="any"':'')+'></label>'}
  const baseIds=['mode','title','duration','theme','winner','human','monster','mood','lines']
  const base=e.parameters.filter(p=>baseIds.includes(p.id)),advanced=e.parameters.filter(p=>!baseIds.includes(p.id))
- const jobs=cp.engineJobs.map(j=>'<div class="line"><div class="grow"><b>Video '+j.id+' · '+E(j.params.title)+'</b><small>'+E(stateLabel(j.state))+' · '+E(j.params.duration)+' s · '+E(j.params.mood)+(j.error?' · '+E(j.error):'')+'</small><small>'+(j.state==='queued'?'In attesa del runner locale: quando il file è pronto lo importi dal passo 2.':'')+'</small></div><span class="badge">'+E(stateLabel(j.state))+'</span></div>').join('')
+ const runner=cp.runner||{online:false,hint:'Runner mai visto.'}
+ const runnerPanel=panel('Runner locale: '+(runner.online?'acceso ●':'spento ○'),
+  '<p>'+E(runner.hint)+'</p>'+(runner.online?'':'<p><small>Comando sul computer: <code>AION_ENGINE_TOKEN=… python3 studio/queue_runner.py</code> (token = segreto Worker ENGINE_RUNNER_TOKEN, mai nel repo). Finché è spento, i job restano in coda: il sito da solo non può renderli.</small></p>'))
+ const jobs=cp.engineJobs.map(j=>'<div class="line"><div class="grow"><b>Video '+j.id+' · '+E(j.params.title)+'</b><small>'+E(stateLabel(j.state))+' · '+E(j.params.duration)+' s · '+E(j.params.mode)+(j.attempts?' · tentativo '+E(j.attempts)+'/3':'')+(j.error?' · '+E(j.error):'')+'</small><small>'+(j.state==='queued'?(runner.online?'Il runner lo prende da solo, in ordine.':'Aspetta il runner: accendilo e parte da solo, in ordine.'):j.state==='running'?'Il runner lo sta renderizzando: guardalo in Motore live.':j.state==='done'&&j.result?'Pronto: lo trovi in Libreria (import '+E(j.result.import_id)+'), poi lo pubblichi dal passo 3.':'')+'</small></div>'+(j.state==='failed'?'<button data-retry-job="'+j.id+'">Riprova</button>':'<span class="badge '+(j.state==='done'||j.state==='running'?'ok':'')+'">'+E(stateLabel(j.state))+'</span>')+'</div>').join('')
  return stepBanner(1,'Crea il video','Scegli il tipo di video e premi il pulsante grande. Il motore 2.5D è pronto: nessuna chiave, nessuna spesa.','<a class="primary" href="#engine-live">● Guarda il motore live</a>')
  +panel('Motore 2.5D autonomo','<div class="engine-preview giorno" id="engine-preview">'+aionMascot('dance')+'</div>'
   +'<p><b>'+E(e.name)+'</b> · '+E(e.needs)+'</p>'
@@ -2102,8 +2105,9 @@ function enginePage(){
  +panel('Crea un nuovo video','<form id="engine-form"><div class="form-grid">'+base.map(field).join('')+'</div>'
   +'<details><summary><b>Impostazioni avanzate</b> (facoltative: luce, meteo, formato social, audio…)</summary><div class="form-grid">'+advanced.map(field).join('')+'</div></details>'
   +'<p class="space"><button class="primary" type="submit">Crea il video · metti in coda</button></p>'
-  +'<p><small>Come funziona, in chiaro: il sito accoda la richiesta; il runner locale sul computer la rende senza chiavi e produce il file MP4. Poi lo importi dal passo 2 e lo pubblichi dal passo 3. Finché il runner non lo rende, il video non è ancora pronto: lo vedi qui sotto in «Video richiesti».</small></p></form>')
- +panel('Video richiesti al motore',jobs||empty(aionMascot('saluta')+'<p><b>Nessun video richiesto, per ora.</b><br>Scegli gara, arena o cartone qui sopra e premi «Crea il video».</p>'))
+  +'<p><small>Come funziona, in chiaro: il sito accoda la richiesta; il runner locale sul computer la prende da solo, la rende senza chiavi e carica il file MP4 direttamente in Libreria. Poi lo pubblichi dal passo 3. Finché il runner è spento, il video aspetta in coda: te lo diciamo qui sopra, niente finti progressi.</small></p>'
+  +(cp.storyboard&&!cp.storyboard.available?'<p><small>'+E(cp.storyboard.reason)+'</small></p>':'')+'</form>')
+ +runnerPanel+panel('Video richiesti al motore',jobs||empty(aionMascot('saluta')+'<p><b>Nessun video richiesto, per ora.</b><br>Scegli gara, arena o cartone qui sopra e premi «Crea il video».</p>'))
  +panel('Oppure crea il video fuori dal sito','<p>Puoi anche chiedere il video ad AION in chat (Muse) o farlo su ChatGPT/Claude: poi lo carichi dal passo 2.</p>'+sourceCards()+'<p class="space"><a class="primary" href="#import">Ho già il file · Importa →</a></p>')
 }
 function publishPage(){
@@ -2144,11 +2148,13 @@ function engineLivePage(){
  const head=stepBanner('●','Motore live','Il cartone mentre nasce: ultimo frame, fase, progresso e log. Si aggiorna da solo ogni pochi secondi.','<a class="primary" href="#engine">Crea un video</a>')
  if(!engineLive)return head+panel('Monitor non raggiungibile',empty(aionMascot('saluta')+'<p><b>Non riesco a leggere lo stato del motore.</b><br>Riprovo da solo tra poco.</p>'))
  const x=engineLive,st=x.state,queued=x.queuedJobs||[]
- const queuePanel=panel('Prossimi video in coda',queued.length?queued.map(j=>'<div class="line"><div class="grow"><b>'+E(j.title)+'</b><small>Job '+E(j.id)+(j.mode?' · '+E(j.mode):'')+' · in attesa del runner locale</small></div><span class="badge">In coda</span></div>').join('')
+ const runner=x.runner||{online:false,hint:'Runner mai visto.'}
+ const runnerPanel=panel('Runner locale: '+(runner.online?'acceso ●':'spento ○'),'<p>'+E(runner.hint)+'</p>')
+ const queuePanel=panel('Prossimi video in coda',queued.length?queued.map(j=>'<div class="line"><div class="grow"><b>'+E(j.title)+'</b><small>Job '+E(j.id)+(j.mode?' · '+E(j.mode):'')+(j.state==='running'?' · in lavorazione adesso':' · in coda, in ordine')+(j.error?' · '+E(j.error):'')+'</small></div><span class="badge '+(j.state==='running'?'ok':'')+'">'+E(stateLabel(j.state))+'</span></div>').join('')
   :empty('Nessun video in coda. <a href="#engine"><b>Creane uno dal passo 1</b></a>.'))
  if(!st)return head+panel('Nessun runner attivo adesso','<div class="hero-aion">'+aionMascot('saluta')+'<div><h2>Il motore non sta lavorando in questo momento</h2>'
   +'<p>'+E(x.hint)+'</p><p>Quando il runner locale sul computer parte e riporta lo stato, qui vedrai <b>live</b> il frame che sta disegnando, la fase e il progresso. Niente finti live: se è spento, te lo diciamo.</p>'
-  +'<p><a class="primary" href="#engine">1 · Crea un video</a></p></div></div>')+queuePanel
+  +'<p><a class="primary" href="#engine">1 · Crea un video</a></p></div></div>')+runnerPanel+queuePanel
  const previews=st.previews||[],last=previews[previews.length-1]
  const phases=['regista','storyboard','render','audio','qa','encode','pubblicazione']
  const nowIdx=phases.indexOf(st.phase)
@@ -2174,7 +2180,7 @@ function engineLivePage(){
      :'<p><b>Progresso non ancora riportato dal runner.</b></p>'))
  +panel('Chi sta lavorando',st.workers?.length?st.workers.map(w=>'<div class="line"><div class="grow"><b>'+E(w.name)+'</b>'+(w.detail?'<small>'+E(w.detail)+'</small>':'')+'</div><span class="badge '+(x.live?'ok':'')+'">'+E(w.state)+'</span></div>').join('')
    :empty('Il runner non ha riportato i worker paralleli.'))
- +queuePanel
+ +runnerPanel+queuePanel
  +((st.queue&&st.queue.length)?panel('Coda riportata dal runner',st.queue.map(q=>'<div class="line"><div class="grow"><b>'+E(q.title)+'</b>'+(q.mode?'<small>'+E(q.mode)+'</small>':'')+'</div><span class="badge">In coda</span></div>').join('')):'')
  +panel('Log del motore',st.log?.length?'<div class="live-log">'+st.log.map(E).join('\n')+'</div>':empty('Nessuna riga di log riportata ancora.'))
 }
@@ -2217,6 +2223,10 @@ function bindControlForms(){
    try{const job=await controlPost('engine-25d',body);notice('Job '+job.id+' in coda per il motore 2.5D.');cpAt=0;await controlData(true);render()}
    catch(x){notice('Job non accodato: '+x.message)}}
   const mood=eng.querySelector('[name=mood]');if(mood)mood.onchange=()=>{const prev=$('engine-preview');if(prev)prev.className='engine-preview '+mood.value}}
+ document.querySelectorAll('[data-retry-job]').forEach(b=>b.onclick=async()=>{
+  try{const out=await controlPost('engine-25d',{action:'retry',id:Number(b.dataset.retryJob)})
+   notice(out.hint||'Job rimesso in coda.');cpAt=0;await controlData(true);render()}
+  catch(x){notice('Riprova non riuscita: '+x.message)}})
 }
 function render(){
  if(deferredPaint!==null){clearTimeout(deferredPaint);deferredPaint=null}

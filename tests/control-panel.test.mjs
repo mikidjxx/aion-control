@@ -39,7 +39,7 @@ test("engine parameters are bounded and jobs queue with a local command",async()
  const db=database();
  const job=await queueEngineJob(db,{title:"Prova",lines:"Ciao\nVia!",duration:8,mood:"festa"},1000);
  assert.equal(job.state,"queued");
- assert.match(job.command,/autonomous_25d\.py/);
+ assert.match(job.command,/queue_runner\.py/);
  assert.deepEqual(job.params.lines,["Ciao","Via!"]);
 });
 
