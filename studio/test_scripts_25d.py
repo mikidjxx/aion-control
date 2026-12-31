@@ -22,7 +22,7 @@ sys.path.insert(0, str(DIR_SCRIPT))
 
 NOMI_SCRIPT = ["episodio_da_descrizione", "stagione_batch", "schede_asset",
                "pack_social", "qa_contact_sheet", "render_farm", "backup_asset",
-               "prepara_upload", "pulizia", "health_check", "benchmark"]
+               "prepara_upload", "pulizia", "health_check", "benchmark", "libreria_asset"]
 
 
 def carica(nome: str):

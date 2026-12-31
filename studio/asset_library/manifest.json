@@ -1,0 +1,4722 @@
+{
+ "version": 1,
+ "style": "livello2-cel",
+ "assets": [
+  {
+   "id": "char/astronauta",
+   "kind": "character",
+   "name": "Astronauta",
+   "style": "livello2-cel",
+   "base": [
+    245,
+    248,
+    255
+   ],
+   "tones": {
+    "core": [
+     134,
+     136,
+     140
+    ],
+    "ombra": [
+     191,
+     193,
+     198
+    ],
+    "base": [
+     245,
+     248,
+     255
+    ],
+    "highlight": [
+     255,
+     255,
+     255
+    ]
+   },
+   "traits": "casco vetro, zaino bombole, pulsante rosso",
+   "tags": "astronauta orbit eroe spazio casco personaggio livello2",
+   "recipe": "sheet:front+side+back, poses, expressions, parts",
+   "file": "characters/astronauta.png",
+   "sha256": "4bf4b109bef6e5d856fd4778bbf2a11846f7d5c1c4da21308a623bdd5c72078b",
+   "bytes": 9395
+  },
+  {
+   "id": "char/astronauta/pose/stand",
+   "kind": "pose",
+   "name": "Astronauta · stand",
+   "style": "livello2-cel",
+   "tags": "astronauta posa stand",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/pose/run",
+   "kind": "pose",
+   "name": "Astronauta · run",
+   "style": "livello2-cel",
+   "tags": "astronauta posa run",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/pose/jump",
+   "kind": "pose",
+   "name": "Astronauta · jump",
+   "style": "livello2-cel",
+   "tags": "astronauta posa jump",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/pose/celebrate",
+   "kind": "pose",
+   "name": "Astronauta · celebrate",
+   "style": "livello2-cel",
+   "tags": "astronauta posa celebrate",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/pose/fall",
+   "kind": "pose",
+   "name": "Astronauta · fall",
+   "style": "livello2-cel",
+   "tags": "astronauta posa fall",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/pose/point",
+   "kind": "pose",
+   "name": "Astronauta · point",
+   "style": "livello2-cel",
+   "tags": "astronauta posa point",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/expr/neutra",
+   "kind": "expression",
+   "name": "Astronauta · neutra",
+   "style": "livello2-cel",
+   "tags": "astronauta espressione neutra",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/expr/felice",
+   "kind": "expression",
+   "name": "Astronauta · felice",
+   "style": "livello2-cel",
+   "tags": "astronauta espressione felice",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/expr/sorpresa",
+   "kind": "expression",
+   "name": "Astronauta · sorpresa",
+   "style": "livello2-cel",
+   "tags": "astronauta espressione sorpresa",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/expr/determinata",
+   "kind": "expression",
+   "name": "Astronauta · determinata",
+   "style": "livello2-cel",
+   "tags": "astronauta espressione determinata",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/expr/spaventata",
+   "kind": "expression",
+   "name": "Astronauta · spaventata",
+   "style": "livello2-cel",
+   "tags": "astronauta espressione spaventata",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/expr/innamorata",
+   "kind": "expression",
+   "name": "Astronauta · innamorata",
+   "style": "livello2-cel",
+   "tags": "astronauta espressione innamorata",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/part/testa",
+   "kind": "part",
+   "name": "Astronauta · testa",
+   "style": "livello2-cel",
+   "tags": "astronauta parte testa strato",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/part/occhi",
+   "kind": "part",
+   "name": "Astronauta · occhi",
+   "style": "livello2-cel",
+   "tags": "astronauta parte occhi strato",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/part/bocca",
+   "kind": "part",
+   "name": "Astronauta · bocca",
+   "style": "livello2-cel",
+   "tags": "astronauta parte bocca strato",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/part/braccia",
+   "kind": "part",
+   "name": "Astronauta · braccia",
+   "style": "livello2-cel",
+   "tags": "astronauta parte braccia strato",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/part/gambe",
+   "kind": "part",
+   "name": "Astronauta · gambe",
+   "style": "livello2-cel",
+   "tags": "astronauta parte gambe strato",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/astronauta/part/accessorio",
+   "kind": "part",
+   "name": "Astronauta · accessorio",
+   "style": "livello2-cel",
+   "tags": "astronauta parte accessorio strato",
+   "parent": "char/astronauta"
+  },
+  {
+   "id": "char/alieno",
+   "kind": "character",
+   "name": "Alieno verde",
+   "style": "livello2-cel",
+   "base": [
+    110,
+    230,
+    130
+   ],
+   "tones": {
+    "core": [
+     60,
+     126,
+     71
+    ],
+    "ombra": [
+     85,
+     179,
+     101
+    ],
+    "base": [
+     110,
+     230,
+     130
+    ],
+    "highlight": [
+     129,
+     255,
+     153
+    ]
+   },
+   "traits": "antenne, occhi enormi, tre dita",
+   "tags": "alieno orbit alieno pianeta personaggio livello2",
+   "recipe": "sheet:front+side+back, poses, expressions, parts",
+   "file": "characters/alieno.png",
+   "sha256": "731aa43acb5ae2c876d589c00fb545437991d3b7f3a4264a3e4a9ba357a545e6",
+   "bytes": 8233
+  },
+  {
+   "id": "char/alieno/pose/stand",
+   "kind": "pose",
+   "name": "Alieno verde · stand",
+   "style": "livello2-cel",
+   "tags": "alieno posa stand",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/pose/run",
+   "kind": "pose",
+   "name": "Alieno verde · run",
+   "style": "livello2-cel",
+   "tags": "alieno posa run",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/pose/jump",
+   "kind": "pose",
+   "name": "Alieno verde · jump",
+   "style": "livello2-cel",
+   "tags": "alieno posa jump",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/pose/celebrate",
+   "kind": "pose",
+   "name": "Alieno verde · celebrate",
+   "style": "livello2-cel",
+   "tags": "alieno posa celebrate",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/pose/fall",
+   "kind": "pose",
+   "name": "Alieno verde · fall",
+   "style": "livello2-cel",
+   "tags": "alieno posa fall",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/pose/point",
+   "kind": "pose",
+   "name": "Alieno verde · point",
+   "style": "livello2-cel",
+   "tags": "alieno posa point",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/expr/neutra",
+   "kind": "expression",
+   "name": "Alieno verde · neutra",
+   "style": "livello2-cel",
+   "tags": "alieno espressione neutra",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/expr/felice",
+   "kind": "expression",
+   "name": "Alieno verde · felice",
+   "style": "livello2-cel",
+   "tags": "alieno espressione felice",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/expr/sorpresa",
+   "kind": "expression",
+   "name": "Alieno verde · sorpresa",
+   "style": "livello2-cel",
+   "tags": "alieno espressione sorpresa",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/expr/determinata",
+   "kind": "expression",
+   "name": "Alieno verde · determinata",
+   "style": "livello2-cel",
+   "tags": "alieno espressione determinata",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/expr/spaventata",
+   "kind": "expression",
+   "name": "Alieno verde · spaventata",
+   "style": "livello2-cel",
+   "tags": "alieno espressione spaventata",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/expr/innamorata",
+   "kind": "expression",
+   "name": "Alieno verde · innamorata",
+   "style": "livello2-cel",
+   "tags": "alieno espressione innamorata",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/part/testa",
+   "kind": "part",
+   "name": "Alieno verde · testa",
+   "style": "livello2-cel",
+   "tags": "alieno parte testa strato",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/part/occhi",
+   "kind": "part",
+   "name": "Alieno verde · occhi",
+   "style": "livello2-cel",
+   "tags": "alieno parte occhi strato",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/part/bocca",
+   "kind": "part",
+   "name": "Alieno verde · bocca",
+   "style": "livello2-cel",
+   "tags": "alieno parte bocca strato",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/part/braccia",
+   "kind": "part",
+   "name": "Alieno verde · braccia",
+   "style": "livello2-cel",
+   "tags": "alieno parte braccia strato",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/part/gambe",
+   "kind": "part",
+   "name": "Alieno verde · gambe",
+   "style": "livello2-cel",
+   "tags": "alieno parte gambe strato",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/alieno/part/accessorio",
+   "kind": "part",
+   "name": "Alieno verde · accessorio",
+   "style": "livello2-cel",
+   "tags": "alieno parte accessorio strato",
+   "parent": "char/alieno"
+  },
+  {
+   "id": "char/robotino",
+   "kind": "character",
+   "name": "Robotino",
+   "style": "livello2-cel",
+   "base": [
+    170,
+    200,
+    230
+   ],
+   "tones": {
+    "core": [
+     93,
+     110,
+     126
+    ],
+    "ombra": [
+     132,
+     156,
+     179
+    ],
+    "base": [
+     170,
+     200,
+     230
+    ],
+    "highlight": [
+     200,
+     236,
+     255
+    ]
+   },
+   "traits": "antenna lampadina, pannello petto, ruote",
+   "tags": "robotino orbit robot metallo personaggio livello2",
+   "recipe": "sheet:front+side+back, poses, expressions, parts",
+   "file": "characters/robotino.png",
+   "sha256": "ea577d6d31c60b8e40b7e2874355d0f5466e17e0ed87b44a8613fa354f532737",
+   "bytes": 8120
+  },
+  {
+   "id": "char/robotino/pose/stand",
+   "kind": "pose",
+   "name": "Robotino · stand",
+   "style": "livello2-cel",
+   "tags": "robotino posa stand",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/pose/run",
+   "kind": "pose",
+   "name": "Robotino · run",
+   "style": "livello2-cel",
+   "tags": "robotino posa run",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/pose/jump",
+   "kind": "pose",
+   "name": "Robotino · jump",
+   "style": "livello2-cel",
+   "tags": "robotino posa jump",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/pose/celebrate",
+   "kind": "pose",
+   "name": "Robotino · celebrate",
+   "style": "livello2-cel",
+   "tags": "robotino posa celebrate",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/pose/fall",
+   "kind": "pose",
+   "name": "Robotino · fall",
+   "style": "livello2-cel",
+   "tags": "robotino posa fall",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/pose/point",
+   "kind": "pose",
+   "name": "Robotino · point",
+   "style": "livello2-cel",
+   "tags": "robotino posa point",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/expr/neutra",
+   "kind": "expression",
+   "name": "Robotino · neutra",
+   "style": "livello2-cel",
+   "tags": "robotino espressione neutra",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/expr/felice",
+   "kind": "expression",
+   "name": "Robotino · felice",
+   "style": "livello2-cel",
+   "tags": "robotino espressione felice",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/expr/sorpresa",
+   "kind": "expression",
+   "name": "Robotino · sorpresa",
+   "style": "livello2-cel",
+   "tags": "robotino espressione sorpresa",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/expr/determinata",
+   "kind": "expression",
+   "name": "Robotino · determinata",
+   "style": "livello2-cel",
+   "tags": "robotino espressione determinata",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/expr/spaventata",
+   "kind": "expression",
+   "name": "Robotino · spaventata",
+   "style": "livello2-cel",
+   "tags": "robotino espressione spaventata",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/expr/innamorata",
+   "kind": "expression",
+   "name": "Robotino · innamorata",
+   "style": "livello2-cel",
+   "tags": "robotino espressione innamorata",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/part/testa",
+   "kind": "part",
+   "name": "Robotino · testa",
+   "style": "livello2-cel",
+   "tags": "robotino parte testa strato",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/part/occhi",
+   "kind": "part",
+   "name": "Robotino · occhi",
+   "style": "livello2-cel",
+   "tags": "robotino parte occhi strato",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/part/bocca",
+   "kind": "part",
+   "name": "Robotino · bocca",
+   "style": "livello2-cel",
+   "tags": "robotino parte bocca strato",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/part/braccia",
+   "kind": "part",
+   "name": "Robotino · braccia",
+   "style": "livello2-cel",
+   "tags": "robotino parte braccia strato",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/part/gambe",
+   "kind": "part",
+   "name": "Robotino · gambe",
+   "style": "livello2-cel",
+   "tags": "robotino parte gambe strato",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/robotino/part/accessorio",
+   "kind": "part",
+   "name": "Robotino · accessorio",
+   "style": "livello2-cel",
+   "tags": "robotino parte accessorio strato",
+   "parent": "char/robotino"
+  },
+  {
+   "id": "char/aion",
+   "kind": "character",
+   "name": "AION",
+   "style": "livello2-cel",
+   "base": [
+    255,
+    190,
+    70
+   ],
+   "tones": {
+    "core": [
+     140,
+     104,
+     38
+    ],
+    "ombra": [
+     198,
+     148,
+     54
+    ],
+    "base": [
+     255,
+     190,
+     70
+    ],
+    "highlight": [
+     255,
+     224,
+     82
+    ]
+   },
+   "traits": "criniera, muso squalo, dente oro, smoking, cravatta gazzella",
+   "tags": "aion mascotte presentatore arena personaggio livello2",
+   "recipe": "sheet:front+side+back, poses, expressions, parts",
+   "file": "characters/aion.png",
+   "sha256": "e91888e3ffeb3694758e398bfa310d48f810e23d6abe264df0f7e13a3b8b1941",
+   "bytes": 10530
+  },
+  {
+   "id": "char/aion/pose/stand",
+   "kind": "pose",
+   "name": "AION · stand",
+   "style": "livello2-cel",
+   "tags": "aion posa stand",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/pose/run",
+   "kind": "pose",
+   "name": "AION · run",
+   "style": "livello2-cel",
+   "tags": "aion posa run",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/pose/jump",
+   "kind": "pose",
+   "name": "AION · jump",
+   "style": "livello2-cel",
+   "tags": "aion posa jump",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/pose/celebrate",
+   "kind": "pose",
+   "name": "AION · celebrate",
+   "style": "livello2-cel",
+   "tags": "aion posa celebrate",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/pose/fall",
+   "kind": "pose",
+   "name": "AION · fall",
+   "style": "livello2-cel",
+   "tags": "aion posa fall",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/pose/point",
+   "kind": "pose",
+   "name": "AION · point",
+   "style": "livello2-cel",
+   "tags": "aion posa point",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/expr/neutra",
+   "kind": "expression",
+   "name": "AION · neutra",
+   "style": "livello2-cel",
+   "tags": "aion espressione neutra",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/expr/felice",
+   "kind": "expression",
+   "name": "AION · felice",
+   "style": "livello2-cel",
+   "tags": "aion espressione felice",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/expr/sorpresa",
+   "kind": "expression",
+   "name": "AION · sorpresa",
+   "style": "livello2-cel",
+   "tags": "aion espressione sorpresa",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/expr/determinata",
+   "kind": "expression",
+   "name": "AION · determinata",
+   "style": "livello2-cel",
+   "tags": "aion espressione determinata",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/expr/spaventata",
+   "kind": "expression",
+   "name": "AION · spaventata",
+   "style": "livello2-cel",
+   "tags": "aion espressione spaventata",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/expr/innamorata",
+   "kind": "expression",
+   "name": "AION · innamorata",
+   "style": "livello2-cel",
+   "tags": "aion espressione innamorata",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/part/testa",
+   "kind": "part",
+   "name": "AION · testa",
+   "style": "livello2-cel",
+   "tags": "aion parte testa strato",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/part/occhi",
+   "kind": "part",
+   "name": "AION · occhi",
+   "style": "livello2-cel",
+   "tags": "aion parte occhi strato",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/part/bocca",
+   "kind": "part",
+   "name": "AION · bocca",
+   "style": "livello2-cel",
+   "tags": "aion parte bocca strato",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/part/braccia",
+   "kind": "part",
+   "name": "AION · braccia",
+   "style": "livello2-cel",
+   "tags": "aion parte braccia strato",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/part/gambe",
+   "kind": "part",
+   "name": "AION · gambe",
+   "style": "livello2-cel",
+   "tags": "aion parte gambe strato",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/aion/part/accessorio",
+   "kind": "part",
+   "name": "AION · accessorio",
+   "style": "livello2-cel",
+   "tags": "aion parte accessorio strato",
+   "parent": "char/aion"
+  },
+  {
+   "id": "char/criceto",
+   "kind": "character",
+   "name": "Criceto",
+   "style": "livello2-cel",
+   "base": [
+    255,
+    170,
+    90
+   ],
+   "tones": {
+    "core": [
+     140,
+     93,
+     49
+    ],
+    "ombra": [
+     198,
+     132,
+     70
+    ],
+    "base": [
+     255,
+     170,
+     90
+    ],
+    "highlight": [
+     255,
+     200,
+     106
+    ]
+   },
+   "traits": "guance piene, dentini, sneakers",
+   "tags": "criceto gara eroe piccolo personaggio livello2",
+   "recipe": "sheet:front+side+back, poses, expressions, parts",
+   "file": "characters/criceto.png",
+   "sha256": "a2866fe026e82c593221a5a2a08bd95e027c3a80e298fbd572afa574579c0142",
+   "bytes": 8294
+  },
+  {
+   "id": "char/criceto/pose/stand",
+   "kind": "pose",
+   "name": "Criceto · stand",
+   "style": "livello2-cel",
+   "tags": "criceto posa stand",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/pose/run",
+   "kind": "pose",
+   "name": "Criceto · run",
+   "style": "livello2-cel",
+   "tags": "criceto posa run",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/pose/jump",
+   "kind": "pose",
+   "name": "Criceto · jump",
+   "style": "livello2-cel",
+   "tags": "criceto posa jump",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/pose/celebrate",
+   "kind": "pose",
+   "name": "Criceto · celebrate",
+   "style": "livello2-cel",
+   "tags": "criceto posa celebrate",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/pose/fall",
+   "kind": "pose",
+   "name": "Criceto · fall",
+   "style": "livello2-cel",
+   "tags": "criceto posa fall",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/pose/point",
+   "kind": "pose",
+   "name": "Criceto · point",
+   "style": "livello2-cel",
+   "tags": "criceto posa point",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/expr/neutra",
+   "kind": "expression",
+   "name": "Criceto · neutra",
+   "style": "livello2-cel",
+   "tags": "criceto espressione neutra",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/expr/felice",
+   "kind": "expression",
+   "name": "Criceto · felice",
+   "style": "livello2-cel",
+   "tags": "criceto espressione felice",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/expr/sorpresa",
+   "kind": "expression",
+   "name": "Criceto · sorpresa",
+   "style": "livello2-cel",
+   "tags": "criceto espressione sorpresa",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/expr/determinata",
+   "kind": "expression",
+   "name": "Criceto · determinata",
+   "style": "livello2-cel",
+   "tags": "criceto espressione determinata",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/expr/spaventata",
+   "kind": "expression",
+   "name": "Criceto · spaventata",
+   "style": "livello2-cel",
+   "tags": "criceto espressione spaventata",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/expr/innamorata",
+   "kind": "expression",
+   "name": "Criceto · innamorata",
+   "style": "livello2-cel",
+   "tags": "criceto espressione innamorata",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/part/testa",
+   "kind": "part",
+   "name": "Criceto · testa",
+   "style": "livello2-cel",
+   "tags": "criceto parte testa strato",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/part/occhi",
+   "kind": "part",
+   "name": "Criceto · occhi",
+   "style": "livello2-cel",
+   "tags": "criceto parte occhi strato",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/part/bocca",
+   "kind": "part",
+   "name": "Criceto · bocca",
+   "style": "livello2-cel",
+   "tags": "criceto parte bocca strato",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/part/braccia",
+   "kind": "part",
+   "name": "Criceto · braccia",
+   "style": "livello2-cel",
+   "tags": "criceto parte braccia strato",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/part/gambe",
+   "kind": "part",
+   "name": "Criceto · gambe",
+   "style": "livello2-cel",
+   "tags": "criceto parte gambe strato",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/criceto/part/accessorio",
+   "kind": "part",
+   "name": "Criceto · accessorio",
+   "style": "livello2-cel",
+   "tags": "criceto parte accessorio strato",
+   "parent": "char/criceto"
+  },
+  {
+   "id": "char/papera",
+   "kind": "character",
+   "name": "Papera",
+   "style": "livello2-cel",
+   "base": [
+    255,
+    225,
+    80
+   ],
+   "tones": {
+    "core": [
+     140,
+     123,
+     44
+    ],
+    "ombra": [
+     198,
+     175,
+     62
+    ],
+    "base": [
+     255,
+     225,
+     80
+    ],
+    "highlight": [
+     255,
+     255,
+     94
+    ]
+   },
+   "traits": "becco arancio, ala azzurra, ciuffo",
+   "tags": "papera gara rivale personaggio livello2",
+   "recipe": "sheet:front+side+back, poses, expressions, parts",
+   "file": "characters/papera.png",
+   "sha256": "a2f642aee4c5fc8ad78945aab295866377c9402738f709afe2e23e3240eb5404",
+   "bytes": 8120
+  },
+  {
+   "id": "char/papera/pose/stand",
+   "kind": "pose",
+   "name": "Papera · stand",
+   "style": "livello2-cel",
+   "tags": "papera posa stand",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/pose/run",
+   "kind": "pose",
+   "name": "Papera · run",
+   "style": "livello2-cel",
+   "tags": "papera posa run",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/pose/jump",
+   "kind": "pose",
+   "name": "Papera · jump",
+   "style": "livello2-cel",
+   "tags": "papera posa jump",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/pose/celebrate",
+   "kind": "pose",
+   "name": "Papera · celebrate",
+   "style": "livello2-cel",
+   "tags": "papera posa celebrate",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/pose/fall",
+   "kind": "pose",
+   "name": "Papera · fall",
+   "style": "livello2-cel",
+   "tags": "papera posa fall",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/pose/point",
+   "kind": "pose",
+   "name": "Papera · point",
+   "style": "livello2-cel",
+   "tags": "papera posa point",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/expr/neutra",
+   "kind": "expression",
+   "name": "Papera · neutra",
+   "style": "livello2-cel",
+   "tags": "papera espressione neutra",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/expr/felice",
+   "kind": "expression",
+   "name": "Papera · felice",
+   "style": "livello2-cel",
+   "tags": "papera espressione felice",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/expr/sorpresa",
+   "kind": "expression",
+   "name": "Papera · sorpresa",
+   "style": "livello2-cel",
+   "tags": "papera espressione sorpresa",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/expr/determinata",
+   "kind": "expression",
+   "name": "Papera · determinata",
+   "style": "livello2-cel",
+   "tags": "papera espressione determinata",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/expr/spaventata",
+   "kind": "expression",
+   "name": "Papera · spaventata",
+   "style": "livello2-cel",
+   "tags": "papera espressione spaventata",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/expr/innamorata",
+   "kind": "expression",
+   "name": "Papera · innamorata",
+   "style": "livello2-cel",
+   "tags": "papera espressione innamorata",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/part/testa",
+   "kind": "part",
+   "name": "Papera · testa",
+   "style": "livello2-cel",
+   "tags": "papera parte testa strato",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/part/occhi",
+   "kind": "part",
+   "name": "Papera · occhi",
+   "style": "livello2-cel",
+   "tags": "papera parte occhi strato",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/part/bocca",
+   "kind": "part",
+   "name": "Papera · bocca",
+   "style": "livello2-cel",
+   "tags": "papera parte bocca strato",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/part/braccia",
+   "kind": "part",
+   "name": "Papera · braccia",
+   "style": "livello2-cel",
+   "tags": "papera parte braccia strato",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/part/gambe",
+   "kind": "part",
+   "name": "Papera · gambe",
+   "style": "livello2-cel",
+   "tags": "papera parte gambe strato",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/papera/part/accessorio",
+   "kind": "part",
+   "name": "Papera · accessorio",
+   "style": "livello2-cel",
+   "tags": "papera parte accessorio strato",
+   "parent": "char/papera"
+  },
+  {
+   "id": "char/cavernicolo",
+   "kind": "character",
+   "name": "Cavernicolo",
+   "style": "livello2-cel",
+   "base": [
+    240,
+    180,
+    130
+   ],
+   "tones": {
+    "core": [
+     132,
+     99,
+     71
+    ],
+    "ombra": [
+     187,
+     140,
+     101
+    ],
+    "base": [
+     240,
+     180,
+     130
+    ],
+    "highlight": [
+     255,
+     212,
+     153
+    ]
+   },
+   "traits": "clava, pelle maculata, capelli selvaggi",
+   "tags": "cavernicolo arena caccia preistoria personaggio livello2",
+   "recipe": "sheet:front+side+back, poses, expressions, parts",
+   "file": "characters/cavernicolo.png",
+   "sha256": "5c615094f4e5940a439e1d33a186ba3050f840dfbf359e2f07c5817c7feacf6a",
+   "bytes": 7968
+  },
+  {
+   "id": "char/cavernicolo/pose/stand",
+   "kind": "pose",
+   "name": "Cavernicolo · stand",
+   "style": "livello2-cel",
+   "tags": "cavernicolo posa stand",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/pose/run",
+   "kind": "pose",
+   "name": "Cavernicolo · run",
+   "style": "livello2-cel",
+   "tags": "cavernicolo posa run",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/pose/jump",
+   "kind": "pose",
+   "name": "Cavernicolo · jump",
+   "style": "livello2-cel",
+   "tags": "cavernicolo posa jump",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/pose/celebrate",
+   "kind": "pose",
+   "name": "Cavernicolo · celebrate",
+   "style": "livello2-cel",
+   "tags": "cavernicolo posa celebrate",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/pose/fall",
+   "kind": "pose",
+   "name": "Cavernicolo · fall",
+   "style": "livello2-cel",
+   "tags": "cavernicolo posa fall",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/pose/point",
+   "kind": "pose",
+   "name": "Cavernicolo · point",
+   "style": "livello2-cel",
+   "tags": "cavernicolo posa point",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/expr/neutra",
+   "kind": "expression",
+   "name": "Cavernicolo · neutra",
+   "style": "livello2-cel",
+   "tags": "cavernicolo espressione neutra",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/expr/felice",
+   "kind": "expression",
+   "name": "Cavernicolo · felice",
+   "style": "livello2-cel",
+   "tags": "cavernicolo espressione felice",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/expr/sorpresa",
+   "kind": "expression",
+   "name": "Cavernicolo · sorpresa",
+   "style": "livello2-cel",
+   "tags": "cavernicolo espressione sorpresa",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/expr/determinata",
+   "kind": "expression",
+   "name": "Cavernicolo · determinata",
+   "style": "livello2-cel",
+   "tags": "cavernicolo espressione determinata",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/expr/spaventata",
+   "kind": "expression",
+   "name": "Cavernicolo · spaventata",
+   "style": "livello2-cel",
+   "tags": "cavernicolo espressione spaventata",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/expr/innamorata",
+   "kind": "expression",
+   "name": "Cavernicolo · innamorata",
+   "style": "livello2-cel",
+   "tags": "cavernicolo espressione innamorata",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/part/testa",
+   "kind": "part",
+   "name": "Cavernicolo · testa",
+   "style": "livello2-cel",
+   "tags": "cavernicolo parte testa strato",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/part/occhi",
+   "kind": "part",
+   "name": "Cavernicolo · occhi",
+   "style": "livello2-cel",
+   "tags": "cavernicolo parte occhi strato",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/part/bocca",
+   "kind": "part",
+   "name": "Cavernicolo · bocca",
+   "style": "livello2-cel",
+   "tags": "cavernicolo parte bocca strato",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/part/braccia",
+   "kind": "part",
+   "name": "Cavernicolo · braccia",
+   "style": "livello2-cel",
+   "tags": "cavernicolo parte braccia strato",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/part/gambe",
+   "kind": "part",
+   "name": "Cavernicolo · gambe",
+   "style": "livello2-cel",
+   "tags": "cavernicolo parte gambe strato",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/cavernicolo/part/accessorio",
+   "kind": "part",
+   "name": "Cavernicolo · accessorio",
+   "style": "livello2-cel",
+   "tags": "cavernicolo parte accessorio strato",
+   "parent": "char/cavernicolo"
+  },
+  {
+   "id": "char/gorilla",
+   "kind": "character",
+   "name": "Gorilla",
+   "style": "livello2-cel",
+   "base": [
+    90,
+    90,
+    120
+   ],
+   "tones": {
+    "core": [
+     49,
+     49,
+     66
+    ],
+    "ombra": [
+     70,
+     70,
+     93
+    ],
+    "base": [
+     90,
+     90,
+     120
+    ],
+    "highlight": [
+     106,
+     106,
+     141
+    ]
+   },
+   "traits": "petto possente, sopracciglia, pugni enormi",
+   "tags": "gorilla arena mostro personaggio livello2",
+   "recipe": "sheet:front+side+back, poses, expressions, parts",
+   "file": "characters/gorilla.png",
+   "sha256": "b2baf08c46bac569ad7652bb044d56ddd823e459e75fa14a4d9b720f4e9bb790",
+   "bytes": 7666
+  },
+  {
+   "id": "char/gorilla/pose/stand",
+   "kind": "pose",
+   "name": "Gorilla · stand",
+   "style": "livello2-cel",
+   "tags": "gorilla posa stand",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/pose/run",
+   "kind": "pose",
+   "name": "Gorilla · run",
+   "style": "livello2-cel",
+   "tags": "gorilla posa run",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/pose/jump",
+   "kind": "pose",
+   "name": "Gorilla · jump",
+   "style": "livello2-cel",
+   "tags": "gorilla posa jump",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/pose/celebrate",
+   "kind": "pose",
+   "name": "Gorilla · celebrate",
+   "style": "livello2-cel",
+   "tags": "gorilla posa celebrate",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/pose/fall",
+   "kind": "pose",
+   "name": "Gorilla · fall",
+   "style": "livello2-cel",
+   "tags": "gorilla posa fall",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/pose/point",
+   "kind": "pose",
+   "name": "Gorilla · point",
+   "style": "livello2-cel",
+   "tags": "gorilla posa point",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/expr/neutra",
+   "kind": "expression",
+   "name": "Gorilla · neutra",
+   "style": "livello2-cel",
+   "tags": "gorilla espressione neutra",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/expr/felice",
+   "kind": "expression",
+   "name": "Gorilla · felice",
+   "style": "livello2-cel",
+   "tags": "gorilla espressione felice",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/expr/sorpresa",
+   "kind": "expression",
+   "name": "Gorilla · sorpresa",
+   "style": "livello2-cel",
+   "tags": "gorilla espressione sorpresa",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/expr/determinata",
+   "kind": "expression",
+   "name": "Gorilla · determinata",
+   "style": "livello2-cel",
+   "tags": "gorilla espressione determinata",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/expr/spaventata",
+   "kind": "expression",
+   "name": "Gorilla · spaventata",
+   "style": "livello2-cel",
+   "tags": "gorilla espressione spaventata",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/expr/innamorata",
+   "kind": "expression",
+   "name": "Gorilla · innamorata",
+   "style": "livello2-cel",
+   "tags": "gorilla espressione innamorata",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/part/testa",
+   "kind": "part",
+   "name": "Gorilla · testa",
+   "style": "livello2-cel",
+   "tags": "gorilla parte testa strato",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/part/occhi",
+   "kind": "part",
+   "name": "Gorilla · occhi",
+   "style": "livello2-cel",
+   "tags": "gorilla parte occhi strato",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/part/bocca",
+   "kind": "part",
+   "name": "Gorilla · bocca",
+   "style": "livello2-cel",
+   "tags": "gorilla parte bocca strato",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/part/braccia",
+   "kind": "part",
+   "name": "Gorilla · braccia",
+   "style": "livello2-cel",
+   "tags": "gorilla parte braccia strato",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/part/gambe",
+   "kind": "part",
+   "name": "Gorilla · gambe",
+   "style": "livello2-cel",
+   "tags": "gorilla parte gambe strato",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/gorilla/part/accessorio",
+   "kind": "part",
+   "name": "Gorilla · accessorio",
+   "style": "livello2-cel",
+   "tags": "gorilla parte accessorio strato",
+   "parent": "char/gorilla"
+  },
+  {
+   "id": "char/carota",
+   "kind": "character",
+   "name": "Carota vivente",
+   "style": "livello2-cel",
+   "base": [
+    255,
+    130,
+    45
+   ],
+   "tones": {
+    "core": [
+     140,
+     71,
+     24
+    ],
+    "ombra": [
+     198,
+     101,
+     35
+    ],
+    "base": [
+     255,
+     130,
+     45
+    ],
+    "highlight": [
+     255,
+     153,
+     53
+    ]
+   },
+   "traits": "foglie-capelli, lentiggini, guanti bianchi, sneakers",
+   "tags": "carota riferimento livello2 orto personaggio livello2",
+   "recipe": "sheet:front+side+back, poses, expressions, parts",
+   "file": "characters/carota.png",
+   "sha256": "026300b572cf37e4d3e0cf4c0bca760c4c161e30fdebe645ec17e5f4153bcfd6",
+   "bytes": 9147
+  },
+  {
+   "id": "char/carota/pose/stand",
+   "kind": "pose",
+   "name": "Carota vivente · stand",
+   "style": "livello2-cel",
+   "tags": "carota posa stand",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/pose/run",
+   "kind": "pose",
+   "name": "Carota vivente · run",
+   "style": "livello2-cel",
+   "tags": "carota posa run",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/pose/jump",
+   "kind": "pose",
+   "name": "Carota vivente · jump",
+   "style": "livello2-cel",
+   "tags": "carota posa jump",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/pose/celebrate",
+   "kind": "pose",
+   "name": "Carota vivente · celebrate",
+   "style": "livello2-cel",
+   "tags": "carota posa celebrate",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/pose/fall",
+   "kind": "pose",
+   "name": "Carota vivente · fall",
+   "style": "livello2-cel",
+   "tags": "carota posa fall",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/pose/point",
+   "kind": "pose",
+   "name": "Carota vivente · point",
+   "style": "livello2-cel",
+   "tags": "carota posa point",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/expr/neutra",
+   "kind": "expression",
+   "name": "Carota vivente · neutra",
+   "style": "livello2-cel",
+   "tags": "carota espressione neutra",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/expr/felice",
+   "kind": "expression",
+   "name": "Carota vivente · felice",
+   "style": "livello2-cel",
+   "tags": "carota espressione felice",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/expr/sorpresa",
+   "kind": "expression",
+   "name": "Carota vivente · sorpresa",
+   "style": "livello2-cel",
+   "tags": "carota espressione sorpresa",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/expr/determinata",
+   "kind": "expression",
+   "name": "Carota vivente · determinata",
+   "style": "livello2-cel",
+   "tags": "carota espressione determinata",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/expr/spaventata",
+   "kind": "expression",
+   "name": "Carota vivente · spaventata",
+   "style": "livello2-cel",
+   "tags": "carota espressione spaventata",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/expr/innamorata",
+   "kind": "expression",
+   "name": "Carota vivente · innamorata",
+   "style": "livello2-cel",
+   "tags": "carota espressione innamorata",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/part/testa",
+   "kind": "part",
+   "name": "Carota vivente · testa",
+   "style": "livello2-cel",
+   "tags": "carota parte testa strato",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/part/occhi",
+   "kind": "part",
+   "name": "Carota vivente · occhi",
+   "style": "livello2-cel",
+   "tags": "carota parte occhi strato",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/part/bocca",
+   "kind": "part",
+   "name": "Carota vivente · bocca",
+   "style": "livello2-cel",
+   "tags": "carota parte bocca strato",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/part/braccia",
+   "kind": "part",
+   "name": "Carota vivente · braccia",
+   "style": "livello2-cel",
+   "tags": "carota parte braccia strato",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/part/gambe",
+   "kind": "part",
+   "name": "Carota vivente · gambe",
+   "style": "livello2-cel",
+   "tags": "carota parte gambe strato",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/carota/part/accessorio",
+   "kind": "part",
+   "name": "Carota vivente · accessorio",
+   "style": "livello2-cel",
+   "tags": "carota parte accessorio strato",
+   "parent": "char/carota"
+  },
+  {
+   "id": "char/banana",
+   "kind": "character",
+   "name": "Banana pilota",
+   "style": "livello2-cel",
+   "base": [
+    255,
+    215,
+    60
+   ],
+   "tones": {
+    "core": [
+     140,
+     118,
+     33
+    ],
+    "ombra": [
+     198,
+     167,
+     46
+    ],
+    "base": [
+     255,
+     215,
+     60
+    ],
+    "highlight": [
+     255,
+     253,
+     70
+    ]
+   },
+   "traits": "buccia aperta, occhiali gara",
+   "tags": "banana gara pilota personaggio livello2",
+   "recipe": "sheet:front+side+back, poses, expressions, parts",
+   "file": "characters/banana.png",
+   "sha256": "acadbcfe3ae87a4bb230178dfa9defaf83434db3964519ad9895f11332d07b89",
+   "bytes": 8053
+  },
+  {
+   "id": "char/banana/pose/stand",
+   "kind": "pose",
+   "name": "Banana pilota · stand",
+   "style": "livello2-cel",
+   "tags": "banana posa stand",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/pose/run",
+   "kind": "pose",
+   "name": "Banana pilota · run",
+   "style": "livello2-cel",
+   "tags": "banana posa run",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/pose/jump",
+   "kind": "pose",
+   "name": "Banana pilota · jump",
+   "style": "livello2-cel",
+   "tags": "banana posa jump",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/pose/celebrate",
+   "kind": "pose",
+   "name": "Banana pilota · celebrate",
+   "style": "livello2-cel",
+   "tags": "banana posa celebrate",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/pose/fall",
+   "kind": "pose",
+   "name": "Banana pilota · fall",
+   "style": "livello2-cel",
+   "tags": "banana posa fall",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/pose/point",
+   "kind": "pose",
+   "name": "Banana pilota · point",
+   "style": "livello2-cel",
+   "tags": "banana posa point",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/expr/neutra",
+   "kind": "expression",
+   "name": "Banana pilota · neutra",
+   "style": "livello2-cel",
+   "tags": "banana espressione neutra",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/expr/felice",
+   "kind": "expression",
+   "name": "Banana pilota · felice",
+   "style": "livello2-cel",
+   "tags": "banana espressione felice",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/expr/sorpresa",
+   "kind": "expression",
+   "name": "Banana pilota · sorpresa",
+   "style": "livello2-cel",
+   "tags": "banana espressione sorpresa",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/expr/determinata",
+   "kind": "expression",
+   "name": "Banana pilota · determinata",
+   "style": "livello2-cel",
+   "tags": "banana espressione determinata",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/expr/spaventata",
+   "kind": "expression",
+   "name": "Banana pilota · spaventata",
+   "style": "livello2-cel",
+   "tags": "banana espressione spaventata",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/expr/innamorata",
+   "kind": "expression",
+   "name": "Banana pilota · innamorata",
+   "style": "livello2-cel",
+   "tags": "banana espressione innamorata",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/part/testa",
+   "kind": "part",
+   "name": "Banana pilota · testa",
+   "style": "livello2-cel",
+   "tags": "banana parte testa strato",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/part/occhi",
+   "kind": "part",
+   "name": "Banana pilota · occhi",
+   "style": "livello2-cel",
+   "tags": "banana parte occhi strato",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/part/bocca",
+   "kind": "part",
+   "name": "Banana pilota · bocca",
+   "style": "livello2-cel",
+   "tags": "banana parte bocca strato",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/part/braccia",
+   "kind": "part",
+   "name": "Banana pilota · braccia",
+   "style": "livello2-cel",
+   "tags": "banana parte braccia strato",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/part/gambe",
+   "kind": "part",
+   "name": "Banana pilota · gambe",
+   "style": "livello2-cel",
+   "tags": "banana parte gambe strato",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/banana/part/accessorio",
+   "kind": "part",
+   "name": "Banana pilota · accessorio",
+   "style": "livello2-cel",
+   "tags": "banana parte accessorio strato",
+   "parent": "char/banana"
+  },
+  {
+   "id": "char/fragola",
+   "kind": "character",
+   "name": "Fragola pilota",
+   "style": "livello2-cel",
+   "base": [
+    255,
+    70,
+    110
+   ],
+   "tones": {
+    "core": [
+     140,
+     38,
+     60
+    ],
+    "ombra": [
+     198,
+     54,
+     85
+    ],
+    "base": [
+     255,
+     70,
+     110
+    ],
+    "highlight": [
+     255,
+     82,
+     129
+    ]
+   },
+   "traits": "semi, fogliolina, guance rosa",
+   "tags": "fragola gara pilota personaggio livello2",
+   "recipe": "sheet:front+side+back, poses, expressions, parts",
+   "file": "characters/fragola.png",
+   "sha256": "11855adef6fa567581b9f2ef33c706339698f3c96e903fbf80ca0b6d79b8f0a4",
+   "bytes": 8853
+  },
+  {
+   "id": "char/fragola/pose/stand",
+   "kind": "pose",
+   "name": "Fragola pilota · stand",
+   "style": "livello2-cel",
+   "tags": "fragola posa stand",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/pose/run",
+   "kind": "pose",
+   "name": "Fragola pilota · run",
+   "style": "livello2-cel",
+   "tags": "fragola posa run",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/pose/jump",
+   "kind": "pose",
+   "name": "Fragola pilota · jump",
+   "style": "livello2-cel",
+   "tags": "fragola posa jump",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/pose/celebrate",
+   "kind": "pose",
+   "name": "Fragola pilota · celebrate",
+   "style": "livello2-cel",
+   "tags": "fragola posa celebrate",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/pose/fall",
+   "kind": "pose",
+   "name": "Fragola pilota · fall",
+   "style": "livello2-cel",
+   "tags": "fragola posa fall",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/pose/point",
+   "kind": "pose",
+   "name": "Fragola pilota · point",
+   "style": "livello2-cel",
+   "tags": "fragola posa point",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/expr/neutra",
+   "kind": "expression",
+   "name": "Fragola pilota · neutra",
+   "style": "livello2-cel",
+   "tags": "fragola espressione neutra",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/expr/felice",
+   "kind": "expression",
+   "name": "Fragola pilota · felice",
+   "style": "livello2-cel",
+   "tags": "fragola espressione felice",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/expr/sorpresa",
+   "kind": "expression",
+   "name": "Fragola pilota · sorpresa",
+   "style": "livello2-cel",
+   "tags": "fragola espressione sorpresa",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/expr/determinata",
+   "kind": "expression",
+   "name": "Fragola pilota · determinata",
+   "style": "livello2-cel",
+   "tags": "fragola espressione determinata",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/expr/spaventata",
+   "kind": "expression",
+   "name": "Fragola pilota · spaventata",
+   "style": "livello2-cel",
+   "tags": "fragola espressione spaventata",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/expr/innamorata",
+   "kind": "expression",
+   "name": "Fragola pilota · innamorata",
+   "style": "livello2-cel",
+   "tags": "fragola espressione innamorata",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/part/testa",
+   "kind": "part",
+   "name": "Fragola pilota · testa",
+   "style": "livello2-cel",
+   "tags": "fragola parte testa strato",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/part/occhi",
+   "kind": "part",
+   "name": "Fragola pilota · occhi",
+   "style": "livello2-cel",
+   "tags": "fragola parte occhi strato",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/part/bocca",
+   "kind": "part",
+   "name": "Fragola pilota · bocca",
+   "style": "livello2-cel",
+   "tags": "fragola parte bocca strato",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/part/braccia",
+   "kind": "part",
+   "name": "Fragola pilota · braccia",
+   "style": "livello2-cel",
+   "tags": "fragola parte braccia strato",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/part/gambe",
+   "kind": "part",
+   "name": "Fragola pilota · gambe",
+   "style": "livello2-cel",
+   "tags": "fragola parte gambe strato",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/fragola/part/accessorio",
+   "kind": "part",
+   "name": "Fragola pilota · accessorio",
+   "style": "livello2-cel",
+   "tags": "fragola parte accessorio strato",
+   "parent": "char/fragola"
+  },
+  {
+   "id": "char/pinguino",
+   "kind": "character",
+   "name": "Pinguino pilota",
+   "style": "livello2-cel",
+   "base": [
+    70,
+    90,
+    140
+   ],
+   "tones": {
+    "core": [
+     38,
+     49,
+     77
+    ],
+    "ombra": [
+     54,
+     70,
+     109
+    ],
+    "base": [
+     70,
+     90,
+     140
+    ],
+    "highlight": [
+     82,
+     106,
+     165
+    ]
+   },
+   "traits": "pancia crema, sciarpa azzurra",
+   "tags": "pinguino gara pilota neve personaggio livello2",
+   "recipe": "sheet:front+side+back, poses, expressions, parts",
+   "file": "characters/pinguino.png",
+   "sha256": "9ca3ddc48eba955cd431af9fd5871c3b3523e0cd1c096a0d632f5a426b855bff",
+   "bytes": 7900
+  },
+  {
+   "id": "char/pinguino/pose/stand",
+   "kind": "pose",
+   "name": "Pinguino pilota · stand",
+   "style": "livello2-cel",
+   "tags": "pinguino posa stand",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/pose/run",
+   "kind": "pose",
+   "name": "Pinguino pilota · run",
+   "style": "livello2-cel",
+   "tags": "pinguino posa run",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/pose/jump",
+   "kind": "pose",
+   "name": "Pinguino pilota · jump",
+   "style": "livello2-cel",
+   "tags": "pinguino posa jump",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/pose/celebrate",
+   "kind": "pose",
+   "name": "Pinguino pilota · celebrate",
+   "style": "livello2-cel",
+   "tags": "pinguino posa celebrate",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/pose/fall",
+   "kind": "pose",
+   "name": "Pinguino pilota · fall",
+   "style": "livello2-cel",
+   "tags": "pinguino posa fall",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/pose/point",
+   "kind": "pose",
+   "name": "Pinguino pilota · point",
+   "style": "livello2-cel",
+   "tags": "pinguino posa point",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/expr/neutra",
+   "kind": "expression",
+   "name": "Pinguino pilota · neutra",
+   "style": "livello2-cel",
+   "tags": "pinguino espressione neutra",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/expr/felice",
+   "kind": "expression",
+   "name": "Pinguino pilota · felice",
+   "style": "livello2-cel",
+   "tags": "pinguino espressione felice",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/expr/sorpresa",
+   "kind": "expression",
+   "name": "Pinguino pilota · sorpresa",
+   "style": "livello2-cel",
+   "tags": "pinguino espressione sorpresa",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/expr/determinata",
+   "kind": "expression",
+   "name": "Pinguino pilota · determinata",
+   "style": "livello2-cel",
+   "tags": "pinguino espressione determinata",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/expr/spaventata",
+   "kind": "expression",
+   "name": "Pinguino pilota · spaventata",
+   "style": "livello2-cel",
+   "tags": "pinguino espressione spaventata",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/expr/innamorata",
+   "kind": "expression",
+   "name": "Pinguino pilota · innamorata",
+   "style": "livello2-cel",
+   "tags": "pinguino espressione innamorata",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/part/testa",
+   "kind": "part",
+   "name": "Pinguino pilota · testa",
+   "style": "livello2-cel",
+   "tags": "pinguino parte testa strato",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/part/occhi",
+   "kind": "part",
+   "name": "Pinguino pilota · occhi",
+   "style": "livello2-cel",
+   "tags": "pinguino parte occhi strato",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/part/bocca",
+   "kind": "part",
+   "name": "Pinguino pilota · bocca",
+   "style": "livello2-cel",
+   "tags": "pinguino parte bocca strato",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/part/braccia",
+   "kind": "part",
+   "name": "Pinguino pilota · braccia",
+   "style": "livello2-cel",
+   "tags": "pinguino parte braccia strato",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/part/gambe",
+   "kind": "part",
+   "name": "Pinguino pilota · gambe",
+   "style": "livello2-cel",
+   "tags": "pinguino parte gambe strato",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/pinguino/part/accessorio",
+   "kind": "part",
+   "name": "Pinguino pilota · accessorio",
+   "style": "livello2-cel",
+   "tags": "pinguino parte accessorio strato",
+   "parent": "char/pinguino"
+  },
+  {
+   "id": "char/cipolla",
+   "kind": "character",
+   "name": "Cipolla pilota",
+   "style": "livello2-cel",
+   "base": [
+    240,
+    220,
+    255
+   ],
+   "tones": {
+    "core": [
+     132,
+     121,
+     140
+    ],
+    "ombra": [
+     187,
+     171,
+     198
+    ],
+    "base": [
+     240,
+     220,
+     255
+    ],
+    "highlight": [
+     255,
+     255,
+     255
+    ]
+   },
+   "traits": "strati viola, ciuffo verde, lacrime comiche",
+   "tags": "cipolla gara pilota personaggio livello2",
+   "recipe": "sheet:front+side+back, poses, expressions, parts",
+   "file": "characters/cipolla.png",
+   "sha256": "7b5c3403d559c587f6434c60568c46036ade7c910d3585c6a5e250f316080719",
+   "bytes": 8806
+  },
+  {
+   "id": "char/cipolla/pose/stand",
+   "kind": "pose",
+   "name": "Cipolla pilota · stand",
+   "style": "livello2-cel",
+   "tags": "cipolla posa stand",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/pose/run",
+   "kind": "pose",
+   "name": "Cipolla pilota · run",
+   "style": "livello2-cel",
+   "tags": "cipolla posa run",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/pose/jump",
+   "kind": "pose",
+   "name": "Cipolla pilota · jump",
+   "style": "livello2-cel",
+   "tags": "cipolla posa jump",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/pose/celebrate",
+   "kind": "pose",
+   "name": "Cipolla pilota · celebrate",
+   "style": "livello2-cel",
+   "tags": "cipolla posa celebrate",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/pose/fall",
+   "kind": "pose",
+   "name": "Cipolla pilota · fall",
+   "style": "livello2-cel",
+   "tags": "cipolla posa fall",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/pose/point",
+   "kind": "pose",
+   "name": "Cipolla pilota · point",
+   "style": "livello2-cel",
+   "tags": "cipolla posa point",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/expr/neutra",
+   "kind": "expression",
+   "name": "Cipolla pilota · neutra",
+   "style": "livello2-cel",
+   "tags": "cipolla espressione neutra",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/expr/felice",
+   "kind": "expression",
+   "name": "Cipolla pilota · felice",
+   "style": "livello2-cel",
+   "tags": "cipolla espressione felice",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/expr/sorpresa",
+   "kind": "expression",
+   "name": "Cipolla pilota · sorpresa",
+   "style": "livello2-cel",
+   "tags": "cipolla espressione sorpresa",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/expr/determinata",
+   "kind": "expression",
+   "name": "Cipolla pilota · determinata",
+   "style": "livello2-cel",
+   "tags": "cipolla espressione determinata",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/expr/spaventata",
+   "kind": "expression",
+   "name": "Cipolla pilota · spaventata",
+   "style": "livello2-cel",
+   "tags": "cipolla espressione spaventata",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/expr/innamorata",
+   "kind": "expression",
+   "name": "Cipolla pilota · innamorata",
+   "style": "livello2-cel",
+   "tags": "cipolla espressione innamorata",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/part/testa",
+   "kind": "part",
+   "name": "Cipolla pilota · testa",
+   "style": "livello2-cel",
+   "tags": "cipolla parte testa strato",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/part/occhi",
+   "kind": "part",
+   "name": "Cipolla pilota · occhi",
+   "style": "livello2-cel",
+   "tags": "cipolla parte occhi strato",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/part/bocca",
+   "kind": "part",
+   "name": "Cipolla pilota · bocca",
+   "style": "livello2-cel",
+   "tags": "cipolla parte bocca strato",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/part/braccia",
+   "kind": "part",
+   "name": "Cipolla pilota · braccia",
+   "style": "livello2-cel",
+   "tags": "cipolla parte braccia strato",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/part/gambe",
+   "kind": "part",
+   "name": "Cipolla pilota · gambe",
+   "style": "livello2-cel",
+   "tags": "cipolla parte gambe strato",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cipolla/part/accessorio",
+   "kind": "part",
+   "name": "Cipolla pilota · accessorio",
+   "style": "livello2-cel",
+   "tags": "cipolla parte accessorio strato",
+   "parent": "char/cipolla"
+  },
+  {
+   "id": "char/cavaliere",
+   "kind": "character",
+   "name": "Cavaliere",
+   "style": "livello2-cel",
+   "base": [
+    190,
+    200,
+    220
+   ],
+   "tones": {
+    "core": [
+     104,
+     110,
+     121
+    ],
+    "ombra": [
+     148,
+     156,
+     171
+    ],
+    "base": [
+     190,
+     200,
+     220
+    ],
+    "highlight": [
+     224,
+     236,
+     255
+    ]
+   },
+   "traits": "elmo piuma rosa, scudo, mantello viola",
+   "tags": "cavaliere arena umano personaggio livello2",
+   "recipe": "sheet:front+side+back, poses, expressions, parts",
+   "file": "characters/cavaliere.png",
+   "sha256": "4d082295d038c328dae9abbb7eb337519425dbdbb29c9b6840568c1208f7804c",
+   "bytes": 8422
+  },
+  {
+   "id": "char/cavaliere/pose/stand",
+   "kind": "pose",
+   "name": "Cavaliere · stand",
+   "style": "livello2-cel",
+   "tags": "cavaliere posa stand",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/pose/run",
+   "kind": "pose",
+   "name": "Cavaliere · run",
+   "style": "livello2-cel",
+   "tags": "cavaliere posa run",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/pose/jump",
+   "kind": "pose",
+   "name": "Cavaliere · jump",
+   "style": "livello2-cel",
+   "tags": "cavaliere posa jump",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/pose/celebrate",
+   "kind": "pose",
+   "name": "Cavaliere · celebrate",
+   "style": "livello2-cel",
+   "tags": "cavaliere posa celebrate",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/pose/fall",
+   "kind": "pose",
+   "name": "Cavaliere · fall",
+   "style": "livello2-cel",
+   "tags": "cavaliere posa fall",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/pose/point",
+   "kind": "pose",
+   "name": "Cavaliere · point",
+   "style": "livello2-cel",
+   "tags": "cavaliere posa point",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/expr/neutra",
+   "kind": "expression",
+   "name": "Cavaliere · neutra",
+   "style": "livello2-cel",
+   "tags": "cavaliere espressione neutra",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/expr/felice",
+   "kind": "expression",
+   "name": "Cavaliere · felice",
+   "style": "livello2-cel",
+   "tags": "cavaliere espressione felice",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/expr/sorpresa",
+   "kind": "expression",
+   "name": "Cavaliere · sorpresa",
+   "style": "livello2-cel",
+   "tags": "cavaliere espressione sorpresa",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/expr/determinata",
+   "kind": "expression",
+   "name": "Cavaliere · determinata",
+   "style": "livello2-cel",
+   "tags": "cavaliere espressione determinata",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/expr/spaventata",
+   "kind": "expression",
+   "name": "Cavaliere · spaventata",
+   "style": "livello2-cel",
+   "tags": "cavaliere espressione spaventata",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/expr/innamorata",
+   "kind": "expression",
+   "name": "Cavaliere · innamorata",
+   "style": "livello2-cel",
+   "tags": "cavaliere espressione innamorata",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/part/testa",
+   "kind": "part",
+   "name": "Cavaliere · testa",
+   "style": "livello2-cel",
+   "tags": "cavaliere parte testa strato",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/part/occhi",
+   "kind": "part",
+   "name": "Cavaliere · occhi",
+   "style": "livello2-cel",
+   "tags": "cavaliere parte occhi strato",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/part/bocca",
+   "kind": "part",
+   "name": "Cavaliere · bocca",
+   "style": "livello2-cel",
+   "tags": "cavaliere parte bocca strato",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/part/braccia",
+   "kind": "part",
+   "name": "Cavaliere · braccia",
+   "style": "livello2-cel",
+   "tags": "cavaliere parte braccia strato",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/part/gambe",
+   "kind": "part",
+   "name": "Cavaliere · gambe",
+   "style": "livello2-cel",
+   "tags": "cavaliere parte gambe strato",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "char/cavaliere/part/accessorio",
+   "kind": "part",
+   "name": "Cavaliere · accessorio",
+   "style": "livello2-cel",
+   "tags": "cavaliere parte accessorio strato",
+   "parent": "char/cavaliere"
+  },
+  {
+   "id": "env/gelatina",
+   "kind": "environment",
+   "name": "Pianeta Gelatina",
+   "style": "livello2-cel",
+   "sky": [
+    90,
+    60,
+    180
+   ],
+   "ground": [
+    255,
+    92,
+    168
+   ],
+   "accent": [
+    84,
+    230,
+    190
+   ],
+   "elements": "cupole gelatina, bolle, occhio gigante",
+   "tags": "gelatina ambiente sfondo orbit rimbalzo rosa",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/gelatina.png",
+   "sha256": "ae79d1249527752df23b37f8b022ead15587ca685431c56339a7973dca748bdf",
+   "bytes": 11288
+  },
+  {
+   "id": "env/gelatina/layer/far",
+   "kind": "bg-layer",
+   "name": "Pianeta Gelatina · far",
+   "style": "livello2-cel",
+   "tags": "gelatina sfondo strato far parallasse",
+   "parent": "env/gelatina"
+  },
+  {
+   "id": "env/gelatina/layer/mid",
+   "kind": "bg-layer",
+   "name": "Pianeta Gelatina · mid",
+   "style": "livello2-cel",
+   "tags": "gelatina sfondo strato mid parallasse",
+   "parent": "env/gelatina"
+  },
+  {
+   "id": "env/gelatina/layer/fg",
+   "kind": "bg-layer",
+   "name": "Pianeta Gelatina · fg",
+   "style": "livello2-cel",
+   "tags": "gelatina sfondo strato fg parallasse",
+   "parent": "env/gelatina"
+  },
+  {
+   "id": "env/specchio",
+   "kind": "environment",
+   "name": "Pianeta Specchio",
+   "style": "livello2-cel",
+   "sky": [
+    40,
+    40,
+    100
+   ],
+   "ground": [
+    150,
+    220,
+    255
+   ],
+   "accent": [
+    255,
+    92,
+    200
+   ],
+   "elements": "monolito specchio, pavimento riflettente",
+   "tags": "specchio ambiente sfondo orbit riflesso doppio",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/specchio.png",
+   "sha256": "392cee15790ae92ad0b38441fdbe689d27ac3b8c56f83aa2bc8ae056acb1e5e9",
+   "bytes": 11096
+  },
+  {
+   "id": "env/specchio/layer/far",
+   "kind": "bg-layer",
+   "name": "Pianeta Specchio · far",
+   "style": "livello2-cel",
+   "tags": "specchio sfondo strato far parallasse",
+   "parent": "env/specchio"
+  },
+  {
+   "id": "env/specchio/layer/mid",
+   "kind": "bg-layer",
+   "name": "Pianeta Specchio · mid",
+   "style": "livello2-cel",
+   "tags": "specchio sfondo strato mid parallasse",
+   "parent": "env/specchio"
+  },
+  {
+   "id": "env/specchio/layer/fg",
+   "kind": "bg-layer",
+   "name": "Pianeta Specchio · fg",
+   "style": "livello2-cel",
+   "tags": "specchio sfondo strato fg parallasse",
+   "parent": "env/specchio"
+  },
+  {
+   "id": "env/calzini",
+   "kind": "environment",
+   "name": "Pianeta Calzini",
+   "style": "livello2-cel",
+   "sky": [
+    70,
+    90,
+    190
+   ],
+   "ground": [
+    255,
+    205,
+    45
+   ],
+   "accent": [
+    255,
+    120,
+    90
+   ],
+   "elements": "vortice lavatrice, calzini giganti",
+   "tags": "calzini ambiente sfondo orbit inseguimento",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/calzini.png",
+   "sha256": "7c86cf570f05466c74f563d8f310e6a41238fb5af9d97bd757b96da8f3fadce2",
+   "bytes": 11735
+  },
+  {
+   "id": "env/calzini/layer/far",
+   "kind": "bg-layer",
+   "name": "Pianeta Calzini · far",
+   "style": "livello2-cel",
+   "tags": "calzini sfondo strato far parallasse",
+   "parent": "env/calzini"
+  },
+  {
+   "id": "env/calzini/layer/mid",
+   "kind": "bg-layer",
+   "name": "Pianeta Calzini · mid",
+   "style": "livello2-cel",
+   "tags": "calzini sfondo strato mid parallasse",
+   "parent": "env/calzini"
+  },
+  {
+   "id": "env/calzini/layer/fg",
+   "kind": "bg-layer",
+   "name": "Pianeta Calzini · fg",
+   "style": "livello2-cel",
+   "tags": "calzini sfondo strato fg parallasse",
+   "parent": "env/calzini"
+  },
+  {
+   "id": "env/lumache",
+   "kind": "environment",
+   "name": "Pianeta Lumache Turbo",
+   "style": "livello2-cel",
+   "sky": [
+    60,
+    160,
+    190
+   ],
+   "ground": [
+    110,
+    230,
+    130
+   ],
+   "accent": [
+    255,
+    205,
+    45
+   ],
+   "elements": "pista bava lucida, gusci casco",
+   "tags": "lumache ambiente sfondo orbit gara veloce",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/lumache.png",
+   "sha256": "c1a03b2bfe109a22a3d89a2f210148d5890052db167c194d267d81691aae8a9d",
+   "bytes": 11554
+  },
+  {
+   "id": "env/lumache/layer/far",
+   "kind": "bg-layer",
+   "name": "Pianeta Lumache Turbo · far",
+   "style": "livello2-cel",
+   "tags": "lumache sfondo strato far parallasse",
+   "parent": "env/lumache"
+  },
+  {
+   "id": "env/lumache/layer/mid",
+   "kind": "bg-layer",
+   "name": "Pianeta Lumache Turbo · mid",
+   "style": "livello2-cel",
+   "tags": "lumache sfondo strato mid parallasse",
+   "parent": "env/lumache"
+  },
+  {
+   "id": "env/lumache/layer/fg",
+   "kind": "bg-layer",
+   "name": "Pianeta Lumache Turbo · fg",
+   "style": "livello2-cel",
+   "tags": "lumache sfondo strato fg parallasse",
+   "parent": "env/lumache"
+  },
+  {
+   "id": "env/bolle",
+   "kind": "environment",
+   "name": "Pianeta Bolle",
+   "style": "livello2-cel",
+   "sky": [
+    64,
+    160,
+    255
+   ],
+   "ground": [
+    170,
+    235,
+    255
+   ],
+   "accent": [
+    255,
+    160,
+    220
+   ],
+   "elements": "bolle pesce, coralli",
+   "tags": "bolle ambiente sfondo orbit acqua pesci",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/bolle.png",
+   "sha256": "7c2c43c25395feee5af0aab0354dedf22391ffa7b1cf9ec417ab425950586573",
+   "bytes": 11397
+  },
+  {
+   "id": "env/bolle/layer/far",
+   "kind": "bg-layer",
+   "name": "Pianeta Bolle · far",
+   "style": "livello2-cel",
+   "tags": "bolle sfondo strato far parallasse",
+   "parent": "env/bolle"
+  },
+  {
+   "id": "env/bolle/layer/mid",
+   "kind": "bg-layer",
+   "name": "Pianeta Bolle · mid",
+   "style": "livello2-cel",
+   "tags": "bolle sfondo strato mid parallasse",
+   "parent": "env/bolle"
+  },
+  {
+   "id": "env/bolle/layer/fg",
+   "kind": "bg-layer",
+   "name": "Pianeta Bolle · fg",
+   "style": "livello2-cel",
+   "tags": "bolle sfondo strato fg parallasse",
+   "parent": "env/bolle"
+  },
+  {
+   "id": "env/formaggio",
+   "kind": "environment",
+   "name": "Pianeta Formaggio",
+   "style": "livello2-cel",
+   "sky": [
+    255,
+    170,
+    80
+   ],
+   "ground": [
+    255,
+    205,
+    45
+   ],
+   "accent": [
+    255,
+    140,
+    60
+   ],
+   "elements": "buchi, topi, fette",
+   "tags": "formaggio ambiente sfondo orbit topi",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/formaggio.png",
+   "sha256": "9fb8532c802846569aabc165e407b9b649d728a05c55a56f98321f996c3aabf8",
+   "bytes": 11415
+  },
+  {
+   "id": "env/formaggio/layer/far",
+   "kind": "bg-layer",
+   "name": "Pianeta Formaggio · far",
+   "style": "livello2-cel",
+   "tags": "formaggio sfondo strato far parallasse",
+   "parent": "env/formaggio"
+  },
+  {
+   "id": "env/formaggio/layer/mid",
+   "kind": "bg-layer",
+   "name": "Pianeta Formaggio · mid",
+   "style": "livello2-cel",
+   "tags": "formaggio sfondo strato mid parallasse",
+   "parent": "env/formaggio"
+  },
+  {
+   "id": "env/formaggio/layer/fg",
+   "kind": "bg-layer",
+   "name": "Pianeta Formaggio · fg",
+   "style": "livello2-cel",
+   "tags": "formaggio sfondo strato fg parallasse",
+   "parent": "env/formaggio"
+  },
+  {
+   "id": "env/gravita",
+   "kind": "environment",
+   "name": "Pianeta Gravita Pazza",
+   "style": "livello2-cel",
+   "sky": [
+    80,
+    50,
+    160
+   ],
+   "ground": [
+    150,
+    110,
+    255
+   ],
+   "accent": [
+    84,
+    230,
+    190
+   ],
+   "elements": "isole fluttuanti, frecce su giu",
+   "tags": "gravita ambiente sfondo orbit salti",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/gravita.png",
+   "sha256": "9d7ec9f52048bb42f19e78e0c81a8ab00f1bebf1574a754e2ba8addb5f931a1b",
+   "bytes": 12070
+  },
+  {
+   "id": "env/gravita/layer/far",
+   "kind": "bg-layer",
+   "name": "Pianeta Gravita Pazza · far",
+   "style": "livello2-cel",
+   "tags": "gravita sfondo strato far parallasse",
+   "parent": "env/gravita"
+  },
+  {
+   "id": "env/gravita/layer/mid",
+   "kind": "bg-layer",
+   "name": "Pianeta Gravita Pazza · mid",
+   "style": "livello2-cel",
+   "tags": "gravita sfondo strato mid parallasse",
+   "parent": "env/gravita"
+  },
+  {
+   "id": "env/gravita/layer/fg",
+   "kind": "bg-layer",
+   "name": "Pianeta Gravita Pazza · fg",
+   "style": "livello2-cel",
+   "tags": "gravita sfondo strato fg parallasse",
+   "parent": "env/gravita"
+  },
+  {
+   "id": "env/denti",
+   "kind": "environment",
+   "name": "Pianeta Denti",
+   "style": "livello2-cel",
+   "sky": [
+    255,
+    180,
+    200
+   ],
+   "ground": [
+    255,
+    243,
+    214
+   ],
+   "accent": [
+    255,
+    92,
+    168
+   ],
+   "elements": "denti montagne, spazzolino ponte",
+   "tags": "denti ambiente sfondo orbit bocca",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/denti.png",
+   "sha256": "6a7099c0f6c11bc30ea9e6271ccd4959769d48571eee31c6c0fa9d049ae12880",
+   "bytes": 10950
+  },
+  {
+   "id": "env/denti/layer/far",
+   "kind": "bg-layer",
+   "name": "Pianeta Denti · far",
+   "style": "livello2-cel",
+   "tags": "denti sfondo strato far parallasse",
+   "parent": "env/denti"
+  },
+  {
+   "id": "env/denti/layer/mid",
+   "kind": "bg-layer",
+   "name": "Pianeta Denti · mid",
+   "style": "livello2-cel",
+   "tags": "denti sfondo strato mid parallasse",
+   "parent": "env/denti"
+  },
+  {
+   "id": "env/denti/layer/fg",
+   "kind": "bg-layer",
+   "name": "Pianeta Denti · fg",
+   "style": "livello2-cel",
+   "tags": "denti sfondo strato fg parallasse",
+   "parent": "env/denti"
+  },
+  {
+   "id": "env/eco",
+   "kind": "environment",
+   "name": "Pianeta Eco Visiva",
+   "style": "livello2-cel",
+   "sky": [
+    50,
+    60,
+    140
+   ],
+   "ground": [
+    100,
+    200,
+    255
+   ],
+   "accent": [
+    255,
+    255,
+    255
+   ],
+   "elements": "onde concentriche, copie ritardo",
+   "tags": "eco ambiente sfondo orbit eco",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/eco.png",
+   "sha256": "450b5dd496b4d30492bc4c0da5edf2d521a2f86a1793bd8f04f8fe3b9ca6429d",
+   "bytes": 11433
+  },
+  {
+   "id": "env/eco/layer/far",
+   "kind": "bg-layer",
+   "name": "Pianeta Eco Visiva · far",
+   "style": "livello2-cel",
+   "tags": "eco sfondo strato far parallasse",
+   "parent": "env/eco"
+  },
+  {
+   "id": "env/eco/layer/mid",
+   "kind": "bg-layer",
+   "name": "Pianeta Eco Visiva · mid",
+   "style": "livello2-cel",
+   "tags": "eco sfondo strato mid parallasse",
+   "parent": "env/eco"
+  },
+  {
+   "id": "env/eco/layer/fg",
+   "kind": "bg-layer",
+   "name": "Pianeta Eco Visiva · fg",
+   "style": "livello2-cel",
+   "tags": "eco sfondo strato fg parallasse",
+   "parent": "env/eco"
+  },
+  {
+   "id": "env/punto",
+   "kind": "environment",
+   "name": "Pianeta Punto Interrogativo",
+   "style": "livello2-cel",
+   "sky": [
+    60,
+    50,
+    130
+   ],
+   "ground": [
+    255,
+    205,
+    45
+   ],
+   "accent": [
+    255,
+    92,
+    168
+   ],
+   "elements": "punti interrogativi rocce, porte",
+   "tags": "punto ambiente sfondo orbit mistero",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/punto.png",
+   "sha256": "f17956329c6a20779378d81a759a94c5354083941be1dcea0b557a9ee150c1a3",
+   "bytes": 11226
+  },
+  {
+   "id": "env/punto/layer/far",
+   "kind": "bg-layer",
+   "name": "Pianeta Punto Interrogativo · far",
+   "style": "livello2-cel",
+   "tags": "punto sfondo strato far parallasse",
+   "parent": "env/punto"
+  },
+  {
+   "id": "env/punto/layer/mid",
+   "kind": "bg-layer",
+   "name": "Pianeta Punto Interrogativo · mid",
+   "style": "livello2-cel",
+   "tags": "punto sfondo strato mid parallasse",
+   "parent": "env/punto"
+  },
+  {
+   "id": "env/punto/layer/fg",
+   "kind": "bg-layer",
+   "name": "Pianeta Punto Interrogativo · fg",
+   "style": "livello2-cel",
+   "tags": "punto sfondo strato fg parallasse",
+   "parent": "env/punto"
+  },
+  {
+   "id": "env/arena",
+   "kind": "environment",
+   "name": "AION ARENA",
+   "style": "livello2-cel",
+   "sky": [
+    70,
+    45,
+    140
+   ],
+   "ground": [
+    240,
+    205,
+    150
+   ],
+   "accent": [
+    255,
+    205,
+    45
+   ],
+   "elements": "colosseo, folla, torce, banner viola",
+   "tags": "arena ambiente sfondo arena scontro",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/arena.png",
+   "sha256": "90a8275c26475abf17ab52b98323e0c323c096d072068b096b680834fa20e142",
+   "bytes": 11485
+  },
+  {
+   "id": "env/arena/layer/far",
+   "kind": "bg-layer",
+   "name": "AION ARENA · far",
+   "style": "livello2-cel",
+   "tags": "arena sfondo strato far parallasse",
+   "parent": "env/arena"
+  },
+  {
+   "id": "env/arena/layer/mid",
+   "kind": "bg-layer",
+   "name": "AION ARENA · mid",
+   "style": "livello2-cel",
+   "tags": "arena sfondo strato mid parallasse",
+   "parent": "env/arena"
+  },
+  {
+   "id": "env/arena/layer/fg",
+   "kind": "bg-layer",
+   "name": "AION ARENA · fg",
+   "style": "livello2-cel",
+   "tags": "arena sfondo strato fg parallasse",
+   "parent": "env/arena"
+  },
+  {
+   "id": "env/vulcano",
+   "kind": "environment",
+   "name": "Vulcano Grand Prix",
+   "style": "livello2-cel",
+   "sky": [
+    90,
+    40,
+    70
+   ],
+   "ground": [
+    60,
+    50,
+    70
+   ],
+   "accent": [
+    255,
+    110,
+    40
+   ],
+   "elements": "lava, massi, tunnel, arco basalto",
+   "tags": "vulcano ambiente sfondo gara lava",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/vulcano.png",
+   "sha256": "3594c72adfb2d95875021aba913b7bac6362d260738032a4c72bd4138bef2ce9",
+   "bytes": 11943
+  },
+  {
+   "id": "env/vulcano/layer/far",
+   "kind": "bg-layer",
+   "name": "Vulcano Grand Prix · far",
+   "style": "livello2-cel",
+   "tags": "vulcano sfondo strato far parallasse",
+   "parent": "env/vulcano"
+  },
+  {
+   "id": "env/vulcano/layer/mid",
+   "kind": "bg-layer",
+   "name": "Vulcano Grand Prix · mid",
+   "style": "livello2-cel",
+   "tags": "vulcano sfondo strato mid parallasse",
+   "parent": "env/vulcano"
+  },
+  {
+   "id": "env/vulcano/layer/fg",
+   "kind": "bg-layer",
+   "name": "Vulcano Grand Prix · fg",
+   "style": "livello2-cel",
+   "tags": "vulcano sfondo strato fg parallasse",
+   "parent": "env/vulcano"
+  },
+  {
+   "id": "env/savana",
+   "kind": "environment",
+   "name": "Savana",
+   "style": "livello2-cel",
+   "sky": [
+    120,
+    205,
+    255
+   ],
+   "ground": [
+    255,
+    205,
+    110
+   ],
+   "accent": [
+    255,
+    140,
+    60
+   ],
+   "elements": "acacie, erba alta, bufali lontani",
+   "tags": "savana ambiente sfondo caccia natura",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/savana.png",
+   "sha256": "d984838ee2dfa4f50b394c698ec807a8992eb182b0f65c24bf12069749ace5de",
+   "bytes": 11154
+  },
+  {
+   "id": "env/savana/layer/far",
+   "kind": "bg-layer",
+   "name": "Savana · far",
+   "style": "livello2-cel",
+   "tags": "savana sfondo strato far parallasse",
+   "parent": "env/savana"
+  },
+  {
+   "id": "env/savana/layer/mid",
+   "kind": "bg-layer",
+   "name": "Savana · mid",
+   "style": "livello2-cel",
+   "tags": "savana sfondo strato mid parallasse",
+   "parent": "env/savana"
+  },
+  {
+   "id": "env/savana/layer/fg",
+   "kind": "bg-layer",
+   "name": "Savana · fg",
+   "style": "livello2-cel",
+   "tags": "savana sfondo strato fg parallasse",
+   "parent": "env/savana"
+  },
+  {
+   "id": "env/neon",
+   "kind": "environment",
+   "name": "Citta Neon",
+   "style": "livello2-cel",
+   "sky": [
+    35,
+    30,
+    90
+   ],
+   "ground": [
+    60,
+    60,
+    120
+   ],
+   "accent": [
+    255,
+    92,
+    200
+   ],
+   "elements": "palazzi neon, insegne forme, pioggia luce",
+   "tags": "neon ambiente sfondo citta notte gara",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/neon.png",
+   "sha256": "f6a09fe6a3d232eb3375e48f5dc97b8d90eca21f4092b399ef34776e470690f4",
+   "bytes": 11818
+  },
+  {
+   "id": "env/neon/layer/far",
+   "kind": "bg-layer",
+   "name": "Citta Neon · far",
+   "style": "livello2-cel",
+   "tags": "neon sfondo strato far parallasse",
+   "parent": "env/neon"
+  },
+  {
+   "id": "env/neon/layer/mid",
+   "kind": "bg-layer",
+   "name": "Citta Neon · mid",
+   "style": "livello2-cel",
+   "tags": "neon sfondo strato mid parallasse",
+   "parent": "env/neon"
+  },
+  {
+   "id": "env/neon/layer/fg",
+   "kind": "bg-layer",
+   "name": "Citta Neon · fg",
+   "style": "livello2-cel",
+   "tags": "neon sfondo strato fg parallasse",
+   "parent": "env/neon"
+  },
+  {
+   "id": "env/spiaggia",
+   "kind": "environment",
+   "name": "Spiaggia",
+   "style": "livello2-cel",
+   "sky": [
+    110,
+    215,
+    255
+   ],
+   "ground": [
+    255,
+    235,
+    180
+   ],
+   "accent": [
+    64,
+    190,
+    255
+   ],
+   "elements": "ombrelloni, onde, castello sabbia",
+   "tags": "spiaggia ambiente sfondo mare estate",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/spiaggia.png",
+   "sha256": "c9bb588c874217d23b0540a8d71c78a3ce25036066a79ec004a745dd6bf63ef4",
+   "bytes": 10998
+  },
+  {
+   "id": "env/spiaggia/layer/far",
+   "kind": "bg-layer",
+   "name": "Spiaggia · far",
+   "style": "livello2-cel",
+   "tags": "spiaggia sfondo strato far parallasse",
+   "parent": "env/spiaggia"
+  },
+  {
+   "id": "env/spiaggia/layer/mid",
+   "kind": "bg-layer",
+   "name": "Spiaggia · mid",
+   "style": "livello2-cel",
+   "tags": "spiaggia sfondo strato mid parallasse",
+   "parent": "env/spiaggia"
+  },
+  {
+   "id": "env/spiaggia/layer/fg",
+   "kind": "bg-layer",
+   "name": "Spiaggia · fg",
+   "style": "livello2-cel",
+   "tags": "spiaggia sfondo strato fg parallasse",
+   "parent": "env/spiaggia"
+  },
+  {
+   "id": "env/caramelle",
+   "kind": "environment",
+   "name": "Mondo Caramelle",
+   "style": "livello2-cel",
+   "sky": [
+    255,
+    180,
+    225
+   ],
+   "ground": [
+    255,
+    220,
+    240
+   ],
+   "accent": [
+    255,
+    92,
+    168
+   ],
+   "elements": "lecca-lecca, fiumi cioccolato, cupcake",
+   "tags": "caramelle ambiente sfondo dolce festa",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/caramelle.png",
+   "sha256": "6eef9d9259fc70dc5bbccf33844af3cf472426061aef4682c965d0bfd3dcf5e0",
+   "bytes": 11079
+  },
+  {
+   "id": "env/caramelle/layer/far",
+   "kind": "bg-layer",
+   "name": "Mondo Caramelle · far",
+   "style": "livello2-cel",
+   "tags": "caramelle sfondo strato far parallasse",
+   "parent": "env/caramelle"
+  },
+  {
+   "id": "env/caramelle/layer/mid",
+   "kind": "bg-layer",
+   "name": "Mondo Caramelle · mid",
+   "style": "livello2-cel",
+   "tags": "caramelle sfondo strato mid parallasse",
+   "parent": "env/caramelle"
+  },
+  {
+   "id": "env/caramelle/layer/fg",
+   "kind": "bg-layer",
+   "name": "Mondo Caramelle · fg",
+   "style": "livello2-cel",
+   "tags": "caramelle sfondo strato fg parallasse",
+   "parent": "env/caramelle"
+  },
+  {
+   "id": "env/spazio",
+   "kind": "environment",
+   "name": "Spazio profondo",
+   "style": "livello2-cel",
+   "sky": [
+    25,
+    22,
+    70
+   ],
+   "ground": [
+    48,
+    44,
+    110
+   ],
+   "accent": [
+    255,
+    255,
+    255
+   ],
+   "elements": "stelle, nebulose, pianetini, comete",
+   "tags": "spazio ambiente sfondo orbit teleport stelle",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/spazio.png",
+   "sha256": "2c2c564fe08c541f45d34280c0129c84a8f032633d547c51ee2eac571ebdf602",
+   "bytes": 11943
+  },
+  {
+   "id": "env/spazio/layer/far",
+   "kind": "bg-layer",
+   "name": "Spazio profondo · far",
+   "style": "livello2-cel",
+   "tags": "spazio sfondo strato far parallasse",
+   "parent": "env/spazio"
+  },
+  {
+   "id": "env/spazio/layer/mid",
+   "kind": "bg-layer",
+   "name": "Spazio profondo · mid",
+   "style": "livello2-cel",
+   "tags": "spazio sfondo strato mid parallasse",
+   "parent": "env/spazio"
+  },
+  {
+   "id": "env/spazio/layer/fg",
+   "kind": "bg-layer",
+   "name": "Spazio profondo · fg",
+   "style": "livello2-cel",
+   "tags": "spazio sfondo strato fg parallasse",
+   "parent": "env/spazio"
+  },
+  {
+   "id": "env/stazione",
+   "kind": "environment",
+   "name": "Stazione orbitale",
+   "style": "livello2-cel",
+   "sky": [
+    50,
+    60,
+    120
+   ],
+   "ground": [
+    150,
+    170,
+    200
+   ],
+   "accent": [
+    255,
+    205,
+    45
+   ],
+   "elements": "moduli, oblò, pannelli solari",
+   "tags": "stazione ambiente sfondo orbit base",
+   "recipe": "plate:sky+far+mid+ground+fg parallax",
+   "file": "environments/stazione.png",
+   "sha256": "55dace72c7dca93daa9783d8a833e0c1c544249ffabfc5dc84778368cefbb767",
+   "bytes": 12214
+  },
+  {
+   "id": "env/stazione/layer/far",
+   "kind": "bg-layer",
+   "name": "Stazione orbitale · far",
+   "style": "livello2-cel",
+   "tags": "stazione sfondo strato far parallasse",
+   "parent": "env/stazione"
+  },
+  {
+   "id": "env/stazione/layer/mid",
+   "kind": "bg-layer",
+   "name": "Stazione orbitale · mid",
+   "style": "livello2-cel",
+   "tags": "stazione sfondo strato mid parallasse",
+   "parent": "env/stazione"
+  },
+  {
+   "id": "env/stazione/layer/fg",
+   "kind": "bg-layer",
+   "name": "Stazione orbitale · fg",
+   "style": "livello2-cel",
+   "tags": "stazione sfondo strato fg parallasse",
+   "parent": "env/stazione"
+  },
+  {
+   "id": "prop/pulsante-rosso",
+   "kind": "prop",
+   "name": "Pulsante Rosso",
+   "style": "livello2-cel",
+   "tags": "pulsante-rosso oggetto",
+   "file": "props/pulsante-rosso.png",
+   "sha256": "53d8bbf508a87212e99b63e7f6ece341b535ad8f37744a3d6918e8bfd24904ba",
+   "bytes": 4131
+  },
+  {
+   "id": "prop/trofeo-oro",
+   "kind": "prop",
+   "name": "Trofeo Oro",
+   "style": "livello2-cel",
+   "tags": "trofeo-oro oggetto",
+   "file": "props/trofeo-oro.png",
+   "sha256": "9c58917e997ae9c5db857ccac0383e7c712c40ada999cedb26515c7e6a4e13e6",
+   "bytes": 4150
+  },
+  {
+   "id": "prop/clava",
+   "kind": "prop",
+   "name": "Clava",
+   "style": "livello2-cel",
+   "tags": "clava oggetto",
+   "file": "props/clava.png",
+   "sha256": "89cf6ad753698473e44fa34c207bf600b9f809852f2edc6d1d7bb4edd52479e1",
+   "bytes": 4387
+  },
+  {
+   "id": "prop/scudo",
+   "kind": "prop",
+   "name": "Scudo",
+   "style": "livello2-cel",
+   "tags": "scudo oggetto",
+   "file": "props/scudo.png",
+   "sha256": "276cd5739c07f8133a19cc7e25caf12efc3df7ecff6e0e3d41ab3914a1b16397",
+   "bytes": 4220
+  },
+  {
+   "id": "prop/spada-giocattolo",
+   "kind": "prop",
+   "name": "Spada Giocattolo",
+   "style": "livello2-cel",
+   "tags": "spada-giocattolo oggetto",
+   "file": "props/spada-giocattolo.png",
+   "sha256": "f1a63f4e0889179d00cee8cfa2cdfc30f631675ed31268478aea244ba7fe3930",
+   "bytes": 4446
+  },
+  {
+   "id": "prop/zaino-jet",
+   "kind": "prop",
+   "name": "Zaino Jet",
+   "style": "livello2-cel",
+   "tags": "zaino-jet oggetto",
+   "file": "props/zaino-jet.png",
+   "sha256": "aeeb14baf1aebaaa0c769dacab4768cb9eda3599b59df83350a1118e15d245f4",
+   "bytes": 3951
+  },
+  {
+   "id": "prop/casco-bolla",
+   "kind": "prop",
+   "name": "Casco Bolla",
+   "style": "livello2-cel",
+   "tags": "casco-bolla oggetto",
+   "file": "props/casco-bolla.png",
+   "sha256": "8219c5954d68cf86e618e05d1453c26ceee25888fb151d9348136a319d271a1f",
+   "bytes": 4167
+  },
+  {
+   "id": "prop/panettone",
+   "kind": "prop",
+   "name": "Panettone",
+   "style": "livello2-cel",
+   "tags": "panettone oggetto",
+   "file": "props/panettone.png",
+   "sha256": "5889e60befc848b59c0d611748439f546bf46b975c506eb02b3b7c27a7b42d5a",
+   "bytes": 4254
+  },
+  {
+   "id": "prop/pizza",
+   "kind": "prop",
+   "name": "Pizza",
+   "style": "livello2-cel",
+   "tags": "pizza oggetto",
+   "file": "props/pizza.png",
+   "sha256": "c480947719b9eb57a5ce4d49a18efbdda687db18d2d27a0b3b823decffe235f7",
+   "bytes": 4071
+  },
+  {
+   "id": "prop/formaggio-fetta",
+   "kind": "prop",
+   "name": "Formaggio Fetta",
+   "style": "livello2-cel",
+   "tags": "formaggio-fetta oggetto",
+   "file": "props/formaggio-fetta.png",
+   "sha256": "4588a5e228216ab689c7c1444eaa15ebdb0d25440222d11cc2ca7894dffd2433",
+   "bytes": 4428
+  },
+  {
+   "id": "prop/calzino-gigante",
+   "kind": "prop",
+   "name": "Calzino Gigante",
+   "style": "livello2-cel",
+   "tags": "calzino-gigante oggetto",
+   "file": "props/calzino-gigante.png",
+   "sha256": "4b75cc1c888888032dedf4f267f204c037e5e76e059a33913f1460470e8d008f",
+   "bytes": 4276
+  },
+  {
+   "id": "prop/bolla-pesce",
+   "kind": "prop",
+   "name": "Bolla Pesce",
+   "style": "livello2-cel",
+   "tags": "bolla-pesce oggetto",
+   "file": "props/bolla-pesce.png",
+   "sha256": "d465da1428e0c5f650de24cf8de68d56110be79179a1e1c76858be2baa272412",
+   "bytes": 4073
+  },
+  {
+   "id": "prop/monolito",
+   "kind": "prop",
+   "name": "Monolito",
+   "style": "livello2-cel",
+   "tags": "monolito oggetto",
+   "file": "props/monolito.png",
+   "sha256": "23036091a308a58f722e6dd60d9fd0c8af935cc58ec62610ac3598c2c0b8985e",
+   "bytes": 3932
+  },
+  {
+   "id": "prop/bandiera-traguardo",
+   "kind": "prop",
+   "name": "Bandiera Traguardo",
+   "style": "livello2-cel",
+   "tags": "bandiera-traguardo oggetto",
+   "file": "props/bandiera-traguardo.png",
+   "sha256": "426948fc51b7872bb1a5b7f61c8aa1f16f272df0e4175bde06d0d83654ed71ca",
+   "bytes": 3910
+  },
+  {
+   "id": "prop/semaforo-gara",
+   "kind": "prop",
+   "name": "Semaforo Gara",
+   "style": "livello2-cel",
+   "tags": "semaforo-gara oggetto",
+   "file": "props/semaforo-gara.png",
+   "sha256": "d1de2a59c48d17b76829a21b2e22bd7ce658781729830a06649cfa1fe10a57d2",
+   "bytes": 4005
+  },
+  {
+   "id": "prop/coppa-confetti",
+   "kind": "prop",
+   "name": "Coppa Confetti",
+   "style": "livello2-cel",
+   "tags": "coppa-confetti oggetto",
+   "file": "props/coppa-confetti.png",
+   "sha256": "72beb31b21b1befbac75f6075474a0bb315a5f0131dff131e9a472d5d18d86e6",
+   "bytes": 4318
+  },
+  {
+   "id": "prop/ombrello",
+   "kind": "prop",
+   "name": "Ombrello",
+   "style": "livello2-cel",
+   "tags": "ombrello oggetto",
+   "file": "props/ombrello.png",
+   "sha256": "6b5664e55f1fbfaf93ce57eaeab9fc6e5daeea25bbc0609bc43851625449d851",
+   "bytes": 3992
+  },
+  {
+   "id": "prop/cannocchiale",
+   "kind": "prop",
+   "name": "Cannocchiale",
+   "style": "livello2-cel",
+   "tags": "cannocchiale oggetto",
+   "file": "props/cannocchiale.png",
+   "sha256": "7db39dd87fd998408fb4a482df69bd7bd84a95165172cffcf44adbb36e4187a8",
+   "bytes": 4146
+  },
+  {
+   "id": "prop/chiave-inglese",
+   "kind": "prop",
+   "name": "Chiave Inglese",
+   "style": "livello2-cel",
+   "tags": "chiave-inglese oggetto",
+   "file": "props/chiave-inglese.png",
+   "sha256": "c4fe66960eeeebe6a921994cb03922dc9815e766f290ec9343dbdefa6fdc654b",
+   "bytes": 3760
+  },
+  {
+   "id": "prop/batteria",
+   "kind": "prop",
+   "name": "Batteria",
+   "style": "livello2-cel",
+   "tags": "batteria oggetto",
+   "file": "props/batteria.png",
+   "sha256": "aacbdcd1e27c3f9deae5f1665e0fc2eceee98c56212a043179427ff763311766",
+   "bytes": 4437
+  },
+  {
+   "id": "prop/cuore",
+   "kind": "prop",
+   "name": "Cuore",
+   "style": "livello2-cel",
+   "tags": "cuore oggetto",
+   "file": "props/cuore.png",
+   "sha256": "f4c7e1fd6c0c26faf5dddbc587165a6c226ec70230dbaa344caafa6d33206f47",
+   "bytes": 4368
+  },
+  {
+   "id": "prop/stella",
+   "kind": "prop",
+   "name": "Stella",
+   "style": "livello2-cel",
+   "tags": "stella oggetto",
+   "file": "props/stella.png",
+   "sha256": "35b05ed9833db3ee70c751e7cc9b77afafb7c9c59dfe306a54332f945910bb8a",
+   "bytes": 4291
+  },
+  {
+   "id": "prop/punto-interrogativo",
+   "kind": "prop",
+   "name": "Punto Interrogativo",
+   "style": "livello2-cel",
+   "tags": "punto-interrogativo oggetto",
+   "file": "props/punto-interrogativo.png",
+   "sha256": "d5824efc5ae4fba8ef311c0d5428ad6231eab71b196938c3ad5753fb4095e905",
+   "bytes": 4172
+  },
+  {
+   "id": "prop/portale-teleport",
+   "kind": "prop",
+   "name": "Portale Teleport",
+   "style": "livello2-cel",
+   "tags": "portale-teleport oggetto",
+   "file": "props/portale-teleport.png",
+   "sha256": "81d4c4f49f4f32c1d174b55f45b60ca6aeb3611353e9772a2f003a0cc3010cb5",
+   "bytes": 4304
+  },
+  {
+   "id": "effect/teleport-spirale",
+   "kind": "effect",
+   "name": "Teleport Spirale",
+   "style": "livello2-cel",
+   "tags": "teleport-spirale effetto fx",
+   "file": "effects/teleport-spirale.png",
+   "sha256": "ace2e15049ac376b4113b05d45d49c22fb4b154e1baa0ece59dc1e4980eff70c",
+   "bytes": 4139
+  },
+  {
+   "id": "effect/particelle",
+   "kind": "effect",
+   "name": "Particelle",
+   "style": "livello2-cel",
+   "tags": "particelle effetto fx",
+   "file": "effects/particelle.png",
+   "sha256": "a601d480bc0eb8670c13725bb572d1ebb838a7c01510ec5d398c45db556504b4",
+   "bytes": 4365
+  },
+  {
+   "id": "effect/scia-velocita",
+   "kind": "effect",
+   "name": "Scia Velocita",
+   "style": "livello2-cel",
+   "tags": "scia-velocita effetto fx",
+   "file": "effects/scia-velocita.png",
+   "sha256": "32ba27915331dfb75b88bbe4a348f37bfff560a837608b476b0dc65aee37e709",
+   "bytes": 4627
+  },
+  {
+   "id": "effect/shockwave",
+   "kind": "effect",
+   "name": "Shockwave",
+   "style": "livello2-cel",
+   "tags": "shockwave effetto fx",
+   "file": "effects/shockwave.png",
+   "sha256": "ff68a346587ea88aba95a3706fa8096b8da69835a9b196c8ae2eac53e04459ca",
+   "bytes": 4267
+  },
+  {
+   "id": "effect/polvere",
+   "kind": "effect",
+   "name": "Polvere",
+   "style": "livello2-cel",
+   "tags": "polvere effetto fx",
+   "file": "effects/polvere.png",
+   "sha256": "b009a154897827d6e06b25e6c5b916f0fefa5b297b9806b8e7f21f64ff0af90f",
+   "bytes": 4371
+  },
+  {
+   "id": "effect/scintille",
+   "kind": "effect",
+   "name": "Scintille",
+   "style": "livello2-cel",
+   "tags": "scintille effetto fx",
+   "file": "effects/scintille.png",
+   "sha256": "1253146d00e280110ed2537734f2a3c062ddc9a8a444add8c6b18f0cf1793f32",
+   "bytes": 3974
+  },
+  {
+   "id": "effect/bolle",
+   "kind": "effect",
+   "name": "Bolle",
+   "style": "livello2-cel",
+   "tags": "bolle effetto fx",
+   "file": "effects/bolle.png",
+   "sha256": "e23d380b6a8a1cd479e2e4afca4323b93b5ecead901d3c590505e2bcd019785a",
+   "bytes": 4171
+  },
+  {
+   "id": "effect/coriandoli",
+   "kind": "effect",
+   "name": "Coriandoli",
+   "style": "livello2-cel",
+   "tags": "coriandoli effetto fx",
+   "file": "effects/coriandoli.png",
+   "sha256": "27441be55bbbe135c31dc1812a42b2a2fb88b68c5edab183acb477d739322b0a",
+   "bytes": 4307
+  },
+  {
+   "id": "effect/speed-lines",
+   "kind": "effect",
+   "name": "Speed Lines",
+   "style": "livello2-cel",
+   "tags": "speed-lines effetto fx",
+   "file": "effects/speed-lines.png",
+   "sha256": "def856251568dfe6101dccf6376dce777d7a4e5864e8a1c7d8159ee4338024f6",
+   "bytes": 4234
+  },
+  {
+   "id": "effect/cuori",
+   "kind": "effect",
+   "name": "Cuori",
+   "style": "livello2-cel",
+   "tags": "cuori effetto fx",
+   "file": "effects/cuori.png",
+   "sha256": "9c6c01d85f4a205513c5c62a0fe1b48a76c271fcc28e2ebb0bef3b84676bd074",
+   "bytes": 4504
+  },
+  {
+   "id": "effect/stelle-ko",
+   "kind": "effect",
+   "name": "Stelle Ko",
+   "style": "livello2-cel",
+   "tags": "stelle-ko effetto fx",
+   "file": "effects/stelle-ko.png",
+   "sha256": "ad17a0ed9139d46da7b7cb3fef67ee3e598edfe6fba9fd969f0ad17ec497fe12",
+   "bytes": 3957
+  },
+  {
+   "id": "effect/sudore",
+   "kind": "effect",
+   "name": "Sudore",
+   "style": "livello2-cel",
+   "tags": "sudore effetto fx",
+   "file": "effects/sudore.png",
+   "sha256": "0d3120804f4f1ad2759061283b4e0a6e097ba7b6194ece12c62af415aba2bc9c",
+   "bytes": 3958
+  },
+  {
+   "id": "effect/fumo",
+   "kind": "effect",
+   "name": "Fumo",
+   "style": "livello2-cel",
+   "tags": "fumo effetto fx",
+   "file": "effects/fumo.png",
+   "sha256": "de582001bb96815ce57b919b14acf39692fac1f7ef71b41ee45428b94d1ab1da",
+   "bytes": 3820
+  },
+  {
+   "id": "effect/fuochi-artificio",
+   "kind": "effect",
+   "name": "Fuochi Artificio",
+   "style": "livello2-cel",
+   "tags": "fuochi-artificio effetto fx",
+   "file": "effects/fuochi-artificio.png",
+   "sha256": "23851ae9aba95ed136b9f7004acb772c6d52ea31ddfae102ceb284f3804cfbca",
+   "bytes": 4087
+  },
+  {
+   "id": "effect/pioggia",
+   "kind": "effect",
+   "name": "Pioggia",
+   "style": "livello2-cel",
+   "tags": "pioggia effetto fx",
+   "file": "effects/pioggia.png",
+   "sha256": "98df9d98799840a1e8c85dd84e5034a99a4da6440ada2d790cbf39e3deb93c51",
+   "bytes": 3761
+  },
+  {
+   "id": "effect/neve",
+   "kind": "effect",
+   "name": "Neve",
+   "style": "livello2-cel",
+   "tags": "neve effetto fx",
+   "file": "effects/neve.png",
+   "sha256": "184e55892dd8ce11e0261e6b1e40be0463f7179c0c3e56b02779bb3d4433e102",
+   "bytes": 3890
+  },
+  {
+   "id": "effect/braci",
+   "kind": "effect",
+   "name": "Braci",
+   "style": "livello2-cel",
+   "tags": "braci effetto fx",
+   "file": "effects/braci.png",
+   "sha256": "d88360f2c09b2a275d0080b66cec04cfb576aa8e2ff5594505db67126f4365f1",
+   "bytes": 4042
+  },
+  {
+   "id": "effect/glow",
+   "kind": "effect",
+   "name": "Glow",
+   "style": "livello2-cel",
+   "tags": "glow effetto fx",
+   "file": "effects/glow.png",
+   "sha256": "a8c6c652a0205057a10a6cc2b6d7ba41e73a346a2393e0185269dc0c1b534a4c",
+   "bytes": 3880
+  },
+  {
+   "id": "light-rig/giorno-cartoon",
+   "kind": "light-rig",
+   "name": "Giorno Cartoon",
+   "style": "livello2-cel",
+   "tags": "giorno-cartoon luci rig"
+  },
+  {
+   "id": "light-rig/tramonto-caldo",
+   "kind": "light-rig",
+   "name": "Tramonto Caldo",
+   "style": "livello2-cel",
+   "tags": "tramonto-caldo luci rig"
+  },
+  {
+   "id": "light-rig/notte-neon",
+   "kind": "light-rig",
+   "name": "Notte Neon",
+   "style": "livello2-cel",
+   "tags": "notte-neon luci rig"
+  },
+  {
+   "id": "light-rig/arena-torcie",
+   "kind": "light-rig",
+   "name": "Arena Torcie",
+   "style": "livello2-cel",
+   "tags": "arena-torcie luci rig"
+  },
+  {
+   "id": "light-rig/spazio-rim",
+   "kind": "light-rig",
+   "name": "Spazio Rim",
+   "style": "livello2-cel",
+   "tags": "spazio-rim luci rig"
+  },
+  {
+   "id": "light-rig/sottacqua",
+   "kind": "light-rig",
+   "name": "Sottacqua",
+   "style": "livello2-cel",
+   "tags": "sottacqua luci rig"
+  },
+  {
+   "id": "light-rig/festa-colorata",
+   "kind": "light-rig",
+   "name": "Festa Colorata",
+   "style": "livello2-cel",
+   "tags": "festa-colorata luci rig"
+  },
+  {
+   "id": "light-rig/dramma-spot",
+   "kind": "light-rig",
+   "name": "Dramma Spot",
+   "style": "livello2-cel",
+   "tags": "dramma-spot luci rig"
+  },
+  {
+   "id": "camera/whip-pan",
+   "kind": "camera",
+   "name": "Whip Pan",
+   "style": "livello2-cel",
+   "tags": "whip-pan camera movimento"
+  },
+  {
+   "id": "camera/push-in",
+   "kind": "camera",
+   "name": "Push In",
+   "style": "livello2-cel",
+   "tags": "push-in camera movimento"
+  },
+  {
+   "id": "camera/pull-back",
+   "kind": "camera",
+   "name": "Pull Back",
+   "style": "livello2-cel",
+   "tags": "pull-back camera movimento"
+  },
+  {
+   "id": "camera/orbit",
+   "kind": "camera",
+   "name": "Orbit",
+   "style": "livello2-cel",
+   "tags": "orbit camera movimento"
+  },
+  {
+   "id": "camera/tracking",
+   "kind": "camera",
+   "name": "Tracking",
+   "style": "livello2-cel",
+   "tags": "tracking camera movimento"
+  },
+  {
+   "id": "camera/crash-zoom",
+   "kind": "camera",
+   "name": "Crash Zoom",
+   "style": "livello2-cel",
+   "tags": "crash-zoom camera movimento"
+  },
+  {
+   "id": "camera/dutch-angle",
+   "kind": "camera",
+   "name": "Dutch Angle",
+   "style": "livello2-cel",
+   "tags": "dutch-angle camera movimento"
+  },
+  {
+   "id": "camera/low-hero",
+   "kind": "camera",
+   "name": "Low Hero",
+   "style": "livello2-cel",
+   "tags": "low-hero camera movimento"
+  },
+  {
+   "id": "camera/top-down",
+   "kind": "camera",
+   "name": "Top Down",
+   "style": "livello2-cel",
+   "tags": "top-down camera movimento"
+  },
+  {
+   "id": "camera/handheld-shake",
+   "kind": "camera",
+   "name": "Handheld Shake",
+   "style": "livello2-cel",
+   "tags": "handheld-shake camera movimento"
+  },
+  {
+   "id": "camera/slow-mo",
+   "kind": "camera",
+   "name": "Slow Mo",
+   "style": "livello2-cel",
+   "tags": "slow-mo camera movimento"
+  },
+  {
+   "id": "camera/match-cut",
+   "kind": "camera",
+   "name": "Match Cut",
+   "style": "livello2-cel",
+   "tags": "match-cut camera movimento"
+  },
+  {
+   "id": "gag-beat/arrivo-teleport",
+   "kind": "gag-beat",
+   "name": "Arrivo Teleport",
+   "style": "livello2-cel",
+   "tags": "arrivo-teleport gag beat azione"
+  },
+  {
+   "id": "gag-beat/regola-assurda",
+   "kind": "gag-beat",
+   "name": "Regola Assurda",
+   "style": "livello2-cel",
+   "tags": "regola-assurda gag beat azione"
+  },
+  {
+   "id": "gag-beat/inseguimento",
+   "kind": "gag-beat",
+   "name": "Inseguimento",
+   "style": "livello2-cel",
+   "tags": "inseguimento gag beat azione"
+  },
+  {
+   "id": "gag-beat/quasi-preso",
+   "kind": "gag-beat",
+   "name": "Quasi Preso",
+   "style": "livello2-cel",
+   "tags": "quasi-preso gag beat azione"
+  },
+  {
+   "id": "gag-beat/inghiottito",
+   "kind": "gag-beat",
+   "name": "Inghiottito",
+   "style": "livello2-cel",
+   "tags": "inghiottito gag beat azione"
+  },
+  {
+   "id": "gag-beat/rimbalzi-catena",
+   "kind": "gag-beat",
+   "name": "Rimbalzi Catena",
+   "style": "livello2-cel",
+   "tags": "rimbalzi-catena gag beat azione"
+  },
+  {
+   "id": "gag-beat/slow-mo-snap",
+   "kind": "gag-beat",
+   "name": "Slow Mo Snap",
+   "style": "livello2-cel",
+   "tags": "slow-mo-snap gag beat azione"
+  },
+  {
+   "id": "gag-beat/danza-cerchio",
+   "kind": "gag-beat",
+   "name": "Danza Cerchio",
+   "style": "livello2-cel",
+   "tags": "danza-cerchio gag beat azione"
+  },
+  {
+   "id": "gag-beat/clandestino",
+   "kind": "gag-beat",
+   "name": "Clandestino",
+   "style": "livello2-cel",
+   "tags": "clandestino gag beat azione"
+  },
+  {
+   "id": "gag-beat/fotofinish",
+   "kind": "gag-beat",
+   "name": "Fotofinish",
+   "style": "livello2-cel",
+   "tags": "fotofinish gag beat azione"
+  },
+  {
+   "id": "gag-beat/scambio-posto",
+   "kind": "gag-beat",
+   "name": "Scambio Posto",
+   "style": "livello2-cel",
+   "tags": "scambio-posto gag beat azione"
+  },
+  {
+   "id": "gag-beat/gravita-inversa",
+   "kind": "gag-beat",
+   "name": "Gravita Inversa",
+   "style": "livello2-cel",
+   "tags": "gravita-inversa gag beat azione"
+  },
+  {
+   "id": "gag-beat/pioggia-oggetti",
+   "kind": "gag-beat",
+   "name": "Pioggia Oggetti",
+   "style": "livello2-cel",
+   "tags": "pioggia-oggetti gag beat azione"
+  },
+  {
+   "id": "gag-beat/creatura-gigante",
+   "kind": "gag-beat",
+   "name": "Creatura Gigante",
+   "style": "livello2-cel",
+   "tags": "creatura-gigante gag beat azione"
+  },
+  {
+   "id": "gag-beat/high-five",
+   "kind": "gag-beat",
+   "name": "High Five",
+   "style": "livello2-cel",
+   "tags": "high-five gag beat azione"
+  },
+  {
+   "id": "gag-beat/cliffhanger",
+   "kind": "gag-beat",
+   "name": "Cliffhanger",
+   "style": "livello2-cel",
+   "tags": "cliffhanger gag beat azione"
+  },
+  {
+   "id": "palette/aion-firma",
+   "kind": "palette",
+   "name": "Aion Firma",
+   "style": "livello2-cel",
+   "tags": "aion-firma colori palette"
+  },
+  {
+   "id": "palette/gelatina-rosa",
+   "kind": "palette",
+   "name": "Gelatina Rosa",
+   "style": "livello2-cel",
+   "tags": "gelatina-rosa colori palette"
+  },
+  {
+   "id": "palette/specchio-ciano",
+   "kind": "palette",
+   "name": "Specchio Ciano",
+   "style": "livello2-cel",
+   "tags": "specchio-ciano colori palette"
+  },
+  {
+   "id": "palette/vulcano-lava",
+   "kind": "palette",
+   "name": "Vulcano Lava",
+   "style": "livello2-cel",
+   "tags": "vulcano-lava colori palette"
+  },
+  {
+   "id": "palette/savana-calda",
+   "kind": "palette",
+   "name": "Savana Calda",
+   "style": "livello2-cel",
+   "tags": "savana-calda colori palette"
+  },
+  {
+   "id": "palette/neon-notte",
+   "kind": "palette",
+   "name": "Neon Notte",
+   "style": "livello2-cel",
+   "tags": "neon-notte colori palette"
+  },
+  {
+   "id": "palette/spiaggia-azzurra",
+   "kind": "palette",
+   "name": "Spiaggia Azzurra",
+   "style": "livello2-cel",
+   "tags": "spiaggia-azzurra colori palette"
+  },
+  {
+   "id": "palette/caramelle-pastello",
+   "kind": "palette",
+   "name": "Caramelle Pastello",
+   "style": "livello2-cel",
+   "tags": "caramelle-pastello colori palette"
+  },
+  {
+   "id": "palette/spazio-indaco",
+   "kind": "palette",
+   "name": "Spazio Indaco",
+   "style": "livello2-cel",
+   "tags": "spazio-indaco colori palette"
+  },
+  {
+   "id": "palette/formaggio-oro",
+   "kind": "palette",
+   "name": "Formaggio Oro",
+   "style": "livello2-cel",
+   "tags": "formaggio-oro colori palette"
+  },
+  {
+   "id": "palette/bolle-acqua",
+   "kind": "palette",
+   "name": "Bolle Acqua",
+   "style": "livello2-cel",
+   "tags": "bolle-acqua colori palette"
+  },
+  {
+   "id": "palette/arena-viola",
+   "kind": "palette",
+   "name": "Arena Viola",
+   "style": "livello2-cel",
+   "tags": "arena-viola colori palette"
+  },
+  {
+   "id": "material/gelatina",
+   "kind": "material",
+   "name": "Gelatina",
+   "style": "livello2-cel",
+   "tags": "gelatina materiale superficie"
+  },
+  {
+   "id": "material/specchio",
+   "kind": "material",
+   "name": "Specchio",
+   "style": "livello2-cel",
+   "tags": "specchio materiale superficie"
+  },
+  {
+   "id": "material/metallo",
+   "kind": "material",
+   "name": "Metallo",
+   "style": "livello2-cel",
+   "tags": "metallo materiale superficie"
+  },
+  {
+   "id": "material/stoffa",
+   "kind": "material",
+   "name": "Stoffa",
+   "style": "livello2-cel",
+   "tags": "stoffa materiale superficie"
+  },
+  {
+   "id": "material/formaggio",
+   "kind": "material",
+   "name": "Formaggio",
+   "style": "livello2-cel",
+   "tags": "formaggio materiale superficie"
+  },
+  {
+   "id": "material/asfalto",
+   "kind": "material",
+   "name": "Asfalto",
+   "style": "livello2-cel",
+   "tags": "asfalto materiale superficie"
+  },
+  {
+   "id": "material/vetro-casco",
+   "kind": "material",
+   "name": "Vetro Casco",
+   "style": "livello2-cel",
+   "tags": "vetro-casco materiale superficie"
+  },
+  {
+   "id": "material/pelliccia",
+   "kind": "material",
+   "name": "Pelliccia",
+   "style": "livello2-cel",
+   "tags": "pelliccia materiale superficie"
+  },
+  {
+   "id": "material/pelle",
+   "kind": "material",
+   "name": "Pelle",
+   "style": "livello2-cel",
+   "tags": "pelle materiale superficie"
+  },
+  {
+   "id": "material/legno",
+   "kind": "material",
+   "name": "Legno",
+   "style": "livello2-cel",
+   "tags": "legno materiale superficie"
+  },
+  {
+   "id": "material/ghiaccio",
+   "kind": "material",
+   "name": "Ghiaccio",
+   "style": "livello2-cel",
+   "tags": "ghiaccio materiale superficie"
+  },
+  {
+   "id": "material/cioccolato",
+   "kind": "material",
+   "name": "Cioccolato",
+   "style": "livello2-cel",
+   "tags": "cioccolato materiale superficie"
+  },
+  {
+   "id": "env/gelatina/variant/1",
+   "kind": "environment-variant",
+   "name": "Pianeta Gelatina · variante 1",
+   "style": "livello2-cel",
+   "tags": "gelatina ambiente sfondo orbit rimbalzo rosa variante1",
+   "parent": "env/gelatina",
+   "file": "environments/gelatina-v1.png",
+   "sha256": "f804d730e2bdc8d93e3ae81153b7c480cfb5e4aba77010c76bdce7b15d29999e",
+   "bytes": 11434
+  },
+  {
+   "id": "env/specchio/variant/1",
+   "kind": "environment-variant",
+   "name": "Pianeta Specchio · variante 1",
+   "style": "livello2-cel",
+   "tags": "specchio ambiente sfondo orbit riflesso doppio variante1",
+   "parent": "env/specchio",
+   "file": "environments/specchio-v1.png",
+   "sha256": "6220d190e9db37e18607c0dd8b3949543f3d9d8b7a4f0236cab3961d7d6deb22",
+   "bytes": 11117
+  },
+  {
+   "id": "env/calzini/variant/1",
+   "kind": "environment-variant",
+   "name": "Pianeta Calzini · variante 1",
+   "style": "livello2-cel",
+   "tags": "calzini ambiente sfondo orbit inseguimento variante1",
+   "parent": "env/calzini",
+   "file": "environments/calzini-v1.png",
+   "sha256": "8b0c23ea76c43e8c0d05a3c475ca86f176fd145e8e93114873a4a6d6d7082e15",
+   "bytes": 11572
+  },
+  {
+   "id": "env/lumache/variant/1",
+   "kind": "environment-variant",
+   "name": "Pianeta Lumache Turbo · variante 1",
+   "style": "livello2-cel",
+   "tags": "lumache ambiente sfondo orbit gara veloce variante1",
+   "parent": "env/lumache",
+   "file": "environments/lumache-v1.png",
+   "sha256": "1a387e3f4f3e9b2102b837d92faaf5730aecef638b70e928014e8aa6d5dd02ee",
+   "bytes": 10954
+  },
+  {
+   "id": "env/bolle/variant/1",
+   "kind": "environment-variant",
+   "name": "Pianeta Bolle · variante 1",
+   "style": "livello2-cel",
+   "tags": "bolle ambiente sfondo orbit acqua pesci variante1",
+   "parent": "env/bolle",
+   "file": "environments/bolle-v1.png",
+   "sha256": "7a27a9e5831ac28ab05f346e3a8e8f753fad2a31843015567114a8be4b08bf8b",
+   "bytes": 11378
+  },
+  {
+   "id": "env/formaggio/variant/1",
+   "kind": "environment-variant",
+   "name": "Pianeta Formaggio · variante 1",
+   "style": "livello2-cel",
+   "tags": "formaggio ambiente sfondo orbit topi variante1",
+   "parent": "env/formaggio",
+   "file": "environments/formaggio-v1.png",
+   "sha256": "69a42d827c88f77187ab7f302bda6b1c690607c8c35e5c176877e6abb68b135b",
+   "bytes": 10828
+  },
+  {
+   "id": "env/gravita/variant/1",
+   "kind": "environment-variant",
+   "name": "Pianeta Gravita Pazza · variante 1",
+   "style": "livello2-cel",
+   "tags": "gravita ambiente sfondo orbit salti variante1",
+   "parent": "env/gravita",
+   "file": "environments/gravita-v1.png",
+   "sha256": "e923ab9301cbe2b2a1431e4175f83c2a825e3a83e03107b7586b769472fe9b30",
+   "bytes": 11485
+  },
+  {
+   "id": "env/denti/variant/1",
+   "kind": "environment-variant",
+   "name": "Pianeta Denti · variante 1",
+   "style": "livello2-cel",
+   "tags": "denti ambiente sfondo orbit bocca variante1",
+   "parent": "env/denti",
+   "file": "environments/denti-v1.png",
+   "sha256": "5245078d439fa3ecb169e1f88bbea5f07aac1bbb7ee7f4ee07ceb009cd8c0154",
+   "bytes": 10931
+  },
+  {
+   "id": "env/eco/variant/1",
+   "kind": "environment-variant",
+   "name": "Pianeta Eco Visiva · variante 1",
+   "style": "livello2-cel",
+   "tags": "eco ambiente sfondo orbit eco variante1",
+   "parent": "env/eco",
+   "file": "environments/eco-v1.png",
+   "sha256": "9c5d0a3499d8ab5b3572107bd694922fb4fb68061a359fda8f4713e8c7a77e3e",
+   "bytes": 11545
+  },
+  {
+   "id": "env/punto/variant/1",
+   "kind": "environment-variant",
+   "name": "Pianeta Punto Interrogativo · variante 1",
+   "style": "livello2-cel",
+   "tags": "punto ambiente sfondo orbit mistero variante1",
+   "parent": "env/punto",
+   "file": "environments/punto-v1.png",
+   "sha256": "cef5c8662451a7e984bf841cf893951ef20d70ea23d0e98220a18192a741d86a",
+   "bytes": 11198
+  },
+  {
+   "id": "env/arena/variant/1",
+   "kind": "environment-variant",
+   "name": "AION ARENA · variante 1",
+   "style": "livello2-cel",
+   "tags": "arena ambiente sfondo arena scontro variante1",
+   "parent": "env/arena",
+   "file": "environments/arena-v1.png",
+   "sha256": "8b1dbb2dfa999aabc9e72fd858b2f65cb184d9eb79256b92c632e06038504ff4",
+   "bytes": 11171
+  },
+  {
+   "id": "env/vulcano/variant/1",
+   "kind": "environment-variant",
+   "name": "Vulcano Grand Prix · variante 1",
+   "style": "livello2-cel",
+   "tags": "vulcano ambiente sfondo gara lava variante1",
+   "parent": "env/vulcano",
+   "file": "environments/vulcano-v1.png",
+   "sha256": "2645ca7e3675ff9bf51b2b41cb8ce32d25fb652533074972b19ae74cd9000360",
+   "bytes": 11231
+  },
+  {
+   "id": "env/savana/variant/1",
+   "kind": "environment-variant",
+   "name": "Savana · variante 1",
+   "style": "livello2-cel",
+   "tags": "savana ambiente sfondo caccia natura variante1",
+   "parent": "env/savana",
+   "file": "environments/savana-v1.png",
+   "sha256": "9c883a27e5833ef73fbfc23473ee3dca92eeb85102f8322824d09c710aa874c3",
+   "bytes": 11350
+  },
+  {
+   "id": "env/neon/variant/1",
+   "kind": "environment-variant",
+   "name": "Citta Neon · variante 1",
+   "style": "livello2-cel",
+   "tags": "neon ambiente sfondo citta notte gara variante1",
+   "parent": "env/neon",
+   "file": "environments/neon-v1.png",
+   "sha256": "4dd1e4f2ab974184af0cbab31f7320965f9fa003f16c57935a8e923ef7a14ec6",
+   "bytes": 11456
+  },
+  {
+   "id": "env/spiaggia/variant/1",
+   "kind": "environment-variant",
+   "name": "Spiaggia · variante 1",
+   "style": "livello2-cel",
+   "tags": "spiaggia ambiente sfondo mare estate variante1",
+   "parent": "env/spiaggia",
+   "file": "environments/spiaggia-v1.png",
+   "sha256": "fb5c8a12e5ea980bf016a00cf471563d83b341d5a82d481de32301fd14f3e795",
+   "bytes": 10746
+  },
+  {
+   "id": "env/caramelle/variant/1",
+   "kind": "environment-variant",
+   "name": "Mondo Caramelle · variante 1",
+   "style": "livello2-cel",
+   "tags": "caramelle ambiente sfondo dolce festa variante1",
+   "parent": "env/caramelle",
+   "file": "environments/caramelle-v1.png",
+   "sha256": "153c4602dcbe01ed8ef4b1b91a7df41f157a4fb5ec277f9ad6e3e258aa443cc0",
+   "bytes": 11078
+  },
+  {
+   "id": "env/spazio/variant/1",
+   "kind": "environment-variant",
+   "name": "Spazio profondo · variante 1",
+   "style": "livello2-cel",
+   "tags": "spazio ambiente sfondo orbit teleport stelle variante1",
+   "parent": "env/spazio",
+   "file": "environments/spazio-v1.png",
+   "sha256": "d91ded6678691fdb7e343c059aa02cfb4f1dab22a4ce58f9679dcb17ece6befe",
+   "bytes": 11921
+  },
+  {
+   "id": "env/stazione/variant/1",
+   "kind": "environment-variant",
+   "name": "Stazione orbitale · variante 1",
+   "style": "livello2-cel",
+   "tags": "stazione ambiente sfondo orbit base variante1",
+   "parent": "env/stazione",
+   "file": "environments/stazione-v1.png",
+   "sha256": "40791f6ece12b4e5c8dfd8bbf783537a4182bfe291608092b0969a7c315ad740",
+   "bytes": 11580
+  },
+  {
+   "id": "env/gelatina/variant/3",
+   "kind": "environment-variant",
+   "name": "Pianeta Gelatina · variante 3",
+   "style": "livello2-cel",
+   "tags": "gelatina ambiente sfondo orbit rimbalzo rosa variante3",
+   "parent": "env/gelatina",
+   "file": "environments/gelatina-v3.png",
+   "sha256": "8e4c9eb4940ba5c132eccc5c7cf7c6153f7819a6215b4ef69c1c79cbedb7ee73",
+   "bytes": 11182
+  },
+  {
+   "id": "env/specchio/variant/3",
+   "kind": "environment-variant",
+   "name": "Pianeta Specchio · variante 3",
+   "style": "livello2-cel",
+   "tags": "specchio ambiente sfondo orbit riflesso doppio variante3",
+   "parent": "env/specchio",
+   "file": "environments/specchio-v3.png",
+   "sha256": "5e3fa3995936ef74d7b1923d6ed3590117fc4edc05e4db64dfb927315df565d8",
+   "bytes": 11058
+  },
+  {
+   "id": "env/calzini/variant/3",
+   "kind": "environment-variant",
+   "name": "Pianeta Calzini · variante 3",
+   "style": "livello2-cel",
+   "tags": "calzini ambiente sfondo orbit inseguimento variante3",
+   "parent": "env/calzini",
+   "file": "environments/calzini-v3.png",
+   "sha256": "872d4091288023026392bba5c28c2fea103344419d405c5541a996600ae6ca09",
+   "bytes": 11227
+  },
+  {
+   "id": "env/lumache/variant/3",
+   "kind": "environment-variant",
+   "name": "Pianeta Lumache Turbo · variante 3",
+   "style": "livello2-cel",
+   "tags": "lumache ambiente sfondo orbit gara veloce variante3",
+   "parent": "env/lumache",
+   "file": "environments/lumache-v3.png",
+   "sha256": "ad875447a1fb4836f48e0741dbb3e47c04bb17ac1b60a8edd5350ed827722dd8",
+   "bytes": 11653
+  },
+  {
+   "id": "env/bolle/variant/3",
+   "kind": "environment-variant",
+   "name": "Pianeta Bolle · variante 3",
+   "style": "livello2-cel",
+   "tags": "bolle ambiente sfondo orbit acqua pesci variante3",
+   "parent": "env/bolle",
+   "file": "environments/bolle-v3.png",
+   "sha256": "5b7e3252828165b6401087a2ab6e3941c3c72f4e24d4c0e9c1a813d6611d72cf",
+   "bytes": 11070
+  },
+  {
+   "id": "env/formaggio/variant/3",
+   "kind": "environment-variant",
+   "name": "Pianeta Formaggio · variante 3",
+   "style": "livello2-cel",
+   "tags": "formaggio ambiente sfondo orbit topi variante3",
+   "parent": "env/formaggio",
+   "file": "environments/formaggio-v3.png",
+   "sha256": "4de5e63e6375bb9bddf547245555190d42a3b52d18739c0b84dcf19a8b2b3bba",
+   "bytes": 11548
+  },
+  {
+   "id": "env/gravita/variant/3",
+   "kind": "environment-variant",
+   "name": "Pianeta Gravita Pazza · variante 3",
+   "style": "livello2-cel",
+   "tags": "gravita ambiente sfondo orbit salti variante3",
+   "parent": "env/gravita",
+   "file": "environments/gravita-v3.png",
+   "sha256": "518d8d0aa2f7e65d32ae176556812bc5fde9aaf95634dee296a122850ab90cb7",
+   "bytes": 11542
+  },
+  {
+   "id": "env/denti/variant/3",
+   "kind": "environment-variant",
+   "name": "Pianeta Denti · variante 3",
+   "style": "livello2-cel",
+   "tags": "denti ambiente sfondo orbit bocca variante3",
+   "parent": "env/denti",
+   "file": "environments/denti-v3.png",
+   "sha256": "9f40b58d97f8ac60a5eec7422377066d401adad29c1d08ee49c22b088b18b905",
+   "bytes": 10970
+  },
+  {
+   "id": "env/eco/variant/3",
+   "kind": "environment-variant",
+   "name": "Pianeta Eco Visiva · variante 3",
+   "style": "livello2-cel",
+   "tags": "eco ambiente sfondo orbit eco variante3",
+   "parent": "env/eco",
+   "file": "environments/eco-v3.png",
+   "sha256": "18761b431a03a5972813c3db62c985f22f57958e246c9fea04f216094d8d15c1",
+   "bytes": 11339
+  },
+  {
+   "id": "env/punto/variant/3",
+   "kind": "environment-variant",
+   "name": "Pianeta Punto Interrogativo · variante 3",
+   "style": "livello2-cel",
+   "tags": "punto ambiente sfondo orbit mistero variante3",
+   "parent": "env/punto",
+   "file": "environments/punto-v3.png",
+   "sha256": "23019f380dcb01bc6cb3c465534f8430106bc1da9b5283c083c0152d7b474e60",
+   "bytes": 11568
+  },
+  {
+   "id": "env/arena/variant/3",
+   "kind": "environment-variant",
+   "name": "AION ARENA · variante 3",
+   "style": "livello2-cel",
+   "tags": "arena ambiente sfondo arena scontro variante3",
+   "parent": "env/arena",
+   "file": "environments/arena-v3.png",
+   "sha256": "35a3a7681d8bd3aaf6f3de0ac5c5dcca6dd4eba9af670015a504e98bb0baecdb",
+   "bytes": 11506
+  },
+  {
+   "id": "env/vulcano/variant/3",
+   "kind": "environment-variant",
+   "name": "Vulcano Grand Prix · variante 3",
+   "style": "livello2-cel",
+   "tags": "vulcano ambiente sfondo gara lava variante3",
+   "parent": "env/vulcano",
+   "file": "environments/vulcano-v3.png",
+   "sha256": "4c1517046fc2a621cc9435a7c519836f88bf60290e2f5d52741c3dfc510ca719",
+   "bytes": 11440
+  },
+  {
+   "id": "env/savana/variant/3",
+   "kind": "environment-variant",
+   "name": "Savana · variante 3",
+   "style": "livello2-cel",
+   "tags": "savana ambiente sfondo caccia natura variante3",
+   "parent": "env/savana",
+   "file": "environments/savana-v3.png",
+   "sha256": "fc54a9f2f32c37c228b68bc5dce281d892ef7876dc7922ae5b90743899f40d1b",
+   "bytes": 11199
+  },
+  {
+   "id": "env/neon/variant/3",
+   "kind": "environment-variant",
+   "name": "Citta Neon · variante 3",
+   "style": "livello2-cel",
+   "tags": "neon ambiente sfondo citta notte gara variante3",
+   "parent": "env/neon",
+   "file": "environments/neon-v3.png",
+   "sha256": "7c5a61bd2a91f05a07210c16376f023bde27eedd0fe2eae159a168a99255afe9",
+   "bytes": 11724
+  },
+  {
+   "id": "env/spiaggia/variant/3",
+   "kind": "environment-variant",
+   "name": "Spiaggia · variante 3",
+   "style": "livello2-cel",
+   "tags": "spiaggia ambiente sfondo mare estate variante3",
+   "parent": "env/spiaggia",
+   "file": "environments/spiaggia-v3.png",
+   "sha256": "6329d8579ac041da798e332cef6c88d782a5d0c65ea768739e7c317f805dedb4",
+   "bytes": 10817
+  },
+  {
+   "id": "env/caramelle/variant/3",
+   "kind": "environment-variant",
+   "name": "Mondo Caramelle · variante 3",
+   "style": "livello2-cel",
+   "tags": "caramelle ambiente sfondo dolce festa variante3",
+   "parent": "env/caramelle",
+   "file": "environments/caramelle-v3.png",
+   "sha256": "a03ba0192a923fc8348a04389a51dbc1ddee99d81e179055dc6543b9be7ea364",
+   "bytes": 10781
+  },
+  {
+   "id": "env/spazio/variant/3",
+   "kind": "environment-variant",
+   "name": "Spazio profondo · variante 3",
+   "style": "livello2-cel",
+   "tags": "spazio ambiente sfondo orbit teleport stelle variante3",
+   "parent": "env/spazio",
+   "file": "environments/spazio-v3.png",
+   "sha256": "10ef2c8137f0d8b16e026bd2e2f2416e484285b70b81940b61cb371124f18883",
+   "bytes": 11444
+  },
+  {
+   "id": "env/stazione/variant/3",
+   "kind": "environment-variant",
+   "name": "Stazione orbitale · variante 3",
+   "style": "livello2-cel",
+   "tags": "stazione ambiente sfondo orbit base variante3",
+   "parent": "env/stazione",
+   "file": "environments/stazione-v3.png",
+   "sha256": "e9830de8d9f60ff0d9f63d2e623b5c8f3141f94b5c48b636229efa8138bd8589",
+   "bytes": 11670
+  }
+ ]
+}

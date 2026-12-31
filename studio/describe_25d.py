@@ -490,6 +490,14 @@ def parse_description(raw, overrides=None):
     plan["beats"] = [{"at": round(plan["duration"] * i / n, 1),
                       "until": round(plan["duration"] * (i + 1) / n, 1),
                       "label": label} for i, label in enumerate(beat_labels)]
+    try:  # memoria asset: il piano parte dalla libreria in stile
+        from pathlib import Path as _P
+        sys.path.insert(0, str(_P(__file__).resolve().parent))
+        import asset_memory_25d as _mem
+        plan["asset_memory"] = _mem.retrieve_for_plan(
+            _mem.load_manifest(), description)
+    except Exception:
+        plan["asset_memory"] = {}
     plan["params"] = plan_to_params(plan)
     return plan
 
