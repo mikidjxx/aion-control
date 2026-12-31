@@ -40,6 +40,10 @@ class TestDetection(unittest.TestCase):
         for tid in ("blender", "opentoonz", "krita", "natron", "opencv",
                     "kokoro", "piper", "manim", "audacity"):
             self.assertEqual(tools[tid]["status"], "mancante", tid)
+        # Verificati davvero in questo ambiente (portable, remake Ep.1):
+        for tid in ("blender", "opencv", "pencil2d"):
+            self.assertTrue(tools[tid]["verified_here"], tid)
+        for tid in ("opentoonz", "krita", "natron", "kokoro", "manim"):
             self.assertFalse(tools[tid]["verified_here"], tid)
 
     def test_flite_assente_non_finto_pronto(self):
@@ -62,7 +66,8 @@ class TestDetection(unittest.TestCase):
                                          {"PIL"})
         tools = sw.detect_tools(which, module, runner, avail_ram_mb=8000)
         self.assertEqual(tools["audacity"]["status"], "da_verificare")
-        self.assertEqual(tools["pencil2d"]["status"], "da_verificare")
+        # Pencil2D: export CLI verificato via Xvfb -> pronto se presente
+        self.assertEqual(tools["pencil2d"]["status"], "pronto")
 
     def test_catalogo_completo_zero_spesa(self):
         for tid in ("blender", "opentoonz", "synfig", "pencil2d", "krita",

@@ -60,3 +60,19 @@ Generatore pianeti nel motore: `PLANETS` in `studio/simple_style_25d.py`
 > #shorts #cartoon #astronaut #space #rubberhose #aionorbit #animation
 
 AI-generated animation disclosure da mantenere in pubblicazione.
+
+## Episodio 1 REMAKE (tool veri, 2026-12-31)
+
+Mirko sul primo Ep.1: "fa schifo" — rifatto con i tool di animazione
+(dettagli e stati onesti in `docs/tool-animazione.md`): xsheet/tween/
+squash&stretch/IK (`studio/animation_tools_25d.py`), pianeta hero
+Blender Cycles, inbetween optical-flow OpenCV, finishing ffmpeg
+(curves/eq/unsharp/vignette/loudnorm). Renderer:
+`studio/orbit_ep1_remake_25d.py` (30s, 720×1280, 30fps, niente voci).
+Caption inglese:
+
+> He teleported to a jelly planet… and the planet woke up 👀🪐
+> AION ORBIT Ep.1 REMAKE — bouncing higher and higher was a mistake!
+> #shorts #cartoon #astronaut #space #rubberhose #aionorbit #animation
+
+AI-generated animation disclosure da mantenere in pubblicazione.

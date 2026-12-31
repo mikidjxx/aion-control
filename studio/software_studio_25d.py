@@ -35,10 +35,10 @@ import sys
 import time
 from pathlib import Path
 
-ENGINE = "aion-software-studio-v1"
+ENGINE = "aion-software-studio-v2"
 
 PHASES = ("storyboard", "layout", "background", "animation", "compositing",
-          "editing", "audio", "voice", "export")
+          "editing", "audio", "voice", "export", "qa")
 PHASE_LABELS_IT = {
     "storyboard": "Storyboard (vignette/beat)",
     "layout": "Layout (inquadratura/camera)",
@@ -49,6 +49,7 @@ PHASE_LABELS_IT = {
     "audio": "Audio (mix/master)",
     "voice": "Voce (TTS offline)",
     "export": "Export/codifica finale",
+    "qa": "QA (metriche movimento/controllo frame)",
 }
 # Fallback procedurale interno per fase: il motore non si ferma mai per un
 # tool esterno assente, ma dichiara sempre che sta usando il fallback.
@@ -62,6 +63,7 @@ PHASE_FALLBACK = {
     "audio": "sound.py + audio_25d.py (procedurale)",
     "voice": "nessuna voce: sottotitoli + SFX (Kokoro assente)",
     "export": "ffmpeg (obbligatorio: senza, niente file finale)",
+    "qa": "metriche numpy interne (frame-diff) senza optical flow",
 }
 # Ordine di preferenza per fase (solo tool con status "pronto" vengono scelti).
 PHASE_PREFERENCE = {
@@ -74,6 +76,7 @@ PHASE_PREFERENCE = {
     "audio": ["ffmpeg", "audacity", "sox"],
     "voice": ["kokoro", "piper", "espeak_ng", "ffmpeg_flite"],
     "export": ["ffmpeg"],
+    "qa": ["opencv", "ffmpeg", "pillow_numpy"],
 }
 
 STATUS_LABELS_IT = {
@@ -125,14 +128,15 @@ CATALOG = {t["id"]: t for t in [
           binaries=["blender"], phases=["layout", "background", "animation", "compositing"],
           license="GPL-3.0-or-later (output dell'utente libero)",
           headless="buono (Cycles CPU; Eevee vuole contesto OpenGL/GPU)",
-          ram_mb=(900, 4000), disk_mb=600, portable="si (tarball ufficiale in workspace)",
-          heavy=True,
+          ram_mb=(700, 4000), disk_mb=600, portable="si (tarball ufficiale in workspace)",
+          heavy=True, verified_here=True,
           use_it="Salto di qualita' vero: personaggi 3D/Grease Pencil, camera e "
-                 "luci reali, plate 3D dell'arena. Da usare su scene piccole, "
-                 "Cycles CPU a bassa risoluzione o Eevee se c'e' GPU.",
-          install_it="Tarball portable ufficiale (~350MB download) in "
-                     "workspace/tools/blender/, niente apt/sudo. NON installato "
-                     "ora: RAM libera insufficiente durante altri lavori."),
+                 "luci reali, plate 3D. Verificato qui: Blender 4.2.9 portable "
+                 "Cycles CPU, still 512px in ~17s (pianeta gelatina Ep.1 "
+                 "remake). Eevee/Workbench NON usabili: manca libEGL.",
+          install_it="Tarball portable ufficiale in workspace/tools/"
+                     "blender-4.2.9/ (gia' presente, rilevato da disco). "
+                     "Scene piccole, Cycles CPU, guardia RAM obbligatoria."),
     _tool(id="opentoonz", name="OpenToonz", binaries=["opentoonz", "tcomposer"],
           phases=["storyboard", "layout", "animation"],
           license="BSD-3-Clause", headless="buono (tcomposer batch)",
@@ -150,10 +154,15 @@ CATALOG = {t["id"]: t for t in [
           install_it="AppImage portable in workspace/tools/synfig/."),
     _tool(id="pencil2d", name="Pencil2D", binaries=["pencil2d"],
           phases=["storyboard", "animation"], license="GPL-2.0",
-          headless="parziale (GUI-first, export CLI da verificare)",
+          headless="buono via Xvfb (export CLI -o/--start/--end)",
           ram_mb=(200, 800), disk_mb=120, portable="AppImage/tarball",
-          use_it="Storyboard e animazione disegnata leggera, bitmap+vettoriale.",
-          install_it="AppImage portable; verificare export CLI alla prima prova."),
+          verified_here=True,
+          use_it="Storyboard e animazione disegnata leggera, bitmap+vettoriale. "
+                 "Verificato: 0.7.2 AppImage estratta in workspace/tools/"
+                 "pencil2d, --help/export CLI via xvfb-run (niente plugin "
+                 "offscreen Qt).",
+          install_it="AppImage ufficiale 0.7.2 (~60MB, sha256 verificato) "
+                     "estratta portable; eseguire con xvfb-run -a."),
     _tool(id="krita", name="Krita", binaries=["krita"],
           phases=["storyboard", "layout", "background"], license="GPL-3.0",
           headless="buono per export/batch, GUI per disegnare",
@@ -215,13 +224,15 @@ CATALOG = {t["id"]: t for t in [
                  "copre gia' quasi tutto: utile solo per formati esotici.",
           install_it="Binario portable in workspace/tools/imagemagick/."),
     _tool(id="opencv", name="OpenCV (python headless)", python_module="cv2",
-          phases=["compositing", "animation"], license="Apache-2.0",
+          phases=["compositing", "animation", "qa"], license="Apache-2.0",
           headless="ottimo (libreria)", ram_mb=(150, 800), disk_mb=90,
-          portable="venv workspace (wheel)",
+          portable="venv workspace (wheel)", verified_here=True,
           use_it="Tracking, optical flow, scontorno, stabilizzazione, QA "
-                 "visiva. In requirements.txt ma NON installato qui.",
-          install_it="pip nel venv locale: opencv-python-headless (wheel "
-                     "~90MB). Da fare a RAM libera, non durante la coda."),
+                 "visiva. Verificato qui: opencv-headless 4.14 in "
+                 "workspace/tools/pydeps (PYTHONPATH), usato per QA "
+                 "jerk/frame-diff/flow del remake Ep.1.",
+          install_it="Gia' presente in workspace/tools/pydeps: il motore lo "
+                     "rileva da disco e aggiunge pydeps a sys.path da solo."),
     _tool(id="manim", name="Manim Community", binaries=["manim"],
           python_module="manim", phases=["animation"], license="MIT",
           headless="ottimo (CLI render)", ram_mb=(300, 1200), disk_mb=400,
@@ -242,9 +253,10 @@ CATALOG = {t["id"]: t for t in [
           headless="ottimo (CLI)", ram_mb=(100, 400), disk_mb=80,
           portable="binario + voce .onnx in workspace",
           use_it="TTS offline leggerissimo con voci italiane: miglior "
-                 "candidato voce se Kokoro resta pesante.",
-          install_it="Binario portable + una voce it_IT in workspace/tools/piper/; "
-                     "controllare licenza della singola voce."),
+                 "candidato voce se Kokoro resta pesante. NON usato in "
+                 "AION ORBIT (niente voci per scelta di Mirko).",
+          install_it="Presente in workspace/tools/piper-venv + piper/ "
+                     "(rilevato da disco); licenza per-voce da controllare."),
     _tool(id="espeak_ng", name="eSpeak NG", binaries=["espeak-ng", "espeak"],
           phases=["voice"], license="GPL-3.0", headless="ottimo (CLI)",
           ram_mb=(20, 80), disk_mb=15, portable="binario di sistema/AppImage",
@@ -357,20 +369,97 @@ def _flite_filter_present(ffmpeg_path, runner):
     return " flite " in (res["stdout_tail"] + res["stderr_tail"])
 
 
+def tools_dir():
+    """Cartella tool portable: AION_TOOLS_DIR o ~/workspace/tools."""
+    env = os.environ.get("AION_TOOLS_DIR")
+    return Path(env) if env else Path.home() / "workspace" / "tools"
+
+
+def portable_candidates():
+    """Binari/moduli portable noti su disco (mai scaricati da qui).
+
+    Ritorna {tool_id: percorso} solo per file DAVVERO esistenti ed eseguibili
+    (o package cv2 presente in pydeps). Nessun avvio di GUI.
+    """
+    base = tools_dir()
+    found = {}
+    if not base.is_dir():
+        return found
+    def exe(*parts):
+        p = base.joinpath(*parts)
+        return str(p) if p.is_file() and os.access(p, os.X_OK) else None
+    for d in sorted(base.glob("blender-*")):
+        hit = exe(d.name, "blender")
+        if hit:
+            found["blender"] = hit
+    for cand in (("piper-venv", "bin", "piper"), ("piper", "piper")):
+        hit = exe(*cand)
+        if hit:
+            found["piper"] = hit
+            break
+    if (base / "pydeps" / "cv2" / "__init__.py").is_file():
+        found["opencv"] = str(base / "pydeps")
+    hit = exe("pencil2d", "squashfs-root", "AppRun")
+    if hit:
+        found["pencil2d"] = hit
+    for tid, names in (("inkscape", ("inkscape",)), ("krita", ("krita",)),
+                       ("gimp", ("gimp",)), ("natron", ("NatronRenderer",)),
+                       ("opentoonz", ("tcomposer",)), ("synfig", ("synfig",)),
+                       ("pencil2d", ("pencil2d",)), ("kdenlive", ("melt",)),
+                       ("shotcut", ("melt",)), ("audacity", ("audacity",)),
+                       ("imagemagick", ("magick",))):
+        for n in names:
+            hit = exe(tid, n) or exe(n)
+            if hit:
+                found.setdefault(tid, hit)
+    return found
+
+
+def ensure_opencv():
+    """Importa cv2 aggiungendo pydeps portable a sys.path se serve.
+
+    Ritorna il modulo o None (fallback dichiarato, mai eccezione muta).
+    """
+    try:
+        import cv2
+        return cv2
+    except Exception:
+        pass
+    pydeps = tools_dir() / "pydeps"
+    if (pydeps / "cv2").is_dir() and str(pydeps) not in sys.path:
+        sys.path.insert(0, str(pydeps))
+        try:
+            import cv2
+            return cv2
+        except Exception:
+            return None
+    return None
+
+
 def detect_tools(which_fn=None, module_fn=None, runner=None, avail_ram_mb=None,
-                 probe=True):
+                 probe=True, portable=None):
     """Stato onesto di ogni tool. Nessun import pesante, nessuna GUI avviata.
 
     probe=True aggiunge solo controlli leggeri su ffmpeg (versione, filtro
     flite). which_fn/module_fn/runner iniettabili per i test.
     """
+    real_detection = which_fn is None
     which_fn = which_fn or shutil.which
     module_fn = module_fn or (lambda m: importlib.util.find_spec(m) is not None)
     avail = available_ram_mb() if avail_ram_mb is None else avail_ram_mb
+    # Con which_fn iniettato (test/mock) niente disco vero: isolamento.
+    if portable is None:
+        portable = portable_candidates() if real_detection else {}
     out = {}
     for tid, t in CATALOG.items():
         path = next((which_fn(b) for b in t["binaries"] if which_fn(b)), None)
+        source = "sistema" if path else None
+        if not path and portable.get(tid) and tid != "opencv":
+            path, source = portable[tid], "portable workspace/tools"
         module_ok = bool(t["python_module"]) and bool(module_fn(t["python_module"]))
+        if tid == "opencv" and not module_ok and portable.get("opencv"):
+            module_ok, source = True, "portable workspace/tools/pydeps"
+            path = portable["opencv"]
         # Manim conta presente se binario O modulo; pillow/kokoro/opencV: modulo.
         found = bool(path) or module_ok
         if t["python_module"] and not t["binaries"]:
@@ -384,6 +473,12 @@ def detect_tools(which_fn=None, module_fn=None, runner=None, avail_ram_mb=None,
                 note = "filtro flite rilevato in ffmpeg -filters"
         if found and probe and tid in ("ffmpeg",):
             version = _probe_version(path, runner)
+        if found and probe and tid == "blender" and path:
+            res = run_guarded([path, "--version"], timeout_s=20,
+                              runner=runner, avail_ram_mb=10 ** 9)
+            if res.get("ok"):
+                lines = (res["stdout_tail"] or "").strip().splitlines()
+                version = lines[0][:80] if lines else None
         if not found:
             status = "mancante"
         elif avail is not None and t["ram_mb"][0] > 0.8 * avail:
@@ -397,7 +492,8 @@ def detect_tools(which_fn=None, module_fn=None, runner=None, avail_ram_mb=None,
         out[tid] = {
             "id": tid, "name": t["name"], "status": status,
             "status_label_it": STATUS_LABELS_IT[status],
-            "path": path, "python_module": t["python_module"],
+            "path": path, "source": source,
+            "python_module": t["python_module"],
             "module_present": module_ok, "version": version,
             "phases": list(t["phases"]),
             "phase_labels_it": [PHASE_LABELS_IT[p] for p in t["phases"]],
@@ -627,6 +723,34 @@ class FFmpegAdapter:
         return [self.ffmpeg, "-y", "-v", "error", "-f", "lavfi", "-i",
                 f"flite=text='{clean}':voice={voice}", str(out_wav)]
 
+    def cmd_finishing(self, video, out, saturation=1.12, contrast=1.04,
+                      brightness=0.01, vignette=0.32, sharpen=0.6,
+                      target_lufs=-14, crf=19, minterpolate_fps=None):
+        """Catena finishing: grade (curves/eq) + unsharp + vignette + loudnorm.
+
+        minterpolate_fps opzionale (es. 60): interpolazione movimento vera,
+        costosa: solo su richiesta, mai di default su RAM scarsa.
+        """
+        _num(saturation, 0, 3, "saturation"); _num(contrast, 0.5, 2, "contrast")
+        _num(brightness, -0.5, 0.5, "brightness"); _num(vignette, 0, 1, "vignette")
+        _num(sharpen, 0, 2, "sharpen"); _num(target_lufs, -30, -8, "target_lufs")
+        _num(crf, 0, 51, "crf")
+        vf = (f"curves=preset=medium_contrast,"
+              f"eq=saturation={saturation}:contrast={contrast}:"
+              f"brightness={brightness},"
+              f"unsharp=5:5:{sharpen}:5:5:0.0,"
+              f"vignette=angle={vignette:.3f},format=yuv420p")
+        if minterpolate_fps:
+            _num(minterpolate_fps, 24, 120, "minterpolate_fps")
+            vf = (f"minterpolate=fps={int(minterpolate_fps)}:mi_mode=mci:"
+                  f"mc_mode=aobmc:me_mode=bidir:vsbmc=1," + vf)
+        af = f"loudnorm=I={target_lufs}:TP=-1.5:LRA=11"
+        return [self.ffmpeg, "-y", "-v", "error", "-i", str(video),
+                "-vf", vf, "-af", af, "-c:v", "libx264", "-preset", "medium",
+                "-crf", str(int(crf)), "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart",
+                str(out)]
+
     def cmd_probe(self, media):
         return [self.ffprobe, "-v", "error", "-show_format", "-show_streams",
                 "-of", "json", str(media)]
@@ -811,12 +935,65 @@ def software_rack_status(tools=None, runner=None, avail_ram_mb=None):
             "tools": [{"id": t["id"], "name": t["name"], "status": t["status"],
                        "status_label_it": t["status_label_it"],
                        "phases": t["phases"], "license": t["license"],
+                       "version": t.get("version"), "source": t.get("source"),
                        "cost_eur": t["cost_eur"], "heavy": t["heavy"],
                        "verified_here": t["verified_here"]}
                       for t in status["tools"]],
             "routes": status["routes"],
         },
     }
+
+
+# ------------------------------------------------------------ QA OpenCV
+def opencv_qa_metrics(video, max_frames=900, flow_every=3):
+    """QA movimento con OpenCV: frame-diff, jerk, optical flow, freeze.
+
+    Ritorna dict onesto: {"ok": False, "error": ...} se cv2/video assenti,
+    cosi' il chiamante dichiara il fallback numpy invece di fingere.
+    jerk = variazione dell'energia di movimento frame-su-frame (proxy
+    anti-scatti); flow = magnitudine media Farneback su frame campionati.
+    """
+    cv2 = ensure_opencv()
+    if cv2 is None:
+        return {"ok": False, "error": "opencv_assente",
+                "detail_it": "cv2 non importabile: usare fallback numpy"}
+    cap = cv2.VideoCapture(str(video))
+    if not cap.isOpened():
+        return {"ok": False, "error": "video_non_apribile",
+                "detail_it": f"OpenCV non apre {video}"}
+    import numpy as np
+    prev = None
+    diffs, flows = [], []
+    frames = 0
+    while frames < max_frames:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        gray = cv2.cvtColor(cv2.resize(frame, (360, 640)),
+                            cv2.COLOR_BGR2GRAY)
+        if prev is not None:
+            diffs.append(float(np.mean(cv2.absdiff(gray, prev))))
+            if frames % flow_every == 0:
+                flow = cv2.calcOpticalFlowFarneback(
+                    prev, gray, None, 0.5, 3, 15, 3, 5, 1.2, 0)
+                mag, _ = cv2.cartToPolar(flow[..., 0], flow[..., 1])
+                flows.append(float(np.mean(mag)))
+        prev = gray
+        frames += 1
+    cap.release()
+    if len(diffs) < 2:
+        return {"ok": False, "error": "troppo_corto", "frames": frames}
+    d = np.array(diffs)
+    jerk = np.abs(np.diff(d))
+    return {"ok": True, "engine": "opencv " + cv2.__version__,
+            "frames": frames,
+            "frame_diff_mean": round(float(d.mean()), 3),
+            "frame_diff_p95": round(float(np.percentile(d, 95)), 3),
+            "jerk_mean": round(float(jerk.mean()), 3),
+            "jerk_p95": round(float(np.percentile(jerk, 95)), 3),
+            "flow_mean": round(float(np.mean(flows)), 3) if flows else None,
+            "freeze_frames": int(np.sum(d < 0.05)),
+            "freeze_pct": round(100 * float(np.mean(d < 0.05)), 2)}
 
 
 def main(argv=None):

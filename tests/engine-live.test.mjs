@@ -108,3 +108,25 @@ test("pagina monitor live collegata al flusso Crea, con auto-refresh",()=>{
   "percent","eta_s","elapsed_s","workers","queue","log","preview","updated_at"])
   assert.ok(docs.includes("`"+field+"`"),field);
 });
+
+test("rack tool animazione/software: stati onesti normalizzati",()=>{
+ const s=validateEngineLive(report({software_rack:{engine:"aion-software-studio-v2",
+  counts:{pronto:6,mancante:12,troppo_pesante:1,da_verificare:0},
+  system:{ram_available_mb:1400},
+  tools:[{id:"pencil2d",name:"Pencil2D",status:"pronto",status_label_it:"PRONTO",
+    version:"0.7.2",source:"portable workspace/tools",phases:["animation"]},
+   {id:"synfig",name:"Synfig Studio",status:"mancante",status_label_it:"mancante",phases:["animation"]},
+   {id:"finto",name:"Finto",status:"prontissimo",phases:[]}],
+  routes:[{phase:"animation",phase_label_it:"Animazione personaggi",
+    chosen:"blender",chosen_label_it:"Blender",reason_it:"primo pronto"}]}}),1000);
+ assert.equal(s.tool_rack.counts.pronto,6);
+ assert.equal(s.tool_rack.tools[0].status,"pronto");
+ assert.equal(s.tool_rack.tools[1].status,"mancante");
+ assert.equal(s.tool_rack.tools[2].status,"da_verificare"); // mai pronto finto
+ assert.equal(s.tool_rack.routes[0].chosen,"blender");
+ assert.equal(s.tool_rack.ram_disponibile_mb,1400);
+ assert.equal(validateEngineLive(report({software_rack:"x"}),0).tool_rack,null);
+ const html=fs.readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
+ assert.ok(html.includes("Tool di animazione e software"));
+ assert.ok(html.includes("Nessun tool finto"));
+});

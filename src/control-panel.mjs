@@ -741,6 +741,28 @@ function cleanVgpu(v){
   qa_media:num(v.qa_media,0,100),qa_trend:num(v.qa_trend,-100,100),
   cache,verdetto_it:word(v.verdetto_it,400)||null};
 }
+// Rack tool software/animazione (studio/software_studio_25d.py +
+// animation_tools_25d.py): stati onesti dal runner, mai tool finti pronti.
+const TOOL_STATUSES=["pronto","mancante","troppo_pesante","da_verificare"];
+function cleanToolRack(v){
+ if(!v||typeof v!=="object")return null;
+ const tools=Array.isArray(v.tools)?v.tools.slice(0,28).map(t=>({
+  id:word(t?.id,40)||null,name:word(t?.name,80)||"tool",
+  status:TOOL_STATUSES.includes(t?.status)?t.status:"da_verificare",
+  status_label_it:word(t?.status_label_it,60)||null,
+  version:word(t?.version,80)||null,source:word(t?.source,60)||null,
+  phases:Array.isArray(t?.phases)?t.phases.slice(0,10).map(p=>word(p,30)).filter(Boolean):[]
+ })).filter(t=>t.id):[];
+ const routes=Array.isArray(v.routes)?v.routes.slice(0,12).map(r=>({
+  phase:word(r?.phase,30)||null,phase_label_it:word(r?.phase_label_it,80)||null,
+  chosen:word(r?.chosen,40)||null,chosen_label_it:word(r?.chosen_label_it,160)||null,
+  reason_it:word(r?.reason_it,240)||null})).filter(r=>r.phase):[];
+ if(!tools.length&&!routes.length)return null;
+ const counts=v.counts&&typeof v.counts==="object"?Object.fromEntries(
+  TOOL_STATUSES.map(k=>[k,num(v.counts[k],0,1000)??0])):null;
+ return {engine:word(v.engine,60)||null,counts,tools,routes,
+  ram_disponibile_mb:num(v.system?.ram_available_mb,0,1e7)};
+}
 export function validateEngineLive(x,now=Date.now()){
  if(!x||typeof x!=="object")throw Error("Invalid live state");
  const phaseRaw=word(x.phase,30).toLowerCase();
@@ -772,6 +794,7 @@ export function validateEngineLive(x,now=Date.now()){
   frame,total_frames:total,percent,eta_s:num(x.eta_s??x.eta,0,86400),
   elapsed_s:num(x.elapsed_s??x.elapsed,0,86400),workers,queue,log,previews,
   vgpu:cleanVgpu(x.vgpu??x.rack?.virtual_gpu?.vgpu),
+  tool_rack:cleanToolRack(x.software_rack??x.tool_rack),
   // updated_at del runner è informativo; la freschezza si misura sull'arrivo al server.
   runner_updated_at:word(x.updated_at,40)||null,updated_at:now};
 }
