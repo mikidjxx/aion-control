@@ -35,17 +35,17 @@ EMOTIONS = ("neutra", "gioia", "sorpresa", "serio", "triste", "rabbia")
 # Preset voce per personaggio: (voce flite, voce kokoro it, voce kokoro en, pitch, base blip Hz)
 PRESETS = {
     "criceto": {"kind": "criceto", "flite": "slt", "kokoro_it": "if_sara", "kokoro_en": "af_bella",
-                "pitch": 1.38, "speed": 1.05, "blip_hz": 520, "color": (255, 170, 60)},
+                "pitch": 1.38, "speed": 1.05, "blip_hz": 520, "color": (255, 170, 60), "piper_it": "it_IT-paola-medium"},
     "papera": {"kind": "papera", "flite": "kal", "kokoro_it": "if_sara", "kokoro_en": "af_aoede",
-               "pitch": 1.42, "speed": 1.0, "blip_hz": 430, "color": (255, 220, 80)},
+               "pitch": 1.42, "speed": 1.0, "blip_hz": 430, "color": (255, 220, 80), "piper_it": "it_IT-paola-medium"},
     "aion": {"kind": "aion", "flite": "awb", "kokoro_it": "im_nicola", "kokoro_en": "am_michael",
-             "pitch": 0.92, "speed": 0.98, "blip_hz": 210, "color": (120, 200, 255)},
+             "pitch": 0.92, "speed": 0.98, "blip_hz": 210, "color": (120, 200, 255), "piper_it": "it_IT-riccardo-x_low"},
     "narratore": {"kind": "aion", "flite": "rms", "kokoro_it": "im_nicola", "kokoro_en": "bm_george",
-                  "pitch": 0.9, "speed": 0.96, "blip_hz": 180, "color": (190, 170, 255)},
+                  "pitch": 0.9, "speed": 0.96, "blip_hz": 180, "color": (190, 170, 255), "piper_it": "it_IT-riccardo-x_low"},
     "femmina": {"kind": "generico", "flite": "slt", "kokoro_it": "if_sara", "kokoro_en": "af_heart",
-                "pitch": 1.05, "speed": 1.0, "blip_hz": 330, "color": (255, 150, 190)},
+                "pitch": 1.05, "speed": 1.0, "blip_hz": 330, "color": (255, 150, 190), "piper_it": "it_IT-paola-medium"},
     "maschio": {"kind": "generico", "flite": "kal", "kokoro_it": "im_nicola", "kokoro_en": "am_fenrir",
-                "pitch": 0.95, "speed": 1.0, "blip_hz": 220, "color": (140, 220, 160)},
+                "pitch": 0.95, "speed": 1.0, "blip_hz": 220, "color": (140, 220, 160), "piper_it": "it_IT-riccardo-x_low"},
 }
 # Tema musicale (leitmotiv) per personaggio: 3 note che lo annunciano.
 THEMES = {"criceto": [659.3, 784.0, 880.0], "papera": [523.3, 659.3, 784.0],
@@ -82,6 +82,9 @@ SAMPLE_SCRIPT = {
     ],
 }
 
+
+SAMPLE_SCRIPT_IT = {**SAMPLE_SCRIPT, "language": "it", "subtitle_language": "en",
+                    "title": "Criceto contro Papera: la sfida (voci italiane Piper)"}
 
 # ---------------------------------------------------------------- copione
 def _clip(v, lo, hi, default):
@@ -177,6 +180,23 @@ def _ffmpeg_has_filter(name):
     return _FILTER_CACHE[name]
 
 
+def piper_binary():
+    """Binario Piper: PATH, poi workspace (venv piper-tts, poi portable).
+
+    Il venv piper-tts e' preferito: il binario portable 2023.11 crasha con
+    la voce it_IT-paola-medium (fonemi multi-codepoint), il venv la legge.
+    """
+    found = shutil.which("piper")
+    if found:
+        return found
+    home = Path.home() / "workspace"
+    for cand in (home / "tools" / "piper-venv" / "bin" / "piper",
+                 home / "tools" / "piper" / "piper"):
+        if cand.exists():
+            return str(cand)
+    return None
+
+
 def piper_voices():
     """Voci Piper locali: $AION_PIPER_VOICES, studio/voices-piper/, ~/workspace/models/piper."""
     found = []
@@ -195,11 +215,11 @@ def detect_backends():
         (kokoro_models / "kokoro-v1.0.onnx").exists() and (kokoro_models / "voices-v1.0.bin").exists()
     voices = piper_voices()
     return {
-        "piper": {"available": bool(shutil.which("piper")) and bool(voices),
-                  "binary": shutil.which("piper"), "voices": voices,
+        "piper": {"available": bool(piper_binary()) and bool(voices),
+                  "binary": piper_binary(), "voices": voices,
                   "languages": ["it", "en"], "license": "MIT (voci: licenza per-voce)",
                   "ram_mb": [100, 400], "disk_mb": "binario ~30 + voce 20-65",
-                  "note": "serve binario piper + una voce .onnx locale (it_IT-paola-medium consigliata)"},
+                  "note": "binario in ~/workspace/tools (venv piper-tts) + voci in ~/workspace/models/piper; installazione: docs/dialoghi-tts.md"},
         "kokoro": {"available": kokoro_ok,
                    "module": bool(importlib.util.find_spec("kokoro_onnx")),
                    "models_dir": str(kokoro_models),
@@ -350,12 +370,23 @@ def synthesize_line(backend, text, character, language):
         if backend == "piper":
             voices = piper_voices()
             wanted = character["voice"]
+            cast_voice = preset.get("piper_it") if language == "it" else None
             model = wanted if wanted and Path(str(wanted)).exists() else next(
-                (v for v in voices if Path(v).name.startswith(language + "_")), voices[0] if voices else None)
+                (v for v in voices if cast_voice and Path(v).stem == cast_voice),
+                next((v for v in voices if Path(v).name.startswith(language + "_")),
+                     voices[0] if voices else None))
             if not model:
                 raise ValueError("piper: nessuna voce .onnx locale trovata")
-            _run([shutil.which("piper"), "--model", str(model), "--output_file", str(raw),
-                  "--length_scale", f"{1 / speed:.3f}"], input=text)
+            binary = piper_binary()
+            if not binary:
+                raise ValueError("piper: binario non trovato (docs/dialoghi-tts.md)")
+            if "piper-venv" in binary:  # piper-tts pip: flag corti
+                cmd = [binary, "-m", str(model), "-f", str(raw),
+                       "--length-scale", f"{1 / speed:.3f}"]
+            else:  # binario portable rhasspy
+                cmd = [binary, "--model", str(model), "--output_file", str(raw),
+                       "--length_scale", f"{1 / speed:.3f}"]
+            _run(cmd, input=text)
             x = _pitch_tempo(read_wav_any(raw), pitch, 1.0, tmp)
             return _trim_normalize(x), f"piper:{Path(model).stem}"
         if backend == "kokoro":

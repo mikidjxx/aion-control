@@ -40,7 +40,7 @@ Nessun backend a pagamento, nessun account, nessuna chiave.
 
 | Backend | Lingue | Licenza | Disco | RAM stimata | Stato qui |
 |---|---|---|---|---|---|
-| Piper | IT + EN veri | MIT (voce: licenza per-voce da controllare) | binario ~30 MB + voce 20–65 MB | 100–400 MB | **Non installato**: bridge pronto, serve binario + voce `.onnx` locale |
+| Piper | IT + EN veri | MIT (voce: licenza per-voce da controllare) | binario ~30 MB + voce 20–65 MB | 100–400 MB | **Installato e funzionante** (via libera di Mirko): venv `piper-tts` in `~/workspace/tools/piper-venv`, voci `it_IT-paola-medium` + `it_IT-riccardo-x_low` in `~/workspace/models/piper` |
 | Kokoro (onnx) | IT (`if_sara`, `im_nicola`) + EN | Apache-2.0 codice e modello | ~340 MB modello+voci | 300–900 MB | **Non installato**: hook già in `sound.speak`/`render.py`, runtime e modello assenti |
 | eSpeak-NG | IT + EN veri | GPL-3.0 | ~15 MB | 20–80 MB | **Non installato**: bridge pronto, robotico ma italiano vero |
 | ffmpeg flite (libflite) | **solo EN** (awb/kal/kal16/rms/slt) | BSD-style CMU | 0, già nel sistema | 20–60 MB | **Gira davvero**: usato per il campione (inglese parlato) |
@@ -50,11 +50,13 @@ Nessun backend a pagamento, nessun account, nessuna chiave.
 
 Note misurate:
 
-- Il tentativo di scaricare il wheel `piper-tts` da PyPI (34,8 MB) è stato
-  **bloccato dal controllo di sicurezza** dell'ambiente: non è stato
-  installato né eseguito. Serve il via libera esplicito di Mirko per
-  installare Piper (o eSpeak-NG/Kokoro) in locale; il bridge è già pronto
-  e li rileva da solo (`--check`).
+- Piper installato con il via libera di Mirko («Via libera per Piper: voci
+  italiane vere»): `pip install piper-tts` in venv workspace + voci ufficiali
+  rhasspy/piper-voices (Paola medium 61 MB, Riccardo x_low 27 MB). Il binario
+  portable rhasspy 2023.11 è presente in `~/workspace/tools/piper` ma crasha
+  con la voce Paola (fonemi multi-codepoint): il bridge preferisce il venv.
+- Cast italiano: criceto/papera/femmina = Paola (pitch per personaggio),
+  AION/narratore/maschio = Riccardo. Campione: `SAMPLE_SCRIPT_IT`.
 - `auto` sceglie: per l'italiano Piper → Kokoro → eSpeak → blip
   (**flite mai per l'italiano**: leggerebbe l'italiano con fonetica
   inglese). Per l'inglese Kokoro → Piper → flite → eSpeak → blip.
