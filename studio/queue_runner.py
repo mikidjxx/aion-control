@@ -64,6 +64,8 @@ class Site:
             "Authorization": "Bearer " + self.token,
             "Content-Type": "application/octet-stream" if raw is not None else "application/json",
             "Content-Length": str(len(data)),
+            # Senza UA esplicito Cloudflare blocca urllib (403, error 1010).
+            "User-Agent": "AION-Queue-Runner/1.0 (+https://aion-control.mikistassi97.workers.dev)",
         })
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:

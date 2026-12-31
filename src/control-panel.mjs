@@ -49,7 +49,10 @@ export const SECONDARY_COMBOS=[
   needs:"Binding AI attivo e AION_STORYBOARD_AI=true dopo verifica quota gratuita (oggi spenta: piano paid senza telemetria neuroni, zero-spesa non garantita)."},
  {id:"modal-25d-finalize",name:"Combo Modal · scena 2.5D",provider:"modal",automatic:false,manualOnly:true,
   does:"Manda una singola scena 2.5D pesante a Modal invece che al motore autonomo locale.",
-  needs:"Credenziali Modal già configurate nel Worker."}
+  needs:"Credenziali Modal già configurate nel Worker."},
+ {id:"openart-manual",name:"OpenArt · MANUALE",provider:"openart",automatic:false,manualOnly:true,
+  does:"Studio AI a pagamento (Starter circa 14 $/mese, possibili crediti gratuiti nuovi account) con Characters coerenti e Director multi-shot. AION esporta solo il pacchetto shot (schede/plate/keyframe/prompt 7 regole) e ricompone le clip shot-XX.mp4 che restituisci: nessuna API pubblica, nessuna automazione, spesa del motore 0. Guida: docs/openart-manuale.md.",
+  needs:"Il tuo account/piano OpenArt (i token Muse non possono pagarlo): generi tu a mano, una clip alla volta, poi re-importi nel pacchetto."}
 ];
 
 // IA spente dal nuovo obiettivo: non fanno video direttamente, quindi non devono consumare giri automatici.
