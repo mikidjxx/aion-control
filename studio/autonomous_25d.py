@@ -32,6 +32,7 @@ import cartoon_25d
 import cartoon3d_25d
 import director_system_25d as director
 import film_25d
+import fluid_25d
 import motion_acting_25d as acting
 import painted_sprites_25d as painted
 import series_bible_25d as bible
@@ -54,7 +55,9 @@ MOODS = {
 CAMERA_SPEED = {"lenta": 0.35, "normale": 0.7, "veloce": 1.25}
 DEFAULTS = {"title": "AION presenta", "lines": ["Ciao! Sono AION.", "Oggi facciamo un video.", "Pronti? Via!"],
             "duration": 12, "mood": "giorno", "seed": 7, "camera": "normale", "fog": 0.15, "sparks": 80,
-            "width": 720, "height": 1280, "fps": 24,
+            "width": 720, "height": 1280, "fps": 30,
+            "fluid_preset": fluid_25d.DEFAULT_PRESET, "blur_samples": None,
+            "shutter_deg": None, "temporal_aa": None, "interpolation": None,
             "mode": "presentazione", "theme": "vulcano", "winner": "criceto",
             "racers": list(race_25d.DEFAULT_RACERS), "human": "cavernicolo", "monster": "gorilla",
             "story_template": "arena", "episode": 1, "series": "AION CARTOONS", "film_title": "",
@@ -92,7 +95,10 @@ def validate(params):
     p["sparks"] = int(min(300, max(0, int(p["sparks"]))))
     p["width"] = int(min(1080, max(270, int(p["width"])))) // 2 * 2
     p["height"] = int(min(1920, max(480, int(p["height"])))) // 2 * 2
-    p["fps"] = int(min(30, max(12, int(p["fps"]))))
+    fluid_in = dict(p)
+    if not (params and "fps" in params):
+        fluid_in.pop("fps", None)  # il preset decide gli fps, salvo override esplicito
+    p.update(fluid_25d.validate_fluid(fluid_in))
     if p.get("dialogue_mode") not in ("blip", "voci", "sottotitoli"):
         raise ValueError("dialogue_mode non valido: " + str(p.get("dialogue_mode")))
     if p.get("dialogue_language") not in ("it", "en", "it-en"):
@@ -415,11 +421,41 @@ def render(params, out_path):
         rng = random.Random(p["seed"])
         try:
             factor = anim.quality_preset(p["render_quality"])["supersample"]
+            prev_taa = None
+            prev_raw = None
             for i in range(frames):
                 t = i / p["fps"]
-                img = anim.supersample_frame(
-                    lambda w, h, t=t: frame({**p, "width": w, "height": h}, spec, t, rng),
-                    p["width"], p["height"], factor)
+                if p["blur_samples"] <= 2:
+                    # Otturatore economico: accumulo col frame precedente
+                    # (stesso effetto motion blur, zero disegni extra: la
+                    # coda resta pratica; misurato in docs/grafica-fluida.md).
+                    img = anim.supersample_frame(
+                        lambda w, h, t=t: frame({**p, "width": w, "height": h},
+                                                spec, t, rng),
+                        p["width"], p["height"], factor)
+                    if p["blur_samples"] == 2 and prev_raw is not None \
+                            and p["shutter_deg"] > 0:
+                        w_prev = 0.35 * min(1.0, p["shutter_deg"] / 180.0)
+                        img = fluid_25d.accumulate(
+                            [prev_raw, img], weights=[w_prev, 1.0 - w_prev])
+                    prev_raw = img
+                else:
+                    sub = []
+                    for st in fluid_25d.shutter_times(t, p["fps"],
+                                                      p["blur_samples"],
+                                                      p["shutter_deg"]):
+                        state = rng.getstate()
+                        sub.append(anim.supersample_frame(
+                            lambda w, h, st=st: frame(
+                                {**p, "width": w, "height": h}, spec,
+                                max(0.0, st), rng),
+                            p["width"], p["height"], factor))
+                        rng.setstate(state)
+                    rng.random()
+                    img = fluid_25d.accumulate(sub)
+                if p["render_quality"] == "premium":
+                    img = fluid_25d.soft_glow(img)
+                img, prev_taa = fluid_25d.temporal_aa(img, prev_taa, p["temporal_aa"])
                 proc.stdin.write(img.tobytes())
             proc.stdin.close()
         except BrokenPipeError:
@@ -428,6 +464,12 @@ def render(params, out_path):
         if proc.wait() != 0:
             raise RuntimeError("ffmpeg: " + err[-500:])
     extras = {}
+    if p["interpolation"] in ("ottica60", "blend60"):
+        tmp60 = out_path.with_suffix(".fluid60.mp4")
+        extras["interpolation"] = fluid_25d.interpolate_video(
+            out_path, tmp60, 60, p["interpolation"])
+        tmp60.replace(out_path)
+        extras["interpolation"]["file"] = str(out_path)
     stem = out_path.with_suffix("")
     if p["thumbnail"]:
         winner = spec.get("race", {}).get("winner") or spec.get("arena", {}).get("winner_id", "aion")
@@ -461,6 +503,7 @@ def info():
             "needs": ["python3", "Pillow", "numpy", "ffmpeg"], "external_services": [], "keys": [],
             "moods": list(MOODS), "camera": list(CAMERA_SPEED), "defaults": DEFAULTS,
             "modes": ["presentazione", "gara", "arena", "cartone", "film", "regia"],
+            "fluid": fluid_25d.info(),
             "film": {"name": "AION FILM v3: episodio multi-scena 3v3",
                      "cast": list(film_25d.CAST),
                      "acts": ["setup", "escalation", "climax", "payoff", "cliffhanger"],
@@ -570,6 +613,13 @@ def main(argv=None):
     ap.add_argument("--dialogue-mode", choices=["blip", "voci", "sottotitoli"])
     ap.add_argument("--dialogue-language", choices=["it", "en", "it-en"])
     ap.add_argument("--tts-backend", choices=["auto", "piper", "kokoro", "espeak", "flite", "blip"])
+    ap.add_argument("--fluid-preset", choices=list(fluid_25d.PRESETS),
+                    help="cinema 24fps / fluido 30fps+blur / fluido60 / interpolato60")
+    ap.add_argument("--fps", type=int, help="fps nativi 24/30/60")
+    ap.add_argument("--blur-samples", type=int, help="sub-frame motion blur 1-6")
+    ap.add_argument("--shutter-deg", type=float, help="otturatore gradi (180 standard)")
+    ap.add_argument("--temporal-aa", type=float, help="anti-tremolio temporale 0-0.45")
+    ap.add_argument("--interpolation", choices=list(fluid_25d.INTERPOLATIONS))
     ap.add_argument("--workers", type=int, default=2, help="core per il render parallelo")
     ap.add_argument("--blender-status", action="store_true")
     ap.add_argument("--tools-status", action="store_true",
@@ -622,7 +672,8 @@ def main(argv=None):
                 "sprite_style", "fuel_sheet", "fuel_plate", "fuel_keyframe", "fuel_source",
                 "racer_colors", "replay", "vignette", "captions", "thumbnail", "metadata",
                 "contact_sheet", "cinematography", "depth_of_field", "dialogue_mode",
-                "dialogue_language", "tts_backend"):
+                "dialogue_language", "tts_backend", "fluid_preset", "fps",
+                "blur_samples", "shutter_deg", "temporal_aa", "interpolation"):
         if getattr(args, key) is not None:
             params[key] = getattr(args, key)
     if args.no_sfx:

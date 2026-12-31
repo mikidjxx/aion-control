@@ -198,7 +198,7 @@ export const ENGINE25D={
   {id:"dialogue_language",label:"Lingua dialoghi",type:"choice",options:["it","en","it-en"],default:"it-en"},
   {id:"tts_backend",label:"Voce locale (TTS)",type:"choice",options:["auto","piper","kokoro","espeak","flite","blip"],default:"auto"},
   {id:"speech_bubbles",label:"Bolle di dialogo",type:"choice",options:["si","no"],default:"si"},
-  {id:"visual_style",label:"Stile visivo",type:"choice",options:["3d-cartoon","3d-cartoon-blender","2.5d-classico"],default:"3d-cartoon"}
+  {id:"visual_style",label:"Stile visivo",type:"choice",options:["3d-cartoon","classico-animato-aion","3d-cartoon-blender","2.5d-classico"],default:"3d-cartoon"}
  ]
 };
 

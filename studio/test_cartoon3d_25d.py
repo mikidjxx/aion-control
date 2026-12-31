@@ -19,7 +19,7 @@ class PresetTest(unittest.TestCase):
     def test_presets_and_default(self):
         self.assertEqual(c3d.DEFAULT_STYLE, "3d-cartoon")
         self.assertEqual(set(c3d.STYLE_PRESETS),
-                         {"2.5d-classico", "3d-cartoon", "3d-cartoon-blender"})
+                         {"2.5d-classico", "3d-cartoon", "3d-cartoon-blender", "classico-animato-aion"})
         self.assertTrue(c3d.is_3d("3d-cartoon"))
         self.assertTrue(c3d.is_3d("3d-cartoon-blender"))
         self.assertFalse(c3d.is_3d("2.5d-classico"))
