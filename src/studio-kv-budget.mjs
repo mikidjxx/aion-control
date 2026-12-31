@@ -5,7 +5,11 @@ const SCHEMA="CREATE TABLE IF NOT EXISTS studio_clip_storage (key TEXT PRIMARY K
 const TTL=60*86400;
 const missing=e=>/no such table/i.test(String(e?.message));
 async function films(db){
- try{return (await db.prepare("SELECT version,bytes FROM studio_releases WHERE stored=1").all()).results}catch(e){if(missing(e))return [];throw e}
+ const out=[];
+ try{out.push(...(await db.prepare("SELECT version,bytes FROM studio_releases WHERE stored=1").all()).results)}catch(e){if(!missing(e))throw e}
+ // I video importati dal pannello vivono nello stesso KV con la stessa forma di chiave: contano nello stesso budget.
+ try{out.push(...(await db.prepare("SELECT version,bytes FROM video_imports WHERE stored=1 AND version IS NOT NULL").all()).results)}catch(e){if(!missing(e))throw e}
+ return out;
 }
 async function inventory(env,now){
  const db=env.DB;

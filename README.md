@@ -1,6 +1,6 @@
 # AION Control
 
-Studio di otto ruoli e motori IA gratuiti per storie originali in stile anime. Obiettivo: un episodio verticale di oltre un minuto ogni tre giorni, senza spese. Le ricerche di lavori pagati e pool crypto restano archiviate e spente. Vedi [lo studio](docs/studio.md).
+Pannello di controllo per fare video direttamente, importarli e pubblicarli sui canali, senza spese. Le IA che non fanno video sono spente; Hugging Face e simili partono solo con combo manuali di finalizzazione. Vedi [il pannello](docs/pannello-controllo.md) e [lo studio](docs/studio.md).
 
 - Cruscotto: https://aion-control.mikistassi97.workers.dev (serve il token di accesso)
 - Come è fatto: [docs/architettura.md](docs/architettura.md)

@@ -69,10 +69,12 @@ def lidded(figure, blink):
     hole = np.zeros(figure.shape[:2], np.uint8)
     cv2.ellipse(hole, (round(x), round(y)), (round(rx), round(ry)), 0, 0, 360, 255, -1)
     # The flat colour of the cheek, just under the eye: a cartoon has no shades there.
-    below = figure[round(y + ry * 1.15):round(y + ry * 1.8), round(x - rx * .5):round(x + rx * .5), :3]
+    below = figure[max(0, round(y + ry * 1.15)):round(y + ry * 1.8), max(0, round(x - rx * .5)):round(x + rx * .5), :3]
+    if below.size == 0:
+        below = figure[max(0, round(y)):round(y) + 1, max(0, round(x)):round(x) + 1, :3]
     a = cv2.GaussianBlur(hole, (0, 0), 1)[..., None] / 255
     skin = (figure[..., :3] * (1 - a) + np.median(below.reshape(-1, 3), 0) * a).astype(np.uint8)
-    x0, x1, y0, y1, k = int(x - rx - 4), int(x + rx + 5), int(y - ry - 4), int(y + ry + 5), 6
+    x0, x1, y0, y1, k = max(0, int(x - rx - 4)), min(figure.shape[1], int(x + rx + 5)), max(0, int(y - ry - 4)), min(figure.shape[0], int(y + ry + 5)), 6
     big = cv2.resize(skin[y0:y1, x0:x1], None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
     cv2.ellipse(big, (round((x - x0) * k), round((y - y0 + ry * .1) * k)), (round(rx * .82 * k), round(ry * .5 * k)), 0, 12, 168,
                 blink.get("line", [24, 14, 18])[::-1], max(4, round(ry * .2 * k)), cv2.LINE_AA)
@@ -207,7 +209,7 @@ def frames(scene_path):
             a = cv2.resize(a, (W // 4, H // 4), interpolation=cv2.INTER_LINEAR) * share
             return cv2.resize(a, (W, H), interpolation=cv2.INTER_LINEAR)[..., None] * fog
         def veil(out, a):
-            return (out + (np.array(cfg.get("fog_colour", [196, 186, 172])[::1], np.float32) - out) * a)
+            return (out + (np.array(cfg.get("fog_colour", [196, 186, 172])[::-1], np.float32) - out) * a)
         out = out.astype(np.float32)
         if fog:
             out = veil(out, cloud(0, 14, np.clip(height * 1.6 - .5, 0, .8)))

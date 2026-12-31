@@ -45,7 +45,8 @@ test("a real scheduled cycle prefers proven engines and keeps eligible fallback 
  INSERT INTO opportunity_reviews(opportunity_id,verdict,reasons,reward_minor,currency,currency_decimals,rules_version,checked_at,next_check_at) VALUES('o','eligible','[]',9000,'USD',2,1,0,0)`);
  const hosts=[];let accept=true;
  t.mock.method(globalThis,"fetch",async(url,o)=>{hosts.push(new URL(url).host);return Response.json({choices:[{message:{content:/You check/.test(o.body)?JSON.stringify({verdicts:{A:accept},notes:"n"}):"ok"}}]})});
- const env={...vars,AION_WORK_SEARCH:"true",DB,GROQ_API_KEY:"fake",ZAI_API_KEY:"fake",AI:{run:async(m,b)=>({response:/You check/.test(b.messages[0].content)?JSON.stringify({verdicts:{A:accept},notes:"n"}):"ok"})}};
+ assert.equal(vars.AION_SCHEDULER_ENABLED,"no");assert.equal(vars.AION_DIRECT_VIDEO_ONLY,"true");
+ const env={...vars,AION_SCHEDULER_ENABLED:"yes",AION_WORK_SEARCH:"true",DB,GROQ_API_KEY:"fake",ZAI_API_KEY:"fake",AI:{run:async(m,b)=>({response:/You check/.test(b.messages[0].content)?JSON.stringify({verdicts:{A:accept},notes:"n"}):"ok"})}};
  const minute=n=>{sql.exec("UPDATE provider_quota SET minute_used=0");return scheduledCycle(env,Date.now()+n)};
  const r=await minute(0);
  assert.equal(r.status,"reviewed_proposal");
@@ -80,7 +81,8 @@ test("a real scheduled cycle prefers proven engines and keeps eligible fallback 
 
 test("OVHcloud and BlockRun enter the diagnostic queue, without overriding an operator suspension",async()=>{
  const {database}=await import("./helpers/d1.mjs"),{ensureInfrastructure,activateAttestedScouts}=await import("../manager/infrastructure-registry.mjs");
- const DB=database(),env={...vars,DB};await ensureInfrastructure(DB);
+ assert.equal(vars.AION_PUBLIC_MODEL_RETEST,"false");
+ const DB=database(),env={...vars,AION_PUBLIC_MODEL_RETEST:"true",DB};await ensureInfrastructure(DB);
  await activateAttestedScouts(env,configuredProviders(env));
  for(const name of ["ovhcloud","blockrun"])assert.equal(DB.sql.prepare("SELECT status FROM ai_infrastructure WHERE provider=?").get(name).status,"diagnostic_pending");
  DB.sql.exec("UPDATE ai_infrastructure SET enabled=0,status='suspended' WHERE provider='blockrun'");

@@ -57,6 +57,8 @@ def voices(cast, guest, language="it"):
     out, free = {}, {kind: list(known[kind]) for kind in ("f", "m")}
     for name, kind, young in [(c["nome"], c["voce"], c.get("giovane")) for c in cast] + [("Ospite", guest, False)]:
         # A boy or a girl takes the highest voice left, the others the first one in the list.
+        if not free[kind]:
+            free[kind] = list(known[kind])  # Cast lungo: le voci ricominciano invece di far cadere il render.
         out[name] = max(free[kind], key=lambda v: v[1]) if young else free[kind][0]
         free[kind].remove(out[name])
     return out
@@ -236,6 +238,8 @@ def own(x, seconds):
     """Master's track (samples, 2 sides), as long as the episode: a shorter one starts again under its own end, and the level is that of music()."""
     x = x * 0.065 / max(1e-6, np.sqrt(np.mean(x ** 2)))
     loud = np.flatnonzero(np.abs(x).max(1) > 0.01)
+    if len(loud) == 0:
+        return np.zeros((int(seconds * SR), 2))
     x = x[loud[0]: loud[-1] + 1]  # Silence at the ends would leave a hole where the track starts again.
     total, over = int(seconds * SR), min(int(1.5 * SR), len(x) // 4)
     out = x[:total]

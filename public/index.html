@@ -403,6 +403,61 @@ summary>.badge{margin-left:10px}
 .office .roster{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));align-items:start}
 .district .office{content-visibility:auto;contain-intrinsic-size:auto 270px}
 .office summary{cursor:pointer;padding:5px 0}
+
+/* === AION cartonesco: nuova palette, forme tonde, pupino animato === */
+:root{--ink:#2b1450;--muted:#6b548f;--blue:#6a3df0;--blue-soft:#e6dcff;--fill:#ffcf3f;--on-fill:#2b1450;
+--border:#2b1450;--rule:#2b145033;--page:#ffd9ec;--surface:#fffaf0;--raised:#ffe9f6;--navy:#7c4dff;
+--navy-line:#ffffff55;--line:#2b1450;--glow:#ff5c8a;--ok:#0a7a44;--ok-soft:#c8f7d4;--stop:#b00040;
+--stop-soft:#ffd2e0;--stop-fill:#ff4d7e;--warn:#7a4d00;--warn-soft:#ffe9a8;--idle:#eadfff;--track:#f3d9ec;
+--off:#9a86bd;--a0:#ff8a3d;--a1:#ff5c8a;--a2:#14c8b2;--a3:#7c4dff;--a4:#58c93c;--a5:#2fa8ff;--a6:#ff4fd8;--a7:#ffb800}
+body{background:radial-gradient(#ffffff66 2px,transparent 2.6px) 0 0/16px 16px,linear-gradient(160deg,#ffd9ec,#cdeaff 55%,#fff3c4)}
+aside{background:linear-gradient(180deg,#7c4dff,#b04dff 55%,#ff5c8a);color:#fff;border-right:4px solid var(--line)}
+aside a,aside button{color:#fff}
+aside a:hover,aside button:hover{background:#ffffff38;color:#fff}
+aside a.current{background:#ffcf3f;color:var(--ink);border:2.5px solid var(--line);box-shadow:3px 3px 0 var(--line)}
+aside .cap{color:#ffe9ff}
+.brand{color:#fff;text-shadow:2px 2px 0 var(--line)}
+.panel,section.panel{border:3px solid var(--line);border-radius:24px;box-shadow:5px 6px 0 #2b145033;background:var(--surface)}
+button{border-radius:999px}
+button.primary{background:var(--fill)}
+input,select,textarea{border-radius:16px}
+h1{font-size:36px}
+.aion-side{text-align:center;margin-top:14px;background:#ffffff2b;border:2.5px dashed #ffffff88;border-radius:20px;padding:8px 4px}
+.aion-side small{color:#fff;font-weight:700}
+.aion-mascot{width:150px;max-width:100%;height:auto;overflow:visible}
+.aion-mascot .bob{animation:aion-bob 1.6s ease-in-out infinite;transform-origin:100px 150px}
+.aion-mascot .arm-r{animation:aion-wave 1.1s ease-in-out infinite;transform-origin:168px 150px}
+.aion-mascot .arm-l{animation:aion-sway 1.6s ease-in-out infinite;transform-origin:32px 150px}
+.aion-mascot .tail{animation:aion-sway 1.3s ease-in-out infinite;transform-origin:40px 210px}
+.aion-mascot.dance .bob{animation:aion-dance .55s ease-in-out infinite alternate}
+.aion-mascot.point .arm-r{animation:none;transform:rotate(-38deg)}
+@keyframes aion-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes aion-wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-26deg)}}
+@keyframes aion-sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
+@keyframes aion-dance{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-13px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.aion-mascot *{animation:none!important}}
+.hero-aion{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.hero-aion .aion-mascot{width:190px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.source-card{border:3px solid var(--line);border-radius:20px;padding:14px;background:#fff;box-shadow:4px 4px 0 #2b145026}
+.source-card h3{font-size:17px;margin-bottom:6px}
+.source-card .state{font-weight:800}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.form-grid label{display:grid;gap:5px;font-weight:700}
+.form-grid .wide{grid-column:1/-1}
+.engine-preview{border:3px solid var(--line);border-radius:24px;min-height:300px;display:grid;place-items:center;
+background:linear-gradient(180deg,#8fd8ff,#dff6ff 55%,#ffb84d 56%);overflow:hidden;position:relative}
+.engine-preview.tramonto{background:linear-gradient(180deg,#ff9a6b,#ffd6a5 55%,#ffaa5a 56%)}
+.engine-preview.notte{background:linear-gradient(180deg,#2b2f7a,#6a5acd 55%,#51459e 56%)}
+.engine-preview.festa{background:linear-gradient(180deg,#ff8ad4,#ffe9a8 55%,#ffaad2 56%)}
+.engine-preview .aion-mascot{width:230px}
+
+.dropzone{border:4px dashed var(--blue);border-radius:24px;background:#ffffffb8;padding:26px;text-align:center;cursor:pointer}
+.dropzone.drag{background:var(--warn-soft);border-color:var(--glow)}
+.dropzone .aion-mascot{width:130px}
+.progress{height:22px;border:3px solid var(--line);border-radius:999px;background:#fff;overflow:hidden}
+.progress i{display:block;height:100%;background:repeating-linear-gradient(45deg,#ffcf3f 0 14px,#ff8a3d 14px 28px);transition:width .25s}
+.import-video{width:150px;max-width:42vw;aspect-ratio:9/16;object-fit:cover;border:3px solid var(--line);border-radius:18px;background:#000}
 </style>
 <div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out"></div><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
 <script>
@@ -421,9 +476,9 @@ const paths={
  music:'M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M9 9l12-2',
  raptor:'M3 5h18v13H9l-6 4V5m4 5h10m-10 4h6',voice:'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4',log:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',
  sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5m-5 5a9 9 0 0 0 15 6l3-3m0 5v-5h-5',next:'M4 12h16m-6-6 6 6-6 6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',menu:'M3 6h18M3 12h18M3 18h18',
- pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'}
+ pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',panel:'M4 5h16v14H4z M4 10h16 M9 10v9',import:'M12 3v12m0 0 5-5m-5 5-5-5 M4 19h16',engine:'M5 19a7 7 0 1 1 14 0z M12 19l4-6 M3 21h18'}
 const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-const pages={home:'Studio',activity:'Attività in diretta',control:'Centro operativo',channels:'Statistiche canali',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',raptor:'Chat Raptor',voice:'Assistente vocale',pulse:'Infrastrutture IA'}
+const pages={panel:'Pannello di controllo',import:'Import center',engine:'Motore 2.5D',home:'Studio',activity:'Attività in diretta',control:'Centro operativo',channels:'Statistiche canali',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',raptor:'Chat Raptor',voice:'Assistente vocale',pulse:'Infrastrutture IA'}
 // Gli agenti sono i mestieri dello studio. Le cinque postazioni che li ospitano a turno tengono nel registro i nomi di
 // quando cercavano lavori: qui un ciclo prende il nome del mestiere studiato, uno senza mestiere «Ciclo precedente».
 const names=['Ricercatore','Sceneggiatore','Disegnatore','Voce e suono','Montatore','Controllore','Pubblicatore','Analista']
@@ -442,7 +497,7 @@ function wave(){
  '<rect y="168" width="720" height="52" fill="#231446"/><g class="tram"><g fill="#ffb84d" opacity=".32"><rect x="436" y="190" width="160" height="4" rx="2"/><rect x="456" y="201" width="116" height="3" rx="1.5"/></g><path d="M516 112l12-16h22" fill="none" stroke="#0a0618" stroke-width="3"/><rect x="430" y="112" width="172" height="52" rx="13" fill="#1c6f78" stroke="#0a0618" stroke-width="3"/><path d="M431 145h170" stroke="#ffc35c" stroke-width="4"/><g fill="#ffe3a3" stroke="#0a0618" stroke-width="2.5"><rect x="443" y="121" width="27" height="19" rx="4"/><rect x="477" y="121" width="27" height="19" rx="4"/><rect x="511" y="121" width="27" height="19" rx="4"/><rect x="545" y="121" width="42" height="19" rx="4"/></g><path d="M486 140v-8a5 5 0 0 1 10 0v8zM558 140v-8a6 6 0 0 1 12 0v8z" fill="#2a1a4d"/><circle cx="462" cy="165" r="8" fill="#2a1a4d" stroke="#0a0618" stroke-width="3"/><circle cx="570" cy="165" r="8" fill="#2a1a4d" stroke="#0a0618" stroke-width="3"/></g><path d="M0 174H720" stroke="#0a0618" stroke-width="3"/></svg>'
 }
 
-let page='control',token='',d,g,growthAt=0,last=0,live=false,epoch=0,busy=false,range=6,filter='',q='',voice=false,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,key='',fail=0
+let page='control',token='',d,g,cp,cpAt=0,cpDraft={},growthAt=0,last=0,live=false,epoch=0,busy=false,range=6,filter='',q='',voice=false,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,key='',fail=0
 const nav=k=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'>'+icon(k)+pages[k]+'</a>'
 const link=(k,s)=>'<a class="action" href="#'+k+'">'+s+icon('next')+'</a>'
 const labels={research_complete:'Concluso',running:'In corso',failed:'Errore',interrupted:'Interrotto',paused:'In pausa',discovered:'Individuata',eligible:'Idonea',submitted:'Consegnata',paid:'Pagata',completed:'Completata',pending:'In attesa',unavailable:'Non disponibile',advice:'Analisi pronta',approved:'Approvata',rejected:'Rifiutata',in_progress:'In lavorazione',accepted:'Accettata',local_fallback:'Regole locali',no_new_exact_match:'Nessuna nuova corrispondenza',review_required:'Da verificare',no_candidates:'Nessun candidato',no_task_details:'Senza dettagli',configured:'Configurato',key_missing:'Chiave assente',available:'Disponibile',simulated:'Simulato',test_failed:'Test fallito',requires_free_plan_verification:'Piano gratuito da verificare',requires_endpoint_verification:'Indirizzo del servizio da verificare',requires_local_host:'Serve un computer locale',protocol_discovery_only:'Solo consultazione',open_source_requires_compatible_host:'Gratuito, serve un server compatibile',account_and_quota_required:'Servono account e quota',open_source_simulator_requires_python_host:'Gratuito, serve un server Python',randomness_only_optional_key:'Solo numeri casuali, chiave facoltativa',local:'Regole locali'}
@@ -658,14 +713,14 @@ function showTip(e){
 }
 function shell(){
  document.title=pages[page]+' · AION'
- $('side').innerHTML='<a href="#home" class="brand">'+logo+'AION</a><nav><div class="cap">Produzione</div>'+['control','home','activity','agents','archive','channels'].map(nav).join('')+'<div class="cap">Strumenti</div>'+['raptor','music'].map(nav).join('')+'<div class="cap">Diagnostica</div>'+['pulse','manager','log'].map(nav).join('')+'</nav><div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
+ $('side').innerHTML='<a href="#panel" class="brand">'+logo+'AION</a><nav><div class="cap">Pannello di controllo</div>'+['panel','import','engine','channels'].map(nav).join('')+'<div class="cap">Produzione</div>'+['control','home','activity','agents','archive'].map(nav).join('')+'<div class="cap">Strumenti</div>'+['raptor','music'].map(nav).join('')+'<div class="cap">Diagnostica</div>'+['pulse','manager','log'].map(nav).join('')+'</nav><div class="aion-side">'+aionMascot(page==='engine'?'dance':page==='import'?'point':'saluta')+'<small>'+(page==='engine'?'AION balla col motore 2.5D':page==='import'?'AION indica: importa qui!':'AION è in regia')+'</small></div><div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')+'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
  $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Menu" data-do="menu" class="icon">'+icon('menu')+'</button><h1>'+pages[page]+'</h1></div><div class="row">'+(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Live':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
  strip()
 }
 function login(){
  music?.stop();$('music').hidden=true;$('raptor').hidden=true;$('out').hidden=false
  shell()
- $('out').innerHTML='<div class="login stack"><section class="hero">'+wave()+'<div class="cap">AION STUDIO</div><h2>Lo studio anime che lavora da solo</h2><p>Guarda gli episodi, segui gli otto ruoli dello studio e controlla le IA.</p></section>'+panel('Accedi alla dashboard','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Token di visualizzazione" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">Usa il token AION_VIEW_TOKEN del Worker. Resta in memoria solo finché la pagina è aperta. Non vengono richieste le chiavi dei provider.</p>')+(token&&guard?.paused?guardPanel():'')+(catalogFallback?scoutPanel(catalogFallback)+'<button data-do="catalog-retry">Riprova accesso al monitor</button>':'')+'</div>'
+ $('out').innerHTML='<div class="login stack"><section class="hero"><div class="hero-aion">'+aionMascot('saluta')+'<div><div class="cap">AION STUDIO</div><h2>Il pannello di controllo dei video</h2><p>Fai video direttamente, importali da Muse, ChatGPT o Claude e pubblicali sui canali. AION pupino è in regia.</p></div></div></section>'+panel('Accedi alla dashboard','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Token di visualizzazione" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">Usa il token AION_VIEW_TOKEN del Worker. Resta in memoria solo finché la pagina è aperta. Non vengono richieste le chiavi dei provider.</p>')+(token&&guard?.paused?guardPanel():'')+(catalogFallback?scoutPanel(catalogFallback)+'<button data-do="catalog-retry">Riprova accesso al monitor</button>':'')+'</div>'
  $('login').onsubmit=e=>{e.preventDefault();if(busy)return;catalogFallback=null;token=e.target.querySelector('input').value.trim();refresh()}
 }
 function graph(){
@@ -1739,6 +1794,152 @@ function queuePaint(){
   if(id===epoch&&d&&!writing()&&!watching()&&!document.hidden)render()
  },90)
 }
+
+// Il pupino AION: corpo da leone, testa da squalo, smoking, cravatta a gazzelle, dente d'oro. Saluta, balla, indica.
+function aionMascot(action='saluta'){
+ let mane='';for(let i=0;i<14;i++){const a=i/14*Math.PI*2,x=100+Math.cos(a)*58,y=82+Math.sin(a)*56;
+  mane+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="24" fill="#e2912a" stroke="#96551a" stroke-width="3"/>'}
+ return '<svg class="aion-mascot '+(action==='dance'?'dance':action==='point'?'point':'')+'" viewBox="0 0 200 260" role="img" aria-label="AION, squalo-leone in smoking con cravatta a gazzelle e dente d\'oro"><g class="bob">'
+ +'<g class="tail"><path d="M42 205 Q8 195 14 150" fill="none" stroke="#d68c2d" stroke-width="11" stroke-linecap="round"/><circle cx="15" cy="142" r="14" fill="#96551a" stroke="#2b1450" stroke-width="3"/></g>'
+ +'<path d="M72 218 L66 248 M128 218 L136 248" stroke="#28234a" stroke-width="17" stroke-linecap="round"/>'
+ +'<ellipse cx="60" cy="252" rx="20" ry="8" fill="#19162d"/><ellipse cx="142" cy="252" rx="20" ry="8" fill="#19162d"/>'
+ +'<g class="arm-l"><path d="M48 158 L14 196" stroke="#201e3e" stroke-width="17" stroke-linecap="round"/><circle cx="12" cy="200" r="13" fill="#e8a546" stroke="#2b1450" stroke-width="3"/></g>'
+ +'<g class="arm-r"><path d="M152 158 L188 118" stroke="#201e3e" stroke-width="17" stroke-linecap="round"/><circle cx="191" cy="113" r="13" fill="#e8a546" stroke="#2b1450" stroke-width="3"/></g>'
+ +'<rect x="46" y="138" width="108" height="88" rx="26" fill="#201e3e" stroke="#2b1450" stroke-width="4"/>'
+ +'<polygon points="76,142 124,142 100,214" fill="#fffcf5"/>'
+ +'<polygon points="46,142 82,146 64,198" fill="#34305c"/><polygon points="154,142 118,146 136,198" fill="#34305c"/>'
+ +'<polygon points="91,146 109,146 113,196 100,212 87,196" fill="#ffe2aa" stroke="#2b1450" stroke-width="3"/>'
+ +'<ellipse cx="96" cy="164" rx="4" ry="6" fill="#c4823c"/><ellipse cx="105" cy="182" rx="4" ry="6" fill="#c4823c"/><ellipse cx="97" cy="198" rx="3.5" ry="5" fill="#c4823c"/>'
+ +mane
+ +'<polygon points="92,34 122,2 132,42" fill="#5fa0cd" stroke="#2b1450" stroke-width="3"/>'
+ +'<ellipse cx="100" cy="84" rx="55" ry="52" fill="#7dbde1" stroke="#2b1450" stroke-width="4"/>'
+ +'<ellipse cx="100" cy="106" rx="42" ry="27" fill="#f0faff"/>'
+ +'<circle cx="78" cy="76" r="9" fill="#fff" stroke="#2b1450" stroke-width="3"/><circle cx="122" cy="76" r="9" fill="#fff" stroke="#2b1450" stroke-width="3"/>'
+ +'<circle cx="78" cy="77" r="4" fill="#2b1450"/><circle cx="122" cy="77" r="4" fill="#2b1450"/>'
+ +'<path d="M70 104 Q100 128 130 104" fill="none" stroke="#2b1450" stroke-width="5" stroke-linecap="round"/>'
+ +'<polygon points="76,110 86,110 81,124" fill="#fff" stroke="#2b1450" stroke-width="2"/>'
+ +'<polygon points="95,114 105,114 100,128" fill="#ffc400" stroke="#2b1450" stroke-width="2"/>'
+ +'<polygon points="114,110 124,110 119,124" fill="#fff" stroke="#2b1450" stroke-width="2"/>'
+ +'</g></svg>'
+}
+async function controlData(force=false){
+ if(!token||!['panel','import','engine'].includes(page))return
+ if(cp&&!force&&Date.now()-cpAt<30000)return
+ const stamp=Date.now(),id=epoch;cpAt=stamp
+ try{const next=await api('control-panel');if(epoch!==id)return;cp=next;queuePaint()}
+ catch(e){if(epoch!==id)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.')}else notice('Pannello non disponibile. Nuovo tentativo automatico.')}
+}
+async function controlPost(path,body){
+ const r=await fetch('/api/'+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
+ const x=await r.json().catch(()=>({}));if(!r.ok)throw Error(x.error||String(r.status));return x
+}
+const stateLabel=s=>({ready:'Pronto',locked:'Da sbloccare',imported:'Importato',queued:'In coda',connect_channel:'Canale da collegare',needs_public_url:'Serve URL pubblico',uploading:'Caricamento in corso'}[s]||s)
+function sourceCards(){return '<div class="cards">'+cp.sources.map(x=>'<article class="source-card"><h3>'+E(x.name)+'</h3><p class="state">'+E(stateLabel(x.state))+' · video diretto</p><p>'+E(x.how)+'</p><p><b>Import:</b> '+E(x.importHint)+'</p></article>').join('')+'</div>'}
+function panelPage(){
+ if(!cp)return panel('Pannello di controllo',empty('Lettura del pannello in corso…'))
+ const queued=cp.queue.filter(q=>q.state==='queued').length
+ return panel('Regia video','<div class="hero-aion">'+aionMascot('saluta')+'<div><h2>'+E(cp.objective)+'</h2><p>Video importati: <b>'+cp.imports.length+'</b> · Pubblicazioni in coda: <b>'+queued+'</b> · Job motore 2.5D: <b>'+cp.engineJobs.length+'</b></p><p>'+link('import','Importa un video')+' '+link('engine','Apri il motore 2.5D')+'</p></div></div>')
+ +panel('Dove fare i video',sourceCards())
+ +panel('Canali di pubblicazione','<div class="cards">'+cp.channels.map(c=>'<article class="source-card"><h3>'+E(c.name)+'</h3><p class="state">'+E(c.state)+'</p><p>Tramite '+E(c.via)+'. La coda parte da sola quando il canale è collegato e Master ha approvato il video.</p></article>').join('')+'</div>')
+ +panel('Combo secondarie · solo manuali','<p>Hugging Face e simili non partono mai da soli: li attivi tu, una finalizzazione alla volta.</p><div class="cards">'+cp.combos.map(c=>'<article class="source-card"><h3>'+E(c.name)+'</h3><p>'+E(c.does)+'</p><p><b>Serve:</b> '+E(c.needs)+'</p><button data-combo="'+E(c.id)+'">Attiva combo a mano</button></article>').join('')+'</div>')
+ +panel('IA spente dal nuovo obiettivo','<p>Non fanno video direttamente: non consumano più giri automatici. Restano nel codice e si riaccendono a mano dal flag indicato.</p>'+cp.disabledAI.map(a=>'<div class="line"><div class="grow"><b>'+E(a.name)+'</b><small>'+E(a.reason)+' Flag: '+E(a.flag)+'</small></div><span class="badge">Spenta</span></div>').join(''))
+}
+
+function importPage(){
+ if(!cp)return panel('Import center',empty('Lettura del pannello in corso…'))
+ const options=cp.sources.map(x=>'<option value="'+E(x.id)+'">'+E(x.name)+'</option>').join('')
+ const list=cp.imports.map(v=>{
+  const pct=v.parts?Math.round(100*[...Array(v.parts)].filter((_,i)=>v.got>>i&1).length/v.parts):100
+  return '<div class="line">'+(v.src&&v.state!=='uploading'?'<video class="import-video" controls preload="metadata" src="'+E(v.src)+'"></video>':'')
+  +'<div class="grow"><b>'+E(v.title)+'</b><small>'+E(v.source)+' · '+E(stateLabel(v.state))+(v.filename?' · '+E(v.filename):'')+(v.bytes?' · '+(v.bytes/1048576).toFixed(1)+' MB':'')+(v.seconds?' · '+Math.round(v.seconds)+' s':'')+'</small>'
+  +(v.state==='uploading'?'<div class="progress" role="progressbar" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div><small>'+pct+'% caricato: riseleziona lo stesso file per riprendere dai pezzi mancanti.</small>':'')
+  +'</div>'+(v.state==='uploading'?'<button data-resume="'+v.id+'">Riprendi upload</button>':'<button data-publish="'+v.id+'">Pubblica sui canali</button>')+'</div>'}).join('')
+ const queue=cp.queue.map(q=>'<div class="line"><div class="grow"><b>'+E(q.title)+' → '+E(q.channel)+'</b><small>'+E(stateLabel(q.state))+(q.error?' · '+E(q.error):'')+'</small></div></div>').join('')
+ return panel('Carica un video sul sito','<div class="hero-aion">'+aionMascot('point')+'<div><h2>Trascina qui il video, lo carico io</h2><p>Da Muse, ChatGPT, Claude o dal tuo PC: il file resta sul sito, si guarda dal pannello e va in coda per YouTube, TikTok e Instagram. Se la connessione cade, riprende dai pezzi mancanti.</p></div></div>'
+  +'<form id="import-form"><div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Scegli o trascina un video">'+aionMascot('saluta')+'<p><b>Trascina il video qui</b> oppure tocca per sceglierlo</p><small id="drop-name">MP4 verticale, fino a 100 MB</small></div>'
+  +'<input name="file" id="import-file" type="file" accept="video/*" hidden>'
+  +'<div class="form-grid"><label>Sorgente<select name="source">'+options+'</select></label>'
+  +'<label>Titolo<input name="title" required maxlength="140" placeholder="La gara pazza di AION"></label>'
+  +'<label class="wide">Note<input name="note" maxlength="400" placeholder="Prompt, versione, cosa correggere…"></label></div>'
+  +'<div class="progress" id="upload-progress" hidden><i style="width:0%"></i></div><p id="upload-status" role="status"></p>'
+  +'<button class="primary" type="submit">Carica sul sito</button></form>'
+  +'<details><summary>oppure registra un URL pubblico già esistente</summary><form id="import-url-form" class="form-grid">'
+  +'<label>Sorgente<select name="source">'+options+'</select></label><label>Titolo<input name="title" required maxlength="140"></label>'
+  +'<label class="wide">URL pubblico<input name="url" type="url" required placeholder="https://…/video.mp4"></label>'
+  +'<button type="submit">Registra URL</button></form></details>')
+ +panel('Video sul sito',list||empty('Nessun video caricato ancora'))
+ +panel('Coda canali',queue||empty('Nessuna pubblicazione in coda'))
+}
+async function uploadVideoFile(file,meta,resumeId){
+ const status=$('upload-status'),bar=$('upload-progress')
+ const seconds=await new Promise(done=>{const v=document.createElement('video');v.preload='metadata';
+  v.onloadedmetadata=()=>done(isFinite(v.duration)?v.duration:null);v.onerror=()=>done(null);v.src=URL.createObjectURL(file)})
+ const open=resumeId?await controlPost('video-imports',{action:'resume',id:resumeId})
+  :await controlPost('video-imports',{action:'open',...meta,filename:file.name,bytes:file.size,seconds})
+ if(bar)bar.hidden=false
+ let sent=0;const total=open.parts
+ for(let part=0;part<total;part++){
+  if(open.got>>part&1){sent++;continue}
+  const chunk=file.slice(part*open.part_bytes,Math.min(file.size,(part+1)*open.part_bytes))
+  let ok=false
+  for(let attempt=0;attempt<3&&!ok;attempt++){
+   try{const r=await fetch('/api/video-imports/part?id='+open.id+'&version='+open.version+'&part='+part,
+     {method:'PUT',headers:{Authorization:'Bearer '+token,'Content-Length':String(chunk.size)},body:chunk,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(120000)})
+    if(!r.ok)throw Error(String(r.status));ok=true}
+   catch(e){if(attempt===2)throw Error('pezzo '+(part+1)+' non caricato: riseleziona il file e premi Riprendi upload')}
+  }
+  sent++;const pct=Math.round(100*sent/total)
+  if(bar)bar.querySelector('i').style.width=pct+'%'
+  if(status)status.textContent='Caricamento… '+pct+'% ('+sent+'/'+total+' pezzi)'
+ }
+ if(status)status.textContent='Video caricato sul sito. Ora puoi guardarlo qui sotto e pubblicarlo sui canali.'
+ return open
+}
+function enginePage(){
+ if(!cp)return panel('Motore 2.5D',empty('Lettura del pannello in corso…'))
+ const e=cp.engine,fields=e.parameters.map(p=>{
+  if(p.type==='choice')return '<label>'+E(p.label)+'<select name="'+E(p.id)+'" data-engine-param>'+p.options.map(o=>'<option'+(o===p.default?' selected':'')+'>'+E(o)+'</option>').join('')+'</select></label>'
+  if(p.type==='lines')return '<label class="wide">'+E(p.label)+'<textarea name="'+E(p.id)+'" rows="4">'+E(p.default.join('\n'))+'</textarea></label>'
+  return '<label>'+E(p.label)+'<input name="'+E(p.id)+'" type="'+(p.type==='number'?'number':'text')+'" value="'+E(p.default)+'"'+(p.min!=null?' min="'+p.min+'" max="'+p.max+'" step="any"':'')+'></label>'}).join('')
+ const jobs=cp.engineJobs.map(j=>'<div class="line"><div class="grow"><b>Job '+j.id+' · '+E(j.params.title)+'</b><small>'+E(stateLabel(j.state))+' · '+E(j.params.duration)+' s · '+E(j.params.mood)+(j.error?' · '+E(j.error):'')+'</small></div></div>').join('')
+ return panel('Motore 2.5D autonomo','<div class="engine-preview giorno" id="engine-preview">'+aionMascot('dance')+'</div>'
+  +'<p><b>'+E(e.name)+'</b> · <code>'+E(e.entry)+'</code></p><p>'+E(e.needs)+'</p><ul>'+e.does.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul>')
+ +panel('Controlla il motore','<form id="engine-form" class="form-grid">'+fields+'<button class="primary" type="submit">Metti in coda il render</button></form><p><small>Il Worker accoda il job con i parametri; il runner locale lo rende senza chiavi e importa il file finito. Anteprima qui sopra: AION balla già.</small></p>')
+ +panel('Job del motore',jobs||empty('Nessun job in coda'))
+}
+function bindControlForms(){
+ // Il refresh ogni 30 secondi non deve cancellare quello che Master sta scrivendo nei form.
+ for(const form of [$('import-form'),$('engine-form')])if(form){
+  for(const el of form.elements)if(el.name&&el.type!=='file'&&cpDraft[form.id+':'+el.name]!=null)el.value=cpDraft[form.id+':'+el.name]
+  form.oninput=e=>{if(e.target.name&&e.target.type!=='file')cpDraft[form.id+':'+e.target.name]=e.target.value}}
+ const imp=$('import-form')
+ if(imp){
+  const drop=$('dropzone'),picker=$('import-file')
+  const chosen=file=>{if(!file)return;picker._file=file;$('drop-name').textContent=file.name+' · '+(file.size/1048576).toFixed(1)+' MB';
+   const title=imp.querySelector('[name=title]');if(title&&!title.value)title.value=file.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ')}
+  if(drop&&picker){drop.onclick=()=>picker.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();picker.click()}}
+   drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')}
+   drop.ondragleave=()=>drop.classList.remove('drag')
+   drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');chosen(e.dataTransfer.files[0])}
+   picker.onchange=()=>chosen(picker.files[0])}
+  imp.onsubmit=async e=>{e.preventDefault();const f=new FormData(imp),file=picker._file||picker.files[0]
+   if(!file){notice('Scegli prima il file video da caricare.');return}
+   try{await uploadVideoFile(file,{source:f.get('source'),title:f.get('title'),note:f.get('note')||null})
+    notice('Video caricato sul sito.');cpAt=0;await controlData(true);render()}
+   catch(x){notice('Upload non riuscito: '+x.message);cpAt=0;await controlData(true);render()}}
+ }
+ const urlForm=$('import-url-form')
+ if(urlForm)urlForm.onsubmit=async e=>{e.preventDefault();const f=new FormData(urlForm)
+  try{await controlPost('video-imports',{source:f.get('source'),title:f.get('title'),url:f.get('url')})
+   notice('URL registrato nel pannello.');cpAt=0;await controlData(true);render()}
+  catch(x){notice('Registrazione non riuscita: '+x.message)}}
+ const eng=$('engine-form')
+ if(eng){eng.onsubmit=async e=>{e.preventDefault();const f=new FormData(eng),body={}
+   for(const p of cp.engine.parameters)body[p.id]=p.type==='number'?Number(f.get(p.id)):f.get(p.id)
+   try{const job=await controlPost('engine-25d',body);notice('Job '+job.id+' in coda per il motore 2.5D.');cpAt=0;await controlData(true);render()}
+   catch(x){notice('Job non accodato: '+x.message)}}
+  const mood=eng.querySelector('[name=mood]');if(mood)mood.onchange=()=>{const prev=$('engine-preview');if(prev)prev.className='engine-preview '+mood.value}}
+}
 function render(){
  if(deferredPaint!==null){clearTimeout(deferredPaint);deferredPaint=null}
  $('tip').hidden=true
@@ -1751,14 +1952,14 @@ function render(){
  const open=[...document.querySelectorAll('details[open]')].map(e=>e.dataset.key).filter(Boolean)
  const slid=[...document.querySelectorAll('.table')].map(e=>e.scrollLeft),place=page+location.hash
  const active=document.activeElement,field=active.id,val=active.value,pos=active.selectionStart
- const view=({home:studioPage,activity:activityPage,control:controlPage,channels:statsPage,roadmap:roadmapPage,archive:archivePage,agents,log:list,manager:managerPage,growth:growthPage,pulse:infrastructurePanel,voice:voicePage})[page]
+ const view=({panel:panelPage,import:importPage,engine:enginePage,home:studioPage,activity:activityPage,control:controlPage,channels:statsPage,roadmap:roadmapPage,archive:archivePage,agents,log:list,manager:managerPage,growth:growthPage,pulse:infrastructurePanel,voice:voicePage})[page]
  // Il video che stai guardando resta lo stesso, al punto in cui era.
  const films=new Map([...document.querySelectorAll('.episode video')].filter(v=>v.currentTime>0).map(v=>[v.getAttribute('src'),v]))
  if(page==='home')updateStudio($('out'),studioSections())
- else $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','archive','home','activity','control','channels'].includes(page)?'':assistant())+'</div>'
+ else $('out').innerHTML='<div class="stack">'+(page==='voice'?assistant():'')+view()+(['voice','archive','home','activity','control','channels','panel','import','engine'].includes(page)?'':assistant())+'</div>'
  if(place===drawn)document.querySelectorAll('.table').forEach((e,i)=>{if(slid[i])e.scrollLeft=slid[i]})
  for(const v of document.querySelectorAll('.episode video')){const old=films.get(v.getAttribute('src'));if(old&&old!==v)v.replaceWith(old)}
- drawn=place;fillPictures()
+ drawn=place;fillPictures();bindControlForms()
  document.body.classList.toggle('off',!moving)
  document.querySelectorAll('[data-key]').forEach(x=>x.open=open.includes(x.dataset.key))
  if($('q'))$('q').oninput=e=>{q=e.target.value;$('results').innerHTML=results()}
@@ -1790,7 +1991,7 @@ async function api(path){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
-function logout(){autonomous=undefined;autonomousAt=0;raptor?.close();raptor=undefined;raptorLoading=false;computeChecks={};computeBusy={};engineFilter="all";guard=undefined;guardAt=0;epoch++;choosing=sending=draft.idea='';draft.wishes=noWishes();stopping=0;token='';d=g=undefined;growthAt=studioAt=relAt=statsAt=lineAt=0;st=rel=chan=line=undefined;deciding=false;sure='';refusing=null;catalogFallback=null;plan30=undefined;planAt=0;modeSaving=studioFresh=false;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
+function logout(){cp=undefined;cpAt=0;autonomous=undefined;autonomousAt=0;raptor?.close();raptor=undefined;raptorLoading=false;computeChecks={};computeBusy={};engineFilter="all";guard=undefined;guardAt=0;epoch++;choosing=sending=draft.idea='';draft.wishes=noWishes();stopping=0;token='';d=g=undefined;growthAt=studioAt=relAt=statsAt=lineAt=0;st=rel=chan=line=undefined;deciding=false;sure='';refusing=null;catalogFallback=null;plan30=undefined;planAt=0;modeSaving=studioFresh=false;playing=null;opened.clear();for(const p of pictures.values())if(p.src)URL.revokeObjectURL(p.src);pictures.clear();live=busy=false;last=fail=0;voice=false;key=q=filter='';window.speechSynthesis?.cancel();notice('');login()}
 // Storico della crescita: si legge solo a pagina aperta e al massimo ogni 10 minuti (1 se la lettura fallisce).
 async function growthData(force=false){
  if(!d||page!=='growth'||(!force&&Date.now()-growthAt<(g===null?60000:600000)))return
@@ -1807,7 +2008,7 @@ async function roadmapData(force=false){
  catch(e){if(epoch!==id||planAt!==stamp)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.');return}plan30??=null}
  if(page==='roadmap'&&!writing())queuePaint()
 }
-function extra(force=false){autonomousData(force);studioData(force);lineData(force);releaseData(force);statsData(force);growthData(force);roadmapData(force);guardData(force)}
+function extra(force=false){controlData(force);autonomousData(force);studioData(force);lineData(force);releaseData(force);statsData(force);growthData(force);roadmapData(force);guardData(force)}
 let stale=false // C’è un avviso di collegamento da togliere alla prossima lettura riuscita.
 async function refresh(force=false){
  if(busy||!token)return
@@ -1863,6 +2064,16 @@ document.addEventListener('click',e=>{
  const jump=e.target.closest('.jump a');if(jump?.hash===location.hash)$('zone-'+location.hash.split('/')[1])?.scrollIntoView()
  const engine=e.target.closest('[data-engine]')
  if(engine){engineFilter=engine.dataset.engine;render();document.querySelector('[data-engine][aria-pressed=true]')?.focus({preventScroll:true});return}
+ const resume=e.target.closest('[data-resume]')
+ if(resume){const picker=document.createElement('input');picker.type='file';picker.accept='video/*'
+  picker.onchange=async()=>{const file=picker.files[0];if(!file)return
+   try{await uploadVideoFile(file,{},+resume.dataset.resume);notice('Upload completato.');cpAt=0;await controlData(true);render()}
+   catch(x){notice('Ripresa non riuscita: '+x.message)}};picker.click();return}
+ const pub=e.target.closest('[data-publish]')
+ if(pub){controlPost('video-imports',{action:'publish',import_id:+pub.dataset.publish,channels:['youtube','tiktok','instagram']})
+  .then(async r=>{notice(r.hint);cpAt=0;await controlData(true);render()}).catch(x=>notice('Pubblicazione non accodata: '+x.message));return}
+ const combo=e.target.closest('[data-combo]')
+ if(combo){const c=cp?.combos.find(x=>x.id===combo.dataset.combo);notice(c?('Combo manuale: '+c.name+'. '+c.needs+' Non parte nessuna automazione.'):'Combo non disponibile.');return}
  const command=e.target.closest('[data-studio-mode]');if(command){chooseStudioMode(command.dataset.studioMode);return}
  const task=e.target.closest('[data-focus]')
  if(task){chooseFocus(task.dataset.focus);return}

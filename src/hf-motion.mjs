@@ -140,5 +140,7 @@ export const quotaRest=says=>{
 };
 export const clipKey=(episode,name)=>"clip:"+episode+":"+name;
 // Without the key or the store the scenes stay drawings, and the workshop may still move them on its own processor.
-export const canMove=env=>!!(env.HF_TOKEN&&env.VIDEO);
+// Hugging Face è un percorso secondario: con AION_HF_MANUAL_ONLY=true nessuna catena automatica lo chiama.
+// La combo manuale di finalizzazione lo riaccende a mano per una scena, poi si richiude.
+export const canMove=(env,manual=false)=>!!(env.HF_TOKEN&&env.VIDEO&&(manual||env.AION_HF_MANUAL_ONLY!=="true"));
 

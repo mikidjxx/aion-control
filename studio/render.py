@@ -20,7 +20,7 @@ GUEST, FIXED = (160, 220, 255), [(255, 255, 255), (255, 205, 110), (190, 240, 17
 
 def colour(job, who):
     names = [c["nome"] for c in job.get("cast") or [{"nome": "Nina"}, {"nome": "Lumo"}]]
-    return FIXED[names.index(who)] if who in names else GUEST
+    return FIXED[names.index(who) % len(FIXED)] if who in names else GUEST
 
 
 def run(*args):

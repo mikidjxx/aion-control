@@ -63,6 +63,7 @@ import {aioncSiteCheck,CHECK_PATH} from "./aionc-check.mjs";
 import {onRequestGet as status} from "../functions/api/status.js";
 import {onRequestGet as growth} from "../functions/api/growth.js";
 import {onRequestGet as health} from "../functions/api/health.js";
+import {controlPanelRequest,CONTROL_PATH,IMPORT_PATH,IMPORT_PART_PATH,ENGINE25D_PATH} from "./control-panel.mjs";
 // Three times an hour one pool round gives way: at minute 9 for the lessons and the plan of the day, at minute 26 for
 // AION's care of itself, at minute 39 for the daily review.
 export const LEARNING_MINUTE=9,REVIEW_MINUTE=39,TURSO_MINUTE=18;
@@ -99,6 +100,16 @@ const worker={async scheduled(controller,env){
  const {focus:chosen,tuning,models}=await readControls(env.DB,controller.scheduledTime);
  env={...env,AION_TUNING:tuning,AION_FREE_MODELS:models};
  if(chosen==="paused")env={...env,AION_PAUSED:"true"};
+ // Nuovo obiettivo: solo video diretti. Con questo flag gli orologi non chiamano più IA di testo,
+ // ricerca, diagnostica o percorsi secondari (Hugging Face e simili partono solo a mano, con le combo).
+ if(env.AION_DIRECT_VIDEO_ONLY==="true"){
+  if(env.AION_PAUSED==="true")return;
+  if(controller.cron===EXECUTOR_CRON){
+   let sent;try{sent=await releaseTick(env,{now:controller.scheduledTime})}catch(e){console.warn("release_failed",String(e?.message).slice(0,120))}
+   if(sent?.did==="nothing")try{await statsTick(env,{now:controller.scheduledTime})}catch(e){console.warn("channel_stats_failed",String(e?.message).slice(0,120))}
+  }
+  return;
+ }
  // Production owns the minute clock. Only the focused project, delivery,
  // provider diagnostics and essential maintenance may run in this mode.
  if(chosen==="all"&&env.AION_D1_ROUTING==="yes"&&env.AION_STUDIO!=="false"&&(await readStudioControl(env.DB)).mode==="production"){
@@ -235,6 +246,7 @@ const worker={async scheduled(controller,env){
   try{return Response.json(await benchmarkDashboard(env.DB),{headers});}catch{return Response.json({error:"Backend unavailable"},{status:503,headers});}
  }
  if(path.startsWith("/api/")){
+ if([CONTROL_PATH,IMPORT_PATH,IMPORT_PART_PATH,ENGINE25D_PATH].includes(path))return controlPanelRequest({env,request});
  if(path===RAPTOR_PATH)return raptorRequest({env,request});
  if(path===TURSO_PATH)return tursoDiagnosticRequest({env,request});
  if(COMPUTE_PATHS.includes(path))return computeDiagnosticRequest({env,request});
@@ -314,7 +326,7 @@ export default {
   if(paid&&path==="/api/health")return Response.json({service:"aion-control",release:"studio-operations-v29",database:"not_checked",taskQueue:"not_checked",timestamp:new Date().toISOString()},{headers:{"Cache-Control":"no-store"}});
   if(!path.startsWith("/api/")||path==="/api/health")return worker.fetch(request,env,ctx);
   // Reject unauthorized manual diagnostics before the budget gate touches the database, on either plan.
-  if((path==="/api/autonomous-work"||path==="/api/benchmarks"||path===RAPTOR_PATH||path===TURSO_PATH||COMPUTE_PATHS.includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
+  if((path==="/api/autonomous-work"||path==="/api/benchmarks"||path===RAPTOR_PATH||path===TURSO_PATH||COMPUTE_PATHS.includes(path)||[CONTROL_PATH,IMPORT_PATH,IMPORT_PART_PATH,ENGINE25D_PATH].includes(path))&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   // Reject known unauthenticated dashboard routes before touching the database.
   if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure","/api/studio/control",RELEASE_PATH,STATS_PATH,LINE_PATH,"/api/tracks"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   return metered(env,"dashboard",async counted=>{

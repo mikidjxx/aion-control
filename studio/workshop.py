@@ -260,6 +260,8 @@ def edit(only=None):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        raise SystemExit("Usage: workshop.py steps|waiting|times|sketch|deliver|render25d|scene25d|film|edit [args]")
     if sys.argv[1] == "steps":
         steps(int(sys.argv[2]), "--start" in sys.argv)
     elif sys.argv[1] == "waiting":
@@ -282,6 +284,8 @@ if __name__ == "__main__":
         scene25d(int(sys.argv[2]), sys.argv[3], sys.argv[4])
     elif sys.argv[1] == "film":
         film(int(sys.argv[2]), sys.argv[3], *sys.argv[4:5])
-    else:
+    elif sys.argv[1] == "edit":
         edit(int(sys.argv[2]) if len(sys.argv) > 2 else None)
+    else:
+        raise SystemExit("Unknown command: " + sys.argv[1])
 
