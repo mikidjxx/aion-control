@@ -463,6 +463,12 @@ background:linear-gradient(180deg,#8fd8ff,#dff6ff 55%,#ffb84d 56%);overflow:hidd
 .purpose-card small{font-weight:600}
 .channel-picks{display:flex;gap:14px;flex-wrap:wrap;font-weight:800;margin:8px 0}
 .purpose-badge{display:inline-block;border:2px solid var(--line);border-radius:999px;padding:1px 9px;background:#dff6ff;font-weight:800}
+.social-box{border:3px solid var(--line);border-radius:20px;padding:14px;background:#fff8e6;box-shadow:3px 3px 0 #2b145026;margin:12px 0}
+.social-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.social-card{display:grid;gap:3px;border:3px solid var(--line);border-radius:18px;padding:11px;background:#fff;cursor:pointer}
+.social-card:has(input:checked){background:#dff6ff;outline:3px solid var(--glow)}
+.social-card small{font-weight:700;word-break:break-word}
+.caption-pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;font:inherit;font-weight:600}
 .import-video{width:150px;max-width:42vw;aspect-ratio:9/16;object-fit:cover;border:3px solid var(--line);border-radius:18px;background:#000}
 </style>
 <div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out"></div><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
@@ -1851,6 +1857,51 @@ function panelPage(){
  +panel('IA spente dal nuovo obiettivo','<p>Non fanno video direttamente: non consumano più giri automatici. Restano nel codice e si riaccendono a mano dal flag indicato.</p>'+cp.disabledAI.map(a=>'<div class="line"><div class="grow"><b>'+E(a.name)+'</b><small>'+E(a.reason)+' Flag: '+E(a.flag)+'</small></div><span class="badge">Spenta</span></div>').join(''))
 }
 
+function socialFields(){
+ const sp=cp.socialPresets;if(!sp)return ''
+ const def=sp.contentTypes[0]
+ return '<fieldset class="wide social-box"><legend><b>Hashtag consigliati già pronti</b></legend>'
+ +'<p><small>'+E(sp.note)+' Inglese preselezionato per più portata; puoi modificare gli hashtag prima di salvare.</small></p>'
+ +'<div class="social-grid">'+sp.contentTypes.map((c,i)=>'<label class="social-card"><span><input type="radio" name="contentType" value="'+E(c.id)+'"'+(i===0?' checked':'')+'> <b>'+E(c.emoji+' '+c.name)+'</b></span><small>'+E(c.hashtags.en.join(' '))+'</small></label>').join('')+'</div>'
+ +'<div class="form-grid"><label>Lingua caption<select name="socialLang">'+sp.langs.map(l=>'<option value="'+E(l.id)+'">'+E(l.name)+'</option>').join('')+'</select></label>'
+ +'<label class="wide">Hashtag (modificabili)<textarea name="hashtags" rows="2">'+E(def.hashtags.en.join(' '))+'</textarea></label></div>'
+ +'<div data-caption-previews></div></fieldset>'
+}
+function socialCaption(form,platformId){
+ const sp=cp.socialPresets,type=sp.contentTypes.find(c=>c.id===(form.querySelector('[name=contentType]:checked')||{}).value)||sp.contentTypes[0]
+ const lang=(form.querySelector('[name=socialLang]')||{}).value==='it'?'it':'en'
+ const plat=sp.platforms.find(x=>x.id===platformId)||sp.platforms[0]
+ const title=((form.querySelector('[name=title]')||{}).value||'').trim()||type.hook[lang]
+ let tags=[...new Set([...plat.extra,...(((form.querySelector('[name=hashtags]')||{}).value||'').split(/[\s,]+/).map(t=>t.trim().toLowerCase().replace(/^#+/,'').replace(/[^a-z0-9_àèéìòù]/gi,'')).filter(Boolean).map(t=>'#'+t))])].slice(0,plat.maxTags)
+ if(!tags.includes('#aivideo'))tags[tags.length-1]='#aivideo'
+ const disclosure=lang==='it'?'Video generato con IA.':'Made with AI.'
+ const lines=plat.id==='youtube'?[type.hook[lang],type.question[lang],disclosure,tags.join(' ')]
+  :[title,type.hook[lang]===title?'':type.hook[lang],type.question[lang],disclosure,tags.join(' ')]
+ return {title:plat.id==='youtube'?(title+' #shorts').slice(0,100):title,text:lines.filter(Boolean).join('\n')}
+}
+function bindSocial(form){
+ if(!form||!cp.socialPresets)return
+ const box=form.querySelector('[data-caption-previews]');if(!box)return
+ const tagsEl=form.querySelector('[name=hashtags]')
+ const renderCaptions=()=>{box.innerHTML=cp.socialPresets.platforms.map(p=>{
+   const c=socialCaption(form,p.id)
+   return '<details><summary><b>Caption '+E(p.name)+'</b> · '+E(c.title)+'</summary><p class="caption-pre">'+E(c.text)+'</p><button type="button" data-copy-caption="'+E(p.id)+'">Copia caption '+E(p.name)+'</button></details>'}).join('')
+  for(const b of box.querySelectorAll('[data-copy-caption]'))b.onclick=async()=>{
+   const text=socialCaption(form,b.dataset.copyCaption).text
+   try{await navigator.clipboard.writeText(text);notice('Caption copiata: incollala dove vuoi.')}catch{notice(text)}}}
+ const resetTags=()=>{const type=cp.socialPresets.contentTypes.find(c=>c.id===(form.querySelector('[name=contentType]:checked')||{}).value)||cp.socialPresets.contentTypes[0]
+  const lang=(form.querySelector('[name=socialLang]')||{}).value==='it'?'it':'en'
+  if(tagsEl)tagsEl.value=type.hashtags[lang].join(' ');renderCaptions()}
+ form.addEventListener('change',e=>{if(e.target.name==='contentType'||e.target.name==='socialLang')resetTags()})
+ form.addEventListener('input',e=>{if(['title','hashtags'].includes(e.target.name))renderCaptions()})
+ renderCaptions()
+}
+function socialFrom(form){
+ const f=new FormData(form)
+ return {contentType:f.get('contentType')||'arena',lang:f.get('socialLang')||'en',
+  hashtags:String(f.get('hashtags')||'').split(/[\s,]+/).filter(Boolean)}
+}
+
 function importPage(){
  if(!cp)return panel('Import center',empty('Lettura del pannello in corso…'))
  const options=cp.sources.map(x=>'<option value="'+E(x.id)+'">'+E(x.name)+'</option>').join('')
@@ -1862,7 +1913,7 @@ function importPage(){
  const list=cp.imports.filter(v=>!purposeFilter||v.purpose===purposeFilter).map(v=>{
   const pct=v.parts?Math.round(100*[...Array(v.parts)].filter((_,i)=>v.got>>i&1).length/v.parts):100
   return '<div class="line">'+(v.src&&v.state!=='uploading'?'<video class="import-video" controls preload="metadata" src="'+E(v.src)+'"></video>':'')
-  +'<div class="grow"><b>'+E(v.title)+'</b> <span class="purpose-badge">'+E(v.purposeName||v.purpose)+'</span><small>'+E(v.source)+' · '+E(stateLabel(v.state))+(v.channels&&v.channels.length?' · canali: '+E(v.channels.join(', ')):'')+(v.filename?' · '+E(v.filename):'')+(v.bytes?' · '+(v.bytes/1048576).toFixed(1)+' MB':'')+(v.seconds?' · '+Math.round(v.seconds)+' s':'')+'</small>'
+  +'<div class="grow"><b>'+E(v.title)+'</b> <span class="purpose-badge">'+E(v.purposeName||v.purpose)+'</span><small>'+E(v.source)+' · '+E(stateLabel(v.state))+(v.channels&&v.channels.length?' · canali: '+E(v.channels.join(', ')):'')+(v.filename?' · '+E(v.filename):'')+(v.bytes?' · '+(v.bytes/1048576).toFixed(1)+' MB':'')+(v.seconds?' · '+Math.round(v.seconds)+' s':'')+'</small>'+(v.social&&v.social.hashtags?'<small>'+E(v.social.hashtags.join(' '))+'</small>':'')
   +(v.state==='uploading'?'<div class="progress" role="progressbar" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div><small>'+pct+'% caricato: riseleziona lo stesso file per riprendere dai pezzi mancanti.</small>':'')
   +'</div>'+(v.state==='uploading'?'<button data-resume="'+v.id+'">Riprendi upload</button>':v.purpose==='publish'?'<button data-publish="'+v.id+'">Pubblica sui canali</button>':'')+'</div>'}).join('')
  const queue=cp.queue.map(q=>'<div class="line"><div class="grow"><b>'+E(q.title)+' → '+E(q.channel)+'</b><small>'+E(stateLabel(q.state))+(q.error?' · '+E(q.error):'')+'</small></div></div>').join('')
@@ -1871,12 +1922,12 @@ function importPage(){
   +'<input name="file" id="import-file" type="file" accept="video/*" hidden>'
   +'<div class="form-grid"><label>Sorgente<select name="source">'+options+'</select></label>'
   +'<label>Titolo<input name="title" required maxlength="140" placeholder="La gara pazza di AION"></label>'
-  +'<label class="wide">Note<input name="note" maxlength="400" placeholder="Prompt, versione, cosa correggere…"></label></div>'+purposeCards
+  +'<label class="wide">Note<input name="note" maxlength="400" placeholder="Prompt, versione, cosa correggere…"></label></div>'+purposeCards+socialFields()
   +'<div class="progress" id="upload-progress" hidden><i style="width:0%"></i></div><p id="upload-status" role="status"></p>'
   +'<button class="primary" type="submit">Carica sul sito</button></form>'
   +'<details><summary>oppure registra un URL pubblico già esistente</summary><form id="import-url-form" class="form-grid">'
   +'<label>Sorgente<select name="source">'+options+'</select></label><label>Titolo<input name="title" required maxlength="140"></label>'+purposeSelect
-  +'<label class="wide">URL pubblico<input name="url" type="url" required placeholder="https://…/video.mp4"></label>'
+  +socialFields()+'<label class="wide">URL pubblico<input name="url" type="url" required placeholder="https://…/video.mp4"></label>'
   +'<button type="submit">Registra URL</button></form></details>')
  +panel('Video sul sito','<label>Filtra per scopo <select id="purpose-filter"><option value="">Tutti gli scopi</option>'+cp.purposes.map(x=>'<option value="'+E(x.id)+'"'+(purposeFilter===x.id?' selected':'')+'>'+E(x.name)+'</option>').join('')+'</select></label>'+(list||empty('Nessun video con questo scopo')))
  +panel('Coda canali',queue||empty('Nessuna pubblicazione in coda'))
@@ -1921,14 +1972,14 @@ function enginePage(){
 function bindControlForms(){
  // Il refresh ogni 30 secondi non deve cancellare quello che Master sta scrivendo nei form.
  for(const form of [$('import-form'),$('engine-form')])if(form){
-  for(const el of form.elements)if(el.name&&el.type!=='file'&&cpDraft[form.id+':'+el.name]!=null)el.value=cpDraft[form.id+':'+el.name]
+  for(const el of form.elements)if(el.name&&el.type!=='file'&&cpDraft[form.id+':'+el.name]!=null){if(el.type==='radio'||el.type==='checkbox')el.checked=el.value===cpDraft[form.id+':'+el.name];else el.value=cpDraft[form.id+':'+el.name]}
   form.oninput=e=>{if(e.target.name&&e.target.type!=='file')cpDraft[form.id+':'+e.target.name]=e.target.value}}
  const pf=$('purpose-filter');if(pf)pf.onchange=()=>{purposeFilter=pf.value;render()}
  const toggleChannels=(form,boxId)=>{if(!form)return;const box=$(boxId);if(!box)return;
   const sync=()=>{const sel=form.querySelector('[name=purpose]:checked')||form.querySelector('[name=purpose]');
    box.hidden=!(sel&&sel.value==='publish')};
   form.addEventListener('change',e=>{if(e.target.name==='purpose')sync()});sync()}
- toggleChannels($('import-form'),'purpose-channels');toggleChannels($('import-url-form'),'url-purpose-channels')
+ toggleChannels($('import-form'),'purpose-channels');toggleChannels($('import-url-form'),'url-purpose-channels');bindSocial($('import-form'));bindSocial($('import-url-form'))
  const imp=$('import-form')
  if(imp){
   const drop=$('dropzone'),picker=$('import-file')
@@ -1941,13 +1992,13 @@ function bindControlForms(){
    picker.onchange=()=>chosen(picker.files[0])}
   imp.onsubmit=async e=>{e.preventDefault();const f=new FormData(imp),file=picker._file||picker.files[0]
    if(!file){notice('Scegli prima il file video da caricare.');return}
-   try{await uploadVideoFile(file,{source:f.get('source'),title:f.get('title'),note:f.get('note')||null,purpose:f.get('purpose'),channels:f.getAll('channels')})
+   try{await uploadVideoFile(file,{source:f.get('source'),title:f.get('title'),note:f.get('note')||null,purpose:f.get('purpose'),channels:f.getAll('channels'),social:socialFrom(imp)})
     notice('Video caricato sul sito.');cpAt=0;await controlData(true);render()}
    catch(x){notice('Upload non riuscito: '+x.message);cpAt=0;await controlData(true);render()}}
  }
  const urlForm=$('import-url-form')
  if(urlForm)urlForm.onsubmit=async e=>{e.preventDefault();const f=new FormData(urlForm)
-  try{await controlPost('video-imports',{source:f.get('source'),title:f.get('title'),url:f.get('url'),purpose:f.get('purpose'),channels:f.getAll('channels')})
+  try{await controlPost('video-imports',{source:f.get('source'),title:f.get('title'),url:f.get('url'),purpose:f.get('purpose'),channels:f.getAll('channels'),social:socialFrom(urlForm)})
    notice('URL registrato nel pannello.');cpAt=0;await controlData(true);render()}
   catch(x){notice('Registrazione non riuscita: '+x.message)}}
  const eng=$('engine-form')
