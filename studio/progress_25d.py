@@ -68,6 +68,11 @@ class ProgressReporter:
         self.total_frames = int(total_frames)
         self.workers = int(workers)
         self.phase = "director"
+        # Pipeline produzione (8 fasi): fase + ruolo troupe virtuale.
+        self.production_phase = ""
+        self.production_phase_nome = ""
+        self.crew_role = ""
+        self.tecnica = ""
         self.scene = ""
         self.shot = 0
         self.frame = 0
@@ -112,6 +117,10 @@ class ProgressReporter:
             "template": self.template,
             "brief": self.brief,
             "phase": self.phase,
+            "production_phase": self.production_phase,
+            "production_phase_nome": self.production_phase_nome,
+            "crew_role": self.crew_role,
+            "tecnica": self.tecnica,
             "scene": self.scene,
             "shot": self.shot,
             "frame": self.frame,
@@ -135,7 +144,24 @@ class ProgressReporter:
 
     def update(self, phase=None, scene=None, shot=None, frame=None,
                total_frames=None, workers=None, queue=None, message=None,
-               preview_img=None, force=False):
+               preview_img=None, force=False, production_phase=None,
+               production_phase_nome=None, crew_role=None, tecnica=None,
+               pipeline_state=None):
+        # pipeline_state: dict da production_pipeline_25d.PipelineJob.live_state()
+        if pipeline_state:
+            production_phase = pipeline_state.get("production_phase", production_phase)
+            production_phase_nome = pipeline_state.get(
+                "production_phase_nome", production_phase_nome)
+            crew_role = pipeline_state.get("crew_role", crew_role)
+            tecnica = pipeline_state.get("tecnica", tecnica)
+        if production_phase is not None:
+            self.production_phase = str(production_phase)
+        if production_phase_nome is not None:
+            self.production_phase_nome = str(production_phase_nome)
+        if crew_role is not None:
+            self.crew_role = str(crew_role)
+        if tecnica is not None:
+            self.tecnica = str(tecnica)
         now = time.time()
         phase_changed = phase is not None and phase != self.phase
         if phase is not None:

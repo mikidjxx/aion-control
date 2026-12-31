@@ -79,9 +79,12 @@ In configurazione sono spenti anche studio autonomo/adattivo, scheduler manager,
 PixelSter automatica, Groq e retest modelli. Il codice non è cancellato: ogni IA si riaccende a mano
 dal suo flag (elenco completo nella pagina Pannello, `DISABLED_AI` in `src/control-panel.mjs`).
 
-Hugging Face, AI Horde, Modal e simili sono **percorsi secondari manuali**: partono solo con le combo
+Hugging Face, AI Horde, Modal, OpenArt e simili sono **percorsi secondari manuali**: partono solo con le combo
 di finalizzazione del pannello (`SECONDARY_COMBOS`), una alla volta e su richiesta di Master.
-Nessuna automazione li invoca: sarebbe dispendiosa e inutile.
+Nessuna automazione li invoca: sarebbe dispendiosa e inutile. Per OpenArt
+(studio a pagamento, nessuna API pubblica, token Muse non utilizzabili per
+pagarlo) vedi `docs/openart-manuale.md`: pacchetto shot esportato dal
+Director System, generazione a mano, re-import `shot-XX.mp4` con composite/QA.
 
 ## Motore 2.5D autonomo
 

@@ -115,3 +115,13 @@ Nel JSON locale (`--progress-file`) `job` è la stringa id, `queue` il
 conteggio e `preview` il path della miniatura: il payload POST li converte
 nel formato del monitor. La pagina dichiara «live» solo con report fresco
 (≤30 s) e `status: "running"`: niente finti live.
+
+## Director System (regia a regole)
+
+Sopra il motore film vive il Director System (`studio/director_system_25d.py`,
+modalita' `regia` del motore autonomo): immagini prima (schede personaggio,
+plate vuota, keyframe inizio/fine), clip 5-10 s con una sola azione e max 2
+protagonisti, beat a tempo causa->effetto, un solo movimento camera per clip,
+fisica invece di aggettivi vuoti, vincoli espliciti (nessun testo in scena),
+contact sheet ogni 2 s e rigenerazione del singolo segmento. Guida completa
+e template: [regia-direttore.md](regia-direttore.md).

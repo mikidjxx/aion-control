@@ -29,6 +29,7 @@ import animation_quality_25d as anim
 import arena_25d
 import autonomous_tools_25d as auto_tools
 import cartoon_25d
+import director_system_25d as director
 import film_25d
 import progress_25d
 import engine_tools_25d as tools
@@ -69,7 +70,7 @@ def validate(params):
     p["title"] = str(p["title"]).strip()[:90] or DEFAULTS["title"]
     lines = p["lines"] if isinstance(p["lines"], list) else str(p["lines"]).split("\n")
     p["lines"] = [str(x).strip()[:90] for x in lines if str(x).strip()][:12] or DEFAULTS["lines"]
-    p["duration"] = float(min(120 if p.get("mode") == "film" else 60, max(3, float(p["duration"]))))
+    p["duration"] = float(min(120 if p.get("mode") in ("film", "regia") else 60, max(3, float(p["duration"]))))
     if p["mood"] not in MOODS:
         raise ValueError("mood non valido: " + str(p["mood"]))
     if p["camera"] not in CAMERA_SPEED:
@@ -80,7 +81,7 @@ def validate(params):
     p["width"] = int(min(1080, max(270, int(p["width"])))) // 2 * 2
     p["height"] = int(min(1920, max(480, int(p["height"])))) // 2 * 2
     p["fps"] = int(min(30, max(12, int(p["fps"]))))
-    if p["mode"] not in ("presentazione", "gara", "arena", "cartone", "film"):
+    if p["mode"] not in ("presentazione", "gara", "arena", "cartone", "film", "regia"):
         raise ValueError("mode non valido: " + str(p["mode"]))
     p = tools.validate_tools(p)
     if p["mode"] == "gara":
@@ -125,6 +126,16 @@ def scene_spec(params):
         return cartoon_25d.cartoon_spec(p)
     if p["mode"] == "film":
         return {**film_25d.film_spec(_film_params(p)), "mode": "film"}
+    if p["mode"] == "regia":
+        plan = director.plan_episode(
+            p["film_title"] or p["title"], duration=max(10, p["duration"]),
+            seed=p["seed"], width=p["width"], height=p["height"], fps=p["fps"])
+        return {**plan, "mode": "regia",
+                "scenes": [{"at": c["at"], "until": c["until"],
+                            "line": c["action"], "action": c["action"],
+                            "camera": c["camera"],
+                            "protagonists": c["protagonists"]}
+                           for c in plan["clips"]]}
     each = p["duration"] / max(1, len(p["lines"]))
     return {**p, "engine": "aion-25d-autonomo", "external_services": [],
             "scenes": [{"at": round(i * each, 2), "until": round((i + 1) * each, 2), "line": line,
@@ -329,6 +340,18 @@ def music_wav(path, seconds, mood):
 
 def render(params, out_path):
     p = validate(params)
+    if p["mode"] == "regia":
+        out_path = Path(out_path)
+        result = director.produce(
+            p["film_title"] or p["title"],
+            out_path.parent / (out_path.stem + ".regia"), out_path,
+            duration=max(10, p["duration"]), seed=p["seed"],
+            width=p["width"], height=p["height"], fps=p["fps"])
+        return {"file": str(out_path), "bytes": out_path.stat().st_size,
+                "spec": result["plan"],
+                "extras": {"thumbnail": result["thumbnail"],
+                           "contact_sheet": result["contact_sheet"]["file"],
+                           "qa_ok": result["qa"]["ok"]}}
     spec = scene_spec(p)
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -396,11 +419,21 @@ def info():
     return {"engine": "aion-25d-autonomo", "entry": "studio/autonomous_25d.py",
             "needs": ["python3", "Pillow", "numpy", "ffmpeg"], "external_services": [], "keys": [],
             "moods": list(MOODS), "camera": list(CAMERA_SPEED), "defaults": DEFAULTS,
-            "modes": ["presentazione", "gara", "arena", "cartone", "film"],
+            "modes": ["presentazione", "gara", "arena", "cartone", "film", "regia"],
             "film": {"name": "AION FILM v3: episodio multi-scena 3v3",
                      "cast": list(film_25d.CAST),
                      "acts": ["setup", "escalation", "climax", "payoff", "cliffhanger"],
                      "ai_hooks": "--export-shotlist DIR / --composite DIR (combo manuali)"},
+            "regia": {"name": "Director System: 7 regole di regia validate",
+                      "rules": ["immagini prima (schede/plate/keyframe)",
+                                "clip 5-10s, una azione, max 2 protagonisti",
+                                "beat a tempo causa->effetto",
+                                "un solo movimento camera per clip",
+                                "fisica, non aggettivi vuoti",
+                                "vincoli espliciti, nessun testo in scena",
+                                "contact sheet ogni 2s + rigenerazione segmento"],
+                      "cli": "studio/director_system_25d.py --brief ... "
+                             "--production-dir DIR --out episodio.mp4"},
             "story_templates": list(cartoon_25d.TEMPLATES), "worlds": list(cartoon_25d.WORLDS),
             "arena": {"name": arena_25d.ARENA_NAME, "humans": list(arena_25d.HUMANS),
                       "monsters": list(arena_25d.MONSTERS)}, "race_themes": list(race_25d.THEMES),
@@ -427,7 +460,7 @@ def main(argv=None):
     ap.add_argument("--line", action="append", dest="lines")
     ap.add_argument("--duration", type=float)
     ap.add_argument("--mood", choices=list(MOODS))
-    ap.add_argument("--mode", choices=["presentazione", "gara", "arena", "cartone", "film"])
+    ap.add_argument("--mode", choices=["presentazione", "gara", "arena", "cartone", "film", "regia"])
     ap.add_argument("--story-template", choices=list(cartoon_25d.TEMPLATES))
     ap.add_argument("--episode", type=int)
     ap.add_argument("--series")
@@ -457,6 +490,9 @@ def main(argv=None):
     ap.add_argument("--no-speed-lines", action="store_true")
     ap.add_argument("--brief", help="brief di una riga: il director genera shot list e parametri")
     ap.add_argument("--film-brief", help="brief film: episodio multi-scena v3 da una riga")
+    ap.add_argument("--director-brief", help="brief Director System: clip corte, una azione, beat, camera semplice")
+    ap.add_argument("--production-dir", default="produzione-regia",
+                    help="cartella produzione regia (schede/plate/keyframe/clip/QA)")
     ap.add_argument("--export-shotlist", metavar="DIR",
                     help="esporta shot-list + reference per combo AI manuali")
     ap.add_argument("--composite", metavar="DIR",
@@ -469,12 +505,23 @@ def main(argv=None):
     ap.add_argument("--queue", help="file JSON coda job [{brief|params, out}]")
     ap.add_argument("--workers", type=int, default=2, help="core per il render parallelo")
     ap.add_argument("--blender-status", action="store_true")
+    ap.add_argument("--tools-status", action="store_true",
+                    help="inventario software studio (italiano; JSON con --tools-json)")
+    ap.add_argument("--tools-json", action="store_true",
+                    help="con --tools-status: output JSON")
     ap.add_argument("--tournament", type=int, help="stampa classifica torneo a punti (N gare)")
     ap.add_argument("--batch", type=int, help="stampa specifiche di N episodi in serie")
     ap.add_argument("--out", default="aion-25d.mp4")
     ap.add_argument("--info", action="store_true")
     ap.add_argument("--scene-only", action="store_true", help="stampa solo la specifica della scena")
     args = ap.parse_args(argv)
+    if args.tools_status:
+        import software_studio_25d as software_studio
+        status = software_studio.tools_status()
+        print(json.dumps(status, ensure_ascii=False, indent=2)
+              if args.tools_json
+              else software_studio.format_tools_status_it(status))
+        return 0
     if args.blender_status:
         print(json.dumps(auto_tools.blender_status(), ensure_ascii=False, indent=2)); return 0
     if args.asset_pack:
@@ -546,6 +593,18 @@ def main(argv=None):
                                       reporter=reporter)
         print(json.dumps({k: result[k] for k in
                           ("file", "bytes", "duration", "render_seconds", "loudness")},
+                         ensure_ascii=False))
+        return 0
+    if args.director_brief:
+        result = director.produce(
+            args.director_brief, args.production_dir, args.out,
+            duration=args.duration or 40, seed=args.seed or 7,
+            workers=args.workers)
+        print(json.dumps({"file": result["assembled"]["file"],
+                          "bytes": result["assembled"]["bytes"],
+                          "clips": len(result["plan"]["clips"]),
+                          "qa_ok": result["qa"]["ok"],
+                          "production_dir": result["production_dir"]},
                          ensure_ascii=False))
         return 0
     if args.brief:

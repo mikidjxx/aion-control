@@ -84,6 +84,34 @@ class QueueRunnerTest(unittest.TestCase):
             parts = [kw for a, kw in site.calls if "/part" in str(a)]
             self.assertEqual(len(parts), 3)  # 10 byte, pezzi da 4
 
+    def test_user_agent_esplicito_antiblocco_cloudflare(self):
+        seen = {}
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                seen["ua"] = self.headers.get("User-Agent")
+                body = b'{"ok": true}'
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.handle_request, daemon=True)
+        thread.start()
+        try:
+            site = queue_runner.Site(f"http://127.0.0.1:{server.server_port}", "token-finto")
+            self.assertEqual(site.call("/api/engine-25d", {"action": "claim"}), {"ok": True})
+        finally:
+            thread.join(timeout=5)
+            server.server_close()
+        self.assertTrue(seen["ua"].startswith("AION-Queue-Runner/1.0"))
+
     def test_render_fallito_segnala_fail(self):
         site = FakeSite([JOB])
         with tempfile.TemporaryDirectory() as tmp:
