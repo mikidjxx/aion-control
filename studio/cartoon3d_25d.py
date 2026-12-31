@@ -61,6 +61,26 @@ STYLE_PRESETS = {
         "volumetrico": True, "parallasse": 1.6, "orbita": 1.0,
         "dof": 1.0, "rim": 1.0, "saturazione": 1.12, "blender": True,
     },
+    "classico-animato-aion": {
+        "label": "Classico animato AION (appeal da film animato, identita' nostra)",
+        "descrizione": ("Forme tonde e appeal, occhi grandi e acting facciale, "
+                        "linea pulita con cel shading morbido, sfondi dipinti "
+                        "lussureggianti, colore caldo cinematografico, squash "
+                        "& stretch — fusi con l'identita' AION: mascotte "
+                        "squalo-leone dente d'oro/smoking/cravatta gazzella, "
+                        "criceto e papera, arena, cavernicoli, contorni bold, "
+                        "palette rosa/viola/giallo-sole/azzurro, comicita' "
+                        "assurda. Riferimento di stile soltanto: personaggi "
+                        "originali AION, nessuna copia di personaggi altrui."),
+        "volumetrico": True, "parallasse": 1.4, "orbita": 0.7,
+        "dof": 0.7, "rim": 0.7, "saturazione": 1.18, "blender": False,
+        "dipinto": True, "caldo": 1.0,
+        "identita_aion": ["mascotte squalo-leone dente d'oro smoking cravatta gazzella",
+                          "criceto e papera protagonisti", "AION ARENA",
+                          "cavernicoli", "contorni bold",
+                          "palette rosa viola giallo-sole azzurro",
+                          "comicita' assurda, DNA geometrico-cartoon evoluto"],
+    },
 }
 DEFAULT_STYLE = "3d-cartoon"
 
@@ -81,6 +101,26 @@ def style_spec(style=DEFAULT_STYLE):
 
 def is_3d(style):
     return validate_style(style) != "2.5d-classico"
+
+
+AION_PALETTE = {"rosa": (255, 90, 170), "viola": (130, 80, 220),
+                "giallo-sole": (255, 205, 50), "azzurro": (70, 180, 255)}
+
+
+def identity_qa(img):
+    """QA identita' AION su un frame: palette firma presente e satura.
+
+    Controlla che lo stile classico non cancelli il DNA AION: almeno 3 dei
+    4 colori firma devono comparire con copertura minima nel frame.
+    """
+    arr = np.asarray(img.convert("RGB").resize((160, 284))).astype(np.int16)
+    present = {}
+    for name, (r, g, b) in AION_PALETTE.items():
+        dist = np.abs(arr - np.array([r, g, b], dtype=np.int16)).sum(axis=2)
+        present[name] = round(float((dist < 190).mean()), 4)
+    ok = sum(1 for v in present.values() if v > 0.004) >= 3
+    return {"ok": ok, "palette_aion": present,
+            "tratti": STYLE_PRESETS["classico-animato-aion"]["identita_aion"]}
 
 
 # --- Shading volumetrico ----------------------------------------------------
@@ -215,6 +255,16 @@ def postprocess(img, t=0.0, style=DEFAULT_STYLE, orbit=0.0):
     rgb = gray + (rgb - gray) * preset["saturazione"]
     x = np.clip(rgb / 255.0, 0, 1)
     rgb = (x * x * (3 - 2 * x) * 0.35 + x * 0.65) * 255
+    if preset.get("dipinto"):
+        # Sfondi dipinti: smoothing pittorico (downscale+blur) mescolato al
+        # frame, cel morbido e velo caldo — appeal classico, identita' AION.
+        base = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
+        paint = base.resize((max(2, w // 3), max(2, h // 3)), Image.BILINEAR) \
+            .filter(ImageFilter.GaussianBlur(2.2)).resize((w, h), Image.BILINEAR)
+        rgb = np.asarray(base).astype(np.float32) * 0.55 + \
+            np.asarray(paint).astype(np.float32) * 0.45
+        rgb[:, :, 0] = np.clip(rgb[:, :, 0] * 1.06 + 6, 0, 255)   # caldo
+        rgb[:, :, 2] = np.clip(rgb[:, :, 2] * 0.94, 0, 255)
     # Luce volumetrica: gradiente caldo dall'alto-sinistra, aria fredda in basso.
     light, cool, vig = _post_masks(w, h)
     rgb += light[:, :, None] * np.array([46, 34, 8], dtype=np.float32)

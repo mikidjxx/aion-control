@@ -148,7 +148,7 @@ def validate_film(p):
     p["seed"] = int(p.get("seed", 7))
     p["width"] = int(p.get("width", 720)) // 2 * 2
     p["height"] = int(p.get("height", 1280)) // 2 * 2
-    p["fps"] = int(min(30, max(12, int(p.get("fps", 24)))))
+    p["fps"] = int(min(60, max(12, int(p.get("fps", 30)))))
     p["title"] = str(p.get("title", "La Battaglia delle Tre Stelle"))[:70]
     p["series"] = str(p.get("series", "AION FILM"))[:40]
     p["episode"] = int(min(999, max(1, int(p.get("episode", 1)))))

@@ -220,7 +220,10 @@ export function parseDescription(raw,overrides={}){
   :H(["tramonto","alba","sera","crepuscolo"])?"tramonto":"giorno";
  let mood=lighting;
  if(H(["festa","divertente","comico","buffo","gag","risate"]))mood="festa";
- const style=H(["epico","drammatico","eroico"])?"epico"
+ const classic=H(["stile disney","disney","classico animato","film animato classico","cartoni disney"]);
+ if(classic)understood.push("stile: classico animato AION (appeal da film animato, personaggi e identita' nostri)");
+ const visual_style=classic?"classico-animato-aion":"3d-cartoon";
+ const style=classic?"classico animato AION":H(["epico","drammatico","eroico"])?"epico"
   :H(["divertente","comico","buffo","gag"])?"comico cartoonesco"
   :H(["tenero","dolce","cuore"])?"tenero"
   :H(["spaventoso","horror","paura"])?"brivido leggero":"cartoonesco vivace";
@@ -354,7 +357,7 @@ export function parseDescription(raw,overrides={}){
   racers:mode==="gara"?ALL_RACERS:undefined,
   winner:winner?{id:winner,name:who(winner)}:null,
   outcome:outcome??(winner?"vince "+who(winner):null),
-  special_move:specialMove,mood,lighting,style,technique,
+  special_move:specialMove,mood,lighting,style,technique,visual_style,
   duration,format,beats,confidence,question,understood,defaults};
 
  // Chip di modifica / risposta alla domanda: override semplici e sicuri.
@@ -408,6 +411,9 @@ export function planToParams(plan){
   quality:"standard",render_quality:"standard",
   audio_mode:"completo",music_tempo:plan.style==="epico"?"lento":"veloce",
   captions:"si",subtitle:plan.outcome??"",
+  visual_style:plan.visual_style??"3d-cartoon",
+  sprite_style:plan.visual_style==="classico-animato-aion"?"dipinto":"geometrico",
+  fluid_preset:"fluido",
   thumbnail:"si",metadata:"si",contact_sheet:"si",
   cinematography:"si",depth_of_field:"si",
  };
@@ -432,7 +438,7 @@ export function sanitizePlan(x){
    ?{id:s(x.winner.id,30),name:s(x.winner.name,40)}:null,
   outcome:s(x.outcome,120),special_move:s(x.special_move,80),
   mood:s(x.mood,30),lighting:s(x.lighting,30),style:s(x.style,60),
-  technique:s(x.technique,80),
+  technique:s(x.technique,80),visual_style:s(x.visual_style,40),
   duration:Math.min(120,Math.max(1,Number(x.duration)||0))||null,
   format:s(x.format,30),
   beats:list(x.beats,10,b=>b&&typeof b==="object"

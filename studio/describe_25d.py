@@ -275,7 +275,13 @@ def parse_description(raw, overrides=None):
                 else "giorno")
     mood = "festa" if H(["festa", "divertente", "comico", "buffo", "gag",
                          "risate"]) else lighting
-    style = ("epico" if H(["epico", "drammatico", "eroico"])
+    classic = H(["stile disney", "disney", "classico animato",
+                 "film animato classico", "cartoni disney"])
+    if classic:
+        understood.append("stile: classico animato AION (appeal da film "
+                          "animato, personaggi e identita' nostri)")
+    style = ("classico animato AION" if classic
+             else "epico" if H(["epico", "drammatico", "eroico"])
              else "comico cartoonesco" if H(["divertente", "comico", "buffo", "gag"])
              else "tenero" if H(["tenero", "dolce", "cuore"])
              else "brivido leggero" if H(["spaventoso", "horror", "paura"])
@@ -438,7 +444,8 @@ def parse_description(raw, overrides=None):
             "winner": {"id": winner, "name": who(winner)} if winner else None,
             "outcome": outcome or (("vince " + who(winner)) if winner else None),
             "special_move": special_move, "mood": mood, "lighting": lighting,
-            "style": style, "technique": technique, "duration": duration,
+            "style": style, "technique": technique,
+            "visual_style": "classico-animato-aion" if classic else "3d-cartoon", "duration": duration,
             "format": fmt, "confidence": confidence, "question": question,
             "understood": understood, "defaults": defaults}
     if mode == "gara":
@@ -519,6 +526,9 @@ def plan_to_params(plan):
                     else "coriandoli" if plan["mood"] == "festa" else "nessuno"),
         "shake": "leggera", "format_preset": plan["format"],
         "quality": "standard", "render_quality": "standard",
+        "visual_style": plan.get("visual_style", "3d-cartoon"),
+        "sprite_style": "dipinto" if plan.get("visual_style") == "classico-animato-aion" else "geometrico",
+        "fluid_preset": "fluido",
         "audio_mode": "completo",
         "music_tempo": "lento" if plan["style"] == "epico" else "veloce",
         "captions": True, "subtitle": plan.get("outcome") or "",

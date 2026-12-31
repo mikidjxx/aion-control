@@ -24,6 +24,17 @@ BIBLE = {
                              "statue AION, stendardi, torce, emblema centrale",
                              "sabbia chiara, folla animata sugli spalti",
                              "luce calda da alto-sinistra in ogni scena"]},
+    "identity_aion": {
+        "regola": "lo stile classico animato (appeal/fluidita'/sfondi dipinti "
+                  "da film animato) si fonde con l'identita' AION, non la "
+                  "cancella mai; personaggi sempre originali nostri",
+        "tratti_obbligatori": ["mascotte squalo-leone: dente d'oro, smoking, "
+                               "cravatta gazzella",
+                               "criceto e papera protagonisti delle gare",
+                               "AION ARENA sempre la stessa",
+                               "cavernicoli WHO EATS TONIGHT?",
+                               "contorni bold, palette rosa/viola/giallo-sole/azzurro",
+                               "comicita' assurda, DNA geometrico-cartoon evoluto"]},
     "characters": {
         "cavernicolo": {"voice": "grave, blip bassi, risata a grugniti",
                         "wardrobe": "pelliccia maculata + collana di denti",

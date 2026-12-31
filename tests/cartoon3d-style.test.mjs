@@ -6,7 +6,7 @@ test("visual_style 3D cartoon selezionabile dalla pagina engine, default 3d-cart
   const spec = ENGINE25D.parameters.find((p) => p.id === "visual_style");
   assert.ok(spec, "parametro visual_style presente");
   assert.equal(spec.type, "choice");
-  assert.deepEqual(spec.options, ["3d-cartoon", "3d-cartoon-blender", "2.5d-classico"]);
+  assert.deepEqual(spec.options, ["3d-cartoon", "classico-animato-aion", "3d-cartoon-blender", "2.5d-classico"]);
   assert.equal(spec.default, "3d-cartoon");
   assert.equal(validateEngineParams({}).visual_style, "3d-cartoon");
   assert.equal(validateEngineParams({ visual_style: "3d-cartoon-blender" }).visual_style,
