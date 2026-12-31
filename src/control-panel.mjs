@@ -6,6 +6,8 @@ import {videoCapacity,FILM_BUDGET} from "./studio-kv-budget.mjs";
 import {CHANNELS as BUFFER_CHANNELS,channelsOf,uploadVideo,assetState,createPost,postState} from "./buffer.mjs";
 import {SOCIAL_PRESETS,validateSocial} from "./social-presets.mjs";
 import {youtubeSetup,youtubeConnected,youtubeQueueStep,decodeSession} from "./youtube-direct.mjs";
+import {alwaysOnState,classifyEngineJob,fuelPlan} from "./engine-alwayson.mjs";
+export {classifyEngineJob,fuelPlan,FUEL_SOURCES,PRODUCTION_PHASES} from "./engine-alwayson.mjs";
 export {youtubeSetup} from "./youtube-direct.mjs";
 export {SOCIAL_PRESETS} from "./social-presets.mjs";
 export const CONTROL_PATH="/api/control-panel";
@@ -324,9 +326,12 @@ export async function queueEngineJob(db,x,now=Date.now()){
  const params=validateEngineParams(x);await ensureControlSchema(db);
  const row=await db.prepare("INSERT INTO engine25d_jobs(params,created_at,updated_at) VALUES(?,?,?) RETURNING id")
   .bind(JSON.stringify(params),now,now).first();
- return {id:row.id,params,state:"queued",
+ const cls=classifyEngineJob(params);
+ return {id:row.id,params,state:"queued",classification:cls,fuel:fuelPlan(params),
   command:"AION_ENGINE_TOKEN=… python3 studio/queue_runner.py",
-  hint:"In coda per il runner locale: quando è acceso (studio/queue_runner.py) prende il job da solo, lo rende senza chiavi e lo carica in Libreria. Se il runner è spento, il job aspetta qui: lo stato «runner» nel pannello lo dice chiaro."};
+  hint:cls.light
+   ?"Job leggero always-on: se il runner locale è spento o occupato, il cloud lo rende da solo entro 5 minuti (versione SVG animata in Libreria); col runner locale libero arriva invece l'MP4 premium."
+   :"Job pesante ("+cls.reasons.join("; ")+"): in coda per il runner locale, che lo rende in MP4 premium. Il watchdog cloud lo sorveglia ogni 5 minuti e recupera i blocchi; se il runner è spento, aspetta qui detto chiaro."};
 }
 
 // --- Consumatore della coda motore --------------------------------------------------------------------------------
@@ -386,7 +391,7 @@ export async function claimEngineJob(db,x={},now=Date.now()){
 async function ownedJob(db,x){
  const id=Number(x?.id);
  if(!Number.isInteger(id)||id<1)throw Error("Invalid job");
- const row=await db.prepare("SELECT id,params,state,attempts,runner FROM engine25d_jobs WHERE id=?").bind(id).first();
+ const row=await db.prepare("SELECT id,params,state,attempts,runner,result FROM engine25d_jobs WHERE id=?").bind(id).first();
  if(!row)throw Error("Job not found");
  return row;
 }
@@ -438,6 +443,10 @@ export async function retryEngineJob(db,x={},now=Date.now()){
  const row=await ownedJob(db,x);
  if(row.state==="queued"||row.state==="running")
   return {ok:true,id:row.id,state:row.state,hint:"Il job è già "+(row.state==="queued"?"in coda":"in lavorazione")+": non serve riprovarlo."};
+ // Versione cloud leggera già pronta: Riprova la promuove a MP4 premium col runner.
+ const prevResult=(()=>{try{return JSON.parse(row.result||"null")}catch{return null}})();
+ if(row.state==="done"&&prevResult?.kind!=="cloud-svg")
+  return {ok:true,id:row.id,state:"done",hint:"Il video premium è già in Libreria: non serve riprovarlo."};
  await db.prepare("UPDATE engine25d_jobs SET state='queued',attempts=0,error=NULL,runner=NULL,lease_until=NULL,updated_at=? WHERE id=?")
   .bind(now,row.id).run();
  return {ok:true,id:row.id,state:"queued",hint:"Job rimesso in coda: il runner lo prende appena è acceso."};
@@ -707,13 +716,14 @@ export async function engineLiveSnapshot(env,now=Date.now()){
   db.prepare("SELECT id,params,state,attempts,error,created_at FROM engine25d_jobs WHERE state IN ('queued','running') ORDER BY id LIMIT 10")]);
  let state=null;try{state=row.results[0]?JSON.parse(row.results[0].state):null}catch{}
  const queuedJobs=jobs.results.map(j=>{let params={};try{params=JSON.parse(j.params)}catch{}
-  return {id:j.id,title:params.title||"Video del motore",mode:params.mode||null,state:j.state,attempts:j.attempts??0,error:j.error||null,created_at:j.created_at}});
+  return {id:j.id,title:params.title||"Video del motore",mode:params.mode||null,state:j.state,attempts:j.attempts??0,error:j.error||null,created_at:j.created_at,classification:classifyEngineJob(params),fuel:fuelPlan(params).map(f=>({phase:f.phase,source:f.source,mode:f.mode}))}});
  const runner=await engineRunnerState(db,now);
- if(!state)return {live:false,state:null,last_activity_at:null,age_s:null,queuedJobs,runner,server_at:now,
+ const alwaysOn=await alwaysOnState(env,now).catch(()=>null);
+ if(!state)return {live:false,state:null,last_activity_at:null,age_s:null,queuedJobs,runner,alwaysOn,server_at:now,
   hint:"Nessun runner ha ancora riportato lo stato: il motore non sta lavorando adesso (o il runner locale è spento)."};
  const ageMs=Math.max(0,now-state.updated_at),fresh=ageMs<=ENGINE_LIVE_FRESH_MS;
  const live=fresh&&state.status==="running";
- return {live,state,last_activity_at:state.updated_at,age_s:Math.round(ageMs/1000),queuedJobs,runner,server_at:now,
+ return {live,state,last_activity_at:state.updated_at,age_s:Math.round(ageMs/1000),queuedJobs,runner,alwaysOn,server_at:now,
   hint:live?"Il runner sta riportando lo stato adesso."
    :state.status==="done"&&fresh?"Ultimo video completato dal runner."
    :state.status==="error"&&fresh?"Il runner ha segnalato un errore: leggi il log."
@@ -745,8 +755,9 @@ export async function controlSnapshot(env,now=Date.now()){
    src:v.stored&&v.version&&env.AION_VIEW_TOKEN?await videoLink(env.AION_VIEW_TOKEN,v,(Math.floor(now/21600000)+2)*21600000):v.url}))),
   queue:queue.results,
   engineJobs:jobs.results.map(j=>{let params={},result=null;try{params=JSON.parse(j.params)}catch{}try{result=j.result?JSON.parse(j.result):null}catch{}
-   return {...j,params:normalizeEngineParams(params),result}}),
+   const np=normalizeEngineParams(params);return {...j,params:np,result,classification:classifyEngineJob(np)}}),
   runner:await engineRunnerState(db,now),
+  alwaysOn:await alwaysOnState(env,now).catch(()=>null),
   storyboard:storyboardState(env),
   guide:siteGuide(env,{imports:imports.results,queue:queue.results,engineJobs:jobs.results}),
   at:now

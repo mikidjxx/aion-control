@@ -2105,9 +2105,9 @@ function enginePage(){
  +panel('Crea un nuovo video','<form id="engine-form"><div class="form-grid">'+base.map(field).join('')+'</div>'
   +'<details><summary><b>Impostazioni avanzate</b> (facoltative: luce, meteo, formato social, audio…)</summary><div class="form-grid">'+advanced.map(field).join('')+'</div></details>'
   +'<p class="space"><button class="primary" type="submit">Crea il video · metti in coda</button></p>'
-  +'<p><small>Come funziona, in chiaro: il sito accoda la richiesta; il runner locale sul computer la prende da solo, la rende senza chiavi e carica il file MP4 direttamente in Libreria. Poi lo pubblichi dal passo 3. Finché il runner è spento, il video aspetta in coda: te lo diciamo qui sopra, niente finti progressi.</small></p>'
+  +'<p><small>Come funziona, in chiaro: il sito accoda la richiesta e il motore always-on gratuito la sorveglia ogni 5 minuti. I video leggeri (presentazione breve) li rende il cloud da solo anche a runner spento, come SVG animato in Libreria; arena, gara e cartone sono pesanti: li rende il runner locale in MP4 premium appena è acceso. Niente finti progressi: qui sopra vedi sempre chi sta lavorando e chi aspetta.</small></p>'
   +(cp.storyboard&&!cp.storyboard.available?'<p><small>'+E(cp.storyboard.reason)+'</small></p>':'')+'</form>')
- +runnerPanel+panel('Video richiesti al motore',jobs||empty(aionMascot('saluta')+'<p><b>Nessun video richiesto, per ora.</b><br>Scegli gara, arena o cartone qui sopra e premi «Crea il video».</p>'))
+ +alwaysOnPanel(cp.alwaysOn)+runnerPanel+panel('Video richiesti al motore',jobs||empty(aionMascot('saluta')+'<p><b>Nessun video richiesto, per ora.</b><br>Scegli gara, arena o cartone qui sopra e premi «Crea il video».</p>'))
  +panel('Oppure crea il video fuori dal sito','<p>Puoi anche chiedere il video ad AION in chat (Muse) o farlo su ChatGPT/Claude: poi lo carichi dal passo 2.</p>'+sourceCards()+'<p class="space"><a class="primary" href="#import">Ho già il file · Importa →</a></p>')
 }
 function publishPage(){
@@ -2143,6 +2143,15 @@ async function engineLiveData(force=false){
 }
 const phaseNames={regista:'Regista',storyboard:'Storyboard',render:'Render',audio:'Audio',qa:'Controllo qualità',encode:'Montaggio',pubblicazione:'Pubblicazione',completato:'Completato',errore:'Errore','in-attesa':'In attesa'}
 const etaText=v=>v==null?'—':v<60?Math.round(v)+' s':Math.floor(v/60)+' min '+Math.round(v%60)+' s'
+function alwaysOnPanel(ao){
+ if(!ao)return ''
+ const modeLabel={'attivo':'Always-on attivo ●','al-lavoro':'Always-on al lavoro ●','in-attesa-quota':'Always-on: quota cloud di oggi finita','in-attesa-runner':'Always-on: pesanti in attesa del runner'}[ao.mode]||'Always-on'
+ const fuel=(ao.fuelLevels||[]).map(f=>'<div class="line"><div class="grow"><b>'+E(f.name)+'</b><small>'+E(f.level)+(f.cap!=null?' · oggi '+E(f.usedToday)+'/'+E(f.cap):'')+' · alimenta: '+E((f.feeds||[]).join(', ')||'—')+'</small><small>'+E(f.quota)+'</small></div><span class="badge '+(f.mode==='automatico'?'ok':'')+'">'+E(f.mode)+'</span></div>').join('')
+ return panel(modeLabel,'<p>'+E(ao.hint)+'</p>'
+  +'<p><small>Controllo coda ogni '+E(ao.tickEveryMinutes)+' minuti'+(ao.tickAgeS!=null?' · ultimo controllo '+E(ao.tickAgeS)+' s fa ('+E(ao.lastAction||'')+')':' · primo controllo al prossimo giro')+' · in coda: '+E(ao.queuedLight)+' leggeri (cloud), '+E(ao.queuedHeavy)+' pesanti (runner) · quota cloud oggi: '+E(ao.cloudUsedToday)+'/'+E(ao.cloudLightCap)+'</small></p>'
+  +((ao.warnings||[]).map(w=>'<p><small>⚠ '+E(w)+'</small></p>').join(''))
+  +'<details><summary><b>Carburante gratuito per fase</b> (cosa alimenta il motore, quote oneste)</summary>'+fuel+'</details>')
+}
 function engineLivePage(){
  if(engineLive===undefined)return loadingPanel('Motore live')
  const head=stepBanner('●','Motore live','Il cartone mentre nasce: ultimo frame, fase, progresso e log. Si aggiorna da solo ogni pochi secondi.','<a class="primary" href="#engine">Crea un video</a>')
@@ -2150,11 +2159,11 @@ function engineLivePage(){
  const x=engineLive,st=x.state,queued=x.queuedJobs||[]
  const runner=x.runner||{online:false,hint:'Runner mai visto.'}
  const runnerPanel=panel('Runner locale: '+(runner.online?'acceso ●':'spento ○'),'<p>'+E(runner.hint)+'</p>')
- const queuePanel=panel('Prossimi video in coda',queued.length?queued.map(j=>'<div class="line"><div class="grow"><b>'+E(j.title)+'</b><small>Job '+E(j.id)+(j.mode?' · '+E(j.mode):'')+(j.state==='running'?' · in lavorazione adesso':' · in coda, in ordine')+(j.error?' · '+E(j.error):'')+'</small></div><span class="badge '+(j.state==='running'?'ok':'')+'">'+E(stateLabel(j.state))+'</span></div>').join('')
+ const queuePanel=panel('Prossimi video in coda',queued.length?queued.map(j=>'<div class="line"><div class="grow"><b>'+E(j.title)+'</b><small>Job '+E(j.id)+(j.mode?' · '+E(j.mode):'')+(j.classification?' · '+E(j.classification.class)+' → '+E(j.classification.route):'')+(j.state==='running'?' · in lavorazione adesso':' · in coda, in ordine')+(j.error?' · '+E(j.error):'')+'</small></div><span class="badge '+(j.state==='running'?'ok':'')+'">'+E(stateLabel(j.state))+'</span></div>').join('')
   :empty('Nessun video in coda. <a href="#engine"><b>Creane uno dal passo 1</b></a>.'))
  if(!st)return head+panel('Nessun runner attivo adesso','<div class="hero-aion">'+aionMascot('saluta')+'<div><h2>Il motore non sta lavorando in questo momento</h2>'
   +'<p>'+E(x.hint)+'</p><p>Quando il runner locale sul computer parte e riporta lo stato, qui vedrai <b>live</b> il frame che sta disegnando, la fase e il progresso. Niente finti live: se è spento, te lo diciamo.</p>'
-  +'<p><a class="primary" href="#engine">1 · Crea un video</a></p></div></div>')+runnerPanel+queuePanel
+  +'<p><a class="primary" href="#engine">1 · Crea un video</a></p></div></div>')+alwaysOnPanel(x.alwaysOn)+runnerPanel+queuePanel
  const previews=st.previews||[],last=previews[previews.length-1]
  const phases=['regista','storyboard','render','audio','qa','encode','pubblicazione']
  const nowIdx=phases.indexOf(st.phase)
@@ -2188,6 +2197,7 @@ function engineLivePage(){
    +(st.vgpu.verdetto_it?'<p><small>'+E(st.vgpu.verdetto_it)+'</small></p>':'')
    +'<p><small>Tile/segmenti paralleli, cache layer, rendering incrementale e scaling di risoluzione: è il layer software più vicino a una scheda video, senza fingere hardware che non c’è.</small></p>'):'')
  +runnerPanel+queuePanel
+ +alwaysOnPanel(x.alwaysOn)
  +((st.queue&&st.queue.length)?panel('Coda riportata dal runner',st.queue.map(q=>'<div class="line"><div class="grow"><b>'+E(q.title)+'</b>'+(q.mode?'<small>'+E(q.mode)+'</small>':'')+'</div><span class="badge">In coda</span></div>').join('')):'')
  +panel('Log del motore',st.log?.length?'<div class="live-log">'+st.log.map(E).join('\n')+'</div>':empty('Nessuna riga di log riportata ancora.'))
 }
