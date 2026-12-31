@@ -4,6 +4,8 @@
 import {PART_BYTES,MOST_BYTES,videoLink} from "./studio-release.mjs";
 import {videoCapacity,FILM_BUDGET} from "./studio-kv-budget.mjs";
 import {CHANNELS as BUFFER_CHANNELS,channelsOf,uploadVideo,assetState,createPost,postState} from "./buffer.mjs";
+import {SOCIAL_PRESETS,validateSocial} from "./social-presets.mjs";
+export {SOCIAL_PRESETS} from "./social-presets.mjs";
 export const CONTROL_PATH="/api/control-panel";
 export const IMPORT_PART_PATH="/api/video-imports/part";
 export const IMPORT_PATH="/api/video-imports";
@@ -128,7 +130,7 @@ const authed=(env,request)=>!!env.AION_VIEW_TOKEN&&request.headers.get("Authoriz
 export const CONTROL_SCHEMA=[
  `CREATE TABLE IF NOT EXISTS video_imports(id INTEGER PRIMARY KEY AUTOINCREMENT,source TEXT NOT NULL,title TEXT NOT NULL,
   url TEXT,filename TEXT,bytes INTEGER,seconds REAL,note TEXT,version TEXT,got INTEGER NOT NULL DEFAULT 0,
-  stored INTEGER NOT NULL DEFAULT 0,state TEXT NOT NULL DEFAULT 'imported',purpose TEXT NOT NULL DEFAULT 'publish',publish_channels TEXT,
+  stored INTEGER NOT NULL DEFAULT 0,state TEXT NOT NULL DEFAULT 'imported',purpose TEXT NOT NULL DEFAULT 'publish',publish_channels TEXT,social TEXT,
   created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)`,
  `CREATE TABLE IF NOT EXISTS channel_queue(id INTEGER PRIMARY KEY AUTOINCREMENT,import_id INTEGER NOT NULL,
   channel TEXT NOT NULL,state TEXT NOT NULL DEFAULT 'queued',error TEXT,asset TEXT,post_id TEXT,post_url TEXT,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,
@@ -141,6 +143,7 @@ export async function ensureControlSchema(db){
  // Colonne aggiunte dopo la prima versione: su D1 già in produzione l'ALTER le crea, se ci sono già fallisce e va bene.
  for(const alter of ["ALTER TABLE video_imports ADD COLUMN purpose TEXT NOT NULL DEFAULT 'publish'",
   "ALTER TABLE video_imports ADD COLUMN publish_channels TEXT",
+  "ALTER TABLE video_imports ADD COLUMN social TEXT",
   "ALTER TABLE channel_queue ADD COLUMN asset TEXT",
   "ALTER TABLE channel_queue ADD COLUMN post_id TEXT",
   "ALTER TABLE channel_queue ADD COLUMN post_url TEXT"])
@@ -162,14 +165,15 @@ export function validateImport(x){
  const bytes=x?.bytes==null?null:Number(x.bytes),seconds=x?.seconds==null?null:Number(x.seconds);
  if(bytes!=null&&(!Number.isSafeInteger(bytes)||bytes<1||bytes>500*1048576))throw Error("Invalid bytes");
  if(seconds!=null&&(!(seconds>0&&seconds<=3600)))throw Error("Invalid seconds");
- return {source,title,url,filename,bytes,seconds,note:word(x?.note,400)||null,purpose,channels};
+ const social=validateSocial(x?.social,{title,purpose,channels});
+ return {source,title,url,filename,bytes,seconds,note:word(x?.note,400)||null,purpose,channels,social};
 }
 
 export async function registerImport(db,x,now=Date.now()){
  const v=validateImport(x);await ensureControlSchema(db);
  const state=v.purpose==="review"?"awaiting_review":"imported";
- const row=await db.prepare("INSERT INTO video_imports(source,title,url,filename,bytes,seconds,note,purpose,publish_channels,state,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id")
-  .bind(v.source,v.title,v.url,v.filename,v.bytes,v.seconds,v.note,v.purpose,JSON.stringify(v.channels),state,now,now).first();
+ const row=await db.prepare("INSERT INTO video_imports(source,title,url,filename,bytes,seconds,note,purpose,publish_channels,social,state,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id")
+  .bind(v.source,v.title,v.url,v.filename,v.bytes,v.seconds,v.note,v.purpose,JSON.stringify(v.channels),JSON.stringify(v.social),state,now,now).first();
  const out={id:row.id,...v,state};
  if(v.purpose==="publish"&&v.channels.length)out.queue=await enqueuePublish(db,{import_id:row.id,channels:v.channels},x?.env??{},now);
  return out;
@@ -233,9 +237,9 @@ export async function openImportUpload(env,x,now=Date.now()){
  const capacity=await videoCapacity(env,now);
  if(!capacity.available||capacity.filmBytes+capacity.unknownFilms+v.bytes>FILM_BUDGET)throw Error("Video store full");
  const version=hex(crypto.getRandomValues(new Uint8Array(16)));
- const row=await env.DB.prepare("INSERT INTO video_imports(source,title,url,filename,bytes,seconds,note,version,stored,state,purpose,publish_channels,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,1,'uploading',?,?,?,?) RETURNING id")
-  .bind(v.source,v.title,v.url,v.filename,v.bytes,v.seconds,v.note,version,v.purpose,JSON.stringify(v.channels),now,now).first();
- return {id:row.id,version,part_bytes:PART_BYTES,parts:Math.ceil(v.bytes/PART_BYTES),got:0,state:"uploading",purpose:v.purpose,channels:v.channels};
+ const row=await env.DB.prepare("INSERT INTO video_imports(source,title,url,filename,bytes,seconds,note,version,stored,state,purpose,publish_channels,social,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,1,'uploading',?,?,?,?,?) RETURNING id")
+  .bind(v.source,v.title,v.url,v.filename,v.bytes,v.seconds,v.note,version,v.purpose,JSON.stringify(v.channels),JSON.stringify(v.social),now,now).first();
+ return {id:row.id,version,part_bytes:PART_BYTES,parts:Math.ceil(v.bytes/PART_BYTES),got:0,state:"uploading",purpose:v.purpose,channels:v.channels,social:v.social};
 }
 export async function resumeImportUpload(env,x){
  await ensureControlSchema(env.DB);
@@ -275,7 +279,7 @@ export async function receiveImportPart({env,request},now=Date.now()){
 export async function importQueueTick(env,{now=Date.now(),fetcher=fetch,origin="https://aion-control.mikistassi97.workers.dev"}={}){
  if(!env.BUFFER_API_KEY||!env.DB)return {did:"nothing",why:"buffer_not_connected"};
  await ensureControlSchema(env.DB);
- const row=await env.DB.prepare(`SELECT q.id,q.channel,q.state,q.asset,q.post_id,i.title,i.note,i.url,i.filename,i.version,i.bytes,i.purpose
+ const row=await env.DB.prepare(`SELECT q.id,q.channel,q.state,q.asset,q.post_id,i.title,i.note,i.url,i.filename,i.version,i.bytes,i.purpose,i.social
   FROM channel_queue q JOIN video_imports i ON i.id=q.import_id
   WHERE i.purpose='publish' AND q.state IN ('queued','connect_channel','needs_public_url','sent_to_buffer')
   ORDER BY q.id LIMIT 1`).first();
@@ -307,8 +311,10 @@ export async function importQueueTick(env,{now=Date.now(),fetcher=fetch,origin="
    if(st==="failed")return save({state:"error",asset:null,error:"Buffer non ha letto il video."});
    if(st!=="ready")return {did:"waiting",id:row.id,channel:row.channel,state:"queued"};
   }
-  const text=[row.title,row.note,"Video generato con IA. #AION"].filter(Boolean).join("\n").slice(0,900);
-  const post=await createPost(env.BUFFER_API_KEY,{service:row.channel,channel:channel.id,asset,title:row.title,text},fetcher);
+  let social=null;try{social=JSON.parse(row.social||"null")}catch{}
+  const caption=social?.captions?.[row.channel];
+  const text=(caption?.text||[row.title,row.note,"Video generato con IA. #AION"].filter(Boolean).join("\n")).slice(0,900);
+  const post=await createPost(env.BUFFER_API_KEY,{service:row.channel,channel:channel.id,asset,title:caption?.title||row.title,text},fetcher);
   if(post.later)return {did:"waiting",id:row.id,channel:row.channel,state:"queued"};
   if(post.state==="queued")return save({state:"sent_to_buffer",post_id:post.id,error:null});
   return save({state:post.state==="error"?"error":"unsure",error:post.error??"Buffer non ha confermato"});
@@ -320,17 +326,18 @@ export async function importQueueTick(env,{now=Date.now(),fetcher=fetch,origin="
 export async function controlSnapshot(env,now=Date.now()){
  const db=env.DB;await ensureControlSchema(db);
  const [imports,queue,jobs]=await db.batch([
-  db.prepare("SELECT id,source,title,url,filename,bytes,seconds,note,version,got,stored,state,purpose,publish_channels,created_at FROM video_imports ORDER BY id DESC LIMIT 30"),
+  db.prepare("SELECT id,source,title,url,filename,bytes,seconds,note,version,got,stored,state,purpose,publish_channels,social,created_at FROM video_imports ORDER BY id DESC LIMIT 30"),
   db.prepare("SELECT q.id,q.import_id,q.channel,q.state,q.error,q.post_url,q.updated_at,i.title FROM channel_queue q JOIN video_imports i ON i.id=q.import_id ORDER BY q.id DESC LIMIT 40"),
   db.prepare("SELECT id,params,state,result,error,created_at FROM engine25d_jobs ORDER BY id DESC LIMIT 15")]);
  return {
   objective:"Fare video direttamente, importarli e pubblicarli. Nient'altro consuma giri automatici.",
-  sources:VIDEO_SOURCES,purposes:VIDEO_PURPOSES,combos:SECONDARY_COMBOS,disabledAI:DISABLED_AI,engine:ENGINE25D,
+  sources:VIDEO_SOURCES,purposes:VIDEO_PURPOSES,socialPresets:SOCIAL_PRESETS,combos:SECONDARY_COMBOS,disabledAI:DISABLED_AI,engine:ENGINE25D,
   channels:CHANNELS_PANEL.map(c=>({...c,connected:!!env.BUFFER_API_KEY,
    state:env.BUFFER_API_KEY?"collegato via Buffer":"da collegare su Buffer"})),
   imports:await Promise.all(imports.results.map(async v=>({...v,purpose:v.purpose||"publish",
    purposeName:purposeOf(v.purpose).name,
    channels:(()=>{try{return JSON.parse(v.publish_channels||"[]")}catch{return[]}})(),
+   social:(()=>{try{return JSON.parse(v.social||"null")}catch{return null}})(),
    parts:v.bytes?Math.ceil(v.bytes/PART_BYTES):0,
    src:v.stored&&v.version&&env.AION_VIEW_TOKEN?await videoLink(env.AION_VIEW_TOKEN,v,(Math.floor(now/21600000)+2)*21600000):v.url}))),
   queue:queue.results,

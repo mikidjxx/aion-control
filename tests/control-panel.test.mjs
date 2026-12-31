@@ -154,3 +154,37 @@ test("channel queue consumer sends publish-purpose imports through Buffer, once"
  assert.equal(snap.queue[0].post_url,"https://youtube.com/shorts/x");
  assert.equal(calls.filter(u=>u.includes("uploads.buffer.com")).length,1);
 });
+
+test("upload stores preset hashtags and captions; queue carries them to Buffer",async()=>{
+ const {importQueueTick}=await import("../src/control-panel.mjs");
+ const db=database();
+ const row=await registerImport(db,{source:"muse",title:"Caveman vs Gorilla",url:"https://example.com/arena.mp4",
+  purpose:"publish",channels:["tiktok"],
+  social:{contentType:"arena",lang:"en",hashtags:["#arena","#gorilla","#mio"]},env:{}},1000);
+ assert.equal(row.social.contentType,"arena");
+ assert.deepEqual(row.social.hashtags,["#arena","#gorilla","#mio"]);
+ assert.match(row.social.captions.tiktok.text,/Made with AI\./);
+ const snap=await controlSnapshot({DB:db},2000);
+ assert.equal(snap.socialPresets.contentTypes.length,5);
+ assert.deepEqual(snap.imports[0].social.hashtags,["#arena","#gorilla","#mio"]);
+ // Default senza scelta: preset arena inglese già pronto, upload a un tocco.
+ const def=await registerImport(db,{source:"upload",title:"Default",filename:"d.mp4",purpose:"archive"},3000);
+ assert.equal(def.social.lang,"en");assert.ok(def.social.hashtags.includes("#aivideo"));
+ assert.throws(()=>validateImport({source:"muse",title:"x",filename:"a.mp4",social:{contentType:"boh"}}),/Invalid content type/);
+ // La coda manda a Buffer la caption salvata, non solo titolo e note.
+ let sentText="";
+ const fetcher=async(url,init={})=>{
+  const body=JSON.parse(init.body||"{}");
+  const json=x=>new Response(JSON.stringify(x),{status:200,headers:{"Content-Type":"application/json"}});
+  if(url.includes("uploads.buffer.com"))return json({id:"asset1",status:"ready"});
+  if(body.query?.includes("organizations"))return json({data:{account:{organizations:[{id:"org1",name:"AION"}]}}});
+  if(body.query?.includes("channels(input"))return json({data:{channels:[
+   {id:"ch1",name:"AION",displayName:"AION",service:"tiktok",isDisconnected:false,isLocked:false}]}});
+  if(body.query?.includes("createPost")){sentText=body.variables.input.text;
+   return json({data:{createPost:{__typename:"PostActionSuccess",post:{id:"post1"}}}});}
+  throw Error("unexpected "+url);
+ };
+ const tick=await importQueueTick({DB:db,BUFFER_API_KEY:"k",AION_VIEW_TOKEN:"segreto"},{now:4000,fetcher});
+ assert.equal(tick.state,"sent_to_buffer");
+ assert.match(sentText,/#mio/);assert.match(sentText,/Made with AI\./);
+});

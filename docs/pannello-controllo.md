@@ -27,6 +27,12 @@ rimanda solo i pezzi mancanti. I pezzi vivono nello stesso KV dei film dello stu
 (`video/<versione>/<pezzo>`, budget condiviso, massimo 100 MiB per file), il video si guarda subito nel
 pannello con un indirizzo firmato e il pulsante **Pubblica sui canali** accoda YouTube, TikTok e
 Instagram Reels in `channel_queue`. In alternativa si può registrare un URL pubblico già esistente.
+Nel caricamento ci sono già **hashtag e caption preimpostati consigliati** (`src/social-presets.mjs`):
+set per arena mostri vs umani, gara cartoon, cavernicoli WHO EATS TONIGHT?, brand AION STUDIO e virale
+generale, in inglese (preselezionato) o italiano, con conteggio e formato per TikTok, Instagram Reels e
+YouTube Shorts (#shorts). Master li modifica prima di salvare, copia le caption generate (titolo, hook,
+domanda per i commenti, disclosure IA) e il pacchetto scelto resta nei metadati del video: la coda canali
+manda a Buffer la caption della piattaforma. Sono preset consigliati, nessuna promessa di viralità.
 
 La pubblicazione vera usa il percorso Buffer già presente nello studio (`src/buffer.mjs`,
 `src/studio-release.mjs`) e richiede due cose, dette chiaramente in coda senza fingere invii riusciti:
