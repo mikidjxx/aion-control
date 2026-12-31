@@ -68,9 +68,9 @@ PHASE_FALLBACK = {
 # Ordine di preferenza per fase (solo tool con status "pronto" vengono scelti).
 PHASE_PREFERENCE = {
     "storyboard": ["krita", "pencil2d", "opentoonz", "gimp", "pillow_numpy"],
-    "layout": ["blender", "opentoonz", "krita", "pillow_numpy"],
-    "background": ["krita", "gimp", "inkscape", "blender", "pillow_numpy"],
-    "animation": ["blender", "opentoonz", "synfig", "pencil2d", "manim"],
+    "layout": ["threejs", "blender", "godot", "opentoonz", "krita", "pillow_numpy"],
+    "background": ["threejs", "krita", "gimp", "inkscape", "blender", "pillow_numpy"],
+    "animation": ["threejs", "blender", "godot", "babylonjs", "opentoonz", "synfig", "pencil2d", "manim"],
     "compositing": ["natron", "blender", "ffmpeg", "opencv", "pillow_numpy"],
     "editing": ["kdenlive", "shotcut", "ffmpeg"],
     "audio": ["ffmpeg", "audacity", "sox"],
@@ -137,6 +137,44 @@ CATALOG = {t["id"]: t for t in [
           install_it="Tarball portable ufficiale in workspace/tools/"
                      "blender-4.2.9/ (gia' presente, rilevato da disco). "
                      "Scene piccole, Cycles CPU, guardia RAM obbligatoria."),
+    _tool(id="threejs", name="three.js WebGL headless (Chrome SwiftShader)",
+          binaries=[], phases=["layout", "background", "animation", "compositing"],
+          license="MIT", headless="ottimo (chrome-headless-shell portable)",
+          ram_mb=(300, 1200), disk_mb=250, portable="npm in workspace/tools/threejs",
+          verified_here=True,
+          use_it="3D VERO animato nel motore: astronauta riggato a gerarchia, "
+                 "pianeta gelatina con ripple vertici, particelle teleport, "
+                 "ombre morbide, camera cinematografica (studio/orbit3d/). "
+                 "Verificato: WebGL 2.0 SwiftShader, frame deterministici "
+                 "540x960 catturati con puppeteer-core. Il Chrome di sistema "
+                 "NON e' usabile (policy WebGL): serve headless-shell portable.",
+          install_it="npm install three puppeteer-core in workspace/tools/threejs "
+                     "+ chrome-headless-shell portable in workspace/tools/browsers."),
+    _tool(id="godot", name="Godot Engine 4 (3D realtime)",
+          binaries=["godot"], phases=["layout", "animation"],
+          license="MIT", headless="buono sotto Xvfb/llvmpipe (NON --headless dummy)",
+          ram_mb=(400, 1800), disk_mb=200, portable="binario portable workspace/tools/godot",
+          verified_here=True,
+          use_it="Motore 3D realtime: scene, rig, particelle, fisica, Movie "
+                 "Maker frame deterministici. Verificato 4.8 sotto Xvfb/"
+                 "llvmpipe OpenGL 4.5: 30 frame 640x360 in 4,75s, 392MB RSS.",
+          install_it="Binario portable ufficiale in workspace/tools/godot/."),
+    _tool(id="babylonjs", name="Babylon.js WebGL",
+          binaries=[], phases=["animation", "background"],
+          license="Apache-2.0", headless="ottimo (stessa pipeline Chrome headless)",
+          ram_mb=(300, 1200), disk_mb=120, portable="npm workspace/tools",
+          verified_here=True,
+          use_it="Alternativa WebGL a three.js: renderizza SwiftShader ma "
+                 "warm-up shader ~90 frame e piu' pesante; three.js preferito.",
+          install_it="npm install @babylonjs/core in workspace/tools."),
+    _tool(id="trimesh", name="trimesh (mesh Python)",
+          binaries=[], python_module="trimesh", phases=["layout", "background"],
+          license="MIT", headless="ottimo (libreria)",
+          ram_mb=(100, 600), disk_mb=60, portable="pip --target workspace/tools",
+          verified_here=True,
+          use_it="Boolean CSG, GLB/OBJ/STL, raycast, QA mesh (82MB RSS). "
+                 "Installare --no-deps: numpy 2.6 rompe scipy di sistema.",
+          install_it="pip install --target workspace/tools/trimesh-deps trimesh."),
     _tool(id="opentoonz", name="OpenToonz", binaries=["opentoonz", "tcomposer"],
           phases=["storyboard", "layout", "animation"],
           license="BSD-3-Clause", headless="buono (tcomposer batch)",
@@ -399,6 +437,17 @@ def portable_candidates():
             break
     if (base / "pydeps" / "cv2" / "__init__.py").is_file():
         found["opencv"] = str(base / "pydeps")
+    if (base / "threejs/node_modules/three/build/three.module.js").is_file() \
+            and list(base.glob("browsers/chrome-headless-shell/*/chrome-headless-shell-linux64/chrome-headless-shell")):
+        found["threejs"] = str(base / "threejs")
+    if (base / "babylon/node_modules/@babylonjs/core").is_dir() or \
+            (base / "threejs/node_modules/@babylonjs/core").is_dir():
+        found["babylonjs"] = str(base / "babylon")
+    for d in sorted(base.glob("godot/Godot_*")):
+        if d.is_file() and os.access(d, os.X_OK):
+            found["godot"] = str(d)
+    if (base / "trimesh-deps/trimesh/__init__.py").is_file():
+        found["trimesh"] = str(base / "trimesh-deps")
     hit = exe("pencil2d", "squashfs-root", "AppRun")
     if hit:
         found["pencil2d"] = hit
@@ -463,7 +512,9 @@ def detect_tools(which_fn=None, module_fn=None, runner=None, avail_ram_mb=None,
         # Manim conta presente se binario O modulo; pillow/kokoro/opencV: modulo.
         found = bool(path) or module_ok
         if t["python_module"] and not t["binaries"]:
-            found = module_ok
+            found = module_ok or bool(portable.get(tid))
+        if tid in ("threejs", "babylonjs") and portable.get(tid):
+            found, path, source = True, portable[tid], "portable workspace/tools"
         version, note = None, ""
         if tid == "ffmpeg_flite" and path and probe:
             flite = _flite_filter_present(path, runner)
