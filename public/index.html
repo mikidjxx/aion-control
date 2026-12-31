@@ -468,6 +468,7 @@ background:linear-gradient(180deg,#8fd8ff,#dff6ff 55%,#ffb84d 56%);overflow:hidd
 .social-card{display:grid;gap:3px;border:3px solid var(--line);border-radius:18px;padding:11px;background:#fff;cursor:pointer}
 .social-card:has(input:checked){background:#dff6ff;outline:3px solid var(--glow)}
 .social-card small{font-weight:700;word-break:break-word}
+.steps{line-height:1.55;padding-left:22px}.steps li{margin:7px 0;font-weight:600}
 .caption-pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;font:inherit;font-weight:600}
 .import-video{width:150px;max-width:42vw;aspect-ratio:9/16;object-fit:cover;border:3px solid var(--line);border-radius:18px;background:#000}
 </style>
@@ -1845,7 +1846,7 @@ async function controlPost(path,body){
  const r=await fetch('/api/'+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
  const x=await r.json().catch(()=>({}));if(!r.ok)throw Error(x.error||String(r.status));return x
 }
-const stateLabel=s=>({ready:'Pronto',locked:'Da sbloccare',imported:'Importato',queued:'In coda',connect_channel:'Canale da collegare',needs_public_url:'Serve URL pubblico',uploading:'Caricamento in corso',awaiting_review:'In attesa di revisione',sent:'Pubblicato',sent_to_buffer:'Inviato a Buffer',error:'Errore',unsure:'Da verificare su Buffer'}[s]||s)
+const stateLabel=s=>({ready:'Pronto',locked:'Da sbloccare',imported:'Importato',queued:'In coda',connect_channel:'Canale da collegare',needs_public_url:'Serve URL pubblico',uploading:'Caricamento in corso',awaiting_review:'In attesa di revisione',sent:'Pubblicato',sent_to_buffer:'Inviato a Buffer',uploading_youtube:'Caricamento diretto su YouTube',error:'Errore',unsure:'Da verificare su Buffer'}[s]||s)
 function sourceCards(){return '<div class="cards">'+cp.sources.map(x=>'<article class="source-card"><h3>'+E(x.name)+'</h3><p class="state">'+E(stateLabel(x.state))+' · video diretto</p><p>'+E(x.how)+'</p><p><b>Import:</b> '+E(x.importHint)+'</p></article>').join('')+'</div>'}
 function panelPage(){
  if(!cp)return panel('Pannello di controllo',empty('Lettura del pannello in corso…'))
@@ -1853,8 +1854,17 @@ function panelPage(){
  return panel('Regia video','<div class="hero-aion">'+aionMascot('saluta')+'<div><h2>'+E(cp.objective)+'</h2><p>Video importati: <b>'+cp.imports.length+'</b> · Pubblicazioni in coda: <b>'+queued+'</b> · Job motore 2.5D: <b>'+cp.engineJobs.length+'</b></p><p>'+link('import','Importa un video')+' '+link('engine','Apri il motore 2.5D')+'</p></div></div>')
  +panel('Dove fare i video',sourceCards())
  +panel('Canali di pubblicazione','<div class="cards">'+cp.channels.map(c=>'<article class="source-card"><h3>'+E(c.name)+'</h3><p class="state">'+E(c.state)+'</p><p>Tramite '+E(c.via)+'. La coda parte da sola quando il canale è collegato e Master ha approvato il video.</p></article>').join('')+'</div>')
+ +youtubePanel()
  +panel('Combo secondarie · solo manuali','<p>Hugging Face e simili non partono mai da soli: li attivi tu, una finalizzazione alla volta.</p><div class="cards">'+cp.combos.map(c=>'<article class="source-card"><h3>'+E(c.name)+'</h3><p>'+E(c.does)+'</p><p><b>Serve:</b> '+E(c.needs)+'</p><button data-combo="'+E(c.id)+'">Attiva combo a mano</button></article>').join('')+'</div>')
  +panel('IA spente dal nuovo obiettivo','<p>Non fanno video direttamente: non consumano più giri automatici. Restano nel codice e si riaccendono a mano dal flag indicato.</p>'+cp.disabledAI.map(a=>'<div class="line"><div class="grow"><b>'+E(a.name)+'</b><small>'+E(a.reason)+' Flag: '+E(a.flag)+'</small></div><span class="badge">Spenta</span></div>').join(''))
+}
+
+function youtubePanel(){
+ const y=cp.youtube;if(!y)return ''
+ if(y.connected)return panel('YouTube diretto · senza Buffer','<div class="hero-aion">'+aionMascot('saluta')+'<div><h2>Collegato in modo diretto 🎉</h2><p>I video con scopo «Pubblicazione sui canali» e canale YouTube caricano da soli dal sito su YouTube, con titolo, descrizione, hashtag e dichiarazione IA. Privacy richiesta: <b>'+E(y.privacy)+'</b>.</p><p><small>'+y.warnings.map(E).join('<br>')+'</small></p></div></div>')
+ return panel('Collega YouTube diretto · senza Buffer','<div class="hero-aion">'+aionMascot('point')+'<div><h2>Una volta sola, poi carica da solo</h2><p>Segui i passi: servono i segreti <b>'+E(y.secrets.join(', '))+'</b> nel Worker Cloudflare. Mancano ancora: <b>'+E(y.missing.join(', '))+'</b>. Non incollare mai le chiavi in chat o nel codice.</p></div></div>'
+  +'<ol class="steps">'+y.steps.map(x=>'<li>'+E(x)+'</li>').join('')+'</ol>'
+  +'<p><small>'+y.warnings.map(E).join('<br>')+'</small></p>')
 }
 
 function socialFields(){

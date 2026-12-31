@@ -20,7 +20,7 @@ test("imports are validated and registered",async()=>{
  assert.equal(row.state,"imported");
  const snap=await controlSnapshot({DB:db},2000);
  assert.equal(snap.imports[0].title,"Gara pazza");
- assert.equal(snap.channels[0].state,"da collegare su Buffer");
+ assert.match(snap.channels[0].state,/da collegare: diretto YouTube/);
 });
 
 test("publishing queue never fakes a send without a connected channel or public url",async()=>{

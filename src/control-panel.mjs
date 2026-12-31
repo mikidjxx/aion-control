@@ -5,6 +5,8 @@ import {PART_BYTES,MOST_BYTES,videoLink} from "./studio-release.mjs";
 import {videoCapacity,FILM_BUDGET} from "./studio-kv-budget.mjs";
 import {CHANNELS as BUFFER_CHANNELS,channelsOf,uploadVideo,assetState,createPost,postState} from "./buffer.mjs";
 import {SOCIAL_PRESETS,validateSocial} from "./social-presets.mjs";
+import {youtubeSetup,youtubeConnected,youtubeQueueStep,decodeSession} from "./youtube-direct.mjs";
+export {youtubeSetup} from "./youtube-direct.mjs";
 export {SOCIAL_PRESETS} from "./social-presets.mjs";
 export const CONTROL_PATH="/api/control-panel";
 export const IMPORT_PART_PATH="/api/video-imports/part";
@@ -72,7 +74,7 @@ export const VIDEO_PURPOSES=[
 export const purposeOf=id=>VIDEO_PURPOSES.find(p=>p.id===id)??VIDEO_PURPOSES[0];
 
 export const CHANNELS_PANEL=[
- {id:"youtube",name:"YouTube",via:"Buffer"},
+ {id:"youtube",name:"YouTube",via:"Diretto (API YouTube), oppure Buffer"},
  {id:"tiktok",name:"TikTok",via:"Buffer"},
  {id:"instagram",name:"Instagram Reels",via:"Buffer"}
 ];
@@ -190,15 +192,22 @@ export async function enqueuePublish(db,x,env={},now=Date.now()){
  if(!found)throw Error("Import not found");
  if(found.purpose&&found.purpose!=="publish")
   throw Error("Invalid purpose for publishing: questo video è caricato per "+purposeOf(found.purpose).name.toLowerCase()+", non per la pubblicazione");
- const connected=!!env.BUFFER_API_KEY;
- const state=!found.url&&!found.stored?"needs_public_url":connected?"queued":"connect_channel";
- for(const channel of wanted)
+ // Percorso per canale: YouTube va diretto (API YouTube) se collegato, altrimenti Buffer se configurato.
+ const direct=youtubeConnected(env),buffer=!!env.BUFFER_API_KEY;
+ const routeOf=channel=>channel==="youtube"&&direct?"youtube-diretto":buffer&&BUFFER_CHANNELS.includes(channel)?"buffer":null;
+ const states={};
+ for(const channel of wanted){
+  const route=routeOf(channel);
+  states[channel]=!found.url&&!found.stored?"needs_public_url":route?"queued":"connect_channel";
   await db.prepare("INSERT INTO channel_queue(import_id,channel,state,created_at,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(import_id,channel) DO UPDATE SET state=excluded.state,error=NULL,updated_at=excluded.updated_at")
-   .bind(importId,channel,state,now,now).run();
+   .bind(importId,channel,states[channel],now,now).run();
+ }
+ const state=Object.values(states).includes("queued")?"queued":Object.values(states)[0];
  await db.prepare("UPDATE video_imports SET state='queued',updated_at=? WHERE id=?").bind(now,importId).run();
- return {import_id:importId,channels:wanted,state,
-  hint:state==="connect_channel"?"Collega Buffer e i canali YouTube/TikTok/Instagram: la coda parte da sola appena il canale è collegato."
-   :state==="needs_public_url"?"Serve l'URL pubblico del video (per esempio public/videos/ nel repository) perché Buffer lo possa prendere."
+ return {import_id:importId,channels:wanted,state,states,
+  hint:state==="connect_channel"?"Collega YouTube diretto (guida nel pannello, segreti YT_ nel Worker) oppure Buffer: la coda parte da sola appena un percorso è collegato."
+   :state==="needs_public_url"?"Serve il file caricato sul sito o il suo URL pubblico, così la coda lo può prendere e pubblicare."
+   :wanted.includes("youtube")&&direct?"In coda: YouTube carica in modo diretto dal sito, senza Buffer, dopo l'approvazione di Master."
    :"In coda: l'invio automatico usa il percorso Buffer già presente nello studio, dopo l'approvazione di Master."};
 }
 
@@ -274,21 +283,61 @@ export async function receiveImportPart({env,request},now=Date.now()){
  return reply({state:queue?"queued":done?.state??finalState,got:done?.got??all,parts,purpose:row.purpose,queue});
 }
 
+
+// Legge un intervallo del video importato: dai pezzi in KV se caricato sul sito,
+// altrimenti dall'URL pubblico con richiesta Range (o intero file se il server non la supporta).
+export function importChunkReader(env,row,fetcher=fetch){
+ return async(offset,length)=>{
+  if(row.version&&env.VIDEO){
+   const out=new Uint8Array(length);let done=0;
+   while(done<length){
+    const at=offset+done,part=Math.floor(at/PART_BYTES),inside=at-part*PART_BYTES;
+    const data=await env.VIDEO.get("video/"+row.version+"/"+part,"arrayBuffer");
+    if(!data)return null;
+    const take=Math.min(length-done,data.byteLength-inside);
+    if(take<=0)return null;
+    out.set(new Uint8Array(data,inside,take),done);done+=take;
+   }
+   return out;
+  }
+  if(row.url){
+   const r=await fetcher(row.url,{headers:{Range:"bytes="+offset+"-"+(offset+length-1)},
+    redirect:"follow",signal:AbortSignal.timeout(60000)});
+   if(![200,206].includes(r.status))return null;
+   const data=new Uint8Array(await r.arrayBuffer());
+   return r.status===206?data:data.slice(offset,offset+length);
+  }
+  return null;
+ };
+}
+
 // Consumatore della coda canali per i video importati con scopo "publish": un passo a ogni giro
 // dell'orologio, mai un invio doppio (asset e post restano scritti in coda), mai un successo finto.
 export async function importQueueTick(env,{now=Date.now(),fetcher=fetch,origin="https://aion-control.mikistassi97.workers.dev"}={}){
- if(!env.BUFFER_API_KEY||!env.DB)return {did:"nothing",why:"buffer_not_connected"};
+ const direct=youtubeConnected(env);
+ if(!env.DB||(!env.BUFFER_API_KEY&&!direct))return {did:"nothing",why:"no_channel_connected"};
  await ensureControlSchema(env.DB);
- const row=await env.DB.prepare(`SELECT q.id,q.channel,q.state,q.asset,q.post_id,i.title,i.note,i.url,i.filename,i.version,i.bytes,i.purpose,i.social
+ // Solo righe che un percorso collegato può davvero servire: YouTube diretto, oppure Buffer.
+ const servable=direct&&env.BUFFER_API_KEY?"1=1":direct?"q.channel='youtube'":"q.channel IN ('youtube','tiktok')";
+ const row=await env.DB.prepare(`SELECT q.id,q.channel,q.state,q.asset,q.post_id,q.post_url,i.title,i.note,i.url,i.filename,i.version,i.bytes,i.seconds,i.stored,i.purpose,i.social
   FROM channel_queue q JOIN video_imports i ON i.id=q.import_id
-  WHERE i.purpose='publish' AND q.state IN ('queued','connect_channel','needs_public_url','sent_to_buffer')
+  WHERE i.purpose='publish' AND q.state IN ('queued','connect_channel','needs_public_url','sent_to_buffer','uploading_youtube') AND ${servable}
   ORDER BY q.id LIMIT 1`).first();
  if(!row)return {did:"nothing"};
  const save=async(fields)=>{const keys=Object.keys(fields);
   await env.DB.prepare("UPDATE channel_queue SET "+keys.map(k=>k+"=?").join(",")+",updated_at=? WHERE id=?")
    .bind(...keys.map(k=>fields[k]),now,row.id).run();return {did:"queue",id:row.id,channel:row.channel,state:fields.state??row.state}};
  try{
+  // YouTube diretto ha la precedenza quando collegato, tranne un invio Buffer già in volo:
+  // quello si riconcilia con Buffer, mai un secondo upload dello stesso video.
+  if(row.channel==="youtube"&&direct&&row.state!=="sent_to_buffer"){
+   const step=await youtubeQueueStep(env,row,importChunkReader(env,row,fetcher),{fetcher,now});
+   const {progress,...fields}=step;
+   const out=await save(fields);
+   return step.state==="uploading_youtube"?{...out,did:"waiting",progress}:out;
+  }
   if(row.state==="sent_to_buffer"&&row.post_id){
+   if(!env.BUFFER_API_KEY)return {did:"waiting",id:row.id,channel:row.channel,state:"sent_to_buffer"};
    const st=await postState(env.BUFFER_API_KEY,row.post_id,fetcher);
    if(st.state==="sent")return save({state:"sent",post_url:st.url??null,error:null});
    if(st.state==="error")return save({state:"error",error:st.error});
@@ -298,7 +347,7 @@ export async function importQueueTick(env,{now=Date.now(),fetcher=fetch,origin="
    return save({state:"connect_channel",error:"Questo canale non passa dal percorso Buffer attuale (YouTube/TikTok): collegalo o scegli un altro canale."});
   const found=await channelsOf(env.BUFFER_API_KEY,fetcher),channel=found[row.channel];
   if(!channel?.ready)return save({state:"connect_channel",error:"Canale da collegare o ricollegare su Buffer."});
-  let asset=row.asset;
+  let asset=decodeSession(row.asset)?null:row.asset;
   if(!asset){
    const url=row.url||(row.version&&env.AION_VIEW_TOKEN
     ?origin+await videoLink(env.AION_VIEW_TOKEN,row,(Math.floor(now/21600000)+2)*21600000):null);
@@ -332,8 +381,15 @@ export async function controlSnapshot(env,now=Date.now()){
  return {
   objective:"Fare video direttamente, importarli e pubblicarli. Nient'altro consuma giri automatici.",
   sources:VIDEO_SOURCES,purposes:VIDEO_PURPOSES,socialPresets:SOCIAL_PRESETS,combos:SECONDARY_COMBOS,disabledAI:DISABLED_AI,engine:ENGINE25D,
-  channels:CHANNELS_PANEL.map(c=>({...c,connected:!!env.BUFFER_API_KEY,
-   state:env.BUFFER_API_KEY?"collegato via Buffer":"da collegare su Buffer"})),
+  youtube:youtubeSetup(env),
+  channels:CHANNELS_PANEL.map(c=>{
+   if(c.id==="youtube"&&youtubeConnected(env))
+    return {...c,via:"Diretto (API YouTube)",connected:true,state:"collegato in modo diretto, senza Buffer"};
+   if(env.BUFFER_API_KEY&&BUFFER_CHANNELS.includes(c.id))
+    return {...c,via:"Buffer",connected:true,state:"collegato via Buffer"};
+   return {...c,connected:false,
+    state:c.id==="youtube"?"da collegare: diretto YouTube (guida sotto) o Buffer":"da collegare su Buffer"};
+  }),
   imports:await Promise.all(imports.results.map(async v=>({...v,purpose:v.purpose||"publish",
    purposeName:purposeOf(v.purpose).name,
    channels:(()=>{try{return JSON.parse(v.publish_channels||"[]")}catch{return[]}})(),

@@ -32,13 +32,20 @@ set per arena mostri vs umani, gara cartoon, cavernicoli WHO EATS TONIGHT?, bran
 generale, in inglese (preselezionato) o italiano, con conteggio e formato per TikTok, Instagram Reels e
 YouTube Shorts (#shorts). Master li modifica prima di salvare, copia le caption generate (titolo, hook,
 domanda per i commenti, disclosure IA) e il pacchetto scelto resta nei metadati del video: la coda canali
-manda a Buffer la caption della piattaforma. Sono preset consigliati, nessuna promessa di viralità.
+manda al percorso collegato (YouTube diretto o Buffer) la caption della piattaforma. Sono preset consigliati, nessuna promessa di viralità.
 
-La pubblicazione vera usa il percorso Buffer già presente nello studio (`src/buffer.mjs`,
-`src/studio-release.mjs`) e richiede due cose, dette chiaramente in coda senza fingere invii riusciti:
+La pubblicazione vera ha due percorsi, detti chiaramente in coda senza fingere invii riusciti:
 
-1. per i video registrati solo come nome file, l'URL pubblico perché Buffer possa prenderlo (`needs_public_url`); i video caricati sul sito hanno già il loro indirizzo firmato;
-2. Buffer collegato con i canali (`connect_channel` finché manca `BUFFER_API_KEY` o il canale).
+- **YouTube diretto, senza Buffer** (`src/youtube-direct.mjs`, guida in `docs/youtube-diretto.md`):
+  se i segreti `YT_CLIENT_ID` / `YT_CLIENT_SECRET` / `YT_REFRESH_TOKEN` sono nel Worker, la coda
+  carica il video dal sito su YouTube con l'API ufficiale, a pezzi riprendibili, con caption e
+  disclosure IA. Quota gratuita ~6 upload/giorno; finché Google non audita il progetto API i video
+  possono restare privati (regola Google, link vero in coda).
+- **Buffer** (`src/buffer.mjs`, `src/studio-release.mjs`): resta per TikTok/Instagram e come
+  alternativa per YouTube finché il diretto non è collegato.
+
+Richiede due cose: il file caricato sul sito o il suo URL pubblico (`needs_public_url` se manca
+entrambi) e un percorso collegato (`connect_channel` finché mancano i segreti `YT_` e `BUFFER_API_KEY`).
 
 Nessuna password o chiave viene chiesta in pagina o salvata nel repository: le credenziali restano
 nei secret del Worker, come prima. L'approvazione di Master resta obbligatoria prima dell'invio.
