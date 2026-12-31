@@ -1,0 +1,263 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#12082e;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../../../tools/threejs/node_modules/three/build/three.module.js"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+const W=540,H=960;
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x1b0b45);
+scene.fog=new THREE.Fog(0x2a1160,14,34);
+const camera=new THREE.PerspectiveCamera(46,W/H,0.1,100);
+
+scene.add(new THREE.HemisphereLight(0xbfd9ff,0xff7ac0,0.95));
+const sun=new THREE.DirectionalLight(0xfff2d0,2.6);
+sun.position.set(5,9,6);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-7;sun.shadow.camera.right=7;sun.shadow.camera.top=9;sun.shadow.camera.bottom=-4;
+scene.add(sun);
+const rim=new THREE.PointLight(0x35c4ff,60,30);rim.position.set(-6,4,-5);scene.add(rim);
+const pink=new THREE.PointLight(0xff4fa3,40,26);pink.position.set(6,2,-4);scene.add(pink);
+
+const M=(c,r=0.45,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+function mesh(geo,mat,x=0,y=0,z=0,parent=scene){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+const sph=(r,w=28,h=20)=>new THREE.SphereGeometry(r,w,h);
+const cap=(r,l)=>new THREE.CapsuleGeometry(r,l,6,14);
+
+// ---------- stars / nebula / distant planets ----------
+{const n=900,pos=new Float32Array(n*3);
+for(let i=0;i<n;i++){const a=Math.random()*6.283,e=Math.random()*1.2-0.15,R=30;
+pos.set([Math.cos(a)*Math.cos(e)*R,Math.sin(e)*R+4,Math.sin(a)*Math.cos(e)*R-6],i*3);}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:0.09,sizeAttenuation:true})));}
+function glowSprite(color,scale,x,y,z,op=0.35){
+ const c=document.createElement('canvas');c.width=c.height=128;const x2=c.getContext('2d');
+ const gr=x2.createRadialGradient(64,64,2,64,64,64);gr.addColorStop(0,color);gr.addColorStop(1,'rgba(0,0,0,0)');
+ x2.fillStyle=gr;x2.fillRect(0,0,128,128);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:op,depthWrite:false}));
+ s.scale.set(scale,scale,1);s.position.set(x,y,z);scene.add(s);return s;}
+glowSprite('rgba(255,79,163,0.9)',17,-7,7,-16,0.4);
+glowSprite('rgba(53,196,255,0.9)',15,8,9,-17,0.38);
+glowSprite('rgba(124,58,237,0.9)',20,0,12,-19,0.42);
+const far1=mesh(sph(1.5),M(0x35c4ff,0.6),-6.5,6.8,-13);far1.castShadow=false;
+mesh(new THREE.TorusGeometry(2.2,0.16,10,48),M(0xffc91f,0.4),-6.5,6.8,-13).rotation.set(1.2,0,0.4);
+const far2=mesh(sph(1.0),M(0xff8ac2,0.6),6.8,8.6,-14);far2.castShadow=false;
+
+// ---------- jelly planet ground (vertex ripple) ----------
+const groundGeo=new THREE.SphereGeometry(9,72,40);
+const gBase=groundGeo.attributes.position.array.slice();
+const ground=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({color:0xf23d8e,roughness:0.22,metalness:0,emissive:0x55002e,emissiveIntensity:0.35}));
+ground.scale.set(1,0.42,1);ground.position.y=-3.55;ground.receiveShadow=true;scene.add(ground);
+function ripple(t,bounces){
+ const p=groundGeo.attributes.position;
+ for(let i=0;i<p.count;i++){
+  const x=gBase[i*3],y=gBase[i*3+1],z=gBase[i*3+2];
+  let d=0;
+  if(y>2){for(const b of bounces){const dt=t-b.t0;if(dt>0&&dt<1.4){
+    const dist=Math.hypot(x-b.x,z-b.z);
+    d+=Math.sin(dist*2.6-dt*16)*0.16*Math.exp(-dt*3.2)*Math.exp(-dist*0.32)*b.amp;}}}
+  const k=1+d*0.06;p.setXYZ(i,x*k,y+d,z*k);}
+ p.needsUpdate=true;groundGeo.computeVertexNormals();}
+// jelly blobs, crystals, mushrooms
+const blobs=[];
+for(let i=0;i<26;i++){const a=i/26*6.283+((i*37)%10)*0.06,r=3.9+((i*53)%40)/13;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r*0.72-0.6;
+ const gy=-3.55+0.42*Math.sqrt(Math.max(0,81-x*x-z*z));
+ const b=mesh(sph(0.16+((i*29)%30)/130),M(i%3?0xff7ac0:0xffc91f,0.18),x,gy+0.05,z);
+ b.scale.y=0.75;blobs.push({b,ph:i*1.7,y:gy+0.05});}
+for(let i=0;i<9;i++){const a=i/9*6.283+0.4,r=4.6+((i*41)%20)/16;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r*0.7-1.2;
+ const gy=-3.55+0.42*Math.sqrt(Math.max(0,81-x*x-z*z));
+ const c=mesh(new THREE.ConeGeometry(0.18,0.85,6),M(i%2?0x35c4ff:0x9b5cff,0.15),x,gy+0.45,z);
+ c.rotation.z=Math.cos(a)*0.35;c.rotation.x=-Math.sin(a)*0.3;}
+// giant eye hill (twist)
+const eyeHill=new THREE.Group();eyeHill.position.set(0,-0.55,-4.1);scene.add(eyeHill);
+const hill=mesh(sph(2.1,36,24),M(0xd92b7c,0.25),0,0,0,eyeHill);hill.scale.set(1.25,0.72,1);
+const eyeWhite=mesh(sph(0.95,36,24),M(0xffffff,0.12),0,1.0,1.35,eyeHill);eyeWhite.scale.set(1,1,0.55);
+const iris=mesh(sph(0.46,28,20),M(0x35c4ff,0.1),0,1.0,1.78,eyeHill);iris.scale.z=0.4;
+const pupil=mesh(sph(0.22,24,16),M(0x14082e,0.1),0,1.0,1.95,eyeHill);pupil.scale.z=0.35;
+mesh(sph(0.09,14,10),M(0xffffff,0.05),0.16,1.19,2.02,eyeHill);
+const lid=mesh(sph(1.02,36,24),M(0xd92b7c,0.25),0,1.02,1.38,eyeHill);lid.scale.set(1.04,1,0.58);
+eyeHill.scale.setScalar(0.001);
+
+for(let i=0;i<7;i++){const x=-7.5+i*2.5,z=-6.5-((i*37)%20)/10;
+ const h=mesh(sph(1.5+((i*43)%30)/22,28,18),M(i%2?0xb8328a:0x7c3aed,0.5),x,-0.9,z);h.scale.y=0.62;h.castShadow=false;}
+const floaters=[];
+for(let i=0;i<8;i++){const f=mesh(new THREE.DodecahedronGeometry(0.22+((i*31)%20)/70),M(i%2?0x9b5cff:0xff7ac0,0.45),
+ -4.5+i*1.3,3.4+((i*47)%30)/14,-3.5-((i*29)%20)/12);floaters.push({f,y:f.position.y,ph:i*1.9});}
+// ---------- astronaut (hierarchy rig, rubber-hose proportions) ----------
+function limb(parent,x,y,z,r,len,mat,endMat,endR){
+ const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
+ const seg=mesh(cap(r,len),mat,0,-len/2-r*0.4,0,g);
+ const joint=new THREE.Group();joint.position.y=-len-r*0.8;g.add(joint);
+ mesh(sph(endR),endMat,0,-endR*0.5,0,joint);
+ return {g,joint};}
+const astro=new THREE.Group();scene.add(astro);
+const suit=M(0xf4f7ff,0.38),azure=M(0x1e9be0,0.35),violet=M(0x7c3aed,0.4),skin=M(0xffc79a,0.55);
+const hips=new THREE.Group();hips.position.y=1.05;astro.add(hips);
+const torso=mesh(sph(0.62,36,26),suit,0,0.42,0,hips);torso.scale.set(0.95,1.08,0.85);
+const belly=mesh(sph(0.5,32,22),azure,0,0.34,0.3,hips);belly.scale.set(0.78,0.92,0.55);
+const belt=mesh(new THREE.TorusGeometry(0.47,0.06,12,36),M(0xffc91f,0.35),0,0.02,0,hips);belt.rotation.x=Math.PI/2;belt.scale.set(1,0.86,1);
+const pack=mesh(new THREE.BoxGeometry(0.78,1.0,0.42),violet,0,0.5,-0.55,hips);
+mesh(cap(0.13,0.5),M(0xff4fa3,0.3),-0.24,0.62,-0.82,hips);
+mesh(cap(0.13,0.5),M(0x35c4ff,0.3),0.24,0.62,-0.82,hips);
+// chest buttons
+[[0xff4fa3,-0.18],[0xffc91f,0],[0x35e08a,0.18]].forEach(([c,x])=>{
+ const b=mesh(sph(0.07,16,12),M(c,0.2),x,0.62,0.62,hips);b.scale.z=0.5;});
+const headG=new THREE.Group();headG.position.y=1.32;hips.add(headG);
+const head=mesh(sph(0.46,36,26),skin,0,0.18,0,headG);
+mesh(sph(0.3,24,16),M(0x5b3418,0.7),0,0.46,-0.08,headG).scale.set(1.05,0.62,1); // hair
+const eyeL=mesh(sph(0.075,18,12),M(0x14082e,0.15),-0.16,0.24,0.42,headG);
+const eyeR=mesh(sph(0.075,18,12),M(0x14082e,0.15),0.16,0.24,0.42,headG);
+mesh(sph(0.028,10,8),M(0xffffff,0.05),-0.135,0.275,0.485,headG);
+mesh(sph(0.028,10,8),M(0xffffff,0.05),0.185,0.275,0.485,headG);
+mesh(sph(0.07,16,12),skin,0,0.1,0.46,headG); // nose
+const cheekM=new THREE.MeshStandardMaterial({color:0xff8ac2,roughness:0.6,transparent:true,opacity:0.85});
+mesh(sph(0.1,16,12),cheekM,-0.3,0.05,0.36,headG).scale.z=0.35;
+mesh(sph(0.1,16,12),cheekM,0.3,0.05,0.36,headG).scale.z=0.35;
+const mouth=mesh(new THREE.TorusGeometry(0.13,0.032,10,24,Math.PI),M(0x7a2b1d,0.5),0,-0.02,0.43,headG);
+mouth.rotation.z=Math.PI;
+const helmet=new THREE.Mesh(sph(0.62,40,28),new THREE.MeshPhysicalMaterial({color:0xbfe9ff,roughness:0.05,metalness:0,transparent:true,opacity:0.28,clearcoat:1}));
+helmet.position.y=0.2;headG.add(helmet);
+mesh(new THREE.TorusGeometry(0.44,0.055,12,40),M(0xffc91f,0.3),0,-0.34,0,headG).rotation.x=Math.PI/2;
+const armL=limb(hips,-0.6,0.8,0.12,0.145,0.5,suit,M(0xffffff,0.4),0.2);
+const armR=limb(hips,0.6,0.8,0.12,0.145,0.5,suit,M(0xffffff,0.4),0.2);
+const legL=limb(hips,-0.27,-0.05,0,0.15,0.4,suit,azure,0.2);
+const legR=limb(hips,0.27,-0.05,0,0.15,0.4,suit,azure,0.2);
+legL.joint.children[0].scale.set(1,0.72,1.45);legR.joint.children[0].scale.set(1,0.72,1.45);
+
+// ---------- alien + robot ----------
+const alien=new THREE.Group();alien.position.set(-2.05,0.25,0.2);scene.add(alien);
+mesh(sph(0.52,32,22),M(0x51e07a,0.4),0,0.95,0,alien).scale.set(1,1.12,0.92);
+mesh(sph(0.34,26,18),M(0x35c4ff,0.4),0,0.25,0,alien).scale.set(0.95,1.05,0.85);
+const aEye=mesh(sph(0.2,24,16),M(0xffffff,0.12),0,1.12,0.44,alien);aEye.scale.z=0.5;
+mesh(sph(0.1,18,12),M(0x14082e,0.12),0,1.12,0.58,alien).scale.z=0.4;
+mesh(cap(0.035,0.42),M(0x51e07a,0.4),0,1.72,0,alien);
+mesh(sph(0.11,16,12),M(0xffc91f,0.25),0,2.02,0,alien);
+const aArmL=limb(alien,-0.36,0.5,0,0.07,0.34,M(0x51e07a,0.4),M(0x51e07a,0.4),0.11);
+const aArmR=limb(alien,0.36,0.5,0,0.07,0.34,M(0x51e07a,0.4),M(0x51e07a,0.4),0.11);
+
+const robot=new THREE.Group();robot.position.set(2.1,0.2,0.0);scene.add(robot);
+mesh(new THREE.BoxGeometry(0.85,0.95,0.62),M(0xb9c7e8,0.3,0.55),0,0.62,0,robot);
+mesh(new THREE.BoxGeometry(0.92,0.78,0.7),M(0xdbe6ff,0.28,0.5),0,1.55,0,robot);
+const rEyeM=new THREE.MeshStandardMaterial({color:0x35e0ff,emissive:0x35e0ff,emissiveIntensity:1.6,roughness:0.2});
+mesh(sph(0.11,18,12),rEyeM,-0.2,1.62,0.37,robot).scale.z=0.45;
+mesh(sph(0.11,18,12),rEyeM,0.2,1.62,0.37,robot).scale.z=0.45;
+mesh(new THREE.BoxGeometry(0.34,0.07,0.04),M(0x33415e,0.4,0.4),0,1.32,0.37,robot);
+mesh(cap(0.03,0.34),M(0x8fa3cc,0.3,0.7),0,2.14,0,robot);
+mesh(sph(0.1,16,12),M(0xff4fa3,0.25),0,2.42,0,robot);
+const rArmL=limb(robot,-0.52,0.95,0,0.09,0.36,M(0x8fa3cc,0.3,0.65),M(0xffc91f,0.35),0.14);
+const rArmR=limb(robot,0.52,0.95,0,0.09,0.36,M(0x8fa3cc,0.3,0.65),M(0xffc91f,0.35),0.14);
+mesh(cap(0.11,0.3),M(0x8fa3cc,0.3,0.65),-0.24,-0.05,0,robot);
+mesh(cap(0.11,0.3),M(0x8fa3cc,0.3,0.65),0.24,-0.05,0,robot);
+
+// ---------- teleport FX: rings + spiral particles ----------
+const tp=new THREE.Group();scene.add(tp);
+const rings=[];
+for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(0.95,0.05,10,56),
+ new THREE.MeshBasicMaterial({color:[0x35e0ff,0xff4fa3,0xffc91f,0x9b5cff][i],transparent:true,opacity:0}));
+ r.rotation.x=Math.PI/2;tp.add(r);rings.push(r);}
+const PN=420,pPos=new Float32Array(PN*3),pSeed=[];
+for(let i=0;i<PN;i++)pSeed.push([Math.random()*6.283,0.25+Math.random()*0.95,Math.random()]);
+const pGeo=new THREE.BufferGeometry();pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+const pMat=new THREE.PointsMaterial({color:0xaef3ff,size:0.075,transparent:true,opacity:0});
+tp.add(new THREE.Points(pGeo,pMat));
+function teleportFX(t,active,cx,cy,cz){
+ tp.position.set(cx,cy,cz);
+ rings.forEach((r,i)=>{const k=((t*0.9+i/4)%1);
+  r.position.y=-0.9+k*2.6;r.scale.setScalar(0.55+k*0.75);
+  r.material.opacity=active*Math.sin(k*Math.PI)*0.95;r.rotation.z=t*2+i;});
+ pMat.opacity=active*0.95;
+ for(let i=0;i<PN;i++){const [a0,rad,ph]=pSeed[i];const k=(t*0.75+ph)%1;
+  const a=a0+t*7+k*5;
+  pPos.set([Math.cos(a)*rad*(1.15-k*0.5),-1+k*3.1,Math.sin(a)*rad*(1.15-k*0.5)],i*3);}
+ pGeo.attributes.position.needsUpdate=true;}
+// sparkle particles ambient
+const SN=260,sPos=new Float32Array(SN*3),sSeed=[];
+for(let i=0;i<SN;i++)sSeed.push([(Math.random()-0.5)*11,Math.random()*6,(Math.random()-0.5)*6-0.5,Math.random()*6.28]);
+const sGeo=new THREE.BufferGeometry();sGeo.setAttribute('position',new THREE.BufferAttribute(sPos,3));
+scene.add(new THREE.Points(sGeo,new THREE.PointsMaterial({color:0xffe9a8,size:0.055,transparent:true,opacity:0.85})));
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const smooth=k=>{k=clamp(k,0,1);return k*k*(3-2*k);};
+const easeOut=k=>1-Math.pow(1-clamp(k,0,1),3);
+// bounce schedule: [t0, height, x]
+const bounces=[[1.6,0.9,0],[3.1,1.5,-0.5],[4.9,2.3,0.45],[7.0,3.2,-0.35],[9.4,4.3,0.25],[12.0,5.4,0]];
+window.DURATION=18;
+window.renderFrame=function(t){
+ // astronaut vertical: teleport in 0-1.4 (descend+spin), bounces, eye 13.5-16, teleport out 16.2-17.6
+ let ax=0,ay=0.15,spin=0,scaleIn=1,squash=0,flail=0;
+ if(t<1.5){const k=easeOut(t/1.5);ay=4.6*(1-k)+0.15;spin=(1-k)*Math.PI*4;scaleIn=0.25+0.75*k;flail=1-k;}
+ else if(t<13.4){let done=false;
+  for(let i=0;i<bounces.length;i++){const [t0,h,x]=bounces[i];
+   const t1=i+1<bounces.length?bounces[i+1][0]:13.4;
+   if(t>=t0&&t<t1){const k=(t-t0)/(t1-t0);
+    ay=0.15+Math.sin(k*Math.PI)*h;ax=x*Math.sin(k*Math.PI*0.5);
+    squash=Math.pow(Math.abs(Math.cos(k*Math.PI)),6)*0.34;
+    flail=Math.sin(k*Math.PI);done=true;break;}}
+  if(!done)ay=0.15;}
+ else if(t<16.2){ay=0.15;ax=-1.3*smooth((t-13.4)/0.8);squash=Math.max(0,0.3-(t-13.4)*0.5);}
+ else{const k=smooth((t-16.2)/1.4);ax=-1.3*(1-k);ay=0.15+k*4.4;spin=k*Math.PI*4;scaleIn=1-k*0.8;flail=k;}
+ const breathe=Math.sin(t*2.6)*0.02;
+ astro.position.set(ax,ay,0.6);
+ astro.rotation.y=spin+Math.sin(t*0.9)*0.14;
+ astro.rotation.z=Math.sin(t*3.1)*0.06*(0.4+flail);
+ const sq=1-squash+breathe;
+ astro.scale.set(scaleIn*(2-sq)*0.96+scaleIn*0.04,scaleIn*sq,scaleIn);
+ // limbs: flail while airborne, wave at eye
+ const wave=t>13.6&&t<16.2?Math.sin(t*11)*0.55:0;
+ armL.g.rotation.z=0.55+flail*Math.sin(t*9)*0.85;
+ armR.g.rotation.z=-0.55-flail*Math.sin(t*9+1.4)*0.85+wave-((t>13.6&&t<16.2)?1.9:0);
+ armL.g.rotation.x=Math.sin(t*7.3)*0.5*flail;armR.g.rotation.x=Math.cos(t*6.7)*0.5*flail;
+ armL.joint.rotation.z=0.4+flail*Math.sin(t*11)*0.6;
+ armR.joint.rotation.z=-0.4-flail*Math.cos(t*10)*0.6;
+ legL.g.rotation.x=Math.sin(t*8.2)*0.75*flail;legR.g.rotation.x=-Math.sin(t*8.2)*0.75*flail;
+ legL.g.rotation.z=0.14+flail*0.3;legR.g.rotation.z=-0.14-flail*0.3;
+ headG.rotation.z=Math.sin(t*2.2)*0.09;headG.rotation.x=-flail*0.16;
+ const blink=(t%3.1)>2.96?0.12:1;eyeL.scale.y=blink;eyeR.scale.y=blink;
+ mouth.scale.setScalar(1+flail*0.55);
+ // alien/robot bounce delayed, smaller
+ const ab=Math.max(0,Math.sin((t-0.35)*2.4))*clamp((t-1.6)/3,0,1)*1.15;
+ alien.position.y=0.25+ab*(t<13.4?1:Math.max(0,1-(t-13.4)));
+ alien.rotation.z=Math.sin(t*3.4)*0.13;alien.scale.y=1-Math.pow(Math.abs(Math.cos((t-0.35)*2.4)),8)*0.16;
+ aArmL.g.rotation.z=0.8+Math.sin(t*8)*0.7;aArmR.g.rotation.z=-0.8-Math.cos(t*8)*0.7;
+ const rb=Math.max(0,Math.sin((t-0.7)*2.4))*clamp((t-1.6)/3,0,1)*0.95;
+ robot.position.y=0.2+rb*(t<13.4?1:Math.max(0,1-(t-13.4)));
+ robot.rotation.z=Math.sin(t*2.9+1)*0.1;
+ rArmL.g.rotation.z=0.7+Math.cos(t*7.4)*0.65;rArmR.g.rotation.z=-0.7-Math.sin(t*7.4)*0.65;
+ // eye twist
+ const ek=smooth((t-12.6)/1.5);
+ eyeHill.scale.setScalar(Math.max(0.001,ek));
+ lid.position.y=1.02+ek*0.9-wink0();lid.scale.set(1.04,1-ek*0.78+wink0()*0.6,0.58);function wink0(){return 0;} // lid lifts+flattens
+ const wink=t>15.1&&t<15.75?Math.sin((t-15.1)/0.65*Math.PI):0;
+ lid.position.y-=wink*1.35;
+ iris.position.x=Math.sin(t*1.4)*0.16*ek;pupil.position.x=iris.position.x;
+ // ground ripple from landings
+ ripple(t,bounces.map(([t0,h,x])=>({t0,x:x,z:0.6,amp:0.5+h*0.16})));
+ blobs.forEach(({b,ph,y})=>{const s=1+Math.sin(t*3+ph)*0.13;b.scale.set(s,0.75/Math.sqrt(s),s);b.position.y=y+Math.abs(Math.sin(t*2.2+ph))*0.07;});
+ far1.rotation.y=t*0.12;far2.rotation.y=-t*0.16;floaters.forEach(({f,y,ph})=>{f.position.y=y+Math.sin(t*0.9+ph)*0.22;f.rotation.y=t*0.5+ph;f.rotation.x=t*0.3+ph;});
+ // teleport fx windows
+ const tpIn=t<1.7?smooth(t/0.35)*(1-smooth((t-1.25)/0.45)):0;
+ const tpOut=t>15.9?smooth((t-15.9)/0.4)*(1-smooth((t-17.3)/0.6)):0;
+ teleportFX(t,Math.max(tpIn,tpOut),ax,ay+1.1,0.6);
+ // sparkles drift
+ for(let i=0;i<SN;i++){const [x,y,z,ph]=sSeed[i];
+  sPos.set([x+Math.sin(t*0.7+ph)*0.35,y+Math.sin(t*0.9+ph*2)*0.3,z],i*3);}
+ sGeo.attributes.position.needsUpdate=true;
+ // camera: push-in + orbit + landing shake
+ const push=smooth(t/15);
+ let shake=0;for(const [t0] of bounces){const dt=t-t0;if(dt>0&&dt<0.4)shake+=Math.sin(dt*55)*0.05*(1-dt/0.4);}
+ const ang=Math.sin(t*0.24)*0.16;
+ const dist=12.6-push*2.8;
+ camera.position.set(Math.sin(ang)*dist,3.1+Math.sin(t*0.5)*0.25+ay*0.22+shake,Math.cos(ang)*dist);
+ camera.lookAt(ax*0.55,1.85+ay*0.3,0);
+ renderer.render(scene,camera);
+};
+window.renderFrame(0);
+window.__ready=true;
+</script></body></html>
