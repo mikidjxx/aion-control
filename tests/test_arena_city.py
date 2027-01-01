@@ -71,3 +71,29 @@ class TestArenaCity(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestArenaRemake(unittest.TestCase):
+    def test_remake_patterns(self):
+        self.assertIn("citta-alba", pl.THEMES)
+        for motif in ("bridge", "waterfall", "vehicle-ring", "fur-shell",
+                      "reflection", "sunglasses", "chest-core", "claw"):
+            self.assertIn(motif, pl.MOTIFS)
+            spr = pl.draw_motif(motif, 200, "citta-alba", seed=1, frame=2)
+            self.assertIsNotNone(spr.split()[3].getbbox(), motif)
+        self.assertGreater(pl.stats()["total"], 49722)
+        self.assertTrue(pl.search("citta-alba bridge reflection fur-shell"))
+
+    def test_rig_loader_fallback_and_fur(self):
+        import arena_sample as sample
+        spr = sample.monster("charge", 0.4)
+        self.assertIsNotNone(spr.split()[3].getbbox())
+        rob = sample.robot("hero", 0.4, chest_open=1.0)
+        self.assertIsNotNone(rob.split()[3].getbbox())
+        fur = sample.fur_shell(spr)
+        self.assertGreater(fur.size[0], spr.size[0])
+
+    def test_rig_blender_script(self):
+        base = os.path.join(os.path.dirname(__file__), "..", "studio")
+        self.assertTrue(os.path.exists(
+            os.path.join(base, "arena_rig_blender.py")))

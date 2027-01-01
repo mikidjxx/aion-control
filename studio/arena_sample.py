@@ -18,6 +18,58 @@ import benchmark_finish_25d as bf
 import arena_city_25d as ac
 
 W, H, FPS, DUR = 720, 1280, 60, 20.0
+RIG_DIR = os.path.expanduser("~/workspace/aion-arena-rig-library")
+_RIG = {}
+
+def rig_sprite(name, pose):
+    """Sprite cast arena da rig Blender (ossa+interpolazione pose).
+    Fallback onesto al cast dipinto se la libreria rig non c'e'."""
+    key = (name, pose)
+    if key in _RIG:
+        return _RIG[key]
+    path = os.path.join(RIG_DIR, f"{name}_{pose}.png")
+    spr = None
+    if os.path.exists(path):
+        spr = Image.open(path).convert("RGBA")
+        spr = ImageEnhance.Color(spr).enhance(1.28)
+        spr = ImageEnhance.Contrast(spr).enhance(1.06)
+        bbox = spr.split()[3].getbbox()
+        if bbox:
+            spr = spr.crop(bbox)
+    _RIG[key] = spr
+    return spr
+
+def monster(pose, t):
+    spr = rig_sprite("monster", pose) or ac.draw_monster(pose, t)
+    key = ("fur", pose, spr.size)
+    if key not in _RIG:
+        _RIG[key] = fur_shell(spr)
+    return _RIG[key]
+
+def robot(pose, t, chest_open=0.0):
+    spr = rig_sprite("robot", pose)
+    if spr is None:
+        return ac.draw_robot(pose, t, chest_open=chest_open)
+    return spr
+
+def fur_shell(spr, layers=4):
+    """Pelliccia a shell 2.5D: silhouette scalate alpha-fade dietro il rig."""
+    pad = 26
+    canvas = Image.new("RGBA", (spr.size[0]+pad*2, spr.size[1]+pad*2), (0,0,0,0))
+    alpha = spr.split()[3]
+    for i in range(layers, 0, -1):
+        scale = 1 + i*0.022
+        nw, nh = int(spr.size[0]*scale), int(spr.size[1]*scale)
+        shell = Image.new("RGBA", (nw, nh), (28, 175, 170, 0))
+        a = alpha.resize((nw, nh), Image.BILINEAR).point(
+            lambda v, i=i: int(v*(0.34-i*0.055)))
+        shell.putalpha(a)
+        shell = shell.filter(ImageFilter.GaussianBlur(2+i))
+        canvas.alpha_composite(shell, (pad-(nw-spr.size[0])//2,
+                                       pad-(nh-spr.size[1])//2 + i*2))
+    canvas.alpha_composite(spr, (pad, pad))
+    return canvas
+
 GODOT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                          "godot_arena_city", "frames")
 POPS = [3.0, 5.6, 7.2, 9.6, 11.0, 13.0, 16.5]
@@ -39,8 +91,8 @@ def bg_frame(t):
     if idx not in _BG:
         img = Image.open(os.path.join(GODOT_DIR, files[idx])).convert("RGB")
         img = img.resize((W, H), Image.LANCZOS)
-        img = ImageEnhance.Color(img).enhance(1.62)
-        img = ImageEnhance.Contrast(img).enhance(1.14)
+        img = ImageEnhance.Color(img).enhance(1.22)
+        img = ImageEnhance.Contrast(img).enhance(1.05)
         _BG[idx] = img.convert("RGBA")
     return _BG[idx].copy()
 
@@ -66,7 +118,7 @@ def blit_fg(img, offset):
                         (0, 920))
 
 
-def paste(img, spr, cx, ground_y, height, flip=False, reflect=0.16):
+def paste(img, spr, cx, ground_y, height, flip=False, reflect=0.3):
     h = int(height)
     w = max(2, int(spr.size[0] * h / spr.size[1]))
     spr = spr.resize((w, h), Image.LANCZOS)
@@ -129,8 +181,8 @@ def render_frame(t):
         y = 120 + (i * 137) % 380 + math.sin(t * 2.2 + i * 2) * 26
         img.alpha_composite(ring, (int(x), int(y)))
     d = ImageDraw.Draw(img, "RGBA")
-    for i in range(140):
-        x = (i * 149 + t * (620 + (i % 5) * 220)) % 760 - 20
+    for i in range(210):
+        x = (i * 149 + t * (860 + (i % 5) * 300)) % 760 - 20
         y = (i * 197 + t * (300 + (i % 3) * 180)) % 1280
         r = 2 + (i % 3) * 2
         col = [(255, 240, 190), (150, 235, 255), (255, 170, 210)][i % 3]
@@ -141,9 +193,9 @@ def render_frame(t):
         u = ease(t / 3.0)
         mx = 250 + u * 120 + math.sin(t * 4) * 22
         mh = 560 + u * 240
-        mon = ac.draw_monster("charge", t)
+        mon = monster("charge", t)
         if t > 2.55:
-            mon = ac.morph_pose(mon, ac.draw_monster("roar", t),
+            mon = ac.morph_pose(mon, monster("roar", t),
                                 (t - 2.55) / 0.45)
         paste(img, mon, mx + shake, ground - abs(math.sin(t * 9)) * 26, mh)
         for lt in (0.6, 1.2, 1.8, 2.4):
@@ -152,7 +204,7 @@ def render_frame(t):
                 img.alpha_composite(puff, (int(mx - 180), ground - 230))
     elif t < 5.0:  # ruggito push-in tenuto
         u = ease((t - 3) / 2)
-        mon = ac.draw_monster("roar", t)
+        mon = monster("roar", t)
         paste(img, mon, 360 + shake, ground, 800 + u * 90)
         img = bf.held_push_in(img, u, focal=(0.5, 0.58), zoom_from=1.0,
                               zoom_to=1.22)
@@ -161,13 +213,13 @@ def render_frame(t):
         img.alpha_composite(burst, (40, 300))
     elif t < 7.2:  # robot atterra, impatto crepe/polvere
         u = ease((t - 5.0) / 1.2)
-        mon = ac.morph_pose(ac.draw_monster("roar", t),
-                            ac.draw_monster("hit", t), min(1, (t - 5) / 0.8)) \
-            if t < 5.8 else ac.draw_monster("charge", t)
+        mon = ac.morph_pose(monster("roar", t),
+                            monster("hit", t), min(1, (t - 5) / 0.8)) \
+            if t < 5.8 else monster("charge", t)
         paste(img, mon, 205 + math.sin(t * 5) * 16, ground, 640)
         ry = ground - (1 - u) * 760
-        rob = ac.draw_robot("land" if t < 6.4 else "stance", t)
-        paste(img, rob, 520, ry, 660, flip=True, reflect=0.16 if u > 0.95 else 0)
+        rob = robot("land" if t < 6.4 else "stance", t)
+        paste(img, rob, 520, ry, 660, flip=True, reflect=0.3 if u > 0.95 else 0)
         if 6.2 <= t < 7.2:
             k = (t - 6.2) / 1.0
             crack = pl.draw_motif("crack", 560, "citta", seed=3,
@@ -181,10 +233,10 @@ def render_frame(t):
     elif t < 9.6:  # scambio: mostro colpisce a vuoto, robot schiva
         u = (t - 7.2) / 2.4
         mon_pose = "swing" if 0.3 < u < 0.75 else "charge"
-        mon = ac.draw_monster(mon_pose, t)
+        mon = monster(mon_pose, t)
         paste(img, mon, 215 + math.sin(u * math.pi) * 90, ground, 660)
         rob_pose = "dodge" if 0.35 < u < 0.8 else "stance"
-        rob = ac.draw_robot(rob_pose, t)
+        rob = robot(rob_pose, t)
         paste(img, rob, 535 - math.sin(u * math.pi) * 70,
               ground - abs(math.sin(t * 8)) * 30, 640, flip=True)
         if 0.35 < u < 0.8:  # smear del colpo a vuoto
@@ -194,8 +246,8 @@ def render_frame(t):
     elif t < 11.0:  # pugno energia: anticipazione, impatto, reazione
         u = (t - 9.6) / 1.4
         if u < 0.35:  # anticipazione: robot carica, orb cresce
-            rob = ac.draw_robot("stance", t)
-            paste(img, ac.draw_monster("charge", t), 215, ground, 660)
+            rob = robot("stance", t)
+            paste(img, monster("charge", t), 215, ground, 660)
             paste(img, rob, 545, ground, 650, flip=True)
             orb = pl.draw_motif("energy-orb", int(160 + u * 420), "citta",
                                 seed=1, frame=int(t * 6) % 8)
@@ -203,11 +255,11 @@ def render_frame(t):
                                       int(640 - orb.size[1] / 2)))
         else:
             k = ease((u - 0.35) / 0.65)
-            mon = ac.morph_pose(ac.draw_monster("hit", t),
-                                ac.draw_monster("dizzy", t), k)
+            mon = ac.morph_pose(monster("hit", t),
+                                monster("dizzy", t), k)
             paste(img, mon, 215 - k * 60, ground - math.sin(k * math.pi) * 120,
                   660 - k * 90)
-            rob = ac.draw_robot("punch", t)
+            rob = robot("punch", t)
             paste(img, rob, 545 - k * 90, ground, 660, flip=True)
             beam = ac.energy_beam(430, 200, min(1, k * 1.6))
             beam = beam.transpose(Image.FLIP_LEFT_RIGHT)
@@ -221,24 +273,25 @@ def render_frame(t):
                 img.alpha_composite(crack, (0, ground - 140))
     elif t < 13.0:  # eroe: petto si apre, reveal pilota
         u = ease((t - 11.0) / 2.0)
-        mon = ac.draw_monster("dizzy", t)
+        mon = monster("dizzy", t)
         paste(img, mon, 150, ground, 500)
         stars = pl.draw_motif("dizzy-stars", 300, "citta", seed=1,
                               frame=int(t * 5) % 8)
         img.alpha_composite(stars, (0, ground - 640))
-        rob = ac.draw_robot("hero", t, chest_open=u)
+        rob = robot("hero", t, chest_open=u)
         paste(img, rob, 450, ground, 760, flip=False)
         img = bf.held_push_in(img, u, focal=(0.62, 0.55), zoom_from=1.0,
                               zoom_to=1.3)
         img = bf.rack_focus(img, focus=(0.62, 0.55), radius=0.42, blur=6)
     else:  # finale amicizia: wave, confetti, pilota in evidenza
         u = ease((t - 16.5) / 1.2)
-        mon = ac.morph_pose(ac.draw_monster("sit", t),
-                            ac.draw_monster("wave", t), u)
+        mon = ac.morph_pose(monster("sit", t),
+                            monster("wave", t), u)
         paste(img, mon, 172, ground - abs(math.sin(t * 6)) * 18, 600)
-        rob = ac.draw_robot("wave", t, chest_open=1.0)
+        rob = robot("wave", t, chest_open=1.0)
         paste(img, rob, 505, ground - abs(math.sin(t * 6 + 1)) * 22, 680)
-        ham = ac.draw_hamster_pilot(250, sunglasses=True)
+        ham = rig_sprite("hamster", "sunglasses") or \
+            ac.draw_hamster_pilot(250, sunglasses=True)
         paste(img, ham, 360, ground + 6 - abs(math.sin(t * 7)) * 26, 250,
               reflect=0.1)
         d = ImageDraw.Draw(img, "RGBA")
@@ -250,9 +303,33 @@ def render_frame(t):
                    (140, 255, 170)][i % 4]
             d.rectangle([x, y, x + 12, y + 6], fill=col + (235,))
 
+    # citta' ricca pattern: veicoli-anello, ponti, cascate, riflessi piazza
+    for i in range(3):
+        veh = pl.draw_motif("vehicle-ring", 150, "citta-alba", seed=i,
+                            frame=int(t*4+i) % 8)
+        x = (i*331 - t*(430+i*140)) % 980 - 140
+        y = 90 + i*150 + math.sin(t*2.6+i*2)*22
+        veh.putalpha(veh.split()[3].point(lambda a: int(a*0.5)))
+        img.alpha_composite(veh, (int(x), int(y)))
+    if t < 11.0 or t >= 16.5:
+        bridge = pl.draw_motif("bridge", 560, "citta-alba", seed=4,
+                               frame=int(t*2) % 8)
+        bx = int((t*120) % 900) - 650
+        bridge.putalpha(bridge.split()[3].point(lambda a: int(a*0.55)))
+        img.alpha_composite(bridge, (bx, 240))
+        fall = pl.draw_motif("waterfall", 300, "citta-alba", seed=6,
+                             frame=int(t*6) % 8)
+        fall.putalpha(fall.split()[3].point(lambda a: int(a*0.5)))
+        img.alpha_composite(fall, (500, 150))
+    for i in range(3):
+        rip = pl.draw_motif("reflection", 340+i*90, "citta-alba", seed=i,
+                            frame=int(t*5+i) % 8)
+        rx = (i*290 + t*260) % 900 - 160
+        rip.putalpha(rip.split()[3].point(lambda a: int(a*0.4)))
+        img.alpha_composite(rip, (int(rx), 1120+i*40))
     # petali/bolle citta' sempre in movimento (ambiente vivo)
     d = ImageDraw.Draw(img, "RGBA")
-    for i in range(80):
+    for i in range(130):
         x = (i * 167 + t * (340 + (i % 4) * 150) + math.sin(t * 3 + i) * 30) % 760 - 20
         y = (i * 229 + t * (260 + (i % 3) * 140)) % 1340 - 30
         r = 5 + (i % 4) * 4
@@ -276,8 +353,8 @@ def render_frame(t):
             img = big.crop(((big.size[0] - W) // 2, (big.size[1] - H) // 2,
                             (big.size[0] + W) // 2, (big.size[1] + H) // 2))
     # drift camera continuo: il frame non e' mai fermo (gate dinamismo)
-    dx = int(math.sin(t * 9.3) * 25)
-    dy = int(math.cos(t * 7.9) * 17)
+    dx = int(math.sin(t * 9.3) * 36)
+    dy = int(math.cos(t * 7.9) * 24)
     canvas = Image.new("RGBA", (W, H), (92, 165, 245, 255))
     canvas.alpha_composite(img, (dx, dy))
     return qf.photographic_finish(canvas, t=t)

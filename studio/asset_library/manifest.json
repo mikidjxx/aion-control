@@ -5229,6 +5229,51 @@
    "style": "engine",
    "traits": "crossfade warp tra pose, anticipazione impatto reazione",
    "tags": "pose interpolazione acting"
+  },
+  {
+   "id": "arena/rig-monster",
+   "kind": "character-rig",
+   "name": "Mostro arena rig Blender",
+   "style": "livello2-3d-toon",
+   "traits": "ossa root/spine/head/braccia/gambe, pose interpolate, pelliccia shell",
+   "tags": "arena mostro rig blender ossa fur shell pose",
+   "recipe": "arena_rig_blender:monster poses charge roar swing hit dizzy sit wave"
+  },
+  {
+   "id": "arena/rig-robot",
+   "kind": "character-rig",
+   "name": "Robot arena rig Blender",
+   "style": "livello2-3d-toon",
+   "traits": "ossa, core petto, metallo PBR, pose interpolate",
+   "tags": "arena robot rig blender ossa chest core pbr",
+   "recipe": "arena_rig_blender:robot poses stance land dodge punch hero wave"
+  },
+  {
+   "id": "arena/rig-hamster-pilot",
+   "kind": "character-rig",
+   "name": "Criceto pilota rig",
+   "style": "livello2-3d-toon",
+   "traits": "casco vetro, cuffie, wink, occhiali da sole",
+   "tags": "criceto pilota rig cockpit reveal sunglasses",
+   "recipe": "arena_rig_blender:hamster pilot wink sunglasses"
+  },
+  {
+   "id": "env/citta-pbr-riflessi",
+   "kind": "environment",
+   "name": "Citta arena PBR riflessi planari",
+   "style": "godot-pbr",
+   "traits": "torri PBR clearcoat, riflessi planari specchiati, ponti, cascate, veicoli-anello",
+   "tags": "citta godot pbr planar reflection bridge waterfall vehicle",
+   "recipe": "godot_arena_city:main.gd 90 frames"
+  },
+  {
+   "id": "pattern/arena-remake",
+   "kind": "pattern-layout",
+   "name": "Pattern arena remake",
+   "style": "livello2-dipinto",
+   "traits": "bridge waterfall vehicle-ring fur-shell reflection sunglasses chest-core claw",
+   "tags": "pattern layout arena remake citta-alba reflection fur",
+   "recipe": "pattern_layout_25d:59020 recipes"
   }
  ]
 }
