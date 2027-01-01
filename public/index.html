@@ -2319,7 +2319,7 @@ function platformCards(){
   +'<span class="meta-chip">'+queued+' in coda</span><span class="meta-chip pink">'+sent+' pubblicati ✓</span></div>'
   +(c.connected?'<p><small>Metti un video in coda qui sotto: parte da solo.</small></p>'
    :c.id==='youtube'?'<p><small>In pausa per tua scelta: setup YouTube da completare quando vuoi tu. Intanto caption e hashtag sono pronti da copiare.</small></p>'
-   :'<p><small>Collega il canale su Buffer: la coda riparte da sola, senza ricaricare i video.</small></p>')
+   :'<p><small>Upload manuale tuo, sempre: copia il pacchetto completo dalla scheda video e caricalo tu nell\'app.</small></p>')
   +'</article>'}).join('')+'</div>'
 }
 function readyVideoCards(){
@@ -2357,8 +2357,13 @@ function readyVideoCards(){
   +'<button type="button" data-copy-tags="'+v.id+'">Copia hashtag</button>'
   +'<button type="button" data-copy-field="title" data-video="'+v.id+'">Copia titolo</button>'
   +'<button type="button" data-copy-field="pinned" data-video="'+v.id+'">Copia commento fissato</button></div>'
-  +(v.state==='uploading'?'<button data-resume="'+v.id+'">Riprendi caricamento</button>'
-   :'<button class="primary" data-publish="'+v.id+'">Metti in coda sui canali</button>')
+  +'<div class="copy-row"><button class="primary" data-copy-package="'+v.id+'">Copia pacchetto completo</button>'
+  +'<button data-manual-done="'+v.id+'">'+(localStorage.getItem('aion-manual-'+v.id)?'✓ Caricato a mano da te':'Segna caricato a mano')+'</button></div>'
+  +'<details class="meta-details"><summary><b>Checklist upload manuale</b></summary><ol class="steps">'
+  +'<li>YouTube: titolo, descrizione, miniatura, playlist, «No, non è destinato ai bambini», dichiarazione IA, visibilità Pubblico.</li>'
+  +'<li>TikTok: descrizione con hashtag, copertina, chi può vedere Tutti, etichetta IA, Ora o Programma 18:30.</li>'
+  +'<li>Instagram: caption, hashtag, copertina, etichetta IA.</li>'
+  +'<li>Commento fissato pronto da incollare dopo la pubblicazione.</li></ol></details>'
   +'</div></article>'}).join('')+'</div>'
 }
 function publishChecklist(){
@@ -2369,7 +2374,7 @@ function publishChecklist(){
   ['done','Caption inglese + hashtag','Già pronti su ogni scheda: un tocco e li copi per TikTok, Instagram o YouTube.'],
   ['done','Dichiarazione IA','«Made with AI» è già dentro ogni caption: non devi ricordartela tu.'],
   [anyChan?'done':'todo','Almeno un canale collegato',anyChan?'La coda parte da sola quando metti un video in coda.':'YouTube in pausa per tua scelta; TikTok/Instagram aspettano Buffer. La coda resta salvata e riparte da sola.'],
-  ['info','«Pubblicato ✓» solo a conferma','Niente finte pubblicazioni: lo stato cambia solo quando il canale conferma davvero.']]
+  ['info','Upload sempre manuale tuo','AION genera titolo, descrizione, hashtag, copertina, playlist, pubblico, IA e commento fissato. Tu carichi e segni fatto.']]
  const mark={done:'✓',todo:'!',info:'i'}
  return '<ul class="pub-check">'+items.map(([st,t,d])=>'<li class="'+st+'"><span class="mark" aria-hidden="true">'+mark[st]+'</span><div><b>'+t+'</b><br>'+d+'</div></li>').join('')+'</ul>'
 }
@@ -2409,9 +2414,9 @@ function channelComputers(){
   const sent=qs.filter(q=>q.state==='sent').length
   const last=qs[0]
   const pct=active?72:waiting?35:sent?100:8
-  const activity=active?'Sta caricando adesso: '+active.title
+  const activity=active?'Pacchetto pronto da caricare a mano: '+active.title
    :waiting?waiting+' video in attesa in coda'
-   :sent?'Ultimo pubblicato confermato':'In attesa del primo video'
+   :sent?'Ultimo pubblicato confermato' :'Pacchetti manuali pronti da copiare'
   return '<article class="pc" aria-label="'+names[c.id]+' stato live"><div class="pc-screen">'
    +'<span class="pc-live"><i></i>LIVE</span> <span class="pc-avatar" aria-hidden="true">'+faces[c.id]+'</span>'
    +'<h3>'+names[c.id]+'</h3><small>'+(c.connected?'✓ Collegato':'⚠ Da collegare')+' · '+E(c.via)+'</small>'
@@ -2426,7 +2431,7 @@ function publishPage(){
  const waiting=cp.queue.filter(q=>['queued','connect_channel','needs_public_url','sent_to_buffer','uploading_youtube'].includes(q.state)).length
  const sent=cp.queue.filter(q=>q.state==='sent').length
  const hero='<section class="pub-hero"><div class="cap" style="color:#ffe9ff">PASSO 3 · CABINA DI PUBBLICAZIONE</div>'
-  +'<h2>Pronti a uscire, Mirko? 🚀</h2><p>Qui trovi i video pronti con anteprima, caption inglese e hashtag da copiare con un tocco, lo stato vero dei canali e la coda. «Pubblicato ✓» solo quando il canale conferma.</p>'
+  +'<h2>Pronti a uscire, Mirko? 🚀</h2><p>Qui trovi i video pronti con anteprima, caption inglese e hashtag da copiare con un tocco, pacchetti completi da copiare e checklist upload manuale. Carichi sempre tu: AION prepara tutte le info.</p>'
   +'<div class="pub-stats"><div class="pub-stat"><b>'+ready+'</b><small>video pronti</small></div>'
   +'<div class="pub-stat"><b>'+waiting+'</b><small>in coda</small></div>'
   +'<div class="pub-stat"><b>'+sent+'</b><small>pubblicati ✓</small></div>'
@@ -2757,6 +2762,14 @@ document.addEventListener('click',async e=>{
  const copyV=e.target.closest('[data-copy-video]')
  if(copyV){const v=cp.imports.find(x=>x.id===+copyV.dataset.copyVideo);const text=v?captionOf(v,copyV.dataset.plat):''
   try{await navigator.clipboard.writeText(text);notice('Caption copiata: incollala dove vuoi.')}catch{notice(text)}return}
+ const copyPkg=e.target.closest('[data-copy-package]')
+ if(copyPkg){const v=cp.imports.find(x=>x.id===+copyPkg.dataset.copyPackage),m=v&&v.metadata
+  const text=m?['TITOLO YOUTUBE',m.title,'','DESCRIZIONE YOUTUBE',m.platforms.youtube.description,'','DESCRIZIONE TIKTOK',m.platforms.tiktok.description,'','DESCRIZIONE INSTAGRAM',m.platforms.instagram.description,'','COPERTINA: '+m.coverText,'PLAYLIST: '+m.playlist,'PUBBLICO: '+m.audience.note_it,'IA: '+m.aiDisclosure.note_it,'PROGRAMMA: '+m.schedule.suggestion_it,'COMMENTO FISSATO: '+m.pinnedComment,'NOME FILE: '+m.cleanFilename].join('\n'):''
+  try{await navigator.clipboard.writeText(text);notice('Pacchetto completo copiato: incollalo dove serve.')}catch{notice(text)}return}
+ const manualDone=e.target.closest('[data-manual-done]')
+ if(manualDone){const k='aion-manual-'+manualDone.dataset.manualDone
+  if(localStorage.getItem(k))localStorage.removeItem(k);else localStorage.setItem(k,new Date().toISOString())
+  render();return}
  const copyF=e.target.closest('[data-copy-field]')
  if(copyF){const v=cp.imports.find(x=>x.id===+copyF.dataset.video)
   const text=v&&v.metadata?(copyF.dataset.copyField==='title'?v.metadata.title:v.metadata.pinnedComment):''

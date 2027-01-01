@@ -28,6 +28,8 @@ test("pubblica è una cabina utile: video, caption, canali, coda, GPU",()=>{
  for(const hook of ["data-copy-video","data-copy-tags","pub-q","pub-filter","captionOf","platformCards","readyVideoCards","gpuPanel"])
   assert.ok(script.includes(hook),hook);
  // Niente finte pubblicazioni e niente segreti YouTube toccati.
- assert.ok(html.includes("«Pubblicato ✓» solo quando il canale conferma"));
+ assert.ok(html.includes("Upload sempre manuale tuo"))
+ assert.ok(html.includes("Copia pacchetto completo"))
+ assert.ok(html.includes("channelComputers"));
  assert.ok(!/YT_CLIENT_SECRET\s*=/.test(script));
 });
