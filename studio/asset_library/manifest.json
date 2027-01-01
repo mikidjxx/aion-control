@@ -4845,6 +4845,174 @@
    "style": "livello2-dipinto",
    "tags": "bloom vignetta grana aberrazione luce",
    "recipe": "quality_finish_25d photographic_finish su ogni frame"
+  },
+  {
+   "id": "env/canyon-eco-godot",
+   "kind": "environment",
+   "name": "Canyon Eco scolpito Godot",
+   "style": "livello2-dipinto",
+   "tags": "godot canyon anelli cristalli monoliti profondita eco",
+   "recipe": "studio/godot_echo_env 90 frame 720x1280 dolly orbit ombre nebbia"
+  },
+  {
+   "id": "char/alieno-dipinto",
+   "kind": "character",
+   "name": "Alieno finitura dipinta",
+   "style": "livello2-dipinto",
+   "tags": "alieno verde antenna gemma personaggio dipinto",
+   "recipe": "painted_cast_25d alien_sprite 4 espressioni SS=3"
+  },
+  {
+   "id": "char/robotino-dipinto",
+   "kind": "character",
+   "name": "Robotino finitura dipinta",
+   "style": "livello2-dipinto",
+   "tags": "robot schermo led nucleo antenna personaggio dipinto",
+   "recipe": "painted_cast_25d robot_sprite 4 espressioni SS=3"
+  },
+  {
+   "id": "char/aion-dipinto",
+   "kind": "character",
+   "name": "AION finitura dipinta",
+   "style": "livello2-dipinto",
+   "tags": "aion leone squalo dente oro smoking cravatta gazzella",
+   "recipe": "painted_cast_25d aion_sprite 4 espressioni SS=3"
+  },
+  {
+   "id": "char/carota-dipinta",
+   "kind": "character",
+   "name": "Carota arbitro finitura dipinta",
+   "style": "livello2-dipinto",
+   "tags": "carota vivente arbitro fischietto livello2 riferimento",
+   "recipe": "painted_cast_25d carrot_sprite 4 espressioni SS=3"
+  },
+  {
+   "id": "gag-beat/eco-visiva-cascata",
+   "kind": "gag-beat",
+   "name": "Eco visiva a cascata",
+   "style": "livello2-dipinto",
+   "tags": "eco copie ritardate saluto cascata gag",
+   "recipe": "5 copie t-delay tinte arcobaleno pose reali"
+  },
+  {
+   "id": "gag-beat/coro-copie-ballo",
+   "kind": "gag-beat",
+   "name": "Coro di copie che ballano",
+   "style": "livello2-dipinto",
+   "tags": "coro copie ballo clap beat gag",
+   "recipe": "griglia cast dipinto + onde eco dai clap"
+  },
+  {
+   "id": "gag-beat/inseguimento-eco",
+   "kind": "gag-beat",
+   "name": "Criceto insegue il suo eco",
+   "style": "livello2-dipinto",
+   "tags": "criceto inseguimento eco cerchio gag",
+   "recipe": "loop circolare con scia eco"
+  },
+  {
+   "id": "prop/mini-eco-clandestino",
+   "kind": "prop",
+   "name": "Mini-eco clandestino",
+   "style": "livello2-dipinto",
+   "tags": "mini eco clandestino zaino cliffhanger",
+   "recipe": "copia rosa 0.34 salta sullo zaino finale"
+  },
+  {
+   "id": "fx/interp-upscale-selettivo",
+   "kind": "effect",
+   "name": "Interpolazione/upscale selettivi",
+   "style": "livello2-dipinto",
+   "tags": "minterpolate upscale lanczos anime rife realesrgan equivalente",
+   "recipe": "interp_upscale_25d misurato PSNR 37.3dB upscale"
+  },
+  {
+   "id": "fx/onda-sonora-surf",
+   "kind": "effect",
+   "name": "Onda sonora surf",
+   "style": "livello2-dipinto",
+   "tags": "onda sonora surf bande eco effetti",
+   "recipe": "4 bande sinusoidali tinte eco 14-17s"
+  },
+  {
+   "id": "ref/benchmark-qualita-film",
+   "kind": "reference",
+   "name": "Benchmark qualita film (tratti)",
+   "style": "livello2-dipinto",
+   "tags": "benchmark film 3d subsurface dof bloom camera ecu vfx portale",
+   "recipe": "docs/benchmark-qualita-film.md tratti tecnici, nessun asset copiato"
+  },
+  {
+   "id": "gag-beat/pulsante-rosso-ecu",
+   "kind": "gag-beat",
+   "name": "Pulsante rosso ECU escalation",
+   "style": "livello2-dipinto",
+   "tags": "pulsante rosso ecu gag escalation teleport",
+   "recipe": "prop pulsante + focal crop ECU 16.7-17.5s Ep8"
+  },
+  {
+   "id": "camera/grammatica-wide-ecu",
+   "kind": "camera",
+   "name": "Grammatica wide medium ECU",
+   "style": "livello2-dipinto",
+   "tags": "camera wide medium closeup ecu focal crop",
+   "recipe": "shot list con focal point in orbit_ep8_eco"
+  },
+  {
+   "id": "system/pattern-layout-animation",
+   "kind": "system",
+   "name": "Pattern/Layout Animation System",
+   "style": "livello2+dipinto",
+   "tags": "pattern layout disegni paesaggi movimento swap parallasse cicli timing twos",
+   "recipe": "studio/pattern_layout_25d.py catalog/search/compose/export"
+  },
+  {
+   "id": "pattern/formaggio/wedge-ground",
+   "kind": "landscape-pattern",
+   "name": "Spicchi formaggio ground/far",
+   "style": "livello2+dipinto",
+   "tags": "formaggio wedge ground far paesaggio pattern",
+   "recipe": "motif:wedge:theme=formaggio"
+  },
+  {
+   "id": "pattern/formaggio/holes-seamless",
+   "kind": "landscape-pattern",
+   "name": "Terreno formaggio buchi seamless",
+   "style": "livello2+dipinto",
+   "tags": "formaggio holes seamless tile ground",
+   "recipe": "seamless_tile:holes:formaggio"
+  },
+  {
+   "id": "char/topo-astronauta-pattern",
+   "kind": "character",
+   "name": "Topo astronauta pattern",
+   "style": "livello2+dipinto",
+   "tags": "topo astronauta formaggio personaggio pattern casco",
+   "recipe": "motif:mouse:theme=formaggio"
+  },
+  {
+   "id": "layout/formaggio/coronation-ecu",
+   "kind": "layout",
+   "name": "Layout incoronazione ECU",
+   "style": "livello2+dipinto",
+   "tags": "formaggio layout coronation ecu camera criceto corona",
+   "recipe": "layout:coronation:theme=formaggio:camera=ecu"
+  },
+  {
+   "id": "gag-beat/criceto-re-formaggio",
+   "kind": "gag-beat",
+   "name": "Criceto re del Pianeta Formaggio",
+   "style": "livello2+dipinto",
+   "tags": "criceto re corona topi formaggio gag beat",
+   "recipe": "beat:teleport>fiuta>inseguimento ruota>surf fonduta>incoronazione>parata>clandestino"
+  },
+  {
+   "id": "pattern/libreria-disegni-export",
+   "kind": "library",
+   "name": "Libreria disegni pattern esportata PNG",
+   "style": "livello2+dipinto",
+   "tags": "libreria disegni pattern parti tile export png hash",
+   "recipe": "export_library:642 PNG in ~/workspace/aion-pattern-library"
   }
  ]
 }
