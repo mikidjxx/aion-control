@@ -99,6 +99,17 @@ NODI = {
         dict(id="groq-tts", provider="groq-free", modello="TTS/Whisper Groq free",
              quota="rate-limited free", costo_minuti=0.0, nota="riserva"),
     ],
+    # app satellite pubbliche fan: SOLO manuale Mirko (base44_manual_25d)
+    "app-satellite": [
+        dict(id="base44-satellite", provider=None, stato="manuale",
+             modello="Base44 free app builder (Wix)",
+             quota="25 msg/mese, 5 app pubbliche, niente export codice",
+             costo_minuti=0.0,
+             nota="votazioni/idee fan pubbliche; mai nucleo o dati privati"),
+        dict(id="interno-cpu", provider="interno", modello="pagine AION su Cloudflare",
+             quota="illimitata", costo_minuti=0.0,
+             nota="fallback: tutto cio' che conta resta sul nostro sito"),
+    ],
     "upscale-interp": [
         dict(id="kaggle-rife-esrgan", provider="kaggle", modello="RIFE + Real-ESRGAN T4",
              quota="~30h/settimana", costo_minuti=3.0,
