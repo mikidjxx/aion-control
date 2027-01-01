@@ -16,7 +16,7 @@ Mirko ha escluso Oracle (carta di verifica). Batch 3 aggiunte integrate in
    billing l'eccesso è 429, non una fattura. Avviso dati: nel free tier
    Google può usare prompt/risposte per migliorare i prodotti e revisori
    umani possono leggerli: niente dati sensibili, solo brief cartoon.
-   Stato: **collegato e verificato live 2027-01-01** (chiave Mirko via link sicuro): models HTTP 200, chat gemini-3.5-flash-lite HTTP 200, QA multimodale su keyframe benchmark HTTP 200. Nota: gemini-2.5-flash-lite non piu' disponibile per nuovi utenti (404), default aggiornato a gemini-3.5-flash-lite. Nel router: cervello + catena qa-multimodale prima scelta.
+   Stato: **collegato e verificato live 2027-01-01** (chiave Mirko via link sicuro): models HTTP 200, chat gemini-3.5-flash-lite HTTP 200, QA multimodale su keyframe benchmark HTTP 200. Nota: gemini-2.5-flash-lite non piu' disponibile per nuovi utenti (404), default aggiornato a gemini-3.5-flash-lite. Nel router: cervello + catena qa-multimodale prima scelta. Pool familiare Gemini: sorella e fratello collegati e verificati live 2027-01-01 (models+chat gemini-3.5-flash-lite HTTP 200), ognuno sul proprio account con consenso, ledger separato e tetto AION 400 req/giorno; routing Mirko, poi sorella, poi fratello, fallback Groq/OpenRouter/interno. Mai billing, niente dati sensibili nel free tier.
 3. **Anyscale burst** — provato da Mirko 2027-01-01: l'offerta vista e'
    $500 credit for KubeRay, non GPU hosted utilizzabile; non funziona per
    AION. **Scartato**, niente carta, conta 0.
