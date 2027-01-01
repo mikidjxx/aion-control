@@ -94,11 +94,19 @@ PROVIDERS = {
         tasks=["render", "wan-i2v"],
         note="EU, una tantum; attivare solo quando pronti a usarlo in 30 giorni e cancellare risorse"),
     "groq-free": dict(
-        gpu="inference LPU (non GPU video)", quota="free rate-limited: LLM/Whisper/TTS, limiti per modello variabili",
+        gpu="inference LPU (non GPU video)", quota="chat 10/min 100/giorno 8k tok/min 200k/giorno; Whisper 10/min 100/giorno; TTS 10/min 100/giorno",
         hours_day_guaranteed=0.0, automation="api",
-        status="da-attivare", account="Mirko: account free, niente carta per free plan",
-        tasks=["storyboard", "caption", "tts", "whisper"],
+        status="integrato-cervello (chiave da collegare se assente)", account="Mirko: account free, niente carta per free plan",
+        tasks=["storyboard", "metadata", "caption", "qa", "prompt", "tts", "whisper"],
         note="rafforza cervello/audio del motore, zero ore video GPU"),
+    "openrouter-free": dict(
+        gpu="inference modelli :free (non GPU video)",
+        quota="solo :free $0: 20/min, 50/giorno senza crediti; 1000/giorno solo dopo $10 crediti (non usato)",
+        hours_day_guaranteed=0.0, automation="api con max_price=0, niente fallback pagati",
+        status="integrato-cervello (chiave da collegare se assente)",
+        account="Mirko: account free, niente carta",
+        tasks=["storyboard", "metadata", "caption", "qa", "prompt"],
+        note="non full gratis illimitato: 50 richieste/giorno free; cervello, zero ore video GPU"),
     "beam": dict(
         gpu="RTX4090..H100 serverless", quota="nessun free credit attuale (rimosso 2026-09)",
         hours_day_guaranteed=0.0, automation="api", status="niente-free",
