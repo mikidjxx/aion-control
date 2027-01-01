@@ -2440,17 +2440,19 @@ function gpuPanel(){
  const cards=[
   ['⚡ Wan su ZeroGPU','Account Hugging Face collegato: quota personale ~5 min/giorno condivisa tra gli Space. Key-shot brevi, poi finishing AION a 720×1280 60fps.','Quota giornaliera'],
   ['🦘 Pool Kaggle familiare','Mirko + sorella + fratello, ognuno sul proprio account: ~90 ore GPU a settimana totali, automatizzabili via API. Account nuovi in attesa sblocco Kaggle.','~12,9 h/giorno'],
-  ['🌩️ Lightning AI','5 crediti starter senza carta, una tantum (~9 ore T4). Da attivare con account free tuo.','Bonus da attivare'],
+  ['🌩️ Lightning AI','Studio CPU free senza carta; crediti GPU starter incerti/rimossi a dic 2026: conta 0 finché non verificato in console.','Da verificare'],
   ['🪐 Saturn Cloud','Hosted Free $0 con GPU Jupyter: ore incluse da verificare in console dopo signup free.','Da verificare'],
-  ['♾️ Inferless','10 ore free una tantum senza carta, serverless. Da attivare e riverificare.','Bonus da attivare'],
-  ['🧠 Groq free','Inference gratuita rate-limited per storyboard, caption, Whisper e TTS. Non è GPU video, rafforza cervello e audio.','Da attivare'],
+  ['♾️ Inferless/Baseten','Inferless confluito in Baseten: crediti nuovi workspace importo non pubblicato, senza carta. Conta 0 finché non verificato.','Da verificare'],
+  ['🧠 Groq + OpenRouter free','Cervelli collegati e verificati live: storyboard, caption, QA, Whisper/TTS. Rate-limited, niente carta, blocco anti-spesa.','Collegati'],
   ['💳 Modal (solo se scegli)','$30 crediti/mese ~55 ore T4/mese, ma carta obbligatoria: resta spento finché non decidi tu.','Carta richiesta'],
   ['🎯 Totale onesto','Garantito automatizzabile ~12,94 h/giorno verso obiettivo 20: gap 7,06 h/giorno. Bonus una tantum Lightning+Inferless ~19 ore.','Gap 7,06 h/giorno'],
   ['🖥️ Motore interno','Render CPU sempre disponibile: pattern, layout, montaggio, audio e QA senza dipendere da nessuno.','Sempre attivo'],
   ['🧮 Kaggle CPU','4 core e 30 GB RAM, sessioni fino a 12 ore per encode, QA e render CPU batch. Account familiari collegati, sblocco in attesa.','Batch CPU'],
   ['🐙 GitHub Actions CPU','Runner gratuiti repo pubblico solo per test, QA e deploy del progetto AION. Mai render farm generica o mining.','Solo CI progetto'],
   ['☁️ Cloudflare CPU','100mila richieste/giorno, 10 ms CPU per richiesta: orchestrazione, coda e metadata. Mai encode.','Orchestrazione'],
-  ['🟠 Oracle ARM gratis','2 OCPU e 12 GB sempre gratis: miglior runner encode/QA 24/7, ma signup con carta di verifica.','Carta richiesta']]
+  ['☁️⚡ Cloudflare Workers AI','10.000 Neurons/giorno gratis nel Worker esistente, nessun nuovo account. Guard AION 9.000/giorno: oltre, sul piano paid, si pagherebbe.','Guard attivo'],
+  ['✨ Gemini free (AI Studio)','Cervello multimodale gratis senza carta, limiti per progetto. Da attivare con chiave sicura; mai collegare billing.','Da attivare'],
+  ['🚀 Anyscale burst','100 dollari crediti una tantum senza carta per GPU/CPU Ray: finestra pianificata Wan/LoRA, poi si ferma. Da attivare.','Bonus da attivare']]
  return '<div class="gpu-grid">'+cards.map(([t,d,b])=>'<article class="gpu-card"><h3>'+t+'</h3><p>'+d+'</p><span class="meta-chip '+((b==='Sempre attivo'||b==='~12,9 h/giorno')?'ok':(b.includes('attivare')||b.includes('verificare')||b.includes('Carta')||b.includes('Gap'))?'warn':'pink')+'">'+b+'</span></article>').join('')+'</div>'
  +(fuel.length?'<details class="space"><summary><b>Carburante gratuito per fase</b> — quote oneste dal motore</summary>'
   +fuel.map(f=>'<div class="line"><div class="grow"><b>'+E(f.name)+'</b><small>'+E(f.level)+(f.cap!=null?' · oggi '+E(f.usedToday)+'/'+E(f.cap):'')+'</small><small>'+E(f.quota)+'</small></div><span class="badge '+(f.mode==='automatico'?'ok':'')+'">'+E(f.mode)+'</span></div>').join('')+'</details>':'')
