@@ -5492,6 +5492,1228 @@
    "tags": "storyboard keyframe first-last wan",
    "recipe": "pannelli ritagliati senza testo, pacchetti first/last",
    "file": "your_files/aion-corsa-vulcano-dino.mp4"
+  },
+  {
+   "id": "art/astronauta/bible",
+   "kind": "character_bible",
+   "name": "Astronauta bible Level2+",
+   "style": "livello2-cel+dipinto",
+   "tags": "astronauta bible 3 viste anatomia silhouette acting mani materiali",
+   "anatomy": {
+    "teste": 2.6,
+    "silhouette": "casco enorme, corpo compatto",
+    "appeal": "occhi grandi, guance, zaino"
+   },
+   "views": [
+    "front",
+    "trequarti",
+    "profilo"
+   ],
+   "expressions": [
+    "felice",
+    "wow",
+    "preoccupato",
+    "determinato",
+    "stordito",
+    "innamorato"
+   ],
+   "poses": [
+    "idle",
+    "corsa",
+    "salto",
+    "saluta",
+    "pulsante",
+    "ballo"
+   ],
+   "recipe": "art_direction_25d.draw_character retrieve-first"
+  },
+  {
+   "id": "art/astronauta/vista/front",
+   "kind": "character_view",
+   "name": "Astronauta front",
+   "tags": "astronauta vista front personaggio",
+   "parent": "art/astronauta/bible"
+  },
+  {
+   "id": "art/astronauta/vista/trequarti",
+   "kind": "character_view",
+   "name": "Astronauta trequarti",
+   "tags": "astronauta vista trequarti personaggio",
+   "parent": "art/astronauta/bible"
+  },
+  {
+   "id": "art/astronauta/vista/profilo",
+   "kind": "character_view",
+   "name": "Astronauta profilo",
+   "tags": "astronauta vista profilo personaggio",
+   "parent": "art/astronauta/bible"
+  },
+  {
+   "id": "art/astronauta/espressione/felice",
+   "kind": "expression",
+   "name": "Astronauta felice",
+   "tags": "astronauta espressione felice occhi bocca acting",
+   "parent": "art/astronauta/bible"
+  },
+  {
+   "id": "art/astronauta/espressione/wow",
+   "kind": "expression",
+   "name": "Astronauta wow",
+   "tags": "astronauta espressione wow occhi bocca acting",
+   "parent": "art/astronauta/bible"
+  },
+  {
+   "id": "art/astronauta/espressione/preoccupato",
+   "kind": "expression",
+   "name": "Astronauta preoccupato",
+   "tags": "astronauta espressione preoccupato occhi bocca acting",
+   "parent": "art/astronauta/bible"
+  },
+  {
+   "id": "art/astronauta/espressione/determinato",
+   "kind": "expression",
+   "name": "Astronauta determinato",
+   "tags": "astronauta espressione determinato occhi bocca acting",
+   "parent": "art/astronauta/bible"
+  },
+  {
+   "id": "art/astronauta/espressione/stordito",
+   "kind": "expression",
+   "name": "Astronauta stordito",
+   "tags": "astronauta espressione stordito occhi bocca acting",
+   "parent": "art/astronauta/bible"
+  },
+  {
+   "id": "art/astronauta/espressione/innamorato",
+   "kind": "expression",
+   "name": "Astronauta innamorato",
+   "tags": "astronauta espressione innamorato occhi bocca acting",
+   "parent": "art/astronauta/bible"
+  },
+  {
+   "id": "art/astronauta/posa/idle",
+   "kind": "pose",
+   "name": "Astronauta idle",
+   "tags": "astronauta posa idle silhouette",
+   "parent": "art/astronauta/bible"
+  },
+  {
+   "id": "art/astronauta/posa/corsa",
+   "kind": "pose",
+   "name": "Astronauta corsa",
+   "tags": "astronauta posa corsa silhouette",
+   "parent": "art/astronauta/bible"
+  },
+  {
+   "id": "art/astronauta/posa/salto",
+   "kind": "pose",
+   "name": "Astronauta salto",
+   "tags": "astronauta posa salto silhouette",
+   "parent": "art/astronauta/bible"
+  },
+  {
+   "id": "art/astronauta/posa/saluta",
+   "kind": "pose",
+   "name": "Astronauta saluta",
+   "tags": "astronauta posa saluta silhouette",
+   "parent": "art/astronauta/bible"
+  },
+  {
+   "id": "art/astronauta/posa/pulsante",
+   "kind": "pose",
+   "name": "Astronauta pulsante",
+   "tags": "astronauta posa pulsante silhouette",
+   "parent": "art/astronauta/bible"
+  },
+  {
+   "id": "art/astronauta/posa/ballo",
+   "kind": "pose",
+   "name": "Astronauta ballo",
+   "tags": "astronauta posa ballo silhouette",
+   "parent": "art/astronauta/bible"
+  },
+  {
+   "id": "art/criceto/bible",
+   "kind": "character_bible",
+   "name": "Criceto bible Level2+",
+   "style": "livello2-cel+dipinto",
+   "tags": "criceto bible 3 viste anatomia silhouette acting mani materiali",
+   "anatomy": {
+    "teste": 1.4,
+    "silhouette": "goccia tonda, guance larghe",
+    "appeal": "dentini, pancia crema, orecchie"
+   },
+   "views": [
+    "front",
+    "trequarti",
+    "profilo"
+   ],
+   "expressions": [
+    "felice",
+    "wow",
+    "preoccupato",
+    "determinato",
+    "stordito",
+    "innamorato"
+   ],
+   "poses": [
+    "idle",
+    "corsa",
+    "salto",
+    "saluta",
+    "pulsante",
+    "ballo"
+   ],
+   "recipe": "art_direction_25d.draw_character retrieve-first"
+  },
+  {
+   "id": "art/criceto/vista/front",
+   "kind": "character_view",
+   "name": "Criceto front",
+   "tags": "criceto vista front personaggio",
+   "parent": "art/criceto/bible"
+  },
+  {
+   "id": "art/criceto/vista/trequarti",
+   "kind": "character_view",
+   "name": "Criceto trequarti",
+   "tags": "criceto vista trequarti personaggio",
+   "parent": "art/criceto/bible"
+  },
+  {
+   "id": "art/criceto/vista/profilo",
+   "kind": "character_view",
+   "name": "Criceto profilo",
+   "tags": "criceto vista profilo personaggio",
+   "parent": "art/criceto/bible"
+  },
+  {
+   "id": "art/criceto/espressione/felice",
+   "kind": "expression",
+   "name": "Criceto felice",
+   "tags": "criceto espressione felice occhi bocca acting",
+   "parent": "art/criceto/bible"
+  },
+  {
+   "id": "art/criceto/espressione/wow",
+   "kind": "expression",
+   "name": "Criceto wow",
+   "tags": "criceto espressione wow occhi bocca acting",
+   "parent": "art/criceto/bible"
+  },
+  {
+   "id": "art/criceto/espressione/preoccupato",
+   "kind": "expression",
+   "name": "Criceto preoccupato",
+   "tags": "criceto espressione preoccupato occhi bocca acting",
+   "parent": "art/criceto/bible"
+  },
+  {
+   "id": "art/criceto/espressione/determinato",
+   "kind": "expression",
+   "name": "Criceto determinato",
+   "tags": "criceto espressione determinato occhi bocca acting",
+   "parent": "art/criceto/bible"
+  },
+  {
+   "id": "art/criceto/espressione/stordito",
+   "kind": "expression",
+   "name": "Criceto stordito",
+   "tags": "criceto espressione stordito occhi bocca acting",
+   "parent": "art/criceto/bible"
+  },
+  {
+   "id": "art/criceto/espressione/innamorato",
+   "kind": "expression",
+   "name": "Criceto innamorato",
+   "tags": "criceto espressione innamorato occhi bocca acting",
+   "parent": "art/criceto/bible"
+  },
+  {
+   "id": "art/criceto/posa/idle",
+   "kind": "pose",
+   "name": "Criceto idle",
+   "tags": "criceto posa idle silhouette",
+   "parent": "art/criceto/bible"
+  },
+  {
+   "id": "art/criceto/posa/corsa",
+   "kind": "pose",
+   "name": "Criceto corsa",
+   "tags": "criceto posa corsa silhouette",
+   "parent": "art/criceto/bible"
+  },
+  {
+   "id": "art/criceto/posa/salto",
+   "kind": "pose",
+   "name": "Criceto salto",
+   "tags": "criceto posa salto silhouette",
+   "parent": "art/criceto/bible"
+  },
+  {
+   "id": "art/criceto/posa/saluta",
+   "kind": "pose",
+   "name": "Criceto saluta",
+   "tags": "criceto posa saluta silhouette",
+   "parent": "art/criceto/bible"
+  },
+  {
+   "id": "art/criceto/posa/pulsante",
+   "kind": "pose",
+   "name": "Criceto pulsante",
+   "tags": "criceto posa pulsante silhouette",
+   "parent": "art/criceto/bible"
+  },
+  {
+   "id": "art/criceto/posa/ballo",
+   "kind": "pose",
+   "name": "Criceto ballo",
+   "tags": "criceto posa ballo silhouette",
+   "parent": "art/criceto/bible"
+  },
+  {
+   "id": "art/aion/bible",
+   "kind": "character_bible",
+   "name": "AION bible Level2+",
+   "style": "livello2-cel+dipinto",
+   "tags": "aion bible 3 viste anatomia silhouette acting mani materiali",
+   "anatomy": {
+    "teste": 2.8,
+    "silhouette": "criniera tonda, spalle smoking",
+    "appeal": "muso squalo, dente oro, cravatta gazzella"
+   },
+   "views": [
+    "front",
+    "trequarti",
+    "profilo"
+   ],
+   "expressions": [
+    "felice",
+    "wow",
+    "preoccupato",
+    "determinato",
+    "stordito",
+    "innamorato"
+   ],
+   "poses": [
+    "idle",
+    "corsa",
+    "salto",
+    "saluta",
+    "pulsante",
+    "ballo"
+   ],
+   "recipe": "art_direction_25d.draw_character retrieve-first"
+  },
+  {
+   "id": "art/aion/vista/front",
+   "kind": "character_view",
+   "name": "AION front",
+   "tags": "aion vista front personaggio",
+   "parent": "art/aion/bible"
+  },
+  {
+   "id": "art/aion/vista/trequarti",
+   "kind": "character_view",
+   "name": "AION trequarti",
+   "tags": "aion vista trequarti personaggio",
+   "parent": "art/aion/bible"
+  },
+  {
+   "id": "art/aion/vista/profilo",
+   "kind": "character_view",
+   "name": "AION profilo",
+   "tags": "aion vista profilo personaggio",
+   "parent": "art/aion/bible"
+  },
+  {
+   "id": "art/aion/espressione/felice",
+   "kind": "expression",
+   "name": "AION felice",
+   "tags": "aion espressione felice occhi bocca acting",
+   "parent": "art/aion/bible"
+  },
+  {
+   "id": "art/aion/espressione/wow",
+   "kind": "expression",
+   "name": "AION wow",
+   "tags": "aion espressione wow occhi bocca acting",
+   "parent": "art/aion/bible"
+  },
+  {
+   "id": "art/aion/espressione/preoccupato",
+   "kind": "expression",
+   "name": "AION preoccupato",
+   "tags": "aion espressione preoccupato occhi bocca acting",
+   "parent": "art/aion/bible"
+  },
+  {
+   "id": "art/aion/espressione/determinato",
+   "kind": "expression",
+   "name": "AION determinato",
+   "tags": "aion espressione determinato occhi bocca acting",
+   "parent": "art/aion/bible"
+  },
+  {
+   "id": "art/aion/espressione/stordito",
+   "kind": "expression",
+   "name": "AION stordito",
+   "tags": "aion espressione stordito occhi bocca acting",
+   "parent": "art/aion/bible"
+  },
+  {
+   "id": "art/aion/espressione/innamorato",
+   "kind": "expression",
+   "name": "AION innamorato",
+   "tags": "aion espressione innamorato occhi bocca acting",
+   "parent": "art/aion/bible"
+  },
+  {
+   "id": "art/aion/posa/idle",
+   "kind": "pose",
+   "name": "AION idle",
+   "tags": "aion posa idle silhouette",
+   "parent": "art/aion/bible"
+  },
+  {
+   "id": "art/aion/posa/corsa",
+   "kind": "pose",
+   "name": "AION corsa",
+   "tags": "aion posa corsa silhouette",
+   "parent": "art/aion/bible"
+  },
+  {
+   "id": "art/aion/posa/salto",
+   "kind": "pose",
+   "name": "AION salto",
+   "tags": "aion posa salto silhouette",
+   "parent": "art/aion/bible"
+  },
+  {
+   "id": "art/aion/posa/saluta",
+   "kind": "pose",
+   "name": "AION saluta",
+   "tags": "aion posa saluta silhouette",
+   "parent": "art/aion/bible"
+  },
+  {
+   "id": "art/aion/posa/pulsante",
+   "kind": "pose",
+   "name": "AION pulsante",
+   "tags": "aion posa pulsante silhouette",
+   "parent": "art/aion/bible"
+  },
+  {
+   "id": "art/aion/posa/ballo",
+   "kind": "pose",
+   "name": "AION ballo",
+   "tags": "aion posa ballo silhouette",
+   "parent": "art/aion/bible"
+  },
+  {
+   "id": "art/alieno/bible",
+   "kind": "character_bible",
+   "name": "Alieno bible Level2+",
+   "style": "livello2-cel+dipinto",
+   "tags": "alieno bible 3 viste anatomia silhouette acting mani materiali",
+   "anatomy": {
+    "teste": 2.2,
+    "silhouette": "testa pera, corpo minuto",
+    "appeal": "occhi enormi, antenne luminose"
+   },
+   "views": [
+    "front",
+    "trequarti",
+    "profilo"
+   ],
+   "expressions": [
+    "felice",
+    "wow",
+    "preoccupato",
+    "determinato",
+    "stordito",
+    "innamorato"
+   ],
+   "poses": [
+    "idle",
+    "corsa",
+    "salto",
+    "saluta",
+    "pulsante",
+    "ballo"
+   ],
+   "recipe": "art_direction_25d.draw_character retrieve-first"
+  },
+  {
+   "id": "art/alieno/vista/front",
+   "kind": "character_view",
+   "name": "Alieno front",
+   "tags": "alieno vista front personaggio",
+   "parent": "art/alieno/bible"
+  },
+  {
+   "id": "art/alieno/vista/trequarti",
+   "kind": "character_view",
+   "name": "Alieno trequarti",
+   "tags": "alieno vista trequarti personaggio",
+   "parent": "art/alieno/bible"
+  },
+  {
+   "id": "art/alieno/vista/profilo",
+   "kind": "character_view",
+   "name": "Alieno profilo",
+   "tags": "alieno vista profilo personaggio",
+   "parent": "art/alieno/bible"
+  },
+  {
+   "id": "art/alieno/espressione/felice",
+   "kind": "expression",
+   "name": "Alieno felice",
+   "tags": "alieno espressione felice occhi bocca acting",
+   "parent": "art/alieno/bible"
+  },
+  {
+   "id": "art/alieno/espressione/wow",
+   "kind": "expression",
+   "name": "Alieno wow",
+   "tags": "alieno espressione wow occhi bocca acting",
+   "parent": "art/alieno/bible"
+  },
+  {
+   "id": "art/alieno/espressione/preoccupato",
+   "kind": "expression",
+   "name": "Alieno preoccupato",
+   "tags": "alieno espressione preoccupato occhi bocca acting",
+   "parent": "art/alieno/bible"
+  },
+  {
+   "id": "art/alieno/espressione/determinato",
+   "kind": "expression",
+   "name": "Alieno determinato",
+   "tags": "alieno espressione determinato occhi bocca acting",
+   "parent": "art/alieno/bible"
+  },
+  {
+   "id": "art/alieno/espressione/stordito",
+   "kind": "expression",
+   "name": "Alieno stordito",
+   "tags": "alieno espressione stordito occhi bocca acting",
+   "parent": "art/alieno/bible"
+  },
+  {
+   "id": "art/alieno/espressione/innamorato",
+   "kind": "expression",
+   "name": "Alieno innamorato",
+   "tags": "alieno espressione innamorato occhi bocca acting",
+   "parent": "art/alieno/bible"
+  },
+  {
+   "id": "art/alieno/posa/idle",
+   "kind": "pose",
+   "name": "Alieno idle",
+   "tags": "alieno posa idle silhouette",
+   "parent": "art/alieno/bible"
+  },
+  {
+   "id": "art/alieno/posa/corsa",
+   "kind": "pose",
+   "name": "Alieno corsa",
+   "tags": "alieno posa corsa silhouette",
+   "parent": "art/alieno/bible"
+  },
+  {
+   "id": "art/alieno/posa/salto",
+   "kind": "pose",
+   "name": "Alieno salto",
+   "tags": "alieno posa salto silhouette",
+   "parent": "art/alieno/bible"
+  },
+  {
+   "id": "art/alieno/posa/saluta",
+   "kind": "pose",
+   "name": "Alieno saluta",
+   "tags": "alieno posa saluta silhouette",
+   "parent": "art/alieno/bible"
+  },
+  {
+   "id": "art/alieno/posa/pulsante",
+   "kind": "pose",
+   "name": "Alieno pulsante",
+   "tags": "alieno posa pulsante silhouette",
+   "parent": "art/alieno/bible"
+  },
+  {
+   "id": "art/alieno/posa/ballo",
+   "kind": "pose",
+   "name": "Alieno ballo",
+   "tags": "alieno posa ballo silhouette",
+   "parent": "art/alieno/bible"
+  },
+  {
+   "id": "art/robotino/bible",
+   "kind": "character_bible",
+   "name": "Robotino bible Level2+",
+   "style": "livello2-cel+dipinto",
+   "tags": "robotino bible 3 viste anatomia silhouette acting mani materiali",
+   "anatomy": {
+    "teste": 2.4,
+    "silhouette": "cupola metallo, torso scatola morbida",
+    "appeal": "occhi LED, orecchie antenna, petto schermo"
+   },
+   "views": [
+    "front",
+    "trequarti",
+    "profilo"
+   ],
+   "expressions": [
+    "felice",
+    "wow",
+    "preoccupato",
+    "determinato",
+    "stordito",
+    "innamorato"
+   ],
+   "poses": [
+    "idle",
+    "corsa",
+    "salto",
+    "saluta",
+    "pulsante",
+    "ballo"
+   ],
+   "recipe": "art_direction_25d.draw_character retrieve-first"
+  },
+  {
+   "id": "art/robotino/vista/front",
+   "kind": "character_view",
+   "name": "Robotino front",
+   "tags": "robotino vista front personaggio",
+   "parent": "art/robotino/bible"
+  },
+  {
+   "id": "art/robotino/vista/trequarti",
+   "kind": "character_view",
+   "name": "Robotino trequarti",
+   "tags": "robotino vista trequarti personaggio",
+   "parent": "art/robotino/bible"
+  },
+  {
+   "id": "art/robotino/vista/profilo",
+   "kind": "character_view",
+   "name": "Robotino profilo",
+   "tags": "robotino vista profilo personaggio",
+   "parent": "art/robotino/bible"
+  },
+  {
+   "id": "art/robotino/espressione/felice",
+   "kind": "expression",
+   "name": "Robotino felice",
+   "tags": "robotino espressione felice occhi bocca acting",
+   "parent": "art/robotino/bible"
+  },
+  {
+   "id": "art/robotino/espressione/wow",
+   "kind": "expression",
+   "name": "Robotino wow",
+   "tags": "robotino espressione wow occhi bocca acting",
+   "parent": "art/robotino/bible"
+  },
+  {
+   "id": "art/robotino/espressione/preoccupato",
+   "kind": "expression",
+   "name": "Robotino preoccupato",
+   "tags": "robotino espressione preoccupato occhi bocca acting",
+   "parent": "art/robotino/bible"
+  },
+  {
+   "id": "art/robotino/espressione/determinato",
+   "kind": "expression",
+   "name": "Robotino determinato",
+   "tags": "robotino espressione determinato occhi bocca acting",
+   "parent": "art/robotino/bible"
+  },
+  {
+   "id": "art/robotino/espressione/stordito",
+   "kind": "expression",
+   "name": "Robotino stordito",
+   "tags": "robotino espressione stordito occhi bocca acting",
+   "parent": "art/robotino/bible"
+  },
+  {
+   "id": "art/robotino/espressione/innamorato",
+   "kind": "expression",
+   "name": "Robotino innamorato",
+   "tags": "robotino espressione innamorato occhi bocca acting",
+   "parent": "art/robotino/bible"
+  },
+  {
+   "id": "art/robotino/posa/idle",
+   "kind": "pose",
+   "name": "Robotino idle",
+   "tags": "robotino posa idle silhouette",
+   "parent": "art/robotino/bible"
+  },
+  {
+   "id": "art/robotino/posa/corsa",
+   "kind": "pose",
+   "name": "Robotino corsa",
+   "tags": "robotino posa corsa silhouette",
+   "parent": "art/robotino/bible"
+  },
+  {
+   "id": "art/robotino/posa/salto",
+   "kind": "pose",
+   "name": "Robotino salto",
+   "tags": "robotino posa salto silhouette",
+   "parent": "art/robotino/bible"
+  },
+  {
+   "id": "art/robotino/posa/saluta",
+   "kind": "pose",
+   "name": "Robotino saluta",
+   "tags": "robotino posa saluta silhouette",
+   "parent": "art/robotino/bible"
+  },
+  {
+   "id": "art/robotino/posa/pulsante",
+   "kind": "pose",
+   "name": "Robotino pulsante",
+   "tags": "robotino posa pulsante silhouette",
+   "parent": "art/robotino/bible"
+  },
+  {
+   "id": "art/robotino/posa/ballo",
+   "kind": "pose",
+   "name": "Robotino ballo",
+   "tags": "robotino posa ballo silhouette",
+   "parent": "art/robotino/bible"
+  },
+  {
+   "id": "art/carota/bible",
+   "kind": "character_bible",
+   "name": "Carota bible Level2+",
+   "style": "livello2-cel+dipinto",
+   "tags": "carota bible 3 viste anatomia silhouette acting mani materiali",
+   "anatomy": {
+    "teste": 2.5,
+    "silhouette": "cono arancio, foglie svettanti",
+    "appeal": "lentiggini, guanti bianchi, sneakers"
+   },
+   "views": [
+    "front",
+    "trequarti",
+    "profilo"
+   ],
+   "expressions": [
+    "felice",
+    "wow",
+    "preoccupato",
+    "determinato",
+    "stordito",
+    "innamorato"
+   ],
+   "poses": [
+    "idle",
+    "corsa",
+    "salto",
+    "saluta",
+    "pulsante",
+    "ballo"
+   ],
+   "recipe": "art_direction_25d.draw_character retrieve-first"
+  },
+  {
+   "id": "art/carota/vista/front",
+   "kind": "character_view",
+   "name": "Carota front",
+   "tags": "carota vista front personaggio",
+   "parent": "art/carota/bible"
+  },
+  {
+   "id": "art/carota/vista/trequarti",
+   "kind": "character_view",
+   "name": "Carota trequarti",
+   "tags": "carota vista trequarti personaggio",
+   "parent": "art/carota/bible"
+  },
+  {
+   "id": "art/carota/vista/profilo",
+   "kind": "character_view",
+   "name": "Carota profilo",
+   "tags": "carota vista profilo personaggio",
+   "parent": "art/carota/bible"
+  },
+  {
+   "id": "art/carota/espressione/felice",
+   "kind": "expression",
+   "name": "Carota felice",
+   "tags": "carota espressione felice occhi bocca acting",
+   "parent": "art/carota/bible"
+  },
+  {
+   "id": "art/carota/espressione/wow",
+   "kind": "expression",
+   "name": "Carota wow",
+   "tags": "carota espressione wow occhi bocca acting",
+   "parent": "art/carota/bible"
+  },
+  {
+   "id": "art/carota/espressione/preoccupato",
+   "kind": "expression",
+   "name": "Carota preoccupato",
+   "tags": "carota espressione preoccupato occhi bocca acting",
+   "parent": "art/carota/bible"
+  },
+  {
+   "id": "art/carota/espressione/determinato",
+   "kind": "expression",
+   "name": "Carota determinato",
+   "tags": "carota espressione determinato occhi bocca acting",
+   "parent": "art/carota/bible"
+  },
+  {
+   "id": "art/carota/espressione/stordito",
+   "kind": "expression",
+   "name": "Carota stordito",
+   "tags": "carota espressione stordito occhi bocca acting",
+   "parent": "art/carota/bible"
+  },
+  {
+   "id": "art/carota/espressione/innamorato",
+   "kind": "expression",
+   "name": "Carota innamorato",
+   "tags": "carota espressione innamorato occhi bocca acting",
+   "parent": "art/carota/bible"
+  },
+  {
+   "id": "art/carota/posa/idle",
+   "kind": "pose",
+   "name": "Carota idle",
+   "tags": "carota posa idle silhouette",
+   "parent": "art/carota/bible"
+  },
+  {
+   "id": "art/carota/posa/corsa",
+   "kind": "pose",
+   "name": "Carota corsa",
+   "tags": "carota posa corsa silhouette",
+   "parent": "art/carota/bible"
+  },
+  {
+   "id": "art/carota/posa/salto",
+   "kind": "pose",
+   "name": "Carota salto",
+   "tags": "carota posa salto silhouette",
+   "parent": "art/carota/bible"
+  },
+  {
+   "id": "art/carota/posa/saluta",
+   "kind": "pose",
+   "name": "Carota saluta",
+   "tags": "carota posa saluta silhouette",
+   "parent": "art/carota/bible"
+  },
+  {
+   "id": "art/carota/posa/pulsante",
+   "kind": "pose",
+   "name": "Carota pulsante",
+   "tags": "carota posa pulsante silhouette",
+   "parent": "art/carota/bible"
+  },
+  {
+   "id": "art/carota/posa/ballo",
+   "kind": "pose",
+   "name": "Carota ballo",
+   "tags": "carota posa ballo silhouette",
+   "parent": "art/carota/bible"
+  },
+  {
+   "id": "art/mostro/bible",
+   "kind": "character_bible",
+   "name": "Mostro Arena bible Level2+",
+   "style": "livello2-cel+dipinto",
+   "tags": "mostro bible 3 viste anatomia silhouette acting mani materiali",
+   "anatomy": {
+    "teste": 2.0,
+    "silhouette": "massa larga, braccia potenti",
+    "appeal": "corna curve, pancia crema, macchie"
+   },
+   "views": [
+    "front",
+    "trequarti",
+    "profilo"
+   ],
+   "expressions": [
+    "felice",
+    "wow",
+    "preoccupato",
+    "determinato",
+    "stordito",
+    "innamorato"
+   ],
+   "poses": [
+    "idle",
+    "corsa",
+    "salto",
+    "saluta",
+    "pulsante",
+    "ballo"
+   ],
+   "recipe": "art_direction_25d.draw_character retrieve-first"
+  },
+  {
+   "id": "art/mostro/vista/front",
+   "kind": "character_view",
+   "name": "Mostro Arena front",
+   "tags": "mostro vista front personaggio",
+   "parent": "art/mostro/bible"
+  },
+  {
+   "id": "art/mostro/vista/trequarti",
+   "kind": "character_view",
+   "name": "Mostro Arena trequarti",
+   "tags": "mostro vista trequarti personaggio",
+   "parent": "art/mostro/bible"
+  },
+  {
+   "id": "art/mostro/vista/profilo",
+   "kind": "character_view",
+   "name": "Mostro Arena profilo",
+   "tags": "mostro vista profilo personaggio",
+   "parent": "art/mostro/bible"
+  },
+  {
+   "id": "art/mostro/espressione/felice",
+   "kind": "expression",
+   "name": "Mostro Arena felice",
+   "tags": "mostro espressione felice occhi bocca acting",
+   "parent": "art/mostro/bible"
+  },
+  {
+   "id": "art/mostro/espressione/wow",
+   "kind": "expression",
+   "name": "Mostro Arena wow",
+   "tags": "mostro espressione wow occhi bocca acting",
+   "parent": "art/mostro/bible"
+  },
+  {
+   "id": "art/mostro/espressione/preoccupato",
+   "kind": "expression",
+   "name": "Mostro Arena preoccupato",
+   "tags": "mostro espressione preoccupato occhi bocca acting",
+   "parent": "art/mostro/bible"
+  },
+  {
+   "id": "art/mostro/espressione/determinato",
+   "kind": "expression",
+   "name": "Mostro Arena determinato",
+   "tags": "mostro espressione determinato occhi bocca acting",
+   "parent": "art/mostro/bible"
+  },
+  {
+   "id": "art/mostro/espressione/stordito",
+   "kind": "expression",
+   "name": "Mostro Arena stordito",
+   "tags": "mostro espressione stordito occhi bocca acting",
+   "parent": "art/mostro/bible"
+  },
+  {
+   "id": "art/mostro/espressione/innamorato",
+   "kind": "expression",
+   "name": "Mostro Arena innamorato",
+   "tags": "mostro espressione innamorato occhi bocca acting",
+   "parent": "art/mostro/bible"
+  },
+  {
+   "id": "art/mostro/posa/idle",
+   "kind": "pose",
+   "name": "Mostro Arena idle",
+   "tags": "mostro posa idle silhouette",
+   "parent": "art/mostro/bible"
+  },
+  {
+   "id": "art/mostro/posa/corsa",
+   "kind": "pose",
+   "name": "Mostro Arena corsa",
+   "tags": "mostro posa corsa silhouette",
+   "parent": "art/mostro/bible"
+  },
+  {
+   "id": "art/mostro/posa/salto",
+   "kind": "pose",
+   "name": "Mostro Arena salto",
+   "tags": "mostro posa salto silhouette",
+   "parent": "art/mostro/bible"
+  },
+  {
+   "id": "art/mostro/posa/saluta",
+   "kind": "pose",
+   "name": "Mostro Arena saluta",
+   "tags": "mostro posa saluta silhouette",
+   "parent": "art/mostro/bible"
+  },
+  {
+   "id": "art/mostro/posa/pulsante",
+   "kind": "pose",
+   "name": "Mostro Arena pulsante",
+   "tags": "mostro posa pulsante silhouette",
+   "parent": "art/mostro/bible"
+  },
+  {
+   "id": "art/mostro/posa/ballo",
+   "kind": "pose",
+   "name": "Mostro Arena ballo",
+   "tags": "mostro posa ballo silhouette",
+   "parent": "art/mostro/bible"
+  },
+  {
+   "id": "art/mani/aperta",
+   "kind": "hands",
+   "name": "Mano aperta",
+   "tags": "mani dita aperta acting"
+  },
+  {
+   "id": "art/mani/indica",
+   "kind": "hands",
+   "name": "Mano indica",
+   "tags": "mani dita indica acting"
+  },
+  {
+   "id": "art/mani/pugno",
+   "kind": "hands",
+   "name": "Mano pugno",
+   "tags": "mani dita pugno acting"
+  },
+  {
+   "id": "art/mani/pollice",
+   "kind": "hands",
+   "name": "Mano pollice",
+   "tags": "mani dita pollice acting"
+  },
+  {
+   "id": "art/mani/pizzico",
+   "kind": "hands",
+   "name": "Mano pizzico",
+   "tags": "mani dita pizzico acting"
+  },
+  {
+   "id": "art/mani/saluta",
+   "kind": "hands",
+   "name": "Mano saluta",
+   "tags": "mani dita saluta acting"
+  },
+  {
+   "id": "art/materiale/pelo",
+   "kind": "material",
+   "name": "Materiale pelo",
+   "tags": "materiale pelo superficie finitura"
+  },
+  {
+   "id": "art/materiale/metallo",
+   "kind": "material",
+   "name": "Materiale metallo",
+   "tags": "materiale metallo superficie finitura"
+  },
+  {
+   "id": "art/materiale/vetro",
+   "kind": "material",
+   "name": "Materiale vetro",
+   "tags": "materiale vetro superficie finitura"
+  },
+  {
+   "id": "art/materiale/tessuto",
+   "kind": "material",
+   "name": "Materiale tessuto",
+   "tags": "materiale tessuto superficie finitura"
+  },
+  {
+   "id": "art/materiale/smalto",
+   "kind": "material",
+   "name": "Materiale smalto",
+   "tags": "materiale smalto superficie finitura"
+  },
+  {
+   "id": "art/materiale/pietra",
+   "kind": "material",
+   "name": "Materiale pietra",
+   "tags": "materiale pietra superficie finitura"
+  },
+  {
+   "id": "art/palette/orbit-notte",
+   "kind": "palette",
+   "name": "Palette orbit-notte",
+   "tags": "palette colori armonia orbit-notte",
+   "colors": [
+    [
+     35,
+     30,
+     92
+    ],
+    [
+     122,
+     82,
+     220
+    ],
+    [
+     64,
+     190,
+     255
+    ],
+    [
+     255,
+     92,
+     168
+    ],
+    [
+     255,
+     205,
+     45
+    ],
+    [
+     255,
+     243,
+     214
+    ]
+   ]
+  },
+  {
+   "id": "art/palette/candy-city",
+   "kind": "palette",
+   "name": "Palette candy-city",
+   "tags": "palette colori armonia candy-city",
+   "colors": [
+    [
+     255,
+     180,
+     225
+    ],
+    [
+     255,
+     92,
+     168
+    ],
+    [
+     84,
+     230,
+     190
+    ],
+    [
+     64,
+     190,
+     255
+    ],
+    [
+     255,
+     205,
+     45
+    ],
+    [
+     255,
+     248,
+     240
+    ]
+   ]
+  },
+  {
+   "id": "art/palette/tramonto-eroe",
+   "kind": "palette",
+   "name": "Palette tramonto-eroe",
+   "tags": "palette colori armonia tramonto-eroe",
+   "colors": [
+    [
+     72,
+     38,
+     110
+    ],
+    [
+     255,
+     120,
+     90
+    ],
+    [
+     255,
+     170,
+     80
+    ],
+    [
+     255,
+     205,
+     45
+    ],
+    [
+     84,
+     180,
+     200
+    ],
+    [
+     255,
+     243,
+     214
+    ]
+   ]
+  },
+  {
+   "id": "art/palette/menta-fresca",
+   "kind": "palette",
+   "name": "Palette menta-fresca",
+   "tags": "palette colori armonia menta-fresca",
+   "colors": [
+    [
+     24,
+     80,
+     90
+    ],
+    [
+     84,
+     230,
+     190
+    ],
+    [
+     170,
+     255,
+     220
+    ],
+    [
+     255,
+     225,
+     120
+    ],
+    [
+     255,
+     140,
+     160
+    ],
+    [
+     248,
+     255,
+     250
+    ]
+   ]
+  },
+  {
+   "id": "art/ambiente/orbit-notte",
+   "kind": "environment_art",
+   "name": "Ambiente Orbit notte",
+   "tags": "ambiente composizione terzi parallasse rim light nebbia pianeta cristalli",
+   "recipe": "art_direction_25d.environment"
+  },
+  {
+   "id": "art/luci/giorno",
+   "kind": "light_rig",
+   "name": "Rig luci giorno",
+   "tags": "luci rig giorno rim key fill"
+  },
+  {
+   "id": "art/luci/tramonto",
+   "kind": "light_rig",
+   "name": "Rig luci tramonto",
+   "tags": "luci rig tramonto rim key fill"
+  },
+  {
+   "id": "art/luci/notte-neon",
+   "kind": "light_rig",
+   "name": "Rig luci notte-neon",
+   "tags": "luci rig notte-neon rim key fill"
   }
  ]
 }
