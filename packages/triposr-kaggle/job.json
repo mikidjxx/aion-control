@@ -1,0 +1,7 @@
+{
+  "image": "input_sprite.png",
+  "backend": "triposr",
+  "ack_gated_deps": false,
+  "mc_resolution": 256,
+  "target_height_m": 1.0
+}

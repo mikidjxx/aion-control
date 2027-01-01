@@ -185,9 +185,10 @@ def config_training(personaggio: str, n_immagini: int) -> dict:
         flux_lora=dict(
             strumento="ai-toolkit (ostris) o kohya sd-scripts, da installare "
                       "nel kernel Kaggle",
-            modello_base="FLUX.1-dev (licenza non-commerciale: verificare "
-                         "prima di uso commerciale) oppure FLUX.1-schnell "
-                         "Apache-2.0 per uso libero",
+            modello_base="FLUX.2-klein-base-4B Apache-2.0 (training; "
+                         "adapter poi sul distilled FLUX.2-klein-4B). "
+                         "Mai klein 9B/dev: licenza non-commerciale. "
+                         "Pacchetto completo: lora_identity_pack_25d",
             risoluzione=1024, rank=16, alpha=16, learning_rate=1e-4,
             steps_consigliati=max(800, n_immagini * 60),
             batch=1, gradient_checkpointing=True, precisione="bf16/fp16",

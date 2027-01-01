@@ -34,10 +34,10 @@ except Exception:  # pragma: no cover
 NODI = {
     # immagini professionali: keyframe benchmark (gate >= 60) o bozze
     "immagine-benchmark": [
-        dict(id="hf-flux", provider="hf-zerogpu", modello="FLUX.1 / Z-Image / Qwen-Image (Space ZeroGPU)",
+        dict(id="hf-flux", provider="hf-zerogpu", modello="FLUX.2 klein 4B / Z-Image Turbo (Space ZeroGPU, Apache-2.0)",
              quota="5 min/giorno condivisi con Wan", costo_minuti=1.0,
-             nota="keyframe finali: pochi, buoni, poi gate benchmark"),
-        dict(id="kaggle-flux-lora", provider="kaggle", modello="FLUX + LoRA cast AION (consistency pack)",
+             nota="keyframe finali via image_node_router_25d (quota guard secondi, licenze, dry-run): pochi, buoni, poi gate benchmark"),
+        dict(id="kaggle-flux-lora", provider="kaggle", modello="FLUX.2 klein base 4B + LoRA identita AION (lora_identity_pack_25d)",
              quota="~30h/settimana T4", costo_minuti=2.0,
              nota="coerenza personaggi: strada principale a regime"),
         dict(id="ai-horde", provider=None, modello="AI Horde coda volontaria",
