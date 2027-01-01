@@ -41,7 +41,7 @@ segmenti Wan/CLoD → QA per segmento → rigenera solo bocciato → 60fps EN.
    voce $0.015/min. Scadenza non pubblicata. Lawful business purposes;
    diritti output/modelli terzi da confermare. API cloud.xpectrum.dev/v1.
    Stato da-attivare, guard stop credito/mai carta-topup.
-2. **Tesser** ufficiale pricing/rules/terms: $5 una tantum prima org, no
+2. **Tesser ATTIVO-VERIFICATO 2027-01-02** custom.tesser org Mirko: usage HTTP200 piano Free grant 500c spent 0c overage false; box small test AION_TESSER_OK 1 CPU 3805MB Linux x86_64, rimossa subito, awake 2s spent 0c. Ufficiale pricing/rules/terms: $5 una tantum prima org, no
    carta, 3 VM small/standard, 1 membro; $0.045/h small, $0.08/h standard
    solo awake, asleep gratis. CPU only, beta no SLA, box US, codice utente.
    Coordina ambienti sviluppo: test/build paralleli, non render GPU.

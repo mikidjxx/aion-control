@@ -198,11 +198,11 @@ NODI = {
              quota="illimitata VM", costo_minuti=0.0, nota="fallback sempre"),
     ],
     "dev-vm": [
-        dict(id="tesser-free-credit", provider=None, stato="da-attivare",
+        dict(id="tesser-free-credit", provider=None, stato="attivo-verificato",
              modello="Tesser dev VM CPU small/standard (coordina ambienti sviluppo)",
              quota="$5 una tantum no carta; 3 VM awake; small 111h o standard 62.5h teoriche; asleep gratis",
              costo_minuti=0.0,
-             nota="CPU only non GPU; beta no SLA, box US; spend limit $5; mai upgrade/carta; export prima rimozione; token solo vault"),
+             nota="ATTIVO-VERIFICATO 2027-01-02 custom.tesser org Mirko: usage HTTP200 piano Free grant 500c spent 0c overage false; box small test AION_TESSER_OK 1CPU 3805MB poi rimossa, awake 2s spent 0c; CPU only non GPU; beta no SLA box US; spend cap credito free, mai upgrade/carta; export prima rimozione; token solo vault"),
         dict(id="interno-cpu", provider="interno", modello="VM AION + GitHub Actions CI progetto",
              quota="illimitata VM / CI repo pubblico", costo_minuti=0.0, nota="fallback sempre"),
     ],
