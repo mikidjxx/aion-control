@@ -1,0 +1,25 @@
+{
+  "name": "AION-STUDIO dev",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    }
+  },
+  "postCreateCommand": "python3 -m pip install --user pillow numpy jupyterlite-core jupyterlite-pyodide-kernel jupyter-server && node --version && python3 --version",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python"
+      ]
+    }
+  },
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+  "remoteEnv": {
+    "AION_DEV_ENV": "devcontainer"
+  }
+}

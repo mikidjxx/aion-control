@@ -1,0 +1,7 @@
+# Podman/Docker equivalente gratis (Podman Apache-2.0, rootless)
+FROM docker.io/library/python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg nodejs npm git \
+ && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir pillow numpy jupyterlite-core jupyterlite-pyodide-kernel jupyter-server
+WORKDIR /workspace
+CMD ["python3", "studio/dev_env_25d.py", "--status"]
