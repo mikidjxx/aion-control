@@ -1,0 +1,58 @@
+import sys, tempfile, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
+import free_ai_router_25d as router
+import free_gpu_ledger_25d as ledger
+
+class TestFreeAiRouter(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.registro = router.RegistroQuote(
+            percorso=str(Path(self.tmp.name) / "quota.json"))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_provider_esistono_nel_ledger(self):
+        for nodi in router.NODI.values():
+            for nodo in nodi:
+                if nodo["provider"] not in (None, "interno"):
+                    self.assertIn(nodo["provider"], ledger.PROVIDERS)
+
+    def test_video_sceglie_wan_zerogpu(self):
+        r = router.instrada("video-i2v", self.registro)
+        self.assertEqual(r["nodo"], "wan-zerogpu")
+        self.assertFalse(r["esecuzione"])
+
+    def test_quota_esaurita_passaggio_fallback(self):
+        wan = router.NODI["video-i2v"][0]
+        self.registro.registra(wan)
+        self.registro.registra(wan)  # 2 x 1.25 = tetto 2.5 min
+        r = router.instrada("video-i2v", self.registro)
+        self.assertEqual(r["nodo"], "kaggle-wan")
+        self.assertTrue(any(s["nodo"] == "wan-zerogpu"
+                            for s in r["scartati"]))
+
+    def test_nodi_da_attivare_mai_scelti(self):
+        # groq-free e' "da-attivare" nel ledger: il cervello cade su interno
+        r = router.instrada("cervello", self.registro)
+        self.assertEqual(r["nodo"], "interno-cpu")
+        self.assertEqual(len(r["scartati"]), 2)
+
+    def test_immagine_benchmark_non_bozza(self):
+        r = router.instrada("immagine-benchmark", self.registro)
+        self.assertEqual(r["nodo"], "hf-flux")
+
+    def test_capacita_sconosciuta(self):
+        with self.assertRaises(ValueError):
+            router.instrada("musica", self.registro)
+
+    def test_stato_completo(self):
+        s = router.stato(self.registro)
+        self.assertIn("totali_ledger", s)
+        self.assertIn("zero spese", s["regola"])
+        for capacita in router.NODI:
+            self.assertIn(capacita, s["catene"])
+
+if __name__ == "__main__":
+    unittest.main()

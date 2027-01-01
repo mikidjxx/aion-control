@@ -1,0 +1,221 @@
+"""Router nodi AI gratuiti AION: immagini, video, cervello. Zero spese.
+
+Estende, non duplica:
+- studio/free_gpu_ledger_25d.py: fonte di verita' su provider, quote e
+  stato account (PROVIDERS/totals). Qui si aggiunge solo il routing per
+  capacita' e il registro d'uso giornaliero.
+- studio/wan_zerogpu_node_25d.py: il nodo Wan ZeroGPU ha gia' il suo
+  QuotaGuard (1 key-shot/run); qui la sua quota entra nella catena video.
+- studio/ai_router.py: routing specialistico verificato, resta separato.
+
+Regole dure: niente nodi a pagamento, niente carta, niente multi-account,
+niente scraping di servizi vietati (Vidnoz e simili restano fuori dalle
+catene automatiche). Ogni nodo dichiara quota, costo in quota per uso e
+stato onesto dal ledger: un nodo "da-attivare" non viene mai scelto finche'
+Mirko non lo attiva; il router lo segnala e passa al fallback.
+
+Il router NON chiama rete e NON lancia inferenza: decide il nodo, controlla
+la quota locale e registra l'uso. L'esecuzione resta ai moduli nodo.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+
+try:
+    import free_gpu_ledger_25d as ledger
+except Exception:  # pragma: no cover
+    from studio import free_gpu_ledger_25d as ledger  # type: ignore
+
+# Capacita' -> catena di fallback ordinata (primo = preferito).
+# provider = chiave in ledger.PROVIDERS (o "interno" per la CPU della VM).
+NODI = {
+    # immagini professionali: keyframe benchmark (gate >= 60) o bozze
+    "immagine-benchmark": [
+        dict(id="hf-flux", provider="hf-zerogpu", modello="FLUX.1 / Z-Image / Qwen-Image (Space ZeroGPU)",
+             quota="5 min/giorno condivisi con Wan", costo_minuti=1.0,
+             nota="keyframe finali: pochi, buoni, poi gate benchmark"),
+        dict(id="kaggle-flux-lora", provider="kaggle", modello="FLUX + LoRA cast AION (consistency pack)",
+             quota="~30h/settimana T4", costo_minuti=2.0,
+             nota="coerenza personaggi: strada principale a regime"),
+        dict(id="pollinations-bozza", provider="pollinations", modello="Pollinations classic",
+             quota="1 req/45s con logo", costo_minuti=0.0,
+             nota="SOLO bozze/layout, mai keyframe finali"),
+    ],
+    # video image-to-video dai keyframe promossi
+    "video-i2v": [
+        dict(id="wan-zerogpu", provider="hf-zerogpu", modello="Wan2.2 I2V A14B fp8 (wan_zerogpu_node_25d)",
+             quota="5 min/giorno; 1 clip 3s ~75s di quota", costo_minuti=1.25,
+             nota="key-shot: max 1 per run (QuotaGuard del nodo)"),
+        dict(id="kaggle-wan", provider="kaggle", modello="Wan2.2 / LTX su T4",
+             quota="~30h/settimana, sessioni max 12h", costo_minuti=6.0,
+             nota="carico pesante pianificabile, batch notturni"),
+        dict(id="kaggle-sorella-wan", provider="kaggle-sorella", modello="Wan2.2 / LTX su T4",
+             quota="~30h/settimana (account sorella)", costo_minuti=6.0,
+             nota="pool familiare legale, ledger separato per persona"),
+        dict(id="kaggle-fratello-wan", provider="kaggle-fratello", modello="Wan2.2 / LTX su T4",
+             quota="~30h/settimana (account fratello)", costo_minuti=6.0,
+             nota="pool familiare legale, ledger separato per persona"),
+    ],
+    # cervello: storyboard, caption, QA testuale, metadata
+    "cervello": [
+        dict(id="groq", provider="groq-free", modello="LLM open via Groq free",
+             quota="rate-limited free, niente carta", costo_minuti=0.0,
+             nota="storyboard/caption/QA; zero ore GPU video"),
+        dict(id="openrouter-free", provider=None, modello="modelli :free OpenRouter (max_price=0)",
+             quota="free rate-limited", costo_minuti=0.0, stato="da-verificare",
+             nota="riserva cervello: solo modelli gratuiti, mai fallback "
+                  "a pagamento; non ancora nel ledger GPU"),
+        dict(id="interno-cpu", provider="interno", modello="regole/template interni motore",
+             quota="illimitata VM", costo_minuti=0.0,
+             nota="fallback sempre disponibile, qualita' base"),
+    ],
+    "audio-tts": [
+        dict(id="kokoro-piper", provider="kokoro-piper-cpu", modello="Kokoro + Piper IT/EN CPU",
+             quota="illimitata VM", costo_minuti=0.0, nota="gia' nel motore"),
+        dict(id="groq-tts", provider="groq-free", modello="TTS/Whisper Groq free",
+             quota="rate-limited free", costo_minuti=0.0, nota="riserva"),
+    ],
+    "upscale-interp": [
+        dict(id="kaggle-rife-esrgan", provider="kaggle", modello="RIFE + Real-ESRGAN T4",
+             quota="~30h/settimana", costo_minuti=3.0,
+             nota="finish 60fps/upscale dei key-shot"),
+        dict(id="hf-rife-esrgan", provider="hf-zerogpu", modello="RIFE / Real-ESRGAN ZeroGPU",
+             quota="5 min/giorno condivisi", costo_minuti=0.5,
+             nota="solo ritocchi brevi: la quota serve a Wan/FLUX"),
+        dict(id="interno-cpu", provider="interno", modello="ffmpeg minterpolate/scale CPU",
+             quota="illimitata VM", costo_minuti=0.0, nota="fallback lento ma gratis"),
+    ],
+}
+
+# Stati ledger che rendono un nodo utilizzabile in automatico.
+STATI_ATTIVI = {"attivo", "attivo-verificato", "attivo-bozze",
+                "token-verificato"}
+
+
+def stato_nodo(nodo: dict) -> str:
+    if nodo["provider"] == "interno":
+        return "attivo"
+    if nodo["provider"] is None:
+        return nodo.get("stato", "da-verificare")
+    return ledger.PROVIDERS.get(nodo["provider"], {}).get(
+        "status", "sconosciuto")
+
+
+def nodo_attivo(nodo: dict) -> bool:
+    return stato_nodo(nodo) in STATI_ATTIVI
+
+
+class RegistroQuote:
+    """Registro locale d'uso giornaliero (minuti di quota per nodo).
+
+    Stesso principio del QuotaGuard Wan: niente sprechi di quota gratuita,
+    il guard blocca prima di bruciare il budget del giorno.
+    """
+
+    def __init__(self, percorso: str | None = None,
+                 tetti_minuti_giorno: dict | None = None):
+        self.percorso = percorso or os.path.expanduser(
+            "~/workspace/aion-free-ai-quota.json")
+        # tetti prudenti sotto le quote reali: margine per retry/manualita'
+        self.tetti = tetti_minuti_giorno or {
+            "hf-flux": 2.0, "wan-zerogpu": 2.5, "hf-rife-esrgan": 0.5,
+        }
+
+    def _oggi(self) -> str:
+        return time.strftime("%Y-%m-%d")
+
+    def _leggi(self) -> dict:
+        try:
+            with open(self.percorso) as f:
+                return json.load(f)
+        except Exception:
+            return {}
+
+    def usato_oggi(self, nodo_id: str) -> float:
+        return float(self._leggi().get(self._oggi(), {}).get(nodo_id, 0.0))
+
+    def residuo(self, nodo: dict) -> float | None:
+        """Minuti residui oggi, None se il nodo non ha tetto locale."""
+        tetto = self.tetti.get(nodo["id"])
+        if tetto is None:
+            return None
+        return round(tetto - self.usato_oggi(nodo["id"]), 2)
+
+    def puo_usare(self, nodo: dict) -> tuple[bool, str]:
+        if not nodo_attivo(nodo):
+            return False, (f"nodo {nodo['id']} non attivo "
+                           f"(stato ledger: {stato_nodo(nodo)})")
+        residuo = self.residuo(nodo)
+        if residuo is not None and residuo < nodo["costo_minuti"]:
+            return False, (f"quota giornaliera {nodo['id']} esaurita: "
+                           f"residuo {residuo} min, costo "
+                           f"{nodo['costo_minuti']} min")
+        return True, "ok"
+
+    def registra(self, nodo: dict) -> None:
+        dati = self._leggi()
+        giorno = dati.setdefault(self._oggi(), {})
+        giorno[nodo["id"]] = round(
+            float(giorno.get(nodo["id"], 0.0)) + nodo["costo_minuti"], 2)
+        os.makedirs(os.path.dirname(self.percorso) or ".", exist_ok=True)
+        with open(self.percorso, "w") as f:
+            json.dump(dati, f, indent=1)
+
+
+def instrada(capacita: str, registro: RegistroQuote | None = None) -> dict:
+    """Sceglie il primo nodo attivo con quota, o spiega perche' nessuno."""
+    if capacita not in NODI:
+        raise ValueError(f"capacita' sconosciuta: {capacita} "
+                         f"(valide: {sorted(NODI)})")
+    registro = registro or RegistroQuote()
+    scartati = []
+    for nodo in NODI[capacita]:
+        ok, motivo = registro.puo_usare(nodo)
+        if ok:
+            return dict(capacita=capacita, nodo=nodo["id"],
+                        modello=nodo["modello"], quota=nodo["quota"],
+                        costo_minuti=nodo["costo_minuti"],
+                        residuo_minuti=registro.residuo(nodo),
+                        nota=nodo["nota"], scartati=scartati,
+                        esecuzione=False,
+                        avviso="decisione di routing: l'esecuzione resta "
+                               "al modulo nodo, qui niente rete")
+        scartati.append(dict(nodo=nodo["id"], motivo=motivo))
+    return dict(capacita=capacita, nodo=None, scartati=scartati,
+                esecuzione=False,
+                avviso="nessun nodo gratuito disponibile ora: aspettare "
+                       "reset quota o attivare un nodo da-attivare; "
+                       "mai ripiegare su servizi a pagamento")
+
+
+def stato(registro: RegistroQuote | None = None) -> dict:
+    """Stato completo in italiano: catene, nodi, quote, totali ledger."""
+    registro = registro or RegistroQuote()
+    catene = {}
+    for capacita, nodi in NODI.items():
+        catene[capacita] = [
+            dict(nodo=n["id"], modello=n["modello"], quota=n["quota"],
+                 stato=stato_nodo(n), attivo=nodo_attivo(n),
+                 costo_minuti=n["costo_minuti"],
+                 residuo_minuti=registro.residuo(n), nota=n["nota"])
+            for n in nodi]
+    return dict(catene=catene, totali_ledger=ledger.totals(),
+                regola="zero spese: niente carta, niente multi-account, "
+                       "niente scraping vietato; nodi da-attivare mai "
+                       "scelti finche' Mirko non li attiva")
+
+
+def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] in NODI:
+        print(json.dumps(instrada(argv[0]), indent=1, ensure_ascii=False))
+    else:
+        print(json.dumps(stato(), indent=1, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

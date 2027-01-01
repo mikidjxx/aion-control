@@ -1,4 +1,4 @@
-<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>AION Studio</title>
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>AION Studio</title><meta name="description" content="AION Studio: crea, importa e pubblica i cartoni su YouTube @AION-STUDIO-i7z e TikTok @aionstudio2026."><meta name="theme-color" content="#111827"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 38%27%3E%3Crect x=%278%27 y=%277%27 width=%2724%27 height=%2726%27 rx=%2710%27 fill=%27%236d28d9%27/%3E%3Cpath d=%27M17 15l9 5-9 5z%27 fill=%27white%27/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light;--ink:#1b1333;--muted:#574b76;--blue:#1450a8;--blue-soft:#d6edff;--fill:#ff9427;--on-fill:#1b1333;--border:#1b1333;--rule:#1b133330;--page:#6fcbf0;--surface:#fffaf0;--raised:#fff0cd;--navy:#ffd23f;--navy-line:#1b133340;--line:#1b1333;--glow:#e0531f;--ok:#0a5c33;--ok-soft:#bff0c4;--stop:#9c0f35;--stop-soft:#ffd2d9;--stop-fill:#ee3350;--warn:#6b4100;--warn-soft:#ffe17d;--idle:#e7def7;--track:#e9dcc0;--off:#8d80ab;--a0:#ff9427;--a1:#ff5c7c;--a2:#14b5a2;--a3:#8f63f5;--a4:#6bb92c;--a5:#2f8cff;--a6:#e353c6;--a7:#c2952f;--display:"Baloo 2",Inter,"Segoe UI",system-ui,sans-serif}
 @font-face{font-family:"Baloo 2";src:url(/fonts/baloo2-700.woff2) format("woff2");font-weight:500 800;font-display:swap}
@@ -652,8 +652,33 @@ aside nav a.current,aside nav a.current:hover{background:#6d28d9!important;color
 .pc-bar{height:8px;background:#1f2937;border-radius:99px;overflow:hidden;margin:10px 0}
 .pc-bar i{display:block;height:100%;background:linear-gradient(90deg,#6d28d9,#ec4899);border-radius:99px;transition:width .6s}
 .pc small{color:#94a3b8}.pc h3{color:#fff;margin:8px 0 2px}
+
+/* === AION TOP: correzioni audit sito (mobile, focus, contrasto, tocchi) === */
+:root{--muted:#475569}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;box-shadow:0 0 0 5px #6d28d9}
+button,a.primary,.action,summary,.checklist a{min-height:44px}
+summary{display:flex;align-items:center}
+img,video{max-width:100%}
+.pc small{color:#cbd5e1}
+.chan-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chan-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#f7f8fb;color:var(--blue);font-weight:700}
+.chan-links a:hover{background:var(--blue-soft)}
+.skip{position:fixed;left:12px;top:-80px;z-index:60;background:#111827;color:#fff;border:2px solid #f59e0b}
+.skip:focus{top:12px}
+.retry-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.brain-note{margin-top:10px}
+@media(min-width:801px) and (max-width:1120px){main{margin-left:196px}}
+@media(max-width:800px){
+ main{margin-left:0;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+ header small.page-help{display:block;font-size:12px}
+ #flowbar{grid-template-columns:repeat(6,1fr);bottom:calc(8px + env(safe-area-inset-bottom))}
+ #flowbar a{font-size:11.5px;min-height:54px}
+ aside.open{z-index:40}
+ .pub-actions a,.pub-actions button{flex:1 1 30%;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
 </style>
-<div id="tip" role="status" hidden></div><aside id="side"></aside><main><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out"></div><nav id="flowbar" aria-label="Percorso video in quattro passi"></nav><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
+<button class="skip" data-do="skip">Vai al contenuto</button><div id="tip" role="status" hidden></div><aside id="side" aria-label="Menu AION"></aside><main id="main"><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out" tabindex="-1"></div><nav id="flowbar" aria-label="Percorso video in quattro passi"></nav><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
 <script>
 const $=id=>document.getElementById(id), E=x=>String(x??'—').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const paths={
@@ -672,8 +697,8 @@ const paths={
  sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5m-5 5a9 9 0 0 0 15 6l3-3m0 5v-5h-5',next:'M4 12h16m-6-6 6 6-6 6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',menu:'M3 6h18M3 12h18M3 18h18',
  pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',panel:'M4 5h16v14H4z M4 10h16 M9 10v9',import:'M12 3v12m0 0 5-5m-5 5-5-5 M4 19h16',engine:'M5 19a7 7 0 1 1 14 0z M12 19l4-6 M3 21h18','engine-live':'M2 12h5l3-9 4 18 3-9h5',publish:'M22 2L11 13 M22 2l-7 20-4-9-9-4z',library:'M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13',design:'M12 19l7-7 3 3-7 7-3-3z M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z'}
 const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-const pages={panel:'Inizia qui',engine:'1 · Crea video',import:'2 · Importa',publish:'3 · Pubblica',library:'4 · Libreria e statistiche','engine-live':'Motore live',design:'Disegna',home:'Studio',activity:'Attività in diretta',control:'Centro operativo',channels:'Statistiche canali',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',raptor:'Chat Raptor',voice:'Assistente vocale',pulse:'Infrastrutture IA'}
-const pageHelp={panel:'Quattro passi semplici: crea, importa, pubblica, guarda i risultati. AION ti dice sempre qual è il prossimo.',engine:'Passo 1 di 4 · Descrivi il video in italiano: AION capisce tutto, ti mostra il piano e lo mette in coda.',import:'Passo 2 di 4 · Carica il file sul sito e scegli per cosa serve. Gli hashtag sono già pronti.',publish:'Passo 3 di 4 · Metti il video in coda per i canali. Se un canale non è collegato, te lo diciamo chiaro: niente finte pubblicazioni.',library:'Passo 4 di 4 · I tuoi video, la coda e i numeri dei canali, tutti in un posto.','engine-live':'Guarda il cartone mentre nasce: frame, fase, progresso e log del motore, aggiornati da soli.',design:'Copertine, ritocco e blueprint: i tre strumenti di design del motore, semplici e nostri.',channels:'I numeri veri dei canali, letti da Buffer. Ciò che manca resta un trattino, mai uno zero inventato.'}
+const pages={panel:'Inizia qui',engine:'1 · Crea video',import:'2 · Importa',publish:'3 · Pubblica',library:'4 · Libreria e statistiche','engine-live':'Motore live',design:'Disegna',home:'Studio',activity:'Attività in diretta',control:'Centro operativo',channels:'Statistiche canali',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',raptor:'Chat Raptor',voice:'Assistente vocale',pulse:'Cervelli e GPU'}
+const pageHelp={panel:'Quattro passi semplici: crea, importa, pubblica, guarda i risultati. AION ti dice sempre qual è il prossimo.',engine:'Passo 1 di 4 · Descrivi il video in italiano: AION capisce tutto, ti mostra il piano e lo mette in coda.',import:'Passo 2 di 4 · Carica il file sul sito e scegli per cosa serve. Gli hashtag sono già pronti.',publish:'Passo 3 di 4 · Metti il video in coda per i canali. Se un canale non è collegato, te lo diciamo chiaro: niente finte pubblicazioni.',library:'Passo 4 di 4 · I tuoi video, la coda e i numeri dei canali, tutti in un posto.','engine-live':'Guarda il cartone mentre nasce: frame, fase, progresso e log del motore, aggiornati da soli.',design:'Copertine, ritocco e blueprint: i tre strumenti di design del motore, semplici e nostri.',channels:'YouTube @AION-STUDIO-i7z e TikTok @aionstudio2026: apri i canali, carica a mano o leggi i numeri veri. Ciò che manca resta un trattino.',pulse:'Groq, OpenRouter, Hugging Face e Kaggle: stato vero letto dal registro, niente collegamenti finti.'}
 const flowPages=['panel','engine','import','publish','library','design']
 // Gli agenti sono i mestieri dello studio. Le cinque postazioni che li ospitano a turno tengono nel registro i nomi di
 // quando cercavano lavori: qui un ciclo prende il nome del mestiere studiato, uno senza mestiere «Ciclo precedente».
@@ -915,12 +940,14 @@ function shell(){
   +flow.map(([k,n,label])=>flowNav(k,n,label)).join('')
   +'<details'+(['design','channels','control','log'].includes(page)?' open':'')+'><summary>Altri strumenti</summary>'
   +['design','channels','control','log'].map(nav).join('')
+  +'</details><details'+(['pulse','home','raptor','music','voice'].includes(page)?' open':'')+'><summary>Cervelli, GPU e studio</summary>'
+  +['pulse','home','raptor','music','voice'].map(nav).join('')
   +'</details></nav><div class="aion-side">'+aionMascot(page==='engine'?'dance':page==='import'||page==='publish'?'point':'saluta')
   +'<small>'+({panel:'Ciao! Partiamo dal passo 1',engine:'AION balla col motore 2.5D',import:'AION indica: importa qui!',publish:'AION indica: si pubblica da qui',library:'AION guarda i risultati con te','engine-live':'AION presenta: il cartone sta nascendo!',design:'AION disegna con te!'}[page]||'AION è in regia')+'</small></div>'
   +'<div class="bottom">'+(d||catalogFallback?'<button data-do="logout">'+icon('exit')+'Esci</button>':'')
   +'<div class="profile row"><span class="face">A</span><div><b>AION Studio</b><br><small>Area privata</small></div></div></div>'
- const bar=$('flowbar');if(bar)bar.innerHTML=flow.filter(([k])=>k!=='engine-live').map(([k,n,label])=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'>'+icon(k)+label+'</a>').join('')
- $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Menu" data-do="menu" class="icon">'+icon('menu')+'</button><div><h1>'+pages[page]+'</h1>'
+ const bar=$('flowbar');if(bar)bar.innerHTML=flow.map(([k,n,label])=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'>'+icon(k)+(k==='engine-live'?'Live':label)+'</a>').join('')
+ $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Apri o chiudi il menu" aria-controls="side" aria-expanded="'+($('side').classList.contains('open'))+'" data-do="menu" class="icon">'+icon('menu')+'</button><div><h1>'+pages[page]+'</h1>'
   +(pageHelp[page]?'<small class="page-help">'+pageHelp[page]+'</small>':'')+'</div></div><div class="row">'
   +(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Aggiornato':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
  strip()
@@ -1160,7 +1187,7 @@ function engineSigns(){
   sign('Risposte utili oggi',count(a.ok),rate==null?'Nessuna chiamata':percent(rate)+' delle chiamate',rate==null?'':rate>=80?'ok':rate>=50?'warn':'bad'),
   sign('Errori oggi',count(a.ko),fleet().filter(p=>p.failed>p.ok).map(p=>engineName(p.provider)).join(', ')),
   sign('Token misurati oggi',a.measured?count(a.tokens):'—',a.measured?'':'Nessuna misura'),
-  sign('Modelli gratuiti',t?.available?t.models.length:'—',t?.available?t.models.filter(x=>x.using).length+' in uso':'Non letti')],link('pulse','Infrastrutture IA'))
+  sign('Modelli gratuiti',t?.available?t.models.length:'—',t?.available?t.models.filter(x=>x.using).length+' in uso':'Non letti')],link('pulse','Cervelli e GPU'))
 }
 function costSigns(){
  const [c,word]=guardState(),care=g?.care,faulty=care?care.events.filter(e=>!e.closed_at).length:null,paid=(d.infrastructure?.providers||[]).filter(p=>p.amount_micros>0),read=!!d.infrastructure
@@ -1221,7 +1248,7 @@ function usageSummary(){
 let engineFilter='all',catalogFallback=null;
 const scoutLabels={freeagent:'FreeAgent',talos:'TalosAPI',gonka:'Gonka Broker',aether:'AetherComputee',aisense:'AI SENSE',clod:'CLOD'};
 function scoutPanel(catalog=d?.infrastructure?.scoutCatalog??catalogFallback){
- if(!catalog)return panel('Nuove IA aggiunte','<p>FreeAgent, TalosAPI, Gonka Broker, AetherComputee e AI SENSE sono nel catalogo software. Chiavi e prove non ancora lette.</p>',link('pulse','Infrastrutture IA'));
+ if(!catalog)return panel('Nuove IA aggiunte','<p>FreeAgent, TalosAPI, Gonka Broker, AetherComputee e AI SENSE sono nel catalogo software. Chiavi e prove non ancora lette.</p>',link('pulse','Cervelli e GPU'));
  const rows=catalog.providers||[],status=p=>{
   if(p.type==='model'&&!p.keyPresent)return 'Chiave assente';
   if(p.aliasConflict)return 'Due chiavi diverse salvate';
@@ -1852,10 +1879,10 @@ function channelStats(c){
   (c.read_at?'<p class="space"><small>Letto da Buffer il '+fmt(c.read_at,true).slice(0,-3)+'</small></p>':'')+'</section>'
 }
 function statsPage(){
- if(!chan)return chan===undefined?loadingPanel('Statistiche canali'):panel('Statistiche canali',empty('Statistiche non disponibili in questo momento. Riprovo da solo tra poco: i numeri non sono andati persi.'))
+ if(!chan)return chan===undefined?loadingPanel('Statistiche canali'):panel('Statistiche canali',empty('Statistiche non disponibili in questo momento. Riprovo da solo tra poco: i numeri non sono andati persi.')+'<div class="retry-row"><button class="primary" data-do="retry-stats">Riprova adesso</button></div>')+realChannelsPanel()
  return stepBanner(4,'Dashboard canali','YouTube, TikTok e Instagram: stato, coda, numeri veri e impostazioni in un posto professionale.')
- +(cp?panel('Canali live: i computerini social',channelComputers()):'')
- +panel('Canali e impostazioni','<div class="pipeline"><div><b>▶ YouTube Shorts</b><small>Diretto quando collegato; ora in pausa per scelta di Mirko. Titolo, descrizione, miniatura, playlist, pubblico, IA, visibilità generati.</small></div><div><b>♪ TikTok</b><small>Buffer. Descrizione, hashtag, copertina, chi può vedere, etichetta IA, ora o programma.</small></div><div><b>◎ Instagram Reels</b><small>Buffer. Caption, hashtag, copertina, etichetta IA.</small></div><div><b>⚙ Regole</b><small>Nome file pulito, mai tmp. Pubblico generale, dichiarazione IA sempre, pubblicato solo a conferma.</small></div></div>')
+ +(cp?panel('Canali live: i computerini social',channelComputers()):realChannelsPanel())
+ +panel('Canali e impostazioni','<div class="pipeline"><div><b>▶ YouTube Shorts @AION-STUDIO-i7z</b><small>Upload manuale sempre disponibile; diretto quando collegato, ora in pausa per scelta di Mirko. Titolo, descrizione, miniatura, playlist, pubblico, IA, visibilità generati.</small></div><div><b>♪ TikTok @aionstudio2026</b><small>Upload manuale sempre disponibile; oppure Buffer. Descrizione, hashtag, copertina, chi può vedere, etichetta IA, ora o programma.</small></div><div><b>◎ Instagram Reels</b><small>Buffer. Caption, hashtag, copertina, etichetta IA.</small></div><div><b>⚙ Regole</b><small>Nome file pulito, mai tmp. Pubblico generale, dichiarazione IA sempre, pubblicato solo a conferma.</small></div></div>')
  +'<div class="channels">'+chan.channels.map(channelStats).join('')+'</div>'+
   panel('Come leggerle','<p>Ogni canale ha i suoi numeri, che Buffer aggiorna una volta al giorno. Uno zero può anche voler dire che il canale non ha comunicato il dato. Contano solo i video usciti tramite Buffer. Iscritti e follower Buffer non li fornisce: si vedono nell’app del canale.</p>',link('control','Video da approvare'))
 }
@@ -2037,8 +2064,8 @@ async function controlData(force=false){
  if(!token||!flowPages.includes(page))return
  if(cp&&!force&&Date.now()-cpAt<30000)return
  const stamp=Date.now(),id=epoch;cpAt=stamp
- try{const next=await api('control-panel');if(epoch!==id)return;cp=next;queuePaint()}
- catch(e){if(epoch!==id)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.')}else notice('Non riesco a leggere i dati del sito. Riprovo da solo tra poco: non hai perso niente.')}
+ try{const next=await api('control-panel');if(epoch!==id)return;cp=next;cpError='';queuePaint()}
+ catch(e){if(epoch!==id)return;if(e.message==='401'){logout();notice('Accesso scaduto. Riconnettiti.')}else{cpError='Riprovo da solo tra poco: non hai perso niente.';notice('Non riesco a leggere i dati del sito. Riprovo da solo tra poco: non hai perso niente.');if(!cp)render()}}
 }
 async function controlPost(path,body){
  const r=await fetch('/api/'+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(24000)})
@@ -2046,8 +2073,35 @@ async function controlPost(path,body){
 }
 const stateLabel=s=>({ready:'Pronto',locked:'Da sbloccare',imported:'Sul sito, pronto',queued:'In coda',connect_channel:'Canale da collegare',needs_public_url:'Manca il file sul sito',uploading:'Caricamento in corso',awaiting_review:'Aspetta la tua revisione',sent:'Pubblicato ✓',sent_to_buffer:'Inviato a Buffer, in attesa del canale',uploading_youtube:'Caricamento diretto su YouTube',running:'In lavorazione sul runner',done:'Pronto in Libreria ✓',failed:'Fallito',error:'Errore',unsure:'Da verificare su Buffer'}[s]||s)
 const queueNext=s=>({queued:'Parte da sola al prossimo giro, se il canale è collegato.',connect_channel:'Collega il canale (guida qui sotto): la coda riparte da sola, non serve ricaricare il video.',needs_public_url:'Ricarica il file dalla pagina Importa, così la coda lo può prendere.',sent_to_buffer:'Buffer lo sta consegnando al canale: non è ancora pubblicato finché non leggi «Pubblicato ✓».',uploading_youtube:'YouTube sta ricevendo il file a pezzi: lascia fare, riprende anche se si interrompe.',sent:'Fatto: il canale ha confermato la pubblicazione.',error:'Qualcosa è andato storto: leggi il motivo e riprova da Pubblica.',unsure:'Esito incerto: controlla su Buffer prima di riprovare, per non pubblicare due volte.'}[s]||'')
+
+// Canali veri di Mirko: handle e upload manuale sempre visibili, mai inventati.
+const CHANNEL_INFO={youtube:{handle:'@AION-STUDIO-i7z',url:'https://www.youtube.com/@AION-STUDIO-i7z',uploadUrl:'https://www.youtube.com/upload',manual:'Carica a mano su YouTube'},tiktok:{handle:'@aionstudio2026',url:'https://www.tiktok.com/@aionstudio2026',uploadUrl:'https://www.tiktok.com/upload',manual:'Carica a mano su TikTok'},instagram:{handle:'',url:'',uploadUrl:'',manual:'Carica a mano su Instagram'}}
+const chanInfo=c=>({...CHANNEL_INFO[c.id],...(c.handle?{handle:c.handle}:{}),...(c.url?{url:c.url}:{}),...(c.uploadUrl?{uploadUrl:c.uploadUrl}:{})})
+function channelLinks(c){const i=chanInfo(c);if(!i.url)return '<p><small>Handle Instagram non ancora registrato nel sito: non lo inventiamo.</small></p>';return '<div class="chan-links">'+external(i.url,'Apri '+i.handle)+external(i.uploadUrl,i.manual)+'</div>'}
+function realChannelsPanel(){const rows=(cp&&cp.channels)||[{id:'youtube',name:'YouTube',connected:false,state:'Upload manuale sempre disponibile',via:'Manuale'},{id:'tiktok',name:'TikTok',connected:false,state:'Upload manuale sempre disponibile',via:'Manuale'},{id:'instagram',name:'Instagram Reels',connected:false,state:'Handle da registrare',via:'Manuale'}];return panel('I tuoi canali veri','<div class="cards">'+rows.map(c=>{const i=chanInfo(c);return '<article class="source-card"><h3>'+E(c.name)+(i.handle?' <small>'+E(i.handle)+'</small>':'')+'</h3><p>'+E(c.state||'')+'</p>'+channelLinks(c)+'</article>'}).join('')+'</div><p><small>Carichi sempre tu, quando vuoi: AION prepara titolo, caption, hashtag e checklist. Nessuna pubblicazione finta.</small></p>')}
+let cpError='',routeWarn=''
+function brainPanel(){
+ const providers=(d&&d.infrastructure&&d.infrastructure.providers)||[]
+ const fuel=(cp&&cp.alwaysOn&&cp.alwaysOn.fuelLevels)||(typeof engineLive!=='undefined'&&engineLive&&engineLive.alwaysOn&&engineLive.alwaysOn.fuelLevels)||[]
+ const find=id=>providers.find(p=>p.provider===id||p.id===id)
+ const card=(title,role,badge,tone,detail)=>'<article class="gpu-card"><h3>'+title+'</h3><p>'+role+'</p><span class="meta-chip '+tone+'">'+E(badge)+'</span><p class="brain-note"><small>'+detail+'</small></p></article>'
+ const fromProvider=(id,title,role)=>{const p=find(id);if(!p)return card(title,role,'Stato non letto','warn','Non è nel registro letto adesso: non diciamo che è collegato. Controlla in Cervelli e GPU.');const st=engineState(p);const why=plainReason(p.reason||(p.blocks&&p.blocks[0])||'');return card(title,role,st[1],st[0]==='ok'?'ok':'warn',E(why||'Stato letto dal registro del sito.')+' Oggi: '+E(p.ok||0)+' riuscite, '+E(p.failed||0)+' fallite.')}
+ const hfFuel=fuel.find(f=>f.id==='hf-zerogpu')
+ const hf=find('huggingface')?fromProvider('huggingface','Hugging Face','GPU ZeroGPU e modelli: clip e disegni di finalizzazione, a mano.')
+  :card('Hugging Face','GPU ZeroGPU e modelli: clip e disegni di finalizzazione, a mano.',hfFuel?'Manuale · '+hfFuel.mode:'Stato non letto','warn',hfFuel?E(hfFuel.quota):'Quota non letta adesso: nessun numero inventato.')
+ return panel('Cervelli e GPU: stato vero','<div class="gpu-grid">'
+  +fromProvider('groq','Groq','Cervello veloce gratuito: storyboard, caption, Whisper e voce. Non è GPU video.')
+  +fromProvider('openrouter','OpenRouter','Cervello di riserva gratuito: solo modelli free, nessun fallback a pagamento.')
+  +hf
+  +card('Kaggle','Pool GPU familiare per render pesanti.','Monitor da collegare','warn','Lo stato live di Kaggle non è ancora collegato al sito: qui non inventiamo ore o collegamenti.')
+  +'</div><p class="space"><a class="primary" href="#pulse">Vedi tutti i cervelli e le GPU →</a> <a class="action" href="#engine-live">Guarda il motore live →</a></p>')
+}
+function packageText(v){const m=v&&v.metadata;if(!m)return '';return ['PACCHETTO PUBBLICAZIONE AION','Canali: YouTube @AION-STUDIO-i7z · TikTok @aionstudio2026','Upload manuale: https://www.youtube.com/upload · https://www.tiktok.com/upload','','TITOLO YOUTUBE',m.title,'','DESCRIZIONE YOUTUBE',m.platforms.youtube.description,'','HASHTAG YOUTUBE',m.platforms.youtube.hashtags,'','DESCRIZIONE TIKTOK',m.platforms.tiktok.description,'','HASHTAG TIKTOK',m.platforms.tiktok.hashtags,'','DESCRIZIONE INSTAGRAM',m.platforms.instagram.description,'','HASHTAG INSTAGRAM',m.platforms.instagram.hashtags,'','COPERTINA: '+m.coverText,'PLAYLIST: '+m.playlist,'PUBBLICO: '+m.audience.note_it,'IA: '+m.aiDisclosure.note_it,'VISIBILITÀ: Pubblico','PROGRAMMA: '+m.schedule.suggestion_it,'COMMENTO FISSATO: '+m.pinnedComment,'NOME FILE: '+m.cleanFilename].join('\n')}
+async function copyText(text,ok){if(!text){notice('Niente da copiare: manca il testo. Ricarica i dati e riprova.');return}try{await navigator.clipboard.writeText(text);notice(ok)}catch{try{const a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();notice(ok)}catch{notice('Copia non riuscita in questo browser: usa «Scarica pacchetto .txt».')}}}
+function downloadPackage(v){const text=packageText(v);if(!text){notice('Pacchetto non pronto: ricarica i dati e riprova.');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=(v.metadata.cleanFilename||'aion-video.mp4').replace(/\.mp4$/i,'')+'-pacchetto.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);notice('Pacchetto scaricato: aprilo e copia ogni campo dove serve.')}
+
 const guideOf=()=>cp.guide||{flow:[{n:1,page:'engine',name:'Crea video',does:'Col motore 2.5D o chiedendolo ad AION in chat.',cta:'Crea un video'},{n:2,page:'import',name:'Importa',does:'Carica il file sul sito.',cta:'Importa un video'},{n:3,page:'publish',name:'Pubblica',does:'Metti in coda i canali.',cta:'Vai a Pubblica'},{n:4,page:'library',name:'Libreria e statistiche',does:'Video, coda e numeri.',cta:'Apri la libreria'}],checklist:[],nextStep:{page:'import',cta:'Importa un video'},counts:{imports:cp.imports.length,waiting:cp.queue.filter(q=>q.state==='queued').length,published:cp.queue.filter(q=>q.state==='sent').length,engineJobs:cp.engineJobs.length}}
-const loadingPanel=t=>panel(t,'<div class="loading">'+aionMascot('saluta')+'<p><b>Un attimo…</b> AION sta leggendo i tuoi video e i canali.</p></div>')
+const loadingPanel=t=>cpError?panel(t,empty(aionMascot('point')+'<p><b>Non riesco a leggere i dati del sito.</b><br>'+E(cpError)+' I tuoi video non sono persi.</p><div class="retry-row"><button class="primary" data-do="retry-data">Riprova adesso</button><a class="primary" href="#channels">Apri i canali veri</a></div>')):panel(t,'<div class="loading" role="status" aria-live="polite" aria-busy="true">'+aionMascot('saluta')+'<p><b>Un attimo…</b> AION sta leggendo i tuoi video e i canali.</p><div class="retry-row"><button data-do="retry-data">Riprova adesso</button></div></div>')
 function stepBanner(n,title,text,action){
  return '<div class="step-banner"><span class="n">'+n+'</span><div><h2>'+title+'</h2><p>'+text+'</p></div>'+(action||'')+aionMascot(n===1?'dance':'point')+'</div>'
 }
@@ -2064,7 +2118,7 @@ function checklistPanel(){
   +g.checklist.map(c=>'<li class="'+E(c.state)+'"><span class="mark" aria-hidden="true">'+mark[c.state]+'</span><div><b>'+E(c.name)+'</b> <span class="badge '+(c.state==='done'?'ok':c.state==='todo'?'warn':'')+'">'+word[c.state]+'</span><p>'+E(c.detail)+'</p><a href="#'+E(c.page)+'">'+E(c.next)+' →</a></div></li>').join('')+'</ul>')
 }
 function channelCards(){
- return '<div class="cards">'+cp.channels.map(c=>'<article class="source-card"><h3>'+E(c.name)+'</h3><p class="state">'+(c.connected?'✓ ':'! ')+E(c.state)+'</p><p>Tramite '+E(c.via)+'.</p>'
+ return '<div class="cards">'+cp.channels.map(c=>'<article class="source-card"><h3>'+E(c.name)+(chanInfo(c).handle?' <small>'+E(chanInfo(c).handle)+'</small>':'')+'</h3><p class="state">'+(c.connected?'✓ ':'! ')+E(c.state)+'</p><p>Tramite '+E(c.via)+', oppure upload manuale tuo.</p>'+channelLinks(c)
   +(c.connected?'<p>Quando metti un video in coda, parte da solo.</p>':'<p>Finché non è collegato, i video restano in coda e non escono: è normale, non hai sbagliato niente.</p>')+'</article>').join('')+'</div>'
 }
 function queueList(){
@@ -2079,7 +2133,7 @@ function importListHtml(onlyPublish=false){
   +(onlyPublish?'Importa un video e scegli lo scopo «Pubblicazione sui canali».':'Il primo video che importi comparirà in questa lista, pronto da guardare e pubblicare.')+'</p><p><a class="primary" href="#import">Importa un video</a></p>')
  return rows.map(v=>{
   const pct=v.parts?Math.round(100*[...Array(v.parts)].filter((_,i)=>v.got>>i&1).length/v.parts):100
-  return '<div class="line">'+(v.src&&v.state!=='uploading'?'<video class="import-video" controls preload="metadata" playsinline src="'+E(v.src)+'"></video>':'')
+  return '<div class="line">'+(v.src&&v.state!=='uploading'?'<video class="import-video" controls preload="metadata" playsinline aria-label="Anteprima '+E(v.title)+'" src="'+E(v.src)+'"></video>':'')
   +'<div class="grow"><b>'+E(v.title)+'</b> <span class="purpose-badge">'+E(v.purposeName||v.purpose)+'</span><small>Da '+E(v.source)+' · '+E(stateLabel(v.state))+(v.channels&&v.channels.length?' · canali: '+E(v.channels.join(', ')):'')+(v.filename?' · '+E(v.filename):'')+(v.bytes?' · '+(v.bytes/1048576).toFixed(1)+' MB':'')+(v.seconds?' · '+Math.round(v.seconds)+' s':'')+'</small>'
   +(v.social&&v.social.hashtags?'<small>'+E(v.social.hashtags.join(' '))+'</small>':'')
   +(v.state==='uploading'?'<div class="progress" role="progressbar" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div><small>'+pct+'% caricato: riseleziona lo stesso file per riprendere dai pezzi mancanti, senza ricominciare.</small>':'')
@@ -2098,7 +2152,7 @@ function panelPage(){
  +youtubePanel()
  +panel('Altre possibilità (solo se ti servono)','<details><summary><b>Dove altro puoi fare video</b> — Muse, ChatGPT, Claude, file già pronti</summary>'+sourceCards()+'</details>'
   +'<details><summary><b>Combo secondarie</b> — Hugging Face e simili, solo a mano</summary><p>Non partono mai da soli: li attivi tu, una finalizzazione alla volta.</p><div class="cards">'
-  +cp.combos.map(x=>'<article class="source-card"><h3>'+E(x.name)+'</h3><p>'+E(x.does)+'</p><p><b>Serve:</b> '+E(x.needs)+'</p><button data-combo="'+E(x.id)+'">Attiva combo a mano</button></article>').join('')+'</div></details>'
+  +cp.combos.map(x=>'<article class="source-card"><h3>'+E(x.name)+'</h3><p>'+E(x.does)+'</p><p><b>Serve:</b> '+E(x.needs)+'</p><button data-combo="'+E(x.id)+'">Come si attiva a mano</button></article>').join('')+'</div></details>'
   +'<details><summary><b>IA spente</b> — non fanno video, non consumano giri automatici</summary><p>Restano nel codice e si riaccendono a mano dal flag indicato.</p>'
   +cp.disabledAI.map(x=>'<div class="line"><div class="grow"><b>'+E(x.name)+'</b><small>'+E(x.reason)+' Flag: '+E(x.flag)+'</small></div><span class="badge">Spenta</span></div>').join('')+'</details>')
 }
@@ -2142,7 +2196,7 @@ function bindSocial(form){
    return '<details><summary><b>Caption '+E(p.name)+'</b> · '+E(c.title)+'</summary><p class="caption-pre">'+E(c.text)+'</p><button type="button" data-copy-caption="'+E(p.id)+'">Copia caption '+E(p.name)+'</button></details>'}).join('')
   for(const b of box.querySelectorAll('[data-copy-caption]'))b.onclick=async()=>{
    const text=socialCaption(form,b.dataset.copyCaption).text
-   try{await navigator.clipboard.writeText(text);notice('Caption copiata: incollala dove vuoi.')}catch{notice(text)}}}
+   await copyText(text,'Caption copiata: incollala dove vuoi.')}}
  const resetTags=()=>{const type=cp.socialPresets.contentTypes.find(c=>c.id===(form.querySelector('[name=contentType]:checked')||{}).value)||cp.socialPresets.contentTypes[0]
   const lang=(form.querySelector('[name=socialLang]')||{}).value==='it'?'it':'en'
   if(tagsEl)tagsEl.value=type.hashtags[lang].join(' ');renderCaptions()}
@@ -2300,7 +2354,7 @@ function enginePage(){
  +alwaysOnPanel(cp.alwaysOn)+runnerPanel+panel('Video richiesti al motore',jobs||empty(aionMascot('saluta')+'<p><b>Nessun video richiesto, per ora.</b><br>Scegli gara, arena o cartone qui sopra e premi «Crea il video».</p>'))
  +panel('Oppure crea il video fuori dal sito','<p>Puoi anche chiedere il video ad AION in chat (Muse) o farlo su ChatGPT/Claude: poi lo carichi dal passo 2.</p>'+sourceCards()+'<p class="space"><a class="primary" href="#import">Ho già il file · Importa →</a></p>')
 }
-const platMeta={youtube:['▶','YouTube Shorts','Diretto dal sito, senza Buffer — quando collegato'],tiktok:['♪','TikTok','Tramite Buffer'],instagram:['◎','Instagram Reels','Tramite Buffer']}
+const platMeta={youtube:['▶','YouTube Shorts','@AION-STUDIO-i7z · diretto quando collegato, o upload manuale'],tiktok:['♪','TikTok','@aionstudio2026 · Buffer o upload manuale tuo'],instagram:['◎','Instagram Reels','Buffer o upload manuale tuo']}
 function captionOf(v,plat){
  if(v.metadata&&v.metadata.platforms&&v.metadata.platforms[plat])return v.metadata.platforms[plat].description
  const cap=v.social&&v.social.captions&&v.social.captions[plat]
@@ -2314,7 +2368,7 @@ function platformCards(){
   const queued=cp.queue.filter(q=>q.channel===c.id&&['queued','connect_channel','sent_to_buffer','uploading_youtube'].includes(q.state)).length
   const sent=cp.queue.filter(q=>q.channel===c.id&&q.state==='sent').length
   return '<article class="plat-card plat-'+E(c.id)+'"><div class="plat-top"><span class="plat-dot" aria-hidden="true">'+m[0]+'</span><div><h3>'+E(m[1])+'</h3><small>'+E(m[2])+'</small></div></div>'
-  +'<p>'+(c.connected?'✓ ':'⚠ ')+E(c.state)+'</p>'
+  +'<p>'+(c.connected?'✓ ':'⚠ ')+E(c.state)+'</p>'+channelLinks(c)
   +'<div class="meta-row"><span class="meta-chip '+(c.connected?'ok':'warn')+'">'+(c.connected?'Pronto':'Da collegare')+'</span>'
   +'<span class="meta-chip">'+queued+' in coda</span><span class="meta-chip pink">'+sent+' pubblicati ✓</span></div>'
   +(c.connected?'<p><small>Metti un video in coda qui sotto: parte da solo.</small></p>'
@@ -2342,6 +2396,8 @@ function readyVideoCards(){
   +(v.channels&&v.channels.length?'<span class="meta-chip pink">'+E(v.channels.join(' · '))+'</span>':'')+'</div>'
   +(qs.length?'<div class="meta-row">'+qs.map(q=>'<span class="meta-chip '+(q.state==='sent'?'ok':['error','connect_channel'].includes(q.state)?'warn':'')+'">'+E(q.channel)+': '+E(stateLabel(q.state))+'</span>').join('')+'</div>':'')
   +'<div class="caption-box" aria-label="Caption inglese pronta">'+E(cap)+'</div>'
+  +'<div class="copy-row">'+(v.state==='uploading'?'<span class="badge warn">Caricamento in corso: aspetta la fine</span>':'<button class="primary" data-publish="'+v.id+'">Metti in coda sui canali</button>')+'</div>'
+  +'<div class="chan-links">'+external(CHANNEL_INFO.youtube.uploadUrl,'Carica a mano su YouTube @AION-STUDIO-i7z')+external(CHANNEL_INFO.tiktok.uploadUrl,'Carica a mano su TikTok @aionstudio2026')+'</div>'
   +(v.metadata?'<details class="meta-details"><summary><b>Scheda pubblicazione automatica</b> · '+(v.metadata.validation.every(c=>c.ok)?'✓ completa':'da controllare')+'</summary>'
   +'<div class="meta-grid"><div><small>Titolo YouTube</small><b>'+E(v.metadata.title)+'</b></div>'
   +'<div><small>Copertina</small><b>'+E(v.metadata.coverText)+'</b><br>'+E(v.metadata.thumbnail.note_it)+'</div>'
@@ -2357,11 +2413,12 @@ function readyVideoCards(){
   +'<button type="button" data-copy-tags="'+v.id+'">Copia hashtag</button>'
   +'<button type="button" data-copy-field="title" data-video="'+v.id+'">Copia titolo</button>'
   +'<button type="button" data-copy-field="pinned" data-video="'+v.id+'">Copia commento fissato</button></div>'
-  +'<div class="copy-row"><button class="primary" data-copy-package="'+v.id+'">Copia pacchetto completo</button>'
-  +'<button data-manual-done="'+v.id+'">'+(localStorage.getItem('aion-manual-'+v.id)?'✓ Caricato a mano da te':'Segna caricato a mano')+'</button></div>'
+  +'<div class="copy-row"><button class="primary" data-copy-package="'+v.id+'"'+(v.metadata?'':' disabled')+'>Copia pacchetto completo</button>'
+  +'<button data-download-package="'+v.id+'"'+(v.metadata?'':' disabled')+'>Scarica pacchetto .txt</button>'
+  +'<button data-manual-done="'+v.id+'" aria-pressed="'+!!localStorage.getItem('aion-manual-'+v.id)+'">'+(localStorage.getItem('aion-manual-'+v.id)?'✓ Caricato a mano da te':'Segna caricato a mano')+'</button></div>'
   +'<details class="meta-details"><summary><b>Checklist upload manuale</b></summary><ol class="steps">'
-  +'<li>YouTube: titolo, descrizione, miniatura, playlist, «No, non è destinato ai bambini», dichiarazione IA, visibilità Pubblico.</li>'
-  +'<li>TikTok: descrizione con hashtag, copertina, chi può vedere Tutti, etichetta IA, Ora o Programma 18:30.</li>'
+  +'<li>YouTube @AION-STUDIO-i7z: titolo, descrizione, miniatura, playlist, «No, non è destinato ai bambini», dichiarazione IA, visibilità Pubblico.</li>'
+  +'<li>TikTok @aionstudio2026: descrizione con hashtag, copertina, chi può vedere Tutti, etichetta IA, Ora o Programma 18:30.</li>'
   +'<li>Instagram: caption, hashtag, copertina, etichetta IA.</li>'
   +'<li>Commento fissato pronto da incollare dopo la pubblicazione.</li></ol></details>'
   +'</div></article>'}).join('')+'</div>'
@@ -2374,7 +2431,7 @@ function publishChecklist(){
   ['done','Caption inglese + hashtag','Già pronti su ogni scheda: un tocco e li copi per TikTok, Instagram o YouTube.'],
   ['done','Dichiarazione IA','«Made with AI» è già dentro ogni caption: non devi ricordartela tu.'],
   [anyChan?'done':'todo','Almeno un canale collegato',anyChan?'La coda parte da sola quando metti un video in coda.':'YouTube in pausa per tua scelta; TikTok/Instagram aspettano Buffer. La coda resta salvata e riparte da sola.'],
-  ['info','Upload sempre manuale tuo','AION genera titolo, descrizione, hashtag, copertina, playlist, pubblico, IA e commento fissato. Tu carichi e segni fatto.']]
+  ['info','Upload sempre manuale tuo','AION genera titolo, descrizione, hashtag, copertina, playlist, pubblico, IA e commento fissato. Tu carichi e segni fatto: «Pubblicato ✓» solo quando il canale conferma.']]
  const mark={done:'✓',todo:'!',info:'i'}
  return '<ul class="pub-check">'+items.map(([st,t,d])=>'<li class="'+st+'"><span class="mark" aria-hidden="true">'+mark[st]+'</span><div><b>'+t+'</b><br>'+d+'</div></li>').join('')+'</ul>'
 }
@@ -2386,8 +2443,7 @@ function gpuPanel(){
   ['🌩️ Lightning AI','5 crediti starter senza carta, una tantum (~9 ore T4). Da attivare con account free tuo.','Bonus da attivare'],
   ['🪐 Saturn Cloud','Hosted Free $0 con GPU Jupyter: ore incluse da verificare in console dopo signup free.','Da verificare'],
   ['♾️ Inferless','10 ore free una tantum senza carta, serverless. Da attivare e riverificare.','Bonus da attivare'],
-  ['🧠 Groq free','Cervello integrato: chat 100 richieste/giorno, Whisper e TTS 100/giorno, niente carta. Storyboard, metadata, caption, QA, prompt e audio.','Integrato · chiave sicura'],
-  ['🛣️ OpenRouter free','Solo modelli :free a $0: 20/min, 50/giorno senza crediti, niente carta. Riserva cervello collegata e verificata live a costo $0, blocco anti-spesa max_price 0. Non è illimitato.','Collegato · verificato live · 50/giorno'],
+  ['🧠 Groq free','Inference gratuita rate-limited per storyboard, caption, Whisper e TTS. Non è GPU video, rafforza cervello e audio.','Da attivare'],
   ['💳 Modal (solo se scegli)','$30 crediti/mese ~55 ore T4/mese, ma carta obbligatoria: resta spento finché non decidi tu.','Carta richiesta'],
   ['🎯 Totale onesto','Garantito automatizzabile ~12,94 h/giorno verso obiettivo 20: gap 7,06 h/giorno. Bonus una tantum Lightning+Inferless ~19 ore.','Gap 7,06 h/giorno'],
   ['🖥️ Motore interno','Render CPU sempre disponibile: pattern, layout, montaggio, audio e QA senza dipendere da nessuno.','Sempre attivo']]
@@ -2411,20 +2467,20 @@ function channelComputers(){
  return '<div class="channel-live">'+cp.channels.map(c=>{
   const qs=cp.queue.filter(q=>q.channel===c.id)
   const active=qs.find(q=>['uploading_youtube','sent_to_buffer'].includes(q.state))
-  const waiting=qs.filter(q=>['queued','connect_channel'].includes(q.state)).length
+  const waiting=qs.filter(q=>['queued','connect_channel','needs_public_url'].includes(q.state)).length
   const sent=qs.filter(q=>q.state==='sent').length
-  const last=qs[0]
-  const pct=active?72:waiting?35:sent?100:8
-  const activity=active?'Pacchetto pronto da caricare a mano: '+active.title
+  const last=qs[0],info=chanInfo(c)
+  const badge=active?'LIVE':waiting?'IN ATTESA':sent?'PUBBLICATO ✓':'MANUALE'
+  const activity=active?'In lavorazione adesso: '+active.title
    :waiting?waiting+' video in attesa in coda'
-   :sent?'Ultimo pubblicato confermato' :'Pacchetti manuali pronti da copiare'
-  return '<article class="pc" aria-label="'+names[c.id]+' stato live"><div class="pc-screen">'
-   +'<span class="pc-live"><i></i>LIVE</span> <span class="pc-avatar" aria-hidden="true">'+faces[c.id]+'</span>'
-   +'<h3>'+names[c.id]+'</h3><small>'+(c.connected?'✓ Collegato':'⚠ Da collegare')+' · '+E(c.via)+'</small>'
-   +'<div class="pc-bar" role="progressbar" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div>'
-   +'<p>'+E(activity)+'</p><small>'+E(c.state)+(last?' · ultimo stato: '+E(stateLabel(last.state)):'')+'</small>'
+   :sent?'Ultimo pubblicato confermato':'Nessuna coda attiva: pacchetto pronto da caricare a mano'
+  return '<article class="pc" aria-label="'+names[c.id]+(info.handle?' '+info.handle:'')+' stato"><div class="pc-screen">'
+   +'<span class="pc-live"><i></i>'+badge+'</span> <span class="pc-avatar" aria-hidden="true">'+faces[c.id]+'</span>'
+   +'<h3>'+names[c.id]+'</h3><small>'+(info.handle?E(info.handle)+' · ':'')+(c.connected?'✓ Collegato':'⚠ Da collegare')+' · '+E(c.via)+'</small>'
+   +'<p>'+E(activity)+'</p><small>'+E(c.state)+(last?' · ultimo stato: '+E(stateLabel(last.state)):'')+' · '+waiting+' in coda · '+sent+' pubblicati</small>'
+   +channelLinks(c)
    +'</div><div class="pc-stand" aria-hidden="true"></div></article>'}).join('')+'</div>'
-  +'<p><small>Aggiornamento automatico con la pagina: attività e stati veri dalla coda, niente live finti.</small></p>'
+  +'<p><small>Stati veri dalla coda: LIVE solo quando un invio è davvero in corso, niente percentuali inventate.</small></p>'
 }
 function publishPage(){
  if(!cp)return loadingPanel('3 · Pubblica')
@@ -2432,11 +2488,11 @@ function publishPage(){
  const waiting=cp.queue.filter(q=>['queued','connect_channel','needs_public_url','sent_to_buffer','uploading_youtube'].includes(q.state)).length
  const sent=cp.queue.filter(q=>q.state==='sent').length
  const hero='<section class="pub-hero"><div class="cap" style="color:#ffe9ff">PASSO 3 · CABINA DI PUBBLICAZIONE</div>'
-  +'<h2>Pronti a uscire, Mirko? 🚀</h2><p>Qui trovi i video pronti con anteprima, caption inglese e hashtag da copiare con un tocco, pacchetti completi da copiare e checklist upload manuale. Carichi sempre tu: AION prepara tutte le info.</p>'
+  +'<h2>Pronti a uscire, Mirko? 🚀</h2><p>Qui trovi i video pronti con anteprima, caption inglese e hashtag da copiare con un tocco, pacchetti completi da copiare e checklist upload manuale. YouTube @AION-STUDIO-i7z · TikTok @aionstudio2026. Carichi sempre tu: AION prepara tutte le info.</p>'
   +'<div class="pub-stats"><div class="pub-stat"><b>'+ready+'</b><small>video pronti</small></div>'
   +'<div class="pub-stat"><b>'+waiting+'</b><small>in coda</small></div>'
   +'<div class="pub-stat"><b>'+sent+'</b><small>pubblicati ✓</small></div>'
-  +'<div class="pub-stat"><b>'+cp.channels.filter(c=>c.connected).length+'/3</b><small>canali collegati</small></div></div>'
+  +'<div class="pub-stat"><b>'+cp.channels.filter(c=>c.connected).length+'/3</b><small>canali collegati in automatico</small></div></div>'
   +'<div class="pub-actions"><a class="primary" href="#import">＋ Importa un video</a><a class="ghost" href="#engine">🎬 Crea un video</a><a class="ghost" href="#library">📚 Libreria</a></div></section>'
  const filter='<div class="pub-filter"><input type="search" id="pub-q" aria-label="Cerca un video" placeholder="🔍 Cerca un video…" value="'+E(publishQ)+'">'
   +'<select id="pub-filter" aria-label="Filtra i video">'
@@ -2452,8 +2508,10 @@ function publishPage(){
   :empty('<p><b>Coda vuota.</b> Metti un video in coda dalla scheda qui sopra: se il canale è collegato parte da solo, altrimenti aspetta salvato finché non lo colleghi.</p>'))
  +panel('Processo automatico AION, dall\'idea alla pubblicazione',pipelinePanel())
  +panel('Checklist prima di pubblicare',publishChecklist())
+ +brainPanel()
+ +'<details class="meta-details"><summary><b>Approfondimenti</b> · potenza GPU, episodi recenti</summary>'
  +panel('Potenza GPU gratuita',gpuPanel())
- +panel('Ultimi episodi sul sito',recentEpisodes())
+ +panel('Ultimi episodi sul sito',recentEpisodes())+'</details>'
  +youtubePanel()
 }
 function libraryPage(){
@@ -2492,13 +2550,13 @@ function alwaysOnPanel(ao){
 function engineLivePage(){
  if(engineLive===undefined)return loadingPanel('Motore live')
  const head=stepBanner('●','Motore live','Il cartone mentre nasce: ultimo frame, fase, progresso e log. Si aggiorna da solo ogni pochi secondi.','<a class="primary" href="#engine">Crea un video</a>')
- if(!engineLive)return head+panel('Monitor non raggiungibile',empty(aionMascot('saluta')+'<p><b>Non riesco a leggere lo stato del motore.</b><br>Riprovo da solo tra poco.</p>'))
+ if(!engineLive)return head+panel('Monitor non raggiungibile',empty(aionMascot('saluta')+'<p><b>Non riesco a leggere lo stato del motore.</b><br>Riprovo da solo tra poco.</p><div class="retry-row"><button class="primary" data-do="retry-live">Riprova adesso</button><a class="primary" href="#engine">1 · Crea un video</a></div>'))+brainPanel()
  const x=engineLive,st=x.state,queued=x.queuedJobs||[]
  const runner=x.runner||{online:false,hint:'Runner mai visto.'}
  const runnerPanel=panel('Runner locale: '+(runner.online?'acceso ●':'spento ○'),'<p>'+E(runner.hint)+'</p>')
  const queuePanel=panel('Prossimi video in coda',queued.length?queued.map(j=>'<div class="line"><div class="grow"><b>'+E(j.title)+'</b><small>Job '+E(j.id)+(j.mode?' · '+E(j.mode):'')+(j.classification?' · '+E(j.classification.class)+' → '+E(j.classification.route):'')+(j.state==='running'?' · in lavorazione adesso':' · in coda, in ordine')+(j.error?' · '+E(j.error):'')+'</small>'+(j.summary?'<small><b>Piano:</b> '+E(j.summary)+'</small>':'')+'</div><span class="badge '+(j.state==='running'?'ok':'')+'">'+E(stateLabel(j.state))+'</span></div>').join('')
   :empty('Nessun video in coda. <a href="#engine"><b>Creane uno dal passo 1</b></a>.'))
- if(!st)return head+panel('Nessun runner attivo adesso','<div class="hero-aion">'+aionMascot('saluta')+'<div><h2>Il motore non sta lavorando in questo momento</h2>'
+ if(!st)return head+brainPanel()+panel('Nessun runner attivo adesso','<div class="hero-aion">'+aionMascot('saluta')+'<div><h2>Il motore non sta lavorando in questo momento</h2>'
   +'<p>'+E(x.hint)+'</p><p>Quando il runner locale sul computer parte e riporta lo stato, qui vedrai <b>live</b> il frame che sta disegnando, la fase e il progresso. Niente finti live: se è spento, te lo diciamo.</p>'
   +'<p><a class="primary" href="#engine">1 · Crea un video</a></p></div></div>')+alwaysOnPanel(x.alwaysOn)+runnerPanel+queuePanel
  const previews=st.previews||[],last=previews[previews.length-1]
@@ -2543,7 +2601,7 @@ function engineLivePage(){
  +runnerPanel+queuePanel
  +alwaysOnPanel(x.alwaysOn)
  +((st.queue&&st.queue.length)?panel('Coda riportata dal runner',st.queue.map(q=>'<div class="line"><div class="grow"><b>'+E(q.title)+'</b>'+(q.mode?'<small>'+E(q.mode)+'</small>':'')+'</div><span class="badge">In coda</span></div>').join('')):'')
- +panel('Log del motore',st.log?.length?'<div class="live-log">'+st.log.map(E).join('\n')+'</div>':empty('Nessuna riga di log riportata ancora.'))
+ +brainPanel()+panel('Log del motore',st.log?.length?'<div class="live-log">'+st.log.map(E).join('\n')+'</div>':empty('Nessuna riga di log riportata ancora.'))
 }
 
 function designPage(){
@@ -2738,14 +2796,22 @@ async function refresh(force=false){
 }
 function route(){
  let k=location.hash.slice(1).split('/')[0]
+ const aliases={pubblica:'publish',crea:'engine',importa:'import',libreria:'library',canali:'channels',youtube:'channels',tiktok:'channels',gpu:'pulse',cervelli:'pulse',motore:'engine-live','motore-live':'engine-live',disegna:'design',studio:'home',musica:'music'}
+ if(aliases[k])k=aliases[k]
+ if(k&&!Object.hasOwn(pages,k))routeWarn='Pagina «'+k+'» non trovata: ti ho portato a Inizia qui.'
  page=Object.hasOwn(pages,k)?k:'panel';q=filter='';$('side').classList.remove('open')
  if(d){render();extra()}else login()
+ if(routeWarn){notice(routeWarn);routeWarn=''}
  const anchor=location.hash.split('/')[1],zone=page==='control'&&anchor&&$('zone-'+anchor)
  if(zone?.scrollIntoView)zone.scrollIntoView();else scrollTo(0,0)
 }
 document.addEventListener('click',async e=>{
  let op=e.target.closest('[data-do]')?.dataset.do
- if(op==='menu')return $('side').classList.toggle('open')
+ if(op==='skip'){$('out').focus({preventScroll:false});return}
+ if(op==='menu'){const open=$('side').classList.toggle('open');e.target.closest('[data-do]').setAttribute('aria-expanded',open);return}
+ if(op==='retry-data'){cpAt=0;cpError='';notice('Rileggo i dati del sito…');controlData(true);extra(true);refresh(true);return}
+ if(op==='retry-stats'){statsAt=0;chan=undefined;render();statsData(true);return}
+ if(op==='retry-live'){engineLive=undefined;engineLiveAt=0;render();engineLiveData(true);return}
  $('side').classList.remove('open')
  if(op==='logout')return logout()
  if(op==='catalog-retry')return refresh(true)
@@ -2761,12 +2827,11 @@ document.addEventListener('click',async e=>{
    try{await uploadVideoFile(file,{},+resume.dataset.resume);notice('Upload completato.');cpAt=0;await controlData(true);render()}
    catch(x){notice('Ripresa non riuscita: '+x.message)}};picker.click();return}
  const copyV=e.target.closest('[data-copy-video]')
- if(copyV){const v=cp.imports.find(x=>x.id===+copyV.dataset.copyVideo);const text=v?captionOf(v,copyV.dataset.plat):''
-  try{await navigator.clipboard.writeText(text);notice('Caption copiata: incollala dove vuoi.')}catch{notice(text)}return}
+ if(copyV){const v=cp.imports.find(x=>x.id===+copyV.dataset.copyVideo);await copyText(v?captionOf(v,copyV.dataset.plat):'','Caption copiata: incollala dove vuoi.');return}
+ const dlPkg=e.target.closest('[data-download-package]')
+ if(dlPkg){downloadPackage(cp.imports.find(x=>x.id===+dlPkg.dataset.downloadPackage));return}
  const copyPkg=e.target.closest('[data-copy-package]')
- if(copyPkg){const v=cp.imports.find(x=>x.id===+copyPkg.dataset.copyPackage),m=v&&v.metadata
-  const text=m?['TITOLO YOUTUBE',m.title,'','DESCRIZIONE YOUTUBE',m.platforms.youtube.description,'','DESCRIZIONE TIKTOK',m.platforms.tiktok.description,'','DESCRIZIONE INSTAGRAM',m.platforms.instagram.description,'','COPERTINA: '+m.coverText,'PLAYLIST: '+m.playlist,'PUBBLICO: '+m.audience.note_it,'IA: '+m.aiDisclosure.note_it,'PROGRAMMA: '+m.schedule.suggestion_it,'COMMENTO FISSATO: '+m.pinnedComment,'NOME FILE: '+m.cleanFilename].join('\n'):''
-  try{await navigator.clipboard.writeText(text);notice('Pacchetto completo copiato: incollalo dove serve.')}catch{notice(text)}return}
+ if(copyPkg){await copyText(packageText(cp.imports.find(x=>x.id===+copyPkg.dataset.copyPackage)),'Pacchetto completo copiato: incollalo dove serve.');return}
  const manualDone=e.target.closest('[data-manual-done]')
  if(manualDone){const k='aion-manual-'+manualDone.dataset.manualDone
   if(localStorage.getItem(k))localStorage.removeItem(k);else localStorage.setItem(k,new Date().toISOString())
@@ -2774,11 +2839,11 @@ document.addEventListener('click',async e=>{
  const copyF=e.target.closest('[data-copy-field]')
  if(copyF){const v=cp.imports.find(x=>x.id===+copyF.dataset.video)
   const text=v&&v.metadata?(copyF.dataset.copyField==='title'?v.metadata.title:v.metadata.pinnedComment):''
-  try{await navigator.clipboard.writeText(text);notice('Copiato: incollalo dove vuoi.')}catch{notice(text)}return}
+  await copyText(text,'Copiato: incollalo dove vuoi.');return}
  const copyT=e.target.closest('[data-copy-tags]')
  if(copyT){const v=cp.imports.find(x=>x.id===+copyT.dataset.copyTags)
   const text=(v&&v.metadata&&v.metadata.platforms.tiktok.hashtags)||((v&&v.social&&v.social.hashtags)||['#aionstudio','#animation','#aivideo']).join(' ')
-  try{await navigator.clipboard.writeText(text);notice('Hashtag copiati.')}catch{notice(text)}return}
+  await copyText(text,'Hashtag copiati.');return}
  const pub=e.target.closest('[data-publish]')
  if(pub){controlPost('video-imports',{action:'publish',import_id:+pub.dataset.publish,channels:(()=>{const v=cp.imports.find(x=>x.id===+pub.dataset.publish);return v&&v.channels&&v.channels.length?v.channels:['youtube','tiktok','instagram']})()})
   .then(async r=>{notice(r.hint);cpAt=0;await controlData(true);render()}).catch(x=>notice('Pubblicazione non accodata: '+x.message));return}

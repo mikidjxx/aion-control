@@ -40,11 +40,11 @@ export function generatePublishMetadata(v={}){
    time:"18:30",timezone:"Europe/Rome"},
   pinnedComment:"What should happen in the next episode? 👇",
   platforms:{
-   youtube:{title:title+" #shorts",description:desc(8),hashtags:hashtag(8),
+   youtube:{handle:"@AION-STUDIO-i7z",url:"https://www.youtube.com/@AION-STUDIO-i7z",uploadUrl:"https://www.youtube.com/upload",title:title+" #shorts",description:desc(8),hashtags:hashtag(8),
     playlist:topic?.playlist||"AION Shorts",audience:"not_made_for_kids",visibility:"public"},
-   tiktok:{description:desc(10),hashtags:hashtag(10),coverText:topic?.cover||"WAIT FOR IT!",
+   tiktok:{handle:"@aionstudio2026",url:"https://www.tiktok.com/@aionstudio2026",uploadUrl:"https://www.tiktok.com/upload",description:desc(10),hashtags:hashtag(10),coverText:topic?.cover||"WAIT FOR IT!",
     whoCanView:"everyone",aiLabel:true},
-   instagram:{description:desc(15,["reels","instacartoon"]),hashtags:hashtag(15,["reels"]),
+   instagram:{handle:"",url:"",uploadUrl:"",description:desc(15,["reels","instacartoon"]),hashtags:hashtag(15,["reels"]),
     coverText:topic?.cover||"WAIT FOR IT!",aiLabel:true}},
   validation:[]};
  metadata.validation=validatePublishMetadata(metadata,v);
@@ -62,6 +62,7 @@ export function validatePublishMetadata(m,v={}){
   ["Dichiarazione IA presente",m.aiDisclosure?.required===true],
   ["Visibilità pubblica",m.visibility==="public"],
   ["Nome file pulito",!isTmpName(m.cleanFilename)],
+  ["Canali veri YouTube e TikTok",m.platforms?.youtube?.handle==="@AION-STUDIO-i7z"&&m.platforms?.tiktok?.handle==="@aionstudio2026"],
   ["Video presente",!!(v.src||v.url||v.filename||v.id)]];
  return checks.map(([name,ok])=>({name,ok:!!ok,
   next_it:ok?"Pronto.":"Da completare prima di pubblicare."}));

@@ -8,3 +8,15 @@
 /tasks /#log 301
 /wallets /#control 301
 /compute /#pulse 301
+/pubblica /#publish 301
+/crea /#engine 301
+/importa /#import 301
+/libreria /#library 301
+/canali /#channels 301
+/youtube /#channels 301
+/tiktok /#channels 301
+/gpu /#pulse 301
+/cervelli /#pulse 301
+/motore-live /#engine-live 301
+/musica.html /#music 301
+/raptor.html /#raptor 301
