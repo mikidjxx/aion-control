@@ -2462,7 +2462,7 @@ function gpuPanel(){
   ['🎞️ Next U trial','120 crediti/7 giorni segnalati, ma primi 100/no-carta e diritti commerciali non confermati ufficialmente. Solo test manuale, niente pubblicazione monetizzata.','Da verificare'],
   ['⚠️ Videoo / Idea Grasp','Near miss in quarantena: Videoo conflitto watermark/commerciale; Idea Grasp da riverificare su fonte sicura. Mai carta/top-up.','Quarantena'],
   ['⚛️ Open Quantum Public','$50 Spark/90 giorni no carta, QPU reali IonQ/Rigetti/IQM/AQT. Circuiti pubblici: solo ottimizzazione non sensibile, guard costo/dati, mai top-up. QPU non accelera render/video.','Da attivare'],
-  ['🧪 qBraid + Pasqal simulatori','qBraid Free 100 CPU-h/mese e simulatori giornalieri; Pasqal EMU_FREE CPU max 10 concorrenti. Billing usage OFF, QPU a crediti bloccate.','Da attivare'],
+  ['🧪 qBraid simulatori','qBraid Free verificato live: crediti 0, usage billing OFF, QIR 100 job/giorno, GPU-sim 25/giorno, Bell 100 shot costo 0. QPU/paid bloccati. Pasqal da attivare.','Attivo · verificato live'],
   ['🇪🇺 EuroHPC Quantum','Candidatura gratuita industria UE, cut-off mensili, progetti 3/6 mesi. Pacchetto AION pronto; quota se approvato.','Manuale'],
   ['🧩 Base44 satellite','App builder free: 25 crediti/mese, app pubbliche, niente export codice sotto Builder. Solo app fan manuali (votazioni, idee gag) con pacchetto prompt AION. Mai nucleo, mai dati privati.','Manuale fan']]
  return '<div class="gpu-grid">'+cards.map(([t,d,b])=>'<article class="gpu-card"><h3>'+t+'</h3><p>'+d+'</p><span class="meta-chip '+((b==='Sempre attivo'||b==='~12,9 h/giorno')?'ok':(b.includes('attivare')||b.includes('verificare')||b.includes('Carta')||b.includes('Gap'))?'warn':'pink')+'">'+b+'</span></article>').join('')+'</div>'

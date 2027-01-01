@@ -16,10 +16,13 @@ sempre contro simulated annealing classico interno.
   https://docs.openquantum.com/concepts/credits/ ·
   https://docs.openquantum.com/core-sdk/authentication/
 
-## 2. Simulatori qBraid/Pasqal — da attivare
-- qBraid Free: 100 CPU-h/mese, 100 job/giorno/simulatore, 25 circuiti
-  GPU-sim, 15GB. Usage-based billing OFF; QPU a crediti bloccate.
-  Account/API key: https://www.qbraid.com/pricing · header X-API-Key.
+## 2. Simulatori qBraid attivo-verificato / Pasqal da attivare
+- qBraid Free verificato live 2027-01-02: crediti qBraid/AWS 0,
+  autoRecharge non abilitato, autoSwitchToCredits OFF, quota QIR
+  100/giorno e GPU-sim 25/giorno. Tiny job Bell QASM3 100 shot su
+  QIR Simulator completato, conteggi 00=44 e 11=56, costo 0 crediti.
+  Guard: solo simulatore free con pricing/estimate 0; QPU e paid bloccati.
+  Account/API key: https://account.qbraid.com · header X-API-Key.
 - Pasqal Explorer: EMU_FREE CPU free, max 10 concorrenti, bassa
   priorità. Login/service account + project ID; FRESNEL fuori.
   https://docs.pasqal.com/cloud/set-up/
