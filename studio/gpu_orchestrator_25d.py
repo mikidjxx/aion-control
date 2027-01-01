@@ -86,6 +86,31 @@ PROVIDERS = {
         reliability=0.4, license="modelli scelti da noi",
         privacy="notebook tuo",
         setup=["solo manuale: apri il notebook pacchetto e premi Run"]),
+    "hf-image-gen": dict(
+        kind="external-gpu", tasks=["image-gen", "image-edit"],
+        quota="ZeroGPU condivisa ~2min/giorno anon, ~5min free token",
+        auth="opzionale HF_TOKEN env", automation="api-coda",
+        reliability=0.6,
+        license="FLUX.1 schnell/Z-Image/Qwen-Image/FLUX.2-klein-4B Apache-2.0",
+        privacy="prompt/keyframe AION propri",
+        setup=["(opzionale) account HF free + token Read in secret"]),
+    "pollinations-classic": dict(
+        kind="external-api", tasks=["image-gen"],
+        quota="1 img/45s per IP, ~768px, logo",
+        auth="nessuna", automation="http pacing 46s",
+        reliability=0.5, license="termini Pollinations",
+        privacy="prompt pubblici/cache", setup=[]),
+    "ace-step": dict(
+        kind="external-gpu", tasks=["music"],
+        quota="ZeroGPU condivisa o Kaggle",
+        auth="opzionale HF_TOKEN", automation="api-coda/kernel",
+        reliability=0.55, license="Apache-2.0/MIT",
+        privacy="prompt AION", setup=[]),
+    "kokoro-tts": dict(
+        kind="internal", tasks=["tts"],
+        quota="CPU locale illimitata", auth="nessuna",
+        automation="piena locale", reliability=0.9,
+        license="Apache-2.0", privacy="locale", setup=[]),
     "vidnoz-gen-manual": dict(
         kind="manual-only", tasks=["keyshot-i2v"],
         quota="report contrastanti: Gen standalone ~1 free/giorno 5-8s "
@@ -109,6 +134,11 @@ PREFERENCE = {
     "matte": ["internal-cpu", "kaggle"],
     "foley": ["internal-cpu", "hf-zerogpu-ltx"],
     "storyboard": ["internal-cpu"],
+    "image-gen": ["hf-image-gen", "pollinations-classic", "kaggle"],
+    "image-edit": ["hf-image-gen", "kaggle"],
+    "music": ["ace-step", "kaggle", "internal-cpu"],
+    "tts": ["kokoro-tts", "internal-cpu", "kaggle"],
+    "montage": ["internal-cpu"],
     "render": ["internal-cpu", "kaggle", "colab-free"],
 }
 # budget giornaliero locale prudente per provider (job/giorno)
@@ -116,7 +146,9 @@ DAILY_BUDGET = {"hf-zerogpu-wan": 1, "hf-zerogpu-ltx": 1,
                 "hf-zerogpu-tooncrafter": 1, "hf-zerogpu-rife": 2,
                 "hf-zerogpu-realesrgan": 2, "kaggle": 4,
                 "colab-free": 1, "vidnoz-gen-manual": 1,
-                "internal-cpu": 9999}
+                "internal-cpu": 9999, "hf-image-gen": 6,
+                "pollinations-classic": 20, "ace-step": 2,
+                "kokoro-tts": 9999}
 
 
 @dataclass
@@ -162,10 +194,13 @@ class Orchestrator:
     def __init__(self, ledger=None, configured=None):
         self.ledger = ledger or QuotaLedger()
         # provider con setup completato da Mirko (secret presenti)
-        self.configured = configured or {"internal-cpu", "hf-zerogpu-wan"}
+        self.configured = configured or {"internal-cpu", "hf-zerogpu-wan",
+                                        "hf-image-gen",
+                                        "pollinations-classic",
+                                        "kokoro-tts", "ace-step"}
         if os.environ.get("HF_TOKEN"):
             self.configured |= {p for p in PROVIDERS
-                                if p.startswith("hf-zerogpu")}
+                                if p.startswith("hf-")}
         if os.environ.get("KAGGLE_KEY"):
             self.configured.add("kaggle")
         self.queue: list[Job] = []
