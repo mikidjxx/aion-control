@@ -87,9 +87,10 @@ export const VIDEO_PURPOSES=[
 export const purposeOf=id=>VIDEO_PURPOSES.find(p=>p.id===id)??VIDEO_PURPOSES[0];
 
 export const CHANNELS_PANEL=[
- {id:"youtube",name:"YouTube",via:"Diretto (API YouTube), oppure Buffer"},
- {id:"tiktok",name:"TikTok",via:"Buffer"},
- {id:"instagram",name:"Instagram Reels",via:"Buffer"}
+ {id:"youtube",name:"YouTube",handle:"@AION-STUDIO-i7z",url:"https://www.youtube.com/@AION-STUDIO-i7z",uploadUrl:"https://www.youtube.com/upload",manualUpload:true,via:"Diretto (API YouTube), Buffer o upload manuale"},
+ {id:"tiktok",name:"TikTok",handle:"@aionstudio2026",url:"https://www.tiktok.com/@aionstudio2026",uploadUrl:"https://www.tiktok.com/upload",manualUpload:true,via:"Buffer o upload manuale"},
+ // Handle Instagram non confermato: resta vuoto, non si inventa.
+ {id:"instagram",name:"Instagram Reels",handle:"",url:"",uploadUrl:"",manualUpload:true,via:"Buffer o upload manuale"}
 ];
 
 // Il percorso del sito, in parole semplici: quattro passi, sempre nello stesso ordine.
