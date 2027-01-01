@@ -103,8 +103,8 @@ PROVIDERS = {
         gpu="inference modelli :free (non GPU video)",
         quota="solo :free $0: 20/min, 50/giorno senza crediti; 1000/giorno solo dopo $10 crediti (non usato)",
         hours_day_guaranteed=0.0, automation="api con max_price=0, niente fallback pagati",
-        status="integrato-cervello (chiave da collegare se assente)",
-        account="Mirko: account free, niente carta",
+        status="collegato-verificato-live (test :free costo $0, 2027-01-01)",
+        account="Mirko: account free collegato, niente carta",
         tasks=["storyboard", "metadata", "caption", "qa", "prompt"],
         note="non full gratis illimitato: 50 richieste/giorno free; cervello, zero ore video GPU"),
     "beam": dict(
