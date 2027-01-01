@@ -2452,7 +2452,9 @@ function gpuPanel(){
   ['☁️ Cloudflare CPU','100mila richieste/giorno, 10 ms CPU per richiesta: orchestrazione, coda e metadata. Mai encode.','Orchestrazione'],
   ['☁️⚡ Cloudflare Workers AI','10.000 Neurons/giorno gratis nel Worker esistente, nessun nuovo account. Guard AION 9.000/giorno: oltre, sul piano paid, si pagherebbe.','Guard attivo'],
   ['✨ Gemini free (AI Studio)','Cervello multimodale gratis senza carta, limiti per progetto. Da attivare con chiave sicura; mai collegare billing.','Da attivare'],
-  ['🚀 Anyscale burst','100 dollari crediti una tantum senza carta per GPU/CPU Ray: finestra pianificata Wan/LoRA, poi si ferma. Da attivare.','Bonus da attivare']]
+  ['🚀 Anyscale burst','100 dollari crediti una tantum senza carta per GPU/CPU Ray: finestra pianificata Wan/LoRA, poi si ferma. Da attivare.','Bonus da attivare'],
+  ['🟠 Oracle ARM gratis','2 OCPU e 12 GB sempre gratis, ma signup con carta di verifica. Evitato per scelta di Mirko.','Evitato'],
+  ['🧩 Base44 satellite','App builder free: 25 crediti/mese, app pubbliche, niente export codice sotto Builder. Solo app fan manuali (votazioni, idee gag) con pacchetto prompt AION. Mai nucleo, mai dati privati.','Manuale fan']]
  return '<div class="gpu-grid">'+cards.map(([t,d,b])=>'<article class="gpu-card"><h3>'+t+'</h3><p>'+d+'</p><span class="meta-chip '+((b==='Sempre attivo'||b==='~12,9 h/giorno')?'ok':(b.includes('attivare')||b.includes('verificare')||b.includes('Carta')||b.includes('Gap'))?'warn':'pink')+'">'+b+'</span></article>').join('')+'</div>'
  +(fuel.length?'<details class="space"><summary><b>Carburante gratuito per fase</b> — quote oneste dal motore</summary>'
   +fuel.map(f=>'<div class="line"><div class="grow"><b>'+E(f.name)+'</b><small>'+E(f.level)+(f.cap!=null?' · oggi '+E(f.usedToday)+'/'+E(f.cap):'')+'</small><small>'+E(f.quota)+'</small></div><span class="badge '+(f.mode==='automatico'?'ok':'')+'">'+E(f.mode)+'</span></div>').join('')+'</details>':'')
