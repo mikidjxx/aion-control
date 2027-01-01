@@ -2446,7 +2446,11 @@ function gpuPanel(){
   ['🧠 Groq free','Inference gratuita rate-limited per storyboard, caption, Whisper e TTS. Non è GPU video, rafforza cervello e audio.','Da attivare'],
   ['💳 Modal (solo se scegli)','$30 crediti/mese ~55 ore T4/mese, ma carta obbligatoria: resta spento finché non decidi tu.','Carta richiesta'],
   ['🎯 Totale onesto','Garantito automatizzabile ~12,94 h/giorno verso obiettivo 20: gap 7,06 h/giorno. Bonus una tantum Lightning+Inferless ~19 ore.','Gap 7,06 h/giorno'],
-  ['🖥️ Motore interno','Render CPU sempre disponibile: pattern, layout, montaggio, audio e QA senza dipendere da nessuno.','Sempre attivo']]
+  ['🖥️ Motore interno','Render CPU sempre disponibile: pattern, layout, montaggio, audio e QA senza dipendere da nessuno.','Sempre attivo'],
+  ['🧮 Kaggle CPU','4 core e 30 GB RAM, sessioni fino a 12 ore per encode, QA e render CPU batch. Account familiari collegati, sblocco in attesa.','Batch CPU'],
+  ['🐙 GitHub Actions CPU','Runner gratuiti repo pubblico solo per test, QA e deploy del progetto AION. Mai render farm generica o mining.','Solo CI progetto'],
+  ['☁️ Cloudflare CPU','100mila richieste/giorno, 10 ms CPU per richiesta: orchestrazione, coda e metadata. Mai encode.','Orchestrazione'],
+  ['🟠 Oracle ARM gratis','2 OCPU e 12 GB sempre gratis: miglior runner encode/QA 24/7, ma signup con carta di verifica.','Carta richiesta']]
  return '<div class="gpu-grid">'+cards.map(([t,d,b])=>'<article class="gpu-card"><h3>'+t+'</h3><p>'+d+'</p><span class="meta-chip '+((b==='Sempre attivo'||b==='~12,9 h/giorno')?'ok':(b.includes('attivare')||b.includes('verificare')||b.includes('Carta')||b.includes('Gap'))?'warn':'pink')+'">'+b+'</span></article>').join('')+'</div>'
  +(fuel.length?'<details class="space"><summary><b>Carburante gratuito per fase</b> — quote oneste dal motore</summary>'
   +fuel.map(f=>'<div class="line"><div class="grow"><b>'+E(f.name)+'</b><small>'+E(f.level)+(f.cap!=null?' · oggi '+E(f.usedToday)+'/'+E(f.cap):'')+'</small><small>'+E(f.quota)+'</small></div><span class="badge '+(f.mode==='automatico'?'ok':'')+'">'+E(f.mode)+'</span></div>').join('')+'</details>':'')
