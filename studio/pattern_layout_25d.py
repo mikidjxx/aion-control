@@ -56,6 +56,15 @@ THEMES = {
                     light=(255, 240, 200), accent=(255, 220, 90), sky=(30, 16, 72)),
     "deserto": dict(base=(245, 205, 140), deep=(214, 160, 92), dark=(140, 95, 50),
                     light=(255, 242, 210), accent=(38, 198, 255), sky=(52, 36, 104)),
+    # stagione 2
+    "calamite": dict(base=(240, 90, 90), deep=(190, 45, 60), dark=(90, 30, 55),
+                     light=(255, 235, 225), accent=(90, 200, 255), sky=(26, 24, 78)),
+    "ombrelli": dict(base=(255, 170, 90), deep=(235, 110, 70), dark=(120, 55, 70),
+                     light=(255, 240, 200), accent=(70, 210, 220), sky=(44, 60, 130)),
+    "ghiaccioli": dict(base=(170, 235, 255), deep=(90, 190, 240), dark=(45, 100, 160),
+                       light=(255, 255, 255), accent=(255, 130, 190), sky=(36, 44, 110)),
+    "tamburi": dict(base=(255, 205, 110), deep=(220, 130, 60), dark=(130, 70, 40),
+                    light=(255, 245, 215), accent=(240, 80, 110), sky=(60, 30, 90)),
 }
 LIGHTS = {  # varianti luce/stagione: moltiplicatore + tinta
     "giorno": (1.0, (255, 255, 255)),
@@ -64,26 +73,29 @@ LIGHTS = {  # varianti luce/stagione: moltiplicatore + tinta
     "neon": (1.06, (190, 255, 240)),
 }
 CAST = ["astronauta", "criceto", "alieno", "robotino", "aion", "carota"]
-CYCLES = ["walk", "run", "bounce", "wave", "dance", "surf"]
-EXPRESSIONS = ["felice", "wow", "determinato", "risata"]
+CYCLES = ["walk", "run", "bounce", "wave", "dance", "surf", "spin", "stick"]
+EXPRESSIONS = ["felice", "wow", "determinato", "risata", "cuore", "stordito"]
 PARTS = ["mano-aperta", "mano-pugno", "mano-indica", "bocca-sorriso",
          "bocca-wow", "bocca-risata", "occhio", "piede", "orecchio",
          "coda", "casco", "zaino", "mano-esita", "mano-preme",
-         "mano-pollice", "sopracciglio"]
+         "mano-pollice", "sopracciglio", "sciarpa", "ciuffo", "cravatta", "mantello"]
 MOTIFS = ["wedge", "holes", "crystal", "tooth", "jelly", "mirror", "sock",
           "island", "arch", "mountain", "cloud", "star", "bubble", "cracker",
           "grape", "fondue", "wheel", "crown", "flag", "spark", "ring",
           "smear", "impact", "mouse", "crumb", "hole-door", "moon", "wave",
           "question", "stone-block", "pedestal", "button", "portal-ring",
-          "banner", "dune", "obelisk"]
+          "banner", "dune", "obelisk", "magnet", "umbrella", "elevator",
+          "popsicle", "drum", "balloon", "clock", "shoe", "remote",
+          "spoon", "key", "gear"]
 LAYERS = ["sky", "far", "mid", "ground", "fg"]
 LAYOUTS = ["parade", "chase", "chorus", "surf", "door", "coronation",
            "trampoline", "rain", "tunnel", "orbit", "staircase", "finale",
-           "hesitation-ecu", "portal-return", "levitating-blocks"]
+           "hesitation-ecu", "portal-return", "levitating-blocks",
+           "magnet-stick", "umbrella-rain", "drum-bounce", "melt-slide"]
 CAMERAS = ["wide", "medium", "closeup", "ecu", "tracking", "dutch"]
 TRANSITIONS = ["teleport-spiral", "whip-pan", "impact-flash", "hole-pop",
                "iris", "smear-cut", "bounce-cut", "sparkle-wipe",
-               "portal-vortex", "rack-focus"]
+               "portal-vortex", "rack-focus", "magnet-snap", "spring-whip"]
 
 
 def lit(color, light="giorno"):
@@ -548,6 +560,129 @@ def draw_motif(kind, size=256, theme="formaggio", seed=0, light="giorno",
         img.alpha_composite(tex, (0, int(s * 0.38)))
         d = ImageDraw.Draw(img, "RGBA")
         d.line(pts[1:-1], fill=(255, 242, 210, 235), width=ink_w)
+
+    elif kind == "magnet":  # calamita a ferro di cavallo stagione 2
+        d.arc([s * 0.16, s * 0.1, s * 0.84, s * 0.78], 180, 360,
+              fill=(232, 45, 62), width=int(s * 0.24))
+        for x in (s * 0.16, s * 0.6):
+            d.rectangle([x, s * 0.42, x + s * 0.24, s * 0.88],
+                        fill=(232, 45, 62), outline=INK, width=ink_w)
+            d.rectangle([x, s * 0.72, x + s * 0.24, s * 0.88],
+                        fill=(240, 244, 250), outline=INK, width=ink_w)
+        for i in range(5):  # linee di campo
+            a = math.pi * (0.15 + i * 0.175)
+            d.arc([cx - s * 0.46, cy - s * 0.2, cx + s * 0.46, cy + s * 0.62],
+                  20 + i * 8, 160 - i * 8, fill=p["accent"] + (190,),
+                  width=max(2, ink_w - 2))
+    elif kind == "umbrella":
+        d.pieslice([s * 0.06, s * 0.12, s * 0.94, s * 0.78], 180, 360,
+                   fill=p["base"], outline=INK, width=ink_w)
+        for i in range(1, 5):
+            x = s * (0.06 + i * 0.176)
+            d.arc([x - s * 0.09, s * 0.12, x + s * 0.09, s * 0.78], 270, 90,
+                  fill=p["deep"], width=ink_w)
+        d.line([cx, s * 0.1, cx, s * 0.86], fill=(120, 80, 45), width=ink_w + 3)
+        d.arc([cx - s * 0.14, s * 0.72, cx + s * 0.02, s * 0.98], 0, 180,
+              fill=(120, 80, 45), width=ink_w + 3)
+    elif kind == "elevator":
+        d.rounded_rectangle([s * 0.18, s * 0.06, s * 0.82, s * 0.96],
+                            int(s * 0.06), fill=p["deep"], outline=INK, width=ink_w)
+        d.rectangle([s * 0.26, s * 0.2, s * 0.48, s * 0.9], fill=p["light"],
+                    outline=INK, width=ink_w)
+        d.rectangle([s * 0.52, s * 0.2, s * 0.74, s * 0.9], fill=p["base"],
+                    outline=INK, width=ink_w)
+        d.polygon([(cx, s * 0.08), (cx - s * 0.07, s * 0.17),
+                   (cx + s * 0.07, s * 0.17)], fill=p["accent"], outline=INK)
+    elif kind == "popsicle":
+        d.rounded_rectangle([s * 0.3, s * 0.06, s * 0.7, s * 0.78],
+                            int(s * 0.18), fill=p["accent"], outline=INK, width=ink_w)
+        d.rounded_rectangle([s * 0.3, s * 0.42, s * 0.7, s * 0.62],
+                            int(s * 0.08), fill=p["light"])
+        d.rounded_rectangle([cx - s * 0.045, s * 0.74, cx + s * 0.045, s * 0.97],
+                            int(s * 0.03), fill=(225, 185, 130), outline=INK,
+                            width=ink_w)
+        d.ellipse([s * 0.38, s * 0.14, s * 0.5, s * 0.34], fill=(255, 255, 255, 200))
+    elif kind == "drum":
+        d.ellipse([s * 0.12, s * 0.24, s * 0.88, s * 0.52], fill=p["light"],
+                  outline=INK, width=ink_w)
+        d.rectangle([s * 0.12, s * 0.38, s * 0.88, s * 0.8], fill=p["base"])
+        d.ellipse([s * 0.12, s * 0.66, s * 0.88, s * 0.94], fill=p["deep"],
+                  outline=INK, width=ink_w)
+        for i in range(6):
+            x = s * (0.16 + i * 0.135)
+            d.line([x, s * 0.42, x + s * 0.07, s * 0.76], fill=INK, width=ink_w)
+        for a in (-0.7, 0.7):  # bacchette
+            d.line([cx + a * s * 0.3, s * 0.3, cx + a * s * 0.46, s * 0.06],
+                   fill=(160, 110, 60), width=ink_w + 2)
+            d.ellipse([cx + a * s * 0.46 - s * 0.045, s * 0.02,
+                       cx + a * s * 0.46 + s * 0.045, s * 0.11],
+                      fill=p["accent"], outline=INK, width=ink_w)
+    elif kind == "balloon":
+        d.ellipse([s * 0.2, s * 0.05, s * 0.8, s * 0.68], fill=p["accent"],
+                   outline=INK, width=ink_w)
+        d.ellipse([s * 0.32, s * 0.14, s * 0.5, s * 0.36], fill=(255, 255, 255, 210))
+        d.polygon([(cx - s * 0.05, s * 0.68), (cx + s * 0.05, s * 0.68),
+                   (cx, s * 0.76)], fill=p["deep"], outline=INK)
+        pts = [(cx + math.sin(i / 3 + frame) * s * 0.05, s * (0.76 + i * 0.035))
+               for i in range(7)]
+        d.line(pts, fill=INK, width=max(2, ink_w - 1))
+    elif kind == "clock":
+        d.ellipse([s * 0.12, s * 0.12, s * 0.88, s * 0.88], fill=p["light"],
+                  outline=INK, width=ink_w + 3)
+        for i in range(12):
+            a = i * math.pi / 6
+            d.line([cx + math.cos(a) * s * 0.3, cy + math.sin(a) * s * 0.3,
+                    cx + math.cos(a) * s * 0.35, cy + math.sin(a) * s * 0.35],
+                   fill=INK, width=ink_w)
+        a1 = frame / 8 * math.pi * 2
+        d.line([cx, cy, cx + math.cos(a1) * s * 0.26, cy + math.sin(a1) * s * 0.26],
+               fill=p["accent"], width=ink_w + 3)
+        d.line([cx, cy, cx + s * 0.16, cy - s * 0.18], fill=INK, width=ink_w + 2)
+    elif kind == "shoe":
+        d.rounded_rectangle([s * 0.08, s * 0.44, s * 0.92, s * 0.78],
+                            int(s * 0.14), fill=p["accent"], outline=INK, width=ink_w)
+        d.rectangle([s * 0.08, s * 0.72, s * 0.92, s * 0.86], fill=p["light"],
+                    outline=INK, width=ink_w)
+        for i in range(4):
+            x = s * (0.34 + i * 0.13)
+            d.line([x, s * 0.48, x + s * 0.07, s * 0.62], fill=(255, 255, 255),
+                   width=ink_w + 2)
+    elif kind == "remote":
+        d.rounded_rectangle([s * 0.32, s * 0.05, s * 0.68, s * 0.95],
+                            int(s * 0.09), fill=(52, 56, 84), outline=INK, width=ink_w)
+        d.ellipse([cx - s * 0.09, s * 0.13, cx + s * 0.09, s * 0.31],
+                   fill=(232, 40, 62), outline=INK, width=ink_w)
+        for i in range(6):
+            x, y = cx + (i % 2 - 0.5) * s * 0.18, s * (0.42 + (i // 2) * 0.16)
+            d.ellipse([x - s * 0.05, y - s * 0.05, x + s * 0.05, y + s * 0.05],
+                      fill=p["accent"], outline=INK, width=max(2, ink_w - 2))
+    elif kind in ("spoon", "key"):
+        metal = (205, 218, 235)
+        if kind == "spoon":
+            d.ellipse([s * 0.34, s * 0.06, s * 0.66, s * 0.44], fill=metal,
+                       outline=INK, width=ink_w)
+            d.ellipse([s * 0.41, s * 0.13, s * 0.59, s * 0.37],
+                      fill=(160, 178, 205))
+            d.rounded_rectangle([cx - s * 0.04, s * 0.4, cx + s * 0.04, s * 0.96],
+                                int(s * 0.03), fill=metal, outline=INK, width=ink_w)
+        else:
+            d.ellipse([s * 0.14, s * 0.3, s * 0.52, s * 0.68], outline=(245, 195, 70),
+                      width=int(s * 0.09))
+            d.line([s * 0.48, cy, s * 0.9, cy], fill=(245, 195, 70),
+                   width=int(s * 0.09))
+            for x in (s * 0.72, s * 0.86):
+                d.line([x, cy, x, cy + s * 0.16], fill=(245, 195, 70),
+                       width=int(s * 0.07))
+    elif kind == "gear":
+        for i in range(8):
+            a = i * math.pi / 4 + frame * 0.1
+            x, y = cx + math.cos(a) * s * 0.34, cy + math.sin(a) * s * 0.34
+            d.rounded_rectangle([x - s * 0.09, y - s * 0.09, x + s * 0.09,
+                                 y + s * 0.09], int(s * 0.04), fill=p["deep"],
+                                outline=INK, width=ink_w)
+        d.ellipse([s * 0.2, s * 0.2, s * 0.8, s * 0.8], fill=p["base"],
+                   outline=INK, width=ink_w)
+        hole(cx, cy, s * 0.15, fill=p["sky"])
     else:  # fallback blob dipinto, mai vuoto
         d.ellipse([s * 0.14, s * 0.14, s * 0.86, s * 0.86], fill=p["base"],
                   outline=INK, width=ink_w)

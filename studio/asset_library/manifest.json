@@ -5069,6 +5069,102 @@
    "style": "livello2+dipinto",
    "tags": "pattern libreria png materializzati catalogo 21960",
    "recipe": "pattern_layout:export_library per_motif=12"
+  },
+  {
+   "id": "cast3d/astronauta/toon",
+   "kind": "character-3d",
+   "name": "astronauta 3D toon Blender",
+   "style": "livello2+3d-toon",
+   "tags": "astronauta cast 3d blender toon pose espressioni mani subsurface",
+   "recipe": "cast3d_blender:astronauta:poses=wave,run,wow,dance"
+  },
+  {
+   "id": "cast3d/criceto/toon",
+   "kind": "character-3d",
+   "name": "criceto 3D toon Blender",
+   "style": "livello2+3d-toon",
+   "tags": "criceto cast 3d blender toon pose espressioni mani subsurface",
+   "recipe": "cast3d_blender:criceto:poses=wave,run,wow,dance"
+  },
+  {
+   "id": "cast3d/alieno/toon",
+   "kind": "character-3d",
+   "name": "alieno 3D toon Blender",
+   "style": "livello2+3d-toon",
+   "tags": "alieno cast 3d blender toon pose espressioni mani subsurface",
+   "recipe": "cast3d_blender:alieno:poses=wave,run,wow,dance"
+  },
+  {
+   "id": "cast3d/robotino/toon",
+   "kind": "character-3d",
+   "name": "robotino 3D toon Blender",
+   "style": "livello2+3d-toon",
+   "tags": "robotino cast 3d blender toon pose espressioni mani subsurface",
+   "recipe": "cast3d_blender:robotino:poses=wave,run,wow,dance"
+  },
+  {
+   "id": "cast3d/aion/toon",
+   "kind": "character-3d",
+   "name": "aion 3D toon Blender",
+   "style": "livello2+3d-toon",
+   "tags": "aion cast 3d blender toon pose espressioni mani subsurface",
+   "recipe": "cast3d_blender:aion:poses=wave,run,wow,dance"
+  },
+  {
+   "id": "cast3d/carota/toon",
+   "kind": "character-3d",
+   "name": "carota 3D toon Blender",
+   "style": "livello2+3d-toon",
+   "tags": "carota cast 3d blender toon pose espressioni mani subsurface",
+   "recipe": "cast3d_blender:carota:poses=wave,run,wow,dance"
+  },
+  {
+   "id": "system/spring-sim",
+   "kind": "system",
+   "name": "Spring verlet capelli/sciarpa/cravatta",
+   "style": "livello2+dipinto",
+   "tags": "spring capelli sciarpa cravatta mantello follow-through verlet",
+   "recipe": "spring_sim_25d:SpringChain"
+  },
+  {
+   "id": "system/subsurface-approx",
+   "kind": "system",
+   "name": "Subsurface approssimato 2.5D",
+   "style": "livello2+dipinto",
+   "tags": "subsurface pelle traslucenza benchmark",
+   "recipe": "spring_sim_25d:subsurface_glow"
+  },
+  {
+   "id": "pattern/catalogo-38256",
+   "kind": "system",
+   "name": "Pattern catalogo 38256 ricette",
+   "style": "livello2+dipinto",
+   "tags": "pattern layout catalogo 38256 stagione2 calamite ombrelli ghiaccioli tamburi",
+   "recipe": "pattern_layout:catalog"
+  },
+  {
+   "id": "env/calamite-metal-plates",
+   "kind": "environment",
+   "name": "Pianeta Calamite piastre metalliche",
+   "style": "livello2+dipinto",
+   "tags": "calamite ambiente metallo rivetti parallasse magnet",
+   "recipe": "orbit_ep11:strip ground/mid/far"
+  },
+  {
+   "id": "layout/calamite/magnet-stick-ecu",
+   "kind": "layout",
+   "name": "Magnet stick + ECU pulsante",
+   "style": "livello2+dipinto",
+   "tags": "calamite layout magnet-stick ecu esitazione rack-focus push-in",
+   "recipe": "layout:calamite/magnet-stick/ecu"
+  },
+  {
+   "id": "gag/polarita-invertita",
+   "kind": "gag",
+   "name": "Inversione polarita'",
+   "style": "livello2+dipinto",
+   "tags": "gag calamite pulsante polarita repulsione criceto",
+   "recipe": "orbit_ep11:PRESS_T"
   }
  ]
 }
