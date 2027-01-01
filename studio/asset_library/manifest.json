@@ -1,6 +1,6 @@
 {
  "version": 1,
- "style": "livello2-cel",
+ "style": "livello2-cel+dipinto",
  "assets": [
   {
    "id": "char/astronauta",
@@ -4789,6 +4789,62 @@
    "style": "livello2-cel",
    "tags": "gravita flip caduta soffitto parete pinball",
    "recipe": "avviso shake, caduta accelerata, atterraggio squash, camera dutch"
+  },
+  {
+   "id": "env/pianeta-denti-dipinto",
+   "kind": "environment",
+   "name": "Pianeta Denti dipinto",
+   "style": "livello2-dipinto",
+   "tags": "denti molari gengiva mascella smalto pianeta",
+   "recipe": "quality_finish_25d enamel_tooth+gum_plate, 6 piani DOF, mascella chomp sul beat"
+  },
+  {
+   "id": "char/astronauta-dipinto-ss",
+   "kind": "character",
+   "name": "Astronauta finitura dipinta SS",
+   "style": "livello2-dipinto",
+   "tags": "astronauta casco vetro tuta zaino",
+   "recipe": "sprite supersampled SS=3, ombre morbide, rim, texture pennello, specular"
+  },
+  {
+   "id": "char/criceto-dipinto-ss",
+   "kind": "character",
+   "name": "Criceto finitura dipinta SS",
+   "style": "livello2-dipinto",
+   "tags": "criceto casco bolla dentoni guance",
+   "recipe": "sprite supersampled SS=3, guance subsurface, casco doppio riflesso"
+  },
+  {
+   "id": "prop/mini-dente-clandestino",
+   "kind": "prop",
+   "name": "Mini dente clandestino",
+   "style": "livello2-dipinto",
+   "tags": "dente clandestino zaino cliffhanger",
+   "recipe": "enamel_tooth piccolo con occhietti, salta sullo zaino"
+  },
+  {
+   "id": "prop/spazzolone-schiuma",
+   "kind": "prop",
+   "name": "Spazzolone gigante schiuma",
+   "style": "livello2-dipinto",
+   "tags": "spazzolino schiuma bolle pulizia",
+   "recipe": "manico rosa, setole azzurre animate, schiuma volante"
+  },
+  {
+   "id": "gag-beat/morso-mascella",
+   "kind": "gag-beat",
+   "name": "Morso mascella sul beat",
+   "style": "livello2-dipinto",
+   "tags": "morso mascella chomp salto beat",
+   "recipe": "avviso discesa 0.32s, thump, salto eroe+criceto, zoom punch, shake"
+  },
+  {
+   "id": "fx/finitura-fotografica",
+   "kind": "effect",
+   "name": "Finitura fotografica bloom grana",
+   "style": "livello2-dipinto",
+   "tags": "bloom vignetta grana aberrazione luce",
+   "recipe": "quality_finish_25d photographic_finish su ogni frame"
   }
  ]
 }

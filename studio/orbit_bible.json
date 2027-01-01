@@ -1,595 +1,595 @@
 {
-  "astronaut": {
-    "acting": "pantomima ed espressioni grandi, niente voci; max 2 protagonisti attivi per clip",
-    "look": "tuta bianca, casco vetro, ciuffo marrone, zaino azzurro, stivali rossi, guanti bianchi, telecomando teleport al polso con pulsante rosso, antenna a molla",
-    "name": "L'Astronauta",
-    "palette": {
-      "boots": [
-        230,
-        59,
-        59
-      ],
-      "hair": [
-        91,
-        52,
-        24
-      ],
-      "helmet_glass": [
-        190,
-        235,
-        255
-      ],
-      "pack": [
-        30,
-        155,
-        224
-      ],
-      "skin": [
-        255,
-        205,
-        160
-      ],
-      "suit": [
-        245,
-        248,
-        255
-      ]
-    }
-  },
-  "caption_preset": {
-    "ai_disclosure": "AI disclosure: AI-generated animation — keep the platform AI-content label on publish.",
-    "hashtags_en": [
-      "#AIONORBIT",
-      "#Astronaut",
-      "#CartoonShort",
-      "#Animation",
-      "#SpaceCartoon",
-      "#RubberHose",
-      "#IndieAnimation",
-      "#Shorts",
-      "#FYP",
-      "#AIONSTUDIO"
-    ]
-  },
-  "formula": [
-    {
-      "phase": "arrival",
-      "t": [
-        0,
-        4
-      ],
-      "what": "teleport a spirale, caduta, atterraggio squash, prima reazione"
-    },
-    {
-      "phase": "absurd_rule",
-      "t": [
-        4,
-        8
-      ],
-      "what": "la regola assurda del pianeta si rivela in faccia, abitanti curiosi"
-    },
-    {
-      "phase": "escalation",
-      "t": [
-        8,
-        16
-      ],
-      "what": "gag fisica sempre piu' grande: inseguimento/salti/rotolata, slow-mo poi SNAP"
-    },
-    {
-      "phase": "twist",
-      "t": [
-        16,
-        20
-      ],
-      "what": "il pianeta non e' quello che sembra, danza/celebrazione sincronizzata"
-    },
-    {
-      "phase": "cliffhanger",
-      "t": [
-        20,
-        24
-      ],
-      "what": "clandestino sullo zaino, pulsante rosso, spirale, via: prossimo pianeta"
-    }
-  ],
-  "gag_rules": [
-    "una sola azione leggibile per beat, max 2 protagonisti attivi",
-    "un movimento camera semplice per shot: whip, push, orbit, shake o tracking",
-    "fisica concreta, non aggettivi: rimbalza, rotola, viene inghiottito, vola via",
-    "anatomia stabile, niente personaggi extra a sorpresa, niente testo in scena",
-    "slow-mo prima del twist, poi SNAP sul beat musicale (140 BPM)",
-    "clandestino finale sullo zaino in ogni episodio: continuita' di stagione",
-    "ambiente sempre vivo: particelle, parallasse, speed lines, luci pratiche",
-    "QA frame ogni 2s (contact sheet) e gate dinamismo prima della coda publish"
-  ],
-  "planets": [
-    {
-      "critter_kind": "jelly_blob",
-      "critters_it": "blob di gelatina",
-      "ep": 1,
-      "hook_en": "He teleported to a jelly planet… and the planet woke up 👀🪐",
-      "hook_it": "Si e' teleportato sul pianeta Gelatina… e il pianeta si e' svegliato 👀🪐",
-      "id": "gelatina",
-      "keywords": [
-        "gelatina",
-        "jelly",
-        "rimbalz"
-      ],
-      "name_en": "Jelly Planet",
-      "name_it": "Gelatina",
-      "palette": {
-        "accent": [
-          255,
-          120,
-          180
-        ],
-        "deep": [
-          120,
-          30,
-          90
-        ],
-        "ground": [
-          20,
-          170,
-          150
-        ]
-      },
-      "rule_en": "the ground bounces back",
-      "rule_it": "il suolo rimbalza",
-      "status": "done",
-      "stowaway_it": "un mini-blob di gelatina sullo zaino"
-    },
-    {
-      "critter_kind": "mirror_twin",
-      "critters_it": "doppi specchiati",
-      "ep": 2,
-      "hook_en": "He waved at his reflection… and his reflection ran away 🪞🚀",
-      "hook_it": "Ha salutato il suo riflesso… e il riflesso e' scappato 🪞🚀",
-      "id": "specchio",
-      "keywords": [
-        "specchio",
-        "mirror",
-        "rifless"
-      ],
-      "name_en": "Mirror Planet",
-      "name_it": "Specchio",
-      "palette": {
-        "accent": [
-          180,
-          230,
-          255
-        ],
-        "deep": [
-          40,
-          40,
-          90
-        ],
-        "ground": [
-          47,
-          143,
-          184
-        ]
-      },
-      "rule_en": "everything moves backwards",
-      "rule_it": "tutto si muove al contrario",
-      "status": "done",
-      "stowaway_it": "il suo riflesso mini sullo zaino"
-    },
-    {
-      "critter_kind": "sock",
-      "critters_it": "creature-calzino",
-      "ep": 3,
-      "hook_en": "His socks kept teleporting off his feet… then the planet turned on. 🧦🌀",
-      "hook_it": "I calzini gli sparivano dai piedi… poi il pianeta si e' acceso. 🧦🌀",
-      "id": "calzini",
-      "keywords": [
-        "calzini",
-        "calzino",
-        "sock"
-      ],
-      "name_en": "Sock Planet",
-      "name_it": "Calzini",
-      "palette": {
-        "accent": [
-          255,
-          150,
-          200
-        ],
-        "deep": [
-          90,
-          40,
-          140
-        ],
-        "ground": [
-          124,
-          58,
-          237
-        ]
-      },
-      "rule_en": "giant socks rain down and steal yours",
-      "rule_it": "piovono calzini giganti e ti rubano i tuoi",
-      "status": "done",
-      "stowaway_it": "una creatura-calzino aggrappata alla gamba"
-    },
-    {
-      "critter_kind": "bubble_fish",
-      "critters_it": "pesci in bolle",
-      "ep": 4,
-      "hook_en": "The fish live in bubbles… and they ALL want him. 🫧🐠",
-      "hook_it": "I pesci vivono nelle bolle… e lo vogliono tutti. 🫧🐠",
-      "id": "bolle",
-      "keywords": [
-        "bolle",
-        "bolla",
-        "bubble",
-        "pesci"
-      ],
-      "name_en": "Bubble Planet",
-      "name_it": "Bolle",
-      "palette": {
-        "accent": [
-          90,
-          220,
-          255
-        ],
-        "deep": [
-          20,
-          90,
-          160
-        ],
-        "ground": [
-          20,
-          190,
-          170
-        ]
-      },
-      "rule_en": "everything lives inside bubbles",
-      "rule_it": "tutto vive dentro bolle",
-      "status": "done",
-      "stowaway_it": "un pesce-bolla sullo zaino"
-    },
-    {
-      "critter_kind": "snail",
-      "critters_it": "lumache turbo con casco",
-      "ep": 5,
-      "hook_en": "He challenged a snail to a race. The snail had a helmet. 🐌💨",
-      "hook_it": "Ha sfidato una lumaca a una gara. La lumaca aveva il casco. 🐌💨",
-      "id": "lumache-turbo",
-      "keywords": [
-        "lumache",
-        "lumaca",
-        "snail",
-        "turbo"
-      ],
-      "name_en": "Turbo Snail Planet",
-      "name_it": "Lumache Turbo",
-      "palette": {
-        "accent": [
-          255,
-          210,
-          70
-        ],
-        "deep": [
-          16,
-          80,
-          60
-        ],
-        "ground": [
-          34,
-          197,
-          94
-        ]
-      },
-      "rule_en": "the snails are insanely fast and race everywhere",
-      "rule_it": "le lumache sono velocissime e gareggiano ovunque",
-      "status": "done",
-      "stowaway_it": "una mini lumaca turbo sullo zaino, casco incluso"
-    },
-    {
-      "critter_kind": "gravity_prop",
-      "critters_it": "oggetti fluttuanti e rocce in orbita",
-      "ep": 6,
-      "hook_en": "Gravity keeps changing its mind… and so does the floor. 🌀🚀",
-      "hook_it": "La gravita' cambia idea di continuo… e anche il pavimento. 🌀🚀",
-      "id": "gravita-pazza",
-      "keywords": [
-        "gravita",
-        "gravità",
-        "gravity",
-        "pazza"
-      ],
-      "name_en": "Crazy Gravity Planet",
-      "name_it": "Gravità Pazza",
-      "palette": {
-        "accent": [
-          255,
-          140,
-          60
-        ],
-        "deep": [
-          50,
-          30,
-          110
-        ],
-        "ground": [
-          99,
-          102,
-          241
-        ]
-      },
-      "rule_en": "gravity flips direction every few seconds",
-      "rule_it": "la gravita' cambia direzione ogni pochi secondi",
-      "status": "done",
-      "stowaway_it": "una mini roccia in orbita attorno allo zaino"
-    },
-    {
-      "critter_kind": "tooth",
-      "critters_it": "denti saltellanti",
-      "ep": 7,
-      "hook_en": "The mountains here smile back. One of them winked. 🦷🏔️",
-      "hook_it": "Qui le montagne sorridono. Una gli ha fatto l'occhiolino. 🦷🏔️",
-      "id": "denti",
-      "keywords": [
-        "denti",
-        "dente",
-        "tooth",
-        "sorriso"
-      ],
-      "name_en": "Tooth Planet",
-      "name_it": "Denti",
-      "palette": {
-        "accent": [
-          255,
-          240,
-          220
-        ],
-        "deep": [
-          110,
-          40,
-          70
-        ],
-        "ground": [
-          236,
-          72,
-          153
-        ]
-      },
-      "rule_en": "the mountains smile and wink",
-      "rule_it": "le montagne sorridono e fanno l'occhiolino",
-      "status": "planned",
-      "stowaway_it": "un mini dente sullo zaino"
-    },
-    {
-      "critter_kind": "echo_ghost",
-      "critters_it": "echi fantasma di se stesso",
-      "ep": 8,
-      "hook_en": "He shook his own hand. Three times. By accident. 👋👋👋",
-      "hook_it": "Si e' stretto la mano da solo. Tre volte. Per sbaglio. 👋👋👋",
-      "id": "eco-visiva",
-      "keywords": [
-        "eco",
-        "echo",
-        "ritardo"
-      ],
-      "name_en": "Visual Echo Planet",
-      "name_it": "Eco Visiva",
-      "palette": {
-        "accent": [
-          140,
-          240,
-          220
-        ],
-        "deep": [
-          30,
-          60,
-          80
-        ],
-        "ground": [
-          20,
-          184,
-          166
-        ]
-      },
-      "rule_en": "every gesture repeats late, three times",
-      "rule_it": "ogni gesto si ripete in ritardo, tre volte",
-      "status": "planned",
-      "stowaway_it": "un suo eco mini sullo zaino"
-    },
-    {
-      "critter_kind": "mouse",
-      "critters_it": "topi astronauti",
-      "ep": 9,
-      "hook_en": "The giant mice think the hamster is their king. He accepts. 🧀🐹",
-      "hook_it": "I topi giganti credono che il criceto sia il loro re. Lui accetta. 🧀🐹",
-      "id": "formaggio",
-      "keywords": [
-        "formaggio",
-        "cheese",
-        "topi",
-        "topo"
-      ],
-      "name_en": "Cheese Planet",
-      "name_it": "Formaggio",
-      "palette": {
-        "accent": [
-          255,
-          201,
-          58
-        ],
-        "deep": [
-          140,
-          80,
-          18
-        ],
-        "ground": [
-          245,
-          158,
-          11
-        ]
-      },
-      "rule_en": "giant astronaut mice crown the hamster king",
-      "rule_it": "topi giganti astronauti scambiano il criceto per re",
-      "status": "planned",
-      "stowaway_it": "un mini topo astronauta sullo zaino"
-    },
-    {
-      "critter_kind": "question",
-      "critters_it": "punti interrogativi fluttuanti",
-      "ep": 10,
-      "hook_en": "The teleporter broke. Every planet he visited came back for him. ❓🚀",
-      "hook_it": "Il teleport si e' rotto. Tutti i pianeti visitati sono tornati per lui. ❓🚀",
-      "id": "punto-interrogativo",
-      "keywords": [
-        "interrogativo",
-        "question",
-        "rotto",
-        "rompe"
-      ],
-      "name_en": "Question Mark Planet",
-      "name_it": "Punto Interrogativo",
-      "palette": {
-        "accent": [
-          255,
-          220,
-          90
-        ],
-        "deep": [
-          60,
-          20,
-          90
-        ],
-        "ground": [
-          168,
-          85,
-          247
-        ]
-      },
-      "rule_en": "the teleporter breaks: every planet must help",
-      "rule_it": "il teleport si rompe: servono gli abitanti di tutti i pianeti",
-      "status": "planned",
-      "stowaway_it": "tutti i clandestini, insieme sullo zaino"
-    }
-  ],
-  "recurring": [
-    {
-      "look": "tre occhi su antenne, abitante curioso ricorrente",
-      "name": "Alieno verde"
-    },
-    {
-      "look": "cuore-lampada giallo, guanti bianchi, compagno muto",
-      "name": "Robotino"
-    },
-    {
-      "look": "cameo in bolla (il criceto va tenuto in evidenza)",
-      "name": "Criceto e papera spaziali"
-    },
-    {
-      "look": "controllo missione/narratore visivo: cartelli, monitor, pollice in su, senza voce",
-      "name": "AION"
-    }
-  ],
-  "rules": {
-    "audio": "musica + SFX puliti, niente eco, loudnorm -14 LUFS",
-    "dialogue": false,
-    "dynamism_gate": "VIDEO BELLO E DINAMICO: frozen<1%, low-motion<5%, motion mean>=10 (gray 90x160), >=10 shot, camera sempre in movimento; se fail rigenera con boost",
-    "format": {
-      "duration_s": [
-        24,
-        30
-      ],
-      "fps": 24,
-      "height": 1280,
-      "width": 720
-    },
-    "publish": "mai automatico: coda ready_not_published, approvazione umana + label AI + tap",
-    "style": "rubber-hose: arti a tubo, occhi pie-cut, squash&stretch, outline scuro, toon/cel",
-    "text_in_scene": false,
-    "voices": false,
-    "youtube": "excluded finche' Mirko non collega lui stesso l'OAuth",
-    "zero_spend": true
-  },
-  "season_arc": "Il telecomando si scarica a ogni salto; nell'Ep.10 si rompe e l'astronauta deve farsi aiutare dagli abitanti di tutti i pianeti.",
-  "series": "AION ORBIT",
-  "source_docs": [
-    "docs/aion-orbit-stagione-1.md",
-    "docs/motore-autonomo-indipendente.md"
-  ],
-  "updated": "2026-12-31",
-  "version": 1,
-  "character_standard": {
-    "name": "Livello 2 Medio cel shading",
-    "chosen_by": "Mirko (2026-12-31, dai 4 modelli carota vivente)",
-    "reference": "character model sheet carota: forme tonde, occhi enormi lucidi, sorriso aperto, lentiggini, guanti bianchi con polsino, sneakers dettagliate, foglie-capelli con venature",
-    "proportions": "testa/corpo ~1:2.2, silhouette tonde e leggibili a thumbnail, arti corti rubber-hose, mani/guanti grandi",
-    "eyes": "grandi ed espressivi: sclera ampia, iride marrone/colorata grande, doppio highlight, sopracciglia arcuate spesse, blink e sguardo direzionale",
-    "shading": "cel a 4 toni esatti: core shadow / ombra / base / highlight, + rim rosa e specular band; niente gradienti morbidi sui personaggi",
-    "outline": "pulito e continuo, peso medio (Godot inverted hull 0.022, three.js 1.045x, 2D 3-4px), colore viola-blu scuro (mai nero puro)",
-    "surfaces": "definite per materiale: metallo, stoffa, gelatina, specchio, formaggio, asfalto — pattern procedurale + specular/roughness coerenti",
-    "acting": "espressioni grandi (stupore O, sorriso con lingua, sopracciglia), guance/lentiggini, squash&stretch, anticipazione/overshoot",
-    "palette": "satura e armonica (color script per pianeta), pelle/materiali mai slavati dall'esposizione",
-    "cast_uniform": "astronauta, alieno, robotino, AION, criceto, papera, cavernicolo, gorilla, racers e carota seguono tutti questo standard",
-    "qa": "confronto frame vs reference: occhi grandi, 4 toni, outline, proporzioni, dettaglio costume; scarti dichiarati onestamente nel manifest"
-  },
-  "cast": [
-    {
-      "name": "L'Astronauta",
-      "role": "protagonista ORBIT",
-      "standard": "livello2"
-    },
-    {
-      "name": "Alieno verde",
-      "role": "abitante curioso ricorrente, tre occhi su antenne",
-      "standard": "livello2"
-    },
-    {
-      "name": "Robotino",
-      "role": "compagno muto, cuore-lampada giallo",
-      "standard": "livello2"
-    },
-    {
-      "name": "AION",
-      "role": "controllo missione/narratore visivo",
-      "standard": "livello2"
-    },
-    {
-      "name": "Criceto spaziale",
-      "role": "cameo in bolla, tenuto in evidenza (preferito di Mirko)",
-      "standard": "livello2"
-    },
-    {
-      "name": "Papera spaziale",
-      "role": "cameo in bolla, vincitrice photo-finish racing",
-      "standard": "livello2"
-    },
-    {
-      "name": "Cavernicolo",
-      "role": "arena/racing",
-      "standard": "livello2"
-    },
-    {
-      "name": "Gorilla",
-      "role": "arena",
-      "standard": "livello2"
-    },
-    {
-      "name": "Racers",
-      "role": "racing shorts (criceto, papera e altri)",
-      "standard": "livello2"
-    },
-    {
-      "name": "Carota vivente",
-      "role": "nuovo membro del cast, modello di riferimento Livello 2",
-      "standard": "livello2"
-    }
-  ],
-  "engine_preset": {
-    "name": "fluido60",
-    "fps": 60,
-    "resolution": [
-      720,
-      1280
-    ],
-    "note": "default ORBIT shorts: render nativo 60fps Godot/three.js; fallback 30fps + minterpolate ottico, poi 24fps emergenza"
+ "astronaut": {
+  "acting": "pantomima ed espressioni grandi, niente voci; max 2 protagonisti attivi per clip",
+  "look": "tuta bianca, casco vetro, ciuffo marrone, zaino azzurro, stivali rossi, guanti bianchi, telecomando teleport al polso con pulsante rosso, antenna a molla",
+  "name": "L'Astronauta",
+  "palette": {
+   "boots": [
+    230,
+    59,
+    59
+   ],
+   "hair": [
+    91,
+    52,
+    24
+   ],
+   "helmet_glass": [
+    190,
+    235,
+    255
+   ],
+   "pack": [
+    30,
+    155,
+    224
+   ],
+   "skin": [
+    255,
+    205,
+    160
+   ],
+   "suit": [
+    245,
+    248,
+    255
+   ]
   }
+ },
+ "caption_preset": {
+  "ai_disclosure": "AI disclosure: AI-generated animation — keep the platform AI-content label on publish.",
+  "hashtags_en": [
+   "#AIONORBIT",
+   "#Astronaut",
+   "#CartoonShort",
+   "#Animation",
+   "#SpaceCartoon",
+   "#RubberHose",
+   "#IndieAnimation",
+   "#Shorts",
+   "#FYP",
+   "#AIONSTUDIO"
+  ]
+ },
+ "cast": [
+  {
+   "name": "L'Astronauta",
+   "role": "protagonista ORBIT",
+   "standard": "livello2"
+  },
+  {
+   "name": "Alieno verde",
+   "role": "abitante curioso ricorrente, tre occhi su antenne",
+   "standard": "livello2"
+  },
+  {
+   "name": "Robotino",
+   "role": "compagno muto, cuore-lampada giallo",
+   "standard": "livello2"
+  },
+  {
+   "name": "AION",
+   "role": "controllo missione/narratore visivo",
+   "standard": "livello2"
+  },
+  {
+   "name": "Criceto spaziale",
+   "role": "cameo in bolla, tenuto in evidenza (preferito di Mirko)",
+   "standard": "livello2"
+  },
+  {
+   "name": "Papera spaziale",
+   "role": "cameo in bolla, vincitrice photo-finish racing",
+   "standard": "livello2"
+  },
+  {
+   "name": "Cavernicolo",
+   "role": "arena/racing",
+   "standard": "livello2"
+  },
+  {
+   "name": "Gorilla",
+   "role": "arena",
+   "standard": "livello2"
+  },
+  {
+   "name": "Racers",
+   "role": "racing shorts (criceto, papera e altri)",
+   "standard": "livello2"
+  },
+  {
+   "name": "Carota vivente",
+   "role": "nuovo membro del cast, modello di riferimento Livello 2",
+   "standard": "livello2"
+  }
+ ],
+ "character_standard": {
+  "acting": "espressioni grandi (stupore O, sorriso con lingua, sopracciglia), guance/lentiggini, squash&stretch, anticipazione/overshoot",
+  "cast_uniform": "astronauta, alieno, robotino, AION, criceto, papera, cavernicolo, gorilla, racers e carota seguono tutti questo standard",
+  "chosen_by": "Mirko (2026-12-31, dai 4 modelli carota vivente)",
+  "eyes": "grandi ed espressivi: sclera ampia, iride marrone/colorata grande, doppio highlight, sopracciglia arcuate spesse, blink e sguardo direzionale",
+  "name": "Livello 2 Medio cel shading",
+  "outline": "pulito e continuo, peso medio (Godot inverted hull 0.022, three.js 1.045x, 2D 3-4px), colore viola-blu scuro (mai nero puro)",
+  "palette": "satura e armonica (color script per pianeta), pelle/materiali mai slavati dall'esposizione",
+  "proportions": "testa/corpo ~1:2.2, silhouette tonde e leggibili a thumbnail, arti corti rubber-hose, mani/guanti grandi",
+  "qa": "confronto frame vs reference: occhi grandi, 4 toni, outline, proporzioni, dettaglio costume; scarti dichiarati onestamente nel manifest",
+  "reference": "character model sheet carota: forme tonde, occhi enormi lucidi, sorriso aperto, lentiggini, guanti bianchi con polsino, sneakers dettagliate, foglie-capelli con venature",
+  "shading": "cel a 4 toni esatti: core shadow / ombra / base / highlight, + rim rosa e specular band; niente gradienti morbidi sui personaggi",
+  "surfaces": "definite per materiale: metallo, stoffa, gelatina, specchio, formaggio, asfalto — pattern procedurale + specular/roughness coerenti"
+ },
+ "engine_preset": {
+  "fps": 60,
+  "name": "fluido60",
+  "note": "default ORBIT shorts: render nativo 60fps Godot/three.js; fallback 30fps + minterpolate ottico, poi 24fps emergenza",
+  "resolution": [
+   720,
+   1280
+  ]
+ },
+ "formula": [
+  {
+   "phase": "arrival",
+   "t": [
+    0,
+    4
+   ],
+   "what": "teleport a spirale, caduta, atterraggio squash, prima reazione"
+  },
+  {
+   "phase": "absurd_rule",
+   "t": [
+    4,
+    8
+   ],
+   "what": "la regola assurda del pianeta si rivela in faccia, abitanti curiosi"
+  },
+  {
+   "phase": "escalation",
+   "t": [
+    8,
+    16
+   ],
+   "what": "gag fisica sempre piu' grande: inseguimento/salti/rotolata, slow-mo poi SNAP"
+  },
+  {
+   "phase": "twist",
+   "t": [
+    16,
+    20
+   ],
+   "what": "il pianeta non e' quello che sembra, danza/celebrazione sincronizzata"
+  },
+  {
+   "phase": "cliffhanger",
+   "t": [
+    20,
+    24
+   ],
+   "what": "clandestino sullo zaino, pulsante rosso, spirale, via: prossimo pianeta"
+  }
+ ],
+ "gag_rules": [
+  "una sola azione leggibile per beat, max 2 protagonisti attivi",
+  "un movimento camera semplice per shot: whip, push, orbit, shake o tracking",
+  "fisica concreta, non aggettivi: rimbalza, rotola, viene inghiottito, vola via",
+  "anatomia stabile, niente personaggi extra a sorpresa, niente testo in scena",
+  "slow-mo prima del twist, poi SNAP sul beat musicale (140 BPM)",
+  "clandestino finale sullo zaino in ogni episodio: continuita' di stagione",
+  "ambiente sempre vivo: particelle, parallasse, speed lines, luci pratiche",
+  "QA frame ogni 2s (contact sheet) e gate dinamismo prima della coda publish"
+ ],
+ "planets": [
+  {
+   "critter_kind": "jelly_blob",
+   "critters_it": "blob di gelatina",
+   "ep": 1,
+   "hook_en": "He teleported to a jelly planet… and the planet woke up 👀🪐",
+   "hook_it": "Si e' teleportato sul pianeta Gelatina… e il pianeta si e' svegliato 👀🪐",
+   "id": "gelatina",
+   "keywords": [
+    "gelatina",
+    "jelly",
+    "rimbalz"
+   ],
+   "name_en": "Jelly Planet",
+   "name_it": "Gelatina",
+   "palette": {
+    "accent": [
+     255,
+     120,
+     180
+    ],
+    "deep": [
+     120,
+     30,
+     90
+    ],
+    "ground": [
+     20,
+     170,
+     150
+    ]
+   },
+   "rule_en": "the ground bounces back",
+   "rule_it": "il suolo rimbalza",
+   "status": "done",
+   "stowaway_it": "un mini-blob di gelatina sullo zaino"
+  },
+  {
+   "critter_kind": "mirror_twin",
+   "critters_it": "doppi specchiati",
+   "ep": 2,
+   "hook_en": "He waved at his reflection… and his reflection ran away 🪞🚀",
+   "hook_it": "Ha salutato il suo riflesso… e il riflesso e' scappato 🪞🚀",
+   "id": "specchio",
+   "keywords": [
+    "specchio",
+    "mirror",
+    "rifless"
+   ],
+   "name_en": "Mirror Planet",
+   "name_it": "Specchio",
+   "palette": {
+    "accent": [
+     180,
+     230,
+     255
+    ],
+    "deep": [
+     40,
+     40,
+     90
+    ],
+    "ground": [
+     47,
+     143,
+     184
+    ]
+   },
+   "rule_en": "everything moves backwards",
+   "rule_it": "tutto si muove al contrario",
+   "status": "done",
+   "stowaway_it": "il suo riflesso mini sullo zaino"
+  },
+  {
+   "critter_kind": "sock",
+   "critters_it": "creature-calzino",
+   "ep": 3,
+   "hook_en": "His socks kept teleporting off his feet… then the planet turned on. 🧦🌀",
+   "hook_it": "I calzini gli sparivano dai piedi… poi il pianeta si e' acceso. 🧦🌀",
+   "id": "calzini",
+   "keywords": [
+    "calzini",
+    "calzino",
+    "sock"
+   ],
+   "name_en": "Sock Planet",
+   "name_it": "Calzini",
+   "palette": {
+    "accent": [
+     255,
+     150,
+     200
+    ],
+    "deep": [
+     90,
+     40,
+     140
+    ],
+    "ground": [
+     124,
+     58,
+     237
+    ]
+   },
+   "rule_en": "giant socks rain down and steal yours",
+   "rule_it": "piovono calzini giganti e ti rubano i tuoi",
+   "status": "done",
+   "stowaway_it": "una creatura-calzino aggrappata alla gamba"
+  },
+  {
+   "critter_kind": "bubble_fish",
+   "critters_it": "pesci in bolle",
+   "ep": 4,
+   "hook_en": "The fish live in bubbles… and they ALL want him. 🫧🐠",
+   "hook_it": "I pesci vivono nelle bolle… e lo vogliono tutti. 🫧🐠",
+   "id": "bolle",
+   "keywords": [
+    "bolle",
+    "bolla",
+    "bubble",
+    "pesci"
+   ],
+   "name_en": "Bubble Planet",
+   "name_it": "Bolle",
+   "palette": {
+    "accent": [
+     90,
+     220,
+     255
+    ],
+    "deep": [
+     20,
+     90,
+     160
+    ],
+    "ground": [
+     20,
+     190,
+     170
+    ]
+   },
+   "rule_en": "everything lives inside bubbles",
+   "rule_it": "tutto vive dentro bolle",
+   "status": "done",
+   "stowaway_it": "un pesce-bolla sullo zaino"
+  },
+  {
+   "critter_kind": "snail",
+   "critters_it": "lumache turbo con casco",
+   "ep": 5,
+   "hook_en": "He challenged a snail to a race. The snail had a helmet. 🐌💨",
+   "hook_it": "Ha sfidato una lumaca a una gara. La lumaca aveva il casco. 🐌💨",
+   "id": "lumache-turbo",
+   "keywords": [
+    "lumache",
+    "lumaca",
+    "snail",
+    "turbo"
+   ],
+   "name_en": "Turbo Snail Planet",
+   "name_it": "Lumache Turbo",
+   "palette": {
+    "accent": [
+     255,
+     210,
+     70
+    ],
+    "deep": [
+     16,
+     80,
+     60
+    ],
+    "ground": [
+     34,
+     197,
+     94
+    ]
+   },
+   "rule_en": "the snails are insanely fast and race everywhere",
+   "rule_it": "le lumache sono velocissime e gareggiano ovunque",
+   "status": "done",
+   "stowaway_it": "una mini lumaca turbo sullo zaino, casco incluso"
+  },
+  {
+   "critter_kind": "gravity_prop",
+   "critters_it": "oggetti fluttuanti e rocce in orbita",
+   "ep": 6,
+   "hook_en": "Gravity keeps changing its mind… and so does the floor. 🌀🚀",
+   "hook_it": "La gravita' cambia idea di continuo… e anche il pavimento. 🌀🚀",
+   "id": "gravita-pazza",
+   "keywords": [
+    "gravita",
+    "gravità",
+    "gravity",
+    "pazza"
+   ],
+   "name_en": "Crazy Gravity Planet",
+   "name_it": "Gravità Pazza",
+   "palette": {
+    "accent": [
+     255,
+     140,
+     60
+    ],
+    "deep": [
+     50,
+     30,
+     110
+    ],
+    "ground": [
+     99,
+     102,
+     241
+    ]
+   },
+   "rule_en": "gravity flips direction every few seconds",
+   "rule_it": "la gravita' cambia direzione ogni pochi secondi",
+   "status": "done",
+   "stowaway_it": "una mini roccia in orbita attorno allo zaino"
+  },
+  {
+   "critter_kind": "tooth",
+   "critters_it": "denti saltellanti",
+   "ep": 7,
+   "hook_en": "The whole planet bites back... on the beat. 🦷🎵",
+   "hook_it": "L'intero pianeta morde a ritmo. 🦷🎵",
+   "id": "denti",
+   "keywords": [
+    "denti",
+    "dente",
+    "tooth",
+    "sorriso"
+   ],
+   "name_en": "Tooth Planet",
+   "name_it": "Denti",
+   "palette": {
+    "accent": [
+     255,
+     240,
+     220
+    ],
+    "deep": [
+     110,
+     40,
+     70
+    ],
+    "ground": [
+     236,
+     72,
+     153
+    ]
+   },
+   "rule_en": "the giant jaw chomps on the beat; clean teeth sparkle and dance",
+   "rule_it": "la mascella gigante morde sul beat; i denti puliti brillano e danzano",
+   "status": "done",
+   "stowaway_it": "un mini dente sullo zaino"
+  },
+  {
+   "critter_kind": "echo_ghost",
+   "critters_it": "echi fantasma di se stesso",
+   "ep": 8,
+   "hook_en": "He shook his own hand. Three times. By accident. 👋👋👋",
+   "hook_it": "Si e' stretto la mano da solo. Tre volte. Per sbaglio. 👋👋👋",
+   "id": "eco-visiva",
+   "keywords": [
+    "eco",
+    "echo",
+    "ritardo"
+   ],
+   "name_en": "Visual Echo Planet",
+   "name_it": "Eco Visiva",
+   "palette": {
+    "accent": [
+     140,
+     240,
+     220
+    ],
+    "deep": [
+     30,
+     60,
+     80
+    ],
+    "ground": [
+     20,
+     184,
+     166
+    ]
+   },
+   "rule_en": "every gesture repeats late, three times",
+   "rule_it": "ogni gesto si ripete in ritardo, tre volte",
+   "status": "planned",
+   "stowaway_it": "un suo eco mini sullo zaino"
+  },
+  {
+   "critter_kind": "mouse",
+   "critters_it": "topi astronauti",
+   "ep": 9,
+   "hook_en": "The giant mice think the hamster is their king. He accepts. 🧀🐹",
+   "hook_it": "I topi giganti credono che il criceto sia il loro re. Lui accetta. 🧀🐹",
+   "id": "formaggio",
+   "keywords": [
+    "formaggio",
+    "cheese",
+    "topi",
+    "topo"
+   ],
+   "name_en": "Cheese Planet",
+   "name_it": "Formaggio",
+   "palette": {
+    "accent": [
+     255,
+     201,
+     58
+    ],
+    "deep": [
+     140,
+     80,
+     18
+    ],
+    "ground": [
+     245,
+     158,
+     11
+    ]
+   },
+   "rule_en": "giant astronaut mice crown the hamster king",
+   "rule_it": "topi giganti astronauti scambiano il criceto per re",
+   "status": "planned",
+   "stowaway_it": "un mini topo astronauta sullo zaino"
+  },
+  {
+   "critter_kind": "question",
+   "critters_it": "punti interrogativi fluttuanti",
+   "ep": 10,
+   "hook_en": "The teleporter broke. Every planet he visited came back for him. ❓🚀",
+   "hook_it": "Il teleport si e' rotto. Tutti i pianeti visitati sono tornati per lui. ❓🚀",
+   "id": "punto-interrogativo",
+   "keywords": [
+    "interrogativo",
+    "question",
+    "rotto",
+    "rompe"
+   ],
+   "name_en": "Question Mark Planet",
+   "name_it": "Punto Interrogativo",
+   "palette": {
+    "accent": [
+     255,
+     220,
+     90
+    ],
+    "deep": [
+     60,
+     20,
+     90
+    ],
+    "ground": [
+     168,
+     85,
+     247
+    ]
+   },
+   "rule_en": "the teleporter breaks: every planet must help",
+   "rule_it": "il teleport si rompe: servono gli abitanti di tutti i pianeti",
+   "status": "planned",
+   "stowaway_it": "tutti i clandestini, insieme sullo zaino"
+  }
+ ],
+ "recurring": [
+  {
+   "look": "tre occhi su antenne, abitante curioso ricorrente",
+   "name": "Alieno verde"
+  },
+  {
+   "look": "cuore-lampada giallo, guanti bianchi, compagno muto",
+   "name": "Robotino"
+  },
+  {
+   "look": "cameo in bolla (il criceto va tenuto in evidenza)",
+   "name": "Criceto e papera spaziali"
+  },
+  {
+   "look": "controllo missione/narratore visivo: cartelli, monitor, pollice in su, senza voce",
+   "name": "AION"
+  }
+ ],
+ "rules": {
+  "audio": "musica + SFX puliti, niente eco, loudnorm -14 LUFS",
+  "dialogue": false,
+  "dynamism_gate": "VIDEO BELLO E DINAMICO: frozen<1%, low-motion<5%, motion mean>=10 (gray 90x160), >=10 shot, camera sempre in movimento; se fail rigenera con boost",
+  "format": {
+   "duration_s": [
+    24,
+    30
+   ],
+   "fps": 24,
+   "height": 1280,
+   "width": 720
+  },
+  "publish": "mai automatico: coda ready_not_published, approvazione umana + label AI + tap",
+  "style": "rubber-hose: arti a tubo, occhi pie-cut, squash&stretch, outline scuro, toon/cel",
+  "text_in_scene": false,
+  "voices": false,
+  "youtube": "excluded finche' Mirko non collega lui stesso l'OAuth",
+  "zero_spend": true
+ },
+ "season_arc": "Il telecomando si scarica a ogni salto; nell'Ep.10 si rompe e l'astronauta deve farsi aiutare dagli abitanti di tutti i pianeti.",
+ "series": "AION ORBIT",
+ "source_docs": [
+  "docs/aion-orbit-stagione-1.md",
+  "docs/motore-autonomo-indipendente.md"
+ ],
+ "updated": "2026-12-31",
+ "version": 1
 }
