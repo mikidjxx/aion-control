@@ -20,8 +20,9 @@ non sono raggiungibili oggi.**
   altre circa 30h/settimana sul suo account, ledger per persona.
 - **Pool Kaggle familiare: circa 90h/settimana, 12,9h/giorno medi.**
 - **Garantito automatizzabile con HF: circa 12,9h/giorno, 90,6h/settimana.**
-- Mancano solo gli username Kaggle (non segreti) di Mirko, Sorella e
-  Fratello per slug kernel/dataset.
+- Username noti: Mirko aionstudio, fratello asdfsojhf, sorella hunterzhk.
+  Tutti e tre bloccati come account troppo nuovi al 2027-01-01, quota usata 0;
+  controllo automatico giornaliero attivo.
 - **Modal Starter** — 30$ crediti/mese, circa 55h T4/mese (1,8h/giorno),
   ma carta richiesta anche per il free tier: solo se Mirko sceglie.
   Con Modal: circa 14,8h/giorno.
@@ -29,7 +30,9 @@ non sono raggiungibili oggi.**
   vietano worker automatici: solo notebook manuale, ore non contabili.
 - **Paperspace Gradient free** — M4000 8GB, quota non pubblicata, coda:
   render leggeri manuali, ore non contabili.
-- **Lightning AI** — piano free senza GPU (solo CPU Studio, dic 2026).
+- **Lightning AI** — correzione ricerca 2027-01-01: 5 crediti starter
+  senza carta una tantum (~9h T4 a $0,55/h), +25 solo aggiungendo carta.
+  Bonus una tantum, non quota ricorrente: non contato nel garantito.
 - **SageMaker Studio Lab** — chiuso a nuovi account da lug 2026.
 - **Vidnoz** — solo manuale, diritti free incerti, mai automazione.
 
@@ -55,3 +58,46 @@ non sono raggiungibili oggi.**
 
 Codice: `studio/free_gpu_ledger_25d.py`, test
 `tests/test_free_gpu_ledger.py`.
+
+
+## Altre GPU gratuite valutate (2027-01-01)
+
+| Servizio | Free vero | Carta | Automazione | Verdetto AION |
+|---|---|---|---|---|
+| Lightning AI | 5 crediti signup una tantum ~9h T4 | no per i 5, sì per +25 | Studio/Jobs, token secret | **attivare** |
+| Saturn Cloud | Hosted Free $0 GPU Jupyter, ore incoerenti nelle pagine | non dichiarata | Jobs da verificare | **attivare e verificare ore** |
+| Inferless | 10h una tantum | no | API serverless | **attivare** (joining Baseten) |
+| Baseten | crediti starter importo non pubblicato | dopo crediti sì | API | verificare in console |
+| Modal | $30/mese ricorrenti ~55h T4/mese | **sì, obbligatoria** | API piena | solo scelta esplicita Mirko |
+| OVHcloud EU | 200 crediti 1 mese, esempio 35h notebook GPU | **sì + fatturazione auto** | API Public Cloud | solo quando pronti, poi cancellare |
+| Paperspace | M4000 8GB free, quota non pubblicata, coda | account | notebook | bonus manuale leggero |
+| Colab | T4 non garantita, quota non pubblicata | no | **vietata sul free** | solo manuale |
+| Groq | inference/Whisper/TTS rate-limited | no free plan | API | **attivare** cervello/audio |
+| Beam | free credit rimosso 2026-09 | piano pagato | API | escluso |
+| Cerebrium | piano $0 ma compute fatturato | sì per compute | API | escluso: non gratis |
+| RunPod/Vast/Salad | niente free self-serve; startup/deposito | sì/application | API | esclusi zero-spese |
+| Thunder/Brev | nessun free tier pubblico | sì | API/CLI | esclusi |
+| Replicate/fal | free run limitati / nessun free API | dopo trial sì | API | bonus incerto |
+| Together/Cerebras | nessun trial / $5 solo con carta | sì | API | esclusi, Groq copre |
+| Intel Tiber | notebook/applicazione, ore non pubblicate, non-CUDA | no | manuale | sperimentale |
+
+**Totale aggiornato**: garantito ricorrente automatizzabile resta
+**12,94h/giorno** (90,6h/settimana), gap **7,06h/giorno** verso 20.
+Bonus una tantum da attivare: **~19h** (Lightning ~9h + Inferless 10h),
+più Baseten/Saturn da verificare in console. Con Modal+carta:
+14,77h/giorno. Nessuna opzione legale senza carta/spesa chiude oggi
+il gap ricorrente; il salto resta PC GPU di Mirko nel render farm.
+
+### Attivazioni che deve fare Mirko (mai token in chat)
+1. **Lightning AI**: account free, niente carta, verifica 5 crediti,
+   token API nel link sicuro che AION prepara.
+2. **Saturn Cloud**: account Hosted Free, riferisci ore GPU in console.
+3. **Inferless**: account free, API key nel link sicuro.
+4. **Groq**: account free, API key nel link sicuro.
+5. Modal/OVH solo se Mirko sceglie esplicitamente la carta.
+
+Fonti principali: lightning.ai/pricing, paperspace.com/pricing,
+research.google.com/colaboratory/faq.html, saturncloud.io,
+ricerche datate dic 2026 su Modal/Beam/Cerebrium/RunPod/Vast/Salad/
+Thunder/Brev/Replicate/fal/Together/Groq/Cerebras/OVH/Baseten/Inferless
+(verificate 2027-01-01, riverificare prima dell'uso).

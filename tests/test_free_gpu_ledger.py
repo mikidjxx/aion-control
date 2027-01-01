@@ -12,6 +12,11 @@ class TestLedger(unittest.TestCase):
     def test_no_circumvention(self):
         for p in PROVIDERS.values():
             self.assertNotIn('multi', p['automation'])
+    def test_more_free_gpu_options(self):
+        for k in ['lightning-ai-starter','saturn-cloud','inferless','groq-free','modal-starter','ovhcloud-trial']:
+            self.assertIn(k, PROVIDERS)
+        t=totals(); self.assertEqual(t['one_time_bonus_hours_estimate'],19)
+        self.assertAlmostEqual(t['guaranteed_hours_day'],12.94,places=2)
     def test_hf_active_kaggle_pending(self):
         self.assertEqual(PROVIDERS['hf-zerogpu']['status'], 'attivo-verificato')
         self.assertEqual(PROVIDERS['kaggle']['status'], 'token-verificato')
