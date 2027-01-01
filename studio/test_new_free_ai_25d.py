@@ -14,8 +14,13 @@ class T(unittest.TestCase):
         self.assertFalse(n.guard("clod", topup=True)[0])
     def test_router_nodes_not_auto(self):
         ids=[x["id"] for c in r.NODI.values() for x in c]
-        for i in ("clod-free","clod-video-free","vaaya-free","vaaya-tts-en","perplexity-computer"):
+        for i in ("clod-free","clod-video-free","clod-cervello","vaaya-free","vaaya-tts-en","perplexity-computer"):
             self.assertIn(i, ids)
+        nodi={x["id"]:x for c in r.NODI.values() for x in c}
+        self.assertEqual(nodi["clod-free"]["stato"], "attivo-verificato")
+        self.assertEqual(nodi["clod-cervello"]["stato"], "attivo-verificato")
+        self.assertEqual(nodi["clod-video-free"]["stato"], "da-attivare")
+        self.assertEqual(n.NODI_NUOVI["clod"]["stato"], "attivo-verificato")
         self.assertNotIn("sambanova-free", ids)
         # da-attivare/manuale mai scelti: video sceglie wan/kaggle o nessuno, mai clod
         self.assertNotEqual(r.instrada("video-i2v")["nodo"], "clod-video-free")

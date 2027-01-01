@@ -20,14 +20,14 @@ Procedurale debole = bocciato, mai presentato come upgrade.
 from __future__ import annotations
 
 NODI_NUOVI = {
-    "clod": dict(stato="da-attivare", carta=False, quota="50 req/200k tok + 5 img + 3 video/giorno",
+    "clod": dict(stato="attivo-verificato", carta=False, quota="50 req/200k tok + 5 img + 3 video/giorno",
                  scadenza="free tier senza fine pubblicata; puo cambiare",
                  commerciale="da confermare terms/dashboard prima pubblicazione",
-                 attivazione="app.clod.io account free -> API key -> link sicuro AION; mai top-up $5"),
-    "vaaya": dict(stato="da-attivare", carta=False, quota="200k tok/giorno + TTS EN 5k char + Whisper 30min",
+                 attivazione="collegato custom.clod 2027-01-01: models 81 HTTP 200, chat gemma-4-31b-it costo $0, immagine flux-1-schnell 720x1280 costo $0 saldo $0, flux-2-dev paid 402; video free da verificare; mai top-up $5"),
+    "vaaya": dict(stato="collegato-da-attivare-github", carta=False, quota="200k tok/giorno + TTS EN 5k char + Whisper 30min",
                   scadenza="allowance giornaliera, puo cambiare/terminare con email",
                   commerciale="modelli open; confermare terms output",
-                  attivazione="vaaya.ai/free-llm-api GitHub >=90gg -> key -> link sicuro; mai credito"),
+                  attivazione="chiave collegata custom.vaaya; manca check GitHub una tantum vaaya.ai/free-llm-api/key (403 free_tier_not_activated verificato); mai credito"),
     "perplexity-computer": dict(stato="manuale", carta=False, quota="$25 crediti Light account free",
                   scadenza="claim entro 31/1/2027; scadenza crediti non pubblicata",
                   commerciale="uso agente manuale, output da verificare",

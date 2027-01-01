@@ -4,11 +4,15 @@ Voci **inglesi di default** (Kokoro af_heart, Piper EN, Groq EN, Vaaya EN).
 Italiano solo su richiesta esplicita di Mirko.
 
 ## Batch 3
-1. **CLoD** (clod.io/pricing, free-cheap-ai): 50 req/200k token, 5 immagini,
-   3 video/giorno, no carta, reset UTC, free mai addebitato. Modelli free
-   possono cambiare; modello video free non specificato; diritti commerciali
-   output da confermare in terms/dashboard prima di pubblicare.
-   Attivazione Mirko: account free app.clod.io, API key solo link sicuro, mai top-up.
+1. **CLoD ATTIVO-VERIFICATO 2027-01-01** (custom.clod, api.clod.io): models
+   81 HTTP 200; chat free clod/gemma-4-31b-it costo $0; immagine free
+   clod/flux-1-schnell 720x1280 costo $0 (saldo $0, nessun top-up, auto-reload
+   off; primo keyframe Gemini QA 88/100 PROMOSSO). clod/flux-2-dev e' a
+   pagamento: 402 senza saldo, nessun addebito, NON usare. Quota free:
+   50 req/200k token, 5 immagini, 3 video/giorno, no carta, reset UTC, free
+   mai addebitato (429 a quota finita). Modello video free non ancora
+   verificato: nodo video resta da-attivare. Diritti commerciali output da
+   confermare in terms/dashboard prima di pubblicare. Mai top-up.
 2. **Vaaya** (vaaya.ai/terms, free-llm-api): 200k token/giorno, 30 RPM,
    Kokoro TTS 5.000 caratteri/giorno, Whisper 30 min/giorno, embeddings 1M.
    GitHub >=90 giorni, no carta, reset mezzanotte IST, one account/person.
