@@ -63,6 +63,11 @@ NODI = {
     ],
     # video image-to-video dai keyframe promossi
     "video-i2v": [
+        dict(id="ltx25-zerogpu", provider=None, stato="da-attivare",
+             modello="LTX-2.5 distilled 22B Space ufficiale Lightricks (video+audio 24fps)",
+             quota="300s/giorno condivisi; default 832x1472 2s prenota ~78s xlarge=~156s quota -> 1 hero shot/giorno",
+             costo_minuti=2.6,
+             nota="video_free_batch_25d.ltx_guard: mai auto_len, solo keyframe promossa, licenza commerciale ricavi <$10M; host lightricks-ltx-2-5.hf.space DA REGISTRARE nel connettore HF (anonimo 2027-01-02 quota exceeded)"),
         dict(id="wan-zerogpu", provider="hf-zerogpu", modello="Wan2.2 I2V A14B fp8 (wan_zerogpu_node_25d)",
              quota="5 min/giorno; 1 clip 3s ~75s di quota", costo_minuti=1.25,
              nota="key-shot: max 1 per run (QuotaGuard del nodo)"),
@@ -102,9 +107,8 @@ NODI = {
              quota="rate-limited free, niente carta", costo_minuti=0.0,
              nota="storyboard/caption/QA; zero ore GPU video"),
         dict(id="openrouter-free", provider=None, modello="modelli :free OpenRouter (max_price=0)",
-             quota="free rate-limited", costo_minuti=0.0, stato="da-verificare",
-             nota="riserva cervello: solo modelli gratuiti, mai fallback "
-                  "a pagamento; non ancora nel ledger GPU"),
+             quota="free rate-limited", costo_minuti=0.0, stato="attivo-verificato",
+             nota="riserva cervello verificata live (ledger openrouter-free, test :free costo $0): solo modelli :free max_price=0, mai fallback a pagamento"),
         dict(id="gemini-free", provider=None,
              modello="gemini-3.5-flash-lite via Google AI Studio (chiave Mirko)",
              quota="free senza carta, limiti per progetto da verificare "
@@ -212,6 +216,16 @@ NODI = {
              quota="illimitata VM", costo_minuti=0.0, nota="fallback sempre"),
     ],
     "agente-workflow": [
+        dict(id="langgraph-interno", provider="interno", modello="LangGraph MIT orchestrazione interna",
+             quota="illimitata VM/PC", costo_minuti=0.0,
+             nota="preferito: MIT, checkpoint/interrupt gia' meccanismo AION; solo API ufficiali"),
+        dict(id="google-adk-interno", provider="interno", modello="Google ADK Apache-2.0",
+             quota="framework gratis, modello separato (Gemini free)", costo_minuti=0.0,
+             nota="riserva orchestrazione; mai Flow/Vids automatizzati"),
+        dict(id="dify-n8n-interno", provider="interno", stato="manuale",
+             modello="Dify Community (Apache modificata) / n8n (Sustainable Use)",
+             quota="self-host interno gratis", costo_minuti=0.0,
+             nota="SOLO interno: mai hosted/rivendita a terzi (agente_guard); installare solo se serve canvas visuale"),
         dict(id="xpectrum-free-credit", provider=None, stato="da-attivare",
              modello="Xpectrum multi-agent API cloud.xpectrum.dev/v1",
              quota="$10 signup no carta; poi $0.001/run + modelli/terzi at cost; scadenza non pubblicata",
@@ -240,6 +254,21 @@ NODI = {
              quota="500 crediti/mese free segnalati",
              costo_minuti=0.0,
              nota="quarantena: conflitto watermark/commerciale free vs paid; solo test dopo chiarimento"),
+        dict(id="google-flow-manuale", provider=None, stato="manuale",
+             modello="Google Flow Veo 3.1 Lite 8s 720p (50 crediti/giorno=5 clip)",
+             quota="refresh prima generazione, no rollover; picco 15-18 Roma free bloccabile",
+             costo_minuti=0.0,
+             nota="MANUALE Mirko, nessuna API: mai scraping; pacchetto video_free_batch_25d.pacchetto_flow; SynthID invisibile, watermark visibile/diritti da verificare"),
+        dict(id="google-vids-manuale", provider=None, stato="manuale",
+             modello="Google Vids Omni 2.1 Flash 3-15s 720/1080p, 25 clip entro 2027-01-31",
+             quota="pool 25 prudente totale, poi 4/mese; EEA niente upload edit AI",
+             costo_minuti=0.0,
+             nota="MANUALE Mirko, nessuna API; pacchetto_vids; watermark/diritti commerciali da verificare prima pubblicazione"),
+        dict(id="ovi-locale", provider=None, stato="manuale",
+             modello="Ovi 1.1 Apache-2.0 video+audio 10s 960x960",
+             quota="GPU propria 32GB (24GB fp8); VM senza GPU non eseguibile",
+             costo_minuti=0.0,
+             nota="solo se arriva GPU >=24GB; niente download pesi ora"),
         dict(id="interno-cpu", provider="interno", modello="pipeline AION interna",
              quota="illimitata VM", costo_minuti=0.0, nota="fallback sempre"),
     ],
@@ -290,11 +319,97 @@ NODI = {
         dict(id="interno-cpu", provider="interno", modello="ffmpeg minterpolate/scale CPU",
              quota="illimitata VM", costo_minuti=0.0, nota="fallback lento ma gratis"),
     ],
+    # programmi gratuiti locali (free_programs_25d): zero quota cloud
+    "programmi-locali": [
+        dict(id="programmi-interni", provider="interno",
+             modello="darktable-cli grade + Tiled layout + Shotcut/MLT melt (free_programs_25d)",
+             quota="illimitata VM/PC, licenze GPL/BSD", costo_minuti=0.0,
+             nota="preferire sempre ai servizi cloud per grade/layout/montaggio: zero quota, output commerciale pulito"),
+    ],
+    # ambienti sviluppo locali (docs/ambienti-sviluppo.md)
+    "devenv-locale": [
+        dict(id="devenv-interno", provider="interno",
+             modello="JupyterLite/Pyodide browser + devcontainer/Nix/Podman + Godot 4.8/Blender 4.2.9",
+             quota="illimitata VM/PC", costo_minuti=0.0,
+             nota="default sviluppo: Tesser CPU remota solo su richiesta cpu=remota, per non bruciare il credito $5; WebContainers quarantena licenza"),
+    ],
 }
 
 # Stati ledger che rendono un nodo utilizzabile in automatico.
 STATI_ATTIVI = {"attivo", "attivo-verificato", "attivo-bozze",
                 "token-verificato"}
+
+# --- Batch 3 ottimizzazione router/quota/guard (post PR #440) ----------
+# Audit main 59ae426: il guard commerciale copriva SOLO Kaggle; nodi con
+# diritti output da confermare (CLoD/Agnes/Lightning/Bytez/Vaaya-TTS) e le
+# bozze con logo passavano nel default commerciale. Le quote in unita'
+# (immagini/req/token/caratteri) erano solo testo: costo_minuti=0 = nessun
+# tetto locale. Groq/OpenRouter attivi ma mai scelti (stato stale).
+# Classificazione commerciale esplicita per nodo (default: "ok" solo per
+# interno/licenze aperte verificate; il resto va dichiarato qui).
+COMMERCIALE_VIETATO = {  # mai output pubblicabile, nemmeno con conferma
+    "pollinations-bozza", "next-u-trial", "videoo-quarantena",
+    "iqm-starter-quarantena"}
+COMMERCIALE_DA_CONFERMARE = {  # solo con diritti_confermati=True esplicito
+    "clod-free", "clod-video-free", "agnes-image-free", "agnes-video-free",
+    "agnes-text-free", "lightning-flux-lora", "lightning-wan",
+    "lightning-rife-esrgan", "bytez-free", "bytez-vision-free",
+    "vaaya-tts-en", "groq-tts", "xpectrum-free-credit",
+    "open-quantum-public", "perplexity-computer", "base44-satellite",
+    "google-flow-manuale", "google-vids-manuale", "qollab-quarantena"}
+# Provider evitati per scelta Mirko / carta obbligatoria: mai instradati,
+# nemmeno in test-interno, anche se un domani entrassero in una catena.
+PROVIDER_VIETATI = ("oracle", "anyscale", "modal", "ovhcloud-trial",
+                    "vidnoz", "runpod", "vast", "salad")
+# Quote in unita': id -> (unita, costo default per uso, tetto AION/giorno,
+# fuso reset). Tetti sotto la quota reale = riserva per retry/manuale.
+# Stesso id in piu' capacita' (Gemini cervello+QA) = pool condiviso.
+QUOTE_UNITA = {
+    "clod-free": ("immagini", 1, 4, "UTC"),          # 5/giorno, riserva 1
+    "clod-video-free": ("video", 1, 2, "UTC"),       # 3/giorno, riserva 1
+    "clod-cervello": ("richieste", 1, 45, "UTC"),    # 50 req/200k tok
+    "vaaya-free": ("token", 2000, 180_000, "Asia/Kolkata"),  # 200k, IST
+    "vaaya-tts-en": ("caratteri", 500, 4_500, "Asia/Kolkata"),  # 5k char
+    "gemini-free": ("richieste", 1, 350, "UTC"),
+    "gemini-sorella-free": ("richieste", 1, 350, "UTC"),
+    "gemini-fratello-free": ("richieste", 1, 350, "UTC"),
+    "groq": ("richieste", 1, 90, "UTC"),
+    "groq-tts": ("richieste", 1, 90, "UTC"),
+    "openrouter-free": ("richieste", 1, 40, "UTC"),
+    "tesser-free-credit": ("minuti-awake", 30, 600, "Europe/Rome"),
+    "qbraid-sim-free": ("job", 1, 90, "UTC"),        # 100 job/giorno/sim
+    "agnes-image-free": ("richieste", 1, 100, "UTC"),
+    "agnes-video-free": ("segmenti", 1, 20, "UTC"),  # tetto AION 24
+}
+LINGUE_NODO = {  # audio-tts: inglese default, italiano solo esplicito
+    "kokoro-piper": ["en", "it"], "vaaya-tts-en": ["en"],
+    "groq-tts": ["en"]}
+
+
+def commerciale_nodo(nodo: dict) -> str:
+    if str(nodo.get("provider") or "").startswith("kaggle"):
+        return "vietato"
+    if nodo["id"] in COMMERCIALE_VIETATO:
+        return "vietato"
+    if nodo["id"] in COMMERCIALE_DA_CONFERMARE:
+        return "da-confermare"
+    return "ok"
+
+
+def provider_vietato(nodo: dict) -> bool:
+    testo = f"{nodo['id']} {nodo.get('provider') or ''}".lower()
+    return any(v in testo for v in PROVIDER_VIETATI)
+
+
+for _nodi in NODI.values():
+    for _n in _nodi:
+        _n["commerciale"] = commerciale_nodo(_n)
+        if _n["id"] in QUOTE_UNITA:
+            _u, _c, _t, _tz = QUOTE_UNITA[_n["id"]]
+            _n.update(unita=_u, costo_unita=_c, tetto_unita_giorno=_t,
+                      reset_tz=_tz)
+        if _n["id"] in LINGUE_NODO:
+            _n["lingue"] = LINGUE_NODO[_n["id"]]
 
 
 def stato_nodo(nodo: dict) -> str:
@@ -311,23 +426,33 @@ def nodo_attivo(nodo: dict) -> bool:
 
 
 class RegistroQuote:
-    """Registro locale d'uso giornaliero (minuti di quota per nodo).
+    """Registro locale d'uso giornaliero: minuti quota + unita' per nodo.
 
-    Stesso principio del QuotaGuard Wan: niente sprechi di quota gratuita,
-    il guard blocca prima di bruciare il budget del giorno.
+    Batch 3: tetti in unita' reali (immagini CLoD, richieste Gemini/Groq,
+    token/caratteri Vaaya, minuti-awake Tesser, job qBraid) con data di
+    reset nel fuso del provider (UTC, IST per Vaaya), pool condiviso per
+    id riusato tra capacita' (Gemini cervello+QA) e scrittura atomica.
+    Compatibile col vecchio formato {data: {nodo: minuti}}.
     """
 
     def __init__(self, percorso: str | None = None,
-                 tetti_minuti_giorno: dict | None = None):
+                 tetti_minuti_giorno: dict | None = None,
+                 tetti_unita_giorno: dict | None = None):
         self.percorso = percorso or os.path.expanduser(
             "~/workspace/aion-free-ai-quota.json")
-        # tetti prudenti sotto le quote reali: margine per retry/manualita'
         self.tetti = tetti_minuti_giorno or {
             "hf-flux": 2.0, "wan-zerogpu": 2.5, "hf-rife-esrgan": 0.5,
         }
+        self.tetti_unita = tetti_unita_giorno or {
+            k: v[2] for k, v in QUOTE_UNITA.items()}
 
-    def _oggi(self) -> str:
-        return time.strftime("%Y-%m-%d")
+    def _oggi(self, tz: str = "Europe/Rome") -> str:
+        try:
+            from datetime import datetime
+            from zoneinfo import ZoneInfo
+            return datetime.now(ZoneInfo(tz)).strftime("%Y-%m-%d")
+        except Exception:
+            return time.strftime("%Y-%m-%d")
 
     def _leggi(self) -> dict:
         try:
@@ -336,17 +461,40 @@ class RegistroQuote:
         except Exception:
             return {}
 
+    def _scrivi(self, dati: dict) -> None:
+        os.makedirs(os.path.dirname(self.percorso) or ".", exist_ok=True)
+        tmp = self.percorso + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump(dati, f, indent=1)
+        os.replace(tmp, self.percorso)  # atomico: niente file troncati
+
     def usato_oggi(self, nodo_id: str) -> float:
         return float(self._leggi().get(self._oggi(), {}).get(nodo_id, 0.0))
 
     def residuo(self, nodo: dict) -> float | None:
-        """Minuti residui oggi, None se il nodo non ha tetto locale."""
         tetto = self.tetti.get(nodo["id"])
         if tetto is None:
             return None
         return round(tetto - self.usato_oggi(nodo["id"]), 2)
 
-    def puo_usare(self, nodo: dict) -> tuple[bool, str]:
+    def _chiave_unita(self, nodo: dict) -> str:
+        return f"{self._oggi(nodo.get('reset_tz', 'Europe/Rome'))}|{nodo['id']}"
+
+    def usato_unita_oggi(self, nodo: dict) -> float:
+        return float(self._leggi().get("unita", {}).get(
+            self._chiave_unita(nodo), 0.0))
+
+    def residuo_unita(self, nodo: dict) -> float | None:
+        tetto = self.tetti_unita.get(nodo["id"])
+        if tetto is None:
+            return None
+        return round(tetto - self.usato_unita_oggi(nodo), 2)
+
+    def puo_usare(self, nodo: dict, quantita: float | None = None
+                  ) -> tuple[bool, str]:
+        if provider_vietato(nodo):
+            return False, (f"provider vietato zero-carta/scelta Mirko: "
+                           f"{nodo['id']} (Oracle/Anyscale/carta evitati)")
         if not nodo_attivo(nodo):
             return False, (f"nodo {nodo['id']} non attivo "
                            f"(stato ledger: {stato_nodo(nodo)})")
@@ -355,43 +503,101 @@ class RegistroQuote:
             return False, (f"quota giornaliera {nodo['id']} esaurita: "
                            f"residuo {residuo} min, costo "
                            f"{nodo['costo_minuti']} min")
+        residuo_u = self.residuo_unita(nodo)
+        costo_u = (nodo.get("costo_unita", 1) if quantita is None
+                   else quantita)
+        if residuo_u is not None and residuo_u < costo_u:
+            return False, (f"quota unita' {nodo['id']} esaurita: residuo "
+                           f"{residuo_u} {nodo.get('unita', 'unita')}, "
+                           f"costo {costo_u} (reset {nodo.get('reset_tz')})")
         return True, "ok"
 
-    def registra(self, nodo: dict) -> None:
+    def registra(self, nodo: dict, quantita: float | None = None) -> dict:
         dati = self._leggi()
         giorno = dati.setdefault(self._oggi(), {})
         giorno[nodo["id"]] = round(
             float(giorno.get(nodo["id"], 0.0)) + nodo["costo_minuti"], 2)
-        os.makedirs(os.path.dirname(self.percorso) or ".", exist_ok=True)
-        with open(self.percorso, "w") as f:
-            json.dump(dati, f, indent=1)
+        costo_u = (nodo.get("costo_unita", 1) if quantita is None
+                   else quantita)
+        if nodo["id"] in self.tetti_unita:
+            unita = dati.setdefault("unita", {})
+            chiave = self._chiave_unita(nodo)
+            unita[chiave] = round(float(unita.get(chiave, 0.0)) + costo_u, 2)
+        self._scrivi(dati)
+        return dict(nodo=nodo["id"], residuo_minuti=self.residuo(nodo),
+                    residuo_unita=self.residuo_unita(nodo),
+                    unita=nodo.get("unita"))
+
+
+def _catena(capacita: str, qualita: str, cpu: str) -> list:
+    """Ordine ottimizzato: risparmio preserva Gemini per la QA multimodale
+    e il credito Tesser; massima mette Gemini Mirko per primo."""
+    nodi = list(NODI[capacita])
+    if capacita == "cervello" and qualita == "risparmio":
+        dopo = [n for n in nodi if n["id"].startswith("gemini-")]
+        prima = [n for n in nodi if not n["id"].startswith("gemini-")]
+        # Gemini famiglia dopo le riserve testuali, prima dei da-attivare
+        idx = next((i for i, n in enumerate(prima)
+                    if not nodo_attivo(n)), len(prima))
+        nodi = prima[:idx] + dopo + prima[idx:]
+    if capacita in ("cervello", "qa-multimodale") and qualita == "massima":
+        nodi.sort(key=lambda n: 0 if n["id"] == "gemini-free" else 1)
+    if capacita == "dev-vm" and cpu == "locale":
+        nodi.sort(key=lambda n: 0 if n["provider"] == "interno" else 1)
+    return nodi
 
 
 def instrada(capacita: str, registro: RegistroQuote | None = None,
-             uso: str = "commerciale") -> dict:
+             uso: str = "commerciale", diritti_confermati: bool = False,
+             lingua: str = "en", qualita: str = "risparmio",
+             cpu: str = "locale", quantita: float | None = None) -> dict:
     """Sceglie il primo nodo attivo con quota, o spiega perche' nessuno.
 
-    uso="commerciale" (default, episodi pubblicabili AION): esclude i
-    nodi Kaggle, i cui termini impongono uso interno/personale/
-    non-commerciale. uso="test-interno" li riammette per prove.
+    uso="commerciale" (default): esclude Kaggle (termini non commerciali),
+    bozze/quarantena e i nodi con diritti output da confermare, salvo
+    diritti_confermati=True esplicito dopo verifica terms/dashboard.
+    lingua="en" default per audio-tts (italiano solo esplicito).
+    qualita="risparmio" preserva la quota Gemini per la QA; "massima"
+    la spende sul cervello. cpu="locale" preserva il credito Tesser.
+    Provider Oracle/Anyscale/carta: mai, nemmeno in test-interno.
     """
     if capacita not in NODI:
         raise ValueError(f"capacita' sconosciuta: {capacita} "
                          f"(valide: {sorted(NODI)})")
     registro = registro or RegistroQuote()
     scartati = []
-    for nodo in NODI[capacita]:
-        if uso == "commerciale" and str(nodo.get("provider") or "").startswith("kaggle"):
+    for nodo in _catena(capacita, qualita, cpu):
+        if provider_vietato(nodo):
             scartati.append(dict(nodo=nodo["id"], motivo=(
-                "guard commerciale: termini Kaggle solo uso interno/"
-                "personale/non-commerciale, output non pubblicabile")))
+                "provider vietato: Oracle/Anyscale evitati da Mirko o "
+                "carta obbligatoria, zero-spese")))
             continue
-        ok, motivo = registro.puo_usare(nodo)
+        if uso == "commerciale" and nodo["commerciale"] == "vietato":
+            scartati.append(dict(nodo=nodo["id"], motivo=(
+                "guard commerciale: termini non commerciali (Kaggle solo "
+                "test interni) o bozza/quarantena, output non pubblicabile")))
+            continue
+        if (uso == "commerciale" and nodo["commerciale"] == "da-confermare"
+                and not diritti_confermati):
+            scartati.append(dict(nodo=nodo["id"], motivo=(
+                "guard commerciale: diritti output da confermare in "
+                "terms/dashboard prima di pubblicare; passare "
+                "diritti_confermati=True solo dopo verifica")))
+            continue
+        if capacita == "audio-tts" and lingua not in nodo.get("lingue", ["en"]):
+            scartati.append(dict(nodo=nodo["id"], motivo=(
+                f"lingua {lingua} non supportata dal nodo "
+                f"(voci inglesi default, italiano solo esplicito interno)")))
+            continue
+        ok, motivo = registro.puo_usare(nodo, quantita)
         if ok:
             return dict(capacita=capacita, nodo=nodo["id"],
                         modello=nodo["modello"], quota=nodo["quota"],
                         costo_minuti=nodo["costo_minuti"],
                         residuo_minuti=registro.residuo(nodo),
+                        unita=nodo.get("unita"),
+                        residuo_unita=registro.residuo_unita(nodo),
+                        commerciale=nodo["commerciale"], lingua=lingua,
                         nota=nodo["nota"], scartati=scartati,
                         esecuzione=False,
                         avviso="decisione di routing: l'esecuzione resta "
@@ -412,11 +618,13 @@ def stato(registro: RegistroQuote | None = None) -> dict:
         catene[capacita] = [
             dict(nodo=n["id"], modello=n["modello"], quota=n["quota"],
                  stato=stato_nodo(n), attivo=nodo_attivo(n),
+                 commerciale=n["commerciale"], unita=n.get("unita"),
+                 residuo_unita=registro.residuo_unita(n),
                  costo_minuti=n["costo_minuti"],
                  residuo_minuti=registro.residuo(n), nota=n["nota"])
             for n in nodi]
     return dict(catene=catene, totali_ledger=ledger.totals(),
-                regola="zero spese + guard commerciale Kaggle (solo test interni): niente carta, niente multi-account, "
+                regola="zero spese + guard commerciale (Kaggle/bozze vietati, diritti da confermare bloccati senza conferma esplicita, Oracle/Anyscale mai): niente carta, niente multi-account, "
                        "niente scraping vietato; nodi da-attivare mai "
                        "scelti finche' Mirko non li attiva")
 

@@ -25,7 +25,7 @@ class TestFreeAiRouter(unittest.TestCase):
         self.assertFalse(r["esecuzione"])
 
     def test_quota_esaurita_passaggio_fallback(self):
-        wan = router.NODI["video-i2v"][0]
+        wan = [n for n in router.NODI["video-i2v"] if n["id"]=="wan-zerogpu"][0]
         self.registro.registra(wan)
         self.registro.registra(wan)  # 2 x 1.25 = tetto 2.5 min
         # Default commerciale: Kaggle escluso dai termini non commerciali.
