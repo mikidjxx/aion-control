@@ -34,10 +34,25 @@ class TestFreeAiRouter(unittest.TestCase):
                             for s in r["scartati"]))
 
     def test_nodi_da_attivare_mai_scelti(self):
-        # groq-free e' "da-attivare" nel ledger: il cervello cade su interno
+        # batch no-carta: CF Workers AI (binding esistente) e' primo;
+        # gemini/sambanova da-attivare mai scelti
         r = router.instrada("cervello", self.registro)
-        self.assertEqual(r["nodo"], "interno-cpu")
-        self.assertEqual(len(r["scartati"]), 2)
+        self.assertEqual(r["nodo"], "cf-workers-ai")
+        ids = [n["id"] for n in router.NODI["cervello"]]
+        self.assertIn("gemini-free", ids)
+        for nodo in router.NODI["cervello"] + router.NODI["video-i2v"]:
+            if nodo["id"] in ("gemini-free", "sambanova-free",
+                              "anyscale-burst"):
+                self.assertFalse(router.nodo_attivo(nodo))
+
+    def test_guard_neurons_cloudflare(self):
+        ok, _ = router.cf_puo_chiamare(0, 500, 400)
+        self.assertTrue(ok)
+        ok, motivo = router.cf_puo_chiamare(8_990, 500, 400)
+        self.assertFalse(ok)
+        self.assertIn("guard Neurons", motivo)
+        self.assertLess(router.NEURONS_TETTO_AION,
+                        router.NEURONS_GRATIS_GIORNO)
 
     def test_immagine_benchmark_non_bozza(self):
         r = router.instrada("immagine-benchmark", self.registro)

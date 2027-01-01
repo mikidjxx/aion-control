@@ -61,6 +61,14 @@ NODI = {
     ],
     # cervello: storyboard, caption, QA testuale, metadata
     "cervello": [
+        dict(id="cf-workers-ai", provider="interno",
+             modello="Cloudflare Workers AI binding env.AI (gia' nel Worker)",
+             quota="10.000 Neurons/giorno gratis, reset 00:00 UTC; "
+                   "tetto AION 9.000 stimati/giorno",
+             costo_minuti=0.0,
+             nota="nessun nuovo account/chiave; ATTENZIONE piano Workers "
+                  "paid: oltre 10.000 Neurons si paga, quindi guard "
+                  "rigido e max_tokens basso, mai modelli paid-only"),
         dict(id="groq", provider="groq-free", modello="LLM open via Groq free",
              quota="rate-limited free, niente carta", costo_minuti=0.0,
              nota="storyboard/caption/QA; zero ore GPU video"),
@@ -68,6 +76,19 @@ NODI = {
              quota="free rate-limited", costo_minuti=0.0, stato="da-verificare",
              nota="riserva cervello: solo modelli gratuiti, mai fallback "
                   "a pagamento; non ancora nel ledger GPU"),
+        dict(id="gemini-free", provider=None,
+             modello="Gemini Flash-Lite via Google AI Studio (chiave Mirko)",
+             quota="free senza carta, limiti per progetto da verificare "
+                   "in AI Studio; tetto AION 400 req/giorno",
+             costo_minuti=0.0, stato="da-attivare",
+             nota="riserva cervello multimodale; NON collegare billing; "
+                  "free tier: Google puo' usare prompt/risposte per "
+                  "migliorare prodotti, niente dati sensibili"),
+        dict(id="sambanova-free", provider=None,
+             modello="SambaNova free (gpt-oss-120b)",
+             quota="20 req/giorno, 200k token/giorno, niente carta",
+             costo_minuti=0.0, stato="da-attivare",
+             nota="riserva piccola: solo QA difficili, non volume"),
         dict(id="interno-cpu", provider="interno", modello="regole/template interni motore",
              quota="illimitata VM", costo_minuti=0.0,
              nota="fallback sempre disponibile, qualita' base"),
@@ -219,3 +240,34 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+# --- Batch no-carta 2027-01-01: guard Neurons Cloudflare -----------------
+# Workers AI: 10.000 Neurons/giorno gratis su ogni piano; su Workers Paid
+# l'eccedenza e' fatturata ($0.011/1.000). Il piano AION risulta paid in
+# wrangler (AION_CLOUDFLARE_PLAN), quindi il tetto interno e' obbligatorio:
+# stimiamo i Neurons prima della chiamata e blocchiamo oltre 9.000/giorno.
+NEURONS_GRATIS_GIORNO = 10_000
+NEURONS_TETTO_AION = 9_000
+# Stima prudente per modelli testo piccoli/medi (Neurons per 1M token):
+# input ~4.100, output ~34.900 (classe Llama 3.1 8B, pricing CF 2026-12).
+NEURONS_PER_M_INPUT = 4_100
+NEURONS_PER_M_OUTPUT = 34_900
+
+
+def stima_neurons(token_input: int, token_output_max: int) -> int:
+    """Stima prudente Neurons di una chiamata Workers AI testo."""
+    return int(token_input * NEURONS_PER_M_INPUT / 1_000_000
+               + token_output_max * NEURONS_PER_M_OUTPUT / 1_000_000) + 1
+
+
+def cf_puo_chiamare(neurons_usati_oggi: int, token_input: int,
+                    token_output_max: int) -> tuple[bool, str]:
+    """Guard anti-spesa: mai superare il tetto interno giornaliero."""
+    stima = stima_neurons(token_input, token_output_max)
+    if neurons_usati_oggi + stima > NEURONS_TETTO_AION:
+        return False, (f"guard Neurons: usati {neurons_usati_oggi}, "
+                       f"stima {stima}, tetto AION "
+                       f"{NEURONS_TETTO_AION}/{NEURONS_GRATIS_GIORNO} "
+                       "gratis; oltre si pagherebbe sul piano paid")
+    return True, f"ok: stima {stima} Neurons entro tetto gratuito"
