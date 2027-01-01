@@ -2454,7 +2454,10 @@ function gpuPanel(){
   ['✨ Gemini free (AI Studio)','Cervello multimodale pool familiare Mirko + sorella + fratello, ognuno sul proprio account con ledger separato, collegati e verificati live: storyboard, QA keyframe, metadata. Gratis senza carta, limiti per progetto; mai collegare billing.','3 account · verificati live'],
   ['🚀 Anyscale burst','Provato da Mirko: offerta KubeRay, non funziona come GPU hosted. Scartato, niente carta.','Scartato'],
   ['🟠 Oracle ARM gratis','2 OCPU e 12 GB sempre gratis, ma signup con carta di verifica. Evitato per scelta di Mirko.','Evitato'],
-  ['🧩 Base44 satellite','App builder free: 25 crediti/mese, app pubbliche, niente export codice sotto Builder. Solo app fan manuali (votazioni, idee gag) con pacchetto prompt AION. Mai nucleo, mai dati privati.','Manuale fan']]
+  ['🧩 Base44 satellite','App builder free: 25 crediti/mese, app pubbliche, niente export codice sotto Builder. Solo app fan manuali (votazioni, idee gag) con pacchetto prompt AION. Mai nucleo, mai dati privati.','Manuale fan',
+  ['🖼️ darktable','Programma gratis GPL installato: grade fotografico keyframe headless darktable-cli.','Programmi batch 1'],
+  ['🧩 Tiled','Programma gratis installato: layout tile ambienti TMX/JSON, export offscreen.','Programmi batch 1'],
+  ['🎬 Shotcut/MLT','Programma gratis GPL: montaggio headless melt, dissolvenze e titoli in pipeline.','Programmi batch 1']]]
  return '<div class="gpu-grid">'+cards.map(([t,d,b])=>'<article class="gpu-card"><h3>'+t+'</h3><p>'+d+'</p><span class="meta-chip '+((b==='Sempre attivo'||b==='~12,9 h/giorno')?'ok':(b.includes('attivare')||b.includes('verificare')||b.includes('Carta')||b.includes('Gap'))?'warn':'pink')+'">'+b+'</span></article>').join('')+'</div>'
  +(fuel.length?'<details class="space"><summary><b>Carburante gratuito per fase</b> — quote oneste dal motore</summary>'
   +fuel.map(f=>'<div class="line"><div class="grow"><b>'+E(f.name)+'</b><small>'+E(f.level)+(f.cap!=null?' · oggi '+E(f.usedToday)+'/'+E(f.cap):'')+'</small><small>'+E(f.quota)+'</small></div><span class="badge '+(f.mode==='automatico'?'ok':'')+'">'+E(f.mode)+'</span></div>').join('')+'</details>':'')
