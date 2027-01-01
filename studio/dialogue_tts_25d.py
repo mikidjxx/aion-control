@@ -99,7 +99,7 @@ def normalize_script(raw):
     """Valida e normalizza il copione; chiavi italiane o inglesi equivalenti."""
     if not isinstance(raw, dict):
         raise ValueError("copione non valido: serve un oggetto JSON")
-    lang = str(raw.get("language") or raw.get("lingua") or "it").lower()[:2]
+    lang = str(raw.get("language") or raw.get("lingua") or "en")  # Mirko: voci EN default, IT solo esplicito.lower()[:2]
     if lang not in ("it", "en"):
         raise ValueError("lingua non supportata: " + lang + " (it/en)")
     sub_lang = str(raw.get("subtitle_language") or raw.get("lingua_sottotitoli") or lang).lower()[:2]
