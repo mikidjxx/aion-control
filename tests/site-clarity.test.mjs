@@ -78,8 +78,8 @@ test("ogni pagina del percorso spiega il passo e il prossimo",()=>{
  for(const text of ["Cosa vuoi fare adesso?","Prossimo passo per te",
   "Controllo rapido: cosa è pronto e cosa manca","niente collegamenti finti",
   "Importa il video sul sito","Per cosa lo carichiamo?","Carica il video sul sito",
-  "Crea il video","Impostazioni avanzate","Pubblica sui canali",
-  "compare solo quando il canale conferma","Libreria e statistiche",
+  "Crea il video","Impostazioni avanzate","Pronti a uscire, Mirko?",
+  "solo quando il canale conferma","Libreria e statistiche",
   "Guarda le statistiche dei canali","Un attimo…"])
   assert.ok(html.includes(text),text);
  // Le funzioni di prima ci sono ancora: upload a pezzi, scopo, hashtag, coda, motore.
