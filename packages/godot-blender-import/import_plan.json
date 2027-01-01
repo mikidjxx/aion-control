@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "bytes": 93196,
+  "meshes": 1,
+  "primitives": 1,
+  "materials": 1,
+  "triangles": 3584,
+  "bbox_min": [
+    -0.565,
+    -0.28,
+    -0.565
+  ],
+  "bbox_max": [
+    0.565,
+    1.07,
+    0.565
+  ],
+  "pbr": true,
+  "generator": "AION batch3 primitive stand-in (NOT TripoSR output)",
+  "scale": 0.740741,
+  "ground_offset_y": 0.207407,
+  "center_xz": [
+    -0.0,
+    -0.0
+  ]
+}

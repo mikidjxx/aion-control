@@ -1,0 +1,10 @@
+{
+  "id": "aion/ace-step-music",
+  "title": "AION ACE-Step music",
+  "code_file": "run_ace.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true
+}

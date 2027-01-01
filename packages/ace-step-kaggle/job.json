@@ -1,0 +1,12 @@
+{
+  "checkpoint": "ACE-Step-v1-3.5B",
+  "tags": "playful cartoon orchestral, pizzicato strings, marimba, 140 bpm, heroic hamster theme",
+  "lyrics": "[inst]",
+  "duration_s": 30,
+  "seed": 42,
+  "format": "wav",
+  "finish": {
+    "lufs": -14.0,
+    "tp": -1.5
+  }
+}

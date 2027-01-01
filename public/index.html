@@ -2546,6 +2546,14 @@ async function engineLiveData(force=false){
 }
 const phaseNames={regista:'Regista',storyboard:'Storyboard',render:'Render',audio:'Audio',qa:'Controllo qualità',encode:'Montaggio',pubblicazione:'Pubblicazione',completato:'Completato',errore:'Errore','in-attesa':'In attesa'}
 const etaText=v=>v==null?'—':v<60?Math.round(v)+' s':Math.floor(v/60)+' min '+Math.round(v%60)+' s'
+function programsQaPanel(){
+ return panel('🧰 Programmi gratis + QA Gemini (Batch 1)',
+  '<p><span class="badge ok">darktable ● grade foto</span> <span class="badge ok">Tiled ● layout tile</span> '
+  +'<span class="badge ok">Blender/Godot/Pencil2D ●</span> <span class="badge">LDtk JSON ●</span> '
+  +'<span class="badge warn">Krita/OpenToonz/Natron/Kdenlive/Ardour/OBS/Inkscape/Synfig/Meshroom/COLMAP: catalogati, manuali sul PC</span></p>'
+  +'<p><small>Pipeline: descrivi → keyframe → grade darktable → QA Gemini (pool 3 account gratis, max 400/giorno ciascuno, gate accetta/rigenera/rifiuta) → metadati pubblicazione EN. Se Gemini è a quota piena: gate interno dichiarato, mai QA finto.</small></p>'
+  +'<p><code>python3 studio/pipeline_qa_25d.py --brief "gara nel vulcano, il criceto vince" --out out/job --gemini</code></p>')
+}
 function alwaysOnPanel(ao){
  if(!ao)return ''
  const modeLabel={'attivo':'Always-on attivo ●','al-lavoro':'Always-on al lavoro ●','in-attesa-quota':'Always-on: quota cloud di oggi finita','in-attesa-runner':'Always-on: pesanti in attesa del runner'}[ao.mode]||'Always-on'
@@ -2566,7 +2574,7 @@ function engineLivePage(){
   :empty('Nessun video in coda. <a href="#engine"><b>Creane uno dal passo 1</b></a>.'))
  if(!st)return head+brainPanel()+panel('Nessun runner attivo adesso','<div class="hero-aion">'+aionMascot('saluta')+'<div><h2>Il motore non sta lavorando in questo momento</h2>'
   +'<p>'+E(x.hint)+'</p><p>Quando il runner locale sul computer parte e riporta lo stato, qui vedrai <b>live</b> il frame che sta disegnando, la fase e il progresso. Niente finti live: se è spento, te lo diciamo.</p>'
-  +'<p><a class="primary" href="#engine">1 · Crea un video</a></p></div></div>')+alwaysOnPanel(x.alwaysOn)+runnerPanel+queuePanel
+  +'<p><a class="primary" href="#engine">1 · Crea un video</a></p></div></div>')+alwaysOnPanel(x.alwaysOn)+runnerPanel+queuePanel+programsQaPanel()
  const previews=st.previews||[],last=previews[previews.length-1]
  const phases=['regista','storyboard','render','audio','qa','encode','pubblicazione']
  const nowIdx=phases.indexOf(st.phase)
@@ -2606,7 +2614,7 @@ function engineLivePage(){
    +st.tool_rack.tools.map(t=>'<div class="line"><div class="grow"><b>'+E(t.name)+'</b>'+(t.version?'<small>'+E(t.version)+'</small>':'')+(t.source?'<small>'+E(t.source)+'</small>':'')+'</div><span class="badge '+(t.status==='pronto'?'ok':t.status==='mancante'?'warn':'')+'">'+E(t.status_label_it||t.status)+'</span></div>').join('')
    +(st.tool_rack.routes.length?'<p><small><b>Routing fasi:</b> '+st.tool_rack.routes.map(r=>E(r.phase_label_it||r.phase)+' → '+E(r.chosen_label_it||'fallback interno')).join(' · ')+'</small></p>':'')
    +'<p><small>Stati rilevati dal runner locale (which/portable/RAM): pronto = gira davvero, mancante = contratto pronto ma tool assente. Nessun tool finto.</small></p>'):'')
- +runnerPanel+queuePanel
+ +runnerPanel+queuePanel+programsQaPanel()
  +alwaysOnPanel(x.alwaysOn)
  +((st.queue&&st.queue.length)?panel('Coda riportata dal runner',st.queue.map(q=>'<div class="line"><div class="grow"><b>'+E(q.title)+'</b>'+(q.mode?'<small>'+E(q.mode)+'</small>':'')+'</div><span class="badge">In coda</span></div>').join('')):'')
  +brainPanel()+panel('Log del motore',st.log?.length?'<div class="live-log">'+st.log.map(E).join('\n')+'</div>':empty('Nessuna riga di log riportata ancora.'))

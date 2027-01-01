@@ -1,0 +1,10 @@
+{
+  "id": "aion/image-to-3d-triposr",
+  "title": "AION image-to-3D triposr",
+  "code_file": "run_image3d.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true
+}

@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/props/hamster_prop.glb" id="1"]
+
+[node name="AionProp" type="Node3D"]
+
+[node name="Mesh" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.740741, 0, 0, 0, 0.740741, 0, 0, 0, 0.740741, -0.0, 0.207407, -0.0)
