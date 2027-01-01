@@ -5165,6 +5165,70 @@
    "style": "livello2+dipinto",
    "tags": "gag calamite pulsante polarita repulsione criceto",
    "recipe": "orbit_ep11:PRESS_T"
+  },
+  {
+   "id": "char/mostro-arena",
+   "kind": "character",
+   "name": "Mostro Arena turchese",
+   "style": "livello2-dipinto",
+   "traits": "corna crema, pancia crema, occhi glow verdi, pose charge/roar/swing/hit/dizzy/sit/wave",
+   "tags": "mostro arena citta combattimento originale"
+  },
+  {
+   "id": "char/robot-pilota",
+   "kind": "character",
+   "name": "Robot pilota criceto",
+   "style": "livello2-dipinto",
+   "traits": "armatura bianca arancio, orecchie antenna criceto, core petto apribile, visiera cyan",
+   "tags": "robot arena cockpit reveal pilota"
+  },
+  {
+   "id": "char/criceto-pilota",
+   "kind": "character",
+   "name": "Criceto pilota",
+   "style": "livello2-dipinto",
+   "traits": "casco cuffie microfono, wink, occhiali da sole, guance glow",
+   "tags": "criceto pilota cockpit protagonista"
+  },
+  {
+   "id": "env/citta-godot",
+   "kind": "environment",
+   "name": "Citta futuristica Godot",
+   "style": "godot-3d",
+   "traits": "torri cupole alberi caramella anelli volanti piazza lucida ombre nebbia",
+   "tags": "citta arena godot ambiente scolpito"
+  },
+  {
+   "id": "pattern/catalogo-49722",
+   "kind": "system",
+   "name": "Pattern/layout 49722 ricette",
+   "style": "livello2-dipinto",
+   "traits": "17 temi 60 motivi layout arena-fight cockpit-reveal",
+   "tags": "pattern layout citta cockpit"
+  },
+  {
+   "id": "layout/citta/arena-fight",
+   "kind": "layout",
+   "name": "Layout arena fight",
+   "style": "livello2-dipinto",
+   "traits": "carica ruggito atterraggio schivata pugno energia dizzy reveal",
+   "tags": "arena combattimento coreografia"
+  },
+  {
+   "id": "gag/cockpit-reveal",
+   "kind": "gag",
+   "name": "Reveal pilota cockpit",
+   "style": "livello2-dipinto",
+   "traits": "petto robot si apre, criceto pilota wink occhiali",
+   "tags": "reveal gag cockpit criceto"
+  },
+  {
+   "id": "system/pose-morph",
+   "kind": "system",
+   "name": "Interpolazione pose morph",
+   "style": "engine",
+   "traits": "crossfade warp tra pose, anticipazione impatto reazione",
+   "tags": "pose interpolazione acting"
   }
  ]
 }
