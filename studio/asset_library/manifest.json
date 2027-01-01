@@ -5442,6 +5442,56 @@
    "style": "originale-aion",
    "tags": "gpu zerogpu kaggle colab vidnoz routing quota fallback",
    "recipe": "gpu_orchestrator_25d:Orchestrator+QuotaLedger"
+  },
+  {
+   "id": "char/triceratopo-blu",
+   "kind": "character",
+   "name": "Triceratopo blu occhiali",
+   "style": "film-3d-image-first",
+   "traits": "occhiali aviatore arancio, pancia crema",
+   "tags": "dino triceratopo vulcano corsa film3d",
+   "recipe": "storyboard panel + character sheet generata",
+   "file": "your_files/aion-corsa-vulcano-cast-sheet.webp"
+  },
+  {
+   "id": "char/trex-verde",
+   "kind": "character",
+   "name": "T-rex verde bandana",
+   "style": "film-3d-image-first",
+   "traits": "bandana rossa, pancia crema",
+   "tags": "dino trex vulcano corsa film3d",
+   "recipe": "storyboard panel + character sheet",
+   "file": "your_files/aion-corsa-vulcano-cast-sheet.webp"
+  },
+  {
+   "id": "char/raptor-arancio",
+   "kind": "character",
+   "name": "Raptor arancio",
+   "style": "film-3d-image-first",
+   "traits": "strisce, pancia crema",
+   "tags": "dino raptor vulcano corsa film3d",
+   "recipe": "storyboard panel + character sheet",
+   "file": "your_files/aion-corsa-vulcano-cast-sheet.webp"
+  },
+  {
+   "id": "env/vulcano-corsa",
+   "kind": "environment",
+   "name": "Pista vulcano",
+   "style": "film-3d-image-first",
+   "traits": "fiume lava, arco pietra, bandierine, lanterne",
+   "tags": "vulcano lava pista arco film3d",
+   "recipe": "environment plate generata vuota",
+   "file": "your_files/aion-corsa-vulcano-env-plate.webp"
+  },
+  {
+   "id": "storyboard/corsa-vulcano-9",
+   "kind": "storyboard",
+   "name": "La corsa nel vulcano 9 beat",
+   "style": "film-3d-image-first",
+   "traits": "partenza via salto rocce scivolata sorpasso volata geyser vittoria",
+   "tags": "storyboard keyframe first-last wan",
+   "recipe": "pannelli ritagliati senza testo, pacchetti first/last",
+   "file": "your_files/aion-corsa-vulcano-dino.mp4"
   }
  ]
 }
