@@ -13,10 +13,13 @@ Italiano solo su richiesta esplicita di Mirko.
    mai addebitato (429 a quota finita). Modello video free non ancora
    verificato: nodo video resta da-attivare. Diritti commerciali output da
    confermare in terms/dashboard prima di pubblicare. Mai top-up.
-2. **Vaaya** (vaaya.ai/terms, free-llm-api): 200k token/giorno, 30 RPM,
-   Kokoro TTS 5.000 caratteri/giorno, Whisper 30 min/giorno, embeddings 1M.
-   GitHub >=90 giorni, no carta, reset mezzanotte IST, one account/person.
-   Allowance può cambiare/terminare. Attivazione: key solo link sicuro, mai credito.
+2. **Vaaya ATTIVO-VERIFICATO 2027-01-01** (custom.vaaya, check GitHub fatto
+   da Mirko): chat vaaya/free HTTP 200 (35 token, 199.976 residui), TTS EN
+   Kokoro af_heart HTTP 200 (53 caratteri, 4.947 residui), Whisper EN
+   large-v3-turbo HTTP 200 (1.797s residui). Quota free: 200k token/giorno
+   30 RPM, TTS 5.000 caratteri/giorno, Whisper 30 min/giorno, embeddings 1M,
+   no carta, reset mezzanotte IST, one account/person. Allowance può
+   cambiare/terminare. Mai credito/saldo/modelli paid.
 3. **Perplexity Computer**: $25 crediti account free (Light), claim entro
    31/1/2027, GitHub >=90 giorni, no carta, auto-recharge off. Agente manuale,
    non API; scadenza crediti non pubblicata. Claim: perplexity.ai/auth/computer/github-trial
