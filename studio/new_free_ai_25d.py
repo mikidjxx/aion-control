@@ -33,6 +33,53 @@ NODI_NUOVI = {
                   commerciale="uso agente manuale, output da verificare",
                   attivazione="perplexity.ai/auth/computer/github-trial GitHub >=90gg; auto-recharge OFF"),
 }
+# Batch offerte Perplexity verificato ufficialmente 2027-01-02.
+# Tutti da-attivare/manuali: mai auto-selezionati, mai carta/top-up.
+OFFERTE_2027_01_02 = {
+    "xpectrum": dict(stato="da-attivare", carta=False,
+        quota="$10 credito signup una tantum; poi $0.001/esecuzione + modelli/terzi at cost, voce $0.015/min",
+        scadenza="non pubblicata",
+        commerciale="lawful business purposes; diritti output/modelli terzi da confermare prima pubblicazione",
+        attivazione="xpectrum.dev/pricing account free no carta; API cloud.xpectrum.dev/v1; chiave solo link sicuro; stop prima esaurimento $10, mai carta/top-up",
+        fonti=["https://xpectrum.dev/pricing","https://xpectrum.dev/terms"]),
+    "tesser": dict(stato="da-attivare", carta=False,
+        quota="$5 una tantum prima org; 3 VM small/standard, 1 membro; small $0.045/h standard $0.08/h solo awake",
+        scadenza="nessuna data; finisce a credito esaurito",
+        commerciale="codice resta utente; beta senza SLA/garanzie; CPU only, non GPU; box US",
+        attivazione="tesser.sh/pricing account free no carta; spend limit $5; token API solo link sicuro; mai upgrade/carta; snapshot/export prima rimozione box",
+        fonti=["https://tesser.sh/pricing","https://tesser.sh/docs/reference/rules","https://tesser.sh/terms"]),
+    "next-u": dict(stato="manuale-da-verificare", carta=False,
+        quota="120 crediti trial segnalati da Uneed ($1.20), primi 100/no carta non confermati ufficialmente; 1 credito=$0.01",
+        scadenza="7 giorni segnalati da Uneed, da confermare in account",
+        commerciale="NON verificato su terms ufficiali nextu.studio: output solo test finche diritti commerciali/upstream non confermati",
+        attivazione="nextu.studio account; verifica saldo/scadenza/diritti in dashboard; MCP nextu.studio/api/mcp manuale; mai comprare crediti/carta",
+        fonti=["https://nextu.studio/en/studio-guide","https://nextu.studio/en/guides/chatgpt-ad-creation","https://www.uneed.best/tool/next-u"]),
+}
+NEAR_MISS = {
+    "videoo": dict(stato="quarantena", carta=False,
+        quota="500 crediti/mese free segnalati; no-card non confermato",
+        commerciale="conflitto: FAQ paid watermark-free commercial vs pricing free watermark-free; non pubblicare monetizzato finche chiarito",
+        attivazione="solo test manuale dopo chiarimento scritto; mai carta"),
+    "idea-grasp": dict(stato="quarantena", carta=False,
+        quota="100 crediti EU/14 giorni segnalati da Perplexity",
+        commerciale="da riverificare su fonte sicura prima attivazione",
+        attivazione="non attivare in questo batch; mai carta/top-up"),
+    "perplexity-computer": dict(stato="manuale", carta=False,
+        quota="$25 Light gia claim Mirko 0/2500 usati",
+        commerciale="diritti vendita/distribuzione output non chiari: ricerca/piani interni, verifica prima uso commerciale",
+        attivazione="gia collegato GitHub, nessuna carta"),
+}
+def guard_offerta(nodo, *, carta=False, topup=False, billing=False,
+                  pubblicazione_commerciale=False, credito_residuo_usd=None):
+    reg={**OFFERTE_2027_01_02, **NEAR_MISS}
+    if nodo not in reg: return False,"nodo sconosciuto"
+    if carta or topup or billing: return False,"bloccato: zero spese, niente carta/top-up/billing"
+    if pubblicazione_commerciale and nodo in {"next-u","videoo","idea-grasp","perplexity-computer"}:
+        return False,"bloccato: diritti commerciali non verificati/chiariti"
+    if credito_residuo_usd is not None and credito_residuo_usd<=0:
+        return False,"bloccato: credito gratuito esaurito, mai ricarica"
+    return True,f"ok {reg[nodo]['stato']}: {reg[nodo]['quota']}"
+
 VOCE_DEFAULT = {"lingua": "en", "kokoro": "af_heart", "piper": "en_US",
                 "groq": "en", "vaaya": "kokoro-en",
                 "italiano": "solo se Mirko lo chiede esplicitamente"}
@@ -54,5 +101,6 @@ def guard(nodo: str, *, carta: bool = False, topup: bool = False,
     return True, f"ok free/manual: {NODI_NUOVI[nodo]['quota']}"
 
 if __name__ == "__main__":
-    import json; print(json.dumps({"nodi": NODI_NUOVI, "voce": VOCE_DEFAULT,
+    import json; print(json.dumps({"nodi": NODI_NUOVI, "offerte": OFFERTE_2027_01_02,
+                                   "near_miss": NEAR_MISS, "voce": VOCE_DEFAULT,
                                    "graphics_push": GRAPHICS_PUSH}, indent=1, ensure_ascii=False))

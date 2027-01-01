@@ -2454,6 +2454,10 @@ function gpuPanel(){
   ['✨ Gemini free (AI Studio)','Cervello multimodale pool familiare Mirko + sorella + fratello, ognuno sul proprio account con ledger separato, collegati e verificati live: storyboard, QA keyframe, metadata. Gratis senza carta, limiti per progetto; mai collegare billing.','3 account · verificati live'],
   ['🚀 Anyscale burst','Provato da Mirko: offerta KubeRay, non funziona come GPU hosted. Scartato, niente carta.','Scartato'],
   ['🟠 Oracle ARM gratis','2 OCPU e 12 GB sempre gratis, ma signup con carta di verifica. Evitato per scelta di Mirko.','Evitato'],
+  ['🤖 Xpectrum agenti','$10 credito signup senza carta, API multi-agente. Da attivare con chiave sicura; stop prima esaurimento, mai top-up/modelli a pagamento. Scadenza non pubblicata.','Da attivare'],
+  ['🖥️ Tesser dev VM','$5 una tantum senza carta, 3 VM CPU small/standard per ambienti sviluppo/test. Non è GPU, beta senza SLA. Spend limit $5, mai upgrade.','Da attivare'],
+  ['🎞️ Next U trial','120 crediti/7 giorni segnalati, ma primi 100/no-carta e diritti commerciali non confermati ufficialmente. Solo test manuale, niente pubblicazione monetizzata.','Da verificare'],
+  ['⚠️ Videoo / Idea Grasp','Near miss in quarantena: Videoo conflitto watermark/commerciale; Idea Grasp da riverificare su fonte sicura. Mai carta/top-up.','Quarantena'],
   ['🧩 Base44 satellite','App builder free: 25 crediti/mese, app pubbliche, niente export codice sotto Builder. Solo app fan manuali (votazioni, idee gag) con pacchetto prompt AION. Mai nucleo, mai dati privati.','Manuale fan']]
  return '<div class="gpu-grid">'+cards.map(([t,d,b])=>'<article class="gpu-card"><h3>'+t+'</h3><p>'+d+'</p><span class="meta-chip '+((b==='Sempre attivo'||b==='~12,9 h/giorno')?'ok':(b.includes('attivare')||b.includes('verificare')||b.includes('Carta')||b.includes('Gap'))?'warn':'pink')+'">'+b+'</span></article>').join('')+'</div>'
  +(fuel.length?'<details class="space"><summary><b>Carburante gratuito per fase</b> — quote oneste dal motore</summary>'
