@@ -77,13 +77,18 @@ NODI = {
              nota="riserva cervello: solo modelli gratuiti, mai fallback "
                   "a pagamento; non ancora nel ledger GPU"),
         dict(id="gemini-free", provider=None,
-             modello="Gemini Flash-Lite via Google AI Studio (chiave Mirko)",
+             modello="gemini-3.5-flash-lite via Google AI Studio (chiave Mirko)",
              quota="free senza carta, limiti per progetto da verificare "
                    "in AI Studio; tetto AION 400 req/giorno",
-             costo_minuti=0.0, stato="da-attivare",
-             nota="riserva cervello multimodale; NON collegare billing; "
+             costo_minuti=0.0, stato="attivo-verificato",
+             nota="cervello multimodale verificato live 2027-01-01 (models+chat+QA immagine HTTP 200); storyboard/QA keyframe/metadata; NON collegare billing; "
                   "free tier: Google puo' usare prompt/risposte per "
                   "migliorare prodotti, niente dati sensibili"),
+        dict(id="gemini-sorella-free", provider=None,
+             modello="gemini-3.5-flash-lite via Google AI Studio (chiave sorella)",
+             quota="free senza carta, limiti per progetto; tetto AION separato 400 req/giorno",
+             costo_minuti=0.0, stato="attivo-verificato",
+             nota="account sorella con consenso, ledger separato; verificato live 2027-01-01 models+chat HTTP 200; dopo Mirko in routing; mai billing/dati sensibili"),
         dict(id="sambanova-free", provider=None,
              modello="SambaNova free (gpt-oss-120b)",
              quota="20 req/giorno, 200k token/giorno, niente carta",
@@ -92,6 +97,24 @@ NODI = {
         dict(id="interno-cpu", provider="interno", modello="regole/template interni motore",
              quota="illimitata VM", costo_minuti=0.0,
              nota="fallback sempre disponibile, qualita' base"),
+    ],
+    # QA multimodale: giudizio su keyframe/contact sheet veri
+    "qa-multimodale": [
+        dict(id="gemini-free", provider=None,
+             modello="gemini-3.5-flash-lite multimodale (AI Studio)",
+             quota="free senza carta; tetto AION 400 req/giorno",
+             costo_minuti=0.0, stato="attivo-verificato",
+             nota="QA immagini/keyframe/storyboard; mai billing, "
+                  "niente dati sensibili nel free tier"),
+        dict(id="gemini-sorella-free", provider=None,
+             modello="gemini-3.5-flash-lite multimodale (AI Studio sorella)",
+             quota="free senza carta; tetto AION separato 400 req/giorno",
+             costo_minuti=0.0, stato="attivo-verificato",
+             nota="riserva QA dopo Mirko; consenso e ledger separati; mai billing"),
+        dict(id="interno-cpu", provider="interno",
+             modello="benchmark gate + metriche interne",
+             quota="illimitata VM", costo_minuti=0.0,
+             nota="fallback deterministico sempre disponibile"),
     ],
     "audio-tts": [
         dict(id="kokoro-piper", provider="kokoro-piper-cpu", modello="Kokoro + Piper IT/EN CPU",

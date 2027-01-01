@@ -35,15 +35,22 @@ class TestFreeAiRouter(unittest.TestCase):
 
     def test_nodi_da_attivare_mai_scelti(self):
         # batch no-carta: CF Workers AI (binding esistente) e' primo;
-        # gemini/sambanova da-attivare mai scelti
+        # sambanova da-attivare mai scelto; gemini verificato live
         r = router.instrada("cervello", self.registro)
         self.assertEqual(r["nodo"], "cf-workers-ai")
         ids = [n["id"] for n in router.NODI["cervello"]]
         self.assertIn("gemini-free", ids)
         for nodo in router.NODI["cervello"] + router.NODI["video-i2v"]:
-            if nodo["id"] in ("gemini-free", "sambanova-free",
+            if nodo["id"] in ("sambanova-free",
                               "anyscale-burst"):
                 self.assertFalse(router.nodo_attivo(nodo))
+
+    def test_gemini_multimodale_attivo(self):
+        gemini = [n for n in router.NODI["cervello"]
+                  if n["id"] == "gemini-free"][0]
+        self.assertTrue(router.nodo_attivo(gemini))
+        r = router.instrada("qa-multimodale", self.registro)
+        self.assertEqual(r["nodo"], "gemini-free")
 
     def test_guard_neurons_cloudflare(self):
         ok, _ = router.cf_puo_chiamare(0, 500, 400)

@@ -16,12 +16,10 @@ Mirko ha escluso Oracle (carta di verifica). Batch 3 aggiunte integrate in
    billing l'eccesso è 429, non una fattura. Avviso dati: nel free tier
    Google può usare prompt/risposte per migliorare i prodotti e revisori
    umani possono leggerli: niente dati sensibili, solo brief cartoon.
-   Stato: da-attivare (chiave Mirko solo via link sicuro, mai in chat).
-3. **Anyscale burst** — $100 crediti starter una tantum senza carta per
-   GPU/CPU Ray gestiti. Non ricorrente: usarlo in una finestra pianificata
-   (batch Wan/LoRA/encode), scadenza da verificare in console al signup.
-   Mai aggiungere carta: a crediti finiti i job non partono.
-   Stato: da-attivare (account Mirko).
+   Stato: **collegato e verificato live 2027-01-01** (chiave Mirko via link sicuro): models HTTP 200, chat gemini-3.5-flash-lite HTTP 200, QA multimodale su keyframe benchmark HTTP 200. Nota: gemini-2.5-flash-lite non piu' disponibile per nuovi utenti (404), default aggiornato a gemini-3.5-flash-lite. Nel router: cervello + catena qa-multimodale prima scelta.
+3. **Anyscale burst** — provato da Mirko 2027-01-01: l'offerta vista e'
+   $500 credit for KubeRay, non GPU hosted utilizzabile; non funziona per
+   AION. **Scartato**, niente carta, conta 0.
 
 ## Valutati, non nel batch
 
@@ -48,12 +46,8 @@ Mirko ha escluso Oracle (carta di verifica). Batch 3 aggiunte integrate in
 
 ## Attivazioni Mirko (in ordine)
 
-1. Gemini: aistudio.google.com → Get API key (progetto free, NON
-   "Set up billing") → chiave solo nel link sicuro preparato da AION.
-2. Anyscale: signup senza carta → verifica $100 e scadenza in console →
-   riferisci scadenza; token solo via link sicuro quando pianifichiamo
-   la finestra burst.
-3. SambaNova (opzionale): chiave free senza carta via link sicuro.
+1. Gemini: FATTO, collegato e verificato live. Mai attivare billing.
+2. SambaNova (opzionale): chiave free senza carta via link sicuro.
 
 Fonti verificate 2027-01-01: pricing Cloudflare Workers AI (10.000
 Neurons/giorno, $0.011/1.000 oltre su Paid), guide limiti Gemini free
