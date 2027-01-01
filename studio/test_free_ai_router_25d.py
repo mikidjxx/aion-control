@@ -28,7 +28,14 @@ class TestFreeAiRouter(unittest.TestCase):
         wan = router.NODI["video-i2v"][0]
         self.registro.registra(wan)
         self.registro.registra(wan)  # 2 x 1.25 = tetto 2.5 min
+        # Default commerciale: Kaggle escluso dai termini non commerciali.
         r = router.instrada("video-i2v", self.registro)
+        self.assertIsNone(r["nodo"])
+        self.assertTrue(any("guard commerciale" in s["motivo"]
+                            for s in r["scartati"]))
+        # Solo test interno: Kaggle torna fallback pianificabile.
+        r = router.instrada("video-i2v", self.registro,
+                            uso="test-interno")
         self.assertEqual(r["nodo"], "kaggle-wan")
         self.assertTrue(any(s["nodo"] == "wan-zerogpu"
                             for s in r["scartati"]))

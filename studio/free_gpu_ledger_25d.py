@@ -22,21 +22,22 @@ PROVIDERS = {
         hours_day_guaranteed=30/7, automation="api kernel ufficiale",
         status="token-verificato", account="Mirko, account suo",
         tasks=["wan-i2v", "ltx", "rife", "realesrgan", "ace-step-music", "render"],
-        note="il carico pesante pianificabile va qui"),
+        uso_commerciale="VIETATO dai termini Kaggle: solo uso interno, personale, non commerciale (kaggle.com/terms, verificato 2027-01-02)",
+        note="GUARD COMMERCIALE: output Kaggle NON pubblicabile su canali monetizzati/commerciali AION; solo test, ricerca, prove interne non commerciali. Per pubblicazione: Lightning/HF ZeroGPU/PC GPU"),
     "kaggle-sorella": dict(
         gpu="2x T4 16GB", quota="~30h/settimana, sessioni max 12h",
         hours_day_guaranteed=30/7, automation="api kernel ufficiale",
         status="token-verificato", account="sorella di Mirko, account suo",
         tasks=["wan-i2v", "ltx", "rife", "realesrgan", "render"],
-        note="persona diversa, account suo: pool familiare legale, "
-             "ledger separato per persona"),
+        uso_commerciale="VIETATO dai termini Kaggle: solo interno/personale/non commerciale",
+        note="persona diversa, account suo, ledger separato; GUARD: niente output per pubblicazione commerciale AION, solo test interni"),
     "kaggle-fratello": dict(
         gpu="2x T4 16GB", quota="~30h/settimana, sessioni max 12h",
         hours_day_guaranteed=30/7, automation="api kernel ufficiale",
         status="token-verificato", account="fratello di Mirko, account suo",
         tasks=["wan-i2v", "ltx", "rife", "realesrgan", "render"],
-        note="persona diversa, account suo: pool familiare legale, "
-             "ledger separato per persona"),
+        uso_commerciale="VIETATO dai termini Kaggle: solo interno/personale/non commerciale",
+        note="persona diversa, account suo, ledger separato; GUARD: niente output per pubblicazione commerciale AION, solo test interni"),
     "colab-free": dict(
         gpu="T4 quando disponibile", quota="non pubblicata, non garantita",
         hours_day_guaranteed=0.0, automation="solo manuale (termini)",
@@ -64,11 +65,13 @@ PROVIDERS = {
         hours_day_guaranteed=0.0, automation="-", status="chiuso",
         account="-", tasks=[], note=""),
     "lightning-ai-starter": dict(
-        gpu="T4/L4/L40S interruptible", quota="5 crediti signup senza carta (una tantum, ~9h T4); +25 solo aggiungendo carta",
-        hours_day_guaranteed=0.0, automation="Studio/Jobs API da configurare",
-        status="da-attivare", account="Mirko: account free, niente carta per i 5 crediti",
-        tasks=["render", "upscale", "interp-60"],
-        note="crediti starter una tantum, non quota ricorrente: non contati nel garantito giornaliero"),
+        gpu="T4 16GB $0,55/h, L4 24GB $0,79/h, L40S/A100/H200 (prezzi ufficiali lightning.ai/pricing, verificati 2027-01-02)",
+        quota="Free $0 no carta: 1 Studio CPU free (restart 4h), fino a 2 GPU concorrenti, 50GB storage; crediti starter: 5 signup senza carta (~9h T4), +25 SOLO con carta = vietato zero-spese; importo da verificare nel wallet (pagine ufficiali incoerenti 30/40/80h)",
+        hours_day_guaranteed=0.0, automation="SDK Python/TS/Go + CLI Jobs/Studios/SSH, chiave service account lit_sa_ (LIGHTNING_API_KEY)",
+        status="da-attivare", account="Mirko: account free + verifica telefono anti-abuso, niente carta, auto-reload OFF",
+        tasks=["wan-i2v", "ltx", "flux-image", "lora-train", "render", "upscale", "interp-60"],
+        uso_commerciale="termini: licenza per scopi aziendali interni, nessun divieto non-commerciale esplicito come Kaggle; output commerciale da confermare in dashboard/terms prima di pubblicare",
+        note="PRIORITA GPU commerciale AION sopra Kaggle: crediti una tantum non ricorrenti, spend cap = solo crediti free, mai carta/top-up/auto-reload; Italia: nessuna esclusione trovata, verifica in signup"),
     "saturn-cloud": dict(
         gpu="GPU Jupyter (modello non dichiarato)", quota="Hosted Free $0; ore GPU/mese non pubblicate in modo coerente (vecchie pagine 10h GPU/mese)",
         hours_day_guaranteed=0.0, automation="Jobs/notebook da verificare dopo signup",
@@ -147,6 +150,25 @@ PROVIDERS = {
         hours_day_guaranteed=0.0, automation="piena", status="attivo",
         account="-", tasks=["tts-it", "tts-en"],
         note="Kokoro Apache + Piper IT gia' nel motore"),
+    # --- Batch 3 (2027-01-01): 3 nodi nuovi, vedi gpu_batch3_25d.py ---
+    "agnes-free": dict(
+        gpu="API image/video Agnes (GPU loro)", quota="free/default: video 1 RPM effettivo, immagine 1K 20 RPM / 2K 10 RPM, testo 20 RPM; quota giornaliera free non pubblicata (4.000 img/g e 500s video/g sono Token Plan pagato)",
+        hours_day_guaranteed=0.0, automation="api OpenAI-compatibile apihub.agnes-ai.com/v1, async video",
+        status="da-attivare", account="Mirko: account free, niente carta/Token Plan",
+        tasks=["image-benchmark", "video-i2v", "cervello"],
+        note="terms: Agnes non rivendica proprieta output, account personale, etichette IA mai rimosse; tetto prudente AION 24 video/giorno; prezzo $0 da riverificare in console"),
+    "amd-developer-cloud": dict(
+        gpu="AMD Instinct MI300X 192GB (ROCm)", quota="$100 crediti introduttivi su domanda ~50h, scadenza 30 giorni dall'attivazione",
+        hours_day_guaranteed=0.0, automation="VM/Jupyter ROCm dopo approvazione",
+        status="da-attivare-domanda", account="Mirko: AMD AI Developer Program, mai carta",
+        tasks=["render", "upscale", "interp-60"],
+        note="una tantum e su approvazione: non contato nel garantito; attivare solo a workload pronto, istanza spenta brucia credito finche non distrutta"),
+    "bytez-free": dict(
+        gpu="serverless NVIDIA open <=7B", quota="$1 crediti ogni 4 settimane, 1 concorrente, billing None; 7B $0,000072/s = ~3,86h inferenza/4 settimane",
+        hours_day_guaranteed=0.0, automation="api OpenAI-compatibile",
+        status="da-attivare-verificare", account="Mirko: account free, auto-reload OFF, mai carta",
+        tasks=["qa-multimodale", "cervello"],
+        note="piccolo ma ricorrente; termini commerciali da confermare in console prima di pubblicare output"),
     "vidnoz": dict(
         gpu="image-to-video web", quota="free contrastante, diritti incerti",
         hours_day_guaranteed=0.0, automation="vietata (scraping)",
@@ -156,20 +178,28 @@ PROVIDERS = {
 
 def totals() -> dict:
     guaranteed = sum(p["hours_day_guaranteed"] for p in PROVIDERS.values())
+    # Guard commerciale 2027-01-02: Kaggle vieta uso commerciale nei
+    # termini, quindi le sue ore NON contano per episodi pubblicabili.
+    commerciale = sum(p["hours_day_guaranteed"] for k, p in PROVIDERS.items()
+                      if not k.startswith("kaggle"))
     modal_if_card = 55/30
     return dict(
         guaranteed_hours_day=round(guaranteed, 2),
         one_time_bonus_hours_estimate=19,
+        batch3_one_time_hours_estimate=50,
+        batch3_note="AMD ~50h MI300X una tantum su domanda (30g scadenza); Agnes/Bytez ricorrenti ma senza ore garantite pubblicate: garantito invariato",
         one_time_bonus_note="Lightning ~9h T4 + Inferless 10h, una tantum da attivare; Baseten/OVH esclusi per importo/carta",
         guaranteed_hours_week=round(guaranteed*7, 1),
         with_modal_card_hours_day=round(guaranteed+modal_if_card, 2),
         target_hours_day=20,
         gap_hours_day=round(20-guaranteed, 2),
-        verdict="20h/giorno gratis legali con un account per servizio: "
-                "non raggiungibili oggi. Garantito ~12.9h/giorno "
-                "(Kaggle Mirko+Sorella+Fratello ~90h/settimana + HF), ~14.8 con Modal+carta. Colab/Paperspace "
-                "manuali possono aggiungere ore non garantite. "
-                "Il resto: PC GPU di Mirko nel render farm o spesa.")
+        guaranteed_commercial_hours_day=round(commerciale, 2),
+        kaggle_guard="Kaggle ~12,86h/giorno SOLO test interni non commerciali (termini kaggle.com/terms); escluso dal garantito commerciale",
+        verdict="20h/giorno gratis legali: non raggiungibili. "
+                "Garantito totale ~12.9h/giorno ma quasi tutto Kaggle "
+                "NON commerciale; garantito commerciale ricorrente solo "
+                "HF ZeroGPU ~0,08h/giorno + Lightning crediti una tantum "
+                "da attivare. Salto vero: PC GPU Mirko o spesa scelta.")
 
 if __name__ == "__main__":
     import json; print(json.dumps(totals(), indent=1, ensure_ascii=False))

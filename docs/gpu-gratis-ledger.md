@@ -101,3 +101,38 @@ research.google.com/colaboratory/faq.html, saturncloud.io,
 ricerche datate dic 2026 su Modal/Beam/Cerebrium/RunPod/Vast/Salad/
 Thunder/Brev/Replicate/fal/Together/Groq/Cerebras/OVH/Baseten/Inferless
 (verificate 2027-01-01, riverificare prima dell'uso).
+
+## Batch 3 (2027-01-01): Agnes + AMD + Bytez
+
+Garantito invariato
+12,94 h/giorno (gap 7,06): Agnes/Bytez senza ore garantite
+pubblicate, AMD ~50h MI300X una tantum su domanda.
+
+## Correzione commerciale + Lightning priorità (2027-01-02)
+
+Ricerca Mirko/Perplexity verificata su fonti ufficiali:
+
+1. **Kaggle NON commerciale**: termini ufficiali kaggle.com/terms —
+   uso solo "interno, personale, non commerciale". Guard nel motore:
+   `instrada(..., uso="commerciale")` (default) esclude tutti i nodi
+   Kaggle; Kaggle resta solo test/prove interne. Totale onesto:
+   garantito 12,94h/giorno, ma **commerciale ricorrente solo
+   0,08h/giorno** (HF ZeroGPU). Le ~90h/settimana Kaggle non
+   contano per episodi pubblicabili/monetizzati.
+2. **Lightning AI priorità GPU commerciale**: pricing ufficiale
+   lightning.ai/pricing — Free $0, no carta, 1 Studio CPU free
+   (restart 4h), fino a 2 GPU concorrenti, T4 $0,55/h L4 $0,79/h.
+   Crediti starter 5 senza carta (~9h T4), +25 solo con carta
+   (vietato zero-spese); pagine ufficiali incoerenti su 30/40/80h:
+   vale solo il wallet. Verifica telefono anti-abuso. SDK/CLI
+   Jobs/Studios/SSH, chiave service account `lit_sa_`.
+   Termini: licenza per scopi aziendali interni, nessun divieto
+   non-commerciale esplicito; output commerciale da confermare
+   prima di pubblicare. Auto-reload OFF, spend cap = crediti free.
+3. **HF ZeroGPU resta** key-shot giornaliero commerciale-compatibile
+   (licenze modelli da rispettare), 5 min/giorno.
+
+Attivazione Lightning Mirko: account free su lightning.ai/pricing →
+verifica telefono → niente carta → controlla wallet crediti →
+Organization settings → Service accounts → Add (nome AION, ruolo
+minimo, teamspace) → chiave `lit_sa_` nel link sicuro AION, mai chat.

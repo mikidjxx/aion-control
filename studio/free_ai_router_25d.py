@@ -42,9 +42,16 @@ NODI = {
              quota="5 immagini free/giorno +5 premium lifetime; no carta; reset UTC; modelli free possono cambiare",
              costo_minuti=0.0,
              nota="chiave custom.clod; flux-2-dev e' a pagamento (402 senza saldo, nessun addebito): usare SOLO modelli free verificati; gate+Gemini QA obbligatori (primo keyframe QA 88/100); mai top-up/paid fallback; diritti commerciali da confermare in dashboard/terms prima pubblicazione"),
+        dict(id="agnes-image-free", provider="agnes-free", modello="Agnes Image 2.1 Flash free/default 1K",
+             quota="1K 20 RPM effettivi, 2K 10 RPM; quota giornaliera free non pubblicata",
+             costo_minuti=0.0,
+             nota="keyframe candidati batch3: gate+QA obbligatori, mai Token Plan; output senza rivendicazione Agnes, etichette IA intatte"),
+        dict(id="lightning-flux-lora", provider="lightning-ai-starter", modello="FLUX.2 klein/Z-Image + LoRA identita su T4/L4 Lightning Jobs",
+             quota="5 crediti signup no carta una tantum (~9h T4); +25 con carta vietato", costo_minuti=2.0,
+             nota="PRIORITA commerciale sopra Kaggle (termini Kaggle non commerciali); spend cap solo crediti free, auto-reload OFF, mai carta"),
         dict(id="kaggle-flux-lora", provider="kaggle", modello="FLUX.2 klein base 4B + LoRA identita AION (lora_identity_pack_25d)",
              quota="~30h/settimana T4", costo_minuti=2.0,
-             nota="coerenza personaggi: strada principale a regime"),
+             nota="GUARD: termini Kaggle non commerciali, solo test interni, MAI keyframe per pubblicazione commerciale"),
         dict(id="ai-horde", provider=None, modello="AI Horde coda volontaria",
              quota="anonimo priorita minima, kudos se registrato",
              costo_minuti=0.0, stato="da-attivare",
@@ -64,15 +71,22 @@ NODI = {
              quota="no carta; reset UTC; modello free non specificato pubblicamente",
              costo_minuti=0.0,
              nota="chiave collegata e saldo $0 verificati 2027-01-01, ma nessun modello video free provato: resta da-attivare finche' un job free non completa a costo $0; segmenti da keyframe promossi; QA per segmento; mai top-up"),
+        dict(id="agnes-video-free", provider="agnes-free", modello="Agnes Video 2.5 Flash / v2.0 free/default async",
+             quota="1 RPM effettivo; quota giornaliera free non pubblicata; tetto AION 24 segmenti/giorno",
+             costo_minuti=0.0,
+             nota="segmenti candidati da keyframe promossi, QA per segmento; 500s/giorno e' Token Plan pagato, mai contato"),
+        dict(id="lightning-wan", provider="lightning-ai-starter", modello="Wan2.2/LTX su T4/L4 Lightning Jobs/Studio SSH",
+             quota="5 crediti signup no carta una tantum (~9h T4); wallet da verificare", costo_minuti=6.0,
+             nota="PRIORITA commerciale sopra Kaggle; batch segmenti pubblicabili, spend cap crediti free, mai carta/top-up"),
         dict(id="kaggle-wan", provider="kaggle", modello="Wan2.2 / LTX su T4",
              quota="~30h/settimana, sessioni max 12h", costo_minuti=6.0,
-             nota="carico pesante pianificabile, batch notturni"),
+             nota="GUARD: termini Kaggle non commerciali, solo prove interne, MAI segmenti pubblicabili"),
         dict(id="kaggle-sorella-wan", provider="kaggle-sorella", modello="Wan2.2 / LTX su T4",
              quota="~30h/settimana (account sorella)", costo_minuti=6.0,
-             nota="pool familiare legale, ledger separato per persona"),
+             nota="GUARD Kaggle non commerciale: solo test interni, ledger separato"),
         dict(id="kaggle-fratello-wan", provider="kaggle-fratello", modello="Wan2.2 / LTX su T4",
              quota="~30h/settimana (account fratello)", costo_minuti=6.0,
-             nota="pool familiare legale, ledger separato per persona"),
+             nota="GUARD Kaggle non commerciale: solo test interni, ledger separato"),
     ],
     # cervello: storyboard, caption, QA testuale, metadata
     "cervello": [
@@ -125,6 +139,12 @@ NODI = {
              costo_minuti=0.0, stato="da-verificare",
              nota="fallback UE basso-rate metadata/QA; chiavi autenticate "
                   "richiedono pagamento: mai; allowlist modelli"),
+        dict(id="agnes-text-free", provider="agnes-free", modello="Agnes Flash free/default",
+             quota="20 RPM effettivi, quota giornaliera non pubblicata", costo_minuti=0.0,
+             nota="riserva storyboard/metadata batch3; account personale Mirko, mai Token Plan"),
+        dict(id="bytez-free", provider="bytez-free", modello="Bytez open <=7B serverless GPU",
+             quota="$1 crediti/4 settimane, 1 concorrente, billing None", costo_minuti=0.0,
+             nota="riserva piccola ricorrente batch3; auto-reload OFF, mai carta"),
         dict(id="interno-cpu", provider="interno", modello="regole/template interni motore",
              quota="illimitata VM", costo_minuti=0.0,
              nota="fallback sempre disponibile, qualita' base"),
@@ -147,6 +167,9 @@ NODI = {
              quota="free senza carta; tetto AION separato 400 req/giorno",
              costo_minuti=0.0, stato="attivo-verificato",
              nota="riserva QA dopo Mirko e sorella; consenso e ledger separati; mai billing"),
+        dict(id="bytez-vision-free", provider="bytez-free", modello="Bytez vision open <=7B (se in catalogo free)",
+             quota="$1 crediti/4 settimane ~3,86h inferenza 7B", costo_minuti=0.0,
+             nota="QA riserva batch3 solo se modello vision <=7B disponibile e termini confermati"),
         dict(id="interno-cpu", provider="interno",
              modello="benchmark gate + metriche interne",
              quota="illimitata VM", costo_minuti=0.0,
@@ -221,12 +244,18 @@ NODI = {
              quota="illimitata VM", costo_minuti=0.0, nota="fallback sempre"),
     ],
     "upscale-interp": [
+        dict(id="lightning-rife-esrgan", provider="lightning-ai-starter", modello="RIFE + Real-ESRGAN su T4/L4 Lightning",
+             quota="crediti starter una tantum no carta", costo_minuti=3.0,
+             nota="finish commerciale sopra Kaggle; mai carta/auto-reload"),
         dict(id="kaggle-rife-esrgan", provider="kaggle", modello="RIFE + Real-ESRGAN T4",
              quota="~30h/settimana", costo_minuti=3.0,
-             nota="finish 60fps/upscale dei key-shot"),
+             nota="GUARD Kaggle non commerciale: solo test interni"),
         dict(id="hf-rife-esrgan", provider="hf-zerogpu", modello="RIFE / Real-ESRGAN ZeroGPU",
              quota="5 min/giorno condivisi", costo_minuti=0.5,
              nota="solo ritocchi brevi: la quota serve a Wan/FLUX"),
+        dict(id="amd-mi300x", provider="amd-developer-cloud", modello="AMD MI300X ROCm batch render/upscale",
+             quota="$100 crediti su domanda ~50h, scadenza 30 giorni", costo_minuti=0.0,
+             nota="batch3 una tantum: attivare solo a workload ROCm pronto, distruggere istanza a fine job, mai carta"),
         dict(id="interno-cpu", provider="interno", modello="ffmpeg minterpolate/scale CPU",
              quota="illimitata VM", costo_minuti=0.0, nota="fallback lento ma gratis"),
     ],
@@ -307,14 +336,25 @@ class RegistroQuote:
             json.dump(dati, f, indent=1)
 
 
-def instrada(capacita: str, registro: RegistroQuote | None = None) -> dict:
-    """Sceglie il primo nodo attivo con quota, o spiega perche' nessuno."""
+def instrada(capacita: str, registro: RegistroQuote | None = None,
+             uso: str = "commerciale") -> dict:
+    """Sceglie il primo nodo attivo con quota, o spiega perche' nessuno.
+
+    uso="commerciale" (default, episodi pubblicabili AION): esclude i
+    nodi Kaggle, i cui termini impongono uso interno/personale/
+    non-commerciale. uso="test-interno" li riammette per prove.
+    """
     if capacita not in NODI:
         raise ValueError(f"capacita' sconosciuta: {capacita} "
                          f"(valide: {sorted(NODI)})")
     registro = registro or RegistroQuote()
     scartati = []
     for nodo in NODI[capacita]:
+        if uso == "commerciale" and str(nodo.get("provider") or "").startswith("kaggle"):
+            scartati.append(dict(nodo=nodo["id"], motivo=(
+                "guard commerciale: termini Kaggle solo uso interno/"
+                "personale/non-commerciale, output non pubblicabile")))
+            continue
         ok, motivo = registro.puo_usare(nodo)
         if ok:
             return dict(capacita=capacita, nodo=nodo["id"],
@@ -345,7 +385,7 @@ def stato(registro: RegistroQuote | None = None) -> dict:
                  residuo_minuti=registro.residuo(n), nota=n["nota"])
             for n in nodi]
     return dict(catene=catene, totali_ledger=ledger.totals(),
-                regola="zero spese: niente carta, niente multi-account, "
+                regola="zero spese + guard commerciale Kaggle (solo test interni): niente carta, niente multi-account, "
                        "niente scraping vietato; nodi da-attivare mai "
                        "scelti finche' Mirko non li attiva")
 
