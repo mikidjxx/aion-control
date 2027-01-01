@@ -11,6 +11,10 @@ class T(unittest.TestCase):
  def test_classico(self):
   r=q.risolvi_classico({(0,-1):-2,(1,-1):-1,(0,1):3},2)
   self.assertEqual(r["soluzione"],[1,0]); self.assertEqual(r["energia"],-2)
+ def test_qbraid_attivo(self):
+  nodo=next(n for n in q.NODI if n["id"]=="qbraid-simulator-free")
+  self.assertEqual(nodo["stato"],"attivo-verificato")
+  self.assertIn("costo 0",nodo["nota"])
  def test_qasm_eurohpc(self):
   self.assertIn("OPENQASM 3.0",q.qaoa_qasm(3))
   p=q.pacchetto_eurohpc(); self.assertEqual(p["durata_mesi"],3)
