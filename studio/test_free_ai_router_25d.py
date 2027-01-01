@@ -19,13 +19,16 @@ class TestFreeAiRouter(unittest.TestCase):
                 if nodo["provider"] not in (None, "interno"):
                     self.assertIn(nodo["provider"], ledger.PROVIDERS)
 
-    def test_video_sceglie_wan_zerogpu(self):
+    def test_video_sceglie_ltx_hero(self):
+        # host LTX registrato/verificato 2027-01-02: hero shot primo
         r = router.instrada("video-i2v", self.registro)
-        self.assertEqual(r["nodo"], "wan-zerogpu")
+        self.assertEqual(r["nodo"], "ltx25-zerogpu")
         self.assertFalse(r["esecuzione"])
 
     def test_quota_esaurita_passaggio_fallback(self):
         wan = [n for n in router.NODI["video-i2v"] if n["id"]=="wan-zerogpu"][0]
+        ltx = [n for n in router.NODI["video-i2v"] if n["id"]=="ltx25-zerogpu"][0]
+        self.registro.registra(ltx)  # 2.6 = tetto hero LTX
         self.registro.registra(wan)
         self.registro.registra(wan)  # 2 x 1.25 = tetto 2.5 min
         # Default commerciale: Kaggle escluso dai termini non commerciali.

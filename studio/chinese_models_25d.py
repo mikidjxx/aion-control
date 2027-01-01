@@ -22,19 +22,20 @@ RESET_ORE = 24                 # dal primo uso GPU, non mezzanotte
 COSTO_LTX_HERO_S = 156         # default 832x1472 2s, xlarge 2x
 COSTO_WAN_KEYSHOT_S = 75       # clip 3s misurata
 COSTO_QWEN_MAX_S = 120         # prenotazione massima per chiamata
+COSTO_ZIMAGE_S = 60            # misurato 2027-01-02: 60s richiesti
 
 MODELLI = {
     "z-image-turbo": dict(
-        tipo="immagine", stato="da-attivare", licenza="Apache-2.0",
+        tipo="immagine", stato="attivo-verificato", licenza="Apache-2.0",
         commerciale_it=True, carta=False,
         space="Tongyi-MAI/Z-Image-Turbo",
         host="tongyi-mai-z-image-turbo.hf.space",
         endpoint="/generate", vram_locale_gb=16,
-        nota="6B, 8 step; prova anonima 2027-01-02 riuscita "
-             "720x1280 (aion-zimage-keyframe.png); host da "
-             "registrare nel connettore HF per quota account"),
+        nota="6B, 8 step; host REGISTRATO verificato 2027-01-02 "
+             "(60s richiesti vs 0s rimasti quota account); "
+             "prova anonima personaggi fusi, usare prompt separati"),
     "qwen-image-2512": dict(
-        tipo="immagine", stato="da-attivare", licenza="Apache-2.0",
+        tipo="immagine", stato="attivo-verificato", licenza="Apache-2.0",
         commerciale_it=True, carta=False,
         space="Qwen/Qwen-Image",
         host="qwen-qwen-image.hf.space", endpoint=None,
@@ -87,6 +88,7 @@ def piano_quota(hero_ltx=True, keyshot_wan=True, quota_s=QUOTA_ZEROGPU_S):
     return dict(quota_s=quota_s, riservato_s=riservato,
                 residuo_immagini_s=residuo, voci=voci,
                 qwen_possibile=residuo >= COSTO_QWEN_MAX_S,
+                zimage_possibile=residuo >= COSTO_ZIMAGE_S,
                 reset_ore=RESET_ORE)
 
 
@@ -106,7 +108,7 @@ def guard(modello, uso="commerciale", quota_residua_s=None,
         if not attribuzione:
             return False, "Skywork: attribuzione+licenza obbligatorie"
     if m["tipo"] == "immagine" and quota_residua_s is not None:
-        costo = COSTO_QWEN_MAX_S if modello.startswith("qwen") else 30
+        costo = COSTO_QWEN_MAX_S if modello.startswith("qwen") else COSTO_ZIMAGE_S
         if quota_residua_s < costo:
             return False, (f"quota ZeroGPU condivisa insufficiente: "
                            f"{quota_residua_s}s < {costo}s stimati")

@@ -40,3 +40,16 @@ Fonti: huggingface.co/Tongyi-MAI/Z-Image-Turbo,
 huggingface.co/spaces/Tongyi-MAI/Z-Image-Turbo,
 github.com/Wan-Video/Wan-Animate-2,
 github.com/SkyworkAI/SkyReels-V3 (LICENSE.txt), docs HF ZeroGPU.
+
+## Host HF registrati e verificati (2027-01-02)
+
+Reconnect completato da Mirko: host `lightricks-ltx-2-5.hf.space`,
+`tongyi-mai-z-image-turbo.hf.space` e `qwen-qwen-image.hf.space`
+registrati nel connettore HF. Verifica autenticata: LTX hero shot da
+keyframe promossa e probe Z-Image/Qwen hanno risposto con errore quota
+account (Z-Image 60s richiesti vs 0s rimasti; Qwen 120s vs 0s), nessun
+InvalidAccessToken: host attivi, quota ZeroGPU condivisa esaurita quel
+giorno. Piano quota: LTX 156s + Wan 75s = 231s riservati, residuo
+immagini 69s (Z-Image 60s possibile, Qwen 120s no). Hero shot LTX da
+ripetere dopo reset 24h dalla keyframe CLoD personaggi separati
+(QA Gemini 85/100, promossa).

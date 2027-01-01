@@ -37,16 +37,16 @@ NODI = {
         dict(id="hf-flux", provider="hf-zerogpu", modello="FLUX.2 klein 4B / Z-Image Turbo (Space ZeroGPU, Apache-2.0)",
              quota="5 min/giorno condivisi con Wan", costo_minuti=1.0,
              nota="keyframe finali via image_node_router_25d (quota guard secondi, licenze, dry-run): pochi, buoni, poi gate benchmark"),
-        dict(id="z-image-turbo", provider=None, stato="da-attivare",
+        dict(id="z-image-turbo", provider=None, stato="attivo-verificato",
              modello="Z-Image-Turbo Tongyi-MAI Space ufficiale ZeroGPU (Apache-2.0)",
              quota="300s/giorno CONDIVISI LTX/Wan/Qwen; piano chinese_models_25d: residuo immagini 69s dopo hero+keyshot",
-             costo_minuti=0.5,
-             nota="prova anonima 2027-01-02 keyframe 720x1280 riuscita; host tongyi-mai-z-image-turbo.hf.space da registrare nel connettore HF; gate+QA obbligatori"),
-        dict(id="qwen-image-2512", provider=None, stato="da-attivare",
+             costo_minuti=1.0,
+             nota="host tongyi-mai-z-image-turbo.hf.space REGISTRATO e verificato 2027-01-02 (errore quota autenticato 60s richiesti vs 0s rimasti, nessun InvalidAccessToken); quota account esaurita quel giorno, hero LTX+Wan riservati 231s residuo 69s>=60s; gate+QA obbligatori"),
+        dict(id="qwen-image-2512", provider=None, stato="attivo-verificato",
              modello="Qwen-Image-2512/Edit-2511 Space ufficiale ZeroGPU (Apache-2.0)",
              quota="fino a 120s prenotati/chiamata sulla stessa quota condivisa",
              costo_minuti=2.0,
-             nota="host qwen-qwen-image.hf.space da registrare nel connettore HF; solo se residuo quota >=120s (giorno senza hero LTX); prompt enhancer OFF (DashScope); Qwen-Image 2.0 hosted escluso"),
+             nota="host qwen-qwen-image.hf.space REGISTRATO e verificato 2027-01-02 (120s richiesti vs 0s rimasti); solo se residuo quota >=120s (giorno senza hero LTX); prompt enhancer OFF (DashScope); Qwen-Image 2.0 hosted escluso"),
         dict(id="clod-free", provider=None, stato="attivo-verificato",
              modello="CLoD clod/flux-1-schnell free verificato live 2027-01-01 (720x1280, costo $0, saldo $0)",
              quota="5 immagini free/giorno +5 premium lifetime; no carta; reset UTC; modelli free possono cambiare",
@@ -73,11 +73,11 @@ NODI = {
     ],
     # video image-to-video dai keyframe promossi
     "video-i2v": [
-        dict(id="ltx25-zerogpu", provider=None, stato="da-attivare",
+        dict(id="ltx25-zerogpu", provider=None, stato="attivo-verificato",
              modello="LTX-2.5 distilled 22B Space ufficiale Lightricks (video+audio 24fps)",
              quota="300s/giorno condivisi; default 832x1472 2s prenota ~78s xlarge=~156s quota -> 1 hero shot/giorno",
              costo_minuti=2.6,
-             nota="video_free_batch_25d.ltx_guard: mai auto_len, solo keyframe promossa, licenza commerciale ricavi <$10M; host lightricks-ltx-2-5.hf.space DA REGISTRARE nel connettore HF (anonimo 2027-01-02 quota exceeded)"),
+             nota="video_free_batch_25d.ltx_guard: mai auto_len, solo keyframe promossa, licenza commerciale ricavi <$10M; host lightricks-ltx-2-5.hf.space REGISTRATO e verificato 2027-01-02: hero shot da keyframe promossa tentato autenticato, ZeroGPU quota exceeded account (0s rimasti), riprovare dopo reset 24h; keyframe CLoD separati QA Gemini 85/100 pronta come input"),
         dict(id="wan-zerogpu", provider="hf-zerogpu", modello="Wan2.2 I2V A14B fp8 (wan_zerogpu_node_25d)",
              quota="5 min/giorno; 1 clip 3s ~75s di quota", costo_minuti=1.25,
              nota="key-shot: max 1 per run (QuotaGuard del nodo)"),
@@ -460,6 +460,10 @@ class RegistroQuote:
             "~/workspace/aion-free-ai-quota.json")
         self.tetti = tetti_minuti_giorno or {
             "hf-flux": 2.0, "wan-zerogpu": 2.5, "hf-rife-esrgan": 0.5,
+            # host HF registrati 2027-01-02, quota ZeroGPU condivisa 300s:
+            # LTX hero 156s + Wan 75s riservati, residuo immagini 69s
+            "ltx25-zerogpu": 2.6, "z-image-turbo": 1.0,
+            "qwen-image-2512": 2.0,
         }
         self.tetti_unita = tetti_unita_giorno or {
             k: v[2] for k, v in QUOTE_UNITA.items()}
