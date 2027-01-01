@@ -7,6 +7,8 @@ import {CHANNELS as BUFFER_CHANNELS,channelsOf,uploadVideo,assetState,createPost
 import {SOCIAL_PRESETS,validateSocial} from "./social-presets.mjs";
 import {youtubeSetup,youtubeConnected,youtubeQueueStep,decodeSession} from "./youtube-direct.mjs";
 import {alwaysOnState,classifyEngineJob,fuelPlan} from "./engine-alwayson.mjs";
+import {generatePublishMetadata,isTmpName} from "./publish-metadata.mjs";
+export {generatePublishMetadata,isTmpName} from "./publish-metadata.mjs";
 export {classifyEngineJob,fuelPlan,FUEL_SOURCES,PRODUCTION_PHASES} from "./engine-alwayson.mjs";
 import {parseDescription,sanitizePlan,planSummary,DESCRIBE_EXAMPLES} from "./describe-plan.mjs";
 export {parseDescription,DESCRIBE_EXAMPLES} from "./describe-plan.mjs";
@@ -709,8 +711,8 @@ export async function importQueueTick(env,{now=Date.now(),fetcher=fetch,origin="
   }
   let social=null;try{social=JSON.parse(row.social||"null")}catch{}
   const caption=social?.captions?.[row.channel];
-  const text=(caption?.text||[row.title,row.note,"Video generato con IA. #AION"].filter(Boolean).join("\n")).slice(0,900);
-  const post=await createPost(env.BUFFER_API_KEY,{service:row.channel,channel:channel.id,asset,title:caption?.title||row.title,text},fetcher);
+  const meta=generatePublishMetadata(row);const text=(caption?.text||meta.platforms[row.channel]?.description||meta.platforms.tiktok.description).slice(0,900);
+  const post=await createPost(env.BUFFER_API_KEY,{service:row.channel,channel:channel.id,asset,title:caption?.title||meta.title,text},fetcher);
   if(post.later)return {did:"waiting",id:row.id,channel:row.channel,state:"queued"};
   if(post.state==="queued")return save({state:"sent_to_buffer",post_id:post.id,error:null});
   return save({state:post.state==="error"?"error":"unsure",error:post.error??"Buffer non ha confermato"});
@@ -875,12 +877,12 @@ export async function controlSnapshot(env,now=Date.now()){
    return {...c,connected:false,
     state:c.id==="youtube"?"da collegare: diretto YouTube (guida sotto) o Buffer":"da collegare su Buffer"};
   }),
-  imports:await Promise.all(imports.results.map(async v=>({...v,purpose:v.purpose||"publish",
+  imports:await Promise.all(imports.results.map(async v=>{const metadata=generatePublishMetadata(v);return {...v,metadata,title:isTmpName(v.title)?metadata.title.replace(/ #shorts$/,""):v.title,purpose:v.purpose||"publish",
    purposeName:purposeOf(v.purpose).name,
    channels:(()=>{try{return JSON.parse(v.publish_channels||"[]")}catch{return[]}})(),
    social:(()=>{try{return JSON.parse(v.social||"null")}catch{return null}})(),
    parts:v.bytes?Math.ceil(v.bytes/PART_BYTES):0,
-   src:v.stored&&v.version&&env.AION_VIEW_TOKEN?await videoLink(env.AION_VIEW_TOKEN,v,(Math.floor(now/21600000)+2)*21600000):v.url}))),
+   src:v.stored&&v.version&&env.AION_VIEW_TOKEN?await videoLink(env.AION_VIEW_TOKEN,v,(Math.floor(now/21600000)+2)*21600000):v.url}})),
   queue:queue.results,
   engineJobs:jobs.results.map(j=>{let params={},result=null;try{params=JSON.parse(j.params)}catch{}try{result=j.result?JSON.parse(j.result):null}catch{}
    const np=normalizeEngineParams(params);return {...j,params:np,result,classification:classifyEngineJob(np)}}),
