@@ -136,3 +136,20 @@ Attivazione Lightning Mirko: account free su lightning.ai/pricing →
 verifica telefono → niente carta → controlla wallet crediti →
 Organization settings → Service accounts → Add (nome AION, ruolo
 minimo, teamspace) → chiave `lit_sa_` nel link sicuro AION, mai chat.
+
+## Lightning collegato, wallet zero (2027-01-02)
+
+Service account AION collegato nel vault (chiave mai rivelata).
+Dashboard Mirko: organizzazione aionstudio, piano Free, totale
+crediti org **0,00**, nessuna carta. I 5 crediti starter senza
+carta non sono stati concessi: offerta rimossa dal piano Free a
+dicembre 2026, resta 1 Studio CPU free con restart 4h.
+
+Verifiche API: catalogo Model API su
+`platform.lightning.ai/api/v1/models` HTTP 200, 7 modelli tutti a
+pagamento per token; chat HTTP 403 maintenance. Limiti Free Model
+API 15 req/min e 120.000 tok/min, ma addebito su crediti: con
+wallet zero il guard AION blocca job GPU e Model API. Mai carta,
+top-up o auto-reload. Platform API/billing richiede exchange OIDC
+con client_secret nel body, non eseguibile col surrogate Bearer:
+wallet si verifica in dashboard.

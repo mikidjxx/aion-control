@@ -66,12 +66,12 @@ PROVIDERS = {
         account="-", tasks=[], note=""),
     "lightning-ai-starter": dict(
         gpu="T4 16GB $0,55/h, L4 24GB $0,79/h, L40S/A100/H200 (prezzi ufficiali lightning.ai/pricing, verificati 2027-01-02)",
-        quota="Free $0 no carta: 1 Studio CPU free (restart 4h), fino a 2 GPU concorrenti, 50GB storage; crediti starter: 5 signup senza carta (~9h T4), +25 SOLO con carta = vietato zero-spese; importo da verificare nel wallet (pagine ufficiali incoerenti 30/40/80h)",
+        quota="VERIFICATO LIVE 2027-01-02: piano Free, wallet 0,00 crediti, nessuna carta (dashboard Mirko); crediti starter 5 NON concessi (offerta rimossa dic 2026); 1 Studio CPU free restart 4h; Model API 15 req/min 120k tok/min ma a pagamento per token su crediti",
         hours_day_guaranteed=0.0, automation="SDK Python/TS/Go + CLI Jobs/Studios/SSH, chiave service account lit_sa_ (LIGHTNING_API_KEY)",
-        status="da-attivare", account="Mirko: account free + verifica telefono anti-abuso, niente carta, auto-reload OFF",
+        status="collegato-zero-crediti", account="Mirko aionstudio: service account collegato vault, piano Free, wallet 0,00, niente carta; auto-reload da tenere OFF",
         tasks=["wan-i2v", "ltx", "flux-image", "lora-train", "render", "upscale", "interp-60"],
         uso_commerciale="termini: licenza per scopi aziendali interni, nessun divieto non-commerciale esplicito come Kaggle; output commerciale da confermare in dashboard/terms prima di pubblicare",
-        note="PRIORITA GPU commerciale AION sopra Kaggle: crediti una tantum non ricorrenti, spend cap = solo crediti free, mai carta/top-up/auto-reload; Italia: nessuna esclusione trovata, verifica in signup"),
+        note="GUARD ZERO-SPESE: wallet 0 = job GPU e Model API BLOCCATI finche crediti free verificati > costo stimato; mai carta/top-up/auto-reload; platform API richiede exchange OIDC client_secret nel body, non possibile via surrogate Bearer: billing via dashboard"),
     "saturn-cloud": dict(
         gpu="GPU Jupyter (modello non dichiarato)", quota="Hosted Free $0; ore GPU/mese non pubblicate in modo coerente (vecchie pagine 10h GPU/mese)",
         hours_day_guaranteed=0.0, automation="Jobs/notebook da verificare dopo signup",
