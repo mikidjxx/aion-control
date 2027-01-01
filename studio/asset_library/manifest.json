@@ -5274,6 +5274,174 @@
    "traits": "bridge waterfall vehicle-ring fur-shell reflection sunglasses chest-core claw",
    "tags": "pattern layout arena remake citta-alba reflection fur",
    "recipe": "pattern_layout_25d:59020 recipes"
+  },
+  {
+   "id": "pattern/ombrelli/raindrop",
+   "kind": "landscape-pattern",
+   "name": "raindrop",
+   "style": "livello2-cel+dipinto",
+   "tags": "ombrelli pioggia raindrop ep12 pattern",
+   "recipe": "motif:raindrop:theme=ombrelli"
+  },
+  {
+   "id": "pattern/ombrelli/puddle",
+   "kind": "landscape-pattern",
+   "name": "puddle",
+   "style": "livello2-cel+dipinto",
+   "tags": "ombrelli pioggia puddle ep12 pattern",
+   "recipe": "motif:puddle:theme=ombrelli"
+  },
+  {
+   "id": "pattern/ombrelli/rainbow",
+   "kind": "landscape-pattern",
+   "name": "rainbow",
+   "style": "livello2-cel+dipinto",
+   "tags": "ombrelli pioggia rainbow ep12 pattern",
+   "recipe": "motif:rainbow:theme=ombrelli"
+  },
+  {
+   "id": "pattern/ombrelli/umbrella-boat",
+   "kind": "landscape-pattern",
+   "name": "umbrella-boat",
+   "style": "livello2-cel+dipinto",
+   "tags": "ombrelli pioggia umbrella-boat ep12 pattern",
+   "recipe": "motif:umbrella-boat:theme=ombrelli"
+  },
+  {
+   "id": "pattern/ombrelli/parachute",
+   "kind": "landscape-pattern",
+   "name": "parachute",
+   "style": "livello2-cel+dipinto",
+   "tags": "ombrelli pioggia parachute ep12 pattern",
+   "recipe": "motif:parachute:theme=ombrelli"
+  },
+  {
+   "id": "pattern/ombrelli/splash-crown",
+   "kind": "landscape-pattern",
+   "name": "splash-crown",
+   "style": "livello2-cel+dipinto",
+   "tags": "ombrelli pioggia splash-crown ep12 pattern",
+   "recipe": "motif:splash-crown:theme=ombrelli"
+  },
+  {
+   "id": "pattern/ombrelli/storm-cloud",
+   "kind": "landscape-pattern",
+   "name": "storm-cloud",
+   "style": "livello2-cel+dipinto",
+   "tags": "ombrelli pioggia storm-cloud ep12 pattern",
+   "recipe": "motif:storm-cloud:theme=ombrelli"
+  },
+  {
+   "id": "pattern/ombrelli/wind-swirl",
+   "kind": "landscape-pattern",
+   "name": "wind-swirl",
+   "style": "livello2-cel+dipinto",
+   "tags": "ombrelli pioggia wind-swirl ep12 pattern",
+   "recipe": "motif:wind-swirl:theme=ombrelli"
+  },
+  {
+   "id": "layout/ombrelli/umbrella-parachute",
+   "kind": "layout",
+   "name": "umbrella-parachute",
+   "style": "livello2-cel+dipinto",
+   "tags": "ombrelli layout umbrella-parachute ep12",
+   "recipe": "layout:umbrella-parachute:theme=ombrelli"
+  },
+  {
+   "id": "layout/ombrelli/umbrella-boat-ride",
+   "kind": "layout",
+   "name": "umbrella-boat-ride",
+   "style": "livello2-cel+dipinto",
+   "tags": "ombrelli layout umbrella-boat-ride ep12",
+   "recipe": "layout:umbrella-boat-ride:theme=ombrelli"
+  },
+  {
+   "id": "layout/ombrelli/rain-up-column",
+   "kind": "layout",
+   "name": "rain-up-column",
+   "style": "livello2-cel+dipinto",
+   "tags": "ombrelli layout rain-up-column ep12",
+   "recipe": "layout:rain-up-column:theme=ombrelli"
+  },
+  {
+   "id": "layout/ombrelli/puddle-splash",
+   "kind": "layout",
+   "name": "puddle-splash",
+   "style": "livello2-cel+dipinto",
+   "tags": "ombrelli layout puddle-splash ep12",
+   "recipe": "layout:puddle-splash:theme=ombrelli"
+  },
+  {
+   "id": "layout/ombrelli/storm-chase",
+   "kind": "layout",
+   "name": "storm-chase",
+   "style": "livello2-cel+dipinto",
+   "tags": "ombrelli layout storm-chase ep12",
+   "recipe": "layout:storm-chase:theme=ombrelli"
+  },
+  {
+   "id": "theme/ombrelli-tempesta",
+   "kind": "theme",
+   "name": "Ombrelli tempesta",
+   "style": "livello2-cel+dipinto",
+   "tags": "ombrelli tempesta arcobaleno ep12",
+   "recipe": "theme:ombrelli-tempesta"
+  },
+  {
+   "id": "episode/orbit-ep12-ombrelli",
+   "kind": "episode",
+   "name": "Ep.12 Pianeta Ombrelli",
+   "style": "livello2+",
+   "tags": "orbit ep12 ombrelli criceto paracadute barca",
+   "recipe": "orbit_ep12_ombrelli:omni-reference+ltx-tech"
+  },
+  {
+   "id": "engine/omni-reference-25d",
+   "kind": "engine",
+   "name": "Omni-Reference 2.5D",
+   "style": "originale-aion",
+   "tags": "reference pack tag timeline multishot audio clay",
+   "recipe": "omni_reference_25d:ReferencePack+DirectorTimeline"
+  },
+  {
+   "id": "engine/ltx-tech-25d",
+   "kind": "engine",
+   "name": "Tecnologie LTX internalizzate CPU",
+   "style": "originale-aion",
+   "tags": "joint av finishing alpha matte hdr foley latent",
+   "recipe": "ltx_tech_25d:finishing_chain+beat+matte+latent"
+  },
+  {
+   "id": "board/ep12-ombrelli",
+   "kind": "storyboard",
+   "name": "Storyboard Ep.12",
+   "style": "livello2+",
+   "tags": "ep12 storyboard beat ombrelli",
+   "recipe": "ltx_tech:storyboard_sheet+last_frame_compare"
+  },
+  {
+   "id": "audio/ep12-rain-plan",
+   "kind": "audio-plan",
+   "name": "Piano audio Ep.12 pioggia",
+   "style": "stereo-senza-voci",
+   "tags": "ep12 audio rain splash foley sync",
+   "recipe": "omni:AudioPlan 45 cue stereo"
+  },
+  {
+   "id": "engine/wan-zerogpu-node",
+   "kind": "engine",
+   "name": "Nodo Wan2.2 ZeroGPU esterno",
+   "style": "apache-2.0-external",
+   "tags": "wan zerogpu i2v keyshot quota guard",
+   "recipe": "wan_zerogpu_node_25d:/generate_video 1 key-shot"
+  },
+  {
+   "id": "engine/gpu-orchestrator",
+   "kind": "engine",
+   "name": "Orchestratore GPU gratuiti",
+   "style": "originale-aion",
+   "tags": "gpu zerogpu kaggle colab vidnoz routing quota fallback",
+   "recipe": "gpu_orchestrator_25d:Orchestrator+QuotaLedger"
   }
  ]
 }

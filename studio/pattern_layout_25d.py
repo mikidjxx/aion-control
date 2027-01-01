@@ -71,6 +71,10 @@ THEMES = {
     # arena remake: alba PBR, riflessi planari, pelliccia shell
     "citta-alba": dict(base=(255, 205, 160), deep=(245, 130, 150), dark=(80, 55, 125),
                   light=(255, 250, 230), accent=(40, 235, 220), sky=(110, 180, 250)),
+    # Ep.12 ombrelli: variante tempesta/arcobaleno dello stesso pianeta
+    "ombrelli-tempesta": dict(base=(255, 120, 150), deep=(190, 60, 120),
+                  dark=(70, 40, 90), light=(255, 240, 210),
+                  accent=(80, 225, 235), sky=(34, 44, 105)),
 }
 LIGHTS = {  # varianti luce/stagione: moltiplicatore + tinta
     "giorno": (1.0, (255, 255, 255)),
@@ -97,20 +101,26 @@ MOTIFS = ["wedge", "holes", "crystal", "tooth", "jelly", "mirror", "sock",
           "tower", "dome", "candy-tree", "plaza-ring", "cockpit", "screen",
           "lever", "robot-fist", "horn", "dizzy-stars", "energy-orb",
           "crack", "bridge", "waterfall", "vehicle-ring", "fur-shell",
-          "reflection", "sunglasses", "chest-core", "claw"]
+          "reflection", "sunglasses", "chest-core", "claw",
+          # Ep.12 pianeta ombrelli: pioggia, pozzanghere, barca/paracadute
+          "raindrop", "puddle", "rainbow", "umbrella-boat", "parachute",
+          "splash-crown", "storm-cloud", "wind-swirl"]
 LAYERS = ["sky", "far", "mid", "ground", "fg"]
 LAYOUTS = ["parade", "chase", "chorus", "surf", "door", "coronation",
            "trampoline", "rain", "tunnel", "orbit", "staircase", "finale",
            "hesitation-ecu", "portal-return", "levitating-blocks",
            "magnet-stick", "umbrella-rain", "drum-bounce", "melt-slide",
            "arena-fight", "cockpit-reveal", "city-charge", "hero-landing",
-           "arena-remake", "city-bridge", "reflection-plaza"]
+           "arena-remake", "city-bridge", "reflection-plaza",
+           "umbrella-parachute", "umbrella-boat-ride", "rain-up-column",
+           "puddle-splash", "storm-chase"]
 CAMERAS = ["wide", "medium", "closeup", "ecu", "tracking", "dutch"]
 TRANSITIONS = ["teleport-spiral", "whip-pan", "impact-flash", "hole-pop",
                "iris", "smear-cut", "bounce-cut", "sparkle-wipe",
                "portal-vortex", "rack-focus", "magnet-snap", "spring-whip",
                "energy-punch", "chest-open", "dizzy-stars", "hero-landing",
-               "fur-burst", "reflection-flip", "rig-morph"]
+               "fur-burst", "reflection-flip", "rig-morph",
+               "rain-reverse", "umbrella-pop", "splash-wipe"]
 
 
 def lit(color, light="giorno"):
@@ -590,13 +600,22 @@ def draw_motif(kind, size=256, theme="formaggio", seed=0, light="giorno",
                   20 + i * 8, 160 - i * 8, fill=p["accent"] + (190,),
                   width=max(2, ink_w - 2))
     elif kind == "umbrella":
-        d.pieslice([s * 0.06, s * 0.12, s * 0.94, s * 0.78], 180, 360,
-                   fill=p["base"], outline=INK, width=ink_w)
-        for i in range(1, 5):
+        cols = [(255, 90, 110), (255, 205, 60), (70, 210, 220),
+                (150, 120, 255), (120, 235, 160)]
+        for i in range(5):  # pannelli colorati che ruotano col seed
+            a0 = 180 + i * 36
+            d.pieslice([s * 0.06, s * 0.12, s * 0.94, s * 0.78], a0, a0 + 36,
+                       fill=cols[(i + seed) % 5], outline=INK, width=ink_w)
+        for i in range(6):  # smerli + gocce alle punte
             x = s * (0.06 + i * 0.176)
-            d.arc([x - s * 0.09, s * 0.12, x + s * 0.09, s * 0.78], 270, 90,
-                  fill=p["deep"], width=ink_w)
-        d.line([cx, s * 0.1, cx, s * 0.86], fill=(120, 80, 45), width=ink_w + 3)
+            d.ellipse([x - s * 0.045, s * 0.4, x + s * 0.045, s * 0.5],
+                      fill=(170, 230, 255, 230), outline=INK, width=2)
+        d.arc([s * 0.06, s * 0.12, s * 0.94, s * 0.78], 180, 360,
+              fill=INK, width=ink_w + 2)
+        d.line([cx, s * 0.08, cx, s * 0.86], fill=(120, 80, 45),
+               width=ink_w + 3)
+        d.ellipse([cx - s * 0.035, s * 0.04, cx + s * 0.035, s * 0.12],
+                  fill=p["accent"], outline=INK, width=2)
         d.arc([cx - s * 0.14, s * 0.72, cx + s * 0.02, s * 0.98], 0, 180,
               fill=(120, 80, 45), width=ink_w + 3)
     elif kind == "elevator":
@@ -892,6 +911,107 @@ def draw_motif(kind, size=256, theme="formaggio", seed=0, light="giorno",
                 d.polygon([(x,s*0.82),(x+s*0.07,s*0.14+abs(i-1.5)*s*0.05),(x+s*0.14,s*0.82)],
                           fill=(255,244,214), outline=INK)
             d.rounded_rectangle([s*0.16,s*0.74,s*0.9,s*0.95], int(s*0.07), fill=(40,190,185), outline=INK, width=ink_w)
+    elif kind in ("raindrop", "puddle", "rainbow", "umbrella-boat",
+                  "parachute", "splash-crown", "storm-cloud", "wind-swirl"):
+        # Ep.12: motivi ombrelli/pioggia disegnati veri, non blob fallback
+        if kind == "raindrop":
+            d.polygon([(cx, s * 0.06), (cx + s * 0.3, s * 0.62),
+                       (cx - s * 0.3, s * 0.62)], fill=(120, 215, 255),
+                      outline=INK)
+            d.ellipse([cx - s * 0.3, s * 0.38, cx + s * 0.3, s * 0.94],
+                      fill=(120, 215, 255), outline=INK, width=ink_w)
+            d.ellipse([cx - s * 0.18, s * 0.5, cx - s * 0.02, s * 0.78],
+                      fill=(255, 255, 255, 220))
+            d.ellipse([cx + s * 0.06, s * 0.66, cx + s * 0.2, s * 0.86],
+                      fill=(70, 170, 240, 200))
+        elif kind == "puddle":
+            d.ellipse([s * 0.05, s * 0.55, s * 0.95, s * 0.92],
+                      fill=(110, 205, 250), outline=INK, width=ink_w)
+            for i, rr in enumerate((0.34, 0.24, 0.14)):
+                d.ellipse([cx - s * rr, s * (0.735 - rr * 0.32),
+                           cx + s * rr, s * (0.735 + rr * 0.32)],
+                          outline=(255, 255, 255, 215 - i * 45),
+                          width=max(2, ink_w - 1))
+            d.pieslice([cx - s * 0.2, s * 0.5, cx + s * 0.2, s * 0.86],
+                       180, 360, fill=(255, 140, 170, 110))
+        elif kind == "rainbow":
+            for i, col in enumerate([(255, 90, 110), (255, 170, 70),
+                                     (255, 230, 90), (120, 235, 160),
+                                     (80, 200, 255), (170, 130, 255)]):
+                r = 0.46 - i * 0.055
+                d.arc([cx - s * r, cy - s * r * 0.9, cx + s * r,
+                       cy + s * r * 0.9], 180, 360, fill=col,
+                      width=int(s * 0.052))
+            for x in (s * 0.12, s * 0.88):
+                for dx, dy, r in ((-0.08, 0.02, 0.085), (0.0, -0.03, 0.11),
+                                  (0.08, 0.02, 0.085)):
+                    d.ellipse([s * (x / s + dx - r), s * (0.52 + dy - r),
+                               s * (x / s + dx + r), s * (0.52 + dy + r)],
+                              fill=(255, 255, 255), outline=INK,
+                              width=max(2, ink_w - 1))
+        elif kind == "umbrella-boat":  # ombrello capovolto = scafo
+            d.pieslice([s * 0.05, s * 0.18, s * 0.95, s * 0.98], 0, 180,
+                       fill=p["base"], outline=INK, width=ink_w)
+            for i in range(1, 5):
+                x = s * (0.05 + i * 0.18)
+                d.arc([x - s * 0.1, s * 0.18, x + s * 0.1, s * 0.98],
+                      90, 270, fill=p["deep"], width=ink_w)
+            d.line([cx, s * 0.58, cx, s * 0.14], fill=(120, 80, 45),
+                   width=ink_w + 3)
+            d.polygon([(cx, s * 0.14), (cx + s * 0.3, s * 0.3),
+                       (cx, s * 0.42)], fill=p["accent"], outline=INK)
+            for i in range(4):
+                x = s * (0.14 + i * 0.22)
+                d.arc([x - s * 0.1, s * 0.78, x + s * 0.1, s * 0.98],
+                      180, 360, fill=(170, 230, 255), width=ink_w)
+        elif kind == "parachute":  # cupola ombrello + funi
+            d.pieslice([s * 0.05, s * 0.04, s * 0.95, s * 0.66], 180, 360,
+                       fill=p["accent"], outline=INK, width=ink_w)
+            for i in range(1, 5):
+                x = s * (0.05 + i * 0.18)
+                d.arc([x - s * 0.09, s * 0.04, x + s * 0.09, s * 0.66],
+                      270, 90, fill=p["base"], width=ink_w)
+            for x in (s * 0.1, s * 0.34, s * 0.66, s * 0.9):
+                d.line([x, s * 0.36, cx, s * 0.88], fill=INK,
+                       width=max(2, ink_w - 1))
+            d.ellipse([cx - s * 0.07, s * 0.82, cx + s * 0.07, s * 0.96],
+                      fill=p["light"], outline=INK, width=ink_w)
+        elif kind == "splash-crown":
+            for i in range(7):
+                a = math.pi * (0.12 + i * 0.127)
+                x = cx + math.cos(a) * s * 0.36
+                y = s * 0.82 - math.sin(a) * s * 0.5
+                d.line([cx + math.cos(a) * s * 0.14, s * 0.82, x, y],
+                       fill=(130, 220, 255), width=ink_w + 2)
+                d.ellipse([x - s * 0.045, y - s * 0.045, x + s * 0.045,
+                           y + s * 0.045], fill=(170, 235, 255),
+                          outline=INK, width=2)
+            d.ellipse([s * 0.14, s * 0.72, s * 0.86, s * 0.96],
+                      fill=(110, 205, 250), outline=INK, width=ink_w)
+        elif kind == "storm-cloud":
+            body = (96, 104, 150)
+            for x, y, r in ((0.3, 0.52, 0.24), (0.52, 0.4, 0.3),
+                            (0.74, 0.52, 0.24)):
+                d.ellipse([s * (x - r), s * (y - r * 0.8), s * (x + r),
+                           s * (y + r * 0.8)], fill=body, outline=INK,
+                          width=ink_w)
+            d.rectangle([s * 0.14, s * 0.5, s * 0.9, s * 0.68], fill=body)
+            d.ellipse([cx - s * 0.2, s * 0.28, cx + s * 0.05, s * 0.44],
+                      fill=(150, 160, 200, 200))
+            for i in range(5):  # pioggia sotto la nube
+                x = s * (0.24 + i * 0.13)
+                d.line([x, s * 0.74, x - s * 0.05, s * 0.92],
+                       fill=(130, 220, 255), width=ink_w)
+        else:  # wind-swirl
+            for i, rr in enumerate((0.42, 0.3, 0.18)):
+                d.arc([cx - s * rr, cy - s * rr * 0.72, cx + s * rr,
+                       cy + s * rr * 0.72], 300 - i * 40, 210 + i * 30,
+                      fill=(190, 240, 255, 235 - i * 45),
+                      width=ink_w + 3 - i)
+            for i in range(4):
+                x = s * (0.16 + i * 0.22)
+                d.line([x, s * 0.86, x + s * 0.16, s * 0.8],
+                       fill=(190, 240, 255, 200), width=ink_w)
     else:  # fallback blob dipinto, mai vuoto
         d.ellipse([s * 0.14, s * 0.14, s * 0.86, s * 0.86], fill=p["base"],
                   outline=INK, width=ink_w)
