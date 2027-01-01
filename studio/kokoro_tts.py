@@ -1,5 +1,5 @@
 """AION Batch3-1: Kokoro TTS adapter (CPU, ONNX int8). Apache-2.0 weights,
-MIT kokoro-onnx wrapper. Italian voices if_sara / im_nicola complement Piper.
+MIT kokoro-onnx wrapper. ENGLISH voices default (af_heart); Italian if_sara/im_nicola only explicit.
 Real CPU test 2027-01-01: int8 model, 4.48s speech in 4.32s on this VM.
 No GPU, no PyTorch. Piper stays the fallback when model files are absent."""
 from __future__ import annotations
@@ -60,7 +60,7 @@ class KokoroTTS:
             from kokoro_onnx import Kokoro  # lazy: engine import stays light
             self._k = Kokoro(str(self.dir / "kokoro-v1.0.int8.onnx"), str(self.dir / "voices-v1.0.bin"))
         return self._k
-    def synthesize(self, text: str, out_wav: str | Path, voice: str = "if_sara",
+    def synthesize(self, text: str, out_wav: str | Path, voice: str = "af_heart",
                    speed: float = 1.0) -> TtsResult:
         if voice not in VOICES:
             raise ValueError(f"unknown voice {voice}; known {sorted(VOICES)}")
@@ -83,7 +83,7 @@ class KokoroTTS:
         sf.write(str(out_wav), audio, sr)
         return TtsResult(str(out_wav), voice, lang, int(sr), round(len(audio) / sr, 3), len(chunks))
 
-def speak_with_fallback(text, out_wav, model_dir, voice="if_sara", piper_fn=None):
+def speak_with_fallback(text, out_wav, model_dir, voice="af_heart", piper_fn=None):
     """Kokoro first; Piper callable (existing engine path) if model absent."""
     tts = KokoroTTS(model_dir)
     if tts.missing() and piper_fn is not None:
@@ -94,7 +94,7 @@ def speak_with_fallback(text, out_wav, model_dir, voice="if_sara", piper_fn=None
 
 if __name__ == "__main__":
     import argparse, json
-    a = argparse.ArgumentParser(); a.add_argument("text"); a.add_argument("--voice", default="if_sara")
+    a = argparse.ArgumentParser(); a.add_argument("text"); a.add_argument("--voice", default="af_heart")
     a.add_argument("--out", default="kokoro_out.wav"); a.add_argument("--models", default="models")
     args = a.parse_args()
     print(json.dumps(speak_with_fallback(args.text, args.out, args.models, args.voice), ensure_ascii=False))
