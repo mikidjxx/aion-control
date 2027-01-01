@@ -40,6 +40,11 @@ NODI = {
         dict(id="kaggle-flux-lora", provider="kaggle", modello="FLUX + LoRA cast AION (consistency pack)",
              quota="~30h/settimana T4", costo_minuti=2.0,
              nota="coerenza personaggi: strada principale a regime"),
+        dict(id="ai-horde", provider=None, modello="AI Horde coda volontaria",
+             quota="anonimo priorita minima, kudos se registrato",
+             costo_minuti=0.0, stato="da-attivare",
+             nota="background/varianti non urgenti, solo modelli licenza "
+                  "pulita, condizione give-back, niente SLA"),
         dict(id="pollinations-bozza", provider="pollinations", modello="Pollinations classic",
              quota="1 req/45s con logo", costo_minuti=0.0,
              nota="SOLO bozze/layout, mai keyframe finali"),
@@ -94,6 +99,12 @@ NODI = {
              quota="free senza carta, limiti per progetto; tetto AION separato 400 req/giorno",
              costo_minuti=0.0, stato="attivo-verificato",
              nota="account fratello con consenso, ledger separato; verificato live 2027-01-01 models+chat HTTP 200; dopo Mirko e sorella in routing; mai billing/dati sensibili"),
+        dict(id="ovh-anonimo-ue", provider=None,
+             modello="OVHcloud AI Endpoints anonimo UE (OpenAI-compatibile)",
+             quota="2 req/min per IP/modello, nessun account/chiave/carta",
+             costo_minuti=0.0, stato="da-verificare",
+             nota="fallback UE basso-rate metadata/QA; chiavi autenticate "
+                  "richiedono pagamento: mai; allowlist modelli"),
         dict(id="sambanova-free", provider=None,
              modello="SambaNova free (gpt-oss-120b)",
              quota="20 req/giorno, 200k token/giorno, niente carta",
@@ -134,6 +145,12 @@ NODI = {
     ],
     # app satellite pubbliche fan: SOLO manuale Mirko (base44_manual_25d)
     "app-satellite": [
+        dict(id="cloudflare-satellite", provider="interno",
+             modello="Cloudflare Workers/Pages satellite (Glitch morto 2025)",
+             quota="Workers 100k req/giorno, Pages statico illimitato",
+             costo_minuti=0.0,
+             nota="primario app satellite; Glitch hosting chiuso "
+                  "2025-07-08, Replit/ValTown/Deno evitati"),
         dict(id="base44-satellite", provider=None, stato="manuale",
              modello="Base44 free app builder (Wix)",
              quota="25 msg/mese, 5 app pubbliche, niente export codice",
