@@ -120,7 +120,7 @@
  "engine_preset": {
   "fps": 60,
   "name": "fluido60",
-  "note": "default ORBIT shorts: render nativo 60fps Godot/three.js; fallback 30fps + minterpolate ottico, poi 24fps emergenza",
+  "note": "default ORBIT: 720x1280 nativo 60fps, cast 3D toon Blender ibrido + pattern/layout + spring; fallback painted cast",
   "resolution": [
    720,
    1280
@@ -551,6 +551,158 @@
    "stowaway_it": "tutti i clandestini, insieme sullo zaino"
   }
  ],
+ "planets_season2": [
+  {
+   "critter_kind": "calamite",
+   "ep": 11,
+   "file": "aion-orbit-ep11-pianeta-calamite.mp4",
+   "hook_en": "Every piece of metal on the planet stuck to the astronaut. The hamster? Immune. 🧲🐹",
+   "hook_it": "Tutto il metallo del pianeta si e' appiccicato all'astronauta. Il criceto? Immune. 🧲🐹",
+   "id": "calamite",
+   "method": "cast 3D toon Blender ibrido + pattern/layout 38256 + spring sciarpa/ciuffo + benchmark ECU",
+   "name_en": "Magnet Planet",
+   "name_it": "Calamite",
+   "rule_en": "metal sticks to whoever walks by",
+   "rule_it": "tutto il metallo si appiccica a chi passa",
+   "status": "done",
+   "stowaway_it": "cucchiaio clandestino sullo zaino"
+  },
+  {
+   "critter_kind": "ombrelli",
+   "ep": 12,
+   "file": "",
+   "hook_en": "",
+   "hook_it": "",
+   "id": "ombrelli",
+   "method": "ibrido 3D toon + pattern/layout + spring",
+   "name_en": "Umbrella Planet",
+   "name_it": "Ombrelli",
+   "rule_en": "it only rains under open umbrellas",
+   "rule_it": "piove solo sotto gli ombrelli aperti",
+   "status": "planned",
+   "stowaway_it": "mini ombrello aperto sullo zaino"
+  },
+  {
+   "critter_kind": "ascensori",
+   "ep": 13,
+   "file": "",
+   "hook_en": "",
+   "hook_it": "",
+   "id": "ascensori",
+   "method": "ibrido 3D toon + pattern/layout + spring",
+   "name_en": "Elevator Planet",
+   "name_it": "Ascensori",
+   "rule_en": "every elevator opens on a different absurd floor",
+   "rule_it": "ogni ascensore arriva a un piano assurdo diverso",
+   "status": "planned",
+   "stowaway_it": "pulsante ascensore clandestino"
+  },
+  {
+   "critter_kind": "ghiaccioli",
+   "ep": 14,
+   "file": "",
+   "hook_en": "",
+   "hook_it": "",
+   "id": "ghiaccioli",
+   "method": "ibrido 3D toon + pattern/layout + spring",
+   "name_en": "Popsicle Planet",
+   "name_it": "Ghiaccioli",
+   "rule_en": "the ground melts if you stand still",
+   "rule_it": "il suolo si scioglie se resti fermo",
+   "status": "planned",
+   "stowaway_it": "mini ghiacciolo che gocciola sullo zaino"
+  },
+  {
+   "critter_kind": "tamburi",
+   "ep": 15,
+   "file": "",
+   "hook_en": "",
+   "hook_it": "",
+   "id": "tamburi",
+   "method": "ibrido 3D toon + pattern/layout + spring",
+   "name_en": "Drum Planet",
+   "name_it": "Tamburi",
+   "rule_en": "every step bounces on the beat",
+   "rule_it": "ogni passo rimbalza sul beat",
+   "status": "planned",
+   "stowaway_it": "bacchetta clandestina"
+  },
+  {
+   "critter_kind": "palloncini",
+   "ep": 16,
+   "file": "",
+   "hook_en": "",
+   "hook_it": "",
+   "id": "palloncini",
+   "method": "ibrido 3D toon + pattern/layout + spring",
+   "name_en": "Balloon Planet",
+   "name_it": "Palloncini",
+   "rule_en": "hold your breath and you float away",
+   "rule_it": "chi trattiene il fiato vola via",
+   "status": "planned",
+   "stowaway_it": "palloncino mignon legato allo zaino"
+  },
+  {
+   "critter_kind": "orologi",
+   "ep": 17,
+   "file": "",
+   "hook_en": "",
+   "hook_it": "",
+   "id": "orologi",
+   "method": "ibrido 3D toon + pattern/layout + spring",
+   "name_en": "Clock Planet",
+   "name_it": "Orologi",
+   "rule_en": "time runs backwards in bursts",
+   "rule_it": "il tempo scorre al contrario a tratti",
+   "status": "planned",
+   "stowaway_it": "lancetta clandestina che gira"
+  },
+  {
+   "critter_kind": "scarpe-giganti",
+   "ep": 18,
+   "file": "",
+   "hook_en": "",
+   "hook_it": "",
+   "id": "scarpe-giganti",
+   "method": "ibrido 3D toon + pattern/layout + spring",
+   "name_en": "Giant Shoe Planet",
+   "name_it": "Scarpe Giganti",
+   "rule_en": "shoes walk by themselves and pick the route",
+   "rule_it": "le scarpe camminano da sole e scelgono la strada",
+   "status": "planned",
+   "stowaway_it": "laccio clandestino annodato"
+  },
+  {
+   "critter_kind": "nuvole-solide",
+   "ep": 19,
+   "file": "",
+   "hook_en": "",
+   "hook_it": "",
+   "id": "nuvole-solide",
+   "method": "ibrido 3D toon + pattern/layout + spring",
+   "name_en": "Solid Cloud Planet",
+   "name_it": "Nuvole Solide",
+   "rule_en": "clouds are trampolines, the ground is whipped cream",
+   "rule_it": "le nuvole sono trampolini, il suolo e' morbido come panna",
+   "status": "planned",
+   "stowaway_it": "sbuffo di nuvola sullo zaino"
+  },
+  {
+   "critter_kind": "telecomandi",
+   "ep": 20,
+   "file": "",
+   "hook_en": "",
+   "hook_it": "",
+   "id": "telecomandi",
+   "method": "ibrido 3D toon + pattern/layout + spring",
+   "name_en": "Remote Planet",
+   "name_it": "Telecomandi",
+   "rule_en": "every remote controls somebody else",
+   "rule_it": "ogni telecomando controlla qualcun altro",
+   "status": "planned",
+   "stowaway_it": "telecomando mignon che preme da solo"
+  }
+ ],
  "recurring": [
   {
    "look": "tre occhi su antenne, abitante curioso ricorrente",
@@ -589,12 +741,13 @@
   "youtube": "excluded finche' Mirko non collega lui stesso l'OAuth",
   "zero_spend": true
  },
+ "season2_arc": "Il telecomando riparato ha una polarita' instabile: ogni salto lascia un oggetto clandestino che cambia la regola del pianeta successivo.",
  "season_arc": "Il telecomando si scarica a ogni salto; nell'Ep.10 si rompe e l'astronauta deve farsi aiutare dagli abitanti di tutti i pianeti.",
  "series": "AION ORBIT",
  "source_docs": [
   "docs/aion-orbit-stagione-1.md",
   "docs/motore-autonomo-indipendente.md"
  ],
- "updated": "2026-12-31",
- "version": 1
+ "updated": "2027-01-01",
+ "version": 2
 }
