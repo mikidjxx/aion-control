@@ -52,6 +52,10 @@ THEMES = {
                 light=(240, 255, 250), accent=(255, 92, 168), sky=(24, 14, 72)),
     "vulcano": dict(base=(255, 140, 60), deep=(220, 70, 35), dark=(90, 42, 48),
                     light=(255, 220, 160), accent=(255, 209, 46), sky=(52, 24, 58)),
+    "domanda": dict(base=(196, 160, 255), deep=(124, 58, 237), dark=(62, 28, 110),
+                    light=(255, 240, 200), accent=(255, 220, 90), sky=(30, 16, 72)),
+    "deserto": dict(base=(245, 205, 140), deep=(214, 160, 92), dark=(140, 95, 50),
+                    light=(255, 242, 210), accent=(38, 198, 255), sky=(52, 36, 104)),
 }
 LIGHTS = {  # varianti luce/stagione: moltiplicatore + tinta
     "giorno": (1.0, (255, 255, 255)),
@@ -64,17 +68,22 @@ CYCLES = ["walk", "run", "bounce", "wave", "dance", "surf"]
 EXPRESSIONS = ["felice", "wow", "determinato", "risata"]
 PARTS = ["mano-aperta", "mano-pugno", "mano-indica", "bocca-sorriso",
          "bocca-wow", "bocca-risata", "occhio", "piede", "orecchio",
-         "coda", "casco", "zaino"]
+         "coda", "casco", "zaino", "mano-esita", "mano-preme",
+         "mano-pollice", "sopracciglio"]
 MOTIFS = ["wedge", "holes", "crystal", "tooth", "jelly", "mirror", "sock",
           "island", "arch", "mountain", "cloud", "star", "bubble", "cracker",
           "grape", "fondue", "wheel", "crown", "flag", "spark", "ring",
-          "smear", "impact", "mouse", "crumb", "hole-door", "moon", "wave"]
+          "smear", "impact", "mouse", "crumb", "hole-door", "moon", "wave",
+          "question", "stone-block", "pedestal", "button", "portal-ring",
+          "banner", "dune", "obelisk"]
 LAYERS = ["sky", "far", "mid", "ground", "fg"]
 LAYOUTS = ["parade", "chase", "chorus", "surf", "door", "coronation",
-           "trampoline", "rain", "tunnel", "orbit", "staircase", "finale"]
+           "trampoline", "rain", "tunnel", "orbit", "staircase", "finale",
+           "hesitation-ecu", "portal-return", "levitating-blocks"]
 CAMERAS = ["wide", "medium", "closeup", "ecu", "tracking", "dutch"]
 TRANSITIONS = ["teleport-spiral", "whip-pan", "impact-flash", "hole-pop",
-               "iris", "smear-cut", "bounce-cut", "sparkle-wipe"]
+               "iris", "smear-cut", "bounce-cut", "sparkle-wipe",
+               "portal-vortex", "rack-focus"]
 
 
 def lit(color, light="giorno"):
@@ -446,6 +455,99 @@ def draw_motif(kind, size=256, theme="formaggio", seed=0, light="giorno",
                     + band * s * 0.11 - s * 0.16) for x in range(0, s + 1, 12)]
             d.line(pts, fill=[p["base"], p["accent"], p["light"], p["deep"]][band]
                    + (235,), width=ink_w + 5)
+
+    elif kind == "question":
+        # punto interrogativo-monolite del pianeta (simbolo, non testo)
+        bob = math.sin(frame / 8 * math.pi * 2) * s * 0.02
+        pts = []
+        for i in range(41):
+            a = math.pi * (1.15 - 1.3 * i / 40)
+            pts.append((cx + math.cos(a) * s * 0.21,
+                        s * 0.34 + bob + math.sin(a) * -s * 0.21))
+        pts += [(cx + s * 0.02, s * 0.52 + bob), (cx, s * 0.64 + bob)]
+        for col, wd in [(INK, ink_w * 7), (p["base"], ink_w * 5),
+                        (p["light"], ink_w * 2)]:
+            d.line(pts, fill=col, width=int(wd), joint="curve")
+        d.ellipse([cx - s * 0.085, s * 0.74 + bob, cx + s * 0.085,
+                   s * 0.9 + bob], fill=p["accent"], outline=INK, width=ink_w)
+        d.ellipse([cx - s * 0.04, s * 0.77 + bob, cx + s * 0.01,
+                   s * 0.83 + bob], fill=(255, 255, 255, 230))
+    elif kind in ("stone-block", "pedestal", "obelisk"):
+        import benchmark_finish_25d as bf
+        if kind == "obelisk":
+            box = [s * 0.34, s * 0.06, s * 0.66, s * 0.94]
+        elif kind == "pedestal":
+            box = [s * 0.2, s * 0.34, s * 0.8, s * 0.94]
+        else:
+            box = [s * 0.1, s * 0.24, s * 0.9, s * 0.86]
+        tex = bf.material_texture("stone", int(box[2] - box[0]),
+                                  int(box[3] - box[1]), seed=seed + frame,
+                                  base=p["base"])
+        mask = Image.new("L", tex.size, 0)
+        md = ImageDraw.Draw(mask)
+        if kind == "obelisk":
+            md.polygon([(tex.size[0] * 0.5, 0), (tex.size[0], tex.size[1] * 0.16),
+                        (tex.size[0], tex.size[1]), (0, tex.size[1]),
+                        (0, tex.size[1] * 0.16)], fill=255)
+        else:
+            md.rounded_rectangle([0, 0, tex.size[0] - 1, tex.size[1] - 1],
+                                 int(s * 0.05), fill=255)
+        tex.putalpha(mask)
+        img.alpha_composite(tex, (int(box[0]), int(box[1])))
+        d = ImageDraw.Draw(img, "RGBA")
+        d.rounded_rectangle(box, int(s * 0.05), outline=INK, width=ink_w)
+        d.line([box[0] + s * 0.04, box[1] + s * 0.05,
+                box[2] - s * 0.2, box[1] + s * 0.05],
+               fill=p["light"] + (230,), width=ink_w)
+        if kind == "pedestal":  # capitello + base scolpiti
+            d.rectangle([s * 0.14, s * 0.26, s * 0.86, s * 0.38],
+                        fill=p["deep"], outline=INK, width=ink_w)
+            d.rectangle([s * 0.12, s * 0.84, s * 0.88, s * 0.96],
+                        fill=p["deep"], outline=INK, width=ink_w)
+    elif kind == "button":
+        glow = qf.radial_glow(s, (255, 70, 80), alpha=110)
+        img.alpha_composite(glow, (0, 0))
+        d = ImageDraw.Draw(img, "RGBA")
+        d.ellipse([s * 0.14, s * 0.34, s * 0.86, s * 0.86],
+                  fill=(120, 130, 160), outline=INK, width=ink_w)
+        press = 0.03 * s * (1 + math.sin(frame / 8 * math.pi * 2))
+        d.ellipse([s * 0.2, s * 0.2 + press, s * 0.8, s * 0.74 + press],
+                  fill=(232, 40, 62), outline=INK, width=ink_w)
+        d.ellipse([s * 0.3, s * 0.27 + press, s * 0.56, s * 0.45 + press],
+                  fill=(255, 170, 180, 235))
+    elif kind == "portal-ring":
+        import benchmark_finish_25d as bf
+        img.alpha_composite(bf.portal_vortex(s, frame / 8 * 2.4), (0, 0))
+        d = ImageDraw.Draw(img, "RGBA")
+    elif kind == "banner":
+        import benchmark_finish_25d as bf
+        wave = math.sin(frame / 8 * math.pi * 2) * s * 0.04
+        tex = bf.material_texture("fabric", int(s * 0.72), int(s * 0.5),
+                                  seed=seed, base=p["accent"])
+        img.alpha_composite(tex, (int(s * 0.24), int(s * 0.16 + wave)))
+        d = ImageDraw.Draw(img, "RGBA")
+        d.line([s * 0.2, s * 0.05, s * 0.2, s * 0.97], fill=(120, 80, 45),
+               width=ink_w + 4)
+        d.rectangle([s * 0.24, s * 0.16 + wave, s * 0.96, s * 0.66 + wave],
+                    outline=INK, width=ink_w)
+        d.ellipse([s * 0.5, s * 0.28 + wave, s * 0.72, s * 0.54 + wave],
+                  fill=p["light"], outline=INK, width=ink_w)
+    elif kind == "dune":
+        import benchmark_finish_25d as bf
+        tex = bf.material_texture("sand", s, int(s * 0.62), seed=seed,
+                                  base=(245, 205, 140))
+        mask = Image.new("L", tex.size, 0)
+        md = ImageDraw.Draw(mask)
+        pts = [(0, tex.size[1])]
+        for x in range(0, s + 1, 24):
+            pts.append((x, tex.size[1] * 0.34
+                        + math.sin(x / s * 5 + seed) * tex.size[1] * 0.2))
+        pts.append((s, tex.size[1]))
+        md.polygon(pts, fill=255)
+        tex.putalpha(mask)
+        img.alpha_composite(tex, (0, int(s * 0.38)))
+        d = ImageDraw.Draw(img, "RGBA")
+        d.line(pts[1:-1], fill=(255, 242, 210, 235), width=ink_w)
     else:  # fallback blob dipinto, mai vuoto
         d.ellipse([s * 0.14, s * 0.14, s * 0.86, s * 0.86], fill=p["base"],
                   outline=INK, width=ink_w)
@@ -468,6 +570,20 @@ def draw_part(part, size=192, seed=0, owner="criceto"):
     skin = {"criceto": (255, 205, 150), "astronauta": (255, 220, 195),
             "aion": (150, 200, 235)}.get(owner, (255, 215, 180))
     ink_w = max(3, int(s * 0.024))
+    if part in ("mano-esita", "mano-preme", "mano-pollice"):
+        import benchmark_finish_25d as bf
+        pose = {"mano-esita": "hesitate", "mano-preme": "press",
+                "mano-pollice": "thumbs"}[part]
+        out = bf.hand_pose(pose, size, owner=owner, phase=seed / 6)
+        _CACHE[key] = out
+        return out
+    if part == "sopracciglio":
+        lift = (seed % 3 - 1) * s * 0.05
+        d.arc([cx - s * 0.3, cy - s * 0.16 + lift, cx + s * 0.3,
+               cy + s * 0.2 + lift], 190, 345, fill=INK, width=ink_w + 7)
+        out = _finish(img.resize((size, size), Image.LANCZOS), seed)
+        _CACHE[key] = out
+        return out
     if part.startswith("mano"):
         spread = {"mano-aperta": 1.0, "mano-pugno": 0.25,
                   "mano-indica": 0.5}[part]
