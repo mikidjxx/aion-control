@@ -24,8 +24,8 @@ class TestLightningKaggleGuard(unittest.TestCase):
         r=R.instrada("video-i2v",registro=reg,uso="commerciale")
         self.assertFalse(str(r["nodo"]).startswith("kaggle"))
         self.assertTrue(any("guard commerciale" in x["motivo"] for x in r["scartati"]))
-    def test_lightning_da_attivare_mai_auto(self):
-        self.assertEqual(L.PROVIDERS["lightning-ai-starter"]["status"],"da-attivare")
+    def test_lightning_zero_crediti_mai_auto(self):
+        self.assertEqual(L.PROVIDERS["lightning-ai-starter"]["status"],"collegato-zero-crediti")
         nodo=[n for n in R.NODI["video-i2v"] if n["id"]=="lightning-wan"][0]
         self.assertFalse(R.nodo_attivo(nodo))
 if __name__=="__main__":
