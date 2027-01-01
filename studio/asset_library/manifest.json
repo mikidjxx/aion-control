@@ -4717,6 +4717,78 @@
    "file": "environments/stazione-v3.png",
    "sha256": "e9830de8d9f60ff0d9f63d2e623b5c8f3141f94b5c48b636229efa8138bd8589",
    "bytes": 11670
+  },
+  {
+   "id": "env/gravita-pazza-ricco",
+   "kind": "environment",
+   "name": "Gravita Pazza ricco",
+   "style": "livello2-cel",
+   "tags": "gravita pazza ambiente isole roccia cristallo metallo parallasse orbit",
+   "recipe": "environment_rich_25d: sky+planet+far/mid/fg, haze, god rays"
+  },
+  {
+   "id": "env/gravita-pazza-ricco/layer/far",
+   "kind": "bg-layer",
+   "name": "Gravita Pazza · far",
+   "style": "livello2-cel",
+   "tags": "gravita sfondo far parallasse nebbia",
+   "parent": "env/gravita-pazza-ricco"
+  },
+  {
+   "id": "env/gravita-pazza-ricco/layer/mid",
+   "kind": "bg-layer",
+   "name": "Gravita Pazza · mid",
+   "style": "livello2-cel",
+   "tags": "gravita sfondo mid parallasse isole",
+   "parent": "env/gravita-pazza-ricco"
+  },
+  {
+   "id": "env/gravita-pazza-ricco/layer/fg",
+   "kind": "bg-layer",
+   "name": "Gravita Pazza · fg",
+   "style": "livello2-cel",
+   "tags": "gravita foreground cornice sfocato",
+   "parent": "env/gravita-pazza-ricco"
+  },
+  {
+   "id": "prop/roccia-orbitante",
+   "kind": "prop",
+   "name": "Mini roccia orbitante",
+   "style": "livello2-cel",
+   "tags": "roccia mini clandestino orbita zaino gravita",
+   "recipe": "sasso sfaccettato con occhi, orbita ellittica attorno allo zaino"
+  },
+  {
+   "id": "prop/cristallo-gravita",
+   "kind": "prop",
+   "name": "Cristallo gravita",
+   "style": "livello2-cel",
+   "tags": "cristallo arancione glow faccette gravita",
+   "recipe": "shard 2 faccette cel + glow radiale"
+  },
+  {
+   "id": "prop/piattaforma-metallica",
+   "kind": "prop",
+   "name": "Piattaforma metallica",
+   "style": "livello2-cel",
+   "tags": "metallo piattaforma rivetti luci ciano",
+   "recipe": "piastra cel, rivetti, striscia luci pratiche"
+  },
+  {
+   "id": "char/criceto-bolla",
+   "kind": "character",
+   "name": "Criceto in bolla",
+   "style": "livello2-cel",
+   "tags": "criceto bolla casco vetro cameo gravita",
+   "recipe": "criceto Livello2 in casco-bolla, zaino mini, guanti"
+  },
+  {
+   "id": "gag-beat/flip-gravita",
+   "kind": "gag-beat",
+   "name": "Flip gravita",
+   "style": "livello2-cel",
+   "tags": "gravita flip caduta soffitto parete pinball",
+   "recipe": "avviso shake, caduta accelerata, atterraggio squash, camera dutch"
   }
  ]
 }
