@@ -33,3 +33,27 @@ dl.new 10M token/settimana coding resta riserva nota, non batch (cache math).
 Migliorata ma ancora lontana da episodio benchmark intero coerente.
 Push: keyframe professionali CLoD/FLUX → gate >=60 → Gemini QA >=70 →
 segmenti Wan/CLoD → QA per segmento → rigenera solo bocciato → 60fps EN.
+
+
+## Batch offerte Perplexity — verificato 2027-01-02
+1. **Xpectrum** ufficiale pricing/terms: $10 signup, no carta, unlimited
+   users/workspaces/apps; poi $0.001/esecuzione + modelli/terzi at cost,
+   voce $0.015/min. Scadenza non pubblicata. Lawful business purposes;
+   diritti output/modelli terzi da confermare. API cloud.xpectrum.dev/v1.
+   Stato da-attivare, guard stop credito/mai carta-topup.
+2. **Tesser** ufficiale pricing/rules/terms: $5 una tantum prima org, no
+   carta, 3 VM small/standard, 1 membro; $0.045/h small, $0.08/h standard
+   solo awake, asleep gratis. CPU only, beta no SLA, box US, codice utente.
+   Coordina ambienti sviluppo: test/build paralleli, non render GPU.
+   Spend limit $5, mai upgrade.
+3. **Next U**: guida ufficiale conferma MCP/CLI, crediti addebitati a inizio
+   generazione e refund su failure, 1 credito=$0.01. Offerta 120 crediti/
+   7 giorni/primi100/no-carta solo Uneed, non confermata ufficialmente;
+   diritti commerciali non trovati nei terms ufficiali. Manuale test only.
+Near miss: Videoo quarantena per conflitto FAQ paid watermark-free
+commerciale vs pricing free; Idea Grasp quarantena da riverificare;
+Perplexity Computer già claim 0/2500, ricerca interna finché diritti
+commerciali output non chiari. Nessuna GPU nuova qualificata.
+Fonti: xpectrum.dev/pricing, xpectrum.dev/terms, tesser.sh/pricing,
+tesser.sh/docs/reference/rules, tesser.sh/terms,
+nextu.studio/en/studio-guide, uneed.best/tool/next-u.

@@ -27,6 +27,18 @@ class T(unittest.TestCase):
         self.assertNotIn("sambanova-free", ids)
         # da-attivare/manuale mai scelti: video sceglie wan/kaggle o nessuno, mai clod
         self.assertNotEqual(r.instrada("video-i2v")["nodo"], "clod-video-free")
+    def test_offerte_batch3_guards(self):
+        self.assertEqual(set(n.OFFERTE_2027_01_02), {"xpectrum","tesser","next-u"})
+        for v in n.OFFERTE_2027_01_02.values(): self.assertFalse(v["carta"])
+        self.assertFalse(n.guard_offerta("xpectrum", topup=True)[0])
+        self.assertFalse(n.guard_offerta("tesser", credito_residuo_usd=0)[0])
+        self.assertFalse(n.guard_offerta("next-u", pubblicazione_commerciale=True)[0])
+        ids=[x["id"] for c in r.NODI.values() for x in c]
+        for i in ("xpectrum-free-credit","tesser-free-credit","next-u-trial","videoo-quarantena"):
+            self.assertIn(i, ids)
+        self.assertEqual(r.instrada("agente-workflow")["nodo"], "interno-cpu")
+        self.assertEqual(r.instrada("dev-vm")["nodo"], "interno-cpu")
+        self.assertEqual(r.instrada("media-manuale")["nodo"], "interno-cpu")
     def test_english_voices_default(self):
         s=normalize_script({"characters":{"AION":{"preset":"aion"}},
                             "lines":[{"chi":"AION","testo_en":"Hello world"}]})
