@@ -570,16 +570,16 @@
   {
    "critter_kind": "ombrelli",
    "ep": 12,
-   "file": "",
-   "hook_en": "",
-   "hook_it": "",
+   "file": "aion-orbit-ep12-pianeta-ombrelli.mp4",
+   "hook_en": "It only rains under open umbrellas… so the hamster used one as a parachute, then as a boat 🐹☂️🌈",
+   "hook_it": "Piove solo sotto gli ombrelli aperti… il criceto ne ha usato uno come paracadute, poi come barca 🐹☂️🌈",
    "id": "ombrelli",
-   "method": "ibrido 3D toon + pattern/layout + spring",
+   "method": "omni-reference (pack @tag+timeline multi-shot+audio multitrack) + tecnologie LTX internalizzate CPU (joint AV, finishing deblur/HDR, alpha matte, latente layout) + pattern/layout 69258 + cast 3D toon",
    "name_en": "Umbrella Planet",
    "name_it": "Ombrelli",
    "rule_en": "it only rains under open umbrellas",
    "rule_it": "piove solo sotto gli ombrelli aperti",
-   "status": "planned",
+   "status": "done",
    "stowaway_it": "mini ombrello aperto sullo zaino"
   },
   {
