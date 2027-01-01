@@ -21,6 +21,9 @@ class T(unittest.TestCase):
         self.assertEqual(nodi["clod-cervello"]["stato"], "attivo-verificato")
         self.assertEqual(nodi["clod-video-free"]["stato"], "da-attivare")
         self.assertEqual(n.NODI_NUOVI["clod"]["stato"], "attivo-verificato")
+        self.assertEqual(nodi["vaaya-free"]["stato"], "attivo-verificato")
+        self.assertEqual(nodi["vaaya-tts-en"]["stato"], "attivo-verificato")
+        self.assertEqual(n.NODI_NUOVI["vaaya"]["stato"], "attivo-verificato")
         self.assertNotIn("sambanova-free", ids)
         # da-attivare/manuale mai scelti: video sceglie wan/kaggle o nessuno, mai clod
         self.assertNotEqual(r.instrada("video-i2v")["nodo"], "clod-video-free")
