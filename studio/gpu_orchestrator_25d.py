@@ -112,12 +112,23 @@ PROVIDERS = {
         setup=["SOLO se scegli tu la carta: account Modal Starter",
                "budget cap $30 e token in secret, mai in chat"]),
     "groq-free": dict(
-        kind="external-inference", tasks=["storyboard", "foley"],
-        quota="free rate-limited LLM/Whisper/TTS, non video GPU",
+        kind="external-inference", tasks=["storyboard", "metadata", "caption", "qa", "prompt", "transcribe", "tts"],
+        quota="chat 10/min 100/giorno; Whisper/TTS 10/min 100/giorno, non video GPU",
         auth="account free tuo + API key in secret", automation="api",
         reliability=0.8, license="modelli aperti, termini Groq",
         privacy="solo prompt/caption AION, niente dati privati",
         setup=["crea account Groq free", "API key in secret, mai in chat"]),
+    "openrouter-free": dict(
+        kind="external-inference",
+        tasks=["storyboard", "metadata", "caption", "qa", "prompt"],
+        quota="solo :free $0: 20/min, 50/giorno senza crediti (AION cap 47)",
+        auth="account free tuo + API key in secret, niente crediti comprati",
+        automation="api max_price=0 allow_fallbacks=false",
+        reliability=0.7, license="modelli :free, termini OpenRouter/provider",
+        privacy="solo prompt/caption AION, niente dati privati",
+        setup=["crea account OpenRouter free, niente carta",
+               "Keys > crea API key, NON comprare crediti",
+               "API key in secret, mai in chat"]),
     "colab-free": dict(
         kind="manual-only", tasks=["keyshot-i2v", "render"],
         quota="GPU non garantita, limiti non pubblicati, max ~12h",
@@ -147,7 +158,13 @@ PREFERENCE = {
     "upscale": ["internal-cpu", "hf-zerogpu-realesrgan", "kaggle", "lightning-ai", "inferless", "saturn-cloud", "modal-starter"],
     "matte": ["internal-cpu", "kaggle"],
     "foley": ["internal-cpu", "hf-zerogpu-ltx"],
-    "storyboard": ["internal-cpu", "groq-free"],
+    "storyboard": ["groq-free", "openrouter-free", "internal-cpu"],
+    "metadata": ["groq-free", "openrouter-free", "internal-cpu"],
+    "caption": ["groq-free", "openrouter-free", "internal-cpu"],
+    "qa": ["openrouter-free", "groq-free", "internal-cpu"],
+    "prompt": ["groq-free", "openrouter-free", "internal-cpu"],
+    "transcribe": ["groq-free", "internal-cpu"],
+    "tts": ["groq-free", "internal-cpu"],
     "render": ["internal-cpu", "kaggle", "lightning-ai", "saturn-cloud", "inferless", "modal-starter", "colab-free"],
 }
 # budget giornaliero locale prudente per provider (job/giorno)
@@ -155,7 +172,7 @@ DAILY_BUDGET = {"hf-zerogpu-wan": 1, "hf-zerogpu-ltx": 1,
                 "hf-zerogpu-tooncrafter": 1, "hf-zerogpu-rife": 2,
                 "hf-zerogpu-realesrgan": 2, "kaggle": 4,
                 "colab-free": 1, "vidnoz-gen-manual": 1, "lightning-ai": 2,
-                "saturn-cloud": 1, "inferless": 2, "modal-starter": 4, "groq-free": 20,
+                "saturn-cloud": 1, "inferless": 2, "modal-starter": 4, "groq-free": 90, "openrouter-free": 47,
                 "internal-cpu": 9999}
 
 
