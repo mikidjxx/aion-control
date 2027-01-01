@@ -5013,6 +5013,62 @@
    "style": "livello2+dipinto",
    "tags": "libreria disegni pattern parti tile export png hash",
    "recipe": "export_library:642 PNG in ~/workspace/aion-pattern-library"
+  },
+  {
+   "id": "system/benchmark-finish",
+   "kind": "system",
+   "name": "Benchmark finish: mani/materiali/portale/rack-focus",
+   "style": "livello2+dipinto",
+   "tags": "benchmark mani dita materiali pietra sabbia tessuto portale rack focus push-in",
+   "recipe": "studio/benchmark_finish_25d.py"
+  },
+  {
+   "id": "pattern/domanda/question-ground",
+   "kind": "landscape-pattern",
+   "name": "Pianeta Domanda pattern interrogativo",
+   "style": "livello2+dipinto",
+   "tags": "domanda question pattern paesaggio seamless",
+   "recipe": "pattern_layout:domanda/question"
+  },
+  {
+   "id": "pattern/domanda/stone-pedestal-button",
+   "kind": "prop",
+   "name": "Piedistallo pietra + pulsante rosso",
+   "style": "livello2+dipinto",
+   "tags": "pietra piedistallo pulsante rosso ecu esitazione",
+   "recipe": "pattern_layout:pedestal+button"
+  },
+  {
+   "id": "fx/portal-vortex",
+   "kind": "effect",
+   "name": "Portale vortice",
+   "style": "livello2+dipinto",
+   "tags": "portale vortice teleport vfx glow particelle",
+   "recipe": "benchmark_finish:portal_vortex"
+  },
+  {
+   "id": "gag-beat/esitazione-mano-pulsante",
+   "kind": "gag-beat",
+   "name": "Esitazione mano sul pulsante ECU",
+   "style": "livello2+dipinto",
+   "tags": "esitazione mano dita pulsante rack focus push-in acting",
+   "recipe": "layout:domanda/hesitation-ecu"
+  },
+  {
+   "id": "layout/domanda/portal-return-finale",
+   "kind": "layout",
+   "name": "Finale ritorno clandestini",
+   "style": "livello2+dipinto",
+   "tags": "finale clandestini portale chorus layout",
+   "recipe": "layout:domanda/portal-return"
+  },
+  {
+   "id": "pattern/libreria-disegni-export-v2",
+   "kind": "system",
+   "name": "Pattern library export v2",
+   "style": "livello2+dipinto",
+   "tags": "pattern libreria png materializzati catalogo 21960",
+   "recipe": "pattern_layout:export_library per_motif=12"
   }
  ]
 }
