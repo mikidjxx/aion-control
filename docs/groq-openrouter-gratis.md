@@ -16,7 +16,7 @@ Verificato 2027-01-01. Correzione onesta: nessuno dei due è "full gratis illimi
 - Saldo negativo blocca anche i free; fallback a modelli pagati vietato.
 - AION cap prudente: 47/giorno, guardia `max_price=0`, `allow_fallbacks=false`.
 - Usi: riserva storyboard/metadata/caption/QA/prompt.
-- Attivazione: account openrouter.ai → Keys → API key solo nel link sicuro/secret `OPENROUTER_API_KEY`, mai in chat, non comprare crediti.
+- Stato: chiave Mirko collegata nel vault sicuro e verificata live 2027-01-01 (free tier, uso $0; test chat `openrouter/free` → modello `:free`, costo $0, `max_price=0`, `allow_fallbacks=false`; modelli pagati rifiutati dall'helper). Mai chiave in chat/repo, non comprare crediti.
 
 ## Routing
 `studio/brain_router_25d.py`: compito → Groq/OpenRouter → fallback interno deterministico sempre disponibile. Quote nel ledger, stato nel pannello Pubblica. Dati privati mai inviati: solo prompt/caption AION.
