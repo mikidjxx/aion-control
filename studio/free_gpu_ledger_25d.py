@@ -99,7 +99,7 @@ PROVIDERS = {
     "groq-free": dict(
         gpu="inference LPU (non GPU video)", quota="chat 10/min 100/giorno 8k tok/min 200k/giorno; Whisper 10/min 100/giorno; TTS 10/min 100/giorno",
         hours_day_guaranteed=0.0, automation="api",
-        status="integrato-cervello (chiave da collegare se assente)", account="Mirko: account free, niente carta per free plan",
+        status="attivo-verificato", account="Mirko: account free, niente carta per free plan",
         tasks=["storyboard", "metadata", "caption", "qa", "prompt", "tts", "whisper"],
         note="rafforza cervello/audio del motore, zero ore video GPU"),
     "openrouter-free": dict(
