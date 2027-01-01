@@ -37,7 +37,8 @@ class T(unittest.TestCase):
         for i in ("xpectrum-free-credit","tesser-free-credit","next-u-trial","videoo-quarantena"):
             self.assertIn(i, ids)
         self.assertEqual(r.instrada("agente-workflow")["nodo"], "interno-cpu")
-        self.assertEqual(r.instrada("dev-vm")["nodo"], "interno-cpu")
+        self.assertEqual(r.instrada("dev-vm")["nodo"], "tesser-free-credit")
+        self.assertEqual(n.OFFERTE_2027_01_02["tesser"]["stato"], "attivo-verificato")
         self.assertEqual(r.instrada("media-manuale")["nodo"], "interno-cpu")
     def test_english_voices_default(self):
         s=normalize_script({"characters":{"AION":{"preset":"aion"}},
