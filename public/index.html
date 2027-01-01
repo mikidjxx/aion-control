@@ -2454,10 +2454,7 @@ function gpuPanel(){
   ['✨ Gemini free (AI Studio)','Cervello multimodale pool familiare Mirko + sorella + fratello, ognuno sul proprio account con ledger separato, collegati e verificati live: storyboard, QA keyframe, metadata. Gratis senza carta, limiti per progetto; mai collegare billing.','3 account · verificati live'],
   ['🚀 Anyscale burst','Provato da Mirko: offerta KubeRay, non funziona come GPU hosted. Scartato, niente carta.','Scartato'],
   ['🟠 Oracle ARM gratis','2 OCPU e 12 GB sempre gratis, ma signup con carta di verifica. Evitato per scelta di Mirko.','Evitato'],
-  ['🧩 Base44 satellite','App builder free: 25 crediti/mese, app pubbliche, niente export codice sotto Builder. Solo app fan manuali (votazioni, idee gag) con pacchetto prompt AION. Mai nucleo, mai dati privati.','Manuale fan',
-  ['🖼️ darktable','Programma gratis GPL installato: grade fotografico keyframe headless darktable-cli.','Programmi batch 1'],
-  ['🧩 Tiled','Programma gratis installato: layout tile ambienti TMX/JSON, export offscreen.','Programmi batch 1'],
-  ['🎬 Shotcut/MLT','Programma gratis GPL: montaggio headless melt, dissolvenze e titoli in pipeline.','Programmi batch 1']]]
+  ['🧩 Base44 satellite','App builder free: 25 crediti/mese, app pubbliche, niente export codice sotto Builder. Solo app fan manuali (votazioni, idee gag) con pacchetto prompt AION. Mai nucleo, mai dati privati.','Manuale fan']]
  return '<div class="gpu-grid">'+cards.map(([t,d,b])=>'<article class="gpu-card"><h3>'+t+'</h3><p>'+d+'</p><span class="meta-chip '+((b==='Sempre attivo'||b==='~12,9 h/giorno')?'ok':(b.includes('attivare')||b.includes('verificare')||b.includes('Carta')||b.includes('Gap'))?'warn':'pink')+'">'+b+'</span></article>').join('')+'</div>'
  +(fuel.length?'<details class="space"><summary><b>Carburante gratuito per fase</b> — quote oneste dal motore</summary>'
   +fuel.map(f=>'<div class="line"><div class="grow"><b>'+E(f.name)+'</b><small>'+E(f.level)+(f.cap!=null?' · oggi '+E(f.usedToday)+'/'+E(f.cap):'')+'</small><small>'+E(f.quota)+'</small></div><span class="badge '+(f.mode==='automatico'?'ok':'')+'">'+E(f.mode)+'</span></div>').join('')+'</details>':'')
@@ -2557,6 +2554,16 @@ function programsQaPanel(){
   +'<p><small>Pipeline: descrivi → keyframe → grade darktable → QA Gemini (pool 3 account gratis, max 400/giorno ciascuno, gate accetta/rigenera/rifiuta) → metadati pubblicazione EN. Se Gemini è a quota piena: gate interno dichiarato, mai QA finto.</small></p>'
   +'<p><code>python3 studio/pipeline_qa_25d.py --brief "gara nel vulcano, il criceto vince" --out out/job --gemini</code></p>')
 }
+function devEnvPanel(){
+ return panel('💻 Ambienti di sviluppo gratis (Batch 3)',
+  '<p><span class="badge ok">JupyterLite+Pyodide ● notebook nel browser</span> '
+  +'<span class="badge ok">Devcontainer ● Nix ● Podman</span> '
+  +'<span class="badge ok">Godot 4.8 ● Blender 4.2.9 ●</span> '
+  +'<span class="badge">Codespaces 120 core-hours/mese · solo dev/test/QA</span> '
+  +'<span class="badge warn">WebContainers: quarantena licenza commerciale</span></p>'
+  +'<p><small>Storyboard/QA nel browser senza server, ambiente riproducibile ovunque (devcontainer/Nix/Podman), scene Godot/Blender headless. Guard anti-abuso Codespaces in codice: mai render farm/mining, niente carta.</small></p>'
+  +'<p><code>python3 studio/dev_env_25d.py --status</code></p>')
+}
 function alwaysOnPanel(ao){
  if(!ao)return ''
  const modeLabel={'attivo':'Always-on attivo ●','al-lavoro':'Always-on al lavoro ●','in-attesa-quota':'Always-on: quota cloud di oggi finita','in-attesa-runner':'Always-on: pesanti in attesa del runner'}[ao.mode]||'Always-on'
@@ -2577,7 +2584,7 @@ function engineLivePage(){
   :empty('Nessun video in coda. <a href="#engine"><b>Creane uno dal passo 1</b></a>.'))
  if(!st)return head+brainPanel()+panel('Nessun runner attivo adesso','<div class="hero-aion">'+aionMascot('saluta')+'<div><h2>Il motore non sta lavorando in questo momento</h2>'
   +'<p>'+E(x.hint)+'</p><p>Quando il runner locale sul computer parte e riporta lo stato, qui vedrai <b>live</b> il frame che sta disegnando, la fase e il progresso. Niente finti live: se è spento, te lo diciamo.</p>'
-  +'<p><a class="primary" href="#engine">1 · Crea un video</a></p></div></div>')+alwaysOnPanel(x.alwaysOn)+runnerPanel+queuePanel+programsQaPanel()
+  +'<p><a class="primary" href="#engine">1 · Crea un video</a></p></div></div>')+alwaysOnPanel(x.alwaysOn)+runnerPanel+queuePanel+programsQaPanel()+devEnvPanel()
  const previews=st.previews||[],last=previews[previews.length-1]
  const phases=['regista','storyboard','render','audio','qa','encode','pubblicazione']
  const nowIdx=phases.indexOf(st.phase)
@@ -2617,7 +2624,7 @@ function engineLivePage(){
    +st.tool_rack.tools.map(t=>'<div class="line"><div class="grow"><b>'+E(t.name)+'</b>'+(t.version?'<small>'+E(t.version)+'</small>':'')+(t.source?'<small>'+E(t.source)+'</small>':'')+'</div><span class="badge '+(t.status==='pronto'?'ok':t.status==='mancante'?'warn':'')+'">'+E(t.status_label_it||t.status)+'</span></div>').join('')
    +(st.tool_rack.routes.length?'<p><small><b>Routing fasi:</b> '+st.tool_rack.routes.map(r=>E(r.phase_label_it||r.phase)+' → '+E(r.chosen_label_it||'fallback interno')).join(' · ')+'</small></p>':'')
    +'<p><small>Stati rilevati dal runner locale (which/portable/RAM): pronto = gira davvero, mancante = contratto pronto ma tool assente. Nessun tool finto.</small></p>'):'')
- +runnerPanel+queuePanel+programsQaPanel()
+ +runnerPanel+queuePanel+programsQaPanel()+devEnvPanel()
  +alwaysOnPanel(x.alwaysOn)
  +((st.queue&&st.queue.length)?panel('Coda riportata dal runner',st.queue.map(q=>'<div class="line"><div class="grow"><b>'+E(q.title)+'</b>'+(q.mode?'<small>'+E(q.mode)+'</small>':'')+'</div><span class="badge">In coda</span></div>').join('')):'')
  +brainPanel()+panel('Log del motore',st.log?.length?'<div class="live-log">'+st.log.map(E).join('\n')+'</div>':empty('Nessuna riga di log riportata ancora.'))
