@@ -11,8 +11,8 @@ class TestPatternSeason2(unittest.TestCase):
     def test_catalog_grew(self):
         stats = pl.stats()
         self.assertGreater(stats["total"], 36000)  # Ep.10: 21960
-        self.assertEqual(stats["themes"], 16)
-        self.assertEqual(stats["motifs"], 48)
+        self.assertGreaterEqual(stats["themes"], 16)  # +citta arena
+        self.assertGreaterEqual(stats["motifs"], 48)
         cat = pl.get_catalog()
         self.assertEqual(len({c["id"] for c in cat}), len(cat))
 

@@ -65,6 +65,9 @@ THEMES = {
                        light=(255, 255, 255), accent=(255, 130, 190), sky=(36, 44, 110)),
     "tamburi": dict(base=(255, 205, 110), deep=(220, 130, 60), dark=(130, 70, 40),
                     light=(255, 245, 215), accent=(240, 80, 110), sky=(60, 30, 90)),
+    # arena citta' futuristica originale (benchmark tratti 2027-01-01)
+    "citta": dict(base=(255, 190, 150), deep=(240, 120, 140), dark=(90, 60, 130),
+                  light=(255, 246, 225), accent=(38, 220, 210), sky=(92, 165, 245)),
 }
 LIGHTS = {  # varianti luce/stagione: moltiplicatore + tinta
     "giorno": (1.0, (255, 255, 255)),
@@ -86,16 +89,22 @@ MOTIFS = ["wedge", "holes", "crystal", "tooth", "jelly", "mirror", "sock",
           "question", "stone-block", "pedestal", "button", "portal-ring",
           "banner", "dune", "obelisk", "magnet", "umbrella", "elevator",
           "popsicle", "drum", "balloon", "clock", "shoe", "remote",
-          "spoon", "key", "gear"]
+          "spoon", "key", "gear",
+          # citta' arena: torri, cupole, alberi, cockpit, VFX combattimento
+          "tower", "dome", "candy-tree", "plaza-ring", "cockpit", "screen",
+          "lever", "robot-fist", "horn", "dizzy-stars", "energy-orb",
+          "crack"]
 LAYERS = ["sky", "far", "mid", "ground", "fg"]
 LAYOUTS = ["parade", "chase", "chorus", "surf", "door", "coronation",
            "trampoline", "rain", "tunnel", "orbit", "staircase", "finale",
            "hesitation-ecu", "portal-return", "levitating-blocks",
-           "magnet-stick", "umbrella-rain", "drum-bounce", "melt-slide"]
+           "magnet-stick", "umbrella-rain", "drum-bounce", "melt-slide",
+           "arena-fight", "cockpit-reveal", "city-charge", "hero-landing"]
 CAMERAS = ["wide", "medium", "closeup", "ecu", "tracking", "dutch"]
 TRANSITIONS = ["teleport-spiral", "whip-pan", "impact-flash", "hole-pop",
                "iris", "smear-cut", "bounce-cut", "sparkle-wipe",
-               "portal-vortex", "rack-focus", "magnet-snap", "spring-whip"]
+               "portal-vortex", "rack-focus", "magnet-snap", "spring-whip",
+               "energy-punch", "chest-open", "dizzy-stars", "hero-landing"]
 
 
 def lit(color, light="giorno"):
@@ -683,6 +692,138 @@ def draw_motif(kind, size=256, theme="formaggio", seed=0, light="giorno",
         d.ellipse([s * 0.2, s * 0.2, s * 0.8, s * 0.8], fill=p["base"],
                    outline=INK, width=ink_w)
         hole(cx, cy, s * 0.15, fill=p["sky"])
+    elif kind == "tower":  # torre futuristica arrotondata + cupola + anello
+        d.rounded_rectangle([s * 0.3, s * 0.22, s * 0.7, s * 0.96],
+                            int(s * 0.1), fill=p["base"], outline=INK, width=ink_w)
+        d.rectangle([s * 0.3, s * 0.62, s * 0.7, s * 0.96], fill=p["deep"])
+        d.pieslice([s * 0.26, s * 0.02, s * 0.74, s * 0.42], 180, 360,
+                   fill=(150, 225, 255), outline=INK, width=ink_w)
+        d.ellipse([s * 0.16, s * 0.4, s * 0.84, s * 0.56],
+                  outline=p["accent"], width=int(s * 0.045))
+        for i in range(6):
+            x = cx + math.sin(i * 1.1 + seed) * s * 0.13
+            y = s * (0.3 + i * 0.1)
+            d.rounded_rectangle([x - s * 0.045, y, x + s * 0.045, y + s * 0.05],
+                                int(s * 0.02), fill=(120, 240, 255),
+                                outline=INK, width=max(2, ink_w - 2))
+        d.line([s * 0.38, s * 0.26, s * 0.38, s * 0.92],
+               fill=p["light"] + (210,), width=ink_w)
+    elif kind == "dome":
+        d.pieslice([s * 0.08, s * 0.16, s * 0.92, s * 0.98], 180, 360,
+                   fill=(150, 225, 255, 235), outline=INK, width=ink_w)
+        d.polygon([(s * 0.24, s * 0.82), (s * 0.48, s * 0.24),
+                   (s * 0.62, s * 0.24), (s * 0.42, s * 0.82)],
+                  fill=(255, 255, 255, 150))
+        d.ellipse([s * 0.06, s * 0.8, s * 0.94, s * 0.97], fill=p["base"],
+                  outline=INK, width=ink_w)
+        hole(cx, s * 0.86, s * 0.07, fill=p["accent"])
+    elif kind == "candy-tree":
+        d.rounded_rectangle([cx - s * 0.045, s * 0.52, cx + s * 0.045, s * 0.96],
+                            int(s * 0.04), fill=(140, 95, 60), outline=INK,
+                            width=ink_w)
+        cols = [(255, 130, 180), (110, 230, 170), (255, 190, 90),
+                (130, 220, 255)]
+        for i, (ox, oy, r) in enumerate([(-0.2, 0.36, 0.24), (0.18, 0.34, 0.26),
+                                         (0, 0.2, 0.3), (-0.05, 0.44, 0.22)]):
+            col = cols[(i + seed) % 4]
+            d.ellipse([cx + (ox - r) * s, s * (oy - r * 0.8),
+                       cx + (ox + r) * s, s * (oy + r * 0.8)],
+                      fill=col, outline=INK, width=ink_w)
+            d.ellipse([cx + (ox - r * 0.55) * s, s * (oy - r * 0.55),
+                       cx + (ox - r * 0.1) * s, s * (oy - r * 0.15)],
+                      fill=(255, 255, 255, 190))
+    elif kind == "plaza-ring":
+        for i, rr in enumerate((0.44, 0.34, 0.24)):
+            d.ellipse([cx - s * rr, cy - s * rr * 0.42, cx + s * rr,
+                       cy + s * rr * 0.42],
+                      outline=[p["accent"], p["deep"], p["light"]][i],
+                      width=int(s * 0.035))
+        hole(cx, cy, s * 0.08, fill=p["accent"])
+    elif kind in ("cockpit", "screen"):
+        d.rounded_rectangle([s * 0.06, s * 0.1, s * 0.94, s * 0.9],
+                            int(s * 0.12), fill=(38, 52, 84), outline=INK,
+                            width=ink_w)
+        d.rounded_rectangle([s * 0.14, s * 0.18, s * 0.86, s * 0.82],
+                            int(s * 0.08), fill=(18, 90, 110))
+        pts = [(s * (0.2 + i * 0.09),
+                s * (0.62 - abs(math.sin(i * 1.3 + frame)) * 0.3))
+               for i in range(8)]
+        d.line(pts, fill=(90, 255, 220), width=int(s * 0.03), joint="curve")
+        for i in range(5):
+            x = s * (0.24 + i * 0.13)
+            d.rectangle([x, s * (0.7 - 0.08 - (i % 3) * 0.07), x + s * 0.07,
+                         s * 0.7],
+                        fill=[(255, 150, 90), (255, 220, 90),
+                              (140, 255, 190)][i % 3])
+        d.ellipse([s * 0.66, s * 0.24, s * 0.8, s * 0.38],
+                  fill=(255, 170, 120), outline=(255, 240, 200), width=ink_w)
+        if kind == "cockpit":
+            d.ellipse([s * 0.38, s * 0.78, s * 0.62, s * 0.96],
+                      fill=(240, 80, 60), outline=INK, width=ink_w)
+    elif kind == "lever":
+        d.rounded_rectangle([s * 0.22, s * 0.78, s * 0.78, s * 0.95],
+                            int(s * 0.06), fill=(90, 100, 130), outline=INK,
+                            width=ink_w)
+        d.line([cx, s * 0.82, cx + wob * 3, s * 0.3], fill=(200, 215, 235),
+               width=int(s * 0.07))
+        d.ellipse([cx + wob * 3 - s * 0.13, s * 0.1, cx + wob * 3 + s * 0.13,
+                   s * 0.36], fill=(240, 70, 60), outline=INK, width=ink_w)
+        d.ellipse([cx + wob * 3 - s * 0.07, s * 0.15, cx + wob * 3 - s * 0.01,
+                   s * 0.23], fill=(255, 255, 255, 220))
+    elif kind == "robot-fist":
+        d.rounded_rectangle([s * 0.16, s * 0.3, s * 0.84, s * 0.82],
+                            int(s * 0.14), fill=(245, 248, 255), outline=INK,
+                            width=ink_w)
+        for i in range(4):
+            x = s * (0.2 + i * 0.16)
+            d.rounded_rectangle([x, s * 0.16, x + s * 0.13, s * 0.42],
+                                int(s * 0.05), fill=(255, 170, 70),
+                                outline=INK, width=ink_w)
+        d.ellipse([s * 0.38, s * 0.48, s * 0.62, s * 0.72],
+                  fill=p["accent"], outline=INK, width=ink_w)
+        d.ellipse([s * 0.45, s * 0.53, s * 0.55, s * 0.63],
+                  fill=(255, 255, 255, 235))
+    elif kind == "horn":
+        d.polygon([(s * 0.3, s * 0.92), (cx + wob, s * 0.08),
+                   (s * 0.72, s * 0.92)], fill=(255, 240, 210), outline=INK)
+        d.line([(s * 0.3, s * 0.92), (cx + wob, s * 0.08),
+                (s * 0.72, s * 0.92)], fill=INK, width=ink_w, joint="curve")
+        for i in range(3):
+            y = s * (0.38 + i * 0.18)
+            d.arc([cx - s * (0.1 + i * 0.05), y - s * 0.06,
+                   cx + s * (0.1 + i * 0.05), y + s * 0.1], 15, 165,
+                  fill=p["deep"], width=ink_w)
+    elif kind in ("dizzy-stars", "energy-orb"):
+        if kind == "energy-orb":
+            for rr, a in ((0.42, 70), (0.32, 120), (0.22, 190)):
+                d.ellipse([cx - s * rr, cy - s * rr, cx + s * rr, cy + s * rr],
+                          fill=(90, 230, 255, a))
+            d.ellipse([cx - s * 0.13, cy - s * 0.13, cx + s * 0.13,
+                       cy + s * 0.13], fill=(255, 255, 255, 255))
+        for i in range(6):
+            a = frame / 8 * math.pi * 2 + i * math.pi / 3
+            x, y = cx + math.cos(a) * s * 0.36, cy + math.sin(a) * s * 0.3
+            r = s * 0.09
+            pts = []
+            for k in range(10):
+                aa = k / 10 * math.pi * 2 - math.pi / 2
+                rad = r if k % 2 == 0 else r * 0.45
+                pts.append((x + math.cos(aa) * rad, y + math.sin(aa) * rad))
+            d.polygon(pts, fill=(255, 220, 70), outline=INK)
+    elif kind == "crack":
+        rng2 = np.random.default_rng(seed * 7 + 3)
+        for i in range(7):
+            a = i / 7 * math.pi * 2 + rng2.random() * 0.4
+            x, y = cx, cy
+            pts = [(x, y)]
+            for step in range(4):
+                x += math.cos(a) * s * 0.11 + rng2.uniform(-0.03, 0.03) * s
+                y += math.sin(a) * s * 0.07 + rng2.uniform(-0.02, 0.02) * s
+                pts.append((x, y))
+            d.line(pts, fill=(70, 60, 110, 235), width=max(3, ink_w - 1),
+                   joint="curve")
+        d.ellipse([cx - s * 0.07, cy - s * 0.045, cx + s * 0.07,
+                   cy + s * 0.045], fill=(90, 80, 130, 220))
     else:  # fallback blob dipinto, mai vuoto
         d.ellipse([s * 0.14, s * 0.14, s * 0.86, s * 0.86], fill=p["base"],
                   outline=INK, width=ink_w)
