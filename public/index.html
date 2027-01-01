@@ -2310,9 +2310,15 @@ function gpuPanel(){
  const fuel=(cp.alwaysOn&&cp.alwaysOn.fuelLevels)||[]
  const cards=[
   ['⚡ Wan su ZeroGPU','Account Hugging Face collegato: quota personale ~5 min/giorno condivisa tra gli Space. Key-shot brevi, poi finishing AION a 720×1280 60fps.','Quota giornaliera'],
-  ['🦘 Kaggle T4×2','Il prossimo salto: ~30 ore GPU a settimana gratuite, automatizzabili via API. Serve il tuo account + verifica telefono.','Da attivare'],
+  ['🦘 Pool Kaggle familiare','Mirko + sorella + fratello, ognuno sul proprio account: ~90 ore GPU a settimana totali, automatizzabili via API. Account nuovi in attesa sblocco Kaggle.','~12,9 h/giorno'],
+  ['🌩️ Lightning AI','5 crediti starter senza carta, una tantum (~9 ore T4). Da attivare con account free tuo.','Bonus da attivare'],
+  ['🪐 Saturn Cloud','Hosted Free $0 con GPU Jupyter: ore incluse da verificare in console dopo signup free.','Da verificare'],
+  ['♾️ Inferless','10 ore free una tantum senza carta, serverless. Da attivare e riverificare.','Bonus da attivare'],
+  ['🧠 Groq free','Inference gratuita rate-limited per storyboard, caption, Whisper e TTS. Non è GPU video, rafforza cervello e audio.','Da attivare'],
+  ['💳 Modal (solo se scegli)','$30 crediti/mese ~55 ore T4/mese, ma carta obbligatoria: resta spento finché non decidi tu.','Carta richiesta'],
+  ['🎯 Totale onesto','Garantito automatizzabile ~12,94 h/giorno verso obiettivo 20: gap 7,06 h/giorno. Bonus una tantum Lightning+Inferless ~19 ore.','Gap 7,06 h/giorno'],
   ['🖥️ Motore interno','Render CPU sempre disponibile: pattern, layout, montaggio, audio e QA senza dipendere da nessuno.','Sempre attivo']]
- return '<div class="gpu-grid">'+cards.map(([t,d,b])=>'<article class="gpu-card"><h3>'+t+'</h3><p>'+d+'</p><span class="meta-chip '+(b==='Sempre attivo'?'ok':b==='Da attivare'?'warn':'pink')+'">'+b+'</span></article>').join('')+'</div>'
+ return '<div class="gpu-grid">'+cards.map(([t,d,b])=>'<article class="gpu-card"><h3>'+t+'</h3><p>'+d+'</p><span class="meta-chip '+((b==='Sempre attivo'||b==='~12,9 h/giorno')?'ok':(b.includes('attivare')||b.includes('verificare')||b.includes('Carta')||b.includes('Gap'))?'warn':'pink')+'">'+b+'</span></article>').join('')+'</div>'
  +(fuel.length?'<details class="space"><summary><b>Carburante gratuito per fase</b> — quote oneste dal motore</summary>'
   +fuel.map(f=>'<div class="line"><div class="grow"><b>'+E(f.name)+'</b><small>'+E(f.level)+(f.cap!=null?' · oggi '+E(f.usedToday)+'/'+E(f.cap):'')+'</small><small>'+E(f.quota)+'</small></div><span class="badge '+(f.mode==='automatico'?'ok':'')+'">'+E(f.mode)+'</span></div>').join('')+'</details>':'')
 }

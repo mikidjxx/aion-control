@@ -79,6 +79,45 @@ PROVIDERS = {
                "Settings > API > Create New Token (kaggle.json)",
                "metti KAGGLE_USERNAME/KAGGLE_KEY nei secret, mai in chat",
                "il motore pusha kernel privati e scarica gli output"]),
+    "lightning-ai": dict(
+        kind="external-gpu", tasks=["render", "upscale", "interp-60"],
+        quota="5 crediti signup senza carta una tantum (~9h T4); +25 con carta (non usati)",
+        auth="account free tuo + token in secret", automation="studio/jobs",
+        reliability=0.6, license="modelli Apache/MIT scelti da noi",
+        privacy="workspace tuo",
+        setup=["crea account Lightning AI free (niente carta)",
+               "verifica i 5 crediti starter in console",
+               "token API in secret, mai in chat"]),
+    "saturn-cloud": dict(
+        kind="external-gpu", tasks=["render", "upscale"],
+        quota="Hosted Free $0, ore GPU da verificare in console",
+        auth="account free tuo", automation="jobs/notebook da verificare",
+        reliability=0.5, license="modelli Apache/MIT scelti da noi",
+        privacy="workspace tuo",
+        setup=["crea account Saturn Cloud Hosted Free",
+               "controlla ore GPU incluse in console e riferisci il numero"]),
+    "inferless": dict(
+        kind="external-gpu", tasks=["render", "upscale", "interp-60"],
+        quota="10h free una tantum senza carta (riverificare, joining Baseten)",
+        auth="account free tuo + API key in secret", automation="api serverless",
+        reliability=0.55, license="modelli Apache/MIT scelti da noi",
+        privacy="endpoint tuo, solo asset AION",
+        setup=["crea account Inferless free", "API key in secret, mai in chat"]),
+    "modal-starter": dict(
+        kind="external-gpu", tasks=["keyshot-i2v", "render", "upscale", "interp-60"],
+        quota="$30 crediti/mese ~55h T4/mese, carta obbligatoria",
+        auth="account tuo + carta + token in secret", automation="api piena",
+        reliability=0.9, license="modelli Apache/MIT scelti da noi",
+        privacy="workspace tuo",
+        setup=["SOLO se scegli tu la carta: account Modal Starter",
+               "budget cap $30 e token in secret, mai in chat"]),
+    "groq-free": dict(
+        kind="external-inference", tasks=["storyboard", "foley"],
+        quota="free rate-limited LLM/Whisper/TTS, non video GPU",
+        auth="account free tuo + API key in secret", automation="api",
+        reliability=0.8, license="modelli aperti, termini Groq",
+        privacy="solo prompt/caption AION, niente dati privati",
+        setup=["crea account Groq free", "API key in secret, mai in chat"]),
     "colab-free": dict(
         kind="manual-only", tasks=["keyshot-i2v", "render"],
         quota="GPU non garantita, limiti non pubblicati, max ~12h",
@@ -86,31 +125,6 @@ PROVIDERS = {
         reliability=0.4, license="modelli scelti da noi",
         privacy="notebook tuo",
         setup=["solo manuale: apri il notebook pacchetto e premi Run"]),
-    "hf-image-gen": dict(
-        kind="external-gpu", tasks=["image-gen", "image-edit"],
-        quota="ZeroGPU condivisa ~2min/giorno anon, ~5min free token",
-        auth="opzionale HF_TOKEN env", automation="api-coda",
-        reliability=0.6,
-        license="FLUX.1 schnell/Z-Image/Qwen-Image/FLUX.2-klein-4B Apache-2.0",
-        privacy="prompt/keyframe AION propri",
-        setup=["(opzionale) account HF free + token Read in secret"]),
-    "pollinations-classic": dict(
-        kind="external-api", tasks=["image-gen"],
-        quota="1 img/45s per IP, ~768px, logo",
-        auth="nessuna", automation="http pacing 46s",
-        reliability=0.5, license="termini Pollinations",
-        privacy="prompt pubblici/cache", setup=[]),
-    "ace-step": dict(
-        kind="external-gpu", tasks=["music"],
-        quota="ZeroGPU condivisa o Kaggle",
-        auth="opzionale HF_TOKEN", automation="api-coda/kernel",
-        reliability=0.55, license="Apache-2.0/MIT",
-        privacy="prompt AION", setup=[]),
-    "kokoro-tts": dict(
-        kind="internal", tasks=["tts"],
-        quota="CPU locale illimitata", auth="nessuna",
-        automation="piena locale", reliability=0.9,
-        license="Apache-2.0", privacy="locale", setup=[]),
     "vidnoz-gen-manual": dict(
         kind="manual-only", tasks=["keyshot-i2v"],
         quota="report contrastanti: Gen standalone ~1 free/giorno 5-8s "
@@ -126,29 +140,23 @@ PROVIDERS = {
 
 # preferenza per task: prima il legale automatizzabile affidabile
 PREFERENCE = {
-    "keyshot-i2v": ["hf-zerogpu-wan", "kaggle", "hf-zerogpu-ltx",
+    "keyshot-i2v": ["hf-zerogpu-wan", "kaggle", "modal-starter", "hf-zerogpu-ltx",
                     "hf-zerogpu-tooncrafter", "vidnoz-gen-manual",
                     "colab-free", "internal-cpu"],
-    "interp-60": ["internal-cpu", "hf-zerogpu-rife", "kaggle"],
-    "upscale": ["internal-cpu", "hf-zerogpu-realesrgan", "kaggle"],
+    "interp-60": ["internal-cpu", "hf-zerogpu-rife", "kaggle", "lightning-ai", "inferless", "modal-starter"],
+    "upscale": ["internal-cpu", "hf-zerogpu-realesrgan", "kaggle", "lightning-ai", "inferless", "saturn-cloud", "modal-starter"],
     "matte": ["internal-cpu", "kaggle"],
     "foley": ["internal-cpu", "hf-zerogpu-ltx"],
-    "storyboard": ["internal-cpu"],
-    "image-gen": ["hf-image-gen", "pollinations-classic", "kaggle"],
-    "image-edit": ["hf-image-gen", "kaggle"],
-    "music": ["ace-step", "kaggle", "internal-cpu"],
-    "tts": ["kokoro-tts", "internal-cpu", "kaggle"],
-    "montage": ["internal-cpu"],
-    "render": ["internal-cpu", "kaggle", "colab-free"],
+    "storyboard": ["internal-cpu", "groq-free"],
+    "render": ["internal-cpu", "kaggle", "lightning-ai", "saturn-cloud", "inferless", "modal-starter", "colab-free"],
 }
 # budget giornaliero locale prudente per provider (job/giorno)
 DAILY_BUDGET = {"hf-zerogpu-wan": 1, "hf-zerogpu-ltx": 1,
                 "hf-zerogpu-tooncrafter": 1, "hf-zerogpu-rife": 2,
                 "hf-zerogpu-realesrgan": 2, "kaggle": 4,
-                "colab-free": 1, "vidnoz-gen-manual": 1,
-                "internal-cpu": 9999, "hf-image-gen": 6,
-                "pollinations-classic": 20, "ace-step": 2,
-                "kokoro-tts": 9999}
+                "colab-free": 1, "vidnoz-gen-manual": 1, "lightning-ai": 2,
+                "saturn-cloud": 1, "inferless": 2, "modal-starter": 4, "groq-free": 20,
+                "internal-cpu": 9999}
 
 
 @dataclass
@@ -194,15 +202,19 @@ class Orchestrator:
     def __init__(self, ledger=None, configured=None):
         self.ledger = ledger or QuotaLedger()
         # provider con setup completato da Mirko (secret presenti)
-        self.configured = configured or {"internal-cpu", "hf-zerogpu-wan",
-                                        "hf-image-gen",
-                                        "pollinations-classic",
-                                        "kokoro-tts", "ace-step"}
+        self.configured = configured or {"internal-cpu", "hf-zerogpu-wan"}
         if os.environ.get("HF_TOKEN"):
             self.configured |= {p for p in PROVIDERS
-                                if p.startswith("hf-")}
+                                if p.startswith("hf-zerogpu")}
         if os.environ.get("KAGGLE_KEY"):
             self.configured.add("kaggle")
+        for env, name in [("LIGHTNING_TOKEN", "lightning-ai"),
+                          ("SATURN_TOKEN", "saturn-cloud"),
+                          ("INFERLESS_API_KEY", "inferless"),
+                          ("MODAL_TOKEN_ID", "modal-starter"),
+                          ("GROQ_API_KEY", "groq-free")]:
+            if os.environ.get(env):
+                self.configured.add(name)
         self.queue: list[Job] = []
 
     def submit(self, task, payload=None, priority=5):
