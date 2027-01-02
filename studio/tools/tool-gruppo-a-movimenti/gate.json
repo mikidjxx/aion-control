@@ -1,0 +1,40 @@
+{
+  "gruppo": "A movimenti",
+  "tool": [
+    "MediaPipe Pose adapter",
+    "foot IK due ossa + foot plant",
+    "easing library + spring follow-through"
+  ],
+  "mediapipe": {
+    "installed": true,
+    "available": true,
+    "version": "1.5.0",
+    "backend": "tasks.PoseLandmarker",
+    "error": null,
+    "licenza": "Apache-2.0",
+    "modello": "pose_landmarker_lite.task sha256 59929e1d...574a",
+    "detection_frame_cartoon": "None (stilizzato, dichiarato: usare driving umano/silhouette, fallback rig)"
+  },
+  "prima": {
+    "penetrazione_suolo_px": 2.8,
+    "errore_contatto_medio_px": 1.59,
+    "bend_ginocchio_min_deg": 0.0,
+    "bend_ginocchio_max_deg": 0.0,
+    "jerk_totale_xy": 622.8
+  },
+  "dopo": {
+    "penetrazione_suolo_px": 0.0,
+    "errore_contatto_medio_px": 0.06,
+    "bend_ginocchio_min_deg": 5.1,
+    "bend_ginocchio_max_deg": 67.7,
+    "jerk_totale_xy": 586.1
+  },
+  "frame": 120,
+  "fps": 24,
+  "durata_s": 5,
+  "frozen": 0,
+  "scala_rivale_aion": 1.615,
+  "zero_spend": true,
+  "merge": "approvato da Mirko 2027-01-02, merge gruppo A movimenti",
+  "pass": true
+}

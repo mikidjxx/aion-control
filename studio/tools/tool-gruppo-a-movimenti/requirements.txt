@@ -1,0 +1,6 @@
+mediapipe==1.5.0
+opencv-python-headless==5.1.0.95
+numpy==2.6.0
+pillow
+# modello: models/pose_landmarker_lite.task (Apache-2.0, sha256 59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a)
+# runtime VM: LD_LIBRARY_PATH=~/workspace/aion-tool-gruppo-a-movimenti/libs/usr/lib/x86_64-linux-gnu (libEGL/libGLESv2 estratti in workspace, apt lock di sistema)
