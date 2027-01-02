@@ -6,6 +6,7 @@ import {productionFocus} from "./studio-focus.mjs";
 import {reserveClipStorage,storeClip,abandonClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
 import {moveScene,moveLtxScene,moveLtxFastScene,HF_LTX_SECONDS,HF_LTX_FAST_SECONDS,readQuota,quotaRest} from "./hf-motion.mjs";
 import {hfMotionBudget,hfQuotaAvailable,runSecondLane} from "./studio-motion-queue.mjs";
+import {autorizzaChiamata,fetchGuardato,guardCommerciale} from "./audit-guard.mjs";
 // Moving scenes with Agnes AI: agnes-video-2.5-flash, from a drawing to a clip of 4 to 12 seconds, 720x1280. The model costs $0 a second "for a limited
 // time" (page read on 27 December 2026), and the account has no payment method. Only this model is ever asked for: the one without "flash" is paid.
 // The offer has no end date, so FREE_READ says until when that reading is trusted: later nothing is asked before somebody reads the price again.
@@ -36,6 +37,8 @@ async function talk(url,key,init,fetcher){
 }
 // Leaves one scene to be made and returns its number. The clip has the shape of the drawing: a shape asked for here is refused. "last" is the drawing to end on, if there is one.
 export async function askClip({key,first,last,prompt,seconds=4,seed=1,now=Date.now(),fetcher=fetch}){
+ const gate=autorizzaChiamata("agnes");if(!gate.ok)throw failed("agnes_audit_guard",gate.motivo);
+ fetcher=fetchGuardato(fetcher);
  if(!key)throw failed("agnes_no_key");
  if(now>=FREE_READ)throw failed("agnes_price_unread","The free price was last read on 27 December 2026");
  const body={model:AGNES_MODEL,prompt,mode:"keyframe",first_frame:first,...(last?{last_frame:last}:{}),seconds:String(Math.max(4,Math.min(12,Math.ceil(seconds)))),size:"720P",seed,n:1};
@@ -45,6 +48,8 @@ export async function askClip({key,first,last,prompt,seconds=4,seed=1,now=Date.n
 }
 // null while it is being made, the bytes of the MP4 when it is ready.
 export async function readClip({key,id,fetcher=fetch}){
+ const gate=autorizzaChiamata("agnes");if(!gate.ok)throw failed("agnes_audit_guard",gate.motivo);
+ fetcher=fetchGuardato(fetcher);
  if(!key)throw failed("agnes_no_key");
  const x=await talk(AGNES_API+"/agnesapi?video_id="+encodeURIComponent(id)+"&model_name="+AGNES_MODEL,key,{method:"GET"},fetcher);
  if(x.status==="failed")throw failed("agnes_failed",JSON.stringify(x.error??x),key);
@@ -166,6 +171,7 @@ async function pixelsterTick(env,{now,fetcher,episode}){
 // Direct image + prompt video first. Keep a successful route sticky; rotate only when it fails or cannot be admitted.
 // What is ready stays, so the work goes on from where it stopped.
 export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https://aion-control.mikistassi97.workers.dev",clock=Date.now}={}){
+ fetcher=fetchGuardato(fetcher);
  const started=clock();
  const db=env.DB;if(env.AION_PAUSED==="true"||env.AION_STUDIO==="false"||!env.VIDEO)return {did:"nothing"};
  try{if(!await db.prepare("SELECT 1 ok FROM studio_clip_jobs WHERE state IN ('making','waiting','asking','moving','pixelster_moving') LIMIT 1").first())return {did:"nothing"}}catch{return {did:"nothing"}}
@@ -175,7 +181,7 @@ export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https:/
  await db.prepare("UPDATE studio_clip_jobs SET state=CASE WHEN state IN ('asking','pixelster_moving') THEN 'failed' ELSE 'waiting' END,error=CASE WHEN state='asking' THEN 'agnes_submission_uncertain' WHEN state='pixelster_moving' THEN 'pixelster_submission_uncertain' ELSE error END,updated_at=? WHERE state IN ('moving','asking','pixelster_moving') AND next_at<=?").bind(now,now).run();
  let diagnostic=false;
  try{diagnostic=!!await db.prepare("SELECT 1 FROM studio_media_checks WHERE capability='agnes_video' AND state IN ('running','pending') AND started_at>?").bind(now-2*3600000).first()}catch{}
- const agnes=env.AGNES_API_KEY&&!diagnostic&&!await resting(db,"agnes",now);
+ const agnes=env.AGNES_API_KEY&&guardCommerciale("agnes").ok&&!diagnostic&&!await resting(db,"agnes",now);
  // Production dispatch is sequential even when legacy parallel configuration is present.
  // Existing remote jobs must be polled independently of new dispatch.
  const pending=await db.prepare("SELECT 1 ok FROM studio_clip_jobs WHERE state='making' AND NOT EXISTS(SELECT 1 FROM studio_episodes e WHERE e.id=studio_clip_jobs.episode AND e.stage='stopped') LIMIT 1").first();
@@ -192,7 +198,7 @@ export async function clipTick(env,{now=Date.now(),fetcher=fetch,origin="https:/
  if(shortBody&&state.comboEpisode!==episode)state={...state,last:null,visited:[],comboEpisode:episode,combo:null};
  // Change preference once, without shortening an already scheduled retry.
  if(state.policy!=="direct-i2v-v2")state={policy:"direct-i2v-v2",nextAt:state.nextAt??0};
- const pixelster=await pixelsterVideoReady(env)&&(await pixelsterAvailability(db,now)).reason==="available";
+ const pixelster=guardCommerciale("pixelster").ok&&await pixelsterVideoReady(env)&&(await pixelsterAvailability(db,now)).reason==="available";
  const hfReady=!!env.HF_TOKEN&&!await resting(db,HF,now);
  const providers=[{id:HF,eligible:hfReady},{id:"pixelster",eligible:pixelster},{id:"agnes",eligible:!!agnes&&!pending&&now<FREE_READ},{id:LTX,eligible:hfReady&&env.AION_HF_LTX!=="false"&&!await resting(db,LTX,now)},{id:LTX_FAST,eligible:hfReady&&env.AION_HF_LTX!=="false"&&!await resting(db,LTX_FAST,now)}];
  for(let attempt=0;attempt<providers.length;attempt++){

@@ -3,6 +3,7 @@ import {productionFocus} from "./studio-focus.mjs";
 import {RELEASE_SCHEMA} from "./studio-release.mjs";
 import {reserveClipStorage,storeClip,abandonClip,CLIP_BYTES} from "./studio-kv-budget.mjs";
 import {clipKey} from "./hf-motion.mjs";
+import {autorizzaChiamata,fetchGuardato} from "./audit-guard.mjs";
 // Voices, 2.5D scenes and editing on Modal, on processors only (integrations/modal/studio_service.py, docs/studio-modal.md).
 // The account has no payment method and 30 dollars of computing a month: AION stops by itself at half of them.
 export const MODAL_URL="https://mikidjxx--aion-studio.modal.run";
@@ -102,6 +103,9 @@ async function editPreflight(db,job,now){
 }
 // One turn of the minute clock: at most one job on Modal at any time, and never one that the month's cap could not pay to its last second.
 export async function modalTick(env,{now=Date.now(),fetcher=fetch}={}){
+ // Guard audit prima di tutto: Modal e vietato sempre, nessun job riservato.
+ const gate=autorizzaChiamata("modal");if(!gate.ok)return {did:"nothing",why:"audit_guard",error:gate.motivo};
+ fetcher=fetchGuardato(fetcher);
  const db=env.DB;
  if(!db||!env.VIDEO||!env.MODAL_TOKEN_SECRET||env.AION_MODAL==="false"||env.AION_STUDIO==="false"||env.AION_PAUSED==="true")return {did:"nothing",why:"off"};
  const {mode}=await readStudioControl(db);if(mode==="paused")return {did:"nothing",why:"paused"};
