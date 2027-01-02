@@ -20,3 +20,11 @@ test("Design-7 schermate 2-7 fedeli foto Mirko con copertine benchmark",()=>{
  assert.ok(!html.includes("@aionstudio'"),"handle mock foto non copiato");
  assert.ok(!/quandela/i.test(html));
 });
+test("Icone Design-7: set linea unico, niente emoji UI",()=>{
+ for(const s of ["Icone Design-7: set linea unico","cardIcon","icon('bell')","icon('engine')","icon('publish')","icon('library')","icon('youtube')","icon('tiktok')","icon('instagram')","coverFor(0,'AION ORBIT')"])
+  assert.ok(html.includes(s),s);
+ assert.ok(!/[\u{1F000}-\u{1FAFF}]/u.test(html),"niente emoji pittografiche nel sito");
+ assert.ok(!html.includes('placeholder="🔍'),"placeholder ricerca senza emoji");
+ assert.match(html,/nav a svg\.i\{width:20px;height:20px\}/);
+ assert.match(html,/\.d7-stepper a>svg\.i\{width:27px/);
+});

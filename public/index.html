@@ -962,6 +962,26 @@ table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--muted);
 .pub-filter input,.pub-filter select{background:#10101e!important;border-radius:12px;color:var(--ink)}
 fieldset{border:0;margin:0;padding:0;min-width:0}
 @media(max-width:900px){main{margin-left:0;padding:0 16px 112px}header{margin:0 -16px 16px;padding:0 16px}.d7-cols{grid-template-columns:1fr}.d7-stepper{grid-template-columns:1fr 1fr}.d7-hero{flex-direction:column;align-items:flex-start;padding:22px}.d7-hero h2{font-size:34px}}
+
+/* Icone Design-7: set linea unico, dimensioni/allineamento coerenti foto Mirko */
+svg.i{width:20px;height:20px;flex:none;vertical-align:-4px}
+nav a svg.i{width:20px;height:20px}
+button svg.i,a.primary svg.i,a.ghost svg.i,.primary svg.i{width:18px;height:18px;vertical-align:-3px}
+.d7-hero .primary svg.i{width:22px;height:22px}
+.d7-stepper a>svg.i{width:27px;height:27px;flex:none}
+h2 svg.i,h3 svg.i{width:22px;height:22px;vertical-align:-4px;margin-right:2px}
+.zero-pill{display:inline-flex;align-items:center;gap:6px}.zero-pill svg.i{width:15px;height:15px;vertical-align:0}
+.icon-btn{display:grid;place-items:center;position:relative}.icon-btn svg.i{width:22px;height:22px;vertical-align:0}
+.icon-btn .dot{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:#ff5c8a}
+.step-banner .n svg.i{width:27px;height:27px;vertical-align:0}
+.gpu-card h3{display:flex;align-items:center;gap:9px}.gpu-card h3 svg.i{width:20px;height:20px;color:#8b6cff;flex:none}
+.d7-ops b{display:inline-flex;align-items:center;gap:8px}
+.d7-thumb{padding:0;overflow:hidden}.d7-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.lib-search,.pub-filter input[type=search]{padding-left:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a49ec4' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:14px center;background-size:18px}
+.video-thumb svg.i{width:44px;height:44px;color:#8b6cff}
+.badge svg.i,.meta-chip svg.i{width:14px;height:14px;vertical-align:-2px}
+#flowbar svg.i{width:21px;height:21px}
+details summary svg.i{width:18px;height:18px}
 </style>
 <button class="skip" data-do="skip">Vai al contenuto</button><div id="tip" role="status" hidden></div><aside id="side" aria-label="Menu AION"></aside><main id="main"><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out" tabindex="-1"></div><nav id="flowbar" aria-label="Percorso video in quattro passi"></nav><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
 <script>
@@ -971,17 +991,18 @@ const paths={
  growth:'M3 3v18h18 M7 16l4-5 4 3 6-8 M16 6h5v5',
  manager:'M12 2v3M4 5h16v6H4z M12 11v4m-7 0h14M5 15v2m7-2v2m7-2v2M2 17h6v5H2zm7 0h6v5H9zm7 0h6v5h-6z',
  archive:'M3 4h18v5H3z M5 9v11h14V9 M10 13h4',
- channels:'M4 21V11h4v10z M10 21V4h4v17z M16 21v-7h4v7z',
+ channels:'M4 20V10 M10 20V4 M16 20v-7 M22 20H2',
  film:'M3 4h18v16H3z M8 4v16 M16 4v16 M3 9h5 M3 15h5 M16 9h5 M16 15h5',
  activity:'M2 12h5l3-9 4 18 3-9h5',control:'M4 5h16M4 12h16M4 19h16M8 3v4M16 10v4M11 17v4',home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  agents:'M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2M12 7V3m-1 0h2M8 12v2m8-2v2M1 12v3m22-3v3',
- pulse:'M2 12h5l3-9 4 18 3-9h5', target:'M21 12a9 9 0 1 1-9-9 M17 12a5 5 0 1 1-5-5 M12 12l9-9m-4 0v4h4',
+ pulse:'M7 7h10v10H7z M10.5 10.5h3v3h-3z M9 2v5 M15 2v5 M9 17v5 M15 17v5 M2 9h5 M2 15h5 M17 9h5 M17 15h5', target:'M21 12a9 9 0 1 1-9-9 M17 12a5 5 0 1 1-5-5 M12 12l9-9m-4 0v4h4',
  task:'M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 14l3 3 5-6',
  music:'M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M9 9l12-2',
- raptor:'M3 5h18v13H9l-6 4V5m4 5h10m-10 4h6',voice:'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4',log:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',
+ raptor:'M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5z',voice:'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z M5 11a7 7 0 0 0 14 0 M12 18v3',log:'M9 4h6v3H9z M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3 M9 12h6 M9 16h6',
  sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5m-5 5a9 9 0 0 0 15 6l3-3m0 5v-5h-5',next:'M4 12h16m-6-6 6 6-6 6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',menu:'M3 6h18M3 12h18M3 18h18',
- pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',panel:'M4 5h16v14H4z M4 10h16 M9 10v9',import:'M12 3v12m0 0 5-5m-5 5-5-5 M4 19h16',engine:'M5 19a7 7 0 1 1 14 0z M12 19l4-6 M3 21h18','engine-live':'M2 12h5l3-9 4 18 3-9h5',publish:'M22 2L11 13 M22 2l-7 20-4-9-9-4z',library:'M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13',design:'M12 19l7-7 3 3-7 7-3-3z M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z'}
-const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+ pay:'M17 5a8 8 0 1 0 0 14M4 10h10M4 14h9',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',spark:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z','panel':'M3 10.5 12 3l9 7.5 M5 9v12h14V9 M10 21v-6h4v6','import':'M12 3v11 m-4-4 4 4 4-4 M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3','engine':'M3 10h18v10H3z M3.5 10 5 4h14l1.5 6 M8 4l2.5 6 M13 4l2.5 6 M18 4l2 6','engine-live':'M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z','publish':'M12 14V3 m-4 4 4-4 4 4 M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3','library':'M3 5h18v14H3z M8.5 12.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M3 17l5-5 4 4 3-3 6 6','design':'M17 3l4 4L8.5 19.5 3 21l1.5-5.5z M14.5 5.5l4 4',bell:'M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9 M10 20a2.2 2.2 0 0 0 4 0',help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M9.5 9.5A2.5 2.5 0 1 1 12 12.5V14 M12 17.5h.01',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.3-4.3',play:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M10 8.5l6 3.5-6 3.5z',layers:'M12 3l9 5-9 5-9-5z M3 13l9 5 9-5',gear:'M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z M12 3v2.5 M12 18.5V21 M3 12h2.5 M18.5 12H21 M5.6 5.6l1.8 1.8 M16.6 16.6l1.8 1.8 M18.4 5.6l-1.8 1.8 M7.4 16.6l-1.8 1.8',check:'M4 12.5l5 5L20 6.5',alert:'M12 3 2.5 20h19z M12 10v5 M12 17.8h.01',image:'M3 5h18v14H3z M8.5 12.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M3 17l5-5 4 4 3-3 6 6',video:'M3 6h13v12H3z M16 10.5 21 7v10l-5-3.5',bot:'M5 8h14v11H5z M12 8V4 M9 4h6 M9 13h.01 M15 13h.01 M9.5 16.5h5',cloud:'M7 18h10a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.2 11 3.8 3.8 0 0 0 7 18z',zap:'M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z',plus:'M12 5v14 M5 12h14',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3.5 2',link:'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7',radio:'M12 12h.01 M8.5 15.5a5 5 0 0 1 0-7 M15.5 8.5a5 5 0 0 1 0 7 M6 18a9 9 0 0 1 0-12 M18 6a9 9 0 0 1 0 12',monitor:'M3 4h18v12H3z M9 20h6 M12 16v4',wrench:'M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3z',code:'M8 6 3 12l5 6 M16 6l5 6-5 6',atom:'M12 12h.01 M12 21a9 4 0 1 0 0-18 9 4 0 0 0 0 18z M21 12a4 9 0 1 0-18 0 4 9 0 0 0 18 0z',flask:'M10 3h4 M11 3v6l-5.5 9A2 2 0 0 0 7.2 21h9.6a2 2 0 0 0 1.7-3L13 9V3 M8 15h8',shield:'M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z M9 12l2 2 4-4',globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z',youtube:'M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z M10 9l5 3-5 3z',tiktok:'M9 18V6l10-2v11 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M19 15a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',instagram:'M4 4h16v16H4z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M17.5 6.5h.01',book:'M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13',x:'M6 6l12 12 M18 6L6 18',flag:'M5 21V4 M5 5h12l-2.5 3.5L17 12H5'}
+const icon=(k,cls)=>'<svg class="i'+(cls?' '+cls:'')+'" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+const cardIcon=t=>icon(/gemini|groq|openrouter|cervell|brain/i.test(t)?'spark':/clod|immagin|photo|image/i.test(t)?'image':/vaaya|voce|voice|whisper/i.test(t)?'voice':/ltx|wan|flow|vids|agnes|video|film/i.test(t)?'video':/kaggle|lightning|amd|gpu|saturn|inferless|baseten|modal/i.test(t)?'zap':/tesser|monitor|vm|dev|jupyter|github|cloudflare|motore interno|cpu/i.test(t)?'monitor':/programmi|tool|design studio/i.test(t)?'wrench':/agenti|agent|xpectrum|base44/i.test(t)?'bot':/quantum|qbraid|iqm|qollab|eurohpc/i.test(t)?'atom':/bytez|next u|videoo|idea/i.test(t)?'flask':/router|guard|shield/i.test(t)?'shield':/totale|target/i.test(t)?'target':'layers','ic-card')
 const pages={panel:'Inizia qui',engine:'Crea video',import:'Importa',publish:'Pubblica',library:'Libreria','engine-live':'Motore live',design:'Disegna',home:'Studio',activity:'Attività in diretta',control:'Centro operativo',channels:'Canali e statistiche',music:'Console musicale',archive:'Archivio',agents:'Agenti',log:'Registro studio',manager:'Regia IA',growth:'Crescita IA',roadmap:'Roadmap',raptor:'Chat Raptor',voice:'Assistente vocale',pulse:'Cervelli e GPU'}
 const pageHelp={panel:'Quattro passi semplici: crea, importa, pubblica, guarda i risultati. AION ti dice sempre qual è il prossimo.',engine:'Passo 1 di 4 · Descrivi il video in italiano: AION capisce tutto, ti mostra il piano e lo mette in coda.',import:'Passo 2 di 4 · Carica il file sul sito e scegli per cosa serve. Gli hashtag sono già pronti.',publish:'Passo 3 di 4 · Metti il video in coda per i canali. Se un canale non è collegato, te lo diciamo chiaro: niente finte pubblicazioni.',library:'Passo 4 di 4 · I tuoi video, la coda e i numeri dei canali, tutti in un posto.','engine-live':'Guarda il cartone mentre nasce: frame, fase, progresso e log del motore, aggiornati da soli.',design:'Copertine, ritocco e blueprint: i tre strumenti di design del motore, semplici e nostri.',channels:'YouTube @AION-STUDIO-i7z e TikTok @aionstudio2026: apri i canali, carica a mano o leggi i numeri veri. Ciò che manca resta un trattino.',pulse:'Groq, OpenRouter, Hugging Face e Kaggle: stato vero letto dal registro, niente collegamenti finti.'}
 const flowPages=['panel','engine','import','publish','library','design']
@@ -1243,8 +1264,8 @@ function shell(){
   +'<div class="profile row"><span class="face"><img src="'+MASCOT_HEAD+'" alt="AION"></span><div><b>Mirko</b><br><small>Master · '+(d?'Online':'Area privata')+'</small></div></div></div>'
  const bar=$('flowbar');if(bar)bar.innerHTML=flow.map(([k,n,label])=>'<a href="#'+k+'" '+(page===k?'class="current" aria-current="page"':'')+'>'+icon(k)+(k==='engine-live'?'Live':label)+'</a>').join('')
  $('head').innerHTML='<div class="row"><button id="toggle" aria-label="Apri o chiudi il menu" aria-controls="side" aria-expanded="'+($('side').classList.contains('open'))+'" data-do="menu" class="icon">'+icon('menu')+'</button>'
-  +'<div class="crumb">AION CONTROL / AION STUDIO<small>Cockpit di Mirko · '+pages[page]+'</small></div><span class="zero-pill">⚡ Zero spese extra</span></div><div class="row">'
-  +'<button class="icon-btn" aria-label="Notifiche" title="Notifiche">🔔</button><button class="icon-btn" aria-label="Aiuto" title="Aiuto">?</button><span class="top-avatar"><img src="'+MASCOT_HEAD+'" alt="Mirko Master"></span><b>Mirko</b>'+(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Aggiornato':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
+  +'<div class="crumb">AION CONTROL / AION STUDIO<small>Cockpit di Mirko · '+pages[page]+'</small></div><span class="zero-pill">'+icon('zap')+' Zero spese extra</span></div><div class="row">'
+  +'<button class="icon-btn" aria-label="Notifiche" title="Notifiche">'+icon('bell')+'<span class="dot"></span></button><button class="icon-btn" aria-label="Aiuto" title="Aiuto">'+icon('help')+'</button><span class="top-avatar"><img src="'+MASCOT_HEAD+'" alt="Mirko Master"></span><b>Mirko</b>'+(d?'<span class="badge '+(live?'ok':'bad')+'">'+(live?'Aggiornato':'Non aggiornato')+'</span><small>Ultima lettura '+fmt(last)+'</small><button title="Aggiorna" aria-label="Aggiorna" data-do="reload" class="icon">'+icon('sync')+'</button>':'<span class="badge">Accesso riservato</span>')+'</div>'
  strip()
 }
 function login(){
@@ -1613,21 +1634,21 @@ function teamPanel(){
 }
 function integrationsPanel(){
  const rows=[
- ['✨ Gemini famiglia','Cervello + QA keyframe','Attivo · verificato live','ok','Mirko + sorella + fratello, ledger separati, cap 400/giorno ciascuno. Niente billing.'],
- ['⚡ Groq + OpenRouter','Cervelli di riserva','Attivo · verificato live','ok','Solo modelli free, max_price=0, nessun fallback a pagamento.'],
- ['🖼️ CLoD','Keyframe + cervello','Attivo · verificato live','ok','5 immagini/giorno FLUX.1 schnell 720×1280, costo $0. Video free da verificare; diritti da confermare prima di pubblicare.'],
- ['🗣️ Vaaya','Voce inglese + Whisper','Attivo · verificato live','ok','Kokoro EN 5.000 caratteri/giorno, voci default inglese. Solo :free.'],
- ['🎬 LTX-2.5 ZeroGPU','Hero shot video+audio','Attivo · verificato live','ok','Space ufficiale Lightricks, host registrato: ~1 shot/giorno da keyframe promossa, quota condivisa 300 s/giorno.'],
- ['🌊 Wan 2.2 ZeroGPU','Segmenti video','Attivo · quota condivisa','ok','300 s/giorno condivisi con LTX; finishing interno 720×1280 60fps.'],
- ['🎥 Google Flow / Vids','Clip manuali','Manuale','warn','Flow 5 clip/giorno, Vids 25 clip entro 31/01/2027. Pacchetti prompt pronti, nessuna API/scraping.'],
- ['🦘 Kaggle famiglia','GPU solo test','Quarantena','warn','Termini non commerciali: output mai in episodi pubblicabili.'],
- ['🌩️ Lightning AI','GPU commerciale','Bloccato · 0 crediti','warn','Wallet 0,00 senza carta: router non seleziona mai GPU/Model API.'],
- ['🖥️ Tesser','VM CPU dev/test','Attivo · verificato live','ok','$5 grant, $0 spesi, overage off. Non è GPU.'],
- ['🧰 Programmi free','darktable · Tiled · Shotcut/MLT · LDtk','Attivo','ok','Grade, layout, montaggio e livelli dentro il motore.'],
- ['💻 Ambienti dev','JupyterLite · devcontainer · Nix/Podman','Attivo','ok','WebContainers in quarantena (solo open-source). Codespaces solo dev/QA.'],
- ['🤖 Agenti','LangGraph · Google ADK','Interno','ok','Dify/n8n solo interni, mai hosted/rivenduti.'],
- ['⚛️ qBraid','Simulatore quantum free','Attivo · verificato live','ok','Costo 0, QPU a pagamento bloccate. Il quantum non accelera il render.'],
- ['🌌 Open Quantum · Pasqal · EuroHPC','Quantum da attivare/manuale','Da attivare','warn','Solo ottimizzazione non sensibile contro baseline classica. IQM/Qollab quarantena ricerca/test.']]
+ ['Gemini famiglia','Cervello + QA keyframe','Attivo · verificato live','ok','Mirko + sorella + fratello, ledger separati, cap 400/giorno ciascuno. Niente billing.'],
+ ['Groq + OpenRouter','Cervelli di riserva','Attivo · verificato live','ok','Solo modelli free, max_price=0, nessun fallback a pagamento.'],
+ ['CLoD','Keyframe + cervello','Attivo · verificato live','ok','5 immagini/giorno FLUX.1 schnell 720×1280, costo $0. Video free da verificare; diritti da confermare prima di pubblicare.'],
+ ['Vaaya','Voce inglese + Whisper','Attivo · verificato live','ok','Kokoro EN 5.000 caratteri/giorno, voci default inglese. Solo :free.'],
+ ['LTX-2.5 ZeroGPU','Hero shot video+audio','Attivo · verificato live','ok','Space ufficiale Lightricks, host registrato: ~1 shot/giorno da keyframe promossa, quota condivisa 300 s/giorno.'],
+ ['Wan 2.2 ZeroGPU','Segmenti video','Attivo · quota condivisa','ok','300 s/giorno condivisi con LTX; finishing interno 720×1280 60fps.'],
+ ['Google Flow / Vids','Clip manuali','Manuale','warn','Flow 5 clip/giorno, Vids 25 clip entro 31/01/2027. Pacchetti prompt pronti, nessuna API/scraping.'],
+ ['Kaggle famiglia','GPU solo test','Quarantena','warn','Termini non commerciali: output mai in episodi pubblicabili.'],
+ ['Lightning AI','GPU commerciale','Bloccato · 0 crediti','warn','Wallet 0,00 senza carta: router non seleziona mai GPU/Model API.'],
+ ['Tesser','VM CPU dev/test','Attivo · verificato live','ok','$5 grant, $0 spesi, overage off. Non è GPU.'],
+ ['Programmi free','darktable · Tiled · Shotcut/MLT · LDtk','Attivo','ok','Grade, layout, montaggio e livelli dentro il motore.'],
+ ['Ambienti dev','JupyterLite · devcontainer · Nix/Podman','Attivo','ok','WebContainers in quarantena (solo open-source). Codespaces solo dev/QA.'],
+ ['Agenti','LangGraph · Google ADK','Interno','ok','Dify/n8n solo interni, mai hosted/rivenduti.'],
+ ['qBraid','Simulatore quantum free','Attivo · verificato live','ok','Costo 0, QPU a pagamento bloccate. Il quantum non accelera il render.'],
+ ['Open Quantum · Pasqal · EuroHPC','Quantum da attivare/manuale','Da attivare','warn','Solo ottimizzazione non sensibile contro baseline classica. IQM/Qollab quarantena ricerca/test.']]
  return panel('Integrazioni recenti · stato vero','<div class="gpu-grid">'+rows.map(([t,r,b,tone,d])=>'<article class="gpu-card"><h3>'+t+'</h3><p>'+r+'</p><span class="meta-chip '+tone+'">'+b+'</span><p class="brain-note"><small>'+d+'</small></p></article>').join('')+'</div><p class="space"><small>Zero spese extra: guard anti-spesa su ogni nodo, stati veri, niente badge LIVE finti.</small></p>')
 }
 function infrastructurePanel(){
@@ -1801,7 +1822,7 @@ function professionCity(){
   return '<article class="office"><div class="facade"><svg aria-hidden="true" width="180" height="44" viewBox="0 0 180 44"><g stroke="#231936" stroke-width="2.5"><rect x="4" y="5" width="168" height="43" rx="4" fill="'+paint+'"/>'+windows+'<path d="M2 34h173v9H2z" fill="#fff"/></g></svg><h3>'+E(name)+'</h3></div><div class="staffcount">'+assigned.length+(assigned.length===1?' assegnata':' assegnate')+' · '+valid+' con esito valido</div><div class="roster">'+(people||'<small>Nessuno specialista assegnato</small>')+'</div><footer><b>Giro '+Number(number)+(team.length&&(assigned.length?assigned:team).every(n=>results[n]&&!pending[n])?' completato':'')+'</b><span>✓ '+counts[1]+'　× '+counts[2]+'　? '+counts[0]+'</span></footer><small>'+E(does||'')+(working?' · In attività':'')+'</small>'+errors+costs+(backup.length?'<details data-key="reserves-'+E(id)+'"><summary>'+backup.length+(backup.length===1?' riserva compatibile':' riserve compatibili')+'</summary>'+backup.map(n=>'<p>'+E(engineName(n))+' · '+labels[!results[n]?0:results[n].ok?1:2]+'</p>').join('')+'</details>':'')+(previous?'<details data-key="city-'+E(id)+'"><summary>Giro precedente</summary>'+Object.entries(previous.results).map(([n,r])=>'<p>'+E(engineName(n))+' · '+labels[r.ok?1:2]+'</p>').join('')+'</details>':'')+'</article>'
  }).join('')
  const note=(offline.length?'<p><b>Specialisti indisponibili</b> · '+E(offline.join(', '))+'</p>':'')+(weak.length?'<p><b>Ruoli scoperti</b> · '+E(weak.join(', '))+'</p>':'')+(solo.length?'<p><b>Un solo specialista</b> · '+E(solo.join(', '))+'</p>':'')
- return panel('Città delle IA','<p>🟢 In corso o risposta valida　🔴 Tentativo fallito　🟡 Da provare</p>'+note+'<small>Gli esiti riguardano il giro corrente. Le assegnazioni indicano le competenze, la disponibilità dipende dalle quote. Le riserve possono coprire più ruoli.</small><div class="district">'+blocks+'</div>')
+ return panel('Città delle IA','<p><span class="badge ok">In corso o risposta valida</span> <span class="badge bad">Tentativo fallito</span> <span class="badge warn">Da provare</span></p>'+note+'<small>Gli esiti riguardano il giro corrente. Le assegnazioni indicano le competenze, la disponibilità dipende dalle quote. Le riserve possono coprire più ruoli.</small><div class="district">'+blocks+'</div>')
 }
 function circleClock(){return panel("Orologio dei cerchi",'<div class="row"><svg viewBox="0 0 100 100" width="92" height="92" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--track)" stroke-width="8"/><circle id="circle-clock-ring" cx="50" cy="50" r="42" fill="none" stroke="var(--ok)" stroke-width="8" transform="rotate(-90 50 50)"/><text id="circle-clock-time" x="50" y="56" text-anchor="middle" fill="currentColor" font-size="22">--</text></svg><div><b>Ciclo comune: 60 secondi</b><small>Riferimento temporale locale; non indica una chiamata IA né garantisce un turno dello scheduler.</small></div></div>')}
 function paintCircleClock(){if(document.hidden)return;const t=Date.now()%60000,r=document.getElementById("circle-clock-ring"),v=document.getElementById("circle-clock-time");if(r&&v){r.setAttribute("stroke-dasharray",(t/60000*264)+" 264");v.textContent=Math.ceil((60000-t)/1000)+"s";}}
@@ -2194,7 +2215,7 @@ function channelStats(c){
 }
 function statsPage(){
  if(!chan)return chan===undefined?loadingPanel('Canali e statistiche'):panel('Canali e statistiche',empty('Statistiche non disponibili in questo momento. Riprovo da solo tra poco: i numeri non sono andati persi.')+'<div class="retry-row"><button class="primary" data-do="retry-stats">Riprova</button></div>')
- const info={youtube:['▶','YouTube Shorts','@AION-STUDIO-i7z'],tiktok:['♪','TikTok','@aionstudio2026'],instagram:['◎','Instagram Reels','']}
+ const info={youtube:[icon('youtube'),'YouTube Shorts','@AION-STUDIO-i7z'],tiktok:[icon('tiktok'),'TikTok','@aionstudio2026'],instagram:[icon('instagram'),'Instagram Reels','']}
  const byId=id=>(chan.channels||[]).find(c=>c.id===id)||{id}
  const num=v=>v==null?'—':Number(v).toLocaleString('it-IT')
  const cards=['youtube','tiktok','instagram'].map((id,i)=>{const c=byId(id),[ic,name,handle]=info[id]
@@ -2206,7 +2227,7 @@ function statsPage(){
  const perfHtml=perf.length?perf.map(({c,post},i)=>'<div class="queue-line"><div class="grow"><b>'+E(post.title||'Video')+'</b><small>'+E(info[c.id]?.[1]||c.id)+' · '+num(post.views)+' visualizzazioni</small></div>'+(post.url?external(post.url,'Apri contenuto ↗'):'')+'</div>').join('')
   :empty('<p>Nessun video è ancora uscito su YouTube. Nessun video è ancora uscito su TikTok. I dati mancanti restano —, niente numeri inventati.</p>')
  const conn='<div class="table"><table><thead><tr><th>Canale</th><th>Modalità di collegamento</th><th>Stato</th><th>Ultimo aggiornamento</th><th>Azioni</th></tr></thead><tbody>'
-  +['youtube','tiktok','instagram'].map(id=>{const c=byId(id),[ic,name,handle]=info[id];return '<tr><td><b>'+ic+' '+name+'</b>'+(handle?' <small>'+handle+'</small>':'')+'</td><td>'+(c.connected?'Collegato':'Manuale (carichi tu)')+'</td><td>'+(c.connected?'<span style="color:var(--ok)">● Connesso</span>':'<span style="color:var(--warn)">● Manuale</span>')+'</td><td>'+(c.read_at?fmt(c.read_at,true):'—')+'</td><td><button data-do="retry-stats">↻ Aggiorna</button> <a class="ghost" href="#publish">⚙ Gestisci</a></td></tr>'}).join('')
+  +['youtube','tiktok','instagram'].map(id=>{const c=byId(id),[ic,name,handle]=info[id];return '<tr><td><b>'+ic+' '+name+'</b>'+(handle?' <small>'+handle+'</small>':'')+'</td><td>'+(c.connected?'Collegato':'Manuale (carichi tu)')+'</td><td>'+(c.connected?'<span style="color:var(--ok)">● Connesso</span>':'<span style="color:var(--warn)">● Manuale</span>')+'</td><td>'+(c.read_at?fmt(c.read_at,true):'—')+'</td><td><button data-do="retry-stats">'+icon('sync')+' Aggiorna</button> <a class="ghost" href="#publish">'+icon('gear')+' Gestisci</a></td></tr>'}).join('')
   +'</tbody></table></div><p><small>Dati letti dai canali; non disponibili = —. Caricamento sempre manuale tuo: AION prepara pacchetto, caption e checklist.</small></p>'
  return '<div class="step-banner"><div><h2>Canali e statistiche</h2></div><div class="range-switch" style="margin-left:auto">'
   +[7,30].map(d=>'<button type="button" class="'+(statsRange===d?'on':'')+'" data-stats-range="'+d+'">Ultimi '+d+' giorni</button>').join('')+'</div></div>'
@@ -2411,7 +2432,7 @@ function downloadPackage(v){const text=packageText(v);if(!text){notice('Pacchett
 const guideOf=()=>cp.guide||{flow:[{n:1,page:'engine',name:'Crea video',does:'Col motore 2.5D o chiedendolo ad AION in chat.',cta:'Crea un video'},{n:2,page:'import',name:'Importa',does:'Carica il file sul sito.',cta:'Importa un video'},{n:3,page:'publish',name:'Pubblica',does:'Metti in coda i canali.',cta:'Vai a Pubblica'},{n:4,page:'library',name:'Libreria e statistiche',does:'Video, coda e numeri.',cta:'Apri la libreria'}],checklist:[],nextStep:{page:'import',cta:'Importa un video'},counts:{imports:cp.imports.length,waiting:cp.queue.filter(q=>q.state==='queued').length,published:cp.queue.filter(q=>q.state==='sent').length,engineJobs:cp.engineJobs.length}}
 const loadingPanel=t=>cpError?panel(t,empty(aionMascot('point')+'<p><b>Non riesco a leggere i dati del sito.</b><br>'+E(cpError)+' I tuoi video non sono persi.</p><div class="retry-row"><button class="primary" data-do="retry-data">Riprova adesso</button><a class="primary" href="#channels">Apri i canali veri</a></div>')):panel(t,'<div class="loading" role="status" aria-live="polite" aria-busy="true">'+aionMascot('saluta')+'<p><b>Un attimo…</b> AION sta leggendo i tuoi video e i canali.</p><div class="retry-row"><button data-do="retry-data">Riprova adesso</button></div></div>')
 function stepBanner(n,title,text,action){
- return '<div class="step-banner"><span class="n">'+n+'</span><div><h2>'+title+'</h2><p>'+text+'</p></div>'+(action||'')+aionMascot(n===1?'dance':'point')+'</div>'
+ return '<div class="step-banner"><span class="n">'+(paths[n]?icon(n):n)+'</span><div><h2>'+title+'</h2><p>'+text+'</p></div>'+(action||'')+aionMascot(n===1?'dance':'point')+'</div>'
 }
 function flowCards(){
  const g=guideOf(),next=g.nextStep?.page
@@ -2452,15 +2473,15 @@ function sourceCards(){return '<div class="cards">'+cp.sources.map(x=>'<article 
 function panelPage(){
  if(!cp)return loadingPanel('Inizia qui')
  const g=guideOf(),c=g.counts||{}
- return '<section class="d7-hero"><div><h2>Il tuo studio</h2><p>Crea, importa, pubblica e gestisci i tuoi video. Tutto in AION.</p></div><a class="primary" href="#engine">🎬 Crea un video →</a></section>'
- +'<nav class="d7-stepper" aria-label="Percorso"><a class="on" href="#engine">🎬<span><b>1. Crea</b><small>Genera o realizza il tuo video</small></span>›</a><a href="#import">⬇️<span><b>2. Importa</b><small>Porta dentro i tuoi file</small></span>›</a><a href="#publish">⬆️<span><b>3. Pubblica</b><small>Pubblica sui tuoi canali</small></span>›</a><a href="#library">🖼️<span><b>4. Libreria</b><small>Ritrova e gestisci i tuoi contenuti</small></span></a></nav>'
- +'<div class="d7-cols"><section class="panel"><div class="bar"><h2>▶ Riprendi da dove eri</h2><span>•••</span></div><div class="d7-thumb">🐹🚀</div><h3 style="font-size:22px;margin-top:14px">AION ORBIT</h3><p>'+(c.engineJobs?'Video richiesti al motore: <b>'+c.engineJobs+'</b> · guarda lo stato vero in Motore live.':'Nessun render in corso: crea il prossimo episodio.')+'</p><p style="margin-top:14px"><a class="primary" href="#engine-live">⚡ Apri motore live →</a></p></section>'
- +'<section class="panel"><div class="bar"><h2>⬆ Da pubblicare</h2><small>'+(c.waiting||0)+' video in coda</small></div><p><b>'+(c.imports||0)+'</b> video sul sito · <b>'+(c.published||0)+'</b> pubblicazioni confermate.</p><p style="margin-top:14px"><a class="primary" href="#publish">Vai a Pubblica →</a></p><p style="margin-top:10px"><a class="ghost" href="#import">Importa un video</a></p></section></div>'
- +panel('Le tue serie','<div class="d7-series"><a class="d7-serie" href="#engine"><span class="d7-thumb">🐹🪐</span><span class="pad"><b>AION ORBIT</b><small>La piccola squadra ai confini della galassia</small><span class="go">Crea episodio →</span></span></a><a class="d7-serie" href="#engine"><span class="d7-thumb">🏎️🏁</span><span class="pad"><b>Corse</b><small>Sfide, piste impossibili e pura velocità</small><span class="go">Crea gara →</span></span></a><a class="d7-serie" href="#engine"><span class="d7-thumb">👹🤖</span><span class="pad"><b>Arena mostro · robot</b><small>Scontri epici tra creature e macchine giganti</small><span class="go">Crea arena →</span></span></a></div>')
+ return '<section class="d7-hero"><div><h2>Il tuo studio</h2><p>Crea, importa, pubblica e gestisci i tuoi video. Tutto in AION.</p></div><a class="primary" href="#engine"">'+icon('engine')+' Crea un video '+icon('next')+'</a></section>'
+ +'<nav class="d7-stepper" aria-label="Percorso"><a class="on" href="#engine">'+icon('engine')+'<span><b>1. Crea</b><small>Genera o realizza il tuo video</small></span>›</a><a href="#import">'+icon('import')+'<span><b>2. Importa</b><small>Porta dentro i tuoi file</small></span>›</a><a href="#publish">'+icon('publish')+'<span><b>3. Pubblica</b><small>Pubblica sui tuoi canali</small></span>›</a><a href="#library">'+icon('library')+'<span><b>4. Libreria</b><small>Ritrova e gestisci i tuoi contenuti</small></span></a></nav>'
+ +'<div class="d7-cols"><section class="panel"><div class="bar"><h2>'+icon('play')+' Riprendi da dove eri</h2><span>•••</span></div><div class="d7-thumb">'+coverFor(0,'AION ORBIT')+'</div><h3 style="font-size:22px;margin-top:14px">AION ORBIT</h3><p>'+(c.engineJobs?'Video richiesti al motore: <b>'+c.engineJobs+'</b> · guarda lo stato vero in Motore live.':'Nessun render in corso: crea il prossimo episodio.')+'</p><p style="margin-top:14px"><a class="primary" href="#engine-live"">'+icon('zap')+' Apri motore live '+icon('next')+'</a></p></section>'
+ +'<section class="panel"><div class="bar"><h2>'+icon('publish')+' Da pubblicare</h2><small>'+(c.waiting||0)+' video in coda</small></div><p><b>'+(c.imports||0)+'</b> video sul sito · <b>'+(c.published||0)+'</b> pubblicazioni confermate.</p><p style="margin-top:14px"><a class="primary" href="#publish">Vai a Pubblica →</a></p><p style="margin-top:10px"><a class="ghost" href="#import">Importa un video</a></p></section></div>'
+ +panel(icon('layers')+' Le tue serie','<div class="d7-series"><a class="d7-serie" href="#engine"><span class="d7-thumb">'+coverFor(0,'AION ORBIT')+'</span><span class="pad"><b>AION ORBIT</b><small>La piccola squadra ai confini della galassia</small><span class="go">Crea episodio →</span></span></a><a class="d7-serie" href="#engine"><span class="d7-thumb">'+coverFor(1,'Corse AION')+'</span><span class="pad"><b>Corse</b><small>Sfide, piste impossibili e pura velocità</small><span class="go">Crea gara →</span></span></a><a class="d7-serie" href="#engine"><span class="d7-thumb">'+coverFor(2,'Arena mostro robot')+'</span><span class="pad"><b>Arena mostro · robot</b><small>Scontri epici tra creature e macchine giganti</small><span class="go">Crea arena →</span></span></a></div>')
  +panel('Ciao! Cosa vuoi fare adesso?','<div class="hero-aion">'+aionMascot('saluta')+'<div><h2>Un video alla volta, in quattro passi.</h2>'
   +'<p>Hai <b>'+(c.imports||0)+'</b> video sul sito · <b>'+(c.waiting||0)+'</b> in attesa in coda · <b>'+(c.published||0)+'</b> pubblicazioni confermate dai canali.</p>'
   +'<p>Il prossimo passo consigliato è evidenziato in viola qui sotto.</p></div></div>'+flowCards())
- +'<div class="d7-ops"><b>⚙️ Stato operativo</b><span>Video sul sito <span class="badge">'+(c.imports||0)+'</span></span><span>In coda <span class="badge '+(c.waiting?'warn':'ok')+'">'+(c.waiting||0)+'</span></span><span>Pubblicati <span class="badge ok">'+(c.published||0)+'</span></span><span>Upload <span class="badge">Manuale tuo</span></span><a class="action" href="#channels">Verifica collegamenti →</a></div>'
+ +'<div class="d7-ops"><b>'+icon('gear')+' Stato operativo</b><span>Video sul sito <span class="badge">'+(c.imports||0)+'</span></span><span>In coda <span class="badge '+(c.waiting?'warn':'ok')+'">'+(c.waiting||0)+'</span></span><span>Pubblicati <span class="badge ok">'+(c.published||0)+'</span></span><span>Upload <span class="badge">Manuale tuo</span></span><a class="action" href="#channels">Verifica collegamenti →</a></div>'
  +checklistPanel()
  +panel('I tuoi canali',channelCards()+'<p class="space"><a class="primary" href="#publish">Vai a Pubblica →</a></p>')
  +youtubePanel()
@@ -2532,7 +2553,7 @@ function importPage(){
   +'<div class="channel-picks" id="purpose-channels"><span>Canali:</span>'+cp.channels.map(c=>'<label><input type="checkbox" name="channels" value="'+E(c.id)+'" checked> '+E(c.name)+(c.connected?' ✓':' (da collegare)')+'</label>').join('')+'</div></fieldset>'
  const purposeSelect='<label>Per cosa lo carichiamo?<select name="purpose">'+cp.purposes.map(x=>'<option value="'+E(x.id)+'">'+E(x.name)+'</option>').join('')+'</select></label>'
   +'<div class="channel-picks wide" id="url-purpose-channels"><span>Canali:</span>'+cp.channels.map(c=>'<label><input type="checkbox" name="channels" value="'+E(c.id)+'" checked> '+E(c.name)+(c.connected?' ✓':' (da collegare)')+'</label>').join('')+'</div>'
- return stepBanner('⬆','Importa un video','Carica un video, aggiungi i dettagli e preparalo per la pubblicazione.')
+ return stepBanner('import','Importa un video','Carica un video, aggiungi i dettagli e preparalo per la pubblicazione.')
  +panel('Carica il file','<ol class="mini-steps"><li>1 · Scegli il file</li><li>2 · Titolo</li><li>3 · Scopo e canali</li><li>4 · Hashtag già pronti</li><li>5 · Carica</li></ol>'
   +'<form id="import-form"><div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Scegli o trascina un video">'+aionMascot('saluta')+'<p><b>1 · Trascina il video qui</b> oppure tocca per sceglierlo</p><small id="drop-name">MP4 verticale, fino a 100 MB</small></div>'
   +'<input name="file" id="import-file" type="file" accept="video/*" hidden>'
@@ -2540,7 +2561,7 @@ function importPage(){
   +'<label>2 · Titolo<input name="title" required maxlength="140" placeholder="La gara pazza di AION"></label>'
   +'<label class="wide">Note (facoltative)<input name="note" maxlength="400" placeholder="Prompt, versione, cosa correggere…"></label></div>'+purposeCards+socialFields()
   +'<div class="progress" id="upload-progress" hidden><i style="width:0%"></i></div><p id="upload-status" role="status"></p>'
-  +'<button class="primary cta-wide" type="submit">⬇ Salva nella libreria</button>'
+  +'<button class="primary cta-wide" type="submit">'+icon('down')+' Salva nella libreria</button>'
   +'<p><small>Finito il caricamento, vai al passo 3 «Pubblica» per controllare la coda dei canali.</small></p></form>'
   +'<details><summary>Hai già un link pubblico al video? Registralo senza caricarlo</summary><form id="import-url-form" class="form-grid">'
   +'<label>Da dove viene?<select name="source">'+options+'</select></label><label>Titolo<input name="title" required maxlength="140"></label>'+purposeSelect
@@ -2621,7 +2642,7 @@ function describePanel(){
  const beats=(plan?.beats||[]).slice(0,3)
  const scenes=(beats.length?beats:[{label:'Teletrasporto e arrivo'},{label:'Scopre la cosa assurda'},{label:'Twist e fuga'}]).map((b,i)=>
   '<div class="d7-scene"><div class="thumb">'+coverFor(i+1,b.label)+'<span class="tag">Scena '+(i+1)+'</span></div><p>'+E(b.label)+'</p></div>').join('')
- const left=panel('✎ Descrivi il video','<form id="describe-form">'
+ const left=panel(icon('design')+' Descrivi il video','<form id="describe-form">'
   +'<label class="describe-label" for="describe-text">Descrivi il video che vuoi</label>'
   +'<textarea id="describe-text" rows="4" maxlength="500" placeholder="Un criceto astronauta si teletrasporta su un pianeta di gelatina. Scopre un portale e prova a fuggire.">'+E(describeState.text)+'</textarea>'
   +'<p style="text-align:right"><small>'+describeState.text.length+' / 500</small></p>'
@@ -2633,7 +2654,7 @@ function describePanel(){
   +[['verticale','9:16'],['quadrato','1:1'],['orizzontale','16:9']].map(([f,l])=>'<option value="'+f+'"'+(describeState.overrides.format===f?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'
   +'<label>Stile<select id="describe-style"><option value="">3D cartoon / 2.5D</option><option value="benchmark">Benchmark film-3D</option><option value="level2">Livello 2 cel shading</option></select></label></div>'
   +'<details style="margin:14px 0"><summary><b>Impostazioni avanzate</b></summary><p><small>Personaggi uniformi Livello 2, una azione per scena, massimo due protagonisti, niente testo nella scena, voci in inglese se servono.</small></p></details>'
-  +'<button class="primary cta-wide" type="submit"'+(describeState.busy?' disabled':'')+'>✨ Capisci e prepara il video →</button></form>')
+  +'<button class="primary cta-wide" type="submit"'+(describeState.busy?' disabled':'')+'>'+icon('spark')+' Capisci e prepara il video '+icon('next')+'</button></form>')
  const right=panel('Piano del video','<p><small>Anteprima della storia, stile e impostazioni principali.</small></p>'
   +'<div class="d7-plan-cover">'+coverFor(0,plan?.title||'AION ORBIT')+'<span class="tag">▶ Anteprima del piano (stile)</span></div>'
   +'<div class="d7-rows">'+rows.map(([k,v])=>'<div class="d7-row"><span aria-hidden="true">◆</span><div><b>'+E(k)+'</b><small>'+E(v)+'</small></div></div>').join('')+'</div>'
@@ -2669,7 +2690,7 @@ function enginePage(){
  const runnerPanel=panel('Runner locale: '+(runner.online?'acceso ●':'spento ○'),
   '<p>'+E(runner.hint)+'</p>'+(runner.online?'':'<p><small>Comando sul computer: <code>AION_ENGINE_TOKEN=… python3 studio/queue_runner.py</code> (token = segreto Worker ENGINE_RUNNER_TOKEN, mai nel repo). Finché è spento, i job restano in coda: il sito da solo non può renderli.</small></p>'))
  const jobs=cp.engineJobs.map(j=>'<div class="line"><div class="grow"><b>Video '+j.id+' · '+E(j.params.title)+'</b><small>'+E(stateLabel(j.state))+' · '+E(j.params.duration)+' s · '+E(j.params.mode)+(j.attempts?' · tentativo '+E(j.attempts)+'/3':'')+(j.error?' · '+E(j.error):'')+'</small><small>'+(j.state==='queued'?(runner.online?'Il runner lo prende da solo, in ordine.':'Aspetta il runner: accendilo e parte da solo, in ordine.'):j.state==='running'?'Il runner lo sta renderizzando: guardalo in Motore live.':j.state==='done'&&j.result?'Pronto: lo trovi in Libreria (import '+E(j.result.import_id)+'), poi lo pubblichi dal passo 3.':'')+'</small></div>'+(j.state==='failed'?'<button data-retry-job="'+j.id+'">Riprova</button>':'<span class="badge '+(j.state==='done'||j.state==='running'?'ok':'')+'">'+E(stateLabel(j.state))+'</span>')+'</div>').join('')
- return stepBanner('🎬','Crea video','Trasforma la tua idea in un video animato, pronto per la pubblicazione.','<a class="primary" href="#engine-live">● Guarda il motore live</a>')
+ return stepBanner('engine','Crea video','Trasforma la tua idea in un video animato, pronto per la pubblicazione.','<a class="primary" href="#engine-live">'+icon('zap')+' Guarda il motore live</a>')
  +describePanel()
  +panel('Motore 2.5D autonomo','<div class="engine-preview giorno" id="engine-preview">'+aionMascot('dance')+'</div>'
   +'<p><b>'+E(e.name)+'</b> · '+E(e.needs)+'</p>'
@@ -2682,7 +2703,7 @@ function enginePage(){
  +alwaysOnPanel(cp.alwaysOn)+runnerPanel+panel('Video richiesti al motore',jobs||empty(aionMascot('saluta')+'<p><b>Nessun video richiesto, per ora.</b><br>Scegli gara, arena o cartone qui sopra e premi «Crea il video».</p>'))
  +panel('Oppure crea il video fuori dal sito','<p>Puoi anche chiedere il video ad AION in chat (Muse) o farlo su ChatGPT/Claude: poi lo carichi dal passo 2.</p>'+sourceCards()+'<p class="space"><a class="primary" href="#import">Ho già il file · Importa →</a></p>')
 }
-const platMeta={youtube:['▶','YouTube Shorts','@AION-STUDIO-i7z · diretto quando collegato, o upload manuale'],tiktok:['♪','TikTok','@aionstudio2026 · Buffer o upload manuale tuo'],instagram:['◎','Instagram Reels','Buffer o upload manuale tuo']}
+const platMeta={youtube:[icon('youtube'),'YouTube Shorts','@AION-STUDIO-i7z · diretto quando collegato, o upload manuale'],tiktok:[icon('tiktok'),'TikTok','@aionstudio2026 · Buffer o upload manuale tuo'],instagram:[icon('instagram'),'Instagram Reels','Buffer o upload manuale tuo']}
 function captionOf(v,plat){
  if(v.metadata&&v.metadata.platforms&&v.metadata.platforms[plat])return v.metadata.platforms[plat].description
  const cap=v.social&&v.social.captions&&v.social.captions[plat]
@@ -2696,7 +2717,7 @@ function platformCards(){
   const queued=cp.queue.filter(q=>q.channel===c.id&&['queued','connect_channel','sent_to_buffer','uploading_youtube'].includes(q.state)).length
   const sent=cp.queue.filter(q=>q.channel===c.id&&q.state==='sent').length
   return '<article class="plat-card plat-'+E(c.id)+'"><div class="plat-top"><span class="plat-dot" aria-hidden="true">'+m[0]+'</span><div><h3>'+E(m[1])+'</h3><small>'+E(m[2])+'</small></div></div>'
-  +'<p>'+(c.connected?'✓ ':'⚠ ')+E(c.state)+'</p>'+channelLinks(c)
+  +'<p>'+(c.connected?icon('check')+' ':icon('alert')+' ')+E(c.state)+'</p>'+channelLinks(c)
   +'<div class="meta-row"><span class="meta-chip '+(c.connected?'ok':'warn')+'">'+(c.connected?'Pronto':'Da collegare')+'</span>'
   +'<span class="meta-chip">'+queued+' in coda</span><span class="meta-chip pink">'+sent+' pubblicati ✓</span></div>'
   +(c.connected?'<p><small>Metti un video in coda qui sotto: parte da solo.</small></p>'
@@ -2715,7 +2736,7 @@ function readyVideoCards(){
   const qs=cp.queue.filter(q=>q.import_id===v.id)
   const cap=captionOf(v,'tiktok')
   return '<article class="video-card">'
-  +(v.src&&v.state!=='uploading'?'<video controls preload="metadata" playsinline aria-label="Anteprima '+E(v.title)+'" src="'+E(v.src)+'"></video>':'<div class="video-thumb" aria-hidden="true">🎬</div>')
+  +(v.src&&v.state!=='uploading'?'<video controls preload="metadata" playsinline aria-label="Anteprima '+E(v.title)+'" src="'+E(v.src)+'"></video>':'<div class="video-thumb" aria-hidden="true">'+icon('video')+'</div>')
   +'<div class="video-body"><h3>'+E(v.title)+'</h3>'
   +'<div class="meta-row"><span class="meta-chip">'+(v.seconds?Math.round(v.seconds)+' s':'durata —')+'</span>'
   +'<span class="meta-chip">720×1280 · 60fps</span>'
@@ -2766,38 +2787,38 @@ function publishChecklist(){
 function gpuPanel(){
  const fuel=(cp.alwaysOn&&cp.alwaysOn.fuelLevels)||[]
  const cards=[
-  ['⚡ Wan su ZeroGPU','Account Hugging Face collegato: quota personale ~5 min/giorno condivisa tra gli Space. Key-shot brevi, poi finishing AION a 720×1280 60fps.','Quota giornaliera'],
-  ['🦘 Pool Kaggle familiare','~90 ore GPU/settimana ma termini Kaggle: solo uso interno/personale/non commerciale. Guard attivo: solo test interni, mai episodi pubblicabili.','Solo test'],
-  ['🌩️ Lightning AI','Collegato ma bloccato zero-spese: piano Free, wallet 0,00 crediti, nessuna carta. Riverificato 2027-01-02: catalogo modelli HTTP 200, ma GPU/Model API restano bloccati finché crediti free verificati > costo. Mai carta/top-up/auto-reload.','Bloccato · 0 crediti'],
-  ['🪐 Saturn Cloud','Hosted Free $0 con GPU Jupyter: ore incluse da verificare in console dopo signup free.','Da verificare'],
-  ['♾️ Inferless/Baseten','Inferless confluito in Baseten: crediti nuovi workspace importo non pubblicato, senza carta. Conta 0 finché non verificato.','Da verificare'],
-  ['🧠 Groq + OpenRouter free','Cervelli collegati e verificati live: storyboard, caption, QA, Whisper/TTS. Rate-limited, niente carta, blocco anti-spesa.','Collegati'],
-  ['💳 Modal (solo se scegli)','$30 crediti/mese ~55 ore T4/mese, ma carta obbligatoria: resta spento finché non decidi tu.','Carta richiesta'],
-  ['🎬 Agnes AI free (batch 3)','Image+video API free/default: video 1 richiesta/min, immagini 1K 20/min. Quota giornaliera non pubblicata, tetto prudente AION 24 video/giorno. Da attivare senza carta, mai Token Plan.','Da attivare'],
-  ['🔴 AMD MI300X (batch 3)','$100 crediti su domanda, circa 50 ore GPU MI300X una tantum, scadenza 30 giorni. Attivare solo a lavoro pronto, mai carta.','Da attivare'],
-  ['🧩 Bytez free (batch 3)','$1 crediti ogni 4 settimane, modelli open fino a 7B, 1 richiesta alla volta. Piccolo ma ricorrente, auto-reload spento.','Da attivare'],
-  ['🎯 Totale onesto','Garantito automatizzabile ~12,94 h/giorno verso obiettivo 20: gap 7,06 h/giorno. Commerciale ricorrente solo ~0,08 h/giorno HF: Kaggle solo test. Batch 3 aggiunge Agnes + ~50h AMD una tantum.','Gap 7,06 h/giorno'],
-  ['🖥️ Motore interno','Render CPU sempre disponibile: pattern, layout, montaggio, audio e QA senza dipendere da nessuno.','Sempre attivo'],
-  ['🧮 Kaggle CPU','4 core e 30 GB RAM, sessioni fino a 12 ore per encode, QA e render CPU batch. Account familiari collegati, sblocco in attesa.','Batch CPU'],
-  ['🐙 GitHub Actions CPU','Runner gratuiti repo pubblico solo per test, QA e deploy del progetto AION. Mai render farm generica o mining.','Solo CI progetto'],
-  ['☁️ Cloudflare CPU','100mila richieste/giorno, 10 ms CPU per richiesta: orchestrazione, coda e metadata. Mai encode.','Orchestrazione'],
-  ['☁️⚡ Cloudflare Workers AI','10.000 Neurons/giorno gratis nel Worker esistente, nessun nuovo account. Guard AION 9.000/giorno: oltre, sul piano paid, si pagherebbe.','Guard attivo'],
-  ['✨ Gemini free (AI Studio)','Cervello multimodale pool familiare Mirko + sorella + fratello, ognuno sul proprio account con ledger separato, collegati e verificati live: storyboard, QA keyframe, metadata. Gratis senza carta, limiti per progetto; mai collegare billing. Riverificato 2027-01-02: catalogo modelli HTTP 200.','3 account · verificati live'],
-  ['🖼️ CLoD free','Attivo verificato: keyframe flux-1-schnell 720×1280 e cervello gemma free a costo $0, saldo $0, niente carta/top-up. Riverificato 2027-01-02: usage HTTP 200, costo $0. Video free non ancora provato: resta da attivare, mai contato come live. Diritti commerciali da confermare prima di pubblicare output.','Attivo · verificato live'],
-  ['🗣️ Vaaya free','Attivo verificato: cervello di riserva vaaya/free, Kokoro TTS inglese e Whisper, solo modelli :free. Riverificato 2027-01-02: chat HTTP 200, ~199.941 token free rimasti quel giorno. Mai modelli paid/credito/carta.','Attivo · verificato live'],
-  ['🚀 Anyscale burst','Provato da Mirko: offerta KubeRay, non funziona come GPU hosted. Scartato, niente carta.','Scartato'],
-  ['🤖 Xpectrum agenti','$10 credito signup senza carta, API multi-agente. Da attivare con chiave sicura; stop prima esaurimento, mai top-up/modelli a pagamento. Scadenza non pubblicata.','Da attivare'],
-  ['🖥️ Tesser dev VM','$5 pieni verificati live 2027-01-02, overage off, box small test OK e rimossa (speso $0). VM CPU per sviluppo/test. Non è GPU, beta senza SLA. Mai upgrade/carta. Nota audit: org id non salvato nei doc locali, riverifica richiede org id dalla dashboard.','Attivo · verificato live'],
-  ['🎞️ Next U trial','120 crediti/7 giorni segnalati, ma primi 100/no-carta e diritti commerciali non confermati ufficialmente. Solo test manuale, niente pubblicazione monetizzata.','Da verificare'],
-  ['⚠️ Videoo / Idea Grasp','Near miss in quarantena: Videoo conflitto watermark/commerciale; Idea Grasp da riverificare su fonte sicura. Mai carta/top-up.','Quarantena'],
-  ['🧪 IQM / Qollab quarantena','IQM Starter fino a 30 crediti/mese solo ricerca/test; Qollab crediti contraddetti, saldo da verificare. Alice & Bob escluso: carta Google Marketplace e Boson 4 offline.','Quarantena'],
-  ['⚛️ Open Quantum Public','$50 Spark/90 giorni no carta, QPU reali IonQ/Rigetti/IQM/AQT. Circuiti pubblici: solo ottimizzazione non sensibile, guard costo/dati, mai top-up. QPU non accelera render/video.','Da attivare'],
-  ['🎬 LTX-2.5 ZeroGPU ufficiale','Space Lightricks video+audio 24fps: 300s/giorno condivisi, default 2s xlarge ~156s quota = 1 hero shot/giorno da keyframe promossa. Licenza commerciale ricavi <$10M. Host da registrare nel connettore HF.','Da attivare'],
-  ['🌊 Google Flow / Vids manuali','Flow 50 crediti/giorno = 5 clip Veo Lite 8s 720p, nessuna API: pacchetto prompt AION, generazione manuale Mirko. Vids 25 clip 1080p entro 31/01/2027. Watermark/diritti da verificare.','Manuale'],
-  ['🛡️ Router quota + guard commerciale','CLoD/Vaaya/Gemini famiglia attivi con tetti unità e riserva; Kaggle sbloccato Mirko 2xT4 ma solo test interni non commerciali (dino v3 Kaggle non pubblicabile, LoRA criceto smoke Kaggle in errore senza output), diritti da confermare bloccati, Lightning wallet 0 mai scelto, Oracle/Anyscale evitati, voci inglesi default, Tesser CPU solo su richiesta.','Attivo'],
-  ['🧪 qBraid simulatori','qBraid Free verificato live e riverificato 2027-01-02: crediti 0, autoSwitchToCredits OFF, simulatori con quota giornaliera (QIR 99/100 rimasti alla riverifica). QPU/paid bloccati. Pasqal da attivare. Non accelera render/video.','Attivo · verificato live'],
-  ['🇪🇺 EuroHPC Quantum','Candidatura gratuita industria UE, cut-off mensili, progetti 3/6 mesi. Pacchetto AION pronto; quota se approvato.','Manuale'],
-  ['🧩 Base44 satellite','App builder free: 25 crediti/mese, app pubbliche, niente export codice sotto Builder. Solo app fan manuali (votazioni, idee gag) con pacchetto prompt AION. Mai nucleo, mai dati privati.','Manuale fan']]
+  ['Wan su ZeroGPU','Account Hugging Face collegato: quota personale ~5 min/giorno condivisa tra gli Space. Key-shot brevi, poi finishing AION a 720×1280 60fps.','Quota giornaliera'],
+  ['Pool Kaggle familiare','~90 ore GPU/settimana ma termini Kaggle: solo uso interno/personale/non commerciale. Guard attivo: solo test interni, mai episodi pubblicabili.','Solo test'],
+  ['Lightning AI','Collegato ma bloccato zero-spese: piano Free, wallet 0,00 crediti, nessuna carta. Riverificato 2027-01-02: catalogo modelli HTTP 200, ma GPU/Model API restano bloccati finché crediti free verificati > costo. Mai carta/top-up/auto-reload.','Bloccato · 0 crediti'],
+  ['Saturn Cloud','Hosted Free $0 con GPU Jupyter: ore incluse da verificare in console dopo signup free.','Da verificare'],
+  ['Inferless/Baseten','Inferless confluito in Baseten: crediti nuovi workspace importo non pubblicato, senza carta. Conta 0 finché non verificato.','Da verificare'],
+  ['Groq + OpenRouter free','Cervelli collegati e verificati live: storyboard, caption, QA, Whisper/TTS. Rate-limited, niente carta, blocco anti-spesa.','Collegati'],
+  ['Modal (solo se scegli)','$30 crediti/mese ~55 ore T4/mese, ma carta obbligatoria: resta spento finché non decidi tu.','Carta richiesta'],
+  ['Agnes AI free (batch 3)','Image+video API free/default: video 1 richiesta/min, immagini 1K 20/min. Quota giornaliera non pubblicata, tetto prudente AION 24 video/giorno. Da attivare senza carta, mai Token Plan.','Da attivare'],
+  ['AMD MI300X (batch 3)','$100 crediti su domanda, circa 50 ore GPU MI300X una tantum, scadenza 30 giorni. Attivare solo a lavoro pronto, mai carta.','Da attivare'],
+  ['Bytez free (batch 3)','$1 crediti ogni 4 settimane, modelli open fino a 7B, 1 richiesta alla volta. Piccolo ma ricorrente, auto-reload spento.','Da attivare'],
+  ['Totale onesto','Garantito automatizzabile ~12,94 h/giorno verso obiettivo 20: gap 7,06 h/giorno. Commerciale ricorrente solo ~0,08 h/giorno HF: Kaggle solo test. Batch 3 aggiunge Agnes + ~50h AMD una tantum.','Gap 7,06 h/giorno'],
+  ['Motore interno','Render CPU sempre disponibile: pattern, layout, montaggio, audio e QA senza dipendere da nessuno.','Sempre attivo'],
+  ['Kaggle CPU','4 core e 30 GB RAM, sessioni fino a 12 ore per encode, QA e render CPU batch. Account familiari collegati, sblocco in attesa.','Batch CPU'],
+  ['GitHub Actions CPU','Runner gratuiti repo pubblico solo per test, QA e deploy del progetto AION. Mai render farm generica o mining.','Solo CI progetto'],
+  ['Cloudflare CPU','100mila richieste/giorno, 10 ms CPU per richiesta: orchestrazione, coda e metadata. Mai encode.','Orchestrazione'],
+  ['Cloudflare Workers AI','10.000 Neurons/giorno gratis nel Worker esistente, nessun nuovo account. Guard AION 9.000/giorno: oltre, sul piano paid, si pagherebbe.','Guard attivo'],
+  ['Gemini free (AI Studio)','Cervello multimodale pool familiare Mirko + sorella + fratello, ognuno sul proprio account con ledger separato, collegati e verificati live: storyboard, QA keyframe, metadata. Gratis senza carta, limiti per progetto; mai collegare billing. Riverificato 2027-01-02: catalogo modelli HTTP 200.','3 account · verificati live'],
+  ['CLoD free','Attivo verificato: keyframe flux-1-schnell 720×1280 e cervello gemma free a costo $0, saldo $0, niente carta/top-up. Riverificato 2027-01-02: usage HTTP 200, costo $0. Video free non ancora provato: resta da attivare, mai contato come live. Diritti commerciali da confermare prima di pubblicare output.','Attivo · verificato live'],
+  ['Vaaya free','Attivo verificato: cervello di riserva vaaya/free, Kokoro TTS inglese e Whisper, solo modelli :free. Riverificato 2027-01-02: chat HTTP 200, ~199.941 token free rimasti quel giorno. Mai modelli paid/credito/carta.','Attivo · verificato live'],
+  ['Anyscale burst','Provato da Mirko: offerta KubeRay, non funziona come GPU hosted. Scartato, niente carta.','Scartato'],
+  ['Xpectrum agenti','$10 credito signup senza carta, API multi-agente. Da attivare con chiave sicura; stop prima esaurimento, mai top-up/modelli a pagamento. Scadenza non pubblicata.','Da attivare'],
+  ['Tesser dev VM','$5 pieni verificati live 2027-01-02, overage off, box small test OK e rimossa (speso $0). VM CPU per sviluppo/test. Non è GPU, beta senza SLA. Mai upgrade/carta. Nota audit: org id non salvato nei doc locali, riverifica richiede org id dalla dashboard.','Attivo · verificato live'],
+  ['Next U trial','120 crediti/7 giorni segnalati, ma primi 100/no-carta e diritti commerciali non confermati ufficialmente. Solo test manuale, niente pubblicazione monetizzata.','Da verificare'],
+  ['Videoo / Idea Grasp','Near miss in quarantena: Videoo conflitto watermark/commerciale; Idea Grasp da riverificare su fonte sicura. Mai carta/top-up.','Quarantena'],
+  ['IQM / Qollab quarantena','IQM Starter fino a 30 crediti/mese solo ricerca/test; Qollab crediti contraddetti, saldo da verificare. Alice & Bob escluso: carta Google Marketplace e Boson 4 offline.','Quarantena'],
+  ['Open Quantum Public','$50 Spark/90 giorni no carta, QPU reali IonQ/Rigetti/IQM/AQT. Circuiti pubblici: solo ottimizzazione non sensibile, guard costo/dati, mai top-up. QPU non accelera render/video.','Da attivare'],
+  ['LTX-2.5 ZeroGPU ufficiale','Space Lightricks video+audio 24fps: 300s/giorno condivisi, default 2s xlarge ~156s quota = 1 hero shot/giorno da keyframe promossa. Licenza commerciale ricavi <$10M. Host da registrare nel connettore HF.','Da attivare'],
+  ['Google Flow / Vids manuali','Flow 50 crediti/giorno = 5 clip Veo Lite 8s 720p, nessuna API: pacchetto prompt AION, generazione manuale Mirko. Vids 25 clip 1080p entro 31/01/2027. Watermark/diritti da verificare.','Manuale'],
+  ['Router quota + guard commerciale','CLoD/Vaaya/Gemini famiglia attivi con tetti unità e riserva; Kaggle solo test interni, diritti da confermare bloccati, Lightning wallet 0 mai scelto, Oracle/Anyscale evitati, voci inglesi default, Tesser CPU solo su richiesta.','Attivo'],
+  ['qBraid simulatori','qBraid Free verificato live e riverificato 2027-01-02: crediti 0, autoSwitchToCredits OFF, simulatori con quota giornaliera (QIR 99/100 rimasti alla riverifica). QPU/paid bloccati. Pasqal da attivare. Non accelera render/video.','Attivo · verificato live'],
+  ['EuroHPC Quantum','Candidatura gratuita industria UE, cut-off mensili, progetti 3/6 mesi. Pacchetto AION pronto; quota se approvato.','Manuale'],
+  ['Base44 satellite','App builder free: 25 crediti/mese, app pubbliche, niente export codice sotto Builder. Solo app fan manuali (votazioni, idee gag) con pacchetto prompt AION. Mai nucleo, mai dati privati.','Manuale fan']]
  return '<div class="gpu-grid">'+cards.map(([t,d,b])=>'<article class="gpu-card"><h3>'+t+'</h3><p>'+d+'</p><span class="meta-chip '+((b.includes('verificat')||b==='Sempre attivo'||b==='Collegati'||b==='Guard attivo')?'ok':(b.includes('attivare')||b.includes('verificare')||b.includes('Carta')||b.includes('Gap')||b.includes('Bloccato')||b.includes('0 crediti')||b.includes('Quarantena')||b.includes('Solo test'))?'warn':'pink')+'">'+b+'</span></article>').join('')+'</div>'
  +(fuel.length?'<details class="space"><summary><b>Carburante gratuito per fase</b> — quote oneste dal motore</summary>'
   +fuel.map(f=>'<div class="line"><div class="grow"><b>'+E(f.name)+'</b><small>'+E(f.level)+(f.cap!=null?' · oggi '+E(f.usedToday)+'/'+E(f.cap):'')+'</small><small>'+E(f.quota)+'</small></div><span class="badge '+(f.mode==='automatico'?'ok':'')+'">'+E(f.mode)+'</span></div>').join('')+'</details>':'')
@@ -2813,7 +2834,7 @@ function pipelinePanel(){
 }
 
 function channelComputers(){
- const faces={youtube:'▶️',tiktok:'🎵',instagram:'📸'}
+ const faces={youtube:icon('youtube'),tiktok:icon('tiktok'),instagram:icon('instagram')}
  const names={youtube:'Computer YouTube',tiktok:'Computer TikTok',instagram:'Computer Instagram'}
  return '<div class="channel-live">'+cp.channels.map(c=>{
   const qs=cp.queue.filter(q=>q.channel===c.id)
@@ -2827,7 +2848,7 @@ function channelComputers(){
    :sent?'Ultimo pubblicato confermato':'Nessuna coda attiva: pacchetto pronto da caricare a mano'
   return '<article class="pc" aria-label="'+names[c.id]+(info.handle?' '+info.handle:'')+' stato"><div class="pc-screen">'
    +'<span class="pc-live"><i></i>'+badge+'</span> <span class="pc-avatar" aria-hidden="true">'+faces[c.id]+'</span>'
-   +'<h3>'+names[c.id]+'</h3><small>'+(info.handle?E(info.handle)+' · ':'')+(c.connected?'✓ Collegato':'⚠ Da collegare')+' · '+E(c.via)+'</small>'
+   +'<h3>'+names[c.id]+'</h3><small>'+(info.handle?E(info.handle)+' · ':'')+(c.connected?icon('check')+' Collegato':icon('alert')+' Da collegare')+' · '+E(c.via)+'</small>'
    +'<p>'+E(activity)+'</p><small>'+E(c.state)+(last?' · ultimo stato: '+E(stateLabel(last.state)):'')+' · '+waiting+' in coda · '+sent+' pubblicati</small>'
    +channelLinks(c)
    +'</div><div class="pc-stand" aria-hidden="true"></div></article>'}).join('')+'</div>'
@@ -2840,7 +2861,7 @@ function publishPage(){
  const sent=cp.queue.filter(q=>q.state==='sent').length
  const approveV=cp.imports.find(v=>v.purpose==='publish'&&v.state!=='uploading')
  const approvePanel=panel('▷ Video da approvare','<p><small>Rivedi, modifica la caption e approva per aggiungerlo alla coda di pubblicazione. Caricamento sempre manuale tuo.</small></p>'
-  +(approveV?'<div class="d7-plan-cover">'+coverFor(3,approveV.title)+'<span class="tag">'+durFmt(approveV.seconds)+'</span></div><h3>'+E(approveV.title)+'</h3><p><small>Durata: '+durFmt(approveV.seconds)+' · <a href="#library">Guarda video</a></small></p><label>Caption (modificabile)<textarea rows="3">'+E(captionOf(approveV,'tiktok'))+'</textarea></label><div class="copy-row" style="margin-top:12px"><button class="primary" data-publish="'+approveV.id+'">▶ Approva e accoda</button><a class="ghost" href="#library">✕ Rifiuta</a></div>'
+  +(approveV?'<div class="d7-plan-cover">'+coverFor(3,approveV.title)+'<span class="tag">'+durFmt(approveV.seconds)+'</span></div><h3>'+E(approveV.title)+'</h3><p><small>Durata: '+durFmt(approveV.seconds)+' · <a href="#library">Guarda video</a></small></p><label>Caption (modificabile)<textarea rows="3">'+E(captionOf(approveV,'tiktok'))+'</textarea></label><div class="copy-row" style="margin-top:12px"><button class="primary" data-publish="'+approveV.id+'">'+icon('check')+' Approva e accoda</button><a class="ghost" href="#library">'+icon('x')+' Rifiuta</a></div>'
   :empty('<p>Nessun video da approvare.</p>')))
  const hero='<section class="pub-hero"><div class="cap" style="color:#ffe9ff">PASSO 3 · CABINA DI PUBBLICAZIONE</div>'
   +'<h2>Pubblicazione</h2><p>Qui trovi i video pronti con anteprima, caption inglese e hashtag da copiare con un tocco, pacchetti completi da copiare e checklist upload manuale. YouTube @AION-STUDIO-i7z · TikTok @aionstudio2026. Carichi sempre tu: AION prepara tutte le info.</p>'
@@ -2848,8 +2869,8 @@ function publishPage(){
   +'<div class="pub-stat"><b>'+waiting+'</b><small>in coda</small></div>'
   +'<div class="pub-stat"><b>'+sent+'</b><small>pubblicati ✓</small></div>'
   +'<div class="pub-stat"><b>'+cp.channels.filter(c=>c.connected).length+'/3</b><small>canali collegati in automatico</small></div></div>'
-  +'<div class="pub-actions"><a class="primary" href="#import">＋ Importa un video</a><a class="ghost" href="#engine">🎬 Crea un video</a><a class="ghost" href="#library">📚 Libreria</a></div></section>'
- const filter='<div class="pub-filter"><input type="search" id="pub-q" aria-label="Cerca un video" placeholder="🔍 Cerca un video…" value="'+E(publishQ)+'">'
+  +'<div class="pub-actions"><a class="primary" href="#import">'+icon('plus')+' Importa un video</a><a class="ghost" href="#engine">'+icon('engine')+' Crea un video</a><a class="ghost" href="#library">'+icon('book')+' Libreria</a></div></section>'
+ const filter='<div class="pub-filter"><input type="search" id="pub-q" aria-label="Cerca un video" placeholder="Cerca un video…" value="'+E(publishQ)+'">'
   +'<select id="pub-filter" aria-label="Filtra i video">'
   +[['all','Tutti i video pronti'],['ready','Pronti da accodare'],['queued','Già in coda'],['sent','Pubblicati ✓']].map(([k,l])=>'<option value="'+k+'"'+(publishFilter===k?' selected':'')+'>'+l+'</option>').join('')
   +'</select></div>'
@@ -2881,7 +2902,7 @@ function libraryPage(){
  const chips=[['all','Tutti'],['ready','Pronti'],['queued','In coda'],['published','Pubblicati'],['archive','Archivio']]
  let rows=cp.imports.filter(v=>(libStatus==='all'||libStatusOf(v)[0]===libStatus)&&(!libQ||v.title.toLowerCase().includes(libQ.toLowerCase())))
  const sel=cp.imports.find(v=>v.id===libSelected)||rows[0]||cp.imports[0]
- const platIcon={youtube:'▶',tiktok:'♪',instagram:'◎'}
+ const platIcon={youtube:icon('youtube'),tiktok:icon('tiktok'),instagram:icon('instagram')}
  const cards=rows.map((v,i)=>{const [st,label]=libStatusOf(v);return '<button type="button" class="lib-card'+(sel&&v.id===sel.id?' selected':'')+'" data-lib-select="'+v.id+'">'
   +'<span class="thumb" style="display:block">'+coverFor(i,v.title)+'<span class="dur">'+durFmt(v.seconds)+'</span></span>'
   +'<span class="body"><h3>'+E(v.title)+'</h3><span><span class="meta-chip '+(st==='published'||st==='ready'?'ok':'warn')+'">'+label+'</span> <small>'+E(v.source||'—')+'</small> '
@@ -2890,14 +2911,14 @@ function libraryPage(){
   +'<div class="thumb">'+(sel.src&&sel.state!=='uploading'?'<video controls preload="metadata" playsinline style="width:100%;height:100%;object-fit:cover" src="'+E(sel.src)+'"></video>':coverFor(0,sel.title))+'</div>'
   +'<div class="lib-meta"><div><span>Risoluzione</span><b>—</b></div><div><span>Durata</span><b>'+durFmt(sel.seconds)+'</b></div><div><span>Sorgente</span><b>'+E(sel.source||'—')+'</b></div><div><span>Stato</span><b>'+libStatusOf(sel)[1]+'</b></div></div>'
   +'<div class="lib-actions"><a class="ghost" href="#publish">▶ Guarda</a>'
-  +(sel.src?'<a class="ghost" href="'+E(sel.src)+'" download>⬇ Scarica</a>':'<button disabled>⬇ Scarica</button>')
-  +(sel.state==='uploading'?'<button class="primary" data-resume="'+sel.id+'">Riprendi</button>':'<button class="primary" data-publish="'+sel.id+'">☁ Pubblica</button>')+'</div>'
+  +(sel.src?'<a class="ghost" href="'+E(sel.src)+'" download>'+icon('down')+' Scarica</a>':'<button disabled>'+icon('down')+' Scarica</button>')
+  +(sel.state==='uploading'?'<button class="primary" data-resume="'+sel.id+'">Riprendi</button>':'<button class="primary" data-publish="'+sel.id+'">'+icon('publish')+' Pubblica</button>')+'</div>'
   +'<h3 style="margin-top:22px">Memoria del motore</h3><p><small>Asset riutilizzabili in stile AION (copertine benchmark reali).</small></p>'
   +'<div class="lib-memory">'+['Personaggi','Layout','Ambienti','Pattern'].map((k,i)=>'<figure><div class="thumb">'+coverFor(i,k)+'</div><figcaption><b>'+k+'</b><br><span style="color:var(--ok)">✓ Riutilizzabili</span></figcaption></figure>').join('')+'</div></aside>'
   :'<aside class="lib-inspector">'+empty('<p>Nessun video selezionato.</p>')+'</aside>'
- const head=stepBanner('▣','Libreria','')
+ const head=stepBanner('library','Libreria','')
   +'<div class="lib-tabs">'+tabs.map(([k,l])=>'<button type="button" class="lib-tab'+(libTab===k?' on':'')+'" data-lib-tab="'+k+'">'+l+'</button>').join('')
-  +'<input class="lib-search" type="search" id="lib-q" aria-label="Cerca nella libreria" placeholder="🔍 Cerca nella libreria…" value="'+E(libQ)+'"></div>'
+  +'<input class="lib-search" type="search" id="lib-q" aria-label="Cerca nella libreria" placeholder="Cerca nella libreria…" value="'+E(libQ)+'"></div>'
   +'<div class="lib-chips">'+chips.map(([k,l])=>'<button type="button" class="lib-chip'+(libStatus===k?' on':'')+'" data-lib-status="'+k+'">'+l+'</button>').join('')+'</div>'
  if(libTab==='lavori')return head+panel('Lavori e coda',queueList()+(cp.engineJobs.length?cp.engineJobs.map(j=>'<div class="queue-line"><div class="grow"><b>Video '+j.id+' · '+E(j.params?.title||'')+'</b><small>'+E(stateLabel(j.state))+'</small></div><span class="badge">'+E(j.state)+'</span></div>').join(''):''))
  if(libTab==='serie'||libTab==='asset')return head+panel(libTab==='serie'?'Le tue serie':'Asset del motore',
@@ -2920,7 +2941,7 @@ async function engineLiveData(force=false){
 const phaseNames={regista:'Regista',storyboard:'Storyboard',render:'Render',audio:'Audio',qa:'Controllo qualità',encode:'Montaggio',pubblicazione:'Pubblicazione',completato:'Completato',errore:'Errore','in-attesa':'In attesa'}
 const etaText=v=>v==null?'—':v<60?Math.round(v)+' s':Math.floor(v/60)+' min '+Math.round(v%60)+' s'
 function programsQaPanel(){
- return panel('🧰 Programmi gratis + QA Gemini (Batch 1)',
+ return panel('Programmi gratis + QA Gemini (Batch 1)',
   '<p><span class="badge ok">darktable ● grade foto</span> <span class="badge ok">Tiled ● layout tile</span> '
   +'<span class="badge ok">Blender/Godot/Pencil2D ●</span> <span class="badge">LDtk JSON ●</span> '
   +'<span class="badge warn">Krita/OpenToonz/Natron/Kdenlive/Ardour/OBS/Inkscape/Synfig/Meshroom/COLMAP: catalogati, manuali sul PC</span></p>'
@@ -2928,7 +2949,7 @@ function programsQaPanel(){
   +'<p><code>python3 studio/pipeline_qa_25d.py --brief "gara nel vulcano, il criceto vince" --out out/job --gemini</code></p>')
 }
 function devEnvPanel(){
- return panel('💻 Ambienti di sviluppo gratis (Batch 3)',
+ return panel('Ambienti di sviluppo gratis (Batch 3)',
   '<p><span class="badge ok">JupyterLite+Pyodide ● notebook nel browser</span> '
   +'<span class="badge ok">Devcontainer ● Nix ● Podman</span> '
   +'<span class="badge ok">Godot 4.8 ● Blender 4.2.9 ●</span> '
@@ -2943,12 +2964,12 @@ function alwaysOnPanel(ao){
  const fuel=(ao.fuelLevels||[]).map(f=>'<div class="line"><div class="grow"><b>'+E(f.name)+'</b><small>'+E(f.level)+(f.cap!=null?' · oggi '+E(f.usedToday)+'/'+E(f.cap):'')+' · alimenta: '+E((f.feeds||[]).join(', ')||'—')+'</small><small>'+E(f.quota)+'</small></div><span class="badge '+(f.mode==='automatico'?'ok':'')+'">'+E(f.mode)+'</span></div>').join('')
  return panel(modeLabel,'<p>'+E(ao.hint)+'</p>'
   +'<p><small>Controllo coda ogni '+E(ao.tickEveryMinutes)+' minuti'+(ao.tickAgeS!=null?' · ultimo controllo '+E(ao.tickAgeS)+' s fa ('+E(ao.lastAction||'')+')':' · primo controllo al prossimo giro')+' · in coda: '+E(ao.queuedLight)+' leggeri (cloud), '+E(ao.queuedHeavy)+' pesanti (runner) · quota cloud oggi: '+E(ao.cloudUsedToday)+'/'+E(ao.cloudLightCap)+'</small></p>'
-  +((ao.warnings||[]).map(w=>'<p><small>⚠ '+E(w)+'</small></p>').join(''))
+  +((ao.warnings||[]).map(w=>'<p><small>'+icon('alert')+' '+E(w)+'</small></p>').join(''))
   +'<details><summary><b>Carburante gratuito per fase</b> (cosa alimenta il motore, quote oneste)</summary>'+fuel+'</details>')
 }
 function engineLivePage(){
  if(engineLive===undefined)return loadingPanel('Motore live')
- const head=stepBanner('●','Motore live','Il cartone mentre nasce: ultimo frame, fase, progresso e log. Si aggiorna da solo ogni pochi secondi.','<a class="primary" href="#engine">Crea un video</a>')
+ const head=stepBanner('engine-live','Motore live','Il cartone mentre nasce: ultimo frame, fase, progresso e log. Si aggiorna da solo ogni pochi secondi.','<a class="primary" href="#engine">Crea un video</a>')
  if(!engineLive)return head+panel('Monitor non raggiungibile',empty(aionMascot('saluta')+'<p><b>Non riesco a leggere lo stato del motore.</b><br>Riprovo da solo tra poco.</p><div class="retry-row"><button class="primary" data-do="retry-live">Riprova adesso</button><a class="primary" href="#engine">1 · Crea un video</a></div>'))+brainPanel()
  const x=engineLive,st=x.state,queued=x.queuedJobs||[]
  const runner=x.runner||{online:false,hint:'Runner mai visto.'}
@@ -3011,12 +3032,12 @@ function engineLivePage(){
 }
 
 function designPage(){
- const card=(t,d,c)=>panel(t,'<p>'+d+'</p><p><code>'+c+'</code></p>')
- return stepBanner('✎','Disegna','Tre strumenti nostri, identici per ciò che ci serve: copertine come Canva, ritocco come Photoshop, blueprint come AutoCAD. Toni cartonati a 4-6 bande, superfici definite, profondità vera.','<a class="primary" href="#engine">1 · Crea video</a>')
- +card('🎨 Design Studio · copertine e poster','Template, brand kit rosa/viola/giallo/azzurro, sticker, rimozione sfondo, ridimensionamento magico 9:16 · 1:1 · 16:9.','python3 -m studio.design_tools.design_studio')
- +card('🖼️ Photo Lab · ritocco e toni cartoon','Livelli, maschere, ritocco, materiali definiti (gelatina, specchio, metallo, tessuto), bande di tono cartonate, profondità atmosferica e sfocatura.','python3 -m studio.design_tools.photo_lab')
- +card('📐 Drafting · blueprint del set','Pianta, prospetto e isometrica in millimetri, quote e vincoli verificati, coni camera, export SVG e DXF. Ambienti coerenti, niente forme a caso.','python3 -m studio.design_tools.drafting')
- +panel('🤖 Episodio da una frase','Descrivi il pianeta assurdo: il motore fa piano, storyboard, animazione dinamica a 60fps, audio senza voci, controllo qualità e caption. Personaggi Livello 2: forme tonde, occhi grandi, 4 toni cel.','<p><code>python3 studio/autonomy_fast_lane_25d.py --describe "astronauta teleportato sul pianeta Lumache Turbo" --out out/episodio</code></p><p>Guida completa: <code>docs/design-tools.md</code> · <code>docs/autonomia-fast-lane.md</code> · <code>docs/personaggi-livello2.md</code></p>')
+ const card=(t,d,c)=>panel(cardIcon(t)+' '+t,'<p>'+d+'</p><p><code>'+c+'</code></p>')
+ return stepBanner('design','Disegna','Tre strumenti nostri, identici per ciò che ci serve: copertine come Canva, ritocco come Photoshop, blueprint come AutoCAD. Toni cartonati a 4-6 bande, superfici definite, profondità vera.','<a class="primary" href="#engine">1 · Crea video</a>')
+ +card('Design Studio · copertine e poster','Template, brand kit rosa/viola/giallo/azzurro, sticker, rimozione sfondo, ridimensionamento magico 9:16 · 1:1 · 16:9.','python3 -m studio.design_tools.design_studio')
+ +card('Photo Lab · ritocco e toni cartoon','Livelli, maschere, ritocco, materiali definiti (gelatina, specchio, metallo, tessuto), bande di tono cartonate, profondità atmosferica e sfocatura.','python3 -m studio.design_tools.photo_lab')
+ +card('Drafting · blueprint del set','Pianta, prospetto e isometrica in millimetri, quote e vincoli verificati, coni camera, export SVG e DXF. Ambienti coerenti, niente forme a caso.','python3 -m studio.design_tools.drafting')
+ +panel('Episodio da una frase','Descrivi il pianeta assurdo: il motore fa piano, storyboard, animazione dinamica a 60fps, audio senza voci, controllo qualità e caption. Personaggi Livello 2: forme tonde, occhi grandi, 4 toni cel.','<p><code>python3 studio/autonomy_fast_lane_25d.py --describe "astronauta teleportato sul pianeta Lumache Turbo" --out out/episodio</code></p><p>Guida completa: <code>docs/design-tools.md</code> · <code>docs/autonomia-fast-lane.md</code> · <code>docs/personaggi-livello2.md</code></p>')
 }
 function bindControlForms(){
  // Il refresh ogni 30 secondi non deve cancellare quello che Master sta scrivendo nei form.
