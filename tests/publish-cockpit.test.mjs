@@ -19,7 +19,7 @@ test("menu essenziale: percorso + motore live, resto ripiegato",()=>{
 });
 
 test("pubblica è una cabina utile: video, caption, canali, coda, GPU",()=>{
- for(const text of ["CABINA DI PUBBLICAZIONE","Pronti a uscire, Mirko?","video pronti","canali collegati",
+ for(const text of ["CABINA DI PUBBLICAZIONE","Video da approvare","video pronti","canali collegati",
   "Canali: stato vero, niente finte","Video pronti da pubblicare","Cerca un video",
   "Copia hashtag","Coda e programmazione","Checklist prima di pubblicare",
   "Dichiarazione IA","Potenza GPU gratuita","Wan su ZeroGPU","Pool Kaggle familiare","Lightning AI","Saturn Cloud","Inferless/Baseten","Groq + OpenRouter free","Cloudflare Workers AI","Gemini free","Anyscale burst","Totale onesto","Gap 7,06 h/giorno",
