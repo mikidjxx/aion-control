@@ -58,4 +58,4 @@ Nodi Agnes/AMD/Bytez gia nel router/ledger/sito (PR #438); questo merge
 aggiunge modulo `studio/gpu_batch3_25d.py` + test + questa doc su main
 corrente. Kaggle Mirko sbloccato e verificato 2x T4: dino v3 da segmenti
 Kaggle marcato TEST INTERNO NON COMMERCIALE (non pubblicabile); LoRA
-criceto smoke in coda su Kaggle, risultato in attesa, stesso guard.
+criceto smoke su Kaggle: queued poi ERROR senza output, stesso guard.
