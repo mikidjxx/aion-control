@@ -1,0 +1,1021 @@
+{
+ "contratto": "30 bone dito per personaggio (15/mano) + grip IK, da aggiungere nel .blend sorgente v003",
+ "stato_v003_verificato": {
+  "aion": {
+   "file": "aion-agente1-c2-aion-v003.glb",
+   "skin": 1,
+   "handL": true,
+   "handR": true,
+   "finger_mesh_per_mano": 4,
+   "bone_dito_esistenti": [],
+   "claw_nodi": 8
+  },
+  "rivale": {
+   "file": "aion-agente1-c2-rivale-v003.glb",
+   "skin": 1,
+   "handL": true,
+   "handR": true,
+   "finger_mesh_per_mano": 4,
+   "bone_dito_esistenti": [],
+   "claw_nodi": 0
+  }
+ },
+ "errore_noto": "v003 ha solo handL/handR + 4 mesh finger/mano, 0 bone dito/pollice: pose dito-per-dito non eseguibili finche' i 30 bone non sono aggiunti e skinnati",
+ "personaggi": {
+  "aion": {
+   "glb": "aion-agente1-c2-aion-v003.glb",
+   "altezza_m": 2.6,
+   "mano_lungh_m": 0.38,
+   "palmo_largh_m": 0.2,
+   "claw_helper_per_mano": 4,
+   "identita": "pelle turchese, polsino oro, manica smoking, artigli avorio, 1 dente oro"
+  },
+  "rivale": {
+   "glb": "aion-agente1-c2-rivale-v003.glb",
+   "altezza_m": 4.2,
+   "mano_lungh_m": 0.62,
+   "palmo_largh_m": 0.34,
+   "claw_helper_per_mano": 0,
+   "identita": "pelo charcoal, artigli scuri, solo occhio destro rosso, sx cicatrice chiusa"
+  }
+ },
+ "limiti": {
+  "MCP_curl_deg": [
+   0,
+   105
+  ],
+  "PIP_curl_deg": [
+   0,
+   115
+  ],
+  "DIP_curl_deg": [
+   0,
+   85
+  ],
+  "thumb_opposition_deg": [
+   0,
+   70
+  ],
+  "thumb_cmc_flex_deg": [
+   0,
+   55
+  ],
+  "spread_deg": [
+   -24,
+   24
+  ],
+  "wrist_deg": [
+   -35,
+   35
+  ],
+  "curl_totale_max_deg": 290
+ },
+ "bone_30": [
+  {
+   "name": "thumb.01.L",
+   "personaggio": "entrambi (template)",
+   "parent": "handL",
+   "joint": "MCP/CMC",
+   "head_locale_mano": {
+    "x_frac_palmo": -0.46,
+    "y_frac_mano": 0.18
+   },
+   "lungh_frac_mano": 0.3,
+   "lungh_m": {
+    "aion": 0.114,
+    "rivale": 0.186
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    105
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "thumb.02.L",
+   "personaggio": "entrambi (template)",
+   "parent": "thumb.01.L",
+   "joint": "PIP/MCP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.3
+   },
+   "lungh_frac_mano": 0.24,
+   "lungh_m": {
+    "aion": 0.0912,
+    "rivale": 0.1488
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    115
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "thumb.03.L",
+   "personaggio": "entrambi (template)",
+   "parent": "thumb.02.L",
+   "joint": "DIP/IP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.24
+   },
+   "lungh_frac_mano": 0.2,
+   "lungh_m": {
+    "aion": 0.076,
+    "rivale": 0.124
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    85
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "index.01.L",
+   "personaggio": "entrambi (template)",
+   "parent": "handL",
+   "joint": "MCP/CMC",
+   "head_locale_mano": {
+    "x_frac_palmo": -0.3,
+    "y_frac_mano": 0.52
+   },
+   "lungh_frac_mano": 0.34,
+   "lungh_m": {
+    "aion": 0.1292,
+    "rivale": 0.2108
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    105
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "index.02.L",
+   "personaggio": "entrambi (template)",
+   "parent": "index.01.L",
+   "joint": "PIP/MCP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.34
+   },
+   "lungh_frac_mano": 0.24,
+   "lungh_m": {
+    "aion": 0.0912,
+    "rivale": 0.1488
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    115
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "index.03.L",
+   "personaggio": "entrambi (template)",
+   "parent": "index.02.L",
+   "joint": "DIP/IP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.24
+   },
+   "lungh_frac_mano": 0.18,
+   "lungh_m": {
+    "aion": 0.0684,
+    "rivale": 0.1116
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    85
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "middle.01.L",
+   "personaggio": "entrambi (template)",
+   "parent": "handL",
+   "joint": "MCP/CMC",
+   "head_locale_mano": {
+    "x_frac_palmo": -0.1,
+    "y_frac_mano": 0.56
+   },
+   "lungh_frac_mano": 0.38,
+   "lungh_m": {
+    "aion": 0.1444,
+    "rivale": 0.2356
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    105
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "middle.02.L",
+   "personaggio": "entrambi (template)",
+   "parent": "middle.01.L",
+   "joint": "PIP/MCP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.38
+   },
+   "lungh_frac_mano": 0.27,
+   "lungh_m": {
+    "aion": 0.1026,
+    "rivale": 0.1674
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    115
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "middle.03.L",
+   "personaggio": "entrambi (template)",
+   "parent": "middle.02.L",
+   "joint": "DIP/IP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.27
+   },
+   "lungh_frac_mano": 0.19,
+   "lungh_m": {
+    "aion": 0.0722,
+    "rivale": 0.1178
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    85
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "ring.01.L",
+   "personaggio": "entrambi (template)",
+   "parent": "handL",
+   "joint": "MCP/CMC",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.12,
+    "y_frac_mano": 0.53
+   },
+   "lungh_frac_mano": 0.35,
+   "lungh_m": {
+    "aion": 0.133,
+    "rivale": 0.217
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    105
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "ring.02.L",
+   "personaggio": "entrambi (template)",
+   "parent": "ring.01.L",
+   "joint": "PIP/MCP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.35
+   },
+   "lungh_frac_mano": 0.25,
+   "lungh_m": {
+    "aion": 0.095,
+    "rivale": 0.155
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    115
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "ring.03.L",
+   "personaggio": "entrambi (template)",
+   "parent": "ring.02.L",
+   "joint": "DIP/IP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.25
+   },
+   "lungh_frac_mano": 0.18,
+   "lungh_m": {
+    "aion": 0.0684,
+    "rivale": 0.1116
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    85
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "pinky.01.L",
+   "personaggio": "entrambi (template)",
+   "parent": "handL",
+   "joint": "MCP/CMC",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.32,
+    "y_frac_mano": 0.46
+   },
+   "lungh_frac_mano": 0.27,
+   "lungh_m": {
+    "aion": 0.1026,
+    "rivale": 0.1674
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    105
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "pinky.02.L",
+   "personaggio": "entrambi (template)",
+   "parent": "pinky.01.L",
+   "joint": "PIP/MCP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.27
+   },
+   "lungh_frac_mano": 0.19,
+   "lungh_m": {
+    "aion": 0.0722,
+    "rivale": 0.1178
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    115
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "pinky.03.L",
+   "personaggio": "entrambi (template)",
+   "parent": "pinky.02.L",
+   "joint": "DIP/IP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.19
+   },
+   "lungh_frac_mano": 0.15,
+   "lungh_m": {
+    "aion": 0.057,
+    "rivale": 0.093
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    85
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "thumb.01.R",
+   "personaggio": "entrambi (template)",
+   "parent": "handR",
+   "joint": "MCP/CMC",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.46,
+    "y_frac_mano": 0.18
+   },
+   "lungh_frac_mano": 0.3,
+   "lungh_m": {
+    "aion": 0.114,
+    "rivale": 0.186
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    105
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "thumb.02.R",
+   "personaggio": "entrambi (template)",
+   "parent": "thumb.01.R",
+   "joint": "PIP/MCP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.3
+   },
+   "lungh_frac_mano": 0.24,
+   "lungh_m": {
+    "aion": 0.0912,
+    "rivale": 0.1488
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    115
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "thumb.03.R",
+   "personaggio": "entrambi (template)",
+   "parent": "thumb.02.R",
+   "joint": "DIP/IP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.24
+   },
+   "lungh_frac_mano": 0.2,
+   "lungh_m": {
+    "aion": 0.076,
+    "rivale": 0.124
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    85
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "index.01.R",
+   "personaggio": "entrambi (template)",
+   "parent": "handR",
+   "joint": "MCP/CMC",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.3,
+    "y_frac_mano": 0.52
+   },
+   "lungh_frac_mano": 0.34,
+   "lungh_m": {
+    "aion": 0.1292,
+    "rivale": 0.2108
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    105
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "index.02.R",
+   "personaggio": "entrambi (template)",
+   "parent": "index.01.R",
+   "joint": "PIP/MCP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.34
+   },
+   "lungh_frac_mano": 0.24,
+   "lungh_m": {
+    "aion": 0.0912,
+    "rivale": 0.1488
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    115
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "index.03.R",
+   "personaggio": "entrambi (template)",
+   "parent": "index.02.R",
+   "joint": "DIP/IP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.24
+   },
+   "lungh_frac_mano": 0.18,
+   "lungh_m": {
+    "aion": 0.0684,
+    "rivale": 0.1116
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    85
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "middle.01.R",
+   "personaggio": "entrambi (template)",
+   "parent": "handR",
+   "joint": "MCP/CMC",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.1,
+    "y_frac_mano": 0.56
+   },
+   "lungh_frac_mano": 0.38,
+   "lungh_m": {
+    "aion": 0.1444,
+    "rivale": 0.2356
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    105
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "middle.02.R",
+   "personaggio": "entrambi (template)",
+   "parent": "middle.01.R",
+   "joint": "PIP/MCP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.38
+   },
+   "lungh_frac_mano": 0.27,
+   "lungh_m": {
+    "aion": 0.1026,
+    "rivale": 0.1674
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    115
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "middle.03.R",
+   "personaggio": "entrambi (template)",
+   "parent": "middle.02.R",
+   "joint": "DIP/IP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.27
+   },
+   "lungh_frac_mano": 0.19,
+   "lungh_m": {
+    "aion": 0.0722,
+    "rivale": 0.1178
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    85
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "ring.01.R",
+   "personaggio": "entrambi (template)",
+   "parent": "handR",
+   "joint": "MCP/CMC",
+   "head_locale_mano": {
+    "x_frac_palmo": -0.12,
+    "y_frac_mano": 0.53
+   },
+   "lungh_frac_mano": 0.35,
+   "lungh_m": {
+    "aion": 0.133,
+    "rivale": 0.217
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    105
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "ring.02.R",
+   "personaggio": "entrambi (template)",
+   "parent": "ring.01.R",
+   "joint": "PIP/MCP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.35
+   },
+   "lungh_frac_mano": 0.25,
+   "lungh_m": {
+    "aion": 0.095,
+    "rivale": 0.155
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    115
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "ring.03.R",
+   "personaggio": "entrambi (template)",
+   "parent": "ring.02.R",
+   "joint": "DIP/IP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.25
+   },
+   "lungh_frac_mano": 0.18,
+   "lungh_m": {
+    "aion": 0.0684,
+    "rivale": 0.1116
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    85
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "pinky.01.R",
+   "personaggio": "entrambi (template)",
+   "parent": "handR",
+   "joint": "MCP/CMC",
+   "head_locale_mano": {
+    "x_frac_palmo": -0.32,
+    "y_frac_mano": 0.46
+   },
+   "lungh_frac_mano": 0.27,
+   "lungh_m": {
+    "aion": 0.1026,
+    "rivale": 0.1674
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    105
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "pinky.02.R",
+   "personaggio": "entrambi (template)",
+   "parent": "pinky.01.R",
+   "joint": "PIP/MCP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.27
+   },
+   "lungh_frac_mano": 0.19,
+   "lungh_m": {
+    "aion": 0.0722,
+    "rivale": 0.1178
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    115
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  },
+  {
+   "name": "pinky.03.R",
+   "personaggio": "entrambi (template)",
+   "parent": "pinky.02.R",
+   "joint": "DIP/IP",
+   "head_locale_mano": {
+    "x_frac_palmo": 0.0,
+    "y_frac_mano": 0.19
+   },
+   "lungh_frac_mano": 0.15,
+   "lungh_m": {
+    "aion": 0.057,
+    "rivale": 0.093
+   },
+   "asse_curl": "X locale (roll bone lungo Y, Z verso palmo)",
+   "limite_curl_deg": [
+    0,
+    85
+   ],
+   "constraint": "Limit Rotation locale (X curl, Y/Z bloccati salvo spread su .01)",
+   "use_deform": true,
+   "inherit_scale": "NONE"
+  }
+ ],
+ "helper_non_contati": [
+  "claw_tip.<dito>.L/R parent .03 (artiglio, deform solo Aion/rivale scuro)",
+  "CTRL-grip.<dito>.L/R target IK",
+  "MCH-contact.<dito>.L/R marker polpastrello parent .03 offset pad",
+  "CTRL-curl.<mano> master driver 0..1 -> MCP/PIP/DIP pesi 0.38/0.37/0.25 clamp limiti"
+ ],
+ "grip_ik": {
+  "solver": "IK Blender su .03, chain_count=3, target CTRL-grip, pole dietro palmo, stretch=0, iterations=32",
+  "influence": "0 in FK libero, 1 in hold grip (keyframe, mai pop: ramp 4f a 60fps)",
+  "target": "punto contatto su superficie prop + clearance 4mm lungo normale; raggio wrap = r_prop + r_dito + clearance",
+  "ordine": "prossimali dietro prop, distali/artigli davanti; pollice opposizione ultimo, contatto 5/5 in hold",
+  "anti_penetrazione": "Limit Rotation dopo IK + marker contatto: penetrazione mesh-prop = 0 su tutto il segmento, gate QA hero",
+  "test_numerico": {
+   "aion": {
+    "r_prop_m": 0.0684,
+    "clearance_m": 0.004,
+    "dita": {
+     "index": {
+      "target_m": [
+       -0.0544,
+       0.3028
+      ],
+      "reach_m": 0.1053,
+      "reach_max_m": 0.2204,
+      "bend_totale_deg": 126.2,
+      "MCP_deg": 48.0,
+      "PIP_deg": 46.7,
+      "DIP_deg": 31.5,
+      "penetrazione_m": 0.0,
+      "contatto": true
+     },
+     "middle": {
+      "target_m": [
+       -0.0184,
+       0.286
+      ],
+      "reach_m": 0.0732,
+      "reach_max_m": 0.247,
+      "bend_totale_deg": 151.4,
+      "MCP_deg": 57.5,
+      "PIP_deg": 56.0,
+      "DIP_deg": 37.9,
+      "penetrazione_m": 0.0,
+      "contatto": true
+     },
+     "ring": {
+      "target_m": [
+       0.0214,
+       0.2867
+      ],
+      "reach_m": 0.0853,
+      "reach_max_m": 0.228,
+      "bend_totale_deg": 140.3,
+      "MCP_deg": 53.3,
+      "PIP_deg": 51.9,
+      "DIP_deg": 35.1,
+      "penetrazione_m": 0.0,
+      "contatto": true
+     },
+     "pinky": {
+      "target_m": [
+       0.0568,
+       0.3047
+      ],
+      "reach_m": 0.1301,
+      "reach_max_m": 0.1748,
+      "bend_totale_deg": 85.4,
+      "MCP_deg": 32.5,
+      "PIP_deg": 31.6,
+      "DIP_deg": 21.3,
+      "penetrazione_m": 0.0,
+      "contatto": true
+     },
+     "thumb": {
+      "opposizione_deg": 52,
+      "CMC_flex_deg": 38,
+      "contatto": true,
+      "penetrazione_m": 0.0
+     }
+    },
+    "contatti": 5
+   },
+   "rivale": {
+    "r_prop_m": 0.1116,
+    "clearance_m": 0.004,
+    "dita": {
+     "index": {
+      "target_m": [
+       -0.0872,
+       0.496
+      ],
+      "reach_m": 0.1742,
+      "reach_max_m": 0.3596,
+      "bend_totale_deg": 125.3,
+      "MCP_deg": 47.6,
+      "PIP_deg": 46.4,
+      "DIP_deg": 31.3,
+      "penetrazione_m": 0.0,
+      "contatto": true
+     },
+     "middle": {
+      "target_m": [
+       -0.0294,
+       0.4691
+      ],
+      "reach_m": 0.1219,
+      "reach_max_m": 0.403,
+      "bend_totale_deg": 150.5,
+      "MCP_deg": 57.2,
+      "PIP_deg": 55.7,
+      "DIP_deg": 37.6,
+      "penetrazione_m": 0.0,
+      "contatto": true
+     },
+     "ring": {
+      "target_m": [
+       0.0343,
+       0.4702
+      ],
+      "reach_m": 0.1417,
+      "reach_max_m": 0.372,
+      "bend_totale_deg": 139.3,
+      "MCP_deg": 52.9,
+      "PIP_deg": 51.6,
+      "DIP_deg": 34.8,
+      "penetrazione_m": 0.0,
+      "contatto": true
+     },
+     "pinky": {
+      "target_m": [
+       0.091,
+       0.4991
+      ],
+      "reach_m": 0.2146,
+      "reach_max_m": 0.2852,
+      "bend_totale_deg": 83.9,
+      "MCP_deg": 31.9,
+      "PIP_deg": 31.1,
+      "DIP_deg": 21.0,
+      "penetrazione_m": 0.0,
+      "contatto": true
+     },
+     "thumb": {
+      "opposizione_deg": 52,
+      "CMC_flex_deg": 38,
+      "contatto": true,
+      "penetrazione_m": 0.0
+     }
+    },
+    "contatti": 5
+   }
+  }
+ },
+ "preset_curl_MCP_PIP_DIP": {
+  "open": [
+   8,
+   4,
+   2
+  ],
+  "claw": [
+   38,
+   52,
+   30
+  ],
+  "grip": [
+   72,
+   88,
+   48
+  ],
+  "fist": [
+   100,
+   108,
+   78
+  ],
+  "press": [
+   6,
+   4,
+   2
+  ],
+  "point_index": [
+   2,
+   4,
+   2
+  ]
+ },
+ "skinning": "weight paint per segmento, falloff 0.35 lunghezza bone, palmo handL/handR, web tra dita peso diviso 50/50, niente mirror su rivale (lateralita' occhio/cicatrice)",
+ "shape_key": [
+  "knuckle_bulge",
+  "palm_cup",
+  "thenar_bulge",
+  "claw_extend",
+  "finger_web_stretch"
+ ],
+ "snippet_blender": "import bpy\narm=bpy.context.object\nbpy.ops.object.mode_set(mode='EDIT')\nfor b in SPEC['bone_30']:  # crea edit_bone head/tail da head_locale_mano x mano_lungh_m, parent come spec\n    eb=arm.data.edit_bones.new(b['name']); eb.parent=arm.data.edit_bones.get(b['parent'])\n    eb.use_deform=True\nbpy.ops.object.mode_set(mode='POSE')\nfor side in 'LR':\n for f in ('thumb','index','middle','ring','pinky'):\n  pb=arm.pose.bones[f'{f}.03.{side}']; c=pb.constraints.new('IK')\n  c.chain_count=3; c.iterations=32; c.use_stretch=False; c.influence=0.0  # target/pole CTRL-grip\n  for i,lim in ((1,105),(2,115),(3,85)):\n   lc=arm.pose.bones[f'{f}.{i:02d}.{side}'].constraints.new('LIMIT_ROTATION')\n   lc.use_limit_x=True; lc.min_x=0; lc.max_x=__import__('math').radians(lim); lc.owner_space='LOCAL'",
+ "gate": {
+  "checks": [
+   {
+    "check": "30 bone template (5x3x2)",
+    "pass": true
+   },
+   {
+    "check": "parent chain hand->.01->.02->.03",
+    "pass": true
+   },
+   {
+    "check": "limiti MCP<=105 PIP<=115 DIP<=85 in spec",
+    "pass": true
+   },
+   {
+    "check": "preset curl totale <=290 (fist q03 corretto)",
+    "pass": true
+   },
+   {
+    "check": "GLB handL/handR presenti entrambi",
+    "pass": true
+   },
+   {
+    "check": "errore v003 dichiarato: 0 bone dito esistenti",
+    "pass": true
+   },
+   {
+    "check": "grip contatti 5/5 entrambi",
+    "pass": true
+   },
+   {
+    "check": "grip penetrazione 0",
+    "pass": true
+   },
+   {
+    "check": "grip MCP/PIP/DIP entro limiti e reach<=98% max",
+    "pass": true
+   },
+   {
+    "check": "pollice opposizione <=70",
+    "pass": true
+   },
+   {
+    "check": "scala mano rivale/Aion coerente 4.2/2.6",
+    "pass": true
+   },
+   {
+    "check": "identita': 1 dente oro Aion, rivale solo occhio dx rosso (regole in spec)",
+    "pass": true
+   },
+   {
+    "check": "niente mirror rivale dichiarato",
+    "pass": true
+   },
+   {
+    "check": "contact senza testo (solo forme)",
+    "pass": true
+   }
+  ],
+  "pass": 14,
+  "totale": 14
+ }
+}

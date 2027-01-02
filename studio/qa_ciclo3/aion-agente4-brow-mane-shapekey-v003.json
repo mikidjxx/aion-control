@@ -1,0 +1,378 @@
+{
+  "pacchetto": "brow-mane-shapekey-v003-agente4",
+  "sorgenti": [
+    "aion-agente4-beat-sheet-acting-8shot.json",
+    "aion-q02-shapekey-spec-blender.json",
+    "aion-agente1-c2-aion-v003.glb",
+    "aion-agente1-c2-rivale-v003.glb"
+  ],
+  "v003_verificato": {
+    "aion_nodi_brow": [
+      "browL",
+      "browR"
+    ],
+    "aion_nodi_mane_count": 23,
+    "aion_morph_esistenti": [
+      "blink",
+      "grin_gold_tooth",
+      "jaw_giant",
+      "muscle_bulge",
+      "roar_open",
+      "squash"
+    ],
+    "rivale_nodo_brow": [
+      "brow_ridge"
+    ],
+    "rivale_nodi_crest_fur_count": 23,
+    "rivale_morph_esistenti": [
+      "blink_red_eye",
+      "dizzy",
+      "rage",
+      "roar_open",
+      "squash"
+    ],
+    "rivale_socket_sinistro": true,
+    "rivale_occhio_destro": true
+  },
+  "shape_key_da_creare": {
+    "aion": [
+      "brow_angry_V_L",
+      "brow_angry_V_R",
+      "brow_raise_L",
+      "brow_raise_R",
+      "mane_flare"
+    ],
+    "rivale": [
+      "brow_angry_V_L",
+      "brow_angry_V_R",
+      "brow_raise_L",
+      "brow_raise_R",
+      "crest_fur_flare"
+    ],
+    "slider_range": [
+      0.0,
+      1.0
+    ],
+    "interpolazione": "BEZIER auto-clamped 60fps; blink separato, mai sui picchi"
+  },
+  "deformazioni_max_a_valore_1": {
+    "aion_brow_angry_V": {
+      "interno_giu_m": 0.045,
+      "interno_verso_centro_m": 0.025,
+      "interno_avanti_m": 0.012,
+      "esterno_su_m": 0.018,
+      "falloff": "inner^1.5"
+    },
+    "aion_brow_raise": {
+      "su_m": 0.04,
+      "avanti_m": 0.006
+    },
+    "aion_mane_flare": {
+      "scala_radiale_ciuffo": 1.35,
+      "arretramento_m": 0.05,
+      "sollevamento_m": 0.02
+    },
+    "rivale_brow": "stesse direzioni Aion, maschera segno X su brow_ridge unico; scala consigliata x1.4 in sculpt",
+    "rivale_crest_fur_flare": {
+      "scala_radiale": 1.3,
+      "arretramento_m": 0.06,
+      "sollevamento_m": 0.03
+    },
+    "correttivo": "brow_down_effettivo = angry*(1-0.65*raise); i valori sorgente restano invariati nel JSON"
+  },
+  "picchi_test": [
+    {
+      "shot": 1,
+      "t_s": 0.77,
+      "frame_60fps": 47,
+      "aion": {
+        "brow_angry_V_L": 0.3,
+        "brow_angry_V_R": 0.3,
+        "brow_raise_L": 0.0,
+        "brow_raise_R": 0.0,
+        "correttivo_brow_down_effettivo": 0.3,
+        "mane_flare": 0.1,
+        "jaw_giant_esistente": 0.08,
+        "roar_open_esistente": 0,
+        "grin_gold_tooth_esistente": 0.2,
+        "gold_teeth_count": 1
+      },
+      "rivale": {
+        "brow_angry_V_L": 0.4,
+        "brow_angry_V_R": 0.4,
+        "brow_raise_L": 0.0,
+        "brow_raise_R": 0.0,
+        "correttivo_brow_down_effettivo": 0.4,
+        "crest_fur_flare": 0.15,
+        "eye_red_right_anatomical": 0.0,
+        "eye_red_left_anatomical": 0.0,
+        "dizzy_esistente": 0.0
+      }
+    },
+    {
+      "shot": 2,
+      "t_s": 2.52,
+      "frame_60fps": 152,
+      "aion": {
+        "brow_angry_V_L": 0.88,
+        "brow_angry_V_R": 0.88,
+        "brow_raise_L": 0.0,
+        "brow_raise_R": 0.0,
+        "correttivo_brow_down_effettivo": 0.88,
+        "mane_flare": 0.31,
+        "jaw_giant_esistente": 0.14,
+        "roar_open_esistente": 0,
+        "grin_gold_tooth_esistente": 0.0,
+        "gold_teeth_count": 1
+      },
+      "rivale": {
+        "brow_angry_V_L": 0.8,
+        "brow_angry_V_R": 0.8,
+        "brow_raise_L": 0.0,
+        "brow_raise_R": 0.0,
+        "correttivo_brow_down_effettivo": 0.8,
+        "crest_fur_flare": 0.35,
+        "eye_red_right_anatomical": 0.0,
+        "eye_red_left_anatomical": 0.0,
+        "dizzy_esistente": 0.0
+      }
+    },
+    {
+      "shot": 3,
+      "t_s": 3.668,
+      "frame_60fps": 221,
+      "aion": {
+        "brow_angry_V_L": 1.0,
+        "brow_angry_V_R": 1.0,
+        "brow_raise_L": 0.0,
+        "brow_raise_R": 0.0,
+        "correttivo_brow_down_effettivo": 1.0,
+        "mane_flare": 0.7,
+        "jaw_giant_esistente": 1.0,
+        "roar_open_esistente": 0,
+        "grin_gold_tooth_esistente": 0.0,
+        "gold_teeth_count": 1
+      },
+      "rivale": {
+        "brow_angry_V_L": 0.2,
+        "brow_angry_V_R": 0.2,
+        "brow_raise_L": 1.0,
+        "brow_raise_R": 1.0,
+        "correttivo_brow_down_effettivo": 0.07,
+        "crest_fur_flare": 0.7,
+        "eye_red_right_anatomical": 0.1,
+        "eye_red_left_anatomical": 0.0,
+        "dizzy_esistente": 0.0
+      }
+    },
+    {
+      "shot": 4,
+      "t_s": 5.0,
+      "frame_60fps": 301,
+      "aion": {
+        "brow_angry_V_L": 0.35,
+        "brow_angry_V_R": 0.35,
+        "brow_raise_L": 0.5,
+        "brow_raise_R": 0.5,
+        "correttivo_brow_down_effettivo": 0.2362,
+        "mane_flare": 0.05,
+        "jaw_giant_esistente": 0.35,
+        "roar_open_esistente": 0,
+        "grin_gold_tooth_esistente": 0.15,
+        "gold_teeth_count": 1
+      },
+      "rivale": {
+        "brow_angry_V_L": 0.1,
+        "brow_angry_V_R": 0.1,
+        "brow_raise_L": 0.9,
+        "brow_raise_R": 0.9,
+        "correttivo_brow_down_effettivo": 0.0415,
+        "crest_fur_flare": 0.3,
+        "eye_red_right_anatomical": 0.1,
+        "eye_red_left_anatomical": 0.0,
+        "dizzy_esistente": 0.7
+      }
+    },
+    {
+      "shot": 5,
+      "t_s": 6.76,
+      "frame_60fps": 407,
+      "aion": {
+        "brow_angry_V_L": 1.0,
+        "brow_angry_V_R": 1.0,
+        "brow_raise_L": 0.0,
+        "brow_raise_R": 0.0,
+        "correttivo_brow_down_effettivo": 1.0,
+        "mane_flare": 1.0,
+        "jaw_giant_esistente": 1.0,
+        "roar_open_esistente": 1.0,
+        "grin_gold_tooth_esistente": 0.0,
+        "gold_teeth_count": 1
+      },
+      "rivale": {
+        "brow_angry_V_L": 0.3,
+        "brow_angry_V_R": 0.3,
+        "brow_raise_L": 1.0,
+        "brow_raise_R": 1.0,
+        "correttivo_brow_down_effettivo": 0.105,
+        "crest_fur_flare": 0.8,
+        "eye_red_right_anatomical": 0.3,
+        "eye_red_left_anatomical": 0.0,
+        "dizzy_esistente": 0.2
+      }
+    },
+    {
+      "shot": 6,
+      "t_s": 8.44,
+      "frame_60fps": 507,
+      "aion": {
+        "brow_angry_V_L": 0.75,
+        "brow_angry_V_R": 0.75,
+        "brow_raise_L": 0.8,
+        "brow_raise_R": 0.8,
+        "correttivo_brow_down_effettivo": 0.36,
+        "mane_flare": 0.55,
+        "jaw_giant_esistente": 0.45,
+        "roar_open_esistente": 0,
+        "grin_gold_tooth_esistente": 0.0,
+        "gold_teeth_count": 1
+      },
+      "rivale": {
+        "brow_angry_V_L": 1.0,
+        "brow_angry_V_R": 1.0,
+        "brow_raise_L": 0.0,
+        "brow_raise_R": 0.0,
+        "correttivo_brow_down_effettivo": 1.0,
+        "crest_fur_flare": 1.0,
+        "eye_red_right_anatomical": 1.0,
+        "eye_red_left_anatomical": 0.0,
+        "dizzy_esistente": 0.0
+      }
+    },
+    {
+      "shot": 7,
+      "t_s": 9.8,
+      "frame_60fps": 589,
+      "aion": {
+        "brow_angry_V_L": 0.0,
+        "brow_angry_V_R": 0.0,
+        "brow_raise_L": 1.0,
+        "brow_raise_R": 1.0,
+        "correttivo_brow_down_effettivo": 0.0,
+        "mane_flare": 0.5,
+        "jaw_giant_esistente": 0.6,
+        "roar_open_esistente": 0,
+        "grin_gold_tooth_esistente": 0.35,
+        "gold_teeth_count": 1
+      },
+      "rivale": {
+        "brow_angry_V_L": 0.1,
+        "brow_angry_V_R": 0.1,
+        "brow_raise_L": 1.0,
+        "brow_raise_R": 1.0,
+        "correttivo_brow_down_effettivo": 0.035,
+        "crest_fur_flare": 0.7,
+        "eye_red_right_anatomical": 0.5,
+        "eye_red_left_anatomical": 0.0,
+        "dizzy_esistente": 0.0
+      }
+    },
+    {
+      "shot": 8,
+      "t_s": 11.58,
+      "frame_60fps": 696,
+      "aion": {
+        "brow_angry_V_L": 0.0,
+        "brow_angry_V_R": 0.0,
+        "brow_raise_L": 1.0,
+        "brow_raise_R": 1.0,
+        "correttivo_brow_down_effettivo": 0.0,
+        "mane_flare": 0.4,
+        "jaw_giant_esistente": 0.18,
+        "roar_open_esistente": 0,
+        "grin_gold_tooth_esistente": 1.0,
+        "gold_teeth_count": 1
+      },
+      "rivale": {
+        "brow_angry_V_L": 0.0,
+        "brow_angry_V_R": 0.0,
+        "brow_raise_L": 1.0,
+        "brow_raise_R": 1.0,
+        "correttivo_brow_down_effettivo": 0.0,
+        "crest_fur_flare": 0.25,
+        "eye_red_right_anatomical": 0.2,
+        "eye_red_left_anatomical": 0.0,
+        "dizzy_esistente": 1.0
+      }
+    }
+  ],
+  "blender_snippet": "\n# Blender 4.x — eseguire DOPO import GLB v003, in Object Mode.\n# Crea shape key per-oggetto con lo stesso nome; poi keyframe su tutti.\nimport bpy, math\nfrom mathutils import Vector\n\ndef ensure_basis(obj):\n    if not obj.data.shape_keys:\n        obj.shape_key_add(name=\"Basis\", from_mix=False)\n\ndef add_key(obj, name, fn):\n    ensure_basis(obj)\n    kb = obj.data.shape_keys.key_blocks.get(name) or obj.shape_key_add(name=name, from_mix=False)\n    verts = [v.co.copy() for v in obj.data.vertices]\n    center = sum(verts, Vector()) / max(len(verts), 1)\n    mins = Vector((min(v[i] for v in verts) for i in range(3)))\n    maxs = Vector((max(v[i] for v in verts) for i in range(3)))\n    size = maxs - mins\n    for i, co in enumerate(verts):\n        kb.data[i].co = fn(co, center, size, obj)\n    kb.value = 0.0\n    return kb\n\ndef brow_angry(side):  # side: -1 sinistra anatomica, +1 destra\n    def fn(co, c, size, obj):\n        u = 0.5 + (co.x - c.x) / max(size.x, 1e-6)      # 0..1 locale\n        inner = (1-u) if side > 0 else u                 # 1 all'estremità interna\n        w = inner ** 1.5\n        return co + Vector((-side*0.025*w, -0.012*w, -0.045*w + 0.018*(1-w)))\n    return fn\n\ndef brow_raise(co, c, size, obj):\n    return co + Vector((0, -0.006, 0.040))\n\ndef mane_flare(co, c, size, obj):\n    # Espansione radiale dal centro del singolo ciuffo + arretramento Y.\n    return c + (co-c)*1.35 + Vector((0, 0.050, 0.020))\n\ndef crest_flare(co, c, size, obj):\n    return c + (co-c)*1.30 + Vector((0, 0.060, 0.030))\n\n# AION v003: oggetti browL/browR separati, mane0_*/mane1_* (23 nodi nel GLB).\nfor name, side in ((\"browL\", -1), (\"browR\", +1)):\n    o = bpy.data.objects[name]\n    add_key(o, \"brow_angry_V_\" + (\"L\" if side < 0 else \"R\"), brow_angry(side))\n    add_key(o, \"brow_raise_\" + (\"L\" if side < 0 else \"R\"), brow_raise)\nfor o in bpy.context.scene.objects:\n    if o.type == \"MESH\" and (o.name.startswith(\"mane0_\") or o.name.startswith(\"mane1_\")):\n        add_key(o, \"mane_flare\", mane_flare)\n\n# RIVALE v003: brow_ridge unico -> due key mascherate per segno X locale.\nridge = bpy.data.objects[\"brow_ridge\"]\nfor name, side in ((\"brow_angry_V_L\", -1), (\"brow_angry_V_R\", +1),\n                   (\"brow_raise_L\", -1), (\"brow_raise_R\", +1)):\n    base = brow_angry(side) if \"angry\" in name else brow_raise\n    def masked(co, c, size, obj, base=base, side=side):\n        return base(co, c, size, obj) if (co.x-c.x)*side >= 0 else co\n    add_key(ridge, name, masked)\nfor o in bpy.context.scene.objects:\n    if o.type == \"MESH\" and (o.name.startswith(\"crest\") or o.name.startswith(\"furspike\")):\n        add_key(o, \"crest_fur_flare\", crest_flare)\n\n# Keyframe: values dal JSON picchi; BEZIER auto-clamped, slider 0..1.\ndef key_all(prefixes, key_name, frame, value):\n    for o in bpy.context.scene.objects:\n        if o.type != \"MESH\" or not o.data.shape_keys: continue\n        if not any(o.name.startswith(p) for p in prefixes): continue\n        kb = o.data.shape_keys.key_blocks.get(key_name)\n        if kb:\n            kb.value = value\n            kb.keyframe_insert(\"value\", frame=frame)\n",
+  "gap": "Spec e snippet verificati contro nomi/nodi GLB v003, non eseguiti in Blender in questa task CPU-leggera: shape key veri e skinning vanno creati nel .blend sorgente e riverificati su frame renderizzati (gate px Agente 2).",
+  "gate": [
+    {
+      "check": "nodi browL/browR presenti v003",
+      "pass": true
+    },
+    {
+      "check": "nodi mane >=20",
+      "pass": true
+    },
+    {
+      "check": "brow_ridge rivale presente",
+      "pass": true
+    },
+    {
+      "check": "nodi crest/furspike >=20",
+      "pass": true
+    },
+    {
+      "check": "morph esistenti non duplicati",
+      "pass": true
+    },
+    {
+      "check": "8 picchi",
+      "pass": true
+    },
+    {
+      "check": "valori brow/mane 0..1",
+      "pass": true
+    },
+    {
+      "check": "simmetria L/R",
+      "pass": true
+    },
+    {
+      "check": "mane max shot5 ruggito =1",
+      "pass": true
+    },
+    {
+      "check": "brow angry max shot3+5 =1",
+      "pass": true
+    },
+    {
+      "check": "crest max shot6 =1",
+      "pass": true
+    },
+    {
+      "check": "occhio sinistro rivale rosso sempre 0",
+      "pass": true
+    },
+    {
+      "check": "occhio destro rosso max shot6 =1",
+      "pass": true
+    },
+    {
+      "check": "esattamente 1 dente oro ogni picco",
+      "pass": true
+    },
+    {
+      "check": "socket sinistro + occhio destro nodi presenti",
+      "pass": true
+    },
+    {
+      "check": "correttivo shot6 riduce down senza azzerare V",
+      "pass": true
+    }
+  ],
+  "gate_pass": "16/16"
+}

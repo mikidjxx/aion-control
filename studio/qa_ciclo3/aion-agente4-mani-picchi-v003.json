@@ -1,0 +1,2386 @@
+{
+ "pacchetto": "mani-picchi-acting-v003",
+ "fps": 60,
+ "limiti": {
+  "MCP_curl_deg": [
+   0,
+   105
+  ],
+  "PIP_curl_deg": [
+   0,
+   115
+  ],
+  "DIP_curl_deg": [
+   0,
+   85
+  ],
+  "thumb_opposition_deg": [
+   0,
+   70
+  ],
+  "thumb_curl_deg": [
+   0,
+   90
+  ],
+  "wrist_pitch_deg": [
+   -45,
+   45
+  ],
+  "wrist_yaw_deg": [
+   -30,
+   30
+  ],
+  "wrist_roll_deg": [
+   -35,
+   35
+  ],
+  "spread_deg": [
+   -24,
+   24
+  ],
+  "claw_extend": [
+   0,
+   1
+  ],
+  "palm_cup": [
+   0,
+   1
+  ]
+ },
+ "v003_reale": {
+  "aion": {
+   "file": "aion-agente1-c2-aion-v003.glb",
+   "skin_joints": [
+    "hips",
+    "spine",
+    "chest",
+    "neck",
+    "head",
+    "jaw",
+    "upperarmL",
+    "forearmL",
+    "handL",
+    "upperarmR",
+    "forearmR",
+    "handR",
+    "tail",
+    "thighL",
+    "shinL",
+    "thighR",
+    "shinR"
+   ],
+   "hand_joints": [
+    "handL",
+    "handR"
+   ],
+   "finger_mesh_nodes": [
+    "fingerL0",
+    "fingerL1",
+    "fingerL2",
+    "fingerL3",
+    "fingerR0",
+    "fingerR1",
+    "fingerR2",
+    "fingerR3"
+   ],
+   "claw_nodes": [
+    "clawL0",
+    "clawL1",
+    "clawL2",
+    "clawL3",
+    "clawR0",
+    "clawR1",
+    "clawR2",
+    "clawR3"
+   ],
+   "thumb_or_segment_bones": []
+  },
+  "rivale": {
+   "file": "aion-agente1-c2-rivale-v003.glb",
+   "skin_joints": [
+    "hips",
+    "spine",
+    "chest",
+    "neck",
+    "head",
+    "jaw",
+    "upperarmL",
+    "forearmL",
+    "handL",
+    "upperarmR",
+    "forearmR",
+    "handR",
+    "thighL",
+    "shinL",
+    "thighR",
+    "shinR"
+   ],
+   "hand_joints": [
+    "handL",
+    "handR"
+   ],
+   "finger_mesh_nodes": [
+    "fingerL0",
+    "fingerL1",
+    "fingerL2",
+    "fingerL3",
+    "fingerR0",
+    "fingerR1",
+    "fingerR2",
+    "fingerR3"
+   ],
+   "claw_nodes": [],
+   "thumb_or_segment_bones": []
+  }
+ },
+ "errore_trovato": "v003 skin ha solo handL/handR: 4 mesh finger*/mano, nessun bone pollice/segmento dito. Le pose q03 a 5 dita NON sono eseguibili dito-per-dito sui v003 attuali.",
+ "eseguibile_ora_v003": "rotazione handL/handR (polso), scala/rotazione clawL0..3/clawR0..3 Aion, pose intere via animazioni esistenti",
+ "rig_da_aggiungere_nel_blend": [
+  "thumb.01/.02/.03",
+  "index.01/.02/.03",
+  "middle.01/.02/.03",
+  "ring.01/.02/.03",
+  "pinky.01/.02/.03 per mano (30 bone)",
+  "shape key knuckle_bulge/palm_cup/thenar_bulge/claw_extend/finger_web_stretch",
+  "marker contatto 5 dita + grip IK"
+ ],
+ "shots": [
+  {
+   "shot": 1,
+   "picco_t_s": 0.77,
+   "frame_60fps": 47,
+   "intenzione": "ingresso curioso vs impassibile",
+   "aion": {
+    "L": {
+     "pose": "open_curious",
+     "side_anatomical": "L",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 1.4,
+       "PIP": 1.5,
+       "DIP": 1.0,
+       "totale": 4
+      },
+      "middle": {
+       "MCP": 0.0,
+       "PIP": 0.0,
+       "DIP": 0.0,
+       "totale": 0
+      },
+      "ring": {
+       "MCP": 0.7,
+       "PIP": 0.8,
+       "DIP": 0.5,
+       "totale": 2
+      },
+      "pinky": {
+       "MCP": 5.0,
+       "PIP": 5.3,
+       "DIP": 3.6,
+       "totale": 14
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 18,
+      "curl_totale_deg": 22,
+      "segmenti_deg": {
+       "MCP": 9.9,
+       "IP": 12.1
+      }
+     },
+     "polso_deg": {
+      "pitch": -8,
+      "yaw": -10,
+      "roll": -6
+     },
+     "spread_deg": 14,
+     "claw_extend": 0.35,
+     "palm_cup": 0.15,
+     "contatto": "nessuno, palmo leggibile",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "R": {
+     "pose": "half_claw",
+     "side_anatomical": "R",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 31.0,
+       "PIP": 32.7,
+       "DIP": 22.4,
+       "totale": 86
+      },
+      "middle": {
+       "MCP": 26.6,
+       "PIP": 28.1,
+       "DIP": 19.2,
+       "totale": 74
+      },
+      "ring": {
+       "MCP": 29.5,
+       "PIP": 31.2,
+       "DIP": 21.3,
+       "totale": 82
+      },
+      "pinky": {
+       "MCP": 35.3,
+       "PIP": 37.2,
+       "DIP": 25.5,
+       "totale": 98
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 34,
+      "curl_totale_deg": 40,
+      "segmenti_deg": {
+       "MCP": 18.0,
+       "IP": 22.0
+      }
+     },
+     "polso_deg": {
+      "pitch": 10,
+      "yaw": -8,
+      "roll": -10
+     },
+     "spread_deg": 10,
+     "claw_extend": 0.75,
+     "palm_cup": 0.35,
+     "contatto": "nessuno, minaccia contenuta",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "identita": "pelle turchese, polsino oro, manica smoking, artigli avorio, 1 dente oro"
+   },
+   "rivale": {
+    "L": {
+     "pose": "knuckle_press",
+     "side_anatomical": "L",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 90.7,
+       "PIP": 95.8,
+       "DIP": 65.5,
+       "totale": 252
+      },
+      "middle": {
+       "MCP": 94.3,
+       "PIP": 99.6,
+       "DIP": 68.1,
+       "totale": 262
+      },
+      "ring": {
+       "MCP": 92.2,
+       "PIP": 97.3,
+       "DIP": 66.6,
+       "totale": 256
+      },
+      "pinky": {
+       "MCP": 95.8,
+       "PIP": 101.1,
+       "DIP": 69.2,
+       "totale": 266
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 55,
+      "curl_totale_deg": 66,
+      "segmenti_deg": {
+       "MCP": 29.7,
+       "IP": 36.3
+      }
+     },
+     "polso_deg": {
+      "pitch": 34,
+      "yaw": 0,
+      "roll": 0
+     },
+     "spread_deg": -6,
+     "claw_extend": 0.25,
+     "palm_cup": 0.75,
+     "contatto": "nocche/piattaforma, peso scaricato",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "R": {
+     "pose": "knuckle_press",
+     "side_anatomical": "R",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 85.7,
+       "PIP": 90.4,
+       "DIP": 61.9,
+       "totale": 238
+      },
+      "middle": {
+       "MCP": 89.3,
+       "PIP": 94.2,
+       "DIP": 64.5,
+       "totale": 248
+      },
+      "ring": {
+       "MCP": 87.1,
+       "PIP": 92.0,
+       "DIP": 62.9,
+       "totale": 242
+      },
+      "pinky": {
+       "MCP": 90.7,
+       "PIP": 95.8,
+       "DIP": 65.5,
+       "totale": 252
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 55,
+      "curl_totale_deg": 66,
+      "segmenti_deg": {
+       "MCP": 29.7,
+       "IP": 36.3
+      }
+     },
+     "polso_deg": {
+      "pitch": 34,
+      "yaw": 0,
+      "roll": 0
+     },
+     "spread_deg": -6,
+     "claw_extend": 0.25,
+     "palm_cup": 0.75,
+     "contatto": "nocche/piattaforma, peso scaricato",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "identita": "pelo charcoal, artigli scuri, placche vulcaniche, occhio sx cicatrice chiusa, solo dx rosso"
+   }
+  },
+  {
+   "shot": 2,
+   "picco_t_s": 2.52,
+   "frame_60fps": 152,
+   "intenzione": "face-off, guardie asimmetriche in ampiezza",
+   "aion": {
+    "L": {
+     "pose": "claw_guard",
+     "side_anatomical": "L",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 52.6,
+       "PIP": 55.5,
+       "DIP": 38.0,
+       "totale": 146
+      },
+      "middle": {
+       "MCP": 46.8,
+       "PIP": 49.4,
+       "DIP": 33.8,
+       "totale": 130
+      },
+      "ring": {
+       "MCP": 50.4,
+       "PIP": 53.2,
+       "DIP": 36.4,
+       "totale": 140
+      },
+      "pinky": {
+       "MCP": 59.0,
+       "PIP": 62.3,
+       "DIP": 42.6,
+       "totale": 164
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 42,
+      "curl_totale_deg": 48,
+      "segmenti_deg": {
+       "MCP": 21.6,
+       "IP": 26.4
+      }
+     },
+     "polso_deg": {
+      "pitch": 16,
+      "yaw": 12,
+      "roll": 14
+     },
+     "spread_deg": 16,
+     "claw_extend": 1,
+     "palm_cup": 0.45,
+     "contatto": "nessuno, artigli verso rivale",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "R": {
+     "pose": "claw_guard",
+     "side_anatomical": "R",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 46.1,
+       "PIP": 48.6,
+       "DIP": 33.3,
+       "totale": 128
+      },
+      "middle": {
+       "MCP": 40.3,
+       "PIP": 42.6,
+       "DIP": 29.1,
+       "totale": 112
+      },
+      "ring": {
+       "MCP": 43.9,
+       "PIP": 46.4,
+       "DIP": 31.7,
+       "totale": 122
+      },
+      "pinky": {
+       "MCP": 52.6,
+       "PIP": 55.5,
+       "DIP": 38.0,
+       "totale": 146
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 42,
+      "curl_totale_deg": 48,
+      "segmenti_deg": {
+       "MCP": 21.6,
+       "IP": 26.4
+      }
+     },
+     "polso_deg": {
+      "pitch": 16,
+      "yaw": -12,
+      "roll": -14
+     },
+     "spread_deg": 16,
+     "claw_extend": 1,
+     "palm_cup": 0.45,
+     "contatto": "nessuno, artigli verso rivale",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "identita": "pelle turchese, polsino oro, manica smoking, artigli avorio, 1 dente oro"
+   },
+   "rivale": {
+    "L": {
+     "pose": "fist",
+     "side_anatomical": "L",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 95.0,
+       "PIP": 100.3,
+       "DIP": 68.6,
+       "totale": 264
+      },
+      "middle": {
+       "MCP": 97.9,
+       "PIP": 103.4,
+       "DIP": 70.7,
+       "totale": 272
+      },
+      "ring": {
+       "MCP": 96.5,
+       "PIP": 101.8,
+       "DIP": 69.7,
+       "totale": 268
+      },
+      "pinky": {
+       "MCP": 97.2,
+       "PIP": 102.6,
+       "DIP": 70.2,
+       "totale": 270
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 62,
+      "curl_totale_deg": 78,
+      "segmenti_deg": {
+       "MCP": 35.1,
+       "IP": 42.9
+      }
+     },
+     "polso_deg": {
+      "pitch": 12,
+      "yaw": 0,
+      "roll": 8
+     },
+     "spread_deg": -10,
+     "claw_extend": 0.12,
+     "palm_cup": 0.9,
+     "contatto": "nessuno o impatto dichiarato",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "R": {
+     "pose": "fist",
+     "side_anatomical": "R",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 101.5,
+       "PIP": 107.2,
+       "DIP": 73.3,
+       "totale": 282
+      },
+      "middle": {
+       "MCP": 104.4,
+       "PIP": 110.2,
+       "DIP": 75.4,
+       "totale": 290
+      },
+      "ring": {
+       "MCP": 103.0,
+       "PIP": 108.7,
+       "DIP": 74.4,
+       "totale": 286
+      },
+      "pinky": {
+       "MCP": 103.7,
+       "PIP": 109.4,
+       "DIP": 74.9,
+       "totale": 288
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 62,
+      "curl_totale_deg": 78,
+      "segmenti_deg": {
+       "MCP": 35.1,
+       "IP": 42.9
+      }
+     },
+     "polso_deg": {
+      "pitch": 12,
+      "yaw": 0,
+      "roll": -8
+     },
+     "spread_deg": -10,
+     "claw_extend": 0.12,
+     "palm_cup": 0.9,
+     "contatto": "nessuno o impatto dichiarato",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "identita": "pelo charcoal, artigli scuri, placche vulcaniche, occhio sx cicatrice chiusa, solo dx rosso"
+   }
+  },
+  {
+   "shot": 3,
+   "picco_t_s": 3.668,
+   "frame_60fps": 221,
+   "intenzione": "morso gigante: rake+trazione, rivale si aggrappa",
+   "aion": {
+    "L": {
+     "pose": "claw_rake",
+     "side_anatomical": "L",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 50.4,
+       "PIP": 53.2,
+       "DIP": 36.4,
+       "totale": 140
+      },
+      "middle": {
+       "MCP": 43.9,
+       "PIP": 46.4,
+       "DIP": 31.7,
+       "totale": 122
+      },
+      "ring": {
+       "MCP": 47.5,
+       "PIP": 50.2,
+       "DIP": 34.3,
+       "totale": 132
+      },
+      "pinky": {
+       "MCP": 55.4,
+       "PIP": 58.5,
+       "DIP": 40.0,
+       "totale": 154
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 46,
+      "curl_totale_deg": 54,
+      "segmenti_deg": {
+       "MCP": 24.3,
+       "IP": 29.7
+      }
+     },
+     "polso_deg": {
+      "pitch": 22,
+      "yaw": 16,
+      "roll": 20
+     },
+     "spread_deg": 18,
+     "claw_extend": 1,
+     "palm_cup": 0.5,
+     "contatto": "aria, traiettoria sx-dx senza penetrazione",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "R": {
+     "pose": "pull_fist",
+     "side_anatomical": "R",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 96.5,
+       "PIP": 101.8,
+       "DIP": 69.7,
+       "totale": 268
+      },
+      "middle": {
+       "MCP": 100.1,
+       "PIP": 105.6,
+       "DIP": 72.3,
+       "totale": 278
+      },
+      "ring": {
+       "MCP": 98.6,
+       "PIP": 104.1,
+       "DIP": 71.2,
+       "totale": 274
+      },
+      "pinky": {
+       "MCP": 100.8,
+       "PIP": 106.4,
+       "DIP": 72.8,
+       "totale": 280
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 60,
+      "curl_totale_deg": 74,
+      "segmenti_deg": {
+       "MCP": 33.3,
+       "IP": 40.7
+      }
+     },
+     "polso_deg": {
+      "pitch": -18,
+      "yaw": 10,
+      "roll": 14
+     },
+     "spread_deg": -8,
+     "claw_extend": 0.18,
+     "palm_cup": 0.85,
+     "contatto": "presa immaginaria tirata al petto",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "identita": "pelle turchese, polsino oro, manica smoking, artigli avorio, 1 dente oro"
+   },
+   "rivale": {
+    "L": {
+     "pose": "recoil_open",
+     "side_anatomical": "L",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 15.8,
+       "PIP": 16.7,
+       "DIP": 11.4,
+       "totale": 44
+      },
+      "middle": {
+       "MCP": 11.5,
+       "PIP": 12.2,
+       "DIP": 8.3,
+       "totale": 32
+      },
+      "ring": {
+       "MCP": 17.3,
+       "PIP": 18.2,
+       "DIP": 12.5,
+       "totale": 48
+      },
+      "pinky": {
+       "MCP": 22.3,
+       "PIP": 23.6,
+       "DIP": 16.1,
+       "totale": 62
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 24,
+      "curl_totale_deg": 28,
+      "segmenti_deg": {
+       "MCP": 12.6,
+       "IP": 15.4
+      }
+     },
+     "polso_deg": {
+      "pitch": -24,
+      "yaw": -16,
+      "roll": -18
+     },
+     "spread_deg": 20,
+     "claw_extend": 0.45,
+     "palm_cup": 0.1,
+     "contatto": "nessuno, dita allargate stupore",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "R": {
+     "pose": "ground_grip",
+     "side_anatomical": "R",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 80.6,
+       "PIP": 85.1,
+       "DIP": 58.2,
+       "totale": 224
+      },
+      "middle": {
+       "MCP": 85.0,
+       "PIP": 89.7,
+       "DIP": 61.4,
+       "totale": 236
+      },
+      "ring": {
+       "MCP": 83.5,
+       "PIP": 88.2,
+       "DIP": 60.3,
+       "totale": 232
+      },
+      "pinky": {
+       "MCP": 87.8,
+       "PIP": 92.7,
+       "DIP": 63.4,
+       "totale": 244
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 58,
+      "curl_totale_deg": 70,
+      "segmenti_deg": {
+       "MCP": 31.5,
+       "IP": 38.5
+      }
+     },
+     "polso_deg": {
+      "pitch": 30,
+      "yaw": -6,
+      "roll": 4
+     },
+     "spread_deg": -4,
+     "claw_extend": 0.3,
+     "palm_cup": 0.8,
+     "contatto": "piattaforma, 5 contatti target, gap 3px@720p",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "identita": "pelo charcoal, artigli scuri, placche vulcaniche, occhio sx cicatrice chiusa, solo dx rosso"
+   }
+  },
+  {
+   "shot": 4,
+   "picco_t_s": 5.0,
+   "frame_60fps": 301,
+   "intenzione": "reaction: Aion si puntella, rivale dizzy",
+   "aion": {
+    "L": {
+     "pose": "brace_press",
+     "side_anatomical": "L",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 13.0,
+       "PIP": 13.7,
+       "DIP": 9.4,
+       "totale": 36
+      },
+      "middle": {
+       "MCP": 9.4,
+       "PIP": 9.9,
+       "DIP": 6.8,
+       "totale": 26
+      },
+      "ring": {
+       "MCP": 11.5,
+       "PIP": 12.2,
+       "DIP": 8.3,
+       "totale": 32
+      },
+      "pinky": {
+       "MCP": 15.8,
+       "PIP": 16.7,
+       "DIP": 11.4,
+       "totale": 44
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 30,
+      "curl_totale_deg": 34,
+      "segmenti_deg": {
+       "MCP": 15.3,
+       "IP": 18.7
+      }
+     },
+     "polso_deg": {
+      "pitch": 38,
+      "yaw": 0,
+      "roll": 0
+     },
+     "spread_deg": 8,
+     "claw_extend": 0.3,
+     "palm_cup": 0.65,
+     "contatto": "palmo su piattaforma, squash palmo .9",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "R": {
+     "pose": "balance_open",
+     "side_anatomical": "R",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 15.1,
+       "PIP": 16.0,
+       "DIP": 10.9,
+       "totale": 42
+      },
+      "middle": {
+       "MCP": 10.8,
+       "PIP": 11.4,
+       "DIP": 7.8,
+       "totale": 30
+      },
+      "ring": {
+       "MCP": 15.8,
+       "PIP": 16.7,
+       "DIP": 11.4,
+       "totale": 44
+      },
+      "pinky": {
+       "MCP": 20.9,
+       "PIP": 22.0,
+       "DIP": 15.1,
+       "totale": 58
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 26,
+      "curl_totale_deg": 30,
+      "segmenti_deg": {
+       "MCP": 13.5,
+       "IP": 16.5
+      }
+     },
+     "polso_deg": {
+      "pitch": -14,
+      "yaw": -18,
+      "roll": -16
+     },
+     "spread_deg": 18,
+     "claw_extend": 0.4,
+     "palm_cup": 0.12,
+     "contatto": "nessuno, contrappeso",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "identita": "pelle turchese, polsino oro, manica smoking, artigli avorio, 1 dente oro"
+   },
+   "rivale": {
+    "L": {
+     "pose": "dizzy_limp",
+     "side_anatomical": "L",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 30.2,
+       "PIP": 31.9,
+       "DIP": 21.8,
+       "totale": 84
+      },
+      "middle": {
+       "MCP": 38.2,
+       "PIP": 40.3,
+       "DIP": 27.6,
+       "totale": 106
+      },
+      "ring": {
+       "MCP": 27.4,
+       "PIP": 28.9,
+       "DIP": 19.8,
+       "totale": 76
+      },
+      "pinky": {
+       "MCP": 43.2,
+       "PIP": 45.6,
+       "DIP": 31.2,
+       "totale": 120
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 20,
+      "curl_totale_deg": 36,
+      "segmenti_deg": {
+       "MCP": 16.2,
+       "IP": 19.8
+      }
+     },
+     "polso_deg": {
+      "pitch": 28,
+      "yaw": -12,
+      "roll": -24
+     },
+     "spread_deg": 6,
+     "claw_extend": 0.2,
+     "palm_cup": 0.25,
+     "contatto": "nessuno, polso cadente asimmetrico",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "R": {
+     "pose": "dizzy_limp",
+     "side_anatomical": "R",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 34.6,
+       "PIP": 36.5,
+       "DIP": 25.0,
+       "totale": 96
+      },
+      "middle": {
+       "MCP": 42.5,
+       "PIP": 44.8,
+       "DIP": 30.7,
+       "totale": 118
+      },
+      "ring": {
+       "MCP": 31.7,
+       "PIP": 33.4,
+       "DIP": 22.9,
+       "totale": 88
+      },
+      "pinky": {
+       "MCP": 47.5,
+       "PIP": 50.2,
+       "DIP": 34.3,
+       "totale": 132
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 20,
+      "curl_totale_deg": 36,
+      "segmenti_deg": {
+       "MCP": 16.2,
+       "IP": 19.8
+      }
+     },
+     "polso_deg": {
+      "pitch": 28,
+      "yaw": 12,
+      "roll": 24
+     },
+     "spread_deg": 6,
+     "claw_extend": 0.2,
+     "palm_cup": 0.25,
+     "contatto": "nessuno, polso cadente asimmetrico",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "identita": "pelo charcoal, artigli scuri, placche vulcaniche, occhio sx cicatrice chiusa, solo dx rosso"
+   }
+  },
+  {
+   "shot": 5,
+   "picco_t_s": 6.76,
+   "frame_60fps": 407,
+   "intenzione": "ruggito dorato incorniciato, rivale in guardia",
+   "aion": {
+    "L": {
+     "pose": "fist",
+     "side_anatomical": "L",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 95.8,
+       "PIP": 101.1,
+       "DIP": 69.2,
+       "totale": 266
+      },
+      "middle": {
+       "MCP": 98.6,
+       "PIP": 104.1,
+       "DIP": 71.2,
+       "totale": 274
+      },
+      "ring": {
+       "MCP": 97.2,
+       "PIP": 102.6,
+       "DIP": 70.2,
+       "totale": 270
+      },
+      "pinky": {
+       "MCP": 97.9,
+       "PIP": 103.4,
+       "DIP": 70.7,
+       "totale": 272
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 62,
+      "curl_totale_deg": 78,
+      "segmenti_deg": {
+       "MCP": 35.1,
+       "IP": 42.9
+      }
+     },
+     "polso_deg": {
+      "pitch": 12,
+      "yaw": 0,
+      "roll": 8
+     },
+     "spread_deg": -10,
+     "claw_extend": 0.12,
+     "palm_cup": 0.9,
+     "contatto": "nessuno o impatto dichiarato",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "R": {
+     "pose": "roar_claw_open",
+     "side_anatomical": "R",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 37.4,
+       "PIP": 39.5,
+       "DIP": 27.0,
+       "totale": 104
+      },
+      "middle": {
+       "MCP": 31.7,
+       "PIP": 33.4,
+       "DIP": 22.9,
+       "totale": 88
+      },
+      "ring": {
+       "MCP": 35.3,
+       "PIP": 37.2,
+       "DIP": 25.5,
+       "totale": 98
+      },
+      "pinky": {
+       "MCP": 43.2,
+       "PIP": 45.6,
+       "DIP": 31.2,
+       "totale": 120
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 38,
+      "curl_totale_deg": 44,
+      "segmenti_deg": {
+       "MCP": 19.8,
+       "IP": 24.2
+      }
+     },
+     "polso_deg": {
+      "pitch": -20,
+      "yaw": -10,
+      "roll": -22
+     },
+     "spread_deg": 20,
+     "claw_extend": 1,
+     "palm_cup": 0.3,
+     "contatto": "nessuno, mani a cornice del ruggito",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "identita": "pelle turchese, polsino oro, manica smoking, artigli avorio, 1 dente oro"
+   },
+   "rivale": {
+    "L": {
+     "pose": "claw_guard",
+     "side_anatomical": "L",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 51.8,
+       "PIP": 54.7,
+       "DIP": 37.4,
+       "totale": 144
+      },
+      "middle": {
+       "MCP": 46.1,
+       "PIP": 48.6,
+       "DIP": 33.3,
+       "totale": 128
+      },
+      "ring": {
+       "MCP": 49.7,
+       "PIP": 52.4,
+       "DIP": 35.9,
+       "totale": 138
+      },
+      "pinky": {
+       "MCP": 58.3,
+       "PIP": 61.6,
+       "DIP": 42.1,
+       "totale": 162
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 42,
+      "curl_totale_deg": 48,
+      "segmenti_deg": {
+       "MCP": 21.6,
+       "IP": 26.4
+      }
+     },
+     "polso_deg": {
+      "pitch": 16,
+      "yaw": 12,
+      "roll": 14
+     },
+     "spread_deg": 16,
+     "claw_extend": 1,
+     "palm_cup": 0.45,
+     "contatto": "nessuno, artigli verso rivale",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "R": {
+     "pose": "claw_guard",
+     "side_anatomical": "R",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 46.1,
+       "PIP": 48.6,
+       "DIP": 33.3,
+       "totale": 128
+      },
+      "middle": {
+       "MCP": 40.3,
+       "PIP": 42.6,
+       "DIP": 29.1,
+       "totale": 112
+      },
+      "ring": {
+       "MCP": 43.9,
+       "PIP": 46.4,
+       "DIP": 31.7,
+       "totale": 122
+      },
+      "pinky": {
+       "MCP": 52.6,
+       "PIP": 55.5,
+       "DIP": 38.0,
+       "totale": 146
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 42,
+      "curl_totale_deg": 48,
+      "segmenti_deg": {
+       "MCP": 21.6,
+       "IP": 26.4
+      }
+     },
+     "polso_deg": {
+      "pitch": 16,
+      "yaw": -12,
+      "roll": -14
+     },
+     "spread_deg": 16,
+     "claw_extend": 1,
+     "palm_cup": 0.45,
+     "contatto": "nessuno, artigli verso rivale",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "identita": "pelo charcoal, artigli scuri, placche vulcaniche, occhio sx cicatrice chiusa, solo dx rosso"
+   }
+  },
+  {
+   "shot": 6,
+   "picco_t_s": 8.44,
+   "frame_60fps": 507,
+   "intenzione": "occhio rosso: rivale prepara slam",
+   "aion": {
+    "L": {
+     "pose": "claw_guard",
+     "side_anatomical": "L",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 51.1,
+       "PIP": 54.0,
+       "DIP": 36.9,
+       "totale": 142
+      },
+      "middle": {
+       "MCP": 45.4,
+       "PIP": 47.9,
+       "DIP": 32.8,
+       "totale": 126
+      },
+      "ring": {
+       "MCP": 49.0,
+       "PIP": 51.7,
+       "DIP": 35.4,
+       "totale": 136
+      },
+      "pinky": {
+       "MCP": 57.6,
+       "PIP": 60.8,
+       "DIP": 41.6,
+       "totale": 160
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 42,
+      "curl_totale_deg": 48,
+      "segmenti_deg": {
+       "MCP": 21.6,
+       "IP": 26.4
+      }
+     },
+     "polso_deg": {
+      "pitch": 16,
+      "yaw": 12,
+      "roll": 14
+     },
+     "spread_deg": 16,
+     "claw_extend": 1,
+     "palm_cup": 0.45,
+     "contatto": "nessuno, artigli verso rivale",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "R": {
+     "pose": "fist",
+     "side_anatomical": "R",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 101.5,
+       "PIP": 107.2,
+       "DIP": 73.3,
+       "totale": 282
+      },
+      "middle": {
+       "MCP": 104.4,
+       "PIP": 110.2,
+       "DIP": 75.4,
+       "totale": 290
+      },
+      "ring": {
+       "MCP": 103.0,
+       "PIP": 108.7,
+       "DIP": 74.4,
+       "totale": 286
+      },
+      "pinky": {
+       "MCP": 103.7,
+       "PIP": 109.4,
+       "DIP": 74.9,
+       "totale": 288
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 62,
+      "curl_totale_deg": 78,
+      "segmenti_deg": {
+       "MCP": 35.1,
+       "IP": 42.9
+      }
+     },
+     "polso_deg": {
+      "pitch": 12,
+      "yaw": 0,
+      "roll": -8
+     },
+     "spread_deg": -10,
+     "claw_extend": 0.12,
+     "palm_cup": 0.9,
+     "contatto": "nessuno o impatto dichiarato",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "identita": "pelle turchese, polsino oro, manica smoking, artigli avorio, 1 dente oro"
+   },
+   "rivale": {
+    "L": {
+     "pose": "lava_grip",
+     "side_anatomical": "L",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 87.8,
+       "PIP": 92.7,
+       "DIP": 63.4,
+       "totale": 244
+      },
+      "middle": {
+       "MCP": 91.4,
+       "PIP": 96.5,
+       "DIP": 66.0,
+       "totale": 254
+      },
+      "ring": {
+       "MCP": 90.0,
+       "PIP": 95.0,
+       "DIP": 65.0,
+       "totale": 250
+      },
+      "pinky": {
+       "MCP": 93.6,
+       "PIP": 98.8,
+       "DIP": 67.6,
+       "totale": 260
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 66,
+      "curl_totale_deg": 82,
+      "segmenti_deg": {
+       "MCP": 36.9,
+       "IP": 45.1
+      }
+     },
+     "polso_deg": {
+      "pitch": 18,
+      "yaw": 8,
+      "roll": 6
+     },
+     "spread_deg": -6,
+     "claw_extend": 0.45,
+     "palm_cup": 0.88,
+     "contatto": "masso lava, wrap 5 contatti, penetrazioni 0",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "R": {
+     "pose": "slam_prep_fist",
+     "side_anatomical": "R",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 103.0,
+       "PIP": 108.7,
+       "DIP": 74.4,
+       "totale": 286
+      },
+      "middle": {
+       "MCP": 104.4,
+       "PIP": 110.2,
+       "DIP": 75.4,
+       "totale": 290
+      },
+      "ring": {
+       "MCP": 103.7,
+       "PIP": 109.4,
+       "DIP": 74.9,
+       "totale": 288
+      },
+      "pinky": {
+       "MCP": 104.4,
+       "PIP": 110.2,
+       "DIP": 75.4,
+       "totale": 290
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 64,
+      "curl_totale_deg": 80,
+      "segmenti_deg": {
+       "MCP": 36.0,
+       "IP": 44.0
+      }
+     },
+     "polso_deg": {
+      "pitch": 26,
+      "yaw": 0,
+      "roll": 6
+     },
+     "spread_deg": -10,
+     "claw_extend": 0.35,
+     "palm_cup": 0.92,
+     "contatto": "pre-impatto, contatto solo al frame slam",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "identita": "pelo charcoal, artigli scuri, placche vulcaniche, occhio sx cicatrice chiusa, solo dx rosso"
+   }
+  },
+  {
+   "shot": 7,
+   "picco_t_s": 9.8,
+   "frame_60fps": 589,
+   "intenzione": "breach megalodonte: stupore condiviso",
+   "aion": {
+    "L": {
+     "pose": "recoil_open",
+     "side_anatomical": "L",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 7.9,
+       "PIP": 8.4,
+       "DIP": 5.7,
+       "totale": 22
+      },
+      "middle": {
+       "MCP": 3.6,
+       "PIP": 3.8,
+       "DIP": 2.6,
+       "totale": 10
+      },
+      "ring": {
+       "MCP": 9.4,
+       "PIP": 9.9,
+       "DIP": 6.8,
+       "totale": 26
+      },
+      "pinky": {
+       "MCP": 14.4,
+       "PIP": 15.2,
+       "DIP": 10.4,
+       "totale": 40
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 24,
+      "curl_totale_deg": 28,
+      "segmenti_deg": {
+       "MCP": 12.6,
+       "IP": 15.4
+      }
+     },
+     "polso_deg": {
+      "pitch": -24,
+      "yaw": -16,
+      "roll": -18
+     },
+     "spread_deg": 20,
+     "claw_extend": 0.45,
+     "palm_cup": 0.1,
+     "contatto": "nessuno, dita allargate stupore",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "R": {
+     "pose": "recoil_open",
+     "side_anatomical": "R",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 12.2,
+       "PIP": 12.9,
+       "DIP": 8.8,
+       "totale": 34
+      },
+      "middle": {
+       "MCP": 7.9,
+       "PIP": 8.4,
+       "DIP": 5.7,
+       "totale": 22
+      },
+      "ring": {
+       "MCP": 13.7,
+       "PIP": 14.4,
+       "DIP": 9.9,
+       "totale": 38
+      },
+      "pinky": {
+       "MCP": 18.7,
+       "PIP": 19.8,
+       "DIP": 13.5,
+       "totale": 52
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 24,
+      "curl_totale_deg": 28,
+      "segmenti_deg": {
+       "MCP": 12.6,
+       "IP": 15.4
+      }
+     },
+     "polso_deg": {
+      "pitch": -24,
+      "yaw": 16,
+      "roll": 18
+     },
+     "spread_deg": 20,
+     "claw_extend": 0.45,
+     "palm_cup": 0.1,
+     "contatto": "nessuno, dita allargate stupore",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "identita": "pelle turchese, polsino oro, manica smoking, artigli avorio, 1 dente oro"
+   },
+   "rivale": {
+    "L": {
+     "pose": "shield_open",
+     "side_anatomical": "L",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 25.2,
+       "PIP": 26.6,
+       "DIP": 18.2,
+       "totale": 70
+      },
+      "middle": {
+       "MCP": 20.2,
+       "PIP": 21.3,
+       "DIP": 14.6,
+       "totale": 56
+      },
+      "ring": {
+       "MCP": 24.5,
+       "PIP": 25.8,
+       "DIP": 17.7,
+       "totale": 68
+      },
+      "pinky": {
+       "MCP": 30.2,
+       "PIP": 31.9,
+       "DIP": 21.8,
+       "totale": 84
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 32,
+      "curl_totale_deg": 38,
+      "segmenti_deg": {
+       "MCP": 17.1,
+       "IP": 20.9
+      }
+     },
+     "polso_deg": {
+      "pitch": -30,
+      "yaw": -8,
+      "roll": -10
+     },
+     "spread_deg": 16,
+     "claw_extend": 0.55,
+     "palm_cup": 0.35,
+     "contatto": "nessuno, palmo-schermo verso Aion",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "R": {
+     "pose": "recoil_open",
+     "side_anatomical": "R",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 12.2,
+       "PIP": 12.9,
+       "DIP": 8.8,
+       "totale": 34
+      },
+      "middle": {
+       "MCP": 7.9,
+       "PIP": 8.4,
+       "DIP": 5.7,
+       "totale": 22
+      },
+      "ring": {
+       "MCP": 13.7,
+       "PIP": 14.4,
+       "DIP": 9.9,
+       "totale": 38
+      },
+      "pinky": {
+       "MCP": 18.7,
+       "PIP": 19.8,
+       "DIP": 13.5,
+       "totale": 52
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 24,
+      "curl_totale_deg": 28,
+      "segmenti_deg": {
+       "MCP": 12.6,
+       "IP": 15.4
+      }
+     },
+     "polso_deg": {
+      "pitch": -24,
+      "yaw": 16,
+      "roll": 18
+     },
+     "spread_deg": 20,
+     "claw_extend": 0.45,
+     "palm_cup": 0.1,
+     "contatto": "nessuno, dita allargate stupore",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "identita": "pelo charcoal, artigli scuri, placche vulcaniche, occhio sx cicatrice chiusa, solo dx rosso"
+   }
+  },
+  {
+   "shot": 8,
+   "picco_t_s": 11.58,
+   "frame_60fps": 696,
+   "intenzione": "vittoria Aion, rivale sconfitto",
+   "aion": {
+    "L": {
+     "pose": "wave_open",
+     "side_anatomical": "L",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 0.0,
+       "PIP": 0.0,
+       "DIP": 0.0,
+       "totale": 0
+      },
+      "middle": {
+       "MCP": 0.0,
+       "PIP": 0.0,
+       "DIP": 0.0,
+       "totale": 0
+      },
+      "ring": {
+       "MCP": 0.0,
+       "PIP": 0.0,
+       "DIP": 0.0,
+       "totale": 0
+      },
+      "pinky": {
+       "MCP": 2.2,
+       "PIP": 2.3,
+       "DIP": 1.6,
+       "totale": 6
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 16,
+      "curl_totale_deg": 18,
+      "segmenti_deg": {
+       "MCP": 8.1,
+       "IP": 9.9
+      }
+     },
+     "polso_deg": {
+      "pitch": -12,
+      "yaw": -14,
+      "roll": -20
+     },
+     "spread_deg": 15,
+     "claw_extend": 0.35,
+     "palm_cup": 0.1,
+     "contatto": "nessuno, saluto vittoria",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "R": {
+     "pose": "victory_fist",
+     "side_anatomical": "R",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 99.4,
+       "PIP": 104.9,
+       "DIP": 71.8,
+       "totale": 276
+      },
+      "middle": {
+       "MCP": 103.0,
+       "PIP": 108.7,
+       "DIP": 74.4,
+       "totale": 286
+      },
+      "ring": {
+       "MCP": 101.5,
+       "PIP": 107.2,
+       "DIP": 73.3,
+       "totale": 282
+      },
+      "pinky": {
+       "MCP": 102.2,
+       "PIP": 107.9,
+       "DIP": 73.8,
+       "totale": 284
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 60,
+      "curl_totale_deg": 76,
+      "segmenti_deg": {
+       "MCP": 34.2,
+       "IP": 41.8
+      }
+     },
+     "polso_deg": {
+      "pitch": -28,
+      "yaw": 0,
+      "roll": -18
+     },
+     "spread_deg": -8,
+     "claw_extend": 0.2,
+     "palm_cup": 0.9,
+     "contatto": "nessuno, pugno alto vittoria",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "identita": "pelle turchese, polsino oro, manica smoking, artigli avorio, 1 dente oro"
+   },
+   "rivale": {
+    "L": {
+     "pose": "defeated_press",
+     "side_anatomical": "L",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 60.5,
+       "PIP": 63.8,
+       "DIP": 43.7,
+       "totale": 168
+      },
+      "middle": {
+       "MCP": 67.0,
+       "PIP": 70.7,
+       "DIP": 48.4,
+       "totale": 186
+      },
+      "ring": {
+       "MCP": 63.4,
+       "PIP": 66.9,
+       "DIP": 45.8,
+       "totale": 176
+      },
+      "pinky": {
+       "MCP": 69.8,
+       "PIP": 73.7,
+       "DIP": 50.4,
+       "totale": 194
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 44,
+      "curl_totale_deg": 58,
+      "segmenti_deg": {
+       "MCP": 26.1,
+       "IP": 31.9
+      }
+     },
+     "polso_deg": {
+      "pitch": 40,
+      "yaw": -6,
+      "roll": 8
+     },
+     "spread_deg": 2,
+     "claw_extend": 0.25,
+     "palm_cup": 0.7,
+     "contatto": "palmo/nocche a terra, peso sconfitto",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "R": {
+     "pose": "dizzy_limp",
+     "side_anatomical": "R",
+     "bone_target": {
+      "thumb.01": null,
+      "thumb.02": null,
+      "thumb.03": null,
+      "index.01": null,
+      "index.02": null,
+      "index.03": null,
+      "middle.01": null,
+      "middle.02": null,
+      "middle.03": null,
+      "ring.01": null,
+      "ring.02": null,
+      "ring.03": null,
+      "pinky.01": null,
+      "pinky.02": null,
+      "pinky.03": null
+     },
+     "dita_curl_deg": {
+      "index": {
+       "MCP": 34.6,
+       "PIP": 36.5,
+       "DIP": 25.0,
+       "totale": 96
+      },
+      "middle": {
+       "MCP": 42.5,
+       "PIP": 44.8,
+       "DIP": 30.7,
+       "totale": 118
+      },
+      "ring": {
+       "MCP": 31.7,
+       "PIP": 33.4,
+       "DIP": 22.9,
+       "totale": 88
+      },
+      "pinky": {
+       "MCP": 47.5,
+       "PIP": 50.2,
+       "DIP": 34.3,
+       "totale": 132
+      }
+     },
+     "pollice": {
+      "opposizione_deg": 20,
+      "curl_totale_deg": 36,
+      "segmenti_deg": {
+       "MCP": 16.2,
+       "IP": 19.8
+      }
+     },
+     "polso_deg": {
+      "pitch": 28,
+      "yaw": 12,
+      "roll": 24
+     },
+     "spread_deg": 6,
+     "claw_extend": 0.2,
+     "palm_cup": 0.25,
+     "contatto": "nessuno, polso cadente asimmetrico",
+     "interpolazione": "anticipazione -6f (curl x0.82) -> picco -> settle +8f (curl x0.94), BEZIER auto-clamped 60fps"
+    },
+    "identita": "pelo charcoal, artigli scuri, placche vulcaniche, occhio sx cicatrice chiusa, solo dx rosso"
+   }
+  }
+ ],
+ "blender_snippet": "# per mano: pose.bones[f'{finger}.01'].rotation_euler.x=radians(MCP) ecc.; clamp ai limiti; keyframe a frame_60fps-6/picco/+8",
+ "gap": "spec+contact schematico dai valori, non render: skinning dita, collisione mesh e acting film-3D da dimostrare su frame renderizzati",
+ "gate": [
+  {
+   "check": "32 mani (8 picchi x 2 personaggi x L/R)",
+   "pass": true
+  },
+  {
+   "check": "tempi picco identici beat-sheet",
+   "pass": true
+  },
+  {
+   "check": "MCP<=105 PIP<=115 DIP<=85 ogni dito",
+   "pass": true
+  },
+  {
+   "check": "curl totale dito <=290 (sotto max articolare 305)",
+   "pass": true
+  },
+  {
+   "check": "pollice opposizione<=70 curl<=90",
+   "pass": true
+  },
+  {
+   "check": "polso/spread entro limiti",
+   "pass": true
+  },
+  {
+   "check": "claw_extend/palm_cup in [0,1]",
+   "pass": true
+  },
+  {
+   "check": "asimmetria L/R ogni picco",
+   "pass": true
+  },
+  {
+   "check": "v003 handL/handR presenti entrambi",
+   "pass": true
+  },
+  {
+   "check": "errore v003 dichiarato: 0 bone segmento/pollice",
+   "pass": true
+  },
+  {
+   "check": "Aion claw nodes 8, rivale 0 (da creare)",
+   "pass": true
+  },
+  {
+   "check": "1 dente oro Aion ogni picco (beat-sheet)",
+   "pass": true
+  },
+  {
+   "check": "occhio sx rivale rosso sempre 0 (beat-sheet)",
+   "pass": true
+  },
+  {
+   "check": "contatto dichiarato ogni mano",
+   "pass": true
+  }
+ ],
+ "gate_pass": true
+}

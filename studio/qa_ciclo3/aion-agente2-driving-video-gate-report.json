@@ -1,0 +1,58 @@
+{
+ "gate": "13/13 PASS",
+ "exit": 0,
+ "checks": [
+  {
+   "check": "8 shot / 12s",
+   "pass": true
+  },
+  {
+   "check": "tempi contigui",
+   "pass": true
+  },
+  {
+   "check": "un movimento per clip",
+   "pass": true
+  },
+  {
+   "check": "pan camera ferma",
+   "pass": true
+  },
+  {
+   "check": "non-pan target fermo",
+   "pass": true
+  },
+  {
+   "check": "camera interna r<=16 shot2-7",
+   "pass": true
+  },
+  {
+   "check": "shot1/8 cutaway dichiarato",
+   "pass": true
+  },
+  {
+   "check": "animate solo 1 protagonista",
+   "pass": true
+  },
+  {
+   "check": "megalodonte in scena sempre 1",
+   "pass": true
+  },
+  {
+   "check": "maschere id unici per shot",
+   "pass": true
+  },
+  {
+   "check": "depth near<far",
+   "pass": true
+  },
+  {
+   "check": "frame 16fps coerenti",
+   "pass": true
+  },
+  {
+   "check": "conversione Godot camera sud z>0",
+   "pass": true
+  }
+ ]
+}
