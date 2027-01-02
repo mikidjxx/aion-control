@@ -1,0 +1,67 @@
+{
+ "tool": [
+  {
+   "nome": "FFmpeg filter chain",
+   "licenza": "LGPL/GPL (uso commerciale consentito, obblighi su distribuzione binario)",
+   "filtri": "eq/vibrance/colorbalance/curves/colortemperature/hqdn3d/unsharp/vignette/lut3d",
+   "preset": [
+    "aion_film",
+    "arena_calda",
+    "notte_fredda",
+    "cartoon_vivido"
+   ]
+  },
+  {
+   "nome": "OpenCV 4.10 correzione",
+   "licenza": "Apache-2.0 (commerciale libero)",
+   "filtri": "gray-world WB parziale, CLAHE canale L, gamma, bilateral denoise, unsharp"
+  },
+  {
+   "nome": "Pillow + LUT .cube originale AION",
+   "licenza": "HPND (commerciale libero), LUT originale nostra",
+   "filtri": "S-curve, split-tone ombre calde/alte luci oro, saturazione, ImageEnhance, UnsharpMask"
+  }
+ ],
+ "prima": {
+  "saturazione": 0.6563,
+  "contrasto_std": 0.2472,
+  "luminanza_media": 0.3923,
+  "dettaglio_gradiente": 0.0199,
+  "clipping_pct": 10.66,
+  "clipping_alte_pct": 8.95
+ },
+ "dopo": {
+  "saturazione": 0.6895,
+  "contrasto_std": 0.2826,
+  "luminanza_media": 0.416,
+  "dettaglio_gradiente": 0.0351,
+  "clipping_pct": 16.47,
+  "clipping_alte_pct": 9.36
+ },
+ "delta": {
+  "saturazione": 0.0332,
+  "contrasto_std": 0.0354,
+  "luminanza_media": 0.0237,
+  "dettaglio_gradiente": 0.0152,
+  "clipping_pct": 5.81,
+  "clipping_alte_pct": 0.41
+ },
+ "video": {
+  "frame": 53,
+  "diff_media": 4.001,
+  "frozen": 0,
+  "probe": {
+   "streams": [
+    {
+     "width": 540,
+     "height": 960,
+     "r_frame_rate": "24/1",
+     "duration": "2.208333"
+    }
+   ]
+  }
+ },
+ "zero_spend": true,
+ "merge": "NO, in attesa approvazione Mirko (regola ogni 3 tool)",
+ "pass": true
+}
