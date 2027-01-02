@@ -1,0 +1,41 @@
+{
+ "file": "aion-qualita2-acting-peso-contatto-8s.mp4",
+ "w": 540,
+ "h": 960,
+ "fps": 30,
+ "dur": 8.0,
+ "frames": 240,
+ "scala_rivale_aion": 1.615,
+ "target": 1.615,
+ "megalodonte": 1,
+ "dente_oro_aion": 1,
+ "occhio_sinistro_rivale_rosso": 0,
+ "occhio_destro_rivale_picco_s": 6.45,
+ "picchi": {
+  "morso_s": 2.45,
+  "ruggito_s": 5.0,
+  "occhio_s": 6.45,
+  "vittoria_s": 7.55
+ },
+ "picchi_valori": {
+  "bite": 0.97,
+  "roar": 1.0,
+  "eye": 0.976,
+  "victory": 1.0,
+  "land": 0.917
+ },
+ "motion_mean_diff": 2.104,
+ "frozen_pct": 0.0,
+ "testo_in_scena": false,
+ "gate": {
+  "scala_1.615": true,
+  "asse_aion_sx_rivale_dx": true,
+  "piedi_ancorati": true,
+  "ombre_contatto": true,
+  "squash_volume": true,
+  "follow_through_molla": true,
+  "beat_sfalsati": true,
+  "frozen_0": true,
+  "PASS": true
+ }
+}

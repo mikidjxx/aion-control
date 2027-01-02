@@ -1,0 +1,65 @@
+{
+  "gate": {
+    "aion_box": [
+      28,
+      566,
+      186,
+      819
+    ],
+    "rivale_box": [
+      448,
+      415,
+      777,
+      812
+    ],
+    "aion_h": 253,
+    "rivale_h": 397,
+    "scale": 1.569,
+    "target": 1.615,
+    "pass": true,
+    "note": "box invariati: grade non sposta soggetti; rivale crop destro noto da correggere in camera spec v3"
+  },
+  "prima": {
+    "mean_lum": 0.1829,
+    "mean_sat": 0.4178,
+    "teal_px": 3954,
+    "gold_px": 66633
+  },
+  "dopo": {
+    "mean_lum": 0.1476,
+    "mean_sat": 0.5504,
+    "teal_px": 3966,
+    "gold_px": 41111
+  },
+  "materiali_v004": {
+    "aion_pelle": {
+      "base": "turchese desaturato -22% sat, hue -0.015",
+      "roughness": 0.55,
+      "sss_finta": "wrap diffuse 0.35 + rim warm",
+      "normal": "bump procedurale scaglie 256, strength 0.18"
+    },
+    "criniera": {
+      "base": "oro sat +22% val +10%",
+      "shell_fur": "3 shell alpha fibre, offset 0.004/0.008/0.012m, alpha 0.55/0.35/0.18",
+      "roughness": 0.8
+    },
+    "rivale_pelo": {
+      "shell_fur": "2 shell scure",
+      "roughness": 0.92,
+      "occhio": "solo destro rosso emissive 2.0"
+    },
+    "arena": {
+      "pietra_roughness": 0.85,
+      "lava_emissive": 1.6,
+      "metallo_oro_metalness": 0.85,
+      "roughness_oro": 0.32
+    },
+    "luci": {
+      "key": "warm 3200K da alto-sx",
+      "fill": "cool violet basso",
+      "rim": "oro dietro criniera, rosso debole lato rivale",
+      "bloom": 0.16,
+      "vignette": 0.28
+    }
+  }
+}

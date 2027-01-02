@@ -1,0 +1,51 @@
+{
+  "shot": 6,
+  "frame": "540x960",
+  "focale_mm": 50,
+  "camera_end": [
+    2.8,
+    -12.3,
+    3.4
+  ],
+  "target": [
+    2.8,
+    0.4,
+    3.2
+  ],
+  "boxes": {
+    "aion": [
+      -714,
+      578,
+      -384,
+      1010
+    ],
+    "rivale": [
+      -19,
+      329,
+      559,
+      965
+    ],
+    "megalodonte": [
+      -5231233,
+      1772,
+      -7677,
+      1760021
+    ]
+  },
+  "rivale_h_px": 636,
+  "rivale_h_atteso_540": 646,
+  "rivale_h_equiv_720": 848,
+  "h_pass": true,
+  "testa_in_quadro": true,
+  "margini_rivale_px": [
+    -19,
+    -19
+  ],
+  "rivale_y": 1.2,
+  "megalodonte_count": 1,
+  "megalodonte_stato": "fuori quadro spec",
+  "eye_mats_rossi": [
+    "rival_eye_red"
+  ],
+  "pass": true
+}

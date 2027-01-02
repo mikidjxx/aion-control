@@ -1,0 +1,18 @@
+<!-- Sezione #runner da includere nella shell aion-control (merge raggruppato).
+     Niente CDN: mp4-muxer.js e runner.js serviti dal sito stesso. -->
+<section id="runner">
+  <h2>Runner PC — render WebGPU/WebCodecs</h2>
+  <p>Apri questa pagina in Chrome/Edge sul PC. Benchmark GPU, render del job,
+     encode H.264 hardware e ricarica MP4 in quarantena QA. Zero spend.</p>
+  <canvas id="cv" width="720" height="1280" style="max-width:360px;width:100%"></canvas>
+  <div>
+    <button id="btnBench">1. Benchmark GPU</button>
+    <button id="btnJob">2. Scarica job</button>
+    <button id="btnRender" disabled>3. Render + encode MP4</button>
+    <button id="btnUpload" disabled>4. Ricarica MP4</button>
+    <button id="btnReport" disabled>Scarica report</button>
+  </div>
+  <pre id="log" aria-live="polite"></pre>
+  <script src="/mp4-muxer.js"></script>
+  <script src="/runner.js"></script>
+</section>

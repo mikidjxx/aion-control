@@ -1,0 +1,101 @@
+{
+ "arena_componenti_rimossi": [
+  [
+   "arena_stone",
+   "cono_sospeso",
+   [
+    1.18,
+    12.16,
+    8.54
+   ],
+   [
+    3.52,
+    14.49,
+    10.13
+   ]
+  ],
+  [
+   "arena_gold",
+   "schermo_oro",
+   [
+    -1.63,
+    -0.12,
+    7.0
+   ],
+   [
+    1.63,
+    0.12,
+    8.87
+   ]
+  ],
+  [
+   "arena_crystal",
+   "cono_sospeso",
+   [
+    2.14,
+    13.12,
+    9.94
+   ],
+   [
+    2.56,
+    13.54,
+    11.06
+   ]
+  ]
+ ],
+ "arena_oggetti": 7,
+ "aion": {
+  "primitive_prima": 105,
+  "oggetti_dopo_merge_materiale": 10,
+  "posa": "idle_AionRig",
+  "frame_posa": 15
+ },
+ "rivale": {
+  "primitive_prima": 94,
+  "oggetti_dopo_merge_materiale": 9,
+  "posa": "idle_RivalRig",
+  "frame_posa": 18
+ },
+ "megalodonte": {
+  "primitive_prima": 54,
+  "oggetti_dopo_merge_materiale": 6,
+  "posa": "fin_cut_surface_MegalodonRig",
+  "frame_posa": 20
+ },
+ "gate_shot2_v3": {
+  "boxes": {
+   "aion": [
+    85,
+    568,
+    251,
+    785
+   ],
+   "rivale": [
+    369,
+    434,
+    690,
+    785
+   ],
+   "megalodonte": [
+    7,
+    501,
+    303,
+    621
+   ]
+  },
+  "altezze_px": {
+   "aion": 217,
+   "rivale": 351
+  },
+  "scala_rivale_aion": 1.618,
+  "target_scala": 1.615,
+  "tol": 0.15,
+  "margine_sx_px": 85,
+  "margine_dx_px": 30,
+  "attesi_spec_v3": {
+   "aion_h": 217,
+   "rivale_h": 339
+  },
+  "pass": true
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "frame": "540x960",
+  "boxes": {
+    "aion": [
+      65,
+      424,
+      179,
+      614
+    ],
+    "rivale": [
+      289,
+      312,
+      529,
+      609
+    ]
+  },
+  "aion_h": 190,
+  "rivale_h": 297,
+  "scale": 1.563,
+  "target": 1.615,
+  "scale_pass": true,
+  "margini_ok": true,
+  "shell_aion": 42,
+  "shell_rivale": 28,
+  "pass": true
+}

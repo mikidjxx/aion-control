@@ -1,0 +1,409 @@
+{
+  "pacchetto": "eyelid-blink-jaw-shapekey-v003-agente4",
+  "sorgenti": [
+    "aion-agente4-beat-sheet-acting-8shot.json",
+    "aion-q02-shapekey-spec-blender.json",
+    "aion-agente1-c2-aion-v003.glb",
+    "aion-agente1-c2-rivale-v003.glb"
+  ],
+  "v003_verificato": {
+    "aion_nodi": [
+      "eyeL",
+      "eyeR",
+      "jaw",
+      "gold_tooth"
+    ],
+    "aion_morph_targetNames": [
+      "blink",
+      "grin_gold_tooth",
+      "jaw_giant",
+      "muscle_bulge",
+      "roar_open",
+      "squash"
+    ],
+    "rivale_nodi": [
+      "left_eye_missing_socket",
+      "right_eye_red",
+      "scar_left_eye_a",
+      "scar_left_eye_b",
+      "jaw"
+    ],
+    "rivale_morph_noti": [
+      "blink_red_eye",
+      "dizzy",
+      "rage",
+      "roar_open",
+      "squash"
+    ],
+    "nota": "nessun nodo eyelid separato nei GLB: eyelid va scolpita come shape key su mesh testa/eye surround nel .blend sorgente"
+  },
+  "shape_key": {
+    "aion_da_creare": [
+      "eyelid_angry_L",
+      "eyelid_angry_R",
+      "eyelid_wide_L",
+      "eyelid_wide_R"
+    ],
+    "aion_esistenti_da_riusare": [
+      "blink",
+      "jaw_giant",
+      "roar_open",
+      "grin_gold_tooth"
+    ],
+    "rivale_da_creare": [
+      "eyelid_angry_R",
+      "eyelid_wide_R",
+      "jaw_open"
+    ],
+    "rivale_esistenti_da_riusare": [
+      "blink_red_eye",
+      "roar_open"
+    ],
+    "rivale_vietato": [
+      "eyelid_L",
+      "blink_L",
+      "eye_red_L"
+    ],
+    "slider_range": [
+      0.0,
+      1.0
+    ],
+    "interpolazione": "BEZIER auto-clamped 60fps; blink profilo dedicato 8 frame"
+  },
+  "deformazioni_max_a_valore_1": {
+    "aion_eyelid_angry": {
+      "palpebra_superiore_interno_giu_m": 0.035,
+      "palpebra_superiore_esterno_giu_m": 0.012,
+      "palpebra_inferiore_su_m": 0.01,
+      "falloff": "inner^1.5, maschera eye surround, bulbo eyeL/eyeR fermo"
+    },
+    "aion_eyelid_wide": {
+      "palpebra_superiore_su_m": 0.02,
+      "palpebra_inferiore_giu_m": 0.008,
+      "limite": "mai oltre bordo socket, iride ambra sempre leggibile fuori blink"
+    },
+    "aion_blink_esistente": {
+      "copertura_occhio": 1.0,
+      "palpebra_superiore_giu_m": 0.055,
+      "palpebra_inferiore_su_m": 0.018,
+      "contatto": "bordo lid chiude senza compenetrare bulbo"
+    },
+    "aion_jaw_giant_esistente": {
+      "rotazione_apertura_deg": 38,
+      "abbassamento_mento_m": 0.18,
+      "avanzamento_m": 0.06,
+      "denti_inferiori": "seguono jaw, gold_tooth superiore fermo e unico"
+    },
+    "aion_roar_open_esistente": {
+      "rotazione_apertura_deg": 32,
+      "abbassamento_mento_m": 0.15,
+      "allargamento_commessure_m": 0.025
+    },
+    "rivale_eyelid_R": {
+      "angry_interno_giu_m": 0.05,
+      "angry_esterno_giu_m": 0.018,
+      "wide_su_m": 0.028,
+      "blink_copertura": 1.0,
+      "socket_L": "cicatrice chiusa fissa, nessun lid/blink/rosso"
+    },
+    "rivale_jaw_open_da_creare": {
+      "rotazione_apertura_deg": 28,
+      "abbassamento_mento_m": 0.22,
+      "avanzamento_m": 0.04,
+      "scala": "coerente rivale 4.2m vs Aion 2.6m"
+    }
+  },
+  "blink": {
+    "aion_s": [
+      1.35,
+      3.0,
+      5.85,
+      10.55
+    ],
+    "rivale_solo_R_anatomico_s": [
+      1.65,
+      4.15,
+      7.55,
+      10.9
+    ],
+    "profilo_60fps": {
+      "chiusura_frame": 3,
+      "tenuta_frame": 1,
+      "apertura_frame": 4,
+      "totale_frame": 8,
+      "curva": "smoothstep, valore 0->1->0"
+    },
+    "correttivo": "lid_close_effettivo=max(eyelid_angry, blink); eyelid_wide_effettivo=eyelid_wide*(1-blink); jaw non influenzata dal blink"
+  },
+  "picchi_test": [
+    {
+      "shot": 1,
+      "t_s": 0.77,
+      "frame_60fps": 47,
+      "aion": {
+        "eyelid_angry_L": 0.135,
+        "eyelid_angry_R": 0.135,
+        "eyelid_wide_L": 0.0,
+        "eyelid_wide_R": 0.0,
+        "blink": 0.0,
+        "jaw_giant_esistente": 0.08,
+        "roar_open_esistente": 0,
+        "grin_gold_tooth_esistente": 0.2,
+        "gold_teeth_count": 1
+      },
+      "rivale": {
+        "eyelid_angry_R_anatomico": 0.18,
+        "eyelid_wide_R_anatomico": 0.0,
+        "eyelid_L_anatomico_socket_cicatrice": 1.0,
+        "blink_R_anatomico": 0.0,
+        "blink_L_anatomico": 0.0,
+        "jaw_open_da_creare": 0.08,
+        "eye_red_right_anatomical": 0.0,
+        "eye_red_left_anatomical": 0.0
+      }
+    },
+    {
+      "shot": 2,
+      "t_s": 2.52,
+      "frame_60fps": 152,
+      "aion": {
+        "eyelid_angry_L": 0.396,
+        "eyelid_angry_R": 0.396,
+        "eyelid_wide_L": 0.0,
+        "eyelid_wide_R": 0.0,
+        "blink": 0.0,
+        "jaw_giant_esistente": 0.14,
+        "roar_open_esistente": 0,
+        "grin_gold_tooth_esistente": 0.0,
+        "gold_teeth_count": 1
+      },
+      "rivale": {
+        "eyelid_angry_R_anatomico": 0.36,
+        "eyelid_wide_R_anatomico": 0.0,
+        "eyelid_L_anatomico_socket_cicatrice": 1.0,
+        "blink_R_anatomico": 0.0,
+        "blink_L_anatomico": 0.0,
+        "jaw_open_da_creare": 0.25,
+        "eye_red_right_anatomical": 0.0,
+        "eye_red_left_anatomical": 0.0
+      }
+    },
+    {
+      "shot": 3,
+      "t_s": 3.668,
+      "frame_60fps": 221,
+      "aion": {
+        "eyelid_angry_L": 0.45,
+        "eyelid_angry_R": 0.45,
+        "eyelid_wide_L": 0.0,
+        "eyelid_wide_R": 0.0,
+        "blink": 0.0,
+        "jaw_giant_esistente": 1.0,
+        "roar_open_esistente": 0,
+        "grin_gold_tooth_esistente": 0.0,
+        "gold_teeth_count": 1
+      },
+      "rivale": {
+        "eyelid_angry_R_anatomico": 0.09,
+        "eyelid_wide_R_anatomico": 0.35,
+        "eyelid_L_anatomico_socket_cicatrice": 1.0,
+        "blink_R_anatomico": 0.0,
+        "blink_L_anatomico": 0.0,
+        "jaw_open_da_creare": 0.85,
+        "eye_red_right_anatomical": 0.1,
+        "eye_red_left_anatomical": 0.0
+      }
+    },
+    {
+      "shot": 4,
+      "t_s": 5.0,
+      "frame_60fps": 301,
+      "aion": {
+        "eyelid_angry_L": 0.158,
+        "eyelid_angry_R": 0.158,
+        "eyelid_wide_L": 0.175,
+        "eyelid_wide_R": 0.175,
+        "blink": 0.0,
+        "jaw_giant_esistente": 0.35,
+        "roar_open_esistente": 0,
+        "grin_gold_tooth_esistente": 0.15,
+        "gold_teeth_count": 1
+      },
+      "rivale": {
+        "eyelid_angry_R_anatomico": 0.045,
+        "eyelid_wide_R_anatomico": 0.315,
+        "eyelid_L_anatomico_socket_cicatrice": 1.0,
+        "blink_R_anatomico": 0.0,
+        "blink_L_anatomico": 0.0,
+        "jaw_open_da_creare": 0.5,
+        "eye_red_right_anatomical": 0.1,
+        "eye_red_left_anatomical": 0.0
+      }
+    },
+    {
+      "shot": 5,
+      "t_s": 6.76,
+      "frame_60fps": 407,
+      "aion": {
+        "eyelid_angry_L": 0.45,
+        "eyelid_angry_R": 0.45,
+        "eyelid_wide_L": 0.0,
+        "eyelid_wide_R": 0.0,
+        "blink": 0.0,
+        "jaw_giant_esistente": 1.0,
+        "roar_open_esistente": 1.0,
+        "grin_gold_tooth_esistente": 0.0,
+        "gold_teeth_count": 1
+      },
+      "rivale": {
+        "eyelid_angry_R_anatomico": 0.135,
+        "eyelid_wide_R_anatomico": 0.35,
+        "eyelid_L_anatomico_socket_cicatrice": 1.0,
+        "blink_R_anatomico": 0.0,
+        "blink_L_anatomico": 0.0,
+        "jaw_open_da_creare": 0.7,
+        "eye_red_right_anatomical": 0.3,
+        "eye_red_left_anatomical": 0.0
+      }
+    },
+    {
+      "shot": 6,
+      "t_s": 8.44,
+      "frame_60fps": 507,
+      "aion": {
+        "eyelid_angry_L": 0.338,
+        "eyelid_angry_R": 0.338,
+        "eyelid_wide_L": 0.28,
+        "eyelid_wide_R": 0.28,
+        "blink": 0.0,
+        "jaw_giant_esistente": 0.45,
+        "roar_open_esistente": 0,
+        "grin_gold_tooth_esistente": 0.0,
+        "gold_teeth_count": 1
+      },
+      "rivale": {
+        "eyelid_angry_R_anatomico": 0.45,
+        "eyelid_wide_R_anatomico": 0.0,
+        "eyelid_L_anatomico_socket_cicatrice": 1.0,
+        "blink_R_anatomico": 0.0,
+        "blink_L_anatomico": 0.0,
+        "jaw_open_da_creare": 0.65,
+        "eye_red_right_anatomical": 1.0,
+        "eye_red_left_anatomical": 0.0
+      }
+    },
+    {
+      "shot": 7,
+      "t_s": 9.8,
+      "frame_60fps": 589,
+      "aion": {
+        "eyelid_angry_L": 0.0,
+        "eyelid_angry_R": 0.0,
+        "eyelid_wide_L": 0.35,
+        "eyelid_wide_R": 0.35,
+        "blink": 0.0,
+        "jaw_giant_esistente": 0.6,
+        "roar_open_esistente": 0,
+        "grin_gold_tooth_esistente": 0.35,
+        "gold_teeth_count": 1
+      },
+      "rivale": {
+        "eyelid_angry_R_anatomico": 0.045,
+        "eyelid_wide_R_anatomico": 0.35,
+        "eyelid_L_anatomico_socket_cicatrice": 1.0,
+        "blink_R_anatomico": 0.0,
+        "blink_L_anatomico": 0.0,
+        "jaw_open_da_creare": 0.75,
+        "eye_red_right_anatomical": 0.5,
+        "eye_red_left_anatomical": 0.0
+      }
+    },
+    {
+      "shot": 8,
+      "t_s": 11.58,
+      "frame_60fps": 696,
+      "aion": {
+        "eyelid_angry_L": 0.0,
+        "eyelid_angry_R": 0.0,
+        "eyelid_wide_L": 0.35,
+        "eyelid_wide_R": 0.35,
+        "blink": 0.0,
+        "jaw_giant_esistente": 0.18,
+        "roar_open_esistente": 0,
+        "grin_gold_tooth_esistente": 1.0,
+        "gold_teeth_count": 1
+      },
+      "rivale": {
+        "eyelid_angry_R_anatomico": 0.0,
+        "eyelid_wide_R_anatomico": 0.35,
+        "eyelid_L_anatomico_socket_cicatrice": 1.0,
+        "blink_R_anatomico": 0.0,
+        "blink_L_anatomico": 0.0,
+        "jaw_open_da_creare": 0.65,
+        "eye_red_right_anatomical": 0.2,
+        "eye_red_left_anatomical": 0.0
+      }
+    }
+  ],
+  "blender_snippet": "for n in ['eyelid_angry_L','eyelid_angry_R','eyelid_wide_L','eyelid_wide_R']: kb=head.shape_key_add(name=n); kb.slider_min,kb.slider_max=0,1\n# sculpt lid surround only; eyeL/eyeR e gold_tooth esclusi dai vertex group\n# rivale: solo eyelid_*_R + jaw_open; mai creare eyelid_L/blink_L su left_eye_missing_socket\n# fcurve BEZIER AUTO_CLAMPED; blink keyframe t-3f=0, t=1, t+1f=1, t+5f=0 a 60fps",
+  "gap": "Spec/test valori e contact schematico: shape key eyelid/jaw rivale vanno scolpite nel .blend sorgente con skinning vero e riverificate su frame renderizzati; GLB v003 non ha nodi eyelid separati.",
+  "gate": [
+    {
+      "check": "8 picchi beat-sheet",
+      "pass": true
+    },
+    {
+      "check": "blink Aion >=0.30s da ogni picco",
+      "pass": true
+    },
+    {
+      "check": "blink rivale R >=0.30s da ogni picco",
+      "pass": true
+    },
+    {
+      "check": "blink=0 su tutti i picchi",
+      "pass": true
+    },
+    {
+      "check": "eyelid angry max 0.45 shot3/5/6",
+      "pass": true
+    },
+    {
+      "check": "jaw Aion=1 morso shot3 e ruggito shot5",
+      "pass": true
+    },
+    {
+      "check": "roar_open=1 solo shot5",
+      "pass": true
+    },
+    {
+      "check": "jaw rivale in [0,1], picco shot3 0.85",
+      "pass": true
+    },
+    {
+      "check": "rivale socket L chiuso fisso, blink L=0",
+      "pass": true
+    },
+    {
+      "check": "rivale rosso solo R, picco shot6=1, L sempre 0",
+      "pass": true
+    },
+    {
+      "check": "Aion esattamente 1 dente oro ogni picco",
+      "pass": true
+    },
+    {
+      "check": "grin dente oro=1 shot8",
+      "pass": true
+    },
+    {
+      "check": "valori eyelid/jaw in [0,1]",
+      "pass": true
+    },
+    {
+      "check": "nessun testo nel contact",
+      "pass": true
+    }
+  ],
+  "gate_pass": "14/14"
+}

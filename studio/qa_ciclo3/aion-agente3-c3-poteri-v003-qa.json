@@ -1,0 +1,42 @@
+{
+  "proof": "/home/hatch/workspace/your_files/aion-agente3-c3-poteri-v003-6s.mp4",
+  "formato": "540x960",
+  "fps": 30,
+  "durata_s": 6.0,
+  "frame": 180,
+  "motion_mean_diff": 1.587,
+  "frame_congelati_pct": 0.0,
+  "salti_luminanza_max": 0.53,
+  "flash_per_s_max_soglia12": 0,
+  "gate_identita": {
+    "asse": "Aion sinistra box x28-186, rivale destra x448-777 (frame 720)",
+    "scala_altezze": "397/253=1.569 entro 15% di 1.615",
+    "megalodonte_in_shot2": 0,
+    "testo_in_scena": 0,
+    "drift_occhio_corretto": {
+      "rosso_px_lato_sbagliato_prima": 7,
+      "rosso_px_lato_sbagliato_dopo_patch": 5,
+      "rosso_px_destro_anatomico_frame_occhio": 357,
+      "rosso_px_sinistro_anatomico_frame_occhio": 3
+    }
+  },
+  "beat": {
+    "ruggito_oro_s": [
+      0.4,
+      2.2
+    ],
+    "morso_gigante_s": [
+      2.2,
+      3.8
+    ],
+    "occhio_rosso_s": [
+      3.8,
+      5.0
+    ],
+    "clash_s": [
+      5.0,
+      6.0
+    ]
+  },
+  "gate_pass": true
+}

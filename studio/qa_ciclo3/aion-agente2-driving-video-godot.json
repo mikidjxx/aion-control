@@ -1,0 +1,801 @@
+{
+ "pacchetto": "driving-video-godot-8shot-wan",
+ "master": {
+  "risoluzione": [
+   720,
+   1280
+  ],
+  "fps": 24,
+  "arena_scala_import": 0.233,
+  "asse": "Aion sx / rivale dx, camera sud"
+ },
+ "driving_export": {
+  "risoluzione": [
+   576,
+   1024
+  ],
+  "fps": 16,
+  "nota": "derivato dal master, mai upscale spacciato per nativo"
+ },
+ "godot": {
+  "render_layer": "7 strati spec v3, camera sincronizzata",
+  "id_map": "stencil/object-id per istanza",
+  "depth": "DepthTexture viewport, near/far per shot",
+  "foreground": "CanvasLayer screen-space, occlusione <=0.18, mai su volti"
+ },
+ "wan_animate": {
+  "licenza": "Wan 2.2 Apache-2.0",
+  "input": [
+   "reference image personaggio",
+   "driving video Godot",
+   "maschera protagonista",
+   "depth opzionale"
+  ],
+  "regole": [
+   "1 protagonista animato per clip",
+   "1 movimento camera per clip",
+   "keyframe start/end composti",
+   "contact sheet ogni 2s",
+   "rigenerare solo segmento bocciato"
+  ]
+ },
+ "shots": [
+  {
+   "n": 1,
+   "t": [
+    0.0,
+    1.4
+   ],
+   "durata_s": 1.4,
+   "nome": "EWS establishing",
+   "focale_mm": 18,
+   "movimento_camera_unico": "dolly-in",
+   "camera_blender_zup": {
+    "start": [
+     0,
+     -20,
+     6.0
+    ],
+    "end": [
+     0,
+     -17,
+     5.2
+    ],
+    "target_start": [
+     0,
+     2,
+     1.6
+    ],
+    "target_end": [
+     0,
+     2,
+     1.6
+    ]
+   },
+   "camera_godot_yup": {
+    "start": [
+     0,
+     6.0,
+     20
+    ],
+    "end": [
+     0,
+     5.2,
+     17
+    ],
+    "target_start": [
+     0,
+     1.6,
+     -2
+    ],
+    "target_end": [
+     0,
+     1.6,
+     -2
+    ]
+   },
+   "cutaway_tribuna_sud_dichiarato": true,
+   "wan": {
+    "modo": "restyle-controllo",
+    "protagonista_animato": null,
+    "regola": "Wan Animate solo 1 protagonista/clip; two-shot = restyle/controllo o 2 pass mascherati, mai 2 animate insieme",
+    "driving_video": "shot1_driving_576x1024_16fps.mp4",
+    "frame_16fps": 22,
+    "reference_image": "shot1_keyframe_720x1280.png",
+    "prompt_vincoli": "Aion sinistra 2.6m, testa squalo turchese, criniera dorata, esattamente 1 dente oro, smoking bordi oro, cravatta gazzelle; rivale destra 4.2m, occhio sinistro mancante con cicatrice, solo occhio destro rosso; esattamente 1 megalodonte nel fossato; niente testo, niente personaggi extra, anatomia stabile, scala rivale/Aion 1.615"
+   },
+   "maschere_istanza": {
+    "aion": 1,
+    "rivale": 2,
+    "megalodonte_pinna": 3,
+    "foreground": 5
+   },
+   "maschere_export": "PNG binarie per istanza + id-map 8bit, stesso timing del driving, niente feather sul volto",
+   "depth": {
+    "near_m": 8,
+    "far_m": 90,
+    "export": "PNG16 normalizzata near=bianco far=nero + EXR lineare se disponibile",
+    "uso": "controllo restyle/DOF, non inventare geometria"
+   },
+   "megalodonte_in_scena": 1,
+   "megalodonte_visibile": 1,
+   "export_godot": [
+    "beauty_720x1280_24fps",
+    "driving_576x1024_16fps",
+    "idmap",
+    "maschere_istanza",
+    "depth16",
+    "box_object_index_json"
+   ]
+  },
+  {
+   "n": 2,
+   "t": [
+    1.4,
+    2.8
+   ],
+   "durata_s": 1.4,
+   "nome": "WS scale two-shot",
+   "focale_mm": 20,
+   "movimento_camera_unico": "truck-right 1.2m",
+   "camera_blender_zup": {
+    "start": [
+     -0.6,
+     -12.8,
+     3.4
+    ],
+    "end": [
+     0.6,
+     -12.8,
+     3.4
+    ],
+    "target_start": [
+     0.1,
+     0.2,
+     1.8
+    ],
+    "target_end": [
+     0.1,
+     0.2,
+     1.8
+    ]
+   },
+   "camera_godot_yup": {
+    "start": [
+     -0.6,
+     3.4,
+     12.8
+    ],
+    "end": [
+     0.6,
+     3.4,
+     12.8
+    ],
+    "target_start": [
+     0.1,
+     1.8,
+     -0.2
+    ],
+    "target_end": [
+     0.1,
+     1.8,
+     -0.2
+    ]
+   },
+   "cutaway_tribuna_sud_dichiarato": false,
+   "wan": {
+    "modo": "restyle-controllo",
+    "protagonista_animato": null,
+    "regola": "Wan Animate solo 1 protagonista/clip; two-shot = restyle/controllo o 2 pass mascherati, mai 2 animate insieme",
+    "driving_video": "shot2_driving_576x1024_16fps.mp4",
+    "frame_16fps": 22,
+    "reference_image": "shot2_keyframe_720x1280.png",
+    "prompt_vincoli": "Aion sinistra 2.6m, testa squalo turchese, criniera dorata, esattamente 1 dente oro, smoking bordi oro, cravatta gazzelle; rivale destra 4.2m, occhio sinistro mancante con cicatrice, solo occhio destro rosso; esattamente 1 megalodonte nel fossato; niente testo, niente personaggi extra, anatomia stabile, scala rivale/Aion 1.615"
+   },
+   "maschere_istanza": {
+    "aion": 1,
+    "rivale": 2,
+    "megalodonte_pinna": 3,
+    "foreground": 5
+   },
+   "maschere_export": "PNG binarie per istanza + id-map 8bit, stesso timing del driving, niente feather sul volto",
+   "depth": {
+    "near_m": 6,
+    "far_m": 70,
+    "export": "PNG16 normalizzata near=bianco far=nero + EXR lineare se disponibile",
+    "uso": "controllo restyle/DOF, non inventare geometria"
+   },
+   "megalodonte_in_scena": 1,
+   "megalodonte_visibile": 1,
+   "export_godot": [
+    "beauty_720x1280_24fps",
+    "driving_576x1024_16fps",
+    "idmap",
+    "maschere_istanza",
+    "depth16",
+    "box_object_index_json"
+   ]
+  },
+  {
+   "n": 3,
+   "t": [
+    2.8,
+    4.2
+   ],
+   "durata_s": 1.4,
+   "nome": "MS morso",
+   "focale_mm": 65,
+   "movimento_camera_unico": "push-in 8%",
+   "camera_blender_zup": {
+    "start": [
+     0,
+     -9.5,
+     2.6
+    ],
+    "end": [
+     0,
+     -8.7,
+     2.6
+    ],
+    "target_start": [
+     0.4,
+     0,
+     1.9
+    ],
+    "target_end": [
+     0.4,
+     0,
+     1.9
+    ]
+   },
+   "camera_godot_yup": {
+    "start": [
+     0,
+     2.6,
+     9.5
+    ],
+    "end": [
+     0,
+     2.6,
+     8.7
+    ],
+    "target_start": [
+     0.4,
+     1.9,
+     0
+    ],
+    "target_end": [
+     0.4,
+     1.9,
+     0
+    ]
+   },
+   "cutaway_tribuna_sud_dichiarato": false,
+   "wan": {
+    "modo": "animate-singolo",
+    "protagonista_animato": "aion",
+    "regola": "Wan Animate solo 1 protagonista/clip; two-shot = restyle/controllo o 2 pass mascherati, mai 2 animate insieme",
+    "driving_video": "shot3_driving_576x1024_16fps.mp4",
+    "frame_16fps": 22,
+    "reference_image": "shot3_keyframe_720x1280.png",
+    "prompt_vincoli": "Aion sinistra 2.6m, testa squalo turchese, criniera dorata, esattamente 1 dente oro, smoking bordi oro, cravatta gazzelle; rivale destra 4.2m, occhio sinistro mancante con cicatrice, solo occhio destro rosso; esattamente 1 megalodonte nel fossato; niente testo, niente personaggi extra, anatomia stabile, scala rivale/Aion 1.615"
+   },
+   "maschere_istanza": {
+    "aion": 1,
+    "rivale": 2,
+    "foreground": 5
+   },
+   "maschere_export": "PNG binarie per istanza + id-map 8bit, stesso timing del driving, niente feather sul volto",
+   "depth": {
+    "near_m": 4,
+    "far_m": 45,
+    "export": "PNG16 normalizzata near=bianco far=nero + EXR lineare se disponibile",
+    "uso": "controllo restyle/DOF, non inventare geometria"
+   },
+   "megalodonte_in_scena": 1,
+   "megalodonte_visibile": 0,
+   "export_godot": [
+    "beauty_720x1280_24fps",
+    "driving_576x1024_16fps",
+    "idmap",
+    "maschere_istanza",
+    "depth16",
+    "box_object_index_json"
+   ]
+  },
+  {
+   "n": 4,
+   "t": [
+    4.2,
+    5.8
+   ],
+   "durata_s": 1.6,
+   "nome": "MS pubblico+fossato",
+   "focale_mm": 35,
+   "movimento_camera_unico": "pan-right pinna",
+   "camera_blender_zup": {
+    "start": [
+     0,
+     -11,
+     2.6
+    ],
+    "end": [
+     0,
+     -11,
+     2.6
+    ],
+    "target_start": [
+     -3.5,
+     14,
+     0.8
+    ],
+    "target_end": [
+     3.5,
+     14,
+     0.8
+    ]
+   },
+   "camera_godot_yup": {
+    "start": [
+     0,
+     2.6,
+     11
+    ],
+    "end": [
+     0,
+     2.6,
+     11
+    ],
+    "target_start": [
+     -3.5,
+     0.8,
+     -14
+    ],
+    "target_end": [
+     3.5,
+     0.8,
+     -14
+    ]
+   },
+   "cutaway_tribuna_sud_dichiarato": false,
+   "wan": {
+    "modo": "motore-solo",
+    "protagonista_animato": null,
+    "regola": "Wan Animate solo 1 protagonista/clip; two-shot = restyle/controllo o 2 pass mascherati, mai 2 animate insieme",
+    "driving_video": "shot4_driving_576x1024_16fps.mp4",
+    "frame_16fps": 26,
+    "reference_image": "shot4_keyframe_720x1280.png",
+    "prompt_vincoli": "Aion sinistra 2.6m, testa squalo turchese, criniera dorata, esattamente 1 dente oro, smoking bordi oro, cravatta gazzelle; rivale destra 4.2m, occhio sinistro mancante con cicatrice, solo occhio destro rosso; esattamente 1 megalodonte nel fossato; niente testo, niente personaggi extra, anatomia stabile, scala rivale/Aion 1.615"
+   },
+   "maschere_istanza": {
+    "megalodonte_pinna": 3,
+    "pubblico": 4,
+    "foreground": 5
+   },
+   "maschere_export": "PNG binarie per istanza + id-map 8bit, stesso timing del driving, niente feather sul volto",
+   "depth": {
+    "near_m": 8,
+    "far_m": 80,
+    "export": "PNG16 normalizzata near=bianco far=nero + EXR lineare se disponibile",
+    "uso": "controllo restyle/DOF, non inventare geometria"
+   },
+   "megalodonte_in_scena": 1,
+   "megalodonte_visibile": 1,
+   "export_godot": [
+    "beauty_720x1280_24fps",
+    "driving_576x1024_16fps",
+    "idmap",
+    "maschere_istanza",
+    "depth16",
+    "box_object_index_json"
+   ]
+  },
+  {
+   "n": 5,
+   "t": [
+    5.8,
+    7.4
+   ],
+   "durata_s": 1.6,
+   "nome": "MS ruggito Aion",
+   "focale_mm": 50,
+   "movimento_camera_unico": "push-in 10%",
+   "camera_blender_zup": {
+    "start": [
+     -1.2,
+     -8.5,
+     2.4
+    ],
+    "end": [
+     -1.2,
+     -7.7,
+     2.4
+    ],
+    "target_start": [
+     -1.4,
+     0,
+     2.0
+    ],
+    "target_end": [
+     -1.4,
+     0,
+     2.0
+    ]
+   },
+   "camera_godot_yup": {
+    "start": [
+     -1.2,
+     2.4,
+     8.5
+    ],
+    "end": [
+     -1.2,
+     2.4,
+     7.7
+    ],
+    "target_start": [
+     -1.4,
+     2.0,
+     0
+    ],
+    "target_end": [
+     -1.4,
+     2.0,
+     0
+    ]
+   },
+   "cutaway_tribuna_sud_dichiarato": false,
+   "wan": {
+    "modo": "animate-singolo",
+    "protagonista_animato": "aion",
+    "regola": "Wan Animate solo 1 protagonista/clip; two-shot = restyle/controllo o 2 pass mascherati, mai 2 animate insieme",
+    "driving_video": "shot5_driving_576x1024_16fps.mp4",
+    "frame_16fps": 26,
+    "reference_image": "shot5_keyframe_720x1280.png",
+    "prompt_vincoli": "Aion sinistra 2.6m, testa squalo turchese, criniera dorata, esattamente 1 dente oro, smoking bordi oro, cravatta gazzelle; rivale destra 4.2m, occhio sinistro mancante con cicatrice, solo occhio destro rosso; esattamente 1 megalodonte nel fossato; niente testo, niente personaggi extra, anatomia stabile, scala rivale/Aion 1.615"
+   },
+   "maschere_istanza": {
+    "aion": 1,
+    "rivale": 2,
+    "foreground": 5
+   },
+   "maschere_export": "PNG binarie per istanza + id-map 8bit, stesso timing del driving, niente feather sul volto",
+   "depth": {
+    "near_m": 4,
+    "far_m": 45,
+    "export": "PNG16 normalizzata near=bianco far=nero + EXR lineare se disponibile",
+    "uso": "controllo restyle/DOF, non inventare geometria"
+   },
+   "megalodonte_in_scena": 1,
+   "megalodonte_visibile": 0,
+   "export_godot": [
+    "beauty_720x1280_24fps",
+    "driving_576x1024_16fps",
+    "idmap",
+    "maschere_istanza",
+    "depth16",
+    "box_object_index_json"
+   ]
+  },
+  {
+   "n": 6,
+   "t": [
+    7.4,
+    9.0
+   ],
+   "durata_s": 1.6,
+   "nome": "MS rivale occhio rosso",
+   "focale_mm": 50,
+   "movimento_camera_unico": "arco 12deg sud",
+   "camera_blender_zup": {
+    "start": [
+     -2.2,
+     -10.5,
+     3.0
+    ],
+    "end": [
+     0.2,
+     -10.8,
+     3.0
+    ],
+    "target_start": [
+     1.8,
+     0,
+     2.6
+    ],
+    "target_end": [
+     1.8,
+     0,
+     2.6
+    ]
+   },
+   "camera_godot_yup": {
+    "start": [
+     -2.2,
+     3.0,
+     10.5
+    ],
+    "end": [
+     0.2,
+     3.0,
+     10.8
+    ],
+    "target_start": [
+     1.8,
+     2.6,
+     0
+    ],
+    "target_end": [
+     1.8,
+     2.6,
+     0
+    ]
+   },
+   "cutaway_tribuna_sud_dichiarato": false,
+   "wan": {
+    "modo": "animate-singolo",
+    "protagonista_animato": "rivale",
+    "regola": "Wan Animate solo 1 protagonista/clip; two-shot = restyle/controllo o 2 pass mascherati, mai 2 animate insieme",
+    "driving_video": "shot6_driving_576x1024_16fps.mp4",
+    "frame_16fps": 26,
+    "reference_image": "shot6_keyframe_720x1280.png",
+    "prompt_vincoli": "Aion sinistra 2.6m, testa squalo turchese, criniera dorata, esattamente 1 dente oro, smoking bordi oro, cravatta gazzelle; rivale destra 4.2m, occhio sinistro mancante con cicatrice, solo occhio destro rosso; esattamente 1 megalodonte nel fossato; niente testo, niente personaggi extra, anatomia stabile, scala rivale/Aion 1.615"
+   },
+   "maschere_istanza": {
+    "aion": 1,
+    "rivale": 2,
+    "foreground": 5
+   },
+   "maschere_export": "PNG binarie per istanza + id-map 8bit, stesso timing del driving, niente feather sul volto",
+   "depth": {
+    "near_m": 4,
+    "far_m": 50,
+    "export": "PNG16 normalizzata near=bianco far=nero + EXR lineare se disponibile",
+    "uso": "controllo restyle/DOF, non inventare geometria"
+   },
+   "megalodonte_in_scena": 1,
+   "megalodonte_visibile": 0,
+   "export_godot": [
+    "beauty_720x1280_24fps",
+    "driving_576x1024_16fps",
+    "idmap",
+    "maschere_istanza",
+    "depth16",
+    "box_object_index_json"
+   ]
+  },
+  {
+   "n": 7,
+   "t": [
+    9.0,
+    10.6
+   ],
+   "durata_s": 1.6,
+   "nome": "WS breach megalodonte",
+   "focale_mm": 35,
+   "movimento_camera_unico": "pan-right tracking",
+   "camera_blender_zup": {
+    "start": [
+     0,
+     -13,
+     3.2
+    ],
+    "end": [
+     0,
+     -13,
+     3.2
+    ],
+    "target_start": [
+     -6,
+     15,
+     1.2
+    ],
+    "target_end": [
+     6,
+     15,
+     1.2
+    ]
+   },
+   "camera_godot_yup": {
+    "start": [
+     0,
+     3.2,
+     13
+    ],
+    "end": [
+     0,
+     3.2,
+     13
+    ],
+    "target_start": [
+     -6,
+     1.2,
+     -15
+    ],
+    "target_end": [
+     6,
+     1.2,
+     -15
+    ]
+   },
+   "cutaway_tribuna_sud_dichiarato": false,
+   "wan": {
+    "modo": "motore-solo",
+    "protagonista_animato": null,
+    "regola": "Wan Animate solo 1 protagonista/clip; two-shot = restyle/controllo o 2 pass mascherati, mai 2 animate insieme",
+    "driving_video": "shot7_driving_576x1024_16fps.mp4",
+    "frame_16fps": 26,
+    "reference_image": "shot7_keyframe_720x1280.png",
+    "prompt_vincoli": "Aion sinistra 2.6m, testa squalo turchese, criniera dorata, esattamente 1 dente oro, smoking bordi oro, cravatta gazzelle; rivale destra 4.2m, occhio sinistro mancante con cicatrice, solo occhio destro rosso; esattamente 1 megalodonte nel fossato; niente testo, niente personaggi extra, anatomia stabile, scala rivale/Aion 1.615"
+   },
+   "maschere_istanza": {
+    "megalodonte": 3,
+    "pubblico": 4,
+    "foreground": 5
+   },
+   "maschere_export": "PNG binarie per istanza + id-map 8bit, stesso timing del driving, niente feather sul volto",
+   "depth": {
+    "near_m": 8,
+    "far_m": 85,
+    "export": "PNG16 normalizzata near=bianco far=nero + EXR lineare se disponibile",
+    "uso": "controllo restyle/DOF, non inventare geometria"
+   },
+   "megalodonte_in_scena": 1,
+   "megalodonte_visibile": 1,
+   "export_godot": [
+    "beauty_720x1280_24fps",
+    "driving_576x1024_16fps",
+    "idmap",
+    "maschere_istanza",
+    "depth16",
+    "box_object_index_json"
+   ]
+  },
+  {
+   "n": 8,
+   "t": [
+    10.6,
+    12.0
+   ],
+   "durata_s": 1.4,
+   "nome": "EWS pullback vittoria",
+   "focale_mm": 20,
+   "movimento_camera_unico": "dolly-out",
+   "camera_blender_zup": {
+    "start": [
+     0,
+     -16,
+     5.0
+    ],
+    "end": [
+     0,
+     -19,
+     5.8
+    ],
+    "target_start": [
+     0,
+     1,
+     1.5
+    ],
+    "target_end": [
+     0,
+     1,
+     1.5
+    ]
+   },
+   "camera_godot_yup": {
+    "start": [
+     0,
+     5.0,
+     16
+    ],
+    "end": [
+     0,
+     5.8,
+     19
+    ],
+    "target_start": [
+     0,
+     1.5,
+     -1
+    ],
+    "target_end": [
+     0,
+     1.5,
+     -1
+    ]
+   },
+   "cutaway_tribuna_sud_dichiarato": true,
+   "wan": {
+    "modo": "restyle-controllo",
+    "protagonista_animato": null,
+    "regola": "Wan Animate solo 1 protagonista/clip; two-shot = restyle/controllo o 2 pass mascherati, mai 2 animate insieme",
+    "driving_video": "shot8_driving_576x1024_16fps.mp4",
+    "frame_16fps": 22,
+    "reference_image": "shot8_keyframe_720x1280.png",
+    "prompt_vincoli": "Aion sinistra 2.6m, testa squalo turchese, criniera dorata, esattamente 1 dente oro, smoking bordi oro, cravatta gazzelle; rivale destra 4.2m, occhio sinistro mancante con cicatrice, solo occhio destro rosso; esattamente 1 megalodonte nel fossato; niente testo, niente personaggi extra, anatomia stabile, scala rivale/Aion 1.615"
+   },
+   "maschere_istanza": {
+    "aion": 1,
+    "rivale": 2,
+    "megalodonte_pinna": 3,
+    "foreground": 5
+   },
+   "maschere_export": "PNG binarie per istanza + id-map 8bit, stesso timing del driving, niente feather sul volto",
+   "depth": {
+    "near_m": 8,
+    "far_m": 90,
+    "export": "PNG16 normalizzata near=bianco far=nero + EXR lineare se disponibile",
+    "uso": "controllo restyle/DOF, non inventare geometria"
+   },
+   "megalodonte_in_scena": 1,
+   "megalodonte_visibile": 1,
+   "export_godot": [
+    "beauty_720x1280_24fps",
+    "driving_576x1024_16fps",
+    "idmap",
+    "maschere_istanza",
+    "depth16",
+    "box_object_index_json"
+   ]
+  }
+ ],
+ "gate": {
+  "gate": "13/13 PASS",
+  "exit": 0,
+  "checks": [
+   {
+    "check": "8 shot / 12s",
+    "pass": true
+   },
+   {
+    "check": "tempi contigui",
+    "pass": true
+   },
+   {
+    "check": "un movimento per clip",
+    "pass": true
+   },
+   {
+    "check": "pan camera ferma",
+    "pass": true
+   },
+   {
+    "check": "non-pan target fermo",
+    "pass": true
+   },
+   {
+    "check": "camera interna r<=16 shot2-7",
+    "pass": true
+   },
+   {
+    "check": "shot1/8 cutaway dichiarato",
+    "pass": true
+   },
+   {
+    "check": "animate solo 1 protagonista",
+    "pass": true
+   },
+   {
+    "check": "megalodonte in scena sempre 1",
+    "pass": true
+   },
+   {
+    "check": "maschere id unici per shot",
+    "pass": true
+   },
+   {
+    "check": "depth near<far",
+    "pass": true
+   },
+   {
+    "check": "frame 16fps coerenti",
+    "pass": true
+   },
+   {
+    "check": "conversione Godot camera sud z>0",
+    "pass": true
+   }
+  ]
+ }
+}

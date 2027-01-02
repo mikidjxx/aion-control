@@ -1,0 +1,20 @@
+# Binding runner — ESEMPIO, ID placeholder. Creare le risorse solo nel merge
+# raggruppato dopo login Mirko (zero spend, piano free). Non committare ID reali
+# se il repo resta pubblico senza necessità: gli ID non sono segreti, ma vanno
+# inseriti consapevolmente da chi mergia.
+
+[[d1_databases]]
+binding = "RUNNER_DB"
+database_name = "aion-runner"
+database_id = "REPLACE_WITH_D1_ID"
+migrations_dir = "migrations"
+
+# Opzionale, solo fallback/cache: D1 resta autorità token.
+# [[kv_namespaces]]
+# binding = "RUNNER_KV"
+# id = "REPLACE_WITH_KV_ID"
+
+# Sink video privato quarantena QA (byte fuori da D1/KV).
+[[r2_buckets]]
+binding = "RUNNER_R2"
+bucket_name = "aion-runner-quarantine"

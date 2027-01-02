@@ -1,0 +1,1491 @@
+{
+ "pacchetto": "pose-v003-acting-ciclo3",
+ "sorgenti": [
+  "beat-sheet 8shot",
+  "q02 shapekey spec",
+  "q03 mani spec",
+  "GLB v003 agente1"
+ ],
+ "v003": {
+  "aion_morphs": [
+   "blink",
+   "grin_gold_tooth",
+   "jaw_giant",
+   "muscle_bulge",
+   "roar_open",
+   "squash"
+  ],
+  "aion_anims": [
+   "giant_bite",
+   "golden_roar",
+   "idle",
+   "super_strength_lift",
+   "victory"
+  ],
+  "rivale_morphs": [
+   "blink_red_eye",
+   "dizzy",
+   "rage",
+   "roar_open",
+   "squash"
+  ],
+  "rivale_anims": [
+   "chest_beat_roar",
+   "idle",
+   "ko_dizzy",
+   "lava_boulder_throw",
+   "seismic_slam"
+  ]
+ },
+ "shape_key_da_creare_ancora": [
+  "brow_angry_V_L/R",
+  "brow_raise_L/R",
+  "eyelid_angry_L/R",
+  "mane_flare"
+ ],
+ "fallback": "brow/mane via bone browL/browR e nodi mane* finche shape key non esistono nel .blend sorgente",
+ "interpolazione": "BEZIER auto-clamped 60fps, blink separato mai sui picchi",
+ "shots": [
+  {
+   "shot": 1,
+   "nome": "EWS establishing",
+   "picco_t_s": 0.77,
+   "frame_60fps": 47,
+   "aion": {
+    "morph_v003_esistenti": {
+     "jaw_giant": 0.08,
+     "roar_open": 0,
+     "grin_gold_tooth": 0.2,
+     "blink": 0.0,
+     "muscle_bulge": 0.06,
+     "squash": 0.0
+    },
+    "bone_fallback_shapekey_mancanti": {
+     "browL_rotZ_deg": -8.4,
+     "browR_rotZ_deg": 8.4,
+     "brow_offsetY_m": -0.006,
+     "jaw_rotX_deg": 2.8,
+     "eyeL_eyeR_yaw_deg": 22.5,
+     "mane_nodes": "mane0_*,mane1_*",
+     "mane_scale": 1.035,
+     "mane_rot_out_deg": 1.8
+    },
+    "mani": {
+     "pose": "open",
+     "curl_totale_deg": [
+      12,
+      4,
+      12,
+      21
+     ],
+     "curl_originale_q03": [
+      12,
+      4,
+      12,
+      21
+     ],
+     "artiglio": 0.35,
+     "bone": [
+      "wrist",
+      "thumb.01",
+      "thumb.02",
+      "thumb.03",
+      "index.01",
+      "index.02",
+      "index.03",
+      "middle.01",
+      "middle.02",
+      "middle.03",
+      "ring.01",
+      "ring.02",
+      "ring.03",
+      "pinky.01",
+      "pinky.02",
+      "pinky.03"
+     ],
+     "claw_helper_nodes": [
+      "clawL0..3",
+      "clawR0..3"
+     ],
+     "limiti_deg": {
+      "DIP_curl": [
+       0,
+       85
+      ],
+      "MCP_curl": [
+       0,
+       105
+      ],
+      "PIP_curl": [
+       0,
+       115
+      ],
+      "pollice_opposizione": [
+       0,
+       70
+      ],
+      "polso": [
+       -35,
+       35
+      ],
+      "spread": [
+       -24,
+       24
+      ]
+     }
+    },
+    "gold_teeth_count": 1
+   },
+   "rivale": {
+    "morph_v003_esistenti": {
+     "roar_open": 0.08,
+     "rage": 0.4,
+     "dizzy": 0.0,
+     "blink_red_eye": 0.0,
+     "squash": 0.0
+    },
+    "bone_node_fallback": {
+     "brow_ridge_rotX_deg": 8.0,
+     "jaw_rotX_deg": 2.6,
+     "crest_furspike_scale": 1.045,
+     "right_eye_red_emissive": 0.2,
+     "left_eye_missing_socket": "fisso, cicatrice chiusa, emissive 0",
+     "eye_red_left_anatomical": 0.0
+    },
+    "mani": {
+     "pose": "open",
+     "curl_totale_deg": [
+      12,
+      4,
+      12,
+      21
+     ],
+     "curl_originale_q03": [
+      12,
+      4,
+      12,
+      21
+     ],
+     "artiglio": 0.35,
+     "bone": [
+      "wrist",
+      "thumb.01",
+      "thumb.02",
+      "thumb.03",
+      "index.01",
+      "index.02",
+      "index.03",
+      "middle.01",
+      "middle.02",
+      "middle.03",
+      "ring.01",
+      "ring.02",
+      "ring.03",
+      "pinky.01",
+      "pinky.02",
+      "pinky.03"
+     ],
+     "claw_helper_nodes": [
+      "clawL0..3",
+      "clawR0..3"
+     ],
+     "limiti_deg": {
+      "DIP_curl": [
+       0,
+       85
+      ],
+      "MCP_curl": [
+       0,
+       105
+      ],
+      "PIP_curl": [
+       0,
+       115
+      ],
+      "pollice_opposizione": [
+       0,
+       70
+      ],
+      "polso": [
+       -35,
+       35
+      ],
+      "spread": [
+       -24,
+       24
+      ]
+     }
+    }
+   }
+  },
+  {
+   "shot": 2,
+   "nome": "WS scale two-shot",
+   "picco_t_s": 2.52,
+   "frame_60fps": 152,
+   "aion": {
+    "morph_v003_esistenti": {
+     "jaw_giant": 0.14,
+     "roar_open": 0,
+     "grin_gold_tooth": 0.0,
+     "blink": 0.0,
+     "muscle_bulge": 0.186,
+     "squash": 0.0
+    },
+    "bone_fallback_shapekey_mancanti": {
+     "browL_rotZ_deg": -24.6,
+     "browR_rotZ_deg": 24.6,
+     "brow_offsetY_m": -0.018,
+     "jaw_rotX_deg": 4.9,
+     "eyeL_eyeR_yaw_deg": 25.0,
+     "mane_nodes": "mane0_*,mane1_*",
+     "mane_scale": 1.109,
+     "mane_rot_out_deg": 5.6
+    },
+    "mani": {
+     "pose": "claw",
+     "curl_totale_deg": [
+      122,
+      108,
+      118,
+      140
+     ],
+     "curl_originale_q03": [
+      122,
+      108,
+      118,
+      140
+     ],
+     "artiglio": 1.0,
+     "bone": [
+      "wrist",
+      "thumb.01",
+      "thumb.02",
+      "thumb.03",
+      "index.01",
+      "index.02",
+      "index.03",
+      "middle.01",
+      "middle.02",
+      "middle.03",
+      "ring.01",
+      "ring.02",
+      "ring.03",
+      "pinky.01",
+      "pinky.02",
+      "pinky.03"
+     ],
+     "claw_helper_nodes": [
+      "clawL0..3",
+      "clawR0..3"
+     ],
+     "limiti_deg": {
+      "DIP_curl": [
+       0,
+       85
+      ],
+      "MCP_curl": [
+       0,
+       105
+      ],
+      "PIP_curl": [
+       0,
+       115
+      ],
+      "pollice_opposizione": [
+       0,
+       70
+      ],
+      "polso": [
+       -35,
+       35
+      ],
+      "spread": [
+       -24,
+       24
+      ]
+     }
+    },
+    "gold_teeth_count": 1
+   },
+   "rivale": {
+    "morph_v003_esistenti": {
+     "roar_open": 0.25,
+     "rage": 0.8,
+     "dizzy": 0.0,
+     "blink_red_eye": 0.0,
+     "squash": 0.0
+    },
+    "bone_node_fallback": {
+     "brow_ridge_rotX_deg": 16.0,
+     "jaw_rotX_deg": 8.0,
+     "crest_furspike_scale": 1.105,
+     "right_eye_red_emissive": 0.2,
+     "left_eye_missing_socket": "fisso, cicatrice chiusa, emissive 0",
+     "eye_red_left_anatomical": 0.0
+    },
+    "mani": {
+     "pose": "claw",
+     "curl_totale_deg": [
+      122,
+      108,
+      118,
+      140
+     ],
+     "curl_originale_q03": [
+      122,
+      108,
+      118,
+      140
+     ],
+     "artiglio": 1.0,
+     "bone": [
+      "wrist",
+      "thumb.01",
+      "thumb.02",
+      "thumb.03",
+      "index.01",
+      "index.02",
+      "index.03",
+      "middle.01",
+      "middle.02",
+      "middle.03",
+      "ring.01",
+      "ring.02",
+      "ring.03",
+      "pinky.01",
+      "pinky.02",
+      "pinky.03"
+     ],
+     "claw_helper_nodes": [
+      "clawL0..3",
+      "clawR0..3"
+     ],
+     "limiti_deg": {
+      "DIP_curl": [
+       0,
+       85
+      ],
+      "MCP_curl": [
+       0,
+       105
+      ],
+      "PIP_curl": [
+       0,
+       115
+      ],
+      "pollice_opposizione": [
+       0,
+       70
+      ],
+      "polso": [
+       -35,
+       35
+      ],
+      "spread": [
+       -24,
+       24
+      ]
+     }
+    }
+   }
+  },
+  {
+   "shot": 3,
+   "nome": "MS morso/impatto",
+   "picco_t_s": 3.668,
+   "frame_60fps": 221,
+   "aion": {
+    "morph_v003_esistenti": {
+     "jaw_giant": 1.0,
+     "roar_open": 0,
+     "grin_gold_tooth": 0.0,
+     "blink": 0.0,
+     "muscle_bulge": 0.42,
+     "squash": 0.0
+    },
+    "bone_fallback_shapekey_mancanti": {
+     "browL_rotZ_deg": -28.0,
+     "browR_rotZ_deg": 28.0,
+     "brow_offsetY_m": -0.02,
+     "jaw_rotX_deg": 35.0,
+     "eyeL_eyeR_yaw_deg": 25.0,
+     "mane_nodes": "mane0_*,mane1_*",
+     "mane_scale": 1.245,
+     "mane_rot_out_deg": 12.6
+    },
+    "mani": {
+     "pose": "claw",
+     "curl_totale_deg": [
+      122,
+      108,
+      118,
+      140
+     ],
+     "curl_originale_q03": [
+      122,
+      108,
+      118,
+      140
+     ],
+     "artiglio": 1.0,
+     "bone": [
+      "wrist",
+      "thumb.01",
+      "thumb.02",
+      "thumb.03",
+      "index.01",
+      "index.02",
+      "index.03",
+      "middle.01",
+      "middle.02",
+      "middle.03",
+      "ring.01",
+      "ring.02",
+      "ring.03",
+      "pinky.01",
+      "pinky.02",
+      "pinky.03"
+     ],
+     "claw_helper_nodes": [
+      "clawL0..3",
+      "clawR0..3"
+     ],
+     "limiti_deg": {
+      "DIP_curl": [
+       0,
+       85
+      ],
+      "MCP_curl": [
+       0,
+       105
+      ],
+      "PIP_curl": [
+       0,
+       115
+      ],
+      "pollice_opposizione": [
+       0,
+       70
+      ],
+      "polso": [
+       -35,
+       35
+      ],
+      "spread": [
+       -24,
+       24
+      ]
+     }
+    },
+    "gold_teeth_count": 1
+   },
+   "rivale": {
+    "morph_v003_esistenti": {
+     "roar_open": 0.85,
+     "rage": 0.2,
+     "dizzy": 0.0,
+     "blink_red_eye": 0.0,
+     "squash": 0.0
+    },
+    "bone_node_fallback": {
+     "brow_ridge_rotX_deg": -8.0,
+     "jaw_rotX_deg": 27.2,
+     "crest_furspike_scale": 1.21,
+     "right_eye_red_emissive": 0.48,
+     "left_eye_missing_socket": "fisso, cicatrice chiusa, emissive 0",
+     "eye_red_left_anatomical": 0.0
+    },
+    "mani": {
+     "pose": "open",
+     "curl_totale_deg": [
+      12,
+      4,
+      12,
+      21
+     ],
+     "curl_originale_q03": [
+      12,
+      4,
+      12,
+      21
+     ],
+     "artiglio": 0.35,
+     "bone": [
+      "wrist",
+      "thumb.01",
+      "thumb.02",
+      "thumb.03",
+      "index.01",
+      "index.02",
+      "index.03",
+      "middle.01",
+      "middle.02",
+      "middle.03",
+      "ring.01",
+      "ring.02",
+      "ring.03",
+      "pinky.01",
+      "pinky.02",
+      "pinky.03"
+     ],
+     "claw_helper_nodes": [
+      "clawL0..3",
+      "clawR0..3"
+     ],
+     "limiti_deg": {
+      "DIP_curl": [
+       0,
+       85
+      ],
+      "MCP_curl": [
+       0,
+       105
+      ],
+      "PIP_curl": [
+       0,
+       115
+      ],
+      "pollice_opposizione": [
+       0,
+       70
+      ],
+      "polso": [
+       -35,
+       35
+      ],
+      "spread": [
+       -24,
+       24
+      ]
+     }
+    }
+   }
+  },
+  {
+   "shot": 4,
+   "nome": "MS pubblico+fossato",
+   "picco_t_s": 5.0,
+   "frame_60fps": 301,
+   "aion": {
+    "morph_v003_esistenti": {
+     "jaw_giant": 0.35,
+     "roar_open": 0,
+     "grin_gold_tooth": 0.15,
+     "blink": 0.0,
+     "muscle_bulge": 0.03,
+     "squash": 0.0
+    },
+    "bone_fallback_shapekey_mancanti": {
+     "browL_rotZ_deg": -4.8,
+     "browR_rotZ_deg": 4.8,
+     "brow_offsetY_m": 0.008,
+     "jaw_rotX_deg": 12.2,
+     "eyeL_eyeR_yaw_deg": 0.0,
+     "mane_nodes": "mane0_*,mane1_*",
+     "mane_scale": 1.018,
+     "mane_rot_out_deg": 0.9
+    },
+    "mani": {
+     "pose": "press",
+     "curl_totale_deg": [
+      12,
+      6,
+      8,
+      17
+     ],
+     "curl_originale_q03": [
+      12,
+      6,
+      8,
+      17
+     ],
+     "artiglio": 0.3,
+     "bone": [
+      "wrist",
+      "thumb.01",
+      "thumb.02",
+      "thumb.03",
+      "index.01",
+      "index.02",
+      "index.03",
+      "middle.01",
+      "middle.02",
+      "middle.03",
+      "ring.01",
+      "ring.02",
+      "ring.03",
+      "pinky.01",
+      "pinky.02",
+      "pinky.03"
+     ],
+     "claw_helper_nodes": [
+      "clawL0..3",
+      "clawR0..3"
+     ],
+     "limiti_deg": {
+      "DIP_curl": [
+       0,
+       85
+      ],
+      "MCP_curl": [
+       0,
+       105
+      ],
+      "PIP_curl": [
+       0,
+       115
+      ],
+      "pollice_opposizione": [
+       0,
+       70
+      ],
+      "polso": [
+       -35,
+       35
+      ],
+      "spread": [
+       -24,
+       24
+      ]
+     }
+    },
+    "gold_teeth_count": 1
+   },
+   "rivale": {
+    "morph_v003_esistenti": {
+     "roar_open": 0.5,
+     "rage": 0.1,
+     "dizzy": 0.7,
+     "blink_red_eye": 0.0,
+     "squash": 0.35
+    },
+    "bone_node_fallback": {
+     "brow_ridge_rotX_deg": -8.8,
+     "jaw_rotX_deg": 16.0,
+     "crest_furspike_scale": 1.09,
+     "right_eye_red_emissive": 0.48,
+     "left_eye_missing_socket": "fisso, cicatrice chiusa, emissive 0",
+     "eye_red_left_anatomical": 0.0
+    },
+    "mani": {
+     "pose": "open",
+     "curl_totale_deg": [
+      12,
+      4,
+      12,
+      21
+     ],
+     "curl_originale_q03": [
+      12,
+      4,
+      12,
+      21
+     ],
+     "artiglio": 0.35,
+     "bone": [
+      "wrist",
+      "thumb.01",
+      "thumb.02",
+      "thumb.03",
+      "index.01",
+      "index.02",
+      "index.03",
+      "middle.01",
+      "middle.02",
+      "middle.03",
+      "ring.01",
+      "ring.02",
+      "ring.03",
+      "pinky.01",
+      "pinky.02",
+      "pinky.03"
+     ],
+     "claw_helper_nodes": [
+      "clawL0..3",
+      "clawR0..3"
+     ],
+     "limiti_deg": {
+      "DIP_curl": [
+       0,
+       85
+      ],
+      "MCP_curl": [
+       0,
+       105
+      ],
+      "PIP_curl": [
+       0,
+       115
+      ],
+      "pollice_opposizione": [
+       0,
+       70
+      ],
+      "polso": [
+       -35,
+       35
+      ],
+      "spread": [
+       -24,
+       24
+      ]
+     }
+    }
+   }
+  },
+  {
+   "shot": 5,
+   "nome": "MS ruggito Aion",
+   "picco_t_s": 6.76,
+   "frame_60fps": 407,
+   "aion": {
+    "morph_v003_esistenti": {
+     "jaw_giant": 1.0,
+     "roar_open": 1.0,
+     "grin_gold_tooth": 0.0,
+     "blink": 0.0,
+     "muscle_bulge": 0.6,
+     "squash": 0.0
+    },
+    "bone_fallback_shapekey_mancanti": {
+     "browL_rotZ_deg": -28.0,
+     "browR_rotZ_deg": 28.0,
+     "brow_offsetY_m": -0.02,
+     "jaw_rotX_deg": 35.0,
+     "eyeL_eyeR_yaw_deg": 0.0,
+     "mane_nodes": "mane0_*,mane1_*",
+     "mane_scale": 1.35,
+     "mane_rot_out_deg": 18.0
+    },
+    "mani": {
+     "pose": "fist",
+     "curl_totale_deg": [
+      305,
+      305,
+      305,
+      305
+     ],
+     "curl_originale_q03": [
+      312,
+      324,
+      318,
+      316
+     ],
+     "artiglio": 0.1,
+     "bone": [
+      "wrist",
+      "thumb.01",
+      "thumb.02",
+      "thumb.03",
+      "index.01",
+      "index.02",
+      "index.03",
+      "middle.01",
+      "middle.02",
+      "middle.03",
+      "ring.01",
+      "ring.02",
+      "ring.03",
+      "pinky.01",
+      "pinky.02",
+      "pinky.03"
+     ],
+     "claw_helper_nodes": [
+      "clawL0..3",
+      "clawR0..3"
+     ],
+     "limiti_deg": {
+      "DIP_curl": [
+       0,
+       85
+      ],
+      "MCP_curl": [
+       0,
+       105
+      ],
+      "PIP_curl": [
+       0,
+       115
+      ],
+      "pollice_opposizione": [
+       0,
+       70
+      ],
+      "polso": [
+       -35,
+       35
+      ],
+      "spread": [
+       -24,
+       24
+      ]
+     }
+    },
+    "gold_teeth_count": 1
+   },
+   "rivale": {
+    "morph_v003_esistenti": {
+     "roar_open": 0.7,
+     "rage": 0.3,
+     "dizzy": 0.2,
+     "blink_red_eye": 0.0,
+     "squash": 0.1
+    },
+    "bone_node_fallback": {
+     "brow_ridge_rotX_deg": -6.0,
+     "jaw_rotX_deg": 22.4,
+     "crest_furspike_scale": 1.24,
+     "right_eye_red_emissive": 1.04,
+     "left_eye_missing_socket": "fisso, cicatrice chiusa, emissive 0",
+     "eye_red_left_anatomical": 0.0
+    },
+    "mani": {
+     "pose": "claw",
+     "curl_totale_deg": [
+      122,
+      108,
+      118,
+      140
+     ],
+     "curl_originale_q03": [
+      122,
+      108,
+      118,
+      140
+     ],
+     "artiglio": 1.0,
+     "bone": [
+      "wrist",
+      "thumb.01",
+      "thumb.02",
+      "thumb.03",
+      "index.01",
+      "index.02",
+      "index.03",
+      "middle.01",
+      "middle.02",
+      "middle.03",
+      "ring.01",
+      "ring.02",
+      "ring.03",
+      "pinky.01",
+      "pinky.02",
+      "pinky.03"
+     ],
+     "claw_helper_nodes": [
+      "clawL0..3",
+      "clawR0..3"
+     ],
+     "limiti_deg": {
+      "DIP_curl": [
+       0,
+       85
+      ],
+      "MCP_curl": [
+       0,
+       105
+      ],
+      "PIP_curl": [
+       0,
+       115
+      ],
+      "pollice_opposizione": [
+       0,
+       70
+      ],
+      "polso": [
+       -35,
+       35
+      ],
+      "spread": [
+       -24,
+       24
+      ]
+     }
+    }
+   }
+  },
+  {
+   "shot": 6,
+   "nome": "MS rivale occhio rosso",
+   "picco_t_s": 8.44,
+   "frame_60fps": 507,
+   "aion": {
+    "morph_v003_esistenti": {
+     "jaw_giant": 0.45,
+     "roar_open": 0,
+     "grin_gold_tooth": 0.0,
+     "blink": 0.0,
+     "muscle_bulge": 0.33,
+     "squash": 0.0
+    },
+    "bone_fallback_shapekey_mancanti": {
+     "browL_rotZ_deg": -13.0,
+     "browR_rotZ_deg": 13.0,
+     "brow_offsetY_m": 0.009,
+     "jaw_rotX_deg": 15.8,
+     "eyeL_eyeR_yaw_deg": 25.0,
+     "mane_nodes": "mane0_*,mane1_*",
+     "mane_scale": 1.192,
+     "mane_rot_out_deg": 9.9
+    },
+    "mani": {
+     "pose": "claw",
+     "curl_totale_deg": [
+      122,
+      108,
+      118,
+      140
+     ],
+     "curl_originale_q03": [
+      122,
+      108,
+      118,
+      140
+     ],
+     "artiglio": 1.0,
+     "bone": [
+      "wrist",
+      "thumb.01",
+      "thumb.02",
+      "thumb.03",
+      "index.01",
+      "index.02",
+      "index.03",
+      "middle.01",
+      "middle.02",
+      "middle.03",
+      "ring.01",
+      "ring.02",
+      "ring.03",
+      "pinky.01",
+      "pinky.02",
+      "pinky.03"
+     ],
+     "claw_helper_nodes": [
+      "clawL0..3",
+      "clawR0..3"
+     ],
+     "limiti_deg": {
+      "DIP_curl": [
+       0,
+       85
+      ],
+      "MCP_curl": [
+       0,
+       105
+      ],
+      "PIP_curl": [
+       0,
+       115
+      ],
+      "pollice_opposizione": [
+       0,
+       70
+      ],
+      "polso": [
+       -35,
+       35
+      ],
+      "spread": [
+       -24,
+       24
+      ]
+     }
+    },
+    "gold_teeth_count": 1
+   },
+   "rivale": {
+    "morph_v003_esistenti": {
+     "roar_open": 0.65,
+     "rage": 1.0,
+     "dizzy": 0.0,
+     "blink_red_eye": 0.0,
+     "squash": 0.0
+    },
+    "bone_node_fallback": {
+     "brow_ridge_rotX_deg": 20.0,
+     "jaw_rotX_deg": 20.8,
+     "crest_furspike_scale": 1.3,
+     "right_eye_red_emissive": 3.0,
+     "left_eye_missing_socket": "fisso, cicatrice chiusa, emissive 0",
+     "eye_red_left_anatomical": 0.0
+    },
+    "mani": {
+     "pose": "fist",
+     "curl_totale_deg": [
+      305,
+      305,
+      305,
+      305
+     ],
+     "curl_originale_q03": [
+      312,
+      324,
+      318,
+      316
+     ],
+     "artiglio": 0.1,
+     "bone": [
+      "wrist",
+      "thumb.01",
+      "thumb.02",
+      "thumb.03",
+      "index.01",
+      "index.02",
+      "index.03",
+      "middle.01",
+      "middle.02",
+      "middle.03",
+      "ring.01",
+      "ring.02",
+      "ring.03",
+      "pinky.01",
+      "pinky.02",
+      "pinky.03"
+     ],
+     "claw_helper_nodes": [
+      "clawL0..3",
+      "clawR0..3"
+     ],
+     "limiti_deg": {
+      "DIP_curl": [
+       0,
+       85
+      ],
+      "MCP_curl": [
+       0,
+       105
+      ],
+      "PIP_curl": [
+       0,
+       115
+      ],
+      "pollice_opposizione": [
+       0,
+       70
+      ],
+      "polso": [
+       -35,
+       35
+      ],
+      "spread": [
+       -24,
+       24
+      ]
+     }
+    }
+   }
+  },
+  {
+   "shot": 7,
+   "nome": "WS breach megalodonte",
+   "picco_t_s": 9.8,
+   "frame_60fps": 589,
+   "aion": {
+    "morph_v003_esistenti": {
+     "jaw_giant": 0.6,
+     "roar_open": 0,
+     "grin_gold_tooth": 0.35,
+     "blink": 0.0,
+     "muscle_bulge": 0.3,
+     "squash": 0.0
+    },
+    "bone_fallback_shapekey_mancanti": {
+     "browL_rotZ_deg": 10.0,
+     "browR_rotZ_deg": -10.0,
+     "brow_offsetY_m": 0.03,
+     "jaw_rotX_deg": 21.0,
+     "eyeL_eyeR_yaw_deg": 10.0,
+     "mane_nodes": "mane0_*,mane1_*",
+     "mane_scale": 1.175,
+     "mane_rot_out_deg": 9.0
+    },
+    "mani": {
+     "pose": "open",
+     "curl_totale_deg": [
+      12,
+      4,
+      12,
+      21
+     ],
+     "curl_originale_q03": [
+      12,
+      4,
+      12,
+      21
+     ],
+     "artiglio": 0.35,
+     "bone": [
+      "wrist",
+      "thumb.01",
+      "thumb.02",
+      "thumb.03",
+      "index.01",
+      "index.02",
+      "index.03",
+      "middle.01",
+      "middle.02",
+      "middle.03",
+      "ring.01",
+      "ring.02",
+      "ring.03",
+      "pinky.01",
+      "pinky.02",
+      "pinky.03"
+     ],
+     "claw_helper_nodes": [
+      "clawL0..3",
+      "clawR0..3"
+     ],
+     "limiti_deg": {
+      "DIP_curl": [
+       0,
+       85
+      ],
+      "MCP_curl": [
+       0,
+       105
+      ],
+      "PIP_curl": [
+       0,
+       115
+      ],
+      "pollice_opposizione": [
+       0,
+       70
+      ],
+      "polso": [
+       -35,
+       35
+      ],
+      "spread": [
+       -24,
+       24
+      ]
+     }
+    },
+    "gold_teeth_count": 1
+   },
+   "rivale": {
+    "morph_v003_esistenti": {
+     "roar_open": 0.75,
+     "rage": 0.1,
+     "dizzy": 0.0,
+     "blink_red_eye": 0.0,
+     "squash": 0.0
+    },
+    "bone_node_fallback": {
+     "brow_ridge_rotX_deg": -10.0,
+     "jaw_rotX_deg": 24.0,
+     "crest_furspike_scale": 1.21,
+     "right_eye_red_emissive": 1.6,
+     "left_eye_missing_socket": "fisso, cicatrice chiusa, emissive 0",
+     "eye_red_left_anatomical": 0.0
+    },
+    "mani": {
+     "pose": "open",
+     "curl_totale_deg": [
+      12,
+      4,
+      12,
+      21
+     ],
+     "curl_originale_q03": [
+      12,
+      4,
+      12,
+      21
+     ],
+     "artiglio": 0.35,
+     "bone": [
+      "wrist",
+      "thumb.01",
+      "thumb.02",
+      "thumb.03",
+      "index.01",
+      "index.02",
+      "index.03",
+      "middle.01",
+      "middle.02",
+      "middle.03",
+      "ring.01",
+      "ring.02",
+      "ring.03",
+      "pinky.01",
+      "pinky.02",
+      "pinky.03"
+     ],
+     "claw_helper_nodes": [
+      "clawL0..3",
+      "clawR0..3"
+     ],
+     "limiti_deg": {
+      "DIP_curl": [
+       0,
+       85
+      ],
+      "MCP_curl": [
+       0,
+       105
+      ],
+      "PIP_curl": [
+       0,
+       115
+      ],
+      "pollice_opposizione": [
+       0,
+       70
+      ],
+      "polso": [
+       -35,
+       35
+      ],
+      "spread": [
+       -24,
+       24
+      ]
+     }
+    }
+   }
+  },
+  {
+   "shot": 8,
+   "nome": "EWS pullback vittoria",
+   "picco_t_s": 11.58,
+   "frame_60fps": 696,
+   "aion": {
+    "morph_v003_esistenti": {
+     "jaw_giant": 0.18,
+     "roar_open": 0,
+     "grin_gold_tooth": 1.0,
+     "blink": 0.0,
+     "muscle_bulge": 0.24,
+     "squash": 0.0
+    },
+    "bone_fallback_shapekey_mancanti": {
+     "browL_rotZ_deg": 10.0,
+     "browR_rotZ_deg": -10.0,
+     "brow_offsetY_m": 0.03,
+     "jaw_rotX_deg": 6.3,
+     "eyeL_eyeR_yaw_deg": 0.0,
+     "mane_nodes": "mane0_*,mane1_*",
+     "mane_scale": 1.14,
+     "mane_rot_out_deg": 7.2
+    },
+    "mani": {
+     "pose": "fist",
+     "curl_totale_deg": [
+      305,
+      305,
+      305,
+      305
+     ],
+     "curl_originale_q03": [
+      312,
+      324,
+      318,
+      316
+     ],
+     "artiglio": 0.1,
+     "bone": [
+      "wrist",
+      "thumb.01",
+      "thumb.02",
+      "thumb.03",
+      "index.01",
+      "index.02",
+      "index.03",
+      "middle.01",
+      "middle.02",
+      "middle.03",
+      "ring.01",
+      "ring.02",
+      "ring.03",
+      "pinky.01",
+      "pinky.02",
+      "pinky.03"
+     ],
+     "claw_helper_nodes": [
+      "clawL0..3",
+      "clawR0..3"
+     ],
+     "limiti_deg": {
+      "DIP_curl": [
+       0,
+       85
+      ],
+      "MCP_curl": [
+       0,
+       105
+      ],
+      "PIP_curl": [
+       0,
+       115
+      ],
+      "pollice_opposizione": [
+       0,
+       70
+      ],
+      "polso": [
+       -35,
+       35
+      ],
+      "spread": [
+       -24,
+       24
+      ]
+     }
+    },
+    "gold_teeth_count": 1
+   },
+   "rivale": {
+    "morph_v003_esistenti": {
+     "roar_open": 0.65,
+     "rage": 0.0,
+     "dizzy": 1.0,
+     "blink_red_eye": 0.0,
+     "squash": 0.5
+    },
+    "bone_node_fallback": {
+     "brow_ridge_rotX_deg": -12.0,
+     "jaw_rotX_deg": 20.8,
+     "crest_furspike_scale": 1.075,
+     "right_eye_red_emissive": 0.76,
+     "left_eye_missing_socket": "fisso, cicatrice chiusa, emissive 0",
+     "eye_red_left_anatomical": 0.0
+    },
+    "mani": {
+     "pose": "press",
+     "curl_totale_deg": [
+      12,
+      6,
+      8,
+      17
+     ],
+     "curl_originale_q03": [
+      12,
+      6,
+      8,
+      17
+     ],
+     "artiglio": 0.3,
+     "bone": [
+      "wrist",
+      "thumb.01",
+      "thumb.02",
+      "thumb.03",
+      "index.01",
+      "index.02",
+      "index.03",
+      "middle.01",
+      "middle.02",
+      "middle.03",
+      "ring.01",
+      "ring.02",
+      "ring.03",
+      "pinky.01",
+      "pinky.02",
+      "pinky.03"
+     ],
+     "claw_helper_nodes": [
+      "clawL0..3",
+      "clawR0..3"
+     ],
+     "limiti_deg": {
+      "DIP_curl": [
+       0,
+       85
+      ],
+      "MCP_curl": [
+       0,
+       105
+      ],
+      "PIP_curl": [
+       0,
+       115
+      ],
+      "pollice_opposizione": [
+       0,
+       70
+      ],
+      "polso": [
+       -35,
+       35
+      ],
+      "spread": [
+       -24,
+       24
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "gate": [
+  {
+   "check": "morph Aion richiesti presenti in v003",
+   "pass": true
+  },
+  {
+   "check": "morph rivale richiesti presenti in v003",
+   "pass": true
+  },
+  {
+   "check": "bone browL/browR/jaw/eyeL/eyeR presenti",
+   "pass": true
+  },
+  {
+   "check": "nodi mane presenti",
+   "pass": true
+  },
+  {
+   "check": "nodi claw presenti",
+   "pass": true
+  },
+  {
+   "check": "socket occhio sinistro + right_eye_red presenti",
+   "pass": true
+  },
+  {
+   "check": "8 shot con picco",
+   "pass": true
+  },
+  {
+   "check": "1 dente oro ogni picco",
+   "pass": true
+  },
+  {
+   "check": "occhio sinistro rivale rosso sempre 0",
+   "pass": true
+  },
+  {
+   "check": "picco morso jaw=1 shot3",
+   "pass": true
+  },
+  {
+   "check": "picco ruggito roar+mane=1 shot5",
+   "pass": true
+  },
+  {
+   "check": "picco occhio rosso emissive max shot6",
+   "pass": true
+  },
+  {
+   "check": "blink mai sui picchi",
+   "pass": true
+  },
+  {
+   "check": "curl mani dentro limiti MCP+PIP+DIP",
+   "pass": true
+  },
+  {
+   "check": "tempi picco identici beat sheet",
+   "pass": true
+  }
+ ],
+ "gate_pass": "15/15",
+ "blender_snippet": "# per ogni shot: obj.data.shape_keys.key_blocks[nome].value=peso; keyframe_insert('value',frame=frame_60fps)\n# browL/browR/jaw: pose.bones[nome].rotation_euler.z/x=radians(deg); mani: curl ripartito MCP45% PIP35% DIP20% entro limiti q03",
+ "gap": "spec pose verificata su GLB v003, non render: skinning/shape key brow-mane veri da applicare nel .blend e riverificare su frame col gate px"
+}

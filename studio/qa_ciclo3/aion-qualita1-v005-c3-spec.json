@@ -1,0 +1,56 @@
+{
+ "versione": "v005 normal/rim su frame c3 pulito shot2 v3 (proof compositing, non rerender)",
+ "sorgente": "aion-agente1-c3-frame-shot2-v3.png 720x1280 arena v004 pulita",
+ "normal_bump": {
+  "pelle_aion": 0.35,
+  "criniera": 0.5,
+  "pelo_rivale": 0.4,
+  "arena": 0.2,
+  "blender": "Bump height procedurale->Normal; Godot normal_scale stessi valori"
+ },
+ "rim_light": {
+  "aion": "oro (1.0,0.72,0.25) fresnel pow2.5 dietro-sx",
+  "rivale": "rosso debole (0.85,0.18,0.12) lato occhio destro",
+  "key": "warm 3200K alto-sx wrap 0.35"
+ },
+ "metriche": {
+  "grad_aion_prima": 0.03929,
+  "grad_aion_dopo": 0.04446,
+  "grad_rivale_prima": 0.01534,
+  "grad_rivale_dopo": 0.01629,
+  "rim_px_attivi": 831,
+  "lum_prima": 0.1772,
+  "lum_dopo": 0.1874
+ },
+ "gate_px": {
+  "boxes": {
+   "aion": [
+    85,
+    568,
+    251,
+    785
+   ],
+   "rivale": [
+    369,
+    434,
+    690,
+    785
+   ],
+   "megalodonte": [
+    7,
+    501,
+    303,
+    621
+   ]
+  },
+  "aion_h": 217,
+  "rivale_h": 351,
+  "scale": 1.618,
+  "target": 1.615,
+  "tol": 0.15,
+  "pass": true,
+  "margine_sx": 85,
+  "margine_dx": 30,
+  "note": "box c3 da proiezione vertici reali; normal/rim non spostano soggetti; megalodonte pinna in box, corpo occluso tribuna"
+ }
+}

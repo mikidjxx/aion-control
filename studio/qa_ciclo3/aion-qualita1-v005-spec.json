@@ -1,0 +1,46 @@
+{
+ "versione": "v005 normal/bump + rim (proof compositing su frame v004, non rerender)",
+ "normal_bump": {
+  "pelle_aion": "scaglie procedurali, bump strength 0.35, roughness 0.55",
+  "criniera": "fibre verticali, bump 0.5, shell fur v004 invariata",
+  "pelo_rivale": "fibre scure, bump 0.4, roughness 0.92",
+  "arena": "pietra bump 0.2; lava emissive 1.6 invariata",
+  "blender": "Bump node da height procedurale -> Normal; Godot normal_scale 0.35/0.5/0.4"
+ },
+ "rim_light": {
+  "aion": "rim oro (1.0,0.72,0.25) intensita 0.55 fresnel pow 2.5, da dietro-sx",
+  "rivale": "rim rosso debole (0.85,0.18,0.12) intensita 0.35, solo lato occhio destro",
+  "key": "warm 3200K alto-sx, wrap diffuse 0.35 (SSS finta v004)"
+ },
+ "metriche": {
+  "grad_energy_aion_prima": 0.03869,
+  "grad_energy_aion_dopo": 0.04531,
+  "grad_energy_rivale_prima": 0.02292,
+  "grad_energy_rivale_dopo": 0.02526,
+  "rim_px_attivi": 1325,
+  "lum_media_prima": 0.168,
+  "lum_media_dopo": 0.1792
+ },
+ "gate_px": {
+  "boxes": {
+   "aion": [
+    65,
+    424,
+    179,
+    614
+   ],
+   "rivale": [
+    289,
+    312,
+    529,
+    609
+   ]
+  },
+  "aion_h": 190,
+  "rivale_h": 297,
+  "scale": 1.563,
+  "target": 1.615,
+  "pass": true,
+  "note": "box invariati v004; normal/rim non spostano soggetti"
+ }
+}
