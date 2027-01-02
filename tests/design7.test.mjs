@@ -14,3 +14,9 @@ test("Mascotte AION benchmark film-3D sostituisce squaletto SVG",()=>{
  assert.ok(!html.includes("Il pupino AION"),"vecchio SVG rimosso");
  assert.ok(!html.includes("Lumo, lo spirito di lanterna"),"vecchio avatar rimosso");
 });
+test("Design-7 schermate 2-7 fedeli foto Mirko con copertine benchmark",()=>{
+ for(const s of ["Piano del video","Anteprima del piano (stile)","Scene (","Stato del lavoro","Runner e risorse","Memoria riutilizzata","Importa un video","Caption e hashtag","Salva nella libreria","Video da approvare","Approva e accoda","Cerca nella libreria","Memoria del motore","Canali e statistiche","Ultimi ","Connessioni e sincronizzazione","COVER_ORBIT","Copertina benchmark AION","@AION-STUDIO-i7z","@aionstudio2026"])
+  assert.ok(html.includes(s),s);
+ assert.ok(!html.includes("@aionstudio'"),"handle mock foto non copiato");
+ assert.ok(!/quandela/i.test(html));
+});

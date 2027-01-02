@@ -60,8 +60,8 @@ test("lo snapshot del pannello porta guida, checklist e conteggi veri",async()=>
 
 test("navigazione chiara: nomi semplici, passi numerati, barra mobile",()=>{
  assert.doesNotThrow(()=>new vm.Script(script));
- for(const label of ["Inizia qui","1 · Crea video","2 · Importa","3 · Pubblica",
-  "4 · Libreria e statistiche","Studio","Crescita","Canali e statistiche","Altri strumenti","Zero spese extra","Il tuo studio"])
+ for(const label of ["Inizia qui","Crea video","Importa","Pubblica",
+  "Libreria","Studio","Crescita","Canali e statistiche","Altri strumenti","Zero spese extra","Il tuo studio"])
   assert.ok(html.includes(label),label);
  assert.ok(html.includes('id="flowbar"'));
  assert.match(html,/#flowbar\{display:grid/);
@@ -77,10 +77,10 @@ test("navigazione chiara: nomi semplici, passi numerati, barra mobile",()=>{
 test("ogni pagina del percorso spiega il passo e il prossimo",()=>{
  for(const text of ["Cosa vuoi fare adesso?","Prossimo passo per te",
   "Controllo rapido: cosa è pronto e cosa manca","niente collegamenti finti",
-  "Importa il video sul sito","Per cosa lo carichiamo?","Carica il video sul sito",
-  "Crea il video","Impostazioni avanzate","Pronti a uscire, Mirko?",
-  "solo quando il canale conferma","Libreria e statistiche",
-  "Guarda le statistiche dei canali","Un attimo…"])
+  "Importa un video","Scopo","Salva nella libreria",
+  "Crea video","Impostazioni avanzate","Video da approvare",
+  "solo quando il canale conferma","Libreria",
+  "Canali e statistiche","Un attimo…"])
   assert.ok(html.includes(text),text);
  // Le funzioni di prima ci sono ancora: upload a pezzi, scopo, hashtag, coda, motore.
  for(const keep of ["data-publish","data-resume","purpose-filter","socialFields()",

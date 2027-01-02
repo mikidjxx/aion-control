@@ -98,7 +98,7 @@ test("endpoint: lettura solo dashboard, report con token runner o dashboard",asy
 test("pagina monitor live collegata al flusso Crea, con auto-refresh",()=>{
  const html=fs.readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
  for(const text of ["engine-live","Motore live","Guarda il motore live",
-  "Il cartone mentre nasce","Nessun runner attivo adesso","Live adesso",
+  "Il cartone mentre nasce","Runner spento · nessun render in corso","Live adesso",
   "Ultimo frame renderizzato","Log del motore","Chi sta lavorando",
   "Prossimi video in coda","api('engine-live')"])
   assert.ok(html.includes(text),text);
