@@ -1,0 +1,31 @@
+{
+  "opencv": {
+    "frames": 17,
+    "flow_mean": 1.526,
+    "frozen_pairs": 0,
+    "contrast_before": 72.55,
+    "contrast_after": 78.52
+  },
+  "trimesh": {
+    "aion": {
+      "meshes": 105,
+      "tris": 24552,
+      "verts": 16550,
+      "smooth_mean_disp_m": 0.01241
+    },
+    "rivale": {
+      "meshes": 94,
+      "tris": 22856,
+      "verts": 15195,
+      "smooth_mean_disp_m": 0.06529
+    }
+  },
+  "pygltflib": {
+    "materials": 10,
+    "animations": 5,
+    "skins": 1,
+    "pbr_fixed": 3,
+    "out_glb_kb": 1828
+  },
+  "PASS": true
+}
