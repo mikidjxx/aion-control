@@ -1,0 +1,7 @@
+meshoptimizer==0.2.30a0
+meshio==5.3.5
+potpourri3d==1.4.0
+rich
+numpy
+scipy
+Pillow
