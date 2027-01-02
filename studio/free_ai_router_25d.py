@@ -351,6 +351,48 @@ NODI = {
              quota="illimitata VM/PC", costo_minuti=0.0,
              nota="default sviluppo: Tesser CPU remota solo su richiesta cpu=remota, per non bruciare il credito $5; WebContainers quarantena licenza"),
     ],
+    # AI locale CPU leggera (ram_optimizer_25d): zero quota, RAM cappata
+    "ai-locale": [
+        dict(id="onnxruntime-cpu", provider="interno",
+             modello="ONNX Runtime 1.32 MIT CPUExecutionProvider (installato e benchmarkato VM 2027-01-02)",
+             quota="illimitata VM/PC, RSS ~250MiB", costo_minuti=0.0,
+             nota="inferenza ONNX senza torch: upscale/QA/segmentazione; tile conv 256x256 3.1ms/frame 2 thread"),
+        dict(id="sherpa-onnx", provider=None, stato="da-attivare",
+             modello="sherpa-onnx Apache-2.0 TTS/ASR offline su ORT",
+             quota="illimitata locale", costo_minuti=0.0,
+             nota="voci inglesi riserva offline; modelli licenza commerciale verificata"),
+        dict(id="llama-cpp-locale", provider=None, stato="da-attivare",
+             modello="llama.cpp MIT GGUF <=3B Q4 storyboard/metadata offline",
+             quota="illimitata locale, RSS ~2.5GiB", costo_minuti=0.0,
+             nota="mai insieme a render pesante: ram_optimizer plan_parallelism obbligatorio"),
+        dict(id="openvino-cpu", provider=None, stato="da-attivare",
+             modello="OpenVINO Apache-2.0 INT8/INT4 Intel CPU/iGPU/NPU",
+             quota="illimitata locale", costo_minuti=0.0,
+             nota="solo se ORT non basta (PC Mirko Intel); wheel pesante"),
+        dict(id="ncnn-vulkan", provider=None, stato="manuale",
+             modello="ncnn BSD-3 Vulkan RIFE/Real-ESRGAN leggeri",
+             quota="illimitata su GPU integrata PC", costo_minuti=0.0,
+             nota="serve Vulkan reale: non in VM"),
+    ],
+    # GPU render trial/manuali (ram_optimizer_25d NEW_NODES)
+    "gpu-render": [
+        dict(id="render-network-blender", provider=None, stato="manuale",
+             modello="Render Network Blender Cycles GPU decentralizzate, crediti gratis nuovi utenti Blender riportati 50-100 EUR",
+             quota="crediti una tantum da verificare saldo dopo signup", costo_minuti=0.0,
+             nota="MAI comprare crediti/carta; scene cifrate non riscaricabili: backup locale; verificare saldo reale prima di contarlo"),
+        dict(id="molab-notebook", provider=None, stato="manuale",
+             modello="molab notebook free GPU/RAM ampia esperimenti Wan/LTX",
+             quota="non garantita", costo_minuti=0.0,
+             nota="quota/commerciale non garantiti: solo test finche' non verificato"),
+        dict(id="paperspace-gradient-free", provider=None, stato="manuale",
+             modello="Paperspace Gradient free GPU M4000 progetti pubblici",
+             quota="free tier progetti pubblici", costo_minuti=0.0,
+             nota="progetti pubblici: niente asset privati; commerciale da verificare"),
+        dict(id="akash-trial", provider=None, stato="manuale",
+             modello="Akash trial $1/30gg no carta",
+             quota="trial CPU-only secondo onboarding ufficiale", costo_minuti=0.0,
+             nota="QUARANTENA: GPU richiede crediti oltre trial/carta, NON conta come GPU gratis"),
+    ],
 }
 
 # Stati ledger che rendono un nodo utilizzabile in automatico.
@@ -367,14 +409,16 @@ STATI_ATTIVI = {"attivo", "attivo-verificato", "attivo-bozze",
 # interno/licenze aperte verificate; il resto va dichiarato qui).
 COMMERCIALE_VIETATO = {  # mai output pubblicabile, nemmeno con conferma
     "pollinations-bozza", "next-u-trial", "videoo-quarantena",
-    "iqm-starter-quarantena"}
+    "iqm-starter-quarantena", "akash-trial",
+    "molab-notebook", "paperspace-gradient-free"}
 COMMERCIALE_DA_CONFERMARE = {  # solo con diritti_confermati=True esplicito
     "clod-free", "clod-video-free", "agnes-image-free", "agnes-video-free",
     "agnes-text-free", "lightning-flux-lora", "lightning-wan",
     "lightning-rife-esrgan", "bytez-free", "bytez-vision-free",
     "vaaya-tts-en", "groq-tts", "xpectrum-free-credit",
     "open-quantum-public", "perplexity-computer", "base44-satellite",
-    "google-flow-manuale", "google-vids-manuale", "qollab-quarantena"}
+    "google-flow-manuale", "google-vids-manuale", "qollab-quarantena",
+    "render-network-blender"}
 # Provider evitati per scelta Mirko / carta obbligatoria: mai instradati,
 # nemmeno in test-interno, anche se un domani entrassero in una catena.
 PROVIDER_VIETATI = ("oracle", "anyscale", "modal", "ovhcloud-trial",
