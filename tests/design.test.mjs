@@ -9,7 +9,7 @@ test("sezione #design: routing, nav e pagina presenti", () => {
   assert.match(html, /function designPage\(\)/);
   assert.match(html, /design:designPage/);
   // Design sta in «Altri strumenti»; la barra mobile ha percorso + Live.
-  assert.match(html, /\['design','channels','control','log'\]\.map\(nav\)/);
+  assert.match(html, /\['design','Disegna'\]/); assert.match(html, /\['log','Registro'\]/);
   assert.match(html, /k==='engine-live'\?'Live':label/);
   // Contenuti in italiano semplice: tre strumenti + autonomia.
   for (const t of ["Design Studio", "Photo Lab", "Drafting", "Episodio da una frase", "Livello 2"])

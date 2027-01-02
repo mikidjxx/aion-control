@@ -86,5 +86,21 @@ class TestFreeAiRouter(unittest.TestCase):
         for capacita in router.NODI:
             self.assertIn(capacita, s["catene"])
 
+    def test_audit3_stati_veri_lightning_zero_clod_vaaya_qbraid(self):
+        # Lightning wallet 0: mai scelto, testo quota non stale.
+        for capacita, nodi in router.NODI.items():
+            for n in nodi:
+                self.assertNotIn("5 crediti signup", n["quota"])
+                if str(n.get("provider") or "").startswith("lightning"):
+                    self.assertFalse(router.nodo_attivo(n), n["id"])
+                    self.assertIn("wallet 0", n["quota"])
+        attivi = {n["id"] for nodi in router.NODI.values() for n in nodi
+                  if router.nodo_attivo(n)}
+        for nid in ("clod-free", "clod-cervello", "vaaya-free", "vaaya-tts-en",
+                    "gemini-free", "tesser-free-credit", "qbraid-sim-free"):
+            self.assertIn(nid, attivi)
+        self.assertNotIn("clod-video-free", attivi)  # video free non provato
+
+
 if __name__ == "__main__":
     unittest.main()

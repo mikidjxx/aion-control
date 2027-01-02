@@ -131,3 +131,35 @@ class QueueRunnerTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Audit3RunnerTest(unittest.TestCase):
+    def test_upload_streaming_retry_pezzo(self):
+        import queue_runner as qr
+        class Flaky(FakeSite):
+            def __init__(self):
+                super().__init__([]); self.tries = 0
+            def call(self, path, payload=None, method="POST", raw=None, timeout=120):
+                if payload and payload.get("action") == "open":
+                    return {"id": 9, "version": "v1", "part_bytes": 4}
+                self.tries += 1
+                if self.tries == 1:
+                    raise RuntimeError("rete giu un attimo")
+                return {"state": "imported"}
+        with tempfile.TemporaryDirectory() as tmp:
+            mp4 = Path(tmp) / "v.mp4"; mp4.write_bytes(b"12345678")
+            site = Flaky()
+            job = {"id": 3, "params": {"title": "T"}}
+            self.assertEqual(qr.upload_to_library(site, job, mp4, 3, "nota"), 9)
+            self.assertGreaterEqual(site.tries, 3)  # 1 fallito + 2 pezzi ok
+
+    def test_heartbeat_respinto_segna_lease_perso(self):
+        import queue_runner as qr
+        class Site:
+            def engine(self, action, **kw):
+                return {"ok": False, "state": "running", "hint": "altro runner"}
+            def live(self, state):
+                pass
+        heart = qr.Heartbeat(Site(), "pc-stale", {"id": 1, "attempt": 1, "params": {}})
+        heart.beat()
+        self.assertTrue(heart.lost_lease)

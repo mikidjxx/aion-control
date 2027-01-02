@@ -456,6 +456,7 @@ export async function heartbeatEngineJob(db,x={},now=Date.now()){
  await ensureControlSchema(db);
  const row=await ownedJob(db,x),name=runnerName(x);
  if(row.state!=="running")return {ok:false,state:row.state,hint:"Il job non è più in lavorazione (stato: "+row.state+")."};
+ if(row.runner&&row.runner!==name)return {ok:false,state:row.state,runner:row.runner,hint:"Job assegnato a un altro runner ("+row.runner+"): questo runner deve fermarsi, niente doppioni."};
  const progress=x?.progress&&typeof x.progress==="object"?JSON.stringify(x.progress).slice(0,2000):null;
  await db.prepare("UPDATE engine25d_jobs SET lease_until=?,heartbeat_at=?,progress=COALESCE(?,progress),updated_at=? WHERE id=? AND state='running'")
   .bind(now+ENGINE_JOB_LEASE_MS,now,progress,now,row.id).run();
@@ -471,6 +472,7 @@ export async function completeEngineJob(db,x={},now=Date.now()){
  if(!imp)throw Error("Import not found");
  if(row.state==="done")return {ok:true,id:row.id,state:"done",import_id:importId,already:true};
  if(row.state!=="running")throw Error("Invalid job state: "+row.state);
+ if(row.runner&&row.runner!==name)throw Error("Job owned by another runner: "+row.runner);
  const result={import_id:importId,title:imp.title,filename:word(x?.filename,180)||null,
   bytes:Number.isSafeInteger(Number(x?.bytes))?Number(x.bytes):null,
   seconds:Number(x?.seconds)>0?Number(x.seconds):null,
@@ -484,6 +486,8 @@ export async function completeEngineJob(db,x={},now=Date.now()){
 export async function failEngineJob(db,x={},now=Date.now()){
  await ensureControlSchema(db);
  const row=await ownedJob(db,x),name=runnerName(x);
+ if(row.state==="running"&&row.runner&&row.runner!==name)
+  return {ok:false,id:row.id,state:row.state,runner:row.runner,error:"Job assegnato a un altro runner ("+row.runner+"): fail ignorato, niente doppioni."};
  const why=word(x?.error,300)||"errore sconosciuto durante il render";
  const exhausted=row.attempts>=ENGINE_JOB_MAX_ATTEMPTS||x?.fatal===true;
  const state=exhausted?"failed":"queued";

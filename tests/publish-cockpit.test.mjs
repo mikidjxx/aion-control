@@ -10,7 +10,7 @@ test("menu essenziale: percorso + motore live, resto ripiegato",()=>{
  assert.doesNotThrow(()=>new vm.Script(script));
  assert.match(script,/\['panel','⌂','Inizia qui'\],\['engine','1','Crea video'\],\['import','2','Importa'\],\['publish','3','Pubblica'\],\['library','4','Libreria'\],\['engine-live','●','Motore live'\]/);
  // Nel menu restano solo 4 strumenti secondari; le vecchie voci inutili sono fuori dal menu.
- assert.match(script,/\['design','channels','control','log'\]\.map\(nav\)/);
+ assert.match(script,/\['channels','Canali e statistiche'\]/); assert.match(script,/\['pulse','Cervelli e GPU'\]/);
  for(const gone of ["'control','home','activity','agents','archive'","'channels','raptor','music','pulse','manager','log'"])
   assert.ok(!script.includes(gone),gone);
  // Le route vecchie non sono rotte: le pagine esistono ancora.

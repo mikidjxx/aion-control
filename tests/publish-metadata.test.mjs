@@ -15,3 +15,13 @@ test("dino volcano metadata",()=>{
  assert.match(m.title,/Dino Race/);assert.match(m.cleanFilename,/\.mp4$/);
  assert.ok(m.thumbnail.text.length>0);assert.ok(m.pinnedComment.length>0);
 });
+test("orbit episode title specific English + manual upload ready",()=>{
+ const m=generatePublishMetadata({id:11,title:"Ep.11 Pianeta Calamite",filename:"ep11.mp4",note:"astronauta pianeta calamite criceto"});
+ assert.match(m.title,/Magnet Planet/);assert.match(m.title,/Ep\. 11/);
+ assert.ok(!/Pianeta|Calamite/.test(m.title));
+ assert.equal(m.platforms.youtube.uploadUrl,"https://www.youtube.com/upload");
+ assert.equal(m.platforms.tiktok.uploadUrl,"https://www.tiktok.com/upload");
+ assert.ok(metadataReady(m));
+ const m2=generatePublishMetadata({id:12,title:"Ep.12 Pianeta Ombrelli",note:"astronauta ombrelli"});
+ assert.match(m2.title,/Umbrella Planet/);assert.notEqual(m.title,m2.title);
+});

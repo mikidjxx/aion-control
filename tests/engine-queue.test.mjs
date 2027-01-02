@@ -125,3 +125,18 @@ test("storyboard Workers AI: spento onesto senza verifica quota, tetto giornalie
  assert.match(capped.reason,/Tetto giornaliero/);
  assert.equal(calls,2); // nessuna chiamata oltre il tetto
 });
+
+test("audit3: runner stale non tocca job di un altro runner",async()=>{
+ const db=database();
+ const a=await queueEngineJob(db,{title:"Proprietà"},0);
+ await claimEngineJob(db,{runner:"pc-vero"},1000);
+ const beat=await heartbeatEngineJob(db,{id:a.id,runner:"pc-stale"},2000);
+ assert.equal(beat.ok,false);assert.match(beat.hint,/altro runner/);
+ const fail=await failEngineJob(db,{id:a.id,runner:"pc-stale",error:"boom"},3000);
+ assert.equal(fail.ok,false);assert.equal((await jobRow(db,a.id)).state,"running");
+ const imp=await db.prepare("INSERT INTO video_imports(source,title,filename,bytes,seconds,stored,state,purpose,created_at,updated_at) VALUES('engine25d','X','x.mp4',1,1,1,'imported','archive',0,0) RETURNING id").first();
+ await assert.rejects(completeEngineJob(db,{id:a.id,runner:"pc-stale",import_id:imp.id},4000),/another runner/);
+ assert.equal((await jobRow(db,a.id)).state,"running");
+ const okBeat=await heartbeatEngineJob(db,{id:a.id,runner:"pc-vero"},5000);
+ assert.equal(okBeat.ok,true);
+});
