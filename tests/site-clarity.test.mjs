@@ -61,7 +61,7 @@ test("lo snapshot del pannello porta guida, checklist e conteggi veri",async()=>
 test("navigazione chiara: nomi semplici, passi numerati, barra mobile",()=>{
  assert.doesNotThrow(()=>new vm.Script(script));
  for(const label of ["Inizia qui","1 · Crea video","2 · Importa","3 · Pubblica",
-  "4 · Libreria e statistiche","Il percorso, in ordine","Altri strumenti"])
+  "4 · Libreria e statistiche","Studio","Crescita","Canali e statistiche","Altri strumenti","Zero spese extra","Il tuo studio"])
   assert.ok(html.includes(label),label);
  assert.ok(html.includes('id="flowbar"'));
  assert.match(html,/#flowbar\{display:grid/);

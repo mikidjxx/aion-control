@@ -34,7 +34,7 @@ test("niente live finti: computerini onesti, cervelli/GPU con stato vero",()=>{
  for(const s of ["brainPanel","Groq","OpenRouter","Hugging Face","Kaggle","Monitor da collegare","Stato non letto","Cervelli e GPU"])
   assert.ok(html.includes(s),s);
  // Il menu rende raggiungibili cervelli/GPU, studio, raptor e musica.
- assert.ok(script.includes("['pulse','home','raptor','music','voice'].map(nav)"));
+ assert.ok(script.includes("['pulse','Cervelli e GPU']")&&script.includes("['raptor','Chat Raptor']")&&script.includes("['music','Musica']")&&script.includes("['voice','Voce']"));
 });
 
 test("pubblica: azione in scheda, pacchetto completo scaricabile, copia onesta",()=>{

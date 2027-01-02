@@ -13,13 +13,17 @@ const TOPICS=[
  [/mostro|monster|robot|arena/i,{title:"Monster vs Robot: The Pilot Reveal",hook:"Wait until the chest opens…",cover:"WHO'S INSIDE?!",tags:["monster","robot","arena"],playlist:"AION Arena",thumbAt:0.65}],
  [/cavernicol|caveman|bufalo|buffalo|gorilla/i,{title:"Who Eats Tonight? Cavemen vs Gorilla",hook:"The hunt goes completely wrong…",cover:"WHO EATS TONIGHT?",tags:["caveman","gorilla","buffalo"],playlist:"WHO EATS TONIGHT?",thumbAt:0.5}]];
 const BASE=["shorts","cartoon","animation","aianimation","aionstudio","fyp","viralshorts"];
+const PLANETS=[[/calamit|magnet/i,"Magnet Planet"],[/ombrell|umbrella/i,"Umbrella Planet"],[/ascensor|elevator/i,"Elevator Planet"],[/ghiacciol|popsicle/i,"Popsicle Planet"],[/tambur|drum/i,"Drum Planet"],[/palloncin|balloon/i,"Balloon Planet"],[/orolog|clock/i,"Clock Planet"],[/scarpe giganti|giant shoes/i,"Giant Shoes Planet"],[/nuvole solide|solid clouds/i,"Solid Clouds Planet"],[/telecomand|remote control/i,"Remote Control Planet"],[/gelatina|jelly/i,"Jelly Planet"],[/specchio|mirror/i,"Mirror Planet"],[/calzini|socks/i,"Sock Planet"],[/bolle|bubbles/i,"Bubble Planet"],[/lumache|snails/i,"Turbo Snail Planet"],[/gravit/i,"Crazy Gravity Planet"],[/denti|teeth/i,"Teeth Planet"],[/eco visiva|visual echo/i,"Visual Echo Planet"],[/formaggio|cheese/i,"Cheese Planet"],[/punto interrogativo|question mark/i,"Question Mark Planet"]];
 const slug=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
  .replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"aion-video";
 export function generatePublishMetadata(v={}){
  const raw=[v.title,v.note,v.filename,v.storyboard,v.caption].filter(Boolean).join(" ");
  const topic=(TOPICS.find(([re])=>re.test(raw))||[])[1]||null;
  const cleanTitle=!isTmpName(v.title)?String(v.title).trim():null;
- const title=(topic?.title||cleanTitle||"A Tiny AION Adventure You Won't Expect").slice(0,92);
+ const planet=(PLANETS.find(([re])=>re.test(raw))||[])[1]||null;
+ const ep=(raw.match(/(?:ep\.?|episodio|episode)\s*(\d{1,3})/i)||[])[1]||null;
+ const specific=planet?("The Astronaut Landed on "+planet+(ep?" | Ep. "+ep:"")):null;
+ const title=(specific||topic?.title||cleanTitle||"A Tiny AION Adventure You Won't Expect").slice(0,92);
  const hook=topic?.hook||"Wait for the twist at the end…";
  const tags=[...new Set([...(topic?.tags||[]),...BASE])];
  const hashtag=(n,extra=[])=>[...new Set([...extra,...tags])].slice(0,n).map(t=>"#"+t).join(" ");
@@ -63,7 +67,10 @@ export function validatePublishMetadata(m,v={}){
   ["Visibilità pubblica",m.visibility==="public"],
   ["Nome file pulito",!isTmpName(m.cleanFilename)],
   ["Canali veri YouTube e TikTok",m.platforms?.youtube?.handle==="@AION-STUDIO-i7z"&&m.platforms?.tiktok?.handle==="@aionstudio2026"],
-  ["Video presente",!!(v.src||v.url||v.filename||v.id)]];
+  ["Video presente",!!(v.src||v.url||v.filename||v.id)],
+  ["Titolo e caption in inglese",!/\b(pianeta|episodio|criceto|gara|mostro|cavernicolo)\b/i.test(m.title+" "+(m.platforms?.youtube?.description||""))],
+  ["Upload manuale pronto YouTube/TikTok",!!m.platforms?.youtube?.uploadUrl&&!!m.platforms?.tiktok?.uploadUrl],
+  ["Hashtag entro limiti piattaforma",(m.platforms?.youtube?.hashtags.match(/#/g)||[]).length<=8&&(m.platforms?.tiktok?.hashtags.match(/#/g)||[]).length<=10]];
  return checks.map(([name,ok])=>({name,ok:!!ok,
   next_it:ok?"Pronto.":"Da completare prima di pubblicare."}));
 }

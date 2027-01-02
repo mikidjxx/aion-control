@@ -135,6 +135,7 @@ class Heartbeat(threading.Thread):
         self.preview = None
         self.started = time.time()
         self.stop_flag = threading.Event()
+        self.lost_lease = False
 
     def run(self):
         while not self.stop_flag.wait(10):
@@ -144,8 +145,13 @@ class Heartbeat(threading.Thread):
         elapsed = int(time.time() - self.started)
         params = self.job["params"]
         try:
-            self.site.engine("heartbeat", id=self.job["id"], runner=self.runner,
-                             progress={"phase": self.phase, "elapsed_s": elapsed})
+            out = self.site.engine("heartbeat", id=self.job["id"], runner=self.runner,
+                                   progress={"phase": self.phase, "elapsed_s": elapsed})
+            if out.get("ok") is False:
+                # Lease perso / job di un altro runner: segnala, il render
+                # va fermato per non produrre doppioni in Libreria.
+                self.lost_lease = True
+                log(f"heartbeat respinto ({out.get('hint') or out.get('state')}): fermo il render")
         except Exception as e:
             log(f"heartbeat fallito ({e}); continuo")
         state = {
@@ -177,15 +183,25 @@ def upload_to_library(site, job, mp4, seconds, metadata_note):
         "note": metadata_note,
     })
     part_bytes = int(opened["part_bytes"])
-    data = mp4.read_bytes()
-    parts = (len(data) + part_bytes - 1) // part_bytes
+    total = mp4.stat().st_size
+    parts = (total + part_bytes - 1) // part_bytes
     last = {}
-    for i in range(parts):
-        chunk = data[i * part_bytes:(i + 1) * part_bytes]
-        last = site.call(
-            f"/api/video-imports/part?id={opened['id']}&part={i}&version={opened['version']}",
-            method="PUT", raw=chunk)
-        log(f"upload pezzo {i + 1}/{parts} -> {last.get('state')}")
+    with open(mp4, "rb") as fh:  # streaming: mai tutto l'mp4 in RAM
+        for i in range(parts):
+            fh.seek(i * part_bytes)
+            chunk = fh.read(part_bytes)
+            for attempt in range(3):  # PUT stesso pezzo: idempotente, retry sicuro
+                try:
+                    last = site.call(
+                        f"/api/video-imports/part?id={opened['id']}&part={i}&version={opened['version']}",
+                        method="PUT", raw=chunk)
+                    break
+                except Exception as e:
+                    if attempt == 2:
+                        raise
+                    log(f"upload pezzo {i + 1}/{parts} tentativo {attempt + 1} fallito ({e}); riprovo")
+                    time.sleep(2 * (attempt + 1))
+            log(f"upload pezzo {i + 1}/{parts} -> {last.get('state')}")
     if last.get("state") not in ("imported", "queued", "awaiting_review"):
         raise RuntimeError(f"upload non completato: {last}")
     return opened["id"]
@@ -203,16 +219,33 @@ def process(site, runner, job, out_dir):
     heart.beat()
     heart.start()
     try:
-        proc = subprocess.run(
+        timeout_s = float(os.environ.get("AION_RENDER_TIMEOUT_S") or 0) or \
+            max(900.0, float(params.get("duration") or 30) * 60.0)
+        proc = subprocess.Popen(
             [sys.executable, str(HERE / "autonomous_25d.py"),
              "--params", str(params_file), "--out", str(mp4)],
-            capture_output=True, text=True)
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            while True:
+                try:
+                    out_text, err_text = proc.communicate(timeout=5)
+                    break
+                except subprocess.TimeoutExpired:
+                    if heart.lost_lease:
+                        proc.kill(); proc.communicate()
+                        raise RuntimeError("lease perso: job di un altro runner, render fermato")
+                    if time.time() - heart.started > timeout_s:
+                        proc.kill(); proc.communicate()
+                        raise RuntimeError(f"render oltre timeout {int(timeout_s)} s: fermato, il job riprova da solo")
+        finally:
+            pass
+        proc.stdout_text, proc.stderr_text = out_text, err_text
         if proc.returncode != 0 or not mp4.exists():
-            tail = (proc.stderr or proc.stdout or "").strip()[-400:]
+            tail = (getattr(proc, "stderr_text", "") or getattr(proc, "stdout_text", "") or "").strip()[-400:]
             raise RuntimeError(f"render fallito: {tail or 'nessun file prodotto'}")
         result = {}
         try:
-            result = json.loads(proc.stdout.strip().splitlines()[-1])
+            result = json.loads(proc.stdout_text.strip().splitlines()[-1])
         except Exception:
             pass
         extras = result.get("extras") or {}
@@ -276,15 +309,19 @@ def main(argv=None):
     site = Site(args.site, token)
     log(f"runner «{args.runner}» collegato a {args.site}: controllo la coda ogni {args.poll:g} s")
     done = 0
+    claim_fails = 0
     while True:
         try:
             claimed = site.engine("claim", runner=args.runner)
         except Exception as e:
-            log(f"claim fallito ({e}); riprovo tra {args.poll:g} s")
+            claim_fails += 1
+            wait = min(120.0, args.poll * (2 ** min(claim_fails - 1, 4)))
+            log(f"claim fallito ({e}); riprovo tra {wait:g} s")
             if args.once or args.until_empty:
                 return 1
-            time.sleep(args.poll)
+            time.sleep(wait)
             continue
+        claim_fails = 0
         job = claimed.get("job")
         if not job:
             if args.once or args.until_empty:
@@ -292,10 +329,11 @@ def main(argv=None):
                 return 0
             time.sleep(args.poll)
             continue
-        if process(site, args.runner, job, args.out_dir):
+        ok = process(site, args.runner, job, args.out_dir)
+        if ok:
             done += 1
         if args.once:
-            return 0
+            return 0 if ok else 1
 
 
 if __name__ == "__main__":
