@@ -39,3 +39,15 @@ test("Motion sito WAAPI/IO/rAF con reduced-motion, solo transform/opacity",()=>{
  for(const s of ["AION site motion","aionObserveReveals","aionFixedLoop","prefers-reduced-motion: reduce","translateY(14px)"])
   assert.ok(html.includes(s),s);
 });
+
+test("Login minimale: solo simbolo AION rotante e token",()=>{
+ for(const s of ["Login minimale Mirko","body.login-mode aside","login-symbol-spin","login-orbit","Accesso AION","login-token","prefers-reduced-motion:reduce){.login-symbol"])
+  assert.ok(html.includes(s),s);
+ const login=html.slice(html.indexOf("function login(){"),html.indexOf("function graph(){"));
+ assert.ok(!login.includes("hero"),"niente hero in login");
+ assert.ok(!login.includes("panel("),"niente pannelli in login");
+ assert.ok(!login.includes("guardPanel"),"niente pannello guard in login");
+ assert.ok(!login.includes("scoutPanel"),"niente catalogo in login");
+ assert.match(login,/placeholder="Token"/);
+ assert.match(login,/aria-label="Accedi"/);
+});

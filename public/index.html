@@ -1005,8 +1005,29 @@ aside nav::-webkit-scrollbar{width:5px}aside nav::-webkit-scrollbar-thumb{backgr
 .dropzone:hover{border-color:#a78bfa;background-color:#1b1733}
 .chan-metrics b{font-size:24px}.chan-foot{flex-wrap:wrap}
 @media(max-width:900px){aside:not(.open){display:none}.d7-stepper a{min-width:0;padding:14px 12px;gap:8px;font-size:15px}.d7-stepper small{font-size:11px}.step-banner img{display:none}.step-banner{gap:12px}header .row{flex-wrap:wrap}.chip-row.examples{grid-template-columns:1fr}.live-head{align-items:flex-start}.live-head .aion-mascot-img{width:76px}}
+/* Login minimale Mirko: solo simbolo AION che gira e token, nient'altro */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+body.login-mode{background:radial-gradient(520px 520px at 50% 38%,#2a1e5c 0,#15102e 42%,#0a0a13 76%)}
+body.login-mode aside,body.login-mode header,body.login-mode #strip,body.login-mode #flowbar,body.login-mode .foot,body.login-mode .skip{display:none!important}
+body.login-mode main{margin:0;padding:0;max-width:none;min-height:100svh}
+body.login-mode #warn{position:fixed;z-index:30;top:18px;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 32px));text-align:center}
+.login-min{min-height:100svh;display:grid;place-items:center;align-content:center;gap:34px;padding:32px 20px}
+.login-symbol{position:relative;width:clamp(136px,34vw,184px);aspect-ratio:1;border-radius:50%;animation:login-symbol-spin 18s linear infinite;filter:drop-shadow(0 22px 34px #000a) drop-shadow(0 0 28px #7c5cff55)}
+.login-symbol img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid #4a3d8f;background:#17122e}
+.login-orbit{position:absolute;inset:-17px;border:2px dashed #8b6cff88;border-radius:50%}
+.login-orbit:before{content:"";position:absolute;top:8%;left:12%;width:13px;height:13px;border-radius:50%;background:#ffd23f;box-shadow:0 0 18px #ffd23f}
+@keyframes login-symbol-spin{to{transform:rotate(1turn)}}
+#login{position:relative;width:min(360px,100%)}
+#login input{width:100%;min-height:58px;border-radius:999px;background:#151524;color:var(--ink);border:1px solid #33334d;padding:0 64px 0 22px;font-size:16px;box-shadow:0 16px 38px #0008}
+#login input::placeholder{color:#8f8ab3}
+#login input:focus{border-color:#8b6cff;outline:3px solid #7c5cff66;outline-offset:2px}
+#login button{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:#ffd23f;color:#171207;box-shadow:none;padding:0}
+#login button:hover{background:#ffe27a;color:#171207}
+#login button:active{transform:translateY(-50%) scale(.96)}
+#login button:disabled{opacity:.55}
+@media (prefers-reduced-motion:reduce){.login-symbol{animation:none!important}}
 </style>
-<button class="skip" data-do="skip">Vai al contenuto</button><div id="tip" role="status" hidden></div><aside id="side" aria-label="Menu AION"></aside><main id="main"><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out" tabindex="-1"></div><nav id="flowbar" aria-label="Percorso video in quattro passi"></nav><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
+<body class="login-mode"><button class="skip" data-do="skip">Vai al contenuto</button><div id="tip" role="status" hidden></div><aside id="side" aria-label="Menu AION"></aside><main id="main"><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out" tabindex="-1"></div><nav id="flowbar" aria-label="Percorso video in quattro passi"></nav><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
 <script>
 const $=id=>document.getElementById(id), E=x=>String(x??'—').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const paths={
@@ -1296,9 +1317,10 @@ function shell(){
 }
 function login(){
  music?.stop();$('music').hidden=true;$('raptor').hidden=true;$('out').hidden=false
- shell()
- $('out').innerHTML='<div class="login stack"><section class="hero"><div class="hero-aion">'+aionMascot('saluta')+'<div><div class="cap">AION STUDIO</div><h2>Crea, importa, pubblica. In quattro passi.</h2><p><b>1</b> Crea il video · <b>2</b> Importalo sul sito · <b>3</b> Pubblicalo sui canali · <b>4</b> Guarda libreria e statistiche. AION ti guida passo passo.</p></div></div></section>'+panel('Accedi','<form id="login"><input type="password" aria-label="Token di visualizzazione" autocomplete="current-password" placeholder="Incolla qui il token" required><button class="primary">Accedi '+icon('next')+'</button></form><p class="space">È il token AION_VIEW_TOKEN del Worker. Resta solo in questa pagina aperta: se chiudi, lo reinserisci. Non servono altre chiavi per entrare.</p>')+(token&&guard?.paused?guardPanel():'')+(catalogFallback?scoutPanel(catalogFallback)+'<button data-do="catalog-retry">Riprova accesso al monitor</button>':'')+'</div>'
- $('login').onsubmit=e=>{e.preventDefault();if(busy)return;catalogFallback=null;token=e.target.querySelector('input').value.trim();refresh()}
+ document.body.classList.add('login-mode');document.title='AION'
+ $('side').innerHTML='';$('head').innerHTML='';$('flowbar').innerHTML='';$('strip').innerHTML='';$('strip').hidden=true
+ $('out').innerHTML='<section class="login-min" aria-labelledby="login-title"><h1 id="login-title" class="sr-only">Accesso AION</h1><div class="login-symbol" aria-hidden="true"><span class="login-orbit"></span><img src="'+AION_HEAD_SRC+'" alt=""></div><form id="login"><label class="sr-only" for="login-token">Token di visualizzazione</label><input id="login-token" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" placeholder="Token" required><button type="submit" aria-label="Accedi" title="Accedi">'+icon('next')+'</button></form></section>'
+ $('login').onsubmit=e=>{e.preventDefault();if(busy)return;catalogFallback=null;token=e.currentTarget.querySelector('input').value.trim();e.currentTarget.setAttribute('aria-busy','true');e.currentTarget.querySelector('button').disabled=true;refresh()}
 }
 function graph(){
  const buckets=12,ms=range*3600000/buckets,end=+date(d.asOf),a=Array.from({length:buckets},(_,i)=>{const t=end-(buckets-i)*ms;return {label:fmt(t).slice(0,5)+' – '+fmt(t+ms).slice(0,5),short:fmt(t).slice(0,5),tip:'Nessun ciclo concluso',values:[0,0]}})
@@ -3149,6 +3171,7 @@ function bindControlForms(){
   catch(x){notice('Riprova non riuscita: '+x.message)}})
 }
 function render(){
+ document.body.classList.remove('login-mode')
  if(deferredPaint!==null){clearTimeout(deferredPaint);deferredPaint=null}
  $('tip').hidden=true
  shell()
