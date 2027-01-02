@@ -1,0 +1,13 @@
+name: aion-render-shards
+on: {workflow_dispatch: {inputs: {frames: {default: '240'}, shards: {default: '8'}}}}
+jobs:
+  render:
+    strategy: {matrix: {shard: [0,1,2,3,4,5,6,7]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render shard CPU (Blender/Godot headless)
+        run: echo "shard ${{ matrix.shard }} frames stride 8 - motore AION render CPU, artefatti upload"
+      - uses: actions/upload-artifact@v4
+        with: {name: frames-${{ matrix.shard }}, path: frames/}

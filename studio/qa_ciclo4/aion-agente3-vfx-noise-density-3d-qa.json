@@ -1,0 +1,82 @@
+{
+ "proof": "aion-agente3-vfx-noise-density-3d-6s.mp4",
+ "render": "Blender Cycles CPU, GLB v004 arena/Aion/rivale/megalodonte, volumi Principled con densita da Noise 4D animato",
+ "frame_renderizzati": 36,
+ "render_nativo": "270x480, 6fps effettivi (12fps step2), 3 sample + denoise",
+ "output": "540x960 upscale lanczos dichiarato, minterpolate 24fps dichiarato",
+ "durata_s": 6.0,
+ "motion_mean_diff_render": 6.815,
+ "frame_congelati_pct": 0.0,
+ "salti_luminanza_max": 11.75,
+ "beat": {
+  "ruggito_noise_density_s": [
+   0,
+   2.2
+  ],
+  "morso_noise_density+polvere_s": [
+   2.2,
+   4.2
+  ],
+  "occhio_rosso_beam_noise_s": [
+   4.2,
+   6.0
+  ]
+ },
+ "noise_density": {
+  "nodi": "TexCoord Object -> Mapping (flusso animato) -> Noise 4D (W animato, detail 4.5-5, distortion .35) + Voronoi distance-to-edge mix .30 -> ColorRamp .32/.58/.85 -> Density ed Emission Strength Principled Volume",
+  "materiali": [
+   "VFX_RoarNoiseDensity_Gold",
+   "VFX_BiteNoiseDensity_Gold",
+   "VFX_EyeNoiseDensity_Red",
+   "VFX_DustNoiseDensity"
+  ],
+  "densita_picco": {
+   "ruggito": 1.35,
+   "morso": 1.15,
+   "beam": 1.6,
+   "polvere": 1.55
+  }
+ },
+ "acting": "squash-stretch volume conservato + lean X + affondo/recoil sui gruppi 3D, bob megalodonte unico, camera push + shake impatto morso",
+ "compositing_piatto": false,
+ "gate": {
+  "engine": "CYCLES",
+  "boxes_720x1280": {
+   "aion": [
+    84,
+    568,
+    254,
+    790
+   ],
+   "rivale": [
+    370,
+    431,
+    692,
+    784
+   ],
+   "megalodonte": [
+    72,
+    495,
+    212,
+    612
+   ]
+  },
+  "altezze_px": {
+   "aion": 222,
+   "rivale": 353
+  },
+  "scala_rivale_aion": 1.59,
+  "target": 1.615,
+  "vfx_3d": [
+   "noise density 4D animata (W+flusso mapping) su ruggito/morso/beam",
+   "colorramp densita+emissione, voronoi edge mix",
+   "polvere volumetrica noise 6 puff ai piedi",
+   "34 braci 3D emissive in salita",
+   "acting squash-stretch+lean sui gruppi, bob megalodonte unico",
+   "point light animate oro/rosso, camera push+shake impatto"
+  ],
+  "compositing_piatto": false,
+  "pass": true
+ },
+ "gate_pass": true
+}

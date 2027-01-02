@@ -1,0 +1,1 @@
+{"name":"aion-engine","image":"mcr.microsoft.com/devcontainers/python:3.12","hostRequirements":{"cpus":4},"postCreateCommand":"pip install pillow numpy"}

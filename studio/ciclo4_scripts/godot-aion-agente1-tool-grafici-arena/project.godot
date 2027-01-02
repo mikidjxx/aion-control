@@ -1,0 +1,13 @@
+; Engine configuration file.
+config_version=5
+[application]
+config/name="AION shot3 driving GLB"
+run/main_scene="res://main.tscn"
+[display]
+window/size/viewport_width=540
+window/size/viewport_height=960
+window/stretch/mode="disabled"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+textures/vram_compression/import_etc2_astc=false
+environment/defaults/default_clear_color=Color(0,0,0,1)

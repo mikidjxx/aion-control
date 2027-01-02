@@ -1,0 +1,10 @@
+{
+ "frames_native": 60,
+ "fps_native": 12,
+ "duration_s": 5.0,
+ "output": "540x960 24fps minterpolate dichiarato",
+ "motion_mean_diff": 4.165,
+ "frozen_frames": 0,
+ "beats": "0-1 face-off, 1-2.2 golden_roar, 2.2-3.6 giant_bite, 3.6-5 chest_beat_roar+victory",
+ "identity": "Aion sx smoking/cravatta/criniera oro, rivale dx 4.2m vs 2.6m mondo 1.615, 1 megalodonte sfondo, niente testo"
+}

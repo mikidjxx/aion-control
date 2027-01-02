@@ -1,0 +1,13 @@
+{
+ "bones_per_hand": 16,
+ "frames": 37,
+ "fps": 12,
+ "scale_ratio": 1.615,
+ "poses": [
+  "open",
+  "grip",
+  "fist",
+  "pinch",
+  "open"
+ ]
+}

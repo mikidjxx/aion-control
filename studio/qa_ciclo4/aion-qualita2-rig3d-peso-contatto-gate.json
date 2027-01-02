@@ -1,0 +1,72 @@
+{
+ "metodo": "rig 3D vero Blender: azioni NLA giant_bite/golden_roar/victory + ko_dizzy/chest_beat, root squash volume conservato, aria/atterraggio, ombre contatto 3D, anelli polvere; NIENTE warp piatto",
+ "box_frame1": {
+  "aion": [
+   13,
+   269,
+   123,
+   420
+  ],
+  "rivale": [
+   145,
+   177,
+   366,
+   417
+  ]
+ },
+ "altezze_px": {
+  "aion": 151,
+  "rivale": 240
+ },
+ "scala_rivale_aion": 1.589,
+ "target": 1.615,
+ "asse_aion_sx_rivale_dx": true,
+ "aria_max_m": 0.548,
+ "piedi_min_z": {
+  "1": {
+   "aion_min_z": 0.0,
+   "rivale_min_z": 0.0
+  },
+  "30": {
+   "aion_min_z": -0.0,
+   "rivale_min_z": 0.002
+  },
+  "60": {
+   "aion_min_z": 0.548,
+   "rivale_min_z": 0.002
+  },
+  "66": {
+   "aion_min_z": 0.001,
+   "rivale_min_z": 0.001
+  },
+  "96": {
+   "aion_min_z": 0.0,
+   "rivale_min_z": 0.0
+  }
+ },
+ "gold_tooth_obj": 1,
+ "occhio_rosso_mat_obj_rivale": 1,
+ "megalodonte_in_scena": 0,
+ "testo_in_scena": false,
+ "azioni_aion": [
+  "idle",
+  "giant_bite",
+  "golden_roar",
+  "victory"
+ ],
+ "azioni_rivale": [
+  "idle",
+  "ko_dizzy",
+  "chest_beat_roar",
+  "idle"
+ ],
+ "PASS": true,
+ "video": "aion-qualita2-rig3d-peso-contatto-8s.mp4",
+ "risoluzione_nativa": "360x640",
+ "fps": 12,
+ "durata_s": 8.0,
+ "frame": 96,
+ "motion_mean_diff": 1.584,
+ "frozen_pct": 0.0,
+ "render": "Blender Cycles CPU 1 sample + OIDN, 96 frame veri 3D"
+}

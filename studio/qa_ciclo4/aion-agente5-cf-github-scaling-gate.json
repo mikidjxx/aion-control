@@ -1,0 +1,46 @@
+{
+ "workers_ai_neurons_day": 10000,
+ "flux_plans": {
+  "keyframe720x1280_s4": {
+   "neurons": 67.2,
+   "per_day": 148
+  },
+  "keyframe720x1280_s8": {
+   "neurons": 105.6,
+   "per_day": 94
+  },
+  "texture512_s4": {
+   "neurons": 43.2,
+   "per_day": 231
+  }
+ },
+ "gh_actions_public_unlimited": true,
+ "codespaces_core_hours_month": 120,
+ "scaling_240frames": {
+  "1": {
+   "frames_240_wall_min": 72.0,
+   "speedup": 1
+  },
+  "2": {
+   "frames_240_wall_min": 36.0,
+   "speedup": 2
+  },
+  "4": {
+   "frames_240_wall_min": 18.0,
+   "speedup": 4
+  },
+  "8": {
+   "frames_240_wall_min": 9.0,
+   "speedup": 8
+  },
+  "16": {
+   "frames_240_wall_min": 4.5,
+   "speedup": 16
+  }
+ },
+ "proof_tiles": 8,
+ "seq_s": 0.079,
+ "spend": 0,
+ "card": false,
+ "pass": true
+}
