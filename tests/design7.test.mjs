@@ -21,10 +21,21 @@ test("Design-7 schermate 2-7 fedeli foto Mirko con copertine benchmark",()=>{
  assert.ok(!/quandela/i.test(html));
 });
 test("Icone Design-7: set linea unico, niente emoji UI",()=>{
- for(const s of ["Icone Design-7: set linea unico","cardIcon","icon('bell')","icon('engine')","icon('publish')","icon('library')","icon('youtube')","icon('tiktok')","icon('instagram')","coverFor(0,'AION ORBIT')"])
+ for(const s of ["Icone Design-7: set linea unico","cardIcon","icon('bell')","icon('engine')","icon('publish')","icon('library')","icon('youtube')","icon('tiktok')","icon('instagram')","coverFor(0,'AION ORBIT astronauta criceto pianeta')"])
   assert.ok(html.includes(s),s);
  assert.ok(!/[\u{1F000}-\u{1FAFF}]/u.test(html),"niente emoji pittografiche nel sito");
  assert.ok(!html.includes('placeholder="🔍'),"placeholder ricerca senza emoji");
  assert.match(html,/nav a svg\.i\{width:20px;height:20px\}/);
  assert.match(html,/\.d7-stepper a>svg\.i\{width:27px/);
+});
+test("Fix foto Mirko: niente placeholder/Buffer in statistiche, copertine reali, player proporzionato",()=>{
+ for(const s of ["videoThumb","coverIdx","chip-row examples","live-stage vertical","Snapshot pubblico 1 gen 2027","Pacchetti pronti da caricare","Fix foto Mirko"])
+  assert.ok(html.includes(s),s);
+ assert.ok(!html.includes('<div class="d7-thumb">🐹🚀</div>'));
+ assert.ok(!html.includes("quando Buffer la fornisce"));
+ assert.ok(!html.includes("x.slice(0,42)"));
+});
+test("Motion sito WAAPI/IO/rAF con reduced-motion, solo transform/opacity",()=>{
+ for(const s of ["AION site motion","aionObserveReveals","aionFixedLoop","prefers-reduced-motion: reduce","translateY(14px)"])
+  assert.ok(html.includes(s),s);
 });
