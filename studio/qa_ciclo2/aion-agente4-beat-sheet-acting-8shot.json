@@ -1,0 +1,1007 @@
+{
+ "pacchetto": "beat-sheet-acting-8shot-arena",
+ "durata_s": 12.0,
+ "fps": 60,
+ "sorgenti": [
+  "aion-agente2-montaggio-8shot.json",
+  "aion-q02-shapekey-spec-blender.json",
+  "aion-agente4-dataset-ecu.md"
+ ],
+ "identita": {
+  "aion": "testa squalo turchese, criniera oro, 1 dente oro, smoking bordi oro, cravatta gazzelle, iridi ambra",
+  "rivale": "gorilla, occhio sinistro anatomico cicatrice chiusa, solo destro rosso, scala 1.615x"
+ },
+ "blink": {
+  "aion_s": [
+   0.7,
+   2.1,
+   4.9,
+   9.4
+  ],
+  "rivale_s": [
+   1.1,
+   4.6,
+   8.8,
+   11.2
+  ],
+  "regola": "chiudi 3f apri 4f, mai su picchi"
+ },
+ "interpolazione": "smoothstep tra start/anticipazione/picco/settle; in Blender BEZIER auto-clamped",
+ "shots": [
+  {
+   "shot": 1,
+   "t": "0.0-1.4",
+   "nome": "EWS establishing",
+   "camera_mov": "dolly-in",
+   "beat": "ingresso: Aion curioso, rivale impassibile",
+   "picco_t_s": 0.77,
+   "keyframe": [
+    {
+     "label": "start",
+     "t_s": 0.0,
+     "frame_60fps": 1,
+     "aion": {
+      "brow_angry_V": 0.12,
+      "brow_raise": 0.0,
+      "jaw_giant": 0.05,
+      "roar_open": 0,
+      "eye_look_x": 0.6,
+      "mane_flare": 0.0,
+      "grin_gold_tooth": 0.35,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.3,
+      "brow_raise": 0.0,
+      "jaw_open": 0.05,
+      "eye_look_x": -0.6,
+      "fur_ridge": 0.1,
+      "eye_red_right_anatomical": 0.0,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    },
+    {
+     "label": "anticipazione",
+     "t_s": 0.518,
+     "frame_60fps": 32,
+     "aion": {
+      "brow_angry_V": 0.255,
+      "brow_raise": 0.0,
+      "jaw_giant": 0.072,
+      "roar_open": 0,
+      "eye_look_x": 0.825,
+      "mane_flare": 0.075,
+      "grin_gold_tooth": 0.238,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.375,
+      "brow_raise": 0.0,
+      "jaw_open": 0.072,
+      "eye_look_x": -0.825,
+      "fur_ridge": 0.137,
+      "eye_red_right_anatomical": 0.0,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    },
+    {
+     "label": "picco",
+     "t_s": 0.77,
+     "frame_60fps": 47,
+     "aion": {
+      "brow_angry_V": 0.3,
+      "brow_raise": 0.0,
+      "jaw_giant": 0.08,
+      "roar_open": 0,
+      "eye_look_x": 0.9,
+      "mane_flare": 0.1,
+      "grin_gold_tooth": 0.2,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.4,
+      "brow_raise": 0.0,
+      "jaw_open": 0.08,
+      "eye_look_x": -0.9,
+      "fur_ridge": 0.15,
+      "eye_red_right_anatomical": 0.0,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    },
+    {
+     "label": "settle",
+     "t_s": 1.4,
+     "frame_60fps": 85,
+     "aion": {
+      "brow_angry_V": 0.45,
+      "brow_raise": 0.0,
+      "jaw_giant": 0.1,
+      "roar_open": 0,
+      "eye_look_x": 1.0,
+      "mane_flare": 0.18,
+      "grin_gold_tooth": 0.05,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.55,
+      "brow_raise": 0.0,
+      "jaw_open": 0.1,
+      "eye_look_x": -1.0,
+      "fur_ridge": 0.2,
+      "eye_red_right_anatomical": 0.0,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "shot": 2,
+   "t": "1.4-2.8",
+   "nome": "WS scale two-shot",
+   "camera_mov": "truck-right 1.2m",
+   "beat": "face-off: determinazione sale, rivale sfida",
+   "picco_t_s": 2.52,
+   "keyframe": [
+    {
+     "label": "start",
+     "t_s": 1.4,
+     "frame_60fps": 85,
+     "aion": {
+      "brow_angry_V": 0.45,
+      "brow_raise": 0.0,
+      "jaw_giant": 0.1,
+      "roar_open": 0,
+      "eye_look_x": 1.0,
+      "mane_flare": 0.18,
+      "grin_gold_tooth": 0.05,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.55,
+      "brow_raise": 0.0,
+      "jaw_open": 0.1,
+      "eye_look_x": -1.0,
+      "fur_ridge": 0.2,
+      "eye_red_right_anatomical": 0.0,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    },
+    {
+     "label": "anticipazione",
+     "t_s": 2.268,
+     "frame_60fps": 137,
+     "aion": {
+      "brow_angry_V": 0.824,
+      "brow_raise": 0.0,
+      "jaw_giant": 0.135,
+      "roar_open": 0,
+      "eye_look_x": 1.0,
+      "mane_flare": 0.293,
+      "grin_gold_tooth": 0.006,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.768,
+      "brow_raise": 0.0,
+      "jaw_open": 0.231,
+      "eye_look_x": -1.0,
+      "fur_ridge": 0.331,
+      "eye_red_right_anatomical": 0.0,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    },
+    {
+     "label": "picco",
+     "t_s": 2.52,
+     "frame_60fps": 152,
+     "aion": {
+      "brow_angry_V": 0.88,
+      "brow_raise": 0.0,
+      "jaw_giant": 0.14,
+      "roar_open": 0,
+      "eye_look_x": 1.0,
+      "mane_flare": 0.31,
+      "grin_gold_tooth": 0.0,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.8,
+      "brow_raise": 0.0,
+      "jaw_open": 0.25,
+      "eye_look_x": -1.0,
+      "fur_ridge": 0.35,
+      "eye_red_right_anatomical": 0.0,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    },
+    {
+     "label": "settle",
+     "t_s": 2.8,
+     "frame_60fps": 169,
+     "aion": {
+      "brow_angry_V": 0.95,
+      "brow_raise": 0.0,
+      "jaw_giant": 0.3,
+      "roar_open": 0,
+      "eye_look_x": 1.0,
+      "mane_flare": 0.45,
+      "grin_gold_tooth": 0.0,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.9,
+      "brow_raise": 0.0,
+      "jaw_open": 0.4,
+      "eye_look_x": -1.0,
+      "fur_ridge": 0.45,
+      "eye_red_right_anatomical": 0.05,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "shot": 3,
+   "t": "2.8-4.2",
+   "nome": "MS morso/impatto",
+   "camera_mov": "push-in 8%",
+   "beat": "morso gigante: Aion picco jaw, rivale shock",
+   "picco_t_s": 3.668,
+   "keyframe": [
+    {
+     "label": "start",
+     "t_s": 2.8,
+     "frame_60fps": 169,
+     "aion": {
+      "brow_angry_V": 0.95,
+      "brow_raise": 0.0,
+      "jaw_giant": 0.3,
+      "roar_open": 0,
+      "eye_look_x": 1.0,
+      "mane_flare": 0.45,
+      "grin_gold_tooth": 0.0,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.9,
+      "brow_raise": 0.0,
+      "jaw_open": 0.4,
+      "eye_look_x": -1.0,
+      "fur_ridge": 0.45,
+      "eye_red_right_anatomical": 0.05,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    },
+    {
+     "label": "anticipazione",
+     "t_s": 3.416,
+     "frame_60fps": 206,
+     "aion": {
+      "brow_angry_V": 0.99,
+      "brow_raise": 0.0,
+      "jaw_giant": 0.857,
+      "roar_open": 0,
+      "eye_look_x": 1.0,
+      "mane_flare": 0.649,
+      "grin_gold_tooth": 0.0,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.343,
+      "brow_raise": 0.796,
+      "jaw_open": 0.758,
+      "eye_look_x": -0.682,
+      "fur_ridge": 0.649,
+      "eye_red_right_anatomical": 0.09,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    },
+    {
+     "label": "picco",
+     "t_s": 3.668,
+     "frame_60fps": 221,
+     "aion": {
+      "brow_angry_V": 1.0,
+      "brow_raise": 0.0,
+      "jaw_giant": 1.0,
+      "roar_open": 0,
+      "eye_look_x": 1.0,
+      "mane_flare": 0.7,
+      "grin_gold_tooth": 0.0,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.2,
+      "brow_raise": 1.0,
+      "jaw_open": 0.85,
+      "eye_look_x": -0.6,
+      "fur_ridge": 0.7,
+      "eye_red_right_anatomical": 0.1,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    },
+    {
+     "label": "settle",
+     "t_s": 4.2,
+     "frame_60fps": 253,
+     "aion": {
+      "brow_angry_V": 0.85,
+      "brow_raise": 0.0,
+      "jaw_giant": 0.5,
+      "roar_open": 0,
+      "eye_look_x": 0.8,
+      "mane_flare": 0.5,
+      "grin_gold_tooth": 0.1,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.4,
+      "brow_raise": 0.7,
+      "jaw_open": 0.6,
+      "eye_look_x": -0.8,
+      "fur_ridge": 0.5,
+      "eye_red_right_anatomical": 0.15,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "shot": 4,
+   "t": "4.2-5.8",
+   "nome": "MS pubblico+fossato",
+   "camera_mov": "pan-right segue pinna",
+   "beat": "reaction: Aion fiato corto fuori campo, rivale stordito",
+   "picco_t_s": 5.0,
+   "keyframe": [
+    {
+     "label": "start",
+     "t_s": 4.2,
+     "frame_60fps": 253,
+     "aion": {
+      "brow_angry_V": 0.6,
+      "brow_raise": 0.2,
+      "jaw_giant": 0.4,
+      "roar_open": 0,
+      "eye_look_x": 0.5,
+      "mane_flare": 0.25,
+      "grin_gold_tooth": 0.1,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.4,
+      "brow_raise": 0.7,
+      "jaw_open": 0.6,
+      "eye_look_x": -0.8,
+      "fur_ridge": 0.5,
+      "eye_red_right_anatomical": 0.15,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.3
+     }
+    },
+    {
+     "label": "anticipazione",
+     "t_s": 4.712,
+     "frame_60fps": 284,
+     "aion": {
+      "brow_angry_V": 0.424,
+      "brow_raise": 0.411,
+      "jaw_giant": 0.365,
+      "roar_open": 0,
+      "eye_look_x": 0.148,
+      "mane_flare": 0.109,
+      "grin_gold_tooth": 0.135,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.189,
+      "brow_raise": 0.841,
+      "jaw_open": 0.53,
+      "eye_look_x": -0.448,
+      "fur_ridge": 0.359,
+      "eye_red_right_anatomical": 0.115,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.582
+     }
+    },
+    {
+     "label": "picco",
+     "t_s": 5.0,
+     "frame_60fps": 301,
+     "aion": {
+      "brow_angry_V": 0.35,
+      "brow_raise": 0.5,
+      "jaw_giant": 0.35,
+      "roar_open": 0,
+      "eye_look_x": 0.0,
+      "mane_flare": 0.05,
+      "grin_gold_tooth": 0.15,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.1,
+      "brow_raise": 0.9,
+      "jaw_open": 0.5,
+      "eye_look_x": -0.3,
+      "fur_ridge": 0.3,
+      "eye_red_right_anatomical": 0.1,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.7
+     }
+    },
+    {
+     "label": "settle",
+     "t_s": 5.8,
+     "frame_60fps": 349,
+     "aion": {
+      "brow_angry_V": 0.7,
+      "brow_raise": 0.0,
+      "jaw_giant": 0.15,
+      "roar_open": 0,
+      "eye_look_x": 0.9,
+      "mane_flare": 0.3,
+      "grin_gold_tooth": 0.0,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.6,
+      "brow_raise": 0.3,
+      "jaw_open": 0.35,
+      "eye_look_x": -0.9,
+      "fur_ridge": 0.45,
+      "eye_red_right_anatomical": 0.25,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "shot": 5,
+   "t": "5.8-7.4",
+   "nome": "MS ruggito Aion",
+   "camera_mov": "push-in 10%",
+   "beat": "ruggito dorato: picco mane/brow/jaw, rivale arretra",
+   "picco_t_s": 6.76,
+   "keyframe": [
+    {
+     "label": "start",
+     "t_s": 5.8,
+     "frame_60fps": 349,
+     "aion": {
+      "brow_angry_V": 0.88,
+      "brow_raise": 0.0,
+      "jaw_giant": 0.14,
+      "roar_open": 0.14,
+      "eye_look_x": 1.0,
+      "mane_flare": 0.31,
+      "grin_gold_tooth": 0.0,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.6,
+      "brow_raise": 0.3,
+      "jaw_open": 0.35,
+      "eye_look_x": -0.9,
+      "fur_ridge": 0.45,
+      "eye_red_right_anatomical": 0.25,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.4
+     }
+    },
+    {
+     "label": "anticipazione",
+     "t_s": 6.472,
+     "frame_60fps": 389,
+     "aion": {
+      "brow_angry_V": 0.974,
+      "brow_raise": 0.0,
+      "jaw_giant": 0.814,
+      "roar_open": 0.814,
+      "eye_look_x": 0.216,
+      "mane_flare": 0.851,
+      "grin_gold_tooth": 0.0,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.365,
+      "brow_raise": 0.849,
+      "jaw_open": 0.624,
+      "eye_look_x": -0.586,
+      "fur_ridge": 0.724,
+      "eye_red_right_anatomical": 0.289,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.243
+     }
+    },
+    {
+     "label": "picco",
+     "t_s": 6.76,
+     "frame_60fps": 407,
+     "aion": {
+      "brow_angry_V": 1.0,
+      "brow_raise": 0.0,
+      "jaw_giant": 1.0,
+      "roar_open": 1.0,
+      "eye_look_x": 0.0,
+      "mane_flare": 1.0,
+      "grin_gold_tooth": 0.0,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.3,
+      "brow_raise": 1.0,
+      "jaw_open": 0.7,
+      "eye_look_x": -0.5,
+      "fur_ridge": 0.8,
+      "eye_red_right_anatomical": 0.3,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.2
+     }
+    },
+    {
+     "label": "settle",
+     "t_s": 7.4,
+     "frame_60fps": 445,
+     "aion": {
+      "brow_angry_V": 0.88,
+      "brow_raise": 0.0,
+      "jaw_giant": 0.85,
+      "roar_open": 0.85,
+      "eye_look_x": 0.0,
+      "mane_flare": 0.75,
+      "grin_gold_tooth": 0.0,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.75,
+      "brow_raise": 0.4,
+      "jaw_open": 0.5,
+      "eye_look_x": -1.0,
+      "fur_ridge": 0.6,
+      "eye_red_right_anatomical": 0.5,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "shot": 6,
+   "t": "7.4-9.0",
+   "nome": "MS rivale occhio rosso",
+   "camera_mov": "arco 12deg lato sud",
+   "beat": "occhio rosso rivale: Aion allarme, rivale furia",
+   "picco_t_s": 8.44,
+   "keyframe": [
+    {
+     "label": "start",
+     "t_s": 7.4,
+     "frame_60fps": 445,
+     "aion": {
+      "brow_angry_V": 0.5,
+      "brow_raise": 0.6,
+      "jaw_giant": 0.3,
+      "roar_open": 0,
+      "eye_look_x": 1.0,
+      "mane_flare": 0.2,
+      "grin_gold_tooth": 0.05,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.8,
+      "brow_raise": 0.0,
+      "jaw_open": 0.4,
+      "eye_look_x": -1.0,
+      "fur_ridge": 0.6,
+      "eye_red_right_anatomical": 0.6,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    },
+    {
+     "label": "anticipazione",
+     "t_s": 8.152,
+     "frame_60fps": 490,
+     "aion": {
+      "brow_angry_V": 0.703,
+      "brow_raise": 0.762,
+      "jaw_giant": 0.422,
+      "roar_open": 0,
+      "eye_look_x": 1.0,
+      "mane_flare": 0.484,
+      "grin_gold_tooth": 0.009,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.962,
+      "brow_raise": 0.0,
+      "jaw_open": 0.603,
+      "eye_look_x": -1.0,
+      "fur_ridge": 0.925,
+      "eye_red_right_anatomical": 0.925,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    },
+    {
+     "label": "picco",
+     "t_s": 8.44,
+     "frame_60fps": 507,
+     "aion": {
+      "brow_angry_V": 0.75,
+      "brow_raise": 0.8,
+      "jaw_giant": 0.45,
+      "roar_open": 0,
+      "eye_look_x": 1.0,
+      "mane_flare": 0.55,
+      "grin_gold_tooth": 0.0,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 1.0,
+      "brow_raise": 0.0,
+      "jaw_open": 0.65,
+      "eye_look_x": -1.0,
+      "fur_ridge": 1.0,
+      "eye_red_right_anatomical": 1.0,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    },
+    {
+     "label": "settle",
+     "t_s": 9.0,
+     "frame_60fps": 541,
+     "aion": {
+      "brow_angry_V": 0.9,
+      "brow_raise": 0.0,
+      "jaw_giant": 0.2,
+      "roar_open": 0,
+      "eye_look_x": 1.0,
+      "mane_flare": 0.6,
+      "grin_gold_tooth": 0.0,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 1.0,
+      "brow_raise": 0.0,
+      "jaw_open": 0.55,
+      "eye_look_x": -1.0,
+      "fur_ridge": 0.95,
+      "eye_red_right_anatomical": 1.0,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "shot": 7,
+   "t": "9.0-10.6",
+   "nome": "WS breach megalodonte",
+   "camera_mov": "pan-right tracking",
+   "beat": "breach: entrambi guardano megalodonte, stupore",
+   "picco_t_s": 9.8,
+   "keyframe": [
+    {
+     "label": "start",
+     "t_s": 9.0,
+     "frame_60fps": 541,
+     "aion": {
+      "brow_angry_V": 0.2,
+      "brow_raise": 1.0,
+      "jaw_giant": 0.45,
+      "roar_open": 0,
+      "eye_look_x": 0.7,
+      "mane_flare": 0.3,
+      "grin_gold_tooth": 0.2,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.5,
+      "brow_raise": 0.6,
+      "jaw_open": 0.5,
+      "eye_look_x": -0.4,
+      "fur_ridge": 0.6,
+      "eye_red_right_anatomical": 0.7,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    },
+    {
+     "label": "anticipazione",
+     "t_s": 9.512,
+     "frame_60fps": 572,
+     "aion": {
+      "brow_angry_V": 0.059,
+      "brow_raise": 1.0,
+      "jaw_giant": 0.556,
+      "roar_open": 0,
+      "eye_look_x": 0.489,
+      "mane_flare": 0.441,
+      "grin_gold_tooth": 0.306,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.218,
+      "brow_raise": 0.882,
+      "jaw_open": 0.676,
+      "eye_look_x": 0.093,
+      "fur_ridge": 0.67,
+      "eye_red_right_anatomical": 0.559,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    },
+    {
+     "label": "picco",
+     "t_s": 9.8,
+     "frame_60fps": 589,
+     "aion": {
+      "brow_angry_V": 0.0,
+      "brow_raise": 1.0,
+      "jaw_giant": 0.6,
+      "roar_open": 0,
+      "eye_look_x": 0.4,
+      "mane_flare": 0.5,
+      "grin_gold_tooth": 0.35,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.1,
+      "brow_raise": 1.0,
+      "jaw_open": 0.75,
+      "eye_look_x": 0.3,
+      "fur_ridge": 0.7,
+      "eye_red_right_anatomical": 0.5,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.0
+     }
+    },
+    {
+     "label": "settle",
+     "t_s": 10.6,
+     "frame_60fps": 637,
+     "aion": {
+      "brow_angry_V": 0.3,
+      "brow_raise": 0.8,
+      "jaw_giant": 0.3,
+      "roar_open": 0,
+      "eye_look_x": 0.9,
+      "mane_flare": 0.35,
+      "grin_gold_tooth": 0.5,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.4,
+      "brow_raise": 0.7,
+      "jaw_open": 0.45,
+      "eye_look_x": -0.6,
+      "fur_ridge": 0.5,
+      "eye_red_right_anatomical": 0.6,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.2
+     }
+    }
+   ]
+  },
+  {
+   "shot": 8,
+   "t": "10.6-12.0",
+   "nome": "EWS pullback vittoria",
+   "camera_mov": "dolly-out",
+   "beat": "vittoria: Aion grin dente oro, rivale dizzy",
+   "picco_t_s": 11.58,
+   "keyframe": [
+    {
+     "label": "start",
+     "t_s": 10.6,
+     "frame_60fps": 637,
+     "aion": {
+      "brow_angry_V": 0.1,
+      "brow_raise": 1.0,
+      "jaw_giant": 0.25,
+      "roar_open": 0,
+      "eye_look_x": 0.0,
+      "mane_flare": 0.5,
+      "grin_gold_tooth": 1.0,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.2,
+      "brow_raise": 0.8,
+      "jaw_open": 0.5,
+      "eye_look_x": -0.5,
+      "fur_ridge": 0.4,
+      "eye_red_right_anatomical": 0.4,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.6
+     }
+    },
+    {
+     "label": "anticipazione",
+     "t_s": 11.328,
+     "frame_60fps": 681,
+     "aion": {
+      "brow_angry_V": 0.016,
+      "brow_raise": 1.0,
+      "jaw_giant": 0.192,
+      "roar_open": 0,
+      "eye_look_x": 0.0,
+      "mane_flare": 0.416,
+      "grin_gold_tooth": 1.0,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.033,
+      "brow_raise": 0.967,
+      "jaw_open": 0.625,
+      "eye_look_x": -0.082,
+      "fur_ridge": 0.275,
+      "eye_red_right_anatomical": 0.233,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 0.934
+     }
+    },
+    {
+     "label": "picco",
+     "t_s": 11.58,
+     "frame_60fps": 696,
+     "aion": {
+      "brow_angry_V": 0.0,
+      "brow_raise": 1.0,
+      "jaw_giant": 0.18,
+      "roar_open": 0,
+      "eye_look_x": 0.0,
+      "mane_flare": 0.4,
+      "grin_gold_tooth": 1.0,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.0,
+      "brow_raise": 1.0,
+      "jaw_open": 0.65,
+      "eye_look_x": 0.0,
+      "fur_ridge": 0.25,
+      "eye_red_right_anatomical": 0.2,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 1.0
+     }
+    },
+    {
+     "label": "settle",
+     "t_s": 12.0,
+     "frame_60fps": 721,
+     "aion": {
+      "brow_angry_V": 0.0,
+      "brow_raise": 0.88,
+      "jaw_giant": 0.18,
+      "roar_open": 0,
+      "eye_look_x": 0.0,
+      "mane_flare": 0.25,
+      "grin_gold_tooth": 1.0,
+      "gold_teeth_count": 1
+     },
+     "rivale": {
+      "brow_angry_V": 0.0,
+      "brow_raise": 0.9,
+      "jaw_open": 0.6,
+      "eye_look_x": 0.0,
+      "fur_ridge": 0.2,
+      "eye_red_right_anatomical": 0.15,
+      "eye_red_left_anatomical": 0.0,
+      "dizzy": 1.0
+     }
+    }
+   ]
+  }
+ ],
+ "gate": [
+  {
+   "check": "shot1 asse Aion sx/rivale dx",
+   "pass": true
+  },
+  {
+   "check": "shot1 megalodonte<=1",
+   "pass": true
+  },
+  {
+   "check": "shot2 asse Aion sx/rivale dx",
+   "pass": true
+  },
+  {
+   "check": "shot2 megalodonte<=1",
+   "pass": true
+  },
+  {
+   "check": "shot3 asse Aion sx/rivale dx",
+   "pass": true
+  },
+  {
+   "check": "shot3 megalodonte<=1",
+   "pass": true
+  },
+  {
+   "check": "shot4 megalodonte<=1",
+   "pass": true
+  },
+  {
+   "check": "shot5 asse Aion sx/rivale dx",
+   "pass": true
+  },
+  {
+   "check": "shot5 megalodonte<=1",
+   "pass": true
+  },
+  {
+   "check": "shot6 asse Aion sx/rivale dx",
+   "pass": true
+  },
+  {
+   "check": "shot6 megalodonte<=1",
+   "pass": true
+  },
+  {
+   "check": "shot7 megalodonte<=1",
+   "pass": true
+  },
+  {
+   "check": "shot8 asse Aion sx/rivale dx",
+   "pass": true
+  },
+  {
+   "check": "shot8 megalodonte<=1",
+   "pass": true
+  },
+  {
+   "check": "valori curve in [0,1] (eye_look escluso segno)",
+   "pass": true
+  },
+  {
+   "check": "rivale occhio sinistro rosso sempre 0",
+   "pass": true
+  },
+  {
+   "check": "rivale occhio destro rosso picco shot6 =1",
+   "pass": true
+  },
+  {
+   "check": "Aion esattamente 1 dente oro ogni keyframe",
+   "pass": true
+  },
+  {
+   "check": "picco ruggito shot5 jaw+mane=1",
+   "pass": true
+  },
+  {
+   "check": "picco morso shot3 jaw=1 prima del ruggito (eventi sfalsati)",
+   "pass": true
+  },
+  {
+   "check": "blink Aion mai su picchi morso/ruggito",
+   "pass": true
+  },
+  {
+   "check": "8 shot sincronizzati a montaggio Agente2",
+   "pass": true
+  },
+  {
+   "check": "nessun testo nel proof",
+   "pass": true
+  }
+ ],
+ "gate_pass": "23/23"
+}

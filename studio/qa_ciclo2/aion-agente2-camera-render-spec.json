@@ -1,0 +1,662 @@
+{
+ "pacchetto": "agente2-camera-render-godot-blender",
+ "versione": 2,
+ "formato": {
+  "risoluzione": [
+   720,
+   1280
+  ],
+  "durata_s": 12.0,
+  "shot": 8
+ },
+ "coordinate": {
+  "blender": "Z-up, metri, sud=-Y, Aion -X sinistra, rivale +X destra",
+  "godot": "Y-up, (x,z,-y) da Blender, camera guarda -Z"
+ },
+ "geometria": {
+  "arena_diametro_m": 42,
+  "piattaforma_r_m": 13,
+  "fossato_r_m": [
+   13,
+   17
+  ],
+  "pubblico_oltre_r_m": 17,
+  "aion": {
+   "altezza_m": 2.6,
+   "pos_base": [
+    -2.6,
+    0.0,
+    0.0
+   ],
+   "lato": "sinistra"
+  },
+  "rivale": {
+   "altezza_m": 4.2,
+   "pos_base": [
+    2.8,
+    0.4,
+    0.0
+   ],
+   "lato": "destra"
+  },
+  "megalodonte_count": 1,
+  "asse": "Aion sinistra -> rivale destra, mai scavalcato"
+ },
+ "formula_px": "f_px=focale_mm/24*1280; px=f_px*altezza_m/distanza_m",
+ "tolleranza_px_frac": 0.15,
+ "correzioni_da_frame_agente1": [
+  "Camera fuori arena a bassa quota (0,-24,7.5) 38mm: tribuna/parete sud occlude piattaforma, personaggi 0px misurati. Shot 2-7: camera dentro r<=16; shot 1/8 esterni solo con cutaway tribuna sud o quota alta verificata.",
+  "Render 540x960 invece di 720x1280: px attesi scalano x0.75, dichiarare sempre risoluzione nativa.",
+  "Shot 7 breach spostato nel fossato lontano (y=+15) con camera interna (0,-9,2.2): distanza 24m reale senza parete in mezzo."
+ ],
+ "shots": [
+  {
+   "shot": 1,
+   "t_s": [
+    0.0,
+    1.4
+   ],
+   "durata_s": 1.4,
+   "tipo": "EWS establishing",
+   "evento": "geografia arena/fossato/pubblico, entrambi i combattenti",
+   "focale_mm_equiv": 18,
+   "fov_verticale_deg": 67.38,
+   "sensor_altezza_mm": 24.0,
+   "fuoco_m": 40.0,
+   "unico_movimento_camera": "dolly-in",
+   "camera_blender_start": [
+    0,
+    -38,
+    14
+   ],
+   "camera_blender_end": [
+    0,
+    -34,
+    12.5
+   ],
+   "camera_godot_start": [
+    0,
+    14,
+    38
+   ],
+   "camera_godot_end": [
+    0,
+    12.5,
+    34
+   ],
+   "target_blender_start": [
+    0,
+    0,
+    1.0
+   ],
+   "target_blender_end": [
+    0,
+    0,
+    1.0
+   ],
+   "target_godot_start": [
+    0,
+    1.0,
+    0
+   ],
+   "target_godot_end": [
+    0,
+    1.0,
+    0
+   ],
+   "distanza_soggetto_m": 40.0,
+   "px_attesi_720x1280": {
+    "aion": 62,
+    "rivale": 101,
+    "megalodonte_lunghezza_se_in_quadro": 204
+   },
+   "occlusione_foreground_frac": 0.1,
+   "megalodonte": {
+    "count": 1,
+    "lunghezza_m": 8.5,
+    "stato": "pinna fossato frontale",
+    "pos_blender": [
+     -6.5,
+     -13.5,
+     -0.7
+    ]
+   },
+   "cutaway_tribuna_sud_richiesto": true,
+   "testo_in_immagine": false
+  },
+  {
+   "shot": 2,
+   "t_s": [
+    1.4,
+    2.8
+   ],
+   "durata_s": 1.4,
+   "tipo": "WS scale two-shot",
+   "evento": "contrasto scala 2.6 vs 4.2m pari Z, ombre contatto",
+   "focale_mm_equiv": 24,
+   "fov_verticale_deg": 53.13,
+   "sensor_altezza_mm": 24.0,
+   "fuoco_m": 14.0,
+   "unico_movimento_camera": "truck-right 1.2m",
+   "camera_blender_start": [
+    -0.6,
+    -13.8,
+    3.2
+   ],
+   "camera_blender_end": [
+    0.6,
+    -13.8,
+    3.2
+   ],
+   "camera_godot_start": [
+    -0.6,
+    3.2,
+    13.8
+   ],
+   "camera_godot_end": [
+    0.6,
+    3.2,
+    13.8
+   ],
+   "target_blender_start": [
+    0.1,
+    0.2,
+    1.8
+   ],
+   "target_blender_end": [
+    0.1,
+    0.2,
+    1.8
+   ],
+   "target_godot_start": [
+    0.1,
+    1.8,
+    -0.2
+   ],
+   "target_godot_end": [
+    0.1,
+    1.8,
+    -0.2
+   ],
+   "distanza_soggetto_m": 14.0,
+   "px_attesi_720x1280": {
+    "aion": 238,
+    "rivale": 384,
+    "megalodonte_lunghezza_se_in_quadro": 777
+   },
+   "occlusione_foreground_frac": 0.06,
+   "megalodonte": {
+    "count": 1,
+    "lunghezza_m": 8.5,
+    "stato": "pinna lontana",
+    "pos_blender": [
+     -6.5,
+     -13.5,
+     -0.7
+    ]
+   },
+   "cutaway_tribuna_sud_richiesto": false,
+   "testo_in_immagine": false
+  },
+  {
+   "shot": 3,
+   "t_s": [
+    2.8,
+    4.2
+   ],
+   "durata_s": 1.4,
+   "tipo": "MS morso",
+   "evento": "morso placca rivale, rivale occlude bordo destro",
+   "focale_mm_equiv": 65,
+   "fov_verticale_deg": 20.92,
+   "sensor_altezza_mm": 24.0,
+   "fuoco_m": 13.0,
+   "unico_movimento_camera": "push-in 8%",
+   "camera_blender_start": [
+    -1.6,
+    -12.6,
+    2.6
+   ],
+   "camera_blender_end": [
+    -1.648,
+    -11.592,
+    2.544
+   ],
+   "camera_godot_start": [
+    -1.6,
+    2.6,
+    12.6
+   ],
+   "camera_godot_end": [
+    -1.648,
+    2.544,
+    11.592
+   ],
+   "target_blender_start": [
+    -2.2,
+    0,
+    1.9
+   ],
+   "target_blender_end": [
+    -2.2,
+    0,
+    1.9
+   ],
+   "target_godot_start": [
+    -2.2,
+    1.9,
+    0
+   ],
+   "target_godot_end": [
+    -2.2,
+    1.9,
+    0
+   ],
+   "distanza_soggetto_m": 13.0,
+   "px_attesi_720x1280": {
+    "aion": 693,
+    "rivale": 1120,
+    "megalodonte_lunghezza_se_in_quadro": 2267
+   },
+   "occlusione_foreground_frac": 0.16,
+   "megalodonte": {
+    "count": 1,
+    "lunghezza_m": 8.5,
+    "stato": "fuori quadro",
+    "pos_blender": [
+     -6.5,
+     -13.5,
+     -0.7
+    ]
+   },
+   "cutaway_tribuna_sud_richiesto": false,
+   "testo_in_immagine": false
+  },
+  {
+   "shot": 4,
+   "t_s": [
+    4.2,
+    5.8
+   ],
+   "durata_s": 1.6,
+   "tipo": "MS pubblico+fossato reaction",
+   "evento": "reaction pubblico, combattenti in bg",
+   "focale_mm_equiv": 35,
+   "fov_verticale_deg": 37.85,
+   "sensor_altezza_mm": 24.0,
+   "fuoco_m": 16.0,
+   "unico_movimento_camera": "pan-right segue pinna",
+   "camera_blender_start": [
+    0,
+    -16,
+    2.0
+   ],
+   "camera_blender_end": [
+    0,
+    -16,
+    2.0
+   ],
+   "camera_godot_start": [
+    0,
+    2.0,
+    16
+   ],
+   "camera_godot_end": [
+    0,
+    2.0,
+    16
+   ],
+   "target_blender_start": [
+    -4,
+    -12,
+    1.0
+   ],
+   "target_blender_end": [
+    4,
+    -8,
+    1.5
+   ],
+   "target_godot_start": [
+    -4,
+    1.0,
+    12
+   ],
+   "target_godot_end": [
+    4,
+    1.5,
+    8
+   ],
+   "distanza_soggetto_m": 16.0,
+   "px_attesi_720x1280": {
+    "aion": 303,
+    "rivale": 490,
+    "megalodonte_lunghezza_se_in_quadro": 992
+   },
+   "occlusione_foreground_frac": 0.18,
+   "megalodonte": {
+    "count": 1,
+    "lunghezza_m": 8.5,
+    "stato": "pinna attraversa fg frontale ovest->est",
+    "pos_blender": [
+     0,
+     -13.5,
+     -0.7
+    ]
+   },
+   "cutaway_tribuna_sud_richiesto": false,
+   "testo_in_immagine": false
+  },
+  {
+   "shot": 5,
+   "t_s": [
+    5.8,
+    7.4
+   ],
+   "durata_s": 1.6,
+   "tipo": "MS ruggito Aion",
+   "evento": "ruggito dorato, spalla rivale fg destra",
+   "focale_mm_equiv": 50,
+   "fov_verticale_deg": 26.99,
+   "sensor_altezza_mm": 24.0,
+   "fuoco_m": 10.0,
+   "unico_movimento_camera": "push-in 10%",
+   "camera_blender_start": [
+    -2.4,
+    -9.7,
+    2.4
+   ],
+   "camera_blender_end": [
+    -2.42,
+    -8.73,
+    2.33
+   ],
+   "camera_godot_start": [
+    -2.4,
+    2.4,
+    9.7
+   ],
+   "camera_godot_end": [
+    -2.42,
+    2.33,
+    8.73
+   ],
+   "target_blender_start": [
+    -2.6,
+    0,
+    1.7
+   ],
+   "target_blender_end": [
+    -2.6,
+    0,
+    1.7
+   ],
+   "target_godot_start": [
+    -2.6,
+    1.7,
+    0
+   ],
+   "target_godot_end": [
+    -2.6,
+    1.7,
+    0
+   ],
+   "distanza_soggetto_m": 10.0,
+   "px_attesi_720x1280": {
+    "aion": 693,
+    "rivale": 1120,
+    "megalodonte_lunghezza_se_in_quadro": 2267
+   },
+   "occlusione_foreground_frac": 0.14,
+   "megalodonte": {
+    "count": 1,
+    "lunghezza_m": 8.5,
+    "stato": "fuori quadro",
+    "pos_blender": [
+     -6.5,
+     -13.5,
+     -0.7
+    ]
+   },
+   "cutaway_tribuna_sud_richiesto": false,
+   "testo_in_immagine": false
+  },
+  {
+   "shot": 6,
+   "t_s": [
+    7.4,
+    9.0
+   ],
+   "durata_s": 1.6,
+   "tipo": "MS rivale occhio rosso",
+   "evento": "occhio rosso, rivale a destra guarda a sinistra",
+   "focale_mm_equiv": 50,
+   "fov_verticale_deg": 26.99,
+   "sensor_altezza_mm": 24.0,
+   "fuoco_m": 13.0,
+   "unico_movimento_camera": "arco 12 gradi lato sud",
+   "camera_blender_start": [
+    0.0,
+    -12.0,
+    3.4
+   ],
+   "camera_blender_end": [
+    2.8,
+    -12.3,
+    3.4
+   ],
+   "camera_godot_start": [
+    0.0,
+    3.4,
+    12.0
+   ],
+   "camera_godot_end": [
+    2.8,
+    3.4,
+    12.3
+   ],
+   "target_blender_start": [
+    2.8,
+    0.4,
+    3.2
+   ],
+   "target_blender_end": [
+    2.8,
+    0.4,
+    3.2
+   ],
+   "target_godot_start": [
+    2.8,
+    3.2,
+    -0.4
+   ],
+   "target_godot_end": [
+    2.8,
+    3.2,
+    -0.4
+   ],
+   "distanza_soggetto_m": 13.0,
+   "px_attesi_720x1280": {
+    "aion": 533,
+    "rivale": 862,
+    "megalodonte_lunghezza_se_in_quadro": 1744
+   },
+   "occlusione_foreground_frac": 0.08,
+   "megalodonte": {
+    "count": 1,
+    "lunghezza_m": 8.5,
+    "stato": "fuori quadro",
+    "pos_blender": [
+     -6.5,
+     -13.5,
+     -0.7
+    ]
+   },
+   "cutaway_tribuna_sud_richiesto": false,
+   "testo_in_immagine": false
+  },
+  {
+   "shot": 7,
+   "t_s": [
+    9.0,
+    10.6
+   ],
+   "durata_s": 1.6,
+   "tipo": "WS breach megalodonte",
+   "evento": "breach unico, sagome pubblico fg, combattenti fuori quadro ai lati",
+   "focale_mm_equiv": 35,
+   "fov_verticale_deg": 37.85,
+   "sensor_altezza_mm": 24.0,
+   "fuoco_m": 24.0,
+   "unico_movimento_camera": "pan-right tracking",
+   "camera_blender_start": [
+    0,
+    -9,
+    2.2
+   ],
+   "camera_blender_end": [
+    0,
+    -9,
+    2.2
+   ],
+   "camera_godot_start": [
+    0,
+    2.2,
+    9
+   ],
+   "camera_godot_end": [
+    0,
+    2.2,
+    9
+   ],
+   "target_blender_start": [
+    -4,
+    15,
+    1.5
+   ],
+   "target_blender_end": [
+    4,
+    15,
+    1.5
+   ],
+   "target_godot_start": [
+    -4,
+    1.5,
+    -15
+   ],
+   "target_godot_end": [
+    4,
+    1.5,
+    -15
+   ],
+   "distanza_soggetto_m": 24.0,
+   "px_attesi_720x1280": {
+    "aion": 202,
+    "rivale": 327,
+    "megalodonte_lunghezza_se_in_quadro": 661
+   },
+   "occlusione_foreground_frac": 0.12,
+   "megalodonte": {
+    "count": 1,
+    "lunghezza_m": 8.5,
+    "stato": "breach completo fossato lontano ovest->est",
+    "pos_blender": [
+     0,
+     15,
+     0.0
+    ]
+   },
+   "cutaway_tribuna_sud_richiesto": false,
+   "testo_in_immagine": false
+  },
+  {
+   "shot": 8,
+   "t_s": [
+    10.6,
+    12.0
+   ],
+   "durata_s": 1.4,
+   "tipo": "EWS pullback vittoria",
+   "evento": "Aion in piedi sinistra, rivale seduto/dizzy destra",
+   "focale_mm_equiv": 20,
+   "fov_verticale_deg": 61.93,
+   "sensor_altezza_mm": 24.0,
+   "fuoco_m": 32.0,
+   "unico_movimento_camera": "dolly-out",
+   "camera_blender_start": [
+    0,
+    -30,
+    9
+   ],
+   "camera_blender_end": [
+    0,
+    -34,
+    10
+   ],
+   "camera_godot_start": [
+    0,
+    9,
+    30
+   ],
+   "camera_godot_end": [
+    0,
+    10,
+    34
+   ],
+   "target_blender_start": [
+    0,
+    0,
+    1.2
+   ],
+   "target_blender_end": [
+    0,
+    0,
+    1.2
+   ],
+   "target_godot_start": [
+    0,
+    1.2,
+    0
+   ],
+   "target_godot_end": [
+    0,
+    1.2,
+    0
+   ],
+   "distanza_soggetto_m": 32.0,
+   "px_attesi_720x1280": {
+    "aion": 87,
+    "rivale": 140,
+    "megalodonte_lunghezza_se_in_quadro": 283
+   },
+   "occlusione_foreground_frac": 0.1,
+   "megalodonte": {
+    "count": 1,
+    "lunghezza_m": 8.5,
+    "stato": "pinna fossato frontale",
+    "pos_blender": [
+     -6.5,
+     -13.5,
+     -0.7
+    ]
+   },
+   "cutaway_tribuna_sud_richiesto": true,
+   "testo_in_immagine": false
+  }
+ ],
+ "avvisi_audit": [
+  "Shot 3/5: rivale px attesi 1120/1280 = corpo quasi intero in MS, crop testa/piedi probabile: dichiarare crop voluto o allontanare.",
+  "Shot 4: camera (0,-16,2.0) e sopra il fossato (r13-17): pinna fg puo occludere >18% se passa a centro frame, gate occlusione per-frame obbligatorio.",
+  "Contact sheet/collage NON sono frame singoli: gate px/asse/megalodonte va applicato a frame singoli con boxes da object-index, mai al collage.",
+  "Frame Agente 1 camera esterna bassa: soggetti 0px; qualsiasi camera r>17 senza cutaway dichiarato = bocciato automatico."
+ ],
+ "gates": {
+  "durata_12s": true,
+  "un_movimento_per_shot": true,
+  "megalodonte_esattamente_1": true,
+  "asse_aion_sinistra_rivale_destra": true,
+  "scala_pari_Z_1_615": true,
+  "camera_esterna_solo_con_cutaway": true,
+  "px_formula_coerenti": true,
+  "nessun_testo": true
+ }
+}

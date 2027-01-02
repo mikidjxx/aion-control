@@ -1,0 +1,29 @@
+{
+ "file": "/home/hatch/workspace/your_files/aion-q06-body-acting-physics-8s.mp4",
+ "copia_consolidata": "/home/hatch/workspace/your_files/aion-quality6-fisica-movimento-8s.mp4",
+ "durata_s": 8.0,
+ "fps": 30,
+ "risoluzione": "540x960",
+ "frame": 240,
+ "motion_mean_absdiff": 2.466,
+ "motion_max": 11.223,
+ "frame_congelati_pct": 0.0,
+ "beat": [
+  "idle respiro",
+  "anticipazione crouch squashY 0.86",
+  "salto stretch 1.14 apice -235px",
+  "atterraggio squash 0.80 anelli+polvere",
+  "recupero overshoot",
+  "vittoria pugno+confetti"
+ ],
+ "fisica": [
+  "squash-stretch 0.80-1.14",
+  "follow-through criniera/cravatta/coda con lag",
+  "ombra contatto scala con altezza salto",
+  "ginocchia/piedi a terra in crouch e landing"
+ ],
+ "gap_onesto": [
+  "FK 2D dipinta Level2, non rig 3D skinnato",
+  "niente peso muscolare/IK piedi vero"
+ ]
+}

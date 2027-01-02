@@ -1,0 +1,60 @@
+{
+ "id": "vfx09-ciclo2-reali",
+ "proof": "aion-vfx09-transitions-reali-6s.mp4",
+ "native": [
+  540,
+  960
+ ],
+ "fps": 30,
+ "duration_s": 6,
+ "frames": 180,
+ "encode_threads": 1,
+ "transitions": [
+  "golden-roar-iris",
+  "bite-chomp-cut",
+  "red-eye-zoom",
+  "lava-water-fin-wipe",
+  "ember-dissolve",
+  "gate-transition"
+ ],
+ "plates_reali": [
+  "aion-q07-poteri-vfx-8s.mp4@1.6s -> aion-q07-poteri-vfx-8s.mp4@2.2s",
+  "aion-q07-poteri-vfx-8s.mp4@3.6s -> aion-q07-poteri-vfx-8s.mp4@4.0s",
+  "aion-q07-poteri-vfx-8s.mp4@0.3s -> aion-q07-poteri-vfx-8s.mp4@5.4s",
+  "aion-q07-poteri-vfx-8s.mp4@0.9s -> aion-q07-poteri-vfx-8s.mp4@2.2s",
+  "aion-q07-poteri-vfx-8s.mp4@5.5s -> aion-q07-poteri-vfx-8s.mp4@6.9s",
+  "aion-q07-poteri-vfx-8s.mp4@6.2s -> aion-q07-poteri-vfx-8s.mp4@7.0s"
+ ],
+ "migliorie": [
+  "plate reali in movimento (non silhouette PIL)",
+  "grade contrasto+saturazione",
+  "vignettatura",
+  "bloom leggero",
+  "light-spill oro/rosso agli ancore",
+  "denti/cancello/pinna con shading"
+ ],
+ "motion_mean_abs_diff": 9.978,
+ "motion_peak": 60.309,
+ "frozen_frames_pct": 0.0,
+ "luminance_jump_frames_gt25": 2,
+ "jumps_per_second": [
+  0,
+  2,
+  0,
+  0,
+  0,
+  0
+ ],
+ "flash_max_per_s": 2,
+ "no_in_scene_text": true,
+ "zero_spend": true,
+ "upscale": false,
+ "vfx07_integro": "ffprobe ok 540x960 24fps 6.0s 144 frame h264 1663512 byte",
+ "correzioni_audit_agente2": [
+  "rimosse plate vfx05/vfx06 top-down con astronauta e arena duplicata: solo q07 Aion vs rivale",
+  "scala rivale/Aion corretta 1.27->1.62 (target 1.615) con rescale ancorato al suolo",
+  "gate mai vuoto: chiusura max 76%, fessura centrale con arena/personaggi visibili"
+ ],
+ "errore_trovato": "aion-vfx04-seismic-lava-boulder.mp4 rotto: 48 byte, moov atom not found (escluso, usato q07 slam)",
+ "gap": "Plate 2.5D reali ma pupazzi vettoriali: niente materiali PBR/volumi/fur/DOF film-3D; grade+bloom+spill migliorano luce, non creano 3D. Transizioni pronte da riapplicare su render Godot/Blender."
+}

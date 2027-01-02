@@ -1,0 +1,55 @@
+{
+ "gate": "camera-arena-v2",
+ "asset_totali": 1,
+ "pass": 1,
+ "fail": 0,
+ "asset": [
+  {
+   "file": "aion-vfx09-transitions-reali-frame-gate.png",
+   "tipo": "frame",
+   "shot": null,
+   "soggetti_richiesti": [
+    "aion",
+    "rivale"
+   ],
+   "boxes": {
+    "aion": [
+     35,
+     465,
+     245,
+     815
+    ],
+    "rivale": [
+     285,
+     255,
+     540,
+     815
+    ]
+   },
+   "pari_z": true,
+   "megalodonte_max_per_pannello": 0,
+   "duplicati": false,
+   "testo_in_scena": false,
+   "occlusione_fg_frac": 0.0,
+   "note": "vfx09 ciclo2 frame hold seg0: solo q07 Aion sx vs rivale dx, niente astronauta/top-down/duplicati, scala misurata da box visivi",
+   "_risoluzione": [
+    540,
+    960
+   ],
+   "_scala_misurata": 1.6,
+   "checks": {
+    "file_ok": true,
+    "soggetto_aion_visibile": true,
+    "soggetto_rivale_visibile": true,
+    "asse_aion_sx_rivale_dx": true,
+    "scala_1_615_tol15": true,
+    "megalodonte_max_1": true,
+    "nessun_duplicato": true,
+    "nessun_testo": true,
+    "occlusione_fg_le_20pct": true
+   },
+   "warnings": [],
+   "pass": true
+  }
+ ]
+}

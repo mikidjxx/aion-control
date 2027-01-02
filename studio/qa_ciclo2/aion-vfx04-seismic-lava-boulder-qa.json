@@ -1,0 +1,62 @@
+{
+ "id": "vfx04-seismic-lava-boulder-reali",
+ "proof": "aion-vfx04-seismic-lava-boulder.mp4",
+ "rigenerato": "vecchio mp4 rotto 48 byte moov assente -> plate reali q07",
+ "native": [
+  540,
+  960
+ ],
+ "fps": 30,
+ "duration_s": 6,
+ "frames": 180,
+ "encode_threads": 1,
+ "upscale": false,
+ "plates_reali": [
+  "aion-q07-poteri-vfx-8s.mp4@0.2s..2.2s",
+  "aion-q07-poteri-vfx-8s.mp4@5.0s..7.0s",
+  "aion-q07-poteri-vfx-8s.mp4@6.0s..8.0s"
+ ],
+ "beats": [
+  "carica occhio rosso rivale",
+  "slam sismico crepe/shockwave/detriti/shake",
+  "super forza solleva masso lava",
+  "proiettile a segno",
+  "clash oro/rosso",
+  "1 pinna megalodonte fossato"
+ ],
+ "cast": {
+  "aion_left": 1,
+  "rival_right": 1,
+  "scale_rival_aion": 1.615,
+  "megalodon_fin": 1
+ },
+ "motion_mean_abs_diff": 6.796,
+ "motion_peak": 19.269,
+ "frozen_frames_pct": 0.0,
+ "luminance_jump_frames_gt25": 0,
+ "jumps_per_second": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "flash_max_per_s": 0,
+ "no_in_scene_text": true,
+ "zero_spend": true,
+ "gap": "Plate 2.5D reali ma pupazzi vettoriali: overlay sismici grafici, niente sim volumi/PBR/fur film-3D. Pronto da riapplicare su render Godot/Blender.",
+ "catalogo": {
+  "file": "aion-motion-effects-transitions-catalog.json",
+  "version": "1.1",
+  "transitions_total": 39,
+  "vfx09_registered": [
+   "golden-roar-iris",
+   "bite-chomp-cut",
+   "red-eye-zoom",
+   "lava-water-fin-wipe",
+   "ember-dissolve",
+   "gate-transition"
+  ]
+ }
+}

@@ -1,0 +1,333 @@
+{
+ "version": "identity-dataset-v2-clean+ecu",
+ "source": "aion-identity-lora-dataset.zip",
+ "rule": "solo verdict=clean da audit q10, caption visible-only, exclude/repair fuori",
+ "counts": {
+  "aion_fighter": {
+   "train": 15,
+   "val": 4
+  },
+  "rival_gorilla": {
+   "train": 10,
+   "val": 5
+  },
+  "total_clean": 34,
+  "excluded_hard_drift": 12,
+  "repair_pending": 7
+ },
+ "holdout": [
+  "aion_fighter/00_turn_front.jpg",
+  "aion_fighter/12_pose.jpg",
+  "aion_fighter/18_face.jpg",
+  "aion_fighter/24_hand.jpg",
+  "rival_gorilla/02_turn_back.jpg",
+  "rival_gorilla/06_detail.jpg",
+  "rival_gorilla/19_detail2.jpg",
+  "rival_gorilla/23_detail2.jpg",
+  "rival_gorilla/25_turn_front_clean.jpg"
+ ],
+ "records": [
+  {
+   "file": "aion_fighter/00_turn_front.jpg",
+   "split": "val",
+   "weight": 1.0,
+   "category": "turn_front",
+   "caption": "aion_fighter, humanized shark-lion fighter, turquoise shark skin, golden lion mane, turquoise tail with golden tuft, black tuxedo gold trim, gold tie, clawed humanoid hands, 3d cartoon film style, no text, front view full body",
+   "sha256": "a623531486684eae5cd1f7f1c9f2bd35b268c7b277f2e3ab8b3bfdd979d0dac8"
+  },
+  {
+   "file": "aion_fighter/02_turn_back.jpg",
+   "split": "train",
+   "weight": 0.7,
+   "category": "turn_back",
+   "caption": "aion_fighter, back view, golden lion mane, turquoise tail with golden tuft, black tuxedo gold trim, 3d cartoon film style, no text, back view full body",
+   "sha256": "0d4644c54b6145074d6ca6a4742845e2cee30f3b35b2599153a9692174d965d5"
+  },
+  {
+   "file": "aion_fighter/03_pose.jpg",
+   "split": "train",
+   "weight": 1.0,
+   "category": "pose",
+   "caption": "aion_fighter, humanized shark-lion fighter, turquoise shark skin, golden lion mane, turquoise tail with golden tuft, black tuxedo gold trim, gold tie, clawed humanoid hands, 3d cartoon film style, no text, golden roar",
+   "sha256": "3362b9ec4ec8a0d1118ac1623f9cfe0234779f74861de13d85111ddee391defa"
+  },
+  {
+   "file": "aion_fighter/06_pose.jpg",
+   "split": "train",
+   "weight": 1.0,
+   "category": "pose",
+   "caption": "aion_fighter, humanized shark-lion fighter, turquoise shark skin, golden lion mane, turquoise tail with golden tuft, black tuxedo gold trim, gold tie, clawed humanoid hands, 3d cartoon film style, no text, ground slam cracks",
+   "sha256": "a36d8f16221ab3cd73234d07dc548515eacbd9ec2a2825c2ac6440368afd84c4"
+  },
+  {
+   "file": "aion_fighter/07_pose.jpg",
+   "split": "train",
+   "weight": 1.0,
+   "category": "pose",
+   "caption": "aion_fighter, humanized shark-lion fighter, turquoise shark skin, golden lion mane, turquoise tail with golden tuft, black tuxedo gold trim, gold tie, clawed humanoid hands, 3d cartoon film style, no text, lift giant boulder",
+   "sha256": "cf43f9f788f01b8145ad4a4c3afe99328cc7798f423c4052c4bc4e2a80432151"
+  },
+  {
+   "file": "aion_fighter/12_pose.jpg",
+   "split": "val",
+   "weight": 1.0,
+   "category": "pose",
+   "caption": "aion_fighter, humanized shark-lion fighter, turquoise shark skin, golden lion mane, turquoise tail with golden tuft, black tuxedo gold trim, gold tie, clawed humanoid hands, 3d cartoon film style, no text, hurt recoil",
+   "sha256": "b1abf5062e9cdecdf70b48f29a1fdb597b7cac27753f124128aaf9bc5b8098c5"
+  },
+  {
+   "file": "aion_fighter/13_face.jpg",
+   "split": "train",
+   "weight": 0.7,
+   "category": "face",
+   "caption": "aion_fighter, turquoise shark-lion face, golden lion mane, amber eyes, black tuxedo gold trim, gold chevron tie, 3d cartoon film style, no text, face close-up, confident gold-tooth grin",
+   "sha256": "22c8a78f51327eb6a713220e7faf03fee811182e99313ed536c134eee5845874"
+  },
+  {
+   "file": "aion_fighter/14_face.jpg",
+   "split": "train",
+   "weight": 0.7,
+   "category": "face",
+   "caption": "aion_fighter, turquoise shark-lion face, golden lion mane, amber eyes, black tuxedo gold trim, gold chevron tie, 3d cartoon film style, no text, face close-up, roar",
+   "sha256": "1e255179c90c89fcacbaa571c5d4a19bf47dd3271758222a26c3ec102f4dc988"
+  },
+  {
+   "file": "aion_fighter/15_face.jpg",
+   "split": "train",
+   "weight": 0.7,
+   "category": "face",
+   "caption": "aion_fighter, turquoise shark-lion face, golden lion mane, amber eyes, black tuxedo gold trim, gold chevron tie, 3d cartoon film style, no text, face close-up, fear",
+   "sha256": "75b7b5b1a6494e32aad1c568412f20e5611c5f206c01248daee5a513157983d8"
+  },
+  {
+   "file": "aion_fighter/16_face.jpg",
+   "split": "train",
+   "weight": 0.7,
+   "category": "face",
+   "caption": "aion_fighter, turquoise shark-lion face, golden lion mane, amber eyes, black tuxedo gold trim, gold chevron tie, 3d cartoon film style, no text, face close-up, laugh",
+   "sha256": "6bc09c4bef28a8052403dd3624b3f959d09024696cb60753661a638c881fe8c9"
+  },
+  {
+   "file": "aion_fighter/17_face.jpg",
+   "split": "train",
+   "weight": 0.7,
+   "category": "face",
+   "caption": "aion_fighter, turquoise shark-lion face, golden lion mane, amber eyes, black tuxedo gold trim, gold chevron tie, 3d cartoon film style, no text, face close-up, wink grin",
+   "sha256": "fe94c2a4a0542a9402a6b0d2fef5ccd1511a7be3eac9f40942a12d4b1ccc6006"
+  },
+  {
+   "file": "aion_fighter/18_face.jpg",
+   "split": "val",
+   "weight": 0.7,
+   "category": "face",
+   "caption": "aion_fighter, turquoise shark-lion face, golden lion mane, amber eyes, black tuxedo gold trim, gold chevron tie, 3d cartoon film style, no text, face close-up, determined",
+   "sha256": "7ee118f216147302841542b40b16371d6ceff6de5ff99d8623023d9f3075bfb5"
+  },
+  {
+   "file": "aion_fighter/19_face.jpg",
+   "split": "train",
+   "weight": 0.7,
+   "category": "face",
+   "caption": "aion_fighter, turquoise shark-lion face, golden lion mane, amber eyes, black tuxedo gold trim, gold chevron tie, 3d cartoon film style, no text, face close-up, surprised",
+   "sha256": "8bf65cd546e036b4576799f45212692c3c92b69609ad431d174a659b11f15c44"
+  },
+  {
+   "file": "aion_fighter/21_hand.jpg",
+   "split": "train",
+   "weight": 0.4,
+   "category": "hand",
+   "caption": "aion_fighter, turquoise clawed humanoid hand, gold forearm guard, black tuxedo sleeve gold trim, 3d cartoon film style, no text, hand close-up, fist",
+   "sha256": "e720be44bcd4d3f0fae4aee540f08a7fbbbfc93d1a13898a9039ea6ce543616d"
+  },
+  {
+   "file": "aion_fighter/22_hand.jpg",
+   "split": "train",
+   "weight": 0.4,
+   "category": "hand",
+   "caption": "aion_fighter, turquoise clawed humanoid hand, gold forearm guard, black tuxedo sleeve gold trim, 3d cartoon film style, no text, hand close-up, open clawed palm",
+   "sha256": "d98478242fa6796425f77682bb9aa3ab52fb8cea4773e3ff178974b2417ccf39"
+  },
+  {
+   "file": "aion_fighter/23_hand.jpg",
+   "split": "train",
+   "weight": 0.4,
+   "category": "hand",
+   "caption": "aion_fighter, turquoise clawed humanoid hand, gold forearm guard, black tuxedo sleeve gold trim, 3d cartoon film style, no text, hand close-up, grip rock",
+   "sha256": "f50c584f6ef00cce6ba5f34cda099c918e67437ab121a6ce62cbc73b5cc083ec"
+  },
+  {
+   "file": "aion_fighter/24_hand.jpg",
+   "split": "val",
+   "weight": 0.4,
+   "category": "hand",
+   "caption": "aion_fighter, turquoise clawed humanoid hand, gold forearm guard, black tuxedo sleeve gold trim, 3d cartoon film style, no text, hand close-up, pointing",
+   "sha256": "6b3c3209ad260fb9d610fc7deea49d0d6970d17782c7dcffd4963cf8f25a31be"
+  },
+  {
+   "file": "rival_gorilla/02_turn_back.jpg",
+   "split": "val",
+   "weight": 0.7,
+   "category": "turn_back",
+   "caption": "rival_gorilla, back view, charcoal shell fur, volcanic rock shoulder plates with lava cracks, huge knuckles, 3d cartoon film style, no text, back view full body",
+   "sha256": "6232e3557a7895d748d182ae322835c3a5c5a3e5f8c7375d363a9d078d486112"
+  },
+  {
+   "file": "rival_gorilla/03_detail.jpg",
+   "split": "train",
+   "weight": 0.4,
+   "category": "detail",
+   "caption": "rival_gorilla, charcoal shell fur, volcanic rock plates, 3d cartoon film style, no text, close-up face one red eye scar",
+   "sha256": "b251d3b1fe5c071e021152de47fb54f8b5d7a97df1ee8ee9a59867a7087c853c"
+  },
+  {
+   "file": "rival_gorilla/04_detail.jpg",
+   "split": "train",
+   "weight": 0.4,
+   "category": "detail",
+   "caption": "rival_gorilla, charcoal shell fur, volcanic rock plates, 3d cartoon film style, no text, close-up volcanic shoulder plate",
+   "sha256": "78b99f2a471963936cdb8237f2707ef84ac6ae6e359bac6be66b3d1f2cba97fe"
+  },
+  {
+   "file": "rival_gorilla/05_detail.jpg",
+   "split": "train",
+   "weight": 0.4,
+   "category": "detail",
+   "caption": "rival_gorilla, charcoal shell fur, volcanic rock plates, 3d cartoon film style, no text, close-up lava crack forearm fist",
+   "sha256": "f43b97c17304bb1de46e3ca0643c03e191a0a6d3fccd1bbcff24462de30968f1"
+  },
+  {
+   "file": "rival_gorilla/06_detail.jpg",
+   "split": "val",
+   "weight": 0.4,
+   "category": "detail",
+   "caption": "rival_gorilla, charcoal shell fur, volcanic rock plates, 3d cartoon film style, no text, close-up knuckle hand",
+   "sha256": "ee84fda122036d386e5cc80d68103db933f45c4c16e167de14bc85c05f486d5f"
+  },
+  {
+   "file": "rival_gorilla/07_hero.jpg",
+   "split": "train",
+   "weight": 1.0,
+   "category": "hero",
+   "caption": "rival_gorilla, original giant volcanic gorilla, charcoal shell fur, ash-grey chest, volcanic rock plates with lava cracks, left eye scarred shut, exactly one glowing red right eye, broken ivory fang, huge knuckles, 3d cartoon film style, no text, hero portrait",
+   "sha256": "7a22ccc81ecacd46028eac6d6911761ae97243c2ef969db1e1e2b9177c20f583"
+  },
+  {
+   "file": "rival_gorilla/08_face.jpg",
+   "split": "train",
+   "weight": 0.7,
+   "category": "face",
+   "caption": "rival_gorilla, original giant volcanic gorilla, charcoal shell fur, ash-grey chest, volcanic rock plates with lava cracks, left eye scarred shut, exactly one glowing red right eye, broken ivory fang, huge knuckles, 3d cartoon film style, no text, face close-up intimidation",
+   "sha256": "8a5af5ab392ee1ae40c8952fb53867b233f1589c8fcc45912465dc8ef1b78fd3"
+  },
+  {
+   "file": "rival_gorilla/09_pose.jpg",
+   "split": "train",
+   "weight": 1.0,
+   "category": "pose",
+   "caption": "rival_gorilla, original giant volcanic gorilla, charcoal shell fur, ash-grey chest, volcanic rock plates with lava cracks, left eye scarred shut, exactly one glowing red right eye, broken ivory fang, huge knuckles, 3d cartoon film style, no text, knuckle charge",
+   "sha256": "d51a27cd2a38393646998629b6d5b9d7a677128893cabf8115ed64cc2eb16d32"
+  },
+  {
+   "file": "rival_gorilla/19_detail2.jpg",
+   "split": "val",
+   "weight": 0.4,
+   "category": "detail2",
+   "caption": "rival_gorilla, charcoal shell fur, volcanic rock plates, 3d cartoon film style, no text, extreme close-up grab hand",
+   "sha256": "c8047e3194cc71989c2d6b6841e578a695d104e1234448cbb07d8a88a3d1c6e9"
+  },
+  {
+   "file": "rival_gorilla/20_detail2.jpg",
+   "split": "train",
+   "weight": 0.4,
+   "category": "detail2",
+   "caption": "rival_gorilla, charcoal shell fur, volcanic rock plates, 3d cartoon film style, no text, extreme close-up foot",
+   "sha256": "1c2b061a375c7bd8ef77e6ab8af345134727c9e13f58cf319858b8f0b18622eb"
+  },
+  {
+   "file": "rival_gorilla/21_detail2.jpg",
+   "split": "train",
+   "weight": 0.4,
+   "category": "detail2",
+   "caption": "rival_gorilla, charcoal shell fur, volcanic rock plates, 3d cartoon film style, no text, extreme close-up broken fang mouth",
+   "sha256": "deade548daccc70043d1c9a9ccb0397f463579072a6488ea6028a6ff2705d448"
+  },
+  {
+   "file": "rival_gorilla/22_detail2.jpg",
+   "split": "train",
+   "weight": 0.4,
+   "category": "detail2",
+   "caption": "rival_gorilla, charcoal shell fur, volcanic rock plates, 3d cartoon film style, no text, extreme close-up scarred missing eye",
+   "sha256": "82ce5f68e330002972bc1c671e0d3e87c3bd565d955bd1a90d1ffa30ebf19ed7"
+  },
+  {
+   "file": "rival_gorilla/23_detail2.jpg",
+   "split": "val",
+   "weight": 0.4,
+   "category": "detail2",
+   "caption": "rival_gorilla, charcoal shell fur, volcanic rock plates, 3d cartoon film style, no text, extreme close-up single red eye",
+   "sha256": "8439d73fecd7cc75a476bc0b00eb165f660213d58cc37ee4c13aa182494e8b46"
+  },
+  {
+   "file": "aion_fighter/25_ecu_dente_oro.jpg",
+   "split": "train",
+   "weight": 1.0,
+   "category": "ecu_gold_tooth",
+   "caption": "aion_fighter, extreme close-up face, turquoise shark skin, pale muzzle, golden lion mane, amber eyes, exactly one gold tooth, 3d cartoon film style, no text",
+   "sha256": "a62e9d915faeca1a227fd9c94762f227a6f23719359eb52eec36932c9a3810bb",
+   "native_px": [
+    280,
+    280
+   ],
+   "upscale": "none",
+   "source": "turnaround sheet crop"
+  },
+  {
+   "file": "aion_fighter/26_ecu_cravatta_gazzelle.jpg",
+   "split": "train",
+   "weight": 1.0,
+   "category": "ecu_gazelle_tie",
+   "caption": "aion_fighter, extreme close-up chest, gold tie with black gazelle silhouettes, white shirt, black tuxedo gold trim, 3d cartoon film style, no text",
+   "sha256": "4edcc6caff239901b23f474901609a1ae9bdcdead6c8352f5ae0de46ac7146cb",
+   "native_px": [
+    220,
+    260
+   ],
+   "upscale": "none",
+   "source": "turnaround sheet crop"
+  },
+  {
+   "file": "rival_gorilla/24_ecu_occhio.jpg",
+   "split": "train",
+   "weight": 1.0,
+   "category": "ecu_eye_scar",
+   "caption": "rival_gorilla, extreme close-up face, charcoal fur, exactly one glowing red right eye, left eye scarred shut, ivory fangs, 3d cartoon film style, no text",
+   "sha256": "062a0fb3ec218e3f9a571a7be5738fdd5dc993e8fe4307b5cb1996130363514e",
+   "native_px": [
+    288,
+    360
+   ],
+   "upscale": "none",
+   "source": "turnaround sheet crop"
+  },
+  {
+   "file": "rival_gorilla/25_turn_front_clean.jpg",
+   "split": "val",
+   "weight": 1.0,
+   "category": "turn_front",
+   "caption": "rival_gorilla, front view full body, charcoal fur, ash-grey chest, volcanic rock shoulder plates, lava cracks, exactly one glowing red right eye, left eye scarred shut, 3d cartoon film style, no text",
+   "sha256": "ec6dd9f8dc5371f2e5566df9024d4f5b392181a2103f6eb05862aecaf83a6d92",
+   "native_px": [
+    400,
+    730
+   ],
+   "upscale": "none",
+   "source": "turnaround front, left-eye red repaired"
+  }
+ ],
+ "ecu_additions": [
+  "aion_fighter/25_ecu_dente_oro.jpg",
+  "aion_fighter/26_ecu_cravatta_gazzelle.jpg",
+  "rival_gorilla/24_ecu_occhio.jpg",
+  "rival_gorilla/25_turn_front_clean.jpg"
+ ]
+}

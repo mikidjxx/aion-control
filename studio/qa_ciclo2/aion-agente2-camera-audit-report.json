@@ -1,0 +1,194 @@
+{
+ "gate": "camera-arena-v2",
+ "asset_totali": 6,
+ "pass": 1,
+ "fail": 5,
+ "asset": [
+  {
+   "asse_ok": false,
+   "boxes": {
+    "aion": null,
+    "rivale": null
+   },
+   "duplicati": false,
+   "file": "aion-agente1-c2-frame-dopo-texture.png",
+   "megalodonte_max_per_pannello": 0,
+   "note": "Agente1: camera esterna bassa (0,-24,7.5) 38mm, tribuna/parete sud occlude piattaforma, soggetti 0px vs attesi 160/258 (-100%), geometria fg copre >meta frame, megalodonte assente",
+   "occlusione_fg_frac": 0.55,
+   "shot": null,
+   "soggetti_richiesti": [
+    "aion",
+    "rivale"
+   ],
+   "testo_in_scena": false,
+   "tipo": "frame",
+   "_risoluzione": [
+    540,
+    960
+   ],
+   "checks": {
+    "file_ok": true,
+    "soggetto_aion_visibile": false,
+    "soggetto_rivale_visibile": false,
+    "asse_aion_sx_rivale_dx": false,
+    "megalodonte_max_1": true,
+    "nessun_duplicato": true,
+    "nessun_testo": true,
+    "occlusione_fg_le_20pct": false
+   },
+   "warnings": [],
+   "pass": false
+  },
+  {
+   "asse_ok": false,
+   "boxes": {
+    "aion": null,
+    "rivale": null
+   },
+   "duplicati": false,
+   "file": "aion-agente1-c2-frame-prima-piatto.png",
+   "megalodonte_max_per_pannello": 0,
+   "note": "Agente1 prima: stessa camera occlusa del dopo, soggetti non visibili",
+   "occlusione_fg_frac": 0.55,
+   "shot": null,
+   "soggetti_richiesti": [
+    "aion",
+    "rivale"
+   ],
+   "testo_in_scena": false,
+   "tipo": "frame",
+   "_risoluzione": [
+    540,
+    960
+   ],
+   "checks": {
+    "file_ok": true,
+    "soggetto_aion_visibile": false,
+    "soggetto_rivale_visibile": false,
+    "asse_aion_sx_rivale_dx": false,
+    "megalodonte_max_1": true,
+    "nessun_duplicato": true,
+    "nessun_testo": true,
+    "occlusione_fg_le_20pct": false
+   },
+   "warnings": [],
+   "pass": false
+  },
+  {
+   "asse_ok": true,
+   "boxes": {},
+   "duplicati": true,
+   "file": "aion-vfx09-transitions-reali-contact.png",
+   "megalodonte_max_per_pannello": 1,
+   "note": "Agente3: asse sx/dx ok nei pannelli principali e max 1 megalodonte/pannello, MA pannelli top-down con astronauta al posto di Aion, arena duplicata split-screen, soggetti top-down pari scala (~1.0 non 1.615), pannello gate vuoto senza soggetti",
+   "occlusione_fg_frac": 0.18,
+   "shot": null,
+   "soggetti_richiesti": [],
+   "testo_in_scena": false,
+   "tipo": "contact",
+   "_risoluzione": [
+    1080,
+    960
+   ],
+   "checks": {
+    "file_ok": true,
+    "asse_aion_sx_rivale_dx": true,
+    "megalodonte_max_1": true,
+    "nessun_duplicato": false,
+    "nessun_testo": true,
+    "occlusione_fg_le_20pct": true
+   },
+   "warnings": [
+    "contact/collage: audit visivo ok, prova px richiede frame singoli con boxes"
+   ],
+   "pass": false
+  },
+  {
+   "asse_ok": true,
+   "boxes": {},
+   "duplicati": false,
+   "file": "aion-q02-facial-acting-contact.png",
+   "megalodonte_max_per_pannello": 0,
+   "note": "Agente4: ECU acting singolo Aion, nessun rivale/megalodonte/arena: fuori spec camera arena (non e un fail acting), non usare come proof scala/profondita",
+   "occlusione_fg_frac": 0.0,
+   "shot": null,
+   "soggetti_richiesti": [],
+   "testo_in_scena": false,
+   "tipo": "contact",
+   "_risoluzione": [
+    1080,
+    1280
+   ],
+   "checks": {
+    "file_ok": true,
+    "asse_aion_sx_rivale_dx": true,
+    "megalodonte_max_1": true,
+    "nessun_duplicato": true,
+    "nessun_testo": true,
+    "occlusione_fg_le_20pct": true
+   },
+   "warnings": [
+    "contact/collage: audit visivo ok, prova px richiede frame singoli con boxes"
+   ],
+   "pass": true
+  },
+  {
+   "asse_ok": true,
+   "boxes": {},
+   "duplicati": false,
+   "file": "aion-agente2-camera-ciclo2-contact.png",
+   "megalodonte_max_per_pannello": 1,
+   "note": "Agente2 ciclo2: asse ok, 1 megalodonte, MA shot6 rivale occlude Aion quasi totalmente, pinna shot4 e breach shot7 coprono piattaforma/combattenti, pubblico fg occlude base in shot1/4/8",
+   "occlusione_fg_frac": 0.35,
+   "shot": null,
+   "soggetti_richiesti": [],
+   "testo_in_scena": false,
+   "tipo": "contact",
+   "_risoluzione": [
+    1080,
+    960
+   ],
+   "checks": {
+    "file_ok": true,
+    "asse_aion_sx_rivale_dx": true,
+    "megalodonte_max_1": true,
+    "nessun_duplicato": true,
+    "nessun_testo": true,
+    "occlusione_fg_le_20pct": false
+   },
+   "warnings": [
+    "contact/collage: audit visivo ok, prova px richiede frame singoli con boxes"
+   ],
+   "pass": false
+  },
+  {
+   "asse_ok": false,
+   "boxes": {},
+   "duplicati": true,
+   "file": "aion-vs-rivale-arena-leap2-contact.png",
+   "megalodonte_max_per_pannello": 1,
+   "note": "Collage leap: pannello alto Aion duplicato sx+dx e rivale con due teste/occhi rossi, asse scavalcato; collage non e frame singolo, mai prova px",
+   "occlusione_fg_frac": 0.15,
+   "shot": null,
+   "soggetti_richiesti": [],
+   "testo_in_scena": false,
+   "tipo": "contact",
+   "_risoluzione": [
+    720,
+    1280
+   ],
+   "checks": {
+    "file_ok": true,
+    "asse_aion_sx_rivale_dx": false,
+    "megalodonte_max_1": true,
+    "nessun_duplicato": false,
+    "nessun_testo": true,
+    "occlusione_fg_le_20pct": true
+   },
+   "warnings": [
+    "contact/collage: audit visivo ok, prova px richiede frame singoli con boxes"
+   ],
+   "pass": false
+  }
+ ]
+}

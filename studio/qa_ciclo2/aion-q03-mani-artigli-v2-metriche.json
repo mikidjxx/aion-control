@@ -1,0 +1,36 @@
+{
+ "proof": "aion-q03-mani-artigli-v2-6s.mp4",
+ "risoluzione": "540x960",
+ "fps": 30,
+ "frame": 180,
+ "durata_s": 6,
+ "frame_congelati_pct": 0.0,
+ "velocita_punte_media_px_s": 211.9,
+ "velocita_punte_max_px_s": 2209.4,
+ "grip": {
+  "contatti": 5,
+  "gap_progettato_px": 3,
+  "penetrazioni_modello": 0,
+  "nota": "4 dita wrap barra + pollice opposizione; prossimali dietro, distali davanti"
+ },
+ "identita": {
+  "pelle": "turchese squalo",
+  "polsino": "oro",
+  "manica": "smoking nero",
+  "testo_in_scena": 0,
+  "megalodonti": 0
+ },
+ "dataset_v2": {
+  "aion_fighter": {
+   "train": 13,
+   "val": 4
+  },
+  "rival_gorilla": {
+   "train": 9,
+   "val": 4
+  },
+  "total_clean": 30,
+  "excluded_hard_drift": 12,
+  "repair_pending": 7
+ }
+}
