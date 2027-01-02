@@ -1,0 +1,38 @@
+{
+  "programmi": [
+    {
+      "nome": "MoviePy",
+      "versione": "2.2.1",
+      "licenza": "MIT",
+      "uso_aion": "montaggio sequenziale, compositing, titoli, export",
+      "fonte": "https://github.com/Zulko/moviepy"
+    },
+    {
+      "nome": "pydub",
+      "versione": "0.25.1",
+      "licenza": "MIT",
+      "uso_aion": "taglio/fade/overlay/normalizzazione audio cue",
+      "fonte": "https://github.com/jiaaro/pydub"
+    },
+    {
+      "nome": "watchdog",
+      "versione": "7.1.1",
+      "licenza": "Apache-2.0",
+      "uso_aion": "monitor cartella import: clip nuova -> coda QA AION",
+      "fonte": "https://github.com/gorakhargosh/watchdog"
+    }
+  ],
+  "moviepy_durata_s": 3.0,
+  "audio": {
+    "durata_ms": 3000,
+    "peak_dbfs": -1.0,
+    "rms_dbfs": -13.37
+  },
+  "watchdog_rilevato": [
+    "clip-nuova.mp4"
+  ],
+  "licenze_ok": true,
+  "zero_spend": true,
+  "niente_carta": true,
+  "PASS": true
+}
