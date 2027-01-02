@@ -1,0 +1,36 @@
+{
+  "agente": "InverseKinematics1",
+  "solver": [
+    "two-bone analitica pole+limiti",
+    "FABRIK spine",
+    "foot-plant",
+    "reach clamp"
+  ],
+  "frame_nativi": 36,
+  "fps_nativi": 12,
+  "output_fps": 24,
+  "duplicazione_dichiarata": true,
+  "errore_mano_aion_px_max": 0.0,
+  "errore_mano_rivale_px_max": 0.0,
+  "errore_mano_fk_px_max": 154.5,
+  "penetrazione_piede_ik_px_max": 0.0,
+  "penetrazione_piede_fk_px_max": 65.0,
+  "errore_spine_fabrik_px_max": 0.0,
+  "frozen": 0,
+  "motion_medio": 2.025,
+  "saturazione": 0.5816,
+  "dettaglio": 0.0068,
+  "contrasto": 0.1404,
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "scala_rivale_aion": 1.615,
+  "megalodonti": 1,
+  "testo_in_scena": false,
+  "gate_ik": "PASS",
+  "gate_pixel": "FAIL",
+  "monitor_film3d": "FAIL (proof schematica, niente sculpt/skinning/strand veri)",
+  "spend": 0
+}

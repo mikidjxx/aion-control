@@ -1,0 +1,16 @@
+{
+ "agente": "VerificaPreMerge3",
+ "cutoff_utc": "2027-01-02 05:59 UTC",
+ "cartelle_verificate": 76,
+ "pronte": 57,
+ "incomplete": 19,
+ "bloccate": 0,
+ "file_leggeri_totali": 416,
+ "binari_fuori_repo_totali": 761,
+ "esito_merge": "PRONTO CON ESCLUSIONI",
+ "deterministico": false,
+ "hash_piano": "7d9dad31136237e8",
+ "zero_spend": true,
+ "merge_eseguito": false,
+ "gate_pass": true
+}

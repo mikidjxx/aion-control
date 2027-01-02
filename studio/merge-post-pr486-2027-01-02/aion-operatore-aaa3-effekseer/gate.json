@@ -1,0 +1,53 @@
+{
+ "operatore": "AAA3 Effekseer",
+ "meccanismi": [
+  "grafo nodi emettitori con parent/trigger",
+  "FCurve keyframe size/alpha/ring",
+  "gradienti colore a stop",
+  "shape sprite/ring/trail",
+  "texture procedurali flare/soft/spark + uv_scroll",
+  "parametri dinamici scala/velocita/tinta",
+  "formato .aioneffect JSON validato roundtrip",
+  "runtime deterministico SoA budget 64 strati",
+  "protezione volti acting"
+ ],
+ "preset": [
+  "ruggito_oro",
+  "teletrasporto_orbit"
+ ],
+ "nodi_ruggito": 6,
+ "before": {
+  "saturation": 0.392,
+  "detail": 0.0237,
+  "contrast": 0.1549
+ },
+ "after_peak": {
+  "saturation": 0.3945,
+  "detail": 0.0252,
+  "contrast": 0.1571
+ },
+ "peak_frame": 5,
+ "benchmark_mecha_cat": {
+  "saturation": 0.337,
+  "detail": 0.0562,
+  "contrast": 0.155
+ },
+ "pixel_pass_soglie_monitor": true,
+ "detail_vs_benchmark": 0.448,
+ "frames": 24,
+ "fps": 24,
+ "durata_s": 1.0,
+ "base_plate": "SaltoQualita1 pingpong dichiarato",
+ "emitted_total": 703,
+ "peak_alive": 529,
+ "alive_mean": 319.8,
+ "deterministico": true,
+ "motion_mean": 17.529,
+ "frozen": 0,
+ "render_sim_s_totale": 10.88,
+ "ms_per_frame": 453.5,
+ "audio_lufs_misurati": -14.03,
+ "flash_per_s": 0,
+ "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio destro rosso; 1 megalodonte; niente testo",
+ "monitor_film3d": "FAIL finche' forme/acting <85: VFX a nodi su plate, non sculpt"
+}

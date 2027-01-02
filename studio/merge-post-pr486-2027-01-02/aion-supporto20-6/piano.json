@@ -1,0 +1,152 @@
+{
+  "pianificate": 70,
+  "duplicati": [
+    "grafica task 1",
+    "acting task 1",
+    "ambienti task 1",
+    "dettagli task 1",
+    "shader task 1",
+    "fisica task 1",
+    "vfx task 1",
+    "colori task 1"
+  ],
+  "bloccate": [
+    "pagare con carta",
+    "youtube diretto upload",
+    "everx candidatura",
+    "minimax video",
+    "kaggle pubblicabile episodio"
+  ],
+  "onde": [
+    [
+      "grafica task 1"
+    ],
+    [
+      "grafica task 4",
+      "ambienti task 3"
+    ],
+    [
+      "grafica task 2"
+    ],
+    [
+      "acting task 1",
+      "ik task 3",
+      "ik task 1"
+    ],
+    [
+      "acting task 4",
+      "ambienti task 1",
+      "ambienti task 4",
+      "sito task 4"
+    ],
+    [
+      "dettagli task 3",
+      "sito task 2",
+      "dettagli task 1",
+      "sito task 5"
+    ],
+    [
+      "grafica task 3"
+    ],
+    [
+      "grafica task 5"
+    ],
+    [
+      "acting task 3",
+      "ik task 5"
+    ],
+    [
+      "cloth task 3",
+      "ik task 2"
+    ],
+    [
+      "acting task 5",
+      "ambienti task 5"
+    ],
+    [
+      "acting task 2"
+    ],
+    [
+      "gpu task 4",
+      "ik task 4",
+      "fisica task 5",
+      "ambienti task 2"
+    ],
+    [
+      "texture task 1",
+      "shader task 5",
+      "cloth task 1"
+    ],
+    [
+      "gpu task 2",
+      "fisica task 3"
+    ],
+    [
+      "cloth task 4",
+      "vfx task 2",
+      "dettagli task 5",
+      "sito task 1"
+    ],
+    [
+      "shader task 3",
+      "texture task 4",
+      "dettagli task 2",
+      "particelle task 1"
+    ],
+    [
+      "sito task 3",
+      "shader task 1",
+      "texture task 2",
+      "vfx task 5"
+    ],
+    [
+      "dettagli task 4",
+      "particelle task 4",
+      "vfx task 3",
+      "gpu task 1"
+    ],
+    [
+      "fisica task 2",
+      "cloth task 5"
+    ],
+    [
+      "gpu task 3",
+      "fisica task 4"
+    ],
+    [
+      "cloth task 2",
+      "fisica task 1"
+    ],
+    [
+      "gpu task 5",
+      "shader task 2",
+      "texture task 3",
+      "shader task 4"
+    ],
+    [
+      "texture task 5",
+      "particelle task 3",
+      "vfx task 4",
+      "particelle task 5"
+    ],
+    [
+      "vfx task 1",
+      "particelle task 2",
+      "colori task 2",
+      "colori task 5"
+    ],
+    [
+      "colori task 4",
+      "colori task 1",
+      "colori task 3"
+    ]
+  ],
+  "ram_max_onda": 4752,
+  "ram_naive": 83165,
+  "tempo_modello_min": 1612,
+  "tempo_naive_min": 2703.8,
+  "speedup_modello": 1.68,
+  "help_pack": 70,
+  "merge_gruppi": 14,
+  "piano_hash": "6703cc027a6b5f50"
+}

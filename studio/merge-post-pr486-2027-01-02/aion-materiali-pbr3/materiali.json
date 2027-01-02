@@ -1,0 +1,799 @@
+{
+  "schema": "aion-materiali-pbr3/1",
+  "colorSpace": {
+    "albedo": "sRGB",
+    "emissive": "sRGB",
+    "dataMaps": "linear"
+  },
+  "materials": [
+    {
+      "name": "pelle-squalo-aion",
+      "base_color_srgb": [
+        0.16,
+        0.38,
+        0.46
+      ],
+      "metallic": 0.0,
+      "roughness": 0.46,
+      "pattern": "scales",
+      "clearcoat": 0.34,
+      "clearcoat_roughness": 0.24,
+      "sheen": 0.1,
+      "sheen_color_srgb": [
+        0.45,
+        0.75,
+        0.85
+      ],
+      "sheen_roughness": 0.55,
+      "anisotropy": 0.0,
+      "anisotropy_rotation": 0.0,
+      "ior": 1.5,
+      "specular": 1.0,
+      "subsurface": 0.24,
+      "subsurface_color_srgb": [
+        0.25,
+        0.55,
+        0.65
+      ],
+      "emissive_srgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissive_strength": 0.0,
+      "normal_scale": 0.34,
+      "ao_strength": 0.75,
+      "pattern_scale": 1.15,
+      "transmission": 0.0,
+      "openpbr": {
+        "base_color": [
+          0.16,
+          0.38,
+          0.46
+        ],
+        "base_metalness": 0.0,
+        "specular_roughness": 0.46,
+        "specular_ior": 1.5,
+        "coat_weight": 0.34,
+        "coat_roughness": 0.24,
+        "fuzz_weight": 0.1,
+        "fuzz_color": [
+          0.45,
+          0.75,
+          0.85
+        ],
+        "fuzz_roughness": 0.55,
+        "subsurface_weight": 0.24,
+        "subsurface_color": [
+          0.25,
+          0.55,
+          0.65
+        ],
+        "emission_color": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "emission_luminance": 0.0,
+        "transmission_weight": 0.0
+      },
+      "maps": {
+        "albedo": "maps/pelle-squalo-aion/albedo.png",
+        "roughness": "maps/pelle-squalo-aion/roughness.png",
+        "metallic": "maps/pelle-squalo-aion/metallic.png",
+        "normal": "maps/pelle-squalo-aion/normal.png",
+        "ao": "maps/pelle-squalo-aion/ao.png",
+        "emissive": "maps/pelle-squalo-aion/emissive.png",
+        "height": "maps/pelle-squalo-aion/height.png",
+        "orm": "maps/pelle-squalo-aion/orm.png"
+      }
+    },
+    {
+      "name": "criniera-oro",
+      "base_color_srgb": [
+        0.92,
+        0.58,
+        0.1
+      ],
+      "metallic": 0.18,
+      "roughness": 0.44,
+      "pattern": "strands",
+      "clearcoat": 0.0,
+      "clearcoat_roughness": 0.25,
+      "sheen": 0.78,
+      "sheen_color_srgb": [
+        1.0,
+        0.72,
+        0.22
+      ],
+      "sheen_roughness": 0.55,
+      "anisotropy": 0.78,
+      "anisotropy_rotation": 0.0,
+      "ior": 1.5,
+      "specular": 1.0,
+      "subsurface": 0.0,
+      "subsurface_color_srgb": [
+        1.0,
+        0.45,
+        0.3
+      ],
+      "emissive_srgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissive_strength": 0.0,
+      "normal_scale": 0.5,
+      "ao_strength": 0.75,
+      "pattern_scale": 1.25,
+      "transmission": 0.0,
+      "openpbr": {
+        "base_color": [
+          0.92,
+          0.58,
+          0.1
+        ],
+        "base_metalness": 0.18,
+        "specular_roughness": 0.44,
+        "specular_ior": 1.5,
+        "coat_weight": 0.0,
+        "coat_roughness": 0.25,
+        "fuzz_weight": 0.78,
+        "fuzz_color": [
+          1.0,
+          0.72,
+          0.22
+        ],
+        "fuzz_roughness": 0.55,
+        "subsurface_weight": 0.0,
+        "subsurface_color": [
+          1.0,
+          0.45,
+          0.3
+        ],
+        "emission_color": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "emission_luminance": 0.0,
+        "transmission_weight": 0.0
+      },
+      "maps": {
+        "albedo": "maps/criniera-oro/albedo.png",
+        "roughness": "maps/criniera-oro/roughness.png",
+        "metallic": "maps/criniera-oro/metallic.png",
+        "normal": "maps/criniera-oro/normal.png",
+        "ao": "maps/criniera-oro/ao.png",
+        "emissive": "maps/criniera-oro/emissive.png",
+        "height": "maps/criniera-oro/height.png",
+        "orm": "maps/criniera-oro/orm.png"
+      }
+    },
+    {
+      "name": "dente-oro",
+      "base_color_srgb": [
+        1.0,
+        0.66,
+        0.16
+      ],
+      "metallic": 1.0,
+      "roughness": 0.17,
+      "pattern": "brushed",
+      "clearcoat": 0.0,
+      "clearcoat_roughness": 0.25,
+      "sheen": 0.0,
+      "sheen_color_srgb": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "sheen_roughness": 0.55,
+      "anisotropy": 0.42,
+      "anisotropy_rotation": 0.0,
+      "ior": 1.5,
+      "specular": 1.0,
+      "subsurface": 0.0,
+      "subsurface_color_srgb": [
+        1.0,
+        0.45,
+        0.3
+      ],
+      "emissive_srgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissive_strength": 0.0,
+      "normal_scale": 0.12,
+      "ao_strength": 0.75,
+      "pattern_scale": 1.0,
+      "transmission": 0.0,
+      "openpbr": {
+        "base_color": [
+          1.0,
+          0.66,
+          0.16
+        ],
+        "base_metalness": 1.0,
+        "specular_roughness": 0.17,
+        "specular_ior": 1.5,
+        "coat_weight": 0.0,
+        "coat_roughness": 0.25,
+        "fuzz_weight": 0.0,
+        "fuzz_color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "fuzz_roughness": 0.55,
+        "subsurface_weight": 0.0,
+        "subsurface_color": [
+          1.0,
+          0.45,
+          0.3
+        ],
+        "emission_color": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "emission_luminance": 0.0,
+        "transmission_weight": 0.0
+      },
+      "maps": {
+        "albedo": "maps/dente-oro/albedo.png",
+        "roughness": "maps/dente-oro/roughness.png",
+        "metallic": "maps/dente-oro/metallic.png",
+        "normal": "maps/dente-oro/normal.png",
+        "ao": "maps/dente-oro/ao.png",
+        "emissive": "maps/dente-oro/emissive.png",
+        "height": "maps/dente-oro/height.png",
+        "orm": "maps/dente-oro/orm.png"
+      }
+    },
+    {
+      "name": "smoking-battaglia",
+      "base_color_srgb": [
+        0.045,
+        0.052,
+        0.095
+      ],
+      "metallic": 0.0,
+      "roughness": 0.72,
+      "pattern": "weave",
+      "clearcoat": 0.08,
+      "clearcoat_roughness": 0.42,
+      "sheen": 0.88,
+      "sheen_color_srgb": [
+        0.38,
+        0.42,
+        0.78
+      ],
+      "sheen_roughness": 0.55,
+      "anisotropy": 0.24,
+      "anisotropy_rotation": 0.0,
+      "ior": 1.5,
+      "specular": 1.0,
+      "subsurface": 0.0,
+      "subsurface_color_srgb": [
+        1.0,
+        0.45,
+        0.3
+      ],
+      "emissive_srgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissive_strength": 0.0,
+      "normal_scale": 0.3,
+      "ao_strength": 0.75,
+      "pattern_scale": 1.0,
+      "transmission": 0.0,
+      "openpbr": {
+        "base_color": [
+          0.045,
+          0.052,
+          0.095
+        ],
+        "base_metalness": 0.0,
+        "specular_roughness": 0.72,
+        "specular_ior": 1.5,
+        "coat_weight": 0.08,
+        "coat_roughness": 0.42,
+        "fuzz_weight": 0.88,
+        "fuzz_color": [
+          0.38,
+          0.42,
+          0.78
+        ],
+        "fuzz_roughness": 0.55,
+        "subsurface_weight": 0.0,
+        "subsurface_color": [
+          1.0,
+          0.45,
+          0.3
+        ],
+        "emission_color": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "emission_luminance": 0.0,
+        "transmission_weight": 0.0
+      },
+      "maps": {
+        "albedo": "maps/smoking-battaglia/albedo.png",
+        "roughness": "maps/smoking-battaglia/roughness.png",
+        "metallic": "maps/smoking-battaglia/metallic.png",
+        "normal": "maps/smoking-battaglia/normal.png",
+        "ao": "maps/smoking-battaglia/ao.png",
+        "emissive": "maps/smoking-battaglia/emissive.png",
+        "height": "maps/smoking-battaglia/height.png",
+        "orm": "maps/smoking-battaglia/orm.png"
+      }
+    },
+    {
+      "name": "pelo-gorilla-rivale",
+      "base_color_srgb": [
+        0.115,
+        0.095,
+        0.078
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9,
+      "pattern": "fur",
+      "clearcoat": 0.0,
+      "clearcoat_roughness": 0.25,
+      "sheen": 0.68,
+      "sheen_color_srgb": [
+        0.42,
+        0.34,
+        0.26
+      ],
+      "sheen_roughness": 0.55,
+      "anisotropy": 0.58,
+      "anisotropy_rotation": 0.0,
+      "ior": 1.5,
+      "specular": 1.0,
+      "subsurface": 0.0,
+      "subsurface_color_srgb": [
+        1.0,
+        0.45,
+        0.3
+      ],
+      "emissive_srgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissive_strength": 0.0,
+      "normal_scale": 0.55,
+      "ao_strength": 0.75,
+      "pattern_scale": 1.2,
+      "transmission": 0.0,
+      "openpbr": {
+        "base_color": [
+          0.115,
+          0.095,
+          0.078
+        ],
+        "base_metalness": 0.0,
+        "specular_roughness": 0.9,
+        "specular_ior": 1.5,
+        "coat_weight": 0.0,
+        "coat_roughness": 0.25,
+        "fuzz_weight": 0.68,
+        "fuzz_color": [
+          0.42,
+          0.34,
+          0.26
+        ],
+        "fuzz_roughness": 0.55,
+        "subsurface_weight": 0.0,
+        "subsurface_color": [
+          1.0,
+          0.45,
+          0.3
+        ],
+        "emission_color": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "emission_luminance": 0.0,
+        "transmission_weight": 0.0
+      },
+      "maps": {
+        "albedo": "maps/pelo-gorilla-rivale/albedo.png",
+        "roughness": "maps/pelo-gorilla-rivale/roughness.png",
+        "metallic": "maps/pelo-gorilla-rivale/metallic.png",
+        "normal": "maps/pelo-gorilla-rivale/normal.png",
+        "ao": "maps/pelo-gorilla-rivale/ao.png",
+        "emissive": "maps/pelo-gorilla-rivale/emissive.png",
+        "height": "maps/pelo-gorilla-rivale/height.png",
+        "orm": "maps/pelo-gorilla-rivale/orm.png"
+      }
+    },
+    {
+      "name": "petto-rivale",
+      "base_color_srgb": [
+        0.46,
+        0.31,
+        0.21
+      ],
+      "metallic": 0.0,
+      "roughness": 0.72,
+      "pattern": "pores",
+      "clearcoat": 0.05,
+      "clearcoat_roughness": 0.48,
+      "sheen": 0.18,
+      "sheen_color_srgb": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "sheen_roughness": 0.55,
+      "anisotropy": 0.0,
+      "anisotropy_rotation": 0.0,
+      "ior": 1.5,
+      "specular": 1.0,
+      "subsurface": 0.32,
+      "subsurface_color_srgb": [
+        0.72,
+        0.32,
+        0.2
+      ],
+      "emissive_srgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissive_strength": 0.0,
+      "normal_scale": 0.34,
+      "ao_strength": 0.75,
+      "pattern_scale": 1.0,
+      "transmission": 0.0,
+      "openpbr": {
+        "base_color": [
+          0.46,
+          0.31,
+          0.21
+        ],
+        "base_metalness": 0.0,
+        "specular_roughness": 0.72,
+        "specular_ior": 1.5,
+        "coat_weight": 0.05,
+        "coat_roughness": 0.48,
+        "fuzz_weight": 0.18,
+        "fuzz_color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "fuzz_roughness": 0.55,
+        "subsurface_weight": 0.32,
+        "subsurface_color": [
+          0.72,
+          0.32,
+          0.2
+        ],
+        "emission_color": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "emission_luminance": 0.0,
+        "transmission_weight": 0.0
+      },
+      "maps": {
+        "albedo": "maps/petto-rivale/albedo.png",
+        "roughness": "maps/petto-rivale/roughness.png",
+        "metallic": "maps/petto-rivale/metallic.png",
+        "normal": "maps/petto-rivale/normal.png",
+        "ao": "maps/petto-rivale/ao.png",
+        "emissive": "maps/petto-rivale/emissive.png",
+        "height": "maps/petto-rivale/height.png",
+        "orm": "maps/petto-rivale/orm.png"
+      }
+    },
+    {
+      "name": "basalto-lava-arena",
+      "base_color_srgb": [
+        0.07,
+        0.06,
+        0.068
+      ],
+      "metallic": 0.02,
+      "roughness": 0.9,
+      "pattern": "cracks",
+      "clearcoat": 0.0,
+      "clearcoat_roughness": 0.25,
+      "sheen": 0.0,
+      "sheen_color_srgb": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "sheen_roughness": 0.55,
+      "anisotropy": 0.0,
+      "anisotropy_rotation": 0.0,
+      "ior": 1.5,
+      "specular": 1.0,
+      "subsurface": 0.0,
+      "subsurface_color_srgb": [
+        1.0,
+        0.45,
+        0.3
+      ],
+      "emissive_srgb": [
+        1.0,
+        0.24,
+        0.025
+      ],
+      "emissive_strength": 2.35,
+      "normal_scale": 1.15,
+      "ao_strength": 0.92,
+      "pattern_scale": 1.1,
+      "transmission": 0.0,
+      "openpbr": {
+        "base_color": [
+          0.07,
+          0.06,
+          0.068
+        ],
+        "base_metalness": 0.02,
+        "specular_roughness": 0.9,
+        "specular_ior": 1.5,
+        "coat_weight": 0.0,
+        "coat_roughness": 0.25,
+        "fuzz_weight": 0.0,
+        "fuzz_color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "fuzz_roughness": 0.55,
+        "subsurface_weight": 0.0,
+        "subsurface_color": [
+          1.0,
+          0.45,
+          0.3
+        ],
+        "emission_color": [
+          1.0,
+          0.24,
+          0.025
+        ],
+        "emission_luminance": 2.35,
+        "transmission_weight": 0.0
+      },
+      "maps": {
+        "albedo": "maps/basalto-lava-arena/albedo.png",
+        "roughness": "maps/basalto-lava-arena/roughness.png",
+        "metallic": "maps/basalto-lava-arena/metallic.png",
+        "normal": "maps/basalto-lava-arena/normal.png",
+        "ao": "maps/basalto-lava-arena/ao.png",
+        "emissive": "maps/basalto-lava-arena/emissive.png",
+        "height": "maps/basalto-lava-arena/height.png",
+        "orm": "maps/basalto-lava-arena/orm.png"
+      }
+    },
+    {
+      "name": "acqua-turchese-fossato",
+      "base_color_srgb": [
+        0.015,
+        0.52,
+        0.56
+      ],
+      "metallic": 0.0,
+      "roughness": 0.12,
+      "pattern": "waves",
+      "clearcoat": 1.0,
+      "clearcoat_roughness": 0.045,
+      "sheen": 0.0,
+      "sheen_color_srgb": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "sheen_roughness": 0.55,
+      "anisotropy": 0.0,
+      "anisotropy_rotation": 0.0,
+      "ior": 1.333,
+      "specular": 1.0,
+      "subsurface": 0.0,
+      "subsurface_color_srgb": [
+        1.0,
+        0.45,
+        0.3
+      ],
+      "emissive_srgb": [
+        0.0,
+        0.2,
+        0.22
+      ],
+      "emissive_strength": 0.16,
+      "normal_scale": 0.55,
+      "ao_strength": 0.75,
+      "pattern_scale": 1.2,
+      "transmission": 0.72,
+      "openpbr": {
+        "base_color": [
+          0.015,
+          0.52,
+          0.56
+        ],
+        "base_metalness": 0.0,
+        "specular_roughness": 0.12,
+        "specular_ior": 1.333,
+        "coat_weight": 1.0,
+        "coat_roughness": 0.045,
+        "fuzz_weight": 0.0,
+        "fuzz_color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "fuzz_roughness": 0.55,
+        "subsurface_weight": 0.0,
+        "subsurface_color": [
+          1.0,
+          0.45,
+          0.3
+        ],
+        "emission_color": [
+          0.0,
+          0.2,
+          0.22
+        ],
+        "emission_luminance": 0.16,
+        "transmission_weight": 0.72
+      },
+      "maps": {
+        "albedo": "maps/acqua-turchese-fossato/albedo.png",
+        "roughness": "maps/acqua-turchese-fossato/roughness.png",
+        "metallic": "maps/acqua-turchese-fossato/metallic.png",
+        "normal": "maps/acqua-turchese-fossato/normal.png",
+        "ao": "maps/acqua-turchese-fossato/ao.png",
+        "emissive": "maps/acqua-turchese-fossato/emissive.png",
+        "height": "maps/acqua-turchese-fossato/height.png",
+        "orm": "maps/acqua-turchese-fossato/orm.png"
+      }
+    },
+    {
+      "name": "occhio-rosso-rivale",
+      "base_color_srgb": [
+        0.42,
+        0.012,
+        0.018
+      ],
+      "metallic": 0.0,
+      "roughness": 0.16,
+      "pattern": "iris",
+      "clearcoat": 1.0,
+      "clearcoat_roughness": 0.035,
+      "sheen": 0.0,
+      "sheen_color_srgb": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "sheen_roughness": 0.55,
+      "anisotropy": 0.0,
+      "anisotropy_rotation": 0.0,
+      "ior": 1.38,
+      "specular": 1.0,
+      "subsurface": 0.0,
+      "subsurface_color_srgb": [
+        1.0,
+        0.45,
+        0.3
+      ],
+      "emissive_srgb": [
+        1.0,
+        0.025,
+        0.018
+      ],
+      "emissive_strength": 1.15,
+      "normal_scale": 0.35,
+      "ao_strength": 0.75,
+      "pattern_scale": 1.0,
+      "transmission": 0.0,
+      "openpbr": {
+        "base_color": [
+          0.42,
+          0.012,
+          0.018
+        ],
+        "base_metalness": 0.0,
+        "specular_roughness": 0.16,
+        "specular_ior": 1.38,
+        "coat_weight": 1.0,
+        "coat_roughness": 0.035,
+        "fuzz_weight": 0.0,
+        "fuzz_color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "fuzz_roughness": 0.55,
+        "subsurface_weight": 0.0,
+        "subsurface_color": [
+          1.0,
+          0.45,
+          0.3
+        ],
+        "emission_color": [
+          1.0,
+          0.025,
+          0.018
+        ],
+        "emission_luminance": 1.15,
+        "transmission_weight": 0.0
+      },
+      "maps": {
+        "albedo": "maps/occhio-rosso-rivale/albedo.png",
+        "roughness": "maps/occhio-rosso-rivale/roughness.png",
+        "metallic": "maps/occhio-rosso-rivale/metallic.png",
+        "normal": "maps/occhio-rosso-rivale/normal.png",
+        "ao": "maps/occhio-rosso-rivale/ao.png",
+        "emissive": "maps/occhio-rosso-rivale/emissive.png",
+        "height": "maps/occhio-rosso-rivale/height.png",
+        "orm": "maps/occhio-rosso-rivale/orm.png"
+      }
+    }
+  ],
+  "software": [
+    {
+      "name": "AION Materiali PBR 3",
+      "role": "app interna: preset, mappe, BRDF, lookdev, gate, export",
+      "license": "codice originale AION; NumPy BSD-3; Pillow HPND",
+      "commercial": true,
+      "integration": "modulo Python nel motore"
+    },
+    {
+      "name": "Material Maker",
+      "role": "authoring nodale procedurale e painting PBR",
+      "license": "MIT (editor); verificare licenza dei singoli materiali community",
+      "commercial": true,
+      "integration": "import mappe PNG/EXR; processo esterno opzionale"
+    },
+    {
+      "name": "Godot StandardMaterial3D/ORMMaterial3D",
+      "role": "materiali realtime metallic-roughness, clearcoat, anisotropy, ORM",
+      "license": "MIT",
+      "commercial": true,
+      "integration": "export GDScript + mappe"
+    },
+    {
+      "name": "Blender Principled BSDF",
+      "role": "lookdev/hero Cycles, sheen, coat, anisotropy, subsurface",
+      "license": "GPL; processo esterno separato, output libero",
+      "commercial": true,
+      "integration": "export script Python + mappe"
+    },
+    {
+      "name": "MaterialX / OpenPBR",
+      "role": "scambio materiali e modello surface moderno",
+      "license": "Apache-2.0 / variante MaterialX da conservare con notice",
+      "commercial": true,
+      "integration": "export .mtlx semplificato + parametri OpenPBR nel JSON AION"
+    },
+    {
+      "name": "glTF 2.0 PBR + KHR extensions",
+      "role": "consegna GLB: metallic-roughness, clearcoat, sheen, anisotropy, ior",
+      "license": "specifica Khronos; implementazioni secondo rispettive licenze",
+      "commercial": true,
+      "integration": "export blocco materials + extensionsUsed"
+    },
+    {
+      "name": "three.js / Babylon.js",
+      "role": "preview WebGPU/WebGL e runner PC",
+      "license": "MIT / Apache-2.0",
+      "commercial": true,
+      "integration": "parametri glTF compatibili"
+    }
+  ]
+}

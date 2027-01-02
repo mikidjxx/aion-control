@@ -1,0 +1,224 @@
+{
+  "onde": [
+    {
+      "onda": 1,
+      "slot": [
+        16
+      ],
+      "ram_mb": 4200,
+      "pesanti": 1
+    },
+    {
+      "onda": 2,
+      "slot": [
+        17,
+        18,
+        19
+      ],
+      "ram_mb": 4900,
+      "pesanti": 0
+    },
+    {
+      "onda": 3,
+      "slot": [
+        20,
+        22,
+        27
+      ],
+      "ram_mb": 5100,
+      "pesanti": 1
+    },
+    {
+      "onda": 4,
+      "slot": [
+        21,
+        23,
+        25
+      ],
+      "ram_mb": 5100,
+      "pesanti": 1
+    },
+    {
+      "onda": 5,
+      "slot": [
+        24,
+        28,
+        29
+      ],
+      "ram_mb": 5000,
+      "pesanti": 0
+    },
+    {
+      "onda": 6,
+      "slot": [
+        26
+      ],
+      "ram_mb": 900,
+      "pesanti": 0
+    },
+    {
+      "onda": 7,
+      "slot": [
+        30
+      ],
+      "ram_mb": 3000,
+      "pesanti": 1
+    }
+  ],
+  "slot": [
+    {
+      "slot": 16,
+      "asse": "Forme / sculpt",
+      "azione": "Sculpt teste/mani su GLB v004 + strand criniera/pelo in scena (mai subdivision mesh mergiate=OOM)",
+      "ram_mb": 4200,
+      "pesante": true,
+      "dipende_da": []
+    },
+    {
+      "slot": 17,
+      "asse": "Forme / sculpt",
+      "azione": "Interno bocca/denti + 1 dente oro leggibile camera vicina, margini >=24px",
+      "ram_mb": 1800,
+      "pesante": false,
+      "dipende_da": [
+        16
+      ]
+    },
+    {
+      "slot": 18,
+      "asse": "Acting facce/mani",
+      "azione": "Shapekey brow/jaw/eyelid + blink solo occhio destro rosso rivale, beat ruggito/morso",
+      "ram_mb": 1600,
+      "pesante": false,
+      "dipende_da": [
+        16
+      ]
+    },
+    {
+      "slot": 19,
+      "asse": "Acting facce/mani",
+      "azione": "Mani grandi acting dito-per-dito sul rig, grip spalla rivale IK",
+      "ram_mb": 1500,
+      "pesante": false,
+      "dipende_da": [
+        16
+      ]
+    },
+    {
+      "slot": 20,
+      "asse": "Movimenti / peso",
+      "azione": "Fisica Pymunk + IK foot-plant sul rig GLB: slide 0, penetrazione 0, recoil peso",
+      "ram_mb": 1700,
+      "pesante": false,
+      "dipende_da": [
+        19
+      ]
+    },
+    {
+      "slot": 21,
+      "asse": "Movimenti / peso",
+      "azione": "Cloth cravatta/criniera secondari + anticipazione/overshoot/settle sui beat",
+      "ram_mb": 1400,
+      "pesante": false,
+      "dipende_da": [
+        20
+      ]
+    },
+    {
+      "slot": 22,
+      "asse": "Shader / materiali",
+      "azione": "PBR/texture tileable + emissive maps su corpi veri Godot/Blender (non sfere lookdev)",
+      "ram_mb": 2600,
+      "pesante": true,
+      "dipende_da": [
+        16
+      ]
+    },
+    {
+      "slot": 23,
+      "asse": "Ambienti / profondita",
+      "azione": "Shader ambienti + Terrain3D/procedural geometry arena Ø42m, pubblico instanziato",
+      "ram_mb": 2400,
+      "pesante": true,
+      "dipende_da": []
+    },
+    {
+      "slot": 24,
+      "asse": "Ambienti / profondita",
+      "azione": "Volumetric fog/luci + SSR su depth reale, 1 megalodonte, fossato turchese",
+      "ram_mb": 1500,
+      "pesante": false,
+      "dipende_da": [
+        23
+      ]
+    },
+    {
+      "slot": 25,
+      "asse": "Suoni / VFX",
+      "azione": "Particelle/Effekseer-style occluse da depth + audio sync -14 LUFS sui beat",
+      "ram_mb": 1300,
+      "pesante": false,
+      "dipende_da": [
+        18
+      ]
+    },
+    {
+      "slot": 26,
+      "asse": "Colori",
+      "azione": "Palette colori + post 64 strati dosato su benchmark (sat/dettaglio/contrasto, clipping <8%)",
+      "ram_mb": 900,
+      "pesante": false,
+      "dipende_da": [
+        22,
+        24
+      ]
+    },
+    {
+      "slot": 27,
+      "asse": "Forme / sculpt",
+      "azione": "Angolazioni/inquadrature/prospettive: camera vicina picchi, soggetti 25-60% quadro",
+      "ram_mb": 800,
+      "pesante": false,
+      "dipende_da": [
+        18
+      ]
+    },
+    {
+      "slot": 28,
+      "asse": "Acting facce/mani",
+      "azione": "Recast/crowd pubblico + Jolt-style ragdoll KO rivale (meccanismi, licenze verificate)",
+      "ram_mb": 1600,
+      "pesante": false,
+      "dipende_da": [
+        20,
+        23
+      ]
+    },
+    {
+      "slot": 29,
+      "asse": "Shader / materiali",
+      "azione": "Voxel/dettagli arena + gate pixel dettaglio >=0.040 in scena (non solo post)",
+      "ram_mb": 1900,
+      "pesante": false,
+      "dipende_da": [
+        23
+      ]
+    },
+    {
+      "slot": 30,
+      "asse": "Suoni / VFX",
+      "azione": "FUSIONE proof unica finale + Monitor ri-punteggio + barra aggiornata + pacchetto merge ~5 task",
+      "ram_mb": 3000,
+      "pesante": true,
+      "dipende_da": [
+        17,
+        21,
+        25,
+        26,
+        27,
+        28,
+        29
+      ]
+    }
+  ]
+}

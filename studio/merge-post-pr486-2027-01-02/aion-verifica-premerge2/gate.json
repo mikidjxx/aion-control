@@ -1,0 +1,34 @@
+{
+  "verificatore": "VerificaPreMerge2",
+  "snapshot_utc": "2027-01-02T06:23:58.041240+00:00",
+  "cutoff_ultimo_merge": "PR #486 2027-01-02T05:59:14Z",
+  "cartelle_agente_totali": 226,
+  "complete_4su4_totali": 150,
+  "candidate_dopo_merge": 66,
+  "candidate_complete_4su4": 52,
+  "pronte_merge": 52,
+  "bloccate": 14,
+  "gate_json_ok": 60,
+  "gate_json_bad": 0,
+  "python_ok": 122,
+  "python_bad": 0,
+  "js_ok": 0,
+  "js_bad": 0,
+  "possibili_segreti": 0,
+  "file_pesanti_da_escludere": 1,
+  "gruppi_script_duplicati": 0,
+  "gate_status_counter": {
+    "pass": 25,
+    "sconosciuto": 35
+  },
+  "regole": [
+    "niente carta/spesa",
+    "YouTube diretto in pausa",
+    "EverX evitato",
+    "MiniMax/Hunyuan UE vietati",
+    "Kaggle mai pubblicabile",
+    "merge solo con approvazione Mirko o suo delegato esplicito"
+  ],
+  "verdetto": "PASS",
+  "nota": "PASS del verificatore = nessun JSON/Python rotto ne segreto nelle candidate; le incomplete restano bloccate singolarmente, non entrano nel merge."
+}

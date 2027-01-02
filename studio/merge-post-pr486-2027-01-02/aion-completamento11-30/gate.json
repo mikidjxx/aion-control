@@ -1,0 +1,79 @@
+{
+  "agente": "Completamento11-30",
+  "obiettivo_qualita": 64,
+  "base": "FusioneProofUnica 18 frame nativi 540x960 12fps, output 36 frame 24fps interpolazione x2 dichiarata",
+  "ottimizzazioni": [
+    "edge-preserving cleanup anti-rumore/halation",
+    "grade selettivo anti-magenta oro/turchese protetti",
+    "emissive bloom selettivo",
+    "fog/shaft leggeri + rim lava + vignetta",
+    "braci particelle",
+    "push-in unico 1.00->1.06",
+    "interpolazione temporale x2 dichiarata"
+  ],
+  "prima_fusione": {
+    "saturazione": 0.4345,
+    "dettaglio": 0.0297,
+    "contrasto": 0.1594,
+    "clipping_pct": 0.45
+  },
+  "dopo_ottimizzazione": {
+    "saturazione": 0.4208,
+    "dettaglio": 0.0334,
+    "contrasto": 0.1911,
+    "clipping_pct": 3.52
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglia_monitor_dettaglio": 0.025,
+  "motion_medio": 28.457,
+  "frame_congelati": 0,
+  "livello_prima": 58.6,
+  "livello_dopo": 61.9,
+  "assi_dopo": {
+    "Forme / sculpt": 47,
+    "Acting facce/mani": 55,
+    "Movimenti / peso": 67,
+    "Shader / materiali": 72,
+    "Ambienti / profondita'": 61,
+    "Colori": 78,
+    "Suoni / VFX": 67
+  },
+  "delta_assi_cappati": {
+    "Forme / sculpt": 2,
+    "Acting facce/mani": 3,
+    "Movimenti / peso": 3,
+    "Shader / materiali": 4,
+    "Ambienti / profondita'": 5,
+    "Colori": 2,
+    "Suoni / VFX": 5
+  },
+  "gate_pixel": {
+    "saturazione": true,
+    "dettaglio_soglia_monitor": true,
+    "contrasto": true,
+    "clipping_sotto_8pct": true,
+    "frozen_zero": true
+  },
+  "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro, rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso, 1 megalodonte, niente testo in scena",
+  "obiettivo_64_raggiunto": false,
+  "verdetto": "livello 58.6 -> 61.9/100; obiettivo 64 NON ancora raggiunto (gap 2.1), servono sculpt/acting veri; monitor film-3D FAIL finche' forme/acting < 85",
+  "audio": {
+    "lufs_misurati": -14.13,
+    "true_peak_dbtp": 0.08,
+    "sintesi": "rumore rosa filtrato ruggito + sine 70Hz chest-beat, loudnorm+limiter"
+  },
+  "video": {
+    "file": "proof-1s.mp4",
+    "durata_s": 1.458,
+    "frame": 35,
+    "fps": 24,
+    "risoluzione": "540x960",
+    "interpolazione": "x2 dichiarata da 18 nativi 12fps",
+    "processing": "half-res 270x480 upscale dichiarato (VM contesa)"
+  },
+  "iterazioni_oneste": "v1 dettaglio/contrasto eccessivi (clipping 6.18%) bocciata a vista e tarata; metriche finali a 540x960 su frame campionati 1/3"
+}

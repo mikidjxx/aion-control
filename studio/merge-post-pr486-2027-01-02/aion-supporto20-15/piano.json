@@ -1,0 +1,254 @@
+{
+  "onde": [
+    {
+      "task": [
+        "pbr-1",
+        "fog-1",
+        "ik-1",
+        "ssr-1"
+      ],
+      "ram_mb": 2200,
+      "minuti_onda": 50
+    },
+    {
+      "task": [
+        "forme-1",
+        "particelle-1",
+        "suoni_vfx-3",
+        "suoni_vfx-2"
+      ],
+      "ram_mb": 2200,
+      "minuti_onda": 40
+    },
+    {
+      "task": [
+        "fusione-proof-unica",
+        "cloth-1",
+        "texture-2",
+        "gpu-3"
+      ],
+      "ram_mb": 4200,
+      "minuti_onda": 60
+    },
+    {
+      "task": [
+        "forme-3",
+        "post-1",
+        "fisica-2",
+        "emissive-2"
+      ],
+      "ram_mb": 2800,
+      "minuti_onda": 50
+    },
+    {
+      "task": [
+        "procedural-3",
+        "gpu-1",
+        "fisica-1",
+        "post-3"
+      ],
+      "ram_mb": 2200,
+      "minuti_onda": 30
+    },
+    {
+      "task": [
+        "texture-3",
+        "acting-3",
+        "movimenti-3",
+        "ik-3"
+      ],
+      "ram_mb": 2600,
+      "minuti_onda": 25
+    },
+    {
+      "task": [
+        "ambienti-3",
+        "fog-3",
+        "pbr-2",
+        "merge-raggruppato"
+      ],
+      "ram_mb": 2700,
+      "minuti_onda": 50
+    },
+    {
+      "task": [
+        "acting-1",
+        "procedural-1",
+        "post-2",
+        "particelle-3"
+      ],
+      "ram_mb": 4100,
+      "minuti_onda": 50
+    },
+    {
+      "task": [
+        "fisica-3",
+        "tool-1",
+        "acting-2",
+        "sito-1"
+      ],
+      "ram_mb": 2600,
+      "minuti_onda": 50
+    },
+    {
+      "task": [
+        "forme-2",
+        "librerie-1",
+        "colori-1",
+        "movimenti-1"
+      ],
+      "ram_mb": 2500,
+      "minuti_onda": 40
+    },
+    {
+      "task": [
+        "emissive-3",
+        "librerie-3",
+        "ik-2",
+        "movimenti-2"
+      ],
+      "ram_mb": 1600,
+      "minuti_onda": 40
+    },
+    {
+      "task": [
+        "shader-1",
+        "shader-2",
+        "tool-2",
+        "ambienti-1"
+      ],
+      "ram_mb": 2000,
+      "minuti_onda": 50
+    },
+    {
+      "task": [
+        "librerie-2",
+        "emissive-1",
+        "tool-3",
+        "colori-2"
+      ],
+      "ram_mb": 1900,
+      "minuti_onda": 40
+    },
+    {
+      "task": [
+        "pbr-3",
+        "ambienti-2",
+        "ssr-2",
+        "sito-3"
+      ],
+      "ram_mb": 1700,
+      "minuti_onda": 40
+    },
+    {
+      "task": [
+        "shader-3",
+        "sito-2",
+        "ssr-3",
+        "cloth-2"
+      ],
+      "ram_mb": 2700,
+      "minuti_onda": 50
+    },
+    {
+      "task": [
+        "suoni_vfx-1",
+        "procedural-2",
+        "fog-2",
+        "cloth-3"
+      ],
+      "ram_mb": 1500,
+      "minuti_onda": 50
+    },
+    {
+      "task": [
+        "colori-3",
+        "texture-1",
+        "particelle-2",
+        "gpu-2"
+      ],
+      "ram_mb": 2100,
+      "minuti_onda": 40
+    }
+  ],
+  "scope_cut": {
+    "tenute": [
+      "forme-3",
+      "ambienti-3",
+      "acting-3",
+      "acting-2",
+      "fusione-proof-unica",
+      "forme-1",
+      "ambienti-2",
+      "ambienti-1",
+      "forme-2",
+      "acting-1",
+      "cloth-1",
+      "suoni_vfx-3",
+      "procedural-1",
+      "pbr-1",
+      "gpu-3",
+      "post-1",
+      "fog-1",
+      "gpu-1",
+      "fisica-1",
+      "post-3",
+      "librerie-2",
+      "suoni_vfx-2",
+      "texture-3",
+      "sito-3",
+      "procedural-3"
+    ],
+    "tagliate": [
+      "shader-1",
+      "movimenti-1",
+      "suoni_vfx-1",
+      "colori-1",
+      "sito-1",
+      "tool-1",
+      "librerie-1",
+      "particelle-1",
+      "ssr-1",
+      "ik-1",
+      "emissive-1",
+      "texture-1",
+      "shader-2",
+      "movimenti-2",
+      "colori-2",
+      "gpu-2",
+      "sito-2",
+      "tool-2",
+      "post-2",
+      "particelle-2",
+      "pbr-2",
+      "fog-2",
+      "ssr-2",
+      "ik-2",
+      "cloth-2",
+      "procedural-2",
+      "emissive-2",
+      "texture-2",
+      "fisica-2",
+      "shader-3",
+      "movimenti-3",
+      "colori-3",
+      "tool-3",
+      "librerie-3",
+      "particelle-3",
+      "pbr-3",
+      "fog-3",
+      "ssr-3",
+      "ik-3",
+      "cloth-3",
+      "emissive-3",
+      "fisica-3",
+      "merge-raggruppato",
+      "carta-gpu",
+      "youtube diretto-upload",
+      "everx-candidatura",
+      "minimax-video",
+      "kaggle pubblicabile-episodio"
+    ],
+    "minuti_tenute": 590.0
+  }
+}

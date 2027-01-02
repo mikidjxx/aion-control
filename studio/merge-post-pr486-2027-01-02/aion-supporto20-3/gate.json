@@ -1,0 +1,28 @@
+{
+  "pass": true,
+  "backlog": 84,
+  "pianificate": 70,
+  "duplicati_cache": 8,
+  "bloccate_regole": 6,
+  "onde": 29,
+  "ram_max_onda_mb": 5200,
+  "ram_naive_mb": 130000,
+  "pesanti_max_onda": 1,
+  "tempo_naive_min": 9321.0,
+  "tempo_modello_min": 1621,
+  "speedup_modello": 5.75,
+  "help_pack": 70,
+  "pacchetti_merge": 14,
+  "deterministico": true,
+  "livello_ora": 55.1,
+  "assi": {
+    "forme_sculpt": 45,
+    "ambienti": 48,
+    "acting": 52,
+    "suoni_vfx": 55,
+    "movimenti": 58,
+    "shader": 62,
+    "colori": 74
+  },
+  "nota": "modello dichiarato, da rimisurare su coda reale; supporto, non sculpt/acting"
+}

@@ -1,0 +1,558 @@
+{
+ "pianificate": 60,
+ "duplicati": 8,
+ "bloccate": 5,
+ "onde": 27,
+ "max_pesanti_onda": 1,
+ "ram_max_onda": 5200,
+ "help_pack": [
+  {
+   "task": "shapekey bocca 0",
+   "campo": "acting",
+   "asse_debole": "acting",
+   "aiuto": "shapekey + interno bocca/denti, margini >=24px, camera vicina picchi",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "shapekey bocca 4",
+   "campo": "acting",
+   "asse_debole": "acting",
+   "aiuto": "shapekey + interno bocca/denti, margini >=24px, camera vicina picchi",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "micro dettaglio 0",
+   "campo": "dettaglio",
+   "asse_debole": "dettaglio",
+   "aiuto": "micro-dettaglio in scena + filtri64, clipping <=8%",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "micro dettaglio 4",
+   "campo": "dettaglio",
+   "asse_debole": "dettaglio",
+   "aiuto": "micro-dettaglio in scena + filtri64, clipping <=8%",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "sculpt teste 0",
+   "campo": "forme",
+   "asse_debole": "forme",
+   "aiuto": "sculpt topologia pulita + strand veri; MAI subdivision mesh mergiate (OOM)",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "sculpt teste 4",
+   "campo": "forme",
+   "asse_debole": "forme",
+   "aiuto": "sculpt topologia pulita + strand veri; MAI subdivision mesh mergiate (OOM)",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "micro dettaglio 1",
+   "campo": "dettaglio",
+   "asse_debole": "dettaglio",
+   "aiuto": "micro-dettaglio in scena + filtri64, clipping <=8%",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "micro dettaglio 5",
+   "campo": "dettaglio",
+   "asse_debole": "dettaglio",
+   "aiuto": "micro-dettaglio in scena + filtri64, clipping <=8%",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "shapekey bocca 1",
+   "campo": "acting",
+   "asse_debole": "acting",
+   "aiuto": "shapekey + interno bocca/denti, margini >=24px, camera vicina picchi",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "shapekey bocca 5",
+   "campo": "acting",
+   "asse_debole": "acting",
+   "aiuto": "shapekey + interno bocca/denti, margini >=24px, camera vicina picchi",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "foot ik 0",
+   "campo": "movimenti",
+   "asse_debole": "movimenti",
+   "aiuto": "foot IK, easing/spring, jerk basso, frozen 0",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "sculpt teste 1",
+   "campo": "forme",
+   "asse_debole": "forme",
+   "aiuto": "sculpt topologia pulita + strand veri; MAI subdivision mesh mergiate (OOM)",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "foot ik 4",
+   "campo": "movimenti",
+   "asse_debole": "movimenti",
+   "aiuto": "foot IK, easing/spring, jerk basso, frozen 0",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "sculpt teste 5",
+   "campo": "forme",
+   "asse_debole": "forme",
+   "aiuto": "sculpt topologia pulita + strand veri; MAI subdivision mesh mergiate (OOM)",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "materiali scena 0",
+   "campo": "shader",
+   "asse_debole": "shader",
+   "aiuto": "materiali in scena, dettaglio >=0.040 poi 0.056, niente post cosmetico",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "materiali scena 4",
+   "campo": "shader",
+   "asse_debole": "shader",
+   "aiuto": "materiali in scena, dettaglio >=0.040 poi 0.056, niente post cosmetico",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "micro dettaglio 2",
+   "campo": "dettaglio",
+   "asse_debole": "dettaglio",
+   "aiuto": "micro-dettaglio in scena + filtri64, clipping <=8%",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "shapekey bocca 2",
+   "campo": "acting",
+   "asse_debole": "acting",
+   "aiuto": "shapekey + interno bocca/denti, margini >=24px, camera vicina picchi",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "sculpt teste 2",
+   "campo": "forme",
+   "asse_debole": "forme",
+   "aiuto": "sculpt topologia pulita + strand veri; MAI subdivision mesh mergiate (OOM)",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "micro dettaglio 3",
+   "campo": "dettaglio",
+   "asse_debole": "dettaglio",
+   "aiuto": "micro-dettaglio in scena + filtri64, clipping <=8%",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "arena profondita 0",
+   "campo": "ambienti",
+   "asse_debole": "ambienti",
+   "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "arena profondita 4",
+   "campo": "ambienti",
+   "asse_debole": "ambienti",
+   "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "foot ik 1",
+   "campo": "movimenti",
+   "asse_debole": "movimenti",
+   "aiuto": "foot IK, easing/spring, jerk basso, frozen 0",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "foot ik 5",
+   "campo": "movimenti",
+   "asse_debole": "movimenti",
+   "aiuto": "foot IK, easing/spring, jerk basso, frozen 0",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "shapekey bocca 3",
+   "campo": "acting",
+   "asse_debole": "acting",
+   "aiuto": "shapekey + interno bocca/denti, margini >=24px, camera vicina picchi",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "materiali scena 1",
+   "campo": "shader",
+   "asse_debole": "shader",
+   "aiuto": "materiali in scena, dettaglio >=0.040 poi 0.056, niente post cosmetico",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "materiali scena 5",
+   "campo": "shader",
+   "asse_debole": "shader",
+   "aiuto": "materiali in scena, dettaglio >=0.040 poi 0.056, niente post cosmetico",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "sculpt teste 3",
+   "campo": "forme",
+   "asse_debole": "forme",
+   "aiuto": "sculpt topologia pulita + strand veri; MAI subdivision mesh mergiate (OOM)",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "foot ik 2",
+   "campo": "movimenti",
+   "asse_debole": "movimenti",
+   "aiuto": "foot IK, easing/spring, jerk basso, frozen 0",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "materiali scena 2",
+   "campo": "shader",
+   "asse_debole": "shader",
+   "aiuto": "materiali in scena, dettaglio >=0.040 poi 0.056, niente post cosmetico",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "arena profondita 1",
+   "campo": "ambienti",
+   "asse_debole": "ambienti",
+   "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "arena profondita 5",
+   "campo": "ambienti",
+   "asse_debole": "ambienti",
+   "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "foot ik 3",
+   "campo": "movimenti",
+   "asse_debole": "movimenti",
+   "aiuto": "foot IK, easing/spring, jerk basso, frozen 0",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "materiali scena 3",
+   "campo": "shader",
+   "asse_debole": "shader",
+   "aiuto": "materiali in scena, dettaglio >=0.040 poi 0.056, niente post cosmetico",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "vfx in scena 0",
+   "campo": "suoni_vfx",
+   "asse_debole": "suoni_vfx",
+   "aiuto": "audio -14 LUFS ogni proof, VFX in scena su sculpt non post",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "vfx in scena 4",
+   "campo": "suoni_vfx",
+   "asse_debole": "suoni_vfx",
+   "aiuto": "audio -14 LUFS ogni proof, VFX in scena su sculpt non post",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "arena profondita 2",
+   "campo": "ambienti",
+   "asse_debole": "ambienti",
+   "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "lut64 0",
+   "campo": "colori",
+   "asse_debole": "colori",
+   "aiuto": "LUT 64 strati, saturazione >=0.30, Aion via ciano",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "lut64 4",
+   "campo": "colori",
+   "asse_debole": "colori",
+   "aiuto": "LUT 64 strati, saturazione >=0.30, Aion via ciano",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "fix crea video 0",
+   "campo": "sito",
+   "asse_debole": "sito",
+   "aiuto": "tasti veri feedback immediato, test click, touch 44px",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "fix crea video 4",
+   "campo": "sito",
+   "asse_debole": "sito",
+   "aiuto": "tasti veri feedback immediato, test click, touch 44px",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "gpureplace 0",
+   "campo": "gpu",
+   "asse_debole": "gpu",
+   "aiuto": "GPUReplace + hero ZeroGPU 231/300 + Flow in AION, niente carta",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "gpureplace 4",
+   "campo": "gpu",
+   "asse_debole": "gpu",
+   "aiuto": "GPUReplace + hero ZeroGPU 231/300 + Flow in AION, niente carta",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "arena profondita 3",
+   "campo": "ambienti",
+   "asse_debole": "ambienti",
+   "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "vfx in scena 1",
+   "campo": "suoni_vfx",
+   "asse_debole": "suoni_vfx",
+   "aiuto": "audio -14 LUFS ogni proof, VFX in scena su sculpt non post",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "vfx in scena 5",
+   "campo": "suoni_vfx",
+   "asse_debole": "suoni_vfx",
+   "aiuto": "audio -14 LUFS ogni proof, VFX in scena su sculpt non post",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "lut64 1",
+   "campo": "colori",
+   "asse_debole": "colori",
+   "aiuto": "LUT 64 strati, saturazione >=0.30, Aion via ciano",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "lut64 5",
+   "campo": "colori",
+   "asse_debole": "colori",
+   "aiuto": "LUT 64 strati, saturazione >=0.30, Aion via ciano",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "fix crea video 1",
+   "campo": "sito",
+   "asse_debole": "sito",
+   "aiuto": "tasti veri feedback immediato, test click, touch 44px",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "fix crea video 5",
+   "campo": "sito",
+   "asse_debole": "sito",
+   "aiuto": "tasti veri feedback immediato, test click, touch 44px",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "gpureplace 1",
+   "campo": "gpu",
+   "asse_debole": "gpu",
+   "aiuto": "GPUReplace + hero ZeroGPU 231/300 + Flow in AION, niente carta",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "gpureplace 5",
+   "campo": "gpu",
+   "asse_debole": "gpu",
+   "aiuto": "GPUReplace + hero ZeroGPU 231/300 + Flow in AION, niente carta",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "vfx in scena 2",
+   "campo": "suoni_vfx",
+   "asse_debole": "suoni_vfx",
+   "aiuto": "audio -14 LUFS ogni proof, VFX in scena su sculpt non post",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "lut64 2",
+   "campo": "colori",
+   "asse_debole": "colori",
+   "aiuto": "LUT 64 strati, saturazione >=0.30, Aion via ciano",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "fix crea video 2",
+   "campo": "sito",
+   "asse_debole": "sito",
+   "aiuto": "tasti veri feedback immediato, test click, touch 44px",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "gpureplace 2",
+   "campo": "gpu",
+   "asse_debole": "gpu",
+   "aiuto": "GPUReplace + hero ZeroGPU 231/300 + Flow in AION, niente carta",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "vfx in scena 3",
+   "campo": "suoni_vfx",
+   "asse_debole": "suoni_vfx",
+   "aiuto": "audio -14 LUFS ogni proof, VFX in scena su sculpt non post",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "lut64 3",
+   "campo": "colori",
+   "asse_debole": "colori",
+   "aiuto": "LUT 64 strati, saturazione >=0.30, Aion via ciano",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "fix crea video 3",
+   "campo": "sito",
+   "asse_debole": "sito",
+   "aiuto": "tasti veri feedback immediato, test click, touch 44px",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  },
+  {
+   "task": "gpureplace 3",
+   "campo": "gpu",
+   "asse_debole": "gpu",
+   "aiuto": "GPUReplace + hero ZeroGPU 231/300 + Flow in AION, niente carta",
+   "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "soglie": "sat>=0.30 dettaglio>=0.025->0.056 contrasto>=0.14 frozen=0 audio -14 LUFS",
+   "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge con ok Mirko"
+  }
+ ],
+ "gruppi_merge": 12,
+ "livello": 55.1,
+ "obiettivo": 100,
+ "assi_deboli": [
+  "forme",
+  "ambienti",
+  "acting"
+ ]
+}

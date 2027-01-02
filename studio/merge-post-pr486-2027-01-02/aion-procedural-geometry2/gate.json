@@ -1,0 +1,66 @@
+{
+  "prima": {
+    "vertici": 144,
+    "triangoli": 216,
+    "bbox": [
+      [
+        -18.86,
+        -1.0,
+        -24.53
+      ],
+      [
+        17.85,
+        9.0,
+        12.8
+      ]
+    ],
+    "saturazione": 0.6118,
+    "dettaglio": 0.0028,
+    "contrasto": 0.1491
+  },
+  "dopo": {
+    "vertici": 7595,
+    "triangoli": 14150,
+    "bbox": [
+      [
+        -23.14,
+        -1.07,
+        -25.33
+      ],
+      [
+        22.85,
+        14.0,
+        12.99
+      ]
+    ],
+    "saturazione": 0.6275,
+    "dettaglio": 0.0141,
+    "contrasto": 0.1997
+  },
+  "istanze_scatter": 95,
+  "istanze_lod1": 42,
+  "triangoli_lod1": 11358,
+  "riduzione_lod_pct": 19.7,
+  "copertura_crepe_lava": 0.1155,
+  "deterministico": true,
+  "hash_scena": "2cf17a5abc54330c",
+  "video_durata_s": 2.0,
+  "frame_nativi": 12,
+  "fps_nativi": 6,
+  "output": "540x960 24fps duplicazione dichiarata",
+  "motion_media": 4.22,
+  "congelati": 0,
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo in scena",
+  "gate_pixel": "FAIL",
+  "gate_geometria": "PASS"
+}

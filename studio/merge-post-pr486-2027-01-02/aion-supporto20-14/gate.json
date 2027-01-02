@@ -1,0 +1,20 @@
+{
+  "task_totali": 83,
+  "pianificate": 70,
+  "duplicati_cache": 8,
+  "bloccate_regole": 5,
+  "onde": 22,
+  "ram_max_onda_mb": 5200,
+  "ram_budget_mb": 5200,
+  "pesanti_max_onda": 1,
+  "ram_naive_mb": 111000,
+  "tempo_naive_min": 10522.0,
+  "tempo_ottimizzato_min": 1869,
+  "speedup_modello": 5.63,
+  "help_pack_copertura": "70/70",
+  "approvazioni_naive": 83,
+  "gruppi_merge": 14,
+  "deterministico": true,
+  "livello_animazione": "55,1/100 -> target 100 film-3D (120 assurdo)",
+  "pass": true
+}

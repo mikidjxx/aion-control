@@ -1,0 +1,17 @@
+{
+ "pianificate": 70,
+ "duplicati_cache": 8,
+ "bloccate_regole": 5,
+ "onde": 21,
+ "ram_max_onda_mb": 4990,
+ "ram_naive_mb": 86400,
+ "max_pesanti_onda": 1,
+ "help_pack": 70,
+ "gruppi_merge": 14,
+ "deterministico": true,
+ "tempo_modello_onde_min": 1007,
+ "tempo_modello_naive_min": 2217.9,
+ "speedup_modello": 2.2,
+ "livello_animazione": 55.1,
+ "pass": true
+}

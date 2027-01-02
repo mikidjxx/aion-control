@@ -1,0 +1,88 @@
+{
+  "materiali": 7,
+  "mappe_per_materiale": 7,
+  "risoluzione": 256,
+  "seam_ratio_max": 0.661,
+  "normal_len_err_max": 3.3306690738754696e-16,
+  "prima": {
+    "saturazione": 0.472,
+    "dettaglio": 0.0068,
+    "contrasto": 0.1934
+  },
+  "dopo": {
+    "saturazione": 0.4997,
+    "dettaglio": 0.0268,
+    "contrasto": 0.1705
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "stats": {
+    "basalto-arena": {
+      "seam_height": 0.21482496678693863,
+      "seam_albedo": 0.20337584318815277,
+      "normal_len_err": 2.220446049250313e-16,
+      "rough_min": 0.6379350782365518,
+      "rough_max": 0.9842347225282291,
+      "emissive_max": 0.0
+    },
+    "crosta-lava": {
+      "seam_height": 0.04227497914835879,
+      "seam_albedo": 0.10027348295881437,
+      "normal_len_err": 2.220446049250313e-16,
+      "rough_min": 0.7562472432610026,
+      "rough_max": 1.0,
+      "emissive_max": 2.2
+    },
+    "pelle-squalo-aion": {
+      "seam_height": 0.6550693084942973,
+      "seam_albedo": 0.6609080333360775,
+      "normal_len_err": 2.220446049250313e-16,
+      "rough_min": 0.10311515100916305,
+      "rough_max": 0.5657168552499067,
+      "emissive_max": 0.0
+    },
+    "criniera-oro": {
+      "seam_height": 0.5611954867189471,
+      "seam_albedo": 0.5413144463570577,
+      "normal_len_err": 3.3306690738754696e-16,
+      "rough_min": 0.21520974186712788,
+      "rough_max": 0.7469736359614007,
+      "emissive_max": 0.0
+    },
+    "pelo-gorilla": {
+      "seam_height": 0.5035159073473962,
+      "seam_albedo": 0.4773796824885647,
+      "normal_len_err": 3.3306690738754696e-16,
+      "rough_min": 0.5799533350923181,
+      "rough_max": 0.9909556947614958,
+      "emissive_max": 0.0
+    },
+    "smoking-nero": {
+      "seam_height": 0.4800362856010058,
+      "seam_albedo": 0.45836213302638124,
+      "normal_len_err": 3.3306690738754696e-16,
+      "rough_min": 0.42438334918398235,
+      "rough_max": 0.8327934955562897,
+      "emissive_max": 0.0
+    },
+    "acqua-turchese": {
+      "seam_height": 0.49007960986695803,
+      "seam_albedo": 0.414994092672604,
+      "normal_len_err": 2.220446049250313e-16,
+      "rough_min": 0.03,
+      "rough_max": 0.3220778760714956,
+      "emissive_max": 0.0
+    }
+  },
+  "gate_pixel_pass": true,
+  "gate_tileable_pass": true,
+  "gate_pass": true
+}

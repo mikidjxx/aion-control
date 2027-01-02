@@ -1,0 +1,53 @@
+{
+  "agente": "FisicaMovimenti1",
+  "software_integrati": [
+    "Pymunk / Chipmunk2D",
+    "Box2D",
+    "Matter.js",
+    "Bullet / pybullet",
+    "Jolt Physics",
+    "Rapier",
+    "MuJoCo",
+    "XPBD (metodo)"
+  ],
+  "prima_naive": {
+    "penetrazione_suolo_px": 26.0,
+    "follow_through_cravatta_px": 0.0,
+    "detriti": "fluttuanti, niente gravita'/rimbalzo/attrito",
+    "criniera_cravatta": "rigide, niente follow-through",
+    "recoil_rivale_px": 0.0
+  },
+  "dopo_fisica": {
+    "penetrazione_post_step_px": 0.0,
+    "follow_through_cravatta_px": 156.5,
+    "detriti_corpi": 30,
+    "rimbalzi_totali": 32,
+    "energia_dissipata_pct": 79.7,
+    "residuo_vincoli_catene_px": 0.237,
+    "recoil_rivale_max_px": 9.3
+  },
+  "pixel": {
+    "saturazione": 0.5312,
+    "dettaglio_gradiente": 0.0082,
+    "contrasto": 0.1403
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio_gradiente": 0.0562,
+    "contrasto": 0.155
+  },
+  "frame_nativi": 96,
+  "fps_nativi": 24,
+  "durata_s": 4.0,
+  "risoluzione": "540x960",
+  "motion_diff_media": 2.669,
+  "frozen": 0,
+  "scala_rivale_aion": 1.615,
+  "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro; rivale destra 4.2m solo occhio destro anatomico rosso, sinistro cicatrice; 1 megalodonte; niente testo in scena",
+  "zero_spend": true,
+  "merge": "non mergiato, in attesa approvazione Mirko (merge raggruppato)",
+  "gate_fisica_pass": true,
+  "gate_pixel_pass": false,
+  "monitor_film3d": "FAIL (proof 2.5D stilizzata: fisica vera, sculpt/acting non film-3D)",
+  "audio_rms_dbfs": -19.55
+}

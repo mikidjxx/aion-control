@@ -1,0 +1,401 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "AION MaterialiPBR1"
+ },
+ "extensionsUsed": [
+  "KHR_materials_clearcoat",
+  "KHR_materials_sheen",
+  "KHR_materials_emissive_strength",
+  "KHR_materials_ior",
+  "KHR_materials_specular"
+ ],
+ "materials": [
+  {
+   "name": "pelle-squalo-aion",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.36,
+     0.52,
+     0.58,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.38
+   },
+   "emissiveFactor": [
+    0,
+    0,
+    0
+   ],
+   "extensions": {
+    "KHR_materials_clearcoat": {
+     "clearcoatFactor": 0.55,
+     "clearcoatRoughnessFactor": 0.25
+    },
+    "KHR_materials_ior": {
+     "ior": 1.4
+    },
+    "KHR_materials_specular": {
+     "specularFactor": 0.65
+    }
+   }
+  },
+  {
+   "name": "criniera-oro",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.85,
+     0.58,
+     0.16,
+     1.0
+    ],
+    "metallicFactor": 0.15,
+    "roughnessFactor": 0.42
+   },
+   "emissiveFactor": [
+    0.25,
+    0.12,
+    0.0
+   ],
+   "extensions": {
+    "KHR_materials_sheen": {
+     "sheenColorFactor": [
+      0.7225,
+      0.493,
+      0.136
+     ],
+     "sheenRoughnessFactor": 0.55
+    },
+    "KHR_materials_ior": {
+     "ior": 1.45
+    },
+    "KHR_materials_specular": {
+     "specularFactor": 0.6
+    }
+   }
+  },
+  {
+   "name": "smoking-battaglia",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.05,
+     0.06,
+     0.11,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.62
+   },
+   "emissiveFactor": [
+    0,
+    0,
+    0
+   ],
+   "extensions": {
+    "KHR_materials_clearcoat": {
+     "clearcoatFactor": 0.15,
+     "clearcoatRoughnessFactor": 0.25
+    },
+    "KHR_materials_sheen": {
+     "sheenColorFactor": [
+      0.045,
+      0.054,
+      0.099
+     ],
+     "sheenRoughnessFactor": 0.55
+    },
+    "KHR_materials_ior": {
+     "ior": 1.45
+    },
+    "KHR_materials_specular": {
+     "specularFactor": 0.5
+    }
+   }
+  },
+  {
+   "name": "cravatta-oro-gazzelle",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.55,
+     0.12,
+     1.0
+    ],
+    "metallicFactor": 0.35,
+    "roughnessFactor": 0.34
+   },
+   "emissiveFactor": [
+    0,
+    0,
+    0
+   ],
+   "extensions": {
+    "KHR_materials_clearcoat": {
+     "clearcoatFactor": 0.4,
+     "clearcoatRoughnessFactor": 0.25
+    },
+    "KHR_materials_sheen": {
+     "sheenColorFactor": [
+      0.48,
+      0.33,
+      0.072
+     ],
+     "sheenRoughnessFactor": 0.55
+    },
+    "KHR_materials_ior": {
+     "ior": 1.5
+    },
+    "KHR_materials_specular": {
+     "specularFactor": 0.7
+    }
+   }
+  },
+  {
+   "name": "dente-oro",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     1.0,
+     0.71,
+     0.29,
+     1.0
+    ],
+    "metallicFactor": 1.0,
+    "roughnessFactor": 0.22
+   },
+   "emissiveFactor": [
+    0,
+    0,
+    0
+   ],
+   "extensions": {
+    "KHR_materials_ior": {
+     "ior": 1.5
+    },
+    "KHR_materials_specular": {
+     "specularFactor": 1.0
+    }
+   }
+  },
+  {
+   "name": "pelo-gorilla-rivale",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.16,
+     0.14,
+     0.15,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.78
+   },
+   "emissiveFactor": [
+    0,
+    0,
+    0
+   ],
+   "extensions": {
+    "KHR_materials_sheen": {
+     "sheenColorFactor": [
+      0.112,
+      0.098,
+      0.105
+     ],
+     "sheenRoughnessFactor": 0.55
+    },
+    "KHR_materials_ior": {
+     "ior": 1.45
+    },
+    "KHR_materials_specular": {
+     "specularFactor": 0.4
+    }
+   }
+  },
+  {
+   "name": "petto-tan-rivale",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.62,
+     0.48,
+     0.38,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.55
+   },
+   "emissiveFactor": [
+    0,
+    0,
+    0
+   ],
+   "extensions": {
+    "KHR_materials_clearcoat": {
+     "clearcoatFactor": 0.25,
+     "clearcoatRoughnessFactor": 0.25
+    },
+    "KHR_materials_sheen": {
+     "sheenColorFactor": [
+      0.124,
+      0.096,
+      0.076
+     ],
+     "sheenRoughnessFactor": 0.55
+    },
+    "KHR_materials_ior": {
+     "ior": 1.4
+    },
+    "KHR_materials_specular": {
+     "specularFactor": 0.55
+    }
+   }
+  },
+  {
+   "name": "occhio-rosso-rivale",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.45,
+     0.03,
+     0.02,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.18
+   },
+   "emissiveFactor": [
+    1.0,
+    0.08,
+    0.03
+   ],
+   "extensions": {
+    "KHR_materials_clearcoat": {
+     "clearcoatFactor": 0.9,
+     "clearcoatRoughnessFactor": 0.25
+    },
+    "KHR_materials_emissive_strength": {
+     "emissiveStrength": 2.4
+    },
+    "KHR_materials_ior": {
+     "ior": 1.45
+    },
+    "KHR_materials_specular": {
+     "specularFactor": 0.9
+    }
+   }
+  },
+  {
+   "name": "basalto-arena",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.2,
+     0.18,
+     0.22,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.88
+   },
+   "emissiveFactor": [
+    0,
+    0,
+    0
+   ],
+   "extensions": {
+    "KHR_materials_ior": {
+     "ior": 1.5
+    },
+    "KHR_materials_specular": {
+     "specularFactor": 0.35
+    }
+   }
+  },
+  {
+   "name": "lava-crepe",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.25,
+     0.05,
+     0.02,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.7
+   },
+   "emissiveFactor": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "extensions": {
+    "KHR_materials_emissive_strength": {
+     "emissiveStrength": 3.2
+    },
+    "KHR_materials_ior": {
+     "ior": 1.5
+    },
+    "KHR_materials_specular": {
+     "specularFactor": 0.4
+    }
+   }
+  },
+  {
+   "name": "acqua-turchese",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.05,
+     0.55,
+     0.6,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.12
+   },
+   "emissiveFactor": [
+    0.0,
+    0.1,
+    0.12
+   ],
+   "extensions": {
+    "KHR_materials_clearcoat": {
+     "clearcoatFactor": 0.8,
+     "clearcoatRoughnessFactor": 0.25
+    },
+    "KHR_materials_ior": {
+     "ior": 1.33
+    },
+    "KHR_materials_specular": {
+     "specularFactor": 1.0
+    }
+   }
+  },
+  {
+   "name": "anello-oro-arena",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.9,
+     0.66,
+     0.22,
+     1.0
+    ],
+    "metallicFactor": 1.0,
+    "roughnessFactor": 0.3
+   },
+   "emissiveFactor": [
+    0.2,
+    0.1,
+    0.0
+   ],
+   "extensions": {
+    "KHR_materials_clearcoat": {
+     "clearcoatFactor": 0.2,
+     "clearcoatRoughnessFactor": 0.25
+    },
+    "KHR_materials_ior": {
+     "ior": 1.5
+    },
+    "KHR_materials_specular": {
+     "specularFactor": 1.0
+    }
+   }
+  }
+ ]
+}

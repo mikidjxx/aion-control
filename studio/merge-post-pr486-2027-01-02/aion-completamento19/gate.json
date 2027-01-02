@@ -1,0 +1,27 @@
+{
+  "agente": "Completamento19-30",
+  "pass": true,
+  "checks": {
+    "base_calibrata_su_barra_reale": true,
+    "proiettato_sopra_target_64": true,
+    "proiettato_sopra_margine_sicuro": true,
+    "minimi_assi_deboli_rispettati": true,
+    "piano_piu_economico_di_tutti": true,
+    "onde_max_1_pesante": true,
+    "onde_ram_entro_5200": true,
+    "deterministico": true
+  },
+  "livello_reale": 58.6,
+  "livello_proiettato": 66.37,
+  "target": 64.0,
+  "costo_piano_minuti": 395,
+  "audit_consegne": {
+    "cartelle": 268,
+    "complete_4su4": 153,
+    "incomplete": 115
+  },
+  "monitor_film3d": "FAIL finche' forme/acting < 85: il 64 e' tappa, non film-3D",
+  "zero_spend": true,
+  "niente_carta": true,
+  "merge": "nessuno, raggruppato con approvazione Mirko"
+}

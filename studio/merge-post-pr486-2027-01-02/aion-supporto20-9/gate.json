@@ -1,0 +1,21 @@
+{
+  "livello_animazione": 55.1,
+  "obiettivo_film3d": 100,
+  "task_totali": 79,
+  "pianificate": 66,
+  "duplicati_cache": 8,
+  "bloccate_regole": 5,
+  "onde": 42,
+  "ram_max_onda_mb": 5200,
+  "ram_budget_mb": 5200,
+  "ram_naive_mb": 205800,
+  "tempo_naive_min": 3664.0,
+  "tempo_ottimizzato_min": 1723.1,
+  "speedup_modello": 2.13,
+  "brief_riduzione_pct": 87.7,
+  "gruppi_merge": 14,
+  "fusione_prima": true,
+  "piano_deterministico": true,
+  "modello_dichiarato": "simulazione calibrata VM, non render; speedup da rimisurare su coda reale",
+  "pass": true
+}

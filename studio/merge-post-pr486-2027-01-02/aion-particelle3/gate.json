@@ -1,0 +1,44 @@
+{
+  "tecnologie": [
+    "SoA numpy compute-style",
+    "curl-noise divergence-free",
+    "SPH-lite spatial hash gocce",
+    "collisioni pavimento+personaggi",
+    "streak velocita'",
+    "soft-particle depth fade + parallasse 3 strati",
+    "rampa temperatura corpo-nero",
+    "budget 64 strati + pool riciclo"
+  ],
+  "before": {
+    "saturation": 0.3912,
+    "detail": 0.021,
+    "contrast": 0.1528
+  },
+  "after_peak": {
+    "saturation": 0.3864,
+    "detail": 0.0251,
+    "contrast": 0.1609
+  },
+  "benchmark_mecha_cat": {
+    "saturation": 0.337,
+    "detail": 0.0562,
+    "contrast": 0.155
+  },
+  "pixel_pass": true,
+  "detail_vs_benchmark": 0.447,
+  "frames_native_particles": 36,
+  "fps": 24,
+  "base_plate": "pingpong dichiarato",
+  "motion_mean": 18.897,
+  "frozen": 0,
+  "emitted_total": 3827,
+  "peak_alive": 2690,
+  "collisions": 12562,
+  "sph_neighbor_pairs": 16866,
+  "curl_divergence_abs": 1.7763568394002505e-15,
+  "sim_ms_per_frame_mean": 106.39,
+  "audio_rms_dbfs": -19.19,
+  "flash_per_s": 0,
+  "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio destro rosso; 1 megalodonte; niente testo",
+  "monitor_film3d": "FAIL finche' forme/acting <85: particelle su plate, non sculpt"
+}

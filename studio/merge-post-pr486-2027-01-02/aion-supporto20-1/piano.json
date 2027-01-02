@@ -1,0 +1,128 @@
+{
+  "onde": [
+    [
+      "post task 1",
+      "post task 2",
+      "post task 3",
+      "fog task 1"
+    ],
+    [
+      "fog task 2",
+      "fog task 3",
+      "dettagli task 1",
+      "dettagli task 2"
+    ],
+    [
+      "dettagli task 3",
+      "dettagli task 4",
+      "ik task 1",
+      "ik task 2"
+    ],
+    [
+      "ik task 3",
+      "cloth task 1"
+    ],
+    [
+      "cloth task 2"
+    ],
+    [
+      "cloth task 3",
+      "sito task 1",
+      "sito task 2",
+      "sito task 3"
+    ],
+    [
+      "sito task 4",
+      "grafica3d task 1"
+    ],
+    [
+      "grafica3d task 2"
+    ],
+    [
+      "grafica3d task 3"
+    ],
+    [
+      "grafica3d task 4",
+      "emissive task 1",
+      "emissive task 2",
+      "emissive task 3"
+    ],
+    [
+      "gpu task 1",
+      "gpu task 2",
+      "gpu task 3",
+      "gpu task 4"
+    ],
+    [
+      "ambienti task 1"
+    ],
+    [
+      "ambienti task 2"
+    ],
+    [
+      "ambienti task 3"
+    ],
+    [
+      "ambienti task 4"
+    ],
+    [
+      "acting task 1"
+    ],
+    [
+      "acting task 2"
+    ],
+    [
+      "acting task 3"
+    ],
+    [
+      "acting task 4",
+      "ssr task 1",
+      "ssr task 2",
+      "ssr task 3"
+    ],
+    [
+      "texture task 1",
+      "texture task 2",
+      "texture task 3",
+      "movimenti task 1"
+    ],
+    [
+      "movimenti task 2",
+      "movimenti task 3",
+      "movimenti task 4",
+      "pbr task 1"
+    ],
+    [
+      "pbr task 2",
+      "pbr task 3",
+      "fisica task 1"
+    ],
+    [
+      "fisica task 2",
+      "fisica task 3",
+      "shader task 1"
+    ],
+    [
+      "shader task 2",
+      "shader task 3",
+      "shader task 4",
+      "particelle task 1"
+    ],
+    [
+      "particelle task 2",
+      "particelle task 3",
+      "vfx task 1"
+    ],
+    [
+      "vfx task 2",
+      "vfx task 3",
+      "vfx task 4",
+      "colori task 1"
+    ],
+    [
+      "colori task 2",
+      "colori task 3",
+      "colori task 4"
+    ]
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "onde": [
+    [
+      "fusione proof unica moduli nuovi"
+    ],
+    [
+      "barra crescita aggiornata da proof fusa"
+    ],
+    [
+      "merge raggruppato moduli fusi"
+    ],
+    [
+      "integrazione fog+ssr+post su plate"
+    ],
+    [
+      "qa gate monitor proof fusa"
+    ],
+    [
+      "integrazione fisica+ik su rig"
+    ],
+    [
+      "integrazione pbr+texture su GLB",
+      "modulo shader-ambienti v4"
+    ],
+    [
+      "modulo fisica v2",
+      "modulo ik v3",
+      "modulo cloth v4"
+    ],
+    [
+      "modulo pbr v2"
+    ],
+    [
+      "modulo texture v3"
+    ]
+  ],
+  "pianificate": 13,
+  "duplicati": 2,
+  "bloccate": 5,
+  "rinviati_moduli": 9,
+  "stop_moduli": true,
+  "non_fusi": 15,
+  "ram_max_onda": 4200,
+  "pesanti_max_onda": 1,
+  "prime_5": [
+    "fusione proof unica moduli nuovi",
+    "barra crescita aggiornata da proof fusa",
+    "merge raggruppato moduli fusi",
+    "integrazione fog+ssr+post su plate",
+    "qa gate monitor proof fusa"
+  ],
+  "merge_gruppi": 3,
+  "dod": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script",
+    "invarianti arena",
+    "audio -14 LUFS se video",
+    "gap onesto dichiarato"
+  ],
+  "hash": "7a9e7462177f59e1"
+}

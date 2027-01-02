@@ -1,0 +1,55 @@
+{
+  "task": "Completamento23-30",
+  "livello_ora": 58.6,
+  "livello_proiettato": 68.0,
+  "obiettivo_minimo": 64.0,
+  "raggiunge_64_proiettato": true,
+  "soglie_assi_deboli": {
+    "Forme / sculpt": 60,
+    "Acting facce/mani": 63,
+    "Ambienti / profondita'": 66
+  },
+  "soglie_rispettate": true,
+  "interventi_scelti": [
+    "Sculpt teste/mani + strand su GLB v004",
+    "Shapekey acting + camera vicina picchi",
+    "Terrain3D + procedural geometry in scena arena"
+  ],
+  "costo_minuti_stimati": 440,
+  "onde": {
+    "1": [
+      "Sculpt teste/mani + strand su GLB v004",
+      "Shapekey acting + camera vicina picchi"
+    ],
+    "2": [
+      "Terrain3D + procedural geometry in scena arena"
+    ]
+  },
+  "assi_ora": {
+    "Forme / sculpt": 45,
+    "Acting facce/mani": 52,
+    "Movimenti / peso": 64,
+    "Shader / materiali": 68,
+    "Ambienti / profondita'": 56,
+    "Colori": 76,
+    "Suoni / VFX": 62
+  },
+  "assi_proiettati": {
+    "Forme / sculpt": 62,
+    "Acting facce/mani": 71,
+    "Movimenti / peso": 64,
+    "Shader / materiali": 72,
+    "Ambienti / profondita'": 72,
+    "Colori": 76,
+    "Suoni / VFX": 62
+  },
+  "audit_cartelle": {
+    "cartelle_totali": 271,
+    "complete": 177,
+    "incomplete": 94
+  },
+  "deterministico": true,
+  "monitor_film3d": "FAIL finche' forme/acting < 85; 64 e' proiezione del piano, non score Monitor misurato",
+  "zero_spend": true,
+  "pass": true
+}

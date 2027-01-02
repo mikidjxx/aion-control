@@ -1,0 +1,121 @@
+[
+  {
+    "name": "basalto-arena",
+    "metallic": 0.0,
+    "roughness_base": 0.82,
+    "maps": {
+      "albedo": "maps/basalto-arena_albedo.png",
+      "normal": "maps/basalto-arena_normal.png",
+      "roughness": "maps/basalto-arena_roughness.png",
+      "ao": "maps/basalto-arena_ao.png",
+      "height": "maps/basalto-arena_height.png",
+      "emissive": "maps/basalto-arena_emissive.png",
+      "orm": "maps/basalto-arena_orm.png"
+    },
+    "tiling": "repeat",
+    "normal_format": "OpenGL Y+",
+    "orm_packing": "R=AO G=roughness B=metallic"
+  },
+  {
+    "name": "crosta-lava",
+    "metallic": 0.0,
+    "roughness_base": 0.9,
+    "maps": {
+      "albedo": "maps/crosta-lava_albedo.png",
+      "normal": "maps/crosta-lava_normal.png",
+      "roughness": "maps/crosta-lava_roughness.png",
+      "ao": "maps/crosta-lava_ao.png",
+      "height": "maps/crosta-lava_height.png",
+      "emissive": "maps/crosta-lava_emissive.png",
+      "orm": "maps/crosta-lava_orm.png"
+    },
+    "tiling": "repeat",
+    "normal_format": "OpenGL Y+",
+    "orm_packing": "R=AO G=roughness B=metallic"
+  },
+  {
+    "name": "pelle-squalo-aion",
+    "metallic": 0.0,
+    "roughness_base": 0.34,
+    "maps": {
+      "albedo": "maps/pelle-squalo-aion_albedo.png",
+      "normal": "maps/pelle-squalo-aion_normal.png",
+      "roughness": "maps/pelle-squalo-aion_roughness.png",
+      "ao": "maps/pelle-squalo-aion_ao.png",
+      "height": "maps/pelle-squalo-aion_height.png",
+      "emissive": "maps/pelle-squalo-aion_emissive.png",
+      "orm": "maps/pelle-squalo-aion_orm.png"
+    },
+    "tiling": "repeat",
+    "normal_format": "OpenGL Y+",
+    "orm_packing": "R=AO G=roughness B=metallic"
+  },
+  {
+    "name": "criniera-oro",
+    "metallic": 0.15,
+    "roughness_base": 0.48,
+    "maps": {
+      "albedo": "maps/criniera-oro_albedo.png",
+      "normal": "maps/criniera-oro_normal.png",
+      "roughness": "maps/criniera-oro_roughness.png",
+      "ao": "maps/criniera-oro_ao.png",
+      "height": "maps/criniera-oro_height.png",
+      "emissive": "maps/criniera-oro_emissive.png",
+      "orm": "maps/criniera-oro_orm.png"
+    },
+    "tiling": "repeat",
+    "normal_format": "OpenGL Y+",
+    "orm_packing": "R=AO G=roughness B=metallic"
+  },
+  {
+    "name": "pelo-gorilla",
+    "metallic": 0.0,
+    "roughness_base": 0.78,
+    "maps": {
+      "albedo": "maps/pelo-gorilla_albedo.png",
+      "normal": "maps/pelo-gorilla_normal.png",
+      "roughness": "maps/pelo-gorilla_roughness.png",
+      "ao": "maps/pelo-gorilla_ao.png",
+      "height": "maps/pelo-gorilla_height.png",
+      "emissive": "maps/pelo-gorilla_emissive.png",
+      "orm": "maps/pelo-gorilla_orm.png"
+    },
+    "tiling": "repeat",
+    "normal_format": "OpenGL Y+",
+    "orm_packing": "R=AO G=roughness B=metallic"
+  },
+  {
+    "name": "smoking-nero",
+    "metallic": 0.0,
+    "roughness_base": 0.62,
+    "maps": {
+      "albedo": "maps/smoking-nero_albedo.png",
+      "normal": "maps/smoking-nero_normal.png",
+      "roughness": "maps/smoking-nero_roughness.png",
+      "ao": "maps/smoking-nero_ao.png",
+      "height": "maps/smoking-nero_height.png",
+      "emissive": "maps/smoking-nero_emissive.png",
+      "orm": "maps/smoking-nero_orm.png"
+    },
+    "tiling": "repeat",
+    "normal_format": "OpenGL Y+",
+    "orm_packing": "R=AO G=roughness B=metallic"
+  },
+  {
+    "name": "acqua-turchese",
+    "metallic": 0.0,
+    "roughness_base": 0.12,
+    "maps": {
+      "albedo": "maps/acqua-turchese_albedo.png",
+      "normal": "maps/acqua-turchese_normal.png",
+      "roughness": "maps/acqua-turchese_roughness.png",
+      "ao": "maps/acqua-turchese_ao.png",
+      "height": "maps/acqua-turchese_height.png",
+      "emissive": "maps/acqua-turchese_emissive.png",
+      "orm": "maps/acqua-turchese_orm.png"
+    },
+    "tiling": "repeat",
+    "normal_format": "OpenGL Y+",
+    "orm_packing": "R=AO G=roughness B=metallic"
+  }
+]

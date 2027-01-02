@@ -1,0 +1,71 @@
+{
+  "prima": {
+    "saturazione": 0.39,
+    "dettaglio": 0.0028,
+    "contrasto": 0.1872
+  },
+  "dopo": {
+    "saturazione": 0.315,
+    "dettaglio": 0.0414,
+    "contrasto": 0.1494
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "gate_pixel": {
+    "saturazione": true,
+    "dettaglio": true,
+    "contrasto": true
+  },
+  "gate_pass": true,
+  "seam": {
+    "pelle-squalo": {
+      "bordo": 0.0708,
+      "interno": 0.0668,
+      "rapporto": 1.06
+    },
+    "criniera-oro": {
+      "bordo": 0.0676,
+      "interno": 0.0693,
+      "rapporto": 0.98
+    },
+    "pelo-gorilla": {
+      "bordo": 0.0501,
+      "interno": 0.0523,
+      "rapporto": 0.96
+    },
+    "basalto-arena": {
+      "bordo": 0.0528,
+      "interno": 0.0554,
+      "rapporto": 0.95
+    },
+    "lava-emissiva": {
+      "bordo": 0.063,
+      "interno": 0.0674,
+      "rapporto": 0.93
+    },
+    "acqua-turchese": {
+      "bordo": 0.0702,
+      "interno": 0.0734,
+      "rapporto": 0.96
+    }
+  },
+  "materiali": [
+    "pelle-squalo",
+    "criniera-oro",
+    "pelo-gorilla",
+    "basalto-arena",
+    "lava-emissiva",
+    "acqua-turchese"
+  ],
+  "mappe_per_materiale": 7,
+  "risoluzione_mappa": 256,
+  "tileable": "rumore periodico FFT, wrap bilinear"
+}

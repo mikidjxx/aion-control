@@ -1,0 +1,129 @@
+{
+ "onde": [
+  {
+   "task": [
+    {
+     "task": "cervello planner shot arena",
+     "strumento": "planner-dag"
+    },
+    {
+     "task": "memoria ricerca decisioni",
+     "strumento": "memoria"
+    },
+    {
+     "task": "esecuzione render proof",
+     "strumento": "sandbox-exec"
+    },
+    {
+     "task": "percezione visione-qa contact sheet",
+     "strumento": "ricerca-web"
+    }
+   ],
+   "ram_mb": 990,
+   "pesanti": 1
+  },
+  {
+   "task": [
+    {
+     "task": "media sculpt-acting faccia",
+     "strumento": "render-cpu"
+    },
+    {
+     "task": "connettori quota zeroGPU",
+     "strumento": "connettori"
+    },
+    {
+     "task": "sicurezza gate approvazioni",
+     "strumento": "gate-sicurezza"
+    },
+    {
+     "task": "cervello router-tool asse debole",
+     "strumento": "planner-dag"
+    }
+   ],
+   "ram_mb": 2060,
+   "pesanti": 1
+  },
+  {
+   "task": [
+    {
+     "task": "media render-cpu governor",
+     "strumento": "render-cpu"
+    },
+    {
+     "task": "percezione ricerca-web risorse gpu gratis",
+     "strumento": "ricerca-web"
+    },
+    {
+     "task": "connettori social-pacchetti caption",
+     "strumento": "connettori"
+    },
+    {
+     "task": "memoria contesto-mirato agenti",
+     "strumento": "memoria"
+    }
+   ],
+   "ram_mb": 2160,
+   "pesanti": 1
+  },
+  {
+   "task": [
+    {
+     "task": "media audio-sync -14 LUFS",
+     "strumento": "render-cpu"
+    },
+    {
+     "task": "sicurezza scheduler barra crescita",
+     "strumento": "gate-sicurezza"
+    }
+   ],
+   "ram_mb": 1850,
+   "pesanti": 1
+  },
+  {
+   "task": [
+    {
+     "task": "esecuzione git-merge raggruppato",
+     "strumento": "sandbox-exec"
+    }
+   ],
+   "ram_mb": 600,
+   "pesanti": 1
+  },
+  {
+   "task": [
+    {
+     "task": "media webgpu-pc benchmark",
+     "strumento": "render-cpu"
+    }
+   ],
+   "ram_mb": 1800,
+   "pesanti": 1
+  }
+ ],
+ "bloccate": [
+  {
+   "task": "pagamento carta gpu cloud",
+   "motivo": "carta"
+  },
+  {
+   "task": "youtube diretto upload",
+   "motivo": "youtube diretto"
+  },
+  {
+   "task": "everx candidatura",
+   "motivo": "everx"
+  },
+  {
+   "task": "minimax video ue",
+   "motivo": "minimax"
+  },
+  {
+   "task": "kaggle pubblicabile episodio",
+   "motivo": "kaggle pubblicabile"
+  }
+ ],
+ "duplicati_rimossi": 40,
+ "pianificate": 16,
+ "hash": "b5a749291931cafa"
+}

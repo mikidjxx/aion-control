@@ -1,0 +1,50 @@
+[
+  {
+    "nome": "Pymunk / Chipmunk2D",
+    "licenza": "MIT",
+    "ruolo": "corpi rigidi 2D, contatti, attrito/restituzione",
+    "uso_aion": "meccanismi replicati originalmente, nessun codice copiato"
+  },
+  {
+    "nome": "Box2D",
+    "licenza": "MIT",
+    "ruolo": "solver vincoli, ragdoll, CCD",
+    "uso_aion": "meccanismi replicati originalmente"
+  },
+  {
+    "nome": "Matter.js",
+    "licenza": "MIT",
+    "ruolo": "fisica 2D web (gia' in AION via software-online)",
+    "uso_aion": "registro, integrazione browser esistente"
+  },
+  {
+    "nome": "Bullet / pybullet",
+    "licenza": "zlib",
+    "ruolo": "rigid body 3D, ragdoll, vincoli",
+    "uso_aion": "candidato processo esterno, meccanismi replicati"
+  },
+  {
+    "nome": "Jolt Physics",
+    "licenza": "MIT",
+    "ruolo": "fisica 3D videogiochi moderni, character controller",
+    "uso_aion": "candidato esterno Godot/PC, meccanismi replicati"
+  },
+  {
+    "nome": "Rapier",
+    "licenza": "Apache-2.0",
+    "ruolo": "fisica 2D/3D Rust+WASM deterministica",
+    "uso_aion": "candidato runner WebGPU/WASM PC Mirko"
+  },
+  {
+    "nome": "MuJoCo",
+    "licenza": "Apache-2.0",
+    "ruolo": "dinamica articolata, molle, contatti morbidi",
+    "uso_aion": "meccanismi molla-smorzatore replicati"
+  },
+  {
+    "nome": "XPBD (metodo)",
+    "licenza": "pubblicazione/metodo",
+    "ruolo": "catene/cloth/soft-body stabili a iterazioni",
+    "uso_aion": "implementazione originale criniera/cravatta"
+  }
+]

@@ -1,0 +1,85 @@
+{
+  "agente": "Ottimizzazione1-50",
+  "livello_attuale": 58.6,
+  "target": 66.4,
+  "livello_proiettato_se_gate_passano": 67.26,
+  "guadagno_pesato_piano": 8.66,
+  "assi_piano": {
+    "Forme/sculpt": {
+      "ora": 45,
+      "peso": 0.22,
+      "guadagno_richiesto": 12,
+      "obiettivo": 57
+    },
+    "Acting": {
+      "ora": 52,
+      "peso": 0.18,
+      "guadagno_richiesto": 10,
+      "obiettivo": 62
+    },
+    "Movimenti": {
+      "ora": 64,
+      "peso": 0.15,
+      "guadagno_richiesto": 6,
+      "obiettivo": 70
+    },
+    "Shader/materiali": {
+      "ora": 68,
+      "peso": 0.15,
+      "guadagno_richiesto": 6,
+      "obiettivo": 74
+    },
+    "Ambienti": {
+      "ora": 56,
+      "peso": 0.15,
+      "guadagno_richiesto": 10,
+      "obiettivo": 66
+    },
+    "Colori": {
+      "ora": 76,
+      "peso": 0.07,
+      "guadagno_richiesto": 4,
+      "obiettivo": 80
+    },
+    "Suoni/VFX": {
+      "ora": 62,
+      "peso": 0.08,
+      "guadagno_richiesto": 8,
+      "obiettivo": 70
+    }
+  },
+  "pixel_prima": {
+    "saturazione": 0.4433,
+    "dettaglio": 0.0396,
+    "contrasto": 0.1653
+  },
+  "pixel_dopo": {
+    "saturazione": 0.4216,
+    "dettaglio": 0.0521,
+    "contrasto": 0.1862
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "clipping_dopo": 0.0741,
+  "lut64_speedup_vs_naive": 211.07,
+  "audit": {
+    "cartelle": 278,
+    "complete_gate_report_prima_dopo": 176,
+    "gruppi_stem_duplicati": 27
+  },
+  "checks": {
+    "dettaglio_migliora": true,
+    "saturazione_sopra_benchmark": true,
+    "contrasto_sopra_benchmark": true,
+    "clipping_sotto_8pct": true,
+    "lut_piu_veloce": true,
+    "piano_raggiunge_66_4": true
+  },
+  "monitor_film3d": "FAIL finche' forme/acting < 85: 66,4 e' tappa, non film-3D",
+  "zero_spend": true,
+  "merge": "nessuno, raggruppato con approvazione Mirko",
+  "pass": true
+}

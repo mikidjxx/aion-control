@@ -1,0 +1,41 @@
+{
+  "livello_attuale": 58.6,
+  "obiettivo": 66.4,
+  "livello_piano": 66.5,
+  "score_piano": {
+    "Forme / sculpt": 56,
+    "Acting facce/mani": 62,
+    "Movimenti / peso": 70,
+    "Shader / materiali": 72,
+    "Ambienti / profondita'": 64,
+    "Colori": 86,
+    "Suoni / VFX": 66
+  },
+  "passi": 53,
+  "costo_modello_ore_agente": 229.7,
+  "pixel_prima": {
+    "saturazione": 0.6026,
+    "dettaglio": 0.0235,
+    "contrasto": 0.1452
+  },
+  "pixel_dopo_stack64": {
+    "saturazione": 0.7654,
+    "dettaglio": 0.0389,
+    "contrasto": 0.182
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "check": {
+    "piano_ge_66_4": true,
+    "dettaglio_migliora": true,
+    "saturazione_sopra_benchmark": true,
+    "contrasto_sopra_benchmark": true,
+    "assi_deboli_pavimenti": true
+  },
+  "monitor_film3d": "FAIL (forme/acting < 85): piano intermedio 66,4, non film-3D",
+  "nota_onesta": "livello reale 58,6 finche' Monitor rimisura proof fusa; 66,4 e' piano ottimizzato + proof pixel stack64",
+  "gate_pass": true
+}

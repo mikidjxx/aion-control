@@ -1,0 +1,58 @@
+{
+  "agente": "Completamento6-30",
+  "base": "proof fusione unica (58.6) + stack completamento misurato",
+  "livello_prima": 58.6,
+  "livello_dopo_stima_moduli": 64.2,
+  "obiettivo_minimo": 64,
+  "obiettivo_raggiunto_stima": true,
+  "assi_prima": {
+    "Forme / sculpt": 45,
+    "Acting facce/mani": 52,
+    "Movimenti / peso": 64,
+    "Shader / materiali": 68,
+    "Ambienti / profondita'": 56,
+    "Colori": 76,
+    "Suoni / VFX": 62
+  },
+  "assi_dopo": {
+    "Forme / sculpt": 50,
+    "Acting facce/mani": 56,
+    "Movimenti / peso": 70,
+    "Shader / materiali": 74,
+    "Ambienti / profondita'": 64,
+    "Colori": 80,
+    "Suoni / VFX": 70
+  },
+  "pixel_prima": {
+    "saturazione": 0.4421,
+    "dettaglio": 0.0412,
+    "contrasto": 0.1672,
+    "clipping": 0.0062
+  },
+  "pixel_dopo": {
+    "saturazione": 0.4683,
+    "dettaglio": 0.0499,
+    "contrasto": 0.1776,
+    "clipping": 0.0058
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "gate_pixel": {
+    "saturazione": true,
+    "dettaglio_soglia_monitor": true,
+    "dettaglio_benchmark_pieno": false,
+    "contrasto": true,
+    "clipping_sotto_8pct": true,
+    "frozen_zero": true
+  },
+  "motion_medio": 27.215,
+  "frame_congelati": 0,
+  "frame_nativi": 18,
+  "output": "540x960, 18 frame 12fps pingpong dichiarato, 24fps duplicazione",
+  "invarianti": "passata fotometrica: Aion sx 2.6m 1 dente oro, rivale dx 4.2m scala 1.615 solo occhio destro anatomico rosso, 1 megalodonte, niente testo",
+  "monitor_film3d": "FAIL finche' forme/acting < 85: 64 e' completamento moduli+pixel, non film-3D",
+  "nota_score": "assi dopo = stima da moduli validati applicati; barra ufficiale la aggiorna il Monitor"
+}

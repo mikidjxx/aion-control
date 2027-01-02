@@ -1,0 +1,825 @@
+{
+ "onde": [
+  [
+   "grafica3d task 0"
+  ],
+  [
+   "shader task 50",
+   "shader task 43",
+   "shader task 36"
+  ],
+  [
+   "qualita task 65",
+   "shader task 29",
+   "qualita task 58"
+  ],
+  [
+   "shader task 22",
+   "qualita task 51",
+   "shader task 15",
+   "qualita task 44"
+  ],
+  [
+   "shader task 8",
+   "qualita task 37",
+   "shader task 1",
+   "qualita task 30"
+  ],
+  [
+   "qualita task 23",
+   "qualita task 16",
+   "qualita task 9",
+   "qualita task 2"
+  ],
+  [
+   "grafica3d task 63",
+   "grafica3d task 56",
+   "grafica3d task 49",
+   "grafica3d task 42"
+  ],
+  [
+   "grafica3d task 35",
+   "grafica3d task 28",
+   "grafica3d task 21",
+   "grafica3d task 14"
+  ],
+  [
+   "grafica3d task 7",
+   "vfx task 66",
+   "vfx task 59",
+   "vfx task 52"
+  ],
+  [
+   "vfx task 45",
+   "vfx task 38",
+   "fisica task 67",
+   "vfx task 31"
+  ],
+  [
+   "fisica task 60",
+   "vfx task 24",
+   "fisica task 53"
+  ],
+  [
+   "vfx task 17",
+   "fisica task 46",
+   "vfx task 10"
+  ],
+  [
+   "fisica task 39",
+   "vfx task 3",
+   "shader task 64",
+   "fisica task 32"
+  ],
+  [
+   "shader task 57",
+   "fisica task 25",
+   "fisica task 18"
+  ],
+  [
+   "fisica task 11",
+   "fisica task 4",
+   "pbr task 68",
+   "pbr task 61"
+  ],
+  [
+   "pbr task 54",
+   "pbr task 47",
+   "pbr task 40"
+  ],
+  [
+   "pbr task 33",
+   "pbr task 26",
+   "pbr task 19",
+   "pbr task 12"
+  ],
+  [
+   "pbr task 5",
+   "post task 69",
+   "post task 62"
+  ],
+  [
+   "post task 55",
+   "post task 48",
+   "post task 41"
+  ],
+  [
+   "post task 34",
+   "post task 27",
+   "post task 20",
+   "post task 13"
+  ],
+  [
+   "post task 6"
+  ]
+ ],
+ "help_pack": [
+  {
+   "task": "grafica3d task 0",
+   "asse": "forme",
+   "score_asse": 45,
+   "helper": "Sculpt/Strand",
+   "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "shader task 50",
+   "asse": "ambienti",
+   "score_asse": 48,
+   "helper": "RenderProsp",
+   "consiglio": "profondita 1/Z vera, pubblico/lava/fossato in scena",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "shader task 43",
+   "asse": "ambienti",
+   "score_asse": 48,
+   "helper": "RenderProsp",
+   "consiglio": "profondita 1/Z vera, pubblico/lava/fossato in scena",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "shader task 36",
+   "asse": "ambienti",
+   "score_asse": 48,
+   "helper": "RenderProsp",
+   "consiglio": "profondita 1/Z vera, pubblico/lava/fossato in scena",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "qualita task 65",
+   "asse": "acting",
+   "score_asse": 52,
+   "helper": "Qualita2",
+   "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "shader task 29",
+   "asse": "ambienti",
+   "score_asse": 48,
+   "helper": "RenderProsp",
+   "consiglio": "profondita 1/Z vera, pubblico/lava/fossato in scena",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "qualita task 58",
+   "asse": "acting",
+   "score_asse": 52,
+   "helper": "Qualita2",
+   "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "shader task 22",
+   "asse": "ambienti",
+   "score_asse": 48,
+   "helper": "RenderProsp",
+   "consiglio": "profondita 1/Z vera, pubblico/lava/fossato in scena",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "qualita task 51",
+   "asse": "acting",
+   "score_asse": 52,
+   "helper": "Qualita2",
+   "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "shader task 15",
+   "asse": "ambienti",
+   "score_asse": 48,
+   "helper": "RenderProsp",
+   "consiglio": "profondita 1/Z vera, pubblico/lava/fossato in scena",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "qualita task 44",
+   "asse": "acting",
+   "score_asse": 52,
+   "helper": "Qualita2",
+   "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "shader task 8",
+   "asse": "ambienti",
+   "score_asse": 48,
+   "helper": "RenderProsp",
+   "consiglio": "profondita 1/Z vera, pubblico/lava/fossato in scena",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "qualita task 37",
+   "asse": "acting",
+   "score_asse": 52,
+   "helper": "Qualita2",
+   "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "shader task 1",
+   "asse": "ambienti",
+   "score_asse": 48,
+   "helper": "RenderProsp",
+   "consiglio": "profondita 1/Z vera, pubblico/lava/fossato in scena",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "qualita task 30",
+   "asse": "acting",
+   "score_asse": 52,
+   "helper": "Qualita2",
+   "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "qualita task 23",
+   "asse": "acting",
+   "score_asse": 52,
+   "helper": "Qualita2",
+   "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "qualita task 16",
+   "asse": "acting",
+   "score_asse": 52,
+   "helper": "Qualita2",
+   "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "qualita task 9",
+   "asse": "acting",
+   "score_asse": 52,
+   "helper": "Qualita2",
+   "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "qualita task 2",
+   "asse": "acting",
+   "score_asse": 52,
+   "helper": "Qualita2",
+   "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "grafica3d task 63",
+   "asse": "forme",
+   "score_asse": 45,
+   "helper": "Sculpt/Strand",
+   "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "grafica3d task 56",
+   "asse": "forme",
+   "score_asse": 45,
+   "helper": "Sculpt/Strand",
+   "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "grafica3d task 49",
+   "asse": "forme",
+   "score_asse": 45,
+   "helper": "Sculpt/Strand",
+   "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "grafica3d task 42",
+   "asse": "forme",
+   "score_asse": 45,
+   "helper": "Sculpt/Strand",
+   "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "grafica3d task 35",
+   "asse": "forme",
+   "score_asse": 45,
+   "helper": "Sculpt/Strand",
+   "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "grafica3d task 28",
+   "asse": "forme",
+   "score_asse": 45,
+   "helper": "Sculpt/Strand",
+   "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "grafica3d task 21",
+   "asse": "forme",
+   "score_asse": 45,
+   "helper": "Sculpt/Strand",
+   "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "grafica3d task 14",
+   "asse": "forme",
+   "score_asse": 45,
+   "helper": "Sculpt/Strand",
+   "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "grafica3d task 7",
+   "asse": "forme",
+   "score_asse": 45,
+   "helper": "Sculpt/Strand",
+   "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "vfx task 66",
+   "asse": "suoni_vfx",
+   "score_asse": 55,
+   "helper": "EffettiSpeciali",
+   "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "vfx task 59",
+   "asse": "suoni_vfx",
+   "score_asse": 55,
+   "helper": "EffettiSpeciali",
+   "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "vfx task 52",
+   "asse": "suoni_vfx",
+   "score_asse": 55,
+   "helper": "EffettiSpeciali",
+   "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "vfx task 45",
+   "asse": "suoni_vfx",
+   "score_asse": 55,
+   "helper": "EffettiSpeciali",
+   "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "vfx task 38",
+   "asse": "suoni_vfx",
+   "score_asse": 55,
+   "helper": "EffettiSpeciali",
+   "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "fisica task 67",
+   "asse": "movimenti",
+   "score_asse": 58,
+   "helper": "Fisica/IK",
+   "consiglio": "foot-plant IK, penetrazione suolo 0, recoil a molla",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "vfx task 31",
+   "asse": "suoni_vfx",
+   "score_asse": 55,
+   "helper": "EffettiSpeciali",
+   "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "fisica task 60",
+   "asse": "movimenti",
+   "score_asse": 58,
+   "helper": "Fisica/IK",
+   "consiglio": "foot-plant IK, penetrazione suolo 0, recoil a molla",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "vfx task 24",
+   "asse": "suoni_vfx",
+   "score_asse": 55,
+   "helper": "EffettiSpeciali",
+   "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "fisica task 53",
+   "asse": "movimenti",
+   "score_asse": 58,
+   "helper": "Fisica/IK",
+   "consiglio": "foot-plant IK, penetrazione suolo 0, recoil a molla",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "vfx task 17",
+   "asse": "suoni_vfx",
+   "score_asse": 55,
+   "helper": "EffettiSpeciali",
+   "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "fisica task 46",
+   "asse": "movimenti",
+   "score_asse": 58,
+   "helper": "Fisica/IK",
+   "consiglio": "foot-plant IK, penetrazione suolo 0, recoil a molla",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "vfx task 10",
+   "asse": "suoni_vfx",
+   "score_asse": 55,
+   "helper": "EffettiSpeciali",
+   "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "fisica task 39",
+   "asse": "movimenti",
+   "score_asse": 58,
+   "helper": "Fisica/IK",
+   "consiglio": "foot-plant IK, penetrazione suolo 0, recoil a molla",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "vfx task 3",
+   "asse": "suoni_vfx",
+   "score_asse": 55,
+   "helper": "EffettiSpeciali",
+   "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "shader task 64",
+   "asse": "ambienti",
+   "score_asse": 48,
+   "helper": "RenderProsp",
+   "consiglio": "profondita 1/Z vera, pubblico/lava/fossato in scena",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "fisica task 32",
+   "asse": "movimenti",
+   "score_asse": 58,
+   "helper": "Fisica/IK",
+   "consiglio": "foot-plant IK, penetrazione suolo 0, recoil a molla",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "shader task 57",
+   "asse": "ambienti",
+   "score_asse": 48,
+   "helper": "RenderProsp",
+   "consiglio": "profondita 1/Z vera, pubblico/lava/fossato in scena",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "fisica task 25",
+   "asse": "movimenti",
+   "score_asse": 58,
+   "helper": "Fisica/IK",
+   "consiglio": "foot-plant IK, penetrazione suolo 0, recoil a molla",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "fisica task 18",
+   "asse": "movimenti",
+   "score_asse": 58,
+   "helper": "Fisica/IK",
+   "consiglio": "foot-plant IK, penetrazione suolo 0, recoil a molla",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "fisica task 11",
+   "asse": "movimenti",
+   "score_asse": 58,
+   "helper": "Fisica/IK",
+   "consiglio": "foot-plant IK, penetrazione suolo 0, recoil a molla",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "fisica task 4",
+   "asse": "movimenti",
+   "score_asse": 58,
+   "helper": "Fisica/IK",
+   "consiglio": "foot-plant IK, penetrazione suolo 0, recoil a molla",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "pbr task 68",
+   "asse": "shader",
+   "score_asse": 62,
+   "helper": "MaterialiPBR",
+   "consiglio": "32 materiali in scena, dettaglio >=0.040 poi 0.056",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "pbr task 61",
+   "asse": "shader",
+   "score_asse": 62,
+   "helper": "MaterialiPBR",
+   "consiglio": "32 materiali in scena, dettaglio >=0.040 poi 0.056",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "pbr task 54",
+   "asse": "shader",
+   "score_asse": 62,
+   "helper": "MaterialiPBR",
+   "consiglio": "32 materiali in scena, dettaglio >=0.040 poi 0.056",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "pbr task 47",
+   "asse": "shader",
+   "score_asse": 62,
+   "helper": "MaterialiPBR",
+   "consiglio": "32 materiali in scena, dettaglio >=0.040 poi 0.056",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "pbr task 40",
+   "asse": "shader",
+   "score_asse": 62,
+   "helper": "MaterialiPBR",
+   "consiglio": "32 materiali in scena, dettaglio >=0.040 poi 0.056",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "pbr task 33",
+   "asse": "shader",
+   "score_asse": 62,
+   "helper": "MaterialiPBR",
+   "consiglio": "32 materiali in scena, dettaglio >=0.040 poi 0.056",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "pbr task 26",
+   "asse": "shader",
+   "score_asse": 62,
+   "helper": "MaterialiPBR",
+   "consiglio": "32 materiali in scena, dettaglio >=0.040 poi 0.056",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "pbr task 19",
+   "asse": "shader",
+   "score_asse": 62,
+   "helper": "MaterialiPBR",
+   "consiglio": "32 materiali in scena, dettaglio >=0.040 poi 0.056",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "pbr task 12",
+   "asse": "shader",
+   "score_asse": 62,
+   "helper": "MaterialiPBR",
+   "consiglio": "32 materiali in scena, dettaglio >=0.040 poi 0.056",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "pbr task 5",
+   "asse": "shader",
+   "score_asse": 62,
+   "helper": "MaterialiPBR",
+   "consiglio": "32 materiali in scena, dettaglio >=0.040 poi 0.056",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "post task 69",
+   "asse": "colori",
+   "score_asse": 74,
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT 64 strati compilata, via ciano Aion, occhio dx rivale rosso",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "post task 62",
+   "asse": "colori",
+   "score_asse": 74,
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT 64 strati compilata, via ciano Aion, occhio dx rivale rosso",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "post task 55",
+   "asse": "colori",
+   "score_asse": 74,
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT 64 strati compilata, via ciano Aion, occhio dx rivale rosso",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "post task 48",
+   "asse": "colori",
+   "score_asse": 74,
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT 64 strati compilata, via ciano Aion, occhio dx rivale rosso",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "post task 41",
+   "asse": "colori",
+   "score_asse": 74,
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT 64 strati compilata, via ciano Aion, occhio dx rivale rosso",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "post task 34",
+   "asse": "colori",
+   "score_asse": 74,
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT 64 strati compilata, via ciano Aion, occhio dx rivale rosso",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "post task 27",
+   "asse": "colori",
+   "score_asse": 74,
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT 64 strati compilata, via ciano Aion, occhio dx rivale rosso",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "post task 20",
+   "asse": "colori",
+   "score_asse": 74,
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT 64 strati compilata, via ciano Aion, occhio dx rivale rosso",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "post task 13",
+   "asse": "colori",
+   "score_asse": 74,
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT 64 strati compilata, via ciano Aion, occhio dx rivale rosso",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  },
+  {
+   "task": "post task 6",
+   "asse": "colori",
+   "score_asse": 74,
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT 64 strati compilata, via ciano Aion, occhio dx rivale rosso",
+   "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio dx rosso; 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0.337 dettaglio 0.0562 contrasto 0.155; frozen 0; audio -14 LUFS",
+   "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+  }
+ ],
+ "pianificate": 70,
+ "duplicati_cache": 8,
+ "bloccate_regole": 5,
+ "n_onde": 21,
+ "ram_max_onda_mb": 4990,
+ "max_pesanti_onda": 1,
+ "gruppi_merge": 14
+}

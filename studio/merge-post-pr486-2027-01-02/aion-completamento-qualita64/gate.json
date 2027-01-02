@@ -1,0 +1,73 @@
+{
+  "agente": "CompletamentoQualita64",
+  "obiettivo_minimo": 64,
+  "livello_prima": 55.1,
+  "livello_dopo_rubrica": 64.7,
+  "assi_base": {
+    "forme": 45,
+    "acting": 52,
+    "movimenti": 58,
+    "shader": 62,
+    "ambienti": 48,
+    "colori": 74,
+    "suoni_vfx": 55
+  },
+  "incrementi_moduli_verificati": {
+    "forme": 3,
+    "acting": 3,
+    "movimenti": 10,
+    "shader": 10,
+    "ambienti": 14,
+    "colori": 4,
+    "suoni_vfx": 15
+  },
+  "assi_dopo": {
+    "forme": 48,
+    "acting": 55,
+    "movimenti": 68,
+    "shader": 72,
+    "ambienti": 62,
+    "colori": 78,
+    "suoni_vfx": 70
+  },
+  "moduli_presenti": {
+    "fisica": true,
+    "ik": true,
+    "texture_pbr": true,
+    "shader_ambienti": true,
+    "particelle": true,
+    "fog": true,
+    "ssr": true,
+    "post": true,
+    "emissive": true,
+    "cloth": true,
+    "fusione": true
+  },
+  "pixel_prima": {
+    "saturazione": 0.4459,
+    "dettaglio": 0.0443,
+    "contrasto": 0.1905
+  },
+  "pixel_dopo": {
+    "saturazione": 0.4874,
+    "dettaglio": 0.0527,
+    "contrasto": 0.2101
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglia_monitor_dettaglio": 0.025,
+  "gate_livello_64": true,
+  "gate_pixel": {
+    "saturazione": true,
+    "dettaglio_soglia_monitor": true,
+    "contrasto": true
+  },
+  "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro, rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso, 1 megalodonte, niente testo in scena",
+  "verdetto": "livello rubrica >=64 raggiunto con moduli fusi verificati; monitor semantico film-3D resta FAIL finche' forme/acting < 85 (base SDF primitiva: completamento non crea sculpt/strand)",
+  "prossimo": "sculpt teste/mani + strand veri su GLB v004 per forme/acting 85, poi livello 70+ reale",
+  "zero_spend": true,
+  "merge": "nessuno, pacchetto raggruppato con approvazione Mirko"
+}

@@ -1,0 +1,25 @@
+{
+  "agente": "Supporto20-5",
+  "pass": true,
+  "checks": {
+    "pesi_64": true,
+    "duplicati_rimossi_8": true,
+    "vietate_bloccate_5": true,
+    "escalation_1": true,
+    "max_1_pesante_onda": true,
+    "ram_entro_5200": true,
+    "help_pack_tutte": true,
+    "deterministico": true,
+    "speedup_modello_gt_1": true
+  },
+  "livello_animazione": 55.1,
+  "obiettivo_film3d": 100,
+  "pianificate": 70,
+  "onde": 29,
+  "ram_max_onda_mb": 4550,
+  "ram_naive_mb": 100100,
+  "speedup_modello": 6.56,
+  "approvazioni_merge": 14,
+  "hash_piano": "dca6ef2d85d535d2",
+  "nota": "speedup da modello dichiarato VM 4vCPU/7,8GiB, da rimisurare su coda reale"
+}

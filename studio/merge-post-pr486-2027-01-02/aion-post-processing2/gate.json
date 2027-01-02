@@ -1,0 +1,45 @@
+{
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "prima": {
+    "saturazione": 0.3513,
+    "dettaglio": 0.0079,
+    "contrasto": 0.1307,
+    "clipping_pct": 0.61
+  },
+  "dopo": {
+    "saturazione": 0.4617,
+    "dettaglio": 0.0285,
+    "contrasto": 0.2126,
+    "clipping_pct": 3.91
+  },
+  "dettaglio_pre_grana": 0.0256,
+  "controlli": {
+    "saturazione_sopra_benchmark": true,
+    "contrasto_sopra_benchmark": true,
+    "dettaglio_sopra_soglia_monitor": true,
+    "dettaglio_migliorato": true,
+    "clipping_sotto_8pct": true,
+    "strati_64": true
+  },
+  "gate_pixel": "PASS",
+  "monitor_film3d": "FAIL (post su mesh primitive: forme/acting < 85)",
+  "strati_applicati": 64,
+  "famiglie": [
+    "esposizione_tonemap",
+    "colore_selettivo",
+    "dettaglio_locale",
+    "bloom_glow",
+    "atmosfera",
+    "lente",
+    "grana_dither",
+    "finish"
+  ],
+  "delta_max_passo_lsb": 2.686,
+  "hash_parametri": "25f75b65a47b6590",
+  "base": "aion-qualita1-shapekey-dettaglio-v009-prima.png",
+  "nota_dettaglio": "dettaglio gate misurato PRIMA della grana: la grana non deve gonfiare la metrica"
+}

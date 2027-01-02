@@ -1,0 +1,96 @@
+{
+  "livello_attuale": 55.1,
+  "soglia": 64.0,
+  "livello_proiettato": 64.26,
+  "assi_attuali": {
+    "forme": 45,
+    "acting": 52,
+    "ambienti": 48,
+    "movimenti": 58,
+    "shader": 62,
+    "suoni_vfx": 55,
+    "colori": 74
+  },
+  "assi_proiettati": {
+    "forme": 57,
+    "acting": 62,
+    "ambienti": 62,
+    "movimenti": 66,
+    "shader": 64,
+    "suoni_vfx": 62,
+    "colori": 76
+  },
+  "pesi_64": {
+    "forme": 14,
+    "acting": 12,
+    "ambienti": 12,
+    "movimenti": 8,
+    "shader": 8,
+    "suoni_vfx": 6,
+    "colori": 4
+  },
+  "task_scelte": [
+    "forme-bocca",
+    "acting-occhi",
+    "amb-shader",
+    "mov-easing",
+    "sha-emissive",
+    "vfx-audio",
+    "col-palette",
+    "amb-depth",
+    "amb-pubblico",
+    "acting-mani",
+    "forme-sculpt",
+    "acting-shapekey",
+    "forme-strand",
+    "mov-ik",
+    "mov-fisica",
+    "vfx-particelle"
+  ],
+  "minuti_totali": 1970,
+  "onde": [
+    [
+      "forme-bocca",
+      "acting-occhi",
+      "amb-shader"
+    ],
+    [
+      "mov-easing",
+      "sha-emissive",
+      "vfx-audio",
+      "col-palette"
+    ],
+    [
+      "amb-depth",
+      "acting-mani"
+    ],
+    [
+      "amb-pubblico",
+      "mov-ik",
+      "mov-fisica"
+    ],
+    [
+      "forme-sculpt"
+    ],
+    [
+      "acting-shapekey",
+      "vfx-particelle"
+    ],
+    [
+      "forme-strand"
+    ]
+  ],
+  "ram_max_onda_mb": 5200,
+  "pesanti_max_onda": 1,
+  "duplicati_rimossi": 2,
+  "vietate_bloccate": 5,
+  "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro gazelle",
+    "rivale destra 4.2m, scala 1.615, solo occhio destro anatomico rosso",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, flash <= 3/s, audio -14 LUFS",
+    "mai subdivision su mesh mergiate (OOM), mai carta/spesa"
+  ],
+  "monitor_film3d": "FAIL finche forme/acting < 85",
+  "nota": "proiezione modello: livello reale solo a proof fusa gate PASS"
+}

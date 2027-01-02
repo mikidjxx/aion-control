@@ -1,0 +1,91 @@
+{
+  "agente": "Completamento22-30",
+  "base": "FusioneProofUnica 18 frame nativi 540x960 12fps (fisica/IK/PBR/shader/particelle/fog/SSR/post)",
+  "ottimizzazione": "64 micro-strati (8 famiglie x 8 passi), dettaglio 2 scale pre-grana, bloom emissive, qualifier ciano, tonemap, vignetta, grana/dither",
+  "passo_massimo_medio_lsb": 0.57,
+  "prima": {
+    "saturazione": 0.4421,
+    "dettaglio": 0.0443,
+    "contrasto": 0.1897,
+    "clipping_pct": 0.6211
+  },
+  "dopo": {
+    "saturazione": 0.4813,
+    "dettaglio": 0.0606,
+    "contrasto": 0.2142,
+    "clipping_pct": 0.8778
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglia_monitor_dettaglio": 0.025,
+  "rapporti_benchmark_pct": {
+    "saturazione": 100.0,
+    "dettaglio": 100.0,
+    "contrasto": 100.0
+  },
+  "qualita_pixel_pesata": 100.0,
+  "target_qualita": 64.0,
+  "livello_animazione_prima": 55.1,
+  "livello_animazione_proiettato": 64.1,
+  "assi": {
+    "Forme / sculpt": {
+      "prima": 45,
+      "dopo": 50,
+      "peso": 20,
+      "motivo": "SDF acting + procedural geometry; niente sculpt pulito"
+    },
+    "Acting facce/mani": {
+      "prima": 52,
+      "dopo": 57,
+      "peso": 20,
+      "motivo": "shapekey/brow/jaw + IK grip; mani ancora primitive"
+    },
+    "Movimenti / peso": {
+      "prima": 58,
+      "dopo": 67,
+      "peso": 15,
+      "motivo": "fisica detriti, IK foot-plant slide 0, squash ancorato"
+    },
+    "Shader / materiali": {
+      "prima": 62,
+      "dopo": 75,
+      "peso": 15,
+      "motivo": "PBR texture, emissive HDR, SSR fossato, post 64 strati"
+    },
+    "Ambienti / profondita'": {
+      "prima": 48,
+      "dopo": 66,
+      "peso": 10,
+      "motivo": "shader ambienti, fog volumetrica, terrain/procedural"
+    },
+    "Colori": {
+      "prima": 74,
+      "dopo": 79,
+      "peso": 10,
+      "motivo": "palette + qualifier ciano, saturazione sopra benchmark"
+    },
+    "Suoni / VFX": {
+      "prima": 55,
+      "dopo": 69,
+      "peso": 10,
+      "motivo": "particelle curl/SPH, audio sync -14 LUFS"
+    }
+  },
+  "motion_medio": 30.724,
+  "frame_congelati": 0,
+  "gate": {
+    "qualita_pixel_almeno_64": true,
+    "livello_proiettato_almeno_64": true,
+    "dettaglio_soglia_monitor": true,
+    "saturazione_benchmark": true,
+    "contrasto_benchmark": true,
+    "clipping_sotto_8pct": true,
+    "frozen_zero": true
+  },
+  "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro, rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso, 1 megalodonte, niente testo",
+  "verdetto": "gate qualita' 64 PASS (pixel pesato + livello proiettato); monitor semantico film-3D FAIL finche' forme/acting < 85, delta assi da validare Monitor prima di aggiornare la barra ufficiale",
+  "pass": true
+}

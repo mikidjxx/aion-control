@@ -1,0 +1,19 @@
+{
+  "saturazione_prima": 0.5512,
+  "saturazione": 0.5514,
+  "dettaglio_prima": 0.0044,
+  "dettaglio": 0.0049,
+  "contrasto": 0.1417,
+  "benchmark": {
+    "sat": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "residuo_vincoli_medio": 0.0161,
+  "stretch_p99": 1.148,
+  "tip_displacement_px": 64.3,
+  "motion": 1.58,
+  "frozen": 0,
+  "frame_nativi": 36,
+  "fps_nativi": 12
+}

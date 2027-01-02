@@ -1,0 +1,72 @@
+{
+  "agente": "Completamento13-30",
+  "base": "aion-fusione-proof-unica",
+  "parametri_scelti": {
+    "dettaglio": 0.55,
+    "saturazione": 1.02,
+    "bloom": 0.25
+  },
+  "prima": {
+    "saturazione": 0.4391,
+    "dettaglio": 0.0373,
+    "contrasto": 0.1606,
+    "clipping": 0.0042
+  },
+  "dopo": {
+    "saturazione": 0.4571,
+    "dettaglio": 0.0504,
+    "contrasto": 0.1912,
+    "clipping": 0.0245
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "frame_nativi": 18,
+  "fps_nativi": 12,
+  "output_fps": 24,
+  "duplicazione_dichiarata": true,
+  "pingpong_dichiarato": true,
+  "calcolo": "360x640, output upscale 540x960 dichiarato",
+  "durata_s": 2.916667,
+  "motion_media": 31.443,
+  "frozen": 0,
+  "assi_prima": {
+    "Forme/sculpt": 45,
+    "Acting": 52,
+    "Movimenti": 64,
+    "Shader": 68,
+    "Ambienti": 56,
+    "Colori": 76,
+    "Suoni/VFX": 62
+  },
+  "assi_dopo_stima": {
+    "Forme/sculpt": 52,
+    "Acting": 58,
+    "Movimenti": 68,
+    "Shader": 74,
+    "Ambienti": 64,
+    "Colori": 80,
+    "Suoni/VFX": 70
+  },
+  "pesi": {
+    "Forme/sculpt": 0.2,
+    "Acting": 0.18,
+    "Movimenti": 0.15,
+    "Shader": 0.15,
+    "Ambienti": 0.12,
+    "Colori": 0.1,
+    "Suoni/VFX": 0.1
+  },
+  "livello_prima": 58.7,
+  "livello_dopo_stima": 64.8,
+  "target_64": true,
+  "monitor_film3d": "FAIL forme/acting < 85 (stima interna, non barra ufficiale)",
+  "pass": true
+}

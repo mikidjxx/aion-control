@@ -1,0 +1,12 @@
+{
+ "riferimento": "Effekseer (effekseer/Effekseer)",
+ "licenza": "MIT",
+ "runtime": [
+  "Godot 4 (EffekseerForGodot4)",
+  "WebGL/WebGPU",
+  "Unity",
+  "Unreal"
+ ],
+ "uso_in_aion": "meccanismi ricreati originalmente, nessun codice/asset copiato; export futuro verso runtime Godot/WebGL sul PC di Mirko",
+ "verifica": "ricerca web 2027-01-02"
+}

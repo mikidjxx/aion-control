@@ -1,0 +1,31 @@
+{
+ "agente": "Completamento28-30",
+ "audit_reale": {
+  "totali": 259,
+  "complete": 163,
+  "quasi": 23,
+  "incomplete": 73,
+  "manca": {
+   "gate": 69,
+   "report": 86,
+   "script": 53,
+   "prima_dopo": 74
+  }
+ },
+ "quasi_finite_chiudibili": 23,
+ "media_assi_attuale": 56.29,
+ "media_assi_target": 67.0,
+ "target_64_raggiunto_su_carta": true,
+ "livello_barra_reale": 55.1,
+ "task_pianificate": 31,
+ "onde": 9,
+ "ram_max_onda_mb": 5000,
+ "pesanti_max_onda": 1,
+ "bloccate_regole_dure": 0,
+ "piano_deterministico": true,
+ "zero_spend": true,
+ "niente_carta": true,
+ "merge_eseguito": false,
+ "monitor_film3d": "FAIL finche' forme/acting <85 e proof fusa non passa gate",
+ "gate": "PASS"
+}

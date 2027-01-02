@@ -1,0 +1,32 @@
+{
+  "task_totali": 85,
+  "pianificate": 72,
+  "duplicati_cache": 8,
+  "bloccate_regole": 5,
+  "helper_copertura": "72/72",
+  "onde": 36,
+  "ram_picco_onda_mb": 5175,
+  "ram_budget_mb": 5200,
+  "pesanti_max_onda": 1,
+  "tempo_naive_min_modello": 2925.0,
+  "tempo_ottimizzato_min_modello": 967.0,
+  "speedup_modello": 3.02,
+  "ram_naive_12_concorrenti_mb": 19846,
+  "brief_riduzione_pct": 90.0,
+  "approvazioni_mirko": 15,
+  "livello_ora": 55.1,
+  "obiettivo": 100,
+  "assurdo": 120,
+  "deterministico": true,
+  "hash_piano": "54cc0494fe863d7a",
+  "checks": {
+    "duplicati_intercettati": true,
+    "vietate_bloccate": true,
+    "helper_tutti": true,
+    "ram_entro_budget": true,
+    "max_1_pesante": true,
+    "speedup_almeno_1_5": true,
+    "deterministico": true
+  },
+  "PASS": true
+}

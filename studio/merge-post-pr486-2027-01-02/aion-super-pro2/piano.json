@@ -1,0 +1,198 @@
+{
+  "livello_ora": 55.1,
+  "obiettivo": 100.0,
+  "gap_assi": [
+    {
+      "asse": "forme_sculpt",
+      "score": 45,
+      "gap": 55.0,
+      "priorita": 12.03,
+      "helper": "Sculpt/DisneyReplica3+Grafica3D1",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; MAI subdivision su mesh mergiate (OOM)"
+    },
+    {
+      "asse": "acting",
+      "score": 52,
+      "gap": 48.0,
+      "priorita": 9.0,
+      "helper": "Qualita2+Agente4 mani",
+      "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina ai picchi"
+    },
+    {
+      "asse": "ambienti",
+      "score": 48,
+      "gap": 52.0,
+      "priorita": 8.12,
+      "helper": "RenderProsp+GraficaSup4",
+      "consiglio": "profondita 1/Z vera, pubblico/lava/fossato in scena Godot/Blender, niente 2.5D piatto"
+    },
+    {
+      "asse": "movimenti",
+      "score": 58,
+      "gap": 42.0,
+      "priorita": 5.25,
+      "helper": "GruppoA movimenti+GPUReplace",
+      "consiglio": "foot IK, jerk basso, frozen 0, scala rivale/Aion 1,615"
+    },
+    {
+      "asse": "suoni_vfx",
+      "score": 55,
+      "gap": 45.0,
+      "priorita": 4.92,
+      "helper": "GraficaSup6+EffettiSpeciali",
+      "consiglio": "audio sync -14 LUFS ogni proof, VFX in scena su sculpt non compositing"
+    },
+    {
+      "asse": "shader",
+      "score": 62,
+      "gap": 38.0,
+      "priorita": 4.75,
+      "helper": "GraficaSup2+DisneyReplica4",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056 benchmark"
+    },
+    {
+      "asse": "colori",
+      "score": 74,
+      "gap": 26.0,
+      "priorita": 2.03,
+      "helper": "GraficaSup5+filtri64",
+      "consiglio": "LUT 64 strati compilata, Aion via ciano, clipping <=8%"
+    }
+  ],
+  "pianificate": 60,
+  "duplicati_helper": 8,
+  "bloccate_regole": 5,
+  "onde": [
+    [
+      "gpu salto qualita giro 1",
+      "suoni_vfx salto qualita giro 1",
+      "tool salto qualita giro 1",
+      "tool salto qualita giro 2"
+    ],
+    [
+      "tool salto qualita giro 3",
+      "tool salto qualita giro 4",
+      "tool salto qualita giro 5",
+      "tool salto qualita giro 6"
+    ],
+    [
+      "movimenti salto qualita giro 1",
+      "forme_sculpt salto qualita giro 1"
+    ],
+    [
+      "ambienti salto qualita giro 1",
+      "gpu salto qualita giro 2",
+      "gpu salto qualita giro 3",
+      "gpu salto qualita giro 4"
+    ],
+    [
+      "gpu salto qualita giro 5",
+      "gpu salto qualita giro 6",
+      "acting salto qualita giro 1",
+      "colori salto qualita giro 1"
+    ],
+    [
+      "forme_sculpt salto qualita giro 2"
+    ],
+    [
+      "forme_sculpt salto qualita giro 3"
+    ],
+    [
+      "forme_sculpt salto qualita giro 4"
+    ],
+    [
+      "forme_sculpt salto qualita giro 5"
+    ],
+    [
+      "forme_sculpt salto qualita giro 6",
+      "sito salto qualita giro 1",
+      "sito salto qualita giro 2",
+      "sito salto qualita giro 3"
+    ],
+    [
+      "sito salto qualita giro 4",
+      "sito salto qualita giro 5",
+      "sito salto qualita giro 6",
+      "suoni_vfx salto qualita giro 2"
+    ],
+    [
+      "suoni_vfx salto qualita giro 3",
+      "suoni_vfx salto qualita giro 4",
+      "suoni_vfx salto qualita giro 5",
+      "suoni_vfx salto qualita giro 6"
+    ],
+    [
+      "movimenti salto qualita giro 2",
+      "movimenti salto qualita giro 3",
+      "movimenti salto qualita giro 4",
+      "movimenti salto qualita giro 5"
+    ],
+    [
+      "movimenti salto qualita giro 6",
+      "ambienti salto qualita giro 2"
+    ],
+    [
+      "ambienti salto qualita giro 3"
+    ],
+    [
+      "ambienti salto qualita giro 4"
+    ],
+    [
+      "ambienti salto qualita giro 5"
+    ],
+    [
+      "ambienti salto qualita giro 6"
+    ],
+    [
+      "shader salto qualita giro 1"
+    ],
+    [
+      "acting salto qualita giro 2"
+    ],
+    [
+      "acting salto qualita giro 3"
+    ],
+    [
+      "acting salto qualita giro 4"
+    ],
+    [
+      "acting salto qualita giro 5"
+    ],
+    [
+      "acting salto qualita giro 6"
+    ],
+    [
+      "shader salto qualita giro 2"
+    ],
+    [
+      "shader salto qualita giro 3"
+    ],
+    [
+      "shader salto qualita giro 4"
+    ],
+    [
+      "shader salto qualita giro 5"
+    ],
+    [
+      "shader salto qualita giro 6",
+      "colori salto qualita giro 2",
+      "colori salto qualita giro 3",
+      "colori salto qualita giro 4"
+    ],
+    [
+      "colori salto qualita giro 5",
+      "colori salto qualita giro 6"
+    ]
+  ],
+  "merge_pack_onde": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+  ],
+  "ram_max_onda_mb": 3400,
+  "brief_esempio": "OBIETTIVO 55.1->100 FILM-3D | campo=gpu | mentore=GPUReplace+RisorseGPU | consiglio=hero ZeroGPU 231/300s + Flow in AION; niente carta, Kaggle mai pubblicabile | QA=gate proxy 5% costo poi hero | invarianti: Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; flash <=3/s; audio -14 LUFS; frozen 0 | output: prima/dopo+gate.json+report+script",
+  "hash": "e319b865b431351c"
+}

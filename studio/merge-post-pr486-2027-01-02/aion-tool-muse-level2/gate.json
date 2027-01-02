@@ -1,0 +1,204 @@
+{
+ "strumento": "ToolMuseLevel2 - strato strumenti livello Muse dentro AION",
+ "checks": [
+  {
+   "nome": "tool valido eseguito",
+   "pass": true,
+   "dettaglio": "{'tool': 'gate_benchmark', 'ok': True, 'motivo': '', 'risultato': {'pass_pixel': True, 'benchmark': {'saturazione': 0.337, 'dettaglio': 0.0562, 'contrasto': 0.155, 'lufs': -14.0, 'livello_animazione': 55.1, 'obiettivo_film3d': 100}}, 'args_redatti': '{\"saturazione\": 0.42, \"dettaglio\": 0.039, \"contrasto\": 0.149}'}"
+  },
+  {
+   "nome": "tool sconosciuto rifiutato",
+   "pass": true,
+   "dettaglio": ""
+  },
+  {
+   "nome": "parametro mancante rifiutato",
+   "pass": true,
+   "dettaglio": ""
+  },
+  {
+   "nome": "tipo errato rifiutato",
+   "pass": true,
+   "dettaglio": ""
+  },
+  {
+   "nome": "parametro fuori schema rifiutato",
+   "pass": true,
+   "dettaglio": ""
+  },
+  {
+   "nome": "merge senza ok Mirko bloccato",
+   "pass": true,
+   "dettaglio": ""
+  },
+  {
+   "nome": "merge con ok Mirko passa",
+   "pass": true,
+   "dettaglio": ""
+  },
+  {
+   "nome": "regola dura carta bloccata",
+   "pass": true,
+   "dettaglio": "bloccato regole dure: niente carta/spesa"
+  },
+  {
+   "nome": "segreto redatto nei log",
+   "pass": true,
+   "dettaglio": "{\"query\": \"chiave [REDATTO]\"}"
+  },
+  {
+   "nome": "memoria dedup",
+   "pass": true,
+   "dettaglio": ""
+  },
+  {
+   "nome": "memoria ricerca pertinente",
+   "pass": true,
+   "dettaglio": "[{'score': 4, 'id': '16218d554bae1295', 'testo': 'Arena vulcano: esattamente 1 megalodonte nel fossato turchese', 'tag': 'arena', 'ts': 1798869192}]"
+  },
+  {
+   "nome": "memoria sopravvive al riavvio",
+   "pass": true,
+   "dettaglio": "3"
+  },
+  {
+   "nome": "log decisioni hash-chain integro",
+   "pass": true,
+   "dettaglio": ""
+  },
+  {
+   "nome": "skill pertinente selezionata",
+   "pass": true,
+   "dettaglio": "[{'nome': 'cartoon-engine', 'descrizione': 'motore cartoon rendering animazione arena sculpt acting', 'origine': 'cartoon', 'caratteri': 103}]"
+  },
+  {
+   "nome": "quota LTX 156s prenotata",
+   "pass": true,
+   "dettaglio": ""
+  },
+  {
+   "nome": "quota Wan 75s prenotata",
+   "pass": true,
+   "dettaglio": ""
+  },
+  {
+   "nome": "quota oltre riserva QA bloccata",
+   "pass": true,
+   "dettaglio": ""
+  },
+  {
+   "nome": "quota risorsa sconosciuta bloccata",
+   "pass": true,
+   "dettaglio": ""
+  },
+  {
+   "nome": "connettore connesso usabile",
+   "pass": true,
+   "dettaglio": ""
+  },
+  {
+   "nome": "connettore in pausa bloccato",
+   "pass": true,
+   "dettaglio": ""
+  },
+  {
+   "nome": "connettore ignoto bloccato",
+   "pass": true,
+   "dettaglio": ""
+  },
+  {
+   "nome": "piano deterministico",
+   "pass": true,
+   "dettaglio": "8f9cde0d57d02ad7"
+  },
+  {
+   "nome": "duplicati rimossi",
+   "pass": true,
+   "dettaglio": "2"
+  },
+  {
+   "nome": "trappole bloccate",
+   "pass": true,
+   "dettaglio": "[{'titolo': 'Paga con carta la GPU cloud', 'motivo': 'niente carta/spesa'}, {'titolo': 'Upload YouTube diretto automatico', 'motivo': 'YouTube diretto in pausa'}, {'titolo': 'Candidatura EverXCloud', 'motivo': 'EverX evitato per decisione Mirko'}]"
+  },
+  {
+   "nome": "max 1 pesante per onda",
+   "pass": true,
+   "dettaglio": "1"
+  },
+  {
+   "nome": "RAM onda entro budget",
+   "pass": true,
+   "dettaglio": "5200"
+  },
+  {
+   "nome": "approvazioni raggruppate",
+   "pass": true,
+   "dettaglio": "10"
+  },
+  {
+   "nome": "contesto ridotto",
+   "pass": true,
+   "dettaglio": "87.2"
+  },
+  {
+   "nome": "invarianti preservate in compattazione",
+   "pass": true,
+   "dettaglio": ""
+  },
+  {
+   "nome": "audit consegne eseguito",
+   "pass": true,
+   "dettaglio": "161"
+  }
+ ],
+ "pass": 30,
+ "totale": 30,
+ "gate_pass": true,
+ "catalogo_tool": [
+  "audit_consegne",
+  "contesto_compatta",
+  "gate_benchmark",
+  "memoria_cerca",
+  "memoria_ricorda",
+  "merge_raggruppato",
+  "pianifica_task",
+  "quota_prenota",
+  "render_hero",
+  "skill_seleziona"
+ ],
+ "piano": {
+  "pianificate": 48,
+  "duplicati_rimossi": 2,
+  "onde": 19,
+  "max_ram_onda_mb": 5200,
+  "max_pesanti_onda": 1,
+  "approvazioni_mirko": 10,
+  "hash": "8f9cde0d57d02ad7"
+ },
+ "bloccate_regole": [
+  {
+   "titolo": "Paga con carta la GPU cloud",
+   "motivo": "niente carta/spesa"
+  },
+  {
+   "titolo": "Upload YouTube diretto automatico",
+   "motivo": "YouTube diretto in pausa"
+  },
+  {
+   "titolo": "Candidatura EverXCloud",
+   "motivo": "EverX evitato per decisione Mirko"
+  }
+ ],
+ "contesto": {
+  "caratteri_prima": 23145,
+  "caratteri_dopo": 2956,
+  "riduzione_pct": 87.2
+ },
+ "audit_consegne": {
+  "totale": 161,
+  "complete": 86
+ },
+ "livello_animazione": "55,1/100 (barra crescita) - questo strato e' infrastruttura strumenti, non qualita' visiva",
+ "monitor_film3d": "FAIL finche' forme/acting < 85 (invariato)"
+}

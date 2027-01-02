@@ -1,0 +1,189 @@
+{
+  "operatore": "AAA6-texture",
+  "zero_spend": true,
+  "merge": false,
+  "prima": {
+    "saturazione": 0.3798,
+    "dettaglio": 0.0032,
+    "contrasto": 0.1586
+  },
+  "dopo": {
+    "saturazione": 0.3858,
+    "dettaglio": 0.0233,
+    "contrasto": 0.169
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "gate_pixel_monitor": false,
+  "dettaglio_vs_benchmark": 0.415,
+  "texel_density_px_m": {
+    "hero": 512,
+    "supporto": 256,
+    "fondo": 128
+  },
+  "piano_asset": [
+    {
+      "asset": "aion-corpo",
+      "tier": "hero",
+      "area_m2": 3.2,
+      "res_tile": 1024,
+      "tiling": false,
+      "mappe": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "byte_rgba8": 16777215,
+      "byte_bc": 4194303
+    },
+    {
+      "asset": "aion-criniera",
+      "tier": "hero",
+      "area_m2": 1.1,
+      "res_tile": 1024,
+      "tiling": false,
+      "mappe": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "byte_rgba8": 16777215,
+      "byte_bc": 4194303
+    },
+    {
+      "asset": "rivale-corpo",
+      "tier": "hero",
+      "area_m2": 9.5,
+      "res_tile": 1024,
+      "tiling": false,
+      "mappe": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "byte_rgba8": 16777215,
+      "byte_bc": 4194303
+    },
+    {
+      "asset": "arena-piattaforma",
+      "tier": "supporto",
+      "area_m2": 530.0,
+      "res_tile": 1024,
+      "tiling": true,
+      "mappe": [
+        "albedo",
+        "normal",
+        "orm",
+        "emissive"
+      ],
+      "byte_rgba8": 22369620,
+      "byte_bc": 5592404
+    },
+    {
+      "asset": "fossato-acqua",
+      "tier": "supporto",
+      "area_m2": 250.0,
+      "res_tile": 1024,
+      "tiling": true,
+      "mappe": [
+        "normal",
+        "orm"
+      ],
+      "byte_rgba8": 11184810,
+      "byte_bc": 2796202
+    },
+    {
+      "asset": "tribune-pubblico",
+      "tier": "fondo",
+      "area_m2": 900.0,
+      "res_tile": 1024,
+      "tiling": true,
+      "mappe": [
+        "albedo",
+        "orm"
+      ],
+      "byte_rgba8": 11184810,
+      "byte_bc": 2796202
+    },
+    {
+      "asset": "vulcani-fondo",
+      "tier": "fondo",
+      "area_m2": 4000.0,
+      "res_tile": 1024,
+      "tiling": true,
+      "mappe": [
+        "albedo",
+        "emissive"
+      ],
+      "byte_rgba8": 11184810,
+      "byte_bc": 2796202
+    }
+  ],
+  "memoria_mb_rgba8": 106.26,
+  "memoria_mb_bc": 26.56,
+  "risparmio_compressione_x": 4.0,
+  "mip_aliasing_mse_nearest": 0.015174763277173042,
+  "mip_aliasing_mse_mip": 2.1296536942827515e-05,
+  "mip_miglioramento_x": 712.5,
+  "virtual_texture_streaming": {
+    "richieste": 5760,
+    "hit_rate": 0.9607638888888889,
+    "tile_caricate": 226,
+    "mb_streamati": 3.702784,
+    "mb_intera_texture": 16.777216
+  },
+  "colorspace_roundtrip_err_max": 3.3306690738754696e-16,
+  "registro_mappe": [
+    {
+      "materiale": "pelle-squalo",
+      "albedo": "sRGB",
+      "normal": "lineare",
+      "orm": "lineare R=AO G=rough B=metal",
+      "emissive": "sRGB HDR"
+    },
+    {
+      "materiale": "criniera-oro",
+      "albedo": "sRGB",
+      "normal": "lineare",
+      "orm": "lineare R=AO G=rough B=metal",
+      "emissive": "sRGB HDR"
+    },
+    {
+      "materiale": "pelo-gorilla",
+      "albedo": "sRGB",
+      "normal": "lineare",
+      "orm": "lineare R=AO G=rough B=metal",
+      "emissive": "sRGB HDR"
+    },
+    {
+      "materiale": "smoking-nero",
+      "albedo": "sRGB",
+      "normal": "lineare",
+      "orm": "lineare R=AO G=rough B=metal",
+      "emissive": "sRGB HDR"
+    },
+    {
+      "materiale": "basalto-arena",
+      "albedo": "sRGB",
+      "normal": "lineare",
+      "orm": "lineare R=AO G=rough B=metal",
+      "emissive": "sRGB HDR"
+    },
+    {
+      "materiale": "crosta-lava",
+      "albedo": "sRGB",
+      "normal": "lineare",
+      "orm": "lineare R=AO G=rough B=metal",
+      "emissive": "sRGB HDR"
+    }
+  ],
+  "gap": "lookdev sfere, non GLB sculpt/strand; dettaglio sotto benchmark pieno; BC/streaming stimati in CPU, da misurare in Godot/WebGPU PC"
+}

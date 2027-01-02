@@ -1,0 +1,36 @@
+{
+ "livello_animazione": 55.1,
+ "obiettivo_film3d": 100,
+ "task_totali": 23,
+ "pianificate": 16,
+ "duplicati_cache": 2,
+ "bloccate_regole": 5,
+ "onde": 5,
+ "ram_max_onda_mb": 5000,
+ "ram_budget_mb": 5200,
+ "ram_naive_mb": 18700,
+ "tempo_modello_naive_min": 2002.0,
+ "tempo_modello_onde_min": 340,
+ "speedup_modello": 5.89,
+ "prime_chiusure": [
+  "fix crea video click live",
+  "acting shapekey bocca"
+ ],
+ "merge_gruppi": 4,
+ "audit_cartelle_reali": {
+  "cartelle": 226,
+  "complete": 137,
+  "quasi": 34,
+  "incomplete": 55,
+  "manca": {
+   "gate": 61,
+   "report": 71,
+   "script": 50,
+   "prima_dopo": 68
+  }
+ },
+ "piano_deterministico": true,
+ "zero_spend": true,
+ "niente_carta": true,
+ "pass": true
+}

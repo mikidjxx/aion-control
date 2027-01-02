@@ -1,0 +1,854 @@
+{
+  "pronte": [
+    "aion-agente-gestione",
+    "aion-agente-indipendente",
+    "aion-anime-tech1",
+    "aion-anime-tech2",
+    "aion-anime-tech3",
+    "aion-anime-tech4",
+    "aion-applicazione-rendering",
+    "aion-applicazioni-3d1",
+    "aion-applicazioni3d2",
+    "aion-applicazioni3d3",
+    "aion-campo-gpu-extra2-temporal-vault",
+    "aion-campo-librerie-extra1",
+    "aion-campo-librerie-extra2",
+    "aion-campo-sito-extra1",
+    "aion-campo-sito-extra2-sicurezza",
+    "aion-dettagli-grafica1",
+    "aion-dettagli-grafica2",
+    "aion-disney-replica1-maya",
+    "aion-disney-replica10-presto-shotgrid-unreal",
+    "aion-disney-replica2-houdini",
+    "aion-disney-replica3-zbrush",
+    "aion-disney-replica4-substance",
+    "aion-disney-replica5-nuke",
+    "aion-disney-replica6-renderman-arnold",
+    "aion-disney-replica7-xgen",
+    "aion-disney-replica8-mari-photoshop",
+    "aion-disney-replica9-aftereffects-premiere",
+    "aion-effetti-speciali1",
+    "aion-effetti-speciali2",
+    "aion-emissive-maps3",
+    "aion-fisica-movimenti1",
+    "aion-fisica-movimenti2",
+    "aion-fisica-movimenti3",
+    "aion-fix-crea-video1",
+    "aion-fix-crea-video2",
+    "aion-fix-crea-video3",
+    "aion-flow-integrazione",
+    "aion-gpualt4-swarm-render",
+    "aion-gpureplace1",
+    "aion-gpureplace2-adaptive",
+    "aion-gpureplace3-tile64",
+    "aion-gpureplace4-foveavault64",
+    "aion-gpureplace5-adaptive-fovea",
+    "aion-inverse-kinematics1",
+    "aion-inverse-kinematics2",
+    "aion-inverse-kinematics3",
+    "aion-librerie-exp1",
+    "aion-luci-volumetriche1",
+    "aion-luci-volumetriche2",
+    "aion-luci-volumetriche3",
+    "aion-materiali-pbr1",
+    "aion-materiali-pbr2",
+    "aion-monitor-qualita-benchmark",
+    "aion-motore-migliore1",
+    "aion-motore-migliore10",
+    "aion-motore-migliore2",
+    "aion-motore-migliore3",
+    "aion-motore-migliore4",
+    "aion-motore-migliore5",
+    "aion-motore-migliore6",
+    "aion-motore-migliore7",
+    "aion-motore-migliore8",
+    "aion-motore-migliore9",
+    "aion-ottimizza-agenti1",
+    "aion-ottimizza-agenti10",
+    "aion-ottimizza-agenti2",
+    "aion-ottimizza-agenti3",
+    "aion-ottimizza-agenti4",
+    "aion-ottimizza-agenti5",
+    "aion-ottimizza-agenti6",
+    "aion-ottimizza-agenti7",
+    "aion-ottimizza-agenti8",
+    "aion-ottimizza-agenti9",
+    "aion-particelle1",
+    "aion-particelle2",
+    "aion-post-processing1",
+    "aion-post-processing2",
+    "aion-post-processing3",
+    "aion-procedural-geometry2",
+    "aion-programmi-utili1",
+    "aion-programmi-utili2",
+    "aion-risorse-gpu1",
+    "aion-risorse-gpu2",
+    "aion-risorse-gpu3",
+    "aion-salto-qualita1",
+    "aion-salto-qualita2",
+    "aion-shader-ambienti1",
+    "aion-shader-ambienti2",
+    "aion-shader-ambienti3",
+    "aion-software-online-codice",
+    "aion-ssr-reflection1",
+    "aion-ssr-reflection2",
+    "aion-ssr-reflection3",
+    "aion-super-pro1",
+    "aion-super-pro10",
+    "aion-super-pro11",
+    "aion-super-pro12",
+    "aion-super-pro2",
+    "aion-super-pro3",
+    "aion-super-pro4",
+    "aion-super-pro5",
+    "aion-super-pro6",
+    "aion-super-pro7",
+    "aion-super-pro8",
+    "aion-super-pro9",
+    "aion-supervisore-super1",
+    "aion-supervisore-super2",
+    "aion-supporto-avanzato1",
+    "aion-supporto-avanzato2",
+    "aion-supporto-avanzato3",
+    "aion-supporto-avanzato4",
+    "aion-supporto-avanzato5",
+    "aion-supporto-avanzato6",
+    "aion-supporto-librerie-precisione64",
+    "aion-supporto-sito",
+    "aion-supporto20-1",
+    "aion-supporto20-10",
+    "aion-supporto20-12",
+    "aion-supporto20-13",
+    "aion-supporto20-14",
+    "aion-supporto20-16",
+    "aion-supporto20-17",
+    "aion-supporto20-18",
+    "aion-supporto20-2",
+    "aion-supporto20-5",
+    "aion-supporto20-6",
+    "aion-supporto20-7",
+    "aion-supporto20-8",
+    "aion-texture-pbr2",
+    "aion-tool-extra1",
+    "aion-tool-extra2",
+    "aion-tool-filtri",
+    "aion-tool-muse-level1",
+    "aion-tool-muse-level2",
+    "aion-tool-muse-level3",
+    "aion-tool-muse-level4",
+    "aion-tool-muse-level5",
+    "aion-verifica-premerge5",
+    "aion-volumetric-fog1",
+    "aion-volumetric-fog2",
+    "aion-volumetric-fog3"
+  ],
+  "bloccate": [
+    {
+      "nome": "aion-3d-work-assets",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-agente1-corto-arena-5s",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-agente1-rig-audio-mane",
+      "manca": [
+        "gate",
+        "report",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-agente1-sculpt-strand",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-agente1-tool-grafici-arena",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-agente1-v007-arena-viva",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-agente1-v008-mechacat",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-agente2-godot-shot3",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-agente2-godot-shot3-glb",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-agente2-godot-v004-arena",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-agente2-pattern-arena",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-agente2-pubblico-lava-cielo",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-agente2-salto-pubblico-sculpt",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-agente3-acting-shell-vfx-grandi-frames",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-agente5-bake-glb-godot",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-agente5-loader32-godot",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-agente5-shader-perfetti-mappe",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-asset-pack-v2",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-audio-agent11-stems",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-autorizza-merge",
+      "manca": [
+        "gate",
+        "report",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-barra-crescita",
+      "manca": [
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-batch1-sample",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-campo-grafica-extra1",
+      "manca": [
+        "script"
+      ]
+    },
+    {
+      "nome": "aion-campo-grafica-extra2-frames",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-campo-supervisore-extra1",
+      "manca": [
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-campo-supervisore-extra2",
+      "manca": [
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-cf-github-scaling",
+      "manca": [
+        "gate",
+        "report",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-cloth-simulation1",
+      "manca": [
+        "gate",
+        "report",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-cloth-simulation2",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-cloth-simulation3",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-comfy-everx-pacchetto",
+      "manca": [
+        "gate",
+        "report",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-design-tools",
+      "manca": [
+        "gate",
+        "report",
+        "script"
+      ]
+    },
+    {
+      "nome": "aion-emissive-maps1",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-emissive-maps2",
+      "manca": [
+        "gate",
+        "report",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-ep12-reference-pack",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-ep5-keyshot-package",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-film-v3-battaglia-tre-stelle-ep1.film-work",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-film-v3-shotlist-ep1",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-filtri64",
+      "manca": [
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-flow-arena-leap2",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-fusione-proof-unica",
+      "manca": [
+        "gate",
+        "report",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-gpualt6-webgpu-runner",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-grafica-sup1-sculpt-forme-frames",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-grafica-sup1-sculpt-forme-frames-grade",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-grafica3d1",
+      "manca": [
+        "gate",
+        "report",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-grafica3d2-frames",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-graficasup2-shader-materiali-luci-frames",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-graficasup3-frames",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-materiali-pbr3",
+      "manca": [
+        "gate",
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-modelscope-wan-pacchetto",
+      "manca": [
+        "gate",
+        "report",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-particelle3",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-procedural-geometry1",
+      "manca": [
+        "gate",
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-procedural-geometry3",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-qualita1-acting-occhio-v008-frames",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-qualita1-sculpt-shellfur-v007-frames",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-qualita1-shapekey-dettaglio-v009-frames",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-qualita2-sculpt-shellfur-frames",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-regia-direttore-ep1-produzione",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-renderprosp2-frames",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-revisione-sito1",
+      "manca": [
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-revisione-sito3-design",
+      "manca": [
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-runner-d1-r2-checklist",
+      "manca": [
+        "gate",
+        "report",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-runner-pc-webgpu",
+      "manca": [
+        "gate",
+        "report",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-runner-section-patch",
+      "manca": [
+        "gate",
+        "report",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-runner-store-patch",
+      "manca": [
+        "gate",
+        "report",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-software-demo-assets",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-sprites-pack",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-supervisore2",
+      "manca": [
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-supporto-gpu-precisione",
+      "manca": [
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-supporto-tool-precisione64",
+      "manca": [
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-supporto20-11",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-supporto20-15",
+      "manca": [
+        "gate",
+        "report",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-supporto20-19",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-supporto20-20",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-supporto20-3",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-supporto20-4",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-supporto20-9",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-texture-pbr1",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-texture-pbr3",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-tool-install-3tool",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "nome": "aion-verifica-premerge2",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-verifica-premerge3",
+      "manca": [
+        "gate",
+        "report",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-vgpu-sample.film-work",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    },
+    {
+      "nome": "aion-vulcano",
+      "manca": [
+        "gate",
+        "report",
+        "script",
+        "prima-dopo"
+      ]
+    }
+  ],
+  "segreti": [],
+  "file_vuoti": [
+    "aion-cloth-simulation1/proof.log"
+  ],
+  "pesanti_fuori_repo": [
+    [
+      "aion-film-v3-battaglia-tre-stelle-ep1.film-work/seg-7131dd000c66-01.mp4",
+      5630299
+    ],
+    [
+      "aion-film-v3-battaglia-tre-stelle-ep1.film-work/seg-7131dd000c66-03.mp4",
+      6182777
+    ],
+    [
+      "aion-film-v3-battaglia-tre-stelle-ep1.film-work/seg-7131dd000c66-06.mp4",
+      6830564
+    ],
+    [
+      "aion-film-v3-battaglia-tre-stelle-ep1.film-work/seg-7131dd000c66-07.mp4",
+      6155707
+    ],
+    [
+      "aion-film-v3-battaglia-tre-stelle-ep1.film-work/seg-7131dd000c66-08.mp4",
+      5674093
+    ],
+    [
+      "aion-film-v3-battaglia-tre-stelle-ep1.film-work/audio-7131dd000c66.wav",
+      10584044
+    ],
+    [
+      "aion-film-v3-battaglia-tre-stelle-ep1.film-work/seg-7131dd000c66-05.mp4",
+      6124285
+    ],
+    [
+      "aion-fisica-movimenti2/proof-3s.mp4",
+      5964648
+    ],
+    [
+      "aion-regia-direttore-ep1-produzione/audio-regia.wav",
+      7056044
+    ]
+  ]
+}

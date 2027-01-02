@@ -1,0 +1,29 @@
+{
+  "prima": {
+    "saturazione": 0.4221,
+    "dettaglio_gradiente": 0.0153,
+    "contrasto_std": 0.1819
+  },
+  "dopo": {
+    "saturazione": 0.4548,
+    "dettaglio_gradiente": 0.0141,
+    "contrasto_std": 0.1879
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "frame_nativi": 24,
+  "fps_nativi": 12,
+  "output_fps": 24,
+  "duplicazione_dichiarata": true,
+  "frozen": 0,
+  "motion_medio": 0.699,
+  "transmittanza_media": 0.8235,
+  "durata_ffprobe": "2.000000",
+  "invarianti": "base v009 invariata: Aion sx 1 dente oro, rivale dx scala 1,615 occhio destro rosso, 1 megalodonte, niente testo",
+  "zero_spend": true,
+  "merge": false,
+  "gate_pixel": "FAIL/misto"
+}

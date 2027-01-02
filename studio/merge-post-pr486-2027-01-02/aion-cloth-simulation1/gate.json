@@ -1,0 +1,36 @@
+{
+  "cloth": "XPBD griglia strutturale+shear+bending, substep 3, iterazioni 34 passate sequenziali",
+  "particelle": {
+    "cravatta": 50,
+    "criniera_6_ciocche": 96,
+    "panno_rivale": 40
+  },
+  "stretch_medio_max": 0.0412,
+  "stretch_picco": 0.1807,
+  "penetrazione_corpo_px_max": 0.0,
+  "oscillazione_punta_cravatta_px": 112.2,
+  "oscillazione_naive_px": 0.0,
+  "pixel_dopo": {
+    "saturazione": 0.6263,
+    "dettaglio": 0.0114,
+    "contrasto": 0.175
+  },
+  "pixel_prima": {
+    "saturazione": 0.6267,
+    "dettaglio": 0.0104,
+    "contrasto": 0.1733
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "motion_medio": 4.118,
+  "frozen": 0,
+  "frame_nativi": 36,
+  "fps_nativi": 12,
+  "output": "540x960 24fps duplicazione dichiarata",
+  "audio": "synth vento/ruggito/thump loudnorm -14 LUFS",
+  "gate_cloth": "PASS",
+  "monitor_film3d": "FAIL forme/acting primitivi, cloth vero ma plate stilizzata"
+}

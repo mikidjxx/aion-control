@@ -1,0 +1,94 @@
+{
+ "pass": true,
+ "checks": {
+  "registro_20_strumenti_7_famiglie": true,
+  "copertura_misurata_onesta": true,
+  "gap_nominato_sculpt_browser": true,
+  "duplicati_rimossi": true,
+  "vietate_bloccate_5": true,
+  "max_1_pesante_onda": true,
+  "ram_entro_budget": true,
+  "piano_deterministico": true,
+  "regole_dure_fail_closed": true
+ },
+ "score": {
+  "strumenti": 20,
+  "livello_muse_medio": 90.5,
+  "livello_aion_ora": 62.6,
+  "gap": 27.9,
+  "copertura_pct": 69.1,
+  "per_famiglia": {
+   "cervello": {
+    "ora": 62.3,
+    "muse": 93.3,
+    "gap": 31.0
+   },
+   "connettori": {
+    "ora": 72.0,
+    "muse": 87.5,
+    "gap": 15.5
+   },
+   "esecuzione": {
+    "ora": 73.3,
+    "muse": 90.7,
+    "gap": 17.3
+   },
+   "media": {
+    "ora": 58.4,
+    "muse": 90.4,
+    "gap": 32.0
+   },
+   "memoria": {
+    "ora": 62.0,
+    "muse": 91.0,
+    "gap": 29.0
+   },
+   "percezione": {
+    "ora": 49.0,
+    "muse": 90.0,
+    "gap": 41.0
+   },
+   "sicurezza": {
+    "ora": 69.0,
+    "muse": 90.0,
+    "gap": 21.0
+   }
+  },
+  "gap_piu_grandi": [
+   {
+    "id": "browser-task",
+    "gap": 53,
+    "aiuto": "solo via agente browser, login Mirko"
+   },
+   {
+    "id": "sculpt-acting",
+    "gap": 51,
+    "aiuto": "collo vero: forme45 acting52"
+   },
+   {
+    "id": "webgpu-pc",
+    "gap": 47,
+    "aiuto": "misurare fps veri sul suo PC"
+   },
+   {
+    "id": "router-tool",
+    "gap": 40,
+    "aiuto": "sceglie tool per asse debole"
+   },
+   {
+    "id": "ricerca-web",
+    "gap": 40,
+    "aiuto": "fonti citate, niente scraping vietato"
+   }
+  ]
+ },
+ "backlog": {
+  "task": 61,
+  "pianificate": 16,
+  "duplicati_rimossi": 40,
+  "bloccate": 5,
+  "onde": 6
+ },
+ "livello_animazione_barra": "55.1/100 (film-3D=100, assurdo=120)",
+ "gap_onesto": "Registro/planner/gate dentro AION: ordina e misura gli strumenti, non crea sculpt/acting ne' browser live; copertura 69,1% del livello Muse, gap veri sculpt-acting e browser-task."
+}

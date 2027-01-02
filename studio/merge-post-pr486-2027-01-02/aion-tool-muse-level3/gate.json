@@ -1,0 +1,116 @@
+{
+ "gate": {
+  "tool_registrati": 3,
+  "chiamate_valide_ok": 3,
+  "chiamate_invalide_bloccate": 4,
+  "documenti_memoria": 105,
+  "ricerche_con_risultati": 3,
+  "task_pianificate": 15,
+  "task_bloccate": 3,
+  "onde": 5,
+  "max_pesanti_per_onda": 1,
+  "gruppi_merge": 3,
+  "checkpoint_resume": true,
+  "livello_barra": 57.0,
+  "pass": true
+ },
+ "ricerche": {
+  "sculpt strand criniera shell fur": [
+   [
+    11.356,
+    "aion-agente1-sculpt-strand-report.md"
+   ],
+   [
+    11.157,
+    "aion-agente1-v008-mechacat-report.md"
+   ],
+   [
+    8.796,
+    "aion-qualita1-sculpt-shellfur-v007-report.md"
+   ]
+  ],
+  "camera arena shotlist parallasse": [
+   [
+    9.599,
+    "aion-agente2-camera-arena-shotlist.md"
+   ],
+   [
+    5.67,
+    "aion-agente2-parallasse-report.md"
+   ],
+   [
+    5.338,
+    "aion-graficasup4-ambienti-profondita-report.md"
+   ]
+  ],
+  "gate benchmark saturazione dettaglio contrasto": [
+   [
+    10.485,
+    "aion-campo-grafica-extra2-report.md"
+   ],
+   [
+    10.122,
+    "aion-renderprosp3-ambienti-videogame-report.md"
+   ],
+   [
+    9.508,
+    "aion-grafica-sup5-colori-report.md"
+   ]
+  ]
+ },
+ "piano": {
+  "onde": [
+   [
+    "t0",
+    "t1",
+    "t2"
+   ],
+   [
+    "t4",
+    "t3",
+    "t5"
+   ],
+   [
+    "t8",
+    "t6",
+    "t7"
+   ],
+   [
+    "t9",
+    "t10",
+    "t11"
+   ],
+   [
+    "t12",
+    "t13",
+    "t14"
+   ]
+  ],
+  "bloccate": [
+   {
+    "id": "x1",
+    "motivo": [
+     "carta"
+    ]
+   },
+   {
+    "id": "x2",
+    "motivo": [
+     "youtube diretto"
+    ]
+   },
+   {
+    "id": "x3",
+    "motivo": [
+     "everx"
+    ]
+   }
+  ],
+  "gruppi_merge": 3,
+  "pianificate": 15
+ },
+ "errori_esempio": [
+  "manca campo obbligatorio: contrasto",
+  "saturazione > 1"
+ ]
+}

@@ -1,0 +1,26 @@
+{
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "prima": {
+    "saturazione": 0.6294,
+    "dettaglio": 0.0156,
+    "contrasto": 0.167
+  },
+  "dopo": {
+    "saturazione": 0.4863,
+    "dettaglio": 0.0236,
+    "contrasto": 0.1753
+  },
+  "transmittanza_media": 0.737,
+  "frame_nativi": 24,
+  "fps_nativi": 12,
+  "output": "540x960 24fps duplicazione dichiarata",
+  "motion_media": 0.542,
+  "frozen": 0,
+  "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio destro rosso; 1 megalodonte; niente testo",
+  "gate_pixel": "FAIL (vedi assi)",
+  "monitor_film3d": "FAIL — fog volumetrica vera su scena proof stilizzata, niente sculpt/skinning/strand"
+}

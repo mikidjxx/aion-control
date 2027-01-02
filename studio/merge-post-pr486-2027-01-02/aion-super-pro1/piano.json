@@ -1,0 +1,1011 @@
+{
+  "livello": 55.1,
+  "obiettivo": 100,
+  "assi": {
+    "forme": 45,
+    "ambienti": 48,
+    "acting": 52,
+    "suoni_vfx": 55,
+    "movimenti": 58,
+    "shader": 62,
+    "colori": 74
+  },
+  "pianificate": [
+    "T51",
+    "T21",
+    "T33",
+    "T02",
+    "T52",
+    "T32",
+    "T62",
+    "T15",
+    "T55",
+    "T03",
+    "T11",
+    "T31",
+    "T34",
+    "T37",
+    "T14",
+    "T44",
+    "T56",
+    "T12",
+    "T42",
+    "T19",
+    "T69",
+    "T16",
+    "T22",
+    "T41",
+    "T71",
+    "T72",
+    "T26",
+    "T38",
+    "T57",
+    "T13",
+    "T63",
+    "T20",
+    "T64",
+    "T08",
+    "T68",
+    "T39",
+    "T24",
+    "T04",
+    "T54",
+    "T45",
+    "T65",
+    "T50",
+    "T23",
+    "T53",
+    "T46",
+    "T66",
+    "T06",
+    "T36",
+    "T27",
+    "T47",
+    "T67",
+    "T28",
+    "T48",
+    "T05",
+    "T35",
+    "T09",
+    "T29",
+    "T49",
+    "T18",
+    "T58",
+    "T61",
+    "T10",
+    "T30",
+    "T60",
+    "T40",
+    "T17",
+    "T59",
+    "T43",
+    "T25",
+    "T07"
+  ],
+  "onde": [
+    [
+      "T51"
+    ],
+    [
+      "T21"
+    ],
+    [
+      "T33"
+    ],
+    [
+      "T02",
+      "T52",
+      "T32",
+      "T62"
+    ],
+    [
+      "T15"
+    ],
+    [
+      "T55"
+    ],
+    [
+      "T03",
+      "T11",
+      "T31",
+      "T34"
+    ],
+    [
+      "T37",
+      "T14",
+      "T44"
+    ],
+    [
+      "T56",
+      "T12",
+      "T42"
+    ],
+    [
+      "T19"
+    ],
+    [
+      "T69",
+      "T16"
+    ],
+    [
+      "T22",
+      "T41",
+      "T71"
+    ],
+    [
+      "T72",
+      "T26"
+    ],
+    [
+      "T38"
+    ],
+    [
+      "T57",
+      "T13",
+      "T63"
+    ],
+    [
+      "T20",
+      "T64",
+      "T08",
+      "T68"
+    ],
+    [
+      "T39",
+      "T24"
+    ],
+    [
+      "T04"
+    ],
+    [
+      "T54",
+      "T45",
+      "T65",
+      "T50"
+    ],
+    [
+      "T23",
+      "T53",
+      "T46",
+      "T66"
+    ],
+    [
+      "T06",
+      "T36",
+      "T27",
+      "T47"
+    ],
+    [
+      "T67",
+      "T28",
+      "T48",
+      "T05"
+    ],
+    [
+      "T35",
+      "T09",
+      "T29",
+      "T49"
+    ],
+    [
+      "T18"
+    ],
+    [
+      "T58",
+      "T61",
+      "T10",
+      "T30"
+    ],
+    [
+      "T60",
+      "T40",
+      "T17",
+      "T59"
+    ],
+    [
+      "T43",
+      "T25",
+      "T07"
+    ]
+  ],
+  "duplicati_cache": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D8"
+  ],
+  "bloccate_regole": [
+    "X1",
+    "X2",
+    "X3",
+    "X4",
+    "X5"
+  ],
+  "proxy_escalation": [
+    "T01",
+    "T70"
+  ],
+  "help_pack": {
+    "T51": {
+      "task": "T51",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Grafica3D1+DisneyReplica3",
+      "aiuto": "sculpt topologia pulita + strand veri in scena Godot/Blender; MAI subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T21": {
+      "task": "T21",
+      "asse_debole": "ambienti",
+      "score_asse": 48,
+      "helper": "RenderProsp3/4",
+      "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena, parallasse misurata",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T33": {
+      "task": "T33",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Grafica3D1+DisneyReplica3",
+      "aiuto": "sculpt topologia pulita + strand veri in scena Godot/Blender; MAI subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T02": {
+      "task": "T02",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2+Agente4",
+      "aiuto": "shapekey faccia/mascella + interno bocca/denti, mani grandi, margini >=24px, camera vicina ai picchi",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T52": {
+      "task": "T52",
+      "asse_debole": "ambienti",
+      "score_asse": 48,
+      "helper": "RenderProsp3/4",
+      "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena, parallasse misurata",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T32": {
+      "task": "T32",
+      "asse_debole": "dettaglio",
+      "score_asse": null,
+      "helper": "DettagliGrafica2",
+      "aiuto": "micro-dettaglio in scena prima del post; gate pixel dettaglio >=0,025, benchmark 0,0562",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T62": {
+      "task": "T62",
+      "asse_debole": "dettaglio",
+      "score_asse": null,
+      "helper": "DettagliGrafica2",
+      "aiuto": "micro-dettaglio in scena prima del post; gate pixel dettaglio >=0,025, benchmark 0,0562",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T15": {
+      "task": "T15",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Grafica3D1+DisneyReplica3",
+      "aiuto": "sculpt topologia pulita + strand veri in scena Godot/Blender; MAI subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T55": {
+      "task": "T55",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Grafica3D1+DisneyReplica3",
+      "aiuto": "sculpt topologia pulita + strand veri in scena Godot/Blender; MAI subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T03": {
+      "task": "T03",
+      "asse_debole": "ambienti",
+      "score_asse": 48,
+      "helper": "RenderProsp3/4",
+      "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena, parallasse misurata",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T11": {
+      "task": "T11",
+      "asse_debole": "sito",
+      "score_asse": null,
+      "helper": "FixCreaVideo1/2/3",
+      "aiuto": "tasti veri feedback immediato, test click, CTA sticky mobile",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T31": {
+      "task": "T31",
+      "asse_debole": "librerie",
+      "score_asse": null,
+      "helper": "LibrerieExp1/2/3",
+      "aiuto": "ricette valide solo applicate Godot/Blender con gate monitor PASS",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T34": {
+      "task": "T34",
+      "asse_debole": "ambienti",
+      "score_asse": 48,
+      "helper": "RenderProsp3/4",
+      "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena, parallasse misurata",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T37": {
+      "task": "T37",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Grafica3D1+DisneyReplica3",
+      "aiuto": "sculpt topologia pulita + strand veri in scena Godot/Blender; MAI subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T14": {
+      "task": "T14",
+      "asse_debole": "dettaglio",
+      "score_asse": null,
+      "helper": "DettagliGrafica2",
+      "aiuto": "micro-dettaglio in scena prima del post; gate pixel dettaglio >=0,025, benchmark 0,0562",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T44": {
+      "task": "T44",
+      "asse_debole": "dettaglio",
+      "score_asse": null,
+      "helper": "DettagliGrafica2",
+      "aiuto": "micro-dettaglio in scena prima del post; gate pixel dettaglio >=0,025, benchmark 0,0562",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T56": {
+      "task": "T56",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2+Agente4",
+      "aiuto": "shapekey faccia/mascella + interno bocca/denti, mani grandi, margini >=24px, camera vicina ai picchi",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T12": {
+      "task": "T12",
+      "asse_debole": "tool",
+      "score_asse": null,
+      "helper": "ToolCheck/Search/Install",
+      "aiuto": "solo tool applicati in scena con gate; merge ogni 3 tool",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T42": {
+      "task": "T42",
+      "asse_debole": "movimenti",
+      "score_asse": 58,
+      "helper": "ToolGruppoA",
+      "aiuto": "foot IK + easing/spring, jerk basso, frozen 0, peso/contatto ombre",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T19": {
+      "task": "T19",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Grafica3D1+DisneyReplica3",
+      "aiuto": "sculpt topologia pulita + strand veri in scena Godot/Blender; MAI subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T69": {
+      "task": "T69",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Grafica3D1+DisneyReplica3",
+      "aiuto": "sculpt topologia pulita + strand veri in scena Godot/Blender; MAI subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T16": {
+      "task": "T16",
+      "asse_debole": "ambienti",
+      "score_asse": 48,
+      "helper": "RenderProsp3/4",
+      "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena, parallasse misurata",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T22": {
+      "task": "T22",
+      "asse_debole": "shader",
+      "score_asse": 62,
+      "helper": "GraficaSup2+DisneyReplica4",
+      "aiuto": "32 materiali in scena, dettaglio >=0,040 poi 0,056 benchmark, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T41": {
+      "task": "T41",
+      "asse_debole": "suoni_vfx",
+      "score_asse": 55,
+      "helper": "EffettiSpeciali1/2",
+      "aiuto": "VFX in scena su sculpt (non compositing), audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T71": {
+      "task": "T71",
+      "asse_debole": "suoni_vfx",
+      "score_asse": 55,
+      "helper": "EffettiSpeciali1/2",
+      "aiuto": "VFX in scena su sculpt (non compositing), audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T72": {
+      "task": "T72",
+      "asse_debole": "shader",
+      "score_asse": 62,
+      "helper": "GraficaSup2+DisneyReplica4",
+      "aiuto": "32 materiali in scena, dettaglio >=0,040 poi 0,056 benchmark, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T26": {
+      "task": "T26",
+      "asse_debole": "dettaglio",
+      "score_asse": null,
+      "helper": "DettagliGrafica2",
+      "aiuto": "micro-dettaglio in scena prima del post; gate pixel dettaglio >=0,025, benchmark 0,0562",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T38": {
+      "task": "T38",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2+Agente4",
+      "aiuto": "shapekey faccia/mascella + interno bocca/denti, mani grandi, margini >=24px, camera vicina ai picchi",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T57": {
+      "task": "T57",
+      "asse_debole": "ambienti",
+      "score_asse": 48,
+      "helper": "RenderProsp3/4",
+      "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena, parallasse misurata",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T13": {
+      "task": "T13",
+      "asse_debole": "librerie",
+      "score_asse": null,
+      "helper": "LibrerieExp1/2/3",
+      "aiuto": "ricette valide solo applicate Godot/Blender con gate monitor PASS",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T63": {
+      "task": "T63",
+      "asse_debole": "gpu",
+      "score_asse": null,
+      "helper": "GPUReplace1-5+RisorseGPU",
+      "aiuto": "hero ZeroGPU 231/300s + Flow in AION #flow; volume CPU/WebGPU PC; niente carta",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T20": {
+      "task": "T20",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2+Agente4",
+      "aiuto": "shapekey faccia/mascella + interno bocca/denti, mani grandi, margini >=24px, camera vicina ai picchi",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T64": {
+      "task": "T64",
+      "asse_debole": "sito",
+      "score_asse": null,
+      "helper": "FixCreaVideo1/2/3",
+      "aiuto": "tasti veri feedback immediato, test click, CTA sticky mobile",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T08": {
+      "task": "T08",
+      "asse_debole": "dettaglio",
+      "score_asse": null,
+      "helper": "DettagliGrafica2",
+      "aiuto": "micro-dettaglio in scena prima del post; gate pixel dettaglio >=0,025, benchmark 0,0562",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T68": {
+      "task": "T68",
+      "asse_debole": "dettaglio",
+      "score_asse": null,
+      "helper": "DettagliGrafica2",
+      "aiuto": "micro-dettaglio in scena prima del post; gate pixel dettaglio >=0,025, benchmark 0,0562",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T39": {
+      "task": "T39",
+      "asse_debole": "ambienti",
+      "score_asse": 48,
+      "helper": "RenderProsp3/4",
+      "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena, parallasse misurata",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T24": {
+      "task": "T24",
+      "asse_debole": "movimenti",
+      "score_asse": 58,
+      "helper": "ToolGruppoA",
+      "aiuto": "foot IK + easing/spring, jerk basso, frozen 0, peso/contatto ombre",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T04": {
+      "task": "T04",
+      "asse_debole": "shader",
+      "score_asse": 62,
+      "helper": "GraficaSup2+DisneyReplica4",
+      "aiuto": "32 materiali in scena, dettaglio >=0,040 poi 0,056 benchmark, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T54": {
+      "task": "T54",
+      "asse_debole": "shader",
+      "score_asse": 62,
+      "helper": "GraficaSup2+DisneyReplica4",
+      "aiuto": "32 materiali in scena, dettaglio >=0,040 poi 0,056 benchmark, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T45": {
+      "task": "T45",
+      "asse_debole": "gpu",
+      "score_asse": null,
+      "helper": "GPUReplace1-5+RisorseGPU",
+      "aiuto": "hero ZeroGPU 231/300s + Flow in AION #flow; volume CPU/WebGPU PC; niente carta",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T65": {
+      "task": "T65",
+      "asse_debole": "sito",
+      "score_asse": null,
+      "helper": "FixCreaVideo1/2/3",
+      "aiuto": "tasti veri feedback immediato, test click, CTA sticky mobile",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T50": {
+      "task": "T50",
+      "asse_debole": "dettaglio",
+      "score_asse": null,
+      "helper": "DettagliGrafica2",
+      "aiuto": "micro-dettaglio in scena prima del post; gate pixel dettaglio >=0,025, benchmark 0,0562",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T23": {
+      "task": "T23",
+      "asse_debole": "suoni_vfx",
+      "score_asse": 55,
+      "helper": "EffettiSpeciali1/2",
+      "aiuto": "VFX in scena su sculpt (non compositing), audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T53": {
+      "task": "T53",
+      "asse_debole": "suoni_vfx",
+      "score_asse": 55,
+      "helper": "EffettiSpeciali1/2",
+      "aiuto": "VFX in scena su sculpt (non compositing), audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T46": {
+      "task": "T46",
+      "asse_debole": "sito",
+      "score_asse": null,
+      "helper": "FixCreaVideo1/2/3",
+      "aiuto": "tasti veri feedback immediato, test click, CTA sticky mobile",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T66": {
+      "task": "T66",
+      "asse_debole": "tool",
+      "score_asse": null,
+      "helper": "ToolCheck/Search/Install",
+      "aiuto": "solo tool applicati in scena con gate; merge ogni 3 tool",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T06": {
+      "task": "T06",
+      "asse_debole": "movimenti",
+      "score_asse": 58,
+      "helper": "ToolGruppoA",
+      "aiuto": "foot IK + easing/spring, jerk basso, frozen 0, peso/contatto ombre",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T36": {
+      "task": "T36",
+      "asse_debole": "shader",
+      "score_asse": 62,
+      "helper": "GraficaSup2+DisneyReplica4",
+      "aiuto": "32 materiali in scena, dettaglio >=0,040 poi 0,056 benchmark, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T27": {
+      "task": "T27",
+      "asse_debole": "gpu",
+      "score_asse": null,
+      "helper": "GPUReplace1-5+RisorseGPU",
+      "aiuto": "hero ZeroGPU 231/300s + Flow in AION #flow; volume CPU/WebGPU PC; niente carta",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T47": {
+      "task": "T47",
+      "asse_debole": "sito",
+      "score_asse": null,
+      "helper": "FixCreaVideo1/2/3",
+      "aiuto": "tasti veri feedback immediato, test click, CTA sticky mobile",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T67": {
+      "task": "T67",
+      "asse_debole": "librerie",
+      "score_asse": null,
+      "helper": "LibrerieExp1/2/3",
+      "aiuto": "ricette valide solo applicate Godot/Blender con gate monitor PASS",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T28": {
+      "task": "T28",
+      "asse_debole": "sito",
+      "score_asse": null,
+      "helper": "FixCreaVideo1/2/3",
+      "aiuto": "tasti veri feedback immediato, test click, CTA sticky mobile",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T48": {
+      "task": "T48",
+      "asse_debole": "tool",
+      "score_asse": null,
+      "helper": "ToolCheck/Search/Install",
+      "aiuto": "solo tool applicati in scena con gate; merge ogni 3 tool",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T05": {
+      "task": "T05",
+      "asse_debole": "suoni_vfx",
+      "score_asse": 55,
+      "helper": "EffettiSpeciali1/2",
+      "aiuto": "VFX in scena su sculpt (non compositing), audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T35": {
+      "task": "T35",
+      "asse_debole": "suoni_vfx",
+      "score_asse": 55,
+      "helper": "EffettiSpeciali1/2",
+      "aiuto": "VFX in scena su sculpt (non compositing), audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T09": {
+      "task": "T09",
+      "asse_debole": "gpu",
+      "score_asse": null,
+      "helper": "GPUReplace1-5+RisorseGPU",
+      "aiuto": "hero ZeroGPU 231/300s + Flow in AION #flow; volume CPU/WebGPU PC; niente carta",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T29": {
+      "task": "T29",
+      "asse_debole": "sito",
+      "score_asse": null,
+      "helper": "FixCreaVideo1/2/3",
+      "aiuto": "tasti veri feedback immediato, test click, CTA sticky mobile",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T49": {
+      "task": "T49",
+      "asse_debole": "librerie",
+      "score_asse": null,
+      "helper": "LibrerieExp1/2/3",
+      "aiuto": "ricette valide solo applicate Godot/Blender con gate monitor PASS",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T18": {
+      "task": "T18",
+      "asse_debole": "shader",
+      "score_asse": 62,
+      "helper": "GraficaSup2+DisneyReplica4",
+      "aiuto": "32 materiali in scena, dettaglio >=0,040 poi 0,056 benchmark, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T58": {
+      "task": "T58",
+      "asse_debole": "shader",
+      "score_asse": 62,
+      "helper": "GraficaSup2+DisneyReplica4",
+      "aiuto": "32 materiali in scena, dettaglio >=0,040 poi 0,056 benchmark, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T61": {
+      "task": "T61",
+      "asse_debole": "colori",
+      "score_asse": 74,
+      "helper": "GraficaSup5+Filtri64",
+      "aiuto": "LUT 64 micro-strati compilata, Aion via ciano, clipping <=8%",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T10": {
+      "task": "T10",
+      "asse_debole": "sito",
+      "score_asse": null,
+      "helper": "FixCreaVideo1/2/3",
+      "aiuto": "tasti veri feedback immediato, test click, CTA sticky mobile",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T30": {
+      "task": "T30",
+      "asse_debole": "tool",
+      "score_asse": null,
+      "helper": "ToolCheck/Search/Install",
+      "aiuto": "solo tool applicati in scena con gate; merge ogni 3 tool",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T60": {
+      "task": "T60",
+      "asse_debole": "movimenti",
+      "score_asse": 58,
+      "helper": "ToolGruppoA",
+      "aiuto": "foot IK + easing/spring, jerk basso, frozen 0, peso/contatto ombre",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T40": {
+      "task": "T40",
+      "asse_debole": "shader",
+      "score_asse": 62,
+      "helper": "GraficaSup2+DisneyReplica4",
+      "aiuto": "32 materiali in scena, dettaglio >=0,040 poi 0,056 benchmark, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T17": {
+      "task": "T17",
+      "asse_debole": "suoni_vfx",
+      "score_asse": 55,
+      "helper": "EffettiSpeciali1/2",
+      "aiuto": "VFX in scena su sculpt (non compositing), audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T59": {
+      "task": "T59",
+      "asse_debole": "suoni_vfx",
+      "score_asse": 55,
+      "helper": "EffettiSpeciali1/2",
+      "aiuto": "VFX in scena su sculpt (non compositing), audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T43": {
+      "task": "T43",
+      "asse_debole": "colori",
+      "score_asse": 74,
+      "helper": "GraficaSup5+Filtri64",
+      "aiuto": "LUT 64 micro-strati compilata, Aion via ciano, clipping <=8%",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T25": {
+      "task": "T25",
+      "asse_debole": "colori",
+      "score_asse": 74,
+      "helper": "GraficaSup5+Filtri64",
+      "aiuto": "LUT 64 micro-strati compilata, Aion via ciano, clipping <=8%",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    },
+    "T07": {
+      "task": "T07",
+      "asse_debole": "colori",
+      "score_asse": 74,
+      "helper": "GraficaSup5+Filtri64",
+      "aiuto": "LUT 64 micro-strati compilata, Aion via ciano, clipping <=8%",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; frozen 0; audio -14 LUFS; benchmark Mecha Cat sat 0,337 det 0,0562 con 0,155",
+      "proxy_gate": "proxy al 5% costo prima del render pieno; FAIL torna con asse nominato",
+      "retry": "solo segmento bocciato, max 3 poi escalation Mirko",
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)"
+    }
+  },
+  "makespan_min": 1476.0,
+  "naive_wall_min": 3638.2,
+  "speedup_modello": 2.46,
+  "ram_picco_onda_mb": 3150,
+  "ram_naive_mb": 78300,
+  "pacchetti_merge": 14,
+  "hash": "834227d14716dcce"
+}

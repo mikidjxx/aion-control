@@ -1,0 +1,33 @@
+{
+ "shot_usati": [
+  "wide_establishing",
+  "low_angle_hero",
+  "dutch_tensione",
+  "ecu_acting"
+ ],
+ "shot_libreria": 8,
+ "saturazione": 0.5357,
+ "dettaglio": 0.0061,
+ "contrasto": 0.1345,
+ "benchmark_mecha_cat": {
+  "saturazione": 0.337,
+  "dettaglio": 0.0562,
+  "contrasto": 0.155
+ },
+ "soglie_monitor": {
+  "saturazione": 0.3,
+  "dettaglio": 0.025,
+  "contrasto": 0.14
+ },
+ "gate_pixel_pass": false,
+ "scala_rivale_aion": 1.615,
+ "margine_min_px": 28.3,
+ "frozen": 0,
+ "motion_media": 3.721,
+ "frame_nativi": 36,
+ "fps_nativi": 12,
+ "output": "540x960 24fps duplicazione dichiarata",
+ "un_movimento_camera_per_shot": true,
+ "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+ "monitor_film3d": "FAIL forme/acting primitivi 2.5D"
+}

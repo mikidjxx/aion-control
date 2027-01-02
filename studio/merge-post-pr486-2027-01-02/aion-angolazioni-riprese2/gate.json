@@ -1,0 +1,84 @@
+{
+  "campione_metriche": "ogni 3 frame, 24 frame prima e 24 dopo, piena risoluzione 540x960",
+  "prima": {
+    "saturazione": 0.2937,
+    "dettaglio": 0.0031,
+    "contrasto": 0.086,
+    "motion_medio": 2.326,
+    "frozen": 0
+  },
+  "dopo": {
+    "saturazione": 0.5961,
+    "dettaglio": 0.0265,
+    "contrasto": 0.1625,
+    "motion_medio": 20.402,
+    "frozen": 0
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "gate_pixel_pass": true,
+  "gate_regia": {
+    "ok": true,
+    "errori": [],
+    "shot": 6,
+    "azimut_range_gradi": 66,
+    "elevazione_range_gradi": 78,
+    "focali_mm": [
+      28,
+      24,
+      50,
+      85,
+      32,
+      35
+    ],
+    "scenari": [
+      "vulcano_crepuscolo",
+      "lava_foreground",
+      "fossato_turchese",
+      "pubblico_bokeh",
+      "arena_zenitale",
+      "tribune_aurora"
+    ],
+    "occupazioni_stimate": [
+      0.438,
+      0.419,
+      1.029,
+      1.25,
+      0.545,
+      0.583
+    ],
+    "asse_180_rispettato": true,
+    "un_movimento_per_shot": true
+  },
+  "gate_complessivo_pass": true,
+  "monitor_film_3d": "FAIL - proof 2.5D stilizzata, niente sculpt/skinning/strand veri",
+  "video": {
+    "durata_s": 6.0,
+    "frame_nativi": 72,
+    "fps_nativi": 12,
+    "output_fps": 24,
+    "duplicazione_dichiarata": true,
+    "risoluzione": [
+      540,
+      960
+    ],
+    "audio": "loudnorm -14 LUFS target in mux"
+  },
+  "invarianti": {
+    "aion_sinistra_m": 2.6,
+    "rivale_destra_m": 4.2,
+    "scala": 1.615,
+    "dente_oro_aion": 1,
+    "occhio_rosso": "solo anatomico destro rivale",
+    "megalodonti": 1,
+    "testo_in_scena": false
+  }
+}

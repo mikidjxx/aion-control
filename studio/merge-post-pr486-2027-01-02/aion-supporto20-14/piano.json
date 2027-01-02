@@ -1,0 +1,1712 @@
+{
+  "livello": {
+    "ora": 55.1,
+    "target": 100.0
+  },
+  "pianificate": 70,
+  "duplicati_cache": 8,
+  "bloccate_regole": 5,
+  "onde": [
+    {
+      "task": [
+        "forme giro 0",
+        "tool giro 0",
+        "ambienti giro 1"
+      ],
+      "ram_mb": 5030,
+      "pesanti": 1,
+      "minuti_onda": 95
+    },
+    {
+      "task": [
+        "forme giro 1",
+        "ambienti giro 0",
+        "tool giro 4"
+      ],
+      "ram_mb": 5050,
+      "pesanti": 1,
+      "minuti_onda": 102
+    },
+    {
+      "task": [
+        "forme giro 2",
+        "ambienti giro 5"
+      ],
+      "ram_mb": 4810,
+      "pesanti": 1,
+      "minuti_onda": 109
+    },
+    {
+      "task": [
+        "acting giro 0",
+        "forme giro 3"
+      ],
+      "ram_mb": 5190,
+      "pesanti": 1,
+      "minuti_onda": 116
+    },
+    {
+      "task": [
+        "forme giro 4",
+        "acting giro 1"
+      ],
+      "ram_mb": 4950,
+      "pesanti": 1,
+      "minuti_onda": 100
+    },
+    {
+      "task": [
+        "forme giro 5",
+        "ambienti giro 4",
+        "tool giro 1"
+      ],
+      "ram_mb": 5200,
+      "pesanti": 1,
+      "minuti_onda": 107
+    },
+    {
+      "task": [
+        "forme giro 6",
+        "movimenti giro 0",
+        "movimenti giro 4"
+      ],
+      "ram_mb": 5100,
+      "pesanti": 1,
+      "minuti_onda": 114
+    },
+    {
+      "task": [
+        "ambienti giro 2",
+        "ambienti giro 3",
+        "sito giro 0"
+      ],
+      "ram_mb": 4850,
+      "pesanti": 1,
+      "minuti_onda": 91
+    },
+    {
+      "task": [
+        "acting giro 2",
+        "movimenti giro 1",
+        "movimenti giro 5"
+      ],
+      "ram_mb": 4940,
+      "pesanti": 1,
+      "minuti_onda": 94
+    },
+    {
+      "task": [
+        "ambienti giro 6",
+        "acting giro 3"
+      ],
+      "ram_mb": 4670,
+      "pesanti": 1,
+      "minuti_onda": 101
+    },
+    {
+      "task": [
+        "acting giro 4",
+        "tool giro 5",
+        "movimenti giro 2",
+        "tool giro 2"
+      ],
+      "ram_mb": 4990,
+      "pesanti": 1,
+      "minuti_onda": 85
+    },
+    {
+      "task": [
+        "acting giro 5",
+        "shader giro 0",
+        "movimenti giro 6"
+      ],
+      "ram_mb": 5130,
+      "pesanti": 0,
+      "minuti_onda": 92
+    },
+    {
+      "task": [
+        "acting giro 6",
+        "motore giro 0",
+        "sito giro 4",
+        "sito giro 1"
+      ],
+      "ram_mb": 4630,
+      "pesanti": 1,
+      "minuti_onda": 99
+    },
+    {
+      "task": [
+        "shader giro 4",
+        "movimenti giro 3",
+        "shader giro 1",
+        "sito giro 5"
+      ],
+      "ram_mb": 5190,
+      "pesanti": 0,
+      "minuti_onda": 71
+    },
+    {
+      "task": [
+        "tool giro 6",
+        "motore giro 4",
+        "shader giro 5",
+        "tool giro 3"
+      ],
+      "ram_mb": 4040,
+      "pesanti": 0,
+      "minuti_onda": 67
+    },
+    {
+      "task": [
+        "shader giro 2",
+        "suoni_vfx giro 0",
+        "motore giro 1",
+        "sito giro 2"
+      ],
+      "ram_mb": 4350,
+      "pesanti": 0,
+      "minuti_onda": 69
+    },
+    {
+      "task": [
+        "shader giro 6",
+        "shader giro 3",
+        "motore giro 5",
+        "colori giro 0"
+      ],
+      "ram_mb": 5120,
+      "pesanti": 0,
+      "minuti_onda": 76
+    },
+    {
+      "task": [
+        "suoni_vfx giro 4",
+        "motore giro 2",
+        "sito giro 6",
+        "suoni_vfx giro 1"
+      ],
+      "ram_mb": 3890,
+      "pesanti": 0,
+      "minuti_onda": 54
+    },
+    {
+      "task": [
+        "sito giro 3",
+        "motore giro 6",
+        "suoni_vfx giro 5",
+        "motore giro 3"
+      ],
+      "ram_mb": 4310,
+      "pesanti": 0,
+      "minuti_onda": 61
+    },
+    {
+      "task": [
+        "suoni_vfx giro 2",
+        "suoni_vfx giro 6",
+        "suoni_vfx giro 3",
+        "colori giro 4"
+      ],
+      "ram_mb": 4350,
+      "pesanti": 0,
+      "minuti_onda": 66
+    },
+    {
+      "task": [
+        "colori giro 1",
+        "colori giro 5",
+        "colori giro 2",
+        "colori giro 6"
+      ],
+      "ram_mb": 3620,
+      "pesanti": 0,
+      "minuti_onda": 49
+    },
+    {
+      "task": [
+        "colori giro 3"
+      ],
+      "ram_mb": 1090,
+      "pesanti": 0,
+      "minuti_onda": 51
+    }
+  ],
+  "ram_max_onda_mb": 5200,
+  "pesanti_max_onda": 1,
+  "help_pack": [
+    {
+      "task": "forme giro 0",
+      "campo": "forme",
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2600,
+        "minuti": 95,
+        "pesante": true
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "tool giro 0",
+      "campo": "tool",
+      "helper": "ToolInstall",
+      "consiglio": "tool solo se applicato in scena con gate; merge ogni 3 tool",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 500,
+        "minuti": 25,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "ambienti giro 1",
+      "campo": "ambienti",
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, non plate piatta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1930,
+        "minuti": 77,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "ambienti giro 0",
+      "campo": "ambienti",
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, non plate piatta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1800,
+        "minuti": 70,
+        "pesante": true
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "forme giro 1",
+      "campo": "forme",
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2730,
+        "minuti": 102,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "tool giro 4",
+      "campo": "tool",
+      "helper": "ToolInstall",
+      "consiglio": "tool solo se applicato in scena con gate; merge ogni 3 tool",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 520,
+        "minuti": 30,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "forme giro 2",
+      "campo": "forme",
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2860,
+        "minuti": 109,
+        "pesante": true
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "ambienti giro 5",
+      "campo": "ambienti",
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, non plate piatta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1950,
+        "minuti": 82,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "acting giro 0",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2200,
+        "minuti": 80,
+        "pesante": true
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "forme giro 3",
+      "campo": "forme",
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2990,
+        "minuti": 116,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "acting giro 1",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2330,
+        "minuti": 87,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "forme giro 4",
+      "campo": "forme",
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2620,
+        "minuti": 100,
+        "pesante": true
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "tool giro 1",
+      "campo": "tool",
+      "helper": "ToolInstall",
+      "consiglio": "tool solo se applicato in scena con gate; merge ogni 3 tool",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 630,
+        "minuti": 32,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "ambienti giro 4",
+      "campo": "ambienti",
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, non plate piatta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1820,
+        "minuti": 75,
+        "pesante": true
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "forme giro 5",
+      "campo": "forme",
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2750,
+        "minuti": 107,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "movimenti giro 0",
+      "campo": "movimenti",
+      "helper": "Fisica/IK",
+      "consiglio": "foot-plant IK slide 0, catene Verlet criniera/cravatta, recoil a molla",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1100,
+        "minuti": 50,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "movimenti giro 4",
+      "campo": "movimenti",
+      "helper": "Fisica/IK",
+      "consiglio": "foot-plant IK slide 0, catene Verlet criniera/cravatta, recoil a molla",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1120,
+        "minuti": 55,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "forme giro 6",
+      "campo": "forme",
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2880,
+        "minuti": 114,
+        "pesante": true
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "sito giro 0",
+      "campo": "sito",
+      "helper": "FixCreaVideo",
+      "consiglio": "tasti con feedback immediato, test click, touch 48px, font campi 16px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 600,
+        "minuti": 35,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "ambienti giro 2",
+      "campo": "ambienti",
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, non plate piatta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2060,
+        "minuti": 84,
+        "pesante": true
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "ambienti giro 3",
+      "campo": "ambienti",
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, non plate piatta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2190,
+        "minuti": 91,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "movimenti giro 1",
+      "campo": "movimenti",
+      "helper": "Fisica/IK",
+      "consiglio": "foot-plant IK slide 0, catene Verlet criniera/cravatta, recoil a molla",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1230,
+        "minuti": 57,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "acting giro 2",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2460,
+        "minuti": 94,
+        "pesante": true
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "movimenti giro 5",
+      "campo": "movimenti",
+      "helper": "Fisica/IK",
+      "consiglio": "foot-plant IK slide 0, catene Verlet criniera/cravatta, recoil a molla",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1250,
+        "minuti": 62,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "acting giro 3",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2590,
+        "minuti": 101,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "ambienti giro 6",
+      "campo": "ambienti",
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, non plate piatta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2080,
+        "minuti": 89,
+        "pesante": true
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "movimenti giro 2",
+      "campo": "movimenti",
+      "helper": "Fisica/IK",
+      "consiglio": "foot-plant IK slide 0, catene Verlet criniera/cravatta, recoil a molla",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1360,
+        "minuti": 64,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "tool giro 2",
+      "campo": "tool",
+      "helper": "ToolInstall",
+      "consiglio": "tool solo se applicato in scena con gate; merge ogni 3 tool",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 760,
+        "minuti": 39,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "acting giro 4",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2220,
+        "minuti": 85,
+        "pesante": true
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "tool giro 5",
+      "campo": "tool",
+      "helper": "ToolInstall",
+      "consiglio": "tool solo se applicato in scena con gate; merge ogni 3 tool",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 650,
+        "minuti": 37,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "shader giro 0",
+      "campo": "shader",
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056, niente post cosmetico",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1400,
+        "minuti": 55,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "acting giro 5",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2350,
+        "minuti": 92,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "movimenti giro 6",
+      "campo": "movimenti",
+      "helper": "Fisica/IK",
+      "consiglio": "foot-plant IK slide 0, catene Verlet criniera/cravatta, recoil a molla",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1380,
+        "minuti": 69,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "motore giro 0",
+      "campo": "motore",
+      "helper": "Governor/AION Core",
+      "consiglio": "cache hash, dirty-tile, gate proxy, hero ZeroGPU 231/300 + Flow in AION",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 800,
+        "minuti": 40,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "sito giro 1",
+      "campo": "sito",
+      "helper": "FixCreaVideo",
+      "consiglio": "tasti con feedback immediato, test click, touch 48px, font campi 16px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 730,
+        "minuti": 42,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "sito giro 4",
+      "campo": "sito",
+      "helper": "FixCreaVideo",
+      "consiglio": "tasti con feedback immediato, test click, touch 48px, font campi 16px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 620,
+        "minuti": 40,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "acting giro 6",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 2480,
+        "minuti": 99,
+        "pesante": true
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "shader giro 1",
+      "campo": "shader",
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056, niente post cosmetico",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1530,
+        "minuti": 62,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "movimenti giro 3",
+      "campo": "movimenti",
+      "helper": "Fisica/IK",
+      "consiglio": "foot-plant IK slide 0, catene Verlet criniera/cravatta, recoil a molla",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1490,
+        "minuti": 71,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "shader giro 4",
+      "campo": "shader",
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056, niente post cosmetico",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1420,
+        "minuti": 60,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "sito giro 5",
+      "campo": "sito",
+      "helper": "FixCreaVideo",
+      "consiglio": "tasti con feedback immediato, test click, touch 48px, font campi 16px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 750,
+        "minuti": 47,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "tool giro 3",
+      "campo": "tool",
+      "helper": "ToolInstall",
+      "consiglio": "tool solo se applicato in scena con gate; merge ogni 3 tool",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 890,
+        "minuti": 46,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "motore giro 4",
+      "campo": "motore",
+      "helper": "Governor/AION Core",
+      "consiglio": "cache hash, dirty-tile, gate proxy, hero ZeroGPU 231/300 + Flow in AION",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 820,
+        "minuti": 45,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "shader giro 5",
+      "campo": "shader",
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056, niente post cosmetico",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1550,
+        "minuti": 67,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "tool giro 6",
+      "campo": "tool",
+      "helper": "ToolInstall",
+      "consiglio": "tool solo se applicato in scena con gate; merge ogni 3 tool",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 780,
+        "minuti": 44,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "suoni_vfx giro 0",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS a ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 900,
+        "minuti": 45,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "motore giro 1",
+      "campo": "motore",
+      "helper": "Governor/AION Core",
+      "consiglio": "cache hash, dirty-tile, gate proxy, hero ZeroGPU 231/300 + Flow in AION",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 930,
+        "minuti": 47,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "shader giro 2",
+      "campo": "shader",
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056, niente post cosmetico",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1660,
+        "minuti": 69,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "sito giro 2",
+      "campo": "sito",
+      "helper": "FixCreaVideo",
+      "consiglio": "tasti con feedback immediato, test click, touch 48px, font campi 16px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 860,
+        "minuti": 49,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "colori giro 0",
+      "campo": "colori",
+      "helper": "DettagliGrafica2",
+      "consiglio": "LUT 64 strati compilata, via ciano Aion, clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 700,
+        "minuti": 30,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "shader giro 3",
+      "campo": "shader",
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056, niente post cosmetico",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1790,
+        "minuti": 76,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "motore giro 5",
+      "campo": "motore",
+      "helper": "Governor/AION Core",
+      "consiglio": "cache hash, dirty-tile, gate proxy, hero ZeroGPU 231/300 + Flow in AION",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 950,
+        "minuti": 52,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "shader giro 6",
+      "campo": "shader",
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056, niente post cosmetico",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1680,
+        "minuti": 74,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "suoni_vfx giro 1",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS a ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1030,
+        "minuti": 52,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "motore giro 2",
+      "campo": "motore",
+      "helper": "Governor/AION Core",
+      "consiglio": "cache hash, dirty-tile, gate proxy, hero ZeroGPU 231/300 + Flow in AION",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1060,
+        "minuti": 54,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "suoni_vfx giro 4",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS a ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 920,
+        "minuti": 50,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "sito giro 6",
+      "campo": "sito",
+      "helper": "FixCreaVideo",
+      "consiglio": "tasti con feedback immediato, test click, touch 48px, font campi 16px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 880,
+        "minuti": 54,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "motore giro 3",
+      "campo": "motore",
+      "helper": "Governor/AION Core",
+      "consiglio": "cache hash, dirty-tile, gate proxy, hero ZeroGPU 231/300 + Flow in AION",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1190,
+        "minuti": 61,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "sito giro 3",
+      "campo": "sito",
+      "helper": "FixCreaVideo",
+      "consiglio": "tasti con feedback immediato, test click, touch 48px, font campi 16px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 990,
+        "minuti": 56,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "suoni_vfx giro 5",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS a ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1050,
+        "minuti": 57,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "motore giro 6",
+      "campo": "motore",
+      "helper": "Governor/AION Core",
+      "consiglio": "cache hash, dirty-tile, gate proxy, hero ZeroGPU 231/300 + Flow in AION",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1080,
+        "minuti": 59,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "suoni_vfx giro 2",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS a ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1160,
+        "minuti": 59,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "suoni_vfx giro 3",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS a ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1290,
+        "minuti": 66,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "colori giro 4",
+      "campo": "colori",
+      "helper": "DettagliGrafica2",
+      "consiglio": "LUT 64 strati compilata, via ciano Aion, clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 720,
+        "minuti": 35,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "suoni_vfx giro 6",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS a ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1180,
+        "minuti": 64,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "colori giro 1",
+      "campo": "colori",
+      "helper": "DettagliGrafica2",
+      "consiglio": "LUT 64 strati compilata, via ciano Aion, clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 830,
+        "minuti": 37,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "colori giro 2",
+      "campo": "colori",
+      "helper": "DettagliGrafica2",
+      "consiglio": "LUT 64 strati compilata, via ciano Aion, clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 960,
+        "minuti": 44,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "colori giro 5",
+      "campo": "colori",
+      "helper": "DettagliGrafica2",
+      "consiglio": "LUT 64 strati compilata, via ciano Aion, clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 850,
+        "minuti": 42,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "colori giro 6",
+      "campo": "colori",
+      "helper": "DettagliGrafica2",
+      "consiglio": "LUT 64 strati compilata, via ciano Aion, clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 980,
+        "minuti": 49,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    },
+    {
+      "task": "colori giro 3",
+      "campo": "colori",
+      "helper": "DettagliGrafica2",
+      "consiglio": "LUT 64 strati compilata, via ciano Aion, clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie": "benchmark Mecha Cat: saturazione 0,337 dettaglio 0,0562 contrasto 0,155; gate proxy al 5% del costo",
+      "definition_of_done": [
+        "prima/dopo visibile",
+        "gate JSON misurato",
+        "report con gap onesto",
+        "script/modulo riproducibile",
+        "invarianti arena rispettate"
+      ],
+      "budget": {
+        "ram_mb": 1090,
+        "minuti": 51,
+        "pesante": false
+      },
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, MiniMax/Hunyuan UE vietati, Kaggle mai pubblicabile"
+    }
+  ],
+  "gruppi_merge": 14,
+  "tempo_modello_min": 1869,
+  "hash": "8747cfb8355ffea5"
+}

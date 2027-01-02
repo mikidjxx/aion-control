@@ -1,0 +1,148 @@
+{
+  "onde": [
+    [
+      "grafica3d salto 1",
+      "dettagli salto 5",
+      "camera salto 6"
+    ],
+    [
+      "ambienti salto 2",
+      "acting salto 1",
+      "dettagli salto 4",
+      "grafica3d salto 7"
+    ],
+    [
+      "camera salto 5",
+      "dettagli salto 3"
+    ],
+    [
+      "grafica3d salto 6",
+      "ambienti salto 1",
+      "shader salto 3"
+    ],
+    [
+      "rendering salto 7",
+      "dettagli salto 2"
+    ],
+    [
+      "grafica3d salto 5"
+    ],
+    [
+      "vfx salto 4",
+      "camera salto 4",
+      "acting salto 7"
+    ],
+    [
+      "movimenti salto 3",
+      "dettagli salto 1",
+      "grafica3d salto 4"
+    ],
+    [
+      "camera salto 3",
+      "acting salto 6"
+    ],
+    [
+      "shader salto 2",
+      "ambienti salto 7",
+      "grafica3d salto 3"
+    ],
+    [
+      "rendering salto 6",
+      "vfx salto 3",
+      "movimenti salto 2"
+    ],
+    [
+      "camera salto 2",
+      "dettagli salto 7"
+    ],
+    [
+      "acting salto 5",
+      "grafica3d salto 2"
+    ],
+    [
+      "ambienti salto 6",
+      "dettagli salto 6",
+      "camera salto 1"
+    ],
+    [
+      "acting salto 4",
+      "shader salto 1"
+    ],
+    [
+      "rendering salto 5",
+      "ambienti salto 5",
+      "movimenti salto 1"
+    ],
+    [
+      "vfx salto 2",
+      "acting salto 3"
+    ],
+    [
+      "ambienti salto 4",
+      "camera salto 7"
+    ],
+    [
+      "acting salto 2",
+      "colori salto 5",
+      "rendering salto 4"
+    ],
+    [
+      "vfx salto 1",
+      "ambienti salto 3",
+      "shader salto 7"
+    ],
+    [
+      "movimenti salto 7",
+      "rendering salto 3"
+    ],
+    [
+      "movimenti salto 6"
+    ],
+    [
+      "shader salto 6",
+      "vfx salto 7"
+    ],
+    [
+      "rendering salto 2",
+      "colori salto 4",
+      "movimenti salto 5"
+    ],
+    [
+      "shader salto 5",
+      "vfx salto 6"
+    ],
+    [
+      "rendering salto 1",
+      "movimenti salto 4"
+    ],
+    [
+      "shader salto 4",
+      "vfx salto 5"
+    ],
+    [
+      "colori salto 3",
+      "colori salto 2"
+    ],
+    [
+      "colori salto 1",
+      "colori salto 7",
+      "colori salto 6"
+    ]
+  ],
+  "help_pack_esempio": {
+    "task": "grafica3d salto 1",
+    "campo": "grafica3d",
+    "asse_debole": "forme",
+    "score_asse": 45,
+    "helper": "Sculpt/Strand",
+    "consiglio": "sculpt topologia pulita + strand veri in scena; MAI subdivision su mesh mergiate (OOM); dettaglio >=0,040 poi 0,056",
+    "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+    "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0 audio -14 LUFS",
+    "budget": {
+      "ram_mb": 600,
+      "pesante": 1
+    },
+    "rescue": "proxy gate al 5% costo; retry solo segmento bocciato max 3 poi escalation Mirko",
+    "output": "prima/dopo+gate.json+report.md+script per merge raggruppato"
+  }
+}

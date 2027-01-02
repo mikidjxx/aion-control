@@ -1,0 +1,50 @@
+{
+ "operatore": "AAA2 Terrain3D",
+ "benchmark_mecha_cat": {
+  "saturazione": 0.337,
+  "dettaglio": 0.0562,
+  "contrasto": 0.155
+ },
+ "soglie_monitor": {
+  "saturazione": 0.3,
+  "dettaglio": 0.025,
+  "contrasto": 0.14
+ },
+ "prima": {
+  "saturazione": 0.3607,
+  "dettaglio": 0.0057,
+  "contrasto": 0.0902,
+  "luminanza": 0.1744
+ },
+ "dopo": {
+  "saturazione": 0.7443,
+  "dettaglio": 0.0484,
+  "contrasto": 0.1653,
+  "luminanza": 0.202
+ },
+ "gate_pixel": true,
+ "tris_clipmap": 5300,
+ "tris_full": 28800,
+ "riduzione_tris": 0.816,
+ "regioni": 25,
+ "scatter": 420,
+ "fingerprint": "27ebea5c1a3bc163",
+ "deterministico": true,
+ "motion": 12.917,
+ "frozen": 0,
+ "frame_nativi": 12,
+ "fps_nativi": 6,
+ "output": "540x960 24fps upscale+duplicazione dichiarati",
+ "invarianti": {
+  "aion_sx_m": 2.6,
+  "rivale_dx_m": 4.2,
+  "scala": 1.615,
+  "dente_oro": 1,
+  "occhio_rosso": "solo destro anatomico",
+  "megalodonte": 1,
+  "arena_m": 42,
+  "testo_in_scena": false
+ },
+ "zero_spend": true,
+ "merge": false
+}

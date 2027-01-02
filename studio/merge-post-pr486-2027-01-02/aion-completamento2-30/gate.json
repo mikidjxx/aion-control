@@ -1,0 +1,82 @@
+{
+  "pass": true,
+  "checks": {
+    "baseline_55_1_circa": true,
+    "proiezione_almeno_64": true,
+    "fusione_obbligatoria_inclusa": true,
+    "ram_onda_le_5200": true,
+    "max_1_pesante_onda": true,
+    "deterministico": true,
+    "onesta_proiezione_non_misura": true
+  },
+  "baseline": {
+    "forme": 45,
+    "acting": 52,
+    "movimenti": 58,
+    "shader": 62,
+    "ambienti": 48,
+    "colori": 74,
+    "suoni_vfx": 55
+  },
+  "punteggio_baseline": 55.16,
+  "target": 64.0,
+  "assi_proiettati": {
+    "forme": 58.99,
+    "acting": 66.71,
+    "movimenti": 65.58,
+    "shader": 68.49,
+    "ambienti": 60.97,
+    "colori": 74.78,
+    "suoni_vfx": 61.59
+  },
+  "punteggio_proiettato": 64.77,
+  "task_scelte": [
+    "fusione-proof",
+    "audio-sync",
+    "camera-inquadrature",
+    "sculpt-teste-mani",
+    "acting-shapekey",
+    "pbr-texture-corpi",
+    "ik-fisica-rig",
+    "ambienti-godot",
+    "gate-monitor"
+  ],
+  "minuti_totali": 620,
+  "onde": [
+    [
+      "fusione-proof",
+      "audio-sync"
+    ],
+    [
+      "camera-inquadrature"
+    ],
+    [
+      "sculpt-teste-mani"
+    ],
+    [
+      "acting-shapekey",
+      "pbr-texture-corpi"
+    ],
+    [
+      "ik-fisica-rig"
+    ],
+    [
+      "ambienti-godot",
+      "gate-monitor"
+    ]
+  ],
+  "ram_max_onda_mb": 5100,
+  "pesanti_max_onda": 1,
+  "natura": "PROIEZIONE da modello rendimenti decrescenti, NON misura film-3D",
+  "monitor_film3d": "FAIL finche' proof fusa reale non passa gate pixel+semantico e forme/acting misurati",
+  "regole_dure_fail_closed": [
+    "carta",
+    "spesa",
+    "youtube diretto",
+    "everx",
+    "minimax",
+    "hunyuan",
+    "kaggle pubblicabile"
+  ],
+  "hash": "0b3f3f63bbd1ba60"
+}

@@ -1,0 +1,52 @@
+{
+  "agente": "Completamento18-30",
+  "obiettivo": "ottimizzazione completamento verso qualita 64 (da 55.1/100)",
+  "metodo": "ottimizzatore deterministico parametri + finishing 64 micro-strati (8 famiglie x 8 passi) su proof SaltoQualita1",
+  "combinazioni_provate": 16,
+  "parametri_scelti": {
+    "exp": 1.0,
+    "qual": 0.5,
+    "vib": 0.05,
+    "det": 0.8,
+    "con": 0.15,
+    "bloom": 0.25,
+    "atm": 0.5,
+    "vig": 0.18
+  },
+  "frame_nativi": 18,
+  "output": "270x480 lavorati (VM contesa load>30) upscale 540x960 24fps duplicazione dichiarati, audio originale, metriche a 270x480",
+  "prima_mediana": {
+    "saturazione": 0.3885,
+    "dettaglio": 0.0369,
+    "contrasto": 0.1508,
+    "clipping": 0.0007
+  },
+  "dopo_mediana": {
+    "saturazione": 0.4538,
+    "dettaglio": 0.0593,
+    "contrasto": 0.1964,
+    "clipping": 0.0504
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "score_pixel_prima": 83.87,
+  "score_pixel_dopo": 100.0,
+  "motion_medio": 24.837,
+  "frame_congelati": 0,
+  "durata_s": "1.500000",
+  "gate_pixel": {
+    "saturazione": true,
+    "dettaglio_soglia_monitor": true,
+    "dettaglio_benchmark_pieno": true,
+    "contrasto": true,
+    "clipping_sotto_8pct": true,
+    "frozen_zero": true
+  },
+  "livello_animazione": "55.1/100 invariato semanticamente: finishing alza pixel, non sculpt/acting; target 64 richiede fusione moduli (vedi report)",
+  "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro, rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso, 1 megalodonte, niente testo in scena",
+  "zero_spend": true,
+  "merge": false
+}

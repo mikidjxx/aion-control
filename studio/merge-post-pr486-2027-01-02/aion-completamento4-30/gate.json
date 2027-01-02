@@ -1,0 +1,15 @@
+{
+  "pass": true,
+  "deterministico": true,
+  "cartelle_totali": 264,
+  "complete": 167,
+  "incomplete": 97,
+  "livello_attuale_misurato": 55.16,
+  "livello_proiettato_piano": 65.6,
+  "obiettivo_minimo": 64,
+  "onde": 81,
+  "hash_piano": "a1d01977887631e9",
+  "monitor_film3d": "FAIL finche' forme/acting <85; proiezione piano non e' qualita' misurata",
+  "zero_spend": true,
+  "merge": "nessuno, raggruppato con approvazione Mirko"
+}

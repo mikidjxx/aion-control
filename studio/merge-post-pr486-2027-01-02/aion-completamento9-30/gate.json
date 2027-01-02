@@ -1,0 +1,51 @@
+{
+  "agente": "Completamento9-30",
+  "base": "SaltoQualita1 SDF acting 18 frame nativi 540x960 12fps",
+  "catena": "64 micro-strati (8 famiglie x 8 passi): denoise edge-aware, dettaglio multi-scala, qualifier ciano->grigio-blu oro protetto, bloom emissivo, atmosfera/fog+vignetta, contrasto, saturazione, grana mezzitoni+limiter",
+  "prima": {
+    "saturazione": 0.3902,
+    "dettaglio": 0.0243,
+    "contrasto": 0.1544,
+    "clipping": 0.0067
+  },
+  "dopo": {
+    "saturazione": 0.4416,
+    "dettaglio": 0.0358,
+    "contrasto": 0.2056,
+    "clipping": 0.0
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglia_monitor_dettaglio": 0.025,
+  "motion_medio": 25.098,
+  "frame_congelati": 0,
+  "audit_completamento": {
+    "cartelle_agente": 278,
+    "complete_4su4": 200,
+    "bloccate_incomplete": 78,
+    "percentuale_complete": 71.9
+  },
+  "qualita_composita_proof": 84.9,
+  "qualita_parti": {
+    "dettaglio_vs_benchmark": 63.7,
+    "saturazione_vs_benchmark": 100.0,
+    "contrasto_vs_benchmark": 100.0,
+    "motion_frozen": 100.0,
+    "completezza_moduli": 71.9,
+    "pulizia_anti_clipping": 100.0
+  },
+  "obiettivo_qualita": 64,
+  "gate_pixel": {
+    "saturazione": true,
+    "dettaglio_soglia_monitor": true,
+    "contrasto": true,
+    "clipping_sotto_8pct": true,
+    "frozen_zero": true
+  },
+  "gate_qualita_64": true,
+  "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro, rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso, 1 megalodonte, niente testo in scena",
+  "verdetto": "gate qualita' composita >=64 e pixel PASS; monitor semantico film-3D resta FAIL finche' forme/acting < 85 (livello 58.6/100, finishing non crea sculpt/strand)"
+}

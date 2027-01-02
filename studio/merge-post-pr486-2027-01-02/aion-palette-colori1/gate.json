@@ -1,0 +1,32 @@
+{
+ "palette_generate": 1152,
+ "uniche": 1152,
+ "leggibili_testo_AA": 1152,
+ "canoniche": [
+  "arena_vulcano",
+  "orbit_pianeta",
+  "racing_giorno",
+  "horror_ombra",
+  "caramella",
+  "deserto_tramonto"
+ ],
+ "prima": {
+  "saturazione": 0.142,
+  "dettaglio": 0.0008,
+  "contrasto": 0.0967
+ },
+ "dopo": {
+  "saturazione": 0.6769,
+  "dettaglio": 0.0704,
+  "contrasto": 0.1775
+ },
+ "benchmark_mecha_cat": {
+  "saturazione": 0.337,
+  "dettaglio": 0.0562,
+  "contrasto": 0.155
+ },
+ "nota_dettaglio": "dettaglio dopo include grana in scena; pre-grana 0.0039 FAIL benchmark: la palette da sola non crea dettaglio",
+ "gate_pixel": "PASS",
+ "monitor_film3d": "FAIL - palette su scena schematica, niente sculpt/strand/acting",
+ "invarianti": "Aion sx 2.6m 1 dente oro, rivale dx 4.2m scala 1.615 solo occhio destro rosso, 1 megalodonte, niente testo"
+}

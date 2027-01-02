@@ -1,0 +1,45 @@
+{
+  "agente": "Completamento14-30",
+  "strati_allocati": 64,
+  "allocazione_64": {
+    "forme": 13,
+    "acting": 11,
+    "movimenti": 10,
+    "shader": 9,
+    "ambienti": 11,
+    "colori": 2,
+    "suoni_vfx": 8
+  },
+  "livello_ora_pesato": 57.86,
+  "livello_proiettato_fusione": 66.71,
+  "obiettivo_minimo": 64,
+  "assi_dopo_proiezione": {
+    "forme": 56.1,
+    "acting": 61.8,
+    "movimenti": 72.6,
+    "shader": 74.7,
+    "ambienti": 67.5,
+    "colori": 77.3,
+    "suoni_vfx": 70.0
+  },
+  "pixel_prima": {
+    "saturazione": 0.3936,
+    "dettaglio": 0.0263,
+    "contrasto": 0.1557,
+    "clipping": 0.0085
+  },
+  "pixel_dopo": {
+    "saturazione": 0.4983,
+    "dettaglio": 0.0448,
+    "contrasto": 0.1934,
+    "clipping": 0.0665
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "monitor_film3d": "FAIL finche' forme/acting < 85",
+  "nota": "Proiezione da fusione moduli consegnati, non qualita' animazione misurata. Diventa reale solo con proof unica fusa che passa gate Monitor.",
+  "pass": true
+}

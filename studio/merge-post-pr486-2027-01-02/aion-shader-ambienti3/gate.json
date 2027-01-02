@@ -1,0 +1,42 @@
+{
+  "agente": "ShaderAmbienti3",
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "prima": {
+    "saturazione": 0.4352,
+    "dettaglio": 0.0014,
+    "contrasto": 0.1064
+  },
+  "dopo": {
+    "saturazione": 0.4627,
+    "dettaglio": 0.0182,
+    "contrasto": 0.175
+  },
+  "assi_pass": {
+    "saturazione": true,
+    "dettaglio": false,
+    "contrasto": true
+  },
+  "soglia_monitor_dettaglio": 0.025,
+  "dettaglio_sopra_soglia_monitor": false,
+  "frame_nativi": 24,
+  "fps_nativi": 12,
+  "output_fps": 24,
+  "output_nota": "duplicazione dichiarata 12->24",
+  "motion_media": 3.175,
+  "frozen": 0,
+  "audio_rms_dbfs": -14.63,
+  "risoluzione": "540x960",
+  "invarianti": {
+    "aion_sx_2_6m_1_dente_oro": true,
+    "rivale_dx_4_2m_scala_1_615": true,
+    "solo_occhio_dx_anatomico_rosso": true,
+    "megalodonti": 1,
+    "testo_in_scena": false
+  },
+  "monitor_film3d": "FAIL (shader ambiente su silhouette stilizzate, niente sculpt/strand)",
+  "gate_pixel_pass": false
+}

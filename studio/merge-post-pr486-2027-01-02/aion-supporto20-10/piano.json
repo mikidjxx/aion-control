@@ -1,0 +1,924 @@
+{
+  "onde": [
+    [
+      "forme fusione moduli #7",
+      "forme gate proxy #6"
+    ],
+    [
+      "forme helper asse debole #4",
+      "forme merge raggruppato #3"
+    ],
+    [
+      "forme proof prima/dopo #2",
+      "forme sculpt scena #1",
+      "forme test click #5"
+    ],
+    [
+      "acting fusione moduli #4",
+      "acting gate proxy #3",
+      "acting helper asse debole #1"
+    ],
+    [
+      "acting merge raggruppato #7",
+      "acting proof prima/dopo #6"
+    ],
+    [
+      "acting sculpt scena #5"
+    ],
+    [
+      "acting test click #2",
+      "ambienti fusione moduli #2",
+      "ambienti gate proxy #1"
+    ],
+    [
+      "ambienti helper asse debole #6",
+      "ambienti merge raggruppato #5"
+    ],
+    [
+      "ambienti proof prima/dopo #4",
+      "ambienti sculpt scena #3"
+    ],
+    [
+      "ambienti test click #7",
+      "dettaglio fusione moduli #7",
+      "dettaglio gate proxy #6"
+    ],
+    [
+      "dettaglio helper asse debole #4",
+      "dettaglio merge raggruppato #3",
+      "dettaglio proof prima/dopo #2"
+    ],
+    [
+      "dettaglio sculpt scena #1",
+      "dettaglio test click #5"
+    ],
+    [
+      "movimenti fusione moduli #1",
+      "movimenti gate proxy #7"
+    ],
+    [
+      "movimenti helper asse debole #5",
+      "movimenti merge raggruppato #4",
+      "movimenti proof prima/dopo #3"
+    ],
+    [
+      "movimenti sculpt scena #2",
+      "movimenti test click #6"
+    ],
+    [
+      "shader fusione moduli #3",
+      "shader gate proxy #2",
+      "shader helper asse debole #7"
+    ],
+    [
+      "shader merge raggruppato #6",
+      "shader proof prima/dopo #5",
+      "shader sculpt scena #4"
+    ],
+    [
+      "shader test click #1",
+      "suoni_vfx fusione moduli #6",
+      "suoni_vfx gate proxy #5"
+    ],
+    [
+      "suoni_vfx helper asse debole #3",
+      "suoni_vfx merge raggruppato #2",
+      "suoni_vfx proof prima/dopo #1"
+    ],
+    [
+      "suoni_vfx sculpt scena #7",
+      "suoni_vfx test click #4",
+      "gpu fusione moduli #2"
+    ],
+    [
+      "gpu gate proxy #1",
+      "gpu helper asse debole #6"
+    ],
+    [
+      "gpu merge raggruppato #5",
+      "gpu proof prima/dopo #4"
+    ],
+    [
+      "gpu sculpt scena #3",
+      "gpu test click #7",
+      "sito fusione moduli #4"
+    ],
+    [
+      "sito gate proxy #3",
+      "sito helper asse debole #1"
+    ],
+    [
+      "sito merge raggruppato #7",
+      "sito proof prima/dopo #6",
+      "sito sculpt scena #5",
+      "sito test click #2"
+    ],
+    [
+      "colori fusione moduli #5",
+      "colori gate proxy #4"
+    ],
+    [
+      "colori helper asse debole #2",
+      "colori merge raggruppato #1",
+      "colori proof prima/dopo #7"
+    ],
+    [
+      "colori sculpt scena #6",
+      "colori test click #3"
+    ]
+  ],
+  "pianificate": 70,
+  "duplicati": [
+    "forme sculpt scena #1",
+    "ambienti gate proxy #1",
+    "acting helper asse debole #1",
+    "suoni_vfx proof prima/dopo #1",
+    "movimenti fusione moduli #1",
+    "shader test click #1",
+    "colori merge raggruppato #1",
+    "dettaglio sculpt scena #1"
+  ],
+  "bloccate": [
+    "pagare con carta GPU",
+    "YouTube diretto upload",
+    "EverX candidatura",
+    "MiniMax hero",
+    "Hunyuan hero",
+    "Kaggle pubblicabile episodio"
+  ],
+  "ram_max_onda_mb": 5185,
+  "pesanti_max_onda": 1,
+  "help_pack": [
+    {
+      "task": "forme fusione moduli #7",
+      "campo": "forme",
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2220,
+      "pesante": true,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "forme gate proxy #6",
+      "campo": "forme",
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 850,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "forme helper asse debole #4",
+      "campo": "forme",
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2510,
+      "pesante": true,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "forme merge raggruppato #3",
+      "campo": "forme",
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1140,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "forme proof prima/dopo #2",
+      "campo": "forme",
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1970,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "forme sculpt scena #1",
+      "campo": "forme",
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 600,
+      "pesante": true,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "forme test click #5",
+      "campo": "forme",
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1680,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "acting fusione moduli #4",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2784,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "acting gate proxy #3",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1414,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "acting helper asse debole #1",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 874,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "acting merge raggruppato #7",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2494,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "acting proof prima/dopo #6",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1124,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "acting sculpt scena #5",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1954,
+      "pesante": true,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "acting test click #2",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, margini >=24px, camera vicina",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2244,
+      "pesante": true,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "ambienti fusione moduli #2",
+      "campo": "ambienti",
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2107,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "ambienti gate proxy #1",
+      "campo": "ambienti",
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 737,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "ambienti helper asse debole #6",
+      "campo": "ambienti",
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 987,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "ambienti merge raggruppato #5",
+      "campo": "ambienti",
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1817,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "ambienti proof prima/dopo #4",
+      "campo": "ambienti",
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2647,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "ambienti sculpt scena #3",
+      "campo": "ambienti",
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1277,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "ambienti test click #7",
+      "campo": "ambienti",
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2357,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "dettaglio fusione moduli #7",
+      "campo": "dettaglio",
+      "helper": "DettagliGrafica2",
+      "consiglio": "dettaglio in scena non in post, soglia monitor 0,025",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 979,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "dettaglio gate proxy #6",
+      "campo": "dettaglio",
+      "helper": "DettagliGrafica2",
+      "consiglio": "dettaglio in scena non in post, soglia monitor 0,025",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1809,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "dettaglio helper asse debole #4",
+      "campo": "dettaglio",
+      "helper": "DettagliGrafica2",
+      "consiglio": "dettaglio in scena non in post, soglia monitor 0,025",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1269,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "dettaglio merge raggruppato #3",
+      "campo": "dettaglio",
+      "helper": "DettagliGrafica2",
+      "consiglio": "dettaglio in scena non in post, soglia monitor 0,025",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2099,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "dettaglio proof prima/dopo #2",
+      "campo": "dettaglio",
+      "helper": "DettagliGrafica2",
+      "consiglio": "dettaglio in scena non in post, soglia monitor 0,025",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 729,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "dettaglio sculpt scena #1",
+      "campo": "dettaglio",
+      "helper": "DettagliGrafica2",
+      "consiglio": "dettaglio in scena non in post, soglia monitor 0,025",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1559,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "dettaglio test click #5",
+      "campo": "dettaglio",
+      "helper": "DettagliGrafica2",
+      "consiglio": "dettaglio in scena non in post, soglia monitor 0,025",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2639,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "movimenti fusione moduli #1",
+      "campo": "movimenti",
+      "helper": "Fisica/IK",
+      "consiglio": "foot plant IK, penetrazione suolo 0, follow-through",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1148,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "movimenti gate proxy #7",
+      "campo": "movimenti",
+      "helper": "Fisica/IK",
+      "consiglio": "foot plant IK, penetrazione suolo 0, follow-through",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2768,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "movimenti helper asse debole #5",
+      "campo": "movimenti",
+      "helper": "Fisica/IK",
+      "consiglio": "foot plant IK, penetrazione suolo 0, follow-through",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2228,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "movimenti merge raggruppato #4",
+      "campo": "movimenti",
+      "helper": "Fisica/IK",
+      "consiglio": "foot plant IK, penetrazione suolo 0, follow-through",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 858,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "movimenti proof prima/dopo #3",
+      "campo": "movimenti",
+      "helper": "Fisica/IK",
+      "consiglio": "foot plant IK, penetrazione suolo 0, follow-through",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1688,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "movimenti sculpt scena #2",
+      "campo": "movimenti",
+      "helper": "Fisica/IK",
+      "consiglio": "foot plant IK, penetrazione suolo 0, follow-through",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2518,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "movimenti test click #6",
+      "campo": "movimenti",
+      "helper": "Fisica/IK",
+      "consiglio": "foot plant IK, penetrazione suolo 0, follow-through",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1398,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "shader fusione moduli #3",
+      "campo": "shader",
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1825,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "shader gate proxy #2",
+      "campo": "shader",
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2655,
+      "pesante": true,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "shader helper asse debole #7",
+      "campo": "shader",
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 705,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "shader merge raggruppato #6",
+      "campo": "shader",
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1535,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "shader proof prima/dopo #5",
+      "campo": "shader",
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2365,
+      "pesante": true,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "shader sculpt scena #4",
+      "campo": "shader",
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 995,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "shader test click #1",
+      "campo": "shader",
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1285,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "suoni_vfx fusione moduli #6",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1261,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "suoni_vfx gate proxy #5",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2091,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "suoni_vfx helper asse debole #3",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1551,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "suoni_vfx merge raggruppato #2",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2381,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "suoni_vfx proof prima/dopo #1",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1011,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "suoni_vfx sculpt scena #7",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2631,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "suoni_vfx test click #4",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt, audio -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 721,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "gpu fusione moduli #2",
+      "campo": "gpu",
+      "helper": "GPUReplace",
+      "consiglio": "hero ZeroGPU 231/300 + Flow in AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 866,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "gpu gate proxy #1",
+      "campo": "gpu",
+      "helper": "GPUReplace",
+      "consiglio": "hero ZeroGPU 231/300 + Flow in AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1696,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "gpu helper asse debole #6",
+      "campo": "gpu",
+      "helper": "GPUReplace",
+      "consiglio": "hero ZeroGPU 231/300 + Flow in AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1946,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "gpu merge raggruppato #5",
+      "campo": "gpu",
+      "helper": "GPUReplace",
+      "consiglio": "hero ZeroGPU 231/300 + Flow in AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2776,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "gpu proof prima/dopo #4",
+      "campo": "gpu",
+      "helper": "GPUReplace",
+      "consiglio": "hero ZeroGPU 231/300 + Flow in AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1406,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "gpu sculpt scena #3",
+      "campo": "gpu",
+      "helper": "GPUReplace",
+      "consiglio": "hero ZeroGPU 231/300 + Flow in AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2236,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "gpu test click #7",
+      "campo": "gpu",
+      "helper": "GPUReplace",
+      "consiglio": "hero ZeroGPU 231/300 + Flow in AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1116,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "sito fusione moduli #4",
+      "campo": "sito",
+      "helper": "FixCreaVideo",
+      "consiglio": "tasti con feedback immediato, test click, gate prima del merge",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1543,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "sito gate proxy #3",
+      "campo": "sito",
+      "helper": "FixCreaVideo",
+      "consiglio": "tasti con feedback immediato, test click, gate prima del merge",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2373,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "sito helper asse debole #1",
+      "campo": "sito",
+      "helper": "FixCreaVideo",
+      "consiglio": "tasti con feedback immediato, test click, gate prima del merge",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1833,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "sito merge raggruppato #7",
+      "campo": "sito",
+      "helper": "FixCreaVideo",
+      "consiglio": "tasti con feedback immediato, test click, gate prima del merge",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1253,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "sito proof prima/dopo #6",
+      "campo": "sito",
+      "helper": "FixCreaVideo",
+      "consiglio": "tasti con feedback immediato, test click, gate prima del merge",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2083,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "sito sculpt scena #5",
+      "campo": "sito",
+      "helper": "FixCreaVideo",
+      "consiglio": "tasti con feedback immediato, test click, gate prima del merge",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 713,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "sito test click #2",
+      "campo": "sito",
+      "helper": "FixCreaVideo",
+      "consiglio": "tasti con feedback immediato, test click, gate prima del merge",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1003,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "colori fusione moduli #5",
+      "campo": "colori",
+      "helper": "DettagliGrafica2",
+      "consiglio": "LUT 64 strati via ciano, clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2502,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "colori gate proxy #4",
+      "campo": "colori",
+      "helper": "DettagliGrafica2",
+      "consiglio": "LUT 64 strati via ciano, clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1132,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "colori helper asse debole #2",
+      "campo": "colori",
+      "helper": "DettagliGrafica2",
+      "consiglio": "LUT 64 strati via ciano, clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 2792,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "colori merge raggruppato #1",
+      "campo": "colori",
+      "helper": "DettagliGrafica2",
+      "consiglio": "LUT 64 strati via ciano, clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1422,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "colori proof prima/dopo #7",
+      "campo": "colori",
+      "helper": "DettagliGrafica2",
+      "consiglio": "LUT 64 strati via ciano, clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 842,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "colori sculpt scena #6",
+      "campo": "colori",
+      "helper": "DettagliGrafica2",
+      "consiglio": "LUT 64 strati via ciano, clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1672,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    },
+    {
+      "task": "colori test click #3",
+      "campo": "colori",
+      "helper": "DettagliGrafica2",
+      "consiglio": "LUT 64 strati via ciano, clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+      "budget_ram_mb": 1962,
+      "pesante": false,
+      "regole": "niente carta/spesa, YouTube diretto pausa, EverX evitato, merge raggruppati con ok Mirko"
+    }
+  ],
+  "gruppi_merge": 14
+}

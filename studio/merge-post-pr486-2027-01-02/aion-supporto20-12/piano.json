@@ -1,0 +1,135 @@
+{
+  "onde": [
+    [
+      "librerie task 1 salto qualita",
+      "librerie task 2 salto qualita",
+      "librerie task 3 salto qualita",
+      "cloth task 3 salto qualita"
+    ],
+    [
+      "cloth task 2 salto qualita",
+      "tool task 1 salto qualita",
+      "cloth task 1 salto qualita",
+      "tool task 2 salto qualita"
+    ],
+    [
+      "tool task 3 salto qualita",
+      "disney task 3 salto qualita",
+      "disney task 2 salto qualita",
+      "anime task 3 salto qualita"
+    ],
+    [
+      "anime task 2 salto qualita",
+      "disney task 1 salto qualita",
+      "anime task 1 salto qualita",
+      "dettagli task 1 salto qualita"
+    ],
+    [
+      "dettagli task 2 salto qualita",
+      "dettagli task 3 salto qualita",
+      "grafica3d task 3 salto qualita"
+    ],
+    [
+      "grafica3d task 2 salto qualita",
+      "sito task 1 salto qualita"
+    ],
+    [
+      "grafica3d task 1 salto qualita",
+      "sito task 2 salto qualita",
+      "sito task 3 salto qualita"
+    ],
+    [
+      "acting task 3 salto qualita",
+      "gpu task 1 salto qualita"
+    ],
+    [
+      "acting task 2 salto qualita",
+      "gpu task 2 salto qualita"
+    ],
+    [
+      "ambienti task 3 salto qualita",
+      "gpu task 3 salto qualita"
+    ],
+    [
+      "ambienti task 2 salto qualita"
+    ],
+    [
+      "acting task 1 salto qualita",
+      "ik task 1 salto qualita"
+    ],
+    [
+      "ambienti task 1 salto qualita",
+      "ik task 2 salto qualita",
+      "ik task 3 salto qualita",
+      "texture task 1 salto qualita"
+    ],
+    [
+      "texture task 2 salto qualita",
+      "texture task 3 salto qualita",
+      "movimenti task 3 salto qualita",
+      "movimenti task 2 salto qualita"
+    ],
+    [
+      "movimenti task 1 salto qualita",
+      "fisica task 3 salto qualita",
+      "fisica task 2 salto qualita",
+      "fisica task 1 salto qualita"
+    ],
+    [
+      "shader task 3 salto qualita",
+      "shader task 2 salto qualita",
+      "shader task 1 salto qualita",
+      "particelle task 3 salto qualita"
+    ],
+    [
+      "particelle task 2 salto qualita",
+      "particelle task 1 salto qualita",
+      "vfx task 3 salto qualita",
+      "vfx task 2 salto qualita"
+    ],
+    [
+      "vfx task 1 salto qualita",
+      "colori task 1 salto qualita",
+      "colori task 2 salto qualita",
+      "post task 1 salto qualita"
+    ],
+    [
+      "colori task 3 salto qualita",
+      "post task 2 salto qualita",
+      "post task 3 salto qualita"
+    ]
+  ],
+  "ram_onde": [
+    2800,
+    3600,
+    4250,
+    4100,
+    4000,
+    3000,
+    3600,
+    2900,
+    2900,
+    2700,
+    2000,
+    2950,
+    4350,
+    3500,
+    4050,
+    4550,
+    4100,
+    2700,
+    1700
+  ],
+  "pianificate": 60,
+  "duplicati": 4,
+  "bloccate": [
+    "attiva piano con carta",
+    "youtube diretto upload",
+    "candidatura everx",
+    "minimax hero",
+    "kaggle pubblicabile episodio"
+  ],
+  "help_pack": 60,
+  "merge_gruppi": 12,
+  "hash": "5e0fb810fe3f2658"
+}

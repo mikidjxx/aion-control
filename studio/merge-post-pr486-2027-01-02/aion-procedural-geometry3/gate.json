@@ -1,0 +1,51 @@
+{
+ "task": "ProceduralGeometry3",
+ "geometria": {
+  "tris_hero": 34156,
+  "verts_hero": 18157,
+  "tris_lod1": 16808,
+  "lod_riduzione_pct": 50.8,
+  "hash": "ecee630049f9dbcb",
+  "checks": {
+   "deterministico_hash_uguale": true,
+   "roccia_watertight": true,
+   "colonna_watertight": true,
+   "cristallo_watertight": true,
+   "tube_watertight": true,
+   "arena_diametro_m": 42,
+   "scala_rivale_aion": 1.6154,
+   "megalodonti": 1
+  },
+  "obj_bytes": 1083107,
+  "ricetta_seed_bytes": 191,
+  "compressione_ricetta_x": 5671
+ },
+ "pixel_dopo": {
+  "saturazione": 0.5698,
+  "dettaglio": 0.0079,
+  "contrasto": 0.1298
+ },
+ "pixel_prima": {
+  "saturazione": 0.4337,
+  "dettaglio": 0.002,
+  "contrasto": 0.0916
+ },
+ "benchmark_mecha_cat": {
+  "saturazione": 0.337,
+  "dettaglio": 0.0562,
+  "contrasto": 0.155
+ },
+ "video": {
+  "frame_nativi": 24,
+  "fps_nativi": 12,
+  "output_fps": 24,
+  "duplicazione_dichiarata": true,
+  "durata_s": 2.0,
+  "motion_media": 3.139,
+  "frozen": 0
+ },
+ "gate_geometria": "PASS",
+ "gate_pixel": "FAIL",
+ "monitor_film3d": "FAIL",
+ "gap": "geometria procedurale vera e rigenerabile da seed, ma render painter CPU e personaggi stilizzati 2.5D: niente sculpt/skinning/strand, dettaglio sotto benchmark pieno. Prossimo: OBJ in Godot/Blender con materiali PBR e personaggi GLB sculpt, scatter GPU instancing sul PC di Mirko."
+}

@@ -1,0 +1,24 @@
+{
+ "gate": {
+  "duplicati_rimossi_8": true,
+  "vietate_bloccate_5": true,
+  "help_pack_tutte": true,
+  "ram_entro_budget": true,
+  "max_1_pesante_onda": true,
+  "dipendenze_rispettate": true,
+  "speedup_modello_gt_1_5": true,
+  "piano_deterministico": true,
+  "PASS": true
+ },
+ "misure": {
+  "pianificate": 72,
+  "makespan_min": 1314.7,
+  "naive_seriale_min": 2668,
+  "speedup_modello": 2.03,
+  "ram_max_onda_mb": 5200,
+  "gruppi_merge": 15,
+  "hash": "83251ac1ecfae400"
+ },
+ "onde": 31,
+ "modello": "dichiarato: naive seriale FIFO senza aiuto vs onde parallele max1 pesante/RAM<=5200 + help -25% deboli; da rimisurare su coda reale"
+}

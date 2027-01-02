@@ -1,0 +1,49 @@
+{
+  "pass": true,
+  "checks": {
+    "proiezione_almeno_64": true,
+    "pesi_somma_64": true,
+    "copertura_ogni_asse": true,
+    "vietate_bloccate_5": true,
+    "duplicati_rimossi_2": true,
+    "ram_onda_entro_5200": true,
+    "max_1_pesante_onda": true,
+    "deterministico": true,
+    "film3d_fail_dichiarato": true
+  },
+  "livello_attuale": 55.1,
+  "soglia": 64.0,
+  "livello_proiettato": 64.26,
+  "assi_proiettati": {
+    "forme": 57,
+    "acting": 62,
+    "ambienti": 62,
+    "movimenti": 66,
+    "shader": 64,
+    "suoni_vfx": 62,
+    "colori": 76
+  },
+  "task_scelte": [
+    "forme-bocca",
+    "acting-occhi",
+    "amb-shader",
+    "mov-easing",
+    "sha-emissive",
+    "vfx-audio",
+    "col-palette",
+    "amb-depth",
+    "amb-pubblico",
+    "acting-mani",
+    "forme-sculpt",
+    "acting-shapekey",
+    "forme-strand",
+    "mov-ik",
+    "mov-fisica",
+    "vfx-particelle"
+  ],
+  "onde": 7,
+  "minuti_totali_modello": 1970,
+  "zero_spend": true,
+  "merge": "nessuno, solo pacchetto raggruppato con approvazione Mirko",
+  "gap": "proiezione modello; livello reale sale solo a proof unica fusa con gate Monitor PASS, forme/acting <85 = film-3D FAIL"
+}

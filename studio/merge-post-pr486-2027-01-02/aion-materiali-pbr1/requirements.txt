@@ -1,0 +1,3 @@
+numpy>=1.26  # BSD-3-Clause
+Pillow>=10   # HPND
+# ffmpeg di sistema per proof-2s.mp4 (LGPL/GPL a seconda della build, solo processo esterno)

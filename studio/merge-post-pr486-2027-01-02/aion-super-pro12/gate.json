@@ -1,0 +1,32 @@
+{
+  "livello_animazione": 55.1,
+  "prossimo_traguardo": [
+    70,
+    "cartoon 3D credibile"
+  ],
+  "assi": {
+    "forme": 45,
+    "ambienti": 48,
+    "acting": 52,
+    "suoni_vfx": 55,
+    "movimenti": 58,
+    "shader": 62,
+    "colori": 74
+  },
+  "pesi64_somma": 64,
+  "task_totali": 75,
+  "pianificate": 66,
+  "duplicati_rimossi": 4,
+  "vietate_bloccate": 5,
+  "onde": 27,
+  "ram_max_onda_mb": 5200,
+  "ram_naive_mb": 99600,
+  "minuti_modello_naive": 7403.0,
+  "minuti_modello_ottimizzato": 1735,
+  "speedup_modello": 4.27,
+  "help_pack_copertura": "66/66",
+  "deterministico": true,
+  "hash_piano": "e1ebe8a7a0de1656",
+  "pass": true,
+  "nota": "modello dichiarato, non misura su agenti veri; monitor film-3D FAIL finche' forme/acting <85"
+}

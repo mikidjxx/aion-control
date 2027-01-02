@@ -1,0 +1,263 @@
+{
+  "piano_qualita": {
+    "livello_ufficiale": 55.1,
+    "modello_assi_prima": 54.06,
+    "target": 64.0,
+    "proiezione": 67.26,
+    "passi": [
+      {
+        "asse": "forme",
+        "score_prima": 45,
+        "score_dopo": 63,
+        "peso": 0.2,
+        "costo_min": 240,
+        "delta_livello": 3.6,
+        "livello_cumulato": 58.7,
+        "aiuto": "sculpt teste/mani + strand criniera/pelo; mai subdivision su mesh mergiate (OOM)",
+        "raggiunge_64": false
+      },
+      {
+        "asse": "ambienti",
+        "score_prima": 48,
+        "score_dopo": 64,
+        "peso": 0.16,
+        "costo_min": 180,
+        "delta_livello": 2.56,
+        "livello_cumulato": 61.26,
+        "aiuto": "profondita' 1/Z vera, shader/PBR arena in scena Godot, pubblico istanziato",
+        "raggiunge_64": false
+      },
+      {
+        "asse": "acting",
+        "score_prima": 52,
+        "score_dopo": 66,
+        "peso": 0.2,
+        "costo_min": 200,
+        "delta_livello": 2.8,
+        "livello_cumulato": 64.06,
+        "aiuto": "shapekey faccia/mascella, interno bocca, margini >=24px, camera vicina picchi",
+        "raggiunge_64": true
+      },
+      {
+        "asse": "suoni_vfx",
+        "score_prima": 55,
+        "score_dopo": 67,
+        "peso": 0.1,
+        "costo_min": 90,
+        "delta_livello": 1.2,
+        "livello_cumulato": 65.26,
+        "aiuto": "audio sync -14 LUFS su ogni proof, VFX occlusi da depth vera",
+        "raggiunge_64": true
+      },
+      {
+        "asse": "movimenti",
+        "score_prima": 58,
+        "score_dopo": 66,
+        "peso": 0.14,
+        "costo_min": 120,
+        "delta_livello": 1.12,
+        "livello_cumulato": 66.38,
+        "aiuto": "IK foot-plant slide 0 + fisica impulsi su rig GLB, jerk ridotto",
+        "raggiunge_64": true
+      },
+      {
+        "asse": "shader",
+        "score_prima": 62,
+        "score_dopo": 68,
+        "peso": 0.12,
+        "costo_min": 100,
+        "delta_livello": 0.72,
+        "livello_cumulato": 67.1,
+        "aiuto": "materiali PBR/texture su GLB v004, dettaglio in scena >=0,040 -> 0,056",
+        "raggiunge_64": true
+      },
+      {
+        "asse": "colori",
+        "score_prima": 74,
+        "score_dopo": 76,
+        "peso": 0.08,
+        "costo_min": 40,
+        "delta_livello": 0.16,
+        "livello_cumulato": 67.26,
+        "aiuto": "LUT 64 strati dosata, Aion via ciano grigio-blu, oro protetto",
+        "raggiunge_64": true
+      }
+    ]
+  },
+  "esito": {
+    "pianificate": 27,
+    "duplicati_cache": 1,
+    "vietate_bloccate": 7,
+    "onde": [
+      [
+        "chiudi-forme"
+      ],
+      [
+        "chiudi-ambienti"
+      ],
+      [
+        "chiudi-acting",
+        "chiudi-suoni_vfx",
+        "chiudi-movimenti"
+      ],
+      [
+        "chiudi-shader",
+        "chiudi-colori",
+        "completa-aion-agente-gestione",
+        "completa-aion-angolazioni-riprese1"
+      ],
+      [
+        "completa-aion-angolazioni-riprese3",
+        "completa-aion-barra-crescita",
+        "completa-aion-campo-gpu-extra2-temporal-vault",
+        "completa-aion-campo-grafica-extra1"
+      ],
+      [
+        "completa-aion-campo-librerie-extra1",
+        "completa-aion-campo-librerie-extra2",
+        "completa-aion-campo-sito-extra1",
+        "completa-aion-cloth-simulation2"
+      ],
+      [
+        "completa-aion-completamento27-30",
+        "completa-aion-emissive-maps2",
+        "completa-aion-filtri64",
+        "completa-aion-flow-integrazione"
+      ],
+      [
+        "completa-aion-gpureplace1",
+        "completa-aion-gpureplace3-tile64",
+        "completa-aion-gpureplace5-adaptive-fovea",
+        "completa-aion-librerie-exp1"
+      ],
+      [
+        "completa-aion-motore-migliore4",
+        "completa-aion-operatore-aaa1-jolt-physics"
+      ]
+    ],
+    "gruppi_merge": 6
+  },
+  "quasi_complete": [
+    {
+      "cartella": "aion-agente-gestione",
+      "manca": [
+        "prima/dopo"
+      ]
+    },
+    {
+      "cartella": "aion-angolazioni-riprese1",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "cartella": "aion-angolazioni-riprese3",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "cartella": "aion-barra-crescita",
+      "manca": [
+        "prima/dopo"
+      ]
+    },
+    {
+      "cartella": "aion-campo-gpu-extra2-temporal-vault",
+      "manca": [
+        "prima/dopo"
+      ]
+    },
+    {
+      "cartella": "aion-campo-grafica-extra1",
+      "manca": [
+        "script"
+      ]
+    },
+    {
+      "cartella": "aion-campo-librerie-extra1",
+      "manca": [
+        "prima/dopo"
+      ]
+    },
+    {
+      "cartella": "aion-campo-librerie-extra2",
+      "manca": [
+        "prima/dopo"
+      ]
+    },
+    {
+      "cartella": "aion-campo-sito-extra1",
+      "manca": [
+        "prima/dopo"
+      ]
+    },
+    {
+      "cartella": "aion-cloth-simulation2",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "cartella": "aion-completamento27-30",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "cartella": "aion-emissive-maps2",
+      "manca": [
+        "report"
+      ]
+    },
+    {
+      "cartella": "aion-filtri64",
+      "manca": [
+        "prima/dopo"
+      ]
+    },
+    {
+      "cartella": "aion-flow-integrazione",
+      "manca": [
+        "prima/dopo"
+      ]
+    },
+    {
+      "cartella": "aion-gpureplace1",
+      "manca": [
+        "prima/dopo"
+      ]
+    },
+    {
+      "cartella": "aion-gpureplace3-tile64",
+      "manca": [
+        "prima/dopo"
+      ]
+    },
+    {
+      "cartella": "aion-gpureplace5-adaptive-fovea",
+      "manca": [
+        "prima/dopo"
+      ]
+    },
+    {
+      "cartella": "aion-librerie-exp1",
+      "manca": [
+        "prima/dopo"
+      ]
+    },
+    {
+      "cartella": "aion-motore-migliore4",
+      "manca": [
+        "prima/dopo"
+      ]
+    },
+    {
+      "cartella": "aion-operatore-aaa1-jolt-physics",
+      "manca": [
+        "report"
+      ]
+    }
+  ],
+  "hash": "adb13d1ebba61a1a"
+}

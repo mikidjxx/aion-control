@@ -1,0 +1,72 @@
+{
+  "cloth": {
+    "cravatta": {
+      "max_stretch": 0.07939381661843582,
+      "mean_stretch": 0.010728931484042976,
+      "tip_disp_px": 122.5278027836264,
+      "area": 2111.6887434548953
+    },
+    "coat_sx": {
+      "max_stretch": 0.08392722432549397,
+      "mean_stretch": 0.013218466232958397,
+      "tip_disp_px": 69.031226450876,
+      "area": 4407.912356496467
+    },
+    "coat_dx": {
+      "max_stretch": 0.08790173533369527,
+      "mean_stretch": 0.011807350911545663,
+      "tip_disp_px": 86.45145626112736,
+      "area": 4409.683846516206
+    },
+    "gonnellino": {
+      "max_stretch": 0.011970971014274202,
+      "mean_stretch": 0.0025186245958732983,
+      "tip_disp_px": 14.990249265410013,
+      "area": 9383.513321838553
+    },
+    "stendardo_sx": {
+      "max_stretch": 0.04832069376159076,
+      "mean_stretch": 0.0065280835043324235,
+      "tip_disp_px": 27.44635180856028,
+      "area": 5909.56933099506
+    },
+    "stendardo_dx": {
+      "max_stretch": 0.0440016853692633,
+      "mean_stretch": 0.005489469861436452,
+      "tip_disp_px": 20.440631587273945,
+      "area": 5895.318692232837
+    }
+  },
+  "max_stretch_pct": 8.79,
+  "mean_stretch_pct": 0.838,
+  "tip_cravatta_px": 122.5,
+  "tip_coat_px": 86.5,
+  "pixel": {
+    "saturazione": 0.5713,
+    "dettaglio": 0.0241,
+    "contrasto": 0.1787
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "frame_nativi": 36,
+  "fps_nativi": 12,
+  "fps_output": 24,
+  "duplicazione_dichiarata": true,
+  "durata_s": 3.0,
+  "motion_diff_media": 2.88,
+  "frozen": 0,
+  "lufs_misurati": -13.59,
+  "scala_rivale_aion": 1.615,
+  "megalodonti": 1,
+  "gate_cloth": false,
+  "gate_pixel_monitor": false,
+  "monitor_film3d": "FAIL (proof stilizzata, niente sculpt/skinning/strand veri)"
+}

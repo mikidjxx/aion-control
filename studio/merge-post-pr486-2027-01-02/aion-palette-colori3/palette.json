@@ -1,0 +1,3890 @@
+[
+ {
+  "id": "arena-vulcano-01",
+  "famiglia": "arena-vulcano",
+  "armonia": "analoga",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2A2231",
+   "ombra": "#39273F",
+   "medio": "#3E3654",
+   "materiale": "#654665",
+   "accento": "#383677",
+   "accento2": "#854B77",
+   "luce": "#BEB0CC",
+   "emissivo": "#A051CC"
+  }
+ },
+ {
+  "id": "arena-vulcano-02",
+  "famiglia": "arena-vulcano",
+  "armonia": "complementare",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2A2231",
+   "ombra": "#36273F",
+   "medio": "#423654",
+   "materiale": "#556546",
+   "accento": "#4E7736",
+   "accento2": "#6E854B",
+   "luce": "#BEB0CC",
+   "emissivo": "#8CCC51"
+  }
+ },
+ {
+  "id": "arena-vulcano-03",
+  "famiglia": "arena-vulcano",
+  "armonia": "triade",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2A2231",
+   "ombra": "#3F3327",
+   "medio": "#365444",
+   "materiale": "#5A4665",
+   "accento": "#775E36",
+   "accento2": "#4B856E",
+   "luce": "#BEB0CC",
+   "emissivo": "#CC8E51"
+  }
+ },
+ {
+  "id": "arena-vulcano-04",
+  "famiglia": "arena-vulcano",
+  "armonia": "split",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2A2231",
+   "ombra": "#3E3F27",
+   "medio": "#365436",
+   "materiale": "#5A4665",
+   "accento": "#6D7736",
+   "accento2": "#52854B",
+   "luce": "#BEB0CC",
+   "emissivo": "#C7CC51"
+  }
+ },
+ {
+  "id": "arena-vulcano-05",
+  "famiglia": "arena-vulcano",
+  "armonia": "tetrade",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2A2231",
+   "ombra": "#3F2727",
+   "medio": "#455436",
+   "materiale": "#466465",
+   "accento": "#603677",
+   "accento2": "#85534B",
+   "luce": "#BACCB0",
+   "emissivo": "#51BBCC"
+  }
+ },
+ {
+  "id": "arena-vulcano-06",
+  "famiglia": "arena-vulcano",
+  "armonia": "monocroma",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2A2231",
+   "ombra": "#35273F",
+   "medio": "#443654",
+   "materiale": "#5A4665",
+   "accento": "#503677",
+   "accento2": "#744B85",
+   "luce": "#BEB0CC",
+   "emissivo": "#9851CC"
+  }
+ },
+ {
+  "id": "arena-vulcano-07",
+  "famiglia": "arena-vulcano",
+  "armonia": "analoga",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2C2231",
+   "ombra": "#3C273F",
+   "medio": "#423654",
+   "materiale": "#654662",
+   "accento": "#3F3677",
+   "accento2": "#854B71",
+   "luce": "#C2B0CC",
+   "emissivo": "#AD51CC"
+  }
+ },
+ {
+  "id": "arena-vulcano-08",
+  "famiglia": "arena-vulcano",
+  "armonia": "complementare",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2C2231",
+   "ombra": "#39273F",
+   "medio": "#453654",
+   "materiale": "#526546",
+   "accento": "#477736",
+   "accento2": "#68854B",
+   "luce": "#C2B0CC",
+   "emissivo": "#7FCC51"
+  }
+ },
+ {
+  "id": "arena-vulcano-09",
+  "famiglia": "arena-vulcano",
+  "armonia": "triade",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2C2231",
+   "ombra": "#3F3627",
+   "medio": "#365448",
+   "materiale": "#5D4665",
+   "accento": "#776536",
+   "accento2": "#4B8574",
+   "luce": "#C2B0CC",
+   "emissivo": "#CC9C51"
+  }
+ },
+ {
+  "id": "arena-vulcano-10",
+  "famiglia": "arena-vulcano",
+  "armonia": "split",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2C2231",
+   "ombra": "#3C3F27",
+   "medio": "#365439",
+   "materiale": "#5D4665",
+   "accento": "#667736",
+   "accento2": "#4B854B",
+   "luce": "#C2B0CC",
+   "emissivo": "#BACC51"
+  }
+ },
+ {
+  "id": "arena-vulcano-11",
+  "famiglia": "arena-vulcano",
+  "armonia": "tetrade",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2C2231",
+   "ombra": "#3F2A27",
+   "medio": "#415436",
+   "materiale": "#466165",
+   "accento": "#673677",
+   "accento2": "#85594B",
+   "luce": "#B7CCB0",
+   "emissivo": "#51AECC"
+  }
+ },
+ {
+  "id": "arena-vulcano-12",
+  "famiglia": "arena-vulcano",
+  "armonia": "monocroma",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2C2231",
+   "ombra": "#37273F",
+   "medio": "#473654",
+   "materiale": "#5D4665",
+   "accento": "#573677",
+   "accento2": "#7A4B85",
+   "luce": "#C2B0CC",
+   "emissivo": "#A551CC"
+  }
+ },
+ {
+  "id": "arena-vulcano-13",
+  "famiglia": "arena-vulcano",
+  "armonia": "analoga",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2D2231",
+   "ombra": "#3E273F",
+   "medio": "#453654",
+   "materiale": "#65465E",
+   "accento": "#473677",
+   "accento2": "#854B6B",
+   "luce": "#C5B0CC",
+   "emissivo": "#BA51CC"
+  }
+ },
+ {
+  "id": "arena-vulcano-14",
+  "famiglia": "arena-vulcano",
+  "armonia": "complementare",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2D2231",
+   "ombra": "#3C273F",
+   "medio": "#493654",
+   "materiale": "#4F6546",
+   "accento": "#3F7736",
+   "accento2": "#61854B",
+   "luce": "#C5B0CC",
+   "emissivo": "#72CC51"
+  }
+ },
+ {
+  "id": "arena-vulcano-15",
+  "famiglia": "arena-vulcano",
+  "armonia": "triade",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2D2231",
+   "ombra": "#3F3827",
+   "medio": "#36544B",
+   "materiale": "#614665",
+   "accento": "#776C36",
+   "accento2": "#4B857A",
+   "luce": "#C5B0CC",
+   "emissivo": "#CCA951"
+  }
+ },
+ {
+  "id": "arena-vulcano-16",
+  "famiglia": "arena-vulcano",
+  "armonia": "split",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2D2231",
+   "ombra": "#393F27",
+   "medio": "#36543D",
+   "materiale": "#614665",
+   "accento": "#5F7736",
+   "accento2": "#4B8550",
+   "luce": "#C5B0CC",
+   "emissivo": "#ADCC51"
+  }
+ },
+ {
+  "id": "arena-vulcano-17",
+  "famiglia": "arena-vulcano",
+  "armonia": "tetrade",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2D2231",
+   "ombra": "#3F2C27",
+   "medio": "#3E5436",
+   "materiale": "#465E65",
+   "accento": "#6E3677",
+   "accento2": "#855F4B",
+   "luce": "#B4CCB0",
+   "emissivo": "#51A0CC"
+  }
+ },
+ {
+  "id": "arena-vulcano-18",
+  "famiglia": "arena-vulcano",
+  "armonia": "monocroma",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2D2231",
+   "ombra": "#3A273F",
+   "medio": "#4A3654",
+   "materiale": "#614665",
+   "accento": "#5E3677",
+   "accento2": "#804B85",
+   "luce": "#C5B0CC",
+   "emissivo": "#B351CC"
+  }
+ },
+ {
+  "id": "arena-vulcano-19",
+  "famiglia": "arena-vulcano",
+  "armonia": "analoga",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2F2231",
+   "ombra": "#3F273D",
+   "medio": "#483654",
+   "materiale": "#65465B",
+   "accento": "#4E3677",
+   "accento2": "#854B64",
+   "luce": "#C8B0CC",
+   "emissivo": "#C751CC"
+  }
+ },
+ {
+  "id": "arena-vulcano-20",
+  "famiglia": "arena-vulcano",
+  "armonia": "complementare",
+  "uso": "arena 1v1 notte viola/lava",
+  "colori": {
+   "fondo": "#2F2231",
+   "ombra": "#3E273F",
+   "medio": "#4C3654",
+   "materiale": "#4B6546",
+   "accento": "#387736",
+   "accento2": "#5B854B",
+   "luce": "#C8B0CC",
+   "emissivo": "#65CC51"
+  }
+ },
+ {
+  "id": "aion-identita-01",
+  "famiglia": "aion-identita",
+  "armonia": "analoga",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#273A39",
+   "ombra": "#2B444B",
+   "medio": "#3D6359",
+   "materiale": "#506677",
+   "accento": "#3A8D61",
+   "accento2": "#526A9D",
+   "luce": "#C3E6E4",
+   "emissivo": "#50DAE6"
+  }
+ },
+ {
+  "id": "aion-identita-02",
+  "famiglia": "aion-identita",
+  "armonia": "complementare",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#273A39",
+   "ombra": "#2B484B",
+   "medio": "#3D635D",
+   "materiale": "#775052",
+   "accento": "#8D403A",
+   "accento2": "#9D525E",
+   "luce": "#C3E6E4",
+   "emissivo": "#E65057"
+  }
+ },
+ {
+  "id": "aion-identita-03",
+  "famiglia": "aion-identita",
+  "armonia": "triade",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#273A39",
+   "ombra": "#492B4B",
+   "medio": "#63603D",
+   "materiale": "#507477",
+   "accento": "#8D3A88",
+   "accento2": "#9B9D52",
+   "luce": "#C3E6E4",
+   "emissivo": "#DC50E6"
+  }
+ },
+ {
+  "id": "aion-identita-04",
+  "famiglia": "aion-identita",
+  "armonia": "split",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#273A39",
+   "ombra": "#4B2B3C",
+   "medio": "#634E3D",
+   "materiale": "#507477",
+   "accento": "#8D3A5B",
+   "accento2": "#9D6A52",
+   "luce": "#C3E6E4",
+   "emissivo": "#E6509E"
+  }
+ },
+ {
+  "id": "aion-identita-05",
+  "famiglia": "aion-identita",
+  "armonia": "tetrade",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#273A39",
+   "ombra": "#3A2B4B",
+   "medio": "#633D3E",
+   "materiale": "#657750",
+   "accento": "#3A868D",
+   "accento2": "#7E529D",
+   "luce": "#E6C6C3",
+   "emissivo": "#8FE650"
+  }
+ },
+ {
+  "id": "aion-identita-06",
+  "famiglia": "aion-identita",
+  "armonia": "monocroma",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#273A39",
+   "ombra": "#2B4A4B",
+   "medio": "#3D635F",
+   "materiale": "#507477",
+   "accento": "#3A8D7F",
+   "accento2": "#52939D",
+   "luce": "#C3E6E4",
+   "emissivo": "#50E3E6"
+  }
+ },
+ {
+  "id": "aion-identita-07",
+  "famiglia": "aion-identita",
+  "armonia": "analoga",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#27393A",
+   "ombra": "#2B414B",
+   "medio": "#3D635D",
+   "materiale": "#506277",
+   "accento": "#3A8D6A",
+   "accento2": "#52629D",
+   "luce": "#C3E3E6",
+   "emissivo": "#50CAE6"
+  }
+ },
+ {
+  "id": "aion-identita-08",
+  "famiglia": "aion-identita",
+  "armonia": "complementare",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#27393A",
+   "ombra": "#2B454B",
+   "medio": "#3D6361",
+   "materiale": "#775350",
+   "accento": "#8D493A",
+   "accento2": "#9D5256",
+   "luce": "#C3E3E6",
+   "emissivo": "#E65A50"
+  }
+ },
+ {
+  "id": "aion-identita-09",
+  "famiglia": "aion-identita",
+  "armonia": "triade",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#27393A",
+   "ombra": "#4B2B49",
+   "medio": "#62633D",
+   "materiale": "#507077",
+   "accento": "#8D3A7F",
+   "accento2": "#929D52",
+   "luce": "#C3E3E6",
+   "emissivo": "#E650DF"
+  }
+ },
+ {
+  "id": "aion-identita-10",
+  "famiglia": "aion-identita",
+  "armonia": "split",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#27393A",
+   "ombra": "#4B2B38",
+   "medio": "#63523D",
+   "materiale": "#507077",
+   "accento": "#8D3A52",
+   "accento2": "#9D7252",
+   "luce": "#C3E3E6",
+   "emissivo": "#E6508E"
+  }
+ },
+ {
+  "id": "aion-identita-11",
+  "famiglia": "aion-identita",
+  "armonia": "tetrade",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#27393A",
+   "ombra": "#3D2B4B",
+   "medio": "#633F3D",
+   "materiale": "#617750",
+   "accento": "#3A7D8D",
+   "accento2": "#86529D",
+   "luce": "#E6C9C3",
+   "emissivo": "#7FE650"
+  }
+ },
+ {
+  "id": "aion-identita-12",
+  "famiglia": "aion-identita",
+  "armonia": "monocroma",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#27393A",
+   "ombra": "#2B474B",
+   "medio": "#3D6363",
+   "materiale": "#507077",
+   "accento": "#3A8D88",
+   "accento2": "#528B9D",
+   "luce": "#C3E3E6",
+   "emissivo": "#50D3E6"
+  }
+ },
+ {
+  "id": "aion-identita-13",
+  "famiglia": "aion-identita",
+  "armonia": "analoga",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#27373A",
+   "ombra": "#2B3E4B",
+   "medio": "#3D6361",
+   "materiale": "#505E77",
+   "accento": "#3A8D73",
+   "accento2": "#525A9D",
+   "luce": "#C3E0E6",
+   "emissivo": "#50BAE6"
+  }
+ },
+ {
+  "id": "aion-identita-14",
+  "famiglia": "aion-identita",
+  "armonia": "complementare",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#27373A",
+   "ombra": "#2B414B",
+   "medio": "#3D6163",
+   "materiale": "#775750",
+   "accento": "#8D523A",
+   "accento2": "#9D5652",
+   "luce": "#C3E0E6",
+   "emissivo": "#E66A50"
+  }
+ },
+ {
+  "id": "aion-identita-15",
+  "famiglia": "aion-identita",
+  "armonia": "triade",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#27373A",
+   "ombra": "#4B2B46",
+   "medio": "#5E633D",
+   "materiale": "#506C77",
+   "accento": "#8D3A76",
+   "accento2": "#8A9D52",
+   "luce": "#C3E0E6",
+   "emissivo": "#E650CF"
+  }
+ },
+ {
+  "id": "aion-identita-16",
+  "famiglia": "aion-identita",
+  "armonia": "split",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#27373A",
+   "ombra": "#4B2B35",
+   "medio": "#63563D",
+   "materiale": "#506C77",
+   "accento": "#8D3A49",
+   "accento2": "#9D7A52",
+   "luce": "#C3E0E6",
+   "emissivo": "#E6507E"
+  }
+ },
+ {
+  "id": "aion-identita-17",
+  "famiglia": "aion-identita",
+  "armonia": "tetrade",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#27373A",
+   "ombra": "#402B4B",
+   "medio": "#63433D",
+   "materiale": "#5D7750",
+   "accento": "#3A748D",
+   "accento2": "#8E529D",
+   "luce": "#E6CDC3",
+   "emissivo": "#6FE650"
+  }
+ },
+ {
+  "id": "aion-identita-18",
+  "famiglia": "aion-identita",
+  "armonia": "monocroma",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#27373A",
+   "ombra": "#2B434B",
+   "medio": "#3D5F63",
+   "materiale": "#506C77",
+   "accento": "#3A888D",
+   "accento2": "#52839D",
+   "luce": "#C3E0E6",
+   "emissivo": "#50C3E6"
+  }
+ },
+ {
+  "id": "aion-identita-19",
+  "famiglia": "aion-identita",
+  "armonia": "analoga",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#27353A",
+   "ombra": "#2B3A4B",
+   "medio": "#3D6263",
+   "materiale": "#505977",
+   "accento": "#3A8D7C",
+   "accento2": "#52529D",
+   "luce": "#C3DCE6",
+   "emissivo": "#50AAE6"
+  }
+ },
+ {
+  "id": "aion-identita-20",
+  "famiglia": "aion-identita",
+  "armonia": "complementare",
+  "uso": "Aion squalo/criniera/smoking",
+  "colori": {
+   "fondo": "#27353A",
+   "ombra": "#2B3E4B",
+   "medio": "#3D5D63",
+   "materiale": "#775B50",
+   "accento": "#8D5B3A",
+   "accento2": "#9D5E52",
+   "luce": "#C3DCE6",
+   "emissivo": "#E67A50"
+  }
+ },
+ {
+  "id": "rivale-gorilla-01",
+  "famiglia": "rivale-gorilla",
+  "armonia": "analoga",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28211E",
+   "ombra": "#342C23",
+   "medio": "#453231",
+   "materiale": "#534E3E",
+   "accento": "#62343C",
+   "accento2": "#6C6D46",
+   "luce": "#B2A59E",
+   "emissivo": "#B28058"
+  }
+ },
+ {
+  "id": "rivale-gorilla-02",
+  "famiglia": "rivale-gorilla",
+  "armonia": "complementare",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28211E",
+   "ombra": "#342A23",
+   "medio": "#453531",
+   "materiale": "#3E4C53",
+   "accento": "#344E62",
+   "accento2": "#46656D",
+   "luce": "#B2A59E",
+   "emissivo": "#5896B2"
+  }
+ },
+ {
+  "id": "rivale-gorilla-03",
+  "famiglia": "rivale-gorilla",
+  "armonia": "triade",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28211E",
+   "ombra": "#233428",
+   "medio": "#363145",
+   "materiale": "#53473E",
+   "accento": "#346247",
+   "accento2": "#55466D",
+   "luce": "#B2A59E",
+   "emissivo": "#58B273"
+  }
+ },
+ {
+  "id": "rivale-gorilla-04",
+  "famiglia": "rivale-gorilla",
+  "armonia": "split",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28211E",
+   "ombra": "#233431",
+   "medio": "#313545",
+   "materiale": "#53473E",
+   "accento": "#346260",
+   "accento2": "#46526D",
+   "luce": "#B2A59E",
+   "emissivo": "#58B2A4"
+  }
+ },
+ {
+  "id": "rivale-gorilla-05",
+  "famiglia": "rivale-gorilla",
+  "armonia": "tetrade",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28211E",
+   "ombra": "#263423",
+   "medio": "#313E45",
+   "materiale": "#4F3E53",
+   "accento": "#624834",
+   "accento2": "#486D46",
+   "luce": "#9EAAB2",
+   "emissivo": "#AD58B2"
+  }
+ },
+ {
+  "id": "rivale-gorilla-06",
+  "famiglia": "rivale-gorilla",
+  "armonia": "monocroma",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28211E",
+   "ombra": "#342A23",
+   "medio": "#453631",
+   "materiale": "#53473E",
+   "accento": "#623D34",
+   "accento2": "#6D5946",
+   "luce": "#B2A59E",
+   "emissivo": "#B27A58"
+  }
+ },
+ {
+  "id": "rivale-gorilla-07",
+  "famiglia": "rivale-gorilla",
+  "armonia": "analoga",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28221E",
+   "ombra": "#342E23",
+   "medio": "#453431",
+   "materiale": "#53513E",
+   "accento": "#623437",
+   "accento2": "#676D46",
+   "luce": "#B2A79E",
+   "emissivo": "#B28958"
+  }
+ },
+ {
+  "id": "rivale-gorilla-08",
+  "famiglia": "rivale-gorilla",
+  "armonia": "complementare",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28221E",
+   "ombra": "#342C23",
+   "medio": "#453731",
+   "materiale": "#3E4A53",
+   "accento": "#344962",
+   "accento2": "#46616D",
+   "luce": "#B2A79E",
+   "emissivo": "#588CB2"
+  }
+ },
+ {
+  "id": "rivale-gorilla-09",
+  "famiglia": "rivale-gorilla",
+  "armonia": "triade",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28221E",
+   "ombra": "#23342A",
+   "medio": "#383145",
+   "materiale": "#53493E",
+   "accento": "#34624C",
+   "accento2": "#5A466D",
+   "luce": "#B2A79E",
+   "emissivo": "#58B27D"
+  }
+ },
+ {
+  "id": "rivale-gorilla-10",
+  "famiglia": "rivale-gorilla",
+  "armonia": "split",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28221E",
+   "ombra": "#233433",
+   "medio": "#313345",
+   "materiale": "#53493E",
+   "accento": "#345F62",
+   "accento2": "#464E6D",
+   "luce": "#B2A79E",
+   "emissivo": "#58B2AE"
+  }
+ },
+ {
+  "id": "rivale-gorilla-11",
+  "famiglia": "rivale-gorilla",
+  "armonia": "tetrade",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28221E",
+   "ombra": "#253423",
+   "medio": "#313C45",
+   "materiale": "#513E53",
+   "accento": "#624D34",
+   "accento2": "#466D48",
+   "luce": "#9EA8B2",
+   "emissivo": "#B258AE"
+  }
+ },
+ {
+  "id": "rivale-gorilla-12",
+  "famiglia": "rivale-gorilla",
+  "armonia": "monocroma",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28221E",
+   "ombra": "#342B23",
+   "medio": "#453831",
+   "materiale": "#53493E",
+   "accento": "#624234",
+   "accento2": "#6D5E46",
+   "luce": "#B2A79E",
+   "emissivo": "#B28458"
+  }
+ },
+ {
+  "id": "rivale-gorilla-13",
+  "famiglia": "rivale-gorilla",
+  "armonia": "analoga",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28241E",
+   "ombra": "#343023",
+   "medio": "#453731",
+   "materiale": "#52533E",
+   "accento": "#623734",
+   "accento2": "#636D46",
+   "luce": "#B2A99E",
+   "emissivo": "#B29358"
+  }
+ },
+ {
+  "id": "rivale-gorilla-14",
+  "famiglia": "rivale-gorilla",
+  "armonia": "complementare",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28241E",
+   "ombra": "#342E23",
+   "medio": "#453931",
+   "materiale": "#3E4853",
+   "accento": "#344462",
+   "accento2": "#465D6D",
+   "luce": "#B2A99E",
+   "emissivo": "#5882B2"
+  }
+ },
+ {
+  "id": "rivale-gorilla-15",
+  "famiglia": "rivale-gorilla",
+  "armonia": "triade",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28241E",
+   "ombra": "#23342C",
+   "medio": "#3B3145",
+   "materiale": "#534C3E",
+   "accento": "#346251",
+   "accento2": "#5E466D",
+   "luce": "#B2A99E",
+   "emissivo": "#58B286"
+  }
+ },
+ {
+  "id": "rivale-gorilla-16",
+  "famiglia": "rivale-gorilla",
+  "armonia": "split",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28241E",
+   "ombra": "#233334",
+   "medio": "#313145",
+   "materiale": "#534C3E",
+   "accento": "#345A62",
+   "accento2": "#464A6D",
+   "luce": "#B2A99E",
+   "emissivo": "#58AEB2"
+  }
+ },
+ {
+  "id": "rivale-gorilla-17",
+  "famiglia": "rivale-gorilla",
+  "armonia": "tetrade",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28241E",
+   "ombra": "#233424",
+   "medio": "#313A45",
+   "materiale": "#533E52",
+   "accento": "#625234",
+   "accento2": "#466D4C",
+   "luce": "#9EA5B2",
+   "emissivo": "#B258A5"
+  }
+ },
+ {
+  "id": "rivale-gorilla-18",
+  "famiglia": "rivale-gorilla",
+  "armonia": "monocroma",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28241E",
+   "ombra": "#342D23",
+   "medio": "#453A31",
+   "materiale": "#534C3E",
+   "accento": "#624734",
+   "accento2": "#6D6246",
+   "luce": "#B2A99E",
+   "emissivo": "#B28E58"
+  }
+ },
+ {
+  "id": "rivale-gorilla-19",
+  "famiglia": "rivale-gorilla",
+  "armonia": "analoga",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28251E",
+   "ombra": "#343223",
+   "medio": "#453931",
+   "materiale": "#50533E",
+   "accento": "#623C34",
+   "accento2": "#5F6D46",
+   "luce": "#B2AB9E",
+   "emissivo": "#B29D58"
+  }
+ },
+ {
+  "id": "rivale-gorilla-20",
+  "famiglia": "rivale-gorilla",
+  "armonia": "complementare",
+  "uso": "gorilla, petto tan, occhio rosso",
+  "colori": {
+   "fondo": "#28251E",
+   "ombra": "#343023",
+   "medio": "#453B31",
+   "materiale": "#3E4553",
+   "accento": "#343F62",
+   "accento2": "#46596D",
+   "luce": "#B2AB9E",
+   "emissivo": "#5878B2"
+  }
+ },
+ {
+  "id": "orbit-pianeti-01",
+  "famiglia": "orbit-pianeti",
+  "armonia": "analoga",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#2A3E28",
+   "ombra": "#2C5032",
+   "medio": "#4C6B3E",
+   "materiale": "#538166",
+   "accento": "#6C9838",
+   "accento2": "#51AA8B",
+   "luce": "#CDF2CB",
+   "emissivo": "#49F253"
+  }
+ },
+ {
+  "id": "orbit-pianeti-02",
+  "famiglia": "orbit-pianeti",
+  "armonia": "complementare",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#2A3E28",
+   "ombra": "#2C502E",
+   "medio": "#466B3E",
+   "materiale": "#7E5381",
+   "accento": "#983892",
+   "accento2": "#9A51AA",
+   "luce": "#CDF2CB",
+   "emissivo": "#E849F2"
+  }
+ },
+ {
+  "id": "orbit-pianeti-03",
+  "famiglia": "orbit-pianeti",
+  "armonia": "triade",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#2A3E28",
+   "ombra": "#2C2F50",
+   "medio": "#6B3E42",
+   "materiale": "#538155",
+   "accento": "#3B3898",
+   "accento2": "#AA5351",
+   "luce": "#CDF2CB",
+   "emissivo": "#4957F2"
+  }
+ },
+ {
+  "id": "orbit-pianeti-04",
+  "famiglia": "orbit-pianeti",
+  "armonia": "split",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#2A3E28",
+   "ombra": "#3D2C50",
+   "medio": "#6B3E58",
+   "materiale": "#538155",
+   "accento": "#6F3898",
+   "accento2": "#AA518F",
+   "luce": "#CDF2CB",
+   "emissivo": "#9749F2"
+  }
+ },
+ {
+  "id": "orbit-pianeti-05",
+  "famiglia": "orbit-pianeti",
+  "armonia": "tetrade",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#2A3E28",
+   "ombra": "#2C4050",
+   "medio": "#683E6B",
+   "materiale": "#816753",
+   "accento": "#38983D",
+   "accento2": "#5178AA",
+   "luce": "#F2CBF0",
+   "emissivo": "#F2A849"
+  }
+ },
+ {
+  "id": "orbit-pianeti-06",
+  "famiglia": "orbit-pianeti",
+  "armonia": "monocroma",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#2A3E28",
+   "ombra": "#2C502C",
+   "medio": "#436B3E",
+   "materiale": "#538155",
+   "accento": "#499838",
+   "accento2": "#51AA5C",
+   "luce": "#CDF2CB",
+   "emissivo": "#4AF249"
+  }
+ },
+ {
+  "id": "orbit-pianeti-07",
+  "famiglia": "orbit-pianeti",
+  "armonia": "analoga",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#283E29",
+   "ombra": "#2C5036",
+   "medio": "#476B3E",
+   "materiale": "#53816B",
+   "accento": "#619838",
+   "accento2": "#51AA95",
+   "luce": "#CBF2CD",
+   "emissivo": "#49F265"
+  }
+ },
+ {
+  "id": "orbit-pianeti-08",
+  "famiglia": "orbit-pianeti",
+  "armonia": "complementare",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#283E29",
+   "ombra": "#2C5032",
+   "medio": "#416B3E",
+   "materiale": "#81537E",
+   "accento": "#983888",
+   "accento2": "#A351AA",
+   "luce": "#CBF2CD",
+   "emissivo": "#F249EA"
+  }
+ },
+ {
+  "id": "orbit-pianeti-09",
+  "famiglia": "orbit-pianeti",
+  "armonia": "triade",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#283E29",
+   "ombra": "#2D2C50",
+   "medio": "#6B3E3E",
+   "materiale": "#53815A",
+   "accento": "#463898",
+   "accento2": "#AA5D51",
+   "luce": "#CBF2CD",
+   "emissivo": "#4E49F2"
+  }
+ },
+ {
+  "id": "orbit-pianeti-10",
+  "famiglia": "orbit-pianeti",
+  "armonia": "split",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#283E29",
+   "ombra": "#402C50",
+   "medio": "#6B3E53",
+   "materiale": "#53815A",
+   "accento": "#7A3898",
+   "accento2": "#AA5186",
+   "luce": "#CBF2CD",
+   "emissivo": "#A949F2"
+  }
+ },
+ {
+  "id": "orbit-pianeti-11",
+  "famiglia": "orbit-pianeti",
+  "armonia": "tetrade",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#283E29",
+   "ombra": "#2C3C50",
+   "medio": "#6B3E69",
+   "materiale": "#816C53",
+   "accento": "#389848",
+   "accento2": "#516FAA",
+   "luce": "#F2CBEC",
+   "emissivo": "#F2BA49"
+  }
+ },
+ {
+  "id": "orbit-pianeti-12",
+  "famiglia": "orbit-pianeti",
+  "armonia": "monocroma",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#283E29",
+   "ombra": "#2C5030",
+   "medio": "#3E6B3E",
+   "materiale": "#53815A",
+   "accento": "#3F9838",
+   "accento2": "#51AA65",
+   "luce": "#CBF2CD",
+   "emissivo": "#49F25B"
+  }
+ },
+ {
+  "id": "orbit-pianeti-13",
+  "famiglia": "orbit-pianeti",
+  "armonia": "analoga",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#283E2C",
+   "ombra": "#2C503A",
+   "medio": "#426B3E",
+   "materiale": "#538170",
+   "accento": "#579838",
+   "accento2": "#51AA9E",
+   "luce": "#CBF2D1",
+   "emissivo": "#49F278"
+  }
+ },
+ {
+  "id": "orbit-pianeti-14",
+  "famiglia": "orbit-pianeti",
+  "armonia": "complementare",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#283E2C",
+   "ombra": "#2C5036",
+   "medio": "#3E6B3F",
+   "materiale": "#815379",
+   "accento": "#98387D",
+   "accento2": "#AA51A7",
+   "luce": "#CBF2D1",
+   "emissivo": "#F249D8"
+  }
+ },
+ {
+  "id": "orbit-pianeti-15",
+  "famiglia": "orbit-pianeti",
+  "armonia": "triade",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#283E2C",
+   "ombra": "#312C50",
+   "medio": "#6B433E",
+   "materiale": "#53815F",
+   "accento": "#503898",
+   "accento2": "#AA6651",
+   "luce": "#CBF2D1",
+   "emissivo": "#6049F2"
+  }
+ },
+ {
+  "id": "orbit-pianeti-16",
+  "famiglia": "orbit-pianeti",
+  "armonia": "split",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#283E2C",
+   "ombra": "#442C50",
+   "medio": "#6B3E4E",
+   "materiale": "#53815F",
+   "accento": "#843898",
+   "accento2": "#AA517C",
+   "luce": "#CBF2D1",
+   "emissivo": "#BB49F2"
+  }
+ },
+ {
+  "id": "orbit-pianeti-17",
+  "famiglia": "orbit-pianeti",
+  "armonia": "tetrade",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#283E2C",
+   "ombra": "#2C3850",
+   "medio": "#6B3E64",
+   "materiale": "#817153",
+   "accento": "#389852",
+   "accento2": "#5165AA",
+   "luce": "#F2CBE7",
+   "emissivo": "#F2CC49"
+  }
+ },
+ {
+  "id": "orbit-pianeti-18",
+  "famiglia": "orbit-pianeti",
+  "armonia": "monocroma",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#283E2C",
+   "ombra": "#2C5034",
+   "medio": "#3E6B42",
+   "materiale": "#53815F",
+   "accento": "#38983B",
+   "accento2": "#51AA6F",
+   "luce": "#CBF2D1",
+   "emissivo": "#49F26D"
+  }
+ },
+ {
+  "id": "orbit-pianeti-19",
+  "famiglia": "orbit-pianeti",
+  "armonia": "analoga",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#283E2E",
+   "ombra": "#2C503E",
+   "medio": "#3E6B3F",
+   "materiale": "#538175",
+   "accento": "#4D9838",
+   "accento2": "#51AAA8",
+   "luce": "#CBF2D5",
+   "emissivo": "#49F28A"
+  }
+ },
+ {
+  "id": "orbit-pianeti-20",
+  "famiglia": "orbit-pianeti",
+  "armonia": "complementare",
+  "uso": "pianeti assurdi AION ORBIT",
+  "colori": {
+   "fondo": "#283E2E",
+   "ombra": "#2C503A",
+   "medio": "#3E6B44",
+   "materiale": "#815374",
+   "accento": "#983873",
+   "accento2": "#AA519D",
+   "luce": "#CBF2D5",
+   "emissivo": "#F249C6"
+  }
+ },
+ {
+  "id": "oceano-turchese-01",
+  "famiglia": "oceano-turchese",
+  "armonia": "analoga",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#243A36",
+   "ombra": "#26484B",
+   "medio": "#366351",
+   "materiale": "#496977",
+   "accento": "#2E8D50",
+   "accento2": "#456C9D",
+   "luce": "#BDE6DF",
+   "emissivo": "#3BE6DE"
+  }
+ },
+ {
+  "id": "oceano-turchese-02",
+  "famiglia": "oceano-turchese",
+  "armonia": "complementare",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#243A36",
+   "ombra": "#264B49",
+   "medio": "#366357",
+   "materiale": "#774951",
+   "accento": "#8D2E32",
+   "accento2": "#9D455E",
+   "luce": "#BDE6DF",
+   "emissivo": "#E63B56"
+  }
+ },
+ {
+  "id": "oceano-turchese-03",
+  "famiglia": "oceano-turchese",
+  "armonia": "triade",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#243A36",
+   "ombra": "#44264B",
+   "medio": "#635A36",
+   "materiale": "#497775",
+   "accento": "#872E8D",
+   "accento2": "#9D9645",
+   "luce": "#BDE6DF",
+   "emissivo": "#C63BE6"
+  }
+ },
+ {
+  "id": "oceano-turchese-04",
+  "famiglia": "oceano-turchese",
+  "armonia": "split",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#243A36",
+   "ombra": "#4B263E",
+   "medio": "#634536",
+   "materiale": "#497775",
+   "accento": "#8D2E5F",
+   "accento2": "#9D5745",
+   "luce": "#BDE6DF",
+   "emissivo": "#E63BA8"
+  }
+ },
+ {
+  "id": "oceano-turchese-05",
+  "famiglia": "oceano-turchese",
+  "armonia": "tetrade",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#243A36",
+   "ombra": "#32264B",
+   "medio": "#63363E",
+   "materiale": "#687749",
+   "accento": "#2E8D89",
+   "accento2": "#6E459D",
+   "luce": "#E6BDBF",
+   "emissivo": "#97E63B"
+  }
+ },
+ {
+  "id": "oceano-turchese-06",
+  "famiglia": "oceano-turchese",
+  "armonia": "monocroma",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#243A36",
+   "ombra": "#264B47",
+   "medio": "#366359",
+   "materiale": "#497775",
+   "accento": "#2E8D72",
+   "accento2": "#459C9D",
+   "luce": "#BDE6DF",
+   "emissivo": "#3BE6D4"
+  }
+ },
+ {
+  "id": "oceano-turchese-07",
+  "famiglia": "oceano-turchese",
+  "armonia": "analoga",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#243A39",
+   "ombra": "#26444B",
+   "medio": "#366356",
+   "materiale": "#496477",
+   "accento": "#2E8D5A",
+   "accento2": "#45639D",
+   "luce": "#BDE6E3",
+   "emissivo": "#3BDAE6"
+  }
+ },
+ {
+  "id": "oceano-turchese-08",
+  "famiglia": "oceano-turchese",
+  "armonia": "complementare",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#243A39",
+   "ombra": "#26484B",
+   "medio": "#36635C",
+   "materiale": "#77494C",
+   "accento": "#8D342E",
+   "accento2": "#9D4555",
+   "luce": "#BDE6E3",
+   "emissivo": "#E63B44"
+  }
+ },
+ {
+  "id": "oceano-turchese-09",
+  "famiglia": "oceano-turchese",
+  "armonia": "triade",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#243A39",
+   "ombra": "#48264B",
+   "medio": "#635F36",
+   "materiale": "#497477",
+   "accento": "#8D2E89",
+   "accento2": "#9B9D45",
+   "luce": "#BDE6E3",
+   "emissivo": "#D93BE6"
+  }
+ },
+ {
+  "id": "oceano-turchese-10",
+  "famiglia": "oceano-turchese",
+  "armonia": "split",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#243A39",
+   "ombra": "#4B263A",
+   "medio": "#634936",
+   "materiale": "#497477",
+   "accento": "#8D2E55",
+   "accento2": "#9D6045",
+   "luce": "#BDE6E3",
+   "emissivo": "#E63B96"
+  }
+ },
+ {
+  "id": "oceano-turchese-11",
+  "famiglia": "oceano-turchese",
+  "armonia": "tetrade",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#243A39",
+   "ombra": "#36264B",
+   "medio": "#633639",
+   "materiale": "#637749",
+   "accento": "#2E878D",
+   "accento2": "#77459D",
+   "luce": "#E6C0BD",
+   "emissivo": "#85E63B"
+  }
+ },
+ {
+  "id": "oceano-turchese-12",
+  "famiglia": "oceano-turchese",
+  "armonia": "monocroma",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#243A39",
+   "ombra": "#264A4B",
+   "medio": "#36635E",
+   "materiale": "#497477",
+   "accento": "#2E8D7C",
+   "accento2": "#45929D",
+   "luce": "#BDE6E3",
+   "emissivo": "#3BE4E6"
+  }
+ },
+ {
+  "id": "oceano-turchese-13",
+  "famiglia": "oceano-turchese",
+  "armonia": "analoga",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#24393A",
+   "ombra": "#26404B",
+   "medio": "#36635B",
+   "materiale": "#495F77",
+   "accento": "#2E8D64",
+   "accento2": "#45599D",
+   "luce": "#BDE3E6",
+   "emissivo": "#3BC8E6"
+  }
+ },
+ {
+  "id": "oceano-turchese-14",
+  "famiglia": "oceano-turchese",
+  "armonia": "complementare",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#24393A",
+   "ombra": "#26444B",
+   "medio": "#366360",
+   "materiale": "#774C49",
+   "accento": "#8D3E2E",
+   "accento2": "#9D454B",
+   "luce": "#BDE3E6",
+   "emissivo": "#E6443B"
+  }
+ },
+ {
+  "id": "oceano-turchese-15",
+  "famiglia": "oceano-turchese",
+  "armonia": "triade",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#24393A",
+   "ombra": "#4B2649",
+   "medio": "#636336",
+   "materiale": "#496F77",
+   "accento": "#8D2E7E",
+   "accento2": "#929D45",
+   "luce": "#BDE3E6",
+   "emissivo": "#E63BE0"
+  }
+ },
+ {
+  "id": "oceano-turchese-16",
+  "famiglia": "oceano-turchese",
+  "armonia": "split",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#24393A",
+   "ombra": "#4B2636",
+   "medio": "#634E36",
+   "materiale": "#496F77",
+   "accento": "#8D2E4B",
+   "accento2": "#9D6A45",
+   "luce": "#BDE3E6",
+   "emissivo": "#E63B83"
+  }
+ },
+ {
+  "id": "oceano-turchese-17",
+  "famiglia": "oceano-turchese",
+  "armonia": "tetrade",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#24393A",
+   "ombra": "#3A264B",
+   "medio": "#633936",
+   "materiale": "#5E7749",
+   "accento": "#2E7C8D",
+   "accento2": "#81459D",
+   "luce": "#E6C4BD",
+   "emissivo": "#72E63B"
+  }
+ },
+ {
+  "id": "oceano-turchese-18",
+  "famiglia": "oceano-turchese",
+  "armonia": "monocroma",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#24393A",
+   "ombra": "#26464B",
+   "medio": "#366363",
+   "materiale": "#496F77",
+   "accento": "#2E8D87",
+   "accento2": "#45899D",
+   "luce": "#BDE3E6",
+   "emissivo": "#3BD2E6"
+  }
+ },
+ {
+  "id": "oceano-turchese-19",
+  "famiglia": "oceano-turchese",
+  "armonia": "analoga",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#24363A",
+   "ombra": "#263C4B",
+   "medio": "#366360",
+   "materiale": "#495A77",
+   "accento": "#2E8D6F",
+   "accento2": "#45509D",
+   "luce": "#BDDFE6",
+   "emissivo": "#3BB5E6"
+  }
+ },
+ {
+  "id": "oceano-turchese-20",
+  "famiglia": "oceano-turchese",
+  "armonia": "complementare",
+  "uso": "fossato, megalodonte, acqua",
+  "colori": {
+   "fondo": "#24363A",
+   "ombra": "#26404B",
+   "medio": "#366263",
+   "materiale": "#775149",
+   "accento": "#8D492E",
+   "accento2": "#9D4945",
+   "luce": "#BDDFE6",
+   "emissivo": "#E6563B"
+  }
+ },
+ {
+  "id": "lava-fuoco-01",
+  "famiglia": "lava-fuoco",
+  "armonia": "analoga",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#472B26",
+   "ombra": "#5C3A25",
+   "medio": "#7A373E",
+   "materiale": "#93794E",
+   "accento": "#AD2252",
+   "accento2": "#C2AF3E",
+   "luce": "#FFD0C9",
+   "emissivo": "#FF571D"
+  }
+ },
+ {
+  "id": "lava-fuoco-02",
+  "famiglia": "lava-fuoco",
+  "armonia": "complementare",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#472B26",
+   "ombra": "#5C3325",
+   "medio": "#7A3837",
+   "materiale": "#4E8993",
+   "accento": "#2289AD",
+   "accento2": "#3EBFC2",
+   "luce": "#FFD0C9",
+   "emissivo": "#1DE0FF"
+  }
+ },
+ {
+  "id": "lava-fuoco-03",
+  "famiglia": "lava-fuoco",
+  "armonia": "triade",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#472B26",
+   "ombra": "#255C2C",
+   "medio": "#3D377A",
+   "materiale": "#93604E",
+   "accento": "#22AD43",
+   "accento2": "#5B3EC2",
+   "luce": "#FFD0C9",
+   "emissivo": "#1DFF37"
+  }
+ },
+ {
+  "id": "lava-fuoco-04",
+  "famiglia": "lava-fuoco",
+  "armonia": "split",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#472B26",
+   "ombra": "#255C49",
+   "medio": "#37517A",
+   "materiale": "#93604E",
+   "accento": "#22AD8F",
+   "accento2": "#3E80C2",
+   "luce": "#FFD0C9",
+   "emissivo": "#1DFFB2"
+  }
+ },
+ {
+  "id": "lava-fuoco-05",
+  "famiglia": "lava-fuoco",
+  "armonia": "tetrade",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#472B26",
+   "ombra": "#395C25",
+   "medio": "#37717A",
+   "materiale": "#7A4E93",
+   "accento": "#AD4622",
+   "accento2": "#5EC23E",
+   "luce": "#C9F1FF",
+   "emissivo": "#C81DFF"
+  }
+ },
+ {
+  "id": "lava-fuoco-06",
+  "famiglia": "lava-fuoco",
+  "armonia": "monocroma",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#472B26",
+   "ombra": "#5C3025",
+   "medio": "#7A3C37",
+   "materiale": "#93604E",
+   "accento": "#AD2522",
+   "accento2": "#C2683E",
+   "luce": "#FFD0C9",
+   "emissivo": "#FF491D"
+  }
+ },
+ {
+  "id": "lava-fuoco-07",
+  "famiglia": "lava-fuoco",
+  "armonia": "analoga",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#472E26",
+   "ombra": "#5C4025",
+   "medio": "#7A3737",
+   "materiale": "#93804E",
+   "accento": "#AD2243",
+   "accento2": "#C2BD3E",
+   "luce": "#FFD6C9",
+   "emissivo": "#FF701D"
+  }
+ },
+ {
+  "id": "lava-fuoco-08",
+  "famiglia": "lava-fuoco",
+  "armonia": "complementare",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#472E26",
+   "ombra": "#5C3925",
+   "medio": "#7A3F37",
+   "materiale": "#4E8293",
+   "accento": "#227AAD",
+   "accento2": "#3EB1C2",
+   "luce": "#FFD6C9",
+   "emissivo": "#1DC7FF"
+  }
+ },
+ {
+  "id": "lava-fuoco-09",
+  "famiglia": "lava-fuoco",
+  "armonia": "triade",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#472E26",
+   "ombra": "#255C32",
+   "medio": "#45377A",
+   "materiale": "#93674E",
+   "accento": "#22AD52",
+   "accento2": "#693EC2",
+   "luce": "#FFD6C9",
+   "emissivo": "#1DFF50"
+  }
+ },
+ {
+  "id": "lava-fuoco-10",
+  "famiglia": "lava-fuoco",
+  "armonia": "split",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#472E26",
+   "ombra": "#255C4F",
+   "medio": "#37497A",
+   "materiale": "#93674E",
+   "accento": "#22AD9E",
+   "accento2": "#3E72C2",
+   "luce": "#FFD6C9",
+   "emissivo": "#1DFFCA"
+  }
+ },
+ {
+  "id": "lava-fuoco-11",
+  "famiglia": "lava-fuoco",
+  "armonia": "tetrade",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#472E26",
+   "ombra": "#335C25",
+   "medio": "#376A7A",
+   "materiale": "#814E93",
+   "accento": "#AD5522",
+   "accento2": "#50C23E",
+   "luce": "#C9EBFF",
+   "emissivo": "#E11DFF"
+  }
+ },
+ {
+  "id": "lava-fuoco-12",
+  "famiglia": "lava-fuoco",
+  "armonia": "monocroma",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#472E26",
+   "ombra": "#5C3625",
+   "medio": "#7A4337",
+   "materiale": "#93674E",
+   "accento": "#AD3422",
+   "accento2": "#C2763E",
+   "luce": "#FFD6C9",
+   "emissivo": "#FF621D"
+  }
+ },
+ {
+  "id": "lava-fuoco-13",
+  "famiglia": "lava-fuoco",
+  "armonia": "analoga",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#473226",
+   "ombra": "#5C4625",
+   "medio": "#7A3E37",
+   "materiale": "#93874E",
+   "accento": "#AD2234",
+   "accento2": "#B8C23E",
+   "luce": "#FFDCC9",
+   "emissivo": "#FF881D"
+  }
+ },
+ {
+  "id": "lava-fuoco-14",
+  "famiglia": "lava-fuoco",
+  "armonia": "complementare",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#473226",
+   "ombra": "#5C3F25",
+   "medio": "#7A4737",
+   "materiale": "#4E7B93",
+   "accento": "#226BAD",
+   "accento2": "#3EA3C2",
+   "luce": "#FFDCC9",
+   "emissivo": "#1DAFFF"
+  }
+ },
+ {
+  "id": "lava-fuoco-15",
+  "famiglia": "lava-fuoco",
+  "armonia": "triade",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#473226",
+   "ombra": "#255C37",
+   "medio": "#4C377A",
+   "materiale": "#936F4E",
+   "accento": "#22AD61",
+   "accento2": "#773EC2",
+   "luce": "#FFDCC9",
+   "emissivo": "#1DFF68"
+  }
+ },
+ {
+  "id": "lava-fuoco-16",
+  "famiglia": "lava-fuoco",
+  "armonia": "split",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#473226",
+   "ombra": "#255C55",
+   "medio": "#37427A",
+   "materiale": "#936F4E",
+   "accento": "#22ADAD",
+   "accento2": "#3E64C2",
+   "luce": "#FFDCC9",
+   "emissivo": "#1DFFE2"
+  }
+ },
+ {
+  "id": "lava-fuoco-17",
+  "famiglia": "lava-fuoco",
+  "armonia": "tetrade",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#473226",
+   "ombra": "#2D5C25",
+   "medio": "#37627A",
+   "materiale": "#894E93",
+   "accento": "#AD6422",
+   "accento2": "#41C23E",
+   "luce": "#C9E5FF",
+   "emissivo": "#F91DFF"
+  }
+ },
+ {
+  "id": "lava-fuoco-18",
+  "famiglia": "lava-fuoco",
+  "armonia": "monocroma",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#473226",
+   "ombra": "#5C3C25",
+   "medio": "#7A4B37",
+   "materiale": "#936F4E",
+   "accento": "#AD4322",
+   "accento2": "#C2843E",
+   "luce": "#FFDCC9",
+   "emissivo": "#FF7A1D"
+  }
+ },
+ {
+  "id": "lava-fuoco-19",
+  "famiglia": "lava-fuoco",
+  "armonia": "analoga",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#473526",
+   "ombra": "#5C4C25",
+   "medio": "#7A4637",
+   "materiale": "#938F4E",
+   "accento": "#AD2225",
+   "accento2": "#AAC23E",
+   "luce": "#FFE2C9",
+   "emissivo": "#FFA01D"
+  }
+ },
+ {
+  "id": "lava-fuoco-20",
+  "famiglia": "lava-fuoco",
+  "armonia": "complementare",
+  "uso": "lava, torce, poteri fuoco",
+  "colori": {
+   "fondo": "#473526",
+   "ombra": "#5C4525",
+   "medio": "#7A4E37",
+   "materiale": "#4E7393",
+   "accento": "#225CAD",
+   "accento2": "#3E95C2",
+   "luce": "#FFE2C9",
+   "emissivo": "#1D96FF"
+  }
+ },
+ {
+  "id": "oro-lusso-01",
+  "famiglia": "oro-lusso",
+  "armonia": "analoga",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#473A2A",
+   "ombra": "#5C522C",
+   "medio": "#7A523F",
+   "materiale": "#919356",
+   "accento": "#AD3B31",
+   "accento2": "#A1C24E",
+   "luce": "#FFEACF",
+   "emissivo": "#FFBE35"
+  }
+ },
+ {
+  "id": "oro-lusso-02",
+  "famiglia": "oro-lusso",
+  "armonia": "complementare",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#473A2A",
+   "ombra": "#5C4C2C",
+   "medio": "#7A593F",
+   "materiale": "#567193",
+   "accento": "#3159AD",
+   "accento2": "#4E8FC2",
+   "luce": "#FFEACF",
+   "emissivo": "#358EFF"
+  }
+ },
+ {
+  "id": "oro-lusso-03",
+  "famiglia": "oro-lusso",
+  "armonia": "triade",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#473A2A",
+   "ombra": "#2C5C46",
+   "medio": "#5E3F7A",
+   "materiale": "#937F56",
+   "accento": "#31AD83",
+   "accento2": "#984EC2",
+   "luce": "#FFEACF",
+   "emissivo": "#35FFA2"
+  }
+ },
+ {
+  "id": "oro-lusso-04",
+  "famiglia": "oro-lusso",
+  "armonia": "split",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#473A2A",
+   "ombra": "#2C585C",
+   "medio": "#413F7A",
+   "materiale": "#937F56",
+   "accento": "#3195AD",
+   "accento2": "#4E57C2",
+   "luce": "#FFEACF",
+   "emissivo": "#35EFFF"
+  }
+ },
+ {
+  "id": "oro-lusso-05",
+  "famiglia": "oro-lusso",
+  "armonia": "tetrade",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#473A2A",
+   "ombra": "#2C5C2E",
+   "medio": "#3F597A",
+   "materiale": "#93568F",
+   "accento": "#AD8531",
+   "accento2": "#4EC262",
+   "luce": "#CFDFFF",
+   "emissivo": "#FF35DB"
+  }
+ },
+ {
+  "id": "oro-lusso-06",
+  "famiglia": "oro-lusso",
+  "armonia": "monocroma",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#473A2A",
+   "ombra": "#5C492C",
+   "medio": "#7A5C3F",
+   "materiale": "#937F56",
+   "accento": "#AD6731",
+   "accento2": "#C2A34E",
+   "luce": "#FFEACF",
+   "emissivo": "#FFB235"
+  }
+ },
+ {
+  "id": "oro-lusso-07",
+  "famiglia": "oro-lusso",
+  "armonia": "analoga",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#473E2A",
+   "ombra": "#5C572C",
+   "medio": "#7A583F",
+   "materiale": "#8A9356",
+   "accento": "#AD4831",
+   "accento2": "#95C24E",
+   "luce": "#FFEFCF",
+   "emissivo": "#FFD435"
+  }
+ },
+ {
+  "id": "oro-lusso-08",
+  "famiglia": "oro-lusso",
+  "armonia": "complementare",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#473E2A",
+   "ombra": "#5C512C",
+   "medio": "#7A5F3F",
+   "materiale": "#566B93",
+   "accento": "#314CAD",
+   "accento2": "#4E82C2",
+   "luce": "#FFEFCF",
+   "emissivo": "#3578FF"
+  }
+ },
+ {
+  "id": "oro-lusso-09",
+  "famiglia": "oro-lusso",
+  "armonia": "triade",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#473E2A",
+   "ombra": "#2C5C4B",
+   "medio": "#643F7A",
+   "materiale": "#938656",
+   "accento": "#31AD90",
+   "accento2": "#A44EC2",
+   "luce": "#FFEFCF",
+   "emissivo": "#35FFB7"
+  }
+ },
+ {
+  "id": "oro-lusso-10",
+  "famiglia": "oro-lusso",
+  "armonia": "split",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#473E2A",
+   "ombra": "#2C535C",
+   "medio": "#473F7A",
+   "materiale": "#938656",
+   "accento": "#3187AD",
+   "accento2": "#514EC2",
+   "luce": "#FFEFCF",
+   "emissivo": "#35D9FF"
+  }
+ },
+ {
+  "id": "oro-lusso-11",
+  "famiglia": "oro-lusso",
+  "armonia": "tetrade",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#473E2A",
+   "ombra": "#2C5C34",
+   "medio": "#3F537A",
+   "materiale": "#935689",
+   "accento": "#AD9331",
+   "accento2": "#4EC26F",
+   "luce": "#CFD9FF",
+   "emissivo": "#FF35C5"
+  }
+ },
+ {
+  "id": "oro-lusso-12",
+  "famiglia": "oro-lusso",
+  "armonia": "monocroma",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#473E2A",
+   "ombra": "#5C4F2C",
+   "medio": "#7A633F",
+   "materiale": "#938656",
+   "accento": "#AD7531",
+   "accento2": "#C2B04E",
+   "luce": "#FFEFCF",
+   "emissivo": "#FFC835"
+  }
+ },
+ {
+  "id": "oro-lusso-13",
+  "famiglia": "oro-lusso",
+  "armonia": "analoga",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#47412A",
+   "ombra": "#5B5C2C",
+   "medio": "#7A5F3F",
+   "materiale": "#839356",
+   "accento": "#AD5631",
+   "accento2": "#88C24E",
+   "luce": "#FFF4CF",
+   "emissivo": "#FFEA35"
+  }
+ },
+ {
+  "id": "oro-lusso-14",
+  "famiglia": "oro-lusso",
+  "armonia": "complementare",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#47412A",
+   "ombra": "#5C572C",
+   "medio": "#7A663F",
+   "materiale": "#566493",
+   "accento": "#313EAD",
+   "accento2": "#4E76C2",
+   "luce": "#FFF4CF",
+   "emissivo": "#3563FF"
+  }
+ },
+ {
+  "id": "oro-lusso-15",
+  "famiglia": "oro-lusso",
+  "armonia": "triade",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#47412A",
+   "ombra": "#2C5C50",
+   "medio": "#6B3F7A",
+   "materiale": "#938C56",
+   "accento": "#31AD9E",
+   "accento2": "#B14EC2",
+   "luce": "#FFF4CF",
+   "emissivo": "#35FFCD"
+  }
+ },
+ {
+  "id": "oro-lusso-16",
+  "famiglia": "oro-lusso",
+  "armonia": "split",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#47412A",
+   "ombra": "#2C4E5C",
+   "medio": "#4E3F7A",
+   "materiale": "#938C56",
+   "accento": "#317AAD",
+   "accento2": "#5D4EC2",
+   "luce": "#FFF4CF",
+   "emissivo": "#35C4FF"
+  }
+ },
+ {
+  "id": "oro-lusso-17",
+  "famiglia": "oro-lusso",
+  "armonia": "tetrade",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#47412A",
+   "ombra": "#2C5C39",
+   "medio": "#3F4C7A",
+   "materiale": "#935682",
+   "accento": "#ADA031",
+   "accento2": "#4EC27B",
+   "luce": "#CFD4FF",
+   "emissivo": "#FF35AF"
+  }
+ },
+ {
+  "id": "oro-lusso-18",
+  "famiglia": "oro-lusso",
+  "armonia": "monocroma",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#47412A",
+   "ombra": "#5C542C",
+   "medio": "#7A693F",
+   "materiale": "#938C56",
+   "accento": "#AD8231",
+   "accento2": "#C2BC4E",
+   "luce": "#FFF4CF",
+   "emissivo": "#FFDD35"
+  }
+ },
+ {
+  "id": "oro-lusso-19",
+  "famiglia": "oro-lusso",
+  "armonia": "analoga",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#47442A",
+   "ombra": "#565C2C",
+   "medio": "#7A653F",
+   "materiale": "#7D9356",
+   "accento": "#AD6331",
+   "accento2": "#7CC24E",
+   "luce": "#FFF9CF",
+   "emissivo": "#FFFF35"
+  }
+ },
+ {
+  "id": "oro-lusso-20",
+  "famiglia": "oro-lusso",
+  "armonia": "complementare",
+  "uso": "dente oro, cravatta, anello",
+  "colori": {
+   "fondo": "#47442A",
+   "ombra": "#5C5C2C",
+   "medio": "#7A6C3F",
+   "materiale": "#565D93",
+   "accento": "#3131AD",
+   "accento2": "#4E69C2",
+   "luce": "#FFF9CF",
+   "emissivo": "#354DFF"
+  }
+ },
+ {
+  "id": "notte-cinema-01",
+  "famiglia": "notte-cinema",
+  "armonia": "analoga",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1A1B24",
+   "ombra": "#201E2E",
+   "medio": "#29303D",
+   "materiale": "#3D3549",
+   "accento": "#2B4457",
+   "accento2": "#533A61",
+   "luce": "#9193A6",
+   "emissivo": "#4D4AA6"
+  }
+ },
+ {
+  "id": "notte-cinema-02",
+  "famiglia": "notte-cinema",
+  "armonia": "complementare",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1A1B24",
+   "ombra": "#1E1E2E",
+   "medio": "#292D3D",
+   "materiale": "#494835",
+   "accento": "#55572B",
+   "accento2": "#61593A",
+   "luce": "#9193A6",
+   "emissivo": "#A69E4A"
+  }
+ },
+ {
+  "id": "notte-cinema-03",
+  "famiglia": "notte-cinema",
+  "armonia": "triade",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1A1B24",
+   "ombra": "#2E1E1F",
+   "medio": "#2C3D29",
+   "materiale": "#363549",
+   "accento": "#572C2B",
+   "accento2": "#3A613A",
+   "luce": "#9193A6",
+   "emissivo": "#A64A53"
+  }
+ },
+ {
+  "id": "notte-cinema-04",
+  "famiglia": "notte-cinema",
+  "armonia": "split",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1A1B24",
+   "ombra": "#2E251E",
+   "medio": "#353D29",
+   "materiale": "#363549",
+   "accento": "#57432B",
+   "accento2": "#56613A",
+   "luce": "#9193A6",
+   "emissivo": "#A6724A"
+  }
+ },
+ {
+  "id": "notte-cinema-05",
+  "famiglia": "notte-cinema",
+  "armonia": "tetrade",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1A1B24",
+   "ombra": "#2E1E27",
+   "medio": "#3D3C29",
+   "materiale": "#35493E",
+   "accento": "#2D2B57",
+   "accento2": "#613A4C",
+   "luce": "#A5A691",
+   "emissivo": "#4AA67B"
+  }
+ },
+ {
+  "id": "notte-cinema-06",
+  "famiglia": "notte-cinema",
+  "armonia": "monocroma",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1A1B24",
+   "ombra": "#1E1E2E",
+   "medio": "#292C3D",
+   "materiale": "#363549",
+   "accento": "#2B3457",
+   "accento2": "#3E3A61",
+   "luce": "#9193A6",
+   "emissivo": "#4A4CA6"
+  }
+ },
+ {
+  "id": "notte-cinema-07",
+  "famiglia": "notte-cinema",
+  "armonia": "analoga",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1A1A24",
+   "ombra": "#221E2E",
+   "medio": "#292E3D",
+   "materiale": "#3F3549",
+   "accento": "#2B3F57",
+   "accento2": "#573A61",
+   "luce": "#9291A6",
+   "emissivo": "#574AA6"
+  }
+ },
+ {
+  "id": "notte-cinema-08",
+  "famiglia": "notte-cinema",
+  "armonia": "complementare",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1A1A24",
+   "ombra": "#201E2E",
+   "medio": "#292B3D",
+   "materiale": "#494935",
+   "accento": "#50572B",
+   "accento2": "#615D3A",
+   "luce": "#9291A6",
+   "emissivo": "#A3A64A"
+  }
+ },
+ {
+  "id": "notte-cinema-09",
+  "famiglia": "notte-cinema",
+  "armonia": "triade",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1A1A24",
+   "ombra": "#2E1E1E",
+   "medio": "#2A3D29",
+   "materiale": "#383549",
+   "accento": "#57302B",
+   "accento2": "#3A613E",
+   "luce": "#9291A6",
+   "emissivo": "#A64A4A"
+  }
+ },
+ {
+  "id": "notte-cinema-10",
+  "famiglia": "notte-cinema",
+  "armonia": "split",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1A1A24",
+   "ombra": "#2E271E",
+   "medio": "#333D29",
+   "materiale": "#383549",
+   "accento": "#57482B",
+   "accento2": "#52613A",
+   "luce": "#9291A6",
+   "emissivo": "#A67C4A"
+  }
+ },
+ {
+  "id": "notte-cinema-11",
+  "famiglia": "notte-cinema",
+  "armonia": "tetrade",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1A1A24",
+   "ombra": "#2E1E25",
+   "medio": "#3D3D29",
+   "materiale": "#354940",
+   "accento": "#312B57",
+   "accento2": "#613A48",
+   "luce": "#A3A691",
+   "emissivo": "#4AA685"
+  }
+ },
+ {
+  "id": "notte-cinema-12",
+  "famiglia": "notte-cinema",
+  "armonia": "monocroma",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1A1A24",
+   "ombra": "#1F1E2E",
+   "medio": "#292A3D",
+   "materiale": "#383549",
+   "accento": "#2B2F57",
+   "accento2": "#423A61",
+   "luce": "#9291A6",
+   "emissivo": "#524AA6"
+  }
+ },
+ {
+  "id": "notte-cinema-13",
+  "famiglia": "notte-cinema",
+  "armonia": "analoga",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1B1A24",
+   "ombra": "#241E2E",
+   "medio": "#292B3D",
+   "materiale": "#423549",
+   "accento": "#2B3A57",
+   "accento2": "#5B3A61",
+   "luce": "#9491A6",
+   "emissivo": "#614AA6"
+  }
+ },
+ {
+  "id": "notte-cinema-14",
+  "famiglia": "notte-cinema",
+  "armonia": "complementare",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1B1A24",
+   "ombra": "#221E2E",
+   "medio": "#2A293D",
+   "materiale": "#474935",
+   "accento": "#4C572B",
+   "accento2": "#60613A",
+   "luce": "#9491A6",
+   "emissivo": "#99A64A"
+  }
+ },
+ {
+  "id": "notte-cinema-15",
+  "famiglia": "notte-cinema",
+  "armonia": "triade",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1B1A24",
+   "ombra": "#2E201E",
+   "medio": "#293D2B",
+   "materiale": "#3A3549",
+   "accento": "#57352B",
+   "accento2": "#3A6142",
+   "luce": "#9491A6",
+   "emissivo": "#A6544A"
+  }
+ },
+ {
+  "id": "notte-cinema-16",
+  "famiglia": "notte-cinema",
+  "armonia": "split",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1B1A24",
+   "ombra": "#2E281E",
+   "medio": "#313D29",
+   "materiale": "#3A3549",
+   "accento": "#574D2B",
+   "accento2": "#4E613A",
+   "luce": "#9491A6",
+   "emissivo": "#A6864A"
+  }
+ },
+ {
+  "id": "notte-cinema-17",
+  "famiglia": "notte-cinema",
+  "armonia": "tetrade",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1B1A24",
+   "ombra": "#2E1E24",
+   "medio": "#3B3D29",
+   "materiale": "#354942",
+   "accento": "#362B57",
+   "accento2": "#613A44",
+   "luce": "#A0A691",
+   "emissivo": "#4AA68F"
+  }
+ },
+ {
+  "id": "notte-cinema-18",
+  "famiglia": "notte-cinema",
+  "armonia": "monocroma",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1B1A24",
+   "ombra": "#211E2E",
+   "medio": "#2B293D",
+   "materiale": "#3A3549",
+   "accento": "#2C2B57",
+   "accento2": "#463A61",
+   "luce": "#9491A6",
+   "emissivo": "#5C4AA6"
+  }
+ },
+ {
+  "id": "notte-cinema-19",
+  "famiglia": "notte-cinema",
+  "armonia": "analoga",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1C1A24",
+   "ombra": "#261E2E",
+   "medio": "#29293D",
+   "materiale": "#443549",
+   "accento": "#2B3557",
+   "accento2": "#5F3A61",
+   "luce": "#9691A6",
+   "emissivo": "#6B4AA6"
+  }
+ },
+ {
+  "id": "notte-cinema-20",
+  "famiglia": "notte-cinema",
+  "armonia": "complementare",
+  "uso": "notte film-3D, luna, nebbia",
+  "colori": {
+   "fondo": "#1C1A24",
+   "ombra": "#241E2E",
+   "medio": "#2C293D",
+   "materiale": "#454935",
+   "accento": "#47572B",
+   "accento2": "#5C613A",
+   "luce": "#9691A6",
+   "emissivo": "#8FA64A"
+  }
+ },
+ {
+  "id": "anime-cel-01",
+  "famiglia": "anime-cel",
+  "armonia": "analoga",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F45",
+   "ombra": "#62324B",
+   "medio": "#824782",
+   "materiale": "#9C6071",
+   "accento": "#9A3CB8",
+   "accento2": "#CE5B5F",
+   "luce": "#FFD2F4",
+   "emissivo": "#FF41BB"
+  }
+ },
+ {
+  "id": "anime-cel-02",
+  "famiglia": "anime-cel",
+  "armonia": "complementare",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F45",
+   "ombra": "#623250",
+   "medio": "#82477B",
+   "materiale": "#609C6E",
+   "accento": "#3CB868",
+   "accento2": "#5BCE68",
+   "luce": "#FFD2F4",
+   "emissivo": "#41FF6E"
+  }
+ },
+ {
+  "id": "anime-cel-03",
+  "famiglia": "anime-cel",
+  "armonia": "triade",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F45",
+   "ombra": "#576232",
+   "medio": "#477682",
+   "materiale": "#9C6087",
+   "accento": "#8EB83C",
+   "accento2": "#5BA9CE",
+   "luce": "#FFD2F4",
+   "emissivo": "#D6FF41"
+  }
+ },
+ {
+  "id": "anime-cel-04",
+  "famiglia": "anime-cel",
+  "armonia": "split",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F45",
+   "ombra": "#3D6232",
+   "medio": "#478271",
+   "materiale": "#9C6087",
+   "accento": "#4BB83C",
+   "accento2": "#5BCEA0",
+   "luce": "#FFD2F4",
+   "emissivo": "#6FFF41"
+  }
+ },
+ {
+  "id": "anime-cel-05",
+  "famiglia": "anime-cel",
+  "armonia": "tetrade",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F45",
+   "ombra": "#625532",
+   "medio": "#478255",
+   "materiale": "#60709C",
+   "accento": "#B83C8C",
+   "accento2": "#CEBE5B",
+   "luce": "#D2FFE2",
+   "emissivo": "#415CFF"
+  }
+ },
+ {
+  "id": "anime-cel-06",
+  "famiglia": "anime-cel",
+  "armonia": "monocroma",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F45",
+   "ombra": "#623253",
+   "medio": "#824778",
+   "materiale": "#9C6087",
+   "accento": "#B83CAA",
+   "accento2": "#CE5B9E",
+   "luce": "#FFD2F4",
+   "emissivo": "#FF41C6"
+  }
+ },
+ {
+  "id": "anime-cel-07",
+  "famiglia": "anime-cel",
+  "armonia": "analoga",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F42",
+   "ombra": "#623246",
+   "medio": "#82477C",
+   "materiale": "#9C606A",
+   "accento": "#A83CB8",
+   "accento2": "#CE625B",
+   "luce": "#FFD2F0",
+   "emissivo": "#FF41A6"
+  }
+ },
+ {
+  "id": "anime-cel-08",
+  "famiglia": "anime-cel",
+  "armonia": "complementare",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F42",
+   "ombra": "#62324B",
+   "medio": "#824775",
+   "materiale": "#609C75",
+   "accento": "#3CB876",
+   "accento2": "#5BCE75",
+   "luce": "#FFD2F0",
+   "emissivo": "#41FF83"
+  }
+ },
+ {
+  "id": "anime-cel-09",
+  "famiglia": "anime-cel",
+  "armonia": "triade",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F42",
+   "ombra": "#526232",
+   "medio": "#477082",
+   "materiale": "#9C6080",
+   "accento": "#81B83C",
+   "accento2": "#5B9DCE",
+   "luce": "#FFD2F0",
+   "emissivo": "#C1FF41"
+  }
+ },
+ {
+  "id": "anime-cel-10",
+  "famiglia": "anime-cel",
+  "armonia": "split",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F42",
+   "ombra": "#386232",
+   "medio": "#478278",
+   "materiale": "#9C6080",
+   "accento": "#3EB83C",
+   "accento2": "#5BCEAC",
+   "luce": "#FFD2F0",
+   "emissivo": "#5AFF41"
+  }
+ },
+ {
+  "id": "anime-cel-11",
+  "famiglia": "anime-cel",
+  "armonia": "tetrade",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F42",
+   "ombra": "#625A32",
+   "medio": "#47825B",
+   "materiale": "#60699C",
+   "accento": "#B83C7E",
+   "accento2": "#CECA5B",
+   "luce": "#D2FFE7",
+   "emissivo": "#4147FF"
+  }
+ },
+ {
+  "id": "anime-cel-12",
+  "famiglia": "anime-cel",
+  "armonia": "monocroma",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F42",
+   "ombra": "#62324E",
+   "medio": "#824771",
+   "materiale": "#9C6080",
+   "accento": "#B83C9C",
+   "accento2": "#CE5B91",
+   "luce": "#FFD2F0",
+   "emissivo": "#FF41B2"
+  }
+ },
+ {
+  "id": "anime-cel-13",
+  "famiglia": "anime-cel",
+  "armonia": "analoga",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F3F",
+   "ombra": "#623240",
+   "medio": "#824775",
+   "materiale": "#9C6064",
+   "accento": "#B53CB8",
+   "accento2": "#CE6F5B",
+   "luce": "#FFD2EB",
+   "emissivo": "#FF4192"
+  }
+ },
+ {
+  "id": "anime-cel-14",
+  "famiglia": "anime-cel",
+  "armonia": "complementare",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F3F",
+   "ombra": "#623246",
+   "medio": "#82476E",
+   "materiale": "#609C7B",
+   "accento": "#3CB883",
+   "accento2": "#5BCE81",
+   "luce": "#FFD2EB",
+   "emissivo": "#41FF97"
+  }
+ },
+ {
+  "id": "anime-cel-15",
+  "famiglia": "anime-cel",
+  "armonia": "triade",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F3F",
+   "ombra": "#4D6232",
+   "medio": "#476A82",
+   "materiale": "#9C607A",
+   "accento": "#73B83C",
+   "accento2": "#5B90CE",
+   "luce": "#FFD2EB",
+   "emissivo": "#ADFF41"
+  }
+ },
+ {
+  "id": "anime-cel-16",
+  "famiglia": "anime-cel",
+  "armonia": "split",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F3F",
+   "ombra": "#336232",
+   "medio": "#47827E",
+   "materiale": "#9C607A",
+   "accento": "#3CB848",
+   "accento2": "#5BCEB8",
+   "luce": "#FFD2EB",
+   "emissivo": "#46FF41"
+  }
+ },
+ {
+  "id": "anime-cel-17",
+  "famiglia": "anime-cel",
+  "armonia": "tetrade",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F3F",
+   "ombra": "#625F32",
+   "medio": "#478262",
+   "materiale": "#60639C",
+   "accento": "#B83C71",
+   "accento2": "#C5CE5B",
+   "luce": "#D2FFEC",
+   "emissivo": "#4F41FF"
+  }
+ },
+ {
+  "id": "anime-cel-18",
+  "famiglia": "anime-cel",
+  "armonia": "monocroma",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F3F",
+   "ombra": "#623249",
+   "medio": "#82476B",
+   "materiale": "#9C607A",
+   "accento": "#B83C8F",
+   "accento2": "#CE5B85",
+   "luce": "#FFD2EB",
+   "emissivo": "#FF419D"
+  }
+ },
+ {
+  "id": "anime-cel-19",
+  "famiglia": "anime-cel",
+  "armonia": "analoga",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F3B",
+   "ombra": "#62323B",
+   "medio": "#82476F",
+   "materiale": "#9C6360",
+   "accento": "#B83CAE",
+   "accento2": "#CE7B5B",
+   "luce": "#FFD2E6",
+   "emissivo": "#FF417D"
+  }
+ },
+ {
+  "id": "anime-cel-20",
+  "famiglia": "anime-cel",
+  "armonia": "complementare",
+  "uso": "cel shading, impact, speed lines",
+  "colori": {
+   "fondo": "#4C2F3B",
+   "ombra": "#623241",
+   "medio": "#824768",
+   "materiale": "#609C82",
+   "accento": "#3CB891",
+   "accento2": "#5BCE8E",
+   "luce": "#FFD2E6",
+   "emissivo": "#41FFAC"
+  }
+ },
+ {
+  "id": "caramella-pop-01",
+  "famiglia": "caramella-pop",
+  "armonia": "analoga",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#4E2F50",
+   "ombra": "#67315E",
+   "medio": "#75478A",
+   "materiale": "#A56189",
+   "accento": "#7737C3",
+   "accento2": "#DA5784",
+   "luce": "#FCCFFF",
+   "emissivo": "#FF35F3"
+  }
+ },
+ {
+  "id": "caramella-pop-02",
+  "famiglia": "caramella-pop",
+  "armonia": "complementare",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#4E2F50",
+   "ombra": "#673164",
+   "medio": "#7D478A",
+   "materiale": "#65A561",
+   "accento": "#37C33F",
+   "accento2": "#6FDA57",
+   "luce": "#FCCFFF",
+   "emissivo": "#41FF35"
+  }
+ },
+ {
+  "id": "caramella-pop-03",
+  "famiglia": "caramella-pop",
+  "armonia": "triade",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#4E2F50",
+   "ombra": "#676331",
+   "medio": "#478A83",
+   "materiale": "#A561A1",
+   "accento": "#BEC337",
+   "accento2": "#57D8DA",
+   "luce": "#FCCFFF",
+   "emissivo": "#FFEE35"
+  }
+ },
+ {
+  "id": "caramella-pop-04",
+  "famiglia": "caramella-pop",
+  "armonia": "split",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#4E2F50",
+   "ombra": "#4E6731",
+   "medio": "#478A63",
+   "materiale": "#A561A1",
+   "accento": "#72C337",
+   "accento2": "#57DA7E",
+   "luce": "#FCCFFF",
+   "emissivo": "#A2FF35"
+  }
+ },
+ {
+  "id": "caramella-pop-05",
+  "famiglia": "caramella-pop",
+  "armonia": "tetrade",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#4E2F50",
+   "ombra": "#674931",
+   "medio": "#4B8A47",
+   "materiale": "#6187A5",
+   "accento": "#C337BB",
+   "accento2": "#DAA057",
+   "luce": "#CFFFD2",
+   "emissivo": "#358EFF"
+  }
+ },
+ {
+  "id": "caramella-pop-06",
+  "famiglia": "caramella-pop",
+  "armonia": "monocroma",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#4E2F50",
+   "ombra": "#673167",
+   "medio": "#82478A",
+   "materiale": "#A561A1",
+   "accento": "#AA37C3",
+   "accento2": "#DA57CB",
+   "luce": "#FCCFFF",
+   "emissivo": "#FF35FF"
+  }
+ },
+ {
+  "id": "caramella-pop-07",
+  "famiglia": "caramella-pop",
+  "armonia": "analoga",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#502F4F",
+   "ombra": "#673158",
+   "medio": "#7D478A",
+   "materiale": "#A56181",
+   "accento": "#8637C3",
+   "accento2": "#DA5776",
+   "luce": "#FFCFFD",
+   "emissivo": "#FF35DD"
+  }
+ },
+ {
+  "id": "caramella-pop-08",
+  "famiglia": "caramella-pop",
+  "armonia": "complementare",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#502F4F",
+   "ombra": "#67315E",
+   "medio": "#85478A",
+   "materiale": "#61A564",
+   "accento": "#37C34E",
+   "accento2": "#61DA57",
+   "luce": "#FFCFFD",
+   "emissivo": "#35FF3E"
+  }
+ },
+ {
+  "id": "caramella-pop-09",
+  "famiglia": "caramella-pop",
+  "armonia": "triade",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#502F4F",
+   "ombra": "#666731",
+   "medio": "#47898A",
+   "materiale": "#A5619A",
+   "accento": "#AFC337",
+   "accento2": "#57CADA",
+   "luce": "#FFCFFD",
+   "emissivo": "#FAFF35"
+  }
+ },
+ {
+  "id": "caramella-pop-10",
+  "famiglia": "caramella-pop",
+  "armonia": "split",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#502F4F",
+   "ombra": "#496731",
+   "medio": "#478A6A",
+   "materiale": "#A5619A",
+   "accento": "#63C337",
+   "accento2": "#57DA8C",
+   "luce": "#FFCFFD",
+   "emissivo": "#8DFF35"
+  }
+ },
+ {
+  "id": "caramella-pop-11",
+  "famiglia": "caramella-pop",
+  "armonia": "tetrade",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#502F4F",
+   "ombra": "#674F31",
+   "medio": "#478A4A",
+   "materiale": "#6180A5",
+   "accento": "#C337AC",
+   "accento2": "#DAAE57",
+   "luce": "#CFFFD7",
+   "emissivo": "#3578FF"
+  }
+ },
+ {
+  "id": "caramella-pop-12",
+  "famiglia": "caramella-pop",
+  "armonia": "monocroma",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#502F4F",
+   "ombra": "#673162",
+   "medio": "#89478A",
+   "materiale": "#A5619A",
+   "accento": "#B937C3",
+   "accento2": "#DA57BC",
+   "luce": "#FFCFFD",
+   "emissivo": "#FF35EA"
+  }
+ },
+ {
+  "id": "caramella-pop-13",
+  "famiglia": "caramella-pop",
+  "armonia": "analoga",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#502F4B",
+   "ombra": "#673152",
+   "medio": "#84478A",
+   "materiale": "#A5617A",
+   "accento": "#9537C3",
+   "accento2": "#DA5768",
+   "luce": "#FFCFF8",
+   "emissivo": "#FF35C8"
+  }
+ },
+ {
+  "id": "caramella-pop-14",
+  "famiglia": "caramella-pop",
+  "armonia": "complementare",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#502F4B",
+   "ombra": "#673158",
+   "medio": "#8A4787",
+   "materiale": "#61A56C",
+   "accento": "#37C35D",
+   "accento2": "#57DA5C",
+   "luce": "#FFCFF8",
+   "emissivo": "#35FF54"
+  }
+ },
+ {
+  "id": "caramella-pop-15",
+  "famiglia": "caramella-pop",
+  "armonia": "triade",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#502F4B",
+   "ombra": "#606731",
+   "medio": "#47828A",
+   "materiale": "#A56193",
+   "accento": "#A0C337",
+   "accento2": "#57BBDA",
+   "luce": "#FFCFF8",
+   "emissivo": "#E4FF35"
+  }
+ },
+ {
+  "id": "caramella-pop-16",
+  "famiglia": "caramella-pop",
+  "armonia": "split",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#502F4B",
+   "ombra": "#436731",
+   "medio": "#478A71",
+   "materiale": "#A56193",
+   "accento": "#54C337",
+   "accento2": "#57DA9A",
+   "luce": "#FFCFF8",
+   "emissivo": "#77FF35"
+  }
+ },
+ {
+  "id": "caramella-pop-17",
+  "famiglia": "caramella-pop",
+  "armonia": "tetrade",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#502F4B",
+   "ombra": "#675531",
+   "medio": "#478A51",
+   "materiale": "#6179A5",
+   "accento": "#C3379D",
+   "accento2": "#DABC57",
+   "luce": "#CFFFDC",
+   "emissivo": "#3563FF"
+  }
+ },
+ {
+  "id": "caramella-pop-18",
+  "famiglia": "caramella-pop",
+  "armonia": "monocroma",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#502F4B",
+   "ombra": "#67315C",
+   "medio": "#8A4783",
+   "materiale": "#A56193",
+   "accento": "#C337BE",
+   "accento2": "#DA57AE",
+   "luce": "#FFCFF8",
+   "emissivo": "#FF35D4"
+  }
+ },
+ {
+  "id": "caramella-pop-19",
+  "famiglia": "caramella-pop",
+  "armonia": "analoga",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#502F48",
+   "ombra": "#67314C",
+   "medio": "#8A4788",
+   "materiale": "#A56173",
+   "accento": "#A537C3",
+   "accento2": "#DA575A",
+   "luce": "#FFCFF2",
+   "emissivo": "#FF35B2"
+  }
+ },
+ {
+  "id": "caramella-pop-20",
+  "famiglia": "caramella-pop",
+  "armonia": "complementare",
+  "uso": "citta caramella, gag pop",
+  "colori": {
+   "fondo": "#502F48",
+   "ombra": "#673153",
+   "medio": "#8A4780",
+   "materiale": "#61A573",
+   "accento": "#37C36D",
+   "accento2": "#57DA6A",
+   "luce": "#FFCFF2",
+   "emissivo": "#35FF6A"
+  }
+ },
+ {
+  "id": "horror-ombra-01",
+  "famiglia": "horror-ombra",
+  "armonia": "analoga",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16181B",
+   "ombra": "#1A1C22",
+   "medio": "#232B2E",
+   "materiale": "#2D2C37",
+   "accento": "#283F41",
+   "accento2": "#3A3449",
+   "luce": "#80858C",
+   "emissivo": "#52658C"
+  }
+ },
+ {
+  "id": "horror-ombra-02",
+  "famiglia": "horror-ombra",
+  "armonia": "complementare",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16181B",
+   "ombra": "#1A1D22",
+   "medio": "#23292E",
+   "materiale": "#37322C",
+   "accento": "#413928",
+   "accento2": "#493D34",
+   "luce": "#80858C",
+   "emissivo": "#8C7352"
+  }
+ },
+ {
+  "id": "horror-ombra-03",
+  "famiglia": "horror-ombra",
+  "armonia": "triade",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16181B",
+   "ombra": "#221A1E",
+   "medio": "#282E23",
+   "materiale": "#2C3037",
+   "accento": "#412831",
+   "accento2": "#3C4934",
+   "luce": "#80858C",
+   "emissivo": "#8C526D"
+  }
+ },
+ {
+  "id": "horror-ombra-04",
+  "famiglia": "horror-ombra",
+  "armonia": "split",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16181B",
+   "ombra": "#221B1A",
+   "medio": "#2E2E23",
+   "materiale": "#2C3037",
+   "accento": "#412D28",
+   "accento2": "#494734",
+   "luce": "#80858C",
+   "emissivo": "#8C5752"
+  }
+ },
+ {
+  "id": "horror-ombra-05",
+  "famiglia": "horror-ombra",
+  "armonia": "tetrade",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16181B",
+   "ombra": "#221A22",
+   "medio": "#2E2923",
+   "materiale": "#2C372D",
+   "accento": "#283041",
+   "accento2": "#493445",
+   "luce": "#8C8880",
+   "emissivo": "#528C5D"
+  }
+ },
+ {
+  "id": "horror-ombra-06",
+  "famiglia": "horror-ombra",
+  "armonia": "monocroma",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16181B",
+   "ombra": "#1A1D22",
+   "medio": "#23292E",
+   "materiale": "#2C3037",
+   "accento": "#283641",
+   "accento2": "#343A49",
+   "luce": "#80858C",
+   "emissivo": "#52688C"
+  }
+ },
+ {
+  "id": "horror-ombra-07",
+  "famiglia": "horror-ombra",
+  "armonia": "analoga",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16171B",
+   "ombra": "#1A1B22",
+   "medio": "#23292E",
+   "materiale": "#2E2C37",
+   "accento": "#283C41",
+   "accento2": "#3C3449",
+   "luce": "#80848C",
+   "emissivo": "#525F8C"
+  }
+ },
+ {
+  "id": "horror-ombra-08",
+  "famiglia": "horror-ombra",
+  "armonia": "complementare",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16171B",
+   "ombra": "#1A1C22",
+   "medio": "#23282E",
+   "materiale": "#37342C",
+   "accento": "#413C28",
+   "accento2": "#493F34",
+   "luce": "#80848C",
+   "emissivo": "#8C7952"
+  }
+ },
+ {
+  "id": "horror-ombra-09",
+  "famiglia": "horror-ombra",
+  "armonia": "triade",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16171B",
+   "ombra": "#221A1D",
+   "medio": "#272E23",
+   "materiale": "#2C2F37",
+   "accento": "#41282E",
+   "accento2": "#394934",
+   "luce": "#80848C",
+   "emissivo": "#8C5267"
+  }
+ },
+ {
+  "id": "horror-ombra-10",
+  "famiglia": "horror-ombra",
+  "armonia": "split",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16171B",
+   "ombra": "#221C1A",
+   "medio": "#2C2E23",
+   "materiale": "#2C2F37",
+   "accento": "#413028",
+   "accento2": "#484934",
+   "luce": "#80848C",
+   "emissivo": "#8C5D52"
+  }
+ },
+ {
+  "id": "horror-ombra-11",
+  "famiglia": "horror-ombra",
+  "armonia": "tetrade",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16171B",
+   "ombra": "#221A21",
+   "medio": "#2E2A23",
+   "materiale": "#2C372E",
+   "accento": "#282E41",
+   "accento2": "#493443",
+   "luce": "#8C8A80",
+   "emissivo": "#528C63"
+  }
+ },
+ {
+  "id": "horror-ombra-12",
+  "famiglia": "horror-ombra",
+  "armonia": "monocroma",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16171B",
+   "ombra": "#1A1C22",
+   "medio": "#23282E",
+   "materiale": "#2C2F37",
+   "accento": "#283441",
+   "accento2": "#343749",
+   "luce": "#80848C",
+   "emissivo": "#52628C"
+  }
+ },
+ {
+  "id": "horror-ombra-13",
+  "famiglia": "horror-ombra",
+  "armonia": "analoga",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16171B",
+   "ombra": "#1A1A22",
+   "medio": "#23282E",
+   "materiale": "#2F2C37",
+   "accento": "#283A41",
+   "accento2": "#3E3449",
+   "luce": "#80838C",
+   "emissivo": "#52598C"
+  }
+ },
+ {
+  "id": "horror-ombra-14",
+  "famiglia": "horror-ombra",
+  "armonia": "complementare",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16171B",
+   "ombra": "#1A1B22",
+   "medio": "#23272E",
+   "materiale": "#37352C",
+   "accento": "#413E28",
+   "accento2": "#494234",
+   "luce": "#80838C",
+   "emissivo": "#8C7F52"
+  }
+ },
+ {
+  "id": "horror-ombra-15",
+  "famiglia": "horror-ombra",
+  "armonia": "triade",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16171B",
+   "ombra": "#221A1C",
+   "medio": "#262E23",
+   "materiale": "#2C2E37",
+   "accento": "#41282C",
+   "accento2": "#374934",
+   "luce": "#80838C",
+   "emissivo": "#8C5261"
+  }
+ },
+ {
+  "id": "horror-ombra-16",
+  "famiglia": "horror-ombra",
+  "armonia": "split",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16171B",
+   "ombra": "#221C1A",
+   "medio": "#2B2E23",
+   "materiale": "#2C2E37",
+   "accento": "#413328",
+   "accento2": "#464934",
+   "luce": "#80838C",
+   "emissivo": "#8C6352"
+  }
+ },
+ {
+  "id": "horror-ombra-17",
+  "famiglia": "horror-ombra",
+  "armonia": "tetrade",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16171B",
+   "ombra": "#221A20",
+   "medio": "#2E2C23",
+   "materiale": "#2C372F",
+   "accento": "#282B41",
+   "accento2": "#493441",
+   "luce": "#8C8B80",
+   "emissivo": "#528C69"
+  }
+ },
+ {
+  "id": "horror-ombra-18",
+  "famiglia": "horror-ombra",
+  "armonia": "monocroma",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16171B",
+   "ombra": "#1A1B22",
+   "medio": "#23262E",
+   "materiale": "#2C2E37",
+   "accento": "#283141",
+   "accento2": "#343549",
+   "luce": "#80838C",
+   "emissivo": "#525C8C"
+  }
+ },
+ {
+  "id": "horror-ombra-19",
+  "famiglia": "horror-ombra",
+  "armonia": "analoga",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16161B",
+   "ombra": "#1B1A22",
+   "medio": "#23272E",
+   "materiale": "#302C37",
+   "accento": "#283741",
+   "accento2": "#413449",
+   "luce": "#80818C",
+   "emissivo": "#53528C"
+  }
+ },
+ {
+  "id": "horror-ombra-20",
+  "famiglia": "horror-ombra",
+  "armonia": "complementare",
+  "uso": "Uomo Ombra, horror",
+  "colori": {
+   "fondo": "#16161B",
+   "ombra": "#1A1A22",
+   "medio": "#23262E",
+   "materiale": "#37362C",
+   "accento": "#414128",
+   "accento2": "#494434",
+   "luce": "#80818C",
+   "emissivo": "#8C8552"
+  }
+ },
+ {
+  "id": "ui-cockpit-01",
+  "famiglia": "ui-cockpit",
+  "armonia": "analoga",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2A2436",
+   "ombra": "#392845",
+   "medio": "#3C385C",
+   "materiale": "#684A6E",
+   "accento": "#354082",
+   "accento2": "#914C8D",
+   "luce": "#C3B8D9",
+   "emissivo": "#8C4CD9"
+  }
+ },
+ {
+  "id": "ui-cockpit-02",
+  "famiglia": "ui-cockpit",
+  "armonia": "complementare",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2A2436",
+   "ombra": "#352845",
+   "medio": "#40385C",
+   "materiale": "#626E4A",
+   "accento": "#5F8235",
+   "accento2": "#82914C",
+   "luce": "#C3B8D9",
+   "emissivo": "#A9D94C"
+  }
+ },
+ {
+  "id": "ui-cockpit-03",
+  "famiglia": "ui-cockpit",
+  "armonia": "triade",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2A2436",
+   "ombra": "#453128",
+   "medio": "#385C43",
+   "materiale": "#5A4A6E",
+   "accento": "#825735",
+   "accento2": "#4C9169",
+   "luce": "#C3B8D9",
+   "emissivo": "#D9794C"
+  }
+ },
+ {
+  "id": "ui-cockpit-04",
+  "famiglia": "ui-cockpit",
+  "armonia": "split",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2A2436",
+   "ombra": "#454128",
+   "medio": "#3F5C38",
+   "materiale": "#5A4A6E",
+   "accento": "#828035",
+   "accento2": "#61914C",
+   "luce": "#C3B8D9",
+   "emissivo": "#D9C54C"
+  }
+ },
+ {
+  "id": "ui-cockpit-05",
+  "famiglia": "ui-cockpit",
+  "armonia": "tetrade",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2A2436",
+   "ombra": "#45282D",
+   "medio": "#505C38",
+   "materiale": "#4A6E68",
+   "accento": "#583582",
+   "accento2": "#914C4F",
+   "luce": "#CAD9B8",
+   "emissivo": "#4CD9D3"
+  }
+ },
+ {
+  "id": "ui-cockpit-06",
+  "famiglia": "ui-cockpit",
+  "armonia": "monocroma",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2A2436",
+   "ombra": "#332845",
+   "medio": "#42385C",
+   "materiale": "#5A4A6E",
+   "accento": "#463582",
+   "accento2": "#704C91",
+   "luce": "#C3B8D9",
+   "emissivo": "#844CD9"
+  }
+ },
+ {
+  "id": "ui-cockpit-07",
+  "famiglia": "ui-cockpit",
+  "armonia": "analoga",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2C2436",
+   "ombra": "#3C2845",
+   "medio": "#3F385C",
+   "materiale": "#6B4A6E",
+   "accento": "#353882",
+   "accento2": "#914C86",
+   "luce": "#C7B8D9",
+   "emissivo": "#9C4CD9"
+  }
+ },
+ {
+  "id": "ui-cockpit-08",
+  "famiglia": "ui-cockpit",
+  "armonia": "complementare",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2C2436",
+   "ombra": "#382845",
+   "medio": "#44385C",
+   "materiale": "#5E6E4A",
+   "accento": "#578235",
+   "accento2": "#7B914C",
+   "luce": "#C7B8D9",
+   "emissivo": "#9AD94C"
+  }
+ },
+ {
+  "id": "ui-cockpit-09",
+  "famiglia": "ui-cockpit",
+  "armonia": "triade",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2C2436",
+   "ombra": "#453428",
+   "medio": "#385C47",
+   "materiale": "#5E4A6E",
+   "accento": "#825F35",
+   "accento2": "#4C9170",
+   "luce": "#C7B8D9",
+   "emissivo": "#D9884C"
+  }
+ },
+ {
+  "id": "ui-cockpit-10",
+  "famiglia": "ui-cockpit",
+  "armonia": "split",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2C2436",
+   "ombra": "#454428",
+   "medio": "#3B5C38",
+   "materiale": "#5E4A6E",
+   "accento": "#7B8235",
+   "accento2": "#59914C",
+   "luce": "#C7B8D9",
+   "emissivo": "#D9D44C"
+  }
+ },
+ {
+  "id": "ui-cockpit-11",
+  "famiglia": "ui-cockpit",
+  "armonia": "tetrade",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2C2436",
+   "ombra": "#452829",
+   "medio": "#4C5C38",
+   "materiale": "#4A6E6C",
+   "accento": "#613582",
+   "accento2": "#91504C",
+   "luce": "#C6D9B8",
+   "emissivo": "#4CCFD9"
+  }
+ },
+ {
+  "id": "ui-cockpit-12",
+  "famiglia": "ui-cockpit",
+  "armonia": "monocroma",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2C2436",
+   "ombra": "#372845",
+   "medio": "#46385C",
+   "materiale": "#5E4A6E",
+   "accento": "#4E3582",
+   "accento2": "#774C91",
+   "luce": "#C7B8D9",
+   "emissivo": "#934CD9"
+  }
+ },
+ {
+  "id": "ui-cockpit-13",
+  "famiglia": "ui-cockpit",
+  "armonia": "analoga",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2E2436",
+   "ombra": "#3F2845",
+   "medio": "#43385C",
+   "materiale": "#6E4A6D",
+   "accento": "#3B3582",
+   "accento2": "#914C7E",
+   "luce": "#CAB8D9",
+   "emissivo": "#AB4CD9"
+  }
+ },
+ {
+  "id": "ui-cockpit-14",
+  "famiglia": "ui-cockpit",
+  "armonia": "complementare",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2E2436",
+   "ombra": "#3B2845",
+   "medio": "#48385C",
+   "materiale": "#5A6E4A",
+   "accento": "#4E8235",
+   "accento2": "#73914C",
+   "luce": "#CAB8D9",
+   "emissivo": "#8BD94C"
+  }
+ },
+ {
+  "id": "ui-cockpit-15",
+  "famiglia": "ui-cockpit",
+  "armonia": "triade",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2E2436",
+   "ombra": "#453728",
+   "medio": "#385C4A",
+   "materiale": "#624A6E",
+   "accento": "#826835",
+   "accento2": "#4C9178",
+   "luce": "#CAB8D9",
+   "emissivo": "#D9974C"
+  }
+ },
+ {
+  "id": "ui-cockpit-16",
+  "famiglia": "ui-cockpit",
+  "armonia": "split",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2E2436",
+   "ombra": "#434528",
+   "medio": "#385C39",
+   "materiale": "#624A6E",
+   "accento": "#738235",
+   "accento2": "#52914C",
+   "luce": "#CAB8D9",
+   "emissivo": "#CED94C"
+  }
+ },
+ {
+  "id": "ui-cockpit-17",
+  "famiglia": "ui-cockpit",
+  "armonia": "tetrade",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2E2436",
+   "ombra": "#452928",
+   "medio": "#485C38",
+   "materiale": "#4A6C6E",
+   "accento": "#693582",
+   "accento2": "#91584C",
+   "luce": "#C3D9B8",
+   "emissivo": "#4CC0D9"
+  }
+ },
+ {
+  "id": "ui-cockpit-18",
+  "famiglia": "ui-cockpit",
+  "armonia": "monocroma",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#2E2436",
+   "ombra": "#3A2845",
+   "medio": "#4A385C",
+   "materiale": "#624A6E",
+   "accento": "#573582",
+   "accento2": "#7F4C91",
+   "luce": "#CAB8D9",
+   "emissivo": "#A24CD9"
+  }
+ },
+ {
+  "id": "ui-cockpit-19",
+  "famiglia": "ui-cockpit",
+  "armonia": "analoga",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#302436",
+   "ombra": "#422845",
+   "medio": "#47385C",
+   "materiale": "#6E4A69",
+   "accento": "#433582",
+   "accento2": "#914C77",
+   "luce": "#CEB8D9",
+   "emissivo": "#BA4CD9"
+  }
+ },
+ {
+  "id": "ui-cockpit-20",
+  "famiglia": "ui-cockpit",
+  "armonia": "complementare",
+  "uso": "sito navy/viola/giallo",
+  "colori": {
+   "fondo": "#302436",
+   "ombra": "#3F2845",
+   "medio": "#4B385C",
+   "materiale": "#566E4A",
+   "accento": "#468235",
+   "accento2": "#6C914C",
+   "luce": "#CEB8D9",
+   "emissivo": "#7BD94C"
+  }
+ },
+ {
+  "id": "aion-canonica",
+  "famiglia": "aion-identita",
+  "armonia": "canonica",
+  "uso": "identita fissa",
+  "colori": {
+   "fondo": "#1A1236",
+   "ombra": "#122A42",
+   "medio": "#346E8C",
+   "materiale": "#60A0B4",
+   "accento": "#F2B740",
+   "accento2": "#FF7828",
+   "luce": "#FFF0C8",
+   "emissivo": "#FFC83C"
+  }
+ },
+ {
+  "id": "arena-canonica",
+  "famiglia": "arena-vulcano",
+  "armonia": "canonica",
+  "uso": "identita fissa",
+  "colori": {
+   "fondo": "#100A26",
+   "ombra": "#261842",
+   "medio": "#4A3460",
+   "materiale": "#403A48",
+   "accento": "#20C8BE",
+   "accento2": "#FF5A1E",
+   "luce": "#FFE2A0",
+   "emissivo": "#FF8C1E"
+  }
+ },
+ {
+  "id": "rivale-canonica",
+  "famiglia": "rivale-gorilla",
+  "armonia": "canonica",
+  "uso": "identita fissa",
+  "colori": {
+   "fondo": "#141014",
+   "ombra": "#2C2422",
+   "medio": "#56463C",
+   "materiale": "#C4966E",
+   "accento": "#DC2828",
+   "accento2": "#FF8C3C",
+   "luce": "#F0DCBE",
+   "emissivo": "#FF1E1E"
+  }
+ }
+]

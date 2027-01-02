@@ -1,0 +1,39 @@
+{
+  "prima": {
+    "saturazione": 0.4841,
+    "dettaglio": 0.002,
+    "contrasto": 0.0945
+  },
+  "dopo": {
+    "saturazione": 0.5656,
+    "dettaglio": 0.0326,
+    "contrasto": 0.176
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "frame_nativi": 24,
+  "fps_nativi": 12,
+  "output_fps": 24,
+  "duplicazione_dichiarata": true,
+  "motion_medio": 1.287,
+  "congelati": 0,
+  "invarianti": {
+    "aion_sinistra_m": 2.6,
+    "rivale_destra_m": 4.2,
+    "scala": 1.615,
+    "dente_oro": 1,
+    "occhio_rosso": "solo destro anatomico",
+    "megalodonti": 1,
+    "testo": 0
+  },
+  "gate_pixel": true,
+  "monitor_film3d": "FAIL finche forme/acting <85 (shader ambienti, personaggi proof)"
+}

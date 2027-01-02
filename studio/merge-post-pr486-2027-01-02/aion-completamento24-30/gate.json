@@ -1,0 +1,115 @@
+{
+  "agente": "Completamento24-30",
+  "obiettivo_mirko": "qualita almeno 64",
+  "livello_animazione_barra_fusione": 58.6,
+  "assi_barra": {
+    "Forme / sculpt": 45,
+    "Acting facce/mani": 52,
+    "Movimenti / peso": 64,
+    "Shader / materiali": 68,
+    "Ambienti / profondita'": 56,
+    "Colori": 76,
+    "Suoni / VFX": 62
+  },
+  "monitor_film3d": "FAIL finche forme/acting < 85 (indice pixel non basta)",
+  "frame_reali_fusione": 18,
+  "micro_strati": 64,
+  "delta_medio_massimo_per_micro_passo_lsb": 1.16,
+  "prima": {
+    "etichetta": "prima_ottimizzazione",
+    "controlli_totali": 64,
+    "controlli_passati": 62,
+    "medie": {
+      "saturazione": 0.4421,
+      "dettaglio": 0.0345,
+      "contrasto": 0.1672,
+      "clip_alte": 0.0,
+      "clip_basse": 0.0062
+    },
+    "indice_pixel_vs_benchmark": 87.1,
+    "rapporti_benchmark": {
+      "saturazione": 1.0,
+      "dettaglio": 0.614,
+      "contrasto": 1.0
+    },
+    "motion_media": 24.087,
+    "frozen": 0
+  },
+  "dopo": {
+    "etichetta": "dopo_ottimizzazione_64_micro_strati",
+    "controlli_totali": 64,
+    "controlli_passati": 62,
+    "medie": {
+      "saturazione": 0.4509,
+      "dettaglio": 0.0435,
+      "contrasto": 0.189,
+      "clip_alte": 0.0,
+      "clip_basse": 0.0002
+    },
+    "indice_pixel_vs_benchmark": 92.5,
+    "rapporti_benchmark": {
+      "saturazione": 1.0,
+      "dettaglio": 0.774,
+      "contrasto": 1.0
+    },
+    "motion_media": 29.3,
+    "frozen": 0
+  },
+  "controlli_falliti_prima": [
+    {
+      "famiglia": "dettaglio",
+      "controllo": "media>=benchmark",
+      "pass": false,
+      "valore": 0.0345
+    },
+    {
+      "famiglia": "dettaglio",
+      "controllo": "picco>=benchmark",
+      "pass": false,
+      "valore": 0.0355
+    }
+  ],
+  "controlli_falliti_dopo": [
+    {
+      "famiglia": "dettaglio",
+      "controllo": "media>=benchmark",
+      "pass": false,
+      "valore": 0.0435
+    },
+    {
+      "famiglia": "dettaglio",
+      "controllo": "picco>=benchmark",
+      "pass": false,
+      "valore": 0.0443
+    }
+  ],
+  "video": {
+    "file": "proof-1s.mp4",
+    "frame_nativi": 18,
+    "fps_nativi": 12,
+    "fps_output": 24,
+    "duplicazione_dichiarata": true,
+    "audio": "originale fusione copiato/troncato 1.5s, -14.07 LUFS misurati nel gate fusione",
+    "ffprobe": {
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 540,
+          "height": 960,
+          "nb_frames": "36"
+        },
+        {
+          "codec_type": "audio",
+          "nb_frames": "142"
+        }
+      ],
+      "format": {
+        "duration": "1.504000"
+      }
+    }
+  },
+  "pass": true,
+  "zero_spend": true,
+  "niente_carta": true,
+  "merge": "nessuno"
+}

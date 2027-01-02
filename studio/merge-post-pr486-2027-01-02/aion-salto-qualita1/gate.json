@@ -1,0 +1,49 @@
+{
+  "agente": "SaltoQualita1",
+  "tecnica": "SDF v2: criniera ciocche cadenti 2 strati, acting testa thrust/recoil/jaw-thrust, bump fine 24x, camera bassa soggetti grandi, post micro-dettaglio 3 scale+bloom+vibrance",
+  "frame_nativi": 18,
+  "output": "540x960 24fps minterpolate dichiarato",
+  "prima_grafica3d1": {
+    "saturazione": 0.3781,
+    "dettaglio_gradiente": 0.0108,
+    "contrasto": 0.1124
+  },
+  "raw_v2": {
+    "saturazione": 0.2832,
+    "dettaglio_gradiente": 0.0102,
+    "contrasto": 0.1187
+  },
+  "dopo_post": {
+    "saturazione": 0.3902,
+    "dettaglio_gradiente": 0.0243,
+    "contrasto": 0.1544
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio_gradiente": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglia_monitor_dettaglio": 0.025,
+  "motion_medio": 18.187,
+  "frame_congelati": 0,
+  "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro, rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso sinistro cicatrice, 1 megalodonte, niente testo",
+  "gate_pixel": {
+    "saturazione": true,
+    "dettaglio_soglia_monitor": false,
+    "contrasto": true,
+    "frozen_zero": true
+  },
+  "audio": {
+    "loudness_lufs": -14.25,
+    "sync": "ruggito 0.38s picco acting, thump chest-beat 0.95/1.22s"
+  },
+  "ffprobe": {
+    "width": 540,
+    "height": 960,
+    "fps": 24,
+    "frames": 33,
+    "duration_s": 1.5,
+    "nativi": "18 frame 270x480 12fps, upscale+minterpolate dichiarati"
+  },
+  "verdetto": "gate misto: saturazione/contrasto/frozen PASS, dettaglio 0.0243 sotto soglia monitor 0.025 e benchmark 0.0562 FAIL; monitor semantico film-3D FAIL"
+}

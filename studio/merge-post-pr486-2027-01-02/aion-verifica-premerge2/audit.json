@@ -1,0 +1,1975 @@
+{
+  "summary": {
+    "verificatore": "VerificaPreMerge2",
+    "snapshot_utc": "2027-01-02T06:23:58.041240+00:00",
+    "cutoff_ultimo_merge": "PR #486 2027-01-02T05:59:14Z",
+    "cartelle_agente_totali": 226,
+    "complete_4su4_totali": 150,
+    "candidate_dopo_merge": 66,
+    "candidate_complete_4su4": 52,
+    "pronte_merge": 52,
+    "bloccate": 14,
+    "gate_json_ok": 60,
+    "gate_json_bad": 0,
+    "python_ok": 122,
+    "python_bad": 0,
+    "js_ok": 0,
+    "js_bad": 0,
+    "possibili_segreti": 0,
+    "file_pesanti_da_escludere": 1,
+    "gruppi_script_duplicati": 0,
+    "gate_status_counter": {
+      "pass": 25,
+      "sconosciuto": 35
+    },
+    "regole": [
+      "niente carta/spesa",
+      "YouTube diretto in pausa",
+      "EverX evitato",
+      "MiniMax/Hunyuan UE vietati",
+      "Kaggle mai pubblicabile",
+      "merge solo con approvazione Mirko o suo delegato esplicito"
+    ],
+    "verdetto": "PASS",
+    "nota": "PASS del verificatore = nessun JSON/Python rotto ne segreto nelle candidate; le incomplete restano bloccate singolarmente, non entrano nel merge."
+  },
+  "candidate": [
+    {
+      "dir": "aion-autorizza-merge",
+      "mtime_utc": "2027-01-02T06:23:51.010634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "autorizza_merge.py": "921e3cf736c0a9ad",
+        "proof.py": "fceb9156ecde5363"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-cloth-simulation1",
+      "mtime_utc": "2027-01-02T06:14:01.922634+00:00",
+      "completezza": {
+        "gate": false,
+        "report": false,
+        "script": true,
+        "prima_dopo": false
+      },
+      "completa_4su4": false,
+      "gate_json_ok": 0,
+      "gate_json_bad": 0,
+      "gate_status": [],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "cloth_simulation.py": "5c13b47f69be0675",
+        "proof.py": "3ca0ff04aa0cf837"
+      },
+      "pronta_merge": false,
+      "blocchi": [
+        "manca gate",
+        "manca report",
+        "manca prima_dopo"
+      ]
+    },
+    {
+      "dir": "aion-cloth-simulation2",
+      "mtime_utc": "2027-01-02T06:23:25.136634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": false,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": false,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "cloth_simulation2.py": "e1d63ac21016e7db",
+        "proof.py": "3dc7995a638616de"
+      },
+      "pronta_merge": false,
+      "blocchi": [
+        "manca report"
+      ]
+    },
+    {
+      "dir": "aion-cloth-simulation3",
+      "mtime_utc": "2027-01-02T06:23:03.424634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": false,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": false,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "proof.py": "d1dc60cd45be8da2",
+        "cloth_simulation3.py": "f812522229efaff8"
+      },
+      "pronta_merge": false,
+      "blocchi": [
+        "manca report"
+      ]
+    },
+    {
+      "dir": "aion-emissive-maps1",
+      "mtime_utc": "2027-01-02T06:12:48.403634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": false,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": false,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "emissive_maps.py": "568c7d80dca0e2e1",
+        "proof.py": "a229ee6eacf0d976"
+      },
+      "pronta_merge": false,
+      "blocchi": [
+        "manca report"
+      ]
+    },
+    {
+      "dir": "aion-emissive-maps2",
+      "mtime_utc": "2027-01-02T06:21:28.826634+00:00",
+      "completezza": {
+        "gate": false,
+        "report": false,
+        "script": true,
+        "prima_dopo": false
+      },
+      "completa_4su4": false,
+      "gate_json_ok": 0,
+      "gate_json_bad": 0,
+      "gate_status": [],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "emissive_maps2.py": "666e596096fa1f6c",
+        "proof.py": "b7359947fd12b5ad"
+      },
+      "pronta_merge": false,
+      "blocchi": [
+        "manca gate",
+        "manca report",
+        "manca prima_dopo"
+      ]
+    },
+    {
+      "dir": "aion-emissive-maps3",
+      "mtime_utc": "2027-01-02T06:18:51.901634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 3,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "emissive_maps3.py": "fa7bcfdcc15ab418",
+        "gate_sheet.py": "363f7ffe6373c7f1",
+        "proof.py": "28d421780471060e"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-fisica-movimenti1",
+      "mtime_utc": "2027-01-02T06:04:07.820634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "fisica_movimenti.py": "1418c78f84bea9e0",
+        "proof.py": "d94d3f1127cd9243"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-fisica-movimenti2",
+      "mtime_utc": "2027-01-02T06:08:46.718634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [
+        {
+          "file": "proof-3s.mp4",
+          "bytes": 5964648
+        }
+      ],
+      "script_hash": {
+        "proof.py": "6036758b57da0430",
+        "fisica_movimenti2.py": "e936961c2196afec"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-fisica-movimenti3",
+      "mtime_utc": "2027-01-02T06:02:49.294634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "proof.py": "218a9b028cf1ab3c",
+        "fisica_movimenti3.py": "3180ac729ce17d56"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-fusione-proof-unica",
+      "mtime_utc": "2027-01-02T06:23:36.636634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": false,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": false,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 1,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "fusione.py": "904ecdeb056191a4"
+      },
+      "pronta_merge": false,
+      "blocchi": [
+        "manca report"
+      ]
+    },
+    {
+      "dir": "aion-graficasup3-frames",
+      "mtime_utc": "2027-01-02T06:12:51.215634+00:00",
+      "completezza": {
+        "gate": false,
+        "report": false,
+        "script": false,
+        "prima_dopo": false
+      },
+      "completa_4su4": false,
+      "gate_json_ok": 0,
+      "gate_json_bad": 0,
+      "gate_status": [],
+      "python_ok": 0,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {},
+      "pronta_merge": false,
+      "blocchi": [
+        "manca gate",
+        "manca report",
+        "manca script",
+        "manca prima_dopo"
+      ]
+    },
+    {
+      "dir": "aion-inverse-kinematics1",
+      "mtime_utc": "2027-01-02T06:16:39.914634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "inverse_kinematics.py": "25eccfdd94c5cf8d",
+        "proof.py": "42670844bf826523"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-inverse-kinematics2",
+      "mtime_utc": "2027-01-02T06:11:04.919247+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "inverse_kinematics.py": "5b30c40bb9052002",
+        "proof.py": "d5df7341a81d7edb"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-inverse-kinematics3",
+      "mtime_utc": "2027-01-02T06:23:43.136634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "inverse_kinematics.py": "604cef1ba6451e40",
+        "proof.py": "2dd31f20baaf7c59"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-luci-volumetriche1",
+      "mtime_utc": "2027-01-02T06:07:09.897634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "luci_volumetriche.py": "61941d79b024a5dd",
+        "proof.py": "6869a0c33a79a3a4"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-luci-volumetriche2",
+      "mtime_utc": "2027-01-02T06:07:13.411634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "luci_volumetriche2.py": "6ce1ef13a460ee68",
+        "proof.py": "22b2ace71b7d915b"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-luci-volumetriche3",
+      "mtime_utc": "2027-01-02T06:23:49.807634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "luci_volumetriche.py": "d0f8d38724961f9a",
+        "proof.py": "c98d8a985a98635e"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-materiali-pbr1",
+      "mtime_utc": "2027-01-02T06:05:48.495634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "materiali_pbr.py": "07d9758b314790d9",
+        "proof.py": "2798ff5174688417"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-materiali-pbr2",
+      "mtime_utc": "2027-01-02T06:18:41.718634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 1,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "materiali_pbr2.py": "48f3e93f4cc0c48e"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-materiali-pbr3",
+      "mtime_utc": "2027-01-02T06:23:45.623770+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 3,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "materiali_pbr3.py": "aa97732ffc6a76c8",
+        "blender_materiali.py": "b82d2df32cd3e173",
+        "proof.py": "7567b2efce151ad2"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-particelle1",
+      "mtime_utc": "2027-01-02T06:19:31.214634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "proof.py": "7295ad370a59a851",
+        "particelle.py": "cebaf05c3a0d8b6d"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-particelle2",
+      "mtime_utc": "2027-01-02T06:09:01.128634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 3,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "particelle2.py": "0a5d60496d101a18",
+        "proof.py": "47f68ee877a6298e",
+        "finalize_gate.py": "c3019844be5ca97b"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-particelle3",
+      "mtime_utc": "2027-01-02T06:20:33.600634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": false,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": false,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 1,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "particelle3.py": "38003390ed3d3eb0"
+      },
+      "pronta_merge": false,
+      "blocchi": [
+        "manca report"
+      ]
+    },
+    {
+      "dir": "aion-post-processing1",
+      "mtime_utc": "2027-01-02T06:21:32.702634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 3,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "post_processing.py": "ea1dae496cc06f0d",
+        "proof.py": "809aa31ee9f6484d",
+        "finalize.py": "4f78e72ae9e05558"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-post-processing2",
+      "mtime_utc": "2027-01-02T06:04:10.336634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "proof.py": "a304bbdf278a93df",
+        "post_processing2.py": "193da5ab649da487"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-post-processing3",
+      "mtime_utc": "2027-01-02T06:19:04.735634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "post_processing3.py": "7e0681082fa6d20f",
+        "proof.py": "eb66df5851d55884"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-procedural-geometry1",
+      "mtime_utc": "2027-01-02T06:13:52.918634+00:00",
+      "completezza": {
+        "gate": false,
+        "report": false,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": false,
+      "gate_json_ok": 0,
+      "gate_json_bad": 0,
+      "gate_status": [],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "procedural_geometry.py": "d86b991bf92917e6",
+        "proof.py": "2c20d9d6669f5429"
+      },
+      "pronta_merge": false,
+      "blocchi": [
+        "manca gate",
+        "manca report"
+      ]
+    },
+    {
+      "dir": "aion-procedural-geometry2",
+      "mtime_utc": "2027-01-02T06:23:26.536634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "proof.py": "afd62bc40cb0b56a",
+        "procedural_geometry2.py": "7d51df5f246ee0d0"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-procedural-geometry3",
+      "mtime_utc": "2027-01-02T06:23:49.217634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "procedural_geometry3.py": "4479177b16fea145",
+        "proof.py": "7e8cd039526d5336"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-shader-ambienti1",
+      "mtime_utc": "2027-01-02T06:08:57.424634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "proof.py": "c4c2b6a58a106f0d",
+        "shader_ambienti1.py": "09b122a2515446e5"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-shader-ambienti2",
+      "mtime_utc": "2027-01-02T06:06:08.731634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 1,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "shader_ambienti2.py": "d8f3c8a603cdf992"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-shader-ambienti3",
+      "mtime_utc": "2027-01-02T06:12:28.822634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 1,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "shader_ambienti3.py": "ecac4a5b487e14f1"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-ssr-reflection1",
+      "mtime_utc": "2027-01-02T06:21:58.699634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "ssr_reflection.py": "b052c9929e029062",
+        "proof.py": "1bc07d824f28d648"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-ssr-reflection2",
+      "mtime_utc": "2027-01-02T06:16:19.921813+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "proof.py": "37a1690c6c3f328d",
+        "ssr_reflection2.py": "8024fe822857f95f"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-ssr-reflection3",
+      "mtime_utc": "2027-01-02T06:20:54.698634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 1,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "ssr_reflection3.py": "0ea7884ee503a5a7"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-1",
+      "mtime_utc": "2027-01-02T06:22:59.135634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_1.py": "41d7c25fc905e8d5",
+        "proof.py": "5d5c316d851e5df8"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-10",
+      "mtime_utc": "2027-01-02T06:23:14.495634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_10.py": "7496a39c9dc7cb06",
+        "proof.py": "b742c4480998291d"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-11",
+      "mtime_utc": "2027-01-02T06:23:52.213634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_11.py": "48e49b245c55af6c",
+        "proof.py": "886cb7fb849cdbe4"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-12",
+      "mtime_utc": "2027-01-02T06:22:59.521634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_12.py": "b264aac40fa72ab2",
+        "proof.py": "a3f39bd5d7e7c310"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-13",
+      "mtime_utc": "2027-01-02T06:23:06.127634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_13.py": "d1ad938bc43c3658",
+        "proof.py": "cf54f2203890a74f"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-14",
+      "mtime_utc": "2027-01-02T06:23:02.002634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_14.py": "bef79f48e781d228",
+        "proof.py": "a0bac3ebaeb17446"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-15",
+      "mtime_utc": "2027-01-02T06:23:25.400634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": false,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": false,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_15.py": "f642b2fd6d427673",
+        "proof.py": "a474a5e0a8319f4d"
+      },
+      "pronta_merge": false,
+      "blocchi": [
+        "manca report"
+      ]
+    },
+    {
+      "dir": "aion-supporto20-16",
+      "mtime_utc": "2027-01-02T06:22:41.810634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_16.py": "5ac7e221b88f19e3",
+        "proof.py": "34fdc86aecedb136"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-17",
+      "mtime_utc": "2027-01-02T06:23:04.225634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_17.py": "4d9f91c95bcdb589",
+        "proof.py": "631548aad28827ef"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-18",
+      "mtime_utc": "2027-01-02T06:23:18.431634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_18.py": "7e785a36559a2f16",
+        "proof.py": "cadd91d3e7707ac4"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-19",
+      "mtime_utc": "2027-01-02T06:23:19.128634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_19.py": "cb1e6ac8e485cb08",
+        "proof.py": "2146cea438c1c06e"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-2",
+      "mtime_utc": "2027-01-02T06:22:57.499634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_2.py": "8c3fab1a665ef3b9",
+        "proof.py": "120a432daeb06663"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-20",
+      "mtime_utc": "2027-01-02T06:23:44.510634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_20.py": "d00d03d8b0fd1b44",
+        "proof.py": "973d978fc66d30a4"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-3",
+      "mtime_utc": "2027-01-02T06:23:19.140634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_3.py": "2a0dbe2669aeabcc",
+        "proof.py": "17d305191274514b"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-4",
+      "mtime_utc": "2027-01-02T06:22:49.628634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": false,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": false,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_4.py": "d915d2a3d6870fb6",
+        "proof.py": "019c9ffe9420d511"
+      },
+      "pronta_merge": false,
+      "blocchi": [
+        "manca report"
+      ]
+    },
+    {
+      "dir": "aion-supporto20-5",
+      "mtime_utc": "2027-01-02T06:23:14.911634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_5.py": "ee07509317f7f0ae",
+        "proof.py": "5ea6f1149d391a65"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-6",
+      "mtime_utc": "2027-01-02T06:22:41.602634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_6.py": "6c44955383c775c8",
+        "proof.py": "14f3cbf3a07d05c5"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-7",
+      "mtime_utc": "2027-01-02T06:23:15.119634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_7.py": "5921799d4bd9dc24",
+        "proof.py": "6c3e5d5cb0f1ea5b"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-8",
+      "mtime_utc": "2027-01-02T06:23:01.030634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_8.py": "81999b52831660ea",
+        "proof.py": "15a1c2632a038821"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-supporto20-9",
+      "mtime_utc": "2027-01-02T06:23:26.400634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "supporto20_9.py": "64670fae48141baa",
+        "proof.py": "ba047368f2ab80b2"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-texture-pbr1",
+      "mtime_utc": "2027-01-02T06:23:38.014634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": false,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": false,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "texture_pbr.py": "ef6779a0044a2ae1",
+        "proof.py": "59315fc0c7bf8411"
+      },
+      "pronta_merge": false,
+      "blocchi": [
+        "manca report"
+      ]
+    },
+    {
+      "dir": "aion-texture-pbr2",
+      "mtime_utc": "2027-01-02T06:18:51.703634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 1,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "texture_pbr2.py": "9b4f2102306e8c42"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-texture-pbr3",
+      "mtime_utc": "2027-01-02T06:23:45.134634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 1,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "texture_pbr3.py": "5bc67b2bc259cc30"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-verifica-premerge1",
+      "mtime_utc": "2027-01-02T06:23:19.817634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "pass"
+      ],
+      "python_ok": 1,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "verifica_premerge1.py": "fc7a12697b36640b"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-verifica-premerge3",
+      "mtime_utc": "2027-01-02T06:23:45.313634+00:00",
+      "completezza": {
+        "gate": false,
+        "report": false,
+        "script": true,
+        "prima_dopo": false
+      },
+      "completa_4su4": false,
+      "gate_json_ok": 0,
+      "gate_json_bad": 0,
+      "gate_status": [],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "verifica_premerge3.py": "e1a2537ce74265e9",
+        "proof.py": "77fd17f38a0999fd"
+      },
+      "pronta_merge": false,
+      "blocchi": [
+        "manca gate",
+        "manca report",
+        "manca prima_dopo"
+      ]
+    },
+    {
+      "dir": "aion-verifica-premerge4",
+      "mtime_utc": "2027-01-02T06:23:44.837634+00:00",
+      "completezza": {
+        "gate": false,
+        "report": false,
+        "script": false,
+        "prima_dopo": false
+      },
+      "completa_4su4": false,
+      "gate_json_ok": 0,
+      "gate_json_bad": 0,
+      "gate_status": [],
+      "python_ok": 0,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {},
+      "pronta_merge": false,
+      "blocchi": [
+        "manca gate",
+        "manca report",
+        "manca script",
+        "manca prima_dopo"
+      ]
+    },
+    {
+      "dir": "aion-verifica-premerge5",
+      "mtime_utc": "2027-01-02T06:23:13.394634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 1,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "verifica_premerge5.py": "187d04eb737767b5"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-volumetric-fog1",
+      "mtime_utc": "2027-01-02T06:19:02.323634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "volumetric_fog1.py": "0790c5f89a2511ba",
+        "proof.py": "bae931451bbc9d6a"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-volumetric-fog2",
+      "mtime_utc": "2027-01-02T06:20:25.532634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "volumetric_fog2.py": "761064fc16961ec3",
+        "proof.py": "55b52b6aa2ba742d"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    },
+    {
+      "dir": "aion-volumetric-fog3",
+      "mtime_utc": "2027-01-02T06:12:43.427634+00:00",
+      "completezza": {
+        "gate": true,
+        "report": true,
+        "script": true,
+        "prima_dopo": true
+      },
+      "completa_4su4": true,
+      "gate_json_ok": 1,
+      "gate_json_bad": 0,
+      "gate_status": [
+        "sconosciuto"
+      ],
+      "python_ok": 2,
+      "python_bad": 0,
+      "js_ok": 0,
+      "js_bad": 0,
+      "utf8_bad": [],
+      "segreti": [],
+      "pesanti_da_escludere": [],
+      "script_hash": {
+        "volumetric_fog3.py": "2e0389dafdf56e3d",
+        "proof.py": "af11a0dd61da91fa"
+      },
+      "pronta_merge": true,
+      "blocchi": []
+    }
+  ],
+  "duplicati_script": []
+}

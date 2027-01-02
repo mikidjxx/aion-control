@@ -1,0 +1,2031 @@
+{
+  "livello_animazione": 55.1,
+  "traguardi": [
+    [
+      50,
+      "primitive+"
+    ],
+    [
+      70,
+      "cartoon 3D credibile"
+    ],
+    [
+      85,
+      "vicino benchmark"
+    ],
+    [
+      100,
+      "FILM-3D Mecha Cat"
+    ],
+    [
+      120,
+      "assurdo automatizzato"
+    ]
+  ],
+  "assi": {
+    "forme_sculpt": 45,
+    "ambienti": 48,
+    "acting": 52,
+    "suoni_vfx": 55,
+    "movimenti": 58,
+    "shader": 62,
+    "colori": 74
+  },
+  "pianificate": [
+    "dettagli-giro1",
+    "dettagli-giro2",
+    "dettagli-giro3",
+    "dettagli-giro4",
+    "dettagli-giro5",
+    "acting-giro1",
+    "acting-giro2",
+    "acting-giro3",
+    "movimenti-giro1",
+    "suoni-giro1",
+    "acting-giro4",
+    "acting-giro5",
+    "movimenti-giro2",
+    "suoni-giro2",
+    "grafica3d-giro1",
+    "shader-giro1",
+    "tool-giro1",
+    "movimenti-giro3",
+    "suoni-giro3",
+    "movimenti-giro4",
+    "suoni-giro4",
+    "shader-giro2",
+    "tool-giro2",
+    "grafica3d-giro2",
+    "gpu-giro1",
+    "librerie-giro1",
+    "movimenti-giro5",
+    "suoni-giro5",
+    "grafica3d-giro3",
+    "shader-giro3",
+    "tool-giro3",
+    "gpu-giro2",
+    "librerie-giro2",
+    "grafica3d-giro4",
+    "shader-giro4",
+    "tool-giro4",
+    "colori-giro1",
+    "camera-giro1",
+    "sito-giro1",
+    "grafica3d-giro5",
+    "gpu-giro3",
+    "librerie-giro3",
+    "shader-giro5",
+    "tool-giro5",
+    "colori-giro2",
+    "camera-giro2",
+    "sito-giro2",
+    "gpu-giro4",
+    "librerie-giro4",
+    "colori-giro3",
+    "camera-giro3",
+    "sito-giro3",
+    "gpu-giro5",
+    "librerie-giro5",
+    "ambienti-giro1",
+    "colori-giro4",
+    "camera-giro4",
+    "sito-giro4",
+    "vfx-giro1",
+    "colori-giro5",
+    "camera-giro5",
+    "sito-giro5",
+    "ambienti-giro2",
+    "vfx-giro2",
+    "ambienti-giro3",
+    "vfx-giro3",
+    "ambienti-giro4",
+    "vfx-giro4",
+    "ambienti-giro5",
+    "vfx-giro5"
+  ],
+  "duplicati_cache": [
+    "grafica3d-giro1",
+    "acting-giro1",
+    "dettagli-giro1",
+    "shader-giro1",
+    "ambienti-giro1",
+    "movimenti-giro1",
+    "vfx-giro1",
+    "suoni-giro1"
+  ],
+  "bloccate_regole": [
+    "pagare con carta GPU",
+    "youtube diretto upload",
+    "everx candidatura",
+    "minimax hero",
+    "kaggle pubblicabile episodio"
+  ],
+  "onde": [
+    [
+      "dettagli-giro1",
+      "dettagli-giro2",
+      "dettagli-giro3",
+      "suoni-giro1"
+    ],
+    [
+      "dettagli-giro4",
+      "dettagli-giro5",
+      "movimenti-giro1"
+    ],
+    [
+      "acting-giro1",
+      "movimenti-giro2",
+      "suoni-giro2"
+    ],
+    [
+      "acting-giro2",
+      "tool-giro1",
+      "suoni-giro3",
+      "suoni-giro4"
+    ],
+    [
+      "acting-giro3",
+      "movimenti-giro3",
+      "suoni-giro5"
+    ],
+    [
+      "acting-giro4",
+      "movimenti-giro4",
+      "colori-giro1"
+    ],
+    [
+      "acting-giro5",
+      "tool-giro2",
+      "gpu-giro1"
+    ],
+    [
+      "grafica3d-giro1",
+      "librerie-giro1"
+    ],
+    [
+      "shader-giro1",
+      "movimenti-giro5",
+      "tool-giro3"
+    ],
+    [
+      "shader-giro2",
+      "gpu-giro2",
+      "librerie-giro2"
+    ],
+    [
+      "grafica3d-giro2",
+      "tool-giro4"
+    ],
+    [
+      "grafica3d-giro3",
+      "camera-giro1"
+    ],
+    [
+      "shader-giro3",
+      "sito-giro1",
+      "gpu-giro3",
+      "colori-giro2"
+    ],
+    [
+      "grafica3d-giro4",
+      "librerie-giro3"
+    ],
+    [
+      "shader-giro4",
+      "tool-giro5",
+      "camera-giro2"
+    ],
+    [
+      "grafica3d-giro5",
+      "sito-giro2",
+      "colori-giro3"
+    ],
+    [
+      "shader-giro5",
+      "gpu-giro4",
+      "librerie-giro4"
+    ],
+    [
+      "camera-giro3",
+      "sito-giro3",
+      "gpu-giro5",
+      "librerie-giro5"
+    ],
+    [
+      "ambienti-giro1",
+      "colori-giro4",
+      "camera-giro4"
+    ],
+    [
+      "sito-giro4",
+      "vfx-giro1",
+      "colori-giro5",
+      "camera-giro5"
+    ],
+    [
+      "sito-giro5",
+      "ambienti-giro2"
+    ],
+    [
+      "vfx-giro2",
+      "ambienti-giro3"
+    ],
+    [
+      "vfx-giro3",
+      "ambienti-giro4"
+    ],
+    [
+      "vfx-giro4",
+      "ambienti-giro5"
+    ],
+    [
+      "vfx-giro5"
+    ]
+  ],
+  "ram_max_onda_mb": 5200,
+  "pesanti_max_onda": 1,
+  "help_pack": [
+    {
+      "task": "dettagli-giro1",
+      "campo": "dettagli",
+      "asse_debole": "dettaglio",
+      "helper": "DettagliGrafica2 + filtri64",
+      "consiglio": "micro-dettaglio in scena prima del post; dettaglio >=0,040 poi 0,056",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1500,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "dettagli-giro2",
+      "campo": "dettagli",
+      "asse_debole": "dettaglio",
+      "helper": "DettagliGrafica2 + filtri64",
+      "consiglio": "micro-dettaglio in scena prima del post; dettaglio >=0,040 poi 0,056",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1500,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "dettagli-giro3",
+      "campo": "dettagli",
+      "asse_debole": "dettaglio",
+      "helper": "DettagliGrafica2 + filtri64",
+      "consiglio": "micro-dettaglio in scena prima del post; dettaglio >=0,040 poi 0,056",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1500,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "dettagli-giro4",
+      "campo": "dettagli",
+      "asse_debole": "dettaglio",
+      "helper": "DettagliGrafica2 + filtri64",
+      "consiglio": "micro-dettaglio in scena prima del post; dettaglio >=0,040 poi 0,056",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1500,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "dettagli-giro5",
+      "campo": "dettagli",
+      "asse_debole": "dettaglio",
+      "helper": "DettagliGrafica2 + filtri64",
+      "consiglio": "micro-dettaglio in scena prima del post; dettaglio >=0,040 poi 0,056",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1500,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "acting-giro1",
+      "campo": "acting",
+      "asse_debole": "acting",
+      "helper": "Qualita2 + camera vicina",
+      "consiglio": "shapekey + interno bocca/denti, margini >=24px, beat tenuti leggibili",
+      "avviso_fallimento": "occhio rivale: sinistro cicatrice, solo destro rosso",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 2600,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "acting-giro2",
+      "campo": "acting",
+      "asse_debole": "acting",
+      "helper": "Qualita2 + camera vicina",
+      "consiglio": "shapekey + interno bocca/denti, margini >=24px, beat tenuti leggibili",
+      "avviso_fallimento": "occhio rivale: sinistro cicatrice, solo destro rosso",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 2600,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "acting-giro3",
+      "campo": "acting",
+      "asse_debole": "acting",
+      "helper": "Qualita2 + camera vicina",
+      "consiglio": "shapekey + interno bocca/denti, margini >=24px, beat tenuti leggibili",
+      "avviso_fallimento": "occhio rivale: sinistro cicatrice, solo destro rosso",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 2600,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "movimenti-giro1",
+      "campo": "movimenti",
+      "asse_debole": "movimenti",
+      "helper": "Gruppo A movimenti (MediaPipe/IK/easing)",
+      "consiglio": "foot plant, jerk basso, squash-stretch volume conservato, frozen 0",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1600,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "suoni-giro1",
+      "campo": "suoni",
+      "asse_debole": "suoni",
+      "helper": "pyloudnorm/soundfile (tool Extra1)",
+      "consiglio": "audio sync -14 LUFS su ogni proof, cue sui beat",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 700,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "acting-giro4",
+      "campo": "acting",
+      "asse_debole": "acting",
+      "helper": "Qualita2 + camera vicina",
+      "consiglio": "shapekey + interno bocca/denti, margini >=24px, beat tenuti leggibili",
+      "avviso_fallimento": "occhio rivale: sinistro cicatrice, solo destro rosso",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 2600,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "acting-giro5",
+      "campo": "acting",
+      "asse_debole": "acting",
+      "helper": "Qualita2 + camera vicina",
+      "consiglio": "shapekey + interno bocca/denti, margini >=24px, beat tenuti leggibili",
+      "avviso_fallimento": "occhio rivale: sinistro cicatrice, solo destro rosso",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 2600,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "movimenti-giro2",
+      "campo": "movimenti",
+      "asse_debole": "movimenti",
+      "helper": "Gruppo A movimenti (MediaPipe/IK/easing)",
+      "consiglio": "foot plant, jerk basso, squash-stretch volume conservato, frozen 0",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1600,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "suoni-giro2",
+      "campo": "suoni",
+      "asse_debole": "suoni",
+      "helper": "pyloudnorm/soundfile (tool Extra1)",
+      "consiglio": "audio sync -14 LUFS su ogni proof, cue sui beat",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 700,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "grafica3d-giro1",
+      "campo": "grafica3d",
+      "asse_debole": "forme",
+      "helper": "Sculpt/DisneyReplica3 ZBrush-like",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; MAI subdivision su mesh mergiate (=OOM)",
+      "avviso_fallimento": "subdivision mesh mergiate v004 = OOM garantito",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 3200,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "shader-giro1",
+      "campo": "shader",
+      "asse_debole": "shader",
+      "helper": "GraficaSup2 + loader 32 materiali",
+      "consiglio": "materiali in scena Godot/Blender, non solo post; rim fresnel oro/rosso",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 2200,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "tool-giro1",
+      "campo": "tool",
+      "asse_debole": "tool",
+      "helper": "Tool-Check/Search/Install",
+      "consiglio": "tool solo se applicato in scena con gate; merge ogni 3 tool",
+      "avviso_fallimento": "licenza codice != licenza pesi: verificare entrambe",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1200,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "movimenti-giro3",
+      "campo": "movimenti",
+      "asse_debole": "movimenti",
+      "helper": "Gruppo A movimenti (MediaPipe/IK/easing)",
+      "consiglio": "foot plant, jerk basso, squash-stretch volume conservato, frozen 0",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1600,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "suoni-giro3",
+      "campo": "suoni",
+      "asse_debole": "suoni",
+      "helper": "pyloudnorm/soundfile (tool Extra1)",
+      "consiglio": "audio sync -14 LUFS su ogni proof, cue sui beat",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 700,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "movimenti-giro4",
+      "campo": "movimenti",
+      "asse_debole": "movimenti",
+      "helper": "Gruppo A movimenti (MediaPipe/IK/easing)",
+      "consiglio": "foot plant, jerk basso, squash-stretch volume conservato, frozen 0",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1600,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "suoni-giro4",
+      "campo": "suoni",
+      "asse_debole": "suoni",
+      "helper": "pyloudnorm/soundfile (tool Extra1)",
+      "consiglio": "audio sync -14 LUFS su ogni proof, cue sui beat",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 700,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "shader-giro2",
+      "campo": "shader",
+      "asse_debole": "shader",
+      "helper": "GraficaSup2 + loader 32 materiali",
+      "consiglio": "materiali in scena Godot/Blender, non solo post; rim fresnel oro/rosso",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 2200,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "tool-giro2",
+      "campo": "tool",
+      "asse_debole": "tool",
+      "helper": "Tool-Check/Search/Install",
+      "consiglio": "tool solo se applicato in scena con gate; merge ogni 3 tool",
+      "avviso_fallimento": "licenza codice != licenza pesi: verificare entrambe",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1200,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "grafica3d-giro2",
+      "campo": "grafica3d",
+      "asse_debole": "forme",
+      "helper": "Sculpt/DisneyReplica3 ZBrush-like",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; MAI subdivision su mesh mergiate (=OOM)",
+      "avviso_fallimento": "subdivision mesh mergiate v004 = OOM garantito",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 3200,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "gpu-giro1",
+      "campo": "gpu",
+      "asse_debole": "gpu",
+      "helper": "GPUReplace1-5 + ZeroGPU/Flow",
+      "consiglio": "hero 231/300s ZeroGPU + Flow in AION; volume locale; niente carta",
+      "avviso_fallimento": "quota ZeroGPU 0s: niente auto-retry, solo segmento bocciato",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1100,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "librerie-giro1",
+      "campo": "librerie",
+      "asse_debole": "librerie",
+      "helper": "LibrerieExp + selezione top256",
+      "consiglio": "ricette valide solo applicate Godot/Blender con gate monitor PASS",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1400,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "movimenti-giro5",
+      "campo": "movimenti",
+      "asse_debole": "movimenti",
+      "helper": "Gruppo A movimenti (MediaPipe/IK/easing)",
+      "consiglio": "foot plant, jerk basso, squash-stretch volume conservato, frozen 0",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1600,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "suoni-giro5",
+      "campo": "suoni",
+      "asse_debole": "suoni",
+      "helper": "pyloudnorm/soundfile (tool Extra1)",
+      "consiglio": "audio sync -14 LUFS su ogni proof, cue sui beat",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 700,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "grafica3d-giro3",
+      "campo": "grafica3d",
+      "asse_debole": "forme",
+      "helper": "Sculpt/DisneyReplica3 ZBrush-like",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; MAI subdivision su mesh mergiate (=OOM)",
+      "avviso_fallimento": "subdivision mesh mergiate v004 = OOM garantito",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 3200,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "shader-giro3",
+      "campo": "shader",
+      "asse_debole": "shader",
+      "helper": "GraficaSup2 + loader 32 materiali",
+      "consiglio": "materiali in scena Godot/Blender, non solo post; rim fresnel oro/rosso",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 2200,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "tool-giro3",
+      "campo": "tool",
+      "asse_debole": "tool",
+      "helper": "Tool-Check/Search/Install",
+      "consiglio": "tool solo se applicato in scena con gate; merge ogni 3 tool",
+      "avviso_fallimento": "licenza codice != licenza pesi: verificare entrambe",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1200,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "gpu-giro2",
+      "campo": "gpu",
+      "asse_debole": "gpu",
+      "helper": "GPUReplace1-5 + ZeroGPU/Flow",
+      "consiglio": "hero 231/300s ZeroGPU + Flow in AION; volume locale; niente carta",
+      "avviso_fallimento": "quota ZeroGPU 0s: niente auto-retry, solo segmento bocciato",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1100,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "librerie-giro2",
+      "campo": "librerie",
+      "asse_debole": "librerie",
+      "helper": "LibrerieExp + selezione top256",
+      "consiglio": "ricette valide solo applicate Godot/Blender con gate monitor PASS",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1400,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "grafica3d-giro4",
+      "campo": "grafica3d",
+      "asse_debole": "forme",
+      "helper": "Sculpt/DisneyReplica3 ZBrush-like",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; MAI subdivision su mesh mergiate (=OOM)",
+      "avviso_fallimento": "subdivision mesh mergiate v004 = OOM garantito",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 3200,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "shader-giro4",
+      "campo": "shader",
+      "asse_debole": "shader",
+      "helper": "GraficaSup2 + loader 32 materiali",
+      "consiglio": "materiali in scena Godot/Blender, non solo post; rim fresnel oro/rosso",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 2200,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "tool-giro4",
+      "campo": "tool",
+      "asse_debole": "tool",
+      "helper": "Tool-Check/Search/Install",
+      "consiglio": "tool solo se applicato in scena con gate; merge ogni 3 tool",
+      "avviso_fallimento": "licenza codice != licenza pesi: verificare entrambe",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1200,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "colori-giro1",
+      "campo": "colori",
+      "asse_debole": "colori",
+      "helper": "GraficaSup5 + LUT AION",
+      "consiglio": "saturazione >=0,30 senza clipping, Aion via ciano",
+      "avviso_fallimento": "Aion troppo ciano/teal: correggere verso grigio-blu profondo",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 900,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "camera-giro1",
+      "campo": "camera",
+      "asse_debole": "camera",
+      "helper": "RenderProsp camera",
+      "consiglio": "1 movimento/shot, push-in sui picchi, soggetti 25-60% del quadro",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1300,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "sito-giro1",
+      "campo": "sito",
+      "asse_debole": "sito",
+      "helper": "FixCreaVideo1-3",
+      "consiglio": "tasti con feedback immediato, busy guard, test click prima del merge",
+      "avviso_fallimento": "tasto senza feedback sembra morto: disabled+testo subito",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1000,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "grafica3d-giro5",
+      "campo": "grafica3d",
+      "asse_debole": "forme",
+      "helper": "Sculpt/DisneyReplica3 ZBrush-like",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; MAI subdivision su mesh mergiate (=OOM)",
+      "avviso_fallimento": "subdivision mesh mergiate v004 = OOM garantito",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 3200,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "gpu-giro3",
+      "campo": "gpu",
+      "asse_debole": "gpu",
+      "helper": "GPUReplace1-5 + ZeroGPU/Flow",
+      "consiglio": "hero 231/300s ZeroGPU + Flow in AION; volume locale; niente carta",
+      "avviso_fallimento": "quota ZeroGPU 0s: niente auto-retry, solo segmento bocciato",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1100,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "librerie-giro3",
+      "campo": "librerie",
+      "asse_debole": "librerie",
+      "helper": "LibrerieExp + selezione top256",
+      "consiglio": "ricette valide solo applicate Godot/Blender con gate monitor PASS",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1400,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "shader-giro5",
+      "campo": "shader",
+      "asse_debole": "shader",
+      "helper": "GraficaSup2 + loader 32 materiali",
+      "consiglio": "materiali in scena Godot/Blender, non solo post; rim fresnel oro/rosso",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 2200,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "tool-giro5",
+      "campo": "tool",
+      "asse_debole": "tool",
+      "helper": "Tool-Check/Search/Install",
+      "consiglio": "tool solo se applicato in scena con gate; merge ogni 3 tool",
+      "avviso_fallimento": "licenza codice != licenza pesi: verificare entrambe",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1200,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "colori-giro2",
+      "campo": "colori",
+      "asse_debole": "colori",
+      "helper": "GraficaSup5 + LUT AION",
+      "consiglio": "saturazione >=0,30 senza clipping, Aion via ciano",
+      "avviso_fallimento": "Aion troppo ciano/teal: correggere verso grigio-blu profondo",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 900,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "camera-giro2",
+      "campo": "camera",
+      "asse_debole": "camera",
+      "helper": "RenderProsp camera",
+      "consiglio": "1 movimento/shot, push-in sui picchi, soggetti 25-60% del quadro",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1300,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "sito-giro2",
+      "campo": "sito",
+      "asse_debole": "sito",
+      "helper": "FixCreaVideo1-3",
+      "consiglio": "tasti con feedback immediato, busy guard, test click prima del merge",
+      "avviso_fallimento": "tasto senza feedback sembra morto: disabled+testo subito",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1000,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "gpu-giro4",
+      "campo": "gpu",
+      "asse_debole": "gpu",
+      "helper": "GPUReplace1-5 + ZeroGPU/Flow",
+      "consiglio": "hero 231/300s ZeroGPU + Flow in AION; volume locale; niente carta",
+      "avviso_fallimento": "quota ZeroGPU 0s: niente auto-retry, solo segmento bocciato",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1100,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "librerie-giro4",
+      "campo": "librerie",
+      "asse_debole": "librerie",
+      "helper": "LibrerieExp + selezione top256",
+      "consiglio": "ricette valide solo applicate Godot/Blender con gate monitor PASS",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1400,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "colori-giro3",
+      "campo": "colori",
+      "asse_debole": "colori",
+      "helper": "GraficaSup5 + LUT AION",
+      "consiglio": "saturazione >=0,30 senza clipping, Aion via ciano",
+      "avviso_fallimento": "Aion troppo ciano/teal: correggere verso grigio-blu profondo",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 900,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "camera-giro3",
+      "campo": "camera",
+      "asse_debole": "camera",
+      "helper": "RenderProsp camera",
+      "consiglio": "1 movimento/shot, push-in sui picchi, soggetti 25-60% del quadro",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1300,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "sito-giro3",
+      "campo": "sito",
+      "asse_debole": "sito",
+      "helper": "FixCreaVideo1-3",
+      "consiglio": "tasti con feedback immediato, busy guard, test click prima del merge",
+      "avviso_fallimento": "tasto senza feedback sembra morto: disabled+testo subito",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1000,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "gpu-giro5",
+      "campo": "gpu",
+      "asse_debole": "gpu",
+      "helper": "GPUReplace1-5 + ZeroGPU/Flow",
+      "consiglio": "hero 231/300s ZeroGPU + Flow in AION; volume locale; niente carta",
+      "avviso_fallimento": "quota ZeroGPU 0s: niente auto-retry, solo segmento bocciato",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1100,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "librerie-giro5",
+      "campo": "librerie",
+      "asse_debole": "librerie",
+      "helper": "LibrerieExp + selezione top256",
+      "consiglio": "ricette valide solo applicate Godot/Blender con gate monitor PASS",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1400,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "ambienti-giro1",
+      "campo": "ambienti",
+      "asse_debole": "ambienti",
+      "helper": "RenderProsp + GraficaSup4",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, niente 2.5D piatto",
+      "avviso_fallimento": "doppia scala arena: GLB gia' 0,23333, non riscalare in scena",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 2400,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "colori-giro4",
+      "campo": "colori",
+      "asse_debole": "colori",
+      "helper": "GraficaSup5 + LUT AION",
+      "consiglio": "saturazione >=0,30 senza clipping, Aion via ciano",
+      "avviso_fallimento": "Aion troppo ciano/teal: correggere verso grigio-blu profondo",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 900,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "camera-giro4",
+      "campo": "camera",
+      "asse_debole": "camera",
+      "helper": "RenderProsp camera",
+      "consiglio": "1 movimento/shot, push-in sui picchi, soggetti 25-60% del quadro",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1300,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "sito-giro4",
+      "campo": "sito",
+      "asse_debole": "sito",
+      "helper": "FixCreaVideo1-3",
+      "consiglio": "tasti con feedback immediato, busy guard, test click prima del merge",
+      "avviso_fallimento": "tasto senza feedback sembra morto: disabled+testo subito",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1000,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "vfx-giro1",
+      "campo": "vfx",
+      "asse_debole": "vfx",
+      "helper": "EffettiSpeciali + DisneyReplica5 comp",
+      "consiglio": "VFX in scena su sculpt, anelli/beam/braci sincronizzati ai picchi",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1900,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "colori-giro5",
+      "campo": "colori",
+      "asse_debole": "colori",
+      "helper": "GraficaSup5 + LUT AION",
+      "consiglio": "saturazione >=0,30 senza clipping, Aion via ciano",
+      "avviso_fallimento": "Aion troppo ciano/teal: correggere verso grigio-blu profondo",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 900,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "camera-giro5",
+      "campo": "camera",
+      "asse_debole": "camera",
+      "helper": "RenderProsp camera",
+      "consiglio": "1 movimento/shot, push-in sui picchi, soggetti 25-60% del quadro",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1300,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "sito-giro5",
+      "campo": "sito",
+      "asse_debole": "sito",
+      "helper": "FixCreaVideo1-3",
+      "consiglio": "tasti con feedback immediato, busy guard, test click prima del merge",
+      "avviso_fallimento": "tasto senza feedback sembra morto: disabled+testo subito",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1000,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "ambienti-giro2",
+      "campo": "ambienti",
+      "asse_debole": "ambienti",
+      "helper": "RenderProsp + GraficaSup4",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, niente 2.5D piatto",
+      "avviso_fallimento": "doppia scala arena: GLB gia' 0,23333, non riscalare in scena",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 2400,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "vfx-giro2",
+      "campo": "vfx",
+      "asse_debole": "vfx",
+      "helper": "EffettiSpeciali + DisneyReplica5 comp",
+      "consiglio": "VFX in scena su sculpt, anelli/beam/braci sincronizzati ai picchi",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1900,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "ambienti-giro3",
+      "campo": "ambienti",
+      "asse_debole": "ambienti",
+      "helper": "RenderProsp + GraficaSup4",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, niente 2.5D piatto",
+      "avviso_fallimento": "doppia scala arena: GLB gia' 0,23333, non riscalare in scena",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 2400,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "vfx-giro3",
+      "campo": "vfx",
+      "asse_debole": "vfx",
+      "helper": "EffettiSpeciali + DisneyReplica5 comp",
+      "consiglio": "VFX in scena su sculpt, anelli/beam/braci sincronizzati ai picchi",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1900,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "ambienti-giro4",
+      "campo": "ambienti",
+      "asse_debole": "ambienti",
+      "helper": "RenderProsp + GraficaSup4",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, niente 2.5D piatto",
+      "avviso_fallimento": "doppia scala arena: GLB gia' 0,23333, non riscalare in scena",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 2400,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "vfx-giro4",
+      "campo": "vfx",
+      "asse_debole": "vfx",
+      "helper": "EffettiSpeciali + DisneyReplica5 comp",
+      "consiglio": "VFX in scena su sculpt, anelli/beam/braci sincronizzati ai picchi",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1900,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "ambienti-giro5",
+      "campo": "ambienti",
+      "asse_debole": "ambienti",
+      "helper": "RenderProsp + GraficaSup4",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, niente 2.5D piatto",
+      "avviso_fallimento": "doppia scala arena: GLB gia' 0,23333, non riscalare in scena",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 2400,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    },
+    {
+      "task": "vfx-giro5",
+      "campo": "vfx",
+      "asse_debole": "vfx",
+      "helper": "EffettiSpeciali + DisneyReplica5 comp",
+      "consiglio": "VFX in scena su sculpt, anelli/beam/braci sincronizzati ai picchi",
+      "avviso_fallimento": null,
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m, fossato turchese, esattamente 1 megalodonte; niente testo; 1 movimento camera/shot; flash max 3/s; audio -14 LUFS; frozen 0.",
+      "benchmark": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155,
+        "lufs": -14.0,
+        "scala_rivale_aion": 1.615,
+        "margine_px_min": 24
+      },
+      "budget": {
+        "ram_mb": 1900,
+        "proxy_gate_costo_pct": 5,
+        "max_tentativi": 3
+      },
+      "output": "prima/dopo + gate.json + report.md + script (merge raggruppato)",
+      "regole": "niente carta/spesa, YouTube diretto in pausa, EverX evitato, merge solo con approvazione Mirko"
+    }
+  ],
+  "pacchetti_merge": [
+    [
+      "dettagli-giro1",
+      "dettagli-giro2",
+      "dettagli-giro3",
+      "dettagli-giro4",
+      "dettagli-giro5"
+    ],
+    [
+      "acting-giro1",
+      "acting-giro2",
+      "acting-giro3",
+      "movimenti-giro1",
+      "suoni-giro1"
+    ],
+    [
+      "acting-giro4",
+      "acting-giro5",
+      "movimenti-giro2",
+      "suoni-giro2",
+      "grafica3d-giro1"
+    ],
+    [
+      "shader-giro1",
+      "tool-giro1",
+      "movimenti-giro3",
+      "suoni-giro3",
+      "movimenti-giro4"
+    ],
+    [
+      "suoni-giro4",
+      "shader-giro2",
+      "tool-giro2",
+      "grafica3d-giro2",
+      "gpu-giro1"
+    ],
+    [
+      "librerie-giro1",
+      "movimenti-giro5",
+      "suoni-giro5",
+      "grafica3d-giro3",
+      "shader-giro3"
+    ],
+    [
+      "tool-giro3",
+      "gpu-giro2",
+      "librerie-giro2",
+      "grafica3d-giro4",
+      "shader-giro4"
+    ],
+    [
+      "tool-giro4",
+      "colori-giro1",
+      "camera-giro1",
+      "sito-giro1",
+      "grafica3d-giro5"
+    ],
+    [
+      "gpu-giro3",
+      "librerie-giro3",
+      "shader-giro5",
+      "tool-giro5",
+      "colori-giro2"
+    ],
+    [
+      "camera-giro2",
+      "sito-giro2",
+      "gpu-giro4",
+      "librerie-giro4",
+      "colori-giro3"
+    ],
+    [
+      "camera-giro3",
+      "sito-giro3",
+      "gpu-giro5",
+      "librerie-giro5",
+      "ambienti-giro1"
+    ],
+    [
+      "colori-giro4",
+      "camera-giro4",
+      "sito-giro4",
+      "vfx-giro1",
+      "colori-giro5"
+    ],
+    [
+      "camera-giro5",
+      "sito-giro5",
+      "ambienti-giro2",
+      "vfx-giro2",
+      "ambienti-giro3"
+    ],
+    [
+      "vfx-giro3",
+      "ambienti-giro4",
+      "vfx-giro4",
+      "ambienti-giro5",
+      "vfx-giro5"
+    ]
+  ],
+  "approvazioni_mirko": 14,
+  "hash": "c900483703311035"
+}

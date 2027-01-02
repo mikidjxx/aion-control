@@ -1,0 +1,53 @@
+{
+  "agente": "Completamento17-30",
+  "obiettivo_qualita_minima": 64,
+  "score_completamento_ottimizzazione": 74.4,
+  "definizione_score": "50% livello ufficiale barra 55.1 + 50% proof_score (dettaglio30 saturazione15 contrasto15 frozen15 integrazione64strati15 audio/invarianti10)",
+  "proof_score": 93.7,
+  "livello_animazione_ufficiale": 55.1,
+  "prima": {
+    "saturazione": 0.3902,
+    "dettaglio": 0.0243,
+    "contrasto": 0.1544,
+    "motion": 18.187,
+    "frozen": 0
+  },
+  "dopo": {
+    "saturazione": 0.4405,
+    "dettaglio": 0.0444,
+    "contrasto": 0.2093,
+    "motion": 28.743,
+    "frozen": 0
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "micro_strati": 64,
+  "gate": {
+    "score_almeno_64": true,
+    "dettaglio_soglia_monitor_0_025": true,
+    "saturazione_benchmark": true,
+    "contrasto_benchmark": true,
+    "frozen_zero": true
+  },
+  "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro, rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso, 1 megalodonte, niente testo",
+  "output": "540x960 pingpong 12fps nativi -> 24fps duplicazione dichiarata, audio base -14.25 LUFS in loop",
+  "ffprobe": {
+    "streams": [
+      {
+        "width": 540,
+        "height": 960,
+        "nb_frames": "67"
+      },
+      {
+        "nb_frames": "134"
+      }
+    ],
+    "format": {
+      "duration": "2.830000"
+    }
+  },
+  "verdetto": "score completamento/ottimizzazione >=64 PASS; monitor film-3D resta FAIL finche forme/acting <85, barra ufficiale non alzata da post/fusione"
+}

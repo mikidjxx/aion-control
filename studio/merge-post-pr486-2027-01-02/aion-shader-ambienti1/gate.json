@@ -1,0 +1,36 @@
+{
+  "agente": "ShaderAmbienti1",
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "prima": {
+    "saturazione": 0.7167,
+    "dettaglio": 0.0007,
+    "contrasto": 0.0908
+  },
+  "dopo_media_24_frame": {
+    "saturazione": 0.6301,
+    "dettaglio": 0.0265,
+    "contrasto": 0.142
+  },
+  "pass_pixel": {
+    "saturazione": true,
+    "dettaglio": true,
+    "contrasto": true
+  },
+  "frame_nativi": "24 @12fps, output 24fps duplicazione dichiarata",
+  "durata_s": 2.0,
+  "motion_medio": 1.098,
+  "congelati": 0,
+  "audio_lufs_misurati": -14.64,
+  "invarianti": "arena vulcano, fossato turchese, esattamente 1 megalodonte (pinna), pubblico, lava, niente testo nei frame, personaggi assenti di proposito (plate ambiente per compositing)",
+  "monitor_film3d": "FAIL finche forme/acting <85: shader ambiente non crea sculpt/acting",
+  "gate_pixel_pass": true
+}

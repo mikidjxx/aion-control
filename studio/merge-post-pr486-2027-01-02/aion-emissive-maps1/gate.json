@@ -1,0 +1,87 @@
+{
+  "agente": "EmissiveMaps1",
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "prima_emissive_off": {
+    "saturazione": 0.6452,
+    "dettaglio": 0.0238,
+    "contrasto": 0.1595
+  },
+  "dopo_emissive_on": {
+    "saturazione": 0.6026,
+    "dettaglio": 0.0252,
+    "contrasto": 0.1679
+  },
+  "gate_pixel_pass": true,
+  "mappe": {
+    "lava": {
+      "colore_hdr": [
+        1.0,
+        0.16,
+        0.015
+      ],
+      "intensita": 1.7,
+      "animazione": "pulso_lento",
+      "copertura_pct": 4.36
+    },
+    "oro": {
+      "colore_hdr": [
+        1.0,
+        0.72,
+        0.18
+      ],
+      "intensita": 1.5,
+      "animazione": "glint",
+      "copertura_pct": 1.51
+    },
+    "occhio": {
+      "colore_hdr": [
+        1.0,
+        0.08,
+        0.05
+      ],
+      "intensita": 3.2,
+      "animazione": "pulso_rage",
+      "copertura_pct": 0.07
+    },
+    "torce": {
+      "colore_hdr": [
+        1.0,
+        0.55,
+        0.15
+      ],
+      "intensita": 2.0,
+      "animazione": "flicker",
+      "copertura_pct": 0.3
+    }
+  },
+  "video": {
+    "frame_nativi": 24,
+    "fps_nativi": 12,
+    "output_fps": 24,
+    "duplicazione_dichiarata": true,
+    "durata_s": "2.000000",
+    "motion": 12.077,
+    "frozen": 0
+  },
+  "invarianti": {
+    "aion_sinistra_m": 2.6,
+    "rivale_destra_m": 4.2,
+    "scala": 1.615,
+    "dente_oro": 1,
+    "occhio_rosso": "solo destro anatomico",
+    "megalodonte": 1,
+    "testo_in_scena": false
+  },
+  "monitor_film3d": "FAIL (forme/acting <85, proof stilizzata)",
+  "zero_spend": true,
+  "merge": false
+}

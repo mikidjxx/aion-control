@@ -1,0 +1,107 @@
+{
+  "agente": "Completamento15-30",
+  "livello_ora": 58.6,
+  "obiettivo_minimo": 64,
+  "livello_proiettato": 64.6,
+  "percorso_64": {
+    "livello_ora": 58.6,
+    "obiettivo_minimo": 64,
+    "livello_proiettato_se_realizzato_e_verificato_monitor": 64.6,
+    "guadagno_pesato": 6.0,
+    "assi": [
+      {
+        "asse": "Forme / sculpt",
+        "ora": 45,
+        "peso": 20,
+        "guadagno_minimo": 10,
+        "target": 55,
+        "sbloccato_da": "sculpt teste/mani + strand + procedural geometry su GLB v004"
+      },
+      {
+        "asse": "Acting facce/mani",
+        "ora": 52,
+        "peso": 20,
+        "guadagno_minimo": 8,
+        "target": 60,
+        "sbloccato_da": "shapekey + IK grip/foot-plant + camera vicina sui picchi"
+      },
+      {
+        "asse": "Movimenti / peso",
+        "ora": 64,
+        "peso": 15,
+        "guadagno_minimo": 4,
+        "target": 68,
+        "sbloccato_da": "fisica Pymunk/Jolt + IK applicati al rig, recoil/squash"
+      },
+      {
+        "asse": "Shader / materiali",
+        "ora": 68,
+        "peso": 15,
+        "guadagno_minimo": 4,
+        "target": 72,
+        "sbloccato_da": "texture PBR + emissive maps + SSR su plate sculpt"
+      },
+      {
+        "asse": "Ambienti / profondita'",
+        "ora": 56,
+        "peso": 10,
+        "guadagno_minimo": 8,
+        "target": 64,
+        "sbloccato_da": "Terrain3D/Voxel/Recast + shader ambienti in scena Godot"
+      },
+      {
+        "asse": "Colori",
+        "ora": 76,
+        "peso": 10,
+        "guadagno_minimo": 0,
+        "target": 76,
+        "sbloccato_da": "gia' sopra benchmark pixel: solo dosaggio, nessun guadagno chiesto"
+      },
+      {
+        "asse": "Suoni / VFX",
+        "ora": 62,
+        "peso": 10,
+        "guadagno_minimo": 4,
+        "target": 66,
+        "sbloccato_da": "Effekseer/particelle sincronizzati + audio -14 LUFS su ogni proof"
+      }
+    ],
+    "nota": "proiezione: la barra sale solo quando il Monitor misura gli assi sulla proof fusa"
+  },
+  "audit_completamento": {
+    "cartelle_agente": 278,
+    "complete_4su4": 199,
+    "incomplete": 79,
+    "regola": "chiudere il pezzo mancante delle incomplete prima di aprire moduli nuovi"
+  },
+  "pixel_prima": {
+    "saturazione": 0.4421,
+    "dettaglio": 0.0412,
+    "contrasto": 0.1673,
+    "clipping": 0.0062
+  },
+  "pixel_dopo": {
+    "saturazione": 0.4834,
+    "dettaglio": 0.0464,
+    "contrasto": 0.1903,
+    "clipping": 0.0279
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "dettaglio_vs_benchmark_pct": 82.6,
+  "gate_pixel_monitor": "PASS",
+  "monitor_film3d": "FAIL finche' forme/acting < 85: il finishing non crea sculpt/acting",
+  "frame_processati": 18,
+  "zero_spend": true,
+  "niente_carta": true,
+  "merge": "nessuno, solo pacchetto raggruppato",
+  "pass": true
+}

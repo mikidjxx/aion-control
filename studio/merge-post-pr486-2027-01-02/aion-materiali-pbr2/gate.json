@@ -1,0 +1,129 @@
+{
+  "task": "MaterialiPBR2",
+  "benchmark_mecha_cat": {
+    "saturation": 0.337,
+    "detail": 0.0562,
+    "contrast": 0.155
+  },
+  "prima_flat": {
+    "saturation": 0.6674917773915254,
+    "detail": 0.001412017999948698,
+    "contrast": 0.146751565473288,
+    "clipping": 0.0
+  },
+  "dopo_pbr": {
+    "saturation": 0.7177374729854856,
+    "detail": 0.02964731573046467,
+    "contrast": 0.16509554352472505,
+    "clipping": 0.015370884773662552
+  },
+  "dettaglio_x": 20.996414869740914,
+  "seam_max": 1.405208133553615,
+  "materiali": 8,
+  "mappe": 40,
+  "validazioni": [
+    {
+      "material": "pelle-squalo-aion",
+      "seam_albedo": 1.0457856501607843,
+      "seam_orm": 1.154998977442721,
+      "normal_length_error_max": 2.220446049250313e-16,
+      "albedo_luminance_mean": 0.4080335800882913,
+      "roughness_min": 0.3111143151736604,
+      "roughness_max": 0.5158360196893015,
+      "metallic_mean": 0.0020887671933796197,
+      "emissive_coverage": 0.0
+    },
+    {
+      "material": "criniera-oro",
+      "seam_albedo": 0.871652932615203,
+      "seam_orm": 0.868842117703062,
+      "normal_length_error_max": 2.220446049250313e-16,
+      "albedo_luminance_mean": 0.4866297886938085,
+      "roughness_min": 0.3556970123742702,
+      "roughness_max": 0.6013921115510711,
+      "metallic_mean": 0.08139399119198303,
+      "emissive_coverage": 0.0
+    },
+    {
+      "material": "smoking-battaglia",
+      "seam_albedo": 0.9987245953798916,
+      "seam_orm": 1.1102846018048433,
+      "normal_length_error_max": 2.220446049250313e-16,
+      "albedo_luminance_mean": 0.10523462583531455,
+      "roughness_min": 0.6165575131836235,
+      "roughness_max": 0.844180121275591,
+      "metallic_mean": 0.0015640260951105933,
+      "emissive_coverage": 0.0
+    },
+    {
+      "material": "dente-oro",
+      "seam_albedo": 1.0498573682697325,
+      "seam_orm": 0.9645586592615335,
+      "normal_length_error_max": 2.220446049250313e-16,
+      "albedo_luminance_mean": 0.5313884558367871,
+      "roughness_min": 0.23040241691944152,
+      "roughness_max": 0.4195083079684991,
+      "metallic_mean": 0.9990652764851198,
+      "emissive_coverage": 0.0
+    },
+    {
+      "material": "pelo-gorilla-rivale",
+      "seam_albedo": 1.0679810350545582,
+      "seam_orm": 1.0433568078114648,
+      "normal_length_error_max": 2.220446049250313e-16,
+      "albedo_luminance_mean": 0.13852831715680444,
+      "roughness_min": 0.7163149762137304,
+      "roughness_max": 0.9655824582719464,
+      "metallic_mean": 0.0017837992852177422,
+      "emissive_coverage": 0.0
+    },
+    {
+      "material": "pelle-gorilla-rivale",
+      "seam_albedo": 1.0742768589294611,
+      "seam_orm": 1.232983331381264,
+      "normal_length_error_max": 2.220446049250313e-16,
+      "albedo_luminance_mean": 0.33845354202208416,
+      "roughness_min": 0.49729130272093913,
+      "roughness_max": 0.7087242068364399,
+      "metallic_mean": 0.0014036594962989085,
+      "emissive_coverage": 0.0
+    },
+    {
+      "material": "basalto-lava-arena",
+      "seam_albedo": 1.2702543729122133,
+      "seam_orm": 1.405208133553615,
+      "normal_length_error_max": 2.220446049250313e-16,
+      "albedo_luminance_mean": 0.1363742133721512,
+      "roughness_min": 0.545771038736131,
+      "roughness_max": 1.0,
+      "metallic_mean": 0.001547998986202686,
+      "emissive_coverage": 0.1729583740234375
+    },
+    {
+      "material": "acqua-turchese-fossato",
+      "seam_albedo": 0.9891133902406544,
+      "seam_orm": 1.019761281399919,
+      "normal_length_error_max": 2.220446049250313e-16,
+      "albedo_luminance_mean": 0.39660308021440244,
+      "roughness_min": 0.04,
+      "roughness_max": 0.256943731596886,
+      "metallic_mean": 0.0014609629223421962,
+      "emissive_coverage": 0.0
+    }
+  ],
+  "checks": {
+    "mappe_40": true,
+    "seam_tileable": true,
+    "normali_unitarie": true,
+    "roughness_range": true,
+    "saturazione_benchmark": true,
+    "contrasto_benchmark": true,
+    "dettaglio_sopra_soglia_monitor": true,
+    "clipping_sotto_8pct": true,
+    "export_parse": true,
+    "zero_spend_niente_carta": true
+  },
+  "gate_pixel_pass": true,
+  "monitor_film3d": "FAIL (lookdev materiali su sfere; sculpt/acting/strand veri restano il collo di bottiglia)",
+  "sha256_materiali_json": "fc07ed7e98702de46153fb844d7a317cc3dc19595a9f37279c2f1f6b0722e609"
+}

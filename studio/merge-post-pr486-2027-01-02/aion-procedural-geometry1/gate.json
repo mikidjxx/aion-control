@@ -1,0 +1,61 @@
+{
+  "prima": {
+    "saturazione": 0.5857,
+    "dettaglio": 0.008,
+    "contrasto": 0.1531
+  },
+  "dopo": {
+    "saturazione": 0.5732,
+    "dettaglio": 0.0248,
+    "contrasto": 0.1658
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "pixel_pass": false,
+  "frame_nativi": 30,
+  "fps_nativi": 12,
+  "output": "540x960 24fps duplicazione dichiarata",
+  "durata_s": 2.5,
+  "motion_medio": 1.332,
+  "congelati": 0,
+  "geometria": {
+    "piattaforma_tris": 2304,
+    "rocce_scatter": 72,
+    "cristalli_scatter": 31,
+    "torce": 8,
+    "tubi_lava_ricorsivi": 28,
+    "ciottoli_micro_scatter": 473,
+    "crepe_lava_tube": 18,
+    "megalodonti": 1,
+    "arena_vertici": 15253,
+    "arena_tris": 23488,
+    "personaggi_tris": 8736,
+    "pubblico_istanze": 172,
+    "pubblico_tris": 14104,
+    "lod_roccia_tris": [
+      70,
+      216,
+      560
+    ],
+    "scala_rivale_aion": 1.615
+  },
+  "invarianti": {
+    "aion_sinistra_2_6m": true,
+    "dente_oro_esattamente_1": true,
+    "rivale_destra_4_2m_scala_1_615": true,
+    "occhio_destro_anatomico_rivale_rosso": true,
+    "occhio_sinistro_cicatrice": true,
+    "megalodonti": 1,
+    "testo_in_scena": false
+  },
+  "monitor_film3d": "FAIL",
+  "gap": "geometria procedurale vera ma personaggi a primitive parametriche, niente sculpt topologia pulita/skinning/strand veri"
+}

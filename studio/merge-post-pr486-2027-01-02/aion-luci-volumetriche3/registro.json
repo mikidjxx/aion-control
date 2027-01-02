@@ -1,0 +1,8 @@
+{"campo":"luci volumetriche","agente":"LuciVolumetriche3","zero_spend":true,"carta":false,
+"app_riferimento":[
+ {"nome":"Blender Principled Volume","licenza":"GPL-3 processo esterno","meccanismo":"densita/estinzione/anisotropia"},
+ {"nome":"Godot FogVolume","licenza":"MIT integrabile","meccanismo":"nebbia in quota FBM"},
+ {"nome":"Unreal Volumetric Fog","licenza":"proprietario, solo meccanismo generico","meccanismo":"froxel grid"},
+ {"nome":"Houdini Pyro / Arnold volume","licenza":"proprietari, solo meccanismo generico","meccanismo":"fase Henyey-Greenstein, coni luce"}],
+"modulo":"luci_volumetriche.py","dipendenze":["numpy","Pillow"],"strati":64,
+"merge":"raggruppato con approvazione Mirko, binari fuori repo"}

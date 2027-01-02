@@ -1,0 +1,3939 @@
+{
+  "audit": {
+    "complete": [
+      {
+        "cartella": "aion-agente-gestione",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-agente-indipendente",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-anime-tech1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-anime-tech2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-anime-tech3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-anime-tech4",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-applicazione-rendering",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-applicazioni-3d1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-applicazioni3d2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-applicazioni3d3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-autorizza-merge",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-campo-gpu-extra2-temporal-vault",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-campo-librerie-extra1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-campo-librerie-extra2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-campo-sito-extra1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-cloth-simulation2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-cloth-simulation3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-completamento-qualita64",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-completamento10-30",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-completamento14-30",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-completamento16-30",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-completamento19",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-completamento2-30",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-completamento21-30",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-completamento23-30",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-completamento26-30",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-completamento27-30",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-completamento28-30",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-completamento3-30",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-completamento4-30",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-completamento5-30",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-completamento7-30",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-dettagli-grafica1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-dettagli-grafica2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-disney-replica1-maya",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-disney-replica10-presto-shotgrid-unreal",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-disney-replica2-houdini",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-disney-replica3-zbrush",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-disney-replica4-substance",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-disney-replica5-nuke",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-disney-replica6-renderman-arnold",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-disney-replica7-xgen",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-disney-replica8-mari-photoshop",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-disney-replica9-aftereffects-premiere",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-effetti-speciali1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-effetti-speciali2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-emissive-maps1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-emissive-maps3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-filtri64",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-fisica-movimenti1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-fisica-movimenti2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-fisica-movimenti3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-fix-crea-video1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-fix-crea-video2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-fix-crea-video3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-flow-integrazione",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-fusione-proof-unica",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-gpualt4-swarm-render",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-gpureplace1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-gpureplace2-adaptive",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-gpureplace3-tile64",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-gpureplace4-foveavault64",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-gpureplace5-adaptive-fovea",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-inverse-kinematics1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-inverse-kinematics2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-inverse-kinematics3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-librerie-exp1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-luci-volumetriche1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-luci-volumetriche2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-luci-volumetriche3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-materiali-pbr1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-materiali-pbr2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-materiali-pbr3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-motore-migliore1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-motore-migliore10",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-motore-migliore2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-motore-migliore3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-motore-migliore4",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-motore-migliore5",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-motore-migliore6",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-motore-migliore7",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-motore-migliore8",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-motore-migliore9",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-operatore-aaa1-jolt-physics",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-operatore-aaa5-recast-navigation",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-operatore-aaa6-texture",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-operatore-aaa8-modelli-3d",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-ottimizza-agenti1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-ottimizza-agenti10",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-ottimizza-agenti2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-ottimizza-agenti3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-ottimizza-agenti4",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-ottimizza-agenti5",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-ottimizza-agenti6",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-ottimizza-agenti7",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-ottimizza-agenti8",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-ottimizza-agenti9",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-ottimizzazione2-50",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-ottimizzazione5-50",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-palette-colori1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-palette-colori3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-particelle1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-particelle2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-particelle3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-post-processing1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-post-processing2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-post-processing3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-procedural-geometry1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-procedural-geometry2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-procedural-geometry3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-programmi-utili1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-programmi-utili2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-risorse-gpu1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-risorse-gpu2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-risorse-gpu3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-salto-qualita1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-salto-qualita2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-shader-ambienti1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-shader-ambienti2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-shader-ambienti3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-software-online-codice",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-ssr-reflection1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-ssr-reflection2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-ssr-reflection3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-super-pro1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-super-pro10",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-super-pro11",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-super-pro12",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-super-pro2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-super-pro3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-super-pro4",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-super-pro5",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-super-pro6",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-super-pro7",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-super-pro8",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-super-pro9",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supervisore-super1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supervisore-super2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto-avanzato1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto-avanzato2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto-avanzato3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto-avanzato4",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto-avanzato5",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto-avanzato6",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto-librerie-precisione64",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto-sito",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto-tool-precisione64",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-10",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-11",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-12",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-13",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-14",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-15",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-16",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-17",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-18",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-19",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-20",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-4",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-5",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-6",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-7",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-8",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-supporto20-9",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-texture-pbr1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-texture-pbr2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-texture-pbr3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-tool-extra1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-tool-extra2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-tool-filtri",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-tool-muse-level1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-tool-muse-level2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-tool-muse-level3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-tool-muse-level4",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-tool-muse-level5",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-verifica-premerge1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-verifica-premerge2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-verifica-premerge3",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-verifica-premerge4",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-verifica-premerge5",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-volumetric-fog1",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-volumetric-fog2",
+        "mancanti": []
+      },
+      {
+        "cartella": "aion-volumetric-fog3",
+        "mancanti": []
+      }
+    ],
+    "quasi": [
+      {
+        "cartella": "aion-angolazioni-riprese1",
+        "mancanti": [
+          "report.md"
+        ]
+      },
+      {
+        "cartella": "aion-angolazioni-riprese3",
+        "mancanti": [
+          "report.md"
+        ]
+      },
+      {
+        "cartella": "aion-barra-crescita",
+        "mancanti": [
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-campo-grafica-extra1",
+        "mancanti": [
+          "script.py"
+        ]
+      },
+      {
+        "cartella": "aion-campo-sito-extra2-sicurezza",
+        "mancanti": [
+          "script.py"
+        ]
+      },
+      {
+        "cartella": "aion-emissive-maps2",
+        "mancanti": [
+          "report.md"
+        ]
+      },
+      {
+        "cartella": "aion-gpualt6-webgpu-runner",
+        "mancanti": [
+          "report.md"
+        ]
+      },
+      {
+        "cartella": "aion-monitor-qualita-benchmark",
+        "mancanti": [
+          "report.md"
+        ]
+      },
+      {
+        "cartella": "aion-operatore-aaa10-motore-personalizzato",
+        "mancanti": [
+          "report.md"
+        ]
+      },
+      {
+        "cartella": "aion-operatore-aaa2-terrain3d",
+        "mancanti": [
+          "report.md"
+        ]
+      },
+      {
+        "cartella": "aion-operatore-aaa4-voxel-tools",
+        "mancanti": [
+          "report.md"
+        ]
+      },
+      {
+        "cartella": "aion-operatore-aaa7-animazioni",
+        "mancanti": [
+          "report.md"
+        ]
+      },
+      {
+        "cartella": "aion-operatore-aaa9-terreno-procedurale",
+        "mancanti": [
+          "report.md"
+        ]
+      },
+      {
+        "cartella": "aion-palette-colori2",
+        "mancanti": [
+          "report.md"
+        ]
+      },
+      {
+        "cartella": "aion-revisione-sito1",
+        "mancanti": [
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-supporto-gpu-precisione",
+        "mancanti": [
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-tool-install-3tool",
+        "mancanti": [
+          "report.md"
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "cartella": "aion-3d-work-assets",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-agente1-corto-arena-5s",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-agente1-rig-audio-mane",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-agente1-sculpt-strand",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-agente1-tool-grafici-arena",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-agente1-v007-arena-viva",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-agente1-v008-mechacat",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-agente2-godot-shot3",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-agente2-godot-shot3-glb",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-agente2-godot-v004-arena",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-agente2-pattern-arena",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-agente2-pubblico-lava-cielo",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-agente2-salto-pubblico-sculpt",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-agente3-acting-shell-vfx-grandi-frames",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-agente5-bake-glb-godot",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-agente5-loader32-godot",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-agente5-shader-perfetti-mappe",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-angolazioni-riprese2",
+        "mancanti": [
+          "gate.json",
+          "report.md"
+        ]
+      },
+      {
+        "cartella": "aion-asset-pack-v2",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-audio-agent11-stems",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-batch1-sample",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-campo-grafica-extra2-frames",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-campo-supervisore-extra1",
+        "mancanti": [
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-campo-supervisore-extra2",
+        "mancanti": [
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-cf-github-scaling",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-cloth-simulation1",
+        "mancanti": [
+          "gate.json",
+          "report.md"
+        ]
+      },
+      {
+        "cartella": "aion-comfy-everx-pacchetto",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-completamento11-30",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-completamento12-30",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-completamento13-30",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-completamento15-30",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-completamento17-30",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-completamento18-30",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-completamento22-30",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-completamento24-30",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-completamento25-30",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-completamento29-30",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-completamento30-30",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-completamento6-30",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-completamento8-30",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-completamento9-30",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-design-tools",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-ep12-reference-pack",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-ep5-keyshot-package",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-film-v3-battaglia-tre-stelle-ep1.film-work",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-film-v3-shotlist-ep1",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-flow-arena-leap2",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-grafica-sup1-sculpt-forme-frames",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-grafica-sup1-sculpt-forme-frames-grade",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-grafica3d1",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-grafica3d2-frames",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-graficasup2-shader-materiali-luci-frames",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-graficasup3-frames",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py"
+        ]
+      },
+      {
+        "cartella": "aion-modelscope-wan-pacchetto",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-operatore-aaa3-effekseer",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-ottimizzazione1-50",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-ottimizzazione3-50",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-ottimizzazione7-50",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-qualita1-acting-occhio-v008-frames",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-qualita1-sculpt-shellfur-v007-frames",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-qualita1-shapekey-dettaglio-v009-frames",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-qualita2-sculpt-shellfur-frames",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-regia-direttore-ep1-produzione",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-renderprosp2-frames",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-revisione-sito3-design",
+        "mancanti": [
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-runner-d1-r2-checklist",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-runner-pc-webgpu",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-runner-section-patch",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-runner-store-patch",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-software-demo-assets",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-sprites-pack",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-supervisore2",
+        "mancanti": [
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-vgpu-sample.film-work",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      },
+      {
+        "cartella": "aion-vulcano",
+        "mancanti": [
+          "gate.json",
+          "report.md",
+          "script.py",
+          "prima-dopo.png"
+        ]
+      }
+    ],
+    "totale": 277
+  },
+  "onde": [
+    [
+      {
+        "cartella": "aion-angolazioni-riprese1",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 2.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-angolazioni-riprese3",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 2.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-emissive-maps2",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 2.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-gpualt6-webgpu-runner",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 2.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-monitor-qualita-benchmark",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 2.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-operatore-aaa10-motore-personalizzato",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 2.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-operatore-aaa2-terrain3d",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 2.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-operatore-aaa4-voxel-tools",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 2.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-operatore-aaa7-animazioni",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 2.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-operatore-aaa9-terreno-procedurale",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 2.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-palette-colori2",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 2.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-tool-install-3tool",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 2.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-barra-crescita",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 2.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-revisione-sito1",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 2.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-supporto-gpu-precisione",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 2.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-campo-grafica-extra1",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 2.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-campo-sito-extra2-sicurezza",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 2.0,
+        "pesante": true,
+        "ram_mb": 1400
+      },
+      {
+        "cartella": "aion-3d-work-assets",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente1-corto-arena-5s",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente1-rig-audio-mane",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente1-sculpt-strand",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente1-tool-grafici-arena",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente1-v007-arena-viva",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente1-v008-mechacat",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente2-godot-shot3",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente2-godot-shot3-glb",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente2-godot-v004-arena",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente2-pattern-arena",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente2-pubblico-lava-cielo",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente2-salto-pubblico-sculpt",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente3-acting-shell-vfx-grandi-frames",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente5-bake-glb-godot",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente5-loader32-godot",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente5-shader-perfetti-mappe",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-angolazioni-riprese2",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-asset-pack-v2",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-audio-agent11-stems",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-batch1-sample",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-campo-grafica-extra2-frames",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-cf-github-scaling",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-cloth-simulation1",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-comfy-everx-pacchetto",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento11-30",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento12-30",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-completamento13-30",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento15-30",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento17-30",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento18-30",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-completamento22-30",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento24-30",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento25-30",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento29-30",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-completamento30-30",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento6-30",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento8-30",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento9-30",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-design-tools",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-ep12-reference-pack",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-ep5-keyshot-package",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-film-v3-battaglia-tre-stelle-ep1.film-work",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-film-v3-shotlist-ep1",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-flow-arena-leap2",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-grafica-sup1-sculpt-forme-frames",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-grafica-sup1-sculpt-forme-frames-grade",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-grafica3d1",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-grafica3d2-frames",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-graficasup2-shader-materiali-luci-frames",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-graficasup3-frames",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-modelscope-wan-pacchetto",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-operatore-aaa3-effekseer",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-ottimizzazione1-50",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-ottimizzazione3-50",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-ottimizzazione7-50",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-qualita1-acting-occhio-v008-frames",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-qualita1-sculpt-shellfur-v007-frames",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-qualita1-shapekey-dettaglio-v009-frames",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-qualita2-sculpt-shellfur-frames",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-regia-direttore-ep1-produzione",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-renderprosp2-frames",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-runner-d1-r2-checklist",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-runner-pc-webgpu",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-runner-section-patch",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-runner-store-patch",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-software-demo-assets",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-sprites-pack",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-vgpu-sample.film-work",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-vulcano",
+        "pezzo": "gate.json",
+        "minuti": 8,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-3d-work-assets",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente1-corto-arena-5s",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente1-rig-audio-mane",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente1-sculpt-strand",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente1-tool-grafici-arena",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente1-v007-arena-viva",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente1-v008-mechacat",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente2-godot-shot3",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente2-godot-shot3-glb",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente2-godot-v004-arena",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente2-pattern-arena",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente2-pubblico-lava-cielo",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente2-salto-pubblico-sculpt",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente3-acting-shell-vfx-grandi-frames",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente5-bake-glb-godot",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente5-loader32-godot",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente5-shader-perfetti-mappe",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-angolazioni-riprese2",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-asset-pack-v2",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-audio-agent11-stems",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-batch1-sample",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-campo-grafica-extra2-frames",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-cf-github-scaling",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-cloth-simulation1",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-comfy-everx-pacchetto",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-completamento11-30",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento12-30",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento13-30",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento15-30",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-completamento17-30",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento18-30",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento22-30",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento24-30",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-completamento25-30",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento29-30",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento30-30",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento6-30",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-completamento8-30",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento9-30",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-design-tools",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-ep12-reference-pack",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-ep5-keyshot-package",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-film-v3-battaglia-tre-stelle-ep1.film-work",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-film-v3-shotlist-ep1",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-flow-arena-leap2",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-grafica-sup1-sculpt-forme-frames",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-grafica-sup1-sculpt-forme-frames-grade",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-grafica3d1",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-grafica3d2-frames",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-graficasup2-shader-materiali-luci-frames",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-graficasup3-frames",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-modelscope-wan-pacchetto",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-operatore-aaa3-effekseer",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-ottimizzazione1-50",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-ottimizzazione3-50",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-ottimizzazione7-50",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-qualita1-acting-occhio-v008-frames",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-qualita1-sculpt-shellfur-v007-frames",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-qualita1-shapekey-dettaglio-v009-frames",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-qualita2-sculpt-shellfur-frames",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-regia-direttore-ep1-produzione",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-renderprosp2-frames",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-runner-d1-r2-checklist",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-runner-pc-webgpu",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-runner-section-patch",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-runner-store-patch",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-software-demo-assets",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-sprites-pack",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-vgpu-sample.film-work",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-vulcano",
+        "pezzo": "report.md",
+        "minuti": 10,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-3d-work-assets",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente1-corto-arena-5s",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente1-rig-audio-mane",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente1-sculpt-strand",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente1-tool-grafici-arena",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente1-v007-arena-viva",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente1-v008-mechacat",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente2-godot-shot3",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente2-godot-shot3-glb",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente2-godot-v004-arena",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente2-pattern-arena",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente2-pubblico-lava-cielo",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente2-salto-pubblico-sculpt",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente3-acting-shell-vfx-grandi-frames",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente5-bake-glb-godot",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente5-loader32-godot",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-agente5-shader-perfetti-mappe",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-asset-pack-v2",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-audio-agent11-stems",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-batch1-sample",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-campo-grafica-extra2-frames",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-campo-supervisore-extra1",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-campo-supervisore-extra2",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-cf-github-scaling",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-comfy-everx-pacchetto",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento11-30",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento12-30",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-completamento13-30",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento15-30",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento17-30",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento18-30",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-completamento22-30",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento24-30",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento25-30",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento29-30",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-completamento30-30",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento6-30",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento8-30",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-completamento9-30",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-design-tools",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-ep12-reference-pack",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-ep5-keyshot-package",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-film-v3-battaglia-tre-stelle-ep1.film-work",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-film-v3-shotlist-ep1",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-flow-arena-leap2",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-grafica-sup1-sculpt-forme-frames",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-grafica-sup1-sculpt-forme-frames-grade",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-grafica3d1",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-grafica3d2-frames",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-graficasup2-shader-materiali-luci-frames",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-modelscope-wan-pacchetto",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-operatore-aaa3-effekseer",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-ottimizzazione1-50",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-ottimizzazione3-50",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-ottimizzazione7-50",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-qualita1-acting-occhio-v008-frames",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-qualita1-sculpt-shellfur-v007-frames",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-qualita1-shapekey-dettaglio-v009-frames",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-qualita2-sculpt-shellfur-frames",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-regia-direttore-ep1-produzione",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-renderprosp2-frames",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-revisione-sito3-design",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-runner-d1-r2-checklist",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-runner-pc-webgpu",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-runner-section-patch",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-runner-store-patch",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-software-demo-assets",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-sprites-pack",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-supervisore2",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-vgpu-sample.film-work",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      },
+      {
+        "cartella": "aion-vulcano",
+        "pezzo": "prima-dopo.png",
+        "minuti": 15,
+        "bonus_chiusura": 1.0,
+        "pesante": false,
+        "ram_mb": 700
+      }
+    ],
+    [
+      {
+        "cartella": "aion-3d-work-assets",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente1-corto-arena-5s",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente1-sculpt-strand",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente1-tool-grafici-arena",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente1-v007-arena-viva",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente1-v008-mechacat",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente2-godot-shot3",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente2-godot-shot3-glb",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente2-godot-v004-arena",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente2-pattern-arena",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente2-pubblico-lava-cielo",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente2-salto-pubblico-sculpt",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente3-acting-shell-vfx-grandi-frames",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente5-bake-glb-godot",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente5-loader32-godot",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-agente5-shader-perfetti-mappe",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-asset-pack-v2",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-audio-agent11-stems",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-batch1-sample",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-campo-grafica-extra2-frames",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-campo-supervisore-extra1",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-campo-supervisore-extra2",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-cf-github-scaling",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-design-tools",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-ep12-reference-pack",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-ep5-keyshot-package",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-film-v3-battaglia-tre-stelle-ep1.film-work",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-film-v3-shotlist-ep1",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-flow-arena-leap2",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-grafica-sup1-sculpt-forme-frames",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-grafica-sup1-sculpt-forme-frames-grade",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-grafica3d2-frames",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-graficasup2-shader-materiali-luci-frames",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-graficasup3-frames",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-ottimizzazione7-50",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-qualita1-acting-occhio-v008-frames",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-qualita1-sculpt-shellfur-v007-frames",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-qualita1-shapekey-dettaglio-v009-frames",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-qualita2-sculpt-shellfur-frames",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-regia-direttore-ep1-produzione",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-renderprosp2-frames",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-revisione-sito3-design",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-runner-d1-r2-checklist",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-runner-pc-webgpu",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-runner-section-patch",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-runner-store-patch",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-software-demo-assets",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-sprites-pack",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-supervisore2",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-vgpu-sample.film-work",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ],
+    [
+      {
+        "cartella": "aion-vulcano",
+        "pezzo": "script.py",
+        "minuti": 20,
+        "bonus_chiusura": 1.0,
+        "pesante": true,
+        "ram_mb": 1400
+      }
+    ]
+  ]
+}

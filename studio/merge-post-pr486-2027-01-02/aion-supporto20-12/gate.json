@@ -1,0 +1,18 @@
+{
+  "pass": true,
+  "task_totali": 69,
+  "pianificate": 60,
+  "duplicati_rimossi": 4,
+  "bloccate_regole": 5,
+  "onde": 19,
+  "ram_max_onda_mb": 4550,
+  "ram_naive_mb": 74050,
+  "tempo_naive_min_modello": 1752.9,
+  "tempo_ottimizzato_min_modello": 784.8,
+  "speedup_modello": 2.23,
+  "help_pack": 60,
+  "merge_gruppi": 12,
+  "deterministico": true,
+  "livello_animazione": "55.1/100 film-3D 100",
+  "nota": "speedup da modello dichiarato VM 4vCPU/7.8GiB, da rimisurare su coda reale; supporto processo, non sculpt/acting"
+}

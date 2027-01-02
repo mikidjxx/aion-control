@@ -1,0 +1,615 @@
+{
+ "formato": "aioneffect/1",
+ "name": "ruggito_oro",
+ "nodes": [
+  {
+   "name": "anello_shockwave",
+   "parent": "root",
+   "shape": "ring",
+   "blend": "add",
+   "texture": "flare",
+   "uv_scroll": 0.0,
+   "trigger": 0.2,
+   "burst": 0,
+   "rate": 0.0,
+   "duration": 0.9,
+   "lifespan": [
+    0.9,
+    0.9
+   ],
+   "origin": [
+    135,
+    538
+   ],
+   "spread": [
+    0.0,
+    0.0
+   ],
+   "dir_deg": -90.0,
+   "cone_deg": 40.0,
+   "speed": [
+    60.0,
+    160.0
+   ],
+   "gravity": 0.0,
+   "drag": 0.0,
+   "turbulence": 0.0,
+   "vortex": 0.0,
+   "size_curve": {
+    "keys": [
+     [
+      0,
+      4
+     ],
+     [
+      1,
+      10
+     ]
+    ],
+    "ease": "smooth"
+   },
+   "alpha_curve": {
+    "keys": [
+     [
+      0,
+      0
+     ],
+     [
+      0.1,
+      1.0
+     ],
+     [
+      0.7,
+      0.85
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ease": "smooth"
+   },
+   "color_stops": [
+    [
+     0,
+     [
+      1,
+      0.92,
+      0.45
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      0.55,
+      0.08
+     ]
+    ]
+   ],
+   "ring_radius_curve": {
+    "keys": [
+     [
+      0,
+      18
+     ],
+     [
+      0.6,
+      240
+     ],
+     [
+      1,
+      330
+     ]
+    ],
+    "ease": "smooth"
+   },
+   "trail_len": 8
+  },
+  {
+   "name": "scintille_cono",
+   "parent": "anello_shockwave",
+   "shape": "trail",
+   "blend": "add",
+   "texture": "spark",
+   "uv_scroll": 0.0,
+   "trigger": 0.2,
+   "burst": 260,
+   "rate": 0.0,
+   "duration": 1.0,
+   "lifespan": [
+    0.35,
+    0.85
+   ],
+   "origin": [
+    150,
+    538
+   ],
+   "spread": [
+    0.0,
+    0.0
+   ],
+   "dir_deg": 0,
+   "cone_deg": 46,
+   "speed": [
+    260,
+    640
+   ],
+   "gravity": 260,
+   "drag": 1.1,
+   "turbulence": 90,
+   "vortex": 0.0,
+   "size_curve": {
+    "keys": [
+     [
+      0,
+      8
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "ease": "linear"
+   },
+   "alpha_curve": {
+    "keys": [
+     [
+      0,
+      0
+     ],
+     [
+      0.15,
+      1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ease": "smooth"
+   },
+   "color_stops": [
+    [
+     0,
+     [
+      1,
+      0.95,
+      0.6
+     ]
+    ],
+    [
+     0.5,
+     [
+      1,
+      0.7,
+      0.15
+     ]
+    ],
+    [
+     1,
+     [
+      0.9,
+      0.3,
+      0.03
+     ]
+    ]
+   ],
+   "ring_radius_curve": {
+    "keys": [
+     [
+      0,
+      10
+     ],
+     [
+      1,
+      220
+     ]
+    ],
+    "ease": "smooth"
+   },
+   "trail_len": 6
+  },
+  {
+   "name": "braci_salita",
+   "parent": "root",
+   "shape": "sprite",
+   "blend": "add",
+   "texture": "soft",
+   "uv_scroll": 0.0,
+   "trigger": 0.0,
+   "burst": 0,
+   "rate": 150,
+   "duration": 1.5,
+   "lifespan": [
+    0.8,
+    1.6
+   ],
+   "origin": [
+    270,
+    880
+   ],
+   "spread": [
+    250,
+    30
+   ],
+   "dir_deg": -90,
+   "cone_deg": 24,
+   "speed": [
+    45,
+    130
+   ],
+   "gravity": -30,
+   "drag": 0.0,
+   "turbulence": 55,
+   "vortex": 0.0,
+   "size_curve": {
+    "keys": [
+     [
+      0,
+      10
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "ease": "smooth"
+   },
+   "alpha_curve": {
+    "keys": [
+     [
+      0,
+      0
+     ],
+     [
+      0.15,
+      1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ease": "smooth"
+   },
+   "color_stops": [
+    [
+     0,
+     [
+      1,
+      0.62,
+      0.12
+     ]
+    ],
+    [
+     1,
+     [
+      0.85,
+      0.22,
+      0.02
+     ]
+    ]
+   ],
+   "ring_radius_curve": {
+    "keys": [
+     [
+      0,
+      10
+     ],
+     [
+      1,
+      220
+     ]
+    ],
+    "ease": "smooth"
+   },
+   "trail_len": 8
+  },
+  {
+   "name": "impatto_petto",
+   "parent": "root",
+   "shape": "trail",
+   "blend": "add",
+   "texture": "spark",
+   "uv_scroll": 0.0,
+   "trigger": 0.62,
+   "burst": 190,
+   "rate": 0.0,
+   "duration": 1.0,
+   "lifespan": [
+    0.3,
+    0.75
+   ],
+   "origin": [
+    385,
+    405
+   ],
+   "spread": [
+    0.0,
+    0.0
+   ],
+   "dir_deg": 0,
+   "cone_deg": 360,
+   "speed": [
+    90,
+    420
+   ],
+   "gravity": 340,
+   "drag": 1.6,
+   "turbulence": 0.0,
+   "vortex": 0.0,
+   "size_curve": {
+    "keys": [
+     [
+      0,
+      9
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "ease": "linear"
+   },
+   "alpha_curve": {
+    "keys": [
+     [
+      0,
+      0
+     ],
+     [
+      0.15,
+      1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ease": "smooth"
+   },
+   "color_stops": [
+    [
+     0,
+     [
+      1,
+      1,
+      0.85
+     ]
+    ],
+    [
+     0.4,
+     [
+      1,
+      0.8,
+      0.25
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      0.4,
+      0.05
+     ]
+    ]
+   ],
+   "ring_radius_curve": {
+    "keys": [
+     [
+      0,
+      10
+     ],
+     [
+      1,
+      220
+     ]
+    ],
+    "ease": "smooth"
+   },
+   "trail_len": 5
+  },
+  {
+   "name": "scie_artiglio",
+   "parent": "root",
+   "shape": "trail",
+   "blend": "add",
+   "texture": "flare",
+   "uv_scroll": 0.0,
+   "trigger": 0.45,
+   "burst": 0,
+   "rate": 90,
+   "duration": 0.55,
+   "lifespan": [
+    0.28,
+    0.5
+   ],
+   "origin": [
+    210,
+    640
+   ],
+   "spread": [
+    26,
+    60
+   ],
+   "dir_deg": -18,
+   "cone_deg": 30,
+   "speed": [
+    300,
+    520
+   ],
+   "gravity": 0.0,
+   "drag": 0.7,
+   "turbulence": 0.0,
+   "vortex": 0.0,
+   "size_curve": {
+    "keys": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "ease": "linear"
+   },
+   "alpha_curve": {
+    "keys": [
+     [
+      0,
+      0
+     ],
+     [
+      0.15,
+      1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ease": "smooth"
+   },
+   "color_stops": [
+    [
+     0,
+     [
+      0.65,
+      0.95,
+      1
+     ]
+    ],
+    [
+     1,
+     [
+      0.15,
+      0.45,
+      1
+     ]
+    ]
+   ],
+   "ring_radius_curve": {
+    "keys": [
+     [
+      0,
+      10
+     ],
+     [
+      1,
+      220
+     ]
+    ],
+    "ease": "smooth"
+   },
+   "trail_len": 9
+  },
+  {
+   "name": "alone_bocca",
+   "parent": "root",
+   "shape": "sprite",
+   "blend": "add",
+   "texture": "flare",
+   "uv_scroll": 0.5,
+   "trigger": 0.2,
+   "burst": 0,
+   "rate": 70,
+   "duration": 0.8,
+   "lifespan": [
+    0.3,
+    0.6
+   ],
+   "origin": [
+    140,
+    538
+   ],
+   "spread": [
+    16,
+    14
+   ],
+   "dir_deg": 0,
+   "cone_deg": 60,
+   "speed": [
+    30,
+    110
+   ],
+   "gravity": 0.0,
+   "drag": 2.0,
+   "turbulence": 0.0,
+   "vortex": 0.0,
+   "size_curve": {
+    "keys": [
+     [
+      0,
+      16
+     ],
+     [
+      1,
+      30
+     ]
+    ],
+    "ease": "smooth"
+   },
+   "alpha_curve": {
+    "keys": [
+     [
+      0,
+      0
+     ],
+     [
+      0.2,
+      0.55
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ease": "smooth"
+   },
+   "color_stops": [
+    [
+     0,
+     [
+      1,
+      0.88,
+      0.4
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      0.5,
+      0.06
+     ]
+    ]
+   ],
+   "ring_radius_curve": {
+    "keys": [
+     [
+      0,
+      10
+     ],
+     [
+      1,
+      220
+     ]
+    ],
+    "ease": "smooth"
+   },
+   "trail_len": 8
+  }
+ ],
+ "dynamic": {
+  "scala": 1.0,
+  "velocita": 1.0,
+  "tinta": [
+   1,
+   1,
+   1
+  ]
+ }
+}

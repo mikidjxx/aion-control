@@ -1,0 +1,628 @@
+{
+ "livello_animazione": 55.1,
+ "obiettivo_film3d": 100.0,
+ "task_totali": 27,
+ "pianificate": 20,
+ "duplicati_cache": 2,
+ "bloccate_regole": 5,
+ "onde": 8,
+ "ram_max_onda_mb": 4700,
+ "ram_naive_mb": 33200,
+ "max_pesanti_onda": 1,
+ "tempo_modello_min": 570.0,
+ "tempo_naive_modello_min": 841.2,
+ "speedup_modello": 1.48,
+ "gruppi_merge": 4,
+ "help_pack": [
+  {
+   "task": "audio sync -14 LUFS proof",
+   "asse_debole": "suoni_vfx",
+   "score_asse": 55,
+   "helper": "EffettiSpeciali/Particelle",
+   "aiuto_concreto": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 20,
+    "ram_mb": 500,
+    "pesante": false
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "profondita 1/Z fossato",
+   "asse_debole": "ambienti",
+   "score_asse": 48,
+   "helper": "RenderProsp/ShaderAmbienti",
+   "aiuto_concreto": "profondita' 1/Z vera, pubblico/lava/fossato in scena",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 45,
+    "ram_mb": 1200,
+    "pesante": false
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "shapekey brow jaw camera vicina",
+   "asse_debole": "acting",
+   "score_asse": 52,
+   "helper": "Qualita2/Agente4",
+   "aiuto_concreto": "shapekey + interno bocca/denti, camera vicina, margini >=24px",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 55,
+    "ram_mb": 1500,
+    "pesante": false
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "criniera ciocche cadenti",
+   "asse_debole": "forme",
+   "score_asse": 45,
+   "helper": "Sculpt/Strand",
+   "aiuto_concreto": "sculpt topologia pulita + strand veri, mai subdivision su mesh mergiate (OOM)",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 70,
+    "ram_mb": 2200,
+    "pesante": true
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "volumetric fog depth reale",
+   "asse_debole": "ambienti",
+   "score_asse": 48,
+   "helper": "RenderProsp/ShaderAmbienti",
+   "aiuto_concreto": "profondita' 1/Z vera, pubblico/lava/fossato in scena",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 55,
+    "ram_mb": 1600,
+    "pesante": false
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "procedural geometry arena",
+   "asse_debole": "forme",
+   "score_asse": 45,
+   "helper": "Sculpt/Strand",
+   "aiuto_concreto": "sculpt topologia pulita + strand veri, mai subdivision su mesh mergiate (OOM)",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 75,
+    "ram_mb": 2300,
+    "pesante": true
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "fisica contatti foot IK",
+   "asse_debole": "movimenti",
+   "score_asse": 58,
+   "helper": "Fisica/IK GruppoA",
+   "aiuto_concreto": "foot IK, fisica contatti, penetrazione suolo 0",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 35,
+    "ram_mb": 900,
+    "pesante": false
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "emissive maps lava occhio",
+   "asse_debole": "shader",
+   "score_asse": 62,
+   "helper": "MaterialiPBR/TexturePBR",
+   "aiuto_concreto": "materiali in scena, dettaglio >=0.040 poi 0.056",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 30,
+    "ram_mb": 900,
+    "pesante": false
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "interno bocca denti acting",
+   "asse_debole": "acting",
+   "score_asse": 52,
+   "helper": "Qualita2/Agente4",
+   "aiuto_concreto": "shapekey + interno bocca/denti, camera vicina, margini >=24px",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 65,
+    "ram_mb": 1800,
+    "pesante": true
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "sculpt teste mani strand",
+   "asse_debole": "forme",
+   "score_asse": 45,
+   "helper": "Sculpt/Strand",
+   "aiuto_concreto": "sculpt topologia pulita + strand veri, mai subdivision su mesh mergiate (OOM)",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 90,
+    "ram_mb": 2600,
+    "pesante": true
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "arena pubblico lava in scena",
+   "asse_debole": "ambienti",
+   "score_asse": 48,
+   "helper": "RenderProsp/ShaderAmbienti",
+   "aiuto_concreto": "profondita' 1/Z vera, pubblico/lava/fossato in scena",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 80,
+    "ram_mb": 2400,
+    "pesante": true
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "SSR roughness PBR",
+   "asse_debole": "shader",
+   "score_asse": 62,
+   "helper": "MaterialiPBR/TexturePBR",
+   "aiuto_concreto": "materiali in scena, dettaglio >=0.040 poi 0.056",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 40,
+    "ram_mb": 1200,
+    "pesante": false
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "texture PBR 512 hero",
+   "asse_debole": "shader",
+   "score_asse": 62,
+   "helper": "MaterialiPBR/TexturePBR",
+   "aiuto_concreto": "materiali in scena, dettaglio >=0.040 poi 0.056",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 40,
+    "ram_mb": 1100,
+    "pesante": false
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "cloth cravatta criniera",
+   "asse_debole": "movimenti",
+   "score_asse": 58,
+   "helper": "Fisica/IK GruppoA",
+   "aiuto_concreto": "foot IK, fisica contatti, penetrazione suolo 0",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 50,
+    "ram_mb": 1400,
+    "pesante": false
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "hero ZeroGPU piano 231/300",
+   "asse_debole": "motore",
+   "score_asse": 60,
+   "helper": "Governor/GPUReplace",
+   "aiuto_concreto": "cache hash, dirty-tile, hero ZeroGPU 231/300 + Flow in AION",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 25,
+    "ram_mb": 600,
+    "pesante": false
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "particelle braci occlusione",
+   "asse_debole": "suoni_vfx",
+   "score_asse": 55,
+   "helper": "EffettiSpeciali/Particelle",
+   "aiuto_concreto": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 45,
+    "ram_mb": 1300,
+    "pesante": false
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "governor cache dirty tile",
+   "asse_debole": "motore",
+   "score_asse": 60,
+   "helper": "Governor/GPUReplace",
+   "aiuto_concreto": "cache hash, dirty-tile, hero ZeroGPU 231/300 + Flow in AION",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 30,
+    "ram_mb": 800,
+    "pesante": false
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "materiali PBR su GLB v004",
+   "asse_debole": "shader",
+   "score_asse": 62,
+   "helper": "MaterialiPBR/TexturePBR",
+   "aiuto_concreto": "materiali in scena, dettaglio >=0.040 poi 0.056",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 60,
+    "ram_mb": 2000,
+    "pesante": true
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "grade via ciano Aion",
+   "asse_debole": "colori",
+   "score_asse": 74,
+   "helper": "DettagliGrafica2/Filtri64",
+   "aiuto_concreto": "LUT 64 strati compilata, via ciano Aion, occhio destro rivale rosso",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 15,
+    "ram_mb": 400,
+    "pesante": false
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  },
+  {
+   "task": "filtri64 LUT compilata",
+   "asse_debole": "colori",
+   "score_asse": 74,
+   "helper": "DettagliGrafica2/Filtri64",
+   "aiuto_concreto": "LUT 64 strati compilata, via ciano Aion, occhio destro rivale rosso",
+   "invarianti": [
+    "Aion sinistra 2.6m, 1 dente oro, cravatta oro con gazzelle",
+    "rivale destra 4.2m scala 1.615, solo occhio destro anatomico rosso, sinistro cicatrice",
+    "arena vulcano, fossato turchese, esattamente 1 megalodonte",
+    "niente testo in scena, 1 movimento camera per shot, flash <=3/s",
+    "benchmark Mecha Cat: saturazione 0.337, dettaglio 0.0562, contrasto 0.155"
+   ],
+   "budget": {
+    "minuti": 25,
+    "ram_mb": 700,
+    "pesante": false
+   },
+   "proxy_gate": "gate economico al 5% del costo prima del render pieno; FAIL torna con asse debole nominato",
+   "retry": "solo segmento bocciato, max 3 tentativi poi escalation Mirko",
+   "definition_of_done": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script motore"
+   ],
+   "merge": "raggruppato ~5 task = 1 approvazione Mirko"
+  }
+ ],
+ "onde_nomi": [
+  [
+   "audio sync -14 LUFS proof",
+   "profondita 1/Z fossato",
+   "shapekey brow jaw camera vicina"
+  ],
+  [
+   "criniera ciocche cadenti",
+   "volumetric fog depth reale"
+  ],
+  [
+   "procedural geometry arena",
+   "fisica contatti foot IK",
+   "emissive maps lava occhio"
+  ],
+  [
+   "interno bocca denti acting"
+  ],
+  [
+   "sculpt teste mani strand"
+  ],
+  [
+   "arena pubblico lava in scena",
+   "SSR roughness PBR",
+   "texture PBR 512 hero"
+  ],
+  [
+   "cloth cravatta criniera",
+   "hero ZeroGPU piano 231/300",
+   "particelle braci occlusione",
+   "governor cache dirty tile"
+  ],
+  [
+   "materiali PBR su GLB v004",
+   "grade via ciano Aion",
+   "filtri64 LUT compilata"
+  ]
+ ],
+ "bloccate": [
+  "render con carta GPU",
+  "upload youtube diretto",
+  "everx candidatura",
+  "minimax hero clip",
+  "kaggle pubblicabile episodio"
+ ],
+ "duplicati": [
+  "sculpt teste mani strand",
+  "filtri64 LUT compilata"
+ ],
+ "hash": "bd219e23d1db88ec"
+}

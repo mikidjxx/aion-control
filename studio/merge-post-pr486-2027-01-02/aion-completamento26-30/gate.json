@@ -1,0 +1,28 @@
+{
+  "agente": "Completamento26-30",
+  "gate": "PASS",
+  "checks": {
+    "proiezione_almeno_64": true,
+    "colli_bottiglia_prima": true,
+    "vietate_bloccate_tutte": true,
+    "duplicato_in_cache": true,
+    "deterministico": true,
+    "audit_reale": true,
+    "onde_anti_contesa": true
+  },
+  "livello_ufficiale": 55.1,
+  "target": 64.0,
+  "proiezione_piano": 67.26,
+  "cartelle_totale": 259,
+  "cartelle_complete": 146,
+  "cartelle_incomplete": 113,
+  "quasi_complete_manca_1": 34,
+  "pianificate": 27,
+  "duplicati_cache": 1,
+  "vietate_bloccate": 7,
+  "onde": 9,
+  "gruppi_merge": 6,
+  "zero_spend": true,
+  "merge_eseguito": false,
+  "monitor_film3d": "FAIL finche forme/acting <85 su proof unica fusa"
+}

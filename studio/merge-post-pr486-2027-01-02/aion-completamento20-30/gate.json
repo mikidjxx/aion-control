@@ -1,0 +1,83 @@
+{
+  "pass": true,
+  "checks": {
+    "audit_cartelle_reali": true,
+    "piano_copre_tutti_i_pezzi_mancanti": true,
+    "onde_anti_contesa": true,
+    "livello_attuale_58_6": true,
+    "piano_raggiunge_almeno_64": true,
+    "dettaglio_migliora_e_sopra_soglia_monitor": true,
+    "saturazione_sopra_soglia_monitor": true,
+    "contrasto_sopra_soglia_monitor": true,
+    "clipping_sotto_8pct": true,
+    "micro_strati_64_passo_morbido": true,
+    "regole_dure_bloccano_trappole": true,
+    "piano_deterministico": true
+  },
+  "livello_attuale": 58.6,
+  "livello_obiettivo_piano": 64.0,
+  "obiettivo_minimo": 64.0,
+  "assi_attuali": {
+    "Forme / sculpt": 45,
+    "Acting facce/mani": 52,
+    "Movimenti / peso": 64,
+    "Shader / materiali": 68,
+    "Ambienti / profondita'": 56,
+    "Colori": 76,
+    "Suoni / VFX": 62
+  },
+  "assi_obiettivo_64": {
+    "Forme / sculpt": 55,
+    "Acting facce/mani": 60,
+    "Movimenti / peso": 66,
+    "Shader / materiali": 72,
+    "Ambienti / profondita'": 64,
+    "Colori": 76,
+    "Suoni / VFX": 63
+  },
+  "guadagni_obiettivo": {
+    "Forme / sculpt": 10,
+    "Acting facce/mani": 8,
+    "Ambienti / profondita'": 8,
+    "Shader / materiali": 4,
+    "Movimenti / peso": 2,
+    "Suoni / VFX": 1
+  },
+  "audit": {
+    "totale": 277,
+    "complete": 186,
+    "quasi_complete": 17,
+    "incomplete": 74
+  },
+  "piano_completamento": {
+    "task": 279,
+    "onde": 108,
+    "minuti_totali_stimati": 3550,
+    "ram_max_onda_mb": 3500,
+    "hash": "bfe60326b1b43ec6"
+  },
+  "ottimizzazione_64_strati": {
+    "prima": {
+      "saturazione": 0.3912,
+      "dettaglio": 0.0221,
+      "contrasto": 0.1779,
+      "clipping": 0.0
+    },
+    "dopo": {
+      "saturazione": 0.454,
+      "dettaglio": 0.0313,
+      "contrasto": 0.2053,
+      "clipping": 0.0
+    },
+    "benchmark_mecha_cat": {
+      "saturazione": 0.337,
+      "dettaglio": 0.0562,
+      "contrasto": 0.155
+    },
+    "passo_max_medio_lsb": 1.221,
+    "frame": "aion-salto-qualita1/frames_post/f009.png"
+  },
+  "monitor_film3d": "FAIL: 64 e' obiettivo di piano da ri-misurare col Monitor, non livello gia' ottenuto",
+  "zero_spend": true,
+  "merge": "nessuno, nel merge raggruppato con approvazione Mirko"
+}

@@ -1,0 +1,55 @@
+{
+  "agente": "Completamento10-30",
+  "livello_iniziale": 54.5,
+  "target": 64.0,
+  "livello_proiettato": 64.2,
+  "target_raggiunto_proiezione": true,
+  "assi_iniziali": {
+    "forme": 45,
+    "ambienti": 48,
+    "acting": 52,
+    "movimenti": 58,
+    "shader": 62,
+    "colori": 74,
+    "suoni_vfx": 55
+  },
+  "assi_proiettati": {
+    "forme": 60,
+    "ambienti": 63,
+    "acting": 68,
+    "movimenti": 61,
+    "shader": 67,
+    "colori": 74,
+    "suoni_vfx": 59
+  },
+  "interventi_scelti": [
+    "fusione-proof-unica",
+    "sculpt-teste-mani-strand",
+    "acting-shapekey-bocca",
+    "ambienti-profondita-1z"
+  ],
+  "onde": [
+    [
+      "fusione-proof-unica"
+    ],
+    [
+      "sculpt-teste-mani-strand"
+    ],
+    [
+      "acting-shapekey-bocca"
+    ],
+    [
+      "ambienti-profondita-1z"
+    ]
+  ],
+  "minuti_totali": 360,
+  "ram_max_onda_mb": 4800,
+  "pesanti_max_onda": 1,
+  "deterministico": true,
+  "gate": "PASS",
+  "monitor_film3d": "FAIL",
+  "zero_spend": true,
+  "niente_carta": true,
+  "merge": false,
+  "nota": "Proiezione modello: livello reale 55.1/100 finche' proof fusa non passa gate Monitor; 64 e' traguardo intermedio verso 70 cartoon 3D credibile, 100 film-3D, 120 assurdo."
+}

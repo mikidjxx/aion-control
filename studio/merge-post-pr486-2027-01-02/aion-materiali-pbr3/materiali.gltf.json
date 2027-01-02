@@ -1,0 +1,539 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "AION Materiali PBR 3"
+  },
+  "extensionsUsed": [
+    "KHR_materials_anisotropy",
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength",
+    "KHR_materials_ior",
+    "KHR_materials_sheen",
+    "KHR_materials_transmission"
+  ],
+  "materials": [
+    {
+      "name": "pelle-squalo-aion",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.16,
+          0.38,
+          0.46,
+          1.0
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.46
+      },
+      "normalTexture": {
+        "index": -1,
+        "scale": 0.34,
+        "extras": {
+          "aionMap": "maps/pelle-squalo-aion/normal.png"
+        }
+      },
+      "occlusionTexture": {
+        "index": -1,
+        "strength": 0.75,
+        "extras": {
+          "aionMap": "maps/pelle-squalo-aion/ao.png"
+        }
+      },
+      "emissiveFactor": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "extensions": {
+        "KHR_materials_clearcoat": {
+          "clearcoatFactor": 0.34,
+          "clearcoatRoughnessFactor": 0.24
+        },
+        "KHR_materials_sheen": {
+          "sheenColorFactor": [
+            0.045000000000000005,
+            0.07500000000000001,
+            0.085
+          ],
+          "sheenRoughnessFactor": 0.55
+        }
+      },
+      "extras": {
+        "aionMaps": {
+          "albedo": "maps/pelle-squalo-aion/albedo.png",
+          "roughness": "maps/pelle-squalo-aion/roughness.png",
+          "metallic": "maps/pelle-squalo-aion/metallic.png",
+          "normal": "maps/pelle-squalo-aion/normal.png",
+          "ao": "maps/pelle-squalo-aion/ao.png",
+          "emissive": "maps/pelle-squalo-aion/emissive.png",
+          "height": "maps/pelle-squalo-aion/height.png",
+          "orm": "maps/pelle-squalo-aion/orm.png"
+        },
+        "aionSubsurface": 0.24,
+        "note": "index -1 va sostituito dal loader GLB quando registra le texture"
+      }
+    },
+    {
+      "name": "criniera-oro",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.92,
+          0.58,
+          0.1,
+          1.0
+        ],
+        "metallicFactor": 0.18,
+        "roughnessFactor": 0.44
+      },
+      "normalTexture": {
+        "index": -1,
+        "scale": 0.5,
+        "extras": {
+          "aionMap": "maps/criniera-oro/normal.png"
+        }
+      },
+      "occlusionTexture": {
+        "index": -1,
+        "strength": 0.75,
+        "extras": {
+          "aionMap": "maps/criniera-oro/ao.png"
+        }
+      },
+      "emissiveFactor": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "extensions": {
+        "KHR_materials_sheen": {
+          "sheenColorFactor": [
+            0.78,
+            0.5616,
+            0.1716
+          ],
+          "sheenRoughnessFactor": 0.55
+        },
+        "KHR_materials_anisotropy": {
+          "anisotropyStrength": 0.78,
+          "anisotropyRotation": 0.0
+        }
+      },
+      "extras": {
+        "aionMaps": {
+          "albedo": "maps/criniera-oro/albedo.png",
+          "roughness": "maps/criniera-oro/roughness.png",
+          "metallic": "maps/criniera-oro/metallic.png",
+          "normal": "maps/criniera-oro/normal.png",
+          "ao": "maps/criniera-oro/ao.png",
+          "emissive": "maps/criniera-oro/emissive.png",
+          "height": "maps/criniera-oro/height.png",
+          "orm": "maps/criniera-oro/orm.png"
+        },
+        "aionSubsurface": 0.0,
+        "note": "index -1 va sostituito dal loader GLB quando registra le texture"
+      }
+    },
+    {
+      "name": "dente-oro",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          1.0,
+          0.66,
+          0.16,
+          1.0
+        ],
+        "metallicFactor": 1.0,
+        "roughnessFactor": 0.17
+      },
+      "normalTexture": {
+        "index": -1,
+        "scale": 0.12,
+        "extras": {
+          "aionMap": "maps/dente-oro/normal.png"
+        }
+      },
+      "occlusionTexture": {
+        "index": -1,
+        "strength": 0.75,
+        "extras": {
+          "aionMap": "maps/dente-oro/ao.png"
+        }
+      },
+      "emissiveFactor": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "extensions": {
+        "KHR_materials_anisotropy": {
+          "anisotropyStrength": 0.42,
+          "anisotropyRotation": 0.0
+        }
+      },
+      "extras": {
+        "aionMaps": {
+          "albedo": "maps/dente-oro/albedo.png",
+          "roughness": "maps/dente-oro/roughness.png",
+          "metallic": "maps/dente-oro/metallic.png",
+          "normal": "maps/dente-oro/normal.png",
+          "ao": "maps/dente-oro/ao.png",
+          "emissive": "maps/dente-oro/emissive.png",
+          "height": "maps/dente-oro/height.png",
+          "orm": "maps/dente-oro/orm.png"
+        },
+        "aionSubsurface": 0.0,
+        "note": "index -1 va sostituito dal loader GLB quando registra le texture"
+      }
+    },
+    {
+      "name": "smoking-battaglia",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.045,
+          0.052,
+          0.095,
+          1.0
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.72
+      },
+      "normalTexture": {
+        "index": -1,
+        "scale": 0.3,
+        "extras": {
+          "aionMap": "maps/smoking-battaglia/normal.png"
+        }
+      },
+      "occlusionTexture": {
+        "index": -1,
+        "strength": 0.75,
+        "extras": {
+          "aionMap": "maps/smoking-battaglia/ao.png"
+        }
+      },
+      "emissiveFactor": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "extensions": {
+        "KHR_materials_clearcoat": {
+          "clearcoatFactor": 0.08,
+          "clearcoatRoughnessFactor": 0.42
+        },
+        "KHR_materials_sheen": {
+          "sheenColorFactor": [
+            0.33440000000000003,
+            0.3696,
+            0.6864
+          ],
+          "sheenRoughnessFactor": 0.55
+        },
+        "KHR_materials_anisotropy": {
+          "anisotropyStrength": 0.24,
+          "anisotropyRotation": 0.0
+        }
+      },
+      "extras": {
+        "aionMaps": {
+          "albedo": "maps/smoking-battaglia/albedo.png",
+          "roughness": "maps/smoking-battaglia/roughness.png",
+          "metallic": "maps/smoking-battaglia/metallic.png",
+          "normal": "maps/smoking-battaglia/normal.png",
+          "ao": "maps/smoking-battaglia/ao.png",
+          "emissive": "maps/smoking-battaglia/emissive.png",
+          "height": "maps/smoking-battaglia/height.png",
+          "orm": "maps/smoking-battaglia/orm.png"
+        },
+        "aionSubsurface": 0.0,
+        "note": "index -1 va sostituito dal loader GLB quando registra le texture"
+      }
+    },
+    {
+      "name": "pelo-gorilla-rivale",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.115,
+          0.095,
+          0.078,
+          1.0
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.9
+      },
+      "normalTexture": {
+        "index": -1,
+        "scale": 0.55,
+        "extras": {
+          "aionMap": "maps/pelo-gorilla-rivale/normal.png"
+        }
+      },
+      "occlusionTexture": {
+        "index": -1,
+        "strength": 0.75,
+        "extras": {
+          "aionMap": "maps/pelo-gorilla-rivale/ao.png"
+        }
+      },
+      "emissiveFactor": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "extensions": {
+        "KHR_materials_sheen": {
+          "sheenColorFactor": [
+            0.2856,
+            0.23120000000000004,
+            0.1768
+          ],
+          "sheenRoughnessFactor": 0.55
+        },
+        "KHR_materials_anisotropy": {
+          "anisotropyStrength": 0.58,
+          "anisotropyRotation": 0.0
+        }
+      },
+      "extras": {
+        "aionMaps": {
+          "albedo": "maps/pelo-gorilla-rivale/albedo.png",
+          "roughness": "maps/pelo-gorilla-rivale/roughness.png",
+          "metallic": "maps/pelo-gorilla-rivale/metallic.png",
+          "normal": "maps/pelo-gorilla-rivale/normal.png",
+          "ao": "maps/pelo-gorilla-rivale/ao.png",
+          "emissive": "maps/pelo-gorilla-rivale/emissive.png",
+          "height": "maps/pelo-gorilla-rivale/height.png",
+          "orm": "maps/pelo-gorilla-rivale/orm.png"
+        },
+        "aionSubsurface": 0.0,
+        "note": "index -1 va sostituito dal loader GLB quando registra le texture"
+      }
+    },
+    {
+      "name": "petto-rivale",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.46,
+          0.31,
+          0.21,
+          1.0
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.72
+      },
+      "normalTexture": {
+        "index": -1,
+        "scale": 0.34,
+        "extras": {
+          "aionMap": "maps/petto-rivale/normal.png"
+        }
+      },
+      "occlusionTexture": {
+        "index": -1,
+        "strength": 0.75,
+        "extras": {
+          "aionMap": "maps/petto-rivale/ao.png"
+        }
+      },
+      "emissiveFactor": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "extensions": {
+        "KHR_materials_clearcoat": {
+          "clearcoatFactor": 0.05,
+          "clearcoatRoughnessFactor": 0.48
+        },
+        "KHR_materials_sheen": {
+          "sheenColorFactor": [
+            0.18,
+            0.18,
+            0.18
+          ],
+          "sheenRoughnessFactor": 0.55
+        }
+      },
+      "extras": {
+        "aionMaps": {
+          "albedo": "maps/petto-rivale/albedo.png",
+          "roughness": "maps/petto-rivale/roughness.png",
+          "metallic": "maps/petto-rivale/metallic.png",
+          "normal": "maps/petto-rivale/normal.png",
+          "ao": "maps/petto-rivale/ao.png",
+          "emissive": "maps/petto-rivale/emissive.png",
+          "height": "maps/petto-rivale/height.png",
+          "orm": "maps/petto-rivale/orm.png"
+        },
+        "aionSubsurface": 0.32,
+        "note": "index -1 va sostituito dal loader GLB quando registra le texture"
+      }
+    },
+    {
+      "name": "basalto-lava-arena",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.07,
+          0.06,
+          0.068,
+          1.0
+        ],
+        "metallicFactor": 0.02,
+        "roughnessFactor": 0.9
+      },
+      "normalTexture": {
+        "index": -1,
+        "scale": 1.15,
+        "extras": {
+          "aionMap": "maps/basalto-lava-arena/normal.png"
+        }
+      },
+      "occlusionTexture": {
+        "index": -1,
+        "strength": 0.92,
+        "extras": {
+          "aionMap": "maps/basalto-lava-arena/ao.png"
+        }
+      },
+      "emissiveFactor": [
+        1.0,
+        0.24,
+        0.025
+      ],
+      "extensions": {
+        "KHR_materials_emissive_strength": {
+          "emissiveStrength": 2.35
+        }
+      },
+      "extras": {
+        "aionMaps": {
+          "albedo": "maps/basalto-lava-arena/albedo.png",
+          "roughness": "maps/basalto-lava-arena/roughness.png",
+          "metallic": "maps/basalto-lava-arena/metallic.png",
+          "normal": "maps/basalto-lava-arena/normal.png",
+          "ao": "maps/basalto-lava-arena/ao.png",
+          "emissive": "maps/basalto-lava-arena/emissive.png",
+          "height": "maps/basalto-lava-arena/height.png",
+          "orm": "maps/basalto-lava-arena/orm.png"
+        },
+        "aionSubsurface": 0.0,
+        "note": "index -1 va sostituito dal loader GLB quando registra le texture"
+      }
+    },
+    {
+      "name": "acqua-turchese-fossato",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.015,
+          0.52,
+          0.56,
+          1.0
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.12
+      },
+      "normalTexture": {
+        "index": -1,
+        "scale": 0.55,
+        "extras": {
+          "aionMap": "maps/acqua-turchese-fossato/normal.png"
+        }
+      },
+      "occlusionTexture": {
+        "index": -1,
+        "strength": 0.75,
+        "extras": {
+          "aionMap": "maps/acqua-turchese-fossato/ao.png"
+        }
+      },
+      "emissiveFactor": [
+        0.0,
+        0.2,
+        0.22
+      ],
+      "extensions": {
+        "KHR_materials_clearcoat": {
+          "clearcoatFactor": 1.0,
+          "clearcoatRoughnessFactor": 0.045
+        },
+        "KHR_materials_ior": {
+          "ior": 1.333
+        },
+        "KHR_materials_transmission": {
+          "transmissionFactor": 0.72
+        }
+      },
+      "extras": {
+        "aionMaps": {
+          "albedo": "maps/acqua-turchese-fossato/albedo.png",
+          "roughness": "maps/acqua-turchese-fossato/roughness.png",
+          "metallic": "maps/acqua-turchese-fossato/metallic.png",
+          "normal": "maps/acqua-turchese-fossato/normal.png",
+          "ao": "maps/acqua-turchese-fossato/ao.png",
+          "emissive": "maps/acqua-turchese-fossato/emissive.png",
+          "height": "maps/acqua-turchese-fossato/height.png",
+          "orm": "maps/acqua-turchese-fossato/orm.png"
+        },
+        "aionSubsurface": 0.0,
+        "note": "index -1 va sostituito dal loader GLB quando registra le texture"
+      }
+    },
+    {
+      "name": "occhio-rosso-rivale",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.42,
+          0.012,
+          0.018,
+          1.0
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.16
+      },
+      "normalTexture": {
+        "index": -1,
+        "scale": 0.35,
+        "extras": {
+          "aionMap": "maps/occhio-rosso-rivale/normal.png"
+        }
+      },
+      "occlusionTexture": {
+        "index": -1,
+        "strength": 0.75,
+        "extras": {
+          "aionMap": "maps/occhio-rosso-rivale/ao.png"
+        }
+      },
+      "emissiveFactor": [
+        1.0,
+        0.025,
+        0.018
+      ],
+      "extensions": {
+        "KHR_materials_clearcoat": {
+          "clearcoatFactor": 1.0,
+          "clearcoatRoughnessFactor": 0.035
+        },
+        "KHR_materials_ior": {
+          "ior": 1.38
+        },
+        "KHR_materials_emissive_strength": {
+          "emissiveStrength": 1.15
+        }
+      },
+      "extras": {
+        "aionMaps": {
+          "albedo": "maps/occhio-rosso-rivale/albedo.png",
+          "roughness": "maps/occhio-rosso-rivale/roughness.png",
+          "metallic": "maps/occhio-rosso-rivale/metallic.png",
+          "normal": "maps/occhio-rosso-rivale/normal.png",
+          "ao": "maps/occhio-rosso-rivale/ao.png",
+          "emissive": "maps/occhio-rosso-rivale/emissive.png",
+          "height": "maps/occhio-rosso-rivale/height.png",
+          "orm": "maps/occhio-rosso-rivale/orm.png"
+        },
+        "aionSubsurface": 0.0,
+        "note": "index -1 va sostituito dal loader GLB quando registra le texture"
+      }
+    }
+  ]
+}

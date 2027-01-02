@@ -1,0 +1,38 @@
+{
+  "prima": {
+    "saturazione": 0.4191,
+    "dettaglio": 0.0104,
+    "contrasto": 0.165
+  },
+  "dopo": {
+    "saturazione": 0.4077,
+    "dettaglio": 0.0105,
+    "contrasto": 0.185
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglia_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "pass_pixel": {
+    "saturazione": true,
+    "dettaglio": false,
+    "contrasto": true
+  },
+  "frame_nativi": 24,
+  "fps_nativi": 12,
+  "output": "540x960 24fps duplicazione dichiarata",
+  "upscale_plate": "216x384 -> 540x960 lanczos dichiarato",
+  "motion_medio": 7.318,
+  "frozen": 0,
+  "flash_sopra_soglia": 0,
+  "strati_integrazione": 64,
+  "froxel": "griglia 1/3 res 180x320 ricomposta pieno frame, campi cache",
+  "audio": "synth originale, loudness misurato -14,3 LUFS circa, TP sotto -0,5 dBTP",
+  "gate_pixel_pass": false
+}

@@ -1,0 +1,977 @@
+{
+  "livello": 55.1,
+  "obiettivo": 100.0,
+  "onde": [
+    {
+      "task": [
+        "forme-1",
+        "forme-2",
+        "forme-4"
+      ],
+      "ram_mb": 4484,
+      "pesanti": 1,
+      "minuti": 21
+    },
+    {
+      "task": [
+        "forme-3",
+        "forme-6",
+        "ambienti-8"
+      ],
+      "ram_mb": 5181,
+      "pesanti": 1,
+      "minuti": 32
+    },
+    {
+      "task": [
+        "forme-5",
+        "forme-7"
+      ],
+      "ram_mb": 4960,
+      "pesanti": 0,
+      "minuti": 24
+    },
+    {
+      "task": [
+        "forme-8",
+        "ambienti-1"
+      ],
+      "ram_mb": 4409,
+      "pesanti": 0,
+      "minuti": 25
+    },
+    {
+      "task": [
+        "forme-9",
+        "ambienti-2",
+        "acting-1"
+      ],
+      "ram_mb": 5175,
+      "pesanti": 0,
+      "minuti": 32
+    },
+    {
+      "task": [
+        "ambienti-3",
+        "ambienti-4"
+      ],
+      "ram_mb": 4954,
+      "pesanti": 1,
+      "minuti": 28
+    },
+    {
+      "task": [
+        "ambienti-5",
+        "acting-2"
+      ],
+      "ram_mb": 5091,
+      "pesanti": 1,
+      "minuti": 33
+    },
+    {
+      "task": [
+        "acting-3",
+        "ambienti-6"
+      ],
+      "ram_mb": 4683,
+      "pesanti": 0,
+      "minuti": 34
+    },
+    {
+      "task": [
+        "acting-4",
+        "ambienti-7",
+        "dettaglio-3"
+      ],
+      "ram_mb": 5178,
+      "pesanti": 0,
+      "minuti": 41
+    },
+    {
+      "task": [
+        "acting-5",
+        "acting-6"
+      ],
+      "ram_mb": 4412,
+      "pesanti": 0,
+      "minuti": 37
+    },
+    {
+      "task": [
+        "ambienti-9",
+        "acting-8",
+        "acting-9"
+      ],
+      "ram_mb": 5193,
+      "pesanti": 1,
+      "minuti": 40
+    },
+    {
+      "task": [
+        "acting-7",
+        "dettaglio-1",
+        "dettaglio-8"
+      ],
+      "ram_mb": 5044,
+      "pesanti": 1,
+      "minuti": 46
+    },
+    {
+      "task": [
+        "dettaglio-2",
+        "dettaglio-4"
+      ],
+      "ram_mb": 4406,
+      "pesanti": 0,
+      "minuti": 42
+    },
+    {
+      "task": [
+        "dettaglio-5",
+        "dettaglio-6"
+      ],
+      "ram_mb": 4686,
+      "pesanti": 1,
+      "minuti": 44
+    },
+    {
+      "task": [
+        "dettaglio-7",
+        "dettaglio-9"
+      ],
+      "ram_mb": 4966,
+      "pesanti": 0,
+      "minuti": 47
+    },
+    {
+      "task": [
+        "shader-1",
+        "shader-2",
+        "shader-3"
+      ],
+      "ram_mb": 5032,
+      "pesanti": 1,
+      "minuti": 48
+    },
+    {
+      "task": [
+        "shader-4",
+        "movimenti-1",
+        "movimenti-3"
+      ],
+      "ram_mb": 4898,
+      "pesanti": 1,
+      "minuti": 55
+    },
+    {
+      "task": [
+        "shader-5",
+        "shader-6"
+      ],
+      "ram_mb": 4960,
+      "pesanti": 0,
+      "minuti": 51
+    },
+    {
+      "task": [
+        "movimenti-2",
+        "movimenti-4"
+      ],
+      "ram_mb": 4954,
+      "pesanti": 0,
+      "minuti": 56
+    },
+    {
+      "task": [
+        "shader-7",
+        "shader-8",
+        "suoni_vfx-5"
+      ],
+      "ram_mb": 5050,
+      "pesanti": 1,
+      "minuti": 64
+    },
+    {
+      "task": [
+        "movimenti-5",
+        "movimenti-8"
+      ],
+      "ram_mb": 4826,
+      "pesanti": 0,
+      "minuti": 60
+    },
+    {
+      "task": [
+        "shader-9",
+        "movimenti-6"
+      ],
+      "ram_mb": 4281,
+      "pesanti": 1,
+      "minuti": 58
+    },
+    {
+      "task": [
+        "movimenti-7",
+        "colori-8"
+      ],
+      "ram_mb": 4692,
+      "pesanti": 0,
+      "minuti": 59
+    },
+    {
+      "task": [
+        "movimenti-9",
+        "suoni_vfx-1"
+      ],
+      "ram_mb": 4275,
+      "pesanti": 0,
+      "minuti": 61
+    },
+    {
+      "task": [
+        "colori-7",
+        "suoni_vfx-3"
+      ],
+      "ram_mb": 4549,
+      "pesanti": 1,
+      "minuti": 62
+    },
+    {
+      "task": [
+        "colori-9",
+        "suoni_vfx-6"
+      ],
+      "ram_mb": 4829,
+      "pesanti": 0,
+      "minuti": 65
+    },
+    {
+      "task": [
+        "suoni_vfx-2",
+        "suoni_vfx-8"
+      ],
+      "ram_mb": 4412,
+      "pesanti": 0,
+      "minuti": 67
+    },
+    {
+      "task": [
+        "suoni_vfx-4",
+        "colori-1"
+      ],
+      "ram_mb": 4269,
+      "pesanti": 1,
+      "minuti": 67
+    },
+    {
+      "task": [
+        "suoni_vfx-7",
+        "colori-3"
+      ],
+      "ram_mb": 4549,
+      "pesanti": 0,
+      "minuti": 69
+    },
+    {
+      "task": [
+        "suoni_vfx-9",
+        "colori-5"
+      ],
+      "ram_mb": 3733,
+      "pesanti": 1,
+      "minuti": 71
+    },
+    {
+      "task": [
+        "colori-2",
+        "colori-6"
+      ],
+      "ram_mb": 5094,
+      "pesanti": 1,
+      "minuti": 72
+    },
+    {
+      "task": [
+        "colori-4"
+      ],
+      "ram_mb": 2547,
+      "pesanti": 0,
+      "minuti": 70
+    }
+  ],
+  "pianificate": 72,
+  "duplicati_cache": [
+    "forme-1",
+    "ambienti-1",
+    "acting-1",
+    "dettaglio-1",
+    "shader-1",
+    "movimenti-1",
+    "suoni_vfx-1",
+    "colori-1"
+  ],
+  "bloccate_regole": [
+    "pagare con carta gpu",
+    "youtube diretto upload",
+    "everx candidatura",
+    "minimax hero",
+    "kaggle pubblicabile episodio"
+  ],
+  "escalation_mirko": [
+    "debole-cronico"
+  ],
+  "help_pack": [
+    {
+      "task": "forme-1",
+      "campo": "forme",
+      "helper": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "forme-2",
+      "campo": "forme",
+      "helper": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "forme-3",
+      "campo": "forme",
+      "helper": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "forme-4",
+      "campo": "forme",
+      "helper": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "forme-5",
+      "campo": "forme",
+      "helper": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "forme-6",
+      "campo": "forme",
+      "helper": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "forme-7",
+      "campo": "forme",
+      "helper": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "forme-8",
+      "campo": "forme",
+      "helper": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "forme-9",
+      "campo": "forme",
+      "helper": "sculpt topologia pulita + strand veri; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "ambienti-1",
+      "campo": "ambienti",
+      "helper": "profondita 1/Z vera, pubblico/lava/fossato in scena Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "ambienti-2",
+      "campo": "ambienti",
+      "helper": "profondita 1/Z vera, pubblico/lava/fossato in scena Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "ambienti-3",
+      "campo": "ambienti",
+      "helper": "profondita 1/Z vera, pubblico/lava/fossato in scena Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "ambienti-4",
+      "campo": "ambienti",
+      "helper": "profondita 1/Z vera, pubblico/lava/fossato in scena Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "acting-1",
+      "campo": "acting",
+      "helper": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "ambienti-5",
+      "campo": "ambienti",
+      "helper": "profondita 1/Z vera, pubblico/lava/fossato in scena Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "acting-2",
+      "campo": "acting",
+      "helper": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "acting-3",
+      "campo": "acting",
+      "helper": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "ambienti-6",
+      "campo": "ambienti",
+      "helper": "profondita 1/Z vera, pubblico/lava/fossato in scena Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "acting-4",
+      "campo": "acting",
+      "helper": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "ambienti-7",
+      "campo": "ambienti",
+      "helper": "profondita 1/Z vera, pubblico/lava/fossato in scena Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "acting-5",
+      "campo": "acting",
+      "helper": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "ambienti-8",
+      "campo": "ambienti",
+      "helper": "profondita 1/Z vera, pubblico/lava/fossato in scena Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "acting-6",
+      "campo": "acting",
+      "helper": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "ambienti-9",
+      "campo": "ambienti",
+      "helper": "profondita 1/Z vera, pubblico/lava/fossato in scena Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "acting-7",
+      "campo": "acting",
+      "helper": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "acting-8",
+      "campo": "acting",
+      "helper": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "acting-9",
+      "campo": "acting",
+      "helper": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "dettaglio-1",
+      "campo": "dettaglio",
+      "helper": "dettaglio in scena >=0,040 poi 0,056; niente post cosmetico",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "dettaglio-2",
+      "campo": "dettaglio",
+      "helper": "dettaglio in scena >=0,040 poi 0,056; niente post cosmetico",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "dettaglio-3",
+      "campo": "dettaglio",
+      "helper": "dettaglio in scena >=0,040 poi 0,056; niente post cosmetico",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "dettaglio-4",
+      "campo": "dettaglio",
+      "helper": "dettaglio in scena >=0,040 poi 0,056; niente post cosmetico",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "dettaglio-5",
+      "campo": "dettaglio",
+      "helper": "dettaglio in scena >=0,040 poi 0,056; niente post cosmetico",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "dettaglio-6",
+      "campo": "dettaglio",
+      "helper": "dettaglio in scena >=0,040 poi 0,056; niente post cosmetico",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "dettaglio-7",
+      "campo": "dettaglio",
+      "helper": "dettaglio in scena >=0,040 poi 0,056; niente post cosmetico",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "dettaglio-8",
+      "campo": "dettaglio",
+      "helper": "dettaglio in scena >=0,040 poi 0,056; niente post cosmetico",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "dettaglio-9",
+      "campo": "dettaglio",
+      "helper": "dettaglio in scena >=0,040 poi 0,056; niente post cosmetico",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "shader-1",
+      "campo": "shader",
+      "helper": "32 materiali PBR in scena, loader Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "shader-2",
+      "campo": "shader",
+      "helper": "32 materiali PBR in scena, loader Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "shader-3",
+      "campo": "shader",
+      "helper": "32 materiali PBR in scena, loader Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "shader-4",
+      "campo": "shader",
+      "helper": "32 materiali PBR in scena, loader Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "movimenti-1",
+      "campo": "movimenti",
+      "helper": "foot IK, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "shader-5",
+      "campo": "shader",
+      "helper": "32 materiali PBR in scena, loader Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "movimenti-2",
+      "campo": "movimenti",
+      "helper": "foot IK, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "shader-6",
+      "campo": "shader",
+      "helper": "32 materiali PBR in scena, loader Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "movimenti-3",
+      "campo": "movimenti",
+      "helper": "foot IK, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "shader-7",
+      "campo": "shader",
+      "helper": "32 materiali PBR in scena, loader Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "movimenti-4",
+      "campo": "movimenti",
+      "helper": "foot IK, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "shader-8",
+      "campo": "shader",
+      "helper": "32 materiali PBR in scena, loader Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "movimenti-5",
+      "campo": "movimenti",
+      "helper": "foot IK, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "shader-9",
+      "campo": "shader",
+      "helper": "32 materiali PBR in scena, loader Godot/Blender",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "movimenti-6",
+      "campo": "movimenti",
+      "helper": "foot IK, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "movimenti-7",
+      "campo": "movimenti",
+      "helper": "foot IK, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "movimenti-8",
+      "campo": "movimenti",
+      "helper": "foot IK, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "movimenti-9",
+      "campo": "movimenti",
+      "helper": "foot IK, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "colori-7",
+      "campo": "colori",
+      "helper": "LUT 64 strati via ciano Aion, occhio destro anatomico rivale rosso",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "colori-8",
+      "campo": "colori",
+      "helper": "LUT 64 strati via ciano Aion, occhio destro anatomico rivale rosso",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "colori-9",
+      "campo": "colori",
+      "helper": "LUT 64 strati via ciano Aion, occhio destro anatomico rivale rosso",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "suoni_vfx-1",
+      "campo": "suoni_vfx",
+      "helper": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "suoni_vfx-2",
+      "campo": "suoni_vfx",
+      "helper": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "suoni_vfx-3",
+      "campo": "suoni_vfx",
+      "helper": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "suoni_vfx-4",
+      "campo": "suoni_vfx",
+      "helper": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "suoni_vfx-5",
+      "campo": "suoni_vfx",
+      "helper": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "suoni_vfx-6",
+      "campo": "suoni_vfx",
+      "helper": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "suoni_vfx-7",
+      "campo": "suoni_vfx",
+      "helper": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "suoni_vfx-8",
+      "campo": "suoni_vfx",
+      "helper": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "suoni_vfx-9",
+      "campo": "suoni_vfx",
+      "helper": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "colori-1",
+      "campo": "colori",
+      "helper": "LUT 64 strati via ciano Aion, occhio destro anatomico rivale rosso",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "colori-2",
+      "campo": "colori",
+      "helper": "LUT 64 strati via ciano Aion, occhio destro anatomico rivale rosso",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "colori-3",
+      "campo": "colori",
+      "helper": "LUT 64 strati via ciano Aion, occhio destro anatomico rivale rosso",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "colori-4",
+      "campo": "colori",
+      "helper": "LUT 64 strati via ciano Aion, occhio destro anatomico rivale rosso",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "colori-5",
+      "campo": "colori",
+      "helper": "LUT 64 strati via ciano Aion, occhio destro anatomico rivale rosso",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    },
+    {
+      "task": "colori-6",
+      "campo": "colori",
+      "helper": "LUT 64 strati via ciano Aion, occhio destro anatomico rivale rosso",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,337 dettaglio>=0,025->0,0562 contrasto>=0,155 frozen=0",
+      "proxy_gate": "al 5% del costo; FAIL torna con asse debole nominato",
+      "retry": "solo segmento bocciato, max 3, poi escalation Mirko"
+    }
+  ],
+  "ram_max_onda": 5193,
+  "minuti_piano": 1581,
+  "gruppi_merge": 15,
+  "hash": "85ea9a67d8b540d7"
+}

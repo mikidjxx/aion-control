@@ -1,0 +1,69 @@
+{
+  "livello_base": 55.1,
+  "obiettivo": 65.5,
+  "livello_proiettato": 65.54,
+  "scelte": [
+    "blink/look-at occhio rosso",
+    "audio sync -14 LUFS ogni proof",
+    "shader ambienti in scena Godot",
+    "interno bocca/denti acting",
+    "mani grandi acting sincronizzate",
+    "shapekey faccia camera vicina",
+    "fog/SSR con depth reale",
+    "sculpt teste/mani su GLB v004",
+    "shell strand criniera/pelo in scena"
+  ],
+  "minuti_totali": 865,
+  "minuti_naive_tutte": 1385,
+  "onde": [
+    [
+      "blink/look-at occhio rosso",
+      "interno bocca/denti acting",
+      "audio sync -14 LUFS ogni proof",
+      "fog/SSR con depth reale"
+    ],
+    [
+      "mani grandi acting sincronizzate"
+    ],
+    [
+      "shader ambienti in scena Godot"
+    ],
+    [
+      "shell strand criniera/pelo in scena"
+    ],
+    [
+      "shapekey faccia camera vicina"
+    ],
+    [
+      "sculpt teste/mani su GLB v004"
+    ]
+  ],
+  "ram_max_onda_mb": 5100,
+  "pesanti_max_onda": 1,
+  "bloccate_regole": [
+    "hero a pagamento con carta",
+    "upload youtube diretto",
+    "render kaggle pubblicabile"
+  ],
+  "duplicati_cache": [
+    "texture PBR su GLB v004"
+  ],
+  "assi_prima": {
+    "forme": 45,
+    "acting": 52,
+    "ambienti": 48,
+    "movimenti": 58,
+    "shader": 62,
+    "suoni_vfx": 55,
+    "colori": 74
+  },
+  "assi_dopo_proiettati": {
+    "forme": 65,
+    "acting": 69,
+    "ambienti": 61,
+    "movimenti": 58,
+    "shader": 62,
+    "suoni_vfx": 59,
+    "colori": 74
+  }
+}

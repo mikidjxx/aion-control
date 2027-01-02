@@ -1,0 +1,50 @@
+{
+  "agente": "EmissiveMaps2",
+  "mappe": [
+    "lava",
+    "oro",
+    "occhio_rosso",
+    "acqua",
+    "criniera",
+    "fiamma"
+  ],
+  "canali_per_mappa": [
+    "albedo",
+    "emissive_rgb",
+    "strength"
+  ],
+  "export_png": 18,
+  "tileable": true,
+  "animazione": [
+    "scroll UV lava",
+    "pulso occhio rosso",
+    "flicker torce",
+    "anelli ruggito oro",
+    "braci"
+  ],
+  "prima": {
+    "saturazione": 0.6078,
+    "dettaglio": 0.0084,
+    "contrasto": 0.1577
+  },
+  "dopo": {
+    "saturazione": 0.6028,
+    "dettaglio": 0.0163,
+    "contrasto": 0.2036
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "copertura_emissive_picco": 0.3506,
+  "clipping_picco": 0.0038,
+  "frame_nativi": 24,
+  "fps_nativi": 8,
+  "output": "540x960 24fps duplicazione dichiarata (plate scena + strati emissive animati)",
+  "motion_medio": 1.506,
+  "frozen": 0,
+  "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+  "gate_pixel": "FAIL",
+  "monitor_film3d": "FAIL (proof stilizzata, niente sculpt/skinning/strand veri)"
+}

@@ -1,0 +1,1827 @@
+{
+  "ordine": [
+    "fusione passo 1",
+    "fusione passo 2",
+    "fusione passo 3",
+    "fusione passo 4",
+    "fusione passo 5",
+    "fusione passo 6",
+    "fusione passo 7",
+    "sito passo 1",
+    "sito passo 2",
+    "ambienti passo 1",
+    "forme_sculpt passo 1",
+    "gpu passo 1",
+    "forme_sculpt passo 2",
+    "sito passo 3",
+    "ambienti passo 2",
+    "forme_sculpt passo 3",
+    "gpu passo 2",
+    "acting passo 1",
+    "sito passo 4",
+    "ambienti passo 3",
+    "forme_sculpt passo 4",
+    "gpu passo 3",
+    "acting passo 2",
+    "forme_sculpt passo 5",
+    "ambienti passo 4",
+    "sito passo 5",
+    "forme_sculpt passo 6",
+    "acting passo 3",
+    "gpu passo 4",
+    "ambienti passo 5",
+    "forme_sculpt passo 7",
+    "sito passo 6",
+    "acting passo 4",
+    "ambienti passo 6",
+    "gpu passo 5",
+    "sito passo 7",
+    "acting passo 5",
+    "ambienti passo 7",
+    "gpu passo 6",
+    "acting passo 6",
+    "acting passo 7",
+    "gpu passo 7",
+    "movimenti passo 1",
+    "movimenti passo 2",
+    "suoni_vfx passo 1",
+    "movimenti passo 3",
+    "suoni_vfx passo 2",
+    "movimenti passo 4",
+    "shader passo 1",
+    "movimenti passo 5",
+    "shader passo 2",
+    "suoni_vfx passo 3",
+    "movimenti passo 6",
+    "shader passo 3",
+    "suoni_vfx passo 4",
+    "movimenti passo 7",
+    "shader passo 4",
+    "suoni_vfx passo 5",
+    "shader passo 5",
+    "suoni_vfx passo 6",
+    "shader passo 6",
+    "shader passo 7",
+    "suoni_vfx passo 7",
+    "colori passo 1",
+    "colori passo 2",
+    "colori passo 3",
+    "colori passo 4",
+    "colori passo 5",
+    "colori passo 6",
+    "colori passo 7"
+  ],
+  "onde": 29,
+  "help_pack": [
+    {
+      "task": "fusione passo 1",
+      "campo": "fusione",
+      "asse_debole": "dettaglio",
+      "aiuto": "fondi fisica/IK/PBR/shader/particelle/fog/SSR/post in UNA animazione, aggiorna barra",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 2600,
+        "pesante": true
+      }
+    },
+    {
+      "task": "fusione passo 2",
+      "campo": "fusione",
+      "asse_debole": "dettaglio",
+      "aiuto": "fondi fisica/IK/PBR/shader/particelle/fog/SSR/post in UNA animazione, aggiorna barra",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 2600,
+        "pesante": true
+      }
+    },
+    {
+      "task": "fusione passo 3",
+      "campo": "fusione",
+      "asse_debole": "dettaglio",
+      "aiuto": "fondi fisica/IK/PBR/shader/particelle/fog/SSR/post in UNA animazione, aggiorna barra",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 2600,
+        "pesante": true
+      }
+    },
+    {
+      "task": "fusione passo 4",
+      "campo": "fusione",
+      "asse_debole": "dettaglio",
+      "aiuto": "fondi fisica/IK/PBR/shader/particelle/fog/SSR/post in UNA animazione, aggiorna barra",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 2600,
+        "pesante": true
+      }
+    },
+    {
+      "task": "fusione passo 5",
+      "campo": "fusione",
+      "asse_debole": "dettaglio",
+      "aiuto": "fondi fisica/IK/PBR/shader/particelle/fog/SSR/post in UNA animazione, aggiorna barra",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 2600,
+        "pesante": true
+      }
+    },
+    {
+      "task": "fusione passo 6",
+      "campo": "fusione",
+      "asse_debole": "dettaglio",
+      "aiuto": "fondi fisica/IK/PBR/shader/particelle/fog/SSR/post in UNA animazione, aggiorna barra",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 2600,
+        "pesante": true
+      }
+    },
+    {
+      "task": "fusione passo 7",
+      "campo": "fusione",
+      "asse_debole": "dettaglio",
+      "aiuto": "fondi fisica/IK/PBR/shader/particelle/fog/SSR/post in UNA animazione, aggiorna barra",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 2600,
+        "pesante": true
+      }
+    },
+    {
+      "task": "sito passo 1",
+      "campo": "sito",
+      "asse_debole": "dettaglio",
+      "aiuto": "tasti con feedback immediato, test click, merge raggruppato con ok Mirko",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 800,
+        "pesante": false
+      }
+    },
+    {
+      "task": "sito passo 2",
+      "campo": "sito",
+      "asse_debole": "dettaglio",
+      "aiuto": "tasti con feedback immediato, test click, merge raggruppato con ok Mirko",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 800,
+        "pesante": false
+      }
+    },
+    {
+      "task": "ambienti passo 1",
+      "campo": "ambienti",
+      "asse_debole": "ambienti",
+      "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena, shader ambienti GLSL/WGSL",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1800,
+        "pesante": false
+      }
+    },
+    {
+      "task": "forme_sculpt passo 1",
+      "campo": "forme_sculpt",
+      "asse_debole": "forme_sculpt",
+      "aiuto": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 3200,
+        "pesante": true
+      }
+    },
+    {
+      "task": "gpu passo 1",
+      "campo": "gpu",
+      "asse_debole": "dettaglio",
+      "aiuto": "GPUReplace + hero ZeroGPU 231/300 + Flow dentro AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1000,
+        "pesante": false
+      }
+    },
+    {
+      "task": "forme_sculpt passo 2",
+      "campo": "forme_sculpt",
+      "asse_debole": "forme_sculpt",
+      "aiuto": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 3200,
+        "pesante": true
+      }
+    },
+    {
+      "task": "sito passo 3",
+      "campo": "sito",
+      "asse_debole": "dettaglio",
+      "aiuto": "tasti con feedback immediato, test click, merge raggruppato con ok Mirko",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 800,
+        "pesante": false
+      }
+    },
+    {
+      "task": "ambienti passo 2",
+      "campo": "ambienti",
+      "asse_debole": "ambienti",
+      "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena, shader ambienti GLSL/WGSL",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1800,
+        "pesante": false
+      }
+    },
+    {
+      "task": "forme_sculpt passo 3",
+      "campo": "forme_sculpt",
+      "asse_debole": "forme_sculpt",
+      "aiuto": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 3200,
+        "pesante": true
+      }
+    },
+    {
+      "task": "gpu passo 2",
+      "campo": "gpu",
+      "asse_debole": "dettaglio",
+      "aiuto": "GPUReplace + hero ZeroGPU 231/300 + Flow dentro AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1000,
+        "pesante": false
+      }
+    },
+    {
+      "task": "acting passo 1",
+      "campo": "acting",
+      "asse_debole": "acting",
+      "aiuto": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 2400,
+        "pesante": true
+      }
+    },
+    {
+      "task": "sito passo 4",
+      "campo": "sito",
+      "asse_debole": "dettaglio",
+      "aiuto": "tasti con feedback immediato, test click, merge raggruppato con ok Mirko",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 800,
+        "pesante": false
+      }
+    },
+    {
+      "task": "ambienti passo 3",
+      "campo": "ambienti",
+      "asse_debole": "ambienti",
+      "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena, shader ambienti GLSL/WGSL",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1800,
+        "pesante": false
+      }
+    },
+    {
+      "task": "forme_sculpt passo 4",
+      "campo": "forme_sculpt",
+      "asse_debole": "forme_sculpt",
+      "aiuto": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 3200,
+        "pesante": true
+      }
+    },
+    {
+      "task": "gpu passo 3",
+      "campo": "gpu",
+      "asse_debole": "dettaglio",
+      "aiuto": "GPUReplace + hero ZeroGPU 231/300 + Flow dentro AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1000,
+        "pesante": false
+      }
+    },
+    {
+      "task": "acting passo 2",
+      "campo": "acting",
+      "asse_debole": "acting",
+      "aiuto": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 2400,
+        "pesante": true
+      }
+    },
+    {
+      "task": "forme_sculpt passo 5",
+      "campo": "forme_sculpt",
+      "asse_debole": "forme_sculpt",
+      "aiuto": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 3200,
+        "pesante": true
+      }
+    },
+    {
+      "task": "ambienti passo 4",
+      "campo": "ambienti",
+      "asse_debole": "ambienti",
+      "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena, shader ambienti GLSL/WGSL",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1800,
+        "pesante": false
+      }
+    },
+    {
+      "task": "sito passo 5",
+      "campo": "sito",
+      "asse_debole": "dettaglio",
+      "aiuto": "tasti con feedback immediato, test click, merge raggruppato con ok Mirko",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 800,
+        "pesante": false
+      }
+    },
+    {
+      "task": "forme_sculpt passo 6",
+      "campo": "forme_sculpt",
+      "asse_debole": "forme_sculpt",
+      "aiuto": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 3200,
+        "pesante": true
+      }
+    },
+    {
+      "task": "acting passo 3",
+      "campo": "acting",
+      "asse_debole": "acting",
+      "aiuto": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 2400,
+        "pesante": true
+      }
+    },
+    {
+      "task": "gpu passo 4",
+      "campo": "gpu",
+      "asse_debole": "dettaglio",
+      "aiuto": "GPUReplace + hero ZeroGPU 231/300 + Flow dentro AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1000,
+        "pesante": false
+      }
+    },
+    {
+      "task": "ambienti passo 5",
+      "campo": "ambienti",
+      "asse_debole": "ambienti",
+      "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena, shader ambienti GLSL/WGSL",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1800,
+        "pesante": false
+      }
+    },
+    {
+      "task": "forme_sculpt passo 7",
+      "campo": "forme_sculpt",
+      "asse_debole": "forme_sculpt",
+      "aiuto": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 3200,
+        "pesante": true
+      }
+    },
+    {
+      "task": "sito passo 6",
+      "campo": "sito",
+      "asse_debole": "dettaglio",
+      "aiuto": "tasti con feedback immediato, test click, merge raggruppato con ok Mirko",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 800,
+        "pesante": false
+      }
+    },
+    {
+      "task": "acting passo 4",
+      "campo": "acting",
+      "asse_debole": "acting",
+      "aiuto": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 2400,
+        "pesante": true
+      }
+    },
+    {
+      "task": "ambienti passo 6",
+      "campo": "ambienti",
+      "asse_debole": "ambienti",
+      "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena, shader ambienti GLSL/WGSL",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1800,
+        "pesante": false
+      }
+    },
+    {
+      "task": "gpu passo 5",
+      "campo": "gpu",
+      "asse_debole": "dettaglio",
+      "aiuto": "GPUReplace + hero ZeroGPU 231/300 + Flow dentro AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1000,
+        "pesante": false
+      }
+    },
+    {
+      "task": "sito passo 7",
+      "campo": "sito",
+      "asse_debole": "dettaglio",
+      "aiuto": "tasti con feedback immediato, test click, merge raggruppato con ok Mirko",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 800,
+        "pesante": false
+      }
+    },
+    {
+      "task": "acting passo 5",
+      "campo": "acting",
+      "asse_debole": "acting",
+      "aiuto": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 2400,
+        "pesante": true
+      }
+    },
+    {
+      "task": "ambienti passo 7",
+      "campo": "ambienti",
+      "asse_debole": "ambienti",
+      "aiuto": "profondita' 1/Z vera, pubblico/lava/fossato in scena, shader ambienti GLSL/WGSL",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1800,
+        "pesante": false
+      }
+    },
+    {
+      "task": "gpu passo 6",
+      "campo": "gpu",
+      "asse_debole": "dettaglio",
+      "aiuto": "GPUReplace + hero ZeroGPU 231/300 + Flow dentro AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1000,
+        "pesante": false
+      }
+    },
+    {
+      "task": "acting passo 6",
+      "campo": "acting",
+      "asse_debole": "acting",
+      "aiuto": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 2400,
+        "pesante": true
+      }
+    },
+    {
+      "task": "acting passo 7",
+      "campo": "acting",
+      "asse_debole": "acting",
+      "aiuto": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 2400,
+        "pesante": true
+      }
+    },
+    {
+      "task": "gpu passo 7",
+      "campo": "gpu",
+      "asse_debole": "dettaglio",
+      "aiuto": "GPUReplace + hero ZeroGPU 231/300 + Flow dentro AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1000,
+        "pesante": false
+      }
+    },
+    {
+      "task": "movimenti passo 1",
+      "campo": "movimenti",
+      "asse_debole": "movimenti",
+      "aiuto": "fisica Pymunk + IK foot-plant, jerk basso, frozen 0",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1200,
+        "pesante": false
+      }
+    },
+    {
+      "task": "movimenti passo 2",
+      "campo": "movimenti",
+      "asse_debole": "movimenti",
+      "aiuto": "fisica Pymunk + IK foot-plant, jerk basso, frozen 0",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1200,
+        "pesante": false
+      }
+    },
+    {
+      "task": "suoni_vfx passo 1",
+      "campo": "suoni_vfx",
+      "asse_debole": "suoni_vfx",
+      "aiuto": "particelle sincronizzate ai beat, audio -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 900,
+        "pesante": false
+      }
+    },
+    {
+      "task": "movimenti passo 3",
+      "campo": "movimenti",
+      "asse_debole": "movimenti",
+      "aiuto": "fisica Pymunk + IK foot-plant, jerk basso, frozen 0",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1200,
+        "pesante": false
+      }
+    },
+    {
+      "task": "suoni_vfx passo 2",
+      "campo": "suoni_vfx",
+      "asse_debole": "suoni_vfx",
+      "aiuto": "particelle sincronizzate ai beat, audio -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 900,
+        "pesante": false
+      }
+    },
+    {
+      "task": "movimenti passo 4",
+      "campo": "movimenti",
+      "asse_debole": "movimenti",
+      "aiuto": "fisica Pymunk + IK foot-plant, jerk basso, frozen 0",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1200,
+        "pesante": false
+      }
+    },
+    {
+      "task": "shader passo 1",
+      "campo": "shader",
+      "asse_debole": "shader",
+      "aiuto": "32 materiali PBR in scena, texture tileable, emissive lava/occhio",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1500,
+        "pesante": false
+      }
+    },
+    {
+      "task": "movimenti passo 5",
+      "campo": "movimenti",
+      "asse_debole": "movimenti",
+      "aiuto": "fisica Pymunk + IK foot-plant, jerk basso, frozen 0",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1200,
+        "pesante": false
+      }
+    },
+    {
+      "task": "shader passo 2",
+      "campo": "shader",
+      "asse_debole": "shader",
+      "aiuto": "32 materiali PBR in scena, texture tileable, emissive lava/occhio",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1500,
+        "pesante": false
+      }
+    },
+    {
+      "task": "suoni_vfx passo 3",
+      "campo": "suoni_vfx",
+      "asse_debole": "suoni_vfx",
+      "aiuto": "particelle sincronizzate ai beat, audio -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 900,
+        "pesante": false
+      }
+    },
+    {
+      "task": "movimenti passo 6",
+      "campo": "movimenti",
+      "asse_debole": "movimenti",
+      "aiuto": "fisica Pymunk + IK foot-plant, jerk basso, frozen 0",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1200,
+        "pesante": false
+      }
+    },
+    {
+      "task": "shader passo 3",
+      "campo": "shader",
+      "asse_debole": "shader",
+      "aiuto": "32 materiali PBR in scena, texture tileable, emissive lava/occhio",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1500,
+        "pesante": false
+      }
+    },
+    {
+      "task": "suoni_vfx passo 4",
+      "campo": "suoni_vfx",
+      "asse_debole": "suoni_vfx",
+      "aiuto": "particelle sincronizzate ai beat, audio -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 900,
+        "pesante": false
+      }
+    },
+    {
+      "task": "movimenti passo 7",
+      "campo": "movimenti",
+      "asse_debole": "movimenti",
+      "aiuto": "fisica Pymunk + IK foot-plant, jerk basso, frozen 0",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1200,
+        "pesante": false
+      }
+    },
+    {
+      "task": "shader passo 4",
+      "campo": "shader",
+      "asse_debole": "shader",
+      "aiuto": "32 materiali PBR in scena, texture tileable, emissive lava/occhio",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1500,
+        "pesante": false
+      }
+    },
+    {
+      "task": "suoni_vfx passo 5",
+      "campo": "suoni_vfx",
+      "asse_debole": "suoni_vfx",
+      "aiuto": "particelle sincronizzate ai beat, audio -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 900,
+        "pesante": false
+      }
+    },
+    {
+      "task": "shader passo 5",
+      "campo": "shader",
+      "asse_debole": "shader",
+      "aiuto": "32 materiali PBR in scena, texture tileable, emissive lava/occhio",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1500,
+        "pesante": false
+      }
+    },
+    {
+      "task": "suoni_vfx passo 6",
+      "campo": "suoni_vfx",
+      "asse_debole": "suoni_vfx",
+      "aiuto": "particelle sincronizzate ai beat, audio -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 900,
+        "pesante": false
+      }
+    },
+    {
+      "task": "shader passo 6",
+      "campo": "shader",
+      "asse_debole": "shader",
+      "aiuto": "32 materiali PBR in scena, texture tileable, emissive lava/occhio",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1500,
+        "pesante": false
+      }
+    },
+    {
+      "task": "shader passo 7",
+      "campo": "shader",
+      "asse_debole": "shader",
+      "aiuto": "32 materiali PBR in scena, texture tileable, emissive lava/occhio",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 1500,
+        "pesante": false
+      }
+    },
+    {
+      "task": "suoni_vfx passo 7",
+      "campo": "suoni_vfx",
+      "asse_debole": "suoni_vfx",
+      "aiuto": "particelle sincronizzate ai beat, audio -14 LUFS ogni proof",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 900,
+        "pesante": false
+      }
+    },
+    {
+      "task": "colori passo 1",
+      "campo": "colori",
+      "asse_debole": "colori",
+      "aiuto": "LUT via ciano Aion grigio-blu, oro e occhio destro rivale protetti",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 700,
+        "pesante": false
+      }
+    },
+    {
+      "task": "colori passo 2",
+      "campo": "colori",
+      "asse_debole": "colori",
+      "aiuto": "LUT via ciano Aion grigio-blu, oro e occhio destro rivale protetti",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 700,
+        "pesante": false
+      }
+    },
+    {
+      "task": "colori passo 3",
+      "campo": "colori",
+      "asse_debole": "colori",
+      "aiuto": "LUT via ciano Aion grigio-blu, oro e occhio destro rivale protetti",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 700,
+        "pesante": false
+      }
+    },
+    {
+      "task": "colori passo 4",
+      "campo": "colori",
+      "asse_debole": "colori",
+      "aiuto": "LUT via ciano Aion grigio-blu, oro e occhio destro rivale protetti",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 700,
+        "pesante": false
+      }
+    },
+    {
+      "task": "colori passo 5",
+      "campo": "colori",
+      "asse_debole": "colori",
+      "aiuto": "LUT via ciano Aion grigio-blu, oro e occhio destro rivale protetti",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 700,
+        "pesante": false
+      }
+    },
+    {
+      "task": "colori passo 6",
+      "campo": "colori",
+      "asse_debole": "colori",
+      "aiuto": "LUT via ciano Aion grigio-blu, oro e occhio destro rivale protetti",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 700,
+        "pesante": false
+      }
+    },
+    {
+      "task": "colori passo 7",
+      "campo": "colori",
+      "asse_debole": "colori",
+      "aiuto": "LUT via ciano Aion grigio-blu, oro e occhio destro rivale protetti",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+      "soglie_mecha_cat": {
+        "saturazione": 0.337,
+        "dettaglio": 0.0562,
+        "contrasto": 0.155
+      },
+      "definition_of_done": [
+        "prima/dopo",
+        "gate.json",
+        "report.md",
+        "script/modulo",
+        "gap onesto dichiarato",
+        "merge raggruppato con ok Mirko"
+      ],
+      "rescue": "gate proxy al 5% del costo; FAIL -> retry solo segmento bocciato, max 3, poi escalation Mirko",
+      "budget": {
+        "ram_mb": 700,
+        "pesante": false
+      }
+    }
+  ]
+}

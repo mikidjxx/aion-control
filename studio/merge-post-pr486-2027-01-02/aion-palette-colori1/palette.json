@@ -1,0 +1,270 @@
+{
+ "canoniche": {
+  "arena_vulcano": {
+   "fondo": "#160A2E",
+   "ambiente": "#3B1D6E",
+   "superficie": "#2A2A3A",
+   "protagonista": "#4A7FA5",
+   "accento": "#F5B921",
+   "pericolo": "#E63B1F",
+   "luce": "#FFE9A8",
+   "testo": "#FFF6E0"
+  },
+  "orbit_pianeta": {
+   "fondo": "#0B1030",
+   "ambiente": "#1D4E89",
+   "superficie": "#7FD1C0",
+   "protagonista": "#F2F2F2",
+   "accento": "#FFD23F",
+   "pericolo": "#FF5D5D",
+   "luce": "#CFF6FF",
+   "testo": "#FFFFFF"
+  },
+  "racing_giorno": {
+   "fondo": "#87CEEB",
+   "ambiente": "#3FA34D",
+   "superficie": "#5A5A5A",
+   "protagonista": "#FF8C42",
+   "accento": "#FFD23F",
+   "pericolo": "#D7263D",
+   "luce": "#FFF3B0",
+   "testo": "#14213D"
+  },
+  "horror_ombra": {
+   "fondo": "#0A0A12",
+   "ambiente": "#1B2A4A",
+   "superficie": "#2E2E3A",
+   "protagonista": "#9AA5B1",
+   "accento": "#F59E0B",
+   "pericolo": "#7F1D1D",
+   "luce": "#E5E7EB",
+   "testo": "#F9FAFB"
+  },
+  "caramella": {
+   "fondo": "#2D1B4E",
+   "ambiente": "#FF6FA5",
+   "superficie": "#7BDFF2",
+   "protagonista": "#FFF3B0",
+   "accento": "#B2F7EF",
+   "pericolo": "#EF476F",
+   "luce": "#FFFFFF",
+   "testo": "#2D1B4E"
+  },
+  "deserto_tramonto": {
+   "fondo": "#3D1D4E",
+   "ambiente": "#C65D21",
+   "superficie": "#E8A15C",
+   "protagonista": "#F4E1C1",
+   "accento": "#FFD23F",
+   "pericolo": "#9D0208",
+   "luce": "#FFE8C2",
+   "testo": "#FFF8E7"
+  }
+ },
+ "campione_catalogo": [
+  {
+   "hue": 0,
+   "armonia": "complementare",
+   "mood": "notte",
+   "colori": {
+    "fondo": "#300D0D",
+    "ambiente": "#127070",
+    "superficie": "#8F571F",
+    "protagonista": "#195B9D",
+    "accento": "#1ABE6C",
+    "pericolo": "#AB145F",
+    "luce": "#E3DABF",
+    "testo": "#F2EEEE"
+   },
+   "contrasto_testo_fondo": 15.34,
+   "contrasto_accento_fondo": 7.25
+  },
+  {
+   "hue": 30,
+   "armonia": "complementare",
+   "mood": "giorno",
+   "colori": {
+    "fondo": "#4D341A",
+    "ambiente": "#2A6FB4",
+    "superficie": "#D0D058",
+    "protagonista": "#5D5DD9",
+    "accento": "#8BE7E7",
+    "pericolo": "#E26464",
+    "luce": "#D9E1C1",
+    "testo": "#F2F0EE"
+   },
+   "contrasto_testo_fondo": 10.14,
+   "contrasto_accento_fondo": 8.06
+  },
+  {
+   "hue": 60,
+   "armonia": "complementare",
+   "mood": "tramonto",
+   "colori": {
+    "fondo": "#43430F",
+    "ambiente": "#13139D",
+    "superficie": "#75C823",
+    "protagonista": "#7B1BDB",
+    "accento": "#3A93EB",
+    "pericolo": "#ED8115",
+    "luce": "#C7E5BD",
+    "testo": "#F2F2EE"
+   },
+   "contrasto_testo_fondo": 9.13,
+   "contrasto_accento_fondo": 3.2
+  },
+  {
+   "hue": 90,
+   "armonia": "complementare",
+   "mood": "tempesta",
+   "colori": {
+    "fondo": "#202A16",
+    "ambiente": "#452B5F",
+    "superficie": "#3C7B3C",
+    "protagonista": "#853C85",
+    "accento": "#4545A1",
+    "pericolo": "#8F8F3B",
+    "luce": "#C8DBCC",
+    "testo": "#F0F2EE"
+   },
+   "contrasto_testo_fondo": 13.27,
+   "contrasto_accento_fondo": 1.87
+  },
+  {
+   "hue": 120,
+   "armonia": "complementare",
+   "mood": "fiesta",
+   "colori": {
+    "fondo": "#0D550D",
+    "ambiente": "#CA08CA",
+    "superficie": "#2DEB8C",
+    "protagonista": "#F63093",
+    "accento": "#AF62FC",
+    "pericolo": "#9AFF36",
+    "luce": "#BAE8DD",
+    "testo": "#EEF2EE"
+   },
+   "contrasto_testo_fondo": 8.0,
+   "contrasto_accento_fondo": 2.57
+  },
+  {
+   "hue": 150,
+   "armonia": "complementare",
+   "mood": "horror",
+   "colori": {
+    "fondo": "#0C1F15",
+    "ambiente": "#47152E",
+    "superficie": "#1F5B5B",
+    "protagonista": "#641D1D",
+    "accento": "#792079",
+    "pericolo": "#1B6C1B",
+    "luce": "#C3D8DF",
+    "testo": "#EEF2F0"
+   },
+   "contrasto_testo_fondo": 15.21,
+   "contrasto_accento_fondo": 1.88
+  },
+  {
+   "hue": 180,
+   "armonia": "analoga",
+   "mood": "notte",
+   "colori": {
+    "fondo": "#0D3030",
+    "ambiente": "#124170",
+    "superficie": "#1F1F8F",
+    "protagonista": "#199D5B",
+    "accento": "#6C1ABE",
+    "pericolo": "#14AB14",
+    "luce": "#BFDAE3",
+    "testo": "#EEF2F2"
+   },
+   "contrasto_testo_fondo": 12.56,
+   "contrasto_accento_fondo": 1.71
+  },
+  {
+   "hue": 210,
+   "armonia": "analoga",
+   "mood": "giorno",
+   "colori": {
+    "fondo": "#1A344D",
+    "ambiente": "#2A2AB4",
+    "superficie": "#9458D0",
+    "protagonista": "#5DD9D9",
+    "accento": "#E78BE7",
+    "pericolo": "#64E2A3",
+    "luce": "#C1C9E1",
+    "testo": "#EEF0F2"
+   },
+   "contrasto_testo_fondo": 11.19,
+   "contrasto_accento_fondo": 5.63
+  },
+  {
+   "hue": 240,
+   "armonia": "analoga",
+   "mood": "tramonto",
+   "colori": {
+    "fondo": "#0F0F43",
+    "ambiente": "#58139D",
+    "superficie": "#C823C8",
+    "protagonista": "#1B7BDB",
+    "accento": "#EB3A93",
+    "pericolo": "#15EDED",
+    "luce": "#C7BDE5",
+    "testo": "#EEEEF2"
+   },
+   "contrasto_testo_fondo": 15.51,
+   "contrasto_accento_fondo": 4.75
+  },
+  {
+   "hue": 270,
+   "armonia": "analoga",
+   "mood": "tempesta",
+   "colori": {
+    "fondo": "#20162A",
+    "ambiente": "#5F2B5F",
+    "superficie": "#7B3C5C",
+    "protagonista": "#3C3C85",
+    "accento": "#A14545",
+    "pericolo": "#3B658F",
+    "luce": "#D6C8DB",
+    "testo": "#F0EEF2"
+   },
+   "contrasto_testo_fondo": 15.06,
+   "contrasto_accento_fondo": 2.85
+  },
+  {
+   "hue": 300,
+   "armonia": "analoga",
+   "mood": "fiesta",
+   "colori": {
+    "fondo": "#550D55",
+    "ambiente": "#CA0869",
+    "superficie": "#EB2D2D",
+    "protagonista": "#9330F6",
+    "accento": "#FCAF62",
+    "pericolo": "#3636FF",
+    "luce": "#E8BADD",
+    "testo": "#F2EEF2"
+   },
+   "contrasto_testo_fondo": 11.61,
+   "contrasto_accento_fondo": 7.27
+  },
+  {
+   "hue": 330,
+   "armonia": "analoga",
+   "mood": "horror",
+   "colori": {
+    "fondo": "#1F0C15",
+    "ambiente": "#471515",
+    "superficie": "#5B3D1F",
+    "protagonista": "#641D64",
+    "accento": "#797920",
+    "pericolo": "#431B6C",
+    "luce": "#DFC3CA",
+    "testo": "#F2EEF0"
+   },
+   "contrasto_testo_fondo": 16.28,
+   "contrasto_accento_fondo": 4.07
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "materiali": [
+  "basalto_arena",
+  "lava_crepe",
+  "pelle_squalo_aion",
+  "criniera_oro",
+  "pelo_gorilla",
+  "acqua_turchese"
+ ],
+ "mappe_per_materiale": 6,
+ "dimensione_mappe": "256x256 tileable",
+ "seam_ratio_max": 1.405,
+ "prima": {
+  "saturazione": 0.5757,
+  "dettaglio": 0.0025,
+  "contrasto": 0.1442
+ },
+ "dopo": {
+  "saturazione": 0.5703,
+  "dettaglio": 0.043,
+  "contrasto": 0.1539
+ },
+ "benchmark_mecha_cat": {
+  "saturazione": 0.337,
+  "dettaglio": 0.0562,
+  "contrasto": 0.155
+ },
+ "soglie_monitor": {
+  "saturazione": 0.3,
+  "dettaglio": 0.025,
+  "contrasto": 0.14
+ },
+ "pixel_pass_soglie_monitor": true,
+ "pixel_pass_benchmark_pieno": false,
+ "monitor_film3d": "FAIL (lookdev sfere, non corpi sculpt/strand in scena)",
+ "video": "2.0s 540x960, 24 frame nativi 12fps, output 24fps duplicazione dichiarata"
+}

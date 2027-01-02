@@ -1,0 +1,29 @@
+{
+  "pass": true,
+  "tipo": "gate percorso ottimizzato (proiezione, non qualita' gia' misurata)",
+  "livello_base_misurato": 58.6,
+  "target": 64.0,
+  "livello_proiettato": 64.1,
+  "interventi": 9,
+  "onde": 6,
+  "costo_min_modello": 515,
+  "makespan_min_modello": 415,
+  "ram_max_onda_mb": 5200,
+  "audit": {
+    "cartelle_agente": 275,
+    "complete_4su4": 178,
+    "incomplete": 97
+  },
+  "checks": {
+    "base_58_6": true,
+    "proiettato_almeno_64": true,
+    "dipendenze_rispettate": true,
+    "ram_onda_max_5200": true,
+    "pesanti_max_1_onda": true,
+    "regole_dure_ok": true,
+    "deterministico": true,
+    "audit_reale": true
+  },
+  "monitor_film3d": "FAIL finche' proof fusa rimisurata forme/acting <85",
+  "fingerprint": "20880a024b4df8f8"
+}
