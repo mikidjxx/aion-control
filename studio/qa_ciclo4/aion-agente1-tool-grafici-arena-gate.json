@@ -1,0 +1,24 @@
+{
+ "frames_native": 48,
+ "fps_native": 12,
+ "duration_s": 4.0,
+ "output": "540x960 24fps minterpolate dichiarato, nativo 450x800",
+ "motion_mean_diff": 5.122,
+ "frozen_frames": 0,
+ "luminance_new": 93.1,
+ "luminance_old": 77.0,
+ "sky_std_new": 43.7,
+ "sky_std_old": 20.5,
+ "floor_std_new": 36.8,
+ "floor_std_old": 54.0,
+ "identity": "Aion sx, rivale dx 4.2 vs 2.6 mondo 1.615, 1 megalodonte fossato, niente testo",
+ "tools": [
+  "sky shader tramonto+stelle+sole",
+  "floor shader basalto piastre+crepe lava pulse+anelli oro",
+  "fossato shader onde turchesi",
+  "vulcano+cratere+colata emissivi",
+  "tribune arco+pubblico colorato animato",
+  "cristalli+torce con luci",
+  "fog+glow+filmic+saturation"
+ ]
+}

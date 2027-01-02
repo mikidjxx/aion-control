@@ -1,0 +1,67 @@
+{
+ "proof": "aion-agente3-vfx-volumetrico-3d-6s.mp4",
+ "render": "Blender Cycles CPU volumetrico vero 3D, GLB v004 arena/Aion/rivale/megalodonte",
+ "frame_renderizzati": 36,
+ "render_nativo": "270x480, 6fps effettivi (12fps step2), 2 sample + denoise",
+ "output": "540x960 upscale lanczos dichiarato, minterpolate 24fps dichiarato",
+ "durata_s": 6.0,
+ "motion_mean_diff_render": 5.775,
+ "frame_congelati_pct": 0.0,
+ "salti_luminanza_max": 11.63,
+ "beat": {
+  "ruggito_volumetrico_s": [
+   0,
+   2.2
+  ],
+  "morso_mascelle_volumetriche_s": [
+   2.2,
+   4.2
+  ],
+  "occhio_rosso_beam_volumetrico_s": [
+   4.2,
+   6.0
+  ]
+ },
+ "compositing_piatto": false,
+ "eevee_headless": "crash EGL noto, usato Cycles CPU",
+ "gate": {
+  "engine": "CYCLES",
+  "boxes_720x1280": {
+   "aion": [
+    107,
+    553,
+    275,
+    773
+   ],
+   "rivale": [
+    380,
+    432,
+    696,
+    781
+   ],
+   "megalodonte": [
+    74,
+    500,
+    214,
+    616
+   ]
+  },
+  "altezze_px": {
+   "aion": 220,
+   "rivale": 349
+  },
+  "scala_rivale_aion": 1.586,
+  "target": 1.615,
+  "vfx_3d": [
+   "cono volumetrico Principled Volume ruggito",
+   "anelli torus emissivi 3D",
+   "mascelle cono volumetrico + 14 denti cono 3D",
+   "shockwave torus 3D",
+   "beam cono volumetrico rosso + sfera occhio emissiva",
+   "point light animate oro/rosso"
+  ],
+  "compositing_piatto": false,
+  "pass": true
+ },
+ "gate_pass": true
+}

@@ -1,0 +1,42 @@
+{
+ "preset_totali": 32,
+ "preset_applicati": 32,
+ "preset_mancanti": [],
+ "uv_mesh": 32,
+ "uv_degeneri_max_pct": 32.31,
+ "uv_riparati": [],
+ "bake": {
+  "aion_mane_gold": {
+   "file": "aion-agente5-tool-grafici-bake-aion_mane_gold.png",
+   "size": 119061,
+   "lum_mean": 0.4746,
+   "lum_std": 0.1722
+  },
+  "rival_fur_charcoal": {
+   "file": "aion-agente5-tool-grafici-bake-rival_fur_charcoal.png",
+   "size": 72996,
+   "lum_mean": 0.1254,
+   "lum_std": 0.0162
+  },
+  "arena_basalt": {
+   "file": "aion-agente5-tool-grafici-bake-arena_basalt.png",
+   "size": 40360,
+   "lum_mean": 0.0314,
+   "lum_std": 0.0407
+  },
+  "arena_lava": {
+   "file": "aion-agente5-tool-grafici-bake-arena_lava.png",
+   "size": 82994,
+   "lum_mean": 0.3777,
+   "lum_std": 0.2205
+  }
+ },
+ "bake_std_min": 0.0162,
+ "scala_rivale_aion": 1.615,
+ "scala_target": 1.615,
+ "aion_sinistra": true,
+ "dente_oro_aion": true,
+ "occhio_rosso_rivale_emission": 3.5,
+ "proof_frame": "aion-agente5-tool-grafici-proof-frame.png",
+ "PASS": true
+}

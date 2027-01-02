@@ -1,0 +1,45 @@
+{
+ "file": "aion-qualita2-peso-contatto-v004-8s.mp4",
+ "w": 540,
+ "h": 960,
+ "fps": 30,
+ "dur": 8.0,
+ "frames": 240,
+ "sorgente": "aion-qualita1-v004-frame-shot2.png",
+ "metodo": "warp locale ancorato ai piedi + overlay contatto, niente rig/ritaglio",
+ "scala_rivale_aion_neutra": 1.563,
+ "target": 1.615,
+ "picchi_s": {
+  "morso": 2.45,
+  "ruggito": 5.0,
+  "occhio": 6.45,
+  "atterraggio": 5.62
+ },
+ "occhio_rosso_errato_v004": {
+  "pos": [
+   421,
+   348
+  ],
+  "azione": "spento in sorgente"
+ },
+ "occhio_destro_rivale_px_rossi_picco": 85,
+ "occhio_sinistro_rivale_px_rossi_picco": 0,
+ "megalodonte_in_quadro_shot2": 0,
+ "dente_oro": "non contabile a questa dimensione frame, nessuna duplicazione introdotta",
+ "motion_mean_diff": 0.466,
+ "frozen_pct": 0.0,
+ "testo_in_scena": false,
+ "gate": {
+  "scala_1.615_tol15": true,
+  "asse_aion_sx_rivale_dx": true,
+  "piedi_ancorati_warp": true,
+  "ombre_contatto": true,
+  "squash_volume_conservato": true,
+  "follow_through_molla": true,
+  "occhio_sinistro_mai_rosso": true,
+  "occhio_destro_rosso_picco": true,
+  "megalodonte_max1": true,
+  "frozen_0": true,
+  "PASS": true
+ }
+}

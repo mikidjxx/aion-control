@@ -1,0 +1,54 @@
+{
+  "shot": 6,
+  "versione": "v005-3d-vero",
+  "frame": "540x960",
+  "focale_mm": 50,
+  "camera_end": [
+    2.8,
+    -12.3,
+    3.4
+  ],
+  "target": [
+    2.8,
+    0.4,
+    2.7
+  ],
+  "boxes": {
+    "aion": [
+      -707,
+      500,
+      -380,
+      926
+    ],
+    "rivale": [
+      -4,
+      259,
+      544,
+      857
+    ]
+  },
+  "rivale_h_px": 598,
+  "rivale_h_atteso_540": 646,
+  "rivale_h_equiv_720": 797,
+  "h_pass": true,
+  "testa_in_quadro": true,
+  "margini_rivale_px": [
+    -4,
+    -4
+  ],
+  "occhio_rosso_px": [
+    237,
+    308
+  ],
+  "occhio_rosso_sinistra_schermo": true,
+  "eye_mirrored": [
+    "left_eye_missing_socket",
+    "right_eye_red",
+    "scar_left_eye_a",
+    "scar_left_eye_b"
+  ],
+  "subdiv_mesh": 32,
+  "acting": "chest_beat_roar frame10 + rage=1 roar_open=0.75",
+  "megalodonte_count": 1,
+  "pass": true
+}

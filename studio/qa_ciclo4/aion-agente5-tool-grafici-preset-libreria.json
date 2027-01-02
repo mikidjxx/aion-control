@@ -1,0 +1,495 @@
+{
+ "preset": {
+  "aion_shark_skin": {
+   "rough": 0.42,
+   "metal": 0.0,
+   "sheen": 0.35,
+   "noise": 9.0,
+   "bump": 0.12,
+   "var": 0.1
+  },
+  "aion_belly": {
+   "rough": 0.55,
+   "metal": 0.0,
+   "sheen": 0.25,
+   "noise": 7.0,
+   "bump": 0.08,
+   "var": 0.08
+  },
+  "aion_mane_gold": {
+   "rough": 0.38,
+   "metal": 0.45,
+   "sheen": 0.6,
+   "noise": 14.0,
+   "bump": 0.45,
+   "var": 0.22
+  },
+  "aion_tuxedo": {
+   "rough": 0.72,
+   "metal": 0.0,
+   "sheen": 1.0,
+   "noise": 22.0,
+   "bump": 0.1,
+   "var": 0.06
+  },
+  "aion_shirt": {
+   "rough": 0.65,
+   "metal": 0.0,
+   "sheen": 0.4,
+   "noise": 18.0,
+   "bump": 0.06,
+   "var": 0.05
+  },
+  "aion_tie_gazelle": {
+   "rough": 0.35,
+   "metal": 0.55,
+   "sheen": 0.5,
+   "noise": 6.0,
+   "bump": 0.08,
+   "var": 0.12
+  },
+  "aion_gold": {
+   "rough": 0.24,
+   "metal": 1.0,
+   "sheen": 0.0,
+   "noise": 30.0,
+   "bump": 0.05,
+   "var": 0.08
+  },
+  "aion_teeth": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "sheen": 0.2,
+   "noise": 16.0,
+   "bump": 0.05,
+   "var": 0.06
+  },
+  "aion_eye_amber": {
+   "rough": 0.12,
+   "metal": 0.0,
+   "sheen": 0.0,
+   "noise": 4.0,
+   "bump": 0.0,
+   "var": 0.04,
+   "emission": 0.6
+  },
+  "aion_dark": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "sheen": 0.2,
+   "noise": 12.0,
+   "bump": 0.08,
+   "var": 0.08
+  },
+  "rival_fur_charcoal": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "sheen": 0.5,
+   "noise": 16.0,
+   "bump": 0.65,
+   "var": 0.2
+  },
+  "rival_chest_ash": {
+   "rough": 0.8,
+   "metal": 0.0,
+   "sheen": 0.3,
+   "noise": 10.0,
+   "bump": 0.35,
+   "var": 0.14
+  },
+  "rival_face": {
+   "rough": 0.62,
+   "metal": 0.0,
+   "sheen": 0.25,
+   "noise": 9.0,
+   "bump": 0.18,
+   "var": 0.1
+  },
+  "rival_scar": {
+   "rough": 0.55,
+   "metal": 0.0,
+   "sheen": 0.1,
+   "noise": 8.0,
+   "bump": 0.3,
+   "var": 0.16
+  },
+  "rival_eye_red": {
+   "rough": 0.1,
+   "metal": 0.0,
+   "sheen": 0.0,
+   "noise": 3.0,
+   "bump": 0.0,
+   "var": 0.0,
+   "emission": 3.5
+  },
+  "rival_fang": {
+   "rough": 0.34,
+   "metal": 0.0,
+   "sheen": 0.15,
+   "noise": 14.0,
+   "bump": 0.08,
+   "var": 0.08
+  },
+  "rival_lava_crack": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "sheen": 0.0,
+   "noise": 7.0,
+   "bump": 0.25,
+   "var": 0.25,
+   "emission": 1.8
+  },
+  "rival_volcanic_plate": {
+   "rough": 0.78,
+   "metal": 0.08,
+   "sheen": 0.0,
+   "noise": 8.0,
+   "bump": 0.55,
+   "var": 0.2
+  },
+  "rival_dark": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "sheen": 0.2,
+   "noise": 12.0,
+   "bump": 0.15,
+   "var": 0.1
+  },
+  "arena_basalt": {
+   "rough": 0.88,
+   "metal": 0.0,
+   "sheen": 0.0,
+   "noise": 5.0,
+   "bump": 0.7,
+   "var": 0.24
+  },
+  "arena_stone": {
+   "rough": 0.82,
+   "metal": 0.0,
+   "sheen": 0.0,
+   "noise": 6.0,
+   "bump": 0.55,
+   "var": 0.2
+  },
+  "arena_lava": {
+   "rough": 0.45,
+   "metal": 0.0,
+   "sheen": 0.0,
+   "noise": 4.0,
+   "bump": 0.3,
+   "var": 0.35,
+   "emission": 1.15
+  },
+  "arena_water": {
+   "rough": 0.14,
+   "metal": 0.0,
+   "sheen": 0.0,
+   "noise": 3.0,
+   "bump": 0.22,
+   "var": 0.14,
+   "transmission": 0.55
+  },
+  "arena_foam": {
+   "rough": 0.7,
+   "metal": 0.0,
+   "sheen": 0.3,
+   "noise": 11.0,
+   "bump": 0.2,
+   "var": 0.16
+  },
+  "arena_gold": {
+   "rough": 0.3,
+   "metal": 0.9,
+   "sheen": 0.0,
+   "noise": 18.0,
+   "bump": 0.1,
+   "var": 0.12
+  },
+  "arena_crystal": {
+   "rough": 0.16,
+   "metal": 0.0,
+   "sheen": 0.0,
+   "noise": 5.0,
+   "bump": 0.1,
+   "var": 0.1,
+   "transmission": 0.7,
+   "emission": 0.5
+  },
+  "mega_hide": {
+   "rough": 0.48,
+   "metal": 0.0,
+   "sheen": 0.3,
+   "noise": 8.0,
+   "bump": 0.16,
+   "var": 0.12
+  },
+  "mega_belly": {
+   "rough": 0.58,
+   "metal": 0.0,
+   "sheen": 0.2,
+   "noise": 7.0,
+   "bump": 0.08,
+   "var": 0.08
+  },
+  "mega_glow_stripe": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "sheen": 0.0,
+   "noise": 5.0,
+   "bump": 0.05,
+   "var": 0.1,
+   "emission": 1.4
+  },
+  "mega_gold_tooth": {
+   "rough": 0.26,
+   "metal": 1.0,
+   "sheen": 0.0,
+   "noise": 24.0,
+   "bump": 0.05,
+   "var": 0.08
+  },
+  "mega_teeth": {
+   "rough": 0.32,
+   "metal": 0.0,
+   "sheen": 0.15,
+   "noise": 14.0,
+   "bump": 0.06,
+   "var": 0.06
+  },
+  "mega_eye": {
+   "rough": 0.12,
+   "metal": 0.0,
+   "sheen": 0.0,
+   "noise": 3.0,
+   "bump": 0.0,
+   "var": 0.0,
+   "emission": 0.8
+  }
+ },
+ "uv_audit": {
+  "aion_belly": {
+   "mesh": "aion_aion_belly",
+   "polys": 1584,
+   "uv_area": 2.75,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "aion_dark": {
+   "mesh": "aion_aion_dark",
+   "polys": 2252,
+   "uv_area": 8.6988,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "aion_eye_amber": {
+   "mesh": "aion_aion_eye_amber",
+   "polys": 448,
+   "uv_area": 1.75,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "aion_gold": {
+   "mesh": "aion_aion_gold",
+   "polys": 1332,
+   "uv_area": 3.4082,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "aion_mane_gold": {
+   "mesh": "aion_aion_mane_gold",
+   "polys": 2964,
+   "uv_area": 23.945,
+   "degenerate_pct": 1.08,
+   "repaired": false
+  },
+  "aion_shark_skin": {
+   "mesh": "aion_aion_shark_skin",
+   "polys": 9180,
+   "uv_area": 18.0193,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "aion_shirt": {
+   "mesh": "aion_aion_shirt",
+   "polys": 528,
+   "uv_area": 0.9167,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "aion_teeth": {
+   "mesh": "aion_aion_teeth",
+   "polys": 1500,
+   "uv_area": 21.317,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "aion_tie_gazelle": {
+   "mesh": "aion_aion_tie_gazelle",
+   "polys": 12,
+   "uv_area": 0.7304,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "aion_tuxedo": {
+   "mesh": "aion_aion_tuxedo",
+   "polys": 4752,
+   "uv_area": 8.25,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "rival_chest_ash": {
+   "mesh": "rivale_rival_chest_ash",
+   "polys": 1056,
+   "uv_area": 1.8333,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "rival_dark": {
+   "mesh": "rivale_rival_dark",
+   "polys": 892,
+   "uv_area": 2.6667,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "rival_eye_red": {
+   "mesh": "rivale_rival_eye_red",
+   "polys": 224,
+   "uv_area": 0.875,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "rival_face": {
+   "mesh": "rivale_rival_face",
+   "polys": 9600,
+   "uv_area": 21.5,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "rival_fang": {
+   "mesh": "rivale_rival_fang",
+   "polys": 720,
+   "uv_area": 10.2322,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "rival_fur_charcoal": {
+   "mesh": "rivale_rival_fur_charcoal",
+   "polys": 7716,
+   "uv_area": 30.6117,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "rival_lava_crack": {
+   "mesh": "rivale_rival_lava_crack",
+   "polys": 864,
+   "uv_area": 2.9147,
+   "degenerate_pct": 14.58,
+   "repaired": false
+  },
+  "rival_scar": {
+   "mesh": "rivale_rival_scar",
+   "polys": 216,
+   "uv_area": 0.7348,
+   "degenerate_pct": 16.2,
+   "repaired": false
+  },
+  "rival_volcanic_plate": {
+   "mesh": "rivale_rival_volcanic_plate",
+   "polys": 1568,
+   "uv_area": 7.0,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "arena_basalt": {
+   "mesh": "arena_merged_lod0_mat0",
+   "polys": 636,
+   "uv_area": 13.4439,
+   "degenerate_pct": 23.9,
+   "repaired": false
+  },
+  "arena_lava": {
+   "mesh": "arena_merged_lod0_mat1",
+   "polys": 1880,
+   "uv_area": 0.4777,
+   "degenerate_pct": 22.55,
+   "repaired": false
+  },
+  "arena_water": {
+   "mesh": "arena_merged_lod0_mat2",
+   "polys": 560,
+   "uv_area": 1.7983,
+   "degenerate_pct": 20.0,
+   "repaired": false
+  },
+  "arena_foam": {
+   "mesh": "arena_merged_lod0_mat3",
+   "polys": 1120,
+   "uv_area": 0.3043,
+   "degenerate_pct": 20.0,
+   "repaired": false
+  },
+  "arena_stone": {
+   "mesh": "arena_merged_lod0_mat4",
+   "polys": 5448,
+   "uv_area": 134.4312,
+   "degenerate_pct": 32.31,
+   "repaired": false
+  },
+  "arena_gold": {
+   "mesh": "arena_merged_lod0_mat5",
+   "polys": 1120,
+   "uv_area": 0.0674,
+   "degenerate_pct": 20.0,
+   "repaired": false
+  },
+  "arena_crystal": {
+   "mesh": "arena_merged_lod0_mat6",
+   "polys": 240,
+   "uv_area": 0.1428,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "mega_belly": {
+   "mesh": "megalodonte_mega_belly",
+   "polys": 1056,
+   "uv_area": 1.8333,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "mega_eye": {
+   "mesh": "megalodonte_mega_eye",
+   "polys": 1312,
+   "uv_area": 4.7008,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "mega_glow_stripe": {
+   "mesh": "megalodonte_mega_glow_stripe",
+   "polys": 3160,
+   "uv_area": 6.75,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "mega_gold_tooth": {
+   "mesh": "megalodonte_mega_gold_tooth",
+   "polys": 60,
+   "uv_area": 0.8527,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "mega_hide": {
+   "mesh": "megalodonte_mega_hide",
+   "polys": 1564,
+   "uv_area": 68.2128,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  },
+  "mega_teeth": {
+   "mesh": "megalodonte_mega_teeth",
+   "polys": 1500,
+   "uv_area": 21.317,
+   "degenerate_pct": 0.0,
+   "repaired": false
+  }
+ }
+}
