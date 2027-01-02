@@ -3305,6 +3305,24 @@ document.addEventListener('click',async e=>{
  if(op==='catalog-retry')return refresh(true)
  if(op==='turso-check')return checkTurso()
  if(op==='compute-check')return checkCompute(e.target.closest('[data-do]').dataset.provider)
+ const pub=e.target.closest('[data-publish]')
+ if(pub){
+  if(pub.disabled)return
+  const v=cp?.imports?.find(x=>x.id===+pub.dataset.publish)
+  if(!cp?.imports){notice('Dati non ancora pronti: aspetta qualche secondo e riprova Pubblica.');cpAt=0;controlData(true);return}
+  const label=pub.innerHTML;pub.disabled=true;pub.textContent='Accodamento…';notice('Accodamento pubblicazione in corso…')
+  try{
+   const r=await controlPost('video-imports',{action:'publish',import_id:+pub.dataset.publish,channels:(v&&v.channels&&v.channels.length?v.channels:['youtube','tiktok','instagram'])})
+   const state=r.state||r.status||r.queue?.state||''
+   if(state==='connect_channel'||/canale da collegare|connect_channel/i.test(r.hint||'')){
+    const pkg=packageText(v)
+    if(pkg)await copyText(pkg,'Canale non collegato: pacchetto manuale copiato. Incollalo e carica tu da Pubblica, checklist pronta.')
+    else notice('Canale non collegato: apri Pubblica per pacchetto manuale e checklist, carica tu il video.')
+    location.hash='#publish'
+   }else notice(r.hint||'Pubblicazione accodata.')
+   cpAt=0;await controlData(true);render()
+  }catch(x){notice('Pubblicazione non accodata: '+x.message);pub.disabled=false;pub.innerHTML=label}
+  return}
  if(!d)return
  const jump=e.target.closest('.jump a');if(jump?.hash===location.hash)$('zone-'+location.hash.split('/')[1])?.scrollIntoView()
  const engine=e.target.closest('[data-engine]')
@@ -3315,27 +3333,24 @@ document.addEventListener('click',async e=>{
    try{await uploadVideoFile(file,{},+resume.dataset.resume);notice('Upload completato.');cpAt=0;await controlData(true);render()}
    catch(x){notice('Ripresa non riuscita: '+x.message)}};picker.click();return}
  const copyV=e.target.closest('[data-copy-video]')
- if(copyV){const v=cp.imports.find(x=>x.id===+copyV.dataset.copyVideo);await copyText(v?captionOf(v,copyV.dataset.plat):'','Caption copiata: incollala dove vuoi.');return}
+ if(copyV){const v=cp?.imports?.find(x=>x.id===+copyV.dataset.copyVideo);await copyText(v?captionOf(v,copyV.dataset.plat):'','Caption copiata: incollala dove vuoi.');return}
  const dlPkg=e.target.closest('[data-download-package]')
- if(dlPkg){downloadPackage(cp.imports.find(x=>x.id===+dlPkg.dataset.downloadPackage));return}
+ if(dlPkg){downloadPackage(cp?.imports?.find(x=>x.id===+dlPkg.dataset.downloadPackage));return}
  const copyPkg=e.target.closest('[data-copy-package]')
- if(copyPkg){await copyText(packageText(cp.imports.find(x=>x.id===+copyPkg.dataset.copyPackage)),'Pacchetto completo copiato: incollalo dove serve.');return}
+ if(copyPkg){await copyText(packageText(cp?.imports?.find(x=>x.id===+copyPkg.dataset.copyPackage)),'Pacchetto completo copiato: incollalo dove serve.');return}
  const manualDone=e.target.closest('[data-manual-done]')
  if(manualDone){const k='aion-manual-'+manualDone.dataset.manualDone
   if(localStorage.getItem(k)){if(confirm('Già segnato caricato a mano. Vuoi togliere il segno?'))localStorage.removeItem(k)}
   else localStorage.setItem(k,new Date().toISOString())
   render();return}
  const copyF=e.target.closest('[data-copy-field]')
- if(copyF){const v=cp.imports.find(x=>x.id===+copyF.dataset.video)
+ if(copyF){const v=cp?.imports?.find(x=>x.id===+copyF.dataset.video)
   const text=v&&v.metadata?(copyF.dataset.copyField==='title'?v.metadata.title:v.metadata.pinnedComment):''
   await copyText(text,'Copiato: incollalo dove vuoi.');return}
  const copyT=e.target.closest('[data-copy-tags]')
- if(copyT){const v=cp.imports.find(x=>x.id===+copyT.dataset.copyTags)
+ if(copyT){const v=cp?.imports?.find(x=>x.id===+copyT.dataset.copyTags)
   const text=(v&&v.metadata&&v.metadata.platforms.tiktok.hashtags)||((v&&v.social&&v.social.hashtags)||['#aionstudio','#animation','#aivideo']).join(' ')
   await copyText(text,'Hashtag copiati.');return}
- const pub=e.target.closest('[data-publish]')
- if(pub){controlPost('video-imports',{action:'publish',import_id:+pub.dataset.publish,channels:(()=>{const v=cp.imports.find(x=>x.id===+pub.dataset.publish);return v&&v.channels&&v.channels.length?v.channels:['youtube','tiktok','instagram']})()})
-  .then(async r=>{notice(r.hint);cpAt=0;await controlData(true);render()}).catch(x=>notice('Pubblicazione non accodata: '+x.message));return}
  const combo=e.target.closest('[data-combo]')
  if(combo){const c=cp?.combos.find(x=>x.id===combo.dataset.combo);notice(c?('Combo manuale: '+c.name+'. '+c.needs+' Non parte nessuna automazione.'):'Combo non disponibile.');return}
  const command=e.target.closest('[data-studio-mode]');if(command){chooseStudioMode(command.dataset.studioMode);return}
