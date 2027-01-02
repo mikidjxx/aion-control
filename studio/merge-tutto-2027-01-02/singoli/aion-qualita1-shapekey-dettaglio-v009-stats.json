@@ -1,0 +1,76 @@
+{
+ "sculpt": {
+  "aion_aion_shark_skin": {
+   "vertici_mossi": 4555,
+   "max_disp_m": 0.0278
+  },
+  "aion_aion_mane_gold": {
+   "vertici_mossi": 2350,
+   "max_disp_m": 0.0554
+  },
+  "rivale_rival_face": {
+   "vertici_mossi": 4184,
+   "max_disp_m": 0.0544
+  },
+  "rivale_rival_fur_charcoal": {
+   "vertici_mossi": 3058,
+   "max_disp_m": 0.106
+  }
+ },
+ "shell_layers": {
+  "aion_aion_mane_gold": 5,
+  "rivale_rival_fur_charcoal": 4
+ },
+ "zero_spend": true,
+ "login_toccati": false,
+ "aion_h": 2.6,
+ "rivale_h": 4.2,
+ "scala": 1.615,
+ "shell_totale": 9,
+ "acting": {
+  "jaw_open": true,
+  "brow": 3,
+  "occhio_rosso_destro_solo": true,
+  "dente_oro": 1,
+  "shell_totale": 9
+ },
+ "shapekeys": {
+  "aion_aion_shark_skin:roar_jaw": {
+   "vertici": 482,
+   "max_disp_locale": 0.1718
+  },
+  "aion_aion_shark_skin:brow_rage": {
+   "vertici": 360,
+   "max_disp_locale": 0.0673
+  },
+  "aion_aion_shark_skin:cheek_puff": {
+   "vertici": 314,
+   "max_disp_locale": 0.044
+  },
+  "aion_aion_mane_gold:mane_flare": {
+   "vertici": 2249,
+   "max_disp_locale": 0.05
+  },
+  "rivale_rival_face:rage_brow": {
+   "vertici": 374,
+   "max_disp_locale": 0.0908
+  },
+  "rivale_rival_face:jaw_thrust": {
+   "vertici": 506,
+   "max_disp_locale": 0.11
+  },
+  "rivale_rival_face:nostril_flare": {
+   "vertici": 253,
+   "max_disp_locale": 0.0506
+  },
+  "rivale_rival_fur_charcoal:fur_bristle": {
+   "vertici": 5394,
+   "max_disp_locale": 0.1
+  }
+ },
+ "shapekey_totale": 8,
+ "materiali_dettaglio": 19,
+ "fondale_oggetti": 129,
+ "frame_movimento": 12,
+ "fps": 12
+}

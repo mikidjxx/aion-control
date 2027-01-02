@@ -1,0 +1,544 @@
+{
+ "generato": "2027-01-02",
+ "agente": "LibrerieExp1",
+ "assi": {
+  "cielo": 12,
+  "vulcano": 8,
+  "tribune": 6,
+  "pubblico": 10,
+  "fossato": 6,
+  "piattaforma": 8,
+  "foreground": 8,
+  "luce": 10,
+  "camera": 8,
+  "vfx": 12,
+  "acting": 10,
+  "transizione": 12,
+  "grade": 8
+ },
+ "ricette_totali_combinatorie": 2038431744000,
+ "ricette_precedenti_ep12": 69258,
+ "fattore_crescita": 29432437,
+ "campione_materializzato": 1024,
+ "invarianti": {
+  "aion_lato": "sinistra",
+  "aion_altezza_m": 2.6,
+  "rivale_lato": "destra",
+  "rivale_altezza_m": 4.2,
+  "scala": 1.615,
+  "megalodonti": 1,
+  "denti_oro_aion": 1,
+  "occhio_rosso_rivale": "solo_destro_anatomico",
+  "testo": false
+ },
+ "libreria_asset": {
+  "file_totali": 281,
+  "categorie": {
+   "indice-librerie-exp1.json": {
+    "file": 1,
+    "byte": 9958
+   },
+   "environments/gelatina.png": {
+    "file": 1,
+    "byte": 11288
+   },
+   "environments/specchio.png": {
+    "file": 1,
+    "byte": 11096
+   },
+   "environments/calzini.png": {
+    "file": 1,
+    "byte": 11735
+   },
+   "environments/lumache.png": {
+    "file": 1,
+    "byte": 11554
+   },
+   "environments/bolle.png": {
+    "file": 1,
+    "byte": 11397
+   },
+   "environments/formaggio.png": {
+    "file": 1,
+    "byte": 11415
+   },
+   "environments/gravita.png": {
+    "file": 1,
+    "byte": 12070
+   },
+   "environments/denti.png": {
+    "file": 1,
+    "byte": 10950
+   },
+   "environments/eco.png": {
+    "file": 1,
+    "byte": 11433
+   },
+   "environments/punto.png": {
+    "file": 1,
+    "byte": 11226
+   },
+   "environments/arena.png": {
+    "file": 1,
+    "byte": 11485
+   },
+   "environments/vulcano.png": {
+    "file": 1,
+    "byte": 11943
+   },
+   "environments/savana.png": {
+    "file": 1,
+    "byte": 11154
+   },
+   "environments/neon.png": {
+    "file": 1,
+    "byte": 11818
+   },
+   "environments/spiaggia.png": {
+    "file": 1,
+    "byte": 10998
+   },
+   "environments/caramelle.png": {
+    "file": 1,
+    "byte": 11079
+   },
+   "environments/spazio.png": {
+    "file": 1,
+    "byte": 11943
+   },
+   "environments/stazione.png": {
+    "file": 1,
+    "byte": 12214
+   },
+   "environments/gelatina-v1.png": {
+    "file": 1,
+    "byte": 11434
+   },
+   "environments/specchio-v1.png": {
+    "file": 1,
+    "byte": 11117
+   },
+   "environments/calzini-v1.png": {
+    "file": 1,
+    "byte": 11572
+   },
+   "environments/lumache-v1.png": {
+    "file": 1,
+    "byte": 10954
+   },
+   "environments/bolle-v1.png": {
+    "file": 1,
+    "byte": 11378
+   },
+   "environments/formaggio-v1.png": {
+    "file": 1,
+    "byte": 10828
+   },
+   "environments/gravita-v1.png": {
+    "file": 1,
+    "byte": 11485
+   },
+   "environments/denti-v1.png": {
+    "file": 1,
+    "byte": 10931
+   },
+   "environments/eco-v1.png": {
+    "file": 1,
+    "byte": 11545
+   },
+   "environments/punto-v1.png": {
+    "file": 1,
+    "byte": 11198
+   },
+   "environments/arena-v1.png": {
+    "file": 1,
+    "byte": 11171
+   },
+   "environments/vulcano-v1.png": {
+    "file": 1,
+    "byte": 11231
+   },
+   "environments/savana-v1.png": {
+    "file": 1,
+    "byte": 11350
+   },
+   "environments/neon-v1.png": {
+    "file": 1,
+    "byte": 11456
+   },
+   "environments/spiaggia-v1.png": {
+    "file": 1,
+    "byte": 10746
+   },
+   "environments/caramelle-v1.png": {
+    "file": 1,
+    "byte": 11078
+   },
+   "environments/spazio-v1.png": {
+    "file": 1,
+    "byte": 11921
+   },
+   "environments/stazione-v1.png": {
+    "file": 1,
+    "byte": 11580
+   },
+   "environments/gelatina-v3.png": {
+    "file": 1,
+    "byte": 11182
+   },
+   "environments/specchio-v3.png": {
+    "file": 1,
+    "byte": 11058
+   },
+   "environments/calzini-v3.png": {
+    "file": 1,
+    "byte": 11227
+   },
+   "environments/lumache-v3.png": {
+    "file": 1,
+    "byte": 11653
+   },
+   "environments/bolle-v3.png": {
+    "file": 1,
+    "byte": 11070
+   },
+   "environments/formaggio-v3.png": {
+    "file": 1,
+    "byte": 11548
+   },
+   "environments/gravita-v3.png": {
+    "file": 1,
+    "byte": 11542
+   },
+   "environments/denti-v3.png": {
+    "file": 1,
+    "byte": 10970
+   },
+   "environments/eco-v3.png": {
+    "file": 1,
+    "byte": 11339
+   },
+   "environments/punto-v3.png": {
+    "file": 1,
+    "byte": 11568
+   },
+   "environments/arena-v3.png": {
+    "file": 1,
+    "byte": 11506
+   },
+   "environments/vulcano-v3.png": {
+    "file": 1,
+    "byte": 11440
+   },
+   "environments/savana-v3.png": {
+    "file": 1,
+    "byte": 11199
+   },
+   "environments/neon-v3.png": {
+    "file": 1,
+    "byte": 11724
+   },
+   "environments/spiaggia-v3.png": {
+    "file": 1,
+    "byte": 10817
+   },
+   "environments/caramelle-v3.png": {
+    "file": 1,
+    "byte": 10781
+   },
+   "environments/spazio-v3.png": {
+    "file": 1,
+    "byte": 11444
+   },
+   "environments/stazione-v3.png": {
+    "file": 1,
+    "byte": 11670
+   },
+   "characters/astronauta.png": {
+    "file": 1,
+    "byte": 9395
+   },
+   "characters/alieno.png": {
+    "file": 1,
+    "byte": 8233
+   },
+   "characters/robotino.png": {
+    "file": 1,
+    "byte": 8120
+   },
+   "characters/aion.png": {
+    "file": 1,
+    "byte": 10530
+   },
+   "characters/criceto.png": {
+    "file": 1,
+    "byte": 8294
+   },
+   "characters/papera.png": {
+    "file": 1,
+    "byte": 8120
+   },
+   "characters/cavernicolo.png": {
+    "file": 1,
+    "byte": 7968
+   },
+   "characters/gorilla.png": {
+    "file": 1,
+    "byte": 7666
+   },
+   "characters/carota.png": {
+    "file": 1,
+    "byte": 9147
+   },
+   "characters/banana.png": {
+    "file": 1,
+    "byte": 8053
+   },
+   "characters/fragola.png": {
+    "file": 1,
+    "byte": 8853
+   },
+   "characters/pinguino.png": {
+    "file": 1,
+    "byte": 7900
+   },
+   "characters/cipolla.png": {
+    "file": 1,
+    "byte": 8806
+   },
+   "characters/cavaliere.png": {
+    "file": 1,
+    "byte": 8422
+   },
+   "props/pulsante-rosso.png": {
+    "file": 1,
+    "byte": 4131
+   },
+   "props/trofeo-oro.png": {
+    "file": 1,
+    "byte": 4150
+   },
+   "props/clava.png": {
+    "file": 1,
+    "byte": 4387
+   },
+   "props/scudo.png": {
+    "file": 1,
+    "byte": 4220
+   },
+   "props/spada-giocattolo.png": {
+    "file": 1,
+    "byte": 4446
+   },
+   "props/zaino-jet.png": {
+    "file": 1,
+    "byte": 3951
+   },
+   "props/casco-bolla.png": {
+    "file": 1,
+    "byte": 4167
+   },
+   "props/panettone.png": {
+    "file": 1,
+    "byte": 4254
+   },
+   "props/pizza.png": {
+    "file": 1,
+    "byte": 4071
+   },
+   "props/formaggio-fetta.png": {
+    "file": 1,
+    "byte": 4428
+   },
+   "props/calzino-gigante.png": {
+    "file": 1,
+    "byte": 4276
+   },
+   "props/bolla-pesce.png": {
+    "file": 1,
+    "byte": 4073
+   },
+   "props/monolito.png": {
+    "file": 1,
+    "byte": 3932
+   },
+   "props/bandiera-traguardo.png": {
+    "file": 1,
+    "byte": 3910
+   },
+   "props/semaforo-gara.png": {
+    "file": 1,
+    "byte": 4005
+   },
+   "props/coppa-confetti.png": {
+    "file": 1,
+    "byte": 4318
+   },
+   "props/ombrello.png": {
+    "file": 1,
+    "byte": 3992
+   },
+   "props/cannocchiale.png": {
+    "file": 1,
+    "byte": 4146
+   },
+   "props/chiave-inglese.png": {
+    "file": 1,
+    "byte": 3760
+   },
+   "props/batteria.png": {
+    "file": 1,
+    "byte": 4437
+   },
+   "props/cuore.png": {
+    "file": 1,
+    "byte": 4368
+   },
+   "props/stella.png": {
+    "file": 1,
+    "byte": 4291
+   },
+   "props/punto-interrogativo.png": {
+    "file": 1,
+    "byte": 4172
+   },
+   "props/portale-teleport.png": {
+    "file": 1,
+    "byte": 4304
+   },
+   "effects/teleport-spirale.png": {
+    "file": 1,
+    "byte": 4139
+   },
+   "effects/particelle.png": {
+    "file": 1,
+    "byte": 4365
+   },
+   "effects/scia-velocita.png": {
+    "file": 1,
+    "byte": 4627
+   },
+   "effects/shockwave.png": {
+    "file": 1,
+    "byte": 4267
+   },
+   "effects/polvere.png": {
+    "file": 1,
+    "byte": 4371
+   },
+   "effects/scintille.png": {
+    "file": 1,
+    "byte": 3974
+   },
+   "effects/bolle.png": {
+    "file": 1,
+    "byte": 4171
+   },
+   "effects/coriandoli.png": {
+    "file": 1,
+    "byte": 4307
+   },
+   "effects/speed-lines.png": {
+    "file": 1,
+    "byte": 4234
+   },
+   "effects/cuori.png": {
+    "file": 1,
+    "byte": 4504
+   },
+   "effects/stelle-ko.png": {
+    "file": 1,
+    "byte": 3957
+   },
+   "effects/sudore.png": {
+    "file": 1,
+    "byte": 3958
+   },
+   "effects/fumo.png": {
+    "file": 1,
+    "byte": 3820
+   },
+   "effects/fuochi-artificio.png": {
+    "file": 1,
+    "byte": 4087
+   },
+   "effects/pioggia.png": {
+    "file": 1,
+    "byte": 3761
+   },
+   "effects/neve.png": {
+    "file": 1,
+    "byte": 3890
+   },
+   "effects/braci.png": {
+    "file": 1,
+    "byte": 4042
+   },
+   "effects/glow.png": {
+    "file": 1,
+    "byte": 3880
+   },
+   "arena-vulcano-1v1/manifest.json": {
+    "file": 1,
+    "byte": 2349
+   },
+   "arena-vulcano-1v1/arena-modelli-3d-spec.json": {
+    "file": 1,
+    "byte": 10571
+   },
+   "arena-vulcano-1v1/manifest-arena-only.json": {
+    "file": 1,
+    "byte": 1849
+   },
+   "arena-vulcano-1v1/arena-espansa-spec.json": {
+    "file": 1,
+    "byte": 18658
+   },
+   "arena-vulcano-1v1/manifest-espansa.json": {
+    "file": 1,
+    "byte": 3563
+   },
+   "characters/cavernicoli-duo": {
+    "file": 2,
+    "byte": 130511
+   },
+   "arena-vulcano-1v1/characters": {
+    "file": 16,
+    "byte": 8816163
+   },
+   "arena-vulcano-1v1/environment": {
+    "file": 4,
+    "byte": 5691376
+   },
+   "arena-vulcano-1v1/props-effects": {
+    "file": 3,
+    "byte": 3124372
+   },
+   "arena-vulcano-1v1/audience": {
+    "file": 24,
+    "byte": 6841274
+   },
+   "arena-vulcano-1v1/motion-effects-transitions": {
+    "file": 4,
+    "byte": 239575
+   },
+   "arena-vulcano-1v1/rendering": {
+    "file": 20,
+    "byte": 256360
+   },
+   "arena-vulcano-1v1/mesh": {
+    "file": 10,
+    "byte": 4360099
+   },
+   "arena-vulcano-1v1/identity": {
+    "file": 81,
+    "byte": 12240878
+   },
+   "arena-vulcano-1v1/rendering-v3": {
+    "file": 1,
+    "byte": 2164
+   }
+  }
+ },
+ "nota_onesta": "Spazio combinatorio deterministico generabile on-demand da seed; campione 1024 materializzato e verificato. Qualita visiva di ogni ricetta resta da gate monitor, non automatica."
+}

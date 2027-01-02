@@ -1,0 +1,2696 @@
+{
+  "nome": "AION Campo Librerie Extra 1 — genomi scena componibili",
+  "versione": 1,
+  "seed_base": 2027010201,
+  "assi": 20,
+  "opzioni_totali": 274,
+  "spazio_ricette": 40414648846604304384000,
+  "spazio_precedente_librerie_exp1": 2038431744000,
+  "crescita_vs_exp1": 19826343936.0,
+  "profilo_invarianti": "arena_v1",
+  "invarianti_obbligatorie": {
+    "aion_lato": "sinistra",
+    "aion_altezza_m": 2.6,
+    "rivale_lato": "destra",
+    "rivale_altezza_m": 4.2,
+    "scala_rivale_su_aion": 1.615,
+    "megalodonti": 1,
+    "denti_oro_aion": 1,
+    "occhio_rosso_rivale": "solo_destro_anatomico",
+    "occhio_sinistro_rivale": "mancante_cicatrice_chiusa",
+    "testo_in_scena": false,
+    "movimenti_camera_per_shot": 1,
+    "flash_max_per_secondo": 3,
+    "audio_target_lufs": -14
+  },
+  "catalogo_assi": {
+    "ambiente_base": {
+      "target_motore": "environment.preset",
+      "parametri": [
+        "densita",
+        "calore",
+        "contrasto"
+      ],
+      "opzioni": [
+        {
+          "id": "ambiente_base:00:vulcano_notte",
+          "nome": "vulcano_notte",
+          "controlli": {
+            "densita": 0.15,
+            "calore": 0.15,
+            "contrasto": 0.15
+          }
+        },
+        {
+          "id": "ambiente_base:01:crateri_luna",
+          "nome": "crateri_luna",
+          "controlli": {
+            "densita": 0.2067,
+            "calore": 0.4333,
+            "contrasto": 0.5467
+          }
+        },
+        {
+          "id": "ambiente_base:02:arena_tempesta",
+          "nome": "arena_tempesta",
+          "controlli": {
+            "densita": 0.2633,
+            "calore": 0.7167,
+            "contrasto": 0.9433
+          }
+        },
+        {
+          "id": "ambiente_base:03:oasi_lava",
+          "nome": "oasi_lava",
+          "controlli": {
+            "densita": 0.32,
+            "calore": 1.0,
+            "contrasto": 0.4333
+          }
+        },
+        {
+          "id": "ambiente_base:04:caverna_cristalli",
+          "nome": "caverna_cristalli",
+          "controlli": {
+            "densita": 0.3767,
+            "calore": 0.3767,
+            "contrasto": 0.83
+          }
+        },
+        {
+          "id": "ambiente_base:05:isola_brace",
+          "nome": "isola_brace",
+          "controlli": {
+            "densita": 0.4333,
+            "calore": 0.66,
+            "contrasto": 0.32
+          }
+        },
+        {
+          "id": "ambiente_base:06:nebbia_viola",
+          "nome": "nebbia_viola",
+          "controlli": {
+            "densita": 0.49,
+            "calore": 0.9433,
+            "contrasto": 0.7167
+          }
+        },
+        {
+          "id": "ambiente_base:07:eclissi_rossa",
+          "nome": "eclissi_rossa",
+          "controlli": {
+            "densita": 0.5467,
+            "calore": 0.32,
+            "contrasto": 0.2067
+          }
+        },
+        {
+          "id": "ambiente_base:08:pioggia_cenere",
+          "nome": "pioggia_cenere",
+          "controlli": {
+            "densita": 0.6033,
+            "calore": 0.6033,
+            "contrasto": 0.6033
+          }
+        },
+        {
+          "id": "ambiente_base:09:aurora_turchese",
+          "nome": "aurora_turchese",
+          "controlli": {
+            "densita": 0.66,
+            "calore": 0.8867,
+            "contrasto": 1.0
+          }
+        },
+        {
+          "id": "ambiente_base:10:deserto_basalto",
+          "nome": "deserto_basalto",
+          "controlli": {
+            "densita": 0.7167,
+            "calore": 0.2633,
+            "contrasto": 0.49
+          }
+        },
+        {
+          "id": "ambiente_base:11:foresta_pietra",
+          "nome": "foresta_pietra",
+          "controlli": {
+            "densita": 0.7733,
+            "calore": 0.5467,
+            "contrasto": 0.8867
+          }
+        },
+        {
+          "id": "ambiente_base:12:porto_megalodonte",
+          "nome": "porto_megalodonte",
+          "controlli": {
+            "densita": 0.83,
+            "calore": 0.83,
+            "contrasto": 0.3767
+          }
+        },
+        {
+          "id": "ambiente_base:13:circo_mostruoso",
+          "nome": "circo_mostruoso",
+          "controlli": {
+            "densita": 0.8867,
+            "calore": 0.2067,
+            "contrasto": 0.7733
+          }
+        },
+        {
+          "id": "ambiente_base:14:tempio_arena",
+          "nome": "tempio_arena",
+          "controlli": {
+            "densita": 0.9433,
+            "calore": 0.49,
+            "contrasto": 0.2633
+          }
+        },
+        {
+          "id": "ambiente_base:15:cielo_frammentato",
+          "nome": "cielo_frammentato",
+          "controlli": {
+            "densita": 1.0,
+            "calore": 0.7733,
+            "contrasto": 0.66
+          }
+        }
+      ]
+    },
+    "geometria_arena": {
+      "target_motore": "arena.geometry",
+      "parametri": [
+        "raggio",
+        "altezza",
+        "irregolarita"
+      ],
+      "opzioni": [
+        {
+          "id": "geometria_arena:00:piattaforma_radiale",
+          "nome": "piattaforma_radiale",
+          "controlli": {
+            "raggio": 0.15,
+            "altezza": 0.3818,
+            "irregolarita": 0.2273
+          }
+        },
+        {
+          "id": "geometria_arena:01:anello_spezzato",
+          "nome": "anello_spezzato",
+          "controlli": {
+            "raggio": 0.2273,
+            "altezza": 0.7682,
+            "irregolarita": 0.7682
+          }
+        },
+        {
+          "id": "geometria_arena:02:lastre_esagonali",
+          "nome": "lastre_esagonali",
+          "controlli": {
+            "raggio": 0.3045,
+            "altezza": 0.2273,
+            "irregolarita": 0.3818
+          }
+        },
+        {
+          "id": "geometria_arena:03:gradoni_lava",
+          "nome": "gradoni_lava",
+          "controlli": {
+            "raggio": 0.3818,
+            "altezza": 0.6136,
+            "irregolarita": 0.9227
+          }
+        },
+        {
+          "id": "geometria_arena:04:ponte_conteso",
+          "nome": "ponte_conteso",
+          "controlli": {
+            "raggio": 0.4591,
+            "altezza": 1.0,
+            "irregolarita": 0.5364
+          }
+        },
+        {
+          "id": "geometria_arena:05:craterino_centrale",
+          "nome": "craterino_centrale",
+          "controlli": {
+            "raggio": 0.5364,
+            "altezza": 0.4591,
+            "irregolarita": 0.15
+          }
+        },
+        {
+          "id": "geometria_arena:06:spire_perimetrali",
+          "nome": "spire_perimetrali",
+          "controlli": {
+            "raggio": 0.6136,
+            "altezza": 0.8455,
+            "irregolarita": 0.6909
+          }
+        },
+        {
+          "id": "geometria_arena:07:fossato_doppio",
+          "nome": "fossato_doppio",
+          "controlli": {
+            "raggio": 0.6909,
+            "altezza": 0.3045,
+            "irregolarita": 0.3045
+          }
+        },
+        {
+          "id": "geometria_arena:08:arena_inclinata",
+          "nome": "arena_inclinata",
+          "controlli": {
+            "raggio": 0.7682,
+            "altezza": 0.6909,
+            "irregolarita": 0.8455
+          }
+        },
+        {
+          "id": "geometria_arena:09:isole_satelliti",
+          "nome": "isole_satelliti",
+          "controlli": {
+            "raggio": 0.8455,
+            "altezza": 0.15,
+            "irregolarita": 0.4591
+          }
+        },
+        {
+          "id": "geometria_arena:10:portale_roccia",
+          "nome": "portale_roccia",
+          "controlli": {
+            "raggio": 0.9227,
+            "altezza": 0.5364,
+            "irregolarita": 1.0
+          }
+        },
+        {
+          "id": "geometria_arena:11:tribune_anfiteatro",
+          "nome": "tribune_anfiteatro",
+          "controlli": {
+            "raggio": 1.0,
+            "altezza": 0.9227,
+            "irregolarita": 0.6136
+          }
+        }
+      ]
+    },
+    "cielo_meteo": {
+      "target_motore": "sky.weather",
+      "parametri": [
+        "copertura",
+        "vento",
+        "luminosita"
+      ],
+      "opzioni": [
+        {
+          "id": "cielo_meteo:00:stelle_fitta",
+          "nome": "stelle_fitta",
+          "controlli": {
+            "copertura": 0.15,
+            "vento": 0.5423,
+            "luminosita": 0.2808
+          }
+        },
+        {
+          "id": "cielo_meteo:01:luna_grande",
+          "nome": "luna_grande",
+          "controlli": {
+            "copertura": 0.2154,
+            "vento": 0.8692,
+            "luminosita": 0.7385
+          }
+        },
+        {
+          "id": "cielo_meteo:02:nuvole_cartoon",
+          "nome": "nuvole_cartoon",
+          "controlli": {
+            "copertura": 0.2808,
+            "vento": 0.2808,
+            "luminosita": 0.2808
+          }
+        },
+        {
+          "id": "cielo_meteo:03:cenere_lenta",
+          "nome": "cenere_lenta",
+          "controlli": {
+            "copertura": 0.3462,
+            "vento": 0.6077,
+            "luminosita": 0.7385
+          }
+        },
+        {
+          "id": "cielo_meteo:04:fulmini_lontani",
+          "nome": "fulmini_lontani",
+          "controlli": {
+            "copertura": 0.4115,
+            "vento": 0.9346,
+            "luminosita": 0.2808
+          }
+        },
+        {
+          "id": "cielo_meteo:05:aurora",
+          "nome": "aurora",
+          "controlli": {
+            "copertura": 0.4769,
+            "vento": 0.3462,
+            "luminosita": 0.7385
+          }
+        },
+        {
+          "id": "cielo_meteo:06:tramonto_violento",
+          "nome": "tramonto_violento",
+          "controlli": {
+            "copertura": 0.5423,
+            "vento": 0.6731,
+            "luminosita": 0.2808
+          }
+        },
+        {
+          "id": "cielo_meteo:07:nebbia_bassa",
+          "nome": "nebbia_bassa",
+          "controlli": {
+            "copertura": 0.6077,
+            "vento": 1.0,
+            "luminosita": 0.7385
+          }
+        },
+        {
+          "id": "cielo_meteo:08:pioggia_brace",
+          "nome": "pioggia_brace",
+          "controlli": {
+            "copertura": 0.6731,
+            "vento": 0.4115,
+            "luminosita": 0.2808
+          }
+        },
+        {
+          "id": "cielo_meteo:09:comete",
+          "nome": "comete",
+          "controlli": {
+            "copertura": 0.7385,
+            "vento": 0.7385,
+            "luminosita": 0.7385
+          }
+        },
+        {
+          "id": "cielo_meteo:10:eclissi",
+          "nome": "eclissi",
+          "controlli": {
+            "copertura": 0.8038,
+            "vento": 0.15,
+            "luminosita": 0.2808
+          }
+        },
+        {
+          "id": "cielo_meteo:11:vento_spirale",
+          "nome": "vento_spirale",
+          "controlli": {
+            "copertura": 0.8692,
+            "vento": 0.4769,
+            "luminosita": 0.7385
+          }
+        },
+        {
+          "id": "cielo_meteo:12:cielo_turchese",
+          "nome": "cielo_turchese",
+          "controlli": {
+            "copertura": 0.9346,
+            "vento": 0.8038,
+            "luminosita": 0.2808
+          }
+        },
+        {
+          "id": "cielo_meteo:13:tempesta_secca",
+          "nome": "tempesta_secca",
+          "controlli": {
+            "copertura": 1.0,
+            "vento": 0.2154,
+            "luminosita": 0.7385
+          }
+        }
+      ]
+    },
+    "pubblico_mostri": {
+      "target_motore": "crowd.archetypes",
+      "parametri": [
+        "densita",
+        "energia",
+        "varieta"
+      ],
+      "opzioni": [
+        {
+          "id": "pubblico_mostri:00:peluche_saltellanti",
+          "nome": "peluche_saltellanti",
+          "controlli": {
+            "densita": 0.15,
+            "energia": 0.66,
+            "varieta": 0.32
+          }
+        },
+        {
+          "id": "pubblico_mostri:01:occhi_giganti",
+          "nome": "occhi_giganti",
+          "controlli": {
+            "densita": 0.2067,
+            "energia": 0.9433,
+            "varieta": 0.7167
+          }
+        },
+        {
+          "id": "pubblico_mostri:02:corna_miste",
+          "nome": "corna_miste",
+          "controlli": {
+            "densita": 0.2633,
+            "energia": 0.32,
+            "varieta": 0.2067
+          }
+        },
+        {
+          "id": "pubblico_mostri:03:ali_piccole",
+          "nome": "ali_piccole",
+          "controlli": {
+            "densita": 0.32,
+            "energia": 0.6033,
+            "varieta": 0.6033
+          }
+        },
+        {
+          "id": "pubblico_mostri:04:tentacoli",
+          "nome": "tentacoli",
+          "controlli": {
+            "densita": 0.3767,
+            "energia": 0.8867,
+            "varieta": 1.0
+          }
+        },
+        {
+          "id": "pubblico_mostri:05:denti_sorriso",
+          "nome": "denti_sorriso",
+          "controlli": {
+            "densita": 0.4333,
+            "energia": 0.2633,
+            "varieta": 0.49
+          }
+        },
+        {
+          "id": "pubblico_mostri:06:cristalli_vivi",
+          "nome": "cristalli_vivi",
+          "controlli": {
+            "densita": 0.49,
+            "energia": 0.5467,
+            "varieta": 0.8867
+          }
+        },
+        {
+          "id": "pubblico_mostri:07:funghi_mostro",
+          "nome": "funghi_mostro",
+          "controlli": {
+            "densita": 0.5467,
+            "energia": 0.83,
+            "varieta": 0.3767
+          }
+        },
+        {
+          "id": "pubblico_mostri:08:robot_roccia",
+          "nome": "robot_roccia",
+          "controlli": {
+            "densita": 0.6033,
+            "energia": 0.2067,
+            "varieta": 0.7733
+          }
+        },
+        {
+          "id": "pubblico_mostri:09:squali_terra",
+          "nome": "squali_terra",
+          "controlli": {
+            "densita": 0.66,
+            "energia": 0.49,
+            "varieta": 0.2633
+          }
+        },
+        {
+          "id": "pubblico_mostri:10:gufi_arena",
+          "nome": "gufi_arena",
+          "controlli": {
+            "densita": 0.7167,
+            "energia": 0.7733,
+            "varieta": 0.66
+          }
+        },
+        {
+          "id": "pubblico_mostri:11:blob_colorati",
+          "nome": "blob_colorati",
+          "controlli": {
+            "densita": 0.7733,
+            "energia": 0.15,
+            "varieta": 0.15
+          }
+        },
+        {
+          "id": "pubblico_mostri:12:scheletri_cartoon",
+          "nome": "scheletri_cartoon",
+          "controlli": {
+            "densita": 0.83,
+            "energia": 0.4333,
+            "varieta": 0.5467
+          }
+        },
+        {
+          "id": "pubblico_mostri:13:draghetti",
+          "nome": "draghetti",
+          "controlli": {
+            "densita": 0.8867,
+            "energia": 0.7167,
+            "varieta": 0.9433
+          }
+        },
+        {
+          "id": "pubblico_mostri:14:criceti_tifosi",
+          "nome": "criceti_tifosi",
+          "controlli": {
+            "densita": 0.9433,
+            "energia": 1.0,
+            "varieta": 0.4333
+          }
+        },
+        {
+          "id": "pubblico_mostri:15:maschere_lava",
+          "nome": "maschere_lava",
+          "controlli": {
+            "densita": 1.0,
+            "energia": 0.3767,
+            "varieta": 0.83
+          }
+        }
+      ]
+    },
+    "acqua_fossato": {
+      "target_motore": "moat.water",
+      "parametri": [
+        "onda",
+        "trasparenza",
+        "riflesso"
+      ],
+      "opzioni": [
+        {
+          "id": "acqua_fossato:00:turchese_calma",
+          "nome": "turchese_calma",
+          "controlli": {
+            "onda": 0.15,
+            "trasparenza": 0.3389,
+            "riflesso": 0.5278
+          }
+        },
+        {
+          "id": "acqua_fossato:01:onde_anello",
+          "nome": "onde_anello",
+          "controlli": {
+            "onda": 0.2444,
+            "trasparenza": 0.8111,
+            "riflesso": 0.2444
+          }
+        },
+        {
+          "id": "acqua_fossato:02:schiuma_bianca",
+          "nome": "schiuma_bianca",
+          "controlli": {
+            "onda": 0.3389,
+            "trasparenza": 0.3389,
+            "riflesso": 0.9056
+          }
+        },
+        {
+          "id": "acqua_fossato:03:riflesso_luna",
+          "nome": "riflesso_luna",
+          "controlli": {
+            "onda": 0.4333,
+            "trasparenza": 0.8111,
+            "riflesso": 0.6222
+          }
+        },
+        {
+          "id": "acqua_fossato:04:corrente_spirale",
+          "nome": "corrente_spirale",
+          "controlli": {
+            "onda": 0.5278,
+            "trasparenza": 0.3389,
+            "riflesso": 0.3389
+          }
+        },
+        {
+          "id": "acqua_fossato:05:bolle_salita",
+          "nome": "bolle_salita",
+          "controlli": {
+            "onda": 0.6222,
+            "trasparenza": 0.8111,
+            "riflesso": 1.0
+          }
+        },
+        {
+          "id": "acqua_fossato:06:superficie_vetro",
+          "nome": "superficie_vetro",
+          "controlli": {
+            "onda": 0.7167,
+            "trasparenza": 0.3389,
+            "riflesso": 0.7167
+          }
+        },
+        {
+          "id": "acqua_fossato:07:increspatura_vento",
+          "nome": "increspatura_vento",
+          "controlli": {
+            "onda": 0.8111,
+            "trasparenza": 0.8111,
+            "riflesso": 0.4333
+          }
+        },
+        {
+          "id": "acqua_fossato:08:bagliore_plancton",
+          "nome": "bagliore_plancton",
+          "controlli": {
+            "onda": 0.9056,
+            "trasparenza": 0.3389,
+            "riflesso": 0.15
+          }
+        },
+        {
+          "id": "acqua_fossato:09:scia_megalodonte",
+          "nome": "scia_megalodonte",
+          "controlli": {
+            "onda": 1.0,
+            "trasparenza": 0.8111,
+            "riflesso": 0.8111
+          }
+        }
+      ]
+    },
+    "lava_energia": {
+      "target_motore": "lava.energy",
+      "parametri": [
+        "flusso",
+        "bagliore",
+        "pulsazione"
+      ],
+      "opzioni": [
+        {
+          "id": "lava_energia:00:crepe_sottili",
+          "nome": "crepe_sottili",
+          "controlli": {
+            "flusso": 0.15,
+            "bagliore": 0.3818,
+            "pulsazione": 0.5364
+          }
+        },
+        {
+          "id": "lava_energia:01:canali_ramificati",
+          "nome": "canali_ramificati",
+          "controlli": {
+            "flusso": 0.2273,
+            "bagliore": 0.7682,
+            "pulsazione": 0.15
+          }
+        },
+        {
+          "id": "lava_energia:02:colata_lenta",
+          "nome": "colata_lenta",
+          "controlli": {
+            "flusso": 0.3045,
+            "bagliore": 0.2273,
+            "pulsazione": 0.6909
+          }
+        },
+        {
+          "id": "lava_energia:03:laghetto_bordo",
+          "nome": "laghetto_bordo",
+          "controlli": {
+            "flusso": 0.3818,
+            "bagliore": 0.6136,
+            "pulsazione": 0.3045
+          }
+        },
+        {
+          "id": "lava_energia:04:geyser_brace",
+          "nome": "geyser_brace",
+          "controlli": {
+            "flusso": 0.4591,
+            "bagliore": 1.0,
+            "pulsazione": 0.8455
+          }
+        },
+        {
+          "id": "lava_energia:05:anello_pulsante",
+          "nome": "anello_pulsante",
+          "controlli": {
+            "flusso": 0.5364,
+            "bagliore": 0.4591,
+            "pulsazione": 0.4591
+          }
+        },
+        {
+          "id": "lava_energia:06:vene_oro",
+          "nome": "vene_oro",
+          "controlli": {
+            "flusso": 0.6136,
+            "bagliore": 0.8455,
+            "pulsazione": 1.0
+          }
+        },
+        {
+          "id": "lava_energia:07:crosta_nera",
+          "nome": "crosta_nera",
+          "controlli": {
+            "flusso": 0.6909,
+            "bagliore": 0.3045,
+            "pulsazione": 0.6136
+          }
+        },
+        {
+          "id": "lava_energia:08:fontana_scintille",
+          "nome": "fontana_scintille",
+          "controlli": {
+            "flusso": 0.7682,
+            "bagliore": 0.6909,
+            "pulsazione": 0.2273
+          }
+        },
+        {
+          "id": "lava_energia:09:fiume_laterale",
+          "nome": "fiume_laterale",
+          "controlli": {
+            "flusso": 0.8455,
+            "bagliore": 0.15,
+            "pulsazione": 0.7682
+          }
+        },
+        {
+          "id": "lava_energia:10:pietre_incandescenti",
+          "nome": "pietre_incandescenti",
+          "controlli": {
+            "flusso": 0.9227,
+            "bagliore": 0.5364,
+            "pulsazione": 0.3818
+          }
+        },
+        {
+          "id": "lava_energia:11:eruzione_lontana",
+          "nome": "eruzione_lontana",
+          "controlli": {
+            "flusso": 1.0,
+            "bagliore": 0.9227,
+            "pulsazione": 0.9227
+          }
+        }
+      ]
+    },
+    "foreground": {
+      "target_motore": "foreground.props",
+      "parametri": [
+        "occlusione",
+        "scala",
+        "sfocatura"
+      ],
+      "opzioni": [
+        {
+          "id": "foreground:00:rocce_lava",
+          "nome": "rocce_lava",
+          "controlli": {
+            "occlusione": 0.15,
+            "scala": 0.6136,
+            "sfocatura": 0.6136
+          }
+        },
+        {
+          "id": "foreground:01:cristalli_oro",
+          "nome": "cristalli_oro",
+          "controlli": {
+            "occlusione": 0.2273,
+            "scala": 1.0,
+            "sfocatura": 0.2273
+          }
+        },
+        {
+          "id": "foreground:02:ossa_cartoon",
+          "nome": "ossa_cartoon",
+          "controlli": {
+            "occlusione": 0.3045,
+            "scala": 0.4591,
+            "sfocatura": 0.7682
+          }
+        },
+        {
+          "id": "foreground:03:torce",
+          "nome": "torce",
+          "controlli": {
+            "occlusione": 0.3818,
+            "scala": 0.8455,
+            "sfocatura": 0.3818
+          }
+        },
+        {
+          "id": "foreground:04:catene_arena",
+          "nome": "catene_arena",
+          "controlli": {
+            "occlusione": 0.4591,
+            "scala": 0.3045,
+            "sfocatura": 0.9227
+          }
+        },
+        {
+          "id": "foreground:05:piante_pietra",
+          "nome": "piante_pietra",
+          "controlli": {
+            "occlusione": 0.5364,
+            "scala": 0.6909,
+            "sfocatura": 0.5364
+          }
+        },
+        {
+          "id": "foreground:06:bokeh_brace",
+          "nome": "bokeh_brace",
+          "controlli": {
+            "occlusione": 0.6136,
+            "scala": 0.15,
+            "sfocatura": 0.15
+          }
+        },
+        {
+          "id": "foreground:07:nebbia_bassa",
+          "nome": "nebbia_bassa",
+          "controlli": {
+            "occlusione": 0.6909,
+            "scala": 0.5364,
+            "sfocatura": 0.6909
+          }
+        },
+        {
+          "id": "foreground:08:scudi_rotti",
+          "nome": "scudi_rotti",
+          "controlli": {
+            "occlusione": 0.7682,
+            "scala": 0.9227,
+            "sfocatura": 0.3045
+          }
+        },
+        {
+          "id": "foreground:09:corna_giganti",
+          "nome": "corna_giganti",
+          "controlli": {
+            "occlusione": 0.8455,
+            "scala": 0.3818,
+            "sfocatura": 0.8455
+          }
+        },
+        {
+          "id": "foreground:10:fumo_laterale",
+          "nome": "fumo_laterale",
+          "controlli": {
+            "occlusione": 0.9227,
+            "scala": 0.7682,
+            "sfocatura": 0.4591
+          }
+        },
+        {
+          "id": "foreground:11:detriti_volanti",
+          "nome": "detriti_volanti",
+          "controlli": {
+            "occlusione": 1.0,
+            "scala": 0.2273,
+            "sfocatura": 1.0
+          }
+        }
+      ]
+    },
+    "profondita_strati": {
+      "target_motore": "depth.layers",
+      "parametri": [
+        "separazione",
+        "parallasse",
+        "atmosfera"
+      ],
+      "opzioni": [
+        {
+          "id": "profondita_strati:00:sette_strati",
+          "nome": "sette_strati",
+          "controlli": {
+            "separazione": 0.15,
+            "parallasse": 0.2444,
+            "atmosfera": 0.8111
+          }
+        },
+        {
+          "id": "profondita_strati:01:nove_strati",
+          "nome": "nove_strati",
+          "controlli": {
+            "separazione": 0.2444,
+            "parallasse": 0.7167,
+            "atmosfera": 0.5278
+          }
+        },
+        {
+          "id": "profondita_strati:02:nebbia_profondita",
+          "nome": "nebbia_profondita",
+          "controlli": {
+            "separazione": 0.3389,
+            "parallasse": 0.2444,
+            "atmosfera": 0.2444
+          }
+        },
+        {
+          "id": "profondita_strati:03:silhouette_lontane",
+          "nome": "silhouette_lontane",
+          "controlli": {
+            "separazione": 0.4333,
+            "parallasse": 0.7167,
+            "atmosfera": 0.9056
+          }
+        },
+        {
+          "id": "profondita_strati:04:vulcano_triplo",
+          "nome": "vulcano_triplo",
+          "controlli": {
+            "separazione": 0.5278,
+            "parallasse": 0.2444,
+            "atmosfera": 0.6222
+          }
+        },
+        {
+          "id": "profondita_strati:05:tribune_profonde",
+          "nome": "tribune_profonde",
+          "controlli": {
+            "separazione": 0.6222,
+            "parallasse": 0.7167,
+            "atmosfera": 0.3389
+          }
+        },
+        {
+          "id": "profondita_strati:06:foreground_forte",
+          "nome": "foreground_forte",
+          "controlli": {
+            "separazione": 0.7167,
+            "parallasse": 0.2444,
+            "atmosfera": 1.0
+          }
+        },
+        {
+          "id": "profondita_strati:07:aria_turchese",
+          "nome": "aria_turchese",
+          "controlli": {
+            "separazione": 0.8111,
+            "parallasse": 0.7167,
+            "atmosfera": 0.7167
+          }
+        },
+        {
+          "id": "profondita_strati:08:ombra_lunga",
+          "nome": "ombra_lunga",
+          "controlli": {
+            "separazione": 0.9056,
+            "parallasse": 0.2444,
+            "atmosfera": 0.4333
+          }
+        },
+        {
+          "id": "profondita_strati:09:prospettiva_bassa",
+          "nome": "prospettiva_bassa",
+          "controlli": {
+            "separazione": 1.0,
+            "parallasse": 0.7167,
+            "atmosfera": 0.15
+          }
+        }
+      ]
+    },
+    "luce_key": {
+      "target_motore": "light.key",
+      "parametri": [
+        "intensita",
+        "temperatura",
+        "morbidezza"
+      ],
+      "opzioni": [
+        {
+          "id": "luce_key:00:key_oro",
+          "nome": "key_oro",
+          "controlli": {
+            "intensita": 0.15,
+            "temperatura": 0.15,
+            "morbidezza": 0.7682
+          }
+        },
+        {
+          "id": "luce_key:01:key_luna",
+          "nome": "key_luna",
+          "controlli": {
+            "intensita": 0.2273,
+            "temperatura": 0.5364,
+            "morbidezza": 0.3818
+          }
+        },
+        {
+          "id": "luce_key:02:key_lava",
+          "nome": "key_lava",
+          "controlli": {
+            "intensita": 0.3045,
+            "temperatura": 0.9227,
+            "morbidezza": 0.9227
+          }
+        },
+        {
+          "id": "luce_key:03:key_tempesta",
+          "nome": "key_tempesta",
+          "controlli": {
+            "intensita": 0.3818,
+            "temperatura": 0.3818,
+            "morbidezza": 0.5364
+          }
+        },
+        {
+          "id": "luce_key:04:key_tramonto",
+          "nome": "key_tramonto",
+          "controlli": {
+            "intensita": 0.4591,
+            "temperatura": 0.7682,
+            "morbidezza": 0.15
+          }
+        },
+        {
+          "id": "luce_key:05:key_turchese",
+          "nome": "key_turchese",
+          "controlli": {
+            "intensita": 0.5364,
+            "temperatura": 0.2273,
+            "morbidezza": 0.6909
+          }
+        },
+        {
+          "id": "luce_key:06:key_rossa",
+          "nome": "key_rossa",
+          "controlli": {
+            "intensita": 0.6136,
+            "temperatura": 0.6136,
+            "morbidezza": 0.3045
+          }
+        },
+        {
+          "id": "luce_key:07:key_bianca_morbida",
+          "nome": "key_bianca_morbida",
+          "controlli": {
+            "intensita": 0.6909,
+            "temperatura": 1.0,
+            "morbidezza": 0.8455
+          }
+        },
+        {
+          "id": "luce_key:08:key_laterale",
+          "nome": "key_laterale",
+          "controlli": {
+            "intensita": 0.7682,
+            "temperatura": 0.4591,
+            "morbidezza": 0.4591
+          }
+        },
+        {
+          "id": "luce_key:09:key_alta",
+          "nome": "key_alta",
+          "controlli": {
+            "intensita": 0.8455,
+            "temperatura": 0.8455,
+            "morbidezza": 1.0
+          }
+        },
+        {
+          "id": "luce_key:10:key_bassa",
+          "nome": "key_bassa",
+          "controlli": {
+            "intensita": 0.9227,
+            "temperatura": 0.3045,
+            "morbidezza": 0.6136
+          }
+        },
+        {
+          "id": "luce_key:11:key_sweep",
+          "nome": "key_sweep",
+          "controlli": {
+            "intensita": 1.0,
+            "temperatura": 0.6909,
+            "morbidezza": 0.2273
+          }
+        }
+      ]
+    },
+    "luce_rim_fill": {
+      "target_motore": "light.rim_fill",
+      "parametri": [
+        "rim",
+        "fill",
+        "contrasto"
+      ],
+      "opzioni": [
+        {
+          "id": "luce_rim_fill:00:rim_oro_viola",
+          "nome": "rim_oro_viola",
+          "controlli": {
+            "rim": 0.15,
+            "fill": 0.8111,
+            "contrasto": 1.0
+          }
+        },
+        {
+          "id": "luce_rim_fill:01:rim_rosso_blu",
+          "nome": "rim_rosso_blu",
+          "controlli": {
+            "rim": 0.2444,
+            "fill": 0.3389,
+            "contrasto": 0.7167
+          }
+        },
+        {
+          "id": "luce_rim_fill:02:rim_turchese",
+          "nome": "rim_turchese",
+          "controlli": {
+            "rim": 0.3389,
+            "fill": 0.8111,
+            "contrasto": 0.4333
+          }
+        },
+        {
+          "id": "luce_rim_fill:03:fill_viola",
+          "nome": "fill_viola",
+          "controlli": {
+            "rim": 0.4333,
+            "fill": 0.3389,
+            "contrasto": 0.15
+          }
+        },
+        {
+          "id": "luce_rim_fill:04:fill_luna",
+          "nome": "fill_luna",
+          "controlli": {
+            "rim": 0.5278,
+            "fill": 0.8111,
+            "contrasto": 0.8111
+          }
+        },
+        {
+          "id": "luce_rim_fill:05:bounce_lava",
+          "nome": "bounce_lava",
+          "controlli": {
+            "rim": 0.6222,
+            "fill": 0.3389,
+            "contrasto": 0.5278
+          }
+        },
+        {
+          "id": "luce_rim_fill:06:bounce_acqua",
+          "nome": "bounce_acqua",
+          "controlli": {
+            "rim": 0.7167,
+            "fill": 0.8111,
+            "contrasto": 0.2444
+          }
+        },
+        {
+          "id": "luce_rim_fill:07:controluce_forte",
+          "nome": "controluce_forte",
+          "controlli": {
+            "rim": 0.8111,
+            "fill": 0.3389,
+            "contrasto": 0.9056
+          }
+        },
+        {
+          "id": "luce_rim_fill:08:softbox_invisibile",
+          "nome": "softbox_invisibile",
+          "controlli": {
+            "rim": 0.9056,
+            "fill": 0.8111,
+            "contrasto": 0.6222
+          }
+        },
+        {
+          "id": "luce_rim_fill:09:ombra_cinematica",
+          "nome": "ombra_cinematica",
+          "controlli": {
+            "rim": 1.0,
+            "fill": 0.3389,
+            "contrasto": 0.3389
+          }
+        }
+      ]
+    },
+    "palette_grade": {
+      "target_motore": "grade.palette",
+      "parametri": [
+        "saturazione",
+        "calore",
+        "contrasto"
+      ],
+      "opzioni": [
+        {
+          "id": "palette_grade:00:mecha_vivido",
+          "nome": "mecha_vivido",
+          "controlli": {
+            "saturazione": 0.15,
+            "calore": 0.9433,
+            "contrasto": 0.7167
+          }
+        },
+        {
+          "id": "palette_grade:01:notte_viola_oro",
+          "nome": "notte_viola_oro",
+          "controlli": {
+            "saturazione": 0.2067,
+            "calore": 0.32,
+            "contrasto": 0.2067
+          }
+        },
+        {
+          "id": "palette_grade:02:lava_turchese",
+          "nome": "lava_turchese",
+          "controlli": {
+            "saturazione": 0.2633,
+            "calore": 0.6033,
+            "contrasto": 0.6033
+          }
+        },
+        {
+          "id": "palette_grade:03:tramonto_cartoon",
+          "nome": "tramonto_cartoon",
+          "controlli": {
+            "saturazione": 0.32,
+            "calore": 0.8867,
+            "contrasto": 1.0
+          }
+        },
+        {
+          "id": "palette_grade:04:blu_squalo",
+          "nome": "blu_squalo",
+          "controlli": {
+            "saturazione": 0.3767,
+            "calore": 0.2633,
+            "contrasto": 0.49
+          }
+        },
+        {
+          "id": "palette_grade:05:rosso_arena",
+          "nome": "rosso_arena",
+          "controlli": {
+            "saturazione": 0.4333,
+            "calore": 0.5467,
+            "contrasto": 0.8867
+          }
+        },
+        {
+          "id": "palette_grade:06:verde_mostro",
+          "nome": "verde_mostro",
+          "controlli": {
+            "saturazione": 0.49,
+            "calore": 0.83,
+            "contrasto": 0.3767
+          }
+        },
+        {
+          "id": "palette_grade:07:pastello_scuro",
+          "nome": "pastello_scuro",
+          "controlli": {
+            "saturazione": 0.5467,
+            "calore": 0.2067,
+            "contrasto": 0.7733
+          }
+        },
+        {
+          "id": "palette_grade:08:oro_cinematico",
+          "nome": "oro_cinematico",
+          "controlli": {
+            "saturazione": 0.6033,
+            "calore": 0.49,
+            "contrasto": 0.2633
+          }
+        },
+        {
+          "id": "palette_grade:09:freddo_lunare",
+          "nome": "freddo_lunare",
+          "controlli": {
+            "saturazione": 0.66,
+            "calore": 0.7733,
+            "contrasto": 0.66
+          }
+        },
+        {
+          "id": "palette_grade:10:caldo_brace",
+          "nome": "caldo_brace",
+          "controlli": {
+            "saturazione": 0.7167,
+            "calore": 0.15,
+            "contrasto": 0.15
+          }
+        },
+        {
+          "id": "palette_grade:11:contrasto_film",
+          "nome": "contrasto_film",
+          "controlli": {
+            "saturazione": 0.7733,
+            "calore": 0.4333,
+            "contrasto": 0.5467
+          }
+        },
+        {
+          "id": "palette_grade:12:cel_pulito",
+          "nome": "cel_pulito",
+          "controlli": {
+            "saturazione": 0.83,
+            "calore": 0.7167,
+            "contrasto": 0.9433
+          }
+        },
+        {
+          "id": "palette_grade:13:neon_morbido",
+          "nome": "neon_morbido",
+          "controlli": {
+            "saturazione": 0.8867,
+            "calore": 1.0,
+            "contrasto": 0.4333
+          }
+        },
+        {
+          "id": "palette_grade:14:terra_vulcanica",
+          "nome": "terra_vulcanica",
+          "controlli": {
+            "saturazione": 0.9433,
+            "calore": 0.3767,
+            "contrasto": 0.83
+          }
+        },
+        {
+          "id": "palette_grade:15:aurora_pop",
+          "nome": "aurora_pop",
+          "controlli": {
+            "saturazione": 1.0,
+            "calore": 0.66,
+            "contrasto": 0.32
+          }
+        }
+      ]
+    },
+    "materiali_superficie": {
+      "target_motore": "materials.surface",
+      "parametri": [
+        "rugosita",
+        "usura",
+        "dettaglio"
+      ],
+      "opzioni": [
+        {
+          "id": "materiali_superficie:00:basalto_bagnato",
+          "nome": "basalto_bagnato",
+          "controlli": {
+            "rugosita": 0.15,
+            "usura": 0.4769,
+            "dettaglio": 0.8692
+          }
+        },
+        {
+          "id": "materiali_superficie:01:pelle_squalo",
+          "nome": "pelle_squalo",
+          "controlli": {
+            "rugosita": 0.2154,
+            "usura": 0.8038,
+            "dettaglio": 0.4115
+          }
+        },
+        {
+          "id": "materiali_superficie:02:smoking_seta",
+          "nome": "smoking_seta",
+          "controlli": {
+            "rugosita": 0.2808,
+            "usura": 0.2154,
+            "dettaglio": 0.8692
+          }
+        },
+        {
+          "id": "materiali_superficie:03:oro_graffiato",
+          "nome": "oro_graffiato",
+          "controlli": {
+            "rugosita": 0.3462,
+            "usura": 0.5423,
+            "dettaglio": 0.4115
+          }
+        },
+        {
+          "id": "materiali_superficie:04:pelo_carbone",
+          "nome": "pelo_carbone",
+          "controlli": {
+            "rugosita": 0.4115,
+            "usura": 0.8692,
+            "dettaglio": 0.8692
+          }
+        },
+        {
+          "id": "materiali_superficie:05:pelo_marrone",
+          "nome": "pelo_marrone",
+          "controlli": {
+            "rugosita": 0.4769,
+            "usura": 0.2808,
+            "dettaglio": 0.4115
+          }
+        },
+        {
+          "id": "materiali_superficie:06:denti_avorio",
+          "nome": "denti_avorio",
+          "controlli": {
+            "rugosita": 0.5423,
+            "usura": 0.6077,
+            "dettaglio": 0.8692
+          }
+        },
+        {
+          "id": "materiali_superficie:07:cristallo",
+          "nome": "cristallo",
+          "controlli": {
+            "rugosita": 0.6077,
+            "usura": 0.9346,
+            "dettaglio": 0.4115
+          }
+        },
+        {
+          "id": "materiali_superficie:08:roccia_porosa",
+          "nome": "roccia_porosa",
+          "controlli": {
+            "rugosita": 0.6731,
+            "usura": 0.3462,
+            "dettaglio": 0.8692
+          }
+        },
+        {
+          "id": "materiali_superficie:09:metallo_arena",
+          "nome": "metallo_arena",
+          "controlli": {
+            "rugosita": 0.7385,
+            "usura": 0.6731,
+            "dettaglio": 0.4115
+          }
+        },
+        {
+          "id": "materiali_superficie:10:acqua_vetro",
+          "nome": "acqua_vetro",
+          "controlli": {
+            "rugosita": 0.8038,
+            "usura": 1.0,
+            "dettaglio": 0.8692
+          }
+        },
+        {
+          "id": "materiali_superficie:11:lava_crosta",
+          "nome": "lava_crosta",
+          "controlli": {
+            "rugosita": 0.8692,
+            "usura": 0.4115,
+            "dettaglio": 0.4115
+          }
+        },
+        {
+          "id": "materiali_superficie:12:cuoio_cravatta",
+          "nome": "cuoio_cravatta",
+          "controlli": {
+            "rugosita": 0.9346,
+            "usura": 0.7385,
+            "dettaglio": 0.8692
+          }
+        },
+        {
+          "id": "materiali_superficie:13:pietra_lisciata",
+          "nome": "pietra_lisciata",
+          "controlli": {
+            "rugosita": 1.0,
+            "usura": 0.15,
+            "dettaglio": 0.4115
+          }
+        }
+      ]
+    },
+    "pelo_shell_strand": {
+      "target_motore": "fur.shell_strand",
+      "parametri": [
+        "strati",
+        "lunghezza",
+        "vento"
+      ],
+      "opzioni": [
+        {
+          "id": "pelo_shell_strand:00:criniera_sole",
+          "nome": "criniera_sole",
+          "controlli": {
+            "strati": 0.15,
+            "lunghezza": 0.15,
+            "vento": 0.15
+          }
+        },
+        {
+          "id": "pelo_shell_strand:01:criniera_vento",
+          "nome": "criniera_vento",
+          "controlli": {
+            "strati": 0.2273,
+            "lunghezza": 0.5364,
+            "vento": 0.6909
+          }
+        },
+        {
+          "id": "pelo_shell_strand:02:criniera_bagnata",
+          "nome": "criniera_bagnata",
+          "controlli": {
+            "strati": 0.3045,
+            "lunghezza": 0.9227,
+            "vento": 0.3045
+          }
+        },
+        {
+          "id": "pelo_shell_strand:03:pelo_spalle",
+          "nome": "pelo_spalle",
+          "controlli": {
+            "strati": 0.3818,
+            "lunghezza": 0.3818,
+            "vento": 0.8455
+          }
+        },
+        {
+          "id": "pelo_shell_strand:04:pelo_petto",
+          "nome": "pelo_petto",
+          "controlli": {
+            "strati": 0.4591,
+            "lunghezza": 0.7682,
+            "vento": 0.4591
+          }
+        },
+        {
+          "id": "pelo_shell_strand:05:ciocche_curvate",
+          "nome": "ciocche_curvate",
+          "controlli": {
+            "strati": 0.5364,
+            "lunghezza": 0.2273,
+            "vento": 1.0
+          }
+        },
+        {
+          "id": "pelo_shell_strand:06:shell_densa",
+          "nome": "shell_densa",
+          "controlli": {
+            "strati": 0.6136,
+            "lunghezza": 0.6136,
+            "vento": 0.6136
+          }
+        },
+        {
+          "id": "pelo_shell_strand:07:strand_lunghi",
+          "nome": "strand_lunghi",
+          "controlli": {
+            "strati": 0.6909,
+            "lunghezza": 1.0,
+            "vento": 0.2273
+          }
+        },
+        {
+          "id": "pelo_shell_strand:08:pelo_elettrico",
+          "nome": "pelo_elettrico",
+          "controlli": {
+            "strati": 0.7682,
+            "lunghezza": 0.4591,
+            "vento": 0.7682
+          }
+        },
+        {
+          "id": "pelo_shell_strand:09:criniera_brace",
+          "nome": "criniera_brace",
+          "controlli": {
+            "strati": 0.8455,
+            "lunghezza": 0.8455,
+            "vento": 0.3818
+          }
+        },
+        {
+          "id": "pelo_shell_strand:10:pelo_nebbia",
+          "nome": "pelo_nebbia",
+          "controlli": {
+            "strati": 0.9227,
+            "lunghezza": 0.3045,
+            "vento": 0.9227
+          }
+        },
+        {
+          "id": "pelo_shell_strand:11:criniera_eroica",
+          "nome": "criniera_eroica",
+          "controlli": {
+            "strati": 1.0,
+            "lunghezza": 0.6909,
+            "vento": 0.5364
+          }
+        }
+      ]
+    },
+    "posa_corpo": {
+      "target_motore": "acting.body_pose",
+      "parametri": [
+        "energia",
+        "squash",
+        "equilibrio"
+      ],
+      "opzioni": [
+        {
+          "id": "posa_corpo:00:faceoff",
+          "nome": "faceoff",
+          "controlli": {
+            "energia": 0.15,
+            "squash": 0.3,
+            "equilibrio": 0.8
+          }
+        },
+        {
+          "id": "posa_corpo:01:crouch_morso",
+          "nome": "crouch_morso",
+          "controlli": {
+            "energia": 0.2,
+            "squash": 0.55,
+            "equilibrio": 0.25
+          }
+        },
+        {
+          "id": "posa_corpo:02:ruggito_petto",
+          "nome": "ruggito_petto",
+          "controlli": {
+            "energia": 0.25,
+            "squash": 0.8,
+            "equilibrio": 0.6
+          }
+        },
+        {
+          "id": "posa_corpo:03:affondo",
+          "nome": "affondo",
+          "controlli": {
+            "energia": 0.3,
+            "squash": 0.15,
+            "equilibrio": 0.95
+          }
+        },
+        {
+          "id": "posa_corpo:04:recoil",
+          "nome": "recoil",
+          "controlli": {
+            "energia": 0.35,
+            "squash": 0.4,
+            "equilibrio": 0.4
+          }
+        },
+        {
+          "id": "posa_corpo:05:salto_vittoria",
+          "nome": "salto_vittoria",
+          "controlli": {
+            "energia": 0.4,
+            "squash": 0.65,
+            "equilibrio": 0.75
+          }
+        },
+        {
+          "id": "posa_corpo:06:chest_beat",
+          "nome": "chest_beat",
+          "controlli": {
+            "energia": 0.45,
+            "squash": 0.9,
+            "equilibrio": 0.2
+          }
+        },
+        {
+          "id": "posa_corpo:07:guardia_bassa",
+          "nome": "guardia_bassa",
+          "controlli": {
+            "energia": 0.5,
+            "squash": 0.25,
+            "equilibrio": 0.55
+          }
+        },
+        {
+          "id": "posa_corpo:08:torsione",
+          "nome": "torsione",
+          "controlli": {
+            "energia": 0.55,
+            "squash": 0.5,
+            "equilibrio": 0.9
+          }
+        },
+        {
+          "id": "posa_corpo:09:atterraggio",
+          "nome": "atterraggio",
+          "controlli": {
+            "energia": 0.6,
+            "squash": 0.75,
+            "equilibrio": 0.35
+          }
+        },
+        {
+          "id": "posa_corpo:10:scivolata",
+          "nome": "scivolata",
+          "controlli": {
+            "energia": 0.65,
+            "squash": 1.0,
+            "equilibrio": 0.7
+          }
+        },
+        {
+          "id": "posa_corpo:11:presa_roccia",
+          "nome": "presa_roccia",
+          "controlli": {
+            "energia": 0.7,
+            "squash": 0.35,
+            "equilibrio": 0.15
+          }
+        },
+        {
+          "id": "posa_corpo:12:spinta",
+          "nome": "spinta",
+          "controlli": {
+            "energia": 0.75,
+            "squash": 0.6,
+            "equilibrio": 0.5
+          }
+        },
+        {
+          "id": "posa_corpo:13:caduta_dizzy",
+          "nome": "caduta_dizzy",
+          "controlli": {
+            "energia": 0.8,
+            "squash": 0.85,
+            "equilibrio": 0.85
+          }
+        },
+        {
+          "id": "posa_corpo:14:pose_eroica",
+          "nome": "pose_eroica",
+          "controlli": {
+            "energia": 0.85,
+            "squash": 0.2,
+            "equilibrio": 0.3
+          }
+        },
+        {
+          "id": "posa_corpo:15:minaccia_lenta",
+          "nome": "minaccia_lenta",
+          "controlli": {
+            "energia": 0.9,
+            "squash": 0.45,
+            "equilibrio": 0.65
+          }
+        },
+        {
+          "id": "posa_corpo:16:rimbalzo",
+          "nome": "rimbalzo",
+          "controlli": {
+            "energia": 0.95,
+            "squash": 0.7,
+            "equilibrio": 1.0
+          }
+        },
+        {
+          "id": "posa_corpo:17:anticipazione",
+          "nome": "anticipazione",
+          "controlli": {
+            "energia": 1.0,
+            "squash": 0.95,
+            "equilibrio": 0.45
+          }
+        }
+      ]
+    },
+    "acting_faccia": {
+      "target_motore": "acting.face",
+      "parametri": [
+        "intensita",
+        "asimmetria",
+        "timing"
+      ],
+      "opzioni": [
+        {
+          "id": "acting_faccia:00:ruggito",
+          "nome": "ruggito",
+          "controlli": {
+            "intensita": 0.15,
+            "asimmetria": 0.7167,
+            "timing": 0.9433
+          }
+        },
+        {
+          "id": "acting_faccia:01:morso",
+          "nome": "morso",
+          "controlli": {
+            "intensita": 0.2067,
+            "asimmetria": 1.0,
+            "timing": 0.4333
+          }
+        },
+        {
+          "id": "acting_faccia:02:grin_oro",
+          "nome": "grin_oro",
+          "controlli": {
+            "intensita": 0.2633,
+            "asimmetria": 0.3767,
+            "timing": 0.83
+          }
+        },
+        {
+          "id": "acting_faccia:03:brow_rabbia",
+          "nome": "brow_rabbia",
+          "controlli": {
+            "intensita": 0.32,
+            "asimmetria": 0.66,
+            "timing": 0.32
+          }
+        },
+        {
+          "id": "acting_faccia:04:occhio_rosso",
+          "nome": "occhio_rosso",
+          "controlli": {
+            "intensita": 0.3767,
+            "asimmetria": 0.9433,
+            "timing": 0.7167
+          }
+        },
+        {
+          "id": "acting_faccia:05:sorpresa",
+          "nome": "sorpresa",
+          "controlli": {
+            "intensita": 0.4333,
+            "asimmetria": 0.32,
+            "timing": 0.2067
+          }
+        },
+        {
+          "id": "acting_faccia:06:dizzy",
+          "nome": "dizzy",
+          "controlli": {
+            "intensita": 0.49,
+            "asimmetria": 0.6033,
+            "timing": 0.6033
+          }
+        },
+        {
+          "id": "acting_faccia:07:determinazione",
+          "nome": "determinazione",
+          "controlli": {
+            "intensita": 0.5467,
+            "asimmetria": 0.8867,
+            "timing": 1.0
+          }
+        },
+        {
+          "id": "acting_faccia:08:paura_comica",
+          "nome": "paura_comica",
+          "controlli": {
+            "intensita": 0.6033,
+            "asimmetria": 0.2633,
+            "timing": 0.49
+          }
+        },
+        {
+          "id": "acting_faccia:09:trionfo",
+          "nome": "trionfo",
+          "controlli": {
+            "intensita": 0.66,
+            "asimmetria": 0.5467,
+            "timing": 0.8867
+          }
+        },
+        {
+          "id": "acting_faccia:10:blink_lento",
+          "nome": "blink_lento",
+          "controlli": {
+            "intensita": 0.7167,
+            "asimmetria": 0.83,
+            "timing": 0.3767
+          }
+        },
+        {
+          "id": "acting_faccia:11:muso_arricciato",
+          "nome": "muso_arricciato",
+          "controlli": {
+            "intensita": 0.7733,
+            "asimmetria": 0.2067,
+            "timing": 0.7733
+          }
+        },
+        {
+          "id": "acting_faccia:12:mascella_serrata",
+          "nome": "mascella_serrata",
+          "controlli": {
+            "intensita": 0.83,
+            "asimmetria": 0.49,
+            "timing": 0.2633
+          }
+        },
+        {
+          "id": "acting_faccia:13:sguardo_laterale",
+          "nome": "sguardo_laterale",
+          "controlli": {
+            "intensita": 0.8867,
+            "asimmetria": 0.7733,
+            "timing": 0.66
+          }
+        },
+        {
+          "id": "acting_faccia:14:urlo_silenzioso",
+          "nome": "urlo_silenzioso",
+          "controlli": {
+            "intensita": 0.9433,
+            "asimmetria": 0.15,
+            "timing": 0.15
+          }
+        },
+        {
+          "id": "acting_faccia:15:sorriso_minaccia",
+          "nome": "sorriso_minaccia",
+          "controlli": {
+            "intensita": 1.0,
+            "asimmetria": 0.4333,
+            "timing": 0.5467
+          }
+        }
+      ]
+    },
+    "mani_grip": {
+      "target_motore": "acting.hands_grip",
+      "parametri": [
+        "apertura",
+        "forza",
+        "precisione"
+      ],
+      "opzioni": [
+        {
+          "id": "mani_grip:00:artigli_aperti",
+          "nome": "artigli_aperti",
+          "controlli": {
+            "apertura": 0.15,
+            "forza": 0.3462,
+            "precisione": 0.2154
+          }
+        },
+        {
+          "id": "mani_grip:01:pugno",
+          "nome": "pugno",
+          "controlli": {
+            "apertura": 0.2154,
+            "forza": 0.6731,
+            "precisione": 0.6731
+          }
+        },
+        {
+          "id": "mani_grip:02:grip_roccia",
+          "nome": "grip_roccia",
+          "controlli": {
+            "apertura": 0.2808,
+            "forza": 1.0,
+            "precisione": 0.2154
+          }
+        },
+        {
+          "id": "mani_grip:03:palmo_spinta",
+          "nome": "palmo_spinta",
+          "controlli": {
+            "apertura": 0.3462,
+            "forza": 0.4115,
+            "precisione": 0.6731
+          }
+        },
+        {
+          "id": "mani_grip:04:pinch",
+          "nome": "pinch",
+          "controlli": {
+            "apertura": 0.4115,
+            "forza": 0.7385,
+            "precisione": 0.2154
+          }
+        },
+        {
+          "id": "mani_grip:05:presa_braccio",
+          "nome": "presa_braccio",
+          "controlli": {
+            "apertura": 0.4769,
+            "forza": 0.15,
+            "precisione": 0.6731
+          }
+        },
+        {
+          "id": "mani_grip:06:mani_ruggito",
+          "nome": "mani_ruggito",
+          "controlli": {
+            "apertura": 0.5423,
+            "forza": 0.4769,
+            "precisione": 0.2154
+          }
+        },
+        {
+          "id": "mani_grip:07:dita_tese",
+          "nome": "dita_tese",
+          "controlli": {
+            "apertura": 0.6077,
+            "forza": 0.8038,
+            "precisione": 0.6731
+          }
+        },
+        {
+          "id": "mani_grip:08:grip_terra",
+          "nome": "grip_terra",
+          "controlli": {
+            "apertura": 0.6731,
+            "forza": 0.2154,
+            "precisione": 0.2154
+          }
+        },
+        {
+          "id": "mani_grip:09:blocco",
+          "nome": "blocco",
+          "controlli": {
+            "apertura": 0.7385,
+            "forza": 0.5423,
+            "precisione": 0.6731
+          }
+        },
+        {
+          "id": "mani_grip:10:afferra_coda",
+          "nome": "afferra_coda",
+          "controlli": {
+            "apertura": 0.8038,
+            "forza": 0.8692,
+            "precisione": 0.2154
+          }
+        },
+        {
+          "id": "mani_grip:11:mani_vittoria",
+          "nome": "mani_vittoria",
+          "controlli": {
+            "apertura": 0.8692,
+            "forza": 0.2808,
+            "precisione": 0.6731
+          }
+        },
+        {
+          "id": "mani_grip:12:nocche_terra",
+          "nome": "nocche_terra",
+          "controlli": {
+            "apertura": 0.9346,
+            "forza": 0.6077,
+            "precisione": 0.2154
+          }
+        },
+        {
+          "id": "mani_grip:13:presa_doppia",
+          "nome": "presa_doppia",
+          "controlli": {
+            "apertura": 1.0,
+            "forza": 0.9346,
+            "precisione": 0.6731
+          }
+        }
+      ]
+    },
+    "movimento_peso": {
+      "target_motore": "motion.weight",
+      "parametri": [
+        "velocita",
+        "inerzia",
+        "contatto"
+      ],
+      "opzioni": [
+        {
+          "id": "movimento_peso:00:peso_gigante",
+          "nome": "peso_gigante",
+          "controlli": {
+            "velocita": 0.15,
+            "inerzia": 0.15,
+            "contatto": 0.15
+          }
+        },
+        {
+          "id": "movimento_peso:01:rimbalzo_cartoon",
+          "nome": "rimbalzo_cartoon",
+          "controlli": {
+            "velocita": 0.2067,
+            "inerzia": 0.4333,
+            "contatto": 0.5467
+          }
+        },
+        {
+          "id": "movimento_peso:02:anticipazione_lunga",
+          "nome": "anticipazione_lunga",
+          "controlli": {
+            "velocita": 0.2633,
+            "inerzia": 0.7167,
+            "contatto": 0.9433
+          }
+        },
+        {
+          "id": "movimento_peso:03:overshoot",
+          "nome": "overshoot",
+          "controlli": {
+            "velocita": 0.32,
+            "inerzia": 1.0,
+            "contatto": 0.4333
+          }
+        },
+        {
+          "id": "movimento_peso:04:follow_through",
+          "nome": "follow_through",
+          "controlli": {
+            "velocita": 0.3767,
+            "inerzia": 0.3767,
+            "contatto": 0.83
+          }
+        },
+        {
+          "id": "movimento_peso:05:foot_plant",
+          "nome": "foot_plant",
+          "controlli": {
+            "velocita": 0.4333,
+            "inerzia": 0.66,
+            "contatto": 0.32
+          }
+        },
+        {
+          "id": "movimento_peso:06:scivolata_controllata",
+          "nome": "scivolata_controllata",
+          "controlli": {
+            "velocita": 0.49,
+            "inerzia": 0.9433,
+            "contatto": 0.7167
+          }
+        },
+        {
+          "id": "movimento_peso:07:salto_arco",
+          "nome": "salto_arco",
+          "controlli": {
+            "velocita": 0.5467,
+            "inerzia": 0.32,
+            "contatto": 0.2067
+          }
+        },
+        {
+          "id": "movimento_peso:08:atterraggio_polvere",
+          "nome": "atterraggio_polvere",
+          "controlli": {
+            "velocita": 0.6033,
+            "inerzia": 0.6033,
+            "contatto": 0.6033
+          }
+        },
+        {
+          "id": "movimento_peso:09:torsione_elastica",
+          "nome": "torsione_elastica",
+          "controlli": {
+            "velocita": 0.66,
+            "inerzia": 0.8867,
+            "contatto": 1.0
+          }
+        },
+        {
+          "id": "movimento_peso:10:lean_potenza",
+          "nome": "lean_potenza",
+          "controlli": {
+            "velocita": 0.7167,
+            "inerzia": 0.2633,
+            "contatto": 0.49
+          }
+        },
+        {
+          "id": "movimento_peso:11:shake_impatto",
+          "nome": "shake_impatto",
+          "controlli": {
+            "velocita": 0.7733,
+            "inerzia": 0.5467,
+            "contatto": 0.8867
+          }
+        },
+        {
+          "id": "movimento_peso:12:slow_peak",
+          "nome": "slow_peak",
+          "controlli": {
+            "velocita": 0.83,
+            "inerzia": 0.83,
+            "contatto": 0.3767
+          }
+        },
+        {
+          "id": "movimento_peso:13:snap_chiusura",
+          "nome": "snap_chiusura",
+          "controlli": {
+            "velocita": 0.8867,
+            "inerzia": 0.2067,
+            "contatto": 0.7733
+          }
+        },
+        {
+          "id": "movimento_peso:14:onda_pubblico",
+          "nome": "onda_pubblico",
+          "controlli": {
+            "velocita": 0.9433,
+            "inerzia": 0.49,
+            "contatto": 0.2633
+          }
+        },
+        {
+          "id": "movimento_peso:15:respiro_idle",
+          "nome": "respiro_idle",
+          "controlli": {
+            "velocita": 1.0,
+            "inerzia": 0.7733,
+            "contatto": 0.66
+          }
+        }
+      ]
+    },
+    "camera_lente_movimento": {
+      "target_motore": "camera.shot",
+      "parametri": [
+        "focale",
+        "movimento",
+        "vicinanza"
+      ],
+      "opzioni": [
+        {
+          "id": "camera_lente_movimento:00:push_in_basso",
+          "nome": "push_in_basso",
+          "controlli": {
+            "focale": 0.15,
+            "movimento": 0.7385,
+            "vicinanza": 0.3462
+          }
+        },
+        {
+          "id": "camera_lente_movimento:01:dolly_laterale",
+          "nome": "dolly_laterale",
+          "controlli": {
+            "focale": 0.2154,
+            "movimento": 0.15,
+            "vicinanza": 0.8038
+          }
+        },
+        {
+          "id": "camera_lente_movimento:02:orbit_breve",
+          "nome": "orbit_breve",
+          "controlli": {
+            "focale": 0.2808,
+            "movimento": 0.4769,
+            "vicinanza": 0.3462
+          }
+        },
+        {
+          "id": "camera_lente_movimento:03:crane_down",
+          "nome": "crane_down",
+          "controlli": {
+            "focale": 0.3462,
+            "movimento": 0.8038,
+            "vicinanza": 0.8038
+          }
+        },
+        {
+          "id": "camera_lente_movimento:04:close_morso",
+          "nome": "close_morso",
+          "controlli": {
+            "focale": 0.4115,
+            "movimento": 0.2154,
+            "vicinanza": 0.3462
+          }
+        },
+        {
+          "id": "camera_lente_movimento:05:close_occhio",
+          "nome": "close_occhio",
+          "controlli": {
+            "focale": 0.4769,
+            "movimento": 0.5423,
+            "vicinanza": 0.8038
+          }
+        },
+        {
+          "id": "camera_lente_movimento:06:wide_arena",
+          "nome": "wide_arena",
+          "controlli": {
+            "focale": 0.5423,
+            "movimento": 0.8692,
+            "vicinanza": 0.3462
+          }
+        },
+        {
+          "id": "camera_lente_movimento:07:tele_compressione",
+          "nome": "tele_compressione",
+          "controlli": {
+            "focale": 0.6077,
+            "movimento": 0.2808,
+            "vicinanza": 0.8038
+          }
+        },
+        {
+          "id": "camera_lente_movimento:08:grandangolo_eroico",
+          "nome": "grandangolo_eroico",
+          "controlli": {
+            "focale": 0.6731,
+            "movimento": 0.6077,
+            "vicinanza": 0.3462
+          }
+        },
+        {
+          "id": "camera_lente_movimento:09:tracking_affondo",
+          "nome": "tracking_affondo",
+          "controlli": {
+            "focale": 0.7385,
+            "movimento": 0.9346,
+            "vicinanza": 0.8038
+          }
+        },
+        {
+          "id": "camera_lente_movimento:10:pullback_vittoria",
+          "nome": "pullback_vittoria",
+          "controlli": {
+            "focale": 0.8038,
+            "movimento": 0.3462,
+            "vicinanza": 0.3462
+          }
+        },
+        {
+          "id": "camera_lente_movimento:11:pan_pubblico",
+          "nome": "pan_pubblico",
+          "controlli": {
+            "focale": 0.8692,
+            "movimento": 0.6731,
+            "vicinanza": 0.8038
+          }
+        },
+        {
+          "id": "camera_lente_movimento:12:tilt_vulcano",
+          "nome": "tilt_vulcano",
+          "controlli": {
+            "focale": 0.9346,
+            "movimento": 1.0,
+            "vicinanza": 0.3462
+          }
+        },
+        {
+          "id": "camera_lente_movimento:13:handheld_morbido",
+          "nome": "handheld_morbido",
+          "controlli": {
+            "focale": 1.0,
+            "movimento": 0.4115,
+            "vicinanza": 0.8038
+          }
+        }
+      ]
+    },
+    "vfx_potere": {
+      "target_motore": "vfx.power",
+      "parametri": [
+        "intensita",
+        "densita",
+        "durata"
+      ],
+      "opzioni": [
+        {
+          "id": "vfx_potere:00:anelli_ruggito",
+          "nome": "anelli_ruggito",
+          "controlli": {
+            "intensita": 0.15,
+            "densita": 0.49,
+            "durata": 0.2633
+          }
+        },
+        {
+          "id": "vfx_potere:01:cono_oro",
+          "nome": "cono_oro",
+          "controlli": {
+            "intensita": 0.2067,
+            "densita": 0.7733,
+            "durata": 0.66
+          }
+        },
+        {
+          "id": "vfx_potere:02:beam_occhio",
+          "nome": "beam_occhio",
+          "controlli": {
+            "intensita": 0.2633,
+            "densita": 0.15,
+            "durata": 0.15
+          }
+        },
+        {
+          "id": "vfx_potere:03:shockwave_morso",
+          "nome": "shockwave_morso",
+          "controlli": {
+            "intensita": 0.32,
+            "densita": 0.4333,
+            "durata": 0.5467
+          }
+        },
+        {
+          "id": "vfx_potere:04:scintille_denti",
+          "nome": "scintille_denti",
+          "controlli": {
+            "intensita": 0.3767,
+            "densita": 0.7167,
+            "durata": 0.9433
+          }
+        },
+        {
+          "id": "vfx_potere:05:polvere_atterraggio",
+          "nome": "polvere_atterraggio",
+          "controlli": {
+            "intensita": 0.4333,
+            "densita": 1.0,
+            "durata": 0.4333
+          }
+        },
+        {
+          "id": "vfx_potere:06:brace_spirale",
+          "nome": "brace_spirale",
+          "controlli": {
+            "intensita": 0.49,
+            "densita": 0.3767,
+            "durata": 0.83
+          }
+        },
+        {
+          "id": "vfx_potere:07:onde_acqua",
+          "nome": "onde_acqua",
+          "controlli": {
+            "intensita": 0.5467,
+            "densita": 0.66,
+            "durata": 0.32
+          }
+        },
+        {
+          "id": "vfx_potere:08:cristalli_rotti",
+          "nome": "cristalli_rotti",
+          "controlli": {
+            "intensita": 0.6033,
+            "densita": 0.9433,
+            "durata": 0.7167
+          }
+        },
+        {
+          "id": "vfx_potere:09:aura_oro",
+          "nome": "aura_oro",
+          "controlli": {
+            "intensita": 0.66,
+            "densita": 0.32,
+            "durata": 0.2067
+          }
+        },
+        {
+          "id": "vfx_potere:10:aura_rossa",
+          "nome": "aura_rossa",
+          "controlli": {
+            "intensita": 0.7167,
+            "densita": 0.6033,
+            "durata": 0.6033
+          }
+        },
+        {
+          "id": "vfx_potere:11:fulmine_arena",
+          "nome": "fulmine_arena",
+          "controlli": {
+            "intensita": 0.7733,
+            "densita": 0.8867,
+            "durata": 1.0
+          }
+        },
+        {
+          "id": "vfx_potere:12:fumo_vulcano",
+          "nome": "fumo_vulcano",
+          "controlli": {
+            "intensita": 0.83,
+            "densita": 0.2633,
+            "durata": 0.49
+          }
+        },
+        {
+          "id": "vfx_potere:13:stelle_dizzy",
+          "nome": "stelle_dizzy",
+          "controlli": {
+            "intensita": 0.8867,
+            "densita": 0.5467,
+            "durata": 0.8867
+          }
+        },
+        {
+          "id": "vfx_potere:14:trail_artigli",
+          "nome": "trail_artigli",
+          "controlli": {
+            "intensita": 0.9433,
+            "densita": 0.83,
+            "durata": 0.3767
+          }
+        },
+        {
+          "id": "vfx_potere:15:esplosione_morbida",
+          "nome": "esplosione_morbida",
+          "controlli": {
+            "intensita": 1.0,
+            "densita": 0.2067,
+            "durata": 0.7733
+          }
+        }
+      ]
+    },
+    "transizione_audio": {
+      "target_motore": "edit.transition_audio",
+      "parametri": [
+        "energia",
+        "sync",
+        "durata"
+      ],
+      "opzioni": [
+        {
+          "id": "transizione_audio:00:iris_ruggito",
+          "nome": "iris_ruggito",
+          "controlli": {
+            "energia": 0.15,
+            "sync": 0.2154,
+            "durata": 0.4769
+          }
+        },
+        {
+          "id": "transizione_audio:01:bite_chomp",
+          "nome": "bite_chomp",
+          "controlli": {
+            "energia": 0.2154,
+            "sync": 0.5423,
+            "durata": 0.9346
+          }
+        },
+        {
+          "id": "transizione_audio:02:zoom_occhio",
+          "nome": "zoom_occhio",
+          "controlli": {
+            "energia": 0.2808,
+            "sync": 0.8692,
+            "durata": 0.4769
+          }
+        },
+        {
+          "id": "transizione_audio:03:wipe_lava",
+          "nome": "wipe_lava",
+          "controlli": {
+            "energia": 0.3462,
+            "sync": 0.2808,
+            "durata": 0.9346
+          }
+        },
+        {
+          "id": "transizione_audio:04:wipe_acqua",
+          "nome": "wipe_acqua",
+          "controlli": {
+            "energia": 0.4115,
+            "sync": 0.6077,
+            "durata": 0.4769
+          }
+        },
+        {
+          "id": "transizione_audio:05:dissolve_brace",
+          "nome": "dissolve_brace",
+          "controlli": {
+            "energia": 0.4769,
+            "sync": 0.9346,
+            "durata": 0.9346
+          }
+        },
+        {
+          "id": "transizione_audio:06:gate_arena",
+          "nome": "gate_arena",
+          "controlli": {
+            "energia": 0.5423,
+            "sync": 0.3462,
+            "durata": 0.4769
+          }
+        },
+        {
+          "id": "transizione_audio:07:match_morso",
+          "nome": "match_morso",
+          "controlli": {
+            "energia": 0.6077,
+            "sync": 0.6731,
+            "durata": 0.9346
+          }
+        },
+        {
+          "id": "transizione_audio:08:cut_impatto",
+          "nome": "cut_impatto",
+          "controlli": {
+            "energia": 0.6731,
+            "sync": 1.0,
+            "durata": 0.4769
+          }
+        },
+        {
+          "id": "transizione_audio:09:whip_pan",
+          "nome": "whip_pan",
+          "controlli": {
+            "energia": 0.7385,
+            "sync": 0.4115,
+            "durata": 0.9346
+          }
+        },
+        {
+          "id": "transizione_audio:10:flash_controllato",
+          "nome": "flash_controllato",
+          "controlli": {
+            "energia": 0.8038,
+            "sync": 0.7385,
+            "durata": 0.4769
+          }
+        },
+        {
+          "id": "transizione_audio:11:silenzio_picco",
+          "nome": "silenzio_picco",
+          "controlli": {
+            "energia": 0.8692,
+            "sync": 0.15,
+            "durata": 0.9346
+          }
+        },
+        {
+          "id": "transizione_audio:12:boom_slam",
+          "nome": "boom_slam",
+          "controlli": {
+            "energia": 0.9346,
+            "sync": 0.4769,
+            "durata": 0.4769
+          }
+        },
+        {
+          "id": "transizione_audio:13:sparkle_vittoria",
+          "nome": "sparkle_vittoria",
+          "controlli": {
+            "energia": 1.0,
+            "sync": 0.8038,
+            "durata": 0.9346
+          }
+        }
+      ]
+    }
+  },
+  "uso_motore": "seed -> scelta opzione per asse -> controlli normalizzati -> layout Godot/Blender -> gate Monitor",
+  "gap_qualita": "Libreria parametrica: non e' film-3D finche' applicata e verificata in scena."
+}

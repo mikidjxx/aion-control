@@ -1,0 +1,21 @@
+<!-- Sezione #runner-gpu-pc da incollare in public/index.html di aion-control -->
+<section id="runner-gpu-pc">
+ <h2>⚡ Runner GPU PC (WebGPU)</h2>
+ <p>La GPU del tuo PC Windows renderizza dentro AION. Zero installazioni, zero carta.
+ Apri in Chrome/Edge aggiornato, premi Avvia, guarda fps, registra clip, importala in Libreria.</p>
+ <canvas id="aionGpuCanvas" width="540" height="960"></canvas>
+ <p id="aionGpuStatus">Pronto.</p>
+ <button id="aionGpuStart">▶ Avvia GPU PC</button>
+ <button id="aionGpuRec">🎬 Registra 5s</button>
+ <script type="module">
+  import { initRunner } from './runner.js';
+  let runner;
+  aionGpuStart.onclick = async () => runner = await initRunner(aionGpuCanvas, aionGpuStatus);
+  aionGpuRec.onclick = async () => {
+    if (!runner) return alert('Prima avvia la GPU PC');
+    const { blob } = await runner.encode();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'aion-runner-gpu-pc.webm'; a.click();
+  };
+ </script>
+</section>

@@ -1,0 +1,66 @@
+{
+  "agente": "GraficaSup4 ambienti profondita superiore",
+  "strati": [
+    {
+      "nome": "cielo_luna",
+      "Z_m": 120,
+      "parallasse_px_cam2": 6
+    },
+    {
+      "nome": "vulcano_lontano",
+      "Z_m": 80,
+      "parallasse_px_cam2": 8
+    },
+    {
+      "nome": "vulcano_medio",
+      "Z_m": 55,
+      "parallasse_px_cam2": 12
+    },
+    {
+      "nome": "tribune_pubblico",
+      "Z_m": 34,
+      "parallasse_px_cam2": 20
+    },
+    {
+      "nome": "fossato_megalodonte",
+      "Z_m": 20,
+      "parallasse_px_cam2": 36
+    },
+    {
+      "nome": "piattaforma",
+      "Z_m": 12,
+      "parallasse_px_cam2": 60
+    },
+    {
+      "nome": "foreground_rocce",
+      "Z_m": 5,
+      "parallasse_px_cam2": 144
+    }
+  ],
+  "cue_profondita": [
+    "parallasse 1/Z 7 strati",
+    "prospettiva atmosferica tribune/vulcani",
+    "DOF blur lontano 2.2px vicino 5px",
+    "occlusione foreground rocce",
+    "scala prospettica pubblico e increspature",
+    "riflesso luna fossato",
+    "vignetta+grade"
+  ],
+  "prima": {
+    "saturazione": 0.2119,
+    "gradiente_dettaglio": 0.0074,
+    "contrasto": 0.1915
+  },
+  "dopo": {
+    "saturazione": 0.2088,
+    "gradiente_dettaglio": 0.0086,
+    "contrasto": 0.1843
+  },
+  "motion_media": 5.175,
+  "frame_congelati": 0,
+  "megalodonti": 1,
+  "testo": 0,
+  "video": "540x960 12fps nativi 3s",
+  "gate": "PASS",
+  "gap": "ambiente procedurale 2.5D a strati, non render 3D GLB; personaggi assenti in questa proof ambiente; benchmark film-3D resta FAIL finche sculpt/hero GPU"
+}

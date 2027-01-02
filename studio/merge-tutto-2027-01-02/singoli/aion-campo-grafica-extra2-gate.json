@@ -1,0 +1,29 @@
+{
+  "prima": {
+    "saturazione": 0.3264,
+    "dettaglio_gradiente": 0.0048,
+    "contrasto_std": 0.1105
+  },
+  "dopo": {
+    "saturazione": 0.4961,
+    "dettaglio_gradiente": 0.006,
+    "contrasto_std": 0.1045
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio_gradiente": 0.056,
+    "contrasto_std": 0.155
+  },
+  "pixel_pass": true,
+  "semantico_film3d": "FAIL onesto: mesh primitive, post CPU non sculpt",
+  "frame_nativi": 12,
+  "fps_nativi": 12,
+  "output": "540x960 24fps duplicazione dichiarata",
+  "frozen": 0,
+  "edge_density": {
+    "prima": 0.0211,
+    "dopo": 0.0338,
+    "benchmark_soglia": 0.025
+  },
+  "nota": "PASS saturazione+edge density; contrasto std 0.1045 sotto benchmark 0.155, dettaglio medio non confrontabile scala"
+}

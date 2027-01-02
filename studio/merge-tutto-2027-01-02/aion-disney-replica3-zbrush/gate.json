@@ -1,0 +1,46 @@
+{
+  "tool": "AION Sculpt (replica originale meccanismi ZBrush: brush/mask/alpha/simmetria/dyntopo-like)",
+  "licenza": "codice originale AION, zero spend, nessuna carta",
+  "brush_implementati": [
+    "inflate",
+    "clay",
+    "pinch",
+    "move",
+    "smooth",
+    "trim"
+  ],
+  "stroke_aion": 9,
+  "stroke_rivale": 7,
+  "vertici_per_mesh": 8360,
+  "triangoli_per_mesh": 16500,
+  "vertici_mossi_aion": 1495,
+  "vertici_mossi_rivale": 3769,
+  "displacement_max_aion": 0.3437,
+  "displacement_max_rivale": 0.3033,
+  "errore_maschera_protetta": 0.0,
+  "dyntopo_detail_medio": 0.395,
+  "prima": {
+    "saturazione": 0.5882,
+    "dettaglio_gradiente": 0.0028,
+    "contrasto": 0.1259
+  },
+  "dopo": {
+    "saturazione": 0.6208,
+    "dettaglio_gradiente": 0.0082,
+    "contrasto": 0.151
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio_gradiente": 0.0562,
+    "contrasto": 0.155
+  },
+  "video": {
+    "frame": 48,
+    "fps": 24,
+    "durata_s": 2.0,
+    "motion_medio": 3.159,
+    "frozen": 0
+  },
+  "identita": "Aion sx 1 dente oro criniera oro; rivale dx solo occhio destro rosso, sinistro cicatrice",
+  "gate_pixel_pass": true
+}

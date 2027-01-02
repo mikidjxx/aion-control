@@ -1,0 +1,58 @@
+{
+ "strati": 64,
+ "famiglie": 8,
+ "ricette_valutate": 1024,
+ "vecchio_gate_7strati_pass": "1024/1024 (zero discriminazione)",
+ "score_medio_64": 58.14,
+ "score_min": 53,
+ "score_max": 61,
+ "distribuzione_score": {
+  "53": 2,
+  "54": 9,
+  "55": 20,
+  "56": 58,
+  "57": 191,
+  "58": 310,
+  "59": 321,
+  "60": 102,
+  "61": 11
+ },
+ "tier": {
+  "A>=60": 113,
+  "B56-59": 880,
+  "C<56": 31
+ },
+ "selezione_precisa_top256_score_medio": 59.48,
+ "selezione_copertura_vocabolario": {
+  "cielo": "12/12",
+  "vulcano": "8/8",
+  "tribune": "6/6",
+  "pubblico": "10/10",
+  "fossato": "6/6",
+  "piattaforma": "8/8",
+  "foreground": "8/8",
+  "luce": "10/10",
+  "camera": "8/8",
+  "vfx": "12/12",
+  "acting": "10/10",
+  "transizione": "12/12",
+  "grade": "8/8"
+ },
+ "selezione_copertura_piena": true,
+ "audit_exp3": {
+  "palette": 2160,
+  "palette_id_unici": 2160,
+  "palette_hex_validi": 2160,
+  "palette_sat_0_1": 2160,
+  "materiali": 4608,
+  "materiali_id_unici": 4608,
+  "materiali_roughness_0_1": 4608,
+  "materiali_albedo_hex": 4608,
+  "suoni": 15360,
+  "suoni_id_unici": 15360,
+  "suoni_lufs_m14": 15360,
+  "suoni_durata_pos": 15360
+ },
+ "pass": true,
+ "nota_onesta": "Precisione di selezione/coerenza libreria, non qualita' film-3D: ogni ricetta selezionata deve ancora passare gate monitor Mecha Cat in scena Godot/Blender."
+}

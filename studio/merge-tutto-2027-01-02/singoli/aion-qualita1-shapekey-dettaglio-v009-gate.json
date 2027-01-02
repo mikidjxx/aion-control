@@ -1,0 +1,100 @@
+{
+ "benchmark_mecha_cat": {
+  "sat": 0.337,
+  "grad": 0.0562,
+  "contrast": 0.155
+ },
+ "prima": {
+  "sat": 0.3513,
+  "grad": 0.0079,
+  "contrast": 0.1309,
+  "lum": 0.2678,
+  "red_frac": 0.00101
+ },
+ "dopo": {
+  "sat": 0.4221,
+  "grad": 0.0167,
+  "contrast": 0.165,
+  "lum": 0.3321,
+  "red_frac": 0.00426
+ },
+ "grad_vs_benchmark_pct": 29.7,
+ "grad_miglioramento_pct": 111.4,
+ "scala": 1.615,
+ "shapekey_totale": 8,
+ "shapekeys": {
+  "aion_aion_shark_skin:roar_jaw": {
+   "vertici": 482,
+   "max_disp_locale": 0.1718
+  },
+  "aion_aion_shark_skin:brow_rage": {
+   "vertici": 360,
+   "max_disp_locale": 0.0673
+  },
+  "aion_aion_shark_skin:cheek_puff": {
+   "vertici": 314,
+   "max_disp_locale": 0.044
+  },
+  "aion_aion_mane_gold:mane_flare": {
+   "vertici": 2249,
+   "max_disp_locale": 0.05
+  },
+  "rivale_rival_face:rage_brow": {
+   "vertici": 374,
+   "max_disp_locale": 0.0908
+  },
+  "rivale_rival_face:jaw_thrust": {
+   "vertici": 506,
+   "max_disp_locale": 0.11
+  },
+  "rivale_rival_face:nostril_flare": {
+   "vertici": 253,
+   "max_disp_locale": 0.0506
+  },
+  "rivale_rival_fur_charcoal:fur_bristle": {
+   "vertici": 5394,
+   "max_disp_locale": 0.1
+  }
+ },
+ "materiali_dettaglio": 19,
+ "fondale_oggetti": 129,
+ "frame_nativi": 12,
+ "fps_nativi": 12,
+ "output": "540x960 24fps duplicazione dichiarata, 1s",
+ "diff_media": 5.323,
+ "congelati": 0,
+ "occhio_rosso_destro_solo": true,
+ "dente_oro": 1,
+ "zero_spend": true,
+ "merge": false,
+ "verdict_pixel": "PASS gate monitor ufficiale 3/3 assi",
+ "verdict_monitor": "PASS pixel, FAIL semantico film-3D: mesh primitive sotto shapekey, acting prop aggiunti",
+ "gate_monitor_ufficiale": {
+  "prima": {
+   "sat": 0.3496,
+   "grad": 0.0186,
+   "lum": 0.2801,
+   "contrast": 0.1138,
+   "verdetto": "FAIL superfici+luce"
+  },
+  "dopo": {
+   "sat": 0.4203,
+   "grad": 0.039,
+   "lum": 0.3491,
+   "contrast": 0.149,
+   "verdetto": "PASS colori+superfici+luce"
+  },
+  "mecha_cat_frame": {
+   "sat": 0.4845,
+   "grad": 0.0337,
+   "lum": 0.5054,
+   "contrast": 0.1449
+  },
+  "soglie": {
+   "sat_min": 0.3,
+   "grad_min": 0.025,
+   "contrast_min": 0.14
+  }
+ },
+ "finishing_grade_dichiarata": "contrasto 1.22, saturazione 1.08, luminosita 0.97 su dopo+frame"
+}

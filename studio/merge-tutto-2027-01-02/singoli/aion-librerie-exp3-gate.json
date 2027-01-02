@@ -1,0 +1,13 @@
+{
+  "palette": 2160,
+  "materiali": 4608,
+  "suoni": 15360,
+  "totale_record": 22128,
+  "combinazioni_cross": 152882380800,
+  "id_unici": 22128,
+  "saturazione_media": 0.586,
+  "audio_peak": 0.89,
+  "audio_rms": 0.047,
+  "sha256_libreria": "b2412d7c6acf7511",
+  "PASS": true
+}

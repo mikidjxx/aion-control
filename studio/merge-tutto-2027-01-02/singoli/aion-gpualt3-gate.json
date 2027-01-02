@@ -1,0 +1,21 @@
+{
+  "invenzione": "GPUAlt3 interpolazione motion-compensated FB + upscaling edge-aware CPU",
+  "nativo_economico": "270x480@8fps",
+  "output": "540x960@24fps",
+  "pixel_renderizzati_ratio": 0.0833,
+  "risparmio_render": "12x meno pixel da renderizzare",
+  "psnr_recon_db": 27.69,
+  "psnr_baseline_db": 25.5,
+  "psnr_solo_interpolati_recon_db": 26.48,
+  "psnr_solo_interpolati_baseline_db": 22.88,
+  "ssim_recon": 0.9398,
+  "ssim_baseline": 0.9038,
+  "frame_output": 43,
+  "frozen": 0,
+  "motion_medio": 4.958,
+  "tempo_cpu_totale_s": 49.53,
+  "tempo_cpu_per_frame_ms": 1152.0,
+  "gpu_usata": false,
+  "spesa": 0,
+  "gate": "PASS"
+}

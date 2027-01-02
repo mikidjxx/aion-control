@@ -1,0 +1,25 @@
+{
+ "prima": {
+  "saturazione": 0.1464,
+  "gradiente_dettaglio": 0.017,
+  "contrasto_std": 0.1671,
+  "luminanza": 0.3636
+ },
+ "dopo": {
+  "saturazione": 0.3242,
+  "gradiente_dettaglio": 0.0167,
+  "contrasto_std": 0.1118,
+  "luminanza": 0.3294
+ },
+ "diff_media": 31.27,
+ "benchmark_mechacat": {
+  "saturazione": 0.337,
+  "gradiente": 0.056
+ },
+ "soglie_monitor": {
+  "saturazione_min": 0.3,
+  "gradiente_min": 0.025,
+  "contrasto_min": 0.14
+ },
+ "pixel_pass": false
+}

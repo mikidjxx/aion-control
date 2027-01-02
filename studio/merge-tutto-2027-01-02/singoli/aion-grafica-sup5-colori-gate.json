@@ -1,0 +1,46 @@
+{
+  "prima": {
+    "saturazione": 0.3207,
+    "dettaglio_gradiente": 0.0134,
+    "contrasto_std": 0.1383,
+    "clipping_alte_pct": 0.67,
+    "clipping_basse_pct": 0.0,
+    "media_rgb": [
+      0.4439,
+      0.3297,
+      0.3676
+    ]
+  },
+  "dopo": {
+    "saturazione": 0.4336,
+    "dettaglio_gradiente": 0.0255,
+    "contrasto_std": 0.2012,
+    "clipping_alte_pct": 1.018,
+    "clipping_basse_pct": 0.415,
+    "media_rgb": [
+      0.4027,
+      0.337,
+      0.3628
+    ]
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.3508,
+    "dettaglio_gradiente": 0.0184,
+    "contrasto_std": 0.1572,
+    "clipping_alte_pct": 0.015,
+    "clipping_basse_pct": 0.01,
+    "media_rgb": [
+      0.5203,
+      0.5121,
+      0.5773
+    ]
+  },
+  "soglie": {
+    "saturazione_min": 0.3,
+    "dettaglio_min": 0.025,
+    "contrasto_min": 0.14,
+    "clipping_alte_max_pct": 2.0
+  },
+  "pass_pixel": true,
+  "nota": "Gate colore/filtri; semantico film-3D resta FAIL finche mesh/acting non salgono (monitor)."
+}

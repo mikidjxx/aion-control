@@ -1,0 +1,46 @@
+{
+  "backlog": 48,
+  "secondi_pianificazione_x2": 0.064,
+  "naive_fifo": {
+    "task_eseguite": 48,
+    "violazioni_regole": 5,
+    "duplicati_eseguiti": 6,
+    "approvazioni_mirko": 11,
+    "costo_cpu_min": 696
+  },
+  "manager": {
+    "pianificate": 32,
+    "duplicati_rimossi": 6,
+    "bloccate_regole": 5,
+    "in_attesa": 5,
+    "gruppi_merge": 7,
+    "approvazioni_mirko": 7,
+    "costo_cpu_min": 468.0,
+    "hash_piano": "8f75ae68e28b1682"
+  },
+  "cpu_risparmiata_min": 228.0,
+  "approvazioni_risparmiate": 4,
+  "deterministico": true,
+  "gate_proof_debole": {
+    "pass": false,
+    "assi": {
+      "saturazione": true,
+      "dettaglio": false,
+      "contrasto": true,
+      "frozen": true,
+      "scala": true,
+      "audio": true,
+      "semantico_film3d": false
+    },
+    "asse_debole": "dettaglio",
+    "azione": "torna all'agente: rafforza dettaglio, rigenera solo segmento bocciato"
+  },
+  "gate_proof_forte_pass": true,
+  "pass_zero_violazioni": true,
+  "pass_dedup": true,
+  "pass_merge_raggruppati": true,
+  "pass_deterministico": true,
+  "pass_gate_monitor": true,
+  "film3d_semantico": "FAIL onesto: gestione/pipeline, non crea sculpt/acting",
+  "gate_pass": true
+}

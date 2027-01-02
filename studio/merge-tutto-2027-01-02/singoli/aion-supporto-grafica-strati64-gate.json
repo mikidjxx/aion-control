@@ -1,0 +1,39 @@
+{
+  "supporto": "grafica strati precisione",
+  "strati_confrontati": [
+    7,
+    64
+  ],
+  "metodo": "64 micro-bande tonali sovrapposte float32, stessa correzione totale, dither Bayer",
+  "risultati": {
+    "7": {
+      "saturazione": 0.583,
+      "contrasto_std": 0.1684,
+      "dettaglio_gradiente": 0.01233,
+      "clipping_pct": 1.039,
+      "errore_curva_mae": 0.005889,
+      "errore_curva_max": 0.009916,
+      "salto_derivata_max": 0.0564,
+      "tempo_s": 2.71
+    },
+    "64": {
+      "saturazione": 0.586,
+      "contrasto_std": 0.1693,
+      "dettaglio_gradiente": 0.01226,
+      "clipping_pct": 1.055,
+      "errore_curva_mae": 7.4e-05,
+      "errore_curva_max": 0.00024,
+      "salto_derivata_max": 0.017,
+      "tempo_s": 1.883
+    }
+  },
+  "checks": {
+    "errore_curva_64_almeno_5x_minore": true,
+    "salto_derivata_64_minore": true,
+    "clipping_64_non_peggio": true,
+    "dettaglio_64_preservato": true,
+    "saturazione_64_in_range": true
+  },
+  "gate": "PASS",
+  "gap_onesto": "precisione filtri vera e misurata; non trasforma mesh primitive/2.5D in film-3D, serve applicare stack in scena Godot/Blender e su clip con coerenza temporale"
+}

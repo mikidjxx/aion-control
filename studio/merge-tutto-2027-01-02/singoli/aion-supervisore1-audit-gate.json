@@ -1,0 +1,77 @@
+{
+ "supervisore": "Supervisore1 grafica+librerie",
+ "benchmark_mecha_cat": {
+  "saturazione": 0.337,
+  "dettaglio_gradiente": 0.056,
+  "contrasto": 0.155,
+  "soggetti_pct": "25-60",
+  "audio": "sync circa -14 LUFS"
+ },
+ "agenti": [
+  {
+   "nome": "GraficaSup1 sculpt",
+   "score": 35,
+   "verdetto": "FAIL",
+   "motivo": "solo prima/script: consegna incompleta"
+  },
+  {
+   "nome": "GraficaSup2 shader",
+   "score": 68,
+   "verdetto": "FAIL",
+   "motivo": "luci meglio, gradiente 43% benchmark, mesh primitive"
+  },
+  {
+   "nome": "GraficaSup3 acting",
+   "score": 52,
+   "verdetto": "FAIL",
+   "motivo": "jerk -38%, ma margini negativi e scena PASS=false"
+  },
+  {
+   "nome": "GraficaSup4 ambienti",
+   "score": 48,
+   "verdetto": "FAIL",
+   "motivo": "2.5D piatto, sat .208, dettaglio .0086"
+  },
+  {
+   "nome": "GraficaSup5 colori",
+   "score": 74,
+   "verdetto": "FAIL",
+   "motivo": "pixel PASS, semantico mesh/acting invariato"
+  },
+  {
+   "nome": "GraficaSup6 suoni/VFX",
+   "score": 20,
+   "verdetto": "FAIL",
+   "motivo": "solo script al cutoff: nessuna proof audio"
+  },
+  {
+   "nome": "LibrerieExp1 pattern",
+   "score": 42,
+   "verdetto": "FAIL",
+   "motivo": "2,0e12 ricette ma tile schematiche, non scena 3D"
+  },
+  {
+   "nome": "LibrerieExp2 movimenti",
+   "score": 30,
+   "verdetto": "FAIL",
+   "motivo": "solo script al cutoff: nessuna proof/gate"
+  },
+  {
+   "nome": "LibrerieExp3 colori/suoni",
+   "score": 55,
+   "verdetto": "FAIL",
+   "motivo": "22.128 record parametrici, non applicati in scena"
+  }
+ ],
+ "verdetto_globale": "FAIL film-3D",
+ "regole_spinta": [
+  "nessuna proof a Mirko come salto se semantico FAIL",
+  "prima/dopo stessa camera e nativo dichiarato",
+  "iterare asse più debole finché dettaglio >=0.040 poi >=0.056",
+  "margini soggetti >=24px, frozen 0, scala 1.615, 1 megalodonte, solo occhio destro rivale rosso",
+  "librerie valide solo se materializzate in scena 3D e gate monitor PASS",
+  "audio sync -14 LUFS su ogni proof"
+ ],
+ "zero_spend": true,
+ "merge": false
+}

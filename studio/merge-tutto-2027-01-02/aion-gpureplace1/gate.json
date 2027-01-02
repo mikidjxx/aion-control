@@ -1,0 +1,32 @@
+{
+  "metodo": "plate cache + dirty tiles semantici + accumulo temporale + 64 micro-strati colore",
+  "frame": 36,
+  "risoluzione": [
+    270,
+    480
+  ],
+  "baseline_secondi": 44.901,
+  "ottimizzato_secondi": 4.282,
+  "speedup": 10.49,
+  "dirty_tile_ratio": 0.4286,
+  "pixel_risparmiati_pct": 57.1,
+  "mae_vs_baseline": 0.227,
+  "psnr_db": 43.74,
+  "saturazione": 0.5812,
+  "dettaglio_gradiente": 0.0505,
+  "contrasto": 0.1456,
+  "motion": 1.475,
+  "frozen": 0,
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "pass_speedup_ge_3": true,
+  "pass_psnr_ge_28": true,
+  "pass_saturazione_ge_030": true,
+  "pass_contrasto_ge_014": true,
+  "pass_frozen_0": true,
+  "film3d_semantico": "FAIL onesto: proof architettura CPU, personaggi stilizzati; non inventa sculpt/acting",
+  "gate_pass": true
+}

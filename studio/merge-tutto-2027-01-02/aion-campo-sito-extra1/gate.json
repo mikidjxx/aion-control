@@ -1,0 +1,16 @@
+{
+  "pass": true,
+  "checks": {
+    "caption_id_e_salvataggio": true,
+    "handler_prima_guard_dati": true,
+    "package_guard": true,
+    "precheck_upload_100mb_tipo": true,
+    "manual_storage_try": true,
+    "view_guard_no_pagina_vuota": true,
+    "touch44_font16": true,
+    "nessuna_rimozione_flow_publish": true
+  },
+  "bytes_prima": 1405040,
+  "bytes_dopo": 1406467,
+  "delta": 1427
+}

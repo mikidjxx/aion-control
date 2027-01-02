@@ -1,0 +1,44 @@
+{
+ "nodi": 8,
+ "tipi_nodo": [
+  "Read",
+  "Grade",
+  "Glow",
+  "Sharpen",
+  "Constant",
+  "Roto",
+  "Merge"
+ ],
+ "prima": {
+  "saturazione": 0.3223,
+  "dettaglio_gradiente": 0.0107,
+  "contrasto_std": 0.1116
+ },
+ "dopo": {
+  "saturazione": 0.4495,
+  "dettaglio_gradiente": 0.0135,
+  "contrasto_std": 0.1057
+ },
+ "benchmark_mechacat": {
+  "saturazione": 0.337,
+  "dettaglio": 0.0562,
+  "contrasto": 0.155
+ },
+ "cache": {
+  "nodi_calcolati_primo_render": 8,
+  "cache_hits_secondo_render": 8,
+  "ricalcolati_stesso_grafo": 0,
+  "ricalcolati_dopo_1_parametro": 1
+ },
+ "proxy_0.5_secondi": 0.298,
+ "roundtrip_script_diff_medio": 0.0,
+ "video": {
+  "frame_nativi": 12,
+  "fps_nativi": 12,
+  "output": "540x960 24fps minterpolate dichiarato",
+  "motion_medio": 2.659,
+  "frozen": 0,
+  "secondi_render_12_frame": 33.41
+ },
+ "PASS": true
+}

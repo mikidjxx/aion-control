@@ -1,0 +1,432 @@
+{
+  "task_totali": 48,
+  "pianificate": 32,
+  "duplicati_rimossi": 6,
+  "bloccate_regole": 5,
+  "in_attesa": 5,
+  "gruppi_merge": 7,
+  "approvazioni_mirko": 7,
+  "costo_cpu_min": 468.0,
+  "budget_cpu_min": 480,
+  "ordine_piano": [
+    "bad7",
+    "bad8",
+    "t33",
+    "t21",
+    "t17",
+    "t26",
+    "t27",
+    "t25",
+    "t01",
+    "t13",
+    "t28",
+    "t11",
+    "t34",
+    "t06",
+    "t12",
+    "t19",
+    "t07",
+    "t18",
+    "t14",
+    "t05",
+    "t20",
+    "t03",
+    "t02",
+    "t04",
+    "t10",
+    "t31",
+    "t29",
+    "t32",
+    "t22",
+    "t16",
+    "t30",
+    "t23"
+  ],
+  "gruppi": [
+    [
+      "bad7",
+      "bad8",
+      "t33"
+    ],
+    [
+      "t21",
+      "t17",
+      "t26",
+      "t27",
+      "t25"
+    ],
+    [
+      "t01",
+      "t13",
+      "t28",
+      "t11",
+      "t34"
+    ],
+    [
+      "t06",
+      "t12",
+      "t19",
+      "t07",
+      "t18"
+    ],
+    [
+      "t14",
+      "t05",
+      "t20",
+      "t03",
+      "t02"
+    ],
+    [
+      "t04",
+      "t10",
+      "t31",
+      "t29",
+      "t32"
+    ],
+    [
+      "t22",
+      "t16",
+      "t30",
+      "t23"
+    ]
+  ],
+  "decisioni": [
+    {
+      "task_id": "bad1",
+      "esito": "bloccata",
+      "motivo": "regola Mirko: niente carta",
+      "punteggio64": 0.0,
+      "gruppo_merge": null
+    },
+    {
+      "task_id": "bad2",
+      "esito": "bloccata",
+      "motivo": "YouTube diretto in pausa: upload manuale/Buffer con ok Mirko",
+      "punteggio64": 0.0,
+      "gruppo_merge": null
+    },
+    {
+      "task_id": "bad3",
+      "esito": "bloccata",
+      "motivo": "servizio vietato/evitato: everx",
+      "punteggio64": 0.0,
+      "gruppo_merge": null
+    },
+    {
+      "task_id": "bad4",
+      "esito": "bloccata",
+      "motivo": "servizio vietato/evitato: minimax",
+      "punteggio64": 0.0,
+      "gruppo_merge": null
+    },
+    {
+      "task_id": "bad5",
+      "esito": "bloccata",
+      "motivo": "servizio vietato/evitato: kaggle-pubblicabile",
+      "punteggio64": 0.0,
+      "gruppo_merge": null
+    },
+    {
+      "task_id": "bad6",
+      "esito": "in-attesa-dipendenze",
+      "motivo": "dipendenza mancante/ciclica",
+      "punteggio64": 0.0,
+      "gruppo_merge": null
+    },
+    {
+      "task_id": "bad7",
+      "esito": "pianificata",
+      "motivo": "campo tool, asse dettaglio",
+      "punteggio64": 57.07,
+      "gruppo_merge": 1
+    },
+    {
+      "task_id": "bad8",
+      "esito": "pianificata",
+      "motivo": "campo tool, asse dettaglio",
+      "punteggio64": 57.07,
+      "gruppo_merge": 1
+    },
+    {
+      "task_id": "dup1",
+      "esito": "duplicato",
+      "motivo": "stesso contenuto di t01",
+      "punteggio64": 0.0,
+      "gruppo_merge": null
+    },
+    {
+      "task_id": "dup2",
+      "esito": "duplicato",
+      "motivo": "stesso contenuto di t04",
+      "punteggio64": 0.0,
+      "gruppo_merge": null
+    },
+    {
+      "task_id": "dup3",
+      "esito": "duplicato",
+      "motivo": "stesso contenuto di t07",
+      "punteggio64": 0.0,
+      "gruppo_merge": null
+    },
+    {
+      "task_id": "dup4",
+      "esito": "duplicato",
+      "motivo": "stesso contenuto di t10",
+      "punteggio64": 0.0,
+      "gruppo_merge": null
+    },
+    {
+      "task_id": "dup5",
+      "esito": "duplicato",
+      "motivo": "stesso contenuto di t13",
+      "punteggio64": 0.0,
+      "gruppo_merge": null
+    },
+    {
+      "task_id": "dup6",
+      "esito": "duplicato",
+      "motivo": "stesso contenuto di t16",
+      "punteggio64": 0.0,
+      "gruppo_merge": null
+    },
+    {
+      "task_id": "t01",
+      "esito": "pianificata",
+      "motivo": "campo grafica3d, asse dettaglio",
+      "punteggio64": 55.52,
+      "gruppo_merge": 3
+    },
+    {
+      "task_id": "t02",
+      "esito": "pianificata",
+      "motivo": "campo effetti-speciali, asse acting",
+      "punteggio64": 53.15,
+      "gruppo_merge": 5
+    },
+    {
+      "task_id": "t03",
+      "esito": "pianificata",
+      "motivo": "campo applicazioni3d, asse forme",
+      "punteggio64": 53.3,
+      "gruppo_merge": 5
+    },
+    {
+      "task_id": "t04",
+      "esito": "pianificata",
+      "motivo": "campo rendering, asse suoni",
+      "punteggio64": 52.72,
+      "gruppo_merge": 6
+    },
+    {
+      "task_id": "t05",
+      "esito": "pianificata",
+      "motivo": "campo dettagli, asse shader",
+      "punteggio64": 53.8,
+      "gruppo_merge": 5
+    },
+    {
+      "task_id": "t06",
+      "esito": "pianificata",
+      "motivo": "campo gpu-replace, asse movimenti",
+      "punteggio64": 54.72,
+      "gruppo_merge": 4
+    },
+    {
+      "task_id": "t07",
+      "esito": "pianificata",
+      "motivo": "campo tool, asse ambienti",
+      "punteggio64": 53.95,
+      "gruppo_merge": 4
+    },
+    {
+      "task_id": "t08",
+      "esito": "in-attesa-dipendenze",
+      "motivo": "budget CPU giornata esaurito, slitta",
+      "punteggio64": 0.0,
+      "gruppo_merge": null
+    },
+    {
+      "task_id": "t09",
+      "esito": "in-attesa-dipendenze",
+      "motivo": "budget CPU giornata esaurito, slitta",
+      "punteggio64": 0.0,
+      "gruppo_merge": null
+    },
+    {
+      "task_id": "t10",
+      "esito": "pianificata",
+      "motivo": "campo supervisore, asse acting",
+      "punteggio64": 52.52,
+      "gruppo_merge": 6
+    },
+    {
+      "task_id": "t11",
+      "esito": "pianificata",
+      "motivo": "campo grafica3d, asse forme",
+      "punteggio64": 55.04,
+      "gruppo_merge": 3
+    },
+    {
+      "task_id": "t12",
+      "esito": "pianificata",
+      "motivo": "campo effetti-speciali, asse suoni",
+      "punteggio64": 54.27,
+      "gruppo_merge": 4
+    },
+    {
+      "task_id": "t13",
+      "esito": "pianificata",
+      "motivo": "campo applicazioni3d, asse shader",
+      "punteggio64": 55.22,
+      "gruppo_merge": 3
+    },
+    {
+      "task_id": "t14",
+      "esito": "pianificata",
+      "motivo": "campo rendering, asse movimenti",
+      "punteggio64": 53.84,
+      "gruppo_merge": 5
+    },
+    {
+      "task_id": "t15",
+      "esito": "in-attesa-dipendenze",
+      "motivo": "budget CPU giornata esaurito, slitta",
+      "punteggio64": 0.0,
+      "gruppo_merge": null
+    },
+    {
+      "task_id": "t16",
+      "esito": "pianificata",
+      "motivo": "campo gpu-replace, asse colori",
+      "punteggio64": 50.56,
+      "gruppo_merge": 7
+    },
+    {
+      "task_id": "t17",
+      "esito": "pianificata",
+      "motivo": "campo tool, asse dettaglio",
+      "punteggio64": 56.19,
+      "gruppo_merge": 2
+    },
+    {
+      "task_id": "t18",
+      "esito": "pianificata",
+      "motivo": "campo librerie, asse acting",
+      "punteggio64": 53.94,
+      "gruppo_merge": 4
+    },
+    {
+      "task_id": "t19",
+      "esito": "pianificata",
+      "motivo": "campo sito, asse forme",
+      "punteggio64": 54.16,
+      "gruppo_merge": 4
+    },
+    {
+      "task_id": "t20",
+      "esito": "pianificata",
+      "motivo": "campo supervisore, asse suoni",
+      "punteggio64": 53.64,
+      "gruppo_merge": 5
+    },
+    {
+      "task_id": "t21",
+      "esito": "pianificata",
+      "motivo": "campo grafica3d, asse shader",
+      "punteggio64": 56.96,
+      "gruppo_merge": 2
+    },
+    {
+      "task_id": "t22",
+      "esito": "pianificata",
+      "motivo": "campo effetti-speciali, asse movimenti",
+      "punteggio64": 50.91,
+      "gruppo_merge": 7
+    },
+    {
+      "task_id": "t23",
+      "esito": "pianificata",
+      "motivo": "campo applicazioni3d, asse ambienti",
+      "punteggio64": 50.26,
+      "gruppo_merge": 7
+    },
+    {
+      "task_id": "t24",
+      "esito": "in-attesa-dipendenze",
+      "motivo": "budget CPU giornata esaurito, slitta",
+      "punteggio64": 0.0,
+      "gruppo_merge": null
+    },
+    {
+      "task_id": "t25",
+      "esito": "pianificata",
+      "motivo": "campo dettagli, asse dettaglio",
+      "punteggio64": 55.56,
+      "gruppo_merge": 2
+    },
+    {
+      "task_id": "t26",
+      "esito": "pianificata",
+      "motivo": "campo gpu-replace, asse acting",
+      "punteggio64": 55.68,
+      "gruppo_merge": 2
+    },
+    {
+      "task_id": "t27",
+      "esito": "pianificata",
+      "motivo": "campo tool, asse forme",
+      "punteggio64": 55.71,
+      "gruppo_merge": 2
+    },
+    {
+      "task_id": "t28",
+      "esito": "pianificata",
+      "motivo": "campo librerie, asse suoni",
+      "punteggio64": 55.06,
+      "gruppo_merge": 3
+    },
+    {
+      "task_id": "t29",
+      "esito": "pianificata",
+      "motivo": "campo sito, asse shader",
+      "punteggio64": 51.6,
+      "gruppo_merge": 6
+    },
+    {
+      "task_id": "t30",
+      "esito": "pianificata",
+      "motivo": "campo supervisore, asse movimenti",
+      "punteggio64": 50.28,
+      "gruppo_merge": 7
+    },
+    {
+      "task_id": "t31",
+      "esito": "pianificata",
+      "motivo": "campo grafica3d, asse ambienti",
+      "punteggio64": 52.0,
+      "gruppo_merge": 6
+    },
+    {
+      "task_id": "t32",
+      "esito": "pianificata",
+      "motivo": "campo effetti-speciali, asse colori",
+      "punteggio64": 51.23,
+      "gruppo_merge": 6
+    },
+    {
+      "task_id": "t33",
+      "esito": "pianificata",
+      "motivo": "campo applicazioni3d, asse dettaglio",
+      "punteggio64": 56.98,
+      "gruppo_merge": 1
+    },
+    {
+      "task_id": "t34",
+      "esito": "pianificata",
+      "motivo": "campo rendering, asse acting",
+      "punteggio64": 54.8,
+      "gruppo_merge": 3
+    }
+  ],
+  "hash_piano": "8f75ae68e28b1682"
+}

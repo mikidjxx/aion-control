@@ -1,0 +1,56 @@
+{
+  "file": "aion-graficasup6-suoni-camera-vfx-6s.mp4",
+  "probe": {
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "r_frame_rate": "24/1"
+      },
+      {
+        "codec_type": "audio",
+        "r_frame_rate": "0/0"
+      }
+    ],
+    "format": {
+      "duration": "6.000000"
+    }
+  },
+  "frames_nativi": 72,
+  "fps_nativi": 12,
+  "fps_output": 24,
+  "interpolazione": "duplicazione frame dichiarata",
+  "durata_s": 6.0,
+  "motion_medio": 2.299,
+  "frame_congelati": 0,
+  "flash_forte_totale": 0,
+  "flash_per_s": 0.0,
+  "saturazione_media": 0.209,
+  "dettaglio_gradiente": 0.0197,
+  "audio_peak_dbfs": -2.85,
+  "audio_rms_dbfs": -18.04,
+  "sync_audio_vfx_delta_s": {
+    "roar": -0.006,
+    "bite": 0.004,
+    "red_eye": 0.011
+  },
+  "camera": "push-in unico 1.00->1.20 ease + drift + roll 0.6deg + shake smorzato impatti",
+  "vfx": [
+    "anelli ruggito oro 2.0s",
+    "shockwave+scintille morso 3.5s",
+    "glow/raggio occhio rosso dx 5.0s",
+    "90 braci ascendenti",
+    "glow lava pulsante",
+    "vignetta cinematografica"
+  ],
+  "suoni_originali": [
+    "crowd swell",
+    "roar armoniche+rumore",
+    "chomp burst+thump",
+    "zap sweep",
+    "boom finale"
+  ],
+  "pass": true,
+  "gap_onesto": "Compositing camera/VFX/audio su plate v008: salto suoni/camera/VFX, NON film-3D, monitor benchmark resta FAIL su forme/acting."
+}

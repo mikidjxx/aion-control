@@ -1,0 +1,63 @@
+{
+ "agent_id": "aion-core-7b14514b",
+ "indipendente_da_chat": true,
+ "duplicato_bloccato": true,
+ "carta_vietata": true,
+ "youtube_diretto_vietato": true,
+ "everx_vietato": true,
+ "dipendenza_rispettata": true,
+ "gate_fail_asse_nominato": true,
+ "quota_usata_solo_pass": 231.0,
+ "quota_rimasta": 69.0,
+ "hero_extra_bloccato_quota": true,
+ "pacchetti_merge": [
+  {
+   "tipo": "tool x3",
+   "n": 3,
+   "approvazione_mirko": true
+  },
+  {
+   "tipo": "task x5",
+   "n": 5,
+   "approvazione_mirko": true
+  },
+  {
+   "tipo": "task x5",
+   "n": 5,
+   "approvazione_mirko": true
+  }
+ ],
+ "audit": {
+  "agent_id": "aion-core-7b14514b",
+  "task_totali": 18,
+  "per_stato": {
+   "in_coda": 1,
+   "in_corso": 0,
+   "fatta": 13,
+   "bocciata": 0,
+   "bloccata": 1,
+   "vietata": 3
+  },
+  "campi_senza_lavoro": [
+   "grafica3d",
+   "vfx",
+   "applicazioni3d",
+   "dettagli",
+   "gpu_alt",
+   "librerie",
+   "tool",
+   "sito",
+   "audio",
+   "acting",
+   "camera"
+  ],
+  "stantie": [],
+  "quota": {
+   "usata": 231.0,
+   "totale": 300.0,
+   "rimasta": 69.0
+  },
+  "registro_integro": true
+ },
+ "PASS": true
+}

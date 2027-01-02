@@ -1,0 +1,45 @@
+{
+  "campo": "CampoLibrerieExtra1",
+  "gate_libreria": "PASS",
+  "gate_monitor_film3d": "NON_VALUTATO_IN_SCENA",
+  "checks": {
+    "assi_20": true,
+    "spazio_superiore_exp1": true,
+    "campione_4096": true,
+    "ricette_uniche_4096": true,
+    "copertura_ogni_opzione": true,
+    "deterministico_seed": true,
+    "invarianti_tutte": true,
+    "diversita_media_almeno_0_85": true,
+    "proof_esiste": true,
+    "catalogo_e_campione_scritti": true
+  },
+  "assi": 20,
+  "opzioni_totali": 274,
+  "spazio_ricette": 40414648846604304384000,
+  "crescita_vs_librerie_exp1": 19826343936.0,
+  "campione_materializzato": 4096,
+  "ricette_uniche": 4096,
+  "copertura_minima_per_opzione": 204,
+  "diversita_media_coppie": 0.9311,
+  "hash_campione_sha256": "e7efddcf38fa048b1207bde8db22435dfd2d653d959961617d95ccb640e17ac4",
+  "metriche_proof": {
+    "saturazione_media": 0.611,
+    "dettaglio_gradiente": 0.0482,
+    "contrasto_luminanza": 0.1881
+  },
+  "file": {
+    "proof": "prima-dopo-librerie-extra1.png",
+    "catalogo": "catalogo-librerie-extra1.json",
+    "campione": "campione-4096-ricette-extra1.json",
+    "generatore": "genera_librerie_extra1.py"
+  },
+  "dimensioni_byte": {
+    "proof": 153547,
+    "catalogo": 69122,
+    "campione": 5223102
+  },
+  "gap_onesto": "Numeri combinatori e proof schematica non sono qualita film-3D; applicare in Godot/Blender e passare gate Monitor Mecha Cat.",
+  "zero_spend": true,
+  "merge": "non_eseguito"
+}

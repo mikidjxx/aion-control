@@ -1,0 +1,39 @@
+{
+  "metodo": "FoveaVault64 plate-cache + dirty-tile semantici + 64 micro-strati solo tile cambiati + riuso temporale pixel-exact",
+  "frame": 6,
+  "risoluzione": [
+    180,
+    320
+  ],
+  "tempo_full_expensive_s": 12.393,
+  "tempo_foveavault_s": 6.624,
+  "speedup_totale": 1.87,
+  "dirty_tile_medio_pct": 29.6,
+  "pixel_riusati_pct": 70.4,
+  "psnr_vs_full_db": 22.37,
+  "psnr_naive_vs_full_db": 17.77,
+  "metriche_input": {
+    "saturazione": 0.4208,
+    "dettaglio_gradiente": 0.0272,
+    "contrasto_std": 0.1851
+  },
+  "metriche_foveavault": {
+    "saturazione": 0.5814,
+    "dettaglio_gradiente": 0.0333,
+    "contrasto_std": 0.2374
+  },
+  "metriche_full": {
+    "saturazione": 0.5819,
+    "dettaglio_gradiente": 0.0324,
+    "contrasto_std": 0.237
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "frozen": 0,
+  "motion_medio": 0.02093,
+  "fallback": "dirty>70% -> full-frame (camera violenta), niente ghosting",
+  "gate_pass": false
+}

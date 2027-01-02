@@ -1,0 +1,21 @@
+{
+  "invenzione": "DeltaTile Semantic Reuse (DTSR)",
+  "frame": 36,
+  "risoluzione": "270x480",
+  "tempo_baseline_fullframe_s": 21.416,
+  "tempo_dtsr_s": 1.612,
+  "speedup_x": 13.28,
+  "mae_vs_baseline": 0.0,
+  "tile_totali": 144,
+  "tile_sporchi_medi": 50.6,
+  "tile_sporchi_pct": 35.1,
+  "pixel_risparmiati_pct": 64.9,
+  "saturazione": 0.552,
+  "motion_medio": 0.993,
+  "frame_congelati": 0,
+  "scala_rivale_aion": 1.618,
+  "megalodonti": 1,
+  "dente_oro_aion": 1,
+  "occhio_rosso": "solo destro rivale",
+  "PASS": true
+}

@@ -1,0 +1,51 @@
+{
+  "task": "RenderProsp3 ambienti grafici videogiochi moderni materiali luci",
+  "prima": {
+    "saturazione": 0.3347,
+    "dettaglio_gradiente": 0.0036,
+    "contrasto_std": 0.0927
+  },
+  "dopo": {
+    "saturazione": 0.5968,
+    "dettaglio_gradiente": 0.0322,
+    "contrasto_std": 0.2127
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio_gradiente": 0.0562,
+    "contrasto_std": 0.155
+  },
+  "frame_nativi": 36,
+  "fps_nativi": 12,
+  "output": "540x960 24fps duplicazione dichiarata",
+  "durata_s": 3.0,
+  "motion_media": 4.332,
+  "frozen": 0,
+  "invarianti": {
+    "aion_sx_2_6m": true,
+    "rivale_dx_4_2m_scala_1_615": true,
+    "dente_oro_1": true,
+    "occhio_rivale_solo_destro_rosso": true,
+    "megalodonte_1": true,
+    "testo_in_scena": false
+  },
+  "materiali_luci": [
+    "aurora/stelle/luna glow",
+    "vulcani lava emissiva+fumo",
+    "tribune pubblico animato",
+    "fossato turchese riflessi",
+    "basalto prospettico crepe lava bloom",
+    "anello oro",
+    "cristalli emissivi",
+    "torce fiamma",
+    "god rays volumetrici",
+    "braci particelle",
+    "nebbia bassa",
+    "vignetta+grade"
+  ],
+  "zero_spend": true,
+  "merge": false,
+  "gate_pixel": true,
+  "gate_semantico_film3d": false,
+  "gap": "Ambiente moderno ricco materiali/luci in proof 2.5D CPU; personaggi stilizzati non sculpt/rig film-3D, dettaglio sotto benchmark pieno. Trapiantare strati in Godot/Blender su sculpt/strand."
+}

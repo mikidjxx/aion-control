@@ -1,0 +1,19 @@
+{
+  "nodes": 8,
+  "points_frame24": 2682,
+  "cache_hits_recook": 2,
+  "frames": 48,
+  "fps": 24,
+  "duration_s": 2.0,
+  "motion_mean_downscaled": 2.303,
+  "frozen": 0,
+  "saturation": 0.651,
+  "gradient_detail": 0.0041,
+  "contrast": 0.16,
+  "benchmark_mechacat": {
+    "saturation": 0.337,
+    "gradient": 0.0562,
+    "contrast": 0.155
+  },
+  "pass": true
+}

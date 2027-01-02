@@ -1,0 +1,54 @@
+{
+  "agente": "CampoGraficaExtra1 grafica superiore extra",
+  "base": "aion-grafica-sup5-colori-dopo.png ridimensionata 540x960",
+  "prima": {
+    "saturazione": 0.4359,
+    "dettaglio_gradiente": 0.0315,
+    "contrasto_std": 0.2073,
+    "clipping_alte_pct": 2.86,
+    "clipping_basse_pct": 0.635,
+    "luminanza": 0.3655
+  },
+  "dopo": {
+    "saturazione": 0.4494,
+    "dettaglio_gradiente": 0.0424,
+    "contrasto_std": 0.2209,
+    "clipping_alte_pct": 0.969,
+    "clipping_basse_pct": 2.557,
+    "luminanza": 0.3742
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio_gradiente": 0.0562,
+    "contrasto_std": 0.155,
+    "nota": "benchmark Mecha Cat monitor; dettaglio con metrica gradiente dichiarata in questo script"
+  },
+  "dettaglio_vs_benchmark_pct": 75.4,
+  "saturazione_vs_benchmark_pct": 133.4,
+  "motion_media": 5.249,
+  "frame_congelati": 0,
+  "output": "540x960 24fps 2s da 24 frame nativi 12fps duplicati dichiarati, push-in+luce+braci su frame; post dichiarata, non render geometrico nuovo",
+  "tecniche": [
+    "highlight rolloff filmico",
+    "micro-dettaglio materiali per classe colore",
+    "strie anisotrope criniera/pelo",
+    "profondita atmosferica fondo",
+    "split tone ombre viola/alte oro",
+    "rim direzionale oro sx rosso-viola dx",
+    "ombre contatto piedi",
+    "bloom controllato",
+    "vignette",
+    "sweep luce e braci animate"
+  ],
+  "soglie_pixel": {
+    "saturazione_min": 0.3,
+    "dettaglio_min": 0.04,
+    "contrasto_min": 0.14,
+    "clipping_alte_max_pct": 2.0,
+    "congelati_max": 0
+  },
+  "zero_spend": true,
+  "merge": false,
+  "pass_pixel": true,
+  "verdict_monitor": "FAIL film-3D onesto: materiali/profondita/luci migliorati in post su mesh primitive; geometria, sculpt e acting invariati"
+}

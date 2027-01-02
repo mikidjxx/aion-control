@@ -1,0 +1,70 @@
+{
+  "supervisore": "CampoSupervisoreExtra2",
+  "zero_spend": true,
+  "merge": false,
+  "benchmark": {
+    "sat": 0.337,
+    "grad": 0.0562,
+    "contrast": 0.155
+  },
+  "media_score": 52.7,
+  "gate_film3d": "FAIL",
+  "rows": [
+    {
+      "agente": "GraficaSup5 colori",
+      "score": 74
+    },
+    {
+      "agente": "GraficaSup2 shader",
+      "score": 68
+    },
+    {
+      "agente": "LibrerieExp3",
+      "score": 55
+    },
+    {
+      "agente": "GraficaSup3 acting",
+      "score": 52
+    },
+    {
+      "agente": "GraficaSup4 ambienti",
+      "score": 48
+    },
+    {
+      "agente": "GPUAlt6 WebGPU*",
+      "score": 75
+    },
+    {
+      "agente": "Tool filtri",
+      "score": 70
+    },
+    {
+      "agente": "GPUAlt1 TileReuse",
+      "score": 45
+    },
+    {
+      "agente": "GPUAlt3 interp",
+      "score": 40
+    },
+    {
+      "agente": "GPUAlt5 LightVault",
+      "score": 35
+    },
+    {
+      "agente": "Sito fix",
+      "score": 50
+    },
+    {
+      "agente": "Suoni/VFX",
+      "score": 20
+    }
+  ],
+  "spinte": [
+    "dettaglio >=0.040 poi >=0.056",
+    "librerie solo applicate in scena Godot/Blender",
+    "GPUAlt speedup con qualita pixel, dirty tile <25%, interp <300ms/frame",
+    "sito unico merge fix route/caption/touch/rate-limit",
+    "audio sync -14 LUFS ogni proof",
+    "nessuna proof salto se semantico FAIL"
+  ]
+}

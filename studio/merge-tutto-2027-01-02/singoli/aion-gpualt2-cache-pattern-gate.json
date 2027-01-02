@@ -1,0 +1,35 @@
+{
+  "tool": "GPUAlt2 Pattern/Layout Cache (PLC) originale",
+  "frames": 36,
+  "size": [
+    540,
+    960
+  ],
+  "tempo_naive_s": 41.834,
+  "tempo_cache_s": 12.501,
+  "tempo_shot2_riuso_s": 8.661,
+  "speedup": 3.35,
+  "speedup_shot2": 4.83,
+  "cache_hit_rate": 0.9861,
+  "cache_miss": 6,
+  "cache_byte": 4656000,
+  "cache_budget_byte": 25165824,
+  "evictions": 0,
+  "diff_pixel_medio_naive_vs_cache": 0.0,
+  "motion_medio": 5.458,
+  "frame_congelati": 0,
+  "saturazione": 0.25,
+  "gradiente_dettaglio": 0.0343,
+  "invarianti": {
+    "aion_sinistra_2.6m": true,
+    "rivale_destra_4.2m": true,
+    "scala": 1.615,
+    "dente_oro": 1,
+    "occhio_rosso": "solo destro anatomico",
+    "megalodonte": 1,
+    "testo": 0
+  },
+  "zero_spend": true,
+  "gpu_usata": false,
+  "PASS": true
+}

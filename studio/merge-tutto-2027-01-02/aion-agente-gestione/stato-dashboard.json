@@ -1,0 +1,15 @@
+{
+  "titolo": "Agente gestione AION",
+  "hash_piano": "8f75ae68e28b1682",
+  "pianificate": 32,
+  "gruppi_merge": 7,
+  "bloccate_regole": 5,
+  "duplicati_rimossi": 6,
+  "regole": [
+    "niente carta",
+    "niente YouTube diretto",
+    "EverX evitato",
+    "merge ogni 3 tool / ~5 task",
+    "gate monitor prima consegna"
+  ]
+}
