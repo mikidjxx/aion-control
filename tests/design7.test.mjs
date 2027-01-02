@@ -20,3 +20,10 @@ test("Design-7 schermate 2-7 fedeli foto Mirko con copertine benchmark",()=>{
  assert.ok(!html.includes("@aionstudio'"),"handle mock foto non copiato");
  assert.ok(!/quandela/i.test(html));
 });
+test("Fix foto Mirko: niente placeholder/Buffer in statistiche, copertine reali, player proporzionato",()=>{
+ for(const s of ["videoThumb","coverIdx","chip-row examples","live-stage vertical","Snapshot pubblico 1 gen 2027","Pacchetti pronti da caricare","Fix foto Mirko"])
+  assert.ok(html.includes(s),s);
+ assert.ok(!html.includes('<div class="d7-thumb">🐹🚀</div>'));
+ assert.ok(!html.includes("quando Buffer la fornisce"));
+ assert.ok(!html.includes("x.slice(0,42)"));
+});
