@@ -1,0 +1,43 @@
+{
+  "batch": "tool-batch1",
+  "zero_spend": true,
+  "merge": "NOT merged - awaiting Mirko approval (merge every 3 tools)",
+  "mediapipe": {
+    "version": "1.5.0",
+    "opencv": "5.1.0",
+    "models": [
+      "face_landmarker",
+      "pose_landmarker_lite",
+      "hand_landmarker"
+    ],
+    "proof_pose_landmarks": 33,
+    "proof_face_on_avatar": 0,
+    "note": "pose 33/33 detected CPU; face model loads, avatar illustration not detected as human face; libEGL vendored locally"
+  },
+  "rife": {
+    "version": "ncnn-vulkan 20221029",
+    "models": [
+      "rife-v4.6",
+      "rife-anime"
+    ],
+    "cpu_frame_288x480_s": 5.1,
+    "diff_mid_in0": 6.93,
+    "diff_mid_in1": 6.67,
+    "diff_in0_in1": 12.45,
+    "rule": "pad to multiple of 32 else CPU stripes corruption (verified)"
+  },
+  "rhubarb": {
+    "version": "1.13.0",
+    "proof_cues": 23,
+    "shapes": [
+      "A",
+      "B",
+      "C",
+      "E",
+      "F",
+      "X"
+    ],
+    "duration_s": 3.44
+  },
+  "gate": "PASS"
+}
