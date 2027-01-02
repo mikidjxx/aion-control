@@ -1,4 +1,5 @@
 import {retryAfterMs} from "../manager/provider-retry.mjs";
+import {autorizzaChiamata,fetchGuardato} from "./audit-guard.mjs";
 // Moving scenes on Hugging Face ZeroGPU: Wan 2.2 14B image-to-video (Apache 2.0), in a public Space. The free account behind HF_TOKEN has
 // five minutes of graphics card a day and no payment card, so nothing can be billed. The token goes only to the Spaces named here and to
 // huggingface.co itself, which says how much of the day is left.
@@ -28,6 +29,8 @@ export async function lastEvent(body){
 }
 // What is left today: seconds of graphics card and, counted apart, number of turns. Each has its own time of return.
 export async function readQuota({token,fetcher=fetch}){
+ const gate=autorizzaChiamata("hf-zerogpu");if(!gate.ok)throw failed("hf_audit_guard",gate.motivo);
+ fetcher=fetchGuardato(fetcher);
  if(!token)throw failed("hf_no_token");
  const r=await fetcher("https://huggingface.co/api/spaces/zero-gpu/quota",{redirect:"manual",headers:{Authorization:"Bearer "+token},signal:AbortSignal.timeout(15000)});if(!r.ok){const e=failed("hf_quota_"+r.status);e.retryAfterMs=retryAfterMs(r);throw e;}
  const x=await r.json(),n=v=>Number.isFinite(v)?v:null,at=v=>{
@@ -67,7 +70,9 @@ async function askQueue({root,call,inputs,headers,fetcher,signal}){
 }
 const kindOf=b64=>b64.startsWith("UklGR")?"image/webp":b64.startsWith("iVBOR")?"image/png":"image/jpeg";
 // One turn in a public Space: pictures go up, "data" builds the inputs from where they are, and the bytes of the first result come back.
-async function turn({space,call,token,pictures=[],data,fetcher,wait,admit,retryQueue=true}){
+async function turn({space,call,token,pictures=[],data,fetcher,wait,admit,retryQueue=true,quotaSecondi=90}){
+ const gate=autorizzaChiamata("hf-zerogpu",{quantita:quotaSecondi});if(!gate.ok)throw failed("hf_audit_guard",gate.motivo);
+ fetcher=fetchGuardato(fetcher);
  if(!token)throw failed("hf_no_token");
  const headers={Authorization:"Bearer "+token},signal=AbortSignal.timeout(wait),say=async(why,r)=>failed(why+"_"+r.status,await r.text().catch(()=>""));
  // The Space runs in several copies, and the pictures and the turn exist only in the one that received them.
@@ -109,7 +114,7 @@ export async function moveScene({token,picture,prompt,seconds=2,seed=1,fetcher=f
  // prompt-enhancer GPU, auto length, paid endpoint or replay of uncertain work.
 export async function moveLtxScene({token,picture,prompt,seconds=2,seed=1,fetcher=fetch,wait=240000,admit}){
  if(typeof admit!=="function")throw failed("hf_admission_denied");
- const bytes=await turn({space:HF_LTX_SPACE,call:"run",token,pictures:[picture],fetcher,wait,admit,retryQueue:false,
+ const bytes=await turn({space:HF_LTX_SPACE,call:"run",token,pictures:[picture],fetcher,wait,admit,retryQueue:false,quotaSecondi:HF_LTX_SECONDS,
   data:([p])=>[prompt,p,896,512,Math.max(1,Math.min(3,Number(seconds)||2)),seed,"conv",false,false,false]});
  if(bytes.length<5000||bytes.length>30000000||new TextDecoder().decode(bytes.slice(4,8))!=="ftyp")throw failed("hf_not_a_film");
  return bytes;
@@ -118,7 +123,7 @@ export async function moveLtxScene({token,picture,prompt,seconds=2,seed=1,fetche
 // ZeroGPU account. Its xlarge request is 60s doubled for clips <=7s.
 export async function moveLtxFastScene({token,picture,prompt,seconds=2,seed=1,fetcher=fetch,wait=240000,admit}){
  if(typeof admit!=="function")throw failed("hf_admission_denied");
- const bytes=await turn({space:HF_LTX_FAST_SPACE,call:"image_to_video",token,pictures:[picture],fetcher,wait,admit,retryQueue:false,
+ const bytes=await turn({space:HF_LTX_FAST_SPACE,call:"image_to_video",token,pictures:[picture],fetcher,wait,admit,retryQueue:false,quotaSecondi:HF_LTX_FAST_SECONDS,
   data:([p])=>[prompt,NEGATIVE,p,null,896,512,"image-to-video",Math.max(1,Math.min(4,Number(seconds)||2)),9,seed,false,3,false]});
  if(bytes.length<5000||bytes.length>30000000||new TextDecoder().decode(bytes.slice(4,8))!=="ftyp")throw failed("hf_not_a_film");
  return bytes;
@@ -126,7 +131,7 @@ export async function moveLtxFastScene({token,picture,prompt,seconds=2,seed=1,fe
 // Drawings with the characters' portraits as references: FLUX.2 klein 4B (Apache 2.0) in the Space of its makers. Returns base64.
 export const HF_DRAW_SPACE="https://black-forest-labs-flux-2-klein-4b.hf.space",HF_DRAW_MODEL="FLUX.2 klein 4B (Hugging Face ZeroGPU)";
 export async function drawScene({token,prompt,refs=[],width=576,height=1024,seed=1,fetcher=fetch,wait=90000,admit}){
- const bytes=await turn({space:HF_DRAW_SPACE,call:"infer",token,pictures:refs,fetcher,wait,admit,
+ const bytes=await turn({space:HF_DRAW_SPACE,call:"infer",token,pictures:refs,fetcher,wait,admit,quotaSecondi:60,
   data:paths=>[prompt,paths.map(image=>({image,caption:null})),"Distilled (4 steps)",seed,false,width,height,4,1,false]});
  if(bytes.length<5000||bytes.length>8000000)throw failed("hf_not_a_picture");
  let s="";for(let i=0;i<bytes.length;i+=8190)s+=btoa(String.fromCharCode(...bytes.subarray(i,i+8190)));

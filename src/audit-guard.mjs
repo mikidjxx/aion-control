@@ -3,7 +3,8 @@
 // chiamata esterna del Worker (ZeroGPU, cervelli, immagini, GPU).
 const VIETATI = new Set(["quandela", "oracle", "anyscale", "modal"]);
 const SOLO_NON_COMMERCIALE = new Set(["kaggle", "next-u", "videoo"]);
-const DIRITTI_NON_CONFERMATI = new Set(["clod", "agnes", "lightning", "bytez"]);
+const DIRITTI_NON_CONFERMATI = new Set(["clod", "agnes", "lightning", "bytez",
+  "pixelster", "sogni", "ai-horde", "freeai", "modelscope", "talos", "sealion"]);
 const MANUALI = new Set(["flow", "vids", "base44", "openart", "vidnoz", "colab"]);
 const COMMERCIALI_NOTI = new Set([
   "locale", "hf-zerogpu", "gemini", "gemini-sorella", "gemini-fratello",
@@ -27,6 +28,9 @@ export function canonico(nodo) {
     ["bytez", "bytez"], ["groq", "groq"], ["openrouter", "openrouter"],
     ["vaaya", "vaaya"], ["tesser", "tesser"], ["qbraid", "qbraid-sim-free"],
     ["next-u", "next-u"], ["videoo", "videoo"], ["base44", "base44"],
+    ["pixelster", "pixelster"], ["sogni", "sogni"], ["ai-horde", "ai-horde"],
+    ["horde", "ai-horde"], ["freeai", "freeai"], ["free-ai", "freeai"],
+    ["modelscope", "modelscope"], ["talos", "talos"], ["sealion", "sealion"],
     ["vidnoz", "vidnoz"], ["colab", "colab"]]) {
     if (n === pref || n.startsWith(pref + "-")) return can;
   }
@@ -85,4 +89,54 @@ export function autorizzaChiamata(nodo, { uso = "commerciale",
       return { ok: false, motivo: `${can}: quantita oltre tetto pool ${pool.tetto} ${pool.unita}`, nodo };
   }
   return { ok: true, motivo: "ok", nodo, canonico: can };
+}
+
+// Host esterno -> nodo guard. Host sconosciuto = fail-closed: ogni fetch
+// del Worker (studio, modal, agnes, hf-motion, provider media/cervelli)
+// passa da qui prima di uscire. L'origine propria del Worker e locale.
+const HOST_NODI = [
+  [/(^|\.)modal\.run$/, "modal"],
+  [/(^|\.)agnes-ai\.com$/, "agnes"],
+  [/(^|\.)hf\.space$/, "hf-zerogpu"],
+  [/(^|\.)huggingface\.co$/, "hf-zerogpu"],
+  [/(^|\.)groq\.com$/, "groq"],
+  [/(^|\.)openrouter\.ai$/, "openrouter"],
+  [/^generativelanguage\.googleapis\.com$/, "gemini"],
+  [/(^|\.)freeapi\.pro$/, "pixelster"],
+  [/(^|\.)sogni\.ai$/, "sogni"],
+  [/(^|\.)aihorde\.net$/, "ai-horde"],
+  [/(^|\.)free\.ai$/, "freeai"],
+  [/(^|\.)modelscope\.ai$/, "modelscope"],
+  [/(^|\.)talosapi\.com$/, "talos"],
+  [/(^|\.)sea-lion\.ai$/, "sealion"],
+  [/(^|\.)cloudflare\.com$/, "cloudflare-workers"],
+  [/^aion-control\.mikistassi97\.workers\.dev$/, "locale"],
+];
+export function nodoDaUrl(url) {
+  let host;
+  try { host = new URL(String(url?.url ?? url)).hostname.toLowerCase(); }
+  catch { return null; }
+  for (const [re, nodo] of HOST_NODI) if (re.test(host)) return nodo;
+  return null;
+}
+export function autorizzaUrl(url, opzioni = {}) {
+  const nodo = nodoDaUrl(url);
+  if (!nodo) return { ok: false, nodo: null,
+    motivo: "host esterno non classificato (fail-closed)" };
+  return autorizzaChiamata(nodo, opzioni);
+}
+// Fetcher con guard: blocca PRIMA della rete, il fetcher vero non viene
+// chiamato per modal/agnes/diritti non confermati/host sconosciuti.
+export function fetchGuardato(fetcher = fetch, opzioni = {}) {
+  if (fetcher?.__aionGuard) return fetcher;
+  const guarded = async (url, init) => {
+    const gate = autorizzaUrl(url, opzioni);
+    if (!gate.ok) {
+      const e = Error("audit_guard_blocked: " + gate.motivo);
+      e.code = "audit_guard_blocked"; e.nodo = gate.nodo; throw e;
+    }
+    return fetcher(url, init);
+  };
+  guarded.__aionGuard = true;
+  return guarded;
 }

@@ -27,6 +27,7 @@ import {drawScene,HF_DRAW_MODEL,quotaRest,readQuota,clipKey,canMove,HF_MODEL,HF_
 import {ROLES,SERIES,PLAN,OWN_SEASON,drawingPrompt,motionPrompt,fill,seriesOf} from "./studio-roles.mjs";
 import {WISH_SCHEMA,cleanWishes,wishesFor,withWishes} from "./studio-wishes.mjs";
 import {STUDIO_PROJECT_REQUEST_SCHEMA,queueStudioRequest} from "./studio-project-queue.mjs";
+import {fetchGuardato} from "./audit-guard.mjs";
 // The anime line (Master, 2026-12-25). Eight roles pass an episode along, and nothing moves on without a check by code and by
 // an engine that did not write it. First every role trains: two sessions of practice of at least a minute, with a study
 // of the trade in between. Each role joins production when its own training is complete; others continue training. One episode every three days.
@@ -209,6 +210,7 @@ function cityView(env,rounds,roles){
  }));
 }
 export async function openDesk(env,roles,{fetcher=fetch,clock=Date.now,begun=clock(),training=false,shortScriptScope=null,comboContext=null}={}){
+ fetcher=fetchGuardato(fetcher);
  const availableProviders=new Map(agentReviewProviders(env,"Crypto Work",fetcher).filter(p=>p.enabled===true&&p.zeroCostVerified===true&&typeof p.complete==="function").map(p=>[p.id.split(":")[0],p]));
  const teams=teamsFor(availableProviders,env),rounds=env[CITY]?.rounds??{};
  const plan=tradePlan(teams,roles,rounds);
@@ -1258,6 +1260,7 @@ export async function stopStory(db,id,now=Date.now()){
 const roleRows=rows=>Object.fromEntries(rows.map(r=>[r.role,{...r,lessons:json(r.lessons,[]),engines:json(r.engines,{})}]));
 // One turn of the studio. idle: whether it may train again when nothing else waits.
 export async function studioTick(env,{now=Date.now(),fetcher=fetch,clock=Date.now,idle=true,startNow=false}={}){
+ fetcher=fetchGuardato(fetcher);
  const db=env.DB;
  if(!db||env.AION_PAUSED==="true"||env.AION_STUDIO==="false"||env.AION_D1_ROUTING!=="yes")return {did:"nothing",why:"disabled"};
  await db.batch(STUDIO_SCHEMA.map(s=>db.prepare(s)));
