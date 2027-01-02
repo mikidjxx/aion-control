@@ -8,3 +8,9 @@ test("Design-7: dark navy, sidebar studio, hero, integrazioni, niente Quandela",
  assert.ok(!/quandela/i.test(html),"Quandela rimosso non ricompare");
  assert.match(html,/const studio=\[\['panel','Inizia qui'\],\['engine','Crea video'\],\['engine-live','Motore live'\]/);
 });
+test("Mascotte AION benchmark film-3D sostituisce squaletto SVG",()=>{
+ for(const s of ["Mascotte AION benchmark film-3D","AION_MASCOT_SRC='data:image/webp;base64,","AION_HEAD_SRC='data:image/webp;base64,","brand-mascot","squalo-leone in smoking con cravatta a gazzelle"])
+  assert.ok(html.includes(s),s);
+ assert.ok(!html.includes("Il pupino AION"),"vecchio SVG rimosso");
+ assert.ok(!html.includes("Lumo, lo spirito di lanterna"),"vecchio avatar rimosso");
+});
