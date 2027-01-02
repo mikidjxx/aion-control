@@ -1,0 +1,307 @@
+{
+ "pacchetto": "cue-sheet-audio-vfx-8shot",
+ "durata_ms": 12000,
+ "voci": false,
+ "loudness_target_lufs": -14,
+ "loudness_misurato_lufs": -13.99,
+ "true_peak_dbtp": -1.69,
+ "cuts_ms": [
+  0,
+  1400,
+  2800,
+  4200,
+  5800,
+  7400,
+  9000,
+  10600,
+  12000
+ ],
+ "shots": [
+  "EWS establishing",
+  "WS two-shot",
+  "MS morso",
+  "MS pubblico+fossato",
+  "MS ruggito",
+  "MS occhio rosso",
+  "WS breach",
+  "EWS vittoria"
+ ],
+ "eventi_ms": {
+  "morso": 3350,
+  "ruggito": 6200,
+  "occhio": 7800,
+  "breach": 9500
+ },
+ "cues": [
+  {
+   "id": "A01",
+   "shot": 1,
+   "t_ms": 0,
+   "dur_ms": 1400,
+   "tipo": "audio",
+   "descrizione": "ambience arena: folla mostruosa lontana, vento vulcano, acqua fossato",
+   "raccordo": "apertura"
+  },
+  {
+   "id": "V01",
+   "shot": 1,
+   "t_ms": 200,
+   "dur_ms": 1000,
+   "tipo": "vfx",
+   "descrizione": "braci in salita, pinna fossato emerge lenta",
+   "raccordo": "apertura"
+  },
+  {
+   "id": "A02",
+   "shot": 2,
+   "t_ms": 1400,
+   "dur_ms": 1400,
+   "tipo": "audio",
+   "descrizione": "percussione bassa heartbeat 2 colpi, folla trattiene fiato",
+   "raccordo": "match asse+eyeline"
+  },
+  {
+   "id": "V02",
+   "shot": 2,
+   "t_ms": 1400,
+   "dur_ms": 1400,
+   "tipo": "vfx",
+   "descrizione": "polvere piattaforma, heat shimmer lava bordi",
+   "raccordo": "match asse+eyeline"
+  },
+  {
+   "id": "A03",
+   "shot": 3,
+   "t_ms": 2800,
+   "dur_ms": 450,
+   "tipo": "audio",
+   "descrizione": "whoosh slancio Aion sx->dx (pre-lap sul taglio)",
+   "raccordo": "match on action morso"
+  },
+  {
+   "id": "V03",
+   "shot": 3,
+   "t_ms": 2800,
+   "dur_ms": 450,
+   "tipo": "vfx",
+   "descrizione": "speed lines arco morso, squash anticipazione",
+   "raccordo": "match on action morso"
+  },
+  {
+   "id": "A04",
+   "shot": 3,
+   "t_ms": 3350,
+   "dur_ms": 500,
+   "tipo": "audio",
+   "descrizione": "CHOMP morso gigante + crunch + sub impact 55Hz",
+   "raccordo": "EVENTO morso shot3"
+  },
+  {
+   "id": "V04",
+   "shot": 3,
+   "t_ms": 3350,
+   "dur_ms": 500,
+   "tipo": "vfx",
+   "descrizione": "fauci chiudono, shock ring, detriti, flash singolo",
+   "raccordo": "EVENTO morso shot3"
+  },
+  {
+   "id": "A05",
+   "shot": 3,
+   "t_ms": 3850,
+   "dur_ms": 350,
+   "tipo": "audio",
+   "descrizione": "rimbalzo detriti, rivale grugnisce (non voce)",
+   "raccordo": "reaction cut"
+  },
+  {
+   "id": "A06",
+   "shot": 4,
+   "t_ms": 4200,
+   "dur_ms": 1600,
+   "tipo": "audio",
+   "descrizione": "reaction pubblico: boato+applausi mostruosi, splash pinna pan dx",
+   "raccordo": "reaction cut"
+  },
+  {
+   "id": "V05",
+   "shot": 4,
+   "t_ms": 4200,
+   "dur_ms": 1600,
+   "tipo": "vfx",
+   "descrizione": "pinna attraversa fossato sx->dx, scia schiuma",
+   "raccordo": "reaction cut"
+  },
+  {
+   "id": "A07",
+   "shot": 5,
+   "t_ms": 5800,
+   "dur_ms": 400,
+   "tipo": "audio",
+   "descrizione": "silenzio tattico: ambience duck -12dB, respiro Aion",
+   "raccordo": "eyeline match ruggito"
+  },
+  {
+   "id": "V06",
+   "shot": 5,
+   "t_ms": 5800,
+   "dur_ms": 400,
+   "tipo": "vfx",
+   "descrizione": "criniera si carica, particelle oro convergono",
+   "raccordo": "eyeline match ruggito"
+  },
+  {
+   "id": "A08",
+   "shot": 5,
+   "t_ms": 6200,
+   "dur_ms": 1000,
+   "tipo": "audio",
+   "descrizione": "RUGGITO DORATO: layer animale+sub+armoniche, picco 6600ms",
+   "raccordo": "EVENTO ruggito shot5"
+  },
+  {
+   "id": "V07",
+   "shot": 5,
+   "t_ms": 6200,
+   "dur_ms": 1000,
+   "tipo": "vfx",
+   "descrizione": "anelli oro espansione, glow dente oro, camera shake leggero",
+   "raccordo": "EVENTO ruggito shot5"
+  },
+  {
+   "id": "A09",
+   "shot": 6,
+   "t_ms": 7400,
+   "dur_ms": 400,
+   "tipo": "audio",
+   "descrizione": "taglio netto su silenzio, hum elettrico basso cresce",
+   "raccordo": "shot/reverse-shot"
+  },
+  {
+   "id": "V08",
+   "shot": 6,
+   "t_ms": 7400,
+   "dur_ms": 400,
+   "tipo": "vfx",
+   "descrizione": "rivale immobile, cicatrice in ombra",
+   "raccordo": "shot/reverse-shot"
+  },
+  {
+   "id": "A10",
+   "shot": 6,
+   "t_ms": 7800,
+   "dur_ms": 900,
+   "tipo": "audio",
+   "descrizione": "OCCHIO ROSSO: ignition zap+drone crescente, picco 8300ms",
+   "raccordo": "EVENTO occhio shot6"
+  },
+  {
+   "id": "V09",
+   "shot": 6,
+   "t_ms": 7800,
+   "dur_ms": 900,
+   "tipo": "vfx",
+   "descrizione": "occhio destro rosso si accende (sinistro mancante), glow ramp, venature",
+   "raccordo": "EVENTO occhio shot6"
+  },
+  {
+   "id": "A11",
+   "shot": 7,
+   "t_ms": 9000,
+   "dur_ms": 500,
+   "tipo": "audio",
+   "descrizione": "acqua fossato si gonfia, sub rumble sale",
+   "raccordo": "match direzione breach"
+  },
+  {
+   "id": "V10",
+   "shot": 7,
+   "t_ms": 9000,
+   "dur_ms": 500,
+   "tipo": "vfx",
+   "descrizione": "superficie fossato si increspa, bolle",
+   "raccordo": "match direzione breach"
+  },
+  {
+   "id": "A12",
+   "shot": 7,
+   "t_ms": 9500,
+   "dur_ms": 1100,
+   "tipo": "audio",
+   "descrizione": "BREACH megalodonte unico: splash enorme+boato acqua, picco 9900ms",
+   "raccordo": "EVENTO breach shot7"
+  },
+  {
+   "id": "V11",
+   "shot": 7,
+   "t_ms": 9500,
+   "dur_ms": 1100,
+   "tipo": "vfx",
+   "descrizione": "megalodonte salta sx->dx, spray, gocce su lente",
+   "raccordo": "EVENTO breach shot7"
+  },
+  {
+   "id": "A13",
+   "shot": 8,
+   "t_ms": 10600,
+   "dur_ms": 1400,
+   "tipo": "audio",
+   "descrizione": "ricaduta acqua, folla esplode, sting percussivo vittoria, fade out",
+   "raccordo": "pullback chiusura"
+  },
+  {
+   "id": "V12",
+   "shot": 8,
+   "t_ms": 10600,
+   "dur_ms": 1400,
+   "tipo": "vfx",
+   "descrizione": "confetti braci, Aion vittorioso sx, rivale dizzy dx, pinna riposa",
+   "raccordo": "pullback chiusura"
+  }
+ ],
+ "gate": {
+  "pass": true,
+  "checks": [
+   {
+    "check": "cue dentro shot dichiarato",
+    "pass": true,
+    "detail": "25 cue, confini [0, 1400, 2800, 4200, 5800, 7400, 9000, 10600, 12000]"
+   },
+   {
+    "check": "sync audio/VFX delta 0ms sugli eventi",
+    "pass": true,
+    "detail": "coppie sincronizzate 11"
+   },
+   {
+    "check": "eventi sfalsati mai simultanei",
+    "pass": true,
+    "detail": "morso3350 ruggito6200 occhio7800 breach9500, gap min 1600ms"
+   },
+   {
+    "check": "niente voci",
+    "pass": true,
+    "detail": "solo ambience/SFX/percussioni/sting, nessuna traccia voce"
+   },
+   {
+    "check": "loudness -14 LUFS ±1",
+    "pass": true,
+    "detail": "misurato -13.99 LUFS integrati, guadagno applicato 0.01dB"
+   },
+   {
+    "check": "true peak <= -1 dBTP",
+    "pass": true,
+    "detail": "TP -1.69 dBTP"
+   },
+   {
+    "check": "flash <=3/s",
+    "pass": true,
+    "detail": "1 flash singolo morso 3350ms, glow ruggito/occhio ramp senza strobo"
+   },
+   {
+    "check": "raccordi coperti",
+    "pass": true,
+    "detail": "12 tipi raccordo"
+   }
+  ]
+ }
+}

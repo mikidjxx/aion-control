@@ -1,0 +1,61 @@
+[
+ {
+  "file": "aion-agente2-shot2-dopo-frame.png",
+  "tipo": "frame",
+  "shot": 2,
+  "soggetti_richiesti": [
+   "aion",
+   "rivale",
+   "megalodonte_pinna"
+  ],
+  "boxes": {
+   "aion": [
+    93,
+    703,
+    193,
+    920
+   ],
+   "rivale": [
+    509,
+    581,
+    663,
+    920
+   ],
+   "megalodonte_pinna": [
+    87,
+    509,
+    174,
+    560
+   ]
+  },
+  "pari_z": true,
+  "megalodonte_max_per_pannello": 1,
+  "duplicati": false,
+  "testo_in_scena": false,
+  "occlusione_fg_frac": 0.08,
+  "note": "spec v3 shot2 20mm: rivale intero, pinna lontana visibile, box da proiezione spec (render: object-index)"
+ },
+ {
+  "file": "aion-agente2-shot4-dopo-frame.png",
+  "tipo": "frame",
+  "shot": 4,
+  "soggetti_richiesti": [
+   "megalodonte_pinna"
+  ],
+  "boxes": {
+   "megalodonte_pinna": [
+    270,
+    603,
+    450,
+    700
+   ]
+  },
+  "pari_z": false,
+  "megalodonte_max_per_pannello": 1,
+  "duplicati": false,
+  "asse_ok": true,
+  "testo_in_scena": false,
+  "occlusione_fg_frac": 0.08,
+  "note": "spec v3 shot4 pan 15.9deg/1.6s target lontano"
+ }
+]

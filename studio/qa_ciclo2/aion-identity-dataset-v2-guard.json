@@ -1,0 +1,63 @@
+{
+ "checks": [
+  {
+   "check": "zero .pyc",
+   "pass": true
+  },
+  {
+   "check": "hash+caption manifest == zip",
+   "pass": true
+  },
+  {
+   "check": "conteggi == record",
+   "pass": true
+  },
+  {
+   "check": "gazelle solo in ecu_cravatta/frontale aion",
+   "pass": true
+  },
+  {
+   "check": "frontale rivale: rosso destro anatomico presente (94px)",
+   "pass": true
+  },
+  {
+   "check": "frontale rivale: rosso sinistro anatomico spento (0->0px)",
+   "pass": true
+  },
+  {
+   "check": "ecu occhio rivale: un solo cluster rosso (84px)",
+   "pass": true
+  },
+  {
+   "check": "ecu nativi senza upscale",
+   "pass": true
+  },
+  {
+   "check": "hold-out val mai train",
+   "pass": true
+  }
+ ],
+ "passed": 9,
+ "total": 9,
+ "red_px": {
+  "front_right_anatomical": 94,
+  "front_left_anatomical_before": 0,
+  "front_left_anatomical_after": 0,
+  "dim_red_left_before": 55,
+  "dim_red_left_after": 17
+ },
+ "added": [],
+ "counts": {
+  "aion_fighter": {
+   "train": 15,
+   "val": 4
+  },
+  "rival_gorilla": {
+   "train": 10,
+   "val": 5
+  },
+  "total_clean": 34,
+  "excluded_hard_drift": 12,
+  "repair_pending": 7
+ }
+}

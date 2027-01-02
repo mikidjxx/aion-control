@@ -1,0 +1,702 @@
+{
+ "pacchetto": "agente2-render-strati-separati",
+ "versione": 3,
+ "formato": [
+  720,
+  1280
+ ],
+ "correzioni": {
+  "shot2": {
+   "shot": 2,
+   "tipo": "WS scale two-shot",
+   "focale_mm": 20,
+   "movimento": "truck-right 1.2m",
+   "camera_start": [
+    -0.6,
+    -12.8,
+    3.4
+   ],
+   "camera_end": [
+    0.6,
+    -12.8,
+    3.4
+   ],
+   "target": [
+    0.1,
+    0.2,
+    1.7
+   ],
+   "distanza_soggetto_m": 13.0,
+   "megalodonte_pos": [
+    -5.8,
+    14.2,
+    -0.7
+   ],
+   "megalodonte_stato": "pinna fossato lontano sx, visibile",
+   "correzione": "20mm invece di 24 e camera r12.8 dentro piattaforma: rivale intero con margine, pinna lontana in quadro (prima crop x1=777 e megalodonte assente)"
+  },
+  "shot4": {
+   "shot": 4,
+   "tipo": "MS pubblico+fossato reaction",
+   "focale_mm": 35,
+   "movimento": "pan-right segue pinna fossato lontano",
+   "camera_start": [
+    0,
+    -11.0,
+    2.6
+   ],
+   "camera_end": [
+    0,
+    -11.0,
+    2.6
+   ],
+   "target_start": [
+    -3.5,
+    14.0,
+    0.8
+   ],
+   "target_end": [
+    3.5,
+    14.0,
+    0.8
+   ],
+   "durata_s": 1.6,
+   "megalodonte_pos": [
+    0,
+    14.0,
+    -0.7
+   ],
+   "megalodonte_stato": "pinna attraversa fossato lontano ovest->est",
+   "correzione": "target lontano y=+14 invece di vicino y=-12/-8: pan 71.6deg -> 15.9deg in 1.6s (9.9deg/s), camera dentro r11 non sopra fossato"
+  },
+  "pan_shot4_deg_prima": 71.6,
+  "pan_shot4_deg_dopo": 15.9,
+  "box_shot2": {
+   "aion": [
+    93,
+    703,
+    193,
+    920
+   ],
+   "rivale": [
+    509,
+    581,
+    663,
+    920
+   ],
+   "megalodonte_pinna": [
+    87,
+    509,
+    174,
+    560
+   ]
+  },
+  "box_shot4": {
+   "megalodonte_pinna": [
+    270,
+    603,
+    450,
+    700
+   ]
+  },
+  "margini_shot2_px": {
+   "sinistra": 93,
+   "destra": 57
+  },
+  "scala_shot2": 1.562
+ },
+ "render_strati": {
+  "ordine_far_near": [
+   "cielo",
+   "vulcano",
+   "tribune",
+   "pubblico",
+   "fossato_megalodonte",
+   "piattaforma",
+   "foreground_bordi"
+  ],
+  "blender": "7 View Layer/Collection (L0_cielo..L6_foreground), film transparent, Cryptomatte/Object Index per box soggetti, depth pass; arena import scala 0.233",
+  "godot": "7 SubViewport/RenderLayer con camera sincronizzata stessa focale/posa, alpha, object-id via stencil/maschera; foreground CanvasLayer screen-space",
+  "compositing": "alpha-over far->near, offset RELATIVO soggetto dalla tabella shot, DOF da depth, grade unico finale, niente warp su plate piatta",
+  "pattern": "tile 256 seamless 84 materializzate in aion-agente2-pattern-arena/tiles, 3 varianti luce per strato",
+  "gate_px": "frame singolo 720x1280 + box object-index: soggetti richiesti interi margine>=24px, scala pari-Z 1.615+-15%, megalodonte esattamente 1 quando richiesto, fg<=0.18, nessun testo, asse Aion sx/rivale dx"
+ },
+ "shots": [
+  {
+   "shot": 1,
+   "focale_mm": 18,
+   "movimento": "dolly-in",
+   "camera_blender_start": [
+    0,
+    -38,
+    14
+   ],
+   "camera_blender_end": [
+    0,
+    -34,
+    12.5
+   ],
+   "strati": [
+    {
+     "strato": "cielo",
+     "y_mondo": 300,
+     "distanza_firmata_m": 338,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.012
+    },
+    {
+     "strato": "vulcano",
+     "y_mondo": 60,
+     "distanza_firmata_m": 98,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.043
+    },
+    {
+     "strato": "tribune",
+     "y_mondo": 22,
+     "distanza_firmata_m": 60,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.071
+    },
+    {
+     "strato": "pubblico",
+     "y_mondo": 19,
+     "distanza_firmata_m": 57,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.075
+    },
+    {
+     "strato": "fossato_megalodonte",
+     "y_mondo": 15,
+     "distanza_firmata_m": 53,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.082
+    },
+    {
+     "strato": "piattaforma",
+     "y_mondo": 0,
+     "distanza_firmata_m": 38,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.118
+    },
+    {
+     "strato": "foreground_bordi",
+     "modo": "screen-space ancorato bordi (rocce/braci angoli bassi)",
+     "offset_relativo_px": 0,
+     "occlusione_max_frac": 0.18,
+     "mai_in_mondo_y_-15": true
+    }
+   ]
+  },
+  {
+   "shot": 2,
+   "focale_mm": 20,
+   "movimento": "truck-right 1.2m",
+   "camera_blender_start": [
+    -0.6,
+    -12.8,
+    3.4
+   ],
+   "camera_blender_end": [
+    0.6,
+    -12.8,
+    3.4
+   ],
+   "strati": [
+    {
+     "strato": "cielo",
+     "y_mondo": 300,
+     "distanza_firmata_m": 312.8,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 94.4,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "vulcano",
+     "y_mondo": 60,
+     "distanza_firmata_m": 72.8,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 80.9,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "tribune",
+     "y_mondo": 22,
+     "distanza_firmata_m": 34.8,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 61.7,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "pubblico",
+     "y_mondo": 19,
+     "distanza_firmata_m": 31.8,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 58.2,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "fossato_megalodonte",
+     "y_mondo": 15,
+     "distanza_firmata_m": 27.8,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 52.4,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "piattaforma",
+     "y_mondo": 0,
+     "distanza_firmata_m": 12.8,
+     "visibile": true,
+     "offset_relativo_soggetto_px": -1.5,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "foreground_bordi",
+     "modo": "screen-space ancorato bordi (rocce/braci angoli bassi)",
+     "offset_relativo_px": 0,
+     "occlusione_max_frac": 0.18,
+     "mai_in_mondo_y_-15": true
+    }
+   ]
+  },
+  {
+   "shot": 3,
+   "focale_mm": 65,
+   "movimento": "push-in 8%",
+   "camera_blender_start": [
+    -1.6,
+    -12.6,
+    2.6
+   ],
+   "camera_blender_end": [
+    -1.648,
+    -11.592,
+    2.544
+   ],
+   "strati": [
+    {
+     "strato": "cielo",
+     "y_mondo": 300,
+     "distanza_firmata_m": 312.6,
+     "visibile": true,
+     "offset_relativo_soggetto_px": -12.7,
+     "scala_dolly": 1.003
+    },
+    {
+     "strato": "vulcano",
+     "y_mondo": 60,
+     "distanza_firmata_m": 72.6,
+     "visibile": true,
+     "offset_relativo_soggetto_px": -10.9,
+     "scala_dolly": 1.014
+    },
+    {
+     "strato": "tribune",
+     "y_mondo": 22,
+     "distanza_firmata_m": 34.6,
+     "visibile": true,
+     "offset_relativo_soggetto_px": -8.4,
+     "scala_dolly": 1.03
+    },
+    {
+     "strato": "pubblico",
+     "y_mondo": 19,
+     "distanza_firmata_m": 31.6,
+     "visibile": true,
+     "offset_relativo_soggetto_px": -7.9,
+     "scala_dolly": 1.033
+    },
+    {
+     "strato": "fossato_megalodonte",
+     "y_mondo": 15,
+     "distanza_firmata_m": 27.6,
+     "visibile": true,
+     "offset_relativo_soggetto_px": -7.2,
+     "scala_dolly": 1.038
+    },
+    {
+     "strato": "piattaforma",
+     "y_mondo": 0,
+     "distanza_firmata_m": 12.6,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.087
+    },
+    {
+     "strato": "foreground_bordi",
+     "modo": "screen-space ancorato bordi (rocce/braci angoli bassi)",
+     "offset_relativo_px": 0,
+     "occlusione_max_frac": 0.18,
+     "mai_in_mondo_y_-15": true
+    }
+   ]
+  },
+  {
+   "shot": 4,
+   "focale_mm": 35,
+   "movimento": "pan-right segue pinna fossato lontano",
+   "camera_blender_start": [
+    0,
+    -11.0,
+    2.6
+   ],
+   "camera_blender_end": [
+    0,
+    -11.0,
+    2.6
+   ],
+   "strati": [
+    {
+     "strato": "cielo",
+     "y_mondo": 300,
+     "distanza_firmata_m": 311.0,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "vulcano",
+     "y_mondo": 60,
+     "distanza_firmata_m": 71.0,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "tribune",
+     "y_mondo": 22,
+     "distanza_firmata_m": 33.0,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "pubblico",
+     "y_mondo": 19,
+     "distanza_firmata_m": 30.0,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "fossato_megalodonte",
+     "y_mondo": 15,
+     "distanza_firmata_m": 26.0,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "piattaforma",
+     "y_mondo": 0,
+     "distanza_firmata_m": 11.0,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "foreground_bordi",
+     "modo": "screen-space ancorato bordi (rocce/braci angoli bassi)",
+     "offset_relativo_px": 0,
+     "occlusione_max_frac": 0.18,
+     "mai_in_mondo_y_-15": true
+    }
+   ]
+  },
+  {
+   "shot": 5,
+   "focale_mm": 50,
+   "movimento": "push-in 10%",
+   "camera_blender_start": [
+    -2.4,
+    -9.7,
+    2.4
+   ],
+   "camera_blender_end": [
+    -2.42,
+    -8.73,
+    2.33
+   ],
+   "strati": [
+    {
+     "strato": "cielo",
+     "y_mondo": 300,
+     "distanza_firmata_m": 309.7,
+     "visibile": true,
+     "offset_relativo_soggetto_px": -5.3,
+     "scala_dolly": 1.003
+    },
+    {
+     "strato": "vulcano",
+     "y_mondo": 60,
+     "distanza_firmata_m": 69.7,
+     "visibile": true,
+     "offset_relativo_soggetto_px": -4.7,
+     "scala_dolly": 1.014
+    },
+    {
+     "strato": "tribune",
+     "y_mondo": 22,
+     "distanza_firmata_m": 31.7,
+     "visibile": true,
+     "offset_relativo_soggetto_px": -3.8,
+     "scala_dolly": 1.032
+    },
+    {
+     "strato": "pubblico",
+     "y_mondo": 19,
+     "distanza_firmata_m": 28.7,
+     "visibile": true,
+     "offset_relativo_soggetto_px": -3.6,
+     "scala_dolly": 1.035
+    },
+    {
+     "strato": "fossato_megalodonte",
+     "y_mondo": 15,
+     "distanza_firmata_m": 24.7,
+     "visibile": true,
+     "offset_relativo_soggetto_px": -3.3,
+     "scala_dolly": 1.041
+    },
+    {
+     "strato": "piattaforma",
+     "y_mondo": 0,
+     "distanza_firmata_m": 9.7,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.111
+    },
+    {
+     "strato": "foreground_bordi",
+     "modo": "screen-space ancorato bordi (rocce/braci angoli bassi)",
+     "offset_relativo_px": 0,
+     "occlusione_max_frac": 0.18,
+     "mai_in_mondo_y_-15": true
+    }
+   ]
+  },
+  {
+   "shot": 6,
+   "focale_mm": 50,
+   "movimento": "arco 12 gradi lato sud",
+   "camera_blender_start": [
+    0.0,
+    -12.0,
+    3.4
+   ],
+   "camera_blender_end": [
+    2.8,
+    -12.3,
+    3.4
+   ],
+   "strati": [
+    {
+     "strato": "cielo",
+     "y_mondo": 300,
+     "distanza_firmata_m": 312.0,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 578.2,
+     "scala_dolly": 0.999
+    },
+    {
+     "strato": "vulcano",
+     "y_mondo": 60,
+     "distanza_firmata_m": 72.0,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 498.4,
+     "scala_dolly": 0.996
+    },
+    {
+     "strato": "tribune",
+     "y_mondo": 22,
+     "distanza_firmata_m": 34.0,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 382.5,
+     "scala_dolly": 0.991
+    },
+    {
+     "strato": "pubblico",
+     "y_mondo": 19,
+     "distanza_firmata_m": 31.0,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 361.3,
+     "scala_dolly": 0.99
+    },
+    {
+     "strato": "fossato_megalodonte",
+     "y_mondo": 15,
+     "distanza_firmata_m": 27.0,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 325.6,
+     "scala_dolly": 0.989
+    },
+    {
+     "strato": "piattaforma",
+     "y_mondo": 0,
+     "distanza_firmata_m": 12.0,
+     "visibile": true,
+     "offset_relativo_soggetto_px": -20.1,
+     "scala_dolly": 0.976
+    },
+    {
+     "strato": "foreground_bordi",
+     "modo": "screen-space ancorato bordi (rocce/braci angoli bassi)",
+     "offset_relativo_px": 0,
+     "occlusione_max_frac": 0.18,
+     "mai_in_mondo_y_-15": true
+    }
+   ]
+  },
+  {
+   "shot": 7,
+   "focale_mm": 35,
+   "movimento": "pan-right tracking",
+   "camera_blender_start": [
+    0,
+    -9,
+    2.2
+   ],
+   "camera_blender_end": [
+    0,
+    -9,
+    2.2
+   ],
+   "strati": [
+    {
+     "strato": "cielo",
+     "y_mondo": 300,
+     "distanza_firmata_m": 309,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "vulcano",
+     "y_mondo": 60,
+     "distanza_firmata_m": 69,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "tribune",
+     "y_mondo": 22,
+     "distanza_firmata_m": 31,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "pubblico",
+     "y_mondo": 19,
+     "distanza_firmata_m": 28,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "fossato_megalodonte",
+     "y_mondo": 15,
+     "distanza_firmata_m": 24,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "piattaforma",
+     "y_mondo": 0,
+     "distanza_firmata_m": 9,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 1.0
+    },
+    {
+     "strato": "foreground_bordi",
+     "modo": "screen-space ancorato bordi (rocce/braci angoli bassi)",
+     "offset_relativo_px": 0,
+     "occlusione_max_frac": 0.18,
+     "mai_in_mondo_y_-15": true
+    }
+   ]
+  },
+  {
+   "shot": 8,
+   "focale_mm": 20,
+   "movimento": "dolly-out",
+   "camera_blender_start": [
+    0,
+    -30,
+    9
+   ],
+   "camera_blender_end": [
+    0,
+    -34,
+    10
+   ],
+   "strati": [
+    {
+     "strato": "cielo",
+     "y_mondo": 300,
+     "distanza_firmata_m": 330,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 0.988
+    },
+    {
+     "strato": "vulcano",
+     "y_mondo": 60,
+     "distanza_firmata_m": 90,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 0.957
+    },
+    {
+     "strato": "tribune",
+     "y_mondo": 22,
+     "distanza_firmata_m": 52,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 0.929
+    },
+    {
+     "strato": "pubblico",
+     "y_mondo": 19,
+     "distanza_firmata_m": 49,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 0.925
+    },
+    {
+     "strato": "fossato_megalodonte",
+     "y_mondo": 15,
+     "distanza_firmata_m": 45,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 0.918
+    },
+    {
+     "strato": "piattaforma",
+     "y_mondo": 0,
+     "distanza_firmata_m": 30,
+     "visibile": true,
+     "offset_relativo_soggetto_px": 0.0,
+     "scala_dolly": 0.882
+    },
+    {
+     "strato": "foreground_bordi",
+     "modo": "screen-space ancorato bordi (rocce/braci angoli bassi)",
+     "offset_relativo_px": 0,
+     "occlusione_max_frac": 0.18,
+     "mai_in_mondo_y_-15": true
+    }
+   ]
+  }
+ ]
+}

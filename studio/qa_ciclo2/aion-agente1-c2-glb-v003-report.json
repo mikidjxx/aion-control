@@ -1,0 +1,80 @@
+{
+ "aion": {
+  "out": "~/workspace/your_files/aion-agente1-c2-aion-v003.glb",
+  "bytes": 1842384,
+  "materials": 10,
+  "textures": 10,
+  "images": 10,
+  "uv_primitives_added": 0,
+  "meshes": 105,
+  "material_names": [
+   "aion_mane_gold",
+   "aion_tuxedo",
+   "aion_teeth",
+   "aion_shark_skin",
+   "aion_eye_amber",
+   "aion_belly",
+   "aion_gold",
+   "aion_dark",
+   "aion_shirt",
+   "aion_tie_gazelle"
+  ]
+ },
+ "rivale": {
+  "out": "~/workspace/your_files/aion-agente1-c2-rivale-v003.glb",
+  "bytes": 1572440,
+  "materials": 9,
+  "textures": 9,
+  "images": 9,
+  "uv_primitives_added": 0,
+  "meshes": 94,
+  "material_names": [
+   "rival_chest_ash",
+   "rival_face",
+   "rival_fur_charcoal",
+   "rival_fang",
+   "rival_lava_crack",
+   "rival_volcanic_plate",
+   "rival_dark",
+   "rival_eye_red",
+   "rival_scar"
+  ]
+ },
+ "megalodonte": {
+  "out": "~/workspace/your_files/aion-agente1-c2-megalodonte-v003.glb",
+  "bytes": 1029848,
+  "materials": 6,
+  "textures": 6,
+  "images": 6,
+  "uv_primitives_added": 1,
+  "meshes": 54,
+  "material_names": [
+   "mega_belly",
+   "mega_hide",
+   "mega_glow_stripe",
+   "mega_eye",
+   "mega_gold_tooth",
+   "mega_teeth"
+  ]
+ },
+ "arena": {
+  "out": "~/workspace/your_files/aion-agente1-c2-arena-v003.glb",
+  "bytes": 903304,
+  "materials": 7,
+  "textures": 7,
+  "images": 7,
+  "uv_primitives_added": 7,
+  "meshes": 7,
+  "material_names": [
+   "arena_basalt",
+   "arena_lava",
+   "arena_water",
+   "arena_foam",
+   "arena_stone",
+   "arena_gold",
+   "arena_crystal"
+  ],
+  "arena_scale_applied": 0.23333333333333334,
+  "diameter_m": 42.0
+ }
+}

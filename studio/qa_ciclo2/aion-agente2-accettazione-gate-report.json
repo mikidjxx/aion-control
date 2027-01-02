@@ -1,0 +1,282 @@
+{
+ "gate": "accettazione-montaggio-v3",
+ "pass_": 55,
+ "totale": 55,
+ "checks": [
+  {
+   "check": "shot1 asse Aion sx/rivale dx",
+   "pass_": true,
+   "dettaglio": "centri 270<470"
+  },
+  {
+   "check": "shot1 scala 1.615+-15%",
+   "pass_": true,
+   "dettaglio": "misurata 1.629"
+  },
+  {
+   "check": "shot1 margine aion>=24px",
+   "pass_": true,
+   "dettaglio": "250px"
+  },
+  {
+   "check": "shot1 margine rivale>=24px",
+   "pass_": true,
+   "dettaglio": "220px"
+  },
+  {
+   "check": "shot1 fg<=0.18",
+   "pass_": true,
+   "dettaglio": "0.10"
+  },
+  {
+   "check": "shot1 megalodonte in scena=1 (visibile 1)",
+   "pass_": true,
+   "dettaglio": ""
+  },
+  {
+   "check": "shot1 eyeline opposte",
+   "pass_": true,
+   "dettaglio": "diff da 180 = 0.0deg"
+  },
+  {
+   "check": "shot2 asse Aion sx/rivale dx",
+   "pass_": true,
+   "dettaglio": "centri 143<586"
+  },
+  {
+   "check": "shot2 scala 1.615+-15%",
+   "pass_": true,
+   "dettaglio": "misurata 1.562"
+  },
+  {
+   "check": "shot2 margine aion>=24px",
+   "pass_": true,
+   "dettaglio": "93px"
+  },
+  {
+   "check": "shot2 margine rivale>=24px",
+   "pass_": true,
+   "dettaglio": "57px"
+  },
+  {
+   "check": "shot2 fg<=0.18",
+   "pass_": true,
+   "dettaglio": "0.08"
+  },
+  {
+   "check": "shot2 megalodonte in scena=1 (visibile 1)",
+   "pass_": true,
+   "dettaglio": ""
+  },
+  {
+   "check": "shot2 eyeline opposte",
+   "pass_": true,
+   "dettaglio": "diff da 180 = 0.0deg"
+  },
+  {
+   "check": "shot3 asse Aion sx/rivale dx",
+   "pass_": true,
+   "dettaglio": "centri 205<563"
+  },
+  {
+   "check": "shot3 fg<=0.18",
+   "pass_": true,
+   "dettaglio": "0.16"
+  },
+  {
+   "check": "shot3 megalodonte in scena=1 (visibile 0)",
+   "pass_": true,
+   "dettaglio": ""
+  },
+  {
+   "check": "shot3 eyeline opposte",
+   "pass_": true,
+   "dettaglio": "diff da 180 = 0.0deg"
+  },
+  {
+   "check": "shot4 fg<=0.18",
+   "pass_": true,
+   "dettaglio": "0.18"
+  },
+  {
+   "check": "shot4 megalodonte in scena=1 (visibile 1)",
+   "pass_": true,
+   "dettaglio": ""
+  },
+  {
+   "check": "shot4 eyeline opposte",
+   "pass_": true,
+   "dettaglio": "diff da 180 = 0.0deg"
+  },
+  {
+   "check": "shot5 asse Aion sx/rivale dx",
+   "pass_": true,
+   "dettaglio": "centri 255<628"
+  },
+  {
+   "check": "shot5 fg<=0.18",
+   "pass_": true,
+   "dettaglio": "0.14"
+  },
+  {
+   "check": "shot5 megalodonte in scena=1 (visibile 0)",
+   "pass_": true,
+   "dettaglio": ""
+  },
+  {
+   "check": "shot5 eyeline opposte",
+   "pass_": true,
+   "dettaglio": "diff da 180 = 0.0deg"
+  },
+  {
+   "check": "shot6 asse Aion sx/rivale dx",
+   "pass_": true,
+   "dettaglio": "centri 130<495"
+  },
+  {
+   "check": "shot6 fg<=0.18",
+   "pass_": true,
+   "dettaglio": "0.08"
+  },
+  {
+   "check": "shot6 megalodonte in scena=1 (visibile 0)",
+   "pass_": true,
+   "dettaglio": ""
+  },
+  {
+   "check": "shot6 eyeline opposte",
+   "pass_": true,
+   "dettaglio": "diff da 180 = 0.0deg"
+  },
+  {
+   "check": "shot7 fg<=0.18",
+   "pass_": true,
+   "dettaglio": "0.12"
+  },
+  {
+   "check": "shot7 megalodonte in scena=1 (visibile 1)",
+   "pass_": true,
+   "dettaglio": ""
+  },
+  {
+   "check": "shot7 eyeline opposte",
+   "pass_": true,
+   "dettaglio": "diff da 180 = 0.0deg"
+  },
+  {
+   "check": "shot8 asse Aion sx/rivale dx",
+   "pass_": true,
+   "dettaglio": "centri 270<495"
+  },
+  {
+   "check": "shot8 rivale seduto/dizzy (h<scala in piedi)",
+   "pass_": true,
+   "dettaglio": "misurata 1.115 < 1.615 atteso da seduto"
+  },
+  {
+   "check": "shot8 margine aion>=24px",
+   "pass_": true,
+   "dettaglio": "240px"
+  },
+  {
+   "check": "shot8 margine rivale>=24px",
+   "pass_": true,
+   "dettaglio": "180px"
+  },
+  {
+   "check": "shot8 fg<=0.18",
+   "pass_": true,
+   "dettaglio": "0.10"
+  },
+  {
+   "check": "shot8 megalodonte in scena=1 (visibile 1)",
+   "pass_": true,
+   "dettaglio": ""
+  },
+  {
+   "check": "shot8 eyeline opposte",
+   "pass_": true,
+   "dettaglio": "diff da 180 = 0.0deg"
+  },
+  {
+   "check": "raccordo 1->2 asse tenuto",
+   "pass_": true,
+   "dettaglio": "match su asse+eyeline"
+  },
+  {
+   "check": "raccordo 1->2 direzione camera",
+   "pass_": true,
+   "dettaglio": "cam (0, -1)->(1, 0)"
+  },
+  {
+   "check": "raccordo 2->3 asse tenuto",
+   "pass_": true,
+   "dettaglio": "match on action morso"
+  },
+  {
+   "check": "raccordo 2->3 direzione camera",
+   "pass_": true,
+   "dettaglio": "cam (1, 0)->(0, -1)"
+  },
+  {
+   "check": "raccordo 3->4 asse tenuto",
+   "pass_": true,
+   "dettaglio": "reaction cut"
+  },
+  {
+   "check": "raccordo 3->4 direzione camera",
+   "pass_": true,
+   "dettaglio": "cam (0, -1)->(1, 0)"
+  },
+  {
+   "check": "raccordo 4->5 asse tenuto",
+   "pass_": true,
+   "dettaglio": "eyeline match ruggito"
+  },
+  {
+   "check": "raccordo 4->5 direzione camera",
+   "pass_": true,
+   "dettaglio": "cam (1, 0)->(0, -1)"
+  },
+  {
+   "check": "raccordo 5->6 asse tenuto",
+   "pass_": true,
+   "dettaglio": "shot/reverse-shot asse tenuto"
+  },
+  {
+   "check": "raccordo 5->6 direzione camera",
+   "pass_": true,
+   "dettaglio": "cam (0, -1)->(1, 0)"
+  },
+  {
+   "check": "raccordo 6->7 asse tenuto",
+   "pass_": true,
+   "dettaglio": "match direzione breach"
+  },
+  {
+   "check": "raccordo 6->7 direzione camera",
+   "pass_": true,
+   "dettaglio": "cam (1, 0)->(1, 0)"
+  },
+  {
+   "check": "raccordo 7->8 asse tenuto",
+   "pass_": true,
+   "dettaglio": "pullback chiusura"
+  },
+  {
+   "check": "raccordo 7->8 direzione camera",
+   "pass_": true,
+   "dettaglio": "cam (1, 0)->(0, 1)"
+  },
+  {
+   "check": "eventi sfalsati morso3<ruggito5<occhio6",
+   "pass_": true,
+   "dettaglio": ""
+  },
+  {
+   "check": "nessun testo storyboard",
+   "pass_": true,
+   "dettaglio": "disegno solo forme/frecce, zero font"
+  }
+ ]
+}

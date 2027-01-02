@@ -1,0 +1,1290 @@
+{
+ "pacchetto": "agente2-pattern-layout-arena-v2-corretta",
+ "base": "spec camera v2 + misure proof camera09 v2 540x960 (dx_720=dx_540/0.75)",
+ "regola": "Z firmata=y_strato-y_camera; visibile solo Z>0.5; pan=rotazione shift uguale tutti gli strati, relativo=0; truck/arco con ri-mira: relativo=-dx_cam*f_px*(1/Z-1/Z_soggetto); dolly/push: shift centro 0, scala=Z_inizio/Z_fine; applicare in layout lo shift RELATIVO",
+ "errori_corretti": [
+  "shot2 foreground y=-15 dietro camera (y=-13.8): v1 distanza 2.0m shift -768.0px, in realta non visibile, ancorare ai bordi",
+  "shot3 foreground y=-15 dietro camera (y=-12.6): v1 distanza 2.4m shift 69.3px, in realta non visibile, ancorare ai bordi",
+  "shot4 pan 71.6 gradi in 1.6s: spec camera da correggere (target troppo vicino), shift v1 -933.3px non applicabile",
+  "shot5 foreground y=-15 dietro camera (y=-9.7): v1 distanza 5.3m shift 10.1px, in realta non visibile, ancorare ai bordi",
+  "shot6 foreground y=-15 dietro camera (y=-12.0): v1 distanza 3.0m shift -2488.9px, in realta non visibile, ancorare ai bordi",
+  "shot7 foreground y=-15 dietro camera (y=-9): v1 distanza 6.0m shift -622.2px, in realta non visibile, ancorare ai bordi"
+ ],
+ "differenziale_misurato_px_540_per_shot": {
+  "1": 10,
+  "2": 2,
+  "3": 0,
+  "4": 28,
+  "5": 1,
+  "6": 3,
+  "7": 55,
+  "8": 227
+ },
+ "nota_misura": "proof camera09: shift bande quasi identici per shot (shot2 -35px tutte, shot3 +53, shot6 +6 a 540px): plate piatta pan/zoom, parallasse differenziale NON implementata nel proof",
+ "shots": [
+  {
+   "shot": 1,
+   "tipo": "EWS establishing",
+   "movimento": "dolly-in",
+   "focale_mm": 18,
+   "f_px": 960,
+   "dx_camera_m": 0,
+   "delta_theta_deg": 0.0,
+   "strati": [
+    {
+     "strato": "cielo",
+     "y_mondo": 300.0,
+     "distanza_firmata_m": 338.0,
+     "visibile": true,
+     "fattore_parallasse": 0.118,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.012,
+     "banda_y_frac": [
+      0.0,
+      0.55
+     ],
+     "misurato_proof": {
+      "dx_540": -132,
+      "dy_540": -16,
+      "peak": 0.205,
+      "dx_720": -176.0,
+      "tabella_v1_720": 0.0
+     }
+    },
+    {
+     "strato": "vulcano",
+     "y_mondo": 60.0,
+     "distanza_firmata_m": 98.0,
+     "visibile": true,
+     "fattore_parallasse": 0.408,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.043,
+     "banda_y_frac": [
+      0.18,
+      0.62
+     ],
+     "misurato_proof": {
+      "dx_540": -130,
+      "dy_540": 12,
+      "peak": 0.241,
+      "dx_720": -173.3,
+      "tabella_v1_720": 0.0
+     }
+    },
+    {
+     "strato": "tribune",
+     "y_mondo": 22.0,
+     "distanza_firmata_m": 60.0,
+     "visibile": true,
+     "fattore_parallasse": 0.667,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.071,
+     "banda_y_frac": [
+      0.42,
+      0.66
+     ],
+     "misurato_proof": {
+      "dx_540": 160,
+      "dy_540": 0,
+      "peak": 0.231,
+      "dx_720": 213.3,
+      "tabella_v1_720": 0.0
+     }
+    },
+    {
+     "strato": "pubblico",
+     "y_mondo": 19.0,
+     "distanza_firmata_m": 57.0,
+     "visibile": true,
+     "fattore_parallasse": 0.702,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.075,
+     "banda_y_frac": [
+      0.52,
+      0.7
+     ],
+     "misurato_proof": {
+      "dx_540": 8,
+      "dy_540": -28,
+      "peak": 0.649,
+      "dx_720": 10.7,
+      "tabella_v1_720": 0.0
+     }
+    },
+    {
+     "strato": "fossato_megalodonte",
+     "y_mondo": 15.0,
+     "distanza_firmata_m": 53.0,
+     "visibile": true,
+     "fattore_parallasse": 0.755,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.082,
+     "banda_y_frac": [
+      0.62,
+      0.8
+     ],
+     "misurato_proof": {
+      "dx_540": 1,
+      "dy_540": -10,
+      "peak": 0.097,
+      "dx_720": 1.3,
+      "tabella_v1_720": 0.0
+     }
+    },
+    {
+     "strato": "piattaforma",
+     "y_mondo": 0.0,
+     "distanza_firmata_m": 38.0,
+     "visibile": true,
+     "fattore_parallasse": 1.053,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.118,
+     "banda_y_frac": [
+      0.68,
+      1.0
+     ],
+     "misurato_proof": {
+      "dx_540": 9,
+      "dy_540": 11,
+      "peak": 0.093,
+      "dx_720": 12.0,
+      "tabella_v1_720": 0.0
+     }
+    },
+    {
+     "strato": "foreground_occludente",
+     "y_mondo": -15.0,
+     "distanza_firmata_m": 23.0,
+     "visibile": true,
+     "fattore_parallasse": 1.739,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.211,
+     "banda_y_frac": [
+      0.55,
+      1.0
+     ],
+     "misurato_proof": {
+      "dx_540": -2,
+      "dy_540": -5,
+      "peak": 0.25,
+      "dx_720": -2.7,
+      "tabella_v1_720": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "shot": 2,
+   "tipo": "WS scale two-shot",
+   "movimento": "truck-right 1.2m",
+   "focale_mm": 24,
+   "f_px": 1280,
+   "dx_camera_m": 1.2,
+   "delta_theta_deg": -4.9,
+   "strati": [
+    {
+     "strato": "cielo",
+     "y_mondo": 300.0,
+     "distanza_firmata_m": 313.8,
+     "visibile": true,
+     "fattore_parallasse": 0.045,
+     "shift_assoluto_px_720": 105.0,
+     "shift_relativo_soggetto_px_720": 104.8,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.0,
+      0.55
+     ],
+     "misurato_proof": {
+      "dx_540": -35,
+      "dy_540": 0,
+      "peak": 0.359,
+      "dx_720": -46.7,
+      "tabella_v1_720": -4.9
+     }
+    },
+    {
+     "strato": "vulcano",
+     "y_mondo": 60.0,
+     "distanza_firmata_m": 73.8,
+     "visibile": true,
+     "fattore_parallasse": 0.19,
+     "shift_assoluto_px_720": 89.1,
+     "shift_relativo_soggetto_px_720": 88.9,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.18,
+      0.62
+     ],
+     "misurato_proof": {
+      "dx_540": -35,
+      "dy_540": 0,
+      "peak": 0.408,
+      "dx_720": -46.7,
+      "tabella_v1_720": -20.8
+     }
+    },
+    {
+     "strato": "tribune",
+     "y_mondo": 22.0,
+     "distanza_firmata_m": 35.8,
+     "visibile": true,
+     "fattore_parallasse": 0.391,
+     "shift_assoluto_px_720": 67.0,
+     "shift_relativo_soggetto_px_720": 66.8,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.42,
+      0.66
+     ],
+     "misurato_proof": {
+      "dx_540": -35,
+      "dy_540": 0,
+      "peak": 0.276,
+      "dx_720": -46.7,
+      "tabella_v1_720": -42.9
+     }
+    },
+    {
+     "strato": "pubblico",
+     "y_mondo": 19.0,
+     "distanza_firmata_m": 32.8,
+     "visibile": true,
+     "fattore_parallasse": 0.427,
+     "shift_assoluto_px_720": 63.1,
+     "shift_relativo_soggetto_px_720": 62.9,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.52,
+      0.7
+     ],
+     "misurato_proof": {
+      "dx_540": -33,
+      "dy_540": 1,
+      "peak": 0.361,
+      "dx_720": -44.0,
+      "tabella_v1_720": -46.8
+     }
+    },
+    {
+     "strato": "fossato_megalodonte",
+     "y_mondo": 15.0,
+     "distanza_firmata_m": 28.8,
+     "visibile": true,
+     "fattore_parallasse": 0.486,
+     "shift_assoluto_px_720": 56.6,
+     "shift_relativo_soggetto_px_720": 56.4,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.62,
+      0.8
+     ],
+     "misurato_proof": {
+      "dx_540": -33,
+      "dy_540": 0,
+      "peak": 0.252,
+      "dx_720": -44.0,
+      "tabella_v1_720": -53.3
+     }
+    },
+    {
+     "strato": "piattaforma",
+     "y_mondo": 0.0,
+     "distanza_firmata_m": 13.8,
+     "visibile": true,
+     "fattore_parallasse": 1.014,
+     "shift_assoluto_px_720": -1.4,
+     "shift_relativo_soggetto_px_720": -1.6,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.68,
+      1.0
+     ],
+     "misurato_proof": {
+      "dx_540": -35,
+      "dy_540": 0,
+      "peak": 0.451,
+      "dx_720": -46.7,
+      "tabella_v1_720": -111.3
+     }
+    },
+    {
+     "strato": "foreground_occludente",
+     "y_mondo": -15.0,
+     "distanza_firmata_m": -1.2,
+     "visibile": false,
+     "fattore_parallasse": null,
+     "shift_assoluto_px_720": null,
+     "shift_relativo_soggetto_px_720": null,
+     "scala_fine_su_inizio": null,
+     "banda_y_frac": [
+      0.55,
+      1.0
+     ],
+     "misurato_proof": {
+      "dx_540": -33,
+      "dy_540": 0,
+      "peak": 0.213,
+      "dx_720": -44.0,
+      "tabella_v1_720": -768.0
+     }
+    }
+   ]
+  },
+  {
+   "shot": 3,
+   "tipo": "MS morso",
+   "movimento": "push-in 8%",
+   "focale_mm": 65,
+   "f_px": 3467,
+   "dx_camera_m": -0.05,
+   "delta_theta_deg": -0.0,
+   "strati": [
+    {
+     "strato": "cielo",
+     "y_mondo": 300.0,
+     "distanza_firmata_m": 312.6,
+     "visibile": true,
+     "fattore_parallasse": 0.042,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.003,
+     "banda_y_frac": [
+      0.0,
+      0.55
+     ],
+     "misurato_proof": {
+      "dx_540": 53,
+      "dy_540": 3,
+      "peak": 0.466,
+      "dx_720": 70.7,
+      "tabella_v1_720": 0.5
+     }
+    },
+    {
+     "strato": "vulcano",
+     "y_mondo": 60.0,
+     "distanza_firmata_m": 72.6,
+     "visibile": true,
+     "fattore_parallasse": 0.179,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.014,
+     "banda_y_frac": [
+      0.18,
+      0.62
+     ],
+     "misurato_proof": {
+      "dx_540": 53,
+      "dy_540": 3,
+      "peak": 0.382,
+      "dx_720": 70.7,
+      "tabella_v1_720": 2.3
+     }
+    },
+    {
+     "strato": "tribune",
+     "y_mondo": 22.0,
+     "distanza_firmata_m": 34.6,
+     "visibile": true,
+     "fattore_parallasse": 0.376,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.03,
+     "banda_y_frac": [
+      0.42,
+      0.66
+     ],
+     "misurato_proof": {
+      "dx_540": 53,
+      "dy_540": 3,
+      "peak": 0.62,
+      "dx_720": 70.7,
+      "tabella_v1_720": 4.8
+     }
+    },
+    {
+     "strato": "pubblico",
+     "y_mondo": 19.0,
+     "distanza_firmata_m": 31.6,
+     "visibile": true,
+     "fattore_parallasse": 0.411,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.033,
+     "banda_y_frac": [
+      0.52,
+      0.7
+     ],
+     "misurato_proof": {
+      "dx_540": 53,
+      "dy_540": 3,
+      "peak": 0.709,
+      "dx_720": 70.7,
+      "tabella_v1_720": 5.3
+     }
+    },
+    {
+     "strato": "fossato_megalodonte",
+     "y_mondo": 15.0,
+     "distanza_firmata_m": 27.6,
+     "visibile": true,
+     "fattore_parallasse": 0.471,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.038,
+     "banda_y_frac": [
+      0.62,
+      0.8
+     ],
+     "misurato_proof": {
+      "dx_540": 5,
+      "dy_540": -10,
+      "peak": 0.096,
+      "dx_720": 6.7,
+      "tabella_v1_720": 6.0
+     }
+    },
+    {
+     "strato": "piattaforma",
+     "y_mondo": 0.0,
+     "distanza_firmata_m": 12.6,
+     "visibile": true,
+     "fattore_parallasse": 1.032,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.087,
+     "banda_y_frac": [
+      0.68,
+      1.0
+     ],
+     "misurato_proof": {
+      "dx_540": 53,
+      "dy_540": 3,
+      "peak": 0.19,
+      "dx_720": 70.7,
+      "tabella_v1_720": 13.2
+     }
+    },
+    {
+     "strato": "foreground_occludente",
+     "y_mondo": -15.0,
+     "distanza_firmata_m": -2.4,
+     "visibile": false,
+     "fattore_parallasse": null,
+     "shift_assoluto_px_720": null,
+     "shift_relativo_soggetto_px_720": null,
+     "scala_fine_su_inizio": null,
+     "banda_y_frac": [
+      0.55,
+      1.0
+     ],
+     "misurato_proof": {
+      "dx_540": -24,
+      "dy_540": -38,
+      "peak": 0.195,
+      "dx_720": -32.0,
+      "tabella_v1_720": 69.3
+     }
+    }
+   ]
+  },
+  {
+   "shot": 4,
+   "tipo": "MS pubblico+fossato reaction",
+   "movimento": "pan-right segue pinna",
+   "focale_mm": 35,
+   "f_px": 1867,
+   "dx_camera_m": 0,
+   "delta_theta_deg": 71.6,
+   "strati": [
+    {
+     "strato": "cielo",
+     "y_mondo": 300.0,
+     "distanza_firmata_m": 316.0,
+     "visibile": true,
+     "fattore_parallasse": 0.051,
+     "shift_assoluto_px_720": -5600.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.0,
+      0.55
+     ],
+     "misurato_proof": {
+      "dx_540": -27,
+      "dy_540": 0,
+      "peak": 0.51,
+      "dx_720": -36.0,
+      "tabella_v1_720": -933.3
+     }
+    },
+    {
+     "strato": "vulcano",
+     "y_mondo": 60.0,
+     "distanza_firmata_m": 76.0,
+     "visibile": true,
+     "fattore_parallasse": 0.211,
+     "shift_assoluto_px_720": -5600.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.18,
+      0.62
+     ],
+     "misurato_proof": {
+      "dx_540": -27,
+      "dy_540": 0,
+      "peak": 0.588,
+      "dx_720": -36.0,
+      "tabella_v1_720": -933.3
+     }
+    },
+    {
+     "strato": "tribune",
+     "y_mondo": 22.0,
+     "distanza_firmata_m": 38.0,
+     "visibile": true,
+     "fattore_parallasse": 0.421,
+     "shift_assoluto_px_720": -5600.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.42,
+      0.66
+     ],
+     "misurato_proof": {
+      "dx_540": -191,
+      "dy_540": 0,
+      "peak": 0.198,
+      "dx_720": -254.7,
+      "tabella_v1_720": -933.3
+     }
+    },
+    {
+     "strato": "pubblico",
+     "y_mondo": 19.0,
+     "distanza_firmata_m": 35.0,
+     "visibile": true,
+     "fattore_parallasse": 0.457,
+     "shift_assoluto_px_720": -5600.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.52,
+      0.7
+     ],
+     "misurato_proof": {
+      "dx_540": -1,
+      "dy_540": 0,
+      "peak": 0.148,
+      "dx_720": -1.3,
+      "tabella_v1_720": -933.3
+     }
+    },
+    {
+     "strato": "fossato_megalodonte",
+     "y_mondo": 15.0,
+     "distanza_firmata_m": 31.0,
+     "visibile": true,
+     "fattore_parallasse": 0.516,
+     "shift_assoluto_px_720": -5600.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.62,
+      0.8
+     ],
+     "misurato_proof": {
+      "dx_540": 0,
+      "dy_540": 0,
+      "peak": 0.335,
+      "dx_720": 0.0,
+      "tabella_v1_720": -933.3
+     }
+    },
+    {
+     "strato": "piattaforma",
+     "y_mondo": 0.0,
+     "distanza_firmata_m": 16.0,
+     "visibile": true,
+     "fattore_parallasse": 1.0,
+     "shift_assoluto_px_720": -5600.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.68,
+      1.0
+     ],
+     "misurato_proof": {
+      "dx_540": -189,
+      "dy_540": 0,
+      "peak": 0.063,
+      "dx_720": -252.0,
+      "tabella_v1_720": -933.3
+     }
+    },
+    {
+     "strato": "foreground_occludente",
+     "y_mondo": -15.0,
+     "distanza_firmata_m": 1.0,
+     "visibile": true,
+     "fattore_parallasse": 16.0,
+     "shift_assoluto_px_720": -5600.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.55,
+      1.0
+     ],
+     "misurato_proof": {
+      "dx_540": 1,
+      "dy_540": 0,
+      "peak": 0.257,
+      "dx_720": 1.3,
+      "tabella_v1_720": -933.3
+     }
+    }
+   ]
+  },
+  {
+   "shot": 5,
+   "tipo": "MS ruggito Aion",
+   "movimento": "push-in 10%",
+   "focale_mm": 50,
+   "f_px": 2667,
+   "dx_camera_m": -0.02,
+   "delta_theta_deg": 0.0,
+   "strati": [
+    {
+     "strato": "cielo",
+     "y_mondo": 300.0,
+     "distanza_firmata_m": 309.7,
+     "visibile": true,
+     "fattore_parallasse": 0.032,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.003,
+     "banda_y_frac": [
+      0.0,
+      0.55
+     ],
+     "misurato_proof": {
+      "dx_540": 4,
+      "dy_540": 1,
+      "peak": 0.47,
+      "dx_720": 5.3,
+      "tabella_v1_720": 0.2
+     }
+    },
+    {
+     "strato": "vulcano",
+     "y_mondo": 60.0,
+     "distanza_firmata_m": 69.7,
+     "visibile": true,
+     "fattore_parallasse": 0.143,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.014,
+     "banda_y_frac": [
+      0.18,
+      0.62
+     ],
+     "misurato_proof": {
+      "dx_540": 3,
+      "dy_540": 1,
+      "peak": 0.512,
+      "dx_720": 4.0,
+      "tabella_v1_720": 0.8
+     }
+    },
+    {
+     "strato": "tribune",
+     "y_mondo": 22.0,
+     "distanza_firmata_m": 31.7,
+     "visibile": true,
+     "fattore_parallasse": 0.315,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.032,
+     "banda_y_frac": [
+      0.42,
+      0.66
+     ],
+     "misurato_proof": {
+      "dx_540": 4,
+      "dy_540": 1,
+      "peak": 0.256,
+      "dx_720": 5.3,
+      "tabella_v1_720": 1.7
+     }
+    },
+    {
+     "strato": "pubblico",
+     "y_mondo": 19.0,
+     "distanza_firmata_m": 28.7,
+     "visibile": true,
+     "fattore_parallasse": 0.348,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.035,
+     "banda_y_frac": [
+      0.52,
+      0.7
+     ],
+     "misurato_proof": {
+      "dx_540": 4,
+      "dy_540": 1,
+      "peak": 0.553,
+      "dx_720": 5.3,
+      "tabella_v1_720": 1.9
+     }
+    },
+    {
+     "strato": "fossato_megalodonte",
+     "y_mondo": 15.0,
+     "distanza_firmata_m": 24.7,
+     "visibile": true,
+     "fattore_parallasse": 0.405,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.041,
+     "banda_y_frac": [
+      0.62,
+      0.8
+     ],
+     "misurato_proof": {
+      "dx_540": 5,
+      "dy_540": -11,
+      "peak": 0.125,
+      "dx_720": 6.7,
+      "tabella_v1_720": 2.2
+     }
+    },
+    {
+     "strato": "piattaforma",
+     "y_mondo": 0.0,
+     "distanza_firmata_m": 9.7,
+     "visibile": true,
+     "fattore_parallasse": 1.031,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.111,
+     "banda_y_frac": [
+      0.68,
+      1.0
+     ],
+     "misurato_proof": {
+      "dx_540": 3,
+      "dy_540": 1,
+      "peak": 0.274,
+      "dx_720": 4.0,
+      "tabella_v1_720": 5.5
+     }
+    },
+    {
+     "strato": "foreground_occludente",
+     "y_mondo": -15.0,
+     "distanza_firmata_m": -5.3,
+     "visibile": false,
+     "fattore_parallasse": null,
+     "shift_assoluto_px_720": null,
+     "shift_relativo_soggetto_px_720": null,
+     "scala_fine_su_inizio": null,
+     "banda_y_frac": [
+      0.55,
+      1.0
+     ],
+     "misurato_proof": {
+      "dx_540": 4,
+      "dy_540": 16,
+      "peak": 0.211,
+      "dx_720": 5.3,
+      "tabella_v1_720": 10.1
+     }
+    }
+   ]
+  },
+  {
+   "shot": 6,
+   "tipo": "MS rivale occhio rosso",
+   "movimento": "arco 12 gradi lato sud",
+   "focale_mm": 50,
+   "f_px": 2667,
+   "dx_camera_m": 2.8,
+   "delta_theta_deg": -12.7,
+   "strati": [
+    {
+     "strato": "cielo",
+     "y_mondo": 300.0,
+     "distanza_firmata_m": 312.0,
+     "visibile": true,
+     "fattore_parallasse": 0.042,
+     "shift_assoluto_px_720": 578.2,
+     "shift_relativo_soggetto_px_720": 550.4,
+     "scala_fine_su_inizio": 0.999,
+     "banda_y_frac": [
+      0.0,
+      0.55
+     ],
+     "misurato_proof": {
+      "dx_540": 6,
+      "dy_540": 0,
+      "peak": 0.612,
+      "dx_720": 8.0,
+      "tabella_v1_720": -23.9
+     }
+    },
+    {
+     "strato": "vulcano",
+     "y_mondo": 60.0,
+     "distanza_firmata_m": 72.0,
+     "visibile": true,
+     "fattore_parallasse": 0.181,
+     "shift_assoluto_px_720": 498.4,
+     "shift_relativo_soggetto_px_720": 470.7,
+     "scala_fine_su_inizio": 0.996,
+     "banda_y_frac": [
+      0.18,
+      0.62
+     ],
+     "misurato_proof": {
+      "dx_540": 6,
+      "dy_540": 0,
+      "peak": 0.373,
+      "dx_720": 8.0,
+      "tabella_v1_720": -103.7
+     }
+    },
+    {
+     "strato": "tribune",
+     "y_mondo": 22.0,
+     "distanza_firmata_m": 34.0,
+     "visibile": true,
+     "fattore_parallasse": 0.382,
+     "shift_assoluto_px_720": 382.5,
+     "shift_relativo_soggetto_px_720": 354.8,
+     "scala_fine_su_inizio": 0.991,
+     "banda_y_frac": [
+      0.42,
+      0.66
+     ],
+     "misurato_proof": {
+      "dx_540": 6,
+      "dy_540": 0,
+      "peak": 0.357,
+      "dx_720": 8.0,
+      "tabella_v1_720": -219.6
+     }
+    },
+    {
+     "strato": "pubblico",
+     "y_mondo": 19.0,
+     "distanza_firmata_m": 31.0,
+     "visibile": true,
+     "fattore_parallasse": 0.419,
+     "shift_assoluto_px_720": 361.3,
+     "shift_relativo_soggetto_px_720": 333.5,
+     "scala_fine_su_inizio": 0.99,
+     "banda_y_frac": [
+      0.52,
+      0.7
+     ],
+     "misurato_proof": {
+      "dx_540": 6,
+      "dy_540": 0,
+      "peak": 0.412,
+      "dx_720": 8.0,
+      "tabella_v1_720": -240.9
+     }
+    },
+    {
+     "strato": "fossato_megalodonte",
+     "y_mondo": 15.0,
+     "distanza_firmata_m": 27.0,
+     "visibile": true,
+     "fattore_parallasse": 0.481,
+     "shift_assoluto_px_720": 325.6,
+     "shift_relativo_soggetto_px_720": 297.8,
+     "scala_fine_su_inizio": 0.989,
+     "banda_y_frac": [
+      0.62,
+      0.8
+     ],
+     "misurato_proof": {
+      "dx_540": 3,
+      "dy_540": 0,
+      "peak": 0.388,
+      "dx_720": 4.0,
+      "tabella_v1_720": -276.5
+     }
+    },
+    {
+     "strato": "piattaforma",
+     "y_mondo": 0.0,
+     "distanza_firmata_m": 12.0,
+     "visibile": true,
+     "fattore_parallasse": 1.083,
+     "shift_assoluto_px_720": -20.1,
+     "shift_relativo_soggetto_px_720": -47.9,
+     "scala_fine_su_inizio": 0.976,
+     "banda_y_frac": [
+      0.68,
+      1.0
+     ],
+     "misurato_proof": {
+      "dx_540": 0,
+      "dy_540": 0,
+      "peak": 0.234,
+      "dx_720": 0.0,
+      "tabella_v1_720": -622.2
+     }
+    },
+    {
+     "strato": "foreground_occludente",
+     "y_mondo": -15.0,
+     "distanza_firmata_m": -3.0,
+     "visibile": false,
+     "fattore_parallasse": null,
+     "shift_assoluto_px_720": null,
+     "shift_relativo_soggetto_px_720": null,
+     "scala_fine_su_inizio": null,
+     "banda_y_frac": [
+      0.55,
+      1.0
+     ],
+     "misurato_proof": {
+      "dx_540": 6,
+      "dy_540": 0,
+      "peak": 0.132,
+      "dx_720": 8.0,
+      "tabella_v1_720": -2488.9
+     }
+    }
+   ]
+  },
+  {
+   "shot": 7,
+   "tipo": "WS breach megalodonte",
+   "movimento": "pan-right tracking",
+   "focale_mm": 35,
+   "f_px": 1867,
+   "dx_camera_m": 0,
+   "delta_theta_deg": 18.9,
+   "strati": [
+    {
+     "strato": "cielo",
+     "y_mondo": 300.0,
+     "distanza_firmata_m": 309.0,
+     "visibile": true,
+     "fattore_parallasse": 0.078,
+     "shift_assoluto_px_720": -640.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.0,
+      0.55
+     ],
+     "misurato_proof": {
+      "dx_540": -31,
+      "dy_540": 0,
+      "peak": 0.431,
+      "dx_720": -41.3,
+      "tabella_v1_720": -622.2
+     }
+    },
+    {
+     "strato": "vulcano",
+     "y_mondo": 60.0,
+     "distanza_firmata_m": 69.0,
+     "visibile": true,
+     "fattore_parallasse": 0.348,
+     "shift_assoluto_px_720": -640.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.18,
+      0.62
+     ],
+     "misurato_proof": {
+      "dx_540": -31,
+      "dy_540": 0,
+      "peak": 0.569,
+      "dx_720": -41.3,
+      "tabella_v1_720": -622.2
+     }
+    },
+    {
+     "strato": "tribune",
+     "y_mondo": 22.0,
+     "distanza_firmata_m": 31.0,
+     "visibile": true,
+     "fattore_parallasse": 0.774,
+     "shift_assoluto_px_720": -640.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.42,
+      0.66
+     ],
+     "misurato_proof": {
+      "dx_540": -193,
+      "dy_540": 0,
+      "peak": 0.226,
+      "dx_720": -257.3,
+      "tabella_v1_720": -622.2
+     }
+    },
+    {
+     "strato": "pubblico",
+     "y_mondo": 19.0,
+     "distanza_firmata_m": 28.0,
+     "visibile": true,
+     "fattore_parallasse": 0.857,
+     "shift_assoluto_px_720": -640.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.52,
+      0.7
+     ],
+     "misurato_proof": {
+      "dx_540": -54,
+      "dy_540": -9,
+      "peak": 0.624,
+      "dx_720": -72.0,
+      "tabella_v1_720": -622.2
+     }
+    },
+    {
+     "strato": "fossato_megalodonte",
+     "y_mondo": 15.0,
+     "distanza_firmata_m": 24.0,
+     "visibile": true,
+     "fattore_parallasse": 1.0,
+     "shift_assoluto_px_720": -640.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.62,
+      0.8
+     ],
+     "misurato_proof": {
+      "dx_540": 1,
+      "dy_540": 1,
+      "peak": 0.374,
+      "dx_720": 1.3,
+      "tabella_v1_720": -622.2
+     }
+    },
+    {
+     "strato": "piattaforma",
+     "y_mondo": 0.0,
+     "distanza_firmata_m": 9.0,
+     "visibile": true,
+     "fattore_parallasse": 2.667,
+     "shift_assoluto_px_720": -640.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 1.0,
+     "banda_y_frac": [
+      0.68,
+      1.0
+     ],
+     "misurato_proof": {
+      "dx_540": 109,
+      "dy_540": 2,
+      "peak": 0.213,
+      "dx_720": 145.3,
+      "tabella_v1_720": -622.2
+     }
+    },
+    {
+     "strato": "foreground_occludente",
+     "y_mondo": -15.0,
+     "distanza_firmata_m": -6.0,
+     "visibile": false,
+     "fattore_parallasse": null,
+     "shift_assoluto_px_720": null,
+     "shift_relativo_soggetto_px_720": null,
+     "scala_fine_su_inizio": null,
+     "banda_y_frac": [
+      0.55,
+      1.0
+     ],
+     "misurato_proof": {
+      "dx_540": 109,
+      "dy_540": 3,
+      "peak": 0.129,
+      "dx_720": 145.3,
+      "tabella_v1_720": -622.2
+     }
+    }
+   ]
+  },
+  {
+   "shot": 8,
+   "tipo": "EWS pullback vittoria",
+   "movimento": "dolly-out",
+   "focale_mm": 20,
+   "f_px": 1067,
+   "dx_camera_m": 0,
+   "delta_theta_deg": 0.0,
+   "strati": [
+    {
+     "strato": "cielo",
+     "y_mondo": 300.0,
+     "distanza_firmata_m": 330.0,
+     "visibile": true,
+     "fattore_parallasse": 0.097,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 0.988,
+     "banda_y_frac": [
+      0.0,
+      0.55
+     ],
+     "misurato_proof": {
+      "dx_540": -67,
+      "dy_540": 14,
+      "peak": 0.375,
+      "dx_720": -89.3,
+      "tabella_v1_720": 0.0
+     }
+    },
+    {
+     "strato": "vulcano",
+     "y_mondo": 60.0,
+     "distanza_firmata_m": 90.0,
+     "visibile": true,
+     "fattore_parallasse": 0.356,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 0.957,
+     "banda_y_frac": [
+      0.18,
+      0.62
+     ],
+     "misurato_proof": {
+      "dx_540": 0,
+      "dy_540": 6,
+      "peak": 0.256,
+      "dx_720": 0.0,
+      "tabella_v1_720": 0.0
+     }
+    },
+    {
+     "strato": "tribune",
+     "y_mondo": 22.0,
+     "distanza_firmata_m": 52.0,
+     "visibile": true,
+     "fattore_parallasse": 0.615,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 0.929,
+     "banda_y_frac": [
+      0.42,
+      0.66
+     ],
+     "misurato_proof": {
+      "dx_540": 160,
+      "dy_540": 0,
+      "peak": 0.314,
+      "dx_720": 213.3,
+      "tabella_v1_720": 0.0
+     }
+    },
+    {
+     "strato": "pubblico",
+     "y_mondo": 19.0,
+     "distanza_firmata_m": 49.0,
+     "visibile": true,
+     "fattore_parallasse": 0.653,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 0.925,
+     "banda_y_frac": [
+      0.52,
+      0.7
+     ],
+     "misurato_proof": {
+      "dx_540": 49,
+      "dy_540": -2,
+      "peak": 0.431,
+      "dx_720": 65.3,
+      "tabella_v1_720": 0.0
+     }
+    },
+    {
+     "strato": "fossato_megalodonte",
+     "y_mondo": 15.0,
+     "distanza_firmata_m": 45.0,
+     "visibile": true,
+     "fattore_parallasse": 0.711,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 0.918,
+     "banda_y_frac": [
+      0.62,
+      0.8
+     ],
+     "misurato_proof": {
+      "dx_540": 2,
+      "dy_540": 0,
+      "peak": 0.166,
+      "dx_720": 2.7,
+      "tabella_v1_720": 0.0
+     }
+    },
+    {
+     "strato": "piattaforma",
+     "y_mondo": 0.0,
+     "distanza_firmata_m": 30.0,
+     "visibile": true,
+     "fattore_parallasse": 1.067,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 0.882,
+     "banda_y_frac": [
+      0.68,
+      1.0
+     ],
+     "misurato_proof": {
+      "dx_540": 9,
+      "dy_540": -11,
+      "peak": 0.09,
+      "dx_720": 12.0,
+      "tabella_v1_720": 0.0
+     }
+    },
+    {
+     "strato": "foreground_occludente",
+     "y_mondo": -15.0,
+     "distanza_firmata_m": 15.0,
+     "visibile": true,
+     "fattore_parallasse": 2.133,
+     "shift_assoluto_px_720": 0.0,
+     "shift_relativo_soggetto_px_720": 0.0,
+     "scala_fine_su_inizio": 0.789,
+     "banda_y_frac": [
+      0.55,
+      1.0
+     ],
+     "misurato_proof": {
+      "dx_540": 2,
+      "dy_540": 1,
+      "peak": 0.351,
+      "dx_720": 2.7,
+      "tabella_v1_720": 0.0
+     }
+    }
+   ]
+  }
+ ]
+}

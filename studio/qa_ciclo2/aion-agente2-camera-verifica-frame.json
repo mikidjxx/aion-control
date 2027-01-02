@@ -1,0 +1,26 @@
+{
+ "frame": "aion-agente1-c2-frame-dopo-texture.png",
+ "risoluzione": [
+  720,
+  1280
+ ],
+ "focale_mm": 24,
+ "distanza_m": 14.0,
+ "soggetti": {
+  "aion": {
+   "px_attesi": 238,
+   "px_misurati": 253,
+   "scostamento_pct": 6.3,
+   "visibile": true,
+   "pass_tolleranza_15pct": true
+  },
+  "rivale": {
+   "px_attesi": 384,
+   "px_misurati": 397,
+   "scostamento_pct": 3.4,
+   "visibile": true,
+   "pass_tolleranza_15pct": true
+  }
+ },
+ "pass": true
+}

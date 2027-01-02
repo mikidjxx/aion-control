@@ -1,0 +1,319 @@
+{
+ "pacchetto": "montaggio-8shot-arena",
+ "durata_s": 12.0,
+ "formato": "720x1280",
+ "regole": {
+  "scala_target": 1.615,
+  "tol_frac": 0.15,
+  "fg_max": 0.18,
+  "margine_min_px": 24,
+  "megalodonte_in_scena": 1,
+  "asse": "Aion sx / rivale dx sempre",
+  "testo_in_scena": false,
+  "un_movimento_camera_per_shot": true,
+  "eventi_sfalsati": "morso3 -> ruggito5 -> occhio6"
+ },
+ "shots": [
+  {
+   "n": 1,
+   "t": "0.0-1.4",
+   "nome": "EWS establishing",
+   "focale": 18,
+   "mov": "dolly-in",
+   "cam": [
+    0,
+    -1
+   ],
+   "eye_a": 13.1,
+   "eye_r": 193.1,
+   "azione": "ingresso arena, sguardi incrociati",
+   "fg": 0.1,
+   "mega_vis": 1,
+   "box": {
+    "aion": [
+     250,
+     760,
+     290,
+     822
+    ],
+    "rivale": [
+     440,
+     721,
+     500,
+     822
+    ],
+    "megalodonte_pinna": [
+     330,
+     700,
+     390,
+     730
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "t": "1.4-2.8",
+   "nome": "WS scale two-shot",
+   "focale": 20,
+   "mov": "truck-right 1.2m",
+   "cam": [
+    1,
+    0
+   ],
+   "eye_a": 13.1,
+   "eye_r": 193.1,
+   "azione": "face-off scala 1.615",
+   "fg": 0.08,
+   "mega_vis": 1,
+   "box": {
+    "aion": [
+     93,
+     703,
+     193,
+     920
+    ],
+    "rivale": [
+     509,
+     581,
+     663,
+     920
+    ],
+    "megalodonte_pinna": [
+     87,
+     509,
+     174,
+     560
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "t": "2.8-4.2",
+   "nome": "MS morso/impatto",
+   "focale": 65,
+   "mov": "push-in 8%",
+   "cam": [
+    0,
+    -1
+   ],
+   "eye_a": 32.5,
+   "eye_r": 212.5,
+   "azione": "morso gigante verso destra",
+   "fg": 0.16,
+   "mega_vis": 0,
+   "box": {
+    "aion": [
+     80,
+     300,
+     330,
+     993
+    ],
+    "rivale": [
+     430,
+     180,
+     696,
+     993
+    ]
+   }
+  },
+  {
+   "n": 4,
+   "t": "4.2-5.8",
+   "nome": "MS pubblico+fossato",
+   "focale": 35,
+   "mov": "pan-right segue pinna",
+   "cam": [
+    1,
+    0
+   ],
+   "eye_a": 13.1,
+   "eye_r": 193.1,
+   "azione": "reaction pubblico, pinna attraversa",
+   "fg": 0.18,
+   "mega_vis": 1,
+   "box": {
+    "megalodonte_pinna": [
+     270,
+     603,
+     450,
+     700
+    ]
+   }
+  },
+  {
+   "n": 5,
+   "t": "5.8-7.4",
+   "nome": "MS ruggito Aion",
+   "focale": 50,
+   "mov": "push-in 10%",
+   "cam": [
+    0,
+    -1
+   ],
+   "eye_a": 20.0,
+   "eye_r": 200.0,
+   "azione": "ruggito dorato verso destra",
+   "fg": 0.14,
+   "mega_vis": 0,
+   "box": {
+    "aion": [
+     90,
+     280,
+     420,
+     973
+    ],
+    "rivale": [
+     560,
+     220,
+     696,
+     973
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "t": "7.4-9.0",
+   "nome": "MS rivale occhio rosso",
+   "focale": 50,
+   "mov": "arco 12deg lato sud",
+   "cam": [
+    1,
+    0
+   ],
+   "eye_a": 13.1,
+   "eye_r": 193.1,
+   "azione": "occhio destro rosso si accende, sguardo a sinistra",
+   "fg": 0.08,
+   "mega_vis": 0,
+   "box": {
+    "aion": [
+     40,
+     420,
+     220,
+     900
+    ],
+    "rivale": [
+     330,
+     150,
+     660,
+     1012
+    ]
+   }
+  },
+  {
+   "n": 7,
+   "t": "9.0-10.6",
+   "nome": "WS breach megalodonte",
+   "focale": 35,
+   "mov": "pan-right tracking",
+   "cam": [
+    1,
+    0
+   ],
+   "eye_a": 25.0,
+   "eye_r": 205.0,
+   "azione": "breach unico da sinistra a destra",
+   "fg": 0.12,
+   "mega_vis": 1,
+   "box": {
+    "megalodonte": [
+     30,
+     520,
+     690,
+     760
+    ]
+   }
+  },
+  {
+   "n": 8,
+   "t": "10.6-12.0",
+   "nome": "EWS pullback vittoria",
+   "focale": 20,
+   "mov": "dolly-out",
+   "cam": [
+    0,
+    1
+   ],
+   "eye_a": 0.0,
+   "eye_r": 180.0,
+   "azione": "Aion vittorioso sx, rivale dizzy dx",
+   "fg": 0.1,
+   "mega_vis": 1,
+   "box": {
+    "aion": [
+     240,
+     730,
+     300,
+     817
+    ],
+    "rivale": [
+     450,
+     720,
+     540,
+     817
+    ],
+    "megalodonte_pinna": [
+     340,
+     690,
+     400,
+     720
+    ]
+   }
+  }
+ ],
+ "raccordi": [
+  {
+   "da": 1,
+   "a": 2,
+   "tipo": "match su asse+eyeline",
+   "azione_dx": 1,
+   "nota": "dolly-in -> truck-right: Aion resta sx, sguardi opposti 13.1deg, pinna continua nel fossato lontano"
+  },
+  {
+   "da": 2,
+   "a": 3,
+   "tipo": "match on action morso",
+   "azione_dx": 1,
+   "nota": "truck-right accompagna slancio Aion sx->dx; taglio su anticipazione, eyeline sale 13.1->32.5deg (avvicinamento)"
+  },
+  {
+   "da": 3,
+   "a": 4,
+   "tipo": "reaction cut",
+   "azione_dx": 1,
+   "nota": "impatto dx -> pinna pan-right stessa direzione schermo; respiro pubblico, mai evento simultaneo"
+  },
+  {
+   "da": 4,
+   "a": 5,
+   "tipo": "eyeline match ruggito",
+   "azione_dx": 1,
+   "nota": "pinna esce dx, ruggito Aion verso dx: direzione energia conservata, push-in riprende"
+  },
+  {
+   "da": 5,
+   "a": 6,
+   "tipo": "shot/reverse-shot asse tenuto",
+   "azione_dx": -1,
+   "nota": "ruggito dx -> occhio rosso rivale guarda sx (193.1deg): inversione giustificata da reverse, camera resta lato sud, asse non scavalcato"
+  },
+  {
+   "da": 6,
+   "a": 7,
+   "tipo": "match direzione breach",
+   "azione_dx": 1,
+   "nota": "arco sud -> pan-right tracking: breach sx->dx, unico megalodonte, sagome pubblico fg"
+  },
+  {
+   "da": 7,
+   "a": 8,
+   "tipo": "pullback chiusura",
+   "azione_dx": 0,
+   "nota": "breach ricade, dolly-out speculare al dolly-in shot1: geometria finale = iniziale, vittoria leggibile"
+  }
+ ],
+ "storyboard_px": [
+  1440,
+  1280
+ ]
+}

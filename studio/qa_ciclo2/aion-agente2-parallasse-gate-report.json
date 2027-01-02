@@ -1,0 +1,56 @@
+{
+ "gate": "camera-arena-v2",
+ "asset_totali": 1,
+ "pass": 1,
+ "fail": 0,
+ "asset": [
+  {
+   "file": "aion-agente2-parallasse-frame-dopo.png",
+   "tipo": "frame",
+   "shot": 2,
+   "soggetti_richiesti": [
+    "aion",
+    "rivale"
+   ],
+   "boxes": {
+    "aion": [
+     28,
+     566,
+     186,
+     819
+    ],
+    "rivale": [
+     448,
+     415,
+     720,
+     812
+    ]
+   },
+   "pari_z": true,
+   "megalodonte_max_per_pannello": 0,
+   "duplicati": false,
+   "asse_ok": true,
+   "testo_in_scena": false,
+   "occlusione_fg_frac": 0.06,
+   "note": "rivale croppato bordo destro (box agente1 x1=777>720), megalodonte assente",
+   "_risoluzione": [
+    720,
+    1280
+   ],
+   "_scala_misurata": 1.569,
+   "checks": {
+    "file_ok": true,
+    "soggetto_aion_visibile": true,
+    "soggetto_rivale_visibile": true,
+    "asse_aion_sx_rivale_dx": true,
+    "scala_1_615_tol15": true,
+    "megalodonte_max_1": true,
+    "nessun_duplicato": true,
+    "nessun_testo": true,
+    "occlusione_fg_le_20pct": true
+   },
+   "warnings": [],
+   "pass": true
+  }
+ ]
+}
