@@ -1,0 +1,13 @@
+{
+  "checks": {
+    "flowPage": true,
+    "route": true,
+    "nav": true,
+    "shots": 2,
+    "qa": true,
+    "importLink": true,
+    "noApi": true,
+    "identity": true
+  },
+  "pass": true
+}
