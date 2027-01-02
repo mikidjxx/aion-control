@@ -1,0 +1,36 @@
+{
+  "prima": {
+    "saturazione": 0.3722,
+    "dettaglio": 0.0084,
+    "contrasto": 0.2047
+  },
+  "dopo": {
+    "saturazione": 0.4648,
+    "dettaglio": 0.0307,
+    "contrasto": 0.2314
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "motion_media": 10.244,
+  "frozen": 0,
+  "frame": 72,
+  "fps": 24,
+  "risoluzione": "540x960",
+  "audio_rms_dbfs_proxy": -10.85,
+  "audio_peak": 0.89,
+  "vfx": [
+    "anelli ruggito oro x2 beat",
+    "beam occhio rosso",
+    "shockwave+90 scintille balistiche",
+    "140 braci fisiche",
+    "god rays",
+    "glow lava pulsante",
+    "bloom additivo",
+    "vignetta"
+  ],
+  "gate_pixel": "PASS",
+  "monitor_film3d": "FAIL - VFX compositing su proof rig, mesh primitive sotto"
+}

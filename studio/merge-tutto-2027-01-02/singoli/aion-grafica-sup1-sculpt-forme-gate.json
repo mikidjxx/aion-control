@@ -1,0 +1,48 @@
+{
+ "task": "GraficaSup1 sculpt forme superiore",
+ "zero_spend": true,
+ "merge": false,
+ "prima": {
+  "saturazione": 0.1464,
+  "gradiente": 0.017,
+  "contrasto": 0.1671
+ },
+ "dopo_grade": {
+  "saturazione": 0.4872,
+  "gradiente": 0.0343,
+  "contrasto": 0.1599
+ },
+ "soglie_monitor": {
+  "saturazione_min": 0.3,
+  "gradiente_min": 0.025,
+  "contrasto_min": 0.14
+ },
+ "benchmark_mechacat": {
+  "saturazione": 0.337,
+  "gradiente": 0.056
+ },
+ "movimento": {
+  "frame_nativi": 12,
+  "fps_nativi": 12,
+  "diff_media": 8.454,
+  "frozen": 0
+ },
+ "scala": 1.615,
+ "sculpt_vertici_mossi": 14147,
+ "sculpt_superiore_mesh": 6,
+ "shell_strati": 8,
+ "identita": {
+  "aion_sinistra": true,
+  "rivale_destra": true,
+  "dente_oro": 1,
+  "occhio_rosso_solo_destro": true
+ },
+ "pixel_pass": true,
+ "film3d_pass": false,
+ "gap": "mesh base primitive-composed, criniera shell copre parte faccia Aion, occhio rosso glow grande, fondo semplificato, niente audio: monitor film-3D FAIL onesto",
+ "dopo_raw": {
+  "saturazione": 0.3242,
+  "gradiente": 0.0167,
+  "contrasto": 0.1118
+ }
+}

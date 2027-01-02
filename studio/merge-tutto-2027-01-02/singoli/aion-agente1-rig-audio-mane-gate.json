@@ -1,0 +1,57 @@
+{
+ "benchmark": "Mecha Cat",
+ "benchmark_metrics": {
+  "sat": 0.337,
+  "grad": 0.0562,
+  "contrast": 0.155
+ },
+ "before_wig_static_noaudio": {
+  "sat": 0.7377,
+  "grad": 0.0189,
+  "contrast": 0.1624,
+  "lum": 0.2629
+ },
+ "after_rig_mane_audio": {
+  "sat": 0.7603,
+  "grad": 0.0194,
+  "contrast": 0.1662,
+  "lum": 0.2364
+ },
+ "pixel_gate_after": {
+  "sat>=0.30": true,
+  "grad>=0.025": false,
+  "contrast>=0.14": true
+ },
+ "rig": "hips/spine/chest/neck gerarchici, IK analitica 2-ossa gambe+braccia (ginocchio avanti, gomito indietro), piedi piantati contatto, squash-stretch volume conservato, ombre contatto dinamiche, mani ai polsi IK",
+ "mane": "criniera naturale: 3200 strand in ~162 ciocche raggruppate (clump len/colore/droop per ciocca), gravita' laterale, radice scura->punta oro, secondary-motion lag a molla; prima 1100 strand corti dritti uniformi",
+ "audio": {
+  "cues_rms": {
+   "inhale_0.90-1.30": 0.0417,
+   "roar_peak_1.55-1.75": 0.2431,
+   "roar_tail_1.90-2.05": 0.0419,
+   "chestbeat_2.08": 0.1193,
+   "chestbeat_2.34": 0.1316,
+   "stomp_2.58": 0.1415,
+   "quiet_0.20-0.60": 0.006
+  },
+  "lufs_integrated": -13.61,
+  "true_peak": -1.17,
+  "sync": "inhale 0.90, ruggito 1.35-2.05 picco 1.65 = mascella/anello frame f_019, chest-beat 2.08/2.34, stomp 2.58 = piede rivale a terra"
+ },
+ "motion_mean_diff": 7.253,
+ "frozen_frames": 0,
+ "native_frames": 36,
+ "native": "540x960 12fps Godot 4.8 llvmpipe CPU",
+ "output": "540x960 24fps minterpolate dichiarato + AAC stereo loudnorm -14 LUFS, 3.0s",
+ "streams": [
+  "video",
+  "audio"
+ ],
+ "duration": 3.0,
+ "identity": "Aion sx 1 dente oro cravatta oro grigio-blu via ciano; rivale dx piu' grande solo occhio destro anatomico rosso, sinistro cicatrice chiusa; niente testo",
+ "zero_spend": true,
+ "merge": false,
+ "pixel_pass": false,
+ "audio_pass": true,
+ "semantic_verdict": "FAIL film-3D onesto (monitor): rig/audio/criniera veri e misurati, ma mesh sculpt-blob, giunti a segmenti visibili, mani grandi, fondo arena semplificato; prossimo sculpt topologia pulita GLB + skinning vero + hero Wan/LTX o GPU PC"
+}

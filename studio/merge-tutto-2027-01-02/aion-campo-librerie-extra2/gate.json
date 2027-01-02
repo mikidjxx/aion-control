@@ -1,0 +1,43 @@
+{
+  "campo": "CampoLibrerieExtra2",
+  "assi": {
+    "transizione": 24,
+    "camera": 18,
+    "vfx_potere": 20,
+    "ambiente": 16,
+    "evento_pubblico": 12,
+    "meteo_particelle": 10,
+    "ritmo_beat": 8,
+    "foreground": 9
+  },
+  "spazio_ricette_totale": 1194393600,
+  "campione_materializzato": 2048,
+  "campione_unici": 2048,
+  "invarianti_ok_su_campione": "2048/2048",
+  "metriche_prima": {
+    "saturazione": 0.1665,
+    "dettaglio_gradiente": 0.0026,
+    "contrasto_std": 0.0635
+  },
+  "metriche_dopo": {
+    "saturazione": 0.5161,
+    "dettaglio_gradiente": 0.009,
+    "contrasto_std": 0.174
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio_gradiente": 0.056,
+    "contrasto": 0.155
+  },
+  "checks": {
+    "spazio_oltre_10_milioni": true,
+    "campione_tutti_unici": true,
+    "invarianti_tutte_ok": true,
+    "saturazione_dopo_sopra_prima": true,
+    "dettaglio_dopo_sopra_prima": true,
+    "zero_spend": true,
+    "nessun_merge": true
+  },
+  "gate": "PASS",
+  "gap_onesto": "Ricette parametriche + proof schematica 2D: spazio combinatorio non e qualita automatica. Ogni ricetta usata in scena Godot/Blender deve passare gate monitor Mecha Cat (dettaglio >=0.056, acting, audio -14 LUFS). Non film-3D."
+}

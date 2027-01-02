@@ -1,0 +1,35 @@
+{
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio_gradiente": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglia_monitor_dettaglio": 0.04,
+  "prima": {
+    "saturazione": 0.41852839042743045,
+    "dettaglio_gradiente": 0.03514051871995131,
+    "contrasto": 0.16479151075085005,
+    "clipping_alte": 0.0,
+    "luminanza": 0.33020321279764175
+  },
+  "dopo": {
+    "saturazione": 0.4769756669799487,
+    "dettaglio_gradiente": 0.055020732805132866,
+    "contrasto": 0.1999373733997345,
+    "clipping_alte": 0.03640006108539095,
+    "luminanza": 0.3107121263941129
+  },
+  "video": {
+    "frame_nativi": 12,
+    "fps_nativi": 12,
+    "output_fps": 24,
+    "duplicazione_dichiarata": true,
+    "upscale_dichiarato": "216x384 nativo -> 540x960 lanczos",
+    "durata_s": 1.833,
+    "motion_medio": 9.872020552200931,
+    "frozen": 0
+  },
+  "identita": "Aion sx 1 dente oro, rivale dx solo occhio destro rosso, scala 1.615 (ereditata v009)",
+  "pass_pixel": true,
+  "monitor_semantico_film3d": "FAIL: amplificazione dettagli/grafica su mesh primitive v009, non sculpt/acting nuovi"
+}

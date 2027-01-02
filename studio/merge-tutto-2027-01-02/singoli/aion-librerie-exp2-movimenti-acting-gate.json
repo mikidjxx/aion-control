@@ -1,0 +1,30 @@
+{
+ "gate": "PASS",
+ "prima": {
+  "beat_acting": 8,
+  "azioni_rig": 9,
+  "emozioni": 4
+ },
+ "dopo": {
+  "azioni": 24,
+  "emozioni": 12,
+  "easing": 6,
+  "combinazioni": 62208,
+  "ricette_valide": 62208,
+  "scartate": 0,
+  "moltiplicatore_vs_8beat": 7776.0
+ },
+ "validazione": {
+  "max_jerk": 0.1745,
+  "soglia_jerk": 2.6,
+  "volume_err_max": 0.0,
+  "penetrazione_suolo_px": 0,
+  "identita": "Aion sx 1 dente oro, rivale dx solo occhio destro rosso, scala 1.615"
+ },
+ "proof": {
+  "video": "540x960 24fps 6s 144 frame",
+  "frozen": 0,
+  "combo_mostrate": 12
+ },
+ "gap": "ricette parametriche validate matematicamente, proof stilizzata 2.5D: applicazione su rig GLB/sculpt resta passo motore, non film-3D"
+}

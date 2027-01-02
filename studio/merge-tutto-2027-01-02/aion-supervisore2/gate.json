@@ -1,0 +1,102 @@
+{
+  "supervisore": "Supervisore2 GPUAlt+Sito+Tool",
+  "zero_spend": true,
+  "merge": false,
+  "media_score": 53.0,
+  "pass": 3,
+  "fail_o_incompleti": 10,
+  "righe": [
+    {
+      "agente": "GPUAlt1 TileReuse",
+      "score": 45,
+      "gate": "FAIL",
+      "evidenza": "8.87x ma sat 0.181, non pixel-exact",
+      "spinta": "dirty tile <25%, sat>=0.30 benchmark, exact dirty"
+    },
+    {
+      "agente": "GPUAlt2 Cache pattern",
+      "score": 30,
+      "gate": "INCOMPLETO",
+      "evidenza": "script senza gate/proof consegnati",
+      "spinta": "eseguire, gate hit>=90% diff<6 sat>=0.30"
+    },
+    {
+      "agente": "GPUAlt3 Interp+upscale",
+      "score": 40,
+      "gate": "FAIL",
+      "evidenza": "12x pixel ma 1.53s/frame CPU",
+      "spinta": "<300ms/frame, PSNR interp>=26, RIFE PC"
+    },
+    {
+      "agente": "GPUAlt4 Swarm render",
+      "score": 30,
+      "gate": "INCOMPLETO",
+      "evidenza": "script senza gate/proof",
+      "spinta": "eseguire 4 shard, speedup>=2.5 pixel identico"
+    },
+    {
+      "agente": "GPUAlt5 LightVault",
+      "score": 35,
+      "gate": "FAIL",
+      "evidenza": "4.58x, MAE19.6 PSNR17.3",
+      "spinta": "bake 1/2, probe colore, speedup>=8 MAE<=8"
+    },
+    {
+      "agente": "GPUAlt6 WebGPU PC",
+      "score": 75,
+      "gate": "PASS*",
+      "evidenza": "gate10/10, fps veri solo PC Mirko",
+      "spinta": "GLB v004+bake32 nel runner, fps reali PC"
+    },
+    {
+      "agente": "Sito1 navigazione",
+      "score": 55,
+      "gate": "FAIL",
+      "evidenza": "#music/#raptor pagina vuota",
+      "spinta": "fix view map + test route 22/22"
+    },
+    {
+      "agente": "Sito2 import/publish",
+      "score": 50,
+      "gate": "FAIL",
+      "evidenza": "caption persa, click morti",
+      "spinta": "salva caption, handler prima guard, precheck"
+    },
+    {
+      "agente": "Sito3 design/mobile",
+      "score": 64,
+      "gate": "CONDIZ.",
+      "evidenza": "mobile68 access64, 1.4MB",
+      "spinta": "touch44px, testi>=13, contrasto AA, slim"
+    },
+    {
+      "agente": "Sito4 backend/sicurezza",
+      "score": 45,
+      "gate": "FAIL",
+      "evidenza": "log URL, no rate limit, SSRF, CSP",
+      "spinta": "redact log, rate limit, cap import, CSP"
+    },
+    {
+      "agente": "Tool batch1",
+      "score": 80,
+      "gate": "PASS",
+      "evidenza": "MediaPipe/RIFE/Rhubarb mergiati",
+      "spinta": "face su driving umano, RIFE su PC"
+    },
+    {
+      "agente": "Tool gruppo A movim.",
+      "score": 85,
+      "gate": "PASS",
+      "evidenza": "contatto 0.06px, mergiato",
+      "spinta": "MediaPipe su silhouette, jerk -20%"
+    },
+    {
+      "agente": "Tool filtri correzione",
+      "score": 55,
+      "gate": "FAIL",
+      "evidenza": "dettaglio x2 ma clipping 10.7->16.9%",
+      "spinta": "clipping<=8%, sat su, preset soft"
+    }
+  ],
+  "regola": "Nessuna proof a Mirko come salto se gate FAIL o benchmark Mecha Cat semantico FAIL; merge solo raggruppato con approvazione Mirko, ogni 3 tool."
+}

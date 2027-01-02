@@ -1,0 +1,119 @@
+{
+ "format": "aioncomp/1",
+ "nodes": [
+  {
+   "name": "Read1",
+   "type": "Read",
+   "inputs": [],
+   "params": {
+    "path": "/home/hatch/workspace/your_files/aion-qualita1-acting-occhio-v008-frames/f0006.png"
+   }
+  },
+  {
+   "name": "Grade1",
+   "type": "Grade",
+   "inputs": [
+    "Read1"
+   ],
+   "params": {
+    "lift": [
+     0.01,
+     0.0,
+     0.03
+    ],
+    "gain": [
+     1.12,
+     1.02,
+     0.94
+    ],
+    "gamma": 1.05,
+    "saturation": 1.25
+   }
+  },
+  {
+   "name": "Glow1",
+   "type": "Glow",
+   "inputs": [
+    "Grade1"
+   ],
+   "params": {
+    "lo": 0.28,
+    "hi": 0.72,
+    "radius": 9,
+    "mix": 0.75
+   }
+  },
+  {
+   "name": "Sharpen1",
+   "type": "Sharpen",
+   "inputs": [
+    "Glow1"
+   ],
+   "params": {
+    "radius": 2,
+    "amount": 0.55
+   }
+  },
+  {
+   "name": "Constant1",
+   "type": "Constant",
+   "inputs": [],
+   "params": {
+    "size": [
+     640,
+     360
+    ],
+    "color": [
+     0.35,
+     0.3,
+     0.55,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "Roto1",
+   "type": "Roto",
+   "inputs": [
+    "Constant1"
+   ],
+   "params": {
+    "ellipse": [
+     180,
+     320,
+     190,
+     340
+    ],
+    "feather": 0.55,
+    "invert": true
+   }
+  },
+  {
+   "name": "Merge1",
+   "type": "Merge",
+   "inputs": [
+    "Sharpen1",
+    "Roto1"
+   ],
+   "params": {
+    "op": "multiply",
+    "mix": 0.55
+   }
+  },
+  {
+   "name": "Grade2",
+   "type": "Grade",
+   "inputs": [
+    "Merge1"
+   ],
+   "params": {
+    "gain": [
+     1.03,
+     1.0,
+     1.0
+    ],
+    "saturation": 1.15
+   }
+  }
+ ]
+}

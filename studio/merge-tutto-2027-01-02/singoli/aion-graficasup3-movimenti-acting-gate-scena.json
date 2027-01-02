@@ -1,0 +1,107 @@
+{
+ "metodo": "acting superiore: anticipazione/overshoot/settle molla, secondary spring testa/coda/respiro, blink, mascella extra, squash volume conservato, camera push-in+shake impatti, audio sync post",
+ "box_picchi_540x960": {
+  "1": {
+   "aion": [
+    46,
+    436,
+    181,
+    608
+   ],
+   "rivale": [
+    208,
+    308,
+    483,
+    606
+   ]
+  },
+  "30": {
+   "aion": [
+    88,
+    422,
+    223,
+    612
+   ],
+   "rivale": [
+    184,
+    307,
+    467,
+    609
+   ]
+  },
+  "60": {
+   "aion": [
+    24,
+    387,
+    173,
+    577
+   ],
+   "rivale": [
+    217,
+    294,
+    517,
+    617
+   ]
+  },
+  "78": {
+   "aion": [
+    17,
+    430,
+    184,
+    625
+   ],
+   "rivale": [
+    203,
+    279,
+    507,
+    621
+   ]
+  },
+  "96": {
+   "aion": [
+    14,
+    425,
+    168,
+    625
+   ],
+   "rivale": [
+    199,
+    286,
+    513,
+    624
+   ]
+  }
+ },
+ "altezze_px_frame1": {
+  "aion": 172,
+  "rivale": 298
+ },
+ "scala_rivale_aion": 1.733,
+ "target": 1.615,
+ "asse_aion_sx_rivale_dx": true,
+ "margini_px": {
+  "sinistra_min": 14,
+  "destra_min": 23
+ },
+ "aria_max_m": 0.548,
+ "penetrazione_suolo_m": {
+  "aion_min_z": -0.007,
+  "rivale_min_z": -0.002
+ },
+ "jerk_affondo": {
+  "prima_lineare": 585,
+  "dopo_acting": 364,
+  "riduzione_pct": 37.7
+ },
+ "blink": {
+  "aion": 3,
+  "rivale_solo_occhio_destro": 2,
+  "occhi_aion_obj": 2,
+  "occhio_rosso_obj": 1
+ },
+ "gold_tooth_obj": 1,
+ "megalodonte_in_scena": 1,
+ "testo_in_scena": false,
+ "nativo": "270x480 12fps 96 frame Cycles 1 sample+OIDN",
+ "PASS_scena": true
+}

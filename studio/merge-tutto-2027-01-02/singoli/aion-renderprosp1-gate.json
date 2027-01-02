@@ -1,0 +1,61 @@
+{
+  "task": "RenderProsp1 rendering prospettive camera ambienti giochi moderni",
+  "prima": {
+    "saturazione": 0.601792158576652,
+    "gradiente": 0.0022659687057173545,
+    "contrasto": 0.1543550095161296
+  },
+  "dopo": {
+    "saturazione": 0.6725724327128202,
+    "gradiente": 0.028555414968095917,
+    "contrasto": 0.21596746307371792
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "gradiente": 0.0562,
+    "contrasto": 0.155
+  },
+  "camera": {
+    "mossa": "dolly-in + arco laterale + FOV 58->44, una mossa continua",
+    "proiezione": "prospettica 1/Z vera",
+    "parallasse_px": {
+      "cielo_vulcano_Z-60": 57.73386368926688,
+      "tribune_Z-24": 79.33015740272998,
+      "personaggi_Z0": 199.5664558515801,
+      "foreground_Z10": 545.9408896577822
+    },
+    "parallasse_monotona": true
+  },
+  "ambiente_giochi_moderni": [
+    "fog atmosferica",
+    "bloom emissivi",
+    "raggi volumetrici",
+    "riflessi speculari acqua",
+    "lava emissive",
+    "pubblico istanziato 230",
+    "particelle braci 150",
+    "foreground DOF/vignetta",
+    "torce dinamiche"
+  ],
+  "invarianti": {
+    "aion_sx_2_6m": true,
+    "rivale_dx_4_2m": true,
+    "scala": 1.615,
+    "megalodonte": 1,
+    "dente_oro": 1,
+    "occhio_destro_rivale_rosso": true,
+    "testo_in_scena": false
+  },
+  "video": {
+    "frame_nativi": 36,
+    "fps_nativi": 12,
+    "output_fps": 24,
+    "duplicazione_dichiarata": true,
+    "motion_medio": 21.836599518665494,
+    "frozen": 0
+  },
+  "gate_pixel": true,
+  "gate_semantico_film3d": "FAIL onesto: personaggi stilizzati 2.5D su scena prospettica, non mesh sculpt film-3D",
+  "zero_spend": true,
+  "merge": false
+}

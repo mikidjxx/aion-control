@@ -1,0 +1,57 @@
+{
+ "idea": "Mirko: filtri 64 strati non 7, micro-passi = precisione",
+ "strati_64": 64,
+ "gruppi": "8 gruppi x 8 strati (wb/curva/vibrance bande/split zone/dettaglio multiscala/denoise-bloom-vignetta/rolloff-ombre/polish)",
+ "delta_strato_lsb": {
+  "media_64": 0.661,
+  "max_64": 3.668,
+  "media_7": 5.514,
+  "max_7": 11.607
+ },
+ "prima": {
+  "saturazione": 0.6563,
+  "contrasto_std": 0.2472,
+  "luminanza_media": 0.3923,
+  "dettaglio_gradiente": 0.0199,
+  "clipping_pct": 10.66,
+  "clipping_alte_pct": 8.95,
+  "livelli_unici": 256
+ },
+ "dopo_7_strati": {
+  "saturazione": 0.6769,
+  "contrasto_std": 0.2718,
+  "luminanza_media": 0.4129,
+  "dettaglio_gradiente": 0.0292,
+  "clipping_pct": 10.92,
+  "clipping_alte_pct": 6.54,
+  "livelli_unici": 256
+ },
+ "dopo_64_strati": {
+  "saturazione": 0.673,
+  "contrasto_std": 0.2676,
+  "luminanza_media": 0.3978,
+  "dettaglio_gradiente": 0.0305,
+  "clipping_pct": 7.25,
+  "clipping_alte_pct": 6.15,
+  "livelli_unici": 256
+ },
+ "hue_shift_gradi": {
+  "7_strati": 5.584,
+  "64_strati": 4.822
+ },
+ "tempo_frame_s": {
+  "7_strati": 3.576,
+  "64_strati": 12.427
+ },
+ "video": {
+  "frame_corretti": 12,
+  "risoluzione": "540x960",
+  "fps": 12,
+  "diff_media": 15.776,
+  "frozen": 0,
+  "tempo_totale_s": 141.5
+ },
+ "zero_spend": true,
+ "merge": "NO, in attesa approvazione Mirko (regola ogni 3 tool)",
+ "pass": true
+}

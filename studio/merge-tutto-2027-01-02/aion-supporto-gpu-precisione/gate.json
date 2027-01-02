@@ -1,0 +1,80 @@
+{
+  "supporto": "GPU alternativa precisione 64 strati",
+  "zero_spend": true,
+  "gpu_usata": false,
+  "soglia_produzione_score64": 48,
+  "soglia_assurda_score64": 56,
+  "budget_errore_64_strati": {
+    "volti_mani": 16,
+    "personaggi": 14,
+    "vfx_poteri": 10,
+    "pubblico": 8,
+    "arena": 8,
+    "cielo_fondo": 8
+  },
+  "tecniche": [
+    {
+      "nome": "GPUAlt1 TileReuse",
+      "score": 38,
+      "precisione": "pixel-exact vs full",
+      "errore": "dirty 44.5% >25%, sat 0.178 <0.30",
+      "fix": "tile 32px + dirty solo bbox movimento; grade sat>=0.30",
+      "pass_": false
+    },
+    {
+      "nome": "GPUAlt2 Cache pattern",
+      "score": 34,
+      "precisione": "hit 99.3%",
+      "errore": "diff 12.547 >6, sat 0.251 <0.30",
+      "fix": "tolleranza cache per strato: volti exact, fondo lossy",
+      "pass_": false
+    },
+    {
+      "nome": "GPUAlt3 Interp+upscale",
+      "score": 44,
+      "precisione": "PSNR 27.69dB SSIM 0.9398",
+      "errore": "1152ms/frame >300ms",
+      "fix": "flusso mezza risoluzione + cache coppie; RIFE su PC",
+      "pass_": false
+    },
+    {
+      "nome": "GPUAlt4 SwarmRender",
+      "score": 58,
+      "precisione": "SHA identico seriale/swarm",
+      "errore": "speedup locale solo 1.5x",
+      "fix": "shard Actions 8 vie per volume reale",
+      "pass_": true
+    },
+    {
+      "nome": "GPUAlt5 LightVault",
+      "score": 57,
+      "precisione": "MAE 4.125/255 PSNR 29.76dB",
+      "errore": "nessuno gate; scena campione",
+      "fix": "applicare arena v008 + acting",
+      "pass_": true
+    },
+    {
+      "nome": "GPUAlt6 WebGPU PC",
+      "score": 48,
+      "precisione": "gate codice 10/10",
+      "errore": "fps veri non misurati: serve PC Mirko",
+      "fix": "GLB v004+bake32 nel runner, misura Chrome/Edge",
+      "pass_": false
+    }
+  ],
+  "pass_produzione": [
+    "GPUAlt4 SwarmRender",
+    "GPUAlt5 LightVault"
+  ],
+  "condizionato": [
+    "GPUAlt6 WebGPU PC (48/64, misura PC Mirko)"
+  ],
+  "fail_da_correggere": [
+    "GPUAlt1 TileReuse",
+    "GPUAlt2 Cache pattern",
+    "GPUAlt3 Interp+upscale"
+  ],
+  "media_score64": 46.5,
+  "verdetto": "FAIL complessivo onesto: precisione alta solo Swarm/LightVault; TileReuse/Cache/Interp da correggere prima di dichiarare sostituzione GPU",
+  "regola": "nessuna tecnica sotto 48/64 entra in produzione; sopra 56/64 candidato livello assurdo senza GPU"
+}

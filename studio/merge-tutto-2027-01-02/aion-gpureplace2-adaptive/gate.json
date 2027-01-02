@@ -1,0 +1,27 @@
+{
+  "metodo": "Adaptive Analytic Renderer: griglia step4 + ri-campionamento pieno solo bordi/volti/VFX",
+  "frame": 12,
+  "risoluzione": "540x960",
+  "sample_medi_per_frame": 161940,
+  "pixel_pieni_per_frame": 518400,
+  "sample_risparmiati_pct": 68.8,
+  "tempo_ground_truth_s": 11.134,
+  "tempo_adaptive_s": 4.863,
+  "speedup_wall": 2.29,
+  "psnr_vs_ground_truth_db": 28.99,
+  "mae_255": 1.749,
+  "psnr_baseline_quarter_upscale_db": 22.77,
+  "psnr_baseline_half_budget_simile_db": 25.82,
+  "saturazione": 0.544,
+  "dettaglio_gradiente": 0.0113,
+  "contrasto": 0.157,
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "frozen": 0,
+  "motion_medio": 0.00488,
+  "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio destro rosso; 1 megalodonte; niente testo",
+  "pass": true
+}

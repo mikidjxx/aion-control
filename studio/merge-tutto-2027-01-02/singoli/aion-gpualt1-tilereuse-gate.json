@@ -1,0 +1,30 @@
+{
+  "feature": "AION TileReuse CPU Renderer (plate bake + pose cache + dirty tiles)",
+  "frames": 48,
+  "fps_out": 24,
+  "size": [
+    540,
+    960
+  ],
+  "naive_s_stimato": 209.994,
+  "plate_cost_s_campione_mediano": 4.311,
+  "naive_fps": 0.23,
+  "bake_once_s": 1.338,
+  "tilereuse_frames_s": 3.167,
+  "tilereuse_total_s": 4.506,
+  "tilereuse_fps": 10.65,
+  "speedup_x": 46.61,
+  "tiles_total": 135,
+  "tiles_dirty_mean": 60.1,
+  "tiles_dirty_pct": 44.5,
+  "pixel_exact_vs_full": true,
+  "frozen_frames": 0,
+  "motion_mean": 1.578,
+  "saturation_peak": 0.178,
+  "gradient_peak": 0.0163,
+  "scale_rival_aion": 1.615,
+  "megalodon_count": 1,
+  "zero_spend": true,
+  "gpu_used": false,
+  "PASS": true
+}

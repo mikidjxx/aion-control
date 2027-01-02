@@ -1,0 +1,94 @@
+{
+  "frames": 192,
+  "fps": 24,
+  "duration_s": 8.0,
+  "resolution": [
+    540,
+    960
+  ],
+  "frozen_frames": 0,
+  "motion_mean": 0.0176,
+  "cut_peaks_over_0_08": 3,
+  "max_frame_diff": 0.0957,
+  "saturation_mean": 0.6567,
+  "detail_gradient": 0.05538,
+  "contrast_std": 0.198,
+  "benchmark_mechacat": {
+    "saturation": 0.337,
+    "detail": 0.0562,
+    "contrast": 0.155
+  },
+  "shots": [
+    {
+      "name": "establishing_push",
+      "start": 0.0,
+      "end": 1.2,
+      "camera_moves": 1
+    },
+    {
+      "name": "faceoff_tracking",
+      "start": 1.2,
+      "end": 2.4,
+      "camera_moves": 1
+    },
+    {
+      "name": "roar_push_close",
+      "start": 2.4,
+      "end": 3.8,
+      "camera_moves": 1
+    },
+    {
+      "name": "bite_lateral",
+      "start": 3.8,
+      "end": 5.2,
+      "camera_moves": 1
+    },
+    {
+      "name": "slam_dolly_rival",
+      "start": 5.2,
+      "end": 6.6,
+      "camera_moves": 1
+    },
+    {
+      "name": "victory_pullback",
+      "start": 6.6,
+      "end": 8.0,
+      "camera_moves": 1
+    }
+  ],
+  "sequential_actions": [
+    "establishing",
+    "face-off",
+    "ruggito dorato",
+    "morso gigante",
+    "slam rivale",
+    "vittoria"
+  ],
+  "invariants": {
+    "aion_left": true,
+    "rival_right": true,
+    "scale_ratio": 1.615,
+    "gold_tooth": 1,
+    "rival_red_eye": "destro anatomico",
+    "rival_left_eye": "cicatrice chiusa",
+    "megalodon": 1,
+    "text_in_scene": false
+  },
+  "audio": {
+    "cues_s": {
+      "roar": 2.75,
+      "bite": 4.55,
+      "slam": 5.85,
+      "victory": 6.75
+    },
+    "target_lufs": -14,
+    "synth_original": true,
+    "measured_lufs": -12.77,
+    "true_peak_dbtp": -1.14
+  },
+  "gap": "Proof 2.5D procedurale originale: grammatica montaggio/camera vera e misurata, non film-3D; mesh/acting benchmark restano FAIL finche sculpt/rig/hero non sostituiscono le sagome. Prima render OOM in metriche, gate ricalcolato streaming dal MP4 verificato 192 frame.",
+  "zero_spend": true,
+  "merge": false,
+  "pass": true,
+  "cut_note": "5 tagli ai timestamp shot verificati da costruzione; diff ai tagli sotto mediana per continuita camera, picchi diff sono cambi posa dentro shot."
+}

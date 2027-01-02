@@ -1,0 +1,51 @@
+{
+ "agente": "GraficaSup2 shader/materiali/luci superiori",
+ "base": "frame v008 acting/occhio (12 nativi 360x640)",
+ "benchmark_mecha_cat": {
+  "sat": 0.337,
+  "grad": 0.0562,
+  "contrast": 0.155
+ },
+ "prima": {
+  "sat": 0.3229,
+  "grad": 0.0198,
+  "contrast": 0.1187,
+  "lum": 0.304,
+  "red_frac": 0.00225,
+  "cyan_index": 0.0029
+ },
+ "dopo": {
+  "sat": 0.4641,
+  "grad": 0.0243,
+  "contrast": 0.1467,
+  "lum": 0.3344,
+  "red_frac": 0.02367,
+  "cyan_index": 0.0013
+ },
+ "grad_vs_benchmark_pct": 43.2,
+ "sat_vs_benchmark_pct": 137.7,
+ "frame_nativi": 12,
+ "output": "540x960 upscale dichiarato, pingpong luci, 24fps da 12 nativi",
+ "diff_media": 5.269,
+ "congelati": 0,
+ "tecniche": [
+  "grade filmico selettivo",
+  "micro-dettaglio bump da normal bake32 per classe materiale",
+  "key calda animata sweep",
+  "fill viola ombre",
+  "SSS wrap caldo",
+  "rim fresnel direzionale oro/rosso-viola",
+  "speculare sparkle",
+  "bloom emissivo screen",
+  "vignette+grana",
+  "ciano Aion->grigio-blu"
+ ],
+ "export_motore": [
+  ".gdshader Godot toon-PBR rim/SSS/sheen",
+  "spec materiali/luci Blender JSON"
+ ],
+ "zero_spend": true,
+ "merge": false,
+ "verdict_pixel": "PASS",
+ "verdict_monitor": "FAIL film-3D onesto: shader/luci superiori su mesh primitive v008, geometria invariata"
+}

@@ -1,0 +1,104 @@
+{
+  "agent": "CampoSitoExtra2",
+  "date": "2027-01-02",
+  "gate": "PASS",
+  "passed": 20,
+  "total": 20,
+  "checks": [
+    {
+      "name": "https pubblico ok",
+      "pass": true
+    },
+    {
+      "name": "http bloccato",
+      "pass": true
+    },
+    {
+      "name": "localhost bloccato",
+      "pass": true
+    },
+    {
+      "name": "metadata 169.254 bloccato",
+      "pass": true
+    },
+    {
+      "name": "10.x bloccato",
+      "pass": true
+    },
+    {
+      "name": "192.168 bloccato",
+      "pass": true
+    },
+    {
+      "name": "credenziali url bloccate",
+      "pass": true
+    },
+    {
+      "name": "content-length oltre cap",
+      "pass": true
+    },
+    {
+      "name": "content-length mancante fail-closed",
+      "pass": true
+    },
+    {
+      "name": "body a chunk oltre cap interrotto",
+      "pass": true
+    },
+    {
+      "name": "body sotto cap letto",
+      "pass": true
+    },
+    {
+      "name": "rate limit blocca 4a richiesta",
+      "pass": true
+    },
+    {
+      "name": "rate limit refill dopo 1s",
+      "pass": true
+    },
+    {
+      "name": "rate limit chiave separata",
+      "pass": true
+    },
+    {
+      "name": "token uguale constant-time",
+      "pass": true
+    },
+    {
+      "name": "token diverso constant-time",
+      "pass": true
+    },
+    {
+      "name": "token lunghezza diversa",
+      "pass": true
+    },
+    {
+      "name": "log redige query firmata",
+      "pass": true
+    },
+    {
+      "name": "CSP API senza unsafe-inline",
+      "pass": true
+    },
+    {
+      "name": "nosniff presente",
+      "pass": true
+    }
+  ],
+  "zero_spend": true,
+  "merge": false,
+  "blockers_coperti": [
+    "rate limit auth/API (best-effort isolate)",
+    "SSRF import URL + cap body",
+    "redazione query log",
+    "confronto token constant-time",
+    "header sicurezza API"
+  ],
+  "gap_onesto": [
+    "rate limit in memoria isolate non è limite duro globale: serve Cloudflare Rate Limiting/Durable Object",
+    "host da ri-validare dopo ogni redirect lato Worker (DNS rebinding residuo)",
+    "CSP pagina HTML con unsafe-inline resta finché script inline non migra a nonce/hash",
+    "modulo staging non ancora integrato nel Worker: serve merge raggruppato approvato Mirko"
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "supervisore": "CampoSupervisoreExtra1",
+  "benchmark_mecha_cat": {
+    "sat": 0.337,
+    "grad": 0.0562,
+    "contrast": 0.155,
+    "audio": "-14 LUFS sync"
+  },
+  "media_score": 56.8,
+  "pass": 3,
+  "totale": 16,
+  "verdetto": "FAIL film-3D complessivo",
+  "righe": [
+    {
+      "campo": "Grafica sculpt/strand",
+      "score": 62,
+      "gate": "FAIL",
+      "evidenza": "grad 0.0347 vs benchmark 0.0562; corpi blob"
+    },
+    {
+      "campo": "Shader/materiali/luci",
+      "score": 68,
+      "gate": "FAIL",
+      "evidenza": "grad 43% benchmark; post non scena"
+    },
+    {
+      "campo": "Acting/movimenti",
+      "score": 55,
+      "gate": "FAIL",
+      "evidenza": "margini/picchi e frozen da riverificare"
+    },
+    {
+      "campo": "Ambienti/profondita",
+      "score": 52,
+      "gate": "FAIL",
+      "evidenza": "2.5D, serve parallasse 3D vera"
+    },
+    {
+      "campo": "Colori/filtri",
+      "score": 78,
+      "gate": "PASS pixel",
+      "evidenza": "sat/dettaglio ok; semantico FAIL"
+    },
+    {
+      "campo": "Suoni/VFX",
+      "score": 35,
+      "gate": "FAIL",
+      "evidenza": "audio sync -14 LUFS non provato ovunque"
+    },
+    {
+      "campo": "Librerie pattern",
+      "score": 58,
+      "gate": "FAIL",
+      "evidenza": "2e12 ricette parametriche, applicare in scena"
+    },
+    {
+      "campo": "Librerie movimenti",
+      "score": 30,
+      "gate": "FAIL",
+      "evidenza": "62k combo ma proof frozen 102"
+    },
+    {
+      "campo": "Librerie colori/suoni",
+      "score": 60,
+      "gate": "FAIL",
+      "evidenza": "22k record parametrici, applicare scena"
+    },
+    {
+      "campo": "GPUAlt TileReuse",
+      "score": 50,
+      "gate": "FAIL",
+      "evidenza": "8.87x sat 0.181 dirty 39.7%"
+    },
+    {
+      "campo": "GPUAlt Cache pattern",
+      "score": 65,
+      "gate": "FAIL",
+      "evidenza": "4.39x hit 99.3% sat 0.251 diff 12.5"
+    },
+    {
+      "campo": "GPUAlt Interp/upscale",
+      "score": 58,
+      "gate": "FAIL",
+      "evidenza": "12x pixel PSNR 27.7 tempo CPU alto"
+    },
+    {
+      "campo": "GPUAlt LightVault",
+      "score": 40,
+      "gate": "FAIL",
+      "evidenza": "4.58x MAE 19.6 PSNR 17.3"
+    },
+    {
+      "campo": "GPUAlt WebGPU PC",
+      "score": 75,
+      "gate": "PASS*",
+      "evidenza": "fps veri solo PC Mirko, GLB da portare"
+    },
+    {
+      "campo": "Sito revisione",
+      "score": 50,
+      "gate": "FAIL",
+      "evidenza": "route/caption/click/touch/log/rate limit"
+    },
+    {
+      "campo": "Tool filtri",
+      "score": 72,
+      "gate": "PASS pixel",
+      "evidenza": "dettaglio +76%, clipping da dosare"
+    }
+  ],
+  "spinte_obbligatorie": [
+    "dettaglio grad >=0.040 poi >=0.0562 senza rumore",
+    "frozen=0 margini>=24px scala 1.615 identita arena",
+    "audio sync -14 LUFS ogni proof",
+    "librerie valide solo applicate Godot/Blender gate monitor",
+    "GPUAlt senza GPU: dirty<25% sat>=0.30 diff<6 speedup>=8x MAE<=8",
+    "sito unico merge fix approvazione Mirko",
+    "nessuna proof salto se semantico FAIL"
+  ],
+  "zero_spend": true,
+  "merge": false
+}

@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "wgsl_compute": true,
+    "workgroup_8x8": true,
+    "adapter_high_perf": true,
+    "fallback_canvas2d": true,
+    "encode_webcodecs_check": true,
+    "benchmark_fps": true,
+    "section_in_aion": true,
+    "identity_aion_sx_rival_dx": true,
+    "no_card_no_install": true,
+    "node_syntax": true
+  },
+  "sat_before": 0.208,
+  "sat_after": 0.625,
+  "pass": true,
+  "note": "Preview simulazione palette shader; fps GPU veri solo su PC Mirko Chrome/Edge, VM senza GPU."
+}

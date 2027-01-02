@@ -1,0 +1,46 @@
+{
+  "project": "AION-Arena-1v1",
+  "tasks_total": 18,
+  "by_status": {
+    "todo": 11,
+    "wip": 1,
+    "review": 0,
+    "approved": 5,
+    "published": 1,
+    "blocked": 0
+  },
+  "versions_total": 7,
+  "shots": {
+    "SH010": {
+      "shot": "SH010",
+      "publishable": true,
+      "blockers": []
+    },
+    "SH020": {
+      "shot": "SH020",
+      "publishable": false,
+      "blockers": [
+        "SH020.anim",
+        "SH020.comp",
+        "SH020.layout",
+        "SH020.light",
+        "SH020.qa",
+        "SH020.qa (gate QA mancante/non approvato)",
+        "SH020.vfx"
+      ]
+    },
+    "SH030": {
+      "shot": "SH030",
+      "publishable": false,
+      "blockers": [
+        "SH030.anim",
+        "SH030.comp",
+        "SH030.layout",
+        "SH030.light",
+        "SH030.qa",
+        "SH030.qa (gate QA mancante/non approvato)",
+        "SH030.vfx"
+      ]
+    }
+  }
+}

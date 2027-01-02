@@ -1,0 +1,84 @@
+{
+  "materiali_smart": 6,
+  "mappe_per_materiale": 7,
+  "mappe_totali": 42,
+  "risoluzione_mappe": 256,
+  "prima": {
+    "gradiente_dettaglio": 0.0029,
+    "saturazione": 0.406,
+    "contrasto": 0.1533,
+    "clipping_alte": 0.0002
+  },
+  "dopo": {
+    "gradiente_dettaglio": 0.014,
+    "saturazione": 0.408,
+    "contrasto": 0.1634,
+    "clipping_alte": 0.0045
+  },
+  "dettaglio_x": 4.83,
+  "seam_tile_max": 0.9807,
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "gradiente": 0.0562,
+    "contrasto": 0.155
+  },
+  "stats_materiali": {
+    "pelle-squalo-aion": {
+      "mappe": 7,
+      "seam_tile": 0.6905,
+      "roughness_media": 0.508,
+      "metallic_max": 0.0,
+      "emissive_max": 0.0,
+      "albedo_std": 0.1024
+    },
+    "criniera-oro": {
+      "mappe": 7,
+      "seam_tile": 0.7764,
+      "roughness_media": 0.677,
+      "metallic_max": 0.238,
+      "emissive_max": 0.0,
+      "albedo_std": 0.2848
+    },
+    "smoking-battaglia": {
+      "mappe": 7,
+      "seam_tile": 0.9611,
+      "roughness_media": 0.815,
+      "metallic_max": 0.324,
+      "emissive_max": 0.0,
+      "albedo_std": 0.0726
+    },
+    "pelo-gorilla-rivale": {
+      "mappe": 7,
+      "seam_tile": 0.8795,
+      "roughness_media": 0.916,
+      "metallic_max": 0.0,
+      "emissive_max": 0.0,
+      "albedo_std": 0.0919
+    },
+    "roccia-lava-arena": {
+      "mappe": 7,
+      "seam_tile": 0.9573,
+      "roughness_media": 0.774,
+      "metallic_max": 0.0,
+      "emissive_max": 0.85,
+      "albedo_std": 0.1712
+    },
+    "acqua-turchese-fossato": {
+      "mappe": 7,
+      "seam_tile": 0.9807,
+      "roughness_media": 0.21,
+      "metallic_max": 0.023,
+      "emissive_max": 0.0,
+      "albedo_std": 0.1732
+    }
+  },
+  "criteri": {
+    "dettaglio_almeno_2x": true,
+    "saturazione_sopra_benchmark": true,
+    "contrasto_sopra_benchmark": true,
+    "clipping_sotto_8pct": true,
+    "seam_tile_basso": true,
+    "mappe_complete": true
+  },
+  "PASS": true
+}

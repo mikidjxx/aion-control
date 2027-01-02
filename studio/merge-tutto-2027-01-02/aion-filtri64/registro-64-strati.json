@@ -1,0 +1,386 @@
+[
+ {
+  "strato": 1,
+  "gruppo": "wb_adattivo",
+  "passo": 1,
+  "delta_medio_lsb": 0.434
+ },
+ {
+  "strato": 2,
+  "gruppo": "wb_adattivo",
+  "passo": 2,
+  "delta_medio_lsb": 0.429
+ },
+ {
+  "strato": 3,
+  "gruppo": "wb_adattivo",
+  "passo": 3,
+  "delta_medio_lsb": 0.418
+ },
+ {
+  "strato": 4,
+  "gruppo": "wb_adattivo",
+  "passo": 4,
+  "delta_medio_lsb": 0.412
+ },
+ {
+  "strato": 5,
+  "gruppo": "wb_adattivo",
+  "passo": 5,
+  "delta_medio_lsb": 0.405
+ },
+ {
+  "strato": 6,
+  "gruppo": "wb_adattivo",
+  "passo": 6,
+  "delta_medio_lsb": 0.397
+ },
+ {
+  "strato": 7,
+  "gruppo": "wb_adattivo",
+  "passo": 7,
+  "delta_medio_lsb": 0.39
+ },
+ {
+  "strato": 8,
+  "gruppo": "wb_adattivo",
+  "passo": 8,
+  "delta_medio_lsb": 1.056
+ },
+ {
+  "strato": 9,
+  "gruppo": "curva_tonale",
+  "passo": 1,
+  "delta_medio_lsb": 0.735
+ },
+ {
+  "strato": 10,
+  "gruppo": "curva_tonale",
+  "passo": 2,
+  "delta_medio_lsb": 0.741
+ },
+ {
+  "strato": 11,
+  "gruppo": "curva_tonale",
+  "passo": 3,
+  "delta_medio_lsb": 0.746
+ },
+ {
+  "strato": 12,
+  "gruppo": "curva_tonale",
+  "passo": 4,
+  "delta_medio_lsb": 0.751
+ },
+ {
+  "strato": 13,
+  "gruppo": "curva_tonale",
+  "passo": 5,
+  "delta_medio_lsb": 0.756
+ },
+ {
+  "strato": 14,
+  "gruppo": "curva_tonale",
+  "passo": 6,
+  "delta_medio_lsb": 0.761
+ },
+ {
+  "strato": 15,
+  "gruppo": "curva_tonale",
+  "passo": 7,
+  "delta_medio_lsb": 0.766
+ },
+ {
+  "strato": 16,
+  "gruppo": "curva_tonale",
+  "passo": 8,
+  "delta_medio_lsb": 1.538
+ },
+ {
+  "strato": 17,
+  "gruppo": "vibrance_bande_tinta",
+  "passo": 1,
+  "delta_medio_lsb": 0.36
+ },
+ {
+  "strato": 18,
+  "gruppo": "vibrance_bande_tinta",
+  "passo": 2,
+  "delta_medio_lsb": 0.431
+ },
+ {
+  "strato": 19,
+  "gruppo": "vibrance_bande_tinta",
+  "passo": 3,
+  "delta_medio_lsb": 0.229
+ },
+ {
+  "strato": 20,
+  "gruppo": "vibrance_bande_tinta",
+  "passo": 4,
+  "delta_medio_lsb": 0.074
+ },
+ {
+  "strato": 21,
+  "gruppo": "vibrance_bande_tinta",
+  "passo": 5,
+  "delta_medio_lsb": 0.112
+ },
+ {
+  "strato": 22,
+  "gruppo": "vibrance_bande_tinta",
+  "passo": 6,
+  "delta_medio_lsb": 0.132
+ },
+ {
+  "strato": 23,
+  "gruppo": "vibrance_bande_tinta",
+  "passo": 7,
+  "delta_medio_lsb": 1.07
+ },
+ {
+  "strato": 24,
+  "gruppo": "vibrance_bande_tinta",
+  "passo": 8,
+  "delta_medio_lsb": 1.024
+ },
+ {
+  "strato": 25,
+  "gruppo": "split_tone_zone",
+  "passo": 1,
+  "delta_medio_lsb": 0.073
+ },
+ {
+  "strato": 26,
+  "gruppo": "split_tone_zone",
+  "passo": 2,
+  "delta_medio_lsb": 0.167
+ },
+ {
+  "strato": 27,
+  "gruppo": "split_tone_zone",
+  "passo": 3,
+  "delta_medio_lsb": 0.061
+ },
+ {
+  "strato": 28,
+  "gruppo": "split_tone_zone",
+  "passo": 4,
+  "delta_medio_lsb": 0.015
+ },
+ {
+  "strato": 29,
+  "gruppo": "split_tone_zone",
+  "passo": 5,
+  "delta_medio_lsb": 0.005
+ },
+ {
+  "strato": 30,
+  "gruppo": "split_tone_zone",
+  "passo": 6,
+  "delta_medio_lsb": 0.007
+ },
+ {
+  "strato": 31,
+  "gruppo": "split_tone_zone",
+  "passo": 7,
+  "delta_medio_lsb": 0.016
+ },
+ {
+  "strato": 32,
+  "gruppo": "split_tone_zone",
+  "passo": 8,
+  "delta_medio_lsb": 0.064
+ },
+ {
+  "strato": 33,
+  "gruppo": "dettaglio_multiscala",
+  "passo": 1,
+  "delta_medio_lsb": 0.961
+ },
+ {
+  "strato": 34,
+  "gruppo": "dettaglio_multiscala",
+  "passo": 2,
+  "delta_medio_lsb": 1.427
+ },
+ {
+  "strato": 35,
+  "gruppo": "dettaglio_multiscala",
+  "passo": 3,
+  "delta_medio_lsb": 1.606
+ },
+ {
+  "strato": 36,
+  "gruppo": "dettaglio_multiscala",
+  "passo": 4,
+  "delta_medio_lsb": 1.669
+ },
+ {
+  "strato": 37,
+  "gruppo": "dettaglio_multiscala",
+  "passo": 5,
+  "delta_medio_lsb": 1.672
+ },
+ {
+  "strato": 38,
+  "gruppo": "dettaglio_multiscala",
+  "passo": 6,
+  "delta_medio_lsb": 1.645
+ },
+ {
+  "strato": 39,
+  "gruppo": "dettaglio_multiscala",
+  "passo": 7,
+  "delta_medio_lsb": 1.602
+ },
+ {
+  "strato": 40,
+  "gruppo": "dettaglio_multiscala",
+  "passo": 8,
+  "delta_medio_lsb": 3.668
+ },
+ {
+  "strato": 41,
+  "gruppo": "denoise_bloom_vignetta",
+  "passo": 1,
+  "delta_medio_lsb": 0.682
+ },
+ {
+  "strato": 42,
+  "gruppo": "denoise_bloom_vignetta",
+  "passo": 2,
+  "delta_medio_lsb": 1.545
+ },
+ {
+  "strato": 43,
+  "gruppo": "denoise_bloom_vignetta",
+  "passo": 3,
+  "delta_medio_lsb": 0.438
+ },
+ {
+  "strato": 44,
+  "gruppo": "denoise_bloom_vignetta",
+  "passo": 4,
+  "delta_medio_lsb": 0.677
+ },
+ {
+  "strato": 45,
+  "gruppo": "denoise_bloom_vignetta",
+  "passo": 5,
+  "delta_medio_lsb": 1.776
+ },
+ {
+  "strato": 46,
+  "gruppo": "denoise_bloom_vignetta",
+  "passo": 6,
+  "delta_medio_lsb": 0.437
+ },
+ {
+  "strato": 47,
+  "gruppo": "denoise_bloom_vignetta",
+  "passo": 7,
+  "delta_medio_lsb": 0.692
+ },
+ {
+  "strato": 48,
+  "gruppo": "denoise_bloom_vignetta",
+  "passo": 8,
+  "delta_medio_lsb": 2.09
+ },
+ {
+  "strato": 49,
+  "gruppo": "rolloff_ombre",
+  "passo": 1,
+  "delta_medio_lsb": 0.009
+ },
+ {
+  "strato": 50,
+  "gruppo": "rolloff_ombre",
+  "passo": 2,
+  "delta_medio_lsb": 0.575
+ },
+ {
+  "strato": 51,
+  "gruppo": "rolloff_ombre",
+  "passo": 3,
+  "delta_medio_lsb": 0.049
+ },
+ {
+  "strato": 52,
+  "gruppo": "rolloff_ombre",
+  "passo": 4,
+  "delta_medio_lsb": 0.571
+ },
+ {
+  "strato": 53,
+  "gruppo": "rolloff_ombre",
+  "passo": 5,
+  "delta_medio_lsb": 0.103
+ },
+ {
+  "strato": 54,
+  "gruppo": "rolloff_ombre",
+  "passo": 6,
+  "delta_medio_lsb": 0.567
+ },
+ {
+  "strato": 55,
+  "gruppo": "rolloff_ombre",
+  "passo": 7,
+  "delta_medio_lsb": 0.153
+ },
+ {
+  "strato": 56,
+  "gruppo": "rolloff_ombre",
+  "passo": 8,
+  "delta_medio_lsb": 0.563
+ },
+ {
+  "strato": 57,
+  "gruppo": "polish_finale",
+  "passo": 1,
+  "delta_medio_lsb": 0.328
+ },
+ {
+  "strato": 58,
+  "gruppo": "polish_finale",
+  "passo": 2,
+  "delta_medio_lsb": 0.523
+ },
+ {
+  "strato": 59,
+  "gruppo": "polish_finale",
+  "passo": 3,
+  "delta_medio_lsb": 0.093
+ },
+ {
+  "strato": 60,
+  "gruppo": "polish_finale",
+  "passo": 4,
+  "delta_medio_lsb": 0.618
+ },
+ {
+  "strato": 61,
+  "gruppo": "polish_finale",
+  "passo": 5,
+  "delta_medio_lsb": 0.25
+ },
+ {
+  "strato": 62,
+  "gruppo": "polish_finale",
+  "passo": 6,
+  "delta_medio_lsb": 0.57
+ },
+ {
+  "strato": 63,
+  "gruppo": "polish_finale",
+  "passo": 7,
+  "delta_medio_lsb": 0.031
+ },
+ {
+  "strato": 64,
+  "gruppo": "polish_finale",
+  "passo": 8,
+  "delta_medio_lsb": 0.109
+ }
+]

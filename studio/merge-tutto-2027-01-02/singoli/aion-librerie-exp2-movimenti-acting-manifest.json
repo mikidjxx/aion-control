@@ -1,0 +1,13 @@
+{
+ "nome": "aion-libreria-movimenti-acting-exp2",
+ "versione": 2,
+ "formula": "24 azioni x 12 emozioni x 6 easing x 3 intensita x 3 tempo x 4 secondari",
+ "totale_combinazioni": 62208,
+ "ricette_valide": 62208,
+ "scartate_gate": 0,
+ "prima": {
+  "beat_acting": 8,
+  "azioni_rig": 9,
+  "emozioni": 4
+ }
+}

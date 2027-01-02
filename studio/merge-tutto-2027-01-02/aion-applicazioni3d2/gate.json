@@ -1,0 +1,86 @@
+{
+  "pass": false,
+  "checks": {
+    "lod50_ratio<=0.51": true,
+    "lod25_ratio<=0.30": true,
+    "lod25_bbox_err<0.05m": false,
+    "acmr_after<0.5*before": true,
+    "index_compression>3x": true,
+    "index_decode_same_triangles": true,
+    "meshio_5_formats_tris_equal": true,
+    "meshio_bbox_err<1e-4": false,
+    "geodesic_all_parts_ok": true,
+    "geodesic_finite_100%": true,
+    "licenses_mit_x3": true
+  },
+  "metrics": {
+    "mesh": {
+      "verts": 16550,
+      "tris": 24552,
+      "height_m": 2.9930577352643013,
+      "source": "aion_fighter_v002.glb merged bind-pose"
+    },
+    "meshoptimizer": {
+      "tris_in": 24552,
+      "tris_lod50": 12276,
+      "tris_lod25": 6724,
+      "ratio_lod50": 0.5,
+      "ratio_lod25": 0.27386770935158034,
+      "bbox_err_lod25_m": 0.22305774688720703,
+      "volume_in": 1.6913963023279264,
+      "volume_lod25": 0.8270890924247652,
+      "volume_rel_diff": 0.5110021871950327,
+      "acmr_before": 0.711673183447377,
+      "acmr_after": 0.15864288041707397,
+      "cache_misses_before": 17473,
+      "cache_misses_after": 3895,
+      "index_raw_bytes": 294624,
+      "index_encoded_bytes": 61233,
+      "index_compression_ratio": 4.81152319827544,
+      "index_decode_triangle_set_equal": true
+    },
+    "meshio_roundtrip_lod25": {
+      "ply": {
+        "bytes": 484854,
+        "points": 16550,
+        "triangles": 6724,
+        "bbox_err": 0.0
+      },
+      "obj": {
+        "bytes": 1107554,
+        "points": 16550,
+        "triangles": 6724,
+        "bbox_err": 0.0
+      },
+      "stl": {
+        "bytes": 2035940,
+        "points": 3832,
+        "triangles": 6724,
+        "bbox_err": 0.22305774688720703
+      },
+      "vtk": {
+        "bytes": 639461,
+        "points": 16550,
+        "triangles": 6724,
+        "bbox_err": 0.0
+      },
+      "off": {
+        "bytes": 1074438,
+        "points": 16550,
+        "triangles": 6724,
+        "bbox_err": 0.0
+      }
+    },
+    "potpourri3d": {
+      "welded_verts": 12533,
+      "welded_tris": 24504,
+      "parts": 104,
+      "parts_geodesic_ok": 104,
+      "dist_finite_ratio": 1.0,
+      "dist_min": 0.0,
+      "dist_max": 1.0,
+      "dist_mean": 0.5195482793066001,
+      "surface_area": 26.32078322357463
+    }
+  }
+}

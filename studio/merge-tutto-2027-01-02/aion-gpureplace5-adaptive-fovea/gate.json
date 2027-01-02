@@ -1,0 +1,41 @@
+{
+  "metodo": "SAFR Semantic Adaptive Foveated Rendering CPU, 64 strati",
+  "risoluzione": "180x320",
+  "budget_medio_spp": 4.0,
+  "uniforme_4spp": {
+    "psnr_db": 34.44,
+    "mae": 0.00501,
+    "mae_bordi": 0.02495,
+    "tempo_s": 9.42
+  },
+  "uniforme_16spp": {
+    "psnr_db": 41.79,
+    "mae": 0.00186,
+    "mae_bordi": 0.00954,
+    "tempo_s": 27.63
+  },
+  "safr_media_4spp": {
+    "psnr_db": 35.8,
+    "mae": 0.00461,
+    "mae_bordi": 0.02175,
+    "tempo_s": 3.17
+  },
+  "ground_truth_64spp_tempo_s": 0.0,
+  "guadagno_psnr_vs_uniforme_stesso_budget_db": 1.36,
+  "distanza_psnr_da_16spp_db": 5.99,
+  "sample_risparmiati_vs_16spp": "75%",
+  "pixel_2_sample_pct": 63.6,
+  "pixel_strato_max_64": 0,
+  "strati_usati": 20,
+  "metriche_safr": {
+    "saturazione": 0.5714,
+    "dettaglio_gradiente": 0.066,
+    "contrasto_std": 0.1473
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "gate_pass": true
+}

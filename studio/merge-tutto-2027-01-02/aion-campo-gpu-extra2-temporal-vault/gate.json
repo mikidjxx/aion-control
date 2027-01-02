@@ -1,0 +1,46 @@
+{
+  "metodo": "Temporal Sample Vault: 1 spp/frame + riciclo riproiettato + mappa eta-storia per pixel",
+  "frame": "270x480",
+  "frame_totali": 24,
+  "sigma_1spp": 0.18,
+  "risultati": {
+    "1spp": {
+      "psnr_db": 15.63,
+      "rmse": 0.1654,
+      "flicker": 0.1998,
+      "time_s": 1.118
+    },
+    "naive16": {
+      "psnr_db": 27.07,
+      "rmse": 0.0443,
+      "flicker": 0.0814,
+      "time_s": 33.48
+    },
+    "vault": {
+      "psnr_db": 26.8,
+      "rmse": 0.0457,
+      "flicker": 0.0838,
+      "time_s": 2.399
+    }
+  },
+  "flicker_gt": 0.049,
+  "speedup_vs_naive16_x": 13.96,
+  "riduzione_flicker_vs_1spp_pct": 76.9,
+  "vault_sat": 0.488,
+  "vault_dettaglio": 0.0442,
+  "vault_contrasto": 0.177,
+  "benchmark_mechacat": {
+    "sat": 0.337,
+    "dettaglio": 0.056,
+    "contrasto": 0.155
+  },
+  "checks": {
+    "psnr_vault_entro_1db_naive16": true,
+    "speedup_almeno_4x": true,
+    "flicker_ridotto_almeno_70pct": true,
+    "sat_almeno_030": true,
+    "contrasto_almeno_014": true
+  },
+  "gate": "PASS",
+  "gap_onesto": "Rumore 1-spp simulato (proxy costo sample Cycles); accumulo/warp reali. Dettaglio sotto benchmark Mecha Cat: il modulo toglie rumore/flicker, non crea sculpt/acting. Da agganciare a motion pass Godot/Blender."
+}

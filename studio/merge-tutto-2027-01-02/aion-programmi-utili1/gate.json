@@ -1,0 +1,112 @@
+{
+  "programmi": [
+    {
+      "nome": "xatlas",
+      "uso_aion": "UV unwrap automatico per bake 32 materiali, lightmap e texture painting",
+      "licenza": "MIT",
+      "commerciale_it": "si, con notice",
+      "costo": 0,
+      "carta": false
+    },
+    {
+      "nome": "Manifold (manifold3d)",
+      "uso_aion": "booleani watertight per rocce, arena, props e forme scolpite pulite",
+      "licenza": "Apache-2.0",
+      "commerciale_it": "si, con notice",
+      "costo": 0,
+      "carta": false
+    },
+    {
+      "nome": "Colour Science",
+      "uso_aion": "colori precisi sRGB/XYZ/Lab, delta E, controllo palette e LUT",
+      "licenza": "BSD-3-Clause",
+      "commerciale_it": "si, con notice",
+      "costo": 0,
+      "carta": false
+    }
+  ],
+  "zero_spend": true,
+  "carta": false,
+  "xatlas": {
+    "input_vertices": 74,
+    "input_triangles": 96,
+    "output_vertices": 111,
+    "uv_min": [
+      0.000465,
+      0.00043
+    ],
+    "uv_max": [
+      0.999535,
+      0.99957
+    ],
+    "uv_area": 0.631309,
+    "uv_in_0_1": true
+  },
+  "manifold": {
+    "union": {
+      "operation": "union",
+      "volume": 8.835686976580677,
+      "surface_area": 24.745872398465274,
+      "vertices": 950,
+      "triangles": 1896,
+      "empty": false,
+      "cube_volume": 8.0,
+      "sphere_volume": 7.197355941265568
+    },
+    "difference": {
+      "operation": "difference",
+      "volume": 1.6383310353151088,
+      "surface_area": 24.91073372514397,
+      "vertices": 812,
+      "triangles": 1640,
+      "empty": false,
+      "cube_volume": 8.0,
+      "sphere_volume": 7.197355941265568
+    },
+    "intersection": {
+      "operation": "intersection",
+      "volume": 6.361668964684891,
+      "surface_area": 17.294144873725777,
+      "vertices": 804,
+      "triangles": 1604,
+      "empty": false,
+      "cube_volume": 8.0,
+      "sphere_volume": 7.197355941265568
+    }
+  },
+  "volume_identity_error": 8.881784197001252e-16,
+  "colour": {
+    "palette_lab": {
+      "oro_criniera": [
+        73.415,
+        27.717,
+        75.23
+      ],
+      "rosso_occhio": [
+        51.226,
+        75.422,
+        61.623
+      ],
+      "blu_squalo": [
+        28.99,
+        -2.288,
+        -25.213
+      ],
+      "turchese_fossato": [
+        70.105,
+        -40.609,
+        -7.436
+      ],
+      "viola_notte": [
+        13.87,
+        28.87,
+        -37.753
+      ]
+    },
+    "delta_e_same": 0.0,
+    "delta_e_oro_rosso": 31.714422106683305,
+    "delta_e_blu_turchese": 47.34119115043153
+  },
+  "checks_pass": "7/7",
+  "gate": "PASS"
+}

@@ -1,0 +1,76 @@
+{
+  "tool": "AION SwarmRender GPUAlt4",
+  "scena": "216x384 24 frame 24fps arena vulcano procedurale",
+  "seriale_s": 14.418,
+  "swarm_4worker_s": 7.783,
+  "speedup": 1.85,
+  "shard": 12,
+  "retry_recuperati": 1,
+  "cache_rerun_s": 0.117,
+  "cache_hits_rerun": "24/24",
+  "sha_seriale": "bad2380772e8656c",
+  "sha_swarm": "bad2380772e8656c",
+  "pixel_identico": true,
+  "motion_medio": 1.338,
+  "frozen": 0,
+  "nodi": [
+    {
+      "id": "vm-cpu",
+      "tipo": "CPU locale VM AION",
+      "costo": 0,
+      "carta": false,
+      "ruolo": "volume, previs, shard frame",
+      "stato": "misurato in proof"
+    },
+    {
+      "id": "github-actions",
+      "tipo": "matrix CI repo pubblico aion-control",
+      "costo": 0,
+      "carta": false,
+      "ruolo": "8 shard render CPU del proprio repo",
+      "stato": "modello scaling AION: 240 frame 72min -> 9min wall"
+    },
+    {
+      "id": "codespaces",
+      "tipo": "Codespaces Free 120 core-ora/mese",
+      "costo": 0,
+      "carta": false,
+      "ruolo": "render CPU interattivo / burst",
+      "stato": "quota nota, blocco senza carta a esaurimento"
+    },
+    {
+      "id": "pc-webgpu",
+      "tipo": "runner WebGPU/WebCodecs Chrome-Edge PC Mirko",
+      "costo": 0,
+      "carta": false,
+      "ruolo": "shard hero GPU vera di Mirko",
+      "stato": "prototipo runner AION esistente, GPU PC da misurare"
+    },
+    {
+      "id": "workers-ai",
+      "tipo": "Cloudflare Workers AI 10.000 Neurons/giorno",
+      "costo": 0,
+      "carta": false,
+      "ruolo": "SOLO keyframe/texture, non video",
+      "stato": "modello scaling AION: 148 keyframe 720x1280/giorno"
+    }
+  ],
+  "zero_spend": true,
+  "carta": false,
+  "log_shard": [
+    "shard-02 fallito (shard-02: nodo caduto (guasto iniettato proof)) -> retry su altro nodo",
+    "shard-03 ok frames 6-7 tentativi=1",
+    "shard-10 ok frames 20-21 tentativi=1",
+    "shard-07 ok frames 14-15 tentativi=1",
+    "shard-02 ok frames 4-5 tentativi=2",
+    "shard-00 ok frames 0-1 tentativi=1",
+    "shard-04 ok frames 8-9 tentativi=1",
+    "shard-09 ok frames 18-19 tentativi=1",
+    "shard-06 ok frames 12-13 tentativi=1",
+    "shard-08 ok frames 16-17 tentativi=1",
+    "shard-11 ok frames 22-23 tentativi=1",
+    "shard-05 ok frames 10-11 tentativi=1",
+    "shard-01 ok frames 2-3 tentativi=1"
+  ],
+  "gate": "PASS"
+}

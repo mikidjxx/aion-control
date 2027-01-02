@@ -1,0 +1,22 @@
+{
+  "sistema": "AION LightVault precompute luci/ombre (layer bake 1/2 quantizzati uint8 + sprite pre-shaded + blob-shadow)",
+  "frame_campione": 12,
+  "corto_equivalente_frame": 240,
+  "bake_una_volta_s": 2.7227,
+  "memoria_layer_MB": 3.11,
+  "tempo_riferimento_ms_frame": 2500.53,
+  "tempo_lightvault_ms_frame": 120.75,
+  "speedup_runtime_x": 20.71,
+  "costo_totale_240f_vs_riferimento": 0.0528,
+  "mae_255": 4.125,
+  "psnr_db": 29.76,
+  "luci_puntiformi_eliminate_per_frame": 16,
+  "gate": {
+    "speedup>=8x": true,
+    "mae<=8": true,
+    "psnr>=26dB": true,
+    "bake_ammortizzato_240f<25%": true,
+    "memoria_layer<8MB": true
+  },
+  "PASS": true
+}

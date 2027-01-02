@@ -1,0 +1,166 @@
+{
+ "metodo": "corpi v003 riggati NLA acting + 4 mani sculpt grandi bone-tracked handL/handR, pose dita ai beat, camera vicina 32mm push-in, via ciano, dieta RAM no subdiv GLB",
+ "azioni_aion": [
+  "idle",
+  "giant_bite",
+  "golden_roar",
+  "victory"
+ ],
+ "azioni_rivale": [
+  "idle",
+  "ko_dizzy",
+  "chest_beat_roar",
+  "idle"
+ ],
+ "mani": 4,
+ "scala_mano_aion": 0.5,
+ "scala_mano_rivale": 0.807,
+ "unghie": 20,
+ "pieghe": 52,
+ "pad": 16,
+ "hand_track_offset_m": [
+  1.033,
+  0.829,
+  0.829,
+  1.447,
+  0.829,
+  0.829,
+  0.829,
+  1.447,
+  1.033,
+  0.829,
+  0.829,
+  1.718,
+  1.033,
+  0.829,
+  0.829,
+  1.447
+ ],
+ "aria_max_m": 0.49,
+ "gold_tooth_obj": 1,
+ "occhio_rosso_obj": 1,
+ "pinna_megalodonte": 1,
+ "testo_in_scena": false,
+ "spend": 0,
+ "box_f1": {
+  "aion": [
+   13,
+   147,
+   103,
+   279
+  ],
+  "rivale": [
+   54,
+   71,
+   243,
+   278
+  ],
+  "mani": [
+   22,
+   186,
+   207,
+   268
+  ],
+  "aion_h_px": 132,
+  "rivale_h_px": 207,
+  "mani_h_px": 82,
+  "mani_h_pct_frame": 21.4,
+  "scala_px": 1.568
+ },
+ "box_f25": {
+  "aion": [
+   37,
+   144,
+   128,
+   281
+  ],
+  "rivale": [
+   51,
+   68,
+   245,
+   280
+  ],
+  "mani": [
+   27,
+   194,
+   206,
+   270
+  ],
+  "aion_h_px": 137,
+  "rivale_h_px": 212,
+  "mani_h_px": 76,
+  "mani_h_pct_frame": 19.8,
+  "scala_px": 1.547
+ },
+ "box_f49": {
+  "aion": [
+   4,
+   126,
+   99,
+   261
+  ],
+  "rivale": [
+   56,
+   78,
+   262,
+   283
+  ],
+  "mani": [
+   10,
+   164,
+   200,
+   272
+  ],
+  "aion_h_px": 135,
+  "rivale_h_px": 205,
+  "mani_h_px": 108,
+  "mani_h_pct_frame": 28.1,
+  "scala_px": 1.519
+ },
+ "box_f66": {
+  "aion": [
+   1,
+   144,
+   113,
+   285
+  ],
+  "rivale": [
+   48,
+   56,
+   247,
+   284
+  ],
+  "mani": [
+   10,
+   144,
+   203,
+   273
+  ],
+  "aion_h_px": 141,
+  "rivale_h_px": 228,
+  "mani_h_px": 129,
+  "mani_h_pct_frame": 33.6,
+  "scala_px": 1.617
+ },
+ "PASS": true,
+ "frames_nativi": 29,
+ "native": "216x384 Cycles 1 sample+OIDN, step2 di 72f@12fps (6fps effettivi), render fermato per timeout CPU contesa, frame parziale escluso",
+ "output": "540x960 upscale lanczos + duplicazione 24fps dichiarata, audio SFX synth loudnorm -14 LUFS",
+ "durata_s": 4.0,
+ "motion_mean_diff": 10.392,
+ "frozen_pct": 0.0,
+ "benchmark_pixel": {
+  "sat": 0.36,
+  "gradiente": 0.0188,
+  "contrasto": 0.203,
+  "soglie_monitor": {
+   "sat_min": 0.3,
+   "grad_min": 0.025,
+   "contrasto_min": 0.14
+  },
+  "mecha_cat": {
+   "sat": 0.335,
+   "grad": 0.056
+  }
+ }
+}

@@ -1,0 +1,80 @@
+{
+  "task": "ApplicazioneRendering1",
+  "applicazione": "wgpu-py 0.29.0 / WebGPU nativo offscreen",
+  "licenza": "BSD-2-Clause",
+  "adapter": {
+    "vendor": "",
+    "architecture": "",
+    "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "description": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+    "stackgroup_min_size": 4,
+    "stackgroup_max_size": 128,
+    "vendor_id": 65541,
+    "device_id": 0,
+    "adapter_type": "CPU",
+    "backend_type": "OpenGL"
+  },
+  "prima": {
+    "saturation": 0.584827,
+    "gradient_detail": 0.001994,
+    "contrast_std": 0.139762,
+    "mean_luma": 0.198416
+  },
+  "dopo": {
+    "saturation": 0.637961,
+    "gradient_detail": 0.006348,
+    "contrast_std": 0.14643,
+    "mean_luma": 0.252627
+  },
+  "benchmark_mecha_cat": {
+    "saturation": 0.337,
+    "gradient_detail": 0.0562,
+    "contrast_std": 0.155
+  },
+  "render_ms": {
+    "prima": 8638.966,
+    "dopo": 577.713,
+    "media_36_frame_con_readback": 378.226,
+    "min": 211.548,
+    "max": 783.656
+  },
+  "video": {
+    "frame_nativi": 36,
+    "fps_nativi": 12,
+    "durata_s": 3.0,
+    "output_fps_duplicazione_dichiarata": 24,
+    "frozen": 0,
+    "motion_diff_media": 4.1504,
+    "ffprobe": {
+      "width": 540,
+      "height": 960,
+      "avg_frame_rate": "24/1",
+      "duration": "3.000000",
+      "nb_read_frames": "72"
+    }
+  },
+  "invarianti_design": {
+    "aion_sinistra_2_6m": true,
+    "rivale_destra_4_2m": true,
+    "rapporto_altezze": 1.6146,
+    "dente_oro_aion": 1,
+    "occhio_rivale_rosso": "solo anatomico destro",
+    "occhio_rivale_sinistro": "cicatrice chiusa",
+    "megalodonti_pinna": 1,
+    "testo_in_scena": false
+  },
+  "checks": {
+    "adapter_disponibile": true,
+    "frame_nativi_36": true,
+    "frozen_zero": true,
+    "saturazione_dopo_ge_0_30": true,
+    "dettaglio_dopo_ge_0_025": false,
+    "contrasto_dopo_ge_0_14": true,
+    "dettaglio_migliora": true,
+    "scala_design_1_615": true,
+    "video_540x960": true
+  },
+  "gate_pixel_pass": false,
+  "monitor_film_3d": "FAIL",
+  "gap": "Shader SDF 2.5D originale: prova renderer/ambiente/camera, non sculpt/rig/acting film-3D."
+}

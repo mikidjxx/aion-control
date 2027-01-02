@@ -1,0 +1,15 @@
+{
+ "ricette_totali": 2038431744000,
+ "precedenti": 69258,
+ "fattore_crescita": 29432437,
+ "campione": 1024,
+ "uniche": 1024,
+ "invarianti_ok": true,
+ "asset_file_indicizzati": 281,
+ "categorie": 126,
+ "proof_px": [
+  1080,
+  740
+ ],
+ "pass": true
+}
