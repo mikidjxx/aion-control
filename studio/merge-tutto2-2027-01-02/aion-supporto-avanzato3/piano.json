@@ -1,0 +1,1129 @@
+{
+  "pianificate": [
+    "grafica3d-1",
+    "acting-1",
+    "dettagli-1",
+    "effetti-1",
+    "rendering-1",
+    "gpu-alt-1",
+    "sito-crea-video-1",
+    "tool-1",
+    "librerie-1",
+    "anime-1",
+    "disney-replica-1",
+    "ambienti-1",
+    "camera-1",
+    "suoni-1",
+    "colori-1",
+    "movimenti-1",
+    "grafica3d-2",
+    "dettagli-2",
+    "effetti-2",
+    "rendering-2",
+    "gpu-alt-2",
+    "sito-crea-video-2",
+    "tool-2",
+    "librerie-2",
+    "anime-2",
+    "disney-replica-2",
+    "ambienti-2",
+    "camera-2",
+    "suoni-2",
+    "colori-2",
+    "movimenti-2",
+    "grafica3d-3",
+    "acting-3",
+    "dettagli-3",
+    "rendering-3",
+    "gpu-alt-3",
+    "sito-crea-video-3",
+    "tool-3",
+    "librerie-3",
+    "anime-3",
+    "disney-replica-3",
+    "ambienti-3",
+    "camera-3",
+    "suoni-3",
+    "colori-3",
+    "movimenti-3",
+    "grafica3d-4",
+    "acting-4",
+    "dettagli-4",
+    "effetti-4",
+    "rendering-4",
+    "sito-crea-video-4",
+    "tool-4"
+  ],
+  "help_pack": [
+    {
+      "task": "grafica3d-1",
+      "campo": "grafica3d",
+      "asse_debole": "forme",
+      "helper": "Sculpt/DisneyReplica3-ZBrush",
+      "consiglio": "sculpt teste/mani, niente subdiv su mesh mergiate (OOM)",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "acting-1",
+      "campo": "acting",
+      "asse_debole": "acting",
+      "helper": "Qualita2-acting",
+      "consiglio": "beat tenuti leggibili, margini >=24px, camera vicina ai picchi",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "dettagli-1",
+      "campo": "dettagli",
+      "asse_debole": "dettaglio",
+      "helper": "DettagliGrafica2",
+      "consiglio": "micro-dettaglio in scena, target gradiente >=0.040 poi 0.056",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "effetti-1",
+      "campo": "effetti",
+      "asse_debole": "vfx",
+      "helper": "EffettiSpeciali1",
+      "consiglio": "anelli/braci/godrays solo ai picchi, flash <=3/s",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "rendering-1",
+      "campo": "rendering",
+      "asse_debole": "rendering",
+      "helper": "GPUReplace1-5/MotoreMigliore",
+      "consiglio": "plate cache+dirty tile+LUT64, hero ZeroGPU/Flow a quota",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "gpu-alt-1",
+      "campo": "gpu-alt",
+      "asse_debole": "gpu",
+      "helper": "RisorseGPU1-3",
+      "consiglio": "ZeroGPU 231/300s + Flow 5x8s, niente carta/EverX",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "sito-crea-video-1",
+      "campo": "sito-crea-video",
+      "asse_debole": "sito",
+      "helper": "FixCreaVideo/RevisioneSito",
+      "consiglio": "handler prima del guard, feedback click, touch >=44px",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "tool-1",
+      "campo": "tool",
+      "asse_debole": "tool",
+      "helper": "ToolCheck/Search/Install",
+      "consiglio": "licenza commerciale Italia, merge ogni 3 tool",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "librerie-1",
+      "campo": "librerie",
+      "asse_debole": "librerie",
+      "helper": "LibrerieExp",
+      "consiglio": "ricette valide solo applicate in scena con gate monitor PASS",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "anime-1",
+      "campo": "anime",
+      "asse_debole": "shader",
+      "helper": "GraficaSup2/loader32",
+      "consiglio": "32 materiali in scena Godot/Blender, non solo post",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "disney-replica-1",
+      "campo": "disney-replica",
+      "asse_debole": "shader",
+      "helper": "GraficaSup2/loader32",
+      "consiglio": "32 materiali in scena Godot/Blender, non solo post",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "ambienti-1",
+      "campo": "ambienti",
+      "asse_debole": "ambienti",
+      "helper": "RenderProsp3-videogame",
+      "consiglio": "profondita 1/Z, pubblico/lava/cielo, niente 2.5D piatto",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "camera-1",
+      "campo": "camera",
+      "asse_debole": "camera",
+      "helper": "RenderProsp1",
+      "consiglio": "1 movimento/shot, scala rivale/Aion 1.615, margini >=24px",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "suoni-1",
+      "campo": "suoni",
+      "asse_debole": "suoni",
+      "helper": "pyloudnorm",
+      "consiglio": "sync cue, -14 LUFS, true peak <=-1 dBTP",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "colori-1",
+      "campo": "colori",
+      "asse_debole": "colori",
+      "helper": "GraficaSup5-LUT64",
+      "consiglio": "LUT 64 strati compilata, Aion via ciano, clipping <=8%",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "movimenti-1",
+      "campo": "movimenti",
+      "asse_debole": "movimenti",
+      "helper": "ToolGruppoA-MediaPipe",
+      "consiglio": "foot IK, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "grafica3d-2",
+      "campo": "grafica3d",
+      "asse_debole": "forme",
+      "helper": "Sculpt/DisneyReplica3-ZBrush",
+      "consiglio": "sculpt teste/mani, niente subdiv su mesh mergiate (OOM)",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "dettagli-2",
+      "campo": "dettagli",
+      "asse_debole": "dettaglio",
+      "helper": "DettagliGrafica2",
+      "consiglio": "micro-dettaglio in scena, target gradiente >=0.040 poi 0.056",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "effetti-2",
+      "campo": "effetti",
+      "asse_debole": "vfx",
+      "helper": "EffettiSpeciali1",
+      "consiglio": "anelli/braci/godrays solo ai picchi, flash <=3/s",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "rendering-2",
+      "campo": "rendering",
+      "asse_debole": "rendering",
+      "helper": "GPUReplace1-5/MotoreMigliore",
+      "consiglio": "plate cache+dirty tile+LUT64, hero ZeroGPU/Flow a quota",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "gpu-alt-2",
+      "campo": "gpu-alt",
+      "asse_debole": "gpu",
+      "helper": "RisorseGPU1-3",
+      "consiglio": "ZeroGPU 231/300s + Flow 5x8s, niente carta/EverX",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "sito-crea-video-2",
+      "campo": "sito-crea-video",
+      "asse_debole": "sito",
+      "helper": "FixCreaVideo/RevisioneSito",
+      "consiglio": "handler prima del guard, feedback click, touch >=44px",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "tool-2",
+      "campo": "tool",
+      "asse_debole": "tool",
+      "helper": "ToolCheck/Search/Install",
+      "consiglio": "licenza commerciale Italia, merge ogni 3 tool",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "librerie-2",
+      "campo": "librerie",
+      "asse_debole": "librerie",
+      "helper": "LibrerieExp",
+      "consiglio": "ricette valide solo applicate in scena con gate monitor PASS",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "anime-2",
+      "campo": "anime",
+      "asse_debole": "shader",
+      "helper": "GraficaSup2/loader32",
+      "consiglio": "32 materiali in scena Godot/Blender, non solo post",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "disney-replica-2",
+      "campo": "disney-replica",
+      "asse_debole": "shader",
+      "helper": "GraficaSup2/loader32",
+      "consiglio": "32 materiali in scena Godot/Blender, non solo post",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "ambienti-2",
+      "campo": "ambienti",
+      "asse_debole": "ambienti",
+      "helper": "RenderProsp3-videogame",
+      "consiglio": "profondita 1/Z, pubblico/lava/cielo, niente 2.5D piatto",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "camera-2",
+      "campo": "camera",
+      "asse_debole": "camera",
+      "helper": "RenderProsp1",
+      "consiglio": "1 movimento/shot, scala rivale/Aion 1.615, margini >=24px",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "suoni-2",
+      "campo": "suoni",
+      "asse_debole": "suoni",
+      "helper": "pyloudnorm",
+      "consiglio": "sync cue, -14 LUFS, true peak <=-1 dBTP",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "colori-2",
+      "campo": "colori",
+      "asse_debole": "colori",
+      "helper": "GraficaSup5-LUT64",
+      "consiglio": "LUT 64 strati compilata, Aion via ciano, clipping <=8%",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "movimenti-2",
+      "campo": "movimenti",
+      "asse_debole": "movimenti",
+      "helper": "ToolGruppoA-MediaPipe",
+      "consiglio": "foot IK, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "grafica3d-3",
+      "campo": "grafica3d",
+      "asse_debole": "forme",
+      "helper": "Sculpt/DisneyReplica3-ZBrush",
+      "consiglio": "sculpt teste/mani, niente subdiv su mesh mergiate (OOM)",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "acting-3",
+      "campo": "acting",
+      "asse_debole": "acting",
+      "helper": "Qualita2-acting",
+      "consiglio": "beat tenuti leggibili, margini >=24px, camera vicina ai picchi",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "dettagli-3",
+      "campo": "dettagli",
+      "asse_debole": "dettaglio",
+      "helper": "DettagliGrafica2",
+      "consiglio": "micro-dettaglio in scena, target gradiente >=0.040 poi 0.056",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "rendering-3",
+      "campo": "rendering",
+      "asse_debole": "rendering",
+      "helper": "GPUReplace1-5/MotoreMigliore",
+      "consiglio": "plate cache+dirty tile+LUT64, hero ZeroGPU/Flow a quota",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "gpu-alt-3",
+      "campo": "gpu-alt",
+      "asse_debole": "gpu",
+      "helper": "RisorseGPU1-3",
+      "consiglio": "ZeroGPU 231/300s + Flow 5x8s, niente carta/EverX",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "sito-crea-video-3",
+      "campo": "sito-crea-video",
+      "asse_debole": "sito",
+      "helper": "FixCreaVideo/RevisioneSito",
+      "consiglio": "handler prima del guard, feedback click, touch >=44px",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "tool-3",
+      "campo": "tool",
+      "asse_debole": "tool",
+      "helper": "ToolCheck/Search/Install",
+      "consiglio": "licenza commerciale Italia, merge ogni 3 tool",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "librerie-3",
+      "campo": "librerie",
+      "asse_debole": "librerie",
+      "helper": "LibrerieExp",
+      "consiglio": "ricette valide solo applicate in scena con gate monitor PASS",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "anime-3",
+      "campo": "anime",
+      "asse_debole": "shader",
+      "helper": "GraficaSup2/loader32",
+      "consiglio": "32 materiali in scena Godot/Blender, non solo post",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "disney-replica-3",
+      "campo": "disney-replica",
+      "asse_debole": "shader",
+      "helper": "GraficaSup2/loader32",
+      "consiglio": "32 materiali in scena Godot/Blender, non solo post",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "ambienti-3",
+      "campo": "ambienti",
+      "asse_debole": "ambienti",
+      "helper": "RenderProsp3-videogame",
+      "consiglio": "profondita 1/Z, pubblico/lava/cielo, niente 2.5D piatto",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "camera-3",
+      "campo": "camera",
+      "asse_debole": "camera",
+      "helper": "RenderProsp1",
+      "consiglio": "1 movimento/shot, scala rivale/Aion 1.615, margini >=24px",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "suoni-3",
+      "campo": "suoni",
+      "asse_debole": "suoni",
+      "helper": "pyloudnorm",
+      "consiglio": "sync cue, -14 LUFS, true peak <=-1 dBTP",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "colori-3",
+      "campo": "colori",
+      "asse_debole": "colori",
+      "helper": "GraficaSup5-LUT64",
+      "consiglio": "LUT 64 strati compilata, Aion via ciano, clipping <=8%",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "movimenti-3",
+      "campo": "movimenti",
+      "asse_debole": "movimenti",
+      "helper": "ToolGruppoA-MediaPipe",
+      "consiglio": "foot IK, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "grafica3d-4",
+      "campo": "grafica3d",
+      "asse_debole": "forme",
+      "helper": "Sculpt/DisneyReplica3-ZBrush",
+      "consiglio": "sculpt teste/mani, niente subdiv su mesh mergiate (OOM)",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "acting-4",
+      "campo": "acting",
+      "asse_debole": "acting",
+      "helper": "Qualita2-acting",
+      "consiglio": "beat tenuti leggibili, margini >=24px, camera vicina ai picchi",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "dettagli-4",
+      "campo": "dettagli",
+      "asse_debole": "dettaglio",
+      "helper": "DettagliGrafica2",
+      "consiglio": "micro-dettaglio in scena, target gradiente >=0.040 poi 0.056",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "effetti-4",
+      "campo": "effetti",
+      "asse_debole": "vfx",
+      "helper": "EffettiSpeciali1",
+      "consiglio": "anelli/braci/godrays solo ai picchi, flash <=3/s",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "rendering-4",
+      "campo": "rendering",
+      "asse_debole": "rendering",
+      "helper": "GPUReplace1-5/MotoreMigliore",
+      "consiglio": "plate cache+dirty tile+LUT64, hero ZeroGPU/Flow a quota",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "sito-crea-video-4",
+      "campo": "sito-crea-video",
+      "asse_debole": "sito",
+      "helper": "FixCreaVideo/RevisioneSito",
+      "consiglio": "handler prima del guard, feedback click, touch >=44px",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    },
+    {
+      "task": "tool-4",
+      "campo": "tool",
+      "asse_debole": "tool",
+      "helper": "ToolCheck/Search/Install",
+      "consiglio": "licenza commerciale Italia, merge ogni 3 tool",
+      "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro via ciano; rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso; arena O42m 1 megalodonte; niente testo; audio -14 LUFS; frozen 0",
+      "budget": {
+        "core_max": 3.2,
+        "ram_mb_max": 5200,
+        "pesanti_max": 1
+      },
+      "checkpoint": "salva stato a ogni beat; resume, mai redo intero",
+      "consegna": "prima/dopo + gate.json + report.md + script; binari fuori repo"
+    }
+  ],
+  "duplicati_cache": [
+    {
+      "nome": "grafica3d-1-bis",
+      "cache_di": "grafica3d-1"
+    },
+    {
+      "nome": "effetti-1-bis",
+      "cache_di": "effetti-1"
+    },
+    {
+      "nome": "sito-crea-video-1-bis",
+      "cache_di": "sito-crea-video-1"
+    },
+    {
+      "nome": "anime-1-bis",
+      "cache_di": "anime-1"
+    },
+    {
+      "nome": "camera-1-bis",
+      "cache_di": "camera-1"
+    },
+    {
+      "nome": "movimenti-1-bis",
+      "cache_di": "movimenti-1"
+    },
+    {
+      "nome": "dettagli-2-bis",
+      "cache_di": "dettagli-2"
+    },
+    {
+      "nome": "gpu-alt-2-bis",
+      "cache_di": "gpu-alt-2"
+    }
+  ],
+  "bloccate_regole": [
+    {
+      "nome": "pagare con carta gpu",
+      "motivo": "carta"
+    },
+    {
+      "nome": "youtube diretto upload",
+      "motivo": "youtube diretto"
+    },
+    {
+      "nome": "everx candidatura",
+      "motivo": "everx"
+    },
+    {
+      "nome": "minimax hero",
+      "motivo": "minimax"
+    },
+    {
+      "nome": "hunyuan hero",
+      "motivo": "hunyuan"
+    },
+    {
+      "nome": "kaggle pubblicabile episodio",
+      "motivo": "kaggle pubblicabile"
+    }
+  ],
+  "fermate_proxy": [
+    "acting-2",
+    "effetti-3",
+    "gpu-alt-4",
+    "grafica3d-debole-irrecuperabile",
+    "rendering-debole-irrecuperabile"
+  ],
+  "soccorse_rescue": [
+    {
+      "nome": "gpu-alt-1",
+      "helper": "RisorseGPU1-3",
+      "costo_rescue_min": 4.8
+    },
+    {
+      "nome": "ambienti-1",
+      "helper": "RenderProsp3-videogame",
+      "costo_rescue_min": 9.72
+    },
+    {
+      "nome": "tool-2",
+      "helper": "ToolCheck/Search/Install",
+      "costo_rescue_min": 5.28
+    },
+    {
+      "nome": "suoni-2",
+      "helper": "pyloudnorm",
+      "costo_rescue_min": 4.32
+    },
+    {
+      "nome": "anime-3",
+      "helper": "GraficaSup2/loader32",
+      "costo_rescue_min": 7.56
+    },
+    {
+      "nome": "movimenti-3",
+      "helper": "ToolGruppoA-MediaPipe",
+      "costo_rescue_min": 8.4
+    }
+  ],
+  "onde": [
+    [
+      "tool-4",
+      "suoni-3",
+      "colori-2",
+      "tool-1",
+      "colori-3",
+      "tool-2",
+      "suoni-1",
+      "tool-3"
+    ],
+    [
+      "suoni-2",
+      "dettagli-4",
+      "gpu-alt-1",
+      "movimenti-1",
+      "colori-1"
+    ],
+    [
+      "effetti-4",
+      "gpu-alt-2",
+      "movimenti-2",
+      "sito-crea-video-1"
+    ],
+    [
+      "dettagli-1",
+      "gpu-alt-3",
+      "librerie-3",
+      "movimenti-3",
+      "sito-crea-video-2"
+    ],
+    [
+      "disney-replica-1",
+      "dettagli-2",
+      "effetti-1",
+      "sito-crea-video-3"
+    ],
+    [
+      "anime-2",
+      "ambienti-1",
+      "disney-replica-2"
+    ],
+    [
+      "dettagli-3",
+      "effetti-2",
+      "sito-crea-video-4",
+      "anime-3"
+    ],
+    [
+      "ambienti-2",
+      "disney-replica-3",
+      "librerie-1"
+    ],
+    [
+      "ambienti-3"
+    ],
+    [
+      "acting-1",
+      "camera-1",
+      "librerie-2",
+      "camera-2"
+    ],
+    [
+      "anime-1",
+      "acting-3",
+      "camera-3"
+    ],
+    [
+      "acting-4"
+    ],
+    [
+      "grafica3d-1"
+    ],
+    [
+      "rendering-2"
+    ],
+    [
+      "grafica3d-2"
+    ],
+    [
+      "rendering-3"
+    ],
+    [
+      "grafica3d-3"
+    ],
+    [
+      "rendering-4"
+    ],
+    [
+      "grafica3d-4"
+    ],
+    [
+      "rendering-1"
+    ]
+  ],
+  "ram_picco_mb": 5100,
+  "costo_supportato_min": 1693.46,
+  "gruppi_merge": [
+    [
+      "grafica3d-1",
+      "acting-1",
+      "dettagli-1",
+      "effetti-1",
+      "rendering-1"
+    ],
+    [
+      "gpu-alt-1",
+      "sito-crea-video-1",
+      "tool-1",
+      "librerie-1",
+      "anime-1"
+    ],
+    [
+      "disney-replica-1",
+      "ambienti-1",
+      "camera-1",
+      "suoni-1",
+      "colori-1"
+    ],
+    [
+      "movimenti-1",
+      "grafica3d-2",
+      "dettagli-2",
+      "effetti-2",
+      "rendering-2"
+    ],
+    [
+      "gpu-alt-2",
+      "sito-crea-video-2",
+      "tool-2",
+      "librerie-2",
+      "anime-2"
+    ],
+    [
+      "disney-replica-2",
+      "ambienti-2",
+      "camera-2",
+      "suoni-2",
+      "colori-2"
+    ],
+    [
+      "movimenti-2",
+      "grafica3d-3",
+      "acting-3",
+      "dettagli-3",
+      "rendering-3"
+    ],
+    [
+      "gpu-alt-3",
+      "sito-crea-video-3",
+      "tool-3",
+      "librerie-3",
+      "anime-3"
+    ],
+    [
+      "disney-replica-3",
+      "ambienti-3",
+      "camera-3",
+      "suoni-3",
+      "colori-3"
+    ],
+    [
+      "movimenti-3",
+      "grafica3d-4",
+      "acting-4",
+      "dettagli-4",
+      "effetti-4"
+    ],
+    [
+      "rendering-4",
+      "sito-crea-video-4",
+      "tool-4"
+    ]
+  ],
+  "valore": 72.75,
+  "hash_piano": "64de973616039d67"
+}

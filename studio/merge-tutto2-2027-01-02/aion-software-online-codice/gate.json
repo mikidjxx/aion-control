@@ -1,0 +1,186 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "3 software online",
+      "ok": true,
+      "detail": "PixiJS@8.24.0, Matter.js@0.20.0, Tone.js@15.1.22"
+    },
+    {
+      "name": "licenze MIT",
+      "ok": true,
+      "detail": "PixiJS/Matter.js/Tone.js MIT, uso commerciale con notice"
+    },
+    {
+      "name": "CDN pinnate, niente latest",
+      "ok": true,
+      "detail": "https://cdn.jsdelivr.net/npm/pixi.js@8.24.0/dist/pixi.min.mjs | https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js | https://cdn.jsdelivr.net/npm/tone@15.1.22/build/Tone.js"
+    },
+    {
+      "name": "scala 1.615",
+      "ok": true,
+      "detail": "1.6154"
+    },
+    {
+      "name": "Aion sinistra rivale destra",
+      "ok": true,
+      "detail": "162 < 389"
+    },
+    {
+      "name": "margini >=24px",
+      "ok": true,
+      "detail": "sx 101.5 dx 44.0"
+    },
+    {
+      "name": "Matter roccia cade >80px",
+      "ok": true,
+      "detail": "caduta 120.2px, y finale 761.24"
+    },
+    {
+      "name": "Matter corpi finiti",
+      "ok": true,
+      "detail": "{\"aion\":{\"x\":162,\"y\":643.05,\"angle\":0,\"speed\":0},\"rival\":{\"x\":389,\"y\":554.55,\"angle\":0,\"speed\":0},\"rock\":{\"x\":249.38,\"y\":761.24,\"angle\":-0.1219,\"speed\":0.003}}"
+    },
+    {
+      "name": "Matter asse preservato",
+      "ok": true,
+      "detail": "162 < 389"
+    },
+    {
+      "name": "Matter impulso muove roccia",
+      "ok": true,
+      "detail": "{\"x\":249.16,\"y\":761.1,\"angle\":1.0297,\"speed\":1.553}"
+    },
+    {
+      "name": "Pixi Graphics bounds reali",
+      "ok": true,
+      "detail": "541.0x928.0"
+    },
+    {
+      "name": "Pixi Application/Container/BlurFilter",
+      "ok": true,
+      "detail": "classi presenti nella build 8.24.0"
+    },
+    {
+      "name": "Tone Frequency A4=440",
+      "ok": true,
+      "detail": "440 Hz"
+    },
+    {
+      "name": "Tone synth presenti",
+      "ok": true,
+      "detail": "Membrane/Noise/Metal/Limiter"
+    },
+    {
+      "name": "cue plan monotono",
+      "ok": true,
+      "detail": "inhale@0.9, roar@1.35, bite@2.45, slam@3.5, red-eye-zap@5"
+    }
+  ],
+  "software": [
+    {
+      "id": "pixijs",
+      "name": "PixiJS",
+      "version": "8.24.0",
+      "license": "MIT",
+      "role": "overlay VFX 2D WebGPU/WebGL: anelli ruggito, braci, glow, particelle",
+      "source": "https://github.com/pixijs/pixijs",
+      "cdn": "https://cdn.jsdelivr.net/npm/pixi.js@8.24.0/dist/pixi.min.mjs",
+      "kind": "esm"
+    },
+    {
+      "id": "matterjs",
+      "name": "Matter.js",
+      "version": "0.20.0",
+      "license": "MIT",
+      "role": "fisica corpi rigidi 2D: peso, contatti, rocce, recoil, cadute",
+      "source": "https://github.com/liabru/matter-js",
+      "cdn": "https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js",
+      "kind": "script",
+      "global": "Matter"
+    },
+    {
+      "id": "tonejs",
+      "name": "Tone.js",
+      "version": "15.1.22",
+      "license": "MIT",
+      "role": "audio Web Audio: cue ruggito/morso/slam sincronizzati ai beat",
+      "source": "https://github.com/Tonejs/Tone.js",
+      "cdn": "https://cdn.jsdelivr.net/npm/tone@15.1.22/build/Tone.js",
+      "kind": "script",
+      "global": "Tone"
+    }
+  ],
+  "layout": {
+    "width": 540,
+    "height": 960,
+    "groundY": 787,
+    "aion": {
+      "x": 162,
+      "y": 643,
+      "w": 121,
+      "h": 288,
+      "side": "left"
+    },
+    "rival": {
+      "x": 389,
+      "y": 554.5,
+      "w": 214,
+      "h": 465,
+      "side": "right"
+    },
+    "rock": {
+      "x": 254,
+      "y": 761,
+      "r": 26
+    },
+    "scale": 1.6153846153846154
+  },
+  "before": {
+    "aion": {
+      "x": 162,
+      "y": 643,
+      "angle": 0,
+      "speed": 0
+    },
+    "rival": {
+      "x": 389,
+      "y": 554.5,
+      "angle": 0,
+      "speed": 0
+    },
+    "rock": {
+      "x": 254,
+      "y": 641,
+      "angle": 0,
+      "speed": 0
+    }
+  },
+  "after": {
+    "aion": {
+      "x": 161.88,
+      "y": 643.04,
+      "angle": -0.0001,
+      "speed": 0.001
+    },
+    "rival": {
+      "x": 389.38,
+      "y": 554.54,
+      "angle": 0,
+      "speed": 0
+    },
+    "rock": {
+      "x": 249.16,
+      "y": 761.1,
+      "angle": 1.0297,
+      "speed": 1.553
+    }
+  },
+  "rockFallPx": 120.24,
+  "pixiBounds": {
+    "width": 541,
+    "height": 928
+  },
+  "toneA4Hz": 440,
+  "note": "Proof Node su API reali vendor; overlay Pixi canvas e audio Tone vanno verificati in browser Mirko/PC (WebGL/WebGPU + gesto utente)."
+}

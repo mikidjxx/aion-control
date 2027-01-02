@@ -1,0 +1,54 @@
+{
+ "benchmark_mechacat": {
+  "saturazione": 0.337,
+  "dettaglio": 0.0562,
+  "contrasto": 0.155
+ },
+ "prima": {
+  "saturazione": 0.419,
+  "dettaglio_gradiente": 0.0184,
+  "contrasto": 0.1526,
+  "clipping_alte": 0.0051
+ },
+ "dopo_anime": {
+  "saturazione": 0.4094,
+  "dettaglio_gradiente": 0.0281,
+  "contrasto": 0.1507,
+  "clipping_alte": 0.0034
+ },
+ "disegni": 13,
+ "frame_output": 52,
+ "fps": 24,
+ "timing": "on-twos hold2 + pingpong dichiarato",
+ "motion_media_disegni": 27.589,
+ "disegni_congelati": 0,
+ "impact_frame": true,
+ "mouth_flap_pose": [
+  0,
+  1,
+  2,
+  0,
+  1,
+  2
+ ],
+ "tecniche": {
+  "cel_shade": "bande tonali 2-3 toni, tinta preservata",
+  "ink_lines": "contorno inchiostro Sobel",
+  "impact_frame": "silhouette impatto sakuga 1-2 frame",
+  "speed_lines": "linee velocita radiali shuchu-sen",
+  "smear": "strisciata movimento rapido",
+  "on_twos": "timing limitato 12 disegni/s a 24fps",
+  "line_boil": "vibrazione linea a mano",
+  "mouth_flap": "bocca 3 pose dialoghi/ruggiti"
+ },
+ "software_gratis": {
+  "OpenToonz": "BSD-3-Clause, xsheet/livelli studio anime (Ghibli), uso commerciale libero",
+  "Krita": "GPL-3, pittura frame-by-frame + timeline animazione",
+  "Synfig": "GPL-3, vettoriale tweening + ossa",
+  "Pencil2D": "GPL-2, disegno a mano leggero raster/vettoriale",
+  "Blender Grease Pencil": "GPL-3, 2D nel 3D, line art modifier",
+  "Tahoma2D": "BSD-3, fork OpenToonz stop-motion"
+ },
+ "da_evitare": "CACANi/Live2D/Spine/Moho: proprietari a pagamento, replicare solo meccanismi (inbetween, deform mesh) originalmente.",
+ "pass_pixel": true
+}

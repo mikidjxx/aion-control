@@ -1,0 +1,17 @@
+{
+  "task_totali": 40,
+  "duplicati_eliminati": 6,
+  "clausole_aggiunte": 144,
+  "brief_completi_dopo": 34,
+  "task_tenuti": 34,
+  "contesto_riduzione_pct": 70.4,
+  "cpu_minuti_baseline": 2640.6,
+  "cpu_minuti_ottimizzato": 1019.2,
+  "speedup_cpu": 2.59,
+  "max_pesanti_per_onda": 1,
+  "onde": 10,
+  "invarianti_preservati": true,
+  "deterministico": true,
+  "hash_piano": "ebdc60423998d4ec",
+  "pass": true
+}

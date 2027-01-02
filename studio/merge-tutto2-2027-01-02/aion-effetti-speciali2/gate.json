@@ -1,0 +1,49 @@
+{
+  "agente": "EffettiSpeciali2",
+  "base": "/home/hatch/workspace/your_files/aion-agente4-rig-mani-grandi-4s.mp4",
+  "proof": "/home/hatch/workspace/your_files/aion-effetti-speciali2/proof-effetti-speciali2-4s.mp4",
+  "frame": 48,
+  "fps": 12,
+  "output_fps": 24,
+  "duplicazione_dichiarata": true,
+  "durata_s": 4.0,
+  "effetti": [
+    "aura spirale Aion",
+    "5 anelli ruggito oro",
+    "shockwave pavimento",
+    "150 scintille impatto",
+    "260 braci 3 strati parallasse",
+    "crepe lava pulsanti",
+    "polvere suolo",
+    "god rays vittoria",
+    "micro shake impatto",
+    "vignetta"
+  ],
+  "prima": {
+    "saturazione": 0.3693,
+    "dettaglio_gradiente": 0.016,
+    "contrasto": 0.1989,
+    "clipping_alte": 0.0091,
+    "motion_medio": 4.332,
+    "frozen": 15,
+    "flash_eventi": 0
+  },
+  "dopo": {
+    "saturazione": 0.3931,
+    "dettaglio_gradiente": 0.0194,
+    "contrasto": 0.2131,
+    "clipping_alte": 0.0133,
+    "motion_medio": 7.184,
+    "frozen": 0,
+    "flash_eventi": 0
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "gate_pixel_pass": false,
+  "monitor_film3d": "FAIL onesto: VFX stratificati su mesh primitive, non sculpt/acting film-3D",
+  "sha256": "68a243fe350b371700f0a976f56eafd71f389d8b7d4a417e61687f28d7ad0f63",
+  "nota_metrica": "dettaglio = somma gradienti x+y, stessa scala monitor/benchmark"
+}

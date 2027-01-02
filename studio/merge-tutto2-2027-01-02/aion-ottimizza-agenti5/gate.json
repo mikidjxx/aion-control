@@ -1,0 +1,160 @@
+{
+  "task_in": 21,
+  "task_uniche": 15,
+  "duplicati_rimossi": 3,
+  "bloccate_regole": 3,
+  "aiuti_condivisi": {
+    "plate-arena": 8,
+    "gate-monitor": 10,
+    "lut64": 5,
+    "palette": 4
+  },
+  "riusi_aiuti": 23,
+  "lavoro_prima": 649.0,
+  "lavoro_dopo": 387.0,
+  "tempo_prima_modello": 361.0,
+  "tempo_dopo_modello": 305.0,
+  "speedup_modello": 1.18,
+  "lavoro_risparmiato_pct": 40.4,
+  "deterministico": true,
+  "pesanti_mai_in_parallelo": true,
+  "ondate": [
+    [
+      "Acting1"
+    ],
+    [
+      "Grafica3D1"
+    ],
+    [
+      "Grafica3D2"
+    ],
+    [
+      "Dettagli1"
+    ],
+    [
+      "Effetti1"
+    ],
+    [
+      "App3D2"
+    ],
+    [
+      "Dettagli2",
+      "Motore1",
+      "GPUReplace1"
+    ],
+    [
+      "Render1"
+    ],
+    [
+      "GPUReplace2",
+      "Anime1",
+      "Motore2"
+    ],
+    [
+      "App3D1",
+      "Suoni1"
+    ]
+  ],
+  "ordine_priorita64": [
+    {
+      "agente": "Acting1",
+      "campo": "acting",
+      "priorita64": 32.6,
+      "pesante": true
+    },
+    {
+      "agente": "Grafica3D1",
+      "campo": "grafica3d",
+      "priorita64": 29.5,
+      "pesante": true
+    },
+    {
+      "agente": "Grafica3D2",
+      "campo": "grafica3d",
+      "priorita64": 20.9,
+      "pesante": true
+    },
+    {
+      "agente": "Dettagli1",
+      "campo": "dettagli",
+      "priorita64": 19.6,
+      "pesante": false
+    },
+    {
+      "agente": "Effetti1",
+      "campo": "vfx",
+      "priorita64": 16.2,
+      "pesante": true
+    },
+    {
+      "agente": "App3D2",
+      "campo": "applicazioni3d",
+      "priorita64": 16.2,
+      "pesante": true
+    },
+    {
+      "agente": "Dettagli2",
+      "campo": "dettagli",
+      "priorita64": 15.1,
+      "pesante": false
+    },
+    {
+      "agente": "Motore1",
+      "campo": "motore",
+      "priorita64": 13.0,
+      "pesante": false
+    },
+    {
+      "agente": "GPUReplace1",
+      "campo": "gpu",
+      "priorita64": 11.8,
+      "pesante": false
+    },
+    {
+      "agente": "Render1",
+      "campo": "rendering",
+      "priorita64": 11.2,
+      "pesante": true
+    },
+    {
+      "agente": "GPUReplace2",
+      "campo": "gpu",
+      "priorita64": 8.4,
+      "pesante": false
+    },
+    {
+      "agente": "Anime1",
+      "campo": "anime",
+      "priorita64": 8.0,
+      "pesante": false
+    },
+    {
+      "agente": "Motore2",
+      "campo": "motore",
+      "priorita64": 7.0,
+      "pesante": false
+    },
+    {
+      "agente": "App3D1",
+      "campo": "applicazioni3d",
+      "priorita64": 6.0,
+      "pesante": false
+    },
+    {
+      "agente": "Suoni1",
+      "campo": "audio",
+      "priorita64": 4.0,
+      "pesante": false
+    }
+  ],
+  "checks": {
+    "duplicati_rimossi_3": true,
+    "trappole_bloccate_3": true,
+    "aiuti_riusati": true,
+    "lavoro_ridotto": true,
+    "tempo_ridotto": true,
+    "deterministico": true,
+    "pesanti_serializzati": true
+  },
+  "gate": "PASS"
+}

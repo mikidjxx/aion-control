@@ -1,0 +1,24 @@
+{
+  "fix": "FixCreaVideo2",
+  "checks": {
+    "patch_applicata": true,
+    "idempotente": true,
+    "stile_letto_e_persistito": true,
+    "contatore_live": true,
+    "chip_non_azzerati": true,
+    "busy_guard_describe": true,
+    "piano_stale_bloccato": true,
+    "engine_submit_feedback": true,
+    "numeri_validati": true,
+    "lines_default_sicuro": true,
+    "writing_include_input": true,
+    "touch_48px_font16": true,
+    "retry_feedback": true,
+    "stile_morto_prima": true,
+    "sintassi_js_prima_1_script": true,
+    "sintassi_js_dopo_1_script": true,
+    "png_prima_dopo": true
+  },
+  "pass": true,
+  "nota": "patch testata su copia di aion-flow-merge-work/public/index.html (post PR #477); click live dietro login token da verificare dopo merge approvato"
+}

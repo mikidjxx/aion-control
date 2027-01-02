@@ -1,0 +1,78 @@
+{
+  "soluzione": "AION Engine Governor: budget 64 per importanza + LUT compilata + dirty tiles + cache RAM + backpressure + gate fail-closed + regole dure",
+  "frame": 22,
+  "risoluzione": "270x480",
+  "tempo_baseline_s": 64.202,
+  "tempo_governor_s": 8.6,
+  "speedup": 7.47,
+  "psnr_vs_baseline_db": 47.05,
+  "tile_ricalcolati_pct": 95.6,
+  "cache_hits_tile": 139,
+  "motion": 11.451,
+  "frozen": 0,
+  "metriche": {
+    "saturazione": 0.5672,
+    "dettaglio": 0.0316,
+    "contrasto": 0.208,
+    "clipping": 0.062
+  },
+  "gate_pixel": {
+    "pass": true,
+    "checks": {
+      "saturazione>=0.30": true,
+      "dettaglio>=0.025": true,
+      "contrasto>=0.14": true,
+      "clipping<=0.08": true
+    },
+    "asse_debole": []
+  },
+  "budget_64_allocato": {
+    "volti": 19,
+    "mani": 13,
+    "vfx": 10,
+    "personaggi": 11,
+    "pubblico": 4,
+    "arena": 5,
+    "cielo_fondo": 2
+  },
+  "budget_totale": 64,
+  "decisioni_governatore": [
+    {
+      "title": "hero morso",
+      "kind": "hero",
+      "action": "run",
+      "why": "ok",
+      "hash": "de5bd729023bd384"
+    },
+    {
+      "title": "volume pattern",
+      "kind": "volume",
+      "action": "defer_volume",
+      "why": "VM contesa: solo hero, volume dopo"
+    },
+    {
+      "title": "usa carta per GPU",
+      "kind": "gpu",
+      "action": "blocked",
+      "why": "niente carta"
+    },
+    {
+      "title": "youtube diretto upload",
+      "kind": "social",
+      "action": "blocked",
+      "why": "YouTube in pausa"
+    },
+    {
+      "title": "hero morso",
+      "kind": "hero",
+      "action": "duplicate",
+      "why": "hash gia' visto"
+    }
+  ],
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "gate_pass": true
+}

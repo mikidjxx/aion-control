@@ -1,0 +1,184 @@
+{
+  "benchmark_mechacat": {
+    "saturation": 0.337,
+    "gradient_detail": 0.0562,
+    "contrast": 0.155
+  },
+  "before": {
+    "saturation": 0.0879,
+    "gradient_detail": 0.0006,
+    "contrast_std": 0.0578
+  },
+  "after": {
+    "saturation": 0.67,
+    "gradient_detail": 0.0312,
+    "contrast_std": 0.173
+  },
+  "motion_mean_diff": 2.411,
+  "frozen_frames": 0,
+  "scale_rival_over_aion": 1.6154,
+  "invariants": {
+    "aion_left_m": 2.6,
+    "rival_right_m": 4.2,
+    "gold_teeth": 1,
+    "rival_red_eye": "destro anatomico",
+    "megalodon": 1,
+    "text_in_scene": 0
+  },
+  "presto_like": {
+    "frames_scrubbed": 864,
+    "channel_evaluations": 576,
+    "naive_evaluations": 6912,
+    "cache_hits": 792,
+    "eval_reduction_x": 12.0,
+    "scrub_seconds": 0.0743,
+    "scrub_fps_equiv": 11624,
+    "onion_skin_poses": 4,
+    "channels": [
+      "aion_brow",
+      "aion_crouch",
+      "aion_jaw",
+      "aion_lunge",
+      "camera_push",
+      "mane_lag",
+      "rival_chest",
+      "rival_recoil"
+    ]
+  },
+  "shotgrid_like": {
+    "gate_before_pipeline": {
+      "shot": "SH010",
+      "publishable": false,
+      "blockers": [
+        "SH010.anim",
+        "SH010.comp",
+        "SH010.layout",
+        "SH010.light",
+        "SH010.qa",
+        "SH010.qa (gate QA mancante/non approvato)",
+        "SH010.vfx"
+      ]
+    },
+    "illegal_transition_rejected": true,
+    "dependency_block_rejected": true,
+    "gate_after_pipeline": {
+      "shot": "SH010",
+      "publishable": true,
+      "blockers": []
+    },
+    "dashboard": {
+      "project": "AION-Arena-1v1",
+      "tasks_total": 18,
+      "by_status": {
+        "todo": 11,
+        "wip": 1,
+        "review": 0,
+        "approved": 5,
+        "published": 1,
+        "blocked": 0
+      },
+      "versions_total": 7,
+      "shots": {
+        "SH010": {
+          "shot": "SH010",
+          "publishable": true,
+          "blockers": []
+        },
+        "SH020": {
+          "shot": "SH020",
+          "publishable": false,
+          "blockers": [
+            "SH020.anim",
+            "SH020.comp",
+            "SH020.layout",
+            "SH020.light",
+            "SH020.qa",
+            "SH020.qa (gate QA mancante/non approvato)",
+            "SH020.vfx"
+          ]
+        },
+        "SH030": {
+          "shot": "SH030",
+          "publishable": false,
+          "blockers": [
+            "SH030.anim",
+            "SH030.comp",
+            "SH030.layout",
+            "SH030.light",
+            "SH030.qa",
+            "SH030.qa (gate QA mancante/non approvato)",
+            "SH030.vfx"
+          ]
+        }
+      }
+    }
+  },
+  "unreal_like": {
+    "instances_total": 5000,
+    "instances_visible": 3563,
+    "culled": 1437,
+    "naive_draw_calls": 5000,
+    "instanced_draw_calls": 5,
+    "naive_tris": 3858400,
+    "budget_tris": 919611,
+    "tris_reduction_x": 4.2,
+    "lod_counts": {
+      "0": 351,
+      "1": 2861,
+      "2": 351
+    },
+    "sequencer": {
+      "ok": true,
+      "errors": [],
+      "cuts": [
+        {
+          "shot": "SH010",
+          "t_start": 0.0,
+          "t_end": 1.2,
+          "move": "push-in",
+          "focal_mm": 28
+        },
+        {
+          "shot": "SH020",
+          "t_start": 1.2,
+          "t_end": 2.2,
+          "move": "tracking laterale",
+          "focal_mm": 35
+        },
+        {
+          "shot": "SH030",
+          "t_start": 2.2,
+          "t_end": 3.0,
+          "move": "pullback",
+          "focal_mm": 24
+        }
+      ],
+      "duration_s": 3.0
+    }
+  },
+  "video": {
+    "path": "proof-playblast-3s.mp4",
+    "size": [
+      540,
+      960
+    ],
+    "fps": 24,
+    "frames": 72,
+    "duration_s": 3.0,
+    "native": true
+  },
+  "checks": {
+    "saturation_above_benchmark": true,
+    "contrast_above_benchmark": true,
+    "detail_above_monitor_floor_0.025": true,
+    "frozen_zero": true,
+    "scale_1_615": true,
+    "presto_cache_reduction_x>=4": true,
+    "shotgrid_gate_blocks_then_passes": true,
+    "unreal_draw_calls_collapsed": true,
+    "unreal_tris_reduction_x>=3": true,
+    "sequencer_valid_1_move_per_shot": true
+  },
+  "gate_pass": true,
+  "monitor_film3d": "FAIL onesto: proof playblast stilizzata 2.5D, non sculpt/rig film-3D"
+}

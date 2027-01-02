@@ -1,0 +1,81 @@
+{
+  "sequence": "sequenza-arena-3s",
+  "fps": 24,
+  "durata_s": 3.0,
+  "formato": "540x960 9:16",
+  "clips": [
+    {
+      "nome": "shot1-faceoff-ruggito",
+      "in": 0.0,
+      "out": 1.6,
+      "src_in": 0.0,
+      "cross_dissolve_s": 0.0,
+      "speed_ramp": false
+    },
+    {
+      "nome": "shot2-morso",
+      "in": 1.6,
+      "out": 3.0,
+      "src_in": 1.35,
+      "cross_dissolve_s": 0.32,
+      "speed_ramp": true
+    }
+  ],
+  "audio": [
+    {
+      "nome": "crowd",
+      "start": 0.0,
+      "gain_db": -6,
+      "fade_in": 0.3,
+      "fade_out": 0.4
+    },
+    {
+      "nome": "ruggito",
+      "start": 0.95,
+      "gain_db": 0,
+      "fade_in": 0.0,
+      "fade_out": 0.15
+    },
+    {
+      "nome": "zap-occhio",
+      "start": 1.15,
+      "gain_db": -8,
+      "fade_in": 0.0,
+      "fade_out": 0.0
+    },
+    {
+      "nome": "morso",
+      "start": 2.28,
+      "gain_db": 1,
+      "fade_in": 0.0,
+      "fade_out": 0.0
+    }
+  ],
+  "markers": [
+    [
+      0.95,
+      "ruggito"
+    ],
+    [
+      1.6,
+      "taglio+dissolve"
+    ],
+    [
+      2.28,
+      "morso"
+    ]
+  ],
+  "comp_layer": [
+    "null-camera",
+    "precomp-sfondo",
+    "rivale",
+    "aion",
+    "vfx",
+    "adjustment-grade"
+  ],
+  "export_preset": {
+    "codec": "h264",
+    "crf": 19,
+    "audio": "aac 160k"
+  }
+}

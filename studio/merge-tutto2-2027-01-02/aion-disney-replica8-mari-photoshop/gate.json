@@ -1,0 +1,54 @@
+{
+  "pass": true,
+  "photoshop": {
+    "livelli": 8,
+    "maschera_teal_copertura": 0.3312,
+    "clone_copertura": 0.0123,
+    "heal_copertura": 0.0225,
+    "blend_unit_ok": true,
+    "non_distruttivo_diff": 0.0114,
+    "prima": {
+      "saturazione": 0.3262,
+      "dettaglio_gradiente": 0.0047,
+      "contrasto": 0.1104
+    },
+    "dopo": {
+      "saturazione": 0.4706,
+      "dettaglio_gradiente": 0.0072,
+      "contrasto": 0.13
+    },
+    "benchmark_mechacat": {
+      "sat": 0.337,
+      "grad": 0.0562,
+      "contrasto": 0.155
+    }
+  },
+  "mari": {
+    "udim": [
+      1001,
+      1002
+    ],
+    "canali": [
+      "albedo",
+      "roughness",
+      "bump",
+      "metalness"
+    ],
+    "tile_px": 256,
+    "projection_copertura_uv": 0.0159,
+    "bleed_gain": 0.079,
+    "curvature_std": 0.0444,
+    "ao_min": 0.893,
+    "sfera_prima": {
+      "saturazione": 0.1507,
+      "dettaglio_gradiente": 0.0029,
+      "contrasto": 0.1846
+    },
+    "sfera_dopo": {
+      "saturazione": 0.6719,
+      "dettaglio_gradiente": 0.0043,
+      "contrasto": 0.1381
+    }
+  },
+  "gap": "Replica meccanismi 2D/UV CPU originale: non e' Mari/Photoshop, niente sculpt/rig/acting nuovi; monitor film-3D resta FAIL su mesh primitive."
+}

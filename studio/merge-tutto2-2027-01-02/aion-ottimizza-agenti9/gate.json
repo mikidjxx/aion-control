@@ -1,0 +1,45 @@
+{
+  "backlog_task": 74,
+  "naive": {
+    "makespan_min": 927.5,
+    "peak_ram_mb": 84000,
+    "cpu_work_min": 1484,
+    "tasks_run": 74,
+    "duplicates_removed": 0,
+    "blocked": 0,
+    "proxy_stopped": 0,
+    "cache_hits": 0,
+    "merge_groups": 74
+  },
+  "ottimizzato": {
+    "makespan_min": 450.1,
+    "peak_ram_mb": 3300,
+    "cpu_work_min": 701.8,
+    "tasks_run": 60,
+    "duplicates_removed": 10,
+    "blocked": 4,
+    "proxy_stopped": 3,
+    "cache_hits": 32,
+    "merge_groups": 12
+  },
+  "speedup_makespan": 2.06,
+  "cpu_work_risparmiato_pct": 52.7,
+  "contesto_prima_chars": 192400,
+  "contesto_dopo_chars": 16910,
+  "contesto_risparmiato_pct": 91.2,
+  "avvisi_mirati_medi_per_agente": 2.0,
+  "avvisi_catalogo_totale": 15,
+  "deterministico": true,
+  "plan_hash": "4db642edef076472",
+  "checks": {
+    "duplicati_rimossi>=10": true,
+    "regole_dure_bloccate_4su4": true,
+    "proxy_ferma_deboli": true,
+    "cache_asset_riusata": true,
+    "peak_ram_entro_budget": true,
+    "speedup>=1.8": true,
+    "contesto_risparmio>=60pct": true,
+    "deterministico": true
+  },
+  "pass": true
+}

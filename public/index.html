@@ -1026,6 +1026,27 @@ body.login-mode #warn{position:fixed;z-index:30;top:18px;left:50%;transform:tran
 #login button:active{transform:translateY(-50%) scale(.96)}
 #login button:disabled{opacity:.55}
 @media (prefers-reduced-motion:reduce){.login-symbol{animation:none!important}}
+
+/* FixCreaVideo1: pagina Crea video leggibile, tasti con feedback vero */
+.d7-grid2{align-items:start}
+#describe-text{width:100%;box-sizing:border-box;padding:16px;line-height:1.45;resize:vertical}
+#describe-text:focus{outline:3px solid #ffd23f;outline-offset:2px;border-color:#ffd23f}
+.describe-count{text-align:right;margin:6px 0 0;color:var(--muted)}
+.describe-opts select{width:100%;min-height:52px;font-size:16px;border-radius:12px;padding:10px 12px}
+.plan-chip{cursor:pointer;transition:transform .12s ease,border-color .12s ease,background .12s ease}
+.plan-chip:hover:not(:disabled){border-color:#ffd23f;transform:translateY(-1px)}
+.plan-chip:active:not(:disabled){transform:translateY(1px)}
+.plan-chip:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+button:disabled{opacity:.55;cursor:wait}
+.cta-wide{box-shadow:0 10px 28px #7c5cff55}
+.cta-wide:not(:disabled):hover{filter:brightness(1.08)}
+.plan-card{margin-top:16px;padding:16px;border:1px solid var(--border);border-radius:16px;background:#12101f}
+.plan-beats{padding-left:22px;line-height:1.55}
+#describe-queue,#describe-ai{min-height:52px;border-radius:12px}
+#engine-form button[type=submit]{min-height:56px;border-radius:14px;font-size:17px}
+#engine-form summary{min-height:48px;display:flex;align-items:center;cursor:pointer}
+@media(max-width:800px){.d7-scenes{grid-template-columns:1fr}.cta-wide,#describe-queue,#engine-form button[type=submit]{width:100%}.plan-chip{width:100%}}
+@media(max-width:760px){#describe-form .cta-wide{position:sticky;bottom:10px;z-index:3;width:100%}}
 </style>
 <body class="login-mode"><button class="skip" data-do="skip">Vai al contenuto</button><div id="tip" role="status" hidden></div><aside id="side" aria-label="Menu AION"></aside><main id="main"><header id="head"></header><div id="warn" role="status"></div><nav id="strip" aria-label="Indicatori sempre visibili" hidden></nav><div id="out" tabindex="-1"></div><nav id="flowbar" aria-label="Percorso video in quattro passi"></nav><div id="music" hidden></div><div id="raptor" hidden></div><small class="foot">AION Studio · Orari di Roma · Aggiornamento ogni 30 s a pagina visibile</small></main>
 <script>
@@ -2333,7 +2354,7 @@ async function showEpisode(e,what){
 }
 // Un video in riproduzione non va interrotto dal ridisegno della pagina.
 const studioPages=['home','activity','control','agents','archive','growth','voice','music']
-const writing=()=>['TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||!!document.activeElement?.dataset?.wish
+const writing=()=>['TEXTAREA','SELECT','INPUT'].includes(document.activeElement?.tagName)||!!document.activeElement?.dataset?.wish
 const watching=()=>[...document.querySelectorAll('.episode video')].some(v=>!v.paused&&!v.ended)
 async function studioData(force=false){
  if(!d||!studioPages.includes(page)||modeSaving||(!force&&Date.now()-studioAt<25000))return
@@ -2683,7 +2704,7 @@ function planCardHtml(plan,editable){
  if(!plan)return ''
  const chars=(plan.characters||[]).map(c=>'<span class="plan-chip static">'+(c.count>1?c.count+'× ':'')+E(c.name)+' <small>'+E(c.role)+'</small></span>').join('')
  const beats=(plan.beats||[]).map(b=>'<li><b>'+E(b.at)+'–'+E(b.until)+' s</b> '+E(b.label)+'</li>').join('')
- const chip=(kind,value,label,on)=>editable?'<button type="button" class="plan-chip'+(on?' on':'')+'" data-plan-chip="'+kind+':'+value+'" aria-pressed="'+!!on+'">'+E(label)+'</button>':''
+ const chip=(kind,value,label,on)=>editable?'<button type="button" class="plan-chip'+(on?' on':'')+'" data-plan-chip="'+kind+':'+value+'" aria-pressed="'+!!on+'"'+(describeState.busy?' disabled':'')+'>'+E(label)+'</button>':''
  const winnerChips=editable&&plan.mode==='gara'
   ?['criceto','papera','banana','aion'].map(w=>chip('winner',w,'Vince '+w,plan.winner?.id===w)).join('')
   :editable&&(plan.human||plan.monster)
@@ -2708,14 +2729,14 @@ function planCardHtml(plan,editable){
     +['verticale','quadrato','orizzontale'].map(f=>chip('format',f,f,plan.format===f)).join('')
     +['giorno','tramonto','notte','festa'].map(m=>chip('mood',m,m,plan.mood===m)).join('')
     +winnerChips+'</div>'
-    +'<p class="space"><button type="button" class="primary" id="describe-queue"'+(describeState.busy?' disabled':'')+'>✓ Va bene così · metti in coda</button></p>'
+    +'<p class="space"><button type="button" class="primary" id="describe-queue"'+(describeState.busy?' disabled aria-busy="true"':'')+'>'+(describeState.busy?'Accodamento…':'✓ Va bene così · metti in coda')+'</button></p>'
     +'<p><small>Confermi e il job va in coda da solo: il runner locale lo rende e lo carica in Libreria. '
-    +'Vuoi scene più ricche? <button type="button" id="describe-ai">Arricchisci con IA gratuita (manuale, se attiva)</button> — se è spenta uso questo piano, senza blocchi e senza spesa.</small></p>'
+    +'Vuoi scene più ricche? <button type="button" id="describe-ai"'+(describeState.busy?' disabled':'')+'>Arricchisci con IA gratuita (manuale, se attiva)</button> — se è spenta uso questo piano, senza blocchi e senza spesa.</small></p>'
     +(describeState.aiNote?'<p><small>'+E(describeState.aiNote)+'</small></p>':''):'')
   +'</div>'
 }
 function describePanel(){
- const examples=cp.engine.describe?.examples||[]
+ const examples=(cp.engine?.describe?.examples?.length?cp.engine.describe.examples:['Gara nel vulcano, vince il criceto al fotofinish','Aion contro il gorilla gigante nell\'arena vulcano','Criceto astronauta su un pianeta assurdo, twist finale'])
  const plan=describeState.plan
  const rows=plan?[['Personaggio',(plan.characters||[]).map(c=>c.name).join(', ')||'AION'],['Ambiente',plan.setting?.label||'—'],['Tono',plan.mood||'—'],['Camera dinamica','Un movimento semplice per scena, inseguimento fluido'],['Luce',plan.style||'—']]
   :[['Personaggio','Lo capisco dalla descrizione'],['Ambiente','Lo capisco dalla descrizione'],['Tono','Avventura leggera e dinamica'],['Camera dinamica','Un movimento semplice per scena'],['Luce','Vibrante e luminosa, riflessi colorati']]
@@ -2725,16 +2746,16 @@ function describePanel(){
  const left=panel(icon('design')+' Descrivi il video','<form id="describe-form">'
   +'<label class="describe-label" for="describe-text">Descrivi il video che vuoi</label>'
   +'<textarea id="describe-text" rows="4" maxlength="500" placeholder="Un criceto astronauta si teletrasporta su un pianeta di gelatina. Scopre un portale e prova a fuggire.">'+E(describeState.text)+'</textarea>'
-  +'<p style="text-align:right"><small>'+describeState.text.length+' / 500</small></p>'
+  +'<p class="describe-count"><small id="describe-count">'+describeState.text.length+' / 500</small></p>'
   +'<p><b>Serie / Tag</b></p><div class="chip-row examples" aria-label="Esempi da toccare">'
   +examples.map((x,i)=>'<button type="button" class="plan-chip example" data-describe-example="'+i+'">'+E(x)+'</button>').join('')+'</div>'
   +'<div class="describe-opts"><label>Durata<select id="describe-duration"><option value="">Decidi tu</option>'
   +[15,20,25,35,45].map(d=>'<option value="'+d+'"'+(describeState.overrides.duration===d?' selected':'')+'>'+d+' s</option>').join('')+'</select></label>'
   +'<label>Formato<select id="describe-format"><option value="">Decidi tu</option>'
   +[['verticale','9:16'],['quadrato','1:1'],['orizzontale','16:9']].map(([f,l])=>'<option value="'+f+'"'+(describeState.overrides.format===f?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'
-  +'<label>Stile<select id="describe-style"><option value="">3D cartoon / 2.5D</option><option value="benchmark">Benchmark film-3D</option><option value="level2">Livello 2 cel shading</option></select></label></div>'
+  +'<label>Stile<select id="describe-style"><option value="">3D cartoon / 2.5D</option><option value="benchmark"'+(describeState.overrides.style==='benchmark'?' selected':'')+'>Benchmark film-3D</option><option value="level2"'+(describeState.overrides.style==='level2'?' selected':'')+'>Livello 2 cel shading</option></select></label></div>'
   +'<details style="margin:14px 0"><summary><b>Impostazioni avanzate</b></summary><p><small>Personaggi uniformi Livello 2, una azione per scena, massimo due protagonisti, niente testo nella scena, voci in inglese se servono.</small></p></details>'
-  +'<button class="primary cta-wide" type="submit"'+(describeState.busy?' disabled':'')+'>'+icon('spark')+' Capisci e prepara il video '+icon('next')+'</button></form>')
+  +'<button class="primary cta-wide" type="submit"'+(describeState.busy?' disabled aria-busy="true"':'')+'>'+icon('spark')+(describeState.busy?' Sto preparando il piano…':' Capisci e prepara il video ')+icon('next')+'</button></form>')
  const right=panel('Piano del video','<p><small>Anteprima della storia, stile e impostazioni principali.</small></p>'
   +'<div class="d7-plan-cover">'+coverFor(0,plan?.title||'AION ORBIT')+'<span class="tag">▶ Anteprima del piano (stile)</span></div>'
   +'<div class="d7-rows">'+rows.map(([k,v])=>'<div class="d7-row"><span aria-hidden="true">◆</span><div><b>'+E(k)+'</b><small>'+E(v)+'</small></div></div>').join('')+'</div>'
@@ -2745,13 +2766,14 @@ function describePanel(){
   +'<div class="d7-foot"><span>✓ Motore locale · nessuna spesa extra</span><span>Hai già un video? <a href="#import">Importalo</a></span></div>'
 }
 async function describePreviewCall(extra={}){
- const text=($('describe-text')?.value??describeState.text).trim()
+ const text=String(extra.text??$('describe-text')?.value??describeState.text??'').trim()
  if(!text){notice('Scrivi prima una descrizione, anche corta: per esempio «gara nel vulcano, vince il criceto».');return}
+ if(describeState.busy)return
  describeState.text=text;describeState.busy=true;render()
  try{
   const out=await controlPost('engine-25d',{action:extra.ai?'describe-ai':'describe',
    description:text,overrides:{...describeState.overrides,...(extra.overrides||{})}})
-  describeState.plan=out.plan
+  describeState.plan=out.plan;describeState.planText=text
   describeState.aiNote=out.ai?(out.ai.used?'Scene arricchite con IA gratuita (combo manuale).':out.ai.reason):''
   notice(out.hint||'Ecco cosa ho capito.')
  }catch(x){notice('Non sono riuscito a capire la descrizione: '+x.message+'. Riprova con parole più semplici.')}
@@ -2761,15 +2783,16 @@ function enginePage(){
  if(!cp)return loadingPanel('1 · Crea video')
  const e=cp.engine
  const field=p=>{
-  if(p.type==='choice')return '<label>'+E(p.label)+'<select name="'+E(p.id)+'" data-engine-param>'+p.options.map(o=>'<option'+(o===p.default?' selected':'')+'>'+E(o)+'</option>').join('')+'</select></label>'
-  if(p.type==='lines')return '<label class="wide">'+E(p.label)+'<textarea name="'+E(p.id)+'" rows="4">'+E(p.default.join('\n'))+'</textarea></label>'
+  if(p.type==='choice')return '<label>'+E(p.label)+'<select name="'+E(p.id)+'" data-engine-param>'+p.options.map(o=>'<option value="'+E(o)+'"'+(o===p.default?' selected':'')+'>'+E(o)+'</option>').join('')+'</select></label>'
+  if(p.type==='lines')return '<label class="wide">'+E(p.label)+'<textarea name="'+E(p.id)+'" rows="4">'+E((Array.isArray(p.default)?p.default:[p.default??'']).join('\n'))+'</textarea></label>'
   return '<label>'+E(p.label)+'<input name="'+E(p.id)+'" type="'+(p.type==='number'?'number':'text')+'" value="'+E(p.default)+'"'+(p.min!=null?' min="'+p.min+'" max="'+p.max+'" step="any"':'')+'></label>'}
  const baseIds=['mode','visual_style','title','duration','theme','winner','human','monster','mood','lines']
- const base=e.parameters.filter(p=>baseIds.includes(p.id)),advanced=e.parameters.filter(p=>!baseIds.includes(p.id))
+ const params=Array.isArray(e?.parameters)?e.parameters:[]
+ const base=params.filter(p=>baseIds.includes(p.id)),advanced=params.filter(p=>!baseIds.includes(p.id))
  const runner=cp.runner||{online:false,hint:'Runner mai visto.'}
  const runnerPanel=panel('Runner locale: '+(runner.online?'acceso ●':'spento ○'),
   '<p>'+E(runner.hint)+'</p>'+(runner.online?'':'<p><small>Comando sul computer: <code>AION_ENGINE_TOKEN=… python3 studio/queue_runner.py</code> (token = segreto Worker ENGINE_RUNNER_TOKEN, mai nel repo). Finché è spento, i job restano in coda: il sito da solo non può renderli.</small></p>'))
- const jobs=cp.engineJobs.map(j=>'<div class="line"><div class="grow"><b>Video '+j.id+' · '+E(j.params.title)+'</b><small>'+E(stateLabel(j.state))+' · '+E(j.params.duration)+' s · '+E(j.params.mode)+(j.attempts?' · tentativo '+E(j.attempts)+'/3':'')+(j.error?' · '+E(j.error):'')+'</small><small>'+(j.state==='queued'?(runner.online?'Il runner lo prende da solo, in ordine.':'Aspetta il runner: accendilo e parte da solo, in ordine.'):j.state==='running'?'Il runner lo sta renderizzando: guardalo in Motore live.':j.state==='done'&&j.result?'Pronto: lo trovi in Libreria (import '+E(j.result.import_id)+'), poi lo pubblichi dal passo 3.':'')+'</small></div>'+(j.state==='failed'?'<button data-retry-job="'+j.id+'">Riprova</button>':'<span class="badge '+(j.state==='done'||j.state==='running'?'ok':'')+'">'+E(stateLabel(j.state))+'</span>')+'</div>').join('')
+ const jobs=(cp.engineJobs||[]).map(j=>'<div class="line"><div class="grow"><b>Video '+j.id+' · '+E(j.params?.title||'Senza titolo')+'</b><small>'+E(stateLabel(j.state))+' · '+E(j.params?.duration??'—')+' s · '+E(j.params?.mode||'motore')+(j.attempts?' · tentativo '+E(j.attempts)+'/3':'')+(j.error?' · '+E(j.error):'')+'</small><small>'+(j.state==='queued'?(runner.online?'Il runner lo prende da solo, in ordine.':'Aspetta il runner: accendilo e parte da solo, in ordine.'):j.state==='running'?'Il runner lo sta renderizzando: guardalo in Motore live.':j.state==='done'&&j.result?'Pronto: lo trovi in Libreria (import '+E(j.result.import_id)+'), poi lo pubblichi dal passo 3.':'')+'</small></div>'+(j.state==='failed'?'<button data-retry-job="'+j.id+'">Riprova</button>':'<span class="badge '+(j.state==='done'||j.state==='running'?'ok':'')+'">'+E(stateLabel(j.state))+'</span>')+'</div>').join('')
  return stepBanner('engine','Crea video','Trasforma la tua idea in un video animato, pronto per la pubblicazione.','<a class="primary" href="#engine-live">'+icon('zap')+' Guarda il motore live</a>')
  +describePanel()
  +panel('Motore 2.5D autonomo','<div class="engine-preview giorno" id="engine-preview">'+aionMascot('dance')+'</div>'
@@ -3158,23 +3181,28 @@ function bindControlForms(){
    notice('URL registrato nel pannello.');cpAt=0;await controlData(true);render()}
   catch(x){notice('Registrazione non riuscita: '+x.message)}}
  const eng=$('engine-form')
- if(eng){eng.onsubmit=async e=>{e.preventDefault();const f=new FormData(eng),body={}
-   for(const p of cp.engine.parameters)body[p.id]=p.type==='number'?Number(f.get(p.id)):f.get(p.id)
+ if(eng){eng.onsubmit=async e=>{e.preventDefault();if(eng.dataset.busy)return;eng.dataset.busy='1'
+   const btn=eng.querySelector('button[type=submit]'),label=btn?btn.innerHTML:''
+   if(btn){btn.disabled=true;btn.textContent='Accodamento…'}
+   const f=new FormData(eng),body={}
+   for(const p of cp.engine?.parameters||[]){const v=f.get(p.id);body[p.id]=p.type==='number'?(Number.isFinite(Number(v))?Number(v):p.default):v}
    try{const job=await controlPost('engine-25d',body);notice('Job '+job.id+' in coda per il motore 2.5D.');cpAt=0;await controlData(true);render()}
-   catch(x){notice('Job non accodato: '+x.message)}}
-  const mood=eng.querySelector('[name=mood]');if(mood)mood.onchange=()=>{const prev=$('engine-preview');if(prev)prev.className='engine-preview '+mood.value}}
+   catch(x){notice('Job non accodato: '+x.message);delete eng.dataset.busy;if(btn){btn.disabled=false;btn.innerHTML=label}}}
+  const mood=eng.querySelector('[name=mood]');if(mood){const syncMood=()=>{const prev=$('engine-preview');if(prev)prev.className='engine-preview '+mood.value};mood.onchange=syncMood;syncMood()}}
 
  const dform=$('describe-form')
  if(dform){
   const dtext=$('describe-text')
-  if(dtext)dtext.oninput=()=>{describeState.text=dtext.value}
+  if(dtext)dtext.oninput=()=>{describeState.text=dtext.value;const c=$('describe-count');if(c)c.textContent=dtext.value.length+' / 500'}
   dform.onsubmit=async e=>{e.preventDefault()
-   const dur=$('describe-duration')?.value,fmt=$('describe-format')?.value
-   describeState.overrides={...(dur?{duration:Number(dur)}:{}),...(fmt?{format:fmt}:{})}
+   const dur=$('describe-duration')?.value,fmt=$('describe-format')?.value,sty=$('describe-style')?.value
+   describeState.overrides={...describeState.overrides,...(dur?{duration:Number(dur)}:{}),...(fmt?{format:fmt}:{}),...(sty?{style:sty}:{})}
    await describePreviewCall()}
   document.querySelectorAll('[data-describe-example]').forEach(b=>b.onclick=async()=>{
-   describeState.text=(cp.engine.describe?.examples||[])[Number(b.dataset.describeExample)]||''
-   describeState.overrides={};await describePreviewCall()})
+   const ex=(cp.engine?.describe?.examples||[])[Number(b.dataset.describeExample)]||b.textContent.trim()
+   describeState.text=ex;describeState.overrides={}
+   const t=$('describe-text');if(t){t.value=ex;const c=$('describe-count');if(c)c.textContent=ex.length+' / 500'}
+   await describePreviewCall({text:ex})})
   document.querySelectorAll('[data-plan-chip]').forEach(b=>b.onclick=async()=>{
    const [kind,value]=b.dataset.planChip.split(':')
    describeState.overrides={...describeState.overrides,
@@ -3184,7 +3212,10 @@ function bindControlForms(){
    const opt=describeState.plan?.question?.options?.[Number(b.dataset.planQuestion)]
    if(opt)await describePreviewCall({overrides:opt.overrides})})
   const dq=$('describe-queue')
-  if(dq)dq.onclick=async()=>{describeState.busy=true;render()
+  if(dq)dq.onclick=async()=>{if(describeState.busy)return
+   if(!describeState.plan||!describeState.text.trim()){notice('Prima premi «Capisci e prepara il video»: poi metto in coda il piano.');return}
+   const cur=($('describe-text')?.value??describeState.text).trim();if(describeState.planText&&cur!==describeState.planText){notice('Hai cambiato la descrizione: ricontrollo il piano prima di accodare.');await describePreviewCall();return}
+   describeState.busy=true;render()
    try{const job=await controlPost('engine-25d',{action:'describe-queue',
      description:describeState.text,overrides:describeState.overrides})
     notice(job.hint||('Job '+job.id+' in coda.'));describeState.plan=job.plan||describeState.plan
@@ -3195,9 +3226,10 @@ function bindControlForms(){
   if(dai)dai.onclick=async()=>{await describePreviewCall({ai:true})}
  }
  document.querySelectorAll('[data-retry-job]').forEach(b=>b.onclick=async()=>{
+  if(b.disabled)return;b.disabled=true;b.textContent='Rimetto in coda…'
   try{const out=await controlPost('engine-25d',{action:'retry',id:Number(b.dataset.retryJob)})
    notice(out.hint||'Job rimesso in coda.');cpAt=0;await controlData(true);render()}
-  catch(x){notice('Riprova non riuscita: '+x.message)}})
+  catch(x){notice('Riprova non riuscita: '+x.message);b.disabled=false;b.textContent='Riprova'}})
 }
 function render(){
  document.body.classList.remove('login-mode')
@@ -3241,6 +3273,7 @@ function render(){
  }
  if($('ask'))$('ask').onsubmit=e=>{e.preventDefault();speak(summary())}
  if(field==='q'&&$('q')){$('q').focus({preventScroll:true});$('q').setSelectionRange(pos,pos)}
+ if(field==='describe-text'&&$('describe-text')){const t=$('describe-text');t.focus({preventScroll:true});if(pos!=null)t.setSelectionRange(pos,pos)}
  if(active.closest('#ask')&&$('ask')){let a=$('ask').querySelector('input');a.value=val;a.focus({preventScroll:true})}
 }
 

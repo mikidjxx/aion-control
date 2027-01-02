@@ -1,0 +1,21 @@
+{
+  "input_task": 61,
+  "vietate_bloccate": 5,
+  "duplicati_rimossi": 8,
+  "pianificati": 48,
+  "completati": 48,
+  "bloccati_dipendenze": [],
+  "helper_copertura_deboli": "48/48",
+  "riduzione_brief_pct": 85.6,
+  "makespan_naive_min": 1127.55,
+  "makespan_ottimizzato_min": 247.76,
+  "speedup_makespan": 4.55,
+  "peak_ram_naive_mb": 67700,
+  "peak_ram_ottimizzato_mb": 2850,
+  "peak_heavy_concorrenti": 1,
+  "conflitti_output_risolti": 36,
+  "deterministico": true,
+  "piano_hash": "c7ca743cffa03e24",
+  "runtime_2_run_s": 0.1155,
+  "PASS": true
+}

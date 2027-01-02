@@ -1,0 +1,63 @@
+{
+  "gate": {
+    "speedup": 2.05,
+    "speedup_ge_1_5": true,
+    "ram_entro_budget": true,
+    "oom_zero": true,
+    "duplicati_rimossi": true,
+    "vietate_bloccate": true,
+    "deboli_fermate_o_soccorse": true,
+    "deterministico": true,
+    "impatto_accettato": 618.9,
+    "impatto_buono_naive": 559.9,
+    "PASS": true
+  },
+  "naive": {
+    "makespan_min": 1303.2,
+    "picco_ram_mb": 17937,
+    "tick_oom_rischio": 5171,
+    "completate": 142,
+    "impatto_buono": 559.9,
+    "impatto_sprecato_deboli": 247.7
+  },
+  "ottimizzato": {
+    "makespan_min": 634.3,
+    "picco_ram_mb": 5134,
+    "tick_oom_rischio": 0,
+    "completate": 108,
+    "impatto_accettato": 618.9,
+    "duplicati_cache": 18,
+    "vietate_bloccate": 4,
+    "deboli_fermate_proxy": 12,
+    "soccorse_da_helper": 26,
+    "costo_proxy_min": 6.575,
+    "helper_assegnazioni": 26,
+    "hash_piano": "6c31727de97a0d34"
+  },
+  "scansione_reale": {
+    "artefatti_aion_top_level": 1505,
+    "per_campo": {
+      "altro": 724,
+      "rendering": 220,
+      "grafica3d": 220,
+      "vfx": 116,
+      "acting": 60,
+      "applicazioni3d": 60,
+      "camera": 46,
+      "librerie": 31,
+      "audio": 15,
+      "sito": 13
+    },
+    "gruppi_stem_duplicati": 177,
+    "esempi_duplicati": {
+      "aion-3d": 3,
+      "aion-agente1-c2": 2,
+      "aion-agente1-c2-glb": 2,
+      "aion-agente1-c3": 2,
+      "aion-agente1-c3-shot6": 4,
+      "aion-agente1-c3-shot6-occhio-rosso": 2,
+      "aion-agente1-c3-shot6-v005-3dvero": 2,
+      "aion-agente1-corto-arena-5s": 4
+    }
+  }
+}

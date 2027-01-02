@@ -1,0 +1,38 @@
+{
+  "agente": "SupportoAvanzato5",
+  "pass": true,
+  "checks": {
+    "duplicati_rimossi_8": true,
+    "vietate_bloccate_5": true,
+    "ram_entro_budget": true,
+    "speedup_modello_gt_1_5": true,
+    "helper_assegnati": true,
+    "brief_ridotto_gt_50pct": true,
+    "deterministico": true,
+    "checkpoint_resume_ok": true,
+    "approvazioni_raggruppate": true
+  },
+  "metriche": {
+    "task_totali": 71,
+    "pianificate": 58,
+    "duplicati_rimossi": 8,
+    "vietate_bloccate": 5,
+    "soccorse_helper": 41,
+    "fermate_proxy": 1,
+    "onde": 19,
+    "approvazioni_mirko": 12,
+    "makespan_naive_min": 4314.6,
+    "makespan_supportato_min": 1478.9,
+    "speedup": 2.92,
+    "ram_picco_naive_mb": 15700,
+    "ram_picco_supportato_mb": 5150,
+    "brief_naive_k": 298,
+    "brief_supportato_k": 40,
+    "brief_riduzione_pct": 86.6,
+    "deterministico": true,
+    "checkpoint_restanti": 47,
+    "hash_piano": "11131afe1298fc00"
+  },
+  "modello": "simulazione calibrata VM dichiarata, non wall-clock agenti veri",
+  "gap": "supporto/pipeline: non crea sculpt/acting, monitor film-3D resta FAIL"
+}

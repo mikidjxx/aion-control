@@ -1,0 +1,84 @@
+{
+  "before": {
+    "saturation": 0.4308,
+    "detail_gradient": 0.0113,
+    "contrast_std": 0.1672
+  },
+  "after": {
+    "saturation": 0.4649,
+    "detail_gradient": 0.0336,
+    "contrast_std": 0.21
+  },
+  "benchmark_mecha_cat": {
+    "saturation": 0.337,
+    "detail_gradient": 0.0562,
+    "contrast_std": 0.155
+  },
+  "ink_coverage_proxy_dark_added": 0.0569,
+  "speedline_coverage_halfres_measured": 0.0426,
+  "impact_frames_detected": [
+    24,
+    25
+  ],
+  "unique_drawings": 21,
+  "output_frames": 48,
+  "fps": 24,
+  "unique_drawing_motion_mean": 22.666,
+  "unintended_frozen_unique": 0,
+  "xsheet": [
+    {
+      "beat": "tame-anticipazione",
+      "start_frame": 0,
+      "hold": 3,
+      "drawings_per_sec": 8,
+      "mode": "threes"
+    },
+    {
+      "beat": "tsume-affondo",
+      "start_frame": 18,
+      "hold": 2,
+      "drawings_per_sec": 12,
+      "mode": "twos"
+    },
+    {
+      "beat": "impact",
+      "start_frame": 24,
+      "hold": 1,
+      "drawings_per_sec": 24,
+      "mode": "ones"
+    },
+    {
+      "beat": "settle-vittoria",
+      "start_frame": 26,
+      "hold": 2,
+      "drawings_per_sec": 12,
+      "mode": "twos"
+    }
+  ],
+  "audio_peak": 0.89,
+  "audio_rms": 0.1124,
+  "video": {
+    "streams": [
+      {
+        "width": 540,
+        "height": 960,
+        "r_frame_rate": "24/1",
+        "nb_frames": "48"
+      }
+    ],
+    "format": {
+      "duration": "2.000000"
+    }
+  },
+  "checks": {
+    "saturation>=0.30": true,
+    "detail_improved": true,
+    "detail>=0.025": true,
+    "contrast>=0.14": true,
+    "impact_2_frames": true,
+    "speedlines_visible": true,
+    "no_unintended_frozen": true,
+    "video_540x960": true
+  },
+  "PASS": true
+}

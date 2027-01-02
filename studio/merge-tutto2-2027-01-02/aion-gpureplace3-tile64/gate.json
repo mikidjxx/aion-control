@@ -1,0 +1,43 @@
+{
+  "metodo": "TileBudget-64 CPU: guida 1/4 + score tile 0..64 + priorita semantica teste + budget 35% + batch shader + dettaglio texture full-res",
+  "risoluzione": "270x480",
+  "campioni_shader_frazione": 0.3499,
+  "tile_full": 165,
+  "tile_half": 1,
+  "tile_totali": 576,
+  "tempo_full_6frame_s": 42.782,
+  "tempo_tile64_6frame_s": 17.762,
+  "speedup_misurato": 2.41,
+  "gt": {
+    "psnr_db": 99.0,
+    "detail_gradient": 0.0108,
+    "saturation": 0.477,
+    "contrast_std": 0.141
+  },
+  "uniforme_quarto": {
+    "psnr_db": 24.18,
+    "detail_gradient": 0.0097,
+    "saturation": 0.482,
+    "contrast_std": 0.139
+  },
+  "tile64": {
+    "psnr_db": 26.65,
+    "detail_gradient": 0.0106,
+    "saturation": 0.481,
+    "contrast_std": 0.14
+  },
+  "psnr_gain_vs_uniforme_db": 2.47,
+  "motion_medio": 0.00595,
+  "frame_congelati": 0,
+  "invarianti": "Aion sx 2.6m 1 dente oro; rivale dx 4.2m scala 1.615 solo occhio destro rosso; 1 megalodonte; niente testo",
+  "checks": {
+    "campioni<=35%": true,
+    "speedup>=1.4x_interleaved": true,
+    "psnr>=26dB": true,
+    "psnr_gain>=2dB": true,
+    "dettaglio>=85%GT": true,
+    "saturazione>=0.30": true,
+    "frozen=0": true
+  },
+  "gate": "PASS"
+}

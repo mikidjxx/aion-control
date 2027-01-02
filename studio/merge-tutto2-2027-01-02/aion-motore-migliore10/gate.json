@@ -1,0 +1,25 @@
+{
+  "lavoro_shading_evitato_x": 39.5,
+  "speedup_render": 1.47,
+  "t_naive_s": 3.528,
+  "t_governato_s": 2.394,
+  "dirty_tile_medio": 0.628,
+  "mae_vs_naive": 0.072,
+  "psnr_db": 66.79,
+  "saturazione": 0.469,
+  "dettaglio_gradiente": 0.0753,
+  "contrasto": 0.239,
+  "motion_media": 5.753,
+  "frozen": 0,
+  "peak_ram_mb_naive": 13.8,
+  "peak_ram_mb_governato": 18.7,
+  "scheduler_makespan_naive_min_modello": 2048.9,
+  "scheduler_makespan_governato_min_modello": 600.0,
+  "scheduler_speedup_modello": 3.41,
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "PASS": true
+}

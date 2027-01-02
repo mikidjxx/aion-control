@@ -1,0 +1,25 @@
+{
+ "benchmark_mechacat": {
+  "saturazione": 0.337,
+  "dettaglio": 0.0562,
+  "contrasto": 0.155
+ },
+ "prima": {
+  "saturazione": 0.4203,
+  "dettaglio_gradiente": 0.0187,
+  "contrasto": 0.1542,
+  "clipping_alte": 0.007
+ },
+ "dopo": {
+  "saturazione": 0.5034,
+  "dettaglio_gradiente": 0.0312,
+  "contrasto": 0.1769,
+  "clipping_alte": 0.0479
+ },
+ "motion_media": 8.788,
+ "congelati": 0,
+ "dettaglio_pct_benchmark": 55.5,
+ "gate_pixel": true,
+ "monitor_film3d": false,
+ "nota": "dettagli amplificati in post su mesh primitive; semantico FAIL"
+}

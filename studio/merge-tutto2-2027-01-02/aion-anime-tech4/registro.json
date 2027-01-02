@@ -1,0 +1,74 @@
+[
+  {
+    "nome": "OpenToonz",
+    "licenza": "BSD-3-Clause (New BSD)",
+    "uso_aion": "X-sheet, ink-and-paint, livelli, effetti nodo",
+    "integrazione": "codice/meccanismi incorporabili con notice; processo esterno opzionale"
+  },
+  {
+    "nome": "Tahoma2D",
+    "licenza": "BSD-3-Clause",
+    "uso_aion": "X-sheet + stop-motion, fork OpenToonz",
+    "integrazione": "meccanismi incorporabili con notice"
+  },
+  {
+    "nome": "Synfig Studio",
+    "licenza": "GPL-3.0",
+    "uso_aion": "tween vettoriale, bones, skeleton distortion",
+    "integrazione": "solo processo esterno, output libero"
+  },
+  {
+    "nome": "Pencil2D",
+    "licenza": "GPL-2.0",
+    "uso_aion": "frame-by-frame raster/vettoriale leggero, onion skin",
+    "integrazione": "solo processo esterno, output libero"
+  },
+  {
+    "nome": "Krita",
+    "licenza": "GPL-3.0",
+    "uso_aion": "pittura, timeline animazione, pattern/screentone",
+    "integrazione": "solo processo esterno, output libero"
+  },
+  {
+    "nome": "Blender Grease Pencil + Line Art",
+    "licenza": "GPL-2.0-or-later",
+    "uso_aion": "line art da mesh 3D, 2D in scena 3D",
+    "integrazione": "gia in AION come processo esterno"
+  },
+  {
+    "nome": "Godot",
+    "licenza": "MIT",
+    "uso_aion": "toon shader, cutout 2D/3D realtime",
+    "integrazione": "gia in AION, codice incorporabile con notice"
+  },
+  {
+    "nome": "three.js MeshToonMaterial",
+    "licenza": "MIT",
+    "uso_aion": "cel shading web/WebGPU runner",
+    "integrazione": "codice incorporabile con notice"
+  },
+  {
+    "nome": "MToon / three-vrm / UniVRM",
+    "licenza": "MIT",
+    "uso_aion": "toon anime: shade shift, rim, outline, spring bone, blendshape",
+    "integrazione": "codice incorporabile con notice"
+  },
+  {
+    "nome": "anime.js",
+    "licenza": "MIT",
+    "uso_aion": "tween/easing timeline web per UI e previs",
+    "integrazione": "codice incorporabile con notice"
+  },
+  {
+    "nome": "DragonBones runtime",
+    "licenza": "MIT (runtime)",
+    "uso_aion": "cutout puppet 2D scheletro (alternativa libera a Spine)",
+    "integrazione": "runtime incorporabile con notice; editor legacy"
+  },
+  {
+    "nome": "Lottie (lottie-web)",
+    "licenza": "MIT",
+    "uso_aion": "animazioni vettoriali JSON per UI/overlay",
+    "integrazione": "codice incorporabile con notice"
+  }
+]

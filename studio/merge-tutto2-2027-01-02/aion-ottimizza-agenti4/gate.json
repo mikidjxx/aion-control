@@ -1,0 +1,43 @@
+{
+ "task_totali": 21,
+ "onde": 12,
+ "duplicati_rimossi": 2,
+ "bloccate_regole": 2,
+ "max_pesanti_per_onda": 1,
+ "brief_caratteri_naive": 42084,
+ "brief_caratteri_ottimizzati": 15421,
+ "brief_risparmio_pct": 63.4,
+ "minuti_naive": 308.0,
+ "minuti_piano_modello": 197,
+ "speedup_modello": 1.56,
+ "deterministico": true,
+ "tempo_pianificazione_s": 0.3336,
+ "audit_cartelle_agente": 129,
+ "audit_con_gate_json": 70,
+ "audit_con_report_md": 69,
+ "retry_mirato": [
+  {
+   "azione": "rigenera_solo_segmento",
+   "rigenera": "dettaglio",
+   "tentativo": 1,
+   "nota": "tutto il resto resta in cache, non si rifà"
+  },
+  {
+   "azione": "rigenera_solo_segmento",
+   "rigenera": "dettaglio",
+   "tentativo": 2,
+   "nota": "tutto il resto resta in cache, non si rifà"
+  },
+  {
+   "azione": "rigenera_solo_segmento",
+   "rigenera": "dettaglio",
+   "tentativo": 3,
+   "nota": "tutto il resto resta in cache, non si rifà"
+  },
+  {
+   "azione": "escalation_mirko",
+   "rigenera": null
+  }
+ ],
+ "pass": true
+}

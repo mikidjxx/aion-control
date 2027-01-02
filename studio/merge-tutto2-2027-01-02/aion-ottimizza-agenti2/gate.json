@@ -1,0 +1,26 @@
+{
+  "task_totali": 59,
+  "pianificati": 49,
+  "duplicati_rimossi": 6,
+  "bloccati_regole": [
+    "render con carta cloud",
+    "youtube diretto upload",
+    "everx candidatura",
+    "minimax hero"
+  ],
+  "degradati_proxy": [
+    "sculpt subdivision GLB mergiata enorme"
+  ],
+  "makespan_naive_min_modello": 316.0,
+  "makespan_ottimizzato_min_modello": 119.0,
+  "speedup_modello": 2.66,
+  "picco_ram_naive_mb": 49400,
+  "picco_ram_ottimizzato_mb": 4100,
+  "char_brief_naive": 212907,
+  "char_brief_compatti": 42003,
+  "riduzione_brief_pct": 80.3,
+  "gruppi_merge": 10,
+  "approvazioni_mirko": 10,
+  "violazioni_dopo": 0,
+  "pass": true
+}

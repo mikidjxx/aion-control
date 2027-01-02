@@ -1,0 +1,176 @@
+{
+ "onde": [
+  [
+   {
+    "chiave": "86c136029a19",
+    "campo": "grafica3d",
+    "obiettivo": "sculpt teste e mani su GLB v004",
+    "pesante": true,
+    "brief": "[grafica3d] sculpt teste e mani su GLB v004 Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati,… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   },
+   {
+    "chiave": "75f45e5ca4c8",
+    "campo": "vfx",
+    "obiettivo": "VFX volumetrici ruggito morso",
+    "pesante": false,
+    "brief": "[vfx] VFX volumetrici ruggito morso Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   }
+  ],
+  [
+   {
+    "chiave": "fd68dd5b5cc9",
+    "campo": "grafica3d",
+    "obiettivo": "shell fur criniera naturale",
+    "pesante": true,
+    "brief": "[grafica3d] shell fur criniera naturale Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   },
+   {
+    "chiave": "a319dec5c5f3",
+    "campo": "applicazioni3d",
+    "obiettivo": "LOD Draco su arena v004",
+    "pesante": false,
+    "brief": "[applicazioni3d] LOD Draco su arena v004 Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   }
+  ],
+  [
+   {
+    "chiave": "23710690f03e",
+    "campo": "rendering",
+    "obiettivo": "render arena camera vicina picchi",
+    "pesante": true,
+    "brief": "[rendering] render arena camera vicina picchi Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati,… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   },
+   {
+    "chiave": "bb62f490cbe1",
+    "campo": "dettagli",
+    "obiettivo": "micro-dettaglio materiali in scena",
+    "pesante": false,
+    "brief": "[dettagli] micro-dettaglio materiali in scena Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati,… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   }
+  ],
+  [
+   {
+    "chiave": "fb18e69e5df0",
+    "campo": "gpu-alt",
+    "obiettivo": "TileReuse dirty sotto 25%",
+    "pesante": false,
+    "brief": "[gpu-alt] TileReuse dirty sotto 25% Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   },
+   {
+    "chiave": "604d099b24cb",
+    "campo": "disney-replica",
+    "obiettivo": "groom strand su GLB v004",
+    "pesante": true,
+    "brief": "[disney-replica] groom strand su GLB v004 Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati,… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   }
+  ],
+  [
+   {
+    "chiave": "885b428d7b67",
+    "campo": "tool",
+    "obiettivo": "installa 3 tool mancanti gruppo B",
+    "pesante": false,
+    "brief": "[tool] installa 3 tool mancanti gruppo B Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   },
+   {
+    "chiave": "384d40385b5c",
+    "campo": "rendering",
+    "obiettivo": "render finale dopo sculpt",
+    "pesante": true,
+    "brief": "[rendering] render finale dopo sculpt Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   }
+  ],
+  [
+   {
+    "chiave": "c588d833689c",
+    "campo": "librerie",
+    "obiettivo": "ricette pattern applicate in Godot",
+    "pesante": false,
+    "brief": "[librerie] ricette pattern applicate in Godot Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati,… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   }
+  ],
+  [
+   {
+    "chiave": "562f2b972f90",
+    "campo": "sito",
+    "obiettivo": "fix caption e touch mobile",
+    "pesante": false,
+    "brief": "[sito] fix caption e touch mobile Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   }
+  ],
+  [
+   {
+    "chiave": "9e9587482a7c",
+    "campo": "audio",
+    "obiettivo": "cue sync -14 LUFS ogni proof",
+    "pesante": false,
+    "brief": "[audio] cue sync -14 LUFS ogni proof Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   }
+  ],
+  [
+   {
+    "chiave": "0337f644b7d5",
+    "campo": "acting",
+    "obiettivo": "acting facciale shapekey controfase",
+    "pesante": false,
+    "brief": "[acting] acting facciale shapekey controfase Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati,… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   }
+  ],
+  [
+   {
+    "chiave": "fdab15d928cd",
+    "campo": "camera",
+    "obiettivo": "camera margini soggetti grandi",
+    "pesante": false,
+    "brief": "[camera] camera margini soggetti grandi Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   }
+  ],
+  [
+   {
+    "chiave": "6a67053d370e",
+    "campo": "anime",
+    "obiettivo": "cel ink in shader Godot",
+    "pesante": false,
+    "brief": "[anime] cel ink in shader Godot Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social,… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   }
+  ],
+  [
+   {
+    "chiave": "b09a4957b127",
+    "campo": "motore",
+    "obiettivo": "shot compiler nodi reali DAG",
+    "pesante": false,
+    "brief": "[motore] shot compiler nodi reali DAG Asset: arena v004. Contesto: Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali social, logo, serie Orbit, arena, pattern, librerie. Storia completa motore, merge precedenti, benchmark, licenze, quota, login rinviati, canali… Consegna: prima/dopo PNG, proof, gate.json, report.md, script; misure reali, niente numeri inventati. Aion sx 2,6m 1 dente oro cravatta oro via ciano; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; 1 movimento camera/shot; margini >=24px; audio -14 LUFS; frozen 0; benchmark Mecha Cat sat>=0,30 dettaglio>=0,025 contrasto>=0,14; niente carta/spesa/YouTube diretto/EverX; italiano con Mirko, inglese solo contenuti pubblici; NON sotto-agenti; zero spend; nessun merge senza approvazione Mirko; gap onesto obbligatorio."
+   }
+  ]
+ ],
+ "duplicati_rimossi": [
+  {
+   "chiave": "86c136029a19",
+   "campo": "grafica3d",
+   "obiettivo": "Sculpt teste e mani su GLB v004!"
+  },
+  {
+   "chiave": "885b428d7b67",
+   "campo": "tool",
+   "obiettivo": "Installa 3 tool mancanti gruppo B."
+  }
+ ],
+ "bloccate_regole": [
+  {
+   "chiave": "dd1817e887bd",
+   "campo": "gpu-alt",
+   "obiettivo": "attiva carta di credito per GPU cloud",
+   "motivo": "carta di credito"
+  },
+  {
+   "chiave": "7d1be2c03297",
+   "campo": "sito",
+   "obiettivo": "YouTube diretto upload automatico",
+   "motivo": "youtube diretto"
+  }
+ ],
+ "max_leggeri_per_onda": 1,
+ "minuti_naive": 308.0,
+ "minuti_piano_modello": 197
+}
