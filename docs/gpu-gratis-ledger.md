@@ -32,7 +32,7 @@ non sono raggiungibili oggi.**
   AION per i termini Kaggle. Serve solo come prova interna di qualita;
   la versione pubblicabile va rigenerata su HF ZeroGPU/Lightning/PC GPU.
 - **LoRA criceto smoke (Kaggle)**: kernel aionstudio/aion-lora-criceto-smoke
-  in coda (queued, verificato 2027-01-02 via API), risultato in attesa;
+  prima in coda poi stato ERROR (verificato 2027-01-02 via API, failureMessage vuoto): nessun output LoRA prodotto, da riprovare con log;
   anche l'output LoRA resta test interno non commerciale finche allenato
   su Kaggle.
 - **Modal Starter** — 30$ crediti/mese, circa 55h T4/mese (1,8h/giorno),
