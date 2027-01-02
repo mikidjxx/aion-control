@@ -83,7 +83,7 @@ test("ogni pagina del percorso spiega il passo e il prossimo",()=>{
   "Canali e statistiche","Un attimo…"])
   assert.ok(html.includes(text),text);
  // Le funzioni di prima ci sono ancora: upload a pezzi, scopo, hashtag, coda, motore.
- for(const keep of ["data-publish","data-resume","purpose-filter","socialFields()",
+ for(const keep of ["data-copy-package","data-resume","purpose-filter","socialFields()",
   "uploadVideoFile","engine-form","import-form","import-url-form","data-combo"])
   assert.ok(html.includes(keep),keep);
 });

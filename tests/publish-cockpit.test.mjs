@@ -23,7 +23,7 @@ test("pubblica è una cabina utile: video, caption, canali, coda, GPU",()=>{
   "Canali: stato vero, niente finte","Video pronti da pubblicare","Cerca un video",
   "Copia hashtag","Coda e programmazione","Checklist prima di pubblicare",
   "Dichiarazione IA","Potenza GPU gratuita","Wan su ZeroGPU","Pool Kaggle familiare","Lightning AI","Saturn Cloud","Inferless/Baseten","Groq + OpenRouter free","Cloudflare Workers AI","Gemini free","Anyscale burst","Totale onesto","Gap 7,06 h/giorno",
-  "Ultimi episodi sul sito","In pausa per tua scelta"])
+  "Ultimi episodi sul sito","upload manuale tuo"])
   assert.ok(html.includes(text),text);
  for(const hook of ["data-copy-video","data-copy-tags","pub-q","pub-filter","captionOf","platformCards","readyVideoCards","gpuPanel"])
   assert.ok(script.includes(hook),hook);

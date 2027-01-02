@@ -1,4 +1,5 @@
 import {CHANNELS,insightsAllowed,sentPosts} from "./buffer.mjs";
+import {youtubeSnapshot} from "./youtube-public.mjs";
 // The figures of each channel, read from Buffer: one list of videos and one daily line for YouTube, another for TikTok.
 // Buffer refreshes them once a day and stops some weeks after a post, so every reading is kept here.
 export const STATS_PATH="/api/studio/channels";
@@ -55,11 +56,17 @@ export async function statsSnapshot(env,now=Date.now()){
   names=(await db.prepare("SELECT service,channel,name,ready,error,checked_at FROM studio_channels").all()).results;
   titles=(await db.prepare("SELECT json_extract(j.value,'$.id') id,e.title FROM studio_releases r JOIN studio_episodes e ON e.id=r.episode,json_each(r.posts) j WHERE json_extract(j.value,'$.id') IS NOT NULL").all()).results;
  }catch(e){if(!missing(e))throw e}
- return {connected:!!env.BUFFER_API_KEY,today:dayOf(now),days:DAYS,channels:CHANNELS.map(service=>{
+ const youtube=await youtubeSnapshot(env,now).catch(()=>null);
+ return {connected:!!env.BUFFER_API_KEY,today:dayOf(now),days:DAYS,youtube,channels:CHANNELS.map(service=>{
   const c=names.find(x=>x.service===service),mine=x=>!!c?.channel&&x.channel===c.channel,k=r.results.find(mine);
-  return {service,name:c?.name??null,ready:!!c?.ready,error:c?.error??null,checked_at:c?.checked_at??null,read_at:k?.read_at??null,read_error:k?.error??null,
+  const base={service,name:c?.name??null,ready:!!c?.ready,error:c?.error??null,checked_at:c?.checked_at??null,read_at:k?.read_at??null,read_error:k?.error??null,
    daily:d.results.filter(mine).map(({day,posts,views})=>({day,posts,views})),
    posts:p.results.filter(mine).map(x=>({id:x.id,title:titles.find(t=>t.id===x.id)?.title??(x.text||"Video senza testo"),url:x.url,sent_at:x.sent_at,metrics_at:x.metrics_at,metrics:x.metrics_at?json(x.metrics):null}))};
+  // YouTube pubblico ogni 3 ore (RSS, senza chiavi) preferito: upload resta manuale.
+  if(service==="youtube"&&youtube?.videos?.length)return {...base,name:youtube.name??base.name,ready:true,source:youtube.source,read_at:youtube.read_at,next_at:youtube.next_at,read_error:youtube.error,
+   subscribers_text:youtube.subscribers_text,subscribers_approx:youtube.subscribers_approx,daily:youtube.daily,
+   posts:youtube.videos.map(v=>({id:v.id,title:v.title,url:v.url,sent_at:v.sent_at,metrics_at:youtube.read_at,metrics:v.metrics?{views:v.metrics.views,reactions:v.metrics.likes}:null}))};
+  return base;
  })};
 }
 export async function statsRequest({env,request},now=Date.now()){
