@@ -89,15 +89,15 @@ test("the migration matches the code",()=>{
 });
 test("the page keeps the channels apart and never invents a number",async()=>{
  const script=readFileSync(new URL("../public/index.html",import.meta.url),"utf8").match(/<script>([\s\S]*)<\/script>/)[1];
- const el=()=>({classList:{remove(){},toggle(){},contains:()=>false},querySelector:()=>el(),className:""}),nodes=new Map();
+ const el=()=>({classList:{add(){},remove(){},toggle(){},contains:()=>false},querySelector:()=>el(),className:""}),nodes=new Map();
  const c=vm.createContext({document:{getElementById:id=>nodes.get(id)??nodes.set(id,el()).get(id),addEventListener(){},querySelectorAll:()=>[],body:el(),hidden:true},location:{hash:""},matchMedia:()=>({matches:true}),scrollTo(){},setInterval(){},window:{},console});
  vm.runInContext(script,c);
  const show=async(s,now)=>{c.next=await statsSnapshot(s.env,now);return vm.runInContext("d={};chan=next;statsPage()",c)};
  const s=await studio();await both(s,buffer(),start);let page=await show(s,start);
  assert.match(page,/Nessun video è ancora uscito su YouTube/);assert.match(page,/Nessun video è ancora uscito su TikTok/);assert.match(page,/Visualizzazioni<\/small><b>—/);assert.ok(!/<svg class="chart"/.test(page));
  const b=buffer({"c-youtube":[video("y1",1200,{text:"<b>x</b>"}),video("y2",0,{metricsUpdatedAt:null})]});await both(s,b,start+DAY);page=await show(s,start+DAY);
- assert.match(page,/28\/12\nVisualizzazioni nuove 1\.?200|28\/12&#10;Visualizzazioni nuove 1\.?200/);assert.equal(page.match(/<svg class="chart"/g).length,1,"TikTok has no chart");
- assert.match(page,/in arrivo/);assert.match(page,/12,5 s|12\.5 s/);assert.ok(!page.includes("<b>x</b>"));assert.ok(!/undefined|NaN/.test(page));
+ assert.match(page,/28\/12\nVisualizzazioni nuove 1\.?200|28\/12&#10;Visualizzazioni nuove 1\.?200/);assert.equal(page.match(/<svg class="chart"/g).length,2,"combined daily chart + YouTube detail chart; TikTok has none");
+ assert.match(page,/in arrivo/);assert.match(page,/12,5 s|12\.5 s/);assert.ok(!page.includes("<b>x</b>"));assert.ok(!/>NaN<|\bundefined\b/.test(page)); // base64 covers may contain NaN substring
  // A day without a reading: the views of two days are not drawn as those of one.
  await both(s,buffer({"c-youtube":[video("y1",1500)]}),start+3*DAY);page=await show(s,start+3*DAY);
  assert.match(page,/300 in più dal 28\/12/);assert.ok(!/Visualizzazioni nuove 300/.test(page));

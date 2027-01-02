@@ -42,7 +42,7 @@ export function normalizeStats(chan, { rangeDays = 7, known = {} } = {}) {
     const snap = known[id] ?? null;
     const live = {
       views: total("views"),
-      likes: total("reactions"),
+      likes: total("reactions") ?? total("likes"),
       videos: c?.read_at || posts.length ? posts.length : null,
     };
     return {
@@ -71,7 +71,7 @@ export function normalizeStats(chan, { rangeDays = 7, known = {} } = {}) {
         title: p?.title ?? "Video",
         url: p?.url ?? null,
         views: numOrNull(p?.metrics?.views),
-        likes: numOrNull(p?.metrics?.reactions),
+        likes: numOrNull(p?.metrics?.reactions) ?? numOrNull(p?.metrics?.likes),
       })),
     )
     .filter((p) => p.views !== null)

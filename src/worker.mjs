@@ -37,6 +37,8 @@ import {addStory,readStudioControl,studioTick} from "./studio.mjs";
 import {modalTick} from "./modal-studio.mjs";
 import {runnerRequest,runnerScene,runnerVideo,RUNNER_PATH} from "./studio-runner.mjs";
 import {statsRequest,statsTick,STATS_PATH} from "./channel-stats.mjs";
+import {youtubeTick} from "./youtube-public.mjs";
+import {authDecision} from "./site-honesty.mjs";
 import {lineRequest,LINE_PATH} from "./studio-line.mjs";
 import {FRAME_PATH,serveFrame,clipTick} from "./agnes.mjs";
 import {releaseRequest,releaseTick,serveVideo,RELEASE_PATH,VIDEO_PATH} from "./studio-release.mjs";
@@ -106,6 +108,7 @@ const worker={async scheduled(controller,env){
   try{const f=await env.DB.prepare("SELECT focus FROM agent_focus WHERE id=1").first();
    if(f?.focus==="paused")return}catch{}
   if(controller.cron===EXECUTOR_CRON){
+   try{await youtubeTick(env,{now:controller.scheduledTime})}catch(e){console.warn("youtube_public_failed",String(e?.message).slice(0,120))}
    // Always-on gratuito: watchdog coda motore + render cloud dei job leggeri, ogni 5 minuti.
    try{const ao=await alwaysOnTick(env,controller.scheduledTime);if(ao.did!=="watchdog")console.log("engine_alwayson",JSON.stringify(ao))}catch(e){console.warn("engine_alwayson_failed",String(e?.message).slice(0,120))}
    let sent;try{sent=await releaseTick(env,{now:controller.scheduledTime})}catch(e){console.warn("release_failed",String(e?.message).slice(0,120))}
@@ -149,7 +152,7 @@ const worker={async scheduled(controller,env){
     else await runProviderDiagnostic(env);
     return;
    }
-   if(controller.cron===EXECUTOR_CRON){const sent=await releaseTick(env,{now});if(sent?.did==="nothing")await statsTick(env,{now});return}
+   if(controller.cron===EXECUTOR_CRON){try{await youtubeTick(env,{now})}catch(e){console.warn("youtube_public_failed",String(e?.message).slice(0,120))}const sent=await releaseTick(env,{now});if(sent?.did==="nothing")await statsTick(env,{now});return}
    if(controller.cron===MANAGER_CRON){if(Math.floor(now/60000)%10===4)await observeQuota(env,now).catch(()=>{});else await runProviderDiagnostic(env);return;}
    if(controller.cron===RADAR_CRON){await runStudioMediaDiagnostic(env);return;}
   }catch(e){console.warn("production_turn_failed",String(e?.message??e).slice(0,120));}
@@ -200,6 +203,7 @@ const worker={async scheduled(controller,env){
  // The engines' manager has a run of its own: together with a search it needed more queries than one run may use.
  if(controller.cron===MANAGER_CRON){if(env.AION_SCHEDULER_ENABLED==="yes")await scheduledCycle({...env,AION_DB:env.DB},controller.scheduledTime);return}
  if(controller.cron===EXECUTOR_CRON){
+ try{await youtubeTick(env,{now:controller.scheduledTime})}catch(e){console.warn("youtube_public_failed",String(e?.message).slice(0,120))}
  // Episodes approved by Master go out first, one step at a time.
  let sent;
  try{sent=await releaseTick(env,{now:controller.scheduledTime})}catch(e){console.warn("release_failed",String(e?.message).slice(0,120))}
@@ -337,7 +341,12 @@ export default {
   // Runner locale: ENGINE_RUNNER_TOKEN passa solo su engine/import/live (azioni verificate in control-panel).
   if((path==="/api/autonomous-work"||path==="/api/benchmarks"||path===RAPTOR_PATH||path===TURSO_PATH||COMPUTE_PATHS.includes(path)||[CONTROL_PATH,IMPORT_PATH,IMPORT_PART_PATH,ENGINE25D_PATH,ENGINE_LIVE_PATH].includes(path))&&!([ENGINE_LIVE_PATH,ENGINE25D_PATH,IMPORT_PATH,IMPORT_PART_PATH].includes(path)&&request.method!=="GET"&&!!env.ENGINE_RUNNER_TOKEN&&request.headers.get("Authorization")==="Bearer "+env.ENGINE_RUNNER_TOKEN)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
   // Reject known unauthenticated dashboard routes before touching the database.
-  if(paid&&["/api/status","/api/wallets","/api/aionc","/api/infrastructure","/api/studio/control",RELEASE_PATH,STATS_PATH,LINE_PATH,"/api/tracks"].includes(path)&&(!env.AION_VIEW_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.AION_VIEW_TOKEN))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
+  // Auth prima di D1 su entrambi i piani (site-honesty authDecision): niente scritture usage per richieste non autenticate.
+  // Esenti solo rotte con auth propria: paid site-check, aionc-check, runner studio (pass propria).
+  if(![PAID_PATH,CHECK_PATH,RUNNER_PATH,RUNNER_PATH+"/video",RUNNER_PATH+"/scene",RUNNER_PATH+"/clip"].includes(path)){
+   const gate=authDecision({path,method:request.method,authorization:request.headers.get("Authorization"),viewToken:env.AION_VIEW_TOKEN||null,runnerToken:env.ENGINE_RUNNER_TOKEN||null});
+   if(!gate.allow)return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
+  }
   return metered(env,"dashboard",async counted=>{
    if(paid){
     const b=await paidBudgetSnapshot(counted.DB);

@@ -39,7 +39,7 @@ test("niente live finti: computerini onesti, cervelli/GPU con stato vero",()=>{
 
 test("pubblica: azione in scheda, pacchetto completo scaricabile, copia onesta",()=>{
  const cards=script.slice(script.indexOf("function readyVideoCards"),script.indexOf("function publishChecklist"));
- assert.ok(cards.includes("data-publish"),"Metti in coda dalla scheda Pubblica");
+ assert.ok(cards.includes("Pacchetto pronto da caricare a mano"),"pacchetto manuale dalla scheda Pubblica");
  assert.ok(cards.includes("data-download-package"));
  assert.ok(cards.includes("aria-pressed"));
  for(const s of ["packageText","downloadPackage","Scarica pacchetto .txt","Niente da copiare","HASHTAG TIKTOK","VISIBILITÀ: Pubblico"])
