@@ -1,0 +1,58 @@
+{
+ "mesh_piena": {
+  "vertici": 2562,
+  "triangoli": 5120,
+  "volume": 12.0948047370134,
+  "byte_grezzi": 92184
+ },
+ "meshio_roundtrip": {
+  "obj": {
+   "vertici": 2562,
+   "triangoli": 5120,
+   "byte": 233432,
+   "errore_max_vertici": 0.0
+  },
+  "ply": {
+   "vertici": 2562,
+   "triangoli": 5120,
+   "byte": 128289,
+   "errore_max_vertici": 0.0
+  },
+  "stl": {
+   "vertici": 2562,
+   "triangoli": 5120,
+   "byte": 1549238,
+   "errore_max_vertici": 0.0
+  },
+  "lod25": {
+   "vertici": 642,
+   "triangoli": 1280,
+   "volume": 12.059654509770075,
+   "errore_volume_pct": 0.29062252766888513
+  },
+  "lod8": {
+   "vertici": 206,
+   "triangoli": 408,
+   "volume": 11.957486760580428,
+   "errore_volume_pct": 1.1353467825134937
+  }
+ },
+ "draco": {
+  "byte_piena": 11549,
+  "rapporto_piena": 7.981989782665166,
+  "byte_lod25": 3248,
+  "errore_quantizzazione_max": 0.00010202012057813903,
+  "vertici_decodificati": 2562,
+  "triangoli_decodificati": 5120
+ },
+ "checks": {
+  "meshio_obj_triangoli_esatti": true,
+  "meshio_ply_triangoli_esatti": true,
+  "lod25_riduzione": true,
+  "lod25_volume_entro_5pct": true,
+  "draco_comprime_almeno_5x": true,
+  "draco_triangoli_esatti": true,
+  "draco_errore_sotto_1mm_scala_m": true
+ },
+ "PASS": true
+}
