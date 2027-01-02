@@ -1,0 +1,775 @@
+{
+ "aion_fighter_v002.glb": {
+  "bytes": 1161672,
+  "glb_version": 2,
+  "tris": 24552,
+  "verts": 16550,
+  "primitives": 105,
+  "nodes": 123,
+  "skins": 1,
+  "joints": [
+   17
+  ],
+  "morph_targets_total": 8,
+  "attributes": [
+   "JOINTS_0",
+   "NORMAL",
+   "POSITION",
+   "TEXCOORD_0",
+   "WEIGHTS_0"
+  ],
+  "bbox_size_local": [
+   2.18,
+   2.993,
+   1.469
+  ],
+  "animations": [
+   "giant_bite",
+   "golden_roar",
+   "idle",
+   "super_strength_lift",
+   "victory"
+  ],
+  "materials": [
+   {
+    "name": "aion_mane_gold",
+    "baseColor": [
+     0.949999988079071,
+     0.6200000047683716,
+     0.07999999821186066,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.6000000238418579,
+    "emissive": null
+   },
+   {
+    "name": "aion_tuxedo",
+    "baseColor": [
+     0.029999999329447746,
+     0.029999999329447746,
+     0.05999999865889549,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.5,
+    "emissive": null
+   },
+   {
+    "name": "aion_teeth",
+    "baseColor": [
+     0.9700000286102295,
+     0.9599999785423279,
+     0.8999999761581421,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.30000001192092896,
+    "emissive": null
+   },
+   {
+    "name": "aion_shark_skin",
+    "baseColor": [
+     0.07999999821186066,
+     0.550000011920929,
+     0.6200000047683716,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.3799999952316284,
+    "emissive": null
+   },
+   {
+    "name": "aion_eye_amber",
+    "baseColor": [
+     0.8999999761581421,
+     0.5,
+     0.05000000074505806,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.20000000298023224,
+    "emissive": [
+     1,
+     0.44999998807907104,
+     0.05000000074505806
+    ]
+   },
+   {
+    "name": "aion_belly",
+    "baseColor": [
+     0.8500000238418579,
+     0.949999988079071,
+     0.949999988079071,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.44999998807907104,
+    "emissive": null
+   },
+   {
+    "name": "aion_gold",
+    "baseColor": [
+     0.949999988079071,
+     0.699999988079071,
+     0.15000000596046448,
+     1
+    ],
+    "metallic": 0.8999999761581421,
+    "roughness": 0.25,
+    "emissive": null
+   },
+   {
+    "name": "aion_dark",
+    "baseColor": [
+     0.019999999552965164,
+     0.019999999552965164,
+     0.029999999329447746,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.4000000059604645,
+    "emissive": null
+   },
+   {
+    "name": "aion_shirt",
+    "baseColor": [
+     0.949999988079071,
+     0.949999988079071,
+     0.9200000166893005,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.6000000238418579,
+    "emissive": null
+   },
+   {
+    "name": "aion_tie_gazelle",
+    "baseColor": [
+     0.8999999761581421,
+     0.6200000047683716,
+     0.10000000149011612,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.44999998807907104,
+    "emissive": null
+   }
+  ],
+  "textures": 0,
+  "images": 0
+ },
+ "rivale_gorilla_v002.glb": {
+  "bytes": 1043740,
+  "glb_version": 2,
+  "tris": 22856,
+  "verts": 15195,
+  "primitives": 94,
+  "nodes": 111,
+  "skins": 1,
+  "joints": [
+   16
+  ],
+  "morph_targets_total": 5,
+  "attributes": [
+   "JOINTS_0",
+   "NORMAL",
+   "POSITION",
+   "TEXCOORD_0",
+   "WEIGHTS_0"
+  ],
+  "bbox_size_local": [
+   4.486,
+   4.774,
+   1.888
+  ],
+  "animations": [
+   "chest_beat_roar",
+   "idle",
+   "ko_dizzy",
+   "lava_boulder_throw",
+   "seismic_slam"
+  ],
+  "materials": [
+   {
+    "name": "rival_chest_ash",
+    "baseColor": [
+     0.41999998688697815,
+     0.4000000059604645,
+     0.3799999952316284,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.699999988079071,
+    "emissive": null
+   },
+   {
+    "name": "rival_face",
+    "baseColor": [
+     0.30000001192092896,
+     0.25999999046325684,
+     0.23999999463558197,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.6000000238418579,
+    "emissive": null
+   },
+   {
+    "name": "rival_fur_charcoal",
+    "baseColor": [
+     0.07000000029802322,
+     0.05999999865889549,
+     0.07000000029802322,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.8500000238418579,
+    "emissive": null
+   },
+   {
+    "name": "rival_fang",
+    "baseColor": [
+     0.9200000166893005,
+     0.8799999952316284,
+     0.7799999713897705,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.3499999940395355,
+    "emissive": null
+   },
+   {
+    "name": "rival_lava_crack",
+    "baseColor": [
+     0.8999999761581421,
+     0.25,
+     0.029999999329447746,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.4000000059604645,
+    "emissive": [
+     1,
+     0.30000001192092896,
+     0.019999999552965164
+    ]
+   },
+   {
+    "name": "rival_volcanic_plate",
+    "baseColor": [
+     0.11999999731779099,
+     0.10000000149011612,
+     0.10999999940395355,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.800000011920929,
+    "emissive": null
+   },
+   {
+    "name": "rival_dark",
+    "baseColor": [
+     0.019999999552965164,
+     0.019999999552965164,
+     0.019999999552965164,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.5,
+    "emissive": null
+   },
+   {
+    "name": "rival_eye_red",
+    "baseColor": [
+     0.800000011920929,
+     0.029999999329447746,
+     0.019999999552965164,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.15000000596046448,
+    "emissive": [
+     1,
+     0.019999999552965164,
+     0.009999999776482582
+    ]
+   },
+   {
+    "name": "rival_scar",
+    "baseColor": [
+     0.550000011920929,
+     0.3799999952316284,
+     0.30000001192092896,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.6499999761581421,
+    "emissive": null
+   }
+  ],
+  "textures": 0,
+  "images": 0
+ },
+ "megalodonte_v002.glb": {
+  "bytes": 660180,
+  "glb_version": 2,
+  "tris": 8652,
+  "verts": 10419,
+  "primitives": 54,
+  "nodes": 62,
+  "skins": 1,
+  "joints": [
+   7
+  ],
+  "morph_targets_total": 3,
+  "attributes": [
+   "JOINTS_0",
+   "NORMAL",
+   "POSITION",
+   "TEXCOORD_0",
+   "WEIGHTS_0"
+  ],
+  "bbox_size_local": [
+   6.623,
+   6.054,
+   15.232
+  ],
+  "animations": [
+   "breach_roar",
+   "fin_cut_surface",
+   "swim_circle"
+  ],
+  "materials": [
+   {
+    "name": "mega_belly",
+    "baseColor": [
+     0.8199999928474426,
+     0.8999999761581421,
+     0.8999999761581421,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.44999998807907104,
+    "emissive": null
+   },
+   {
+    "name": "mega_hide",
+    "baseColor": [
+     0.10000000149011612,
+     0.2800000011920929,
+     0.3799999952316284,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.3499999940395355,
+    "emissive": null
+   },
+   {
+    "name": "mega_glow_stripe",
+    "baseColor": [
+     0.05000000074505806,
+     0.800000011920929,
+     0.8500000238418579,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.30000001192092896,
+    "emissive": [
+     0,
+     0.9444444959546326,
+     1
+    ]
+   },
+   {
+    "name": "mega_eye",
+    "baseColor": [
+     0.019999999552965164,
+     0.029999999329447746,
+     0.03999999910593033,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.15000000596046448,
+    "emissive": null
+   },
+   {
+    "name": "mega_gold_tooth",
+    "baseColor": [
+     0.949999988079071,
+     0.699999988079071,
+     0.15000000596046448,
+     1
+    ],
+    "metallic": 0.8999999761581421,
+    "roughness": 0.25,
+    "emissive": null
+   },
+   {
+    "name": "mega_teeth",
+    "baseColor": [
+     0.9700000286102295,
+     0.9599999785423279,
+     0.8999999761581421,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.30000001192092896,
+    "emissive": null
+   }
+  ],
+  "textures": 0,
+  "images": 0
+ },
+ "aion-render10-02-arena-merged-lod0.glb": {
+  "bytes": 277412,
+  "glb_version": 2,
+  "tris": 11076,
+  "verts": 5714,
+  "primitives": 7,
+  "nodes": 7,
+  "skins": 0,
+  "joints": [],
+  "morph_targets_total": 0,
+  "attributes": [
+   "NORMAL",
+   "POSITION"
+  ],
+  "bbox_size_local": [
+   180.0,
+   49.218,
+   180.0
+  ],
+  "animations": [],
+  "materials": [
+   {
+    "name": "arena_basalt",
+    "baseColor": [
+     0.10000000149011612,
+     0.09000000357627869,
+     0.12999999523162842,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.800000011920929,
+    "emissive": null
+   },
+   {
+    "name": "arena_lava",
+    "baseColor": [
+     1,
+     0.36000001430511475,
+     0.03999999910593033,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.3499999940395355,
+    "emissive": [
+     1,
+     0.30000001192092896,
+     0.019999999552965164
+    ]
+   },
+   {
+    "name": "arena_water",
+    "baseColor": [
+     0.05000000074505806,
+     0.6499999761581421,
+     0.7200000286102295,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.15000000596046448,
+    "emissive": null
+   },
+   {
+    "name": "arena_foam",
+    "baseColor": [
+     0.9200000166893005,
+     0.9800000190734863,
+     1,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.5,
+    "emissive": null
+   },
+   {
+    "name": "arena_stone",
+    "baseColor": [
+     0.3199999928474426,
+     0.2800000011920929,
+     0.36000001430511475,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.8500000238418579,
+    "emissive": null
+   },
+   {
+    "name": "arena_gold",
+    "baseColor": [
+     1,
+     0.7200000286102295,
+     0.15000000596046448,
+     1
+    ],
+    "metallic": 0.800000011920929,
+    "roughness": 0.30000001192092896,
+    "emissive": null
+   },
+   {
+    "name": "arena_crystal",
+    "baseColor": [
+     0.550000011920929,
+     0.30000001192092896,
+     0.949999988079071,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.30000001192092896,
+    "emissive": [
+     0.44444446284094025,
+     0.16666667770456414,
+     1
+    ]
+   }
+  ],
+  "textures": 0,
+  "images": 0
+ },
+ "aion-render10-02-arena-merged-lod1.glb": {
+  "bytes": 185888,
+  "glb_version": 2,
+  "tris": 7874,
+  "verts": 3501,
+  "primitives": 7,
+  "nodes": 7,
+  "skins": 0,
+  "joints": [],
+  "morph_targets_total": 0,
+  "attributes": [
+   "NORMAL",
+   "POSITION"
+  ],
+  "bbox_size_local": [
+   180.0,
+   49.218,
+   180.0
+  ],
+  "animations": [],
+  "materials": [
+   {
+    "name": "arena_basalt",
+    "baseColor": [
+     0.10000000149011612,
+     0.09000000357627869,
+     0.12999999523162842,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.800000011920929,
+    "emissive": null
+   },
+   {
+    "name": "arena_lava",
+    "baseColor": [
+     1,
+     0.36000001430511475,
+     0.03999999910593033,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.3499999940395355,
+    "emissive": [
+     1,
+     0.30000001192092896,
+     0.019999999552965164
+    ]
+   },
+   {
+    "name": "arena_water",
+    "baseColor": [
+     0.05000000074505806,
+     0.6499999761581421,
+     0.7200000286102295,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.15000000596046448,
+    "emissive": null
+   },
+   {
+    "name": "arena_foam",
+    "baseColor": [
+     0.9200000166893005,
+     0.9800000190734863,
+     1,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.5,
+    "emissive": null
+   },
+   {
+    "name": "arena_stone",
+    "baseColor": [
+     0.3199999928474426,
+     0.2800000011920929,
+     0.36000001430511475,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.8500000238418579,
+    "emissive": null
+   },
+   {
+    "name": "arena_gold",
+    "baseColor": [
+     1,
+     0.7200000286102295,
+     0.15000000596046448,
+     1
+    ],
+    "metallic": 0.800000011920929,
+    "roughness": 0.30000001192092896,
+    "emissive": null
+   },
+   {
+    "name": "arena_crystal",
+    "baseColor": [
+     0.550000011920929,
+     0.30000001192092896,
+     0.949999988079071,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.30000001192092896,
+    "emissive": [
+     0.44444446284094025,
+     0.16666667770456414,
+     1
+    ]
+   }
+  ],
+  "textures": 0,
+  "images": 0
+ },
+ "aion-render10-02-arena-merged-lod2.glb": {
+  "bytes": 160004,
+  "glb_version": 2,
+  "tris": 6944,
+  "verts": 2884,
+  "primitives": 7,
+  "nodes": 7,
+  "skins": 0,
+  "joints": [],
+  "morph_targets_total": 0,
+  "attributes": [
+   "NORMAL",
+   "POSITION"
+  ],
+  "bbox_size_local": [
+   180.0,
+   49.218,
+   180.0
+  ],
+  "animations": [],
+  "materials": [
+   {
+    "name": "arena_basalt",
+    "baseColor": [
+     0.10000000149011612,
+     0.09000000357627869,
+     0.12999999523162842,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.800000011920929,
+    "emissive": null
+   },
+   {
+    "name": "arena_lava",
+    "baseColor": [
+     1,
+     0.36000001430511475,
+     0.03999999910593033,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.3499999940395355,
+    "emissive": [
+     1,
+     0.30000001192092896,
+     0.019999999552965164
+    ]
+   },
+   {
+    "name": "arena_water",
+    "baseColor": [
+     0.05000000074505806,
+     0.6499999761581421,
+     0.7200000286102295,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.15000000596046448,
+    "emissive": null
+   },
+   {
+    "name": "arena_foam",
+    "baseColor": [
+     0.9200000166893005,
+     0.9800000190734863,
+     1,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.5,
+    "emissive": null
+   },
+   {
+    "name": "arena_stone",
+    "baseColor": [
+     0.3199999928474426,
+     0.2800000011920929,
+     0.36000001430511475,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.8500000238418579,
+    "emissive": null
+   },
+   {
+    "name": "arena_gold",
+    "baseColor": [
+     1,
+     0.7200000286102295,
+     0.15000000596046448,
+     1
+    ],
+    "metallic": 0.800000011920929,
+    "roughness": 0.30000001192092896,
+    "emissive": null
+   },
+   {
+    "name": "arena_crystal",
+    "baseColor": [
+     0.550000011920929,
+     0.30000001192092896,
+     0.949999988079071,
+     1
+    ],
+    "metallic": 0,
+    "roughness": 0.30000001192092896,
+    "emissive": [
+     0.44444446284094025,
+     0.16666667770456414,
+     1
+    ]
+   }
+  ],
+  "textures": 0,
+  "images": 0
+ }
+}
