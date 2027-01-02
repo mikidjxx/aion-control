@@ -29,6 +29,12 @@ import os
 import time
 from dataclasses import dataclass, field
 
+try:
+    from audit_fix_guard_25d import autorizza_chiamata, filtra_candidati, LedgerQuote
+except Exception:  # pragma: no cover
+    from studio.audit_fix_guard_25d import (  # type: ignore
+        autorizza_chiamata, filtra_candidati, LedgerQuote)
+
 PROVIDERS = {
     "internal-cpu": dict(
         kind="internal", tasks=["keyshot-i2v", "interp-60", "upscale",
@@ -216,8 +222,13 @@ class QuotaLedger:
 class Orchestrator:
     """Coda job + routing per capacita'/quota/affidabilita' + fallback."""
 
-    def __init__(self, ledger=None, configured=None):
+    def __init__(self, ledger=None, configured=None, uso="commerciale",
+                 audit_ledger=None):
         self.ledger = ledger or QuotaLedger()
+        self.uso = uso
+        # Ledger quote unico audit: pool ZeroGPU condiviso 300s, riserva
+        # prima della chiamata esterna (in memoria se non passato).
+        self.audit_ledger = audit_ledger or LedgerQuote()
         # provider con setup completato da Mirko (secret presenti)
         self.configured = configured or {"internal-cpu", "hf-zerogpu-wan"}
         if os.environ.get("HF_TOKEN"):
@@ -245,7 +256,11 @@ class Orchestrator:
     def route(self, job):
         """Catena provider per il job: capacita', setup, quota, fallback."""
         chain = []
-        for name in PREFERENCE[job.task]:
+        # Guard audit unico: Kaggle solo test-interno, Modal/Oracle/
+        # Anyscale/Quandela mai, sconosciuti bloccati (fail-closed).
+        candidati = filtra_candidati(PREFERENCE[job.task], uso=self.uso,
+                                     automatico=False)["ammessi"]
+        for name in candidati:
             info = PROVIDERS[name]
             if job.task not in info["tasks"]:
                 continue
@@ -271,6 +286,16 @@ class Orchestrator:
             fn = executors.get(name)
             if fn is None:
                 job.attempts.append(dict(provider=name, result="no-executor"))
+                continue
+            # Gate audit PRIMA della chiamata esterna: guard + riserva
+            # pool condiviso (ZeroGPU: Wan 75s, LTX 156s, altri 45s).
+            costo = {"hf-zerogpu-wan": 75, "hf-zerogpu-ltx": 156}.get(
+                name, 45 if name.startswith("hf-zerogpu") else None)
+            gate = autorizza_chiamata(name, uso=self.uso, quantita=costo,
+                                      ledger=self.audit_ledger)
+            if not gate["ok"]:
+                job.attempts.append(dict(provider=name,
+                                         result=f"guard: {gate['motivo']}"[:160]))
                 continue
             try:
                 result = fn(job)

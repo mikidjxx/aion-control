@@ -37,10 +37,62 @@ def _norm(nome: str) -> str:
     return str(nome).strip().lower().replace("_", "-").replace(" ", "-")
 
 
-def guard_commerciale(nodo: str, uso: str = "commerciale",
-                      automatico: bool = True) -> dict:
-    """Fail-closed: nodo sconosciuto = bloccato, mai 'ok' per default."""
+def canonico(nodo: str) -> str:
+    """Nome nodo router -> nome canonico guard (alias/prefissi noti).
+
+    Cablaggio audit: i router usano id come hf-zerogpu-wan, kaggle-cpu,
+    modal-starter, gemini-free, interno-vm. Senza mappa il fail-closed
+    bloccherebbe anche i nodi buoni; con mappa blocca solo vietati,
+    non commerciali, manuali automatici e sconosciuti veri.
+    """
     n = _norm(nodo)
+    for pref, can in (("kaggle", "kaggle"), ("modal", "modal"),
+                      ("oracle", "oracle"), ("anyscale", "anyscale"),
+                      ("quandela", "quandela"), ("clod", "clod"),
+                      ("agnes", "agnes"), ("lightning", "lightning"),
+                      ("bytez", "bytez"), ("groq", "groq"),
+                      ("openrouter", "openrouter"), ("vaaya", "vaaya"),
+                      ("tesser", "tesser"), ("qbraid", "qbraid-sim-free"),
+                      ("kokoro", "kokoro"), ("piper", "piper"),
+                      ("next-u", "next-u"), ("nextu", "next-u"),
+                      ("videoo", "videoo"), ("base44", "base44"),
+                      ("openart", "openart"), ("vidnoz", "vidnoz"),
+                      ("colab", "colab")):
+        if n == pref or n.startswith(pref + "-"):
+            return can
+    if "gemini-sorella" in n:
+        return "gemini-sorella"
+    if "gemini-fratello" in n:
+        return "gemini-fratello"
+    if n.startswith("gemini"):
+        return "gemini"
+    if ("zerogpu" in n or n in ("hf-flux", "z-image-turbo",
+                                "qwen-image-2512", "wan-zerogpu")):
+        return "hf-zerogpu"
+    if n in ("cf-workers-ai",) or n.startswith("cloudflare-workers-ai"):
+        return "cloudflare-workers-ai"
+    if n.startswith("cloudflare"):
+        return "cloudflare-workers"
+    if "google-flow" in n or n == "flow":
+        return "flow"
+    if "google-vids" in n or n == "vids":
+        return "vids"
+    if (n.startswith(("interno", "internal", "locale", "local", "vm", "pc"))
+            or n.endswith(("-interno", "-locale", "-cpu"))
+            or n in ("onnxruntime-cpu", "openvino-cpu", "ncnn-vulkan",
+                     "sherpa-onnx", "llama-cpp-locale", "classico-annealing",
+                     "scheduler-h24-esatto", "programmi-interni",
+                     "devenv-interno", "godot", "blender", "ffmpeg",
+                     "github-actions")):
+        return "locale" if n != "github-actions" else n
+    return n
+
+
+def guard_commerciale(nodo: str, uso: str = "commerciale",
+                      automatico: bool = True,
+                      diritti_confermati: bool = False) -> dict:
+    """Fail-closed: nodo sconosciuto = bloccato, mai 'ok' per default."""
+    n = canonico(nodo)
     uso = _norm(uso)
     if n in VIETATI_SEMPRE:
         return {"ok": False, "motivo": f"{n}: vietato sempre"}
@@ -49,10 +101,12 @@ def guard_commerciale(nodo: str, uso: str = "commerciale",
     if uso == "commerciale":
         if n in SOLO_NON_COMMERCIALE:
             return {"ok": False, "motivo": f"{n}: solo test interno non commerciale"}
-        if n in DIRITTI_NON_CONFERMATI:
+        if n in DIRITTI_NON_CONFERMATI and not diritti_confermati:
             return {"ok": False, "motivo": f"{n}: diritti commerciali non confermati"}
         if n in MANUALI and not automatico:
             return {"ok": True, "motivo": "manuale consentito"}
+        if n in DIRITTI_NON_CONFERMATI and diritti_confermati:
+            return {"ok": True, "motivo": "diritti confermati esplicitamente"}
         if n not in COMMERCIALI_NOTI:
             return {"ok": False, "motivo": f"{n}: nodo non classificato (fail-closed)"}
     elif uso in ("test-interno", "test", "interno"):
@@ -63,12 +117,14 @@ def guard_commerciale(nodo: str, uso: str = "commerciale",
     return {"ok": True, "motivo": "ok"}
 
 
-def filtra_candidati(candidati, uso="commerciale", automatico=True):
+def filtra_candidati(candidati, uso="commerciale", automatico=True,
+                     diritti_confermati=False):
     """Unico punto di passaggio per gpu/image/cpu/brain router."""
     ammessi, scartati = [], []
     for c in candidati:
         nome = c["nome"] if isinstance(c, dict) else str(c)
-        g = guard_commerciale(nome, uso=uso, automatico=automatico)
+        g = guard_commerciale(nome, uso=uso, automatico=automatico,
+                              diritti_confermati=diritti_confermati)
         (ammessi if g["ok"] else scartati).append(
             c if g["ok"] else {"nome": nome, "motivo": g["motivo"]})
     return {"ammessi": ammessi, "scartati": scartati}
@@ -141,7 +197,10 @@ class LedgerQuote:
         os.replace(tmp, self.percorso)
 
     def pool_di(self, nodo: str) -> str | None:
-        n = _norm(nodo)
+        grezzo = _norm(nodo)
+        if grezzo in POOL:  # nome pool diretto (tesser-credito, ...)
+            return grezzo
+        n = canonico(nodo)
         return ALIAS_POOL.get(n, n if n in POOL else None)
 
     def usato(self, pool: str, ora: datetime | None = None) -> float:
@@ -262,3 +321,42 @@ def stato() -> dict:
             "instagram": "manuale, non blocca la coda",
             "h24": "onesto, manuale non contato", "voci_default": "en",
             "zero_spesa": True}
+
+
+# ------------------------------------------------- cablaggio router/sito
+
+LOCALI = {"locale", "local", "vm", "pc", "godot", "blender", "ffmpeg",
+          "kokoro", "piper", "github-actions", "cloudflare-workers"}
+
+
+def autorizza_chiamata(nodo: str, uso: str = "commerciale",
+                       quantita: float | None = None,
+                       ledger: "LedgerQuote | None" = None,
+                       automatico: bool = True,
+                       diritti_confermati: bool = False) -> dict:
+    """Gate unico PRIMA di ogni chiamata esterna dei router.
+
+    1) guard commerciale fail-closed sul nome canonico;
+    2) se il nodo attinge a un pool quota, riserva nel ledger unico
+       PRIMA della chiamata (retry/fallimenti risultano gia' contati).
+    Nodi locali senza pool: nessuna riserva. Nodo esterno senza pool
+    noto e quantita dichiarata: bloccato (quota non tracciata).
+    """
+    g = guard_commerciale(nodo, uso=uso, automatico=automatico,
+                          diritti_confermati=diritti_confermati)
+    if not g["ok"]:
+        return {"ok": False, "motivo": g["motivo"], "nodo": nodo}
+    can = canonico(nodo)
+    if can in LOCALI or quantita is None:
+        return {"ok": True, "motivo": "ok", "nodo": nodo, "canonico": can,
+                "riserva": None}
+    ledger = ledger if ledger is not None else LedgerQuote()
+    if ledger.pool_di(can) is None:
+        return {"ok": False, "nodo": nodo,
+                "motivo": f"{can}: pool quota sconosciuto (fail-closed)"}
+    r = ledger.riserva(can, quantita)
+    if not r["ok"]:
+        return {"ok": False, "nodo": nodo, "motivo": r["motivo"],
+                "residuo": r.get("residuo")}
+    return {"ok": True, "motivo": "ok", "nodo": nodo, "canonico": can,
+            "riserva": r}

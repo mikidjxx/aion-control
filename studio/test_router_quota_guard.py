@@ -92,7 +92,7 @@ class T(unittest.TestCase):
         self.assertEqual(out["nodo"],"qbraid-sim-free")  # attivo-verificato live, crediti 0
         q=self.nodo("quantum-simulator","qbraid-sim-free")
         self.reg.registra(q,quantita=90)
-        self.assertEqual(r.instrada("quantum-simulator",self.reg)["nodo"],"classico-annealing")
+        self.assertEqual(r.instrada("quantum-simulator",self.reg)["nodo"],"qaoa-statevector-locale")  # fallback locale prima del classico (test aggiornato cablaggio guard)
         q=self.nodo("quantum-simulator","qbraid-sim-free")
         self.assertEqual((q["unita"],q["tetto_unita_giorno"]),("job",90))
 

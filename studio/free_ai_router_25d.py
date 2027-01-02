@@ -28,6 +28,11 @@ try:
     import free_gpu_ledger_25d as ledger
 except Exception:  # pragma: no cover
     from studio import free_gpu_ledger_25d as ledger  # type: ignore
+try:
+    from audit_fix_guard_25d import autorizza_chiamata, filtra_candidati, LedgerQuote
+except Exception:  # pragma: no cover
+    from studio.audit_fix_guard_25d import (  # type: ignore
+        autorizza_chiamata, filtra_candidati, LedgerQuote)
 
 # Capacita' -> catena di fallback ordinata (primo = preferito).
 # provider = chiave in ledger.PROVIDERS (o "interno" per la CPU della VM).
@@ -463,6 +468,7 @@ LINGUE_NODO = {  # audio-tts: inglese default, italiano solo esplicito
 
 
 def commerciale_nodo(nodo: dict) -> str:
+    # Audit: fail-closed anche qui, il guard unico decide in instrada().
     if str(nodo.get("provider") or "").startswith("kaggle"):
         return "vietato"
     if nodo["id"] in COMMERCIALE_VIETATO:
@@ -668,6 +674,16 @@ def instrada(capacita: str, registro: RegistroQuote | None = None,
             scartati.append(dict(nodo=nodo["id"], motivo=(
                 f"lingua {lingua} non supportata dal nodo "
                 f"(voci inglesi default, italiano solo esplicito interno)")))
+            continue
+        # Guard audit unico (fail-closed): sconosciuti/non classificati
+        # bloccati anche se la classificazione locale diceva "ok".
+        gate = autorizza_chiamata(
+            nodo["id"], uso=uso, quantita=None,
+            diritti_confermati=diritti_confermati,
+            automatico=nodo.get("stato") != "manuale")
+        if not gate["ok"]:
+            scartati.append(dict(nodo=nodo["id"],
+                                 motivo=f"guard audit: {gate['motivo']}"))
             continue
         ok, motivo = registro.puo_usare(nodo, quantita)
         if ok:

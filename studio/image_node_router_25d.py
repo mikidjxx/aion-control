@@ -40,6 +40,12 @@ import re
 import sys
 import time
 
+try:
+    from audit_fix_guard_25d import autorizza_chiamata, filtra_candidati, LedgerQuote
+except Exception:  # pragma: no cover
+    from studio.audit_fix_guard_25d import (  # type: ignore
+        autorizza_chiamata, filtra_candidati, LedgerQuote)
+
 # --- Licenze verificate 2027-01-01 (model card ufficiali HF) -------------
 MODELLI = {
     "flux2-klein-4b": dict(
@@ -236,7 +242,8 @@ def pianifica(prompt: str, refs: list | None = None, trigger: str = "",
               quota_reset_in_s=None, lora_ready: bool = False,
               kaggle_ready: bool = False, allow_horde: bool = True,
               width: int = 576, height: int = 1024, seed: int = 42,
-              execute: bool = False) -> dict:
+              execute: bool = False, uso: str = "commerciale",
+              audit_ledger=None) -> dict:
     """Sceglie il nodo immagine o spiega perche' nessuno puo' partire ora.
 
     execute=False (default) = dry-run: piano completo, zero rete, zero
@@ -253,6 +260,13 @@ def pianifica(prompt: str, refs: list | None = None, trigger: str = "",
                 if n.get("bloccato_zero_spese") or n.get("solo_layout")]
     for nodo in NODI:
         nid = nodo["id"]
+        # Guard audit unico: Kaggle solo test-interno, sconosciuti no.
+        gate = autorizza_chiamata(nid, uso=uso, quantita=None)
+        if not gate["ok"] and not (nodo.get("bloccato_zero_spese")
+                                   or nodo.get("solo_layout")):
+            scartati.append(dict(nodo=nid,
+                                 motivo=f"guard audit: {gate['motivo']}"))
+            continue
         if nodo.get("bloccato_zero_spese") or nodo.get("solo_layout"):
             continue  # gia' dichiarati in testa agli scartati
         if identity_critical and not nodo["reference"] and not (
@@ -301,6 +315,16 @@ def pianifica(prompt: str, refs: list | None = None, trigger: str = "",
         payload = (payload_klein(prompt, refs, width, height, seed, trigger)
                    if nid == "hf-zerogpu-klein4b"
                    else payload_zimage(prompt, width, height, seed, trigger))
+        if execute:
+            # Riserva pool ZeroGPU condiviso PRIMA della chiamata reale.
+            gate = autorizza_chiamata(
+                nid, uso=uso, quantita=nodo["quota_reserve_s"],
+                ledger=audit_ledger if audit_ledger is not None
+                else LedgerQuote())
+            if not gate["ok"]:
+                scartati.append(dict(nodo=nid,
+                                     motivo=f"guard audit: {gate['motivo']}"))
+                continue
         return _piano(nodo, payload, scartati, execute,
                       eseguibile=True, guard=guard)
     return dict(nodo=None, eseguibile=False, esecuzione=False,
