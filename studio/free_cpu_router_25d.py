@@ -13,6 +13,11 @@ Mai mining, multi-account, circonvenzione, CI come render farm generica.
 """
 from __future__ import annotations
 import json, sys
+try:
+    from audit_fix_guard_25d import filtra_candidati, LedgerQuote
+except Exception:  # pragma: no cover
+    from studio.audit_fix_guard_25d import (  # type: ignore
+        filtra_candidati, LedgerQuote)
 
 CPU_PROVIDERS = {
  "kaggle-cpu": dict(cpu="4 core", ram="30GB", quota="sessioni max 12h; quota CPU settimanale non pubblicata",
@@ -68,10 +73,17 @@ CHAINS = {
 }
 ACTIVE = {"attivo", "attivo-solo-ci-progetto"}
 
-def route(task: str) -> dict:
+def route(task: str, uso: str = "commerciale") -> dict:
     if task not in CHAINS: raise ValueError(f"task sconosciuto: {task}")
     skipped=[]
+    # Guard audit unico prima di instradare: Kaggle solo test-interno,
+    # Oracle mai (Mirko: evitiamo), sconosciuti bloccati.
+    ammessi = set(filtra_candidati(CHAINS[task], uso=uso)["ammessi"])
     for pid in CHAINS[task]:
+        if pid not in ammessi:
+            skipped.append(dict(provider=pid, status="guard-audit",
+                                note="bloccato da guard commerciale audit"))
+            continue
         p=CPU_PROVIDERS[pid]
         if p["status"] in ACTIVE:
             return dict(task=task, provider=pid, cpu=p["cpu"], ram=p["ram"],

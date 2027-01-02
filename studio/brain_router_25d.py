@@ -23,6 +23,12 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
+try:
+    from audit_fix_guard_25d import autorizza_chiamata, filtra_candidati, LedgerQuote
+except Exception:  # pragma: no cover
+    from studio.audit_fix_guard_25d import (  # type: ignore
+        autorizza_chiamata, filtra_candidati, LedgerQuote)
+
 PROVIDERS = {
     "groq": dict(
         kind="external-inference", free=True, card_required=False,
@@ -97,7 +103,8 @@ def provider_ready(provider: str, env=None) -> bool:
     return bool(env.get(p["env_key"])) and env.get(p["env_verified"]) == "true"
 
 
-def route(task: str, env=None, ledger: BrainLedger | None = None) -> dict:
+def route(task: str, env=None, ledger: BrainLedger | None = None,
+          audit_ledger=None, uso: str = "commerciale") -> dict:
     """Sceglie provider/modello per compito, senza chiamare rete."""
     if task not in PREFERENCE:
         raise ValueError(f"compito cervello sconosciuto: {task}")
@@ -106,6 +113,15 @@ def route(task: str, env=None, ledger: BrainLedger | None = None) -> dict:
     for name in PREFERENCE[task]:
         if not provider_ready(name, env):
             attempts.append((name, "chiave/attivazione mancante"))
+            continue
+        # Gate audit prima della chiamata: guard fail-closed + riserva
+        # pool unico (Groq 90/giorno, OpenRouter 47/giorno).
+        gate = autorizza_chiamata(
+            name, uso=uso, quantita=None if name == "internal" else 1,
+            ledger=audit_ledger if audit_ledger is not None
+            else LedgerQuote())
+        if not gate["ok"]:
+            attempts.append((name, f"guard audit: {gate['motivo']}"))
             continue
         if not ledger.reserve(name):
             attempts.append((name, "quota AION giornaliera finita"))
