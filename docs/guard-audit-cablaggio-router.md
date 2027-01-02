@@ -31,7 +31,26 @@ Alias canonici (`canonico`): id router come `hf-zerogpu-wan`,
 `interno-vm` mappati sul nome guard, così il fail-closed blocca i
 vietati veri senza bloccare i nodi buoni.
 
-Gap onesto: gli altri chiamanti esterni del Worker (studio.mjs,
-modal-studio, agnes, hf-motion diretti) non passano ancora da
-`audit-guard.mjs`; il gate sito copre il controller ZeroGPU. Prossimo
-passo: innestare `autorizzaChiamata` in ogni fetch esterno del Worker.
+
+## Fetch esterni del Worker (studio/modal/agnes/hf-motion)
+
+`fetchGuardato`/`autorizzaUrl`/`nodoDaUrl` in `src/audit-guard.mjs`
+mappano l'host esterno sul nodo guard e bloccano prima della rete:
+host sconosciuto = fail-closed, Modal vietato, Agnes/PixelSter/Sogni/
+AI Horde/Free.ai/ModelScope/Talos/SEA-LION diritti non confermati,
+HF ZeroGPU/Groq/OpenRouter/Gemini/Cloudflare consentiti.
+
+- `studio.mjs`: `studioTick` e `openDesk` avvolgono il fetcher, così
+  ogni provider media/cervello chiamato dallo studio passa dal guard.
+- `modal-studio.mjs`: `modalTick` chiede il guard prima di riservare
+  qualsiasi job e ritorna `audit_guard` senza fetch.
+- `agnes.mjs`: `askClip`/`readClip` bloccati dal guard; `clipTick`
+  avvolge il fetcher e rende Agnes/PixelSter non eleggibili finché i
+  diritti commerciali non sono confermati.
+- `hf-motion.mjs`: `readQuota` e ogni `turn` (upload/call/queue/file)
+  autorizzati con quantita nel pool ZeroGPU condiviso 300s
+  (Wan 90s, LTX 130s, LTX-fast 120s, draw 60s).
+
+Gap onesto: i provider con diritti non confermati restano fuori dal
+commerciale finché una verifica li promuove nel guard; la riserva
+persistente quota resta D1 (`zerogpu-admission.mjs`).
