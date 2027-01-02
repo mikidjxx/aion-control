@@ -1,0 +1,15 @@
+{
+ "tool": [
+  "imageio 2.39.0 BSD-2",
+  "svgwrite MIT",
+  "mido MIT"
+ ],
+ "frames": 24,
+ "frozen": 0,
+ "motion_mean": 0.963,
+ "gif_ok": true,
+ "svg_ok": true,
+ "midi_notes": 5,
+ "zero_spend": true,
+ "pass": true
+}
