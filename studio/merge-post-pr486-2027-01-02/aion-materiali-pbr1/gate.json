@@ -1,0 +1,39 @@
+{
+ "agente": "MaterialiPBR1",
+ "pass_": true,
+ "criteri": {
+  "preset_validi": true,
+  "software_registrati": true,
+  "export_4_formati": true,
+  "roughness_fisica": true,
+  "dettaglio_migliora": true,
+  "saturazione_benchmark": true,
+  "contrasto_benchmark": true,
+  "clipping_ok": true,
+  "video_motion": true
+ },
+ "prima": {
+  "saturazione": 0.7341,
+  "dettaglio": 0.0022,
+  "contrasto": 0.1227,
+  "clipping": 0.0003
+ },
+ "dopo": {
+  "saturazione": 0.6726,
+  "dettaglio": 0.0086,
+  "contrasto": 0.167,
+  "clipping": 0.0225
+ },
+ "benchmark_mecha_cat": {
+  "saturazione": 0.337,
+  "dettaglio": 0.0562,
+  "contrasto": 0.155
+ },
+ "dettaglio_vs_benchmark": 0.153,
+ "picco_spec_rough008": 6106.977,
+ "picco_spec_rough085": 0.479,
+ "motion": 0.94,
+ "frozen": 0,
+ "errori_preset": {},
+ "nota": "lookdev sfere PBR, non corpi sculpt; monitor film-3D resta FAIL"
+}

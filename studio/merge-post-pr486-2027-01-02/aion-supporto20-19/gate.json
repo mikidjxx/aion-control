@@ -1,0 +1,30 @@
+{
+  "backlog": 86,
+  "pianificate": 70,
+  "duplicati_cache": 8,
+  "bloccate_regole": 5,
+  "fermate_proxy": 3,
+  "ram_max_onda_mb": 5200,
+  "pesanti_max_onda": 1,
+  "help_pack": 70,
+  "merge_gruppi": 14,
+  "onde": 48,
+  "ram_naive_mb": 150600,
+  "minuti_naive_modello": 13741,
+  "minuti_ottimizzato_modello": 3370,
+  "speedup_modello": 4.08,
+  "livello_animazione": 55.1,
+  "obiettivo_film3d": 100,
+  "assi": {
+    "forme": 45,
+    "ambienti": 48,
+    "acting": 52,
+    "suoni_vfx": 55,
+    "movimenti": 58,
+    "shader": 62,
+    "colori": 74,
+    "motore": 60
+  },
+  "deterministico": true,
+  "PASS": true
+}

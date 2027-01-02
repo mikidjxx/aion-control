@@ -1,0 +1,47 @@
+{
+  "livello_iniziale": 54.5,
+  "livello_proiettato": 64.2,
+  "target": 64.0,
+  "raggiunto": true,
+  "assi_iniziali": {
+    "forme": 45,
+    "ambienti": 48,
+    "acting": 52,
+    "movimenti": 58,
+    "shader": 62,
+    "colori": 74,
+    "suoni_vfx": 55
+  },
+  "assi_proiettati": {
+    "forme": 60,
+    "ambienti": 63,
+    "acting": 68,
+    "movimenti": 61,
+    "shader": 67,
+    "colori": 74,
+    "suoni_vfx": 59
+  },
+  "scelti": [
+    "fusione-proof-unica",
+    "sculpt-teste-mani-strand",
+    "acting-shapekey-bocca",
+    "ambienti-profondita-1z"
+  ],
+  "onde": [
+    [
+      "fusione-proof-unica"
+    ],
+    [
+      "sculpt-teste-mani-strand"
+    ],
+    [
+      "acting-shapekey-bocca"
+    ],
+    [
+      "ambienti-profondita-1z"
+    ]
+  ],
+  "minuti_totali": 360,
+  "ram_max_onda": 4800,
+  "pesanti_max_onda": 1
+}

@@ -1,0 +1,29 @@
+{
+  "livello_animazione": 55.1,
+  "obiettivo": 100.0,
+  "task_totali": 84,
+  "pianificate": 70,
+  "duplicati_rimossi": 8,
+  "vietate_bloccate": 6,
+  "onde": 28,
+  "ram_max_onda_mb": 5185,
+  "ram_naive_mb": 126291,
+  "pesanti_max_onda": 1,
+  "tempo_naive_min_modello": 3465.9,
+  "tempo_ottimizzato_min_modello": 2311.8,
+  "speedup_modello": 1.5,
+  "help_pack": 70,
+  "gruppi_merge": 14,
+  "piano_deterministico": true,
+  "hash_piano": "989c5264571d68bd",
+  "checks": {
+    "duplicati_8": true,
+    "vietate_6": true,
+    "ram_entro_budget": true,
+    "max_1_pesante": true,
+    "help_pack_tutte": true,
+    "speedup_sopra_1": true,
+    "deterministico": true
+  },
+  "PASS": true
+}

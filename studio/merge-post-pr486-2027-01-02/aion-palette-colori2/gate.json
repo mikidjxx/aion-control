@@ -1,0 +1,35 @@
+{
+ "palette_curate": 24,
+ "varianti_armoniche": 240,
+ "totale": 264,
+ "ruoli_per_palette": 8,
+ "palette_valide": 24,
+ "prima": {
+  "saturazione": 0.0,
+  "dettaglio": 0.0086,
+  "contrasto": 0.1622
+ },
+ "dopo": {
+  "saturazione": 0.726,
+  "dettaglio": 0.0278,
+  "contrasto": 0.206
+ },
+ "benchmark_mecha_cat": {
+  "saturazione": 0.337,
+  "dettaglio": 0.0562,
+  "contrasto": 0.155
+ },
+ "soglie_monitor": {
+  "saturazione": 0.3,
+  "dettaglio": 0.025,
+  "contrasto": 0.14
+ },
+ "gate_pixel_pass": true,
+ "motion": 6.12,
+ "frozen": 0,
+ "frame_nativi": 48,
+ "fps": 24,
+ "durata_s": 2.0,
+ "identita_fissa": true,
+ "monitor_film3d": "FAIL (palette su proof stilizzata, niente sculpt/strand)"
+}

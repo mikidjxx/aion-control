@@ -1,0 +1,46 @@
+{
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio_gradiente": 0.0562,
+    "contrasto": 0.155
+  },
+  "prima_grafica3d2": {
+    "saturazione": 0.6553,
+    "dettaglio_gradiente": 0.0153,
+    "contrasto": 0.175,
+    "clipping_alte": 0.012
+  },
+  "dopo_salto_qualita2": {
+    "saturazione": 0.6644,
+    "dettaglio_gradiente": 0.0111,
+    "contrasto": 0.1556,
+    "clipping_alte": 0.0082
+  },
+  "video": {
+    "frame_nativi": 16,
+    "fps_nativi": 8,
+    "durata_s": 1.79,
+    "output": "540x960 24fps minterpolate dichiarato",
+    "motion_media": 8.033,
+    "frame_congelati": 0
+  },
+  "audio_lufs": -14.0,
+  "acting": "anticipazione crouch -> ruggito mascella/braccio alzato -> recoil rivale -> chest-beat rage occhio rosso -> settle",
+  "sculpt": "capsule lungo ossa, mani integrate dita/pollice, criniera ciocche voluminose, brow/guance/muso/mascella, torso rivale integrato senza palla separata",
+  "identita": {
+    "aion_sx_2.6m": true,
+    "rivale_dx_4.2m_scala_1.615": true,
+    "dente_oro_1": true,
+    "solo_occhio_destro_rivale_rosso": true,
+    "megalodonte_1": true,
+    "testo_in_scena": false
+  },
+  "semantico_film3d": "FAIL onesto finche' Mirko non giudica: renderer ellissoidi CPU, niente sculpt topologia pulita/skinning vero/strand veri",
+  "zero_spend": true,
+  "gpu": "nessuna, CPU",
+  "pixel_pass": {
+    "saturazione": true,
+    "dettaglio_gradiente": false,
+    "contrasto": true
+  }
+}

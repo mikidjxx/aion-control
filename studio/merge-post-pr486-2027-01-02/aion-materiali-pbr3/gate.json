@@ -1,0 +1,182 @@
+{
+  "task": "MaterialiPBR3",
+  "stato_integrazione": "PASS",
+  "criteri": {
+    "preset_validi_9": true,
+    "mappe_72_range_ok": true,
+    "seam_tileable_max_le_1_50": true,
+    "fresnel_dielettrico": true,
+    "energia_emisferica_le_1_05": true,
+    "roughness_picco_e_larghezza": true,
+    "clearcoat_secondo_lobo": true,
+    "sheen_grazing": true,
+    "anisotropia_direzionale": true,
+    "export_json_gltf_materialx": true,
+    "adapter_godot_blender": true,
+    "dettaglio_migliora_4x": true,
+    "saturazione_benchmark": true,
+    "clipping_sotto_8pct": true,
+    "video_18_frame_audio_frozen0": true
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": true,
+    "contrasto": true,
+    "dettaglio_soglia_monitor": false,
+    "dettaglio_benchmark_pieno": false
+  },
+  "metriche_prima": {
+    "saturazione": 0.7668115850172017,
+    "dettaglio_gradiente": 0.002179671624827064,
+    "contrasto": 0.14018994303227109,
+    "clipping_alte_luci": 0.0
+  },
+  "metriche_dopo": {
+    "saturazione": 0.7016623661189879,
+    "dettaglio_gradiente": 0.010133505258013568,
+    "contrasto": 0.1560584968162309,
+    "clipping_alte_luci": 0.0006378600823045268
+  },
+  "benchmark_valori": {
+    "saturazione": 0.337,
+    "dettaglio_gradiente": 0.0562,
+    "contrasto": 0.155
+  },
+  "dettaglio_ratio": 4.649097204638595,
+  "fisica": {
+    "fresnel_normale": 0.04,
+    "fresnel_grazing": 0.8643846646719999,
+    "energia_max": 1.0028464734074556,
+    "energia_per_materiale": {
+      "pelle-squalo-aion": {
+        "vista_0": 0.24121785726426048,
+        "vista_60": 0.2669645516426874
+      },
+      "criniera-oro": {
+        "vista_0": 0.7687193753328965,
+        "vista_60": 0.8409778800659189
+      },
+      "dente-oro": {
+        "vista_0": 1.0028464734074556,
+        "vista_60": 0.8288688015143048
+      },
+      "smoking-battaglia": {
+        "vista_0": 0.06939483517702902,
+        "vista_60": 0.15372717936902525
+      },
+      "pelo-gorilla-rivale": {
+        "vista_0": 0.03357526483272854,
+        "vista_60": 0.05536593489987804
+      },
+      "petto-rivale": {
+        "vista_0": 0.25522404510614566,
+        "vista_60": 0.2838865560349057
+      },
+      "basalto-lava-arena": {
+        "vista_0": 0.02181757779970386,
+        "vista_60": 0.02758589047052923
+      },
+      "acqua-turchese-fossato": {
+        "vista_0": 0.27485762119675083,
+        "vista_60": 0.2757834492430675
+      },
+      "occhio-rosso-rivale": {
+        "vista_0": 0.16106240716361012,
+        "vista_60": 0.17817179493786028
+      }
+    },
+    "roughness_picco_liscio": 63.55267160941292,
+    "roughness_picco_rugoso": 0.08688703929321558,
+    "lobo_ratio_liscio": 6.486702169919564e-06,
+    "lobo_ratio_rugoso": 0.8629737556553181,
+    "clearcoat_on_off": [
+      0.5299095153638811,
+      0.12541500019466786
+    ],
+    "sheen_on_off_grazing": [
+      0.026201756920670075,
+      0.0068673285243071695
+    ],
+    "anisotropia_delta_relativo": 0.31330566990573094
+  },
+  "mappe": {
+    "file_png": 72,
+    "seam_ratio": {
+      "pelle-squalo-aion": 0.8316415832402548,
+      "criniera-oro": 1.0792574086380087,
+      "dente-oro": 1.1499647197433205,
+      "smoking-battaglia": 1.4119402949660058,
+      "pelo-gorilla-rivale": 1.2116976692098376,
+      "petto-rivale": 0.9276721034146882,
+      "basalto-lava-arena": 1.1722759995556324,
+      "acqua-turchese-fossato": 1.008742892562731
+    },
+    "seam_max": 1.4119402949660058
+  },
+  "video": {
+    "durata_s": 1.5,
+    "width": 360,
+    "height": 480,
+    "fps": "12/1",
+    "frame": 18,
+    "audio": true,
+    "motion_medio": 0.6906638071895425,
+    "frozen": 0,
+    "audio_target": "loudnorm -14 LUFS / TP -1.5 dB (target ffmpeg, non misura indipendente)"
+  },
+  "software": [
+    {
+      "name": "AION Materiali PBR 3",
+      "role": "app interna: preset, mappe, BRDF, lookdev, gate, export",
+      "license": "codice originale AION; NumPy BSD-3; Pillow HPND",
+      "commercial": true,
+      "integration": "modulo Python nel motore"
+    },
+    {
+      "name": "Material Maker",
+      "role": "authoring nodale procedurale e painting PBR",
+      "license": "MIT (editor); verificare licenza dei singoli materiali community",
+      "commercial": true,
+      "integration": "import mappe PNG/EXR; processo esterno opzionale"
+    },
+    {
+      "name": "Godot StandardMaterial3D/ORMMaterial3D",
+      "role": "materiali realtime metallic-roughness, clearcoat, anisotropy, ORM",
+      "license": "MIT",
+      "commercial": true,
+      "integration": "export GDScript + mappe"
+    },
+    {
+      "name": "Blender Principled BSDF",
+      "role": "lookdev/hero Cycles, sheen, coat, anisotropy, subsurface",
+      "license": "GPL; processo esterno separato, output libero",
+      "commercial": true,
+      "integration": "export script Python + mappe"
+    },
+    {
+      "name": "MaterialX / OpenPBR",
+      "role": "scambio materiali e modello surface moderno",
+      "license": "Apache-2.0 / variante MaterialX da conservare con notice",
+      "commercial": true,
+      "integration": "export .mtlx semplificato + parametri OpenPBR nel JSON AION"
+    },
+    {
+      "name": "glTF 2.0 PBR + KHR extensions",
+      "role": "consegna GLB: metallic-roughness, clearcoat, sheen, anisotropy, ior",
+      "license": "specifica Khronos; implementazioni secondo rispettive licenze",
+      "commercial": true,
+      "integration": "export blocco materials + extensionsUsed"
+    },
+    {
+      "name": "three.js / Babylon.js",
+      "role": "preview WebGPU/WebGL e runner PC",
+      "license": "MIT / Apache-2.0",
+      "commercial": true,
+      "integration": "parametri glTF compatibili"
+    }
+  ],
+  "gap": [
+    "lookdev su sfere, non ancora applicato a sculpt/GLB v004 in Godot/Blender",
+    "trasmissione acqua solo parametro export + riflesso lookdev, niente rifrazione volumetrica nel renderer CPU",
+    "dettaglio pixel sotto benchmark pieno finché geometria/acting non salgono"
+  ]
+}

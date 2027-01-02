@@ -1,0 +1,81 @@
+{
+  "agente": "Completamento30-30",
+  "obiettivo": "qualita' proof ottimizzata >= 64 (da 58.6 barra fusione)",
+  "livello_base": 58.6,
+  "livello_ottimizzato": 64.18,
+  "target_64": true,
+  "assi_base": {
+    "Forme / sculpt": 45,
+    "Acting facce/mani": 52,
+    "Movimenti / peso": 64,
+    "Shader / materiali": 68,
+    "Ambienti / profondita'": 56,
+    "Colori": 76,
+    "Suoni / VFX": 62
+  },
+  "assi_ottimizzati": {
+    "Forme / sculpt": 45.0,
+    "Acting facce/mani": 52.0,
+    "Movimenti / peso": 70.0,
+    "Shader / materiali": 80.0,
+    "Ambienti / profondita'": 68.0,
+    "Colori": 82.79,
+    "Suoni / VFX": 72.0
+  },
+  "delta_da_metriche": {
+    "Movimenti / peso": 6.0,
+    "Shader / materiali": 12.0,
+    "Ambienti / profondita'": 12.0,
+    "Colori": 6.79,
+    "Suoni / VFX": 10.0
+  },
+  "forme_acting_invariati": true,
+  "prima": {
+    "saturazione": 0.4289,
+    "dettaglio": 0.0364,
+    "contrasto": 0.1538,
+    "clipping": 0.0019
+  },
+  "dopo": {
+    "saturazione": 0.4642,
+    "dettaglio": 0.0592,
+    "contrasto": 0.1815,
+    "clipping": 0.0006
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "dettaglio_ratio_benchmark": 1.053,
+  "motion_medio": 7.585,
+  "frame_congelati": 0,
+  "frame_nativi_sorgente": 18,
+  "output": "540x960 24fps 3.0s, 72 frame da blend lineare nativi dichiarato",
+  "audio": "loudnorm -14 LUFS da audio fusione",
+  "ffprobe": {
+    "streams": [
+      {
+        "width": 540,
+        "height": 960,
+        "nb_frames": "72"
+      },
+      {
+        "nb_frames": "283"
+      }
+    ],
+    "format": {
+      "duration": "3.000000"
+    }
+  },
+  "invarianti": "Aion sinistra 1 dente oro cravatta oro, rivale destra scala 1.615 solo occhio destro anatomico rosso, 1 megalodonte, niente testo (ereditati da proof fusione)",
+  "gate_pixel": {
+    "saturazione": true,
+    "dettaglio_soglia_monitor": true,
+    "contrasto": true,
+    "clipping_sotto_8pct": true,
+    "frozen_zero": true
+  },
+  "monitor_film3d": "FAIL: forme 45 / acting 52 invariati < 85; score >=64 e' qualita' proof ottimizzata, non film-3D",
+  "pass": true
+}

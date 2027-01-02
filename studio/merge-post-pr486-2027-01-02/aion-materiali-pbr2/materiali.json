@@ -1,0 +1,290 @@
+[
+  {
+    "name": "pelle-squalo-aion",
+    "base": [
+      0.16,
+      0.34,
+      0.48
+    ],
+    "accent": [
+      0.55,
+      0.78,
+      0.86
+    ],
+    "roughness": 0.38,
+    "metallic": 0.0,
+    "clearcoat": 0.65,
+    "clearcoat_roughness": 0.18,
+    "sheen": 0.0,
+    "sheen_color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "emissive": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "emissive_strength": 0.0,
+    "anisotropy": 0.0,
+    "transmission": 0.0,
+    "ior": 1.5,
+    "detail_scale": 26,
+    "detail_amount": 0.13,
+    "crack": 0.0,
+    "strand": 0.0
+  },
+  {
+    "name": "criniera-oro",
+    "base": [
+      0.72,
+      0.42,
+      0.08
+    ],
+    "accent": [
+      1.0,
+      0.78,
+      0.25
+    ],
+    "roughness": 0.46,
+    "metallic": 0.08,
+    "clearcoat": 0.0,
+    "clearcoat_roughness": 0.25,
+    "sheen": 0.8,
+    "sheen_color": [
+      1.0,
+      0.72,
+      0.22
+    ],
+    "emissive": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "emissive_strength": 0.0,
+    "anisotropy": 0.75,
+    "transmission": 0.0,
+    "ior": 1.5,
+    "detail_scale": 34,
+    "detail_amount": 0.22,
+    "crack": 0.0,
+    "strand": 0.9
+  },
+  {
+    "name": "smoking-battaglia",
+    "base": [
+      0.065,
+      0.075,
+      0.12
+    ],
+    "accent": [
+      0.16,
+      0.18,
+      0.28
+    ],
+    "roughness": 0.72,
+    "metallic": 0.0,
+    "clearcoat": 0.0,
+    "clearcoat_roughness": 0.25,
+    "sheen": 0.45,
+    "sheen_color": [
+      0.45,
+      0.5,
+      0.8
+    ],
+    "emissive": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "emissive_strength": 0.0,
+    "anisotropy": 0.0,
+    "transmission": 0.0,
+    "ior": 1.5,
+    "detail_scale": 42,
+    "detail_amount": 0.12,
+    "crack": 0.0,
+    "strand": 0.0
+  },
+  {
+    "name": "dente-oro",
+    "base": [
+      0.83,
+      0.55,
+      0.12
+    ],
+    "accent": [
+      1.0,
+      0.84,
+      0.34
+    ],
+    "roughness": 0.3,
+    "metallic": 1.0,
+    "clearcoat": 0.0,
+    "clearcoat_roughness": 0.25,
+    "sheen": 0.0,
+    "sheen_color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "emissive": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "emissive_strength": 0.0,
+    "anisotropy": 0.0,
+    "transmission": 0.0,
+    "ior": 1.5,
+    "detail_scale": 14,
+    "detail_amount": 0.08,
+    "crack": 0.0,
+    "strand": 0.0
+  },
+  {
+    "name": "pelo-gorilla-rivale",
+    "base": [
+      0.1,
+      0.09,
+      0.095
+    ],
+    "accent": [
+      0.28,
+      0.24,
+      0.22
+    ],
+    "roughness": 0.82,
+    "metallic": 0.0,
+    "clearcoat": 0.0,
+    "clearcoat_roughness": 0.25,
+    "sheen": 0.65,
+    "sheen_color": [
+      0.55,
+      0.48,
+      0.42
+    ],
+    "emissive": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "emissive_strength": 0.0,
+    "anisotropy": 0.55,
+    "transmission": 0.0,
+    "ior": 1.5,
+    "detail_scale": 38,
+    "detail_amount": 0.25,
+    "crack": 0.0,
+    "strand": 1.0
+  },
+  {
+    "name": "pelle-gorilla-rivale",
+    "base": [
+      0.42,
+      0.27,
+      0.18
+    ],
+    "accent": [
+      0.72,
+      0.5,
+      0.34
+    ],
+    "roughness": 0.58,
+    "metallic": 0.0,
+    "clearcoat": 0.18,
+    "clearcoat_roughness": 0.25,
+    "sheen": 0.0,
+    "sheen_color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "emissive": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "emissive_strength": 0.0,
+    "anisotropy": 0.0,
+    "transmission": 0.0,
+    "ior": 1.5,
+    "detail_scale": 24,
+    "detail_amount": 0.16,
+    "crack": 0.0,
+    "strand": 0.0
+  },
+  {
+    "name": "basalto-lava-arena",
+    "base": [
+      0.075,
+      0.065,
+      0.08
+    ],
+    "accent": [
+      0.25,
+      0.22,
+      0.24
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0,
+    "clearcoat": 0.0,
+    "clearcoat_roughness": 0.25,
+    "sheen": 0.0,
+    "sheen_color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "emissive": [
+      1.0,
+      0.24,
+      0.025
+    ],
+    "emissive_strength": 2.4,
+    "anisotropy": 0.0,
+    "transmission": 0.0,
+    "ior": 1.5,
+    "detail_scale": 20,
+    "detail_amount": 0.3,
+    "crack": 1.0,
+    "strand": 0.0
+  },
+  {
+    "name": "acqua-turchese-fossato",
+    "base": [
+      0.02,
+      0.42,
+      0.5
+    ],
+    "accent": [
+      0.2,
+      0.9,
+      0.92
+    ],
+    "roughness": 0.12,
+    "metallic": 0.0,
+    "clearcoat": 1.0,
+    "clearcoat_roughness": 0.08,
+    "sheen": 0.0,
+    "sheen_color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "emissive": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "emissive_strength": 0.0,
+    "anisotropy": 0.0,
+    "transmission": 0.55,
+    "ior": 1.333,
+    "detail_scale": 16,
+    "detail_amount": 0.18,
+    "crack": 0.0,
+    "strand": 0.0
+  }
+]

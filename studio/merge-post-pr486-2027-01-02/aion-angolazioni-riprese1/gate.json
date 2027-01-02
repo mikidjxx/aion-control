@@ -1,0 +1,190 @@
+{
+  "agente": "AngolazioniRiprese1",
+  "frame_nativi": 72,
+  "fps": 24,
+  "durata_s": 3.0,
+  "risoluzione_nativa": [
+    360,
+    640
+  ],
+  "risoluzione_output": [
+    540,
+    960
+  ],
+  "upscale": "lanczos dichiarato",
+  "metriche": {
+    "saturazione": 0.6606,
+    "dettaglio": 0.0404,
+    "contrasto": 0.1764,
+    "motion": 13.81,
+    "frozen": 0
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "gate_pixel": true,
+  "gate_camera": true,
+  "shots": [
+    {
+      "shot": "1-wide-establishing",
+      "soggetto": "arena",
+      "scopo": "scenario intero: arena, fossato, vulcani, pubblico",
+      "fov": 55.0,
+      "roll_deg": 0.0,
+      "altezza_camera_m": 8.0,
+      "framing": {
+        "aion": {
+          "altezza_pct": 10.4,
+          "centro_x_pct": 26.6,
+          "margine_sx_px": 127.7,
+          "margine_dx_px": 380.4,
+          "depth_m": 23.36
+        },
+        "rivale": {
+          "altezza_pct": 17.1,
+          "centro_x_pct": 74.9,
+          "margine_sx_px": 377.9,
+          "margine_dx_px": 109.5,
+          "depth_m": 23.36
+        }
+      }
+    },
+    {
+      "shot": "2-low-hero-aion",
+      "soggetto": "aion",
+      "scopo": "angolazione bassa: Aion eroico, criniera contro cielo",
+      "fov": 46.0,
+      "roll_deg": 0.0,
+      "altezza_camera_m": 0.8,
+      "framing": {
+        "aion": {
+          "altezza_pct": 41.4,
+          "centro_x_pct": 50.0,
+          "margine_sx_px": 206.4,
+          "margine_dx_px": 206.4,
+          "depth_m": 7.19
+        },
+        "rivale": {
+          "altezza_pct": 53.4,
+          "centro_x_pct": 202.3,
+          "margine_sx_px": 1010.1,
+          "margine_dx_px": -634.3,
+          "depth_m": 8.8
+        }
+      }
+    },
+    {
+      "shot": "3-closeup-rivale",
+      "soggetto": "rivale",
+      "scopo": "primo piano rivale: occhio rosso leggibile",
+      "fov": 42.0,
+      "roll_deg": 0.0,
+      "altezza_camera_m": 3.5,
+      "framing": {
+        "aion": {
+          "altezza_pct": 34.2,
+          "centro_x_pct": -89.9,
+          "margine_sx_px": -537.8,
+          "margine_dx_px": 972.7,
+          "depth_m": 9.89
+        },
+        "rivale": {
+          "altezza_pct": 77.2,
+          "centro_x_pct": 50.0,
+          "margine_sx_px": 151.4,
+          "margine_dx_px": 151.4,
+          "depth_m": 7.09
+        }
+      }
+    },
+    {
+      "shot": "4-dutch-tracking-corsa",
+      "soggetto": "entrambi",
+      "scopo": "tracking laterale corsa + dutch: dinamismo, parallasse 1/Z",
+      "fov": 58.0,
+      "roll_deg": -1.0,
+      "altezza_camera_m": 2.4,
+      "framing": {
+        "aion": {
+          "altezza_pct": 15.1,
+          "centro_x_pct": 17.4,
+          "margine_sx_px": 70.8,
+          "margine_dx_px": 422.9,
+          "depth_m": 15.58
+        },
+        "rivale": {
+          "altezza_pct": 24.4,
+          "centro_x_pct": 85.3,
+          "margine_sx_px": 423.1,
+          "margine_dx_px": 41.8,
+          "depth_m": 15.58
+        }
+      }
+    },
+    {
+      "shot": "5-high-top-prospettiva",
+      "soggetto": "arena",
+      "scopo": "dall'alto: geometria arena, fossato, 1 megalodonte",
+      "fov": 50.0,
+      "roll_deg": 0.0,
+      "altezza_camera_m": 18.0,
+      "framing": {
+        "aion": {
+          "altezza_pct": 8.3,
+          "centro_x_pct": 23.6,
+          "margine_sx_px": 114.7,
+          "margine_dx_px": 399.8,
+          "depth_m": 23.11
+        },
+        "rivale": {
+          "altezza_pct": 14.2,
+          "centro_x_pct": 78.0,
+          "margine_sx_px": 399.6,
+          "margine_dx_px": 96.7,
+          "depth_m": 23.11
+        }
+      }
+    },
+    {
+      "shot": "6-crane-pullback-finale",
+      "soggetto": "entrambi",
+      "scopo": "crane in salita + pullback: chiusura epica scenario",
+      "fov": 51.0,
+      "roll_deg": 0.0,
+      "altezza_camera_m": 6.0,
+      "framing": {
+        "aion": {
+          "altezza_pct": 14.8,
+          "centro_x_pct": 16.9,
+          "margine_sx_px": 68.7,
+          "margine_dx_px": 425.7,
+          "depth_m": 18.03
+        },
+        "rivale": {
+          "altezza_pct": 24.7,
+          "centro_x_pct": 85.5,
+          "margine_sx_px": 423.7,
+          "margine_dx_px": 40.3,
+          "depth_m": 17.84
+        }
+      }
+    }
+  ],
+  "invarianti": {
+    "aion_sx_2.6m_1_dente_oro": true,
+    "rivale_dx_4.2m_scala_1.615": true,
+    "solo_occhio_destro_anatomico_rosso": true,
+    "megalodonti": 1,
+    "testo_in_scena": false
+  },
+  "monitor_film3d": "FAIL",
+  "zero_spend": true,
+  "merge": false
+}

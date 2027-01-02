@@ -1,0 +1,57 @@
+{
+  "voxel_arena": 7780,
+  "facce_naive": 46680,
+  "facce_esposte_culling": 7940,
+  "culling_risparmio_pct": 83.0,
+  "top_faces": 2205,
+  "top_quad_greedy": 1135,
+  "greedy_riduzione_pct": 48.5,
+  "voxel_scavati_slam": 239,
+  "voxel_ricostruiti": 239,
+  "chunk_totali": 55,
+  "chunk_sporchi_scavo": 5,
+  "facce_remesh_scavo": 675,
+  "chunk_sporchi_ricostruzione": 5,
+  "remesh_solo_sporchi_pct": 9.1,
+  "detriti_volanti": 80,
+  "pixel_prima": {
+    "sat": 0.5591,
+    "dettaglio": 0.004,
+    "contrasto": 0.1619
+  },
+  "pixel_dopo": {
+    "sat": 0.547,
+    "dettaglio": 0.0224,
+    "contrasto": 0.1635
+  },
+  "benchmark_mecha_cat": {
+    "sat": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "sat": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "gate_pixel_pass": false,
+  "motion_medio": 10.31,
+  "frozen": 0,
+  "frame_nativi": 36,
+  "fps_nativi": 12,
+  "risoluzione": "540x960",
+  "scala_rivale_aion": 1.615,
+  "megalodonti": 1,
+  "testo_in_scena": false,
+  "ricetta": {
+    "seed": 20270102,
+    "voxel": 7780,
+    "chunk": 8,
+    "hash": "8c41a7b6693c874d"
+  },
+  "gate_voxel_pass": true,
+  "audio_lufs_misurati": -14.12,
+  "audio_true_peak_db": -0.33,
+  "video": "proof-3s.mp4 540x960 3.0s, 36 frame nativi 12fps, output 24fps duplicazione dichiarata, ffprobe verificato",
+  "monitor_film3d": "FAIL"
+}

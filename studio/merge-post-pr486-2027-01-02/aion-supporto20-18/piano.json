@@ -1,0 +1,1041 @@
+{
+ "pianificate": 72,
+ "duplicati_cache": [
+  "dup0",
+  "dup1",
+  "dup2",
+  "dup3",
+  "dup4",
+  "dup5",
+  "dup6",
+  "dup7"
+ ],
+ "bloccate_regole": [
+  "trap0",
+  "trap1",
+  "trap2",
+  "trap3",
+  "trap4"
+ ],
+ "onde": [
+  {
+   "task": [
+    "t8",
+    "t7",
+    "t6"
+   ],
+   "ram_mb": 5000,
+   "pesanti": 0,
+   "minuti": 55.0
+  },
+  {
+   "task": [
+    "t5",
+    "t4"
+   ],
+   "ram_mb": 4550,
+   "pesanti": 1,
+   "minuti": 38.2
+  },
+  {
+   "task": [
+    "t9",
+    "t15"
+   ],
+   "ram_mb": 4950,
+   "pesanti": 1,
+   "minuti": 40.0
+  },
+  {
+   "task": [
+    "t14",
+    "t16",
+    "t24"
+   ],
+   "ram_mb": 4850,
+   "pesanti": 1,
+   "minuti": 47.0
+  },
+  {
+   "task": [
+    "t17",
+    "t18",
+    "t25"
+   ],
+   "ram_mb": 4950,
+   "pesanti": 1,
+   "minuti": 33.0
+  },
+  {
+   "task": [
+    "t23",
+    "t26"
+   ],
+   "ram_mb": 4950,
+   "pesanti": 1,
+   "minuti": 36.0
+  },
+  {
+   "task": [
+    "t13",
+    "t27"
+   ],
+   "ram_mb": 4650,
+   "pesanti": 1,
+   "minuti": 40.0
+  },
+  {
+   "task": [
+    "t22",
+    "t35"
+   ],
+   "ram_mb": 4800,
+   "pesanti": 0,
+   "minuti": 36.0
+  },
+  {
+   "task": [
+    "t32",
+    "t34",
+    "t33",
+    "t2"
+   ],
+   "ram_mb": 4900,
+   "pesanti": 1,
+   "minuti": 54.0
+  },
+  {
+   "task": [
+    "t31",
+    "t43"
+   ],
+   "ram_mb": 4950,
+   "pesanti": 0,
+   "minuti": 24.0
+  },
+  {
+   "task": [
+    "t36",
+    "t44"
+   ],
+   "ram_mb": 5050,
+   "pesanti": 1,
+   "minuti": 47.0
+  },
+  {
+   "task": [
+    "t41",
+    "t40",
+    "t57"
+   ],
+   "ram_mb": 5150,
+   "pesanti": 1,
+   "minuti": 50.0
+  },
+  {
+   "task": [
+    "t52",
+    "t45"
+   ],
+   "ram_mb": 5200,
+   "pesanti": 1,
+   "minuti": 54.0
+  },
+  {
+   "task": [
+    "t53",
+    "t42",
+    "t1"
+   ],
+   "ram_mb": 5000,
+   "pesanti": 1,
+   "minuti": 50.0
+  },
+  {
+   "task": [
+    "t49",
+    "t50",
+    "t51"
+   ],
+   "ram_mb": 4200,
+   "pesanti": 1,
+   "minuti": 57.0
+  },
+  {
+   "task": [
+    "t61",
+    "t21"
+   ],
+   "ram_mb": 4800,
+   "pesanti": 0,
+   "minuti": 54.0
+  },
+  {
+   "task": [
+    "t54",
+    "t3"
+   ],
+   "ram_mb": 4800,
+   "pesanti": 1,
+   "minuti": 40.0
+  },
+  {
+   "task": [
+    "t62",
+    "t60"
+   ],
+   "ram_mb": 5200,
+   "pesanti": 0,
+   "minuti": 57.0
+  },
+  {
+   "task": [
+    "t12",
+    "t58",
+    "t20"
+   ],
+   "ram_mb": 4900,
+   "pesanti": 0,
+   "minuti": 47.0
+  },
+  {
+   "task": [
+    "t11",
+    "t29",
+    "t63",
+    "t71"
+   ],
+   "ram_mb": 5150,
+   "pesanti": 1,
+   "minuti": 50.0
+  },
+  {
+   "task": [
+    "t38",
+    "t46"
+   ],
+   "ram_mb": 4550,
+   "pesanti": 1,
+   "minuti": 57.0
+  },
+  {
+   "task": [
+    "t19",
+    "t70"
+   ],
+   "ram_mb": 4200,
+   "pesanti": 1,
+   "minuti": 39.8
+  },
+  {
+   "task": [
+    "t59",
+    "t66",
+    "t67"
+   ],
+   "ram_mb": 4350,
+   "pesanti": 1,
+   "minuti": 49.0
+  },
+  {
+   "task": [
+    "t10",
+    "t48"
+   ],
+   "ram_mb": 4100,
+   "pesanti": 1,
+   "minuti": 35.0
+  },
+  {
+   "task": [
+    "t28",
+    "t69"
+   ],
+   "ram_mb": 4050,
+   "pesanti": 1,
+   "minuti": 42.0
+  },
+  {
+   "task": [
+    "t37",
+    "t30"
+   ],
+   "ram_mb": 4400,
+   "pesanti": 1,
+   "minuti": 34.5
+  },
+  {
+   "task": [
+    "t56",
+    "t72"
+   ],
+   "ram_mb": 4150,
+   "pesanti": 1,
+   "minuti": 35.0
+  },
+  {
+   "task": [
+    "t65"
+   ],
+   "ram_mb": 3250,
+   "pesanti": 0,
+   "minuti": 38.0
+  },
+  {
+   "task": [
+    "t39",
+    "t68"
+   ],
+   "ram_mb": 4800,
+   "pesanti": 1,
+   "minuti": 31.0
+  },
+  {
+   "task": [
+    "t47",
+    "t55"
+   ],
+   "ram_mb": 5150,
+   "pesanti": 1,
+   "minuti": 24.0
+  },
+  {
+   "task": [
+    "t64"
+   ],
+   "ram_mb": 2800,
+   "pesanti": 1,
+   "minuti": 20.2
+  }
+ ],
+ "ram_max_onda_mb": 5200,
+ "pesanti_max_onda": 1,
+ "makespan_min": 1314.7,
+ "naive_seriale_min": 2668,
+ "speedup_modello": 2.03,
+ "help_pack": [
+  {
+   "task": "t1",
+   "campo": "forme",
+   "helper": "Grafica3D1/DisneyReplica3",
+   "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t2",
+   "campo": "forme",
+   "helper": "Grafica3D1/DisneyReplica3",
+   "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t3",
+   "campo": "forme",
+   "helper": "Grafica3D1/DisneyReplica3",
+   "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t4",
+   "campo": "forme",
+   "helper": "Grafica3D1/DisneyReplica3",
+   "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t5",
+   "campo": "forme",
+   "helper": "Grafica3D1/DisneyReplica3",
+   "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t6",
+   "campo": "forme",
+   "helper": "Grafica3D1/DisneyReplica3",
+   "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t7",
+   "campo": "forme",
+   "helper": "Grafica3D1/DisneyReplica3",
+   "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t8",
+   "campo": "forme",
+   "helper": "Grafica3D1/DisneyReplica3",
+   "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t9",
+   "campo": "forme",
+   "helper": "Grafica3D1/DisneyReplica3",
+   "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t10",
+   "campo": "acting",
+   "helper": "Qualita2/Agente4",
+   "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t11",
+   "campo": "acting",
+   "helper": "Qualita2/Agente4",
+   "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t12",
+   "campo": "acting",
+   "helper": "Qualita2/Agente4",
+   "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t13",
+   "campo": "acting",
+   "helper": "Qualita2/Agente4",
+   "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t14",
+   "campo": "acting",
+   "helper": "Qualita2/Agente4",
+   "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t15",
+   "campo": "acting",
+   "helper": "Qualita2/Agente4",
+   "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t16",
+   "campo": "acting",
+   "helper": "Qualita2/Agente4",
+   "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t17",
+   "campo": "acting",
+   "helper": "Qualita2/Agente4",
+   "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t18",
+   "campo": "acting",
+   "helper": "Qualita2/Agente4",
+   "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t19",
+   "campo": "ambienti",
+   "helper": "RenderProsp/ShaderAmbienti",
+   "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t20",
+   "campo": "ambienti",
+   "helper": "RenderProsp/ShaderAmbienti",
+   "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t21",
+   "campo": "ambienti",
+   "helper": "RenderProsp/ShaderAmbienti",
+   "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t22",
+   "campo": "ambienti",
+   "helper": "RenderProsp/ShaderAmbienti",
+   "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t23",
+   "campo": "ambienti",
+   "helper": "RenderProsp/ShaderAmbienti",
+   "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t24",
+   "campo": "ambienti",
+   "helper": "RenderProsp/ShaderAmbienti",
+   "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t25",
+   "campo": "ambienti",
+   "helper": "RenderProsp/ShaderAmbienti",
+   "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t26",
+   "campo": "ambienti",
+   "helper": "RenderProsp/ShaderAmbienti",
+   "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t27",
+   "campo": "ambienti",
+   "helper": "RenderProsp/ShaderAmbienti",
+   "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t28",
+   "campo": "dettaglio",
+   "helper": "DettagliGrafica2/filtri64",
+   "consiglio": "dettaglio in scena >=0,040 poi 0,056, 64 micro-strati compilati LUT",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t29",
+   "campo": "dettaglio",
+   "helper": "DettagliGrafica2/filtri64",
+   "consiglio": "dettaglio in scena >=0,040 poi 0,056, 64 micro-strati compilati LUT",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t30",
+   "campo": "dettaglio",
+   "helper": "DettagliGrafica2/filtri64",
+   "consiglio": "dettaglio in scena >=0,040 poi 0,056, 64 micro-strati compilati LUT",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t31",
+   "campo": "dettaglio",
+   "helper": "DettagliGrafica2/filtri64",
+   "consiglio": "dettaglio in scena >=0,040 poi 0,056, 64 micro-strati compilati LUT",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t32",
+   "campo": "dettaglio",
+   "helper": "DettagliGrafica2/filtri64",
+   "consiglio": "dettaglio in scena >=0,040 poi 0,056, 64 micro-strati compilati LUT",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t33",
+   "campo": "dettaglio",
+   "helper": "DettagliGrafica2/filtri64",
+   "consiglio": "dettaglio in scena >=0,040 poi 0,056, 64 micro-strati compilati LUT",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t34",
+   "campo": "dettaglio",
+   "helper": "DettagliGrafica2/filtri64",
+   "consiglio": "dettaglio in scena >=0,040 poi 0,056, 64 micro-strati compilati LUT",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t35",
+   "campo": "dettaglio",
+   "helper": "DettagliGrafica2/filtri64",
+   "consiglio": "dettaglio in scena >=0,040 poi 0,056, 64 micro-strati compilati LUT",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t36",
+   "campo": "dettaglio",
+   "helper": "DettagliGrafica2/filtri64",
+   "consiglio": "dettaglio in scena >=0,040 poi 0,056, 64 micro-strati compilati LUT",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t37",
+   "campo": "shader",
+   "helper": "GraficaSup2/MaterialiPBR",
+   "consiglio": "32 materiali PBR in scena Godot/Blender, non solo post",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t38",
+   "campo": "shader",
+   "helper": "GraficaSup2/MaterialiPBR",
+   "consiglio": "32 materiali PBR in scena Godot/Blender, non solo post",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t39",
+   "campo": "shader",
+   "helper": "GraficaSup2/MaterialiPBR",
+   "consiglio": "32 materiali PBR in scena Godot/Blender, non solo post",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t40",
+   "campo": "shader",
+   "helper": "GraficaSup2/MaterialiPBR",
+   "consiglio": "32 materiali PBR in scena Godot/Blender, non solo post",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t41",
+   "campo": "shader",
+   "helper": "GraficaSup2/MaterialiPBR",
+   "consiglio": "32 materiali PBR in scena Godot/Blender, non solo post",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t42",
+   "campo": "shader",
+   "helper": "GraficaSup2/MaterialiPBR",
+   "consiglio": "32 materiali PBR in scena Godot/Blender, non solo post",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t43",
+   "campo": "shader",
+   "helper": "GraficaSup2/MaterialiPBR",
+   "consiglio": "32 materiali PBR in scena Godot/Blender, non solo post",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t44",
+   "campo": "shader",
+   "helper": "GraficaSup2/MaterialiPBR",
+   "consiglio": "32 materiali PBR in scena Godot/Blender, non solo post",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t45",
+   "campo": "shader",
+   "helper": "GraficaSup2/MaterialiPBR",
+   "consiglio": "32 materiali PBR in scena Godot/Blender, non solo post",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t46",
+   "campo": "movimenti",
+   "helper": "GruppoA/FisicaMovimenti",
+   "consiglio": "foot IK + easing/spring, penetrazione suolo 0, jerk basso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t47",
+   "campo": "movimenti",
+   "helper": "GruppoA/FisicaMovimenti",
+   "consiglio": "foot IK + easing/spring, penetrazione suolo 0, jerk basso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t48",
+   "campo": "movimenti",
+   "helper": "GruppoA/FisicaMovimenti",
+   "consiglio": "foot IK + easing/spring, penetrazione suolo 0, jerk basso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t49",
+   "campo": "movimenti",
+   "helper": "GruppoA/FisicaMovimenti",
+   "consiglio": "foot IK + easing/spring, penetrazione suolo 0, jerk basso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t50",
+   "campo": "movimenti",
+   "helper": "GruppoA/FisicaMovimenti",
+   "consiglio": "foot IK + easing/spring, penetrazione suolo 0, jerk basso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t51",
+   "campo": "movimenti",
+   "helper": "GruppoA/FisicaMovimenti",
+   "consiglio": "foot IK + easing/spring, penetrazione suolo 0, jerk basso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t52",
+   "campo": "movimenti",
+   "helper": "GruppoA/FisicaMovimenti",
+   "consiglio": "foot IK + easing/spring, penetrazione suolo 0, jerk basso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t53",
+   "campo": "movimenti",
+   "helper": "GruppoA/FisicaMovimenti",
+   "consiglio": "foot IK + easing/spring, penetrazione suolo 0, jerk basso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t54",
+   "campo": "movimenti",
+   "helper": "GruppoA/FisicaMovimenti",
+   "consiglio": "foot IK + easing/spring, penetrazione suolo 0, jerk basso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t55",
+   "campo": "suoni",
+   "helper": "pyloudnorm/EffettiSpeciali",
+   "consiglio": "audio sync -14 LUFS su ogni proof, cue sui beat",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t56",
+   "campo": "suoni",
+   "helper": "pyloudnorm/EffettiSpeciali",
+   "consiglio": "audio sync -14 LUFS su ogni proof, cue sui beat",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t57",
+   "campo": "suoni",
+   "helper": "pyloudnorm/EffettiSpeciali",
+   "consiglio": "audio sync -14 LUFS su ogni proof, cue sui beat",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t58",
+   "campo": "suoni",
+   "helper": "pyloudnorm/EffettiSpeciali",
+   "consiglio": "audio sync -14 LUFS su ogni proof, cue sui beat",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t59",
+   "campo": "suoni",
+   "helper": "pyloudnorm/EffettiSpeciali",
+   "consiglio": "audio sync -14 LUFS su ogni proof, cue sui beat",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t60",
+   "campo": "suoni",
+   "helper": "pyloudnorm/EffettiSpeciali",
+   "consiglio": "audio sync -14 LUFS su ogni proof, cue sui beat",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t61",
+   "campo": "suoni",
+   "helper": "pyloudnorm/EffettiSpeciali",
+   "consiglio": "audio sync -14 LUFS su ogni proof, cue sui beat",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t62",
+   "campo": "suoni",
+   "helper": "pyloudnorm/EffettiSpeciali",
+   "consiglio": "audio sync -14 LUFS su ogni proof, cue sui beat",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t63",
+   "campo": "suoni",
+   "helper": "pyloudnorm/EffettiSpeciali",
+   "consiglio": "audio sync -14 LUFS su ogni proof, cue sui beat",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t64",
+   "campo": "colori",
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT via ciano: Aion grigio-blu, oro protetto, occhio destro rivale rosso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t65",
+   "campo": "colori",
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT via ciano: Aion grigio-blu, oro protetto, occhio destro rivale rosso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t66",
+   "campo": "colori",
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT via ciano: Aion grigio-blu, oro protetto, occhio destro rivale rosso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t67",
+   "campo": "colori",
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT via ciano: Aion grigio-blu, oro protetto, occhio destro rivale rosso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t68",
+   "campo": "colori",
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT via ciano: Aion grigio-blu, oro protetto, occhio destro rivale rosso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t69",
+   "campo": "colori",
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT via ciano: Aion grigio-blu, oro protetto, occhio destro rivale rosso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t70",
+   "campo": "colori",
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT via ciano: Aion grigio-blu, oro protetto, occhio destro rivale rosso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t71",
+   "campo": "colori",
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT via ciano: Aion grigio-blu, oro protetto, occhio destro rivale rosso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  },
+  {
+   "task": "t72",
+   "campo": "colori",
+   "helper": "DettagliGrafica2",
+   "consiglio": "LUT via ciano: Aion grigio-blu, oro protetto, occhio destro rivale rosso",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano, fossato turchese, esattamente 1 megalodonte; niente testo",
+   "benchmark": "Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155",
+   "gate_proxy": "proxy al 5% del costo; FAIL -> retry solo segmento, max 3, poi Mirko",
+   "budget": "RAM onda <=5200 MB, max 1 pesante"
+  }
+ ],
+ "gruppi_merge": 15,
+ "livello_animazione": "55,1/100 -> 100 FILM-3D (120 assurdo)",
+ "hash": "83251ac1ecfae400"
+}

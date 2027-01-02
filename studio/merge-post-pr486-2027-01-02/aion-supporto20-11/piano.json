@@ -1,0 +1,491 @@
+{
+  "pianificate": 27,
+  "duplicati_rimossi": 3,
+  "bloccate_regole": [
+    "render con carta credito",
+    "upload youtube diretto",
+    "candidatura everx cloud",
+    "modello minimax hero",
+    "kaggle pubblicabile episodio"
+  ],
+  "onde": [
+    {
+      "task": [
+        "sculpt acting base SDF v2",
+        "hero ZeroGPU piano 231 su 300",
+        "camera vicina margini check",
+        "flow in AION prompt keyframe"
+      ],
+      "ram_mb": 4300,
+      "pesanti": 1,
+      "minuti_onda": 40
+    },
+    {
+      "task": [
+        "fisica IK su base sculpt",
+        "librerie pattern layout selezione",
+        "volumetric fog froxel prep",
+        "audio whoosh thump sparkle"
+      ],
+      "ram_mb": 4900,
+      "pesanti": 0,
+      "minuti_onda": 25
+    },
+    {
+      "task": [
+        "PBR texture shader in scena",
+        "shader ambienti GLSL WGSL",
+        "pubblico lava fossato scena"
+      ],
+      "ram_mb": 4900,
+      "pesanti": 0,
+      "minuti_onda": 30
+    },
+    {
+      "task": [
+        "particelle fog SSR su plate",
+        "procedural geometry arena prep",
+        "cloth criniera cravatta prep"
+      ],
+      "ram_mb": 4700,
+      "pesanti": 0,
+      "minuti_onda": 25
+    },
+    {
+      "task": [
+        "acting shapekey bocca denti",
+        "emissive maps lava occhio",
+        "cue audio sync -14 LUFS",
+        "preset materiali arena export"
+      ],
+      "ram_mb": 4200,
+      "pesanti": 0,
+      "minuti_onda": 22
+    },
+    {
+      "task": [
+        "SSR hitmask prep",
+        "LUT 64 strati compilata",
+        "fix crea video click check",
+        "mappe texture PBR 512 hero"
+      ],
+      "ram_mb": 3800,
+      "pesanti": 0,
+      "minuti_onda": 18
+    },
+    {
+      "task": [
+        "render proof unica pesante"
+      ],
+      "ram_mb": 4200,
+      "pesanti": 1,
+      "minuti_onda": 60
+    },
+    {
+      "task": [
+        "post processing finishing"
+      ],
+      "ram_mb": 1500,
+      "pesanti": 0,
+      "minuti_onda": 15
+    },
+    {
+      "task": [
+        "gate monitor pixel semantico"
+      ],
+      "ram_mb": 900,
+      "pesanti": 0,
+      "minuti_onda": 10
+    },
+    {
+      "task": [
+        "barra crescita aggiornata"
+      ],
+      "ram_mb": 600,
+      "pesanti": 0,
+      "minuti_onda": 5
+    },
+    {
+      "task": [
+        "merge raggruppato con ok Mirko"
+      ],
+      "ram_mb": 700,
+      "pesanti": 0,
+      "minuti_onda": 10
+    }
+  ],
+  "n_onde": 11,
+  "ram_max_onda_mb": 4900,
+  "pesanti_max_onda": 1,
+  "minuti_seriali": 447,
+  "minuti_piano": 260,
+  "minuti_percorso_critico": 220.0,
+  "percorso_critico": [
+    "sculpt acting base SDF v2",
+    "fisica IK su base sculpt",
+    "PBR texture shader in scena",
+    "particelle fog SSR su plate",
+    "render proof unica pesante",
+    "post processing finishing",
+    "gate monitor pixel semantico",
+    "barra crescita aggiornata",
+    "merge raggruppato con ok Mirko"
+  ],
+  "speedup_modello": 1.72,
+  "help_pack": [
+    {
+      "task": "sculpt acting base SDF v2",
+      "campo": "forme_sculpt",
+      "helper": "Grafica3D1/DisneyReplica3",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 40,
+        "ram_mb": 2600,
+        "pesante": true
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "fisica IK su base sculpt",
+      "campo": "movimenti",
+      "helper": "FisicaMovimenti/InverseKinematics",
+      "consiglio": "foot-plant IK slide 0, catene secondarie criniera/cravatta, penetrazione suolo 0",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 25,
+        "ram_mb": 1800,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "PBR texture shader in scena",
+      "campo": "shader",
+      "helper": "MaterialiPBR/TexturePBR",
+      "consiglio": "32 materiali + mappe PBR in scena, dettaglio >=0,040 poi 0,056, non solo post",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 30,
+        "ram_mb": 2200,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "particelle fog SSR su plate",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali/Particelle",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS su ogni proof",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 25,
+        "ram_mb": 2000,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "render proof unica pesante",
+      "campo": "forme_sculpt",
+      "helper": "Grafica3D1/DisneyReplica3",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 60,
+        "ram_mb": 4200,
+        "pesante": true
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "post processing finishing",
+      "campo": "colori",
+      "helper": "DettagliGrafica2/PostProcessing",
+      "consiglio": "LUT 64 strati compilata, Aion grigio-blu via ciano, occhio destro rivale rosso",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 15,
+        "ram_mb": 1500,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "gate monitor pixel semantico",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 10,
+        "ram_mb": 900,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "barra crescita aggiornata",
+      "campo": "colori",
+      "helper": "DettagliGrafica2/PostProcessing",
+      "consiglio": "LUT 64 strati compilata, Aion grigio-blu via ciano, occhio destro rivale rosso",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 5,
+        "ram_mb": 600,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "merge raggruppato con ok Mirko",
+      "campo": "shader",
+      "helper": "MaterialiPBR/TexturePBR",
+      "consiglio": "32 materiali + mappe PBR in scena, dettaglio >=0,040 poi 0,056, non solo post",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 10,
+        "ram_mb": 700,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "cue audio sync -14 LUFS",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali/Particelle",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS su ogni proof",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 12,
+        "ram_mb": 800,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "LUT 64 strati compilata",
+      "campo": "colori",
+      "helper": "DettagliGrafica2/PostProcessing",
+      "consiglio": "LUT 64 strati compilata, Aion grigio-blu via ciano, occhio destro rivale rosso",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 8,
+        "ram_mb": 700,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "mappe texture PBR 512 hero",
+      "campo": "shader",
+      "helper": "MaterialiPBR/TexturePBR",
+      "consiglio": "32 materiali + mappe PBR in scena, dettaglio >=0,040 poi 0,056, non solo post",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 18,
+        "ram_mb": 1400,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "preset materiali arena export",
+      "campo": "shader",
+      "helper": "MaterialiPBR/TexturePBR",
+      "consiglio": "32 materiali + mappe PBR in scena, dettaglio >=0,040 poi 0,056, non solo post",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 10,
+        "ram_mb": 900,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "shader ambienti GLSL WGSL",
+      "campo": "ambienti",
+      "helper": "ShaderAmbienti1/RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, non plate piatta",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 16,
+        "ram_mb": 1200,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "cloth criniera cravatta prep",
+      "campo": "movimenti",
+      "helper": "FisicaMovimenti/InverseKinematics",
+      "consiglio": "foot-plant IK slide 0, catene secondarie criniera/cravatta, penetrazione suolo 0",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 14,
+        "ram_mb": 1100,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "emissive maps lava occhio",
+      "campo": "shader",
+      "helper": "MaterialiPBR/TexturePBR",
+      "consiglio": "32 materiali + mappe PBR in scena, dettaglio >=0,040 poi 0,056, non solo post",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 9,
+        "ram_mb": 800,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "procedural geometry arena prep",
+      "campo": "ambienti",
+      "helper": "ShaderAmbienti1/RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, non plate piatta",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 20,
+        "ram_mb": 1600,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "volumetric fog froxel prep",
+      "campo": "ambienti",
+      "helper": "ShaderAmbienti1/RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, non plate piatta",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 15,
+        "ram_mb": 1300,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "SSR hitmask prep",
+      "campo": "shader",
+      "helper": "MaterialiPBR/TexturePBR",
+      "consiglio": "32 materiali + mappe PBR in scena, dettaglio >=0,040 poi 0,056, non solo post",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 11,
+        "ram_mb": 1000,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "acting shapekey bocca denti",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 22,
+        "ram_mb": 1700,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "camera vicina margini check",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 7,
+        "ram_mb": 600,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "pubblico lava fossato scena",
+      "campo": "ambienti",
+      "helper": "ShaderAmbienti1/RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, non plate piatta",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 19,
+        "ram_mb": 1500,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "hero ZeroGPU piano 231 su 300",
+      "campo": "forme_sculpt",
+      "helper": "Grafica3D1/DisneyReplica3",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 6,
+        "ram_mb": 500,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "flow in AION prompt keyframe",
+      "campo": "acting",
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 8,
+        "ram_mb": 600,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "fix crea video click check",
+      "campo": "colori",
+      "helper": "DettagliGrafica2/PostProcessing",
+      "consiglio": "LUT 64 strati compilata, Aion grigio-blu via ciano, occhio destro rivale rosso",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 9,
+        "ram_mb": 700,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "librerie pattern layout selezione",
+      "campo": "ambienti",
+      "helper": "ShaderAmbienti1/RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, non plate piatta",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 13,
+        "ram_mb": 1000,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    },
+    {
+      "task": "audio whoosh thump sparkle",
+      "campo": "suoni_vfx",
+      "helper": "EffettiSpeciali/Particelle",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS su ogni proof",
+      "invarianti": "Aion sinistra 2,6m, 1 dente oro, cravatta oro gazelle, via ciano; rivale destra 4,2m scala 1,615, solo occhio destro anatomico rosso, sinistro cicatrice; esattamente 1 megalodonte; niente testo in scena; benchmark Mecha Cat sat 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; un movimento camera per shot.",
+      "budget": {
+        "minuti": 10,
+        "ram_mb": 800,
+        "pesante": false
+      },
+      "rescue": "proxy-gate al 5% del costo; retry solo segmento bocciato, max 3 tentativi, poi escalation a Mirko"
+    }
+  ],
+  "livello_ora": 55.1,
+  "livello_obiettivo": 100.0,
+  "hash": "b0166f50d9d7dd73"
+}

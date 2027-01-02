@@ -1,0 +1,33 @@
+{
+  "navmesh_polys": 3356,
+  "navmesh_tris": 6712,
+  "regions": 2,
+  "region_sizes": [
+    1860,
+    1496
+  ],
+  "contour_edges": 908,
+  "path_waypoints_raw": 41,
+  "path_waypoints_funnel": 3,
+  "path_len_m": 22.86,
+  "straight_len_m": 22.36,
+  "straight_crosses_pillar": true,
+  "astar_cost_m": 24.14,
+  "crowd_agents": 60,
+  "crowd_min_dist_m": 0.918,
+  "crowd_reached_frac": 1.0,
+  "megalodons": 1,
+  "scale_rival_aion": 1.615,
+  "frames_native": 36,
+  "fps_native": 12,
+  "saturation": 0.2451,
+  "detail": 0.0099,
+  "contrast": 0.2192,
+  "benchmark": {
+    "saturation": 0.337,
+    "detail": 0.0562,
+    "contrast": 0.155
+  },
+  "gate_nav": "PASS",
+  "gate_pixel": "FAIL"
+}

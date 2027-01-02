@@ -1,0 +1,19 @@
+{
+  "pass": true,
+  "livello_animazione": 55.1,
+  "obiettivo_film3d": 100.0,
+  "pianificate": 72,
+  "onde": 32,
+  "duplicati_cache": 8,
+  "bloccate_regole": 5,
+  "escalation_mirko": 1,
+  "ram_max_onda_mb": 5193,
+  "ram_naive_mb": 167308,
+  "minuti_piano_modello": 1581,
+  "minuti_naive_modello": 11881.6,
+  "speedup_modello": 7.52,
+  "brief_riduzione_pct": 90.6,
+  "gruppi_merge": 15,
+  "hash_piano": "85ea9a67d8b540d7",
+  "nota": "modello dichiarato calibrato VM 4 vCPU/7,8GiB; speedup da rimisurare su coda reale"
+}

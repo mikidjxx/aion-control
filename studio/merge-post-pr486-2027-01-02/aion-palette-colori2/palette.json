@@ -1,0 +1,254 @@
+{
+ "arena-notte": {
+  "cielo_alto": "#171233",
+  "cielo_basso": "#3B1D5E",
+  "fondo": "#241447",
+  "piattaforma": "#2E2440",
+  "acqua": "#14B8C4",
+  "accento": "#FF7A1A",
+  "luce": "#FFD23F",
+  "ombra": "#0B0820"
+ },
+ "arena-lava": {
+  "cielo_alto": "#1A0505",
+  "cielo_basso": "#4A0E06",
+  "fondo": "#2B0A08",
+  "piattaforma": "#33201C",
+  "acqua": "#0E7C86",
+  "accento": "#FF4D00",
+  "luce": "#FFC400",
+  "ombra": "#120303"
+ },
+ "aurora-boreale": {
+  "cielo_alto": "#04121F",
+  "cielo_basso": "#0B3B4D",
+  "fondo": "#0A2E3A",
+  "piattaforma": "#1C3038",
+  "acqua": "#19E3B1",
+  "accento": "#7C4DFF",
+  "luce": "#B6FF5E",
+  "ombra": "#020A10"
+ },
+ "tramonto-oro": {
+  "cielo_alto": "#2B1055",
+  "cielo_basso": "#B23A48",
+  "fondo": "#5E2A4A",
+  "piattaforma": "#3A2A3F",
+  "acqua": "#1B9AAA",
+  "accento": "#FF8C42",
+  "luce": "#FFD166",
+  "ombra": "#180A2E"
+ },
+ "tempesta-viola": {
+  "cielo_alto": "#0D0D2B",
+  "cielo_basso": "#2E2A6E",
+  "fondo": "#1E1B4B",
+  "piattaforma": "#3A3A66",
+  "acqua": "#38BDF8",
+  "accento": "#A78BFA",
+  "luce": "#E0E7FF",
+  "ombra": "#06061A"
+ },
+ "giorno-turchese": {
+  "cielo_alto": "#7DD3FC",
+  "cielo_basso": "#E0F7FA",
+  "fondo": "#38BDF8",
+  "piattaforma": "#8D6E63",
+  "acqua": "#06B6D4",
+  "accento": "#F97316",
+  "luce": "#FDE68A",
+  "ombra": "#1E3A5F"
+ },
+ "deserto-sole": {
+  "cielo_alto": "#FDE68A",
+  "cielo_basso": "#FEF3C7",
+  "fondo": "#D97706",
+  "piattaforma": "#92400E",
+  "acqua": "#2DD4BF",
+  "accento": "#DC2626",
+  "luce": "#FFF7ED",
+  "ombra": "#451A03"
+ },
+ "ghiaccio-artico": {
+  "cielo_alto": "#0F2A44",
+  "cielo_basso": "#7DD3FC",
+  "fondo": "#1E4A6E",
+  "piattaforma": "#334155",
+  "acqua": "#A5F3FC",
+  "accento": "#F472B6",
+  "luce": "#FFFFFF",
+  "ombra": "#081826"
+ },
+ "foresta-smeraldo": {
+  "cielo_alto": "#052E16",
+  "cielo_basso": "#14532D",
+  "fondo": "#166534",
+  "piattaforma": "#3F2D20",
+  "acqua": "#2DD4BF",
+  "accento": "#FACC15",
+  "luce": "#BBF7D0",
+  "ombra": "#02120A"
+ },
+ "citta-neon": {
+  "cielo_alto": "#050510",
+  "cielo_basso": "#1B1035",
+  "fondo": "#120A2E",
+  "piattaforma": "#1F1F3D",
+  "acqua": "#00E5FF",
+  "accento": "#FF2E88",
+  "luce": "#FFE600",
+  "ombra": "#020208"
+ },
+ "caramella-pop": {
+  "cielo_alto": "#FF8FAB",
+  "cielo_basso": "#FFD6E8",
+  "fondo": "#FF5D8F",
+  "piattaforma": "#7C3AED",
+  "acqua": "#4CC9F0",
+  "accento": "#FFD60A",
+  "luce": "#FFFFFF",
+  "ombra": "#3B0764"
+ },
+ "oceano-profondo": {
+  "cielo_alto": "#020617",
+  "cielo_basso": "#0C2D48",
+  "fondo": "#082F49",
+  "piattaforma": "#1E293B",
+  "acqua": "#22D3EE",
+  "accento": "#F59E0B",
+  "luce": "#E2E8F0",
+  "ombra": "#010409"
+ },
+ "vulcano-rosso": {
+  "cielo_alto": "#200404",
+  "cielo_basso": "#5C0A0A",
+  "fondo": "#3B0A0A",
+  "piattaforma": "#2A1A1A",
+  "acqua": "#0F766E",
+  "accento": "#FF5722",
+  "luce": "#FFEB3B",
+  "ombra": "#0D0202"
+ },
+ "luna-argento": {
+  "cielo_alto": "#0B1026",
+  "cielo_basso": "#232946",
+  "fondo": "#1B2038",
+  "piattaforma": "#2A2F45",
+  "acqua": "#7DD3FC",
+  "accento": "#C0C8E8",
+  "luce": "#F8FAFC",
+  "ombra": "#05070F"
+ },
+ "sahara-notte": {
+  "cielo_alto": "#1E1B4B",
+  "cielo_basso": "#7C2D12",
+  "fondo": "#431407",
+  "piattaforma": "#292018",
+  "acqua": "#14B8A6",
+  "accento": "#FB923C",
+  "luce": "#FDE68A",
+  "ombra": "#0C0A09"
+ },
+ "giungla-viva": {
+  "cielo_alto": "#022C22",
+  "cielo_basso": "#065F46",
+  "fondo": "#047857",
+  "piattaforma": "#365314",
+  "acqua": "#22D3EE",
+  "accento": "#F43F5E",
+  "luce": "#FDE047",
+  "ombra": "#011A14"
+ },
+ "corallo-reef": {
+  "cielo_alto": "#083344",
+  "cielo_basso": "#0E7490",
+  "fondo": "#155E75",
+  "piattaforma": "#44403C",
+  "acqua": "#2DD4BF",
+  "accento": "#FB7185",
+  "luce": "#FEF08A",
+  "ombra": "#04202E"
+ },
+ "viola-oro-reale": {
+  "cielo_alto": "#1E0938",
+  "cielo_basso": "#4C1D95",
+  "fondo": "#2E1065",
+  "piattaforma": "#241631",
+  "acqua": "#0EA5B7",
+  "accento": "#F59E0B",
+  "luce": "#FDE68A",
+  "ombra": "#0D0419"
+ },
+ "rosso-nero-rage": {
+  "cielo_alto": "#0A0A0A",
+  "cielo_basso": "#450A0A",
+  "fondo": "#1C0505",
+  "piattaforma": "#262626",
+  "acqua": "#0E7490",
+  "accento": "#EF4444",
+  "luce": "#FCA5A5",
+  "ombra": "#000000"
+ },
+ "verde-acido": {
+  "cielo_alto": "#0A1405",
+  "cielo_basso": "#1A2E05",
+  "fondo": "#14240A",
+  "piattaforma": "#22291C",
+  "acqua": "#22D3EE",
+  "accento": "#A3E635",
+  "luce": "#ECFCCB",
+  "ombra": "#050A02"
+ },
+ "rosa-tramonto": {
+  "cielo_alto": "#312E81",
+  "cielo_basso": "#9D4EDD",
+  "fondo": "#6D28D9",
+  "piattaforma": "#3B2A4A",
+  "acqua": "#22D3EE",
+  "accento": "#FF8FA3",
+  "luce": "#FFE5EC",
+  "ombra": "#170B33"
+ },
+ "bronzo-antico": {
+  "cielo_alto": "#1C1207",
+  "cielo_basso": "#4A2C14",
+  "fondo": "#2E1D0E",
+  "piattaforma": "#4A3826",
+  "acqua": "#0F766E",
+  "accento": "#D97706",
+  "luce": "#FCD34D",
+  "ombra": "#0E0803"
+ },
+ "blu-elettrico": {
+  "cielo_alto": "#000428",
+  "cielo_basso": "#004E92",
+  "fondo": "#00264D",
+  "piattaforma": "#1E293B",
+  "acqua": "#00E5FF",
+  "accento": "#FF6B35",
+  "luce": "#E0F2FE",
+  "ombra": "#00020F"
+ },
+ "arcobaleno-festa": {
+  "cielo_alto": "#3B0764",
+  "cielo_basso": "#7C3AED",
+  "fondo": "#4C1D95",
+  "piattaforma": "#312E81",
+  "acqua": "#06B6D4",
+  "accento": "#F43F5E",
+  "luce": "#FDE047",
+  "ombra": "#1E0538"
+ },
+ "_identita_fissa": {
+  "aion_pelle": "#5E7FA6",
+  "aion_pancia": "#DCE9F5",
+  "aion_criniera": "#E8A317",
+  "aion_criniera_scura": "#B8740A",
+  "aion_smoking": "#10131F",
+  "aion_oro": "#FFC400",
+  "rivale_pelo": "#2B2320",
+  "rivale_petto": "#C89B72",
+  "rivale_occhio": "#FF1E1E",
+  "denti": "#FFFFFF"
+ }
+}

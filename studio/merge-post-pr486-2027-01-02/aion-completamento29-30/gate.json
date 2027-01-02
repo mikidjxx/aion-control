@@ -1,0 +1,70 @@
+{
+  "agente": "Completamento29-30",
+  "obiettivo_indice": 64,
+  "indice_completamento_proof": 98.8,
+  "parti_indice": {
+    "saturazione": 20.0,
+    "dettaglio": 30.0,
+    "contrasto": 20.0,
+    "movimento": 20,
+    "audio": 10,
+    "penalita_clipping": -1.2
+  },
+  "gate_64": true,
+  "prima": {
+    "saturazione": 0.3907,
+    "dettaglio": 0.0311,
+    "contrasto": 0.1838,
+    "clipping": 0.006
+  },
+  "dopo": {
+    "saturazione": 0.4626,
+    "dettaglio": 0.0659,
+    "contrasto": 0.2481,
+    "clipping": 0.0918
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglia_monitor_dettaglio": 0.025,
+  "dettaglio_sopra_soglia_monitor": true,
+  "motion_medio": 31.541,
+  "frame_congelati": 0,
+  "video": {
+    "file": "proof-1s5.mp4",
+    "durata_s": 1.5,
+    "540x960": "24fps",
+    "nativi": "18 frame SaltoQualita1 ridotti 360x640, pingpong dichiarato, upscale 540x960"
+  },
+  "piano_64": {
+    "livello_base": 56.3,
+    "obiettivo": 64,
+    "gap_per_asse": {
+      "forme": 19,
+      "acting": 12,
+      "movimenti": 6,
+      "shader": 2,
+      "ambienti": 16,
+      "colori": 0,
+      "suoni_vfx": 9
+    },
+    "micro_strati_64": {
+      "forme": 19,
+      "acting": 12,
+      "movimenti": 6,
+      "shader": 2,
+      "ambienti": 16,
+      "colori": 0,
+      "suoni_vfx": 9
+    },
+    "livello_moduli_fusi_potenziale": 67.0
+  },
+  "livello_animazione_ufficiale": 55.1,
+  "monitor_film3d": "FAIL finche' forme/acting < 85; indice >=64 e' completamento proof, non film-3D",
+  "invarianti": "Aion sinistra 1 dente oro cravatta oro, rivale destra scala 1,615 solo occhio destro rosso, 1 megalodonte, niente testo in scena",
+  "zero_spend": true,
+  "merge": "nessuno, nel raggruppato con approvazione Mirko",
+  "nota_misura": "metriche su frame 360x640: dettaglio non confrontabile 1:1 col benchmark 540x960, indice e' completamento proof"
+}

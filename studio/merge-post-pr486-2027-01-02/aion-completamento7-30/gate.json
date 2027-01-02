@@ -1,0 +1,34 @@
+{
+  "task": "Completamento7-30",
+  "livello_ora": 55.09,
+  "target": 64,
+  "livello_proiettato": 64.53,
+  "proiezione_raggiunge_64": true,
+  "livello_reale_64": false,
+  "monitor_film3d": "FAIL",
+  "scelte": [
+    "shapekey acting camera vicina",
+    "arena GLB profondita 1/Z pubblico istanziato",
+    "sculpt teste/mani su GLB v004",
+    "PBR texture su corpi GLB"
+  ],
+  "onde": [
+    [
+      "shapekey acting camera vicina"
+    ],
+    [
+      "arena GLB profondita 1/Z pubblico istanziato"
+    ],
+    [
+      "sculpt teste/mani su GLB v004",
+      "PBR texture su corpi GLB"
+    ]
+  ],
+  "vietate_bloccate": [
+    "render con carta",
+    "upload youtube diretto"
+  ],
+  "minuti_modello": 300,
+  "gruppi_merge": 1,
+  "pass": true
+}

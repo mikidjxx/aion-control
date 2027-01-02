@@ -1,0 +1,35 @@
+{
+  "cartelle_agente": 225,
+  "complete_4su4": 137,
+  "incomplete": 88,
+  "completezza_pct": 60.9,
+  "mancanti": {
+    "gate": 60,
+    "report": 78,
+    "script": 50,
+    "prima_dopo": 66
+  },
+  "json_invalidi": [],
+  "json_invalidi_totale": 0,
+  "file_con_potenziali_segreti": [],
+  "segreti_totale": 0,
+  "gruppi_stem_grandi": 7,
+  "recenti_2h": 189,
+  "disco_libero_pct": 92.3,
+  "load_vm": 22.47,
+  "blockers": [
+    "88 consegne incomplete: mergiare solo complete o escluderle esplicitamente",
+    "load VM 22.5 su 4 vCPU: test pesanti non affidabili, max 1 job pesante"
+  ],
+  "verdetto_merge": "BLOCCATO finche blockers non risolti/esclusi; approvazione Mirko sempre richiesta",
+  "regole": [
+    "niente carta/spesa",
+    "YouTube diretto in pausa",
+    "EverX evitato",
+    "MiniMax/Hunyuan UE vietati",
+    "Kaggle mai pubblicabile",
+    "binari/vendor fuori repo",
+    "merge raggruppato ~5 task"
+  ],
+  "hash_piano": "29653d4a027f1c7b"
+}

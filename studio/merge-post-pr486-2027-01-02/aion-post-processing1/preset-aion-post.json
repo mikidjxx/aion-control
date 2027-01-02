@@ -1,0 +1,73 @@
+{
+  "stack": [
+    {
+      "node": "exposure_wb",
+      "params": {
+        "ev": 0.22,
+        "wb": [
+          1.02,
+          1.0,
+          0.97
+        ]
+      }
+    },
+    {
+      "node": "lift_gamma_gain",
+      "params": {}
+    },
+    {
+      "node": "qualifier_aion",
+      "params": {}
+    },
+    {
+      "node": "contrast_curve",
+      "params": {
+        "contrast": 1.03,
+        "scurve": 0.03
+      }
+    },
+    {
+      "node": "vibrance",
+      "params": {
+        "vibrance": 0.05,
+        "saturation": -0.08
+      }
+    },
+    {
+      "node": "aces",
+      "params": {
+        "aces_gain": 1.18,
+        "mix": 0.55
+      }
+    },
+    {
+      "node": "bloom_halation",
+      "params": {
+        "threshold": 0.62,
+        "bloom": 0.32,
+        "halation": 0.07
+      }
+    },
+    {
+      "node": "local_detail",
+      "params": {
+        "detail": 0.38
+      }
+    },
+    {
+      "node": "chromatic_vignette",
+      "params": {
+        "ca_px": 0.7,
+        "vignette": 0.14
+      }
+    },
+    {
+      "node": "grain_dither",
+      "params": {
+        "grain": 0.006
+      }
+    }
+  ],
+  "micro_steps": 64,
+  "fingerprint": "39a77e0833abe6d7"
+}

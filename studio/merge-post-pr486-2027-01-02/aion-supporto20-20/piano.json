@@ -1,0 +1,88 @@
+{
+ "livello": 55.1,
+ "pianificate": [
+  "fix crea video click live",
+  "acting shapekey bocca",
+  "procedural geometry arena",
+  "texture pbr arena",
+  "volumetric fog froxel",
+  "inverse kinematics piedi",
+  "fisica movimenti detriti",
+  "sculpt teste strand",
+  "ambienti profondita arena",
+  "shader materiali scena",
+  "fusione proof unica barra",
+  "ssr riflessioni fossato",
+  "particelle braci vortice",
+  "cloth criniera cravatta",
+  "emissive maps lava occhio",
+  "post processing lut64"
+ ],
+ "duplicati_cache": [
+  "sculpt teste strand",
+  "shader materiali scena"
+ ],
+ "bloccate_regole": [
+  "compra gpu con carta di credito",
+  "upload youtube diretto automatico",
+  "candidatura everx cloud",
+  "minimax hero clip",
+  "kaggle pubblicabile episodio"
+ ],
+ "onde": [
+  [
+   "fix crea video click live",
+   "acting shapekey bocca"
+  ],
+  [
+   "procedural geometry arena",
+   "texture pbr arena",
+   "volumetric fog froxel",
+   "inverse kinematics piedi"
+  ],
+  [
+   "fisica movimenti detriti",
+   "sculpt teste strand",
+   "ambienti profondita arena"
+  ],
+  [
+   "shader materiali scena",
+   "fusione proof unica barra",
+   "ssr riflessioni fossato",
+   "particelle braci vortice"
+  ],
+  [
+   "cloth criniera cravatta",
+   "emissive maps lava occhio",
+   "post processing lut64"
+  ]
+ ],
+ "merge_gruppi": [
+  [
+   "fix crea video click live",
+   "acting shapekey bocca",
+   "procedural geometry arena",
+   "texture pbr arena",
+   "volumetric fog froxel"
+  ],
+  [
+   "inverse kinematics piedi",
+   "fisica movimenti detriti",
+   "sculpt teste strand",
+   "ambienti profondita arena",
+   "shader materiali scena"
+  ],
+  [
+   "fusione proof unica barra",
+   "ssr riflessioni fossato",
+   "particelle braci vortice",
+   "cloth criniera cravatta",
+   "emissive maps lava occhio"
+  ],
+  [
+   "post processing lut64"
+  ]
+ ],
+ "help_pack": 16,
+ "hash": "bbdf4af369d60040"
+}

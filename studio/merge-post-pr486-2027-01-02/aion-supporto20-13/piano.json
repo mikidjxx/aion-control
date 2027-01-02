@@ -1,0 +1,934 @@
+{
+  "pianificate": [
+    "sculpt testa Aion topologia pulita #1",
+    "strand criniera ciocche cadenti #8",
+    "sculpt testa Aion topologia pulita #5",
+    "acting camera vicina morso margini #7",
+    "strand criniera ciocche cadenti #1",
+    "shapekey mascella interno bocca #4",
+    "arena profondita pubblico lava fossato #3",
+    "strand criniera ciocche cadenti #5",
+    "sculpt testa Aion topologia pulita #2",
+    "arena profondita pubblico lava fossato #7",
+    "dettaglio in scena filtri64 LUT #6",
+    "acting camera vicina morso margini #4",
+    "sculpt testa Aion topologia pulita #6",
+    "shapekey mascella interno bocca #1",
+    "strand criniera ciocche cadenti #2",
+    "shapekey mascella interno bocca #5",
+    "strand criniera ciocche cadenti #6",
+    "arena profondita pubblico lava fossato #4",
+    "acting camera vicina morso margini #1",
+    "sculpt testa Aion topologia pulita #3",
+    "sculpt testa Aion topologia pulita #7",
+    "acting camera vicina morso margini #5",
+    "dettaglio in scena filtri64 LUT #3",
+    "strand criniera ciocche cadenti #3",
+    "shapekey mascella interno bocca #2",
+    "arena profondita pubblico lava fossato #1",
+    "strand criniera ciocche cadenti #7",
+    "sculpt testa Aion topologia pulita #4",
+    "shapekey mascella interno bocca #6",
+    "dettaglio in scena filtri64 LUT #7",
+    "acting camera vicina morso margini #2",
+    "arena profondita pubblico lava fossato #5",
+    "sculpt testa Aion topologia pulita #8",
+    "materiali PBR in scena Godot #2",
+    "strand criniera ciocche cadenti #4",
+    "acting camera vicina morso margini #6",
+    "shapekey mascella interno bocca #3",
+    "VFX particelle audio sync LUFS #1",
+    "arena profondita pubblico lava fossato #2",
+    "fisica IK foot plant recoil #2",
+    "shapekey mascella interno bocca #7",
+    "dettaglio in scena filtri64 LUT #4",
+    "acting camera vicina morso margini #3",
+    "arena profondita pubblico lava fossato #6",
+    "materiali PBR in scena Godot #6",
+    "fisica IK foot plant recoil #6",
+    "VFX particelle audio sync LUFS #5",
+    "dettaglio in scena filtri64 LUT #1",
+    "dettaglio in scena filtri64 LUT #5",
+    "materiali PBR in scena Godot #3",
+    "fisica IK foot plant recoil #3",
+    "dettaglio in scena filtri64 LUT #2",
+    "VFX particelle audio sync LUFS #2",
+    "materiali PBR in scena Godot #7",
+    "fisica IK foot plant recoil #7",
+    "VFX particelle audio sync LUFS #6",
+    "fisica IK foot plant recoil #4",
+    "materiali PBR in scena Godot #4",
+    "VFX particelle audio sync LUFS #3",
+    "fisica IK foot plant recoil #1",
+    "materiali PBR in scena Godot #1",
+    "fisica IK foot plant recoil #5",
+    "VFX particelle audio sync LUFS #7",
+    "materiali PBR in scena Godot #5",
+    "VFX particelle audio sync LUFS #4",
+    "colori LUT via ciano oro protetto #1",
+    "colori LUT via ciano oro protetto #5",
+    "colori LUT via ciano oro protetto #2",
+    "colori LUT via ciano oro protetto #6",
+    "colori LUT via ciano oro protetto #3",
+    "colori LUT via ciano oro protetto #7",
+    "colori LUT via ciano oro protetto #4"
+  ],
+  "duplicati_cache": [
+    "sculpt testa Aion topologia pulita #1",
+    "strand criniera ciocche cadenti #1",
+    "shapekey mascella interno bocca #1",
+    "acting camera vicina morso margini #1",
+    "arena profondita pubblico lava fossato #1",
+    "dettaglio in scena filtri64 LUT #1",
+    "materiali PBR in scena Godot #1",
+    "fisica IK foot plant recoil #1"
+  ],
+  "bloccate_regole": [
+    "pagare con carta GPU cloud",
+    "upload youtube diretto automatico",
+    "candidatura everxcloud design partner",
+    "modello minimax video UE",
+    "episodio kaggle pubblicabile"
+  ],
+  "onde": [
+    [
+      "sculpt testa Aion topologia pulita #1",
+      "strand criniera ciocche cadenti #8",
+      "sculpt testa Aion topologia pulita #5"
+    ],
+    [
+      "acting camera vicina morso margini #7",
+      "strand criniera ciocche cadenti #1",
+      "shapekey mascella interno bocca #4"
+    ],
+    [
+      "arena profondita pubblico lava fossato #3",
+      "strand criniera ciocche cadenti #5",
+      "sculpt testa Aion topologia pulita #2"
+    ],
+    [
+      "arena profondita pubblico lava fossato #7",
+      "dettaglio in scena filtri64 LUT #6",
+      "acting camera vicina morso margini #4"
+    ],
+    [
+      "sculpt testa Aion topologia pulita #6",
+      "shapekey mascella interno bocca #1",
+      "strand criniera ciocche cadenti #2",
+      "shapekey mascella interno bocca #5"
+    ],
+    [
+      "strand criniera ciocche cadenti #6",
+      "arena profondita pubblico lava fossato #4"
+    ],
+    [
+      "acting camera vicina morso margini #1",
+      "sculpt testa Aion topologia pulita #3"
+    ],
+    [
+      "sculpt testa Aion topologia pulita #7",
+      "acting camera vicina morso margini #5",
+      "dettaglio in scena filtri64 LUT #3"
+    ],
+    [
+      "strand criniera ciocche cadenti #3",
+      "shapekey mascella interno bocca #2",
+      "arena profondita pubblico lava fossato #1"
+    ],
+    [
+      "strand criniera ciocche cadenti #7",
+      "sculpt testa Aion topologia pulita #4",
+      "shapekey mascella interno bocca #6"
+    ],
+    [
+      "dettaglio in scena filtri64 LUT #7",
+      "acting camera vicina morso margini #2",
+      "arena profondita pubblico lava fossato #5",
+      "sculpt testa Aion topologia pulita #8"
+    ],
+    [
+      "materiali PBR in scena Godot #2",
+      "strand criniera ciocche cadenti #4",
+      "acting camera vicina morso margini #6",
+      "shapekey mascella interno bocca #3"
+    ],
+    [
+      "VFX particelle audio sync LUFS #1",
+      "arena profondita pubblico lava fossato #2",
+      "fisica IK foot plant recoil #2",
+      "shapekey mascella interno bocca #7"
+    ],
+    [
+      "dettaglio in scena filtri64 LUT #4",
+      "acting camera vicina morso margini #3",
+      "arena profondita pubblico lava fossato #6",
+      "materiali PBR in scena Godot #6"
+    ],
+    [
+      "fisica IK foot plant recoil #6",
+      "VFX particelle audio sync LUFS #5",
+      "dettaglio in scena filtri64 LUT #1",
+      "dettaglio in scena filtri64 LUT #5"
+    ],
+    [
+      "materiali PBR in scena Godot #3",
+      "fisica IK foot plant recoil #3",
+      "dettaglio in scena filtri64 LUT #2",
+      "VFX particelle audio sync LUFS #2"
+    ],
+    [
+      "materiali PBR in scena Godot #7",
+      "fisica IK foot plant recoil #7",
+      "VFX particelle audio sync LUFS #6",
+      "fisica IK foot plant recoil #4"
+    ],
+    [
+      "materiali PBR in scena Godot #4",
+      "VFX particelle audio sync LUFS #3",
+      "fisica IK foot plant recoil #1",
+      "materiali PBR in scena Godot #1"
+    ],
+    [
+      "fisica IK foot plant recoil #5",
+      "VFX particelle audio sync LUFS #7",
+      "materiali PBR in scena Godot #5",
+      "VFX particelle audio sync LUFS #4"
+    ],
+    [
+      "colori LUT via ciano oro protetto #1",
+      "colori LUT via ciano oro protetto #5",
+      "colori LUT via ciano oro protetto #2",
+      "colori LUT via ciano oro protetto #6"
+    ],
+    [
+      "colori LUT via ciano oro protetto #3",
+      "colori LUT via ciano oro protetto #7",
+      "colori LUT via ciano oro protetto #4"
+    ]
+  ],
+  "ram_max_onda_mb": 4830,
+  "pesanti_max_onda": 1,
+  "help_pack": [
+    {
+      "task": "sculpt testa Aion topologia pulita #1",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "strand criniera ciocche cadenti #8",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "sculpt testa Aion topologia pulita #5",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "acting camera vicina morso margini #7",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "strand criniera ciocche cadenti #1",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "shapekey mascella interno bocca #4",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "arena profondita pubblico lava fossato #3",
+      "asse_debole": "ambienti",
+      "score_asse": 48,
+      "helper": "RenderProsp/ShaderAmbienti",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "strand criniera ciocche cadenti #5",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "sculpt testa Aion topologia pulita #2",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "arena profondita pubblico lava fossato #7",
+      "asse_debole": "ambienti",
+      "score_asse": 48,
+      "helper": "RenderProsp/ShaderAmbienti",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "dettaglio in scena filtri64 LUT #6",
+      "asse_debole": "dettaglio",
+      "score_asse": 60,
+      "helper": "DettagliGrafica2+Filtri64",
+      "consiglio": "dettaglio in scena >=0,040 poi 0,056, 64 micro-strati compilati LUT, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "acting camera vicina morso margini #4",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "sculpt testa Aion topologia pulita #6",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "shapekey mascella interno bocca #1",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "strand criniera ciocche cadenti #2",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "shapekey mascella interno bocca #5",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "strand criniera ciocche cadenti #6",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "arena profondita pubblico lava fossato #4",
+      "asse_debole": "ambienti",
+      "score_asse": 48,
+      "helper": "RenderProsp/ShaderAmbienti",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "acting camera vicina morso margini #1",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "sculpt testa Aion topologia pulita #3",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "sculpt testa Aion topologia pulita #7",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "acting camera vicina morso margini #5",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "dettaglio in scena filtri64 LUT #3",
+      "asse_debole": "dettaglio",
+      "score_asse": 60,
+      "helper": "DettagliGrafica2+Filtri64",
+      "consiglio": "dettaglio in scena >=0,040 poi 0,056, 64 micro-strati compilati LUT, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "strand criniera ciocche cadenti #3",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "shapekey mascella interno bocca #2",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "arena profondita pubblico lava fossato #1",
+      "asse_debole": "ambienti",
+      "score_asse": 48,
+      "helper": "RenderProsp/ShaderAmbienti",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "strand criniera ciocche cadenti #7",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "sculpt testa Aion topologia pulita #4",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "shapekey mascella interno bocca #6",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "dettaglio in scena filtri64 LUT #7",
+      "asse_debole": "dettaglio",
+      "score_asse": 60,
+      "helper": "DettagliGrafica2+Filtri64",
+      "consiglio": "dettaglio in scena >=0,040 poi 0,056, 64 micro-strati compilati LUT, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "acting camera vicina morso margini #2",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "arena profondita pubblico lava fossato #5",
+      "asse_debole": "ambienti",
+      "score_asse": 48,
+      "helper": "RenderProsp/ShaderAmbienti",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "sculpt testa Aion topologia pulita #8",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "materiali PBR in scena Godot #2",
+      "asse_debole": "shader",
+      "score_asse": 62,
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena Godot/Blender, loader bake, Aion grigio-blu via ciano",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "strand criniera ciocche cadenti #4",
+      "asse_debole": "forme",
+      "score_asse": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (=OOM)",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "acting camera vicina morso margini #6",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "shapekey mascella interno bocca #3",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "VFX particelle audio sync LUFS #1",
+      "asse_debole": "suoni_vfx",
+      "score_asse": 55,
+      "helper": "EffettiSpeciali+Audio",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "arena profondita pubblico lava fossato #2",
+      "asse_debole": "ambienti",
+      "score_asse": 48,
+      "helper": "RenderProsp/ShaderAmbienti",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "fisica IK foot plant recoil #2",
+      "asse_debole": "movimenti",
+      "score_asse": 58,
+      "helper": "Fisica/IK",
+      "consiglio": "foot-plant penetrazione 0, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "shapekey mascella interno bocca #7",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "dettaglio in scena filtri64 LUT #4",
+      "asse_debole": "dettaglio",
+      "score_asse": 60,
+      "helper": "DettagliGrafica2+Filtri64",
+      "consiglio": "dettaglio in scena >=0,040 poi 0,056, 64 micro-strati compilati LUT, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "acting camera vicina morso margini #3",
+      "asse_debole": "acting",
+      "score_asse": 52,
+      "helper": "Qualita2/Agente4",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina, margini >=24px, scala 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "arena profondita pubblico lava fossato #6",
+      "asse_debole": "ambienti",
+      "score_asse": 48,
+      "helper": "RenderProsp/ShaderAmbienti",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "materiali PBR in scena Godot #6",
+      "asse_debole": "shader",
+      "score_asse": 62,
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena Godot/Blender, loader bake, Aion grigio-blu via ciano",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "fisica IK foot plant recoil #6",
+      "asse_debole": "movimenti",
+      "score_asse": 58,
+      "helper": "Fisica/IK",
+      "consiglio": "foot-plant penetrazione 0, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "VFX particelle audio sync LUFS #5",
+      "asse_debole": "suoni_vfx",
+      "score_asse": 55,
+      "helper": "EffettiSpeciali+Audio",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "dettaglio in scena filtri64 LUT #1",
+      "asse_debole": "dettaglio",
+      "score_asse": 60,
+      "helper": "DettagliGrafica2+Filtri64",
+      "consiglio": "dettaglio in scena >=0,040 poi 0,056, 64 micro-strati compilati LUT, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "dettaglio in scena filtri64 LUT #5",
+      "asse_debole": "dettaglio",
+      "score_asse": 60,
+      "helper": "DettagliGrafica2+Filtri64",
+      "consiglio": "dettaglio in scena >=0,040 poi 0,056, 64 micro-strati compilati LUT, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "materiali PBR in scena Godot #3",
+      "asse_debole": "shader",
+      "score_asse": 62,
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena Godot/Blender, loader bake, Aion grigio-blu via ciano",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "fisica IK foot plant recoil #3",
+      "asse_debole": "movimenti",
+      "score_asse": 58,
+      "helper": "Fisica/IK",
+      "consiglio": "foot-plant penetrazione 0, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "dettaglio in scena filtri64 LUT #2",
+      "asse_debole": "dettaglio",
+      "score_asse": 60,
+      "helper": "DettagliGrafica2+Filtri64",
+      "consiglio": "dettaglio in scena >=0,040 poi 0,056, 64 micro-strati compilati LUT, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "VFX particelle audio sync LUFS #2",
+      "asse_debole": "suoni_vfx",
+      "score_asse": 55,
+      "helper": "EffettiSpeciali+Audio",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "materiali PBR in scena Godot #7",
+      "asse_debole": "shader",
+      "score_asse": 62,
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena Godot/Blender, loader bake, Aion grigio-blu via ciano",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "fisica IK foot plant recoil #7",
+      "asse_debole": "movimenti",
+      "score_asse": 58,
+      "helper": "Fisica/IK",
+      "consiglio": "foot-plant penetrazione 0, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "VFX particelle audio sync LUFS #6",
+      "asse_debole": "suoni_vfx",
+      "score_asse": 55,
+      "helper": "EffettiSpeciali+Audio",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "fisica IK foot plant recoil #4",
+      "asse_debole": "movimenti",
+      "score_asse": 58,
+      "helper": "Fisica/IK",
+      "consiglio": "foot-plant penetrazione 0, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "materiali PBR in scena Godot #4",
+      "asse_debole": "shader",
+      "score_asse": 62,
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena Godot/Blender, loader bake, Aion grigio-blu via ciano",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "VFX particelle audio sync LUFS #3",
+      "asse_debole": "suoni_vfx",
+      "score_asse": 55,
+      "helper": "EffettiSpeciali+Audio",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "fisica IK foot plant recoil #1",
+      "asse_debole": "movimenti",
+      "score_asse": 58,
+      "helper": "Fisica/IK",
+      "consiglio": "foot-plant penetrazione 0, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "materiali PBR in scena Godot #1",
+      "asse_debole": "shader",
+      "score_asse": 62,
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena Godot/Blender, loader bake, Aion grigio-blu via ciano",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "fisica IK foot plant recoil #5",
+      "asse_debole": "movimenti",
+      "score_asse": 58,
+      "helper": "Fisica/IK",
+      "consiglio": "foot-plant penetrazione 0, easing/spring, jerk basso, frozen 0",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "VFX particelle audio sync LUFS #7",
+      "asse_debole": "suoni_vfx",
+      "score_asse": 55,
+      "helper": "EffettiSpeciali+Audio",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "materiali PBR in scena Godot #5",
+      "asse_debole": "shader",
+      "score_asse": 62,
+      "helper": "MaterialiPBR",
+      "consiglio": "32 materiali in scena Godot/Blender, loader bake, Aion grigio-blu via ciano",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "VFX particelle audio sync LUFS #4",
+      "asse_debole": "suoni_vfx",
+      "score_asse": 55,
+      "helper": "EffettiSpeciali+Audio",
+      "consiglio": "VFX in scena su sculpt, audio sync -14 LUFS ogni proof",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "colori LUT via ciano oro protetto #1",
+      "asse_debole": "colori",
+      "score_asse": 74,
+      "helper": "Colori/Filtri64",
+      "consiglio": "LUT via ciano, oro protetto, clipping <=8%",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "colori LUT via ciano oro protetto #5",
+      "asse_debole": "colori",
+      "score_asse": 74,
+      "helper": "Colori/Filtri64",
+      "consiglio": "LUT via ciano, oro protetto, clipping <=8%",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "colori LUT via ciano oro protetto #2",
+      "asse_debole": "colori",
+      "score_asse": 74,
+      "helper": "Colori/Filtri64",
+      "consiglio": "LUT via ciano, oro protetto, clipping <=8%",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "colori LUT via ciano oro protetto #6",
+      "asse_debole": "colori",
+      "score_asse": 74,
+      "helper": "Colori/Filtri64",
+      "consiglio": "LUT via ciano, oro protetto, clipping <=8%",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "colori LUT via ciano oro protetto #3",
+      "asse_debole": "colori",
+      "score_asse": 74,
+      "helper": "Colori/Filtri64",
+      "consiglio": "LUT via ciano, oro protetto, clipping <=8%",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "colori LUT via ciano oro protetto #7",
+      "asse_debole": "colori",
+      "score_asse": 74,
+      "helper": "Colori/Filtri64",
+      "consiglio": "LUT via ciano, oro protetto, clipping <=8%",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    },
+    {
+      "task": "colori LUT via ciano oro protetto #4",
+      "asse_debole": "colori",
+      "score_asse": 74,
+      "helper": "Colori/Filtri64",
+      "consiglio": "LUT via ciano, oro protetto, clipping <=8%",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat sat>=0,337 dettaglio>=0,0562 contrasto>=0,155; audio -14 LUFS; frozen 0",
+      "gate_proxy": "proxy al 5% del costo prima del render pieno; FAIL torna con asse debole nominato, retry solo segmento bocciato max 3 poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script; merge raggruppato ~5 task con approvazione Mirko"
+    }
+  ],
+  "gruppi_merge": 15
+}

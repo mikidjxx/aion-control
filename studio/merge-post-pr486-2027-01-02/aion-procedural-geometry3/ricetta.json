@@ -1,0 +1,16 @@
+{
+ "seed": 20270102,
+ "arena_diameter_m": 42,
+ "platform_r": 13,
+ "moat_r": [
+  13,
+  17
+ ],
+ "terrain_n": 72,
+ "columns": 84,
+ "rocks": 46,
+ "crystals": 60,
+ "audience": 170,
+ "volcanoes": 3,
+ "lava_tubes": 5
+}

@@ -1,0 +1,93 @@
+{
+  "prima": {
+    "saturazione": 0.4187,
+    "dettaglio": 0.0404,
+    "contrasto": 0.1536,
+    "clipping": 0.0
+  },
+  "dopo": {
+    "saturazione": 0.4457,
+    "dettaglio": 0.0415,
+    "contrasto": 0.1687,
+    "clipping": 0.0403
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "gate_pixel": "PASS",
+  "dettaglio_pct_benchmark": 73.8,
+  "copertura_maschere": {
+    "lava_crepe": 0.034,
+    "occhio_rosso": 0.0021,
+    "oro_glint": 0.0122,
+    "acqua_caustica": 0.0,
+    "rim_oro": 0.0066
+  },
+  "emissive_hdr_max": 4.39,
+  "emissive_hdr_media": 0.0446,
+  "frame_nativi": 24,
+  "fps_nativi": 12,
+  "output": "540x960 24fps duplicazione dichiarata, pingpong sorgente dichiarato",
+  "motion": 0.02648,
+  "frozen": 0,
+  "registro": {
+    "lava_crepe": {
+      "colore": [
+        1.0,
+        0.38,
+        0.06
+      ],
+      "intensita": 2.6,
+      "pulse_hz": 0.7,
+      "mappa": "lava_cracks"
+    },
+    "occhio_rosso": {
+      "colore": [
+        1.0,
+        0.08,
+        0.05
+      ],
+      "intensita": 3.2,
+      "pulse_hz": 1.4,
+      "mappa": "iris_radial"
+    },
+    "oro_glint": {
+      "colore": [
+        1.0,
+        0.72,
+        0.18
+      ],
+      "intensita": 1.8,
+      "pulse_hz": 0.0,
+      "mappa": "gold_sparkle"
+    },
+    "acqua_caustica": {
+      "colore": [
+        0.15,
+        0.85,
+        0.8
+      ],
+      "intensita": 0.55,
+      "pulse_hz": 0.9,
+      "mappa": "water_caustic"
+    },
+    "torce": {
+      "colore": [
+        1.0,
+        0.55,
+        0.15
+      ],
+      "intensita": 2.2,
+      "pulse_hz": 2.3,
+      "mappa": "lava_cracks"
+    }
+  },
+  "monitor_film3d": "FAIL (emissive su plate mesh primitive, forme/acting <85)"
+}

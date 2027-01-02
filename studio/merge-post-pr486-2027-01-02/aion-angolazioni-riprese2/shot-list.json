@@ -1,0 +1,121 @@
+{
+  "sequenza": [
+    {
+      "nome": "01_establishing_alto",
+      "funzione": "geografia arena e scala",
+      "scenario": "vulcano_crepuscolo",
+      "azimut_gradi": -18,
+      "elevazione_gradi": 24,
+      "focale_mm": 28,
+      "distanza_m": 24,
+      "soggetto": "arena",
+      "movimento": "dolly_in_lento",
+      "durata_s": 1.0,
+      "fov_verticale_gradi": 46.4,
+      "occupazione_stimata": 0.438
+    },
+    {
+      "nome": "02_eroico_basso_aion",
+      "funzione": "potenza Aion",
+      "scenario": "lava_foreground",
+      "azimut_gradi": -28,
+      "elevazione_gradi": -16,
+      "focale_mm": 24,
+      "distanza_m": 6.2,
+      "soggetto": "aion",
+      "movimento": "tilt_up",
+      "durata_s": 1.0,
+      "fov_verticale_gradi": 53.13,
+      "occupazione_stimata": 0.419
+    },
+    {
+      "nome": "03_sopra_spalla_rivale",
+      "funzione": "minaccia e profondita",
+      "scenario": "fossato_turchese",
+      "azimut_gradi": 24,
+      "elevazione_gradi": 4,
+      "focale_mm": 50,
+      "distanza_m": 8.5,
+      "soggetto": "entrambi",
+      "movimento": "push_in",
+      "durata_s": 1.0,
+      "fov_verticale_gradi": 26.99,
+      "occupazione_stimata": 1.029
+    },
+    {
+      "nome": "04_primo_piano_acting",
+      "funzione": "faccia, dente oro, occhio rosso",
+      "scenario": "pubblico_bokeh",
+      "azimut_gradi": -8,
+      "elevazione_gradi": -4,
+      "focale_mm": 85,
+      "distanza_m": 5.4,
+      "soggetto": "entrambi",
+      "movimento": "micro_pan",
+      "durata_s": 1.0,
+      "fov_verticale_gradi": 16.07,
+      "occupazione_stimata": 1.25
+    },
+    {
+      "nome": "05_top_down_tattico",
+      "funzione": "posizioni, fossato, megalodonte",
+      "scenario": "arena_zenitale",
+      "azimut_gradi": 0,
+      "elevazione_gradi": 62,
+      "focale_mm": 32,
+      "distanza_m": 22,
+      "soggetto": "arena",
+      "movimento": "rotazione_lenta",
+      "durata_s": 1.0,
+      "fov_verticale_gradi": 41.11,
+      "occupazione_stimata": 0.545
+    },
+    {
+      "nome": "06_tracking_laterale",
+      "funzione": "azione e parallasse",
+      "scenario": "tribune_aurora",
+      "azimut_gradi": 38,
+      "elevazione_gradi": 2,
+      "focale_mm": 35,
+      "distanza_m": 10.5,
+      "soggetto": "entrambi",
+      "movimento": "tracking_laterale",
+      "durata_s": 1.0,
+      "fov_verticale_gradi": 37.85,
+      "occupazione_stimata": 0.583
+    }
+  ],
+  "gate_regia": {
+    "ok": true,
+    "errori": [],
+    "shot": 6,
+    "azimut_range_gradi": 66,
+    "elevazione_range_gradi": 78,
+    "focali_mm": [
+      28,
+      24,
+      50,
+      85,
+      32,
+      35
+    ],
+    "scenari": [
+      "vulcano_crepuscolo",
+      "lava_foreground",
+      "fossato_turchese",
+      "pubblico_bokeh",
+      "arena_zenitale",
+      "tribune_aurora"
+    ],
+    "occupazioni_stimate": [
+      0.438,
+      0.419,
+      1.029,
+      1.25,
+      0.545,
+      0.583
+    ],
+    "asse_180_rispettato": true,
+    "un_movimento_per_shot": true
+  }
+}

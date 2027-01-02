@@ -1,0 +1,79 @@
+{
+  "modulo": "FisicaMovimenti3",
+  "software_riferimento": [
+    {
+      "nome": "Box2D",
+      "licenza": "MIT",
+      "meccanismo": "corpi rigidi, impulsi, restituzione/attrito",
+      "integrazione": "meccanismo ricostruito originale (CorpoCerchio)"
+    },
+    {
+      "nome": "Chipmunk2D/Pymunk",
+      "licenza": "MIT",
+      "meccanismo": "solver vincoli, spazio corpi",
+      "integrazione": "meccanismo ricostruito originale (VincoloDistanza)"
+    },
+    {
+      "nome": "Rapier",
+      "licenza": "Apache-2.0",
+      "meccanismo": "timestep fisso deterministico",
+      "integrazione": "meccanismo ricostruito originale (accumulatore 120Hz)"
+    },
+    {
+      "nome": "Bullet",
+      "licenza": "zlib",
+      "meccanismo": "vincoli iterativi, soft secondary",
+      "integrazione": "meccanismo ricostruito originale (solver iterativo)"
+    },
+    {
+      "nome": "Matter.js",
+      "licenza": "MIT",
+      "meccanismo": "integrazione Verlet, catene",
+      "integrazione": "meccanismo ricostruito originale (Particella/CatenaSecondaria)"
+    }
+  ],
+  "fisica": {
+    "apice_salto_m": 1.036,
+    "atterraggi": 1,
+    "penetrazione_precorrezione_max_m": 0.03519,
+    "penetrazione_residua_max_m": 0.0,
+    "errore_vincoli_rel_max": 0.01068,
+    "detriti": 14,
+    "rimbalzi_totali": 36,
+    "restituzione_misurata_media": 0.472,
+    "recoil_rivale_max_m": 0.093,
+    "hash_stati": "d613c043990a4853"
+  },
+  "deterministico": true,
+  "penetrazione_prima_m": 0.57,
+  "frame": 72,
+  "fps_nativi": 24,
+  "durata_mp4_s": 3.0,
+  "frozen": 0,
+  "motion_medio": 2.737,
+  "pixel_prima": {
+    "saturazione": 0.6238,
+    "dettaglio": 0.0038,
+    "contrasto": 0.1566
+  },
+  "pixel_dopo": {
+    "saturazione": 0.6242,
+    "dettaglio": 0.0037,
+    "contrasto": 0.156
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "invarianti": {
+    "aion_sinistra_2_6m": true,
+    "rivale_destra_4_2m_scala_1_615": true,
+    "un_dente_oro": true,
+    "occhio_destro_anatomico_rosso": true,
+    "megalodonti": 1,
+    "testo_in_scena": false
+  },
+  "tempo_proof_s": 60.39,
+  "gate_pass": true
+}

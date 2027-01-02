@@ -1,0 +1,51 @@
+[
+  {
+    "name": "AION Materiali PBR 3",
+    "role": "app interna: preset, mappe, BRDF, lookdev, gate, export",
+    "license": "codice originale AION; NumPy BSD-3; Pillow HPND",
+    "commercial": true,
+    "integration": "modulo Python nel motore"
+  },
+  {
+    "name": "Material Maker",
+    "role": "authoring nodale procedurale e painting PBR",
+    "license": "MIT (editor); verificare licenza dei singoli materiali community",
+    "commercial": true,
+    "integration": "import mappe PNG/EXR; processo esterno opzionale"
+  },
+  {
+    "name": "Godot StandardMaterial3D/ORMMaterial3D",
+    "role": "materiali realtime metallic-roughness, clearcoat, anisotropy, ORM",
+    "license": "MIT",
+    "commercial": true,
+    "integration": "export GDScript + mappe"
+  },
+  {
+    "name": "Blender Principled BSDF",
+    "role": "lookdev/hero Cycles, sheen, coat, anisotropy, subsurface",
+    "license": "GPL; processo esterno separato, output libero",
+    "commercial": true,
+    "integration": "export script Python + mappe"
+  },
+  {
+    "name": "MaterialX / OpenPBR",
+    "role": "scambio materiali e modello surface moderno",
+    "license": "Apache-2.0 / variante MaterialX da conservare con notice",
+    "commercial": true,
+    "integration": "export .mtlx semplificato + parametri OpenPBR nel JSON AION"
+  },
+  {
+    "name": "glTF 2.0 PBR + KHR extensions",
+    "role": "consegna GLB: metallic-roughness, clearcoat, sheen, anisotropy, ior",
+    "license": "specifica Khronos; implementazioni secondo rispettive licenze",
+    "commercial": true,
+    "integration": "export blocco materials + extensionsUsed"
+  },
+  {
+    "name": "three.js / Babylon.js",
+    "role": "preview WebGPU/WebGL e runner PC",
+    "license": "MIT / Apache-2.0",
+    "commercial": true,
+    "integration": "parametri glTF compatibili"
+  }
+]

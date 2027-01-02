@@ -1,0 +1,66 @@
+{
+  "livello_iniziale": 55.05,
+  "livello_proiettato": 64.61,
+  "target": 64.0,
+  "assi_proiettati": {
+    "forme": 62,
+    "acting": 64,
+    "ambienti": 67,
+    "movimenti": 58,
+    "shader": 68,
+    "suoni_vfx": 60,
+    "colori": 74
+  },
+  "scelti": [
+    "fusione-proof-unica",
+    "shapekey-acting-camera-vicina",
+    "arena-glb-pbr-texture",
+    "profondita-1z-dof",
+    "sculpt-teste-mani-su-glB",
+    "interno-bocca-denti",
+    "blink-sguardo-brow",
+    "audio-sync-14lufs",
+    "pubblico-istanziato-lava",
+    "pbr-in-scena-envmap",
+    "gate-monitor-barra"
+  ],
+  "minuti_totali": 860,
+  "onde": [
+    [
+      "fusione-proof-unica"
+    ],
+    [
+      "shapekey-acting-camera-vicina"
+    ],
+    [
+      "arena-glb-pbr-texture"
+    ],
+    [
+      "profondita-1z-dof"
+    ],
+    [
+      "sculpt-teste-mani-su-glB"
+    ],
+    [
+      "interno-bocca-denti",
+      "blink-sguardo-brow",
+      "audio-sync-14lufs"
+    ],
+    [
+      "pubblico-istanziato-lava"
+    ],
+    [
+      "pbr-in-scena-envmap",
+      "gate-monitor-barra"
+    ]
+  ],
+  "duplicati_rimossi": 1,
+  "vietate_bloccate": [
+    "compra-gpu-carta",
+    "youtube-diretto",
+    "everxcloud",
+    "kaggle-pubblicabile"
+  ],
+  "ram_max_onda": 4800,
+  "pesanti_max_onda": 1
+}

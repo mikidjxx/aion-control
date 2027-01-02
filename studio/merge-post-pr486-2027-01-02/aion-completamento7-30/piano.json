@@ -1,0 +1,39 @@
+{
+  "livello_ora": 55.09,
+  "livello_proiettato": 64.53,
+  "target": 64.0,
+  "raggiunto_proiezione": true,
+  "assi_proiettati": {
+    "forme": 59,
+    "ambienti": 64,
+    "acting": 67,
+    "movimenti": 58,
+    "shader": 74,
+    "suoni_vfx": 55,
+    "colori": 74
+  },
+  "scelte": [
+    "shapekey acting camera vicina",
+    "arena GLB profondita 1/Z pubblico istanziato",
+    "sculpt teste/mani su GLB v004",
+    "PBR texture su corpi GLB"
+  ],
+  "onde": [
+    [
+      "shapekey acting camera vicina"
+    ],
+    [
+      "arena GLB profondita 1/Z pubblico istanziato"
+    ],
+    [
+      "sculpt teste/mani su GLB v004",
+      "PBR texture su corpi GLB"
+    ]
+  ],
+  "vietate_bloccate": [
+    "render con carta",
+    "upload youtube diretto"
+  ],
+  "minuti": 300,
+  "gruppi_merge": 1
+}

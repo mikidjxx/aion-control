@@ -1,0 +1,115 @@
+<?xml version='1.0' encoding='utf-8'?>
+<materialx version="1.39">
+  <open_pbr_surface name="pelle-squalo-aion" type="surfaceshader">
+    <input name="base_color" type="color3" value="0.16, 0.34, 0.48" />
+    <input name="base_metalness" type="float" value="0.0" />
+    <input name="specular_roughness" type="float" value="0.38" />
+    <input name="coat_weight" type="float" value="0.65" />
+    <input name="coat_roughness" type="float" value="0.18" />
+    <input name="fuzz_weight" type="float" value="0.0" />
+    <input name="fuzz_color" type="color3" value="1.0, 1.0, 1.0" />
+    <input name="emission_color" type="color3" value="0.0, 0.0, 0.0" />
+    <input name="emission_luminance" type="float" value="0.0" />
+    <input name="transmission_weight" type="float" value="0.0" />
+    <input name="specular_ior" type="float" value="1.5" />
+  </open_pbr_surface>
+  <surfacematerial name="pelle-squalo-aion_material" type="material" />
+  <open_pbr_surface name="criniera-oro" type="surfaceshader">
+    <input name="base_color" type="color3" value="0.72, 0.42, 0.08" />
+    <input name="base_metalness" type="float" value="0.08" />
+    <input name="specular_roughness" type="float" value="0.46" />
+    <input name="coat_weight" type="float" value="0.0" />
+    <input name="coat_roughness" type="float" value="0.25" />
+    <input name="fuzz_weight" type="float" value="0.8" />
+    <input name="fuzz_color" type="color3" value="1.0, 0.72, 0.22" />
+    <input name="emission_color" type="color3" value="0.0, 0.0, 0.0" />
+    <input name="emission_luminance" type="float" value="0.0" />
+    <input name="transmission_weight" type="float" value="0.0" />
+    <input name="specular_ior" type="float" value="1.5" />
+  </open_pbr_surface>
+  <surfacematerial name="criniera-oro_material" type="material" />
+  <open_pbr_surface name="smoking-battaglia" type="surfaceshader">
+    <input name="base_color" type="color3" value="0.065, 0.075, 0.12" />
+    <input name="base_metalness" type="float" value="0.0" />
+    <input name="specular_roughness" type="float" value="0.72" />
+    <input name="coat_weight" type="float" value="0.0" />
+    <input name="coat_roughness" type="float" value="0.25" />
+    <input name="fuzz_weight" type="float" value="0.45" />
+    <input name="fuzz_color" type="color3" value="0.45, 0.5, 0.8" />
+    <input name="emission_color" type="color3" value="0.0, 0.0, 0.0" />
+    <input name="emission_luminance" type="float" value="0.0" />
+    <input name="transmission_weight" type="float" value="0.0" />
+    <input name="specular_ior" type="float" value="1.5" />
+  </open_pbr_surface>
+  <surfacematerial name="smoking-battaglia_material" type="material" />
+  <open_pbr_surface name="dente-oro" type="surfaceshader">
+    <input name="base_color" type="color3" value="0.83, 0.55, 0.12" />
+    <input name="base_metalness" type="float" value="1.0" />
+    <input name="specular_roughness" type="float" value="0.3" />
+    <input name="coat_weight" type="float" value="0.0" />
+    <input name="coat_roughness" type="float" value="0.25" />
+    <input name="fuzz_weight" type="float" value="0.0" />
+    <input name="fuzz_color" type="color3" value="1.0, 1.0, 1.0" />
+    <input name="emission_color" type="color3" value="0.0, 0.0, 0.0" />
+    <input name="emission_luminance" type="float" value="0.0" />
+    <input name="transmission_weight" type="float" value="0.0" />
+    <input name="specular_ior" type="float" value="1.5" />
+  </open_pbr_surface>
+  <surfacematerial name="dente-oro_material" type="material" />
+  <open_pbr_surface name="pelo-gorilla-rivale" type="surfaceshader">
+    <input name="base_color" type="color3" value="0.1, 0.09, 0.095" />
+    <input name="base_metalness" type="float" value="0.0" />
+    <input name="specular_roughness" type="float" value="0.82" />
+    <input name="coat_weight" type="float" value="0.0" />
+    <input name="coat_roughness" type="float" value="0.25" />
+    <input name="fuzz_weight" type="float" value="0.65" />
+    <input name="fuzz_color" type="color3" value="0.55, 0.48, 0.42" />
+    <input name="emission_color" type="color3" value="0.0, 0.0, 0.0" />
+    <input name="emission_luminance" type="float" value="0.0" />
+    <input name="transmission_weight" type="float" value="0.0" />
+    <input name="specular_ior" type="float" value="1.5" />
+  </open_pbr_surface>
+  <surfacematerial name="pelo-gorilla-rivale_material" type="material" />
+  <open_pbr_surface name="pelle-gorilla-rivale" type="surfaceshader">
+    <input name="base_color" type="color3" value="0.42, 0.27, 0.18" />
+    <input name="base_metalness" type="float" value="0.0" />
+    <input name="specular_roughness" type="float" value="0.58" />
+    <input name="coat_weight" type="float" value="0.18" />
+    <input name="coat_roughness" type="float" value="0.25" />
+    <input name="fuzz_weight" type="float" value="0.0" />
+    <input name="fuzz_color" type="color3" value="1.0, 1.0, 1.0" />
+    <input name="emission_color" type="color3" value="0.0, 0.0, 0.0" />
+    <input name="emission_luminance" type="float" value="0.0" />
+    <input name="transmission_weight" type="float" value="0.0" />
+    <input name="specular_ior" type="float" value="1.5" />
+  </open_pbr_surface>
+  <surfacematerial name="pelle-gorilla-rivale_material" type="material" />
+  <open_pbr_surface name="basalto-lava-arena" type="surfaceshader">
+    <input name="base_color" type="color3" value="0.075, 0.065, 0.08" />
+    <input name="base_metalness" type="float" value="0.0" />
+    <input name="specular_roughness" type="float" value="0.9" />
+    <input name="coat_weight" type="float" value="0.0" />
+    <input name="coat_roughness" type="float" value="0.25" />
+    <input name="fuzz_weight" type="float" value="0.0" />
+    <input name="fuzz_color" type="color3" value="1.0, 1.0, 1.0" />
+    <input name="emission_color" type="color3" value="1.0, 0.24, 0.025" />
+    <input name="emission_luminance" type="float" value="2.4" />
+    <input name="transmission_weight" type="float" value="0.0" />
+    <input name="specular_ior" type="float" value="1.5" />
+  </open_pbr_surface>
+  <surfacematerial name="basalto-lava-arena_material" type="material" />
+  <open_pbr_surface name="acqua-turchese-fossato" type="surfaceshader">
+    <input name="base_color" type="color3" value="0.02, 0.42, 0.5" />
+    <input name="base_metalness" type="float" value="0.0" />
+    <input name="specular_roughness" type="float" value="0.12" />
+    <input name="coat_weight" type="float" value="1.0" />
+    <input name="coat_roughness" type="float" value="0.08" />
+    <input name="fuzz_weight" type="float" value="0.0" />
+    <input name="fuzz_color" type="color3" value="1.0, 1.0, 1.0" />
+    <input name="emission_color" type="color3" value="0.0, 0.0, 0.0" />
+    <input name="emission_luminance" type="float" value="0.0" />
+    <input name="transmission_weight" type="float" value="0.55" />
+    <input name="specular_ior" type="float" value="1.333" />
+  </open_pbr_surface>
+  <surfacematerial name="acqua-turchese-fossato_material" type="material" />
+</materialx>

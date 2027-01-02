@@ -1,0 +1,182 @@
+{
+  "livello_base_misurato": 58.6,
+  "target": 64.0,
+  "livello_proiettato": 64.1,
+  "assi_base": {
+    "forme": 45,
+    "acting": 52,
+    "movimenti": 64,
+    "shader": 68,
+    "ambienti": 56,
+    "colori": 76,
+    "suoni_vfx": 62
+  },
+  "assi_proiettati": {
+    "forme": 55.0,
+    "acting": 62.0,
+    "movimenti": 68.0,
+    "shader": 68.0,
+    "ambienti": 61.0,
+    "colori": 78.0,
+    "suoni_vfx": 64.0
+  },
+  "pesi": {
+    "forme": 20,
+    "acting": 20,
+    "movimenti": 15,
+    "shader": 15,
+    "ambienti": 10,
+    "colori": 10,
+    "suoni_vfx": 10
+  },
+  "interventi_scelti": [
+    {
+      "id": "sculpt_teste_mani_glb",
+      "nome": "Sculpt teste/mani su GLB v004",
+      "asse": "forme",
+      "guadagno": 6,
+      "costo_min": 95,
+      "ram_mb": 4200,
+      "pesante": true,
+      "dipendenze": [],
+      "prova_richiesta": "forme>=51 in proof fusa"
+    },
+    {
+      "id": "strand_criniera_pelo",
+      "nome": "Strand criniera/pelo in scena",
+      "asse": "forme",
+      "guadagno": 4,
+      "costo_min": 80,
+      "ram_mb": 3900,
+      "pesante": true,
+      "dipendenze": [
+        "sculpt_teste_mani_glb"
+      ],
+      "prova_richiesta": "forme>=55, niente blocchi"
+    },
+    {
+      "id": "shapekey_bocca_brow",
+      "nome": "Shapekey bocca/brow/occhio rosso",
+      "asse": "acting",
+      "guadagno": 5,
+      "costo_min": 70,
+      "ram_mb": 3100,
+      "pesante": true,
+      "dipendenze": [
+        "sculpt_teste_mani_glb"
+      ],
+      "prova_richiesta": "acting>=57 camera vicina"
+    },
+    {
+      "id": "mani_acting_grip",
+      "nome": "Mani acting + grip IK morso",
+      "asse": "acting",
+      "guadagno": 3,
+      "costo_min": 55,
+      "ram_mb": 2400,
+      "pesante": false,
+      "dipendenze": [
+        "shapekey_bocca_brow"
+      ],
+      "prova_richiesta": "acting>=60 margini>=24px"
+    },
+    {
+      "id": "ambienti_godot_depth",
+      "nome": "Ambienti Godot depth 1/Z vera",
+      "asse": "ambienti",
+      "guadagno": 5,
+      "costo_min": 75,
+      "ram_mb": 3600,
+      "pesante": true,
+      "dipendenze": [],
+      "prova_richiesta": "ambienti>=61 parallasse monotona"
+    },
+    {
+      "id": "ik_fisica_rig",
+      "nome": "IK+fisica sul rig (foot plant/recoil)",
+      "asse": "movimenti",
+      "guadagno": 4,
+      "costo_min": 60,
+      "ram_mb": 2800,
+      "pesante": false,
+      "dipendenze": [],
+      "prova_richiesta": "movimenti>=68 slide/penetrazione 0"
+    },
+    {
+      "id": "audio_sync_lufs",
+      "nome": "Audio sync beat -14 LUFS",
+      "asse": "suoni_vfx",
+      "guadagno": 2,
+      "costo_min": 25,
+      "ram_mb": 900,
+      "pesante": false,
+      "dipendenze": [],
+      "prova_richiesta": "suoni_vfx>=64 -14 LUFS"
+    },
+    {
+      "id": "palette_grade64",
+      "nome": "Palette+grade 64 micro-strati",
+      "asse": "colori",
+      "guadagno": 2,
+      "costo_min": 20,
+      "ram_mb": 800,
+      "pesante": false,
+      "dipendenze": [],
+      "prova_richiesta": "colori>=78 clipping<8%"
+    },
+    {
+      "id": "camera_angolazioni",
+      "nome": "Angolazioni/inquadrature picchi",
+      "asse": "acting",
+      "guadagno": 2,
+      "costo_min": 35,
+      "ram_mb": 1500,
+      "pesante": false,
+      "dipendenze": [
+        "shapekey_bocca_brow"
+      ],
+      "prova_richiesta": "acting+2 soggetti 25-60% quadro"
+    }
+  ],
+  "costo_totale_min_modello": 515,
+  "makespan_onde_min_modello": 415,
+  "onde": [
+    [
+      "sculpt_teste_mani_glb",
+      "audio_sync_lufs"
+    ],
+    [
+      "strand_criniera_pelo",
+      "palette_grade64"
+    ],
+    [
+      "ambienti_godot_depth"
+    ],
+    [
+      "shapekey_bocca_brow"
+    ],
+    [
+      "ik_fisica_rig",
+      "mani_acting_grip"
+    ],
+    [
+      "camera_angolazioni"
+    ]
+  ],
+  "ram_max_onda_mb": 5200,
+  "pesanti_max_onda": 1,
+  "regole_dure": {
+    "carta_spesa": false,
+    "youtube_diretto": false,
+    "everx": false,
+    "minimax_hunyuan_ue": false,
+    "kaggle_pubblicabile": false
+  },
+  "audit": {
+    "cartelle_agente": 275,
+    "complete_4su4": 178,
+    "incomplete": 97
+  },
+  "nota": "Proiezione ottimizzata: il livello >=64 conta solo dopo proof fusa rimisurata dal Monitor.",
+  "fingerprint": "20880a024b4df8f8"
+}

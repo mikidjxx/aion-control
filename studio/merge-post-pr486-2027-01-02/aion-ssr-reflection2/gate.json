@@ -1,0 +1,49 @@
+{
+  "prima": {
+    "saturazione": 0.6194,
+    "dettaglio": 0.0269,
+    "contrasto": 0.1834
+  },
+  "dopo": {
+    "saturazione": 0.6071,
+    "dettaglio": 0.0342,
+    "contrasto": 0.1847
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "ssr": {
+    "pixel_riflettenti": 38238,
+    "hit_rate_medio": 0.5,
+    "passi_medi_hit": 32.97,
+    "fresnel_medio": 0.0414,
+    "peso_medio": 0.4864,
+    "passi_max": 56,
+    "raffinamento_binario": 4
+  },
+  "frame_nativi": 24,
+  "fps_nativi": 12,
+  "output_fps": 24,
+  "duplicazione_dichiarata": true,
+  "motion_medio": 5.711,
+  "congelati": 0,
+  "invarianti": {
+    "aion_sinistra_m": 2.6,
+    "rivale_destra_m": 4.2,
+    "scala": 1.615,
+    "dente_oro": 1,
+    "occhio_rosso": "solo destro anatomico",
+    "megalodonti": 1,
+    "testo": 0
+  },
+  "gate_pixel": true,
+  "monitor_film3d": "FAIL finche forme/acting <85 (SSR su proof primitivi)",
+  "durata_s": 2.0
+}

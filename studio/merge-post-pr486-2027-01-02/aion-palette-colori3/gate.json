@@ -1,0 +1,22 @@
+{
+ "palette": 243,
+ "colori_totali": 1944,
+ "colori_unici": 1470,
+ "saturazione_media": 0.4332,
+ "contrasto_fondo_luce_medio": 8.1,
+ "contrasto_min": 4.67,
+ "palette_contrasto_aa": 243,
+ "proof_saturazione": 0.6335,
+ "proof_dettaglio": 0.0043,
+ "proof_contrasto": 0.1763,
+ "benchmark_mecha_cat": {
+  "sat": 0.337,
+  "dettaglio": 0.0562,
+  "contrasto": 0.155
+ },
+ "gate_palette": "PASS",
+ "gate_pixel": "MISTO (dettaglio sotto soglia monitor 0.025)",
+ "frozen": 0,
+ "motion_media": 6.312,
+ "monitor_film3d": "FAIL (palette su scena stilizzata, niente sculpt/acting)"
+}

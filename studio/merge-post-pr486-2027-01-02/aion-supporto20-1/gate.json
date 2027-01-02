@@ -1,0 +1,19 @@
+{
+  "task_totali": 83,
+  "pianificate": 70,
+  "duplicati_rimossi": 8,
+  "vietate_bloccate": 5,
+  "onde": 27,
+  "ram_max_onda_mb": 5050,
+  "pesanti_max_onda": 1,
+  "help_pack": 70,
+  "gruppi_merge": 14,
+  "naive_ram_mb": 102050,
+  "tempo_modello_naive_min": 11400.0,
+  "tempo_modello_onde_min": 1741,
+  "speedup_modello": 6.55,
+  "deterministico": true,
+  "livello_animazione": 55.1,
+  "obiettivo": 100,
+  "pass": true
+}

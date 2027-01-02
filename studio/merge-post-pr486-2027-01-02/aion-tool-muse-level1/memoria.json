@@ -1,0 +1,51 @@
+{
+ "fatti": [
+  {
+   "fatto": "subdivision su mesh GLB mergiate v004 = OOM garantito, mai farla",
+   "campo": "grafica3d",
+   "id": "649e074eb48164c5"
+  },
+  {
+   "fatto": "arena GLB scalata 0.23333 nei nodi, non applicare scala seconda volta",
+   "campo": "ambienti",
+   "id": "39a2bfee24f64006"
+  },
+  {
+   "fatto": "rivale occhio sinistro cicatrice, solo destro rosso, scala 1.615",
+   "campo": "acting",
+   "id": "54e5de451218ee7b"
+  },
+  {
+   "fatto": "Aion via ciano: testa grigio-blu profondo, criniera oro, 1 dente oro",
+   "campo": "colori",
+   "id": "abdaf403e538b315"
+  },
+  {
+   "fatto": "ZeroGPU piano hero 231/300s, riserva QA 69s, niente auto-retry",
+   "campo": "gpu",
+   "id": "0eb59781f7528306"
+  },
+  {
+   "fatto": "tasto Pubblica senza feedback sembrava morto: feedback immediato sempre",
+   "campo": "sito",
+   "id": "0389bfff43c4959b"
+  },
+  {
+   "fatto": "dettaglio benchmark Mecha Cat 0.0562, soglia monitor 0.025",
+   "campo": "dettagli",
+   "id": "b6e2dcbad0d23481"
+  },
+  {
+   "fatto": "niente carta decisione Mirko, EverX evitato, YouTube diretto in pausa",
+   "campo": "regole",
+   "id": "abf37aa34cbf7637"
+  }
+ ],
+ "decisioni": [
+  {
+   "decisione": "piano 14d9f862009e3d97: 64 task, 19 onde, 13 gruppi merge",
+   "prev": "GENESI",
+   "hash": "8b5738825cb29e4f"
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+  "agente": "PostProcessing3",
+  "regola": "meccanismi generici replicati originalmente, nessun codice/asset proprietario, GPL solo processo esterno separato",
+  "software": [
+    {
+      "software": "Blender Compositor",
+      "licenza": "GPL-3",
+      "uso": "processo esterno separato",
+      "logica_replicata": "grafo pass ordinati abilitabili con parametri"
+    },
+    {
+      "software": "Natron",
+      "licenza": "GPL-2",
+      "uso": "processo esterno separato",
+      "logica_replicata": "nodi comp float, cache per pass"
+    },
+    {
+      "software": "OpenColorIO",
+      "licenza": "BSD-3",
+      "uso": "incorporabile con notice",
+      "logica_replicata": "luce lineare float32, encode sRGB finale"
+    },
+    {
+      "software": "OpenImageIO",
+      "licenza": "Apache-2.0/BSD-3",
+      "uso": "incorporabile con notice",
+      "logica_replicata": "buffer float, operazioni per canale"
+    },
+    {
+      "software": "FFmpeg filtri",
+      "licenza": "LGPL-2.1+",
+      "uso": "processo esterno",
+      "logica_replicata": "catena filtri dichiarativa, loudnorm audio"
+    },
+    {
+      "software": "darktable / RawTherapee",
+      "licenza": "GPL-3",
+      "uso": "processo esterno separato",
+      "logica_replicata": "lift/gamma/gain, qualifier HSL, vibrance"
+    },
+    {
+      "software": "three.js postprocessing",
+      "licenza": "MIT",
+      "uso": "incorporabile con notice",
+      "logica_replicata": "bloom multi-scala soglia morbida, vignetta, grana"
+    },
+    {
+      "software": "AMD FidelityFX CAS",
+      "licenza": "MIT",
+      "uso": "incorporabile con notice",
+      "logica_replicata": "sharpening adattivo al contrasto locale"
+    },
+    {
+      "software": "G'MIC",
+      "licenza": "CeCILL",
+      "uso": "processo esterno separato",
+      "logica_replicata": "dettaglio multi-scala mascherato anti-alone"
+    }
+  ]
+}

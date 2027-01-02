@@ -1,0 +1,41 @@
+{
+ "pianificate": 60,
+ "duplicati": 6,
+ "bloccate": 5,
+ "onde": 29,
+ "help_pack": 60,
+ "ram_max_onda_mb": 5115,
+ "tempo_naive_min": 6798.0,
+ "tempo_ott_min": 1539,
+ "speedup_modello": 4.42,
+ "livello_ora": 55.1,
+ "livello_proiettato": 69.4,
+ "obiettivo": 100,
+ "assi_ora": {
+  "forme": 45,
+  "ambienti": 48,
+  "acting": 52,
+  "suoni_vfx": 55,
+  "movimenti": 58,
+  "shader": 62,
+  "colori": 74
+ },
+ "assi_proiettati": {
+  "forme": 60,
+  "ambienti": 63,
+  "acting": 67,
+  "suoni_vfx": 70,
+  "movimenti": 70,
+  "shader": 74,
+  "colori": 82
+ },
+ "merge_pack": 12,
+ "critici": [
+  "t0",
+  "t10",
+  "t20",
+  "t30",
+  "t40"
+ ],
+ "hash": "0c8b43dfb084f5ab"
+}

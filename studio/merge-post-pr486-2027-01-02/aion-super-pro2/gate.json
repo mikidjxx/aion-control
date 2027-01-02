@@ -1,0 +1,21 @@
+{
+  "agente": "SuperPro2",
+  "livello_ora": 55.1,
+  "obiettivo": 100.0,
+  "task_totali": 73,
+  "pianificate": 60,
+  "duplicati_diventati_helper": 8,
+  "bloccate_regole": 5,
+  "onde": 30,
+  "ram_max_onda_mb": 3400,
+  "ram_naive_mb": 70400,
+  "speedup_modello": 3.81,
+  "deterministico": true,
+  "percorso_critico": [
+    "forme_sculpt",
+    "acting",
+    "ambienti"
+  ],
+  "pass": true,
+  "nota": "modello dichiarato, non misura su agenti veri; monitor film-3D FAIL finche forme/acting <85"
+}

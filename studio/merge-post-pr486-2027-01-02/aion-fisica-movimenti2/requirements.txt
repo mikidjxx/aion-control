@@ -1,0 +1,2 @@
+pymunk==7.1.0
+# vendor/ locale (6,4 MB) fuori repo; licenza MIT, uso commerciale Italia ok

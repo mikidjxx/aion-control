@@ -1,0 +1,45 @@
+{
+  "prima": {
+    "saturazione": 0.1948,
+    "dettaglio": 0.0153,
+    "contrasto": 0.1496
+  },
+  "dopo": {
+    "saturazione": 0.2015,
+    "dettaglio": 0.0158,
+    "contrasto": 0.1454
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "gate_pixel_pass": false,
+  "ssr": {
+    "pixel_riflettenti_pct": 23.74,
+    "hit_rate_pct": 99.84,
+    "fresnel_medio": 0.36
+  },
+  "frame_nativi": "24 @12fps, output 540x960 24fps upscale+duplicazione dichiarati",
+  "motion": 0.054,
+  "frozen": 0,
+  "monitor_film3d": "FAIL (SSR su plate mesh primitive, depth proxy non scena 3D vera)",
+  "ffprobe": {
+    "streams": [
+      {
+        "width": 540,
+        "height": 960,
+        "r_frame_rate": "24/1",
+        "nb_frames": "48"
+      }
+    ],
+    "format": {
+      "duration": "2.000000"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "prima": {
+    "saturazione": 0.5535,
+    "dettaglio": 0.0076,
+    "contrasto": 0.1796
+  },
+  "dopo": {
+    "saturazione": 0.4063,
+    "dettaglio": 0.0098,
+    "contrasto": 0.1566
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "pass_pixel": {
+    "saturazione": true,
+    "dettaglio": false,
+    "contrasto": true
+  },
+  "frame_nativi": "16 @8fps (VM contesa, load>13)",
+  "output": "540x960 24fps duplicazione dichiarata",
+  "motion_media": 3.633,
+  "frozen": 0,
+  "scala_rivale_aion": 1.6156,
+  "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m solo occhio destro anatomico rosso, sinistro cicatrice; 1 megalodonte; niente testo in scena",
+  "ffprobe": {
+    "streams": [
+      {
+        "width": 540,
+        "height": 960,
+        "r_frame_rate": "24/1",
+        "nb_frames": "48"
+      }
+    ],
+    "format": {
+      "duration": "2.000000"
+    }
+  },
+  "monitor_film3d": "FAIL (plate stilizzata, niente sculpt/skinning/strand veri)"
+}

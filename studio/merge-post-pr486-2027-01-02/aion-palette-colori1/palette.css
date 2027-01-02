@@ -1,0 +1,65 @@
+:root /* arena_vulcano */ {
+  --arena_vulcano-fondo: #160A2E;
+  --arena_vulcano-ambiente: #3B1D6E;
+  --arena_vulcano-superficie: #2A2A3A;
+  --arena_vulcano-protagonista: #4A7FA5;
+  --arena_vulcano-accento: #F5B921;
+  --arena_vulcano-pericolo: #E63B1F;
+  --arena_vulcano-luce: #FFE9A8;
+  --arena_vulcano-testo: #FFF6E0;
+}
+
+:root /* orbit_pianeta */ {
+  --orbit_pianeta-fondo: #0B1030;
+  --orbit_pianeta-ambiente: #1D4E89;
+  --orbit_pianeta-superficie: #7FD1C0;
+  --orbit_pianeta-protagonista: #F2F2F2;
+  --orbit_pianeta-accento: #FFD23F;
+  --orbit_pianeta-pericolo: #FF5D5D;
+  --orbit_pianeta-luce: #CFF6FF;
+  --orbit_pianeta-testo: #FFFFFF;
+}
+
+:root /* racing_giorno */ {
+  --racing_giorno-fondo: #87CEEB;
+  --racing_giorno-ambiente: #3FA34D;
+  --racing_giorno-superficie: #5A5A5A;
+  --racing_giorno-protagonista: #FF8C42;
+  --racing_giorno-accento: #FFD23F;
+  --racing_giorno-pericolo: #D7263D;
+  --racing_giorno-luce: #FFF3B0;
+  --racing_giorno-testo: #14213D;
+}
+
+:root /* horror_ombra */ {
+  --horror_ombra-fondo: #0A0A12;
+  --horror_ombra-ambiente: #1B2A4A;
+  --horror_ombra-superficie: #2E2E3A;
+  --horror_ombra-protagonista: #9AA5B1;
+  --horror_ombra-accento: #F59E0B;
+  --horror_ombra-pericolo: #7F1D1D;
+  --horror_ombra-luce: #E5E7EB;
+  --horror_ombra-testo: #F9FAFB;
+}
+
+:root /* caramella */ {
+  --caramella-fondo: #2D1B4E;
+  --caramella-ambiente: #FF6FA5;
+  --caramella-superficie: #7BDFF2;
+  --caramella-protagonista: #FFF3B0;
+  --caramella-accento: #B2F7EF;
+  --caramella-pericolo: #EF476F;
+  --caramella-luce: #FFFFFF;
+  --caramella-testo: #2D1B4E;
+}
+
+:root /* deserto_tramonto */ {
+  --deserto_tramonto-fondo: #3D1D4E;
+  --deserto_tramonto-ambiente: #C65D21;
+  --deserto_tramonto-superficie: #E8A15C;
+  --deserto_tramonto-protagonista: #F4E1C1;
+  --deserto_tramonto-accento: #FFD23F;
+  --deserto_tramonto-pericolo: #9D0208;
+  --deserto_tramonto-luce: #FFE8C2;
+  --deserto_tramonto-testo: #FFF8E7;
+}

@@ -1,0 +1,62 @@
+{
+  "agente": "Particelle2",
+  "base": "aion-salto-qualita1/frames_post (18 frame, pingpong dichiarato)",
+  "proof": "/home/hatch/workspace/your_files/aion-particelle2/proof-particelle2-3s.mp4",
+  "frame_nativi": 36,
+  "fps_nativi": 12,
+  "durata_s": 3.0,
+  "lufs_misurati": -14.45,
+  "tecnologie": [
+    "pool SoA compattazione",
+    "emettitori rate+burst ring/cone",
+    "gravita/buoyancy/drag/vento",
+    "turbolenza curl-like",
+    "vortice aura",
+    "collisione pavimento rimbalzo+attrito",
+    "curve vita size/alpha/rampa blackbody",
+    "profondita z parallasse",
+    "streak di moto",
+    "scie framebuffer decay",
+    "fumo blending normale",
+    "protezione volti acting"
+  ],
+  "particelle": {
+    "vive_medie": 1532,
+    "vive_max": 1997,
+    "spawn_totali": 3831,
+    "sim_ms_frame": 11.7,
+    "render_ms_frame": 906.96,
+    "nota_perf": "misurata su rerun sim/render singolo, VM contesa"
+  },
+  "prima": {
+    "saturazione": 0.3902,
+    "dettaglio_gradiente": 0.0244,
+    "contrasto": 0.1544,
+    "clipping_alte": 0.0053,
+    "motion_medio": 18.064,
+    "frozen": 0,
+    "flash_eventi": 0
+  },
+  "dopo": {
+    "saturazione": 0.3873,
+    "dettaglio_gradiente": 0.0288,
+    "contrasto": 0.161,
+    "clipping_alte": 0.0158,
+    "motion_medio": 18.303,
+    "frozen": 0,
+    "flash_eventi": 0
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "gate_pixel_pass": true,
+  "monitor_film3d": "FAIL onesto: particelle 2.5D su base primitiva, non sculpt/acting film-3D",
+  "sha256": "6288ab0f17fe9535c14fceda898ebc6df140d70992ae18d999ee5e1249e81fde"
+}

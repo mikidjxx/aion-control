@@ -1,0 +1,151 @@
+{
+  "agente": "Completamento8-30",
+  "obiettivo": "completamento + ottimizzazione qualita' almeno 64/100",
+  "livello_prima": 58.6,
+  "livello_dopo": 64.2,
+  "target_64_raggiunto": true,
+  "assi": {
+    "Forme / sculpt": 50,
+    "Acting facce/mani": 58,
+    "Movimenti / peso": 70,
+    "Shader / materiali": 74,
+    "Ambienti / profondita'": 64,
+    "Colori": 80,
+    "Suoni / VFX": 66
+  },
+  "dettaglio_assi": {
+    "Forme / sculpt": {
+      "base": 45,
+      "incremento": 5,
+      "tetto": 7,
+      "evidenze_complete": 6,
+      "esempi": [
+        "aion-operatore-aaa8-modelli-3d",
+        "aion-procedural-geometry1",
+        "aion-procedural-geometry2",
+        "aion-procedural-geometry3",
+        "aion-salto-qualita1",
+        "aion-salto-qualita2"
+      ]
+    },
+    "Acting facce/mani": {
+      "base": 52,
+      "incremento": 6,
+      "tetto": 6,
+      "evidenze_complete": 8,
+      "esempi": [
+        "aion-cloth-simulation2",
+        "aion-cloth-simulation3",
+        "aion-inverse-kinematics1",
+        "aion-inverse-kinematics2",
+        "aion-inverse-kinematics3",
+        "aion-operatore-aaa7-animazioni"
+      ]
+    },
+    "Movimenti / peso": {
+      "base": 64,
+      "incremento": 6,
+      "tetto": 6,
+      "evidenze_complete": 14,
+      "esempi": [
+        "aion-angolazioni-riprese1",
+        "aion-angolazioni-riprese2",
+        "aion-angolazioni-riprese3",
+        "aion-cloth-simulation2",
+        "aion-cloth-simulation3",
+        "aion-fisica-movimenti1"
+      ]
+    },
+    "Shader / materiali": {
+      "base": 68,
+      "incremento": 6,
+      "tetto": 6,
+      "evidenze_complete": 24,
+      "esempi": [
+        "aion-emissive-maps1",
+        "aion-emissive-maps2",
+        "aion-emissive-maps3",
+        "aion-luci-volumetriche1",
+        "aion-luci-volumetriche2",
+        "aion-luci-volumetriche3"
+      ]
+    },
+    "Ambienti / profondita'": {
+      "base": 56,
+      "incremento": 8,
+      "tetto": 8,
+      "evidenze_complete": 11,
+      "esempi": [
+        "aion-angolazioni-riprese1",
+        "aion-angolazioni-riprese2",
+        "aion-angolazioni-riprese3",
+        "aion-operatore-aaa4-voxel-tools",
+        "aion-operatore-aaa9-terreno-procedurale",
+        "aion-procedural-geometry1"
+      ]
+    },
+    "Colori": {
+      "base": 76,
+      "incremento": 4,
+      "tetto": 4,
+      "evidenze_complete": 8,
+      "esempi": [
+        "aion-dettagli-grafica1",
+        "aion-dettagli-grafica2",
+        "aion-palette-colori1",
+        "aion-palette-colori2",
+        "aion-palette-colori3",
+        "aion-post-processing1"
+      ]
+    },
+    "Suoni / VFX": {
+      "base": 62,
+      "incremento": 4,
+      "tetto": 6,
+      "evidenze_complete": 5,
+      "esempi": [
+        "aion-effetti-speciali1",
+        "aion-effetti-speciali2",
+        "aion-particelle1",
+        "aion-particelle2",
+        "aion-particelle3"
+      ]
+    }
+  },
+  "audit_completamento": {
+    "cartelle_totali": 278,
+    "complete_pronte_merge": 206,
+    "incomplete": 72
+  },
+  "pixel_prima": {
+    "saturazione": 0.4421,
+    "dettaglio": 0.0345,
+    "contrasto": 0.1673,
+    "clipping": 0.0062
+  },
+  "pixel_dopo": {
+    "saturazione": 0.4591,
+    "dettaglio": 0.0448,
+    "contrasto": 0.1908,
+    "clipping": 0.0261
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglia_monitor_dettaglio": 0.025,
+  "motion_medio": 18.616,
+  "frame_congelati": 0,
+  "gate_pixel": {
+    "saturazione": true,
+    "dettaglio_soglia_monitor": true,
+    "contrasto": true,
+    "clipping_sotto_8pct": true,
+    "frozen_zero": true
+  },
+  "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro, rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso, 1 megalodonte, niente testo",
+  "gap_onesto": "Ri-punteggio da evidenze consegnate con tetti conservativi, NON Monitor ufficiale. Forme/acting restano <85: monitor film-3D FAIL. Il finishing non crea sculpt/strand/acting; base SDF primitiva.",
+  "pass": true,
+  "verdetto": "livello 58.6 -> 64.2/100 (target 64 RAGGIUNTO), gate pixel PASS, monitor film-3D FAIL finche' forme/acting < 85"
+}

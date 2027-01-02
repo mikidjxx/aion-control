@@ -1,0 +1,20 @@
+{
+  "livello_animazione": 55.1,
+  "obiettivo": "100 FILM-3D / 120 assurdo",
+  "task_totali": 42,
+  "pianificate": 30,
+  "duplicati_helper": 6,
+  "bloccate_regole": 5,
+  "escalation_mirko": 1,
+  "soccorse_helper": 5,
+  "onde": 12,
+  "max_pesanti_onda": 1,
+  "ram_max_onda_mb": 5150,
+  "ram_naive_mb": 59000,
+  "minuti_naive_modello": 1629.2,
+  "minuti_piano_modello": 730.2,
+  "speedup_modello": 2.23,
+  "pacchetti_merge": 6,
+  "help_pack_esempio": "[dettaglio] dettaglio superficie 64 strati v2 | helper: DettagliGrafica2 + filtri64 | micro-dettaglio in scena, target gradiente >=0,040 poi 0,056 | budget 36min/1400MB | Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, sinistro cicatrice; arena vulcano O42m fossato turchese esattamente 1 megalodonte; niente testo; benchmark Mecha Cat saturazione 0,337 dettaglio 0,0562 contrasto 0,155; audio -14 LUFS; frozen 0; conversazione Mirko italiano.",
+  "hash": "08f0c597e4124453"
+}

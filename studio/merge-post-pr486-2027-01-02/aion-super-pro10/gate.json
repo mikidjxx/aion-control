@@ -1,0 +1,33 @@
+{
+ "livello_animazione": 55.1,
+ "obiettivo_film3d": 100,
+ "assi": {
+  "forme": 45,
+  "ambienti": 48,
+  "acting": 52,
+  "suoni_vfx": 55,
+  "movimenti": 58,
+  "shader": 62,
+  "colori": 74
+ },
+ "task_totali": 79,
+ "pianificate": 70,
+ "duplicati_diventati_helper": 4,
+ "bloccate_regole": 5,
+ "help_pack": 70,
+ "onde": 25,
+ "ram_max_onda_mb": 4800,
+ "max_pesanti_onda": 1,
+ "ram_naive_mb": 73600,
+ "tempo_naive_min_modello": 10414.3,
+ "tempo_ottimizzato_min_modello": 1620,
+ "speedup_modello": 6.43,
+ "brief_caratteri_prima": 331800,
+ "brief_caratteri_dopo": 48525,
+ "brief_riduzione_pct": 85.4,
+ "gruppi_merge_approvazioni": 14,
+ "deterministico": true,
+ "monitor_film3d": "FAIL finche forme/acting <85",
+ "modello_dichiarato": "simulazione calibrata VM, non misura agenti veri; speedup gonfiato da thrash naive",
+ "PASS": true
+}

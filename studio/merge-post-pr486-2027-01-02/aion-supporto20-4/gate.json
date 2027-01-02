@@ -1,0 +1,28 @@
+{
+ "supporto": "Supporto20-4 finisher",
+ "livello_animazione": 55.1,
+ "obiettivo_film3d": 100,
+ "backlog": 86,
+ "pianificate": 72,
+ "onde": 28,
+ "tempo_modello_min": 1322.2,
+ "tempo_naive_modello_min": 2741.6,
+ "speedup_modello": 2.07,
+ "ram_max_onda_mb": 5100,
+ "ram_naive_mb": 129900,
+ "gruppi_merge": 15,
+ "checks": {
+  "duplicati_rimossi_8": true,
+  "vietate_bloccate_5": true,
+  "escalation_dopo_3_tentativi": true,
+  "ram_onda_entro_budget": true,
+  "max_1_pesante_onda": true,
+  "help_pack_tutte": true,
+  "pesi64_somma": true,
+  "speedup_modello_gt_1": true,
+  "deterministico": true,
+  "merge_raggruppati": true
+ },
+ "pass": true,
+ "nota": "speedup da modello dichiarato VM 4vCPU/7,8GiB, da rimisurare su coda reale; supporto/processo, non crea sculpt/acting, monitor film-3D FAIL finche forme/acting <85"
+}

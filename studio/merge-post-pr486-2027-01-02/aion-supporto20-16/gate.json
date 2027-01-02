@@ -1,0 +1,18 @@
+{
+  "pianificate": 72,
+  "duplicati": 8,
+  "bloccate": 5,
+  "onde": 28,
+  "ram_max_onda": 1950,
+  "ram_naive": 40500,
+  "pesanti_max_onda": 1,
+  "gruppi_merge": 15,
+  "tempo_modello_naive_min": 14777.6,
+  "tempo_modello_onde_min": 1785,
+  "speedup_modello": 8.28,
+  "deterministico": true,
+  "help_pack": "72/72",
+  "livello_animazione": "55.1/100 -> 100 FILM-3D (120 assurdo)",
+  "monitor_film3d": "FAIL finche forme/acting<85",
+  "pass": true
+}

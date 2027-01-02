@@ -1,0 +1,43 @@
+{
+  "agente": "VolumetricFog3",
+  "zero_spend": true,
+  "merge": false,
+  "tecnica": "froxel volumetric fog 45x80x24, height fog, fbm animata, in-scatter luna/lava/torce, Beer-Lambert, occlusione depth proxy",
+  "prima": {
+    "saturazione": 0.4221,
+    "dettaglio": 0.0153,
+    "contrasto": 0.1496
+  },
+  "dopo": {
+    "saturazione": 0.385,
+    "dettaglio": 0.0135,
+    "contrasto": 0.1362
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglia_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "pass_pixel": {
+    "saturazione": true,
+    "dettaglio": false,
+    "contrasto": false
+  },
+  "frame_nativi": 24,
+  "fps_nativi": 12,
+  "output": "540x960 24fps upscale+duplicazione dichiarati",
+  "durata_s": 2.0,
+  "motion_media": 2.734,
+  "frozen": 0,
+  "fog_stats": {
+    "transmittanza_media": 0.7587,
+    "copertura_fog": 0.2413,
+    "froxels": 86400
+  },
+  "monitor_film3d": "FAIL (fog su plate mesh primitive, depth proxy)"
+}

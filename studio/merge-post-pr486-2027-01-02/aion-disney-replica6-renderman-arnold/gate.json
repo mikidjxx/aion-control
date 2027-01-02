@@ -1,0 +1,24 @@
+{
+  "replica": "RenderMan/Arnold meccanismi originali CPU (path tracing MC, adaptive sampling, AOV, denoiser guidato, light groups, bucket)",
+  "psnr_1spp_db": 22.89,
+  "psnr_adattivo_db": 32.81,
+  "psnr_adattivo_denoise_db": 32.43,
+  "spp_medi_adattivo": 9.2,
+  "spp_ground_truth": 48,
+  "risparmio_campioni_vs_gt_x": 5.2,
+  "saturazione": 0.383,
+  "dettaglio_gradiente": 0.0174,
+  "contrasto": 0.107,
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "frame_sequenza": 6,
+  "motion_medio": 13.246,
+  "frozen": 0,
+  "scala_rivale_aion": 1.615,
+  "invarianti": "Aion sx 1 dente oro, rivale dx solo occhio destro rosso, 1 megalodonte, niente testo",
+  "tempo_totale_s": 403.9,
+  "gate_pass": true
+}

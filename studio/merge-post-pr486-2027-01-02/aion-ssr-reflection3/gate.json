@@ -1,0 +1,32 @@
+{
+  "agente": "SSRReflection3",
+  "prima": {
+    "saturazione": 0.5847,
+    "dettaglio": 0.0131,
+    "contrasto": 0.1804
+  },
+  "dopo": {
+    "saturazione": 0.5787,
+    "dettaglio": 0.0126,
+    "contrasto": 0.1681
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "ssr": {
+    "hit_rate_riflettenti": 0.9633084577114428,
+    "copertura": 0.41875,
+    "fresnel_medio": 0.16674470901489258
+  },
+  "frozen": 0,
+  "motion_medio": 2.342,
+  "frame_nativi": 24,
+  "fps_nativi": 12,
+  "output": "540x960 24fps duplicazione dichiarata",
+  "gate_pixel_pass": false,
+  "monitor_film3d": "FAIL",
+  "zero_spend": true,
+  "merge": false
+}

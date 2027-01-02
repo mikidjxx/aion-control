@@ -1,0 +1,80 @@
+{
+  "livello": 55.1,
+  "obiettivo": 100.0,
+  "onde": [
+    [
+      "fusione proof unica moduli nuovi"
+    ],
+    [
+      "barra crescita aggiornata da proof fusa"
+    ],
+    [
+      "merge raggruppato moduli fusi"
+    ],
+    [
+      "integrazione fog+ssr+post su plate"
+    ],
+    [
+      "qa gate monitor proof fusa"
+    ],
+    [
+      "integrazione fisica+ik su rig"
+    ],
+    [
+      "integrazione pbr+texture su GLB",
+      "modulo shader-ambienti v4"
+    ],
+    [
+      "modulo fisica v2",
+      "modulo ik v3",
+      "modulo cloth v4"
+    ],
+    [
+      "modulo pbr v2"
+    ],
+    [
+      "modulo texture v3"
+    ]
+  ],
+  "pianificate": 13,
+  "duplicati": 2,
+  "bloccate": 5,
+  "rinviati_moduli": 9,
+  "stop_moduli": true,
+  "non_fusi": 15,
+  "ram_max_onda": 4200,
+  "pesanti_max_onda": 1,
+  "prime_5": [
+    "fusione proof unica moduli nuovi",
+    "barra crescita aggiornata da proof fusa",
+    "merge raggruppato moduli fusi",
+    "integrazione fog+ssr+post su plate",
+    "qa gate monitor proof fusa"
+  ],
+  "merge_gruppi": 3,
+  "dod": [
+    "prima/dopo",
+    "gate.json",
+    "report.md",
+    "script",
+    "invarianti arena",
+    "audio -14 LUFS se video",
+    "gap onesto dichiarato"
+  ],
+  "hash": "7a9e7462177f59e1",
+  "naive_min_modello": 4109,
+  "onde_min_modello": 452,
+  "speedup_modello": 9.09,
+  "naive_ram_mb": 44500,
+  "gate": {
+    "stop_moduli_attivo": true,
+    "fusione_tra_prime_5": true,
+    "duplicati_rimossi": true,
+    "vietate_bloccate": true,
+    "ram_entro_budget": true,
+    "max_1_pesante_onda": true,
+    "deterministico": true,
+    "speedup_modello_gt_2": true
+  },
+  "gate_pass": true
+}

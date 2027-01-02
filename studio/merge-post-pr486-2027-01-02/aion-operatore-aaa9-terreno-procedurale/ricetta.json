@@ -1,0 +1,13 @@
+{
+  "seed": 2027010209,
+  "extent_m": 64.0,
+  "vertici_lato": 81,
+  "arena_diametro_m": 42,
+  "piattaforma_r_m": 13,
+  "fossato_r_m": [
+    13,
+    17
+  ],
+  "erosione_iterazioni": 60,
+  "hash_heightfield": "2190a0136450f6a3"
+}

@@ -1,0 +1,39 @@
+{
+  "task_totali": 79,
+  "pianificate": 55,
+  "duplicati_cache": 8,
+  "bloccate_regole": 5,
+  "rinviate_basso_valore": 11,
+  "onde": 20,
+  "max_pesanti_onda": 1,
+  "ram_max_onda_mb": 4800,
+  "ram_naive_mb": 77000,
+  "tempo_naive_min_modello": 3696.9,
+  "tempo_ottimizzato_min_modello": 962.5,
+  "speedup_modello": 3.84,
+  "livello_ora": 55.1,
+  "livello_proiettato": 67.61,
+  "score_assi_proiettati": {
+    "forme": 61.8,
+    "ambienti": 63.2,
+    "acting": 60.6,
+    "suoni_vfx": 69.4,
+    "movimenti": 71.7,
+    "shader": 73.1,
+    "colori": 76.0
+  },
+  "pacchetti_merge": 11,
+  "help_pack": 55,
+  "deterministico": true,
+  "checks": {
+    "duplicati_intercettati": true,
+    "vietate_bloccate": true,
+    "basso_valore_rinviato": true,
+    "max_1_pesante": true,
+    "ram_entro_budget": true,
+    "help_pack_tutti": true,
+    "barra_sale": true,
+    "deterministico": true
+  },
+  "gate": "PASS"
+}

@@ -1,0 +1,359 @@
+{
+  "piano": {
+    "scelti": [
+      "Sculpt teste/mani + strand su GLB v004",
+      "Shapekey acting + camera vicina picchi",
+      "Terrain3D + procedural geometry in scena arena"
+    ],
+    "costo_minuti": 440,
+    "assi_proiettati": {
+      "Forme / sculpt": 62,
+      "Acting facce/mani": 71,
+      "Movimenti / peso": 64,
+      "Shader / materiali": 72,
+      "Ambienti / profondita'": 72,
+      "Colori": 76,
+      "Suoni / VFX": 62
+    },
+    "livello_proiettato": 68.0,
+    "onde": {
+      "1": [
+        "Sculpt teste/mani + strand su GLB v004",
+        "Shapekey acting + camera vicina picchi"
+      ],
+      "2": [
+        "Terrain3D + procedural geometry in scena arena"
+      ]
+    }
+  },
+  "audit": {
+    "cartelle_totali": 271,
+    "complete": 177,
+    "incomplete": 94,
+    "incomplete_dettaglio": [
+      {
+        "cartella": "aion-3d-work-assets",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-agente1-corto-arena-5s",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-agente1-rig-audio-mane",
+        "manca": [
+          "gate",
+          "report",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-agente1-sculpt-strand",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-agente1-tool-grafici-arena",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-agente1-v007-arena-viva",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-agente1-v008-mechacat",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-agente2-godot-shot3",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-agente2-godot-shot3-glb",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-agente2-godot-v004-arena",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-agente2-pattern-arena",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-agente2-pubblico-lava-cielo",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-agente2-salto-pubblico-sculpt",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-agente3-acting-shell-vfx-grandi-frames",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-agente5-bake-glb-godot",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-agente5-loader32-godot",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-agente5-shader-perfetti-mappe",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-angolazioni-riprese1",
+        "manca": [
+          "report"
+        ]
+      },
+      {
+        "cartella": "aion-angolazioni-riprese2",
+        "manca": [
+          "gate",
+          "report"
+        ]
+      },
+      {
+        "cartella": "aion-angolazioni-riprese3",
+        "manca": [
+          "report"
+        ]
+      },
+      {
+        "cartella": "aion-asset-pack-v2",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-audio-agent11-stems",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-barra-crescita",
+        "manca": [
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-batch1-sample",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-campo-grafica-extra1",
+        "manca": [
+          "script"
+        ]
+      },
+      {
+        "cartella": "aion-campo-grafica-extra2-frames",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-campo-sito-extra2-sicurezza",
+        "manca": [
+          "script"
+        ]
+      },
+      {
+        "cartella": "aion-campo-supervisore-extra1",
+        "manca": [
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-campo-supervisore-extra2",
+        "manca": [
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-cf-github-scaling",
+        "manca": [
+          "gate",
+          "report",
+          "script",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-cloth-simulation1",
+        "manca": [
+          "gate",
+          "report"
+        ]
+      },
+      {
+        "cartella": "aion-comfy-everx-pacchetto",
+        "manca": [
+          "gate",
+          "report",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-completamento-qualita64",
+        "manca": [
+          "report"
+        ]
+      },
+      {
+        "cartella": "aion-completamento11-30",
+        "manca": [
+          "gate",
+          "report",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-completamento12-30",
+        "manca": [
+          "gate",
+          "report",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-completamento13-30",
+        "manca": [
+          "gate",
+          "report",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-completamento15-30",
+        "manca": [
+          "gate",
+          "report",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-completamento16-30",
+        "manca": [
+          "report"
+        ]
+      },
+      {
+        "cartella": "aion-completamento17-30",
+        "manca": [
+          "gate",
+          "report",
+          "prima_dopo"
+        ]
+      },
+      {
+        "cartella": "aion-completamento18-30",
+        "manca": [
+          "gate",
+          "report",
+          "prima_dopo"
+        ]
+      }
+    ]
+  }
+}

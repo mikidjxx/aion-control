@@ -1,0 +1,30 @@
+{
+ "agente": "Particelle1",
+ "prima": {
+  "saturazione": 0.3904,
+  "dettaglio": 0.0244,
+  "contrasto": 0.1543
+ },
+ "dopo": {
+  "saturazione": 0.3909,
+  "dettaglio": 0.0261,
+  "contrasto": 0.1608
+ },
+ "benchmark_mecha_cat": {
+  "saturazione": 0.337,
+  "dettaglio": 0.0562,
+  "contrasto": 0.155
+ },
+ "soglia_monitor_dettaglio": 0.025,
+ "frame": 24,
+ "fps": 24,
+ "pingpong_dichiarato": true,
+ "particelle_max": 2580,
+ "particelle_media": 1322,
+ "ms_per_frame_cpu": 1490.6,
+ "motion": 18.799,
+ "frozen": 0,
+ "gate_pixel": "PASS",
+ "dettaglio_vs_benchmark": 0.464,
+ "monitor_film3d": "FAIL (particelle su base SDF, niente sculpt/strand veri)"
+}

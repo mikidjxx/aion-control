@@ -1,0 +1,29 @@
+{
+  "ik": {
+    "foot_slide_px": 0.0,
+    "foot_penetration_px": 0.0,
+    "hand_target_err_mean_px": 0.01790532300125647,
+    "hand_target_err_max_px": 0.9182220109876087
+  },
+  "fk_naive": {
+    "foot_slide_px": 30.164290621846135,
+    "foot_penetration_px": 43.19975142160433,
+    "hand_target_err_mean_px": 199.50147784911607,
+    "hand_target_err_max_px": 298.9512283239857
+  },
+  "fabrik_tie_err_max_px": 0.044716653927995405,
+  "fabrik_iters_max": 3,
+  "joint_limit_violation_max_deg": 0.0,
+  "frozen": 0,
+  "motion_mean": 1.1237247997110584,
+  "saturazione": 0.5173102629703062,
+  "dettaglio": 0.004956255547486484,
+  "contrasto": 0.16072460196413707,
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "gate_ik_pass": true,
+  "monitor_film3d": "FAIL: proof stilizzata 2.5D, IK vera ma niente sculpt/skinning/strand"
+}

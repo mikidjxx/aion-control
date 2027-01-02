@@ -1,0 +1,253 @@
+{
+  "cartelle_totali": 264,
+  "complete": 167,
+  "incomplete": 97,
+  "livello_attuale_misurato": 55.16,
+  "livello_proiettato_piano": 65.6,
+  "obiettivo_minimo": 64,
+  "assi": {
+    "forme": {
+      "attuale": 45,
+      "peso": 0.2,
+      "guadagno_piano": 15,
+      "proiettato": 60,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    "acting": {
+      "attuale": 52,
+      "peso": 0.18,
+      "guadagno_piano": 13,
+      "proiettato": 65,
+      "azione": "shapekey faccia/mascella, margini >=24px, camera vicina picchi"
+    },
+    "movimenti": {
+      "attuale": 58,
+      "peso": 0.14,
+      "guadagno_piano": 8,
+      "proiettato": 66,
+      "azione": "IK foot-plant + fisica impulsi sul rig, jerk ridotto"
+    },
+    "shader": {
+      "attuale": 62,
+      "peso": 0.14,
+      "guadagno_piano": 6,
+      "proiettato": 68,
+      "azione": "PBR/texture/emissive in scena Godot, non solo post"
+    },
+    "ambienti": {
+      "attuale": 48,
+      "peso": 0.14,
+      "guadagno_piano": 15,
+      "proiettato": 63,
+      "azione": "profondita' 1/Z vera, shader ambienti + fog/SSR su depth reale"
+    },
+    "colori": {
+      "attuale": 74,
+      "peso": 0.12,
+      "guadagno_piano": 2,
+      "proiettato": 76,
+      "azione": "palette AION via ciano, LUT 64 strati dosata"
+    },
+    "suoni_vfx": {
+      "attuale": 55,
+      "peso": 0.08,
+      "guadagno_piano": 10,
+      "proiettato": 65,
+      "azione": "particelle occluse da depth + audio sync -14 LUFS ogni proof"
+    }
+  },
+  "prime_20_task": [
+    {
+      "cartella": "aion-barra-crescita",
+      "manca": [
+        "prima-dopo"
+      ],
+      "asse": "forme",
+      "priorita": 8.0,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    {
+      "cartella": "aion-campo-grafica-extra1",
+      "manca": [
+        "script"
+      ],
+      "asse": "forme",
+      "priorita": 8.0,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    {
+      "cartella": "aion-completamento10-30",
+      "manca": [
+        "report"
+      ],
+      "asse": "forme",
+      "priorita": 8.0,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    {
+      "cartella": "aion-completamento2-30",
+      "manca": [
+        "report"
+      ],
+      "asse": "forme",
+      "priorita": 8.0,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    {
+      "cartella": "aion-completamento21-30",
+      "manca": [
+        "report"
+      ],
+      "asse": "forme",
+      "priorita": 8.0,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    {
+      "cartella": "aion-completamento26-30",
+      "manca": [
+        "report"
+      ],
+      "asse": "forme",
+      "priorita": 8.0,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    {
+      "cartella": "aion-completamento27-30",
+      "manca": [
+        "report"
+      ],
+      "asse": "forme",
+      "priorita": 8.0,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    {
+      "cartella": "aion-completamento7-30",
+      "manca": [
+        "report"
+      ],
+      "asse": "forme",
+      "priorita": 8.0,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    {
+      "cartella": "aion-fusione-proof-unica",
+      "manca": [
+        "report"
+      ],
+      "asse": "forme",
+      "priorita": 8.0,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    {
+      "cartella": "aion-gpualt6-webgpu-runner",
+      "manca": [
+        "report"
+      ],
+      "asse": "forme",
+      "priorita": 8.0,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    {
+      "cartella": "aion-operatore-aaa4-voxel-tools",
+      "manca": [
+        "report"
+      ],
+      "asse": "forme",
+      "priorita": 8.0,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    {
+      "cartella": "aion-operatore-aaa8-modelli-3d",
+      "manca": [
+        "report"
+      ],
+      "asse": "forme",
+      "priorita": 8.0,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    {
+      "cartella": "aion-revisione-sito1",
+      "manca": [
+        "prima-dopo"
+      ],
+      "asse": "forme",
+      "priorita": 8.0,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    {
+      "cartella": "aion-supporto-gpu-precisione",
+      "manca": [
+        "prima-dopo"
+      ],
+      "asse": "forme",
+      "priorita": 8.0,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    {
+      "cartella": "aion-supporto-tool-precisione64",
+      "manca": [
+        "prima-dopo"
+      ],
+      "asse": "forme",
+      "priorita": 8.0,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    {
+      "cartella": "aion-tool-install-3tool",
+      "manca": [
+        "report"
+      ],
+      "asse": "forme",
+      "priorita": 8.0,
+      "azione": "sculpt teste/mani + strand su GLB v004, mai subdivision mergiate"
+    },
+    {
+      "cartella": "aion-angolazioni-riprese1",
+      "manca": [
+        "report"
+      ],
+      "asse": "acting",
+      "priorita": 5.94,
+      "azione": "shapekey faccia/mascella, margini >=24px, camera vicina picchi"
+    },
+    {
+      "cartella": "aion-angolazioni-riprese3",
+      "manca": [
+        "report"
+      ],
+      "asse": "acting",
+      "priorita": 5.94,
+      "azione": "shapekey faccia/mascella, margini >=24px, camera vicina picchi"
+    },
+    {
+      "cartella": "aion-completamento-qualita64",
+      "manca": [
+        "report"
+      ],
+      "asse": "acting",
+      "priorita": 5.94,
+      "azione": "shapekey faccia/mascella, margini >=24px, camera vicina picchi"
+    },
+    {
+      "cartella": "aion-operatore-aaa7-animazioni",
+      "manca": [
+        "report"
+      ],
+      "asse": "acting",
+      "priorita": 5.94,
+      "azione": "shapekey faccia/mascella, margini >=24px, camera vicina picchi"
+    }
+  ],
+  "onde": 81,
+  "regole_dure_bloccate": [
+    "carta",
+    "spesa",
+    "youtube-diretto",
+    "everx",
+    "minimax",
+    "hunyuan",
+    "kaggle-pubblicabile"
+  ],
+  "nota": "proiezione da piano, non qualita' misurata: barra sale solo a proof fusa gate Monitor PASS",
+  "hash_piano": "a1d01977887631e9"
+}

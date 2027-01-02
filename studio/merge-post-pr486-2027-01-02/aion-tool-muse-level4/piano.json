@@ -1,0 +1,400 @@
+{
+  "onde": [
+    [
+      "sculpt teste mani v1"
+    ],
+    [
+      "strand criniera v1"
+    ],
+    [
+      "acting morso camera vicina v1",
+      "shader arena 32 materiali v1",
+      "dettagli 64 strati v1",
+      "vfx ruggito anelli v1"
+    ],
+    [
+      "audio cue -14 LUFS v1",
+      "camera dolly arco v1",
+      "gpu replace tile v1",
+      "hero zerogpu morso v1"
+    ],
+    [
+      "fix crea video tasti v1",
+      "librerie layout arena v1",
+      "sculpt teste mani v2"
+    ],
+    [
+      "strand criniera v2"
+    ],
+    [
+      "acting morso camera vicina v2",
+      "shader arena 32 materiali v2",
+      "dettagli 64 strati v2",
+      "vfx ruggito anelli v2"
+    ],
+    [
+      "audio cue -14 LUFS v2",
+      "camera dolly arco v2",
+      "gpu replace tile v2",
+      "hero zerogpu morso v2"
+    ],
+    [
+      "fix crea video tasti v2",
+      "librerie layout arena v2",
+      "sculpt teste mani v3"
+    ],
+    [
+      "strand criniera v3"
+    ],
+    [
+      "acting morso camera vicina v3",
+      "shader arena 32 materiali v3",
+      "dettagli 64 strati v3",
+      "vfx ruggito anelli v3"
+    ],
+    [
+      "audio cue -14 LUFS v3",
+      "camera dolly arco v3",
+      "gpu replace tile v3",
+      "hero zerogpu morso v3"
+    ],
+    [
+      "fix crea video tasti v3",
+      "librerie layout arena v3",
+      "sculpt teste mani v4"
+    ],
+    [
+      "strand criniera v4"
+    ],
+    [
+      "acting morso camera vicina v4",
+      "shader arena 32 materiali v4",
+      "dettagli 64 strati v4",
+      "vfx ruggito anelli v4"
+    ],
+    [
+      "audio cue -14 LUFS v4",
+      "camera dolly arco v4",
+      "gpu replace tile v4",
+      "hero zerogpu morso v4"
+    ],
+    [
+      "fix crea video tasti v4",
+      "librerie layout arena v4",
+      "sculpt teste mani v5"
+    ],
+    [
+      "strand criniera v5"
+    ],
+    [
+      "acting morso camera vicina v5",
+      "shader arena 32 materiali v5",
+      "dettagli 64 strati v5",
+      "vfx ruggito anelli v5"
+    ],
+    [
+      "audio cue -14 LUFS v5",
+      "camera dolly arco v5",
+      "gpu replace tile v5",
+      "hero zerogpu morso v5"
+    ],
+    [
+      "fix crea video tasti v5",
+      "librerie layout arena v5"
+    ]
+  ],
+  "trace": [
+    [
+      "sculpt teste mani v1",
+      "onda0:sculpt"
+    ],
+    [
+      "strand criniera v1",
+      "onda1:strand"
+    ],
+    [
+      "acting morso camera vicina v1",
+      "onda2:acting"
+    ],
+    [
+      "shader arena 32 materiali v1",
+      "onda2:shader"
+    ],
+    [
+      "dettagli 64 strati v1",
+      "onda2:dettagli64"
+    ],
+    [
+      "vfx ruggito anelli v1",
+      "onda2:vfx"
+    ],
+    [
+      "audio cue -14 LUFS v1",
+      "onda3:audio"
+    ],
+    [
+      "camera dolly arco v1",
+      "onda3:camera"
+    ],
+    [
+      "gpu replace tile v1",
+      "onda3:gpu_replace"
+    ],
+    [
+      "hero zerogpu morso v1",
+      "onda3:hero_zerogpu"
+    ],
+    [
+      "fix crea video tasti v1",
+      "onda4:fix_sito"
+    ],
+    [
+      "librerie layout arena v1",
+      "onda4:librerie"
+    ],
+    [
+      "sculpt teste mani v2",
+      "onda4:sculpt"
+    ],
+    [
+      "strand criniera v2",
+      "onda5:strand"
+    ],
+    [
+      "acting morso camera vicina v2",
+      "onda6:acting"
+    ],
+    [
+      "shader arena 32 materiali v2",
+      "onda6:shader"
+    ],
+    [
+      "dettagli 64 strati v2",
+      "onda6:dettagli64"
+    ],
+    [
+      "vfx ruggito anelli v2",
+      "onda6:vfx"
+    ],
+    [
+      "audio cue -14 LUFS v2",
+      "onda7:audio"
+    ],
+    [
+      "camera dolly arco v2",
+      "onda7:camera"
+    ],
+    [
+      "gpu replace tile v2",
+      "onda7:gpu_replace"
+    ],
+    [
+      "hero zerogpu morso v2",
+      "onda7:hero_zerogpu"
+    ],
+    [
+      "fix crea video tasti v2",
+      "onda8:fix_sito"
+    ],
+    [
+      "librerie layout arena v2",
+      "onda8:librerie"
+    ],
+    [
+      "sculpt teste mani v3",
+      "onda8:sculpt"
+    ],
+    [
+      "strand criniera v3",
+      "onda9:strand"
+    ],
+    [
+      "acting morso camera vicina v3",
+      "onda10:acting"
+    ],
+    [
+      "shader arena 32 materiali v3",
+      "onda10:shader"
+    ],
+    [
+      "dettagli 64 strati v3",
+      "onda10:dettagli64"
+    ],
+    [
+      "vfx ruggito anelli v3",
+      "onda10:vfx"
+    ],
+    [
+      "audio cue -14 LUFS v3",
+      "onda11:audio"
+    ],
+    [
+      "camera dolly arco v3",
+      "onda11:camera"
+    ],
+    [
+      "gpu replace tile v3",
+      "onda11:gpu_replace"
+    ],
+    [
+      "hero zerogpu morso v3",
+      "onda11:hero_zerogpu"
+    ],
+    [
+      "fix crea video tasti v3",
+      "onda12:fix_sito"
+    ],
+    [
+      "librerie layout arena v3",
+      "onda12:librerie"
+    ],
+    [
+      "sculpt teste mani v4",
+      "onda12:sculpt"
+    ],
+    [
+      "strand criniera v4",
+      "onda13:strand"
+    ],
+    [
+      "acting morso camera vicina v4",
+      "onda14:acting"
+    ],
+    [
+      "shader arena 32 materiali v4",
+      "onda14:shader"
+    ],
+    [
+      "dettagli 64 strati v4",
+      "onda14:dettagli64"
+    ],
+    [
+      "vfx ruggito anelli v4",
+      "onda14:vfx"
+    ],
+    [
+      "audio cue -14 LUFS v4",
+      "onda15:audio"
+    ],
+    [
+      "camera dolly arco v4",
+      "onda15:camera"
+    ],
+    [
+      "gpu replace tile v4",
+      "onda15:gpu_replace"
+    ],
+    [
+      "hero zerogpu morso v4",
+      "onda15:hero_zerogpu"
+    ],
+    [
+      "fix crea video tasti v4",
+      "onda16:fix_sito"
+    ],
+    [
+      "librerie layout arena v4",
+      "onda16:librerie"
+    ],
+    [
+      "sculpt teste mani v5",
+      "onda16:sculpt"
+    ],
+    [
+      "strand criniera v5",
+      "onda17:strand"
+    ],
+    [
+      "acting morso camera vicina v5",
+      "onda18:acting"
+    ],
+    [
+      "shader arena 32 materiali v5",
+      "onda18:shader"
+    ],
+    [
+      "dettagli 64 strati v5",
+      "onda18:dettagli64"
+    ],
+    [
+      "vfx ruggito anelli v5",
+      "onda18:vfx"
+    ],
+    [
+      "audio cue -14 LUFS v5",
+      "onda19:audio"
+    ],
+    [
+      "camera dolly arco v5",
+      "onda19:camera"
+    ],
+    [
+      "gpu replace tile v5",
+      "onda19:gpu_replace"
+    ],
+    [
+      "hero zerogpu morso v5",
+      "onda19:hero_zerogpu"
+    ],
+    [
+      "fix crea video tasti v5",
+      "onda20:fix_sito"
+    ],
+    [
+      "librerie layout arena v5",
+      "onda20:librerie"
+    ],
+    [
+      "sculpt teste mani v1",
+      "cache"
+    ],
+    [
+      "sculpt teste mani v1",
+      "cache"
+    ],
+    [
+      "sculpt teste mani v1",
+      "cache"
+    ],
+    [
+      "sculpt teste mani v1",
+      "cache"
+    ],
+    [
+      "sculpt teste mani v1",
+      "cache"
+    ],
+    [
+      "sculpt teste mani v1",
+      "cache"
+    ],
+    [
+      "compra GPU con carta",
+      "bloccata_regole"
+    ],
+    [
+      "youtube diretto upload",
+      "bloccata_regole"
+    ],
+    [
+      "everx candidatura",
+      "bloccata_regole"
+    ],
+    [
+      "minimax hero",
+      "bloccata_regole"
+    ],
+    [
+      "kaggle pubblicabile episodio",
+      "bloccata_regole"
+    ],
+    [
+      "debole senza speranza",
+      "proxy_stop_escalation_mirko"
+    ],
+    [
+      "tool inventato",
+      "tool_sconosciuto"
+    ]
+  ]
+}

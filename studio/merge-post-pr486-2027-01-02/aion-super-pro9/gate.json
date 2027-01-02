@@ -1,0 +1,25 @@
+{
+ "livello": 55.1,
+ "obiettivo": 100,
+ "assi": {
+  "forme": 45,
+  "ambienti": 48,
+  "acting": 52,
+  "suoni_vfx": 55,
+  "movimenti": 58,
+  "shader": 62,
+  "colori": 74
+ },
+ "task_totali": 73,
+ "pianificate": 60,
+ "duplicati_rimossi": 8,
+ "bloccate_regole": 5,
+ "onde": 27,
+ "max_pesanti_onda": 1,
+ "ram_max_onda_mb": 5200,
+ "help_pack": 60,
+ "gruppi_merge": 12,
+ "speedup_modello": 2.87,
+ "deterministico": true,
+ "pass": true
+}

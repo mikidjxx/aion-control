@@ -1,0 +1,21 @@
+{
+  "agente": "Ottimizzazione2-50",
+  "pass": true,
+  "checks": {
+    "target_raggiunto_in_proiezione": true,
+    "baseline_da_barra_reale": true,
+    "assi_deboli_prioritari": true,
+    "deterministico": true,
+    "regole_dure_presenti": true,
+    "monitor_fail_dichiarato": true
+  },
+  "baseline": 58.6,
+  "target": 66.4,
+  "livello_proiettato": 66.433,
+  "unita_totali": 69,
+  "onde": 9,
+  "monitor_film3d": "FAIL (forme/acting < 85; proiezione != misura)",
+  "zero_spend": true,
+  "nessun_merge": true,
+  "fingerprint": "1b41a6fd991107cb"
+}

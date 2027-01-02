@@ -1,0 +1,81 @@
+{
+  "operatore": "AAA9 terreno procedurale",
+  "deterministico_hash_uguale": true,
+  "hash_heightfield": "2190a0136450f6a3",
+  "vertici": 6561,
+  "triangoli_hero": 12800,
+  "erosione": {
+    "iterazioni": 60,
+    "sedimento_m3": 19975.7,
+    "pendenza_max_prima": 2.985,
+    "pendenza_max_dopo": 1.851
+  },
+  "splatmap_pct": {
+    "basalto": 78.66,
+    "cenere": 16.85,
+    "lava": 0.34,
+    "acqua": 2.79,
+    "oro": 0.9,
+    "aliena": 0.47
+  },
+  "splatmap_somma_pct": 100.01,
+  "scatter_istanze": 260,
+  "lod": {
+    "stride1": {
+      "triangoli": 12800,
+      "errore_max_m": 0.0
+    },
+    "stride2": {
+      "triangoli": 3200,
+      "errore_max_m": 2.2653
+    },
+    "stride4": {
+      "triangoli": 800,
+      "errore_max_m": 2.7586
+    }
+  },
+  "pixel_prima": {
+    "saturazione": 0.3546,
+    "dettaglio": 0.0025,
+    "contrasto": 0.1545
+  },
+  "pixel_dopo": {
+    "saturazione": 0.5201,
+    "dettaglio": 0.0273,
+    "contrasto": 0.1512
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "gate_pixel_pass": true,
+  "video": {
+    "durata_s": 2.0,
+    "frame_nativi": 24,
+    "fps_nativi": 12,
+    "fps_output": 24,
+    "duplicazione_dichiarata": true,
+    "frozen": 0,
+    "motion_medio": 0.328,
+    "lufs_misurati": -14.0
+  },
+  "invarianti": {
+    "aion_sx_m": 2.6,
+    "rivale_dx_m": 4.2,
+    "scala": 1.615,
+    "dente_oro": 1,
+    "occhio_rosso": "destro anatomico rivale",
+    "megalodonti": 1,
+    "testo_in_scena": false
+  },
+  "monitor_film3d": "FAIL",
+  "zero_spend": true,
+  "carta": false,
+  "merge": false
+}

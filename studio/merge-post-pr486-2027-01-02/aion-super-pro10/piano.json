@@ -1,0 +1,211 @@
+{
+ "onde": [
+  [
+   "dettaglio salto qualita giro1",
+   "dettaglio salto qualita giro2",
+   "dettaglio salto qualita giro3",
+   "dettaglio salto qualita giro4"
+  ],
+  [
+   "dettaglio salto qualita giro5",
+   "acting salto qualita giro1"
+  ],
+  [
+   "acting salto qualita giro2"
+  ],
+  [
+   "acting salto qualita giro3"
+  ],
+  [
+   "acting salto qualita giro4"
+  ],
+  [
+   "acting salto qualita giro5",
+   "movimenti salto qualita giro1",
+   "movimenti salto qualita giro2",
+   "movimenti salto qualita giro3"
+  ],
+  [
+   "movimenti salto qualita giro4",
+   "movimenti salto qualita giro5",
+   "forme salto qualita giro1"
+  ],
+  [
+   "forme salto qualita giro2"
+  ],
+  [
+   "forme salto qualita giro3"
+  ],
+  [
+   "forme salto qualita giro4"
+  ],
+  [
+   "forme salto qualita giro5",
+   "shader salto qualita giro1",
+   "shader salto qualita giro2",
+   "shader salto qualita giro3"
+  ],
+  [
+   "shader salto qualita giro4",
+   "shader salto qualita giro5",
+   "suoni salto qualita giro1",
+   "suoni salto qualita giro2"
+  ],
+  [
+   "suoni salto qualita giro3",
+   "suoni salto qualita giro4",
+   "suoni salto qualita giro5",
+   "ambienti salto qualita giro1"
+  ],
+  [
+   "ambienti salto qualita giro2"
+  ],
+  [
+   "ambienti salto qualita giro3"
+  ],
+  [
+   "ambienti salto qualita giro4"
+  ],
+  [
+   "ambienti salto qualita giro5",
+   "sito salto qualita giro1",
+   "camera salto qualita giro1",
+   "sito salto qualita giro2"
+  ],
+  [
+   "camera salto qualita giro2",
+   "sito salto qualita giro3",
+   "camera salto qualita giro3",
+   "sito salto qualita giro4"
+  ],
+  [
+   "camera salto qualita giro4",
+   "sito salto qualita giro5",
+   "camera salto qualita giro5",
+   "colori salto qualita giro1"
+  ],
+  [
+   "gpu salto qualita giro1",
+   "tool salto qualita giro1",
+   "colori salto qualita giro2",
+   "gpu salto qualita giro2"
+  ],
+  [
+   "tool salto qualita giro2",
+   "colori salto qualita giro3",
+   "gpu salto qualita giro3",
+   "tool salto qualita giro3"
+  ],
+  [
+   "colori salto qualita giro4",
+   "gpu salto qualita giro4",
+   "tool salto qualita giro4",
+   "colori salto qualita giro5"
+  ],
+  [
+   "gpu salto qualita giro5",
+   "tool salto qualita giro5",
+   "librerie salto qualita giro1",
+   "librerie salto qualita giro2"
+  ],
+  [
+   "librerie salto qualita giro3",
+   "librerie salto qualita giro4",
+   "librerie salto qualita giro5",
+   "vfx salto qualita giro1"
+  ],
+  [
+   "vfx salto qualita giro2",
+   "vfx salto qualita giro3",
+   "vfx salto qualita giro4",
+   "vfx salto qualita giro5"
+  ]
+ ],
+ "help_pack": [
+  {
+   "task": "dettaglio salto qualita giro1",
+   "campo": "dettaglio",
+   "helper": "DettagliGrafica2+filtri64",
+   "consiglio": "dettaglio >=0,040 poi >=0,056 in scena, non solo post cosmetico",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; audio -14 LUFS",
+   "benchmark": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+   },
+   "livello": 55.1,
+   "obiettivo": 100,
+   "budget": "max1 pesante RAM<=5200MB",
+   "retry": "solo segmento bocciato max3 poi Mirko",
+   "regole": "niente carta/YouTube diretto/EverX/MiniMax/Hunyuan/Kaggle pubblicabile"
+  },
+  {
+   "task": "dettaglio salto qualita giro2",
+   "campo": "dettaglio",
+   "helper": "DettagliGrafica2+filtri64",
+   "consiglio": "dettaglio >=0,040 poi >=0,056 in scena, non solo post cosmetico",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; audio -14 LUFS",
+   "benchmark": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+   },
+   "livello": 55.1,
+   "obiettivo": 100,
+   "budget": "max1 pesante RAM<=5200MB",
+   "retry": "solo segmento bocciato max3 poi Mirko",
+   "regole": "niente carta/YouTube diretto/EverX/MiniMax/Hunyuan/Kaggle pubblicabile"
+  },
+  {
+   "task": "dettaglio salto qualita giro3",
+   "campo": "dettaglio",
+   "helper": "DettagliGrafica2+filtri64",
+   "consiglio": "dettaglio >=0,040 poi >=0,056 in scena, non solo post cosmetico",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; audio -14 LUFS",
+   "benchmark": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+   },
+   "livello": 55.1,
+   "obiettivo": 100,
+   "budget": "max1 pesante RAM<=5200MB",
+   "retry": "solo segmento bocciato max3 poi Mirko",
+   "regole": "niente carta/YouTube diretto/EverX/MiniMax/Hunyuan/Kaggle pubblicabile"
+  },
+  {
+   "task": "dettaglio salto qualita giro4",
+   "campo": "dettaglio",
+   "helper": "DettagliGrafica2+filtri64",
+   "consiglio": "dettaglio >=0,040 poi >=0,056 in scena, non solo post cosmetico",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; audio -14 LUFS",
+   "benchmark": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+   },
+   "livello": 55.1,
+   "obiettivo": 100,
+   "budget": "max1 pesante RAM<=5200MB",
+   "retry": "solo segmento bocciato max3 poi Mirko",
+   "regole": "niente carta/YouTube diretto/EverX/MiniMax/Hunyuan/Kaggle pubblicabile"
+  },
+  {
+   "task": "dettaglio salto qualita giro5",
+   "campo": "dettaglio",
+   "helper": "DettagliGrafica2+filtri64",
+   "consiglio": "dettaglio >=0,040 poi >=0,056 in scena, non solo post cosmetico",
+   "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso sinistro cicatrice; arena vulcano fossato turchese esattamente 1 megalodonte; niente testo; audio -14 LUFS",
+   "benchmark": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+   },
+   "livello": 55.1,
+   "obiettivo": 100,
+   "budget": "max1 pesante RAM<=5200MB",
+   "retry": "solo segmento bocciato max3 poi Mirko",
+   "regole": "niente carta/YouTube diretto/EverX/MiniMax/Hunyuan/Kaggle pubblicabile"
+  }
+ ]
+}

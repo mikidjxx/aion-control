@@ -1,0 +1,55 @@
+{
+  "agente": "Completamento25-30",
+  "obiettivo": "qualita completamento >= 64 (score pixel vs benchmark Mecha Cat)",
+  "micro_strati": 64,
+  "famiglie": 8,
+  "passi_per_famiglia": 8,
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "prima": {
+    "saturazione": 0.3902,
+    "dettaglio": 0.0243,
+    "contrasto": 0.1544,
+    "clipping": 0.0015,
+    "score": 72.42
+  },
+  "dopo": {
+    "saturazione": 0.4453,
+    "dettaglio": 0.0362,
+    "contrasto": 0.179,
+    "clipping": 0.0036,
+    "score": 82.59
+  },
+  "score_obiettivo_64": true,
+  "gate_pixel_monitor": true,
+  "clipping_ok": true,
+  "frame_nativi": 18,
+  "fps_nativi": 12,
+  "output": "540x960 24fps minterpolate dichiarato",
+  "durata_s": 1.375,
+  "frozen": 0,
+  "motion_media": 24.573,
+  "params_ottimi": {
+    "esposizione": 1.06,
+    "gamma": 0.8,
+    "qualifier": 0.35,
+    "vibrance": 0.25,
+    "dettaglio": 0.8,
+    "bloom": 0.16,
+    "vignetta": 0.16,
+    "grana": 0.006
+  },
+  "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo",
+  "monitor_film3d": "FAIL: completamento/post su base SDF primitiva, niente sculpt/skinning/strand nuovi; score >=64 e' qualita' pixel di completamento, non livello film-3D",
+  "zero_spend": true,
+  "merge": "raggruppato con approvazione Mirko, PNG/MP4 fuori repo",
+  "pass": true
+}

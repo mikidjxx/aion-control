@@ -1,0 +1,25 @@
+{
+  "agente": "VerificaPreMerge1",
+  "gate": "PASS",
+  "cartelle_auditate": 225,
+  "pronte_merge_complete_4su4": 141,
+  "completezza_pct": 62.7,
+  "bloccate_incomplete": 84,
+  "segreti_evidenti_trovati": 0,
+  "file_vuoti": 1,
+  "binari_pesanti_fuori_repo": 9,
+  "gruppi_stem_duplicati_potenziali": 32,
+  "pacchetti_merge_da_5": 29,
+  "hash_pronte": "c224ed5f02bd7161",
+  "regole": [
+    "niente carta/spesa",
+    "YouTube diretto pausa",
+    "EverX evitato",
+    "merge solo con approvazione Mirko",
+    "binari/vendor fuori repo",
+    "FAIL torna all'agente con motivo nominato"
+  ],
+  "livello_animazione": 55.1,
+  "obiettivo_film3d": 100,
+  "monitor_film3d": "FAIL finche forme/acting < 85"
+}

@@ -1,0 +1,53 @@
+{
+ "onde": [
+  [
+   "chiudi aion-angolazioni-riprese1 (solo pezzo mancante)",
+   "chiudi aion-angolazioni-riprese3 (solo pezzo mancante)",
+   "chiudi aion-barra-crescita (solo pezzo mancante)",
+   "chiudi aion-campo-grafica-extra1 (solo pezzo mancante)"
+  ],
+  [
+   "chiudi aion-completamento26-30 (solo pezzo mancante)",
+   "chiudi aion-completamento27-30 (solo pezzo mancante)",
+   "chiudi aion-emissive-maps2 (solo pezzo mancante)",
+   "chiudi aion-filtri64 (solo pezzo mancante)"
+  ],
+  [
+   "chiudi aion-fusione-proof-unica (solo pezzo mancante)",
+   "chiudi aion-gpualt6-webgpu-runner (solo pezzo mancante)",
+   "chiudi aion-monitor-qualita-benchmark (solo pezzo mancante)",
+   "chiudi aion-operatore-aaa1-jolt-physics (solo pezzo mancante)"
+  ],
+  [
+   "chiudi aion-operatore-aaa2-terrain3d (solo pezzo mancante)",
+   "chiudi aion-operatore-aaa4-voxel-tools (solo pezzo mancante)",
+   "chiudi aion-operatore-aaa7-animazioni (solo pezzo mancante)",
+   "chiudi aion-operatore-aaa9-terreno-procedurale (solo pezzo mancante)"
+  ],
+  [
+   "chiudi aion-palette-colori1 (solo pezzo mancante)",
+   "chiudi aion-palette-colori2 (solo pezzo mancante)",
+   "chiudi aion-palette-colori3 (solo pezzo mancante)",
+   "chiudi aion-revisione-sito1 (solo pezzo mancante)"
+  ],
+  [
+   "chiudi aion-supporto-gpu-precisione (solo pezzo mancante)",
+   "chiudi aion-supporto-tool-precisione64 (solo pezzo mancante)",
+   "chiudi aion-tool-install-3tool (solo pezzo mancante)",
+   "fusione proof unica + gate Monitor + barra aggiornata"
+  ],
+  [
+   "forme 45->63: sculpt teste/mani + strand, mai subdivision su mesh mergiate (OOM)",
+   "acting 52->67: shapekey + interno bocca, margini >=24px, camera vicina picchi"
+  ],
+  [
+   "ambienti 48->64: profondita' 1/Z vera, pubblico/lava in scena Godot",
+   "movimenti 58->66: IK foot-plant slide 0 + fisica impulsi su rig GLB",
+   "shader 62->68: materiali PBR in scena, dettaglio >=0,040 poi 0,056"
+  ],
+  [
+   "suoni_vfx 55->65: audio sync -14 LUFS + VFX in scena, frozen 0",
+   "colori 74->76: palette/LUT 64 strati, Aion via ciano"
+  ]
+ ]
+}

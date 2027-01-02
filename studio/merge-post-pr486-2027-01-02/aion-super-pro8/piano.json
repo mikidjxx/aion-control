@@ -1,0 +1,969 @@
+{
+  "onde": [
+    {
+      "task": [
+        "grafica3d-5 spinta forme",
+        "librerie-3 spinta movimenti",
+        "camera-4 spinta ambienti",
+        "movimenti-3 spinta movimenti"
+      ],
+      "ram_mb": 3600,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "grafica3d-2 spinta forme",
+        "movimenti-4 spinta movimenti",
+        "camera-1 spinta ambienti",
+        "shader-2 spinta shader"
+      ],
+      "ram_mb": 3200,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "sculpt-2 spinta forme",
+        "shader-1 spinta shader",
+        "vfx-5 spinta suoni_vfx",
+        "camera-2 spinta ambienti"
+      ],
+      "ram_mb": 3400,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "ambienti-3 spinta ambienti",
+        "vfx-2 spinta suoni_vfx",
+        "dettagli-1 spinta shader",
+        "dettagli-3 spinta shader"
+      ],
+      "ram_mb": 3100,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "grafica3d-1 spinta forme",
+        "dettagli-2 spinta shader",
+        "shader-4 spinta shader",
+        "shader-5 spinta shader"
+      ],
+      "ram_mb": 3600,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "sculpt-4 spinta forme",
+        "movimenti-1 spinta movimenti",
+        "shader-3 spinta shader",
+        "audio-4 spinta suoni_vfx"
+      ],
+      "ram_mb": 4800,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "acting-4 spinta acting",
+        "librerie-4 spinta movimenti",
+        "librerie-5 spinta movimenti",
+        "vfx-1 spinta suoni_vfx"
+      ],
+      "ram_mb": 3300,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "acting-5 spinta acting",
+        "movimenti-2 spinta movimenti",
+        "librerie-1 spinta movimenti",
+        "vfx-3 spinta suoni_vfx"
+      ],
+      "ram_mb": 3600,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "acting-3 spinta acting",
+        "camera-3 spinta ambienti",
+        "audio-1 spinta suoni_vfx",
+        "dettagli-5 spinta shader"
+      ],
+      "ram_mb": 3700,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "ambienti-5 spinta ambienti",
+        "audio-5 spinta suoni_vfx",
+        "audio-2 spinta suoni_vfx",
+        "audio-3 spinta suoni_vfx"
+      ],
+      "ram_mb": 3400,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "sculpt-3 spinta forme",
+        "camera-5 spinta ambienti",
+        "movimenti-5 spinta movimenti",
+        "colori-5 spinta colori"
+      ],
+      "ram_mb": 2700,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "acting-1 spinta acting",
+        "librerie-2 spinta movimenti",
+        "colori-2 spinta colori"
+      ],
+      "ram_mb": 3400,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "ambienti-2 spinta ambienti"
+      ],
+      "ram_mb": 2400,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "sculpt-1 spinta forme"
+      ],
+      "ram_mb": 3200,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "acting-2 spinta acting"
+      ],
+      "ram_mb": 2400,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "grafica3d-3 spinta forme"
+      ],
+      "ram_mb": 2400,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "grafica3d-4 spinta forme"
+      ],
+      "ram_mb": 1800,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "ambienti-1 spinta ambienti"
+      ],
+      "ram_mb": 2400,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "sculpt-5 spinta forme"
+      ],
+      "ram_mb": 1800,
+      "pesanti": 1
+    },
+    {
+      "task": [
+        "ambienti-4 spinta ambienti"
+      ],
+      "ram_mb": 3200,
+      "pesanti": 1
+    }
+  ],
+  "pianificate": [
+    "grafica3d-5 spinta forme",
+    "librerie-3 spinta movimenti",
+    "camera-4 spinta ambienti",
+    "movimenti-3 spinta movimenti",
+    "grafica3d-2 spinta forme",
+    "movimenti-4 spinta movimenti",
+    "camera-1 spinta ambienti",
+    "shader-2 spinta shader",
+    "sculpt-2 spinta forme",
+    "shader-1 spinta shader",
+    "vfx-5 spinta suoni_vfx",
+    "camera-2 spinta ambienti",
+    "ambienti-3 spinta ambienti",
+    "vfx-2 spinta suoni_vfx",
+    "dettagli-1 spinta shader",
+    "dettagli-3 spinta shader",
+    "grafica3d-1 spinta forme",
+    "dettagli-2 spinta shader",
+    "shader-4 spinta shader",
+    "shader-5 spinta shader",
+    "sculpt-4 spinta forme",
+    "movimenti-1 spinta movimenti",
+    "shader-3 spinta shader",
+    "audio-4 spinta suoni_vfx",
+    "acting-4 spinta acting",
+    "librerie-4 spinta movimenti",
+    "librerie-5 spinta movimenti",
+    "vfx-1 spinta suoni_vfx",
+    "acting-5 spinta acting",
+    "movimenti-2 spinta movimenti",
+    "librerie-1 spinta movimenti",
+    "vfx-3 spinta suoni_vfx",
+    "acting-3 spinta acting",
+    "camera-3 spinta ambienti",
+    "audio-1 spinta suoni_vfx",
+    "dettagli-5 spinta shader",
+    "ambienti-5 spinta ambienti",
+    "audio-5 spinta suoni_vfx",
+    "audio-2 spinta suoni_vfx",
+    "audio-3 spinta suoni_vfx",
+    "sculpt-3 spinta forme",
+    "camera-5 spinta ambienti",
+    "movimenti-5 spinta movimenti",
+    "colori-5 spinta colori",
+    "acting-1 spinta acting",
+    "librerie-2 spinta movimenti",
+    "colori-2 spinta colori",
+    "ambienti-2 spinta ambienti",
+    "sculpt-1 spinta forme",
+    "acting-2 spinta acting",
+    "grafica3d-3 spinta forme",
+    "grafica3d-4 spinta forme",
+    "ambienti-1 spinta ambienti",
+    "sculpt-5 spinta forme",
+    "ambienti-4 spinta ambienti"
+  ],
+  "help_pack": [
+    {
+      "task": "grafica3d-5 spinta forme",
+      "asse": "forme",
+      "score_asse_ora": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM), rotondita' da smooth+bump bake",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "librerie-3 spinta movimenti",
+      "asse": "movimenti",
+      "score_asse_ora": 58,
+      "helper": "GruppoA-Movimenti",
+      "consiglio": "foot IK + foot plant, easing/spring, jerk basso, frozen 0, scala rivale/Aion 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "camera-4 spinta ambienti",
+      "asse": "ambienti",
+      "score_asse_ora": 48,
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender, parallasse misurata, niente plate piatte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "movimenti-3 spinta movimenti",
+      "asse": "movimenti",
+      "score_asse_ora": 58,
+      "helper": "GruppoA-Movimenti",
+      "consiglio": "foot IK + foot plant, easing/spring, jerk basso, frozen 0, scala rivale/Aion 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "grafica3d-2 spinta forme",
+      "asse": "forme",
+      "score_asse_ora": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM), rotondita' da smooth+bump bake",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "movimenti-4 spinta movimenti",
+      "asse": "movimenti",
+      "score_asse_ora": 58,
+      "helper": "GruppoA-Movimenti",
+      "consiglio": "foot IK + foot plant, easing/spring, jerk basso, frozen 0, scala rivale/Aion 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "camera-1 spinta ambienti",
+      "asse": "ambienti",
+      "score_asse_ora": 48,
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender, parallasse misurata, niente plate piatte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "shader-2 spinta shader",
+      "asse": "shader",
+      "score_asse_ora": 62,
+      "helper": "GraficaSup2",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056, cel/ink in shader su sculpt, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "sculpt-2 spinta forme",
+      "asse": "forme",
+      "score_asse_ora": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM), rotondita' da smooth+bump bake",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "shader-1 spinta shader",
+      "asse": "shader",
+      "score_asse_ora": 62,
+      "helper": "GraficaSup2",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056, cel/ink in shader su sculpt, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "vfx-5 spinta suoni_vfx",
+      "asse": "suoni_vfx",
+      "score_asse_ora": 55,
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt (non compositing 2.5D), audio sync -14 LUFS su ogni proof, flash <=3/s",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "camera-2 spinta ambienti",
+      "asse": "ambienti",
+      "score_asse_ora": 48,
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender, parallasse misurata, niente plate piatte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "ambienti-3 spinta ambienti",
+      "asse": "ambienti",
+      "score_asse_ora": 48,
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender, parallasse misurata, niente plate piatte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "vfx-2 spinta suoni_vfx",
+      "asse": "suoni_vfx",
+      "score_asse_ora": 55,
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt (non compositing 2.5D), audio sync -14 LUFS su ogni proof, flash <=3/s",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "dettagli-1 spinta shader",
+      "asse": "shader",
+      "score_asse_ora": 62,
+      "helper": "GraficaSup2",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056, cel/ink in shader su sculpt, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "dettagli-3 spinta shader",
+      "asse": "shader",
+      "score_asse_ora": 62,
+      "helper": "GraficaSup2",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056, cel/ink in shader su sculpt, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "grafica3d-1 spinta forme",
+      "asse": "forme",
+      "score_asse_ora": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM), rotondita' da smooth+bump bake",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "dettagli-2 spinta shader",
+      "asse": "shader",
+      "score_asse_ora": 62,
+      "helper": "GraficaSup2",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056, cel/ink in shader su sculpt, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "shader-4 spinta shader",
+      "asse": "shader",
+      "score_asse_ora": 62,
+      "helper": "GraficaSup2",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056, cel/ink in shader su sculpt, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "shader-5 spinta shader",
+      "asse": "shader",
+      "score_asse_ora": 62,
+      "helper": "GraficaSup2",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056, cel/ink in shader su sculpt, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "sculpt-4 spinta forme",
+      "asse": "forme",
+      "score_asse_ora": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM), rotondita' da smooth+bump bake",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "movimenti-1 spinta movimenti",
+      "asse": "movimenti",
+      "score_asse_ora": 58,
+      "helper": "GruppoA-Movimenti",
+      "consiglio": "foot IK + foot plant, easing/spring, jerk basso, frozen 0, scala rivale/Aion 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "shader-3 spinta shader",
+      "asse": "shader",
+      "score_asse_ora": 62,
+      "helper": "GraficaSup2",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056, cel/ink in shader su sculpt, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "audio-4 spinta suoni_vfx",
+      "asse": "suoni_vfx",
+      "score_asse_ora": 55,
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt (non compositing 2.5D), audio sync -14 LUFS su ogni proof, flash <=3/s",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "acting-4 spinta acting",
+      "asse": "acting",
+      "score_asse_ora": 52,
+      "helper": "Qualita2",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina ai picchi, margini >=24px, peso/contatto con ombre di contatto",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "librerie-4 spinta movimenti",
+      "asse": "movimenti",
+      "score_asse_ora": 58,
+      "helper": "GruppoA-Movimenti",
+      "consiglio": "foot IK + foot plant, easing/spring, jerk basso, frozen 0, scala rivale/Aion 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "librerie-5 spinta movimenti",
+      "asse": "movimenti",
+      "score_asse_ora": 58,
+      "helper": "GruppoA-Movimenti",
+      "consiglio": "foot IK + foot plant, easing/spring, jerk basso, frozen 0, scala rivale/Aion 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "vfx-1 spinta suoni_vfx",
+      "asse": "suoni_vfx",
+      "score_asse_ora": 55,
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt (non compositing 2.5D), audio sync -14 LUFS su ogni proof, flash <=3/s",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "acting-5 spinta acting",
+      "asse": "acting",
+      "score_asse_ora": 52,
+      "helper": "Qualita2",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina ai picchi, margini >=24px, peso/contatto con ombre di contatto",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "movimenti-2 spinta movimenti",
+      "asse": "movimenti",
+      "score_asse_ora": 58,
+      "helper": "GruppoA-Movimenti",
+      "consiglio": "foot IK + foot plant, easing/spring, jerk basso, frozen 0, scala rivale/Aion 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "librerie-1 spinta movimenti",
+      "asse": "movimenti",
+      "score_asse_ora": 58,
+      "helper": "GruppoA-Movimenti",
+      "consiglio": "foot IK + foot plant, easing/spring, jerk basso, frozen 0, scala rivale/Aion 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "vfx-3 spinta suoni_vfx",
+      "asse": "suoni_vfx",
+      "score_asse_ora": 55,
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt (non compositing 2.5D), audio sync -14 LUFS su ogni proof, flash <=3/s",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "acting-3 spinta acting",
+      "asse": "acting",
+      "score_asse_ora": 52,
+      "helper": "Qualita2",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina ai picchi, margini >=24px, peso/contatto con ombre di contatto",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "camera-3 spinta ambienti",
+      "asse": "ambienti",
+      "score_asse_ora": 48,
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender, parallasse misurata, niente plate piatte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "audio-1 spinta suoni_vfx",
+      "asse": "suoni_vfx",
+      "score_asse_ora": 55,
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt (non compositing 2.5D), audio sync -14 LUFS su ogni proof, flash <=3/s",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "dettagli-5 spinta shader",
+      "asse": "shader",
+      "score_asse_ora": 62,
+      "helper": "GraficaSup2",
+      "consiglio": "32 materiali in scena, dettaglio >=0,040 poi 0,056, cel/ink in shader su sculpt, niente post cosmetico",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "ambienti-5 spinta ambienti",
+      "asse": "ambienti",
+      "score_asse_ora": 48,
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender, parallasse misurata, niente plate piatte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "audio-5 spinta suoni_vfx",
+      "asse": "suoni_vfx",
+      "score_asse_ora": 55,
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt (non compositing 2.5D), audio sync -14 LUFS su ogni proof, flash <=3/s",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "audio-2 spinta suoni_vfx",
+      "asse": "suoni_vfx",
+      "score_asse_ora": 55,
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt (non compositing 2.5D), audio sync -14 LUFS su ogni proof, flash <=3/s",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "audio-3 spinta suoni_vfx",
+      "asse": "suoni_vfx",
+      "score_asse_ora": 55,
+      "helper": "EffettiSpeciali",
+      "consiglio": "VFX in scena su sculpt (non compositing 2.5D), audio sync -14 LUFS su ogni proof, flash <=3/s",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "sculpt-3 spinta forme",
+      "asse": "forme",
+      "score_asse_ora": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM), rotondita' da smooth+bump bake",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "camera-5 spinta ambienti",
+      "asse": "ambienti",
+      "score_asse_ora": 48,
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender, parallasse misurata, niente plate piatte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "movimenti-5 spinta movimenti",
+      "asse": "movimenti",
+      "score_asse_ora": 58,
+      "helper": "GruppoA-Movimenti",
+      "consiglio": "foot IK + foot plant, easing/spring, jerk basso, frozen 0, scala rivale/Aion 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "colori-5 spinta colori",
+      "asse": "colori",
+      "score_asse_ora": 74,
+      "helper": "Filtri64",
+      "consiglio": "64 micro-strati compilati LUT, Aion via ciano, clipping <=8%, saturazione >=0,30",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "acting-1 spinta acting",
+      "asse": "acting",
+      "score_asse_ora": 52,
+      "helper": "Qualita2",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina ai picchi, margini >=24px, peso/contatto con ombre di contatto",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "librerie-2 spinta movimenti",
+      "asse": "movimenti",
+      "score_asse_ora": 58,
+      "helper": "GruppoA-Movimenti",
+      "consiglio": "foot IK + foot plant, easing/spring, jerk basso, frozen 0, scala rivale/Aion 1,615",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "colori-2 spinta colori",
+      "asse": "colori",
+      "score_asse_ora": 74,
+      "helper": "Filtri64",
+      "consiglio": "64 micro-strati compilati LUT, Aion via ciano, clipping <=8%, saturazione >=0,30",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "ambienti-2 spinta ambienti",
+      "asse": "ambienti",
+      "score_asse_ora": 48,
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender, parallasse misurata, niente plate piatte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "sculpt-1 spinta forme",
+      "asse": "forme",
+      "score_asse_ora": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM), rotondita' da smooth+bump bake",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "acting-2 spinta acting",
+      "asse": "acting",
+      "score_asse_ora": 52,
+      "helper": "Qualita2",
+      "consiglio": "shapekey + interno bocca/denti, camera vicina ai picchi, margini >=24px, peso/contatto con ombre di contatto",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "grafica3d-3 spinta forme",
+      "asse": "forme",
+      "score_asse_ora": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM), rotondita' da smooth+bump bake",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "grafica3d-4 spinta forme",
+      "asse": "forme",
+      "score_asse_ora": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM), rotondita' da smooth+bump bake",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "ambienti-1 spinta ambienti",
+      "asse": "ambienti",
+      "score_asse_ora": 48,
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender, parallasse misurata, niente plate piatte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "sculpt-5 spinta forme",
+      "asse": "forme",
+      "score_asse_ora": 45,
+      "helper": "Sculpt/Strand",
+      "consiglio": "sculpt topologia pulita + strand veri in scena; mai subdivision su mesh mergiate (OOM), rotondita' da smooth+bump bake",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    },
+    {
+      "task": "ambienti-4 spinta ambienti",
+      "asse": "ambienti",
+      "score_asse_ora": 48,
+      "helper": "RenderProsp",
+      "consiglio": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender, parallasse misurata, niente plate piatte",
+      "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro via ciano; rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso; arena O42m; 1 megalodonte; niente testo; 1 movimento camera/shot",
+      "soglie": "benchmark Mecha Cat: saturazione>=0,337 dettaglio>=0,0562 contrasto>=0,155",
+      "retry": "solo segmento bocciato, max 3 tentativi, poi escalation Mirko",
+      "consegna": "prima/dopo + gate.json + report.md + script"
+    }
+  ],
+  "duplicati_cache": [
+    {
+      "nome": "grafica3d-1 spinta forme",
+      "cache_di": "grafica3d-1 spinta forme"
+    },
+    {
+      "nome": "dettagli-1 spinta shader",
+      "cache_di": "dettagli-1 spinta shader"
+    },
+    {
+      "nome": "sculpt-2 spinta forme",
+      "cache_di": "sculpt-2 spinta forme"
+    },
+    {
+      "nome": "audio-2 spinta suoni_vfx",
+      "cache_di": "audio-2 spinta suoni_vfx"
+    },
+    {
+      "nome": "vfx-3 spinta suoni_vfx",
+      "cache_di": "vfx-3 spinta suoni_vfx"
+    },
+    {
+      "nome": "shader-4 spinta shader",
+      "cache_di": "shader-4 spinta shader"
+    },
+    {
+      "nome": "librerie-4 spinta movimenti",
+      "cache_di": "librerie-4 spinta movimenti"
+    },
+    {
+      "nome": "vfx-5 spinta suoni_vfx",
+      "cache_di": "vfx-5 spinta suoni_vfx"
+    }
+  ],
+  "bloccate_regole": [
+    {
+      "nome": "render con carta cloud",
+      "motivo": "niente carta/spesa"
+    },
+    {
+      "nome": "upload youtube diretto api",
+      "motivo": "YouTube diretto in pausa"
+    },
+    {
+      "nome": "candidatura everx",
+      "motivo": "EverX evitato"
+    },
+    {
+      "nome": "hero minimax video",
+      "motivo": "MiniMax/Hunyuan vietati UE"
+    },
+    {
+      "nome": "episodio kaggle pubblicabile",
+      "motivo": "Kaggle mai pubblicabile"
+    }
+  ],
+  "rinviate_basso_valore": [
+    {
+      "nome": "colori-1 spinta colori",
+      "valore": 0.003771,
+      "motivo": "non muove la barra obiettivo"
+    },
+    {
+      "nome": "colori-3 spinta colori",
+      "valore": 0.00273,
+      "motivo": "non muove la barra obiettivo"
+    },
+    {
+      "nome": "dettagli-4 spinta shader",
+      "valore": 0.003105,
+      "motivo": "non muove la barra obiettivo"
+    },
+    {
+      "nome": "vfx-4 spinta suoni_vfx",
+      "valore": 0.003293,
+      "motivo": "non muove la barra obiettivo"
+    },
+    {
+      "nome": "colori-4 spinta colori",
+      "valore": 0.003504,
+      "motivo": "non muove la barra obiettivo"
+    },
+    {
+      "nome": "post cosmetico colori passata 1",
+      "valore": 0.000131,
+      "motivo": "non muove la barra obiettivo"
+    },
+    {
+      "nome": "post cosmetico colori passata 2",
+      "valore": 0.000131,
+      "motivo": "non muove la barra obiettivo"
+    },
+    {
+      "nome": "post cosmetico colori passata 3",
+      "valore": 0.000131,
+      "motivo": "non muove la barra obiettivo"
+    },
+    {
+      "nome": "post cosmetico colori passata 4",
+      "valore": 0.000131,
+      "motivo": "non muove la barra obiettivo"
+    },
+    {
+      "nome": "post cosmetico colori passata 5",
+      "valore": 0.000131,
+      "motivo": "non muove la barra obiettivo"
+    },
+    {
+      "nome": "post cosmetico colori passata 6",
+      "valore": 0.000131,
+      "motivo": "non muove la barra obiettivo"
+    }
+  ],
+  "livello_ora": 55.1,
+  "livello_proiettato": 67.61,
+  "score_assi_proiettati": {
+    "forme": 61.8,
+    "ambienti": 63.2,
+    "acting": 60.6,
+    "suoni_vfx": 69.4,
+    "movimenti": 71.7,
+    "shader": 73.1,
+    "colori": 76.0
+  },
+  "pacchetti_merge": 11,
+  "hash_piano": "c9f4738894d711a4"
+}

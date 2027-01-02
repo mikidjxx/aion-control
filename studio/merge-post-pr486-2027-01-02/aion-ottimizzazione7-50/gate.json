@@ -1,0 +1,95 @@
+{
+  "modulo": "Ottimizzazione7-50",
+  "target_qualita_mirko": 66.4,
+  "livello_ora_misurato_barra": 58.6,
+  "livello_piano_allocazione": 66.4,
+  "piano_raggiunge_target": true,
+  "pixel_prima": {
+    "saturazione": 0.4433,
+    "dettaglio": 0.0417,
+    "contrasto": 0.1813,
+    "clipping": 0.008
+  },
+  "pixel_dopo": {
+    "saturazione": 0.451,
+    "dettaglio": 0.0538,
+    "contrasto": 0.1844,
+    "clipping": 0.0047
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "dettaglio_migliorato": true,
+  "clipping_ok": true,
+  "frame_sequenza": 18,
+  "tempo_passata_piena_s": 13.971,
+  "tempo_tile_cache_s": 11.08,
+  "speedup_tile": 1.26,
+  "tile_rielaborati": 451,
+  "tile_totali": 576,
+  "quota_tile_rielaborati": 0.783,
+  "assi_piano": [
+    {
+      "asse": "Forme / sculpt",
+      "ora": 45,
+      "target": 57,
+      "peso": 20,
+      "guadagno_pesato": 240,
+      "modulo": "sculpt teste/mani + shell-strand su GLB v004, niente subdiv su mesh mergiate"
+    },
+    {
+      "asse": "Acting facce/mani",
+      "ora": 52,
+      "target": 62,
+      "peso": 20,
+      "guadagno_pesato": 200,
+      "modulo": "shapekey brow/jaw + IK mani + blink, camera vicina sui picchi"
+    },
+    {
+      "asse": "Movimenti / peso",
+      "ora": 64,
+      "target": 70,
+      "peso": 15,
+      "guadagno_pesato": 90,
+      "modulo": "fisica Pymunk + IK foot-plant + spring anticipazione/overshoot"
+    },
+    {
+      "asse": "Shader / materiali",
+      "ora": 68,
+      "target": 74,
+      "peso": 15,
+      "guadagno_pesato": 90,
+      "modulo": "PBR/texture tileable + emissive HDR + SSR fossato in scena"
+    },
+    {
+      "asse": "Ambienti / profondita'",
+      "ora": 56,
+      "target": 64,
+      "peso": 10,
+      "guadagno_pesato": 80,
+      "modulo": "procedural geometry + shader ambienti + fog volumetrica + parallasse 1/Z"
+    },
+    {
+      "asse": "Colori",
+      "ora": 76,
+      "target": 80,
+      "peso": 10,
+      "guadagno_pesato": 40,
+      "modulo": "palette + post 64 strati compilato LUT (questo modulo)"
+    },
+    {
+      "asse": "Suoni / VFX",
+      "ora": 62,
+      "target": 66,
+      "peso": 10,
+      "guadagno_pesato": 40,
+      "modulo": "particelle SoA + audio sync -14 LUFS su ogni proof"
+    }
+  ],
+  "monitor_film3d": "FAIL finche' forme/acting < 85: 66,4 e' piano allocato, non livello gia' misurato",
+  "zero_spend": true,
+  "merge": "nessuno, raggruppato con approvazione Mirko",
+  "pass": true
+}

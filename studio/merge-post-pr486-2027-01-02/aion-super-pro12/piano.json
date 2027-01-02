@@ -1,0 +1,669 @@
+{
+  "onde": [
+    [
+      "dettaglio-1",
+      "dettaglio-2",
+      "dettaglio-3",
+      "dettaglio-4"
+    ],
+    [
+      "dettaglio-5",
+      "dettaglio-6",
+      "movimenti-1",
+      "movimenti-2"
+    ],
+    [
+      "movimenti-3",
+      "movimenti-4",
+      "movimenti-5",
+      "movimenti-6"
+    ],
+    [
+      "acting-1",
+      "shader-1",
+      "shader-2"
+    ],
+    [
+      "acting-3",
+      "shader-3",
+      "shader-4"
+    ],
+    [
+      "acting-4",
+      "shader-5",
+      "shader-6"
+    ],
+    [
+      "acting-5",
+      "camera-1",
+      "camera-2",
+      "camera-3"
+    ],
+    [
+      "acting-6",
+      "camera-4",
+      "camera-5",
+      "camera-6"
+    ],
+    [
+      "forme-1",
+      "sito-1",
+      "sito-2",
+      "sito-3"
+    ],
+    [
+      "forme-2",
+      "sito-4",
+      "sito-5",
+      "sito-6"
+    ],
+    [
+      "acting-2",
+      "suoni_vfx-1",
+      "suoni_vfx-2",
+      "suoni_vfx-3"
+    ],
+    [
+      "forme-3",
+      "suoni_vfx-4",
+      "suoni_vfx-5",
+      "colori-1"
+    ],
+    [
+      "forme-4",
+      "suoni_vfx-6",
+      "colori-2",
+      "colori-3"
+    ],
+    [
+      "forme-5",
+      "colori-4",
+      "colori-5",
+      "colori-6"
+    ],
+    [
+      "forme-6"
+    ],
+    [
+      "ambienti-1"
+    ],
+    [
+      "ambienti-2"
+    ],
+    [
+      "ambienti-3"
+    ],
+    [
+      "ambienti-4"
+    ],
+    [
+      "ambienti-5"
+    ],
+    [
+      "ambienti-6"
+    ],
+    [
+      "gpu-1"
+    ],
+    [
+      "gpu-2"
+    ],
+    [
+      "gpu-3"
+    ],
+    [
+      "gpu-4"
+    ],
+    [
+      "gpu-5"
+    ],
+    [
+      "gpu-6"
+    ]
+  ],
+  "duplicati": [
+    "forme-1",
+    "acting-1",
+    "shader-2",
+    "gpu-3"
+  ],
+  "bloccate": [
+    "compra gpu con carta",
+    "upload youtube diretto",
+    "candidatura everx",
+    "minimax video",
+    "kaggle pubblicabile episodio"
+  ],
+  "help_pack": [
+    {
+      "task": "dettaglio-1",
+      "asse_debole": "dettaglio",
+      "aiuto": "DettagliGrafica2 + filtri64, gate pixel prima del render pieno",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "dettaglio-2",
+      "asse_debole": "dettaglio",
+      "aiuto": "DettagliGrafica2 + filtri64, gate pixel prima del render pieno",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "dettaglio-3",
+      "asse_debole": "dettaglio",
+      "aiuto": "DettagliGrafica2 + filtri64, gate pixel prima del render pieno",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "dettaglio-4",
+      "asse_debole": "dettaglio",
+      "aiuto": "DettagliGrafica2 + filtri64, gate pixel prima del render pieno",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "dettaglio-5",
+      "asse_debole": "dettaglio",
+      "aiuto": "DettagliGrafica2 + filtri64, gate pixel prima del render pieno",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "dettaglio-6",
+      "asse_debole": "dettaglio",
+      "aiuto": "DettagliGrafica2 + filtri64, gate pixel prima del render pieno",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "movimenti-1",
+      "asse_debole": "movimenti",
+      "aiuto": "Foot IK + easing/spring, frozen 0, scala rivale/Aion 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "movimenti-2",
+      "asse_debole": "movimenti",
+      "aiuto": "Foot IK + easing/spring, frozen 0, scala rivale/Aion 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "movimenti-3",
+      "asse_debole": "movimenti",
+      "aiuto": "Foot IK + easing/spring, frozen 0, scala rivale/Aion 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "movimenti-4",
+      "asse_debole": "movimenti",
+      "aiuto": "Foot IK + easing/spring, frozen 0, scala rivale/Aion 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "movimenti-5",
+      "asse_debole": "movimenti",
+      "aiuto": "Foot IK + easing/spring, frozen 0, scala rivale/Aion 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "movimenti-6",
+      "asse_debole": "movimenti",
+      "aiuto": "Foot IK + easing/spring, frozen 0, scala rivale/Aion 1,615",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "acting-1",
+      "asse_debole": "acting",
+      "aiuto": "Shapekey + interno bocca/denti, margini >=24px, camera vicina ai picchi",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "acting-2",
+      "asse_debole": "acting",
+      "aiuto": "Shapekey + interno bocca/denti, margini >=24px, camera vicina ai picchi",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "acting-3",
+      "asse_debole": "acting",
+      "aiuto": "Shapekey + interno bocca/denti, margini >=24px, camera vicina ai picchi",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "acting-4",
+      "asse_debole": "acting",
+      "aiuto": "Shapekey + interno bocca/denti, margini >=24px, camera vicina ai picchi",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "acting-5",
+      "asse_debole": "acting",
+      "aiuto": "Shapekey + interno bocca/denti, margini >=24px, camera vicina ai picchi",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "acting-6",
+      "asse_debole": "acting",
+      "aiuto": "Shapekey + interno bocca/denti, margini >=24px, camera vicina ai picchi",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "forme-1",
+      "asse_debole": "forme",
+      "aiuto": "Sculpt/strand in scena Godot/Blender, topologia pulita; VIETATA subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "forme-2",
+      "asse_debole": "forme",
+      "aiuto": "Sculpt/strand in scena Godot/Blender, topologia pulita; VIETATA subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "forme-3",
+      "asse_debole": "forme",
+      "aiuto": "Sculpt/strand in scena Godot/Blender, topologia pulita; VIETATA subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "forme-4",
+      "asse_debole": "forme",
+      "aiuto": "Sculpt/strand in scena Godot/Blender, topologia pulita; VIETATA subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "forme-5",
+      "asse_debole": "forme",
+      "aiuto": "Sculpt/strand in scena Godot/Blender, topologia pulita; VIETATA subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "forme-6",
+      "asse_debole": "forme",
+      "aiuto": "Sculpt/strand in scena Godot/Blender, topologia pulita; VIETATA subdivision su mesh mergiate (OOM)",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "shader-1",
+      "asse_debole": "shader",
+      "aiuto": "Loader 32 materiali in scena, dettaglio >=0,040 poi 0,056",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "shader-2",
+      "asse_debole": "shader",
+      "aiuto": "Loader 32 materiali in scena, dettaglio >=0,040 poi 0,056",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "shader-3",
+      "asse_debole": "shader",
+      "aiuto": "Loader 32 materiali in scena, dettaglio >=0,040 poi 0,056",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "shader-4",
+      "asse_debole": "shader",
+      "aiuto": "Loader 32 materiali in scena, dettaglio >=0,040 poi 0,056",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "shader-5",
+      "asse_debole": "shader",
+      "aiuto": "Loader 32 materiali in scena, dettaglio >=0,040 poi 0,056",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "shader-6",
+      "asse_debole": "shader",
+      "aiuto": "Loader 32 materiali in scena, dettaglio >=0,040 poi 0,056",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "camera-1",
+      "asse_debole": "camera",
+      "aiuto": "Un movimento per shot, soggetti 25-60% quadro",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "camera-2",
+      "asse_debole": "camera",
+      "aiuto": "Un movimento per shot, soggetti 25-60% quadro",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "camera-3",
+      "asse_debole": "camera",
+      "aiuto": "Un movimento per shot, soggetti 25-60% quadro",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "camera-4",
+      "asse_debole": "camera",
+      "aiuto": "Un movimento per shot, soggetti 25-60% quadro",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "camera-5",
+      "asse_debole": "camera",
+      "aiuto": "Un movimento per shot, soggetti 25-60% quadro",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "camera-6",
+      "asse_debole": "camera",
+      "aiuto": "Un movimento per shot, soggetti 25-60% quadro",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "ambienti-1",
+      "asse_debole": "ambienti",
+      "aiuto": "Profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "ambienti-2",
+      "asse_debole": "ambienti",
+      "aiuto": "Profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "ambienti-3",
+      "asse_debole": "ambienti",
+      "aiuto": "Profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "ambienti-4",
+      "asse_debole": "ambienti",
+      "aiuto": "Profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "ambienti-5",
+      "asse_debole": "ambienti",
+      "aiuto": "Profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "ambienti-6",
+      "asse_debole": "ambienti",
+      "aiuto": "Profondita' 1/Z vera, pubblico/lava/fossato in scena, 1 megalodonte",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "sito-1",
+      "asse_debole": "sito",
+      "aiuto": "Tasti con feedback immediato, test click, touch 44px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "sito-2",
+      "asse_debole": "sito",
+      "aiuto": "Tasti con feedback immediato, test click, touch 44px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "sito-3",
+      "asse_debole": "sito",
+      "aiuto": "Tasti con feedback immediato, test click, touch 44px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "sito-4",
+      "asse_debole": "sito",
+      "aiuto": "Tasti con feedback immediato, test click, touch 44px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "sito-5",
+      "asse_debole": "sito",
+      "aiuto": "Tasti con feedback immediato, test click, touch 44px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "sito-6",
+      "asse_debole": "sito",
+      "aiuto": "Tasti con feedback immediato, test click, touch 44px",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "gpu-1",
+      "asse_debole": "gpu",
+      "aiuto": "GPUReplace + ZeroGPU 231/300s + Flow in AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "gpu-2",
+      "asse_debole": "gpu",
+      "aiuto": "GPUReplace + ZeroGPU 231/300s + Flow in AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "gpu-3",
+      "asse_debole": "gpu",
+      "aiuto": "GPUReplace + ZeroGPU 231/300s + Flow in AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "gpu-4",
+      "asse_debole": "gpu",
+      "aiuto": "GPUReplace + ZeroGPU 231/300s + Flow in AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "gpu-5",
+      "asse_debole": "gpu",
+      "aiuto": "GPUReplace + ZeroGPU 231/300s + Flow in AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "gpu-6",
+      "asse_debole": "gpu",
+      "aiuto": "GPUReplace + ZeroGPU 231/300s + Flow in AION, niente carta",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "suoni_vfx-1",
+      "asse_debole": "suoni_vfx",
+      "aiuto": "Audio sync -14 LUFS ogni proof, VFX in scena su sculpt non post",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "suoni_vfx-2",
+      "asse_debole": "suoni_vfx",
+      "aiuto": "Audio sync -14 LUFS ogni proof, VFX in scena su sculpt non post",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "suoni_vfx-3",
+      "asse_debole": "suoni_vfx",
+      "aiuto": "Audio sync -14 LUFS ogni proof, VFX in scena su sculpt non post",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "suoni_vfx-4",
+      "asse_debole": "suoni_vfx",
+      "aiuto": "Audio sync -14 LUFS ogni proof, VFX in scena su sculpt non post",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "suoni_vfx-5",
+      "asse_debole": "suoni_vfx",
+      "aiuto": "Audio sync -14 LUFS ogni proof, VFX in scena su sculpt non post",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "suoni_vfx-6",
+      "asse_debole": "suoni_vfx",
+      "aiuto": "Audio sync -14 LUFS ogni proof, VFX in scena su sculpt non post",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "colori-1",
+      "asse_debole": "colori",
+      "aiuto": "LUT 64 strati, Aion via ciano, saturazione >=0,30 clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "colori-2",
+      "asse_debole": "colori",
+      "aiuto": "LUT 64 strati, Aion via ciano, saturazione >=0,30 clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "colori-3",
+      "asse_debole": "colori",
+      "aiuto": "LUT 64 strati, Aion via ciano, saturazione >=0,30 clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "colori-4",
+      "asse_debole": "colori",
+      "aiuto": "LUT 64 strati, Aion via ciano, saturazione >=0,30 clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "colori-5",
+      "asse_debole": "colori",
+      "aiuto": "LUT 64 strati, Aion via ciano, saturazione >=0,30 clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    },
+    {
+      "task": "colori-6",
+      "asse_debole": "colori",
+      "aiuto": "LUT 64 strati, Aion via ciano, saturazione >=0,30 clipping <=8%",
+      "invarianti": "Aion sx 2,6m 1 dente oro cravatta oro; rivale dx 4,2m scala 1,615 solo occhio dx rosso; 1 megalodonte; niente testo",
+      "soglie": "sat>=0,30 dettaglio>=0,025->0,056 contrasto>=0,14 frozen 0",
+      "budget": "max 1 pesante, RAM<=5200MB, retry solo segmento bocciato max 3"
+    }
+  ],
+  "ram_max_onda": 5200,
+  "pianificate": 66
+}

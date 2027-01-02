@@ -1,0 +1,45 @@
+{
+  "agente": "LuciVolumetriche2",
+  "frame_nativi": 36,
+  "fps_nativi": 12,
+  "risoluzione_nativa": "270x480",
+  "output": "540x960 24fps duplicazione dichiarata",
+  "durata_ffprobe_s": 3.0,
+  "render_s_totale": 82.0,
+  "prima": {
+    "saturazione": 0.3763,
+    "dettaglio": 0.0069,
+    "contrasto": 0.1203,
+    "motion": 0.142,
+    "frozen": 0
+  },
+  "dopo": {
+    "saturazione": 0.3186,
+    "dettaglio": 0.0076,
+    "contrasto": 0.1718,
+    "motion": 0.487,
+    "frozen": 0
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "gate_pixel": {
+    "saturazione": false,
+    "dettaglio_soglia_monitor_0.025": false,
+    "dettaglio_benchmark": false,
+    "contrasto": true,
+    "frozen_zero": true
+  },
+  "invarianti": {
+    "aion_sx_2.6m_1_dente_oro": true,
+    "rivale_dx_4.2m_scala_1.615": true,
+    "solo_occhio_destro_anatomico_rosso": true,
+    "megalodonti": 1,
+    "testo": false
+  },
+  "monitor_film3d": "FAIL (scena stilizzata, niente sculpt/skinning/strand veri)",
+  "zero_spend": true,
+  "merge": false
+}

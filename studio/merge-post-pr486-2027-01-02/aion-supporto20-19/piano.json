@@ -1,0 +1,178 @@
+{
+  "onde": [
+    [
+      "interno bocca denti acting #1"
+    ],
+    [
+      "interno bocca denti acting #2"
+    ],
+    [
+      "interno bocca denti acting #3"
+    ],
+    [
+      "interno bocca denti acting #4"
+    ],
+    [
+      "interno bocca denti acting #5"
+    ],
+    [
+      "interno bocca denti acting #6"
+    ],
+    [
+      "interno bocca denti acting #7"
+    ],
+    [
+      "criniera groom ciocche #1"
+    ],
+    [
+      "criniera groom ciocche #2"
+    ],
+    [
+      "criniera groom ciocche #3"
+    ],
+    [
+      "criniera groom ciocche #4"
+    ],
+    [
+      "criniera groom ciocche #5"
+    ],
+    [
+      "criniera groom ciocche #6"
+    ],
+    [
+      "criniera groom ciocche #7"
+    ],
+    [
+      "shapekey morso camera vicina #1"
+    ],
+    [
+      "shapekey morso camera vicina #2"
+    ],
+    [
+      "shapekey morso camera vicina #3"
+    ],
+    [
+      "shapekey morso camera vicina #4"
+    ],
+    [
+      "shapekey morso camera vicina #5"
+    ],
+    [
+      "shapekey morso camera vicina #6"
+    ],
+    [
+      "shapekey morso camera vicina #7"
+    ],
+    [
+      "sculpt teste/mani strand #1"
+    ],
+    [
+      "sculpt teste/mani strand #2"
+    ],
+    [
+      "sculpt teste/mani strand #3"
+    ],
+    [
+      "sculpt teste/mani strand #4"
+    ],
+    [
+      "sculpt teste/mani strand #5"
+    ],
+    [
+      "sculpt teste/mani strand #6"
+    ],
+    [
+      "sculpt teste/mani strand #7",
+      "IK fisica foot plant #1",
+      "IK fisica foot plant #2"
+    ],
+    [
+      "IK fisica foot plant #3",
+      "IK fisica foot plant #4",
+      "IK fisica foot plant #5",
+      "IK fisica foot plant #6"
+    ],
+    [
+      "IK fisica foot plant #7",
+      "arena profondita pubblico lava #1"
+    ],
+    [
+      "arena profondita pubblico lava #2"
+    ],
+    [
+      "arena profondita pubblico lava #3"
+    ],
+    [
+      "arena profondita pubblico lava #4"
+    ],
+    [
+      "arena profondita pubblico lava #5"
+    ],
+    [
+      "arena profondita pubblico lava #6"
+    ],
+    [
+      "arena profondita pubblico lava #7",
+      "VFX particelle audio sync #1",
+      "VFX particelle audio sync #2"
+    ],
+    [
+      "VFX particelle audio sync #3",
+      "VFX particelle audio sync #4",
+      "VFX particelle audio sync #5"
+    ],
+    [
+      "VFX particelle audio sync #6",
+      "VFX particelle audio sync #7",
+      "PBR in scena dettaglio #1"
+    ],
+    [
+      "PBR in scena dettaglio #2",
+      "PBR in scena dettaglio #3",
+      "PBR in scena dettaglio #4"
+    ],
+    [
+      "PBR in scena dettaglio #5",
+      "PBR in scena dettaglio #6",
+      "PBR in scena dettaglio #7"
+    ],
+    [
+      "governor fusione proof unica #1"
+    ],
+    [
+      "governor fusione proof unica #2"
+    ],
+    [
+      "governor fusione proof unica #3"
+    ],
+    [
+      "governor fusione proof unica #4"
+    ],
+    [
+      "governor fusione proof unica #5"
+    ],
+    [
+      "governor fusione proof unica #6"
+    ],
+    [
+      "governor fusione proof unica #7",
+      "LUT 64 strati grade #1",
+      "LUT 64 strati grade #2",
+      "LUT 64 strati grade #3"
+    ],
+    [
+      "LUT 64 strati grade #4",
+      "LUT 64 strati grade #5",
+      "LUT 64 strati grade #6",
+      "LUT 64 strati grade #7"
+    ]
+  ],
+  "pianificate": 70,
+  "duplicati_cache": 8,
+  "bloccate_regole": 5,
+  "fermate_proxy": 3,
+  "ram_max_onda_mb": 5200,
+  "pesanti_max_onda": 1,
+  "help_pack": 70,
+  "merge_gruppi": 14
+}

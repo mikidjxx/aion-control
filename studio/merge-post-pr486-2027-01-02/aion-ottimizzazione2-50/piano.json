@@ -1,0 +1,123 @@
+{
+  "agente": "Ottimizzazione2-50",
+  "baseline_livello": 58.6,
+  "target": 66.4,
+  "livello_proiettato": 66.433,
+  "unita_totali": 69,
+  "onde_anti_contesa": 9,
+  "assi": [
+    {
+      "asse": "Forme / sculpt",
+      "score_ora": 45,
+      "peso": 0.22,
+      "unita_allocate": 21,
+      "guadagno_proiettato": 13.3,
+      "score_proiettato": 58.3,
+      "contributo_livello": 2.926
+    },
+    {
+      "asse": "Acting facce/mani",
+      "score_ora": 52,
+      "peso": 0.2,
+      "unita_allocate": 19,
+      "guadagno_proiettato": 12.03,
+      "score_proiettato": 64.03,
+      "contributo_livello": 2.406
+    },
+    {
+      "asse": "Ambienti / profondita'",
+      "score_ora": 56,
+      "peso": 0.14,
+      "unita_allocate": 11,
+      "guadagno_proiettato": 7.87,
+      "score_proiettato": 63.87,
+      "contributo_livello": 1.102
+    },
+    {
+      "asse": "Movimenti / peso",
+      "score_ora": 64,
+      "peso": 0.14,
+      "unita_allocate": 7,
+      "guadagno_proiettato": 4.13,
+      "score_proiettato": 68.13,
+      "contributo_livello": 0.579
+    },
+    {
+      "asse": "Shader / materiali",
+      "score_ora": 68,
+      "peso": 0.12,
+      "unita_allocate": 4,
+      "guadagno_proiettato": 2.54,
+      "score_proiettato": 70.54,
+      "contributo_livello": 0.305
+    },
+    {
+      "asse": "Suoni / VFX",
+      "score_ora": 62,
+      "peso": 0.1,
+      "unita_allocate": 7,
+      "guadagno_proiettato": 5.16,
+      "score_proiettato": 67.16,
+      "contributo_livello": 0.516
+    },
+    {
+      "asse": "Colori",
+      "score_ora": 76,
+      "peso": 0.08,
+      "unita_allocate": 0,
+      "guadagno_proiettato": 0.0,
+      "score_proiettato": 76.0,
+      "contributo_livello": 0.0
+    }
+  ],
+  "storia": [
+    [
+      0,
+      58.6
+    ],
+    [
+      10,
+      60.351
+    ],
+    [
+      20,
+      61.776
+    ],
+    [
+      30,
+      62.943
+    ],
+    [
+      40,
+      63.969
+    ],
+    [
+      50,
+      64.885
+    ],
+    [
+      60,
+      65.723
+    ],
+    [
+      69,
+      66.433
+    ]
+  ],
+  "regole_dure": [
+    "niente_carta_spesa",
+    "youtube_diretto_pausa",
+    "everx_evitato",
+    "minimax_hunyuan_ue_vietati",
+    "kaggle_mai_pubblicabile",
+    "max_1_job_pesante",
+    "ram_max_5200mb",
+    "merge_raggruppati_ok_mirko",
+    "retry_solo_segmento_bocciato",
+    "dedup_fingerprint",
+    "64_micro_strati"
+  ],
+  "monitor_film3d": "FAIL (forme/acting < 85; proiezione != misura)",
+  "condizione_salita_reale": "proof fusa unica + gate Monitor pixel/semantico + assi ri-misurati",
+  "fingerprint": "1b41a6fd991107cb"
+}

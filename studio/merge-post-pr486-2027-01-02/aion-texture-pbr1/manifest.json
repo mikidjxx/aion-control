@@ -1,0 +1,194 @@
+{
+ "basalto_arena": {
+  "metallic": 0.0,
+  "maps": {
+   "albedo": {
+    "file": "maps/basalto_arena_albedo.png",
+    "sha256": "5cb114408ed071b6"
+   },
+   "normal": {
+    "file": "maps/basalto_arena_normal.png",
+    "sha256": "4658ab01e59b0e46"
+   },
+   "roughness": {
+    "file": "maps/basalto_arena_roughness.png",
+    "sha256": "bf8aac394d4ebf7b"
+   },
+   "ao": {
+    "file": "maps/basalto_arena_ao.png",
+    "sha256": "846ba5a9082bcf44"
+   },
+   "emissive": {
+    "file": "maps/basalto_arena_emissive.png",
+    "sha256": "3b93f26267630963"
+   },
+   "orm": {
+    "file": "maps/basalto_arena_orm.png",
+    "sha256": "edc50d62d73cc75f"
+   }
+  },
+  "seam_ratio": 1.4047224892890877,
+  "roughness_mean": 0.7695729824176043,
+  "emissive_max": 0.0
+ },
+ "lava_crepe": {
+  "metallic": 0.0,
+  "maps": {
+   "albedo": {
+    "file": "maps/lava_crepe_albedo.png",
+    "sha256": "00046898c7dbce20"
+   },
+   "normal": {
+    "file": "maps/lava_crepe_normal.png",
+    "sha256": "f62e38ad525fa1dc"
+   },
+   "roughness": {
+    "file": "maps/lava_crepe_roughness.png",
+    "sha256": "052bb0654297363e"
+   },
+   "ao": {
+    "file": "maps/lava_crepe_ao.png",
+    "sha256": "6c15929e982e9750"
+   },
+   "emissive": {
+    "file": "maps/lava_crepe_emissive.png",
+    "sha256": "33305b249b16e371"
+   },
+   "orm": {
+    "file": "maps/lava_crepe_orm.png",
+    "sha256": "6e7ffe040c5f3f58"
+   }
+  },
+  "seam_ratio": 0.9424564336002776,
+  "roughness_mean": 0.6846509584181851,
+  "emissive_max": 1.5
+ },
+ "pelle_squalo_aion": {
+  "metallic": 0.0,
+  "maps": {
+   "albedo": {
+    "file": "maps/pelle_squalo_aion_albedo.png",
+    "sha256": "ed5554172870c7cc"
+   },
+   "normal": {
+    "file": "maps/pelle_squalo_aion_normal.png",
+    "sha256": "c890e0c6f523de99"
+   },
+   "roughness": {
+    "file": "maps/pelle_squalo_aion_roughness.png",
+    "sha256": "66bbd03eb2746ce8"
+   },
+   "ao": {
+    "file": "maps/pelle_squalo_aion_ao.png",
+    "sha256": "bbd84e971d60a74b"
+   },
+   "emissive": {
+    "file": "maps/pelle_squalo_aion_emissive.png",
+    "sha256": "3b93f26267630963"
+   },
+   "orm": {
+    "file": "maps/pelle_squalo_aion_orm.png",
+    "sha256": "e9554eaea235353f"
+   }
+  },
+  "seam_ratio": 1.292518678756609,
+  "roughness_mean": 0.37852567635061624,
+  "emissive_max": 0.0
+ },
+ "criniera_oro": {
+  "metallic": 0.35,
+  "maps": {
+   "albedo": {
+    "file": "maps/criniera_oro_albedo.png",
+    "sha256": "586f4f991c6e7020"
+   },
+   "normal": {
+    "file": "maps/criniera_oro_normal.png",
+    "sha256": "ee9ebfb7eea523ed"
+   },
+   "roughness": {
+    "file": "maps/criniera_oro_roughness.png",
+    "sha256": "4a0e76167bd03330"
+   },
+   "ao": {
+    "file": "maps/criniera_oro_ao.png",
+    "sha256": "9737af71bdb3ec9c"
+   },
+   "emissive": {
+    "file": "maps/criniera_oro_emissive.png",
+    "sha256": "3b93f26267630963"
+   },
+   "orm": {
+    "file": "maps/criniera_oro_orm.png",
+    "sha256": "78e41cb2ed6fc6d2"
+   }
+  },
+  "seam_ratio": 0.8662032134189102,
+  "roughness_mean": 0.4506802048918385,
+  "emissive_max": 0.0
+ },
+ "pelo_gorilla": {
+  "metallic": 0.0,
+  "maps": {
+   "albedo": {
+    "file": "maps/pelo_gorilla_albedo.png",
+    "sha256": "aaefe1d8bf5c3957"
+   },
+   "normal": {
+    "file": "maps/pelo_gorilla_normal.png",
+    "sha256": "a264d7018199cd1e"
+   },
+   "roughness": {
+    "file": "maps/pelo_gorilla_roughness.png",
+    "sha256": "a1786f9bfe60c016"
+   },
+   "ao": {
+    "file": "maps/pelo_gorilla_ao.png",
+    "sha256": "10325889c1c6b2fd"
+   },
+   "emissive": {
+    "file": "maps/pelo_gorilla_emissive.png",
+    "sha256": "3b93f26267630963"
+   },
+   "orm": {
+    "file": "maps/pelo_gorilla_orm.png",
+    "sha256": "d19e46b8bdba7a61"
+   }
+  },
+  "seam_ratio": 1.0643206857708087,
+  "roughness_mean": 0.7247202885648016,
+  "emissive_max": 0.0
+ },
+ "acqua_turchese": {
+  "metallic": 0.0,
+  "maps": {
+   "albedo": {
+    "file": "maps/acqua_turchese_albedo.png",
+    "sha256": "b769725e359a803b"
+   },
+   "normal": {
+    "file": "maps/acqua_turchese_normal.png",
+    "sha256": "b9c044743573ef2a"
+   },
+   "roughness": {
+    "file": "maps/acqua_turchese_roughness.png",
+    "sha256": "1bc51b344243f6c4"
+   },
+   "ao": {
+    "file": "maps/acqua_turchese_ao.png",
+    "sha256": "a498c04979fa8fe0"
+   },
+   "emissive": {
+    "file": "maps/acqua_turchese_emissive.png",
+    "sha256": "3b93f26267630963"
+   },
+   "orm": {
+    "file": "maps/acqua_turchese_orm.png",
+    "sha256": "61cd869c65502b29"
+   }
+  },
+  "seam_ratio": 1.0251058109541542,
+  "roughness_mean": 0.12074409239632906,
+  "emissive_max": 0.0
+ }
+}

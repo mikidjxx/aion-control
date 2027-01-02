@@ -1,0 +1,215 @@
+{
+  "livello_iniziale_pesato": 57.74,
+  "livello_dichiarato_barra": 58.6,
+  "target": 66.4,
+  "livello_proiettato": 66.51,
+  "assi_iniziali": {
+    "Forme/sculpt": 45,
+    "Acting": 52,
+    "Movimenti": 64,
+    "Shader/materiali": 68,
+    "Ambienti": 56,
+    "Colori": 76,
+    "Suoni/VFX": 62
+  },
+  "assi_proiettati": {
+    "Forme/sculpt": 58.7,
+    "Acting": 63.4,
+    "Movimenti": 70.4,
+    "Shader/materiali": 72.9,
+    "Ambienti": 67.8,
+    "Colori": 76,
+    "Suoni/VFX": 65.4
+  },
+  "task_scelti": [
+    {
+      "task": "LOD modelli 3D + Draco/meshopt",
+      "asse": "Forme/sculpt",
+      "delta_effettivo": 2.75,
+      "cpu_min": 40,
+      "ram_mb": 1400,
+      "pesante": false,
+      "livello_dopo": 58.34
+    },
+    {
+      "task": "retarget animazioni AAA + x-sheet",
+      "asse": "Acting",
+      "delta_effettivo": 2.88,
+      "cpu_min": 55,
+      "ram_mb": 1600,
+      "pesante": false,
+      "livello_dopo": 58.86
+    },
+    {
+      "task": "sculpt teste/mani topologia pulita",
+      "asse": "Forme/sculpt",
+      "delta_effettivo": 7.32,
+      "cpu_min": 180,
+      "ram_mb": 4200,
+      "pesante": true,
+      "livello_dopo": 60.47
+    },
+    {
+      "task": "camera angolazioni/prospettive gate",
+      "asse": "Ambienti",
+      "delta_effettivo": 1.76,
+      "cpu_min": 35,
+      "ram_mb": 1000,
+      "pesante": false,
+      "livello_dopo": 60.74
+    },
+    {
+      "task": "interno bocca/denti/occhio rosso",
+      "asse": "Acting",
+      "delta_effettivo": 4.06,
+      "cpu_min": 90,
+      "ram_mb": 2600,
+      "pesante": true,
+      "livello_dopo": 61.47
+    },
+    {
+      "task": "shapekey brow/jaw + blink sync",
+      "asse": "Acting",
+      "delta_effettivo": 3.28,
+      "cpu_min": 60,
+      "ram_mb": 1800,
+      "pesante": false,
+      "livello_dopo": 62.06
+    },
+    {
+      "task": "Recast-like folla pubblico navigazione",
+      "asse": "Ambienti",
+      "delta_effettivo": 2.11,
+      "cpu_min": 50,
+      "ram_mb": 1800,
+      "pesante": false,
+      "livello_dopo": 62.38
+    },
+    {
+      "task": "shell fur/strand criniera+pelo",
+      "asse": "Forme/sculpt",
+      "delta_effettivo": 3.59,
+      "cpu_min": 120,
+      "ram_mb": 3800,
+      "pesante": true,
+      "livello_dopo": 63.17
+    },
+    {
+      "task": "IK/cloth su GLB v004 in scena",
+      "asse": "Movimenti",
+      "delta_effettivo": 2.52,
+      "cpu_min": 70,
+      "ram_mb": 2400,
+      "pesante": false,
+      "livello_dopo": 63.54
+    },
+    {
+      "task": "texture AAA tileable 64 strati",
+      "asse": "Shader/materiali",
+      "delta_effettivo": 1.6,
+      "cpu_min": 45,
+      "ram_mb": 1900,
+      "pesante": false,
+      "livello_dopo": 63.78
+    },
+    {
+      "task": "fisica peso/contatto + recoil",
+      "asse": "Movimenti",
+      "delta_effettivo": 1.67,
+      "cpu_min": 50,
+      "ram_mb": 1600,
+      "pesante": false,
+      "livello_dopo": 64.04
+    },
+    {
+      "task": "particelle Effekseer-like + audio -14 LUFS",
+      "asse": "Suoni/VFX",
+      "delta_effettivo": 3.42,
+      "cpu_min": 55,
+      "ram_mb": 1700,
+      "pesante": false,
+      "livello_dopo": 64.31
+    },
+    {
+      "task": "governor motore cache/dirty-tile",
+      "asse": "Movimenti",
+      "delta_effettivo": 0.95,
+      "cpu_min": 30,
+      "ram_mb": 900,
+      "pesante": false,
+      "livello_dopo": 64.45
+    },
+    {
+      "task": "terrain/procedural arena Godot",
+      "asse": "Ambienti",
+      "delta_effettivo": 4.01,
+      "cpu_min": 110,
+      "ram_mb": 3600,
+      "pesante": true,
+      "livello_dopo": 65.05
+    },
+    {
+      "task": "fog/SSR/volumetriche in scena",
+      "asse": "Ambienti",
+      "delta_effettivo": 2.53,
+      "cpu_min": 65,
+      "ram_mb": 2200,
+      "pesante": false,
+      "livello_dopo": 65.43
+    },
+    {
+      "task": "fusione proof unica + gate Monitor",
+      "asse": "Acting",
+      "delta_effettivo": 1.13,
+      "cpu_min": 45,
+      "ram_mb": 2000,
+      "pesante": false,
+      "livello_dopo": 65.64
+    },
+    {
+      "task": "Jolt-like rigid body detriti/impatti",
+      "asse": "Movimenti",
+      "delta_effettivo": 1.23,
+      "cpu_min": 45,
+      "ram_mb": 1500,
+      "pesante": false,
+      "livello_dopo": 65.82
+    },
+    {
+      "task": "PBR/texture 64 strati su GLB",
+      "asse": "Shader/materiali",
+      "delta_effettivo": 2.13,
+      "cpu_min": 80,
+      "ram_mb": 3000,
+      "pesante": true,
+      "livello_dopo": 66.14
+    },
+    {
+      "task": "emissive lava/oro/occhio beat",
+      "asse": "Shader/materiali",
+      "delta_effettivo": 1.13,
+      "cpu_min": 30,
+      "ram_mb": 900,
+      "pesante": false,
+      "livello_dopo": 66.31
+    },
+    {
+      "task": "Voxel distruttibile piattaforma",
+      "asse": "Ambienti",
+      "delta_effettivo": 1.34,
+      "cpu_min": 60,
+      "ram_mb": 2400,
+      "pesante": false,
+      "livello_dopo": 66.51
+    }
+  ],
+  "cpu_totale_min": 1315,
+  "vincoli": {
+    "max_job_pesanti_simultanei": 1,
+    "ram_max_mb": 5200,
+    "dedup_fingerprint": true,
+    "strati": 64
+  },
+  "monitor_film3d": "FAIL (forme/acting < 85): proiezione, non misura",
+  "pass": true
+}

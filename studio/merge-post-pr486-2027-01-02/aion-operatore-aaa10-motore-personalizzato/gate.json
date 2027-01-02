@@ -1,0 +1,128 @@
+{
+  "operatore": "AAA10 motore personalizzato",
+  "benchmark_mecha_cat": {
+    "saturation": 0.337,
+    "detail": 0.0562,
+    "contrast": 0.155
+  },
+  "prima": {
+    "saturation": 0.5454,
+    "detail": 0.0041,
+    "contrast": 0.2275
+  },
+  "dopo": {
+    "saturation": 0.6812,
+    "detail": 0.038,
+    "contrast": 0.3583
+  },
+  "motion": 5.281,
+  "frozen": 0,
+  "frame_nativi": "24 @12fps 270x480",
+  "output": "540x960 24fps duplicazione dichiarata",
+  "durata_s": 2.0,
+  "tempo_render_s": 25.41,
+  "ms_frame": 1058.8,
+  "sistemi": [
+    "animazione_ik_cloth",
+    "fisica",
+    "navigazione_folla",
+    "particelle",
+    "terreno_voxel_lod",
+    "render_queue",
+    "post_64"
+  ],
+  "stats": {
+    "crowd_reached": 90,
+    "bounces": 44,
+    "pen_max": 0.0,
+    "particles_alive": 115,
+    "spawned": 272,
+    "cloth_err_px": 0.0455,
+    "voxel_visible": 63,
+    "voxel_total": 108,
+    "terrain_tris": 8192,
+    "cache_hit": 47,
+    "cache_miss": 1,
+    "entities": 4
+  },
+  "registro": [
+    {
+      "ruolo": "fisica corpi rigidi",
+      "riferimento": "Jolt Physics",
+      "licenza": "MIT",
+      "uso": "meccanismo originale impulsi/contatti"
+    },
+    {
+      "ruolo": "terreno",
+      "riferimento": "Terrain3D (Godot)",
+      "licenza": "MIT",
+      "uso": "heightfield+LOD originale"
+    },
+    {
+      "ruolo": "effetti particellari",
+      "riferimento": "Effekseer",
+      "licenza": "MIT",
+      "uso": "emettitori/burst originali"
+    },
+    {
+      "ruolo": "voxel",
+      "riferimento": "Voxel Tools (Godot)",
+      "licenza": "MIT",
+      "uso": "chunk/culling originale"
+    },
+    {
+      "ruolo": "navigazione folle",
+      "riferimento": "Recast Navigation",
+      "licenza": "zlib",
+      "uso": "navmesh/path originale"
+    },
+    {
+      "ruolo": "texture PBR",
+      "riferimento": "glTF/MaterialX",
+      "licenza": "Khronos/Apache-2.0",
+      "uso": "preset ORM/emissive"
+    },
+    {
+      "ruolo": "animazione",
+      "riferimento": "Godot SkeletonIK",
+      "licenza": "MIT",
+      "uso": "IK due ossa + cloth Verlet"
+    },
+    {
+      "ruolo": "modelli 3D",
+      "riferimento": "glTF 2.0",
+      "licenza": "Khronos",
+      "uso": "slot GLB v004"
+    },
+    {
+      "ruolo": "geometria procedurale",
+      "riferimento": "meccanismi generici",
+      "licenza": "originale",
+      "uso": "scatter/voronoi seed"
+    },
+    {
+      "ruolo": "motore personalizzato",
+      "riferimento": "AION Core",
+      "licenza": "originale",
+      "uso": "ECS/DAG/cache/governor"
+    }
+  ],
+  "checks": {
+    "saturation>=0.30": true,
+    "detail>=0.025": true,
+    "contrast>=0.14": true,
+    "frozen=0": true,
+    "deterministico": true,
+    "cloth_err<0.5px": true,
+    "particelle_vive>100": true,
+    "voxel_culling": true,
+    "cache_hit>0": true,
+    "scala_1.615": true
+  },
+  "gate_pixel": "PASS",
+  "gate_motore": "PASS",
+  "monitor_film3d": "FAIL",
+  "livello_animazione": 55.1,
+  "invarianti": "Aion sx 2.6m 1 dente oro cravatta oro; rivale dx 4.2m scala 1.615 solo occhio destro anatomico rosso; 1 megalodonte; niente testo in scena",
+  "gap": "motore personalizzato vero e unificato, ma renderer proof 2.5D ellissoidi/PIL: niente sculpt/skinning/strand/GLB in questa proof"
+}

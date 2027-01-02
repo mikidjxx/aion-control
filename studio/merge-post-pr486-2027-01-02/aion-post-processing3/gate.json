@@ -1,0 +1,61 @@
+{
+  "agente": "PostProcessing3",
+  "tecnica": "pipeline post originale: grade luce lineare ACES compilato LUT33, dettaglio multi-scala anti-alone, CAS sharpen, bloom multi-scala ginocchio morbido, halation, aberrazione cromatica radiale, vignetta, grana temporale; DOF radiale disponibile spento",
+  "frame_nativi": 12,
+  "output": "540x960, 12 frame nativi pingpong 24fps dichiarato, upscale lanczos dichiarato",
+  "prima": {
+    "saturazione": 0.2824,
+    "dettaglio_gradiente": 0.0068,
+    "contrasto": 0.1015,
+    "clipping": 0.0002
+  },
+  "dopo": {
+    "saturazione": 0.481,
+    "dettaglio_gradiente": 0.0263,
+    "contrasto": 0.1781,
+    "clipping": 0.006
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio_gradiente": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglia_monitor_dettaglio": 0.025,
+  "motion_medio_prima": 10.07,
+  "motion_medio_dopo": 19.883,
+  "frame_congelati": 0,
+  "errore_medio_lut": 0.00022,
+  "tempi_pass_ms_ultimo_frame": {
+    "grade_puntuale_lut": 9289.05,
+    "dettaglio_multiscala": 5278.18,
+    "cas_sharpen": 1599.68,
+    "bloom_multiscala": 18400.52,
+    "halation": 816.1,
+    "aberrazione_cromatica": 1412.56,
+    "vignetta": 369.11,
+    "grana_temporale": 407.6
+  },
+  "invarianti": "Aion sinistra 2.6m 1 dente oro cravatta oro, rivale destra 4.2m scala 1.615 solo occhio destro anatomico rosso, 1 megalodonte, niente testo",
+  "gate_pixel": {
+    "saturazione_>=0.30": true,
+    "dettaglio_>=soglia_monitor_0.025": true,
+    "dettaglio_>=0.040": false,
+    "contrasto_>=0.14": true,
+    "clipping_<=0.08": true,
+    "frozen_zero": true
+  },
+  "pass_pixel_monitor": true,
+  "ffprobe": {
+    "streams": [
+      {
+        "width": 540,
+        "height": 960,
+        "r_frame_rate": "24/1",
+        "nb_read_frames": "48"
+      }
+    ],
+    "format": {
+      "duration": "2.000000"
+    }
+  }
+}

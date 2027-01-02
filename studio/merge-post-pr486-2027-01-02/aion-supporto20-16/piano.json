@@ -1,0 +1,132 @@
+{
+  "onde": [
+    [
+      "grafica task 0"
+    ],
+    [
+      "grafica task 12"
+    ],
+    [
+      "grafica task 24"
+    ],
+    [
+      "grafica task 36"
+    ],
+    [
+      "grafica task 48"
+    ],
+    [
+      "grafica task 60"
+    ],
+    [
+      "ambienti task 1",
+      "tool task 46"
+    ],
+    [
+      "ambienti task 13",
+      "acting task 2",
+      "tool task 58"
+    ],
+    [
+      "ambienti task 25",
+      "acting task 14",
+      "tool task 70"
+    ],
+    [
+      "ambienti task 37",
+      "acting task 26",
+      "acting task 38"
+    ],
+    [
+      "ambienti task 49",
+      "acting task 50"
+    ],
+    [
+      "ambienti task 61",
+      "acting task 62"
+    ],
+    [
+      "gpu task 69",
+      "sito task 8",
+      "sito task 20",
+      "sito task 32"
+    ],
+    [
+      "sito task 44",
+      "dettagli task 7",
+      "sito task 56",
+      "sito task 68"
+    ],
+    [
+      "dettagli task 19",
+      "dettagli task 31",
+      "dettagli task 43",
+      "dettagli task 55"
+    ],
+    [
+      "movimenti task 4",
+      "dettagli task 67",
+      "tool task 10",
+      "tool task 22"
+    ],
+    [
+      "movimenti task 16",
+      "tool task 34",
+      "vfx task 3",
+      "movimenti task 28"
+    ],
+    [
+      "movimenti task 40",
+      "vfx task 15",
+      "movimenti task 52",
+      "shader task 5"
+    ],
+    [
+      "vfx task 27",
+      "movimenti task 64",
+      "shader task 17",
+      "vfx task 39"
+    ],
+    [
+      "shader task 29",
+      "vfx task 51",
+      "shader task 41",
+      "vfx task 63"
+    ],
+    [
+      "shader task 53",
+      "shader task 65",
+      "gpu task 9"
+    ],
+    [
+      "gpu task 21"
+    ],
+    [
+      "gpu task 33"
+    ],
+    [
+      "gpu task 45"
+    ],
+    [
+      "gpu task 57",
+      "librerie task 23",
+      "librerie task 35",
+      "librerie task 47"
+    ],
+    [
+      "librerie task 59",
+      "librerie task 71",
+      "colori task 6",
+      "colori task 18"
+    ],
+    [
+      "colori task 30",
+      "colori task 42",
+      "colori task 54",
+      "colori task 66"
+    ],
+    [
+      "librerie task 11"
+    ]
+  ]
+}

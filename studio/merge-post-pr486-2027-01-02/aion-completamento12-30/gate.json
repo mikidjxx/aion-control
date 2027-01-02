@@ -1,0 +1,141 @@
+{
+  "agente": "Completamento12-30",
+  "obiettivo": "completamento + ottimizzazione qualita' almeno 64",
+  "base": "proof fusa SaltoQualita1+filtri/particelle/fog/SSR, 18 frame nativi 540x960 12fps",
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "prima": {
+    "saturazione": 0.4421,
+    "dettaglio": 0.0443,
+    "contrasto": 0.1897,
+    "clipping": 0.0082
+  },
+  "dopo_64_micro_strati": {
+    "saturazione": 0.4263,
+    "dettaglio": 0.052,
+    "contrasto": 0.1918,
+    "clipping": 0.0127
+  },
+  "indice_qualita_pixel_motion_prima": 91.56,
+  "indice_qualita_pixel_motion_dopo": 95.8,
+  "target_indice": 64.0,
+  "motion_medio": 26.296,
+  "frame_congelati": 0,
+  "gate_pixel": {
+    "saturazione": true,
+    "dettaglio_soglia_monitor": true,
+    "dettaglio_benchmark_pieno": false,
+    "contrasto": true,
+    "clipping_sotto_8pct": true,
+    "frozen_zero": true,
+    "indice_almeno_64": true
+  },
+  "piano_livello_semantico": {
+    "livello_ufficiale": 55.1,
+    "ricalcolo_pesi_locali": 54.06,
+    "guadagno_piano": 11.26,
+    "proiezione_se_realizzato_e_rimisurato": 66.36,
+    "target": 64.0,
+    "assi": [
+      {
+        "nome": "forme",
+        "score": 45,
+        "peso": 0.2,
+        "guadagno_necessario": 16,
+        "score_target": 61,
+        "aiuto": "sculpt teste/mani + strand criniera/pelo su GLB; mai subdivision su mesh mergiate (OOM)"
+      },
+      {
+        "nome": "ambienti",
+        "score": 48,
+        "peso": 0.16,
+        "guadagno_necessario": 14,
+        "score_target": 62,
+        "aiuto": "profondita' 1/Z + shader/PBR arena in scena Godot, pubblico istanziato"
+      },
+      {
+        "nome": "acting",
+        "score": 52,
+        "peso": 0.2,
+        "guadagno_necessario": 13,
+        "score_target": 65,
+        "aiuto": "shapekey faccia/mascella, interno bocca, margini >=24px, camera vicina ai picchi"
+      },
+      {
+        "nome": "movimenti",
+        "score": 58,
+        "peso": 0.14,
+        "guadagno_necessario": 8,
+        "score_target": 66,
+        "aiuto": "IK foot-plant slide 0 + fisica impulsi sul rig GLB, jerk ridotto"
+      },
+      {
+        "nome": "shader",
+        "score": 62,
+        "peso": 0.12,
+        "guadagno_necessario": 7,
+        "score_target": 69,
+        "aiuto": "PBR/texture su GLB v004, dettaglio in scena >=0,040 poi 0,056"
+      },
+      {
+        "nome": "suoni_vfx",
+        "score": 55,
+        "peso": 0.1,
+        "guadagno_necessario": 11,
+        "score_target": 66,
+        "aiuto": "audio sync -14 LUFS ogni proof, VFX occlusi da depth vera"
+      },
+      {
+        "nome": "colori",
+        "score": 74,
+        "peso": 0.08,
+        "guadagno_necessario": 2,
+        "score_target": 76,
+        "aiuto": "LUT 64 strati dosata, Aion via ciano, oro/occhio rosso protetti"
+      }
+    ],
+    "condizione": "proiezione valida solo se guadagni realizzati in scena e ri-misurati dal Monitor su proof unica; pixel PASS non basta"
+  },
+  "audit_completamento": {
+    "complete_4su4": 204,
+    "incomplete": 74,
+    "esempi_incomplete": [
+      "aion-asset-pack-v2",
+      "aion-film-v3-battaglia-tre-stelle-ep1.film-work",
+      "aion-film-v3-shotlist-ep1",
+      "aion-regia-direttore-ep1-produzione",
+      "aion-software-demo-assets",
+      "aion-vgpu-sample.film-work",
+      "aion-sprites-pack",
+      "aion-3d-work-assets"
+    ]
+  },
+  "regole_dure_bloccate": [
+    "carta",
+    "spesa",
+    "youtube diretto",
+    "everx",
+    "minimax",
+    "hunyuan",
+    "kaggle pubblicabile"
+  ],
+  "invarianti": "Aion sinistra 2,6m 1 dente oro cravatta oro, rivale destra 4,2m scala 1,615 solo occhio destro anatomico rosso, 1 megalodonte, niente testo",
+  "hash_frame_picco": "9c483d2915aef2e1",
+  "verdetto": "indice qualita' pixel/motion >=64 misurato; livello animazione semantico resta 55,1 finche' Monitor non ri-misura forme/ambienti/acting su sculpt/strand veri; monitor film-3D FAIL",
+  "video": {
+    "file": "proof-1-5s.mp4",
+    "durata_s": 1.5,
+    "frame_nativi": "18 @12fps",
+    "output": "36 frame 540x960 24fps duplicazione dichiarata",
+    "audio_lufs_misurati": -13.31,
+    "audio_target": -14
+  },
+  "iterazioni_oneste": [
+    "v1 dosaggio forte: indice 91,56 -> 88,79, clipping 4,78% bocciata",
+    "meta risoluzione: dettaglio in calo 0,0443 -> 0,0419 bocciata",
+    "v finale piena risoluzione dosaggio adattivo: indice 95,80, clipping 1,27%"
+  ]
+}

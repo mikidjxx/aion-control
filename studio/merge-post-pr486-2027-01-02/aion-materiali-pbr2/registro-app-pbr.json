@@ -1,0 +1,30 @@
+[
+  {
+    "name": "Material Maker",
+    "role": "authoring procedurale PBR a nodi, export mappe/Godot",
+    "license": "MIT",
+    "integration": "processo esterno o import mappe; asset community verificati singolarmente",
+    "source": "https://github.com/godotengine/godot-website/blob/HEAD/collections/_article/godot-showcase-material-maker.md"
+  },
+  {
+    "name": "ArmorPaint",
+    "role": "painting PBR su mesh, layer/maschere, bake curvature/AO/normal",
+    "license": "zlib (sorgente); binari precompilati a pagamento",
+    "integration": "solo build da sorgente, mai acquisto; import/export texture set",
+    "source": "https://openapps.pro/apps/armorpaint"
+  },
+  {
+    "name": "MaterialX + OpenPBR",
+    "role": "interchange materiali/lookdev e modello superficie fisico",
+    "license": "Apache-2.0",
+    "integration": "export .mtlx da questo modulo; lowering glTF dichiarato",
+    "source": "https://github.com/orgs/AcademySoftwareFoundation/repositories"
+  },
+  {
+    "name": "Blender / Krita",
+    "role": "bake, UV, paint e finishing",
+    "license": "GPL (processi esterni separati)",
+    "integration": "mai linkati nel motore; solo file in/out",
+    "source": "registro AION esistente"
+  }
+]

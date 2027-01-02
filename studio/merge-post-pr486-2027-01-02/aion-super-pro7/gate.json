@@ -1,0 +1,116 @@
+{
+  "livello_da_assi_coerente": true,
+  "prossimo_traguardo_70": true,
+  "duplicati_cache_8": true,
+  "bloccate_regole_5": true,
+  "fermate_proxy_3": true,
+  "pianificate_64": true,
+  "max_1_pesante_onda": true,
+  "ram_entro_budget": true,
+  "help_pack_tutte": true,
+  "gap_forme_primo": true,
+  "piano_deterministico": true,
+  "tempo_piano_minore_naive": true,
+  "PASS": true,
+  "dettagli": {
+    "livello_ora": 55.1,
+    "livello_da_assi": 54.6,
+    "prossimo_traguardo": {
+      "soglia": 70,
+      "nome": "cartoon 3D credibile"
+    },
+    "task_totali": 80,
+    "pianificate": 64,
+    "duplicati_cache": 8,
+    "bloccate_regole": 5,
+    "fermate_proxy": 3,
+    "n_onde": 16,
+    "ram_max_onda_mb": 5190,
+    "pesanti_max_onda": 1,
+    "minuti_naive_seriali": 3518,
+    "minuti_piano": 905.5,
+    "hash": "518a42231e9d61df"
+  },
+  "gap_assi": [
+    {
+      "asse": "forme",
+      "score": 45,
+      "peso": 12,
+      "target_asse": 70,
+      "manca": 25,
+      "helper": "Grafica3D1+DisneyReplica3",
+      "azione": "sculpt topologia pulita + strand veri in scena; VIETATA subdiv su mesh mergiate (OOM)",
+      "contributo_barra": 4.69
+    },
+    {
+      "asse": "ambienti",
+      "score": 48,
+      "peso": 8,
+      "target_asse": 70,
+      "manca": 22,
+      "helper": "RenderProsp3",
+      "azione": "profondita' 1/Z vera, pubblico/lava/fossato in scena Godot/Blender, niente 2.5D piatto",
+      "contributo_barra": 2.75
+    },
+    {
+      "asse": "acting",
+      "score": 52,
+      "peso": 12,
+      "target_asse": 70,
+      "manca": 18,
+      "helper": "Qualita2+Agente4",
+      "azione": "shapekey faccia/mascella + interno bocca/denti, mani grandi, margini >=24px, camera vicina ai picchi",
+      "contributo_barra": 3.38
+    },
+    {
+      "asse": "suoni_vfx",
+      "score": 55,
+      "peso": 6,
+      "target_asse": 70,
+      "manca": 15,
+      "helper": "EffettiSpeciali1+GraficaSup6",
+      "azione": "audio sync -14 LUFS su OGNI proof, VFX in scena su sculpt (non compositing 2.5D)",
+      "contributo_barra": 1.41
+    },
+    {
+      "asse": "movimenti",
+      "score": 58,
+      "peso": 8,
+      "target_asse": 70,
+      "manca": 12,
+      "helper": "ToolGruppoA+GPUReplace1",
+      "azione": "foot IK/contatto suolo, jerk basso, frozen 0, dirty-tile per volume senza GPU",
+      "contributo_barra": 1.5
+    },
+    {
+      "asse": "motore",
+      "score": 60,
+      "peso": 6,
+      "target_asse": 70,
+      "manca": 10,
+      "helper": "MotoreMigliore10+AgenteIndipendente",
+      "azione": "governor unico: max 1 pesante, cache hash, hero ZeroGPU 231/300 + Flow in AION #flow",
+      "contributo_barra": 0.94
+    },
+    {
+      "asse": "shader",
+      "score": 62,
+      "peso": 8,
+      "target_asse": 70,
+      "manca": 8,
+      "helper": "GraficaSup2+DisneyReplica4",
+      "azione": "32 materiali applicati in scena (non preset su primitive), dettaglio >=0,040 poi 0,056",
+      "contributo_barra": 1.0
+    },
+    {
+      "asse": "colori",
+      "score": 74,
+      "peso": 4,
+      "target_asse": 74,
+      "manca": 0,
+      "helper": "GraficaSup5+Filtri64",
+      "azione": "LUT 64 micro-strati compilata, Aion via ciano, clipping <=8%",
+      "contributo_barra": 0.0
+    }
+  ]
+}

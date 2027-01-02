@@ -1,0 +1,352 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "AION MaterialiPBR2"
+  },
+  "materials": [
+    {
+      "name": "pelle-squalo-aion",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.16,
+          0.34,
+          0.48,
+          1.0
+        ],
+        "baseColorTexture": {
+          "index": "maps/pelle-squalo-aion/albedo.png"
+        },
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.38,
+        "metallicRoughnessTexture": {
+          "index": "maps/pelle-squalo-aion/orm.png",
+          "note": "ORM AION: R=AO G=roughness B=metallic"
+        }
+      },
+      "normalTexture": {
+        "index": "maps/pelle-squalo-aion/normal.png"
+      },
+      "occlusionTexture": {
+        "index": "maps/pelle-squalo-aion/orm.png",
+        "note": "canale R"
+      },
+      "emissiveFactor": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "extensions": {
+        "KHR_materials_clearcoat": {
+          "clearcoatFactor": 0.65,
+          "clearcoatRoughnessFactor": 0.18
+        }
+      },
+      "extras": {
+        "aion_emissive_strength": 0.0,
+        "aion_anisotropy": 0.0
+      }
+    },
+    {
+      "name": "criniera-oro",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.72,
+          0.42,
+          0.08,
+          1.0
+        ],
+        "baseColorTexture": {
+          "index": "maps/criniera-oro/albedo.png"
+        },
+        "metallicFactor": 0.08,
+        "roughnessFactor": 0.46,
+        "metallicRoughnessTexture": {
+          "index": "maps/criniera-oro/orm.png",
+          "note": "ORM AION: R=AO G=roughness B=metallic"
+        }
+      },
+      "normalTexture": {
+        "index": "maps/criniera-oro/normal.png"
+      },
+      "occlusionTexture": {
+        "index": "maps/criniera-oro/orm.png",
+        "note": "canale R"
+      },
+      "emissiveFactor": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "extensions": {
+        "KHR_materials_sheen": {
+          "sheenColorFactor": [
+            0.8,
+            0.576,
+            0.17600000000000002
+          ],
+          "sheenRoughnessFactor": 0.55
+        }
+      },
+      "extras": {
+        "aion_emissive_strength": 0.0,
+        "aion_anisotropy": 0.75
+      }
+    },
+    {
+      "name": "smoking-battaglia",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.065,
+          0.075,
+          0.12,
+          1.0
+        ],
+        "baseColorTexture": {
+          "index": "maps/smoking-battaglia/albedo.png"
+        },
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.72,
+        "metallicRoughnessTexture": {
+          "index": "maps/smoking-battaglia/orm.png",
+          "note": "ORM AION: R=AO G=roughness B=metallic"
+        }
+      },
+      "normalTexture": {
+        "index": "maps/smoking-battaglia/normal.png"
+      },
+      "occlusionTexture": {
+        "index": "maps/smoking-battaglia/orm.png",
+        "note": "canale R"
+      },
+      "emissiveFactor": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "extensions": {
+        "KHR_materials_sheen": {
+          "sheenColorFactor": [
+            0.2025,
+            0.225,
+            0.36000000000000004
+          ],
+          "sheenRoughnessFactor": 0.55
+        }
+      },
+      "extras": {
+        "aion_emissive_strength": 0.0,
+        "aion_anisotropy": 0.0
+      }
+    },
+    {
+      "name": "dente-oro",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.83,
+          0.55,
+          0.12,
+          1.0
+        ],
+        "baseColorTexture": {
+          "index": "maps/dente-oro/albedo.png"
+        },
+        "metallicFactor": 1.0,
+        "roughnessFactor": 0.3,
+        "metallicRoughnessTexture": {
+          "index": "maps/dente-oro/orm.png",
+          "note": "ORM AION: R=AO G=roughness B=metallic"
+        }
+      },
+      "normalTexture": {
+        "index": "maps/dente-oro/normal.png"
+      },
+      "occlusionTexture": {
+        "index": "maps/dente-oro/orm.png",
+        "note": "canale R"
+      },
+      "emissiveFactor": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "extensions": {},
+      "extras": {
+        "aion_emissive_strength": 0.0,
+        "aion_anisotropy": 0.0
+      }
+    },
+    {
+      "name": "pelo-gorilla-rivale",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.1,
+          0.09,
+          0.095,
+          1.0
+        ],
+        "baseColorTexture": {
+          "index": "maps/pelo-gorilla-rivale/albedo.png"
+        },
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.82,
+        "metallicRoughnessTexture": {
+          "index": "maps/pelo-gorilla-rivale/orm.png",
+          "note": "ORM AION: R=AO G=roughness B=metallic"
+        }
+      },
+      "normalTexture": {
+        "index": "maps/pelo-gorilla-rivale/normal.png"
+      },
+      "occlusionTexture": {
+        "index": "maps/pelo-gorilla-rivale/orm.png",
+        "note": "canale R"
+      },
+      "emissiveFactor": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "extensions": {
+        "KHR_materials_sheen": {
+          "sheenColorFactor": [
+            0.35750000000000004,
+            0.312,
+            0.273
+          ],
+          "sheenRoughnessFactor": 0.55
+        }
+      },
+      "extras": {
+        "aion_emissive_strength": 0.0,
+        "aion_anisotropy": 0.55
+      }
+    },
+    {
+      "name": "pelle-gorilla-rivale",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.42,
+          0.27,
+          0.18,
+          1.0
+        ],
+        "baseColorTexture": {
+          "index": "maps/pelle-gorilla-rivale/albedo.png"
+        },
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.58,
+        "metallicRoughnessTexture": {
+          "index": "maps/pelle-gorilla-rivale/orm.png",
+          "note": "ORM AION: R=AO G=roughness B=metallic"
+        }
+      },
+      "normalTexture": {
+        "index": "maps/pelle-gorilla-rivale/normal.png"
+      },
+      "occlusionTexture": {
+        "index": "maps/pelle-gorilla-rivale/orm.png",
+        "note": "canale R"
+      },
+      "emissiveFactor": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "extensions": {
+        "KHR_materials_clearcoat": {
+          "clearcoatFactor": 0.18,
+          "clearcoatRoughnessFactor": 0.25
+        }
+      },
+      "extras": {
+        "aion_emissive_strength": 0.0,
+        "aion_anisotropy": 0.0
+      }
+    },
+    {
+      "name": "basalto-lava-arena",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.075,
+          0.065,
+          0.08,
+          1.0
+        ],
+        "baseColorTexture": {
+          "index": "maps/basalto-lava-arena/albedo.png"
+        },
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.9,
+        "metallicRoughnessTexture": {
+          "index": "maps/basalto-lava-arena/orm.png",
+          "note": "ORM AION: R=AO G=roughness B=metallic"
+        }
+      },
+      "normalTexture": {
+        "index": "maps/basalto-lava-arena/normal.png"
+      },
+      "occlusionTexture": {
+        "index": "maps/basalto-lava-arena/orm.png",
+        "note": "canale R"
+      },
+      "emissiveFactor": [
+        1.0,
+        0.24,
+        0.025
+      ],
+      "extensions": {},
+      "extras": {
+        "aion_emissive_strength": 2.4,
+        "aion_anisotropy": 0.0
+      }
+    },
+    {
+      "name": "acqua-turchese-fossato",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.02,
+          0.42,
+          0.5,
+          1.0
+        ],
+        "baseColorTexture": {
+          "index": "maps/acqua-turchese-fossato/albedo.png"
+        },
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.12,
+        "metallicRoughnessTexture": {
+          "index": "maps/acqua-turchese-fossato/orm.png",
+          "note": "ORM AION: R=AO G=roughness B=metallic"
+        }
+      },
+      "normalTexture": {
+        "index": "maps/acqua-turchese-fossato/normal.png"
+      },
+      "occlusionTexture": {
+        "index": "maps/acqua-turchese-fossato/orm.png",
+        "note": "canale R"
+      },
+      "emissiveFactor": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "extensions": {
+        "KHR_materials_clearcoat": {
+          "clearcoatFactor": 1.0,
+          "clearcoatRoughnessFactor": 0.08
+        },
+        "KHR_materials_transmission": {
+          "transmissionFactor": 0.55
+        },
+        "KHR_materials_ior": {
+          "ior": 1.333
+        }
+      },
+      "extras": {
+        "aion_emissive_strength": 0.0,
+        "aion_anisotropy": 0.0
+      }
+    }
+  ]
+}

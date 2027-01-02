@@ -1,0 +1,31 @@
+{
+  "agente": "InverseKinematics3",
+  "frame_nativi": 72,
+  "fps_nativi": 24,
+  "durata_s": 3.0,
+  "errore_end_effector_max_m": 1.6653345369377348e-16,
+  "errore_spine_fabrik_max_m": 9.909394152574441e-06,
+  "deviazione_lunghezza_ossa_max_m": 3.3306690738754696e-16,
+  "penetrazione_suolo_max_m": 2.220446049250313e-16,
+  "scivolamento_piede_appoggiato_max_m": 4.440892098500626e-16,
+  "bend_gomito_gradi_min_max": [
+    41.254928707196484,
+    145.7443708217335
+  ],
+  "frozen": 0,
+  "motion_diff_media": 0.7351186297310613,
+  "saturazione": 0.6272763516422725,
+  "dettaglio": 0.006708357795724235,
+  "contrasto": 0.14529098322598896,
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "audio_lufs_target": -14.0,
+  "audio_input_i_misurato": -14.86,
+  "scala_rivale_aion": 1.6153846153846154,
+  "gate_ik": "PASS",
+  "gate_pixel": "FAIL",
+  "monitor_film3d": "FAIL"
+}

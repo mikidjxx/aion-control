@@ -1,0 +1,52 @@
+{
+  "agente": "PostProcessing1",
+  "frame_nativi": 12,
+  "fps_nativi": 12,
+  "output": "540x960 24fps duplicazione dichiarata, audio originale conservato",
+  "frozen": 0,
+  "motion_media": 23.55,
+  "nota": "preset v1 bocciato (sat 0,743, luma 0,27, clip basse 7,35%) -> v2 dosato ACES mix; VM contesa load 14-20, render con resume frame mancanti",
+  "prima": {
+    "saturazione": 0.3945,
+    "dettaglio": 0.0255,
+    "contrasto": 0.1797,
+    "clip_alte_pct": 0.535,
+    "clip_basse_pct": 0.0117,
+    "luma_media": 0.4522
+  },
+  "dopo": {
+    "saturazione": 0.4794,
+    "dettaglio": 0.0344,
+    "contrasto": 0.2305,
+    "clip_alte_pct": 0.0908,
+    "clip_basse_pct": 0.0917,
+    "luma_media": 0.4151
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "gate_pixel_monitor": "PASS",
+  "clip_ok": true,
+  "monitor_film3d": "FAIL (post su base SDF SaltoQualita1, niente sculpt/strand nuovi; dettaglio sotto benchmark pieno)",
+  "stack_fingerprint": "39a77e0833abe6d7",
+  "micro_strati": 64,
+  "nodi": [
+    "exposure_wb",
+    "lift_gamma_gain",
+    "qualifier_aion",
+    "contrast_curve",
+    "vibrance",
+    "aces",
+    "bloom_halation",
+    "local_detail",
+    "chromatic_vignette",
+    "grain_dither"
+  ]
+}

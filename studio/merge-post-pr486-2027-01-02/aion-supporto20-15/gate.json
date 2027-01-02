@@ -1,0 +1,22 @@
+{
+  "supporto": "Supporto20-15 finish-line coach",
+  "livello_animazione": "55,1/100 -> 100 FILM-3D (120 assurdo)",
+  "task_totali": 81,
+  "pianificate": 68,
+  "duplicati_cache": 8,
+  "vietate_bloccate": 5,
+  "onde": 17,
+  "ram_max_onda_mb": 4200,
+  "makespan_naive_min_modello": 2353.3,
+  "makespan_ottimizzato_min_modello": 853.0,
+  "speedup_modello": 2.76,
+  "redo_naive_min": 294.0,
+  "retry_segmento_min": 98.0,
+  "difetti_sfuggiti_naive": 14,
+  "difetti_sfuggiti_ottimizzato": 0,
+  "scope_cut_600min_tagliate": 48,
+  "piano_deterministico": true,
+  "modello_dichiarato": "simulazione calibrata VM 4 vCPU/7,8 GiB, non misura su agenti veri",
+  "gate": "PASS",
+  "checks": "6/6"
+}

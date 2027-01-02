@@ -1,0 +1,55 @@
+{
+  "operatore": "OperatoreAAA7 animazioni AAA",
+  "frame_nativi": 72,
+  "fps": 24,
+  "durata_s": 3.0,
+  "risoluzione": [
+    540,
+    960
+  ],
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "soglie_monitor": {
+    "saturazione": 0.3,
+    "dettaglio": 0.025,
+    "contrasto": 0.14
+  },
+  "pixel": {
+    "saturazione": 0.5093,
+    "dettaglio": 0.032,
+    "contrasto": 0.1743
+  },
+  "gate_pixel_pass": true,
+  "frozen": 0,
+  "motion_diff_media": 5.378,
+  "slide_piede_naive_m": 1.3894,
+  "slide_piede_aaa_m": 0.0,
+  "jerk_root_naive": 604.8,
+  "jerk_root_aaa": 430.2,
+  "jerk_mascella_naive": 516.0,
+  "jerk_mascella_aaa": 313.7,
+  "costo_motion_matching_medio": 1.6956,
+  "root_warp_errore_m": 0.0,
+  "compressione_pose": {
+    "byte_raw": 6912,
+    "byte_compressi": 1155,
+    "rapporto": 5.98,
+    "errore_max": 0.00024962077230183954
+  },
+  "invarianti": {
+    "aion_sx_m": 2.6,
+    "rivale_dx_m": 4.2,
+    "scala": 1.615,
+    "dente_oro": 1,
+    "occhio_rosso": "solo destro anatomico rivale",
+    "megalodonte": 1,
+    "testo_in_scena": false
+  },
+  "monitor_film3d": "FAIL (proof stilizzata 2.5D, niente sculpt/skinning/strand veri)",
+  "zero_spend": true,
+  "merge": false,
+  "gate_animazione_pass": true
+}

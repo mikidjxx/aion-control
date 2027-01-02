@@ -1,0 +1,39 @@
+{
+  "task_totali": 35,
+  "pianificate": 27,
+  "duplicati_rimossi": 3,
+  "bloccate_regole": 5,
+  "n_onde": 11,
+  "ram_max_onda_mb": 4900,
+  "pesanti_max_onda": 1,
+  "minuti_seriali_modello": 447,
+  "minuti_piano_modello": 260,
+  "minuti_percorso_critico": 220.0,
+  "percorso_critico": [
+    "sculpt acting base SDF v2",
+    "fisica IK su base sculpt",
+    "PBR texture shader in scena",
+    "particelle fog SSR su plate",
+    "render proof unica pesante",
+    "post processing finishing",
+    "gate monitor pixel semantico",
+    "barra crescita aggiornata",
+    "merge raggruppato con ok Mirko"
+  ],
+  "speedup_modello": 1.72,
+  "help_pack_copertura": "27/27",
+  "deterministico": true,
+  "livello_ora": 55.1,
+  "livello_obiettivo_film3d": 100.0,
+  "checks": {
+    "duplicati_3_rimossi": true,
+    "vietate_5_bloccate": true,
+    "max_1_pesante_onda": true,
+    "ram_entro_5200": true,
+    "piano_piu_veloce_seriale": true,
+    "percorso_critico_fusione": true,
+    "deterministico": true,
+    "help_pack_tutti": true
+  },
+  "gate": "PASS"
+}

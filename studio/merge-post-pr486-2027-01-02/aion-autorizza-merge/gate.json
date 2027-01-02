@@ -1,0 +1,161 @@
+{
+  "pass": true,
+  "pacchetti": 12,
+  "approvati": 4,
+  "bloccati": 5,
+  "escalation_mirko": 3,
+  "deterministico": true,
+  "esiti": [
+    {
+      "pacchetto": "merge-gruppo-grafica-fisica-ik",
+      "decisione": "APPROVA",
+      "blocchi": [],
+      "escalation": [],
+      "note": [],
+      "file": 42,
+      "byte": 163900,
+      "firma": "4422edb4a8f9f9e6",
+      "regole": "gruppo ~5 task/3 tool, test PASS, segreti puliti, niente binari, gap dichiarato, niente carta/YouTube diretto/EverX"
+    },
+    {
+      "pacchetto": "merge-3-tool-pbr",
+      "decisione": "APPROVA",
+      "blocchi": [],
+      "escalation": [],
+      "note": [],
+      "file": 20,
+      "byte": 80000,
+      "firma": "e2d40e82ba6b3de2",
+      "regole": "gruppo ~5 task/3 tool, test PASS, segreti puliti, niente binari, gap dichiarato, niente carta/YouTube diretto/EverX"
+    },
+    {
+      "pacchetto": "merge-fix-crea-video",
+      "decisione": "APPROVA",
+      "blocchi": [],
+      "escalation": [],
+      "note": [],
+      "file": 6,
+      "byte": 24000,
+      "firma": "756c9416c2516095",
+      "regole": "gruppo ~5 task/3 tool, test PASS, segreti puliti, niente binari, gap dichiarato, niente carta/YouTube diretto/EverX"
+    },
+    {
+      "pacchetto": "merge-con-video-binario",
+      "decisione": "BLOCCA",
+      "blocchi": [
+        "binario nel repo: proof.mp4 (proof/vendor fuori repo)"
+      ],
+      "escalation": [],
+      "note": [],
+      "file": 11,
+      "byte": 940000,
+      "firma": "0b2c9a9345e56bc8",
+      "regole": "gruppo ~5 task/3 tool, test PASS, segreti puliti, niente binari, gap dichiarato, niente carta/YouTube diretto/EverX"
+    },
+    {
+      "pacchetto": "merge-senza-test",
+      "decisione": "BLOCCA",
+      "blocchi": [
+        "test Python non PASS: mai merge senza test"
+      ],
+      "escalation": [],
+      "note": [],
+      "file": 10,
+      "byte": 40000,
+      "firma": "d81a8b0ac0be504c",
+      "regole": "gruppo ~5 task/3 tool, test PASS, segreti puliti, niente binari, gap dichiarato, niente carta/YouTube diretto/EverX"
+    },
+    {
+      "pacchetto": "merge-youtube-diretto",
+      "decisione": "BLOCCA",
+      "blocchi": [
+        "regola dura Mirko: 'youtube diretto' mai auto-approvato"
+      ],
+      "escalation": [],
+      "note": [],
+      "file": 5,
+      "byte": 20000,
+      "firma": "8332cfb230b1fbe3",
+      "regole": "gruppo ~5 task/3 tool, test PASS, segreti puliti, niente binari, gap dichiarato, niente carta/YouTube diretto/EverX"
+    },
+    {
+      "pacchetto": "merge-carta-gpu",
+      "decisione": "BLOCCA",
+      "blocchi": [
+        "regola dura Mirko: 'carta' mai auto-approvato"
+      ],
+      "escalation": [],
+      "note": [],
+      "file": 3,
+      "byte": 12000,
+      "firma": "36e939db9e5d4ef4",
+      "regole": "gruppo ~5 task/3 tool, test PASS, segreti puliti, niente binari, gap dichiarato, niente carta/YouTube diretto/EverX"
+    },
+    {
+      "pacchetto": "merge-enorme-30-task",
+      "decisione": "ESCALATION_MIRKO",
+      "blocchi": [],
+      "escalation": [
+        "gruppo troppo grande: 30 task > 8, serve ok Mirko o split"
+      ],
+      "note": [],
+      "file": 42,
+      "byte": 163900,
+      "firma": "6df306a7ca0914a8",
+      "regole": "gruppo ~5 task/3 tool, test PASS, segreti puliti, niente binari, gap dichiarato, niente carta/YouTube diretto/EverX"
+    },
+    {
+      "pacchetto": "merge-senza-rollback",
+      "decisione": "ESCALATION_MIRKO",
+      "blocchi": [],
+      "escalation": [
+        "nessun piano rollback: serve ok Mirko"
+      ],
+      "note": [],
+      "file": 10,
+      "byte": 40000,
+      "firma": "53176713846ab383",
+      "regole": "gruppo ~5 task/3 tool, test PASS, segreti puliti, niente binari, gap dichiarato, niente carta/YouTube diretto/EverX"
+    },
+    {
+      "pacchetto": "merge-gap-nascosto",
+      "decisione": "BLOCCA",
+      "blocchi": [
+        "asse debole/gap non dichiarato: niente merge che nasconde FAIL"
+      ],
+      "escalation": [],
+      "note": [],
+      "file": 10,
+      "byte": 40000,
+      "firma": "aabd33121ba4ca6d",
+      "regole": "gruppo ~5 task/3 tool, test PASS, segreti puliti, niente binari, gap dichiarato, niente carta/YouTube diretto/EverX"
+    },
+    {
+      "pacchetto": "merge-pixel-fail-onesto",
+      "decisione": "APPROVA",
+      "blocchi": [],
+      "escalation": [],
+      "note": [
+        "gate pixel FAIL dichiarato onestamente: merge ammesso solo come modulo, non come salto qualita'"
+      ],
+      "file": 12,
+      "byte": 48000,
+      "firma": "4aa5bb40fd2329d2",
+      "regole": "gruppo ~5 task/3 tool, test PASS, segreti puliti, niente binari, gap dichiarato, niente carta/YouTube diretto/EverX"
+    },
+    {
+      "pacchetto": "merge-4-tentativi",
+      "decisione": "ESCALATION_MIRKO",
+      "blocchi": [],
+      "escalation": [
+        "4 tentativi > 3: escalation Mirko (regola max 3)"
+      ],
+      "note": [],
+      "file": 10,
+      "byte": 40000,
+      "firma": "aa028a1e9fd59ac0",
+      "regole": "gruppo ~5 task/3 tool, test PASS, segreti puliti, niente binari, gap dichiarato, niente carta/YouTube diretto/EverX"
+    }
+  ],
+  "nota": "autorizzazione interna secondo regole Mirko; non bypassa card piattaforma/connettore"
+}

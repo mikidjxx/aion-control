@@ -1,0 +1,20 @@
+{
+  "task_totali": 83,
+  "pianificate": 70,
+  "duplicati_rimossi": 8,
+  "bloccate_regole": 5,
+  "onde": 26,
+  "ram_max_onda_mb": 4752,
+  "ram_naive_mb": 83165,
+  "tempo_modello_min": 1612,
+  "tempo_naive_min": 2703.8,
+  "speedup_modello": 1.68,
+  "help_pack": 70,
+  "merge_gruppi": 14,
+  "pesi64_somma": 64,
+  "deterministico": true,
+  "piano_hash": "6703cc027a6b5f50",
+  "livello_animazione": "55.1/100",
+  "obiettivo": "100 FILM-3D, 120 assurdo automatizzato",
+  "pass": true
+}
