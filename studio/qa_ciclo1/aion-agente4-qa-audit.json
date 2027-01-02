@@ -1,0 +1,95 @@
+{
+ "aion-q01-identity-lock-proof.png": {
+  "bytes": 2514326
+ },
+ "aion-q02-facial-acting-8s.mp4": {
+  "bytes": 3623479,
+  "duration_s": 8.0,
+  "streams": [
+   {
+    "codec_type": "video",
+    "width": 720,
+    "height": 1280,
+    "r_frame_rate": "30/1"
+   }
+  ],
+  "valid": true
+ },
+ "aion-q03-mani-artigli-proof-6s.mp4": {
+  "bytes": 1024554,
+  "duration_s": 6.0,
+  "streams": [
+   {
+    "codec_type": "video",
+    "width": 720,
+    "height": 1280,
+    "r_frame_rate": "60/1"
+   }
+  ],
+  "valid": true
+ },
+ "aion-q04-materiali-toon-proof-5s.mp4": {
+  "bytes": null
+ },
+ "aion-q04-materiali-toon-hero.png": {
+  "bytes": 89480
+ },
+ "aion-q06-body-acting-physics-8s.mp4": {
+  "bytes": 262192,
+  "valid": false,
+  "error": "[mov,mp4,m4a,3gp,3g2,mj2 @ 0x56b660d10200] moov atom not found\naion-q06-body-acting-physics-8s.mp4: Invalid data found w"
+ },
+ "aion-quality6-fisica-movimento-8s.mp4": {
+  "bytes": 262192,
+  "valid": false,
+  "error": "[mov,mp4,m4a,3gp,3g2,mj2 @ 0x5dc167982200] moov atom not found\naion-quality6-fisica-movimento-8s.mp4: Invalid data found"
+ },
+ "aion-q09-metrics.json": {
+  "bytes": 15043
+ },
+ "aion-quality10-hero-package.zip": {
+  "bytes": 10780197
+ },
+ "aion-q11-color-script-proof-6s.mp4": {
+  "bytes": 48,
+  "valid": false,
+  "error": "[mov,mp4,m4a,3gp,3g2,mj2 @ 0x56883d7a4200] moov atom not found\naion-q11-color-script-proof-6s.mp4: Invalid data found wh"
+ },
+ "aion-q11-metrics.json": {
+  "bytes": 10520
+ },
+ "aion-identity-lora-dataset.zip": {
+  "bytes": 1835109
+ },
+ "aion-identity-lora-qa.json": {
+  "bytes": 2986
+ },
+ "aion-qa14-benchmark-gate-report.json": {
+  "bytes": 13355
+ },
+ "aion-qa14-proprietary-segfix.mp4": {
+  "bytes": 11210716,
+  "duration_s": 10.0,
+  "streams": [
+   {
+    "codec_type": "video",
+    "width": 720,
+    "height": 1280,
+    "r_frame_rate": "30/1"
+   },
+   {
+    "codec_type": "audio",
+    "width": null,
+    "height": null,
+    "r_frame_rate": "0/0"
+   }
+  ],
+  "valid": true
+ },
+ "aion-acting-shapekeys-proof-8s.mp4": {
+  "bytes": null
+ },
+ "aion-bible-personaggi-3viste.png": {
+  "bytes": 531506
+ }
+}

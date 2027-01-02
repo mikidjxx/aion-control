@@ -1,0 +1,68 @@
+{
+ "file": "/home/hatch/workspace/your_files/aion-q02-facial-acting-8s.mp4",
+ "durata_s": 8.0,
+ "fps": 60,
+ "risoluzione": "720x1280",
+ "frame": 480,
+ "motion_mean_absdiff_180x320": 1.879,
+ "motion_max": 15.708,
+ "frame_congelati_pct": 0.0,
+ "beat_params": {
+  "neutro": {
+   "browV": 4.0,
+   "eyeOpen": 1.0,
+   "jaw": 0.02,
+   "grin": 0.35,
+   "maneFlare": 1.0,
+   "squash": 1.0
+  },
+  "determinato": {
+   "browV": 28.0,
+   "eyeOpen": 0.685,
+   "jaw": 0.12,
+   "grin": 0.025,
+   "maneFlare": 1.04,
+   "squash": 0.965
+  },
+  "ruggito": {
+   "browV": 32.798,
+   "eyeOpen": 0.565,
+   "jaw": 0.955,
+   "grin": 0.0,
+   "maneFlare": 1.148,
+   "squash": 1.041
+  },
+  "dizzy": {
+   "browV": -7.568,
+   "eyeOpen": 0.9,
+   "jaw": 0.339,
+   "grin": 0.111,
+   "maneFlare": 0.972,
+   "squash": 0.982
+  },
+  "vittoria": {
+   "browV": -15.213,
+   "eyeOpen": 1.0,
+   "jaw": 0.222,
+   "grin": 1.0,
+   "maneFlare": 1.064,
+   "squash": 1.028
+  }
+ },
+ "jaw_apertura_max_px": 144,
+ "browV_max_deg": 34,
+ "invarianti": [
+  "testa squalo turchese",
+  "criniera dorata",
+  "esattamente 1 dente oro (sinistra spettatore)",
+  "smoking nero bordi oro",
+  "cravatta oro gazzelle",
+  "iridi ambra",
+  "zero testo in scena"
+ ],
+ "gap_onesto": [
+  "FK 2D dipinta Level2: niente shape key 3D/skinning, muscoli facciali veri o SSS pelle squalo",
+  "criniera = spike polygon con lag, non shell fur/groom; cravatta gazzelle stilizzate",
+  "prossimo: trasferire curve brow/jaw/eye su shape key Blender del rig q09 + shell fur"
+ ]
+}

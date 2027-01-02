@@ -1,0 +1,28 @@
+{
+ "id": "vfx09",
+ "proof": "aion-vfx09-transitions-proof-6s.mp4",
+ "native": [
+  540,
+  960
+ ],
+ "fps": 30,
+ "duration_s": 6,
+ "frames": 180,
+ "transitions": [
+  "golden-roar-iris",
+  "bite-chomp-cut",
+  "red-eye-zoom",
+  "lava-water-fin-wipe",
+  "ember-dissolve",
+  "gate-transition"
+ ],
+ "motion_mean_abs_diff": 4.736,
+ "motion_peak": 54.123,
+ "frozen_frames_pct": 0.0,
+ "luminance_jump_frames_gt25": 3,
+ "flash_design": "<=1 ramp per 1s transition, no strobe (<=3/s)",
+ "no_in_scene_text": true,
+ "zero_spend": true,
+ "upscale": false,
+ "gap": "Flat PIL plates/silhouettes: transition timing+masks proven, NOT film-3D materials/light; anchors/easings from spec ready to re-apply on Blender/Godot renders."
+}
