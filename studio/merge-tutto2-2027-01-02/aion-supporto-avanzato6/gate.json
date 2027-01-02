@@ -1,0 +1,20 @@
+{
+  "task_totali": 83,
+  "pianificate": 70,
+  "duplicati_rimossi": 8,
+  "bloccate_regole": 5,
+  "makespan_naive_min": 1970.8,
+  "makespan_supporto_min": 499.8,
+  "speedup_modello": 3.94,
+  "picco_ram_naive_mb": 88550,
+  "picco_ram_supporto_mb": 5200,
+  "oom_rischio_naive": 17,
+  "max_pesanti_concorrenti": 1,
+  "aiuti_playbook": 70,
+  "approvazioni_naive": 83,
+  "gruppi_merge": 14,
+  "brief_riduzione_pct": 87.3,
+  "deterministico": true,
+  "hash_piano": "9863a8b0584dde7b",
+  "pass": true
+}

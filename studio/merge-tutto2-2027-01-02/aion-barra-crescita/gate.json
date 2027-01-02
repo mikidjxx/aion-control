@@ -1,0 +1,25 @@
+{
+  "livello_animazione": 55.1,
+  "obiettivo": 100,
+  "oltre_obiettivo": 120,
+  "assi": {
+    "Forme / sculpt": 45,
+    "Acting facce/mani": 52,
+    "Movimenti / peso": 58,
+    "Shader / materiali": 62,
+    "Ambienti / profondita'": 48,
+    "Colori": 74,
+    "Suoni / VFX": 55
+  },
+  "pixel_vs_benchmark": {
+    "Dettaglio pixel": 98,
+    "Saturazione": 100,
+    "Contrasto": 100
+  },
+  "agenti_al_lavoro": 37,
+  "fonte_agenti": "proxy: cartelle agente attive ultimi 10 min",
+  "cartelle_agente_totali": 133,
+  "prossimo_traguardo": 70,
+  "monitor_film3d": "FAIL finche' forme/acting < 85 (pixel PASS non basta)",
+  "pass": true
+}

@@ -1,0 +1,56 @@
+{
+  "agente": "SupportoAvanzato2",
+  "zero_spend": true,
+  "niente_carta": true,
+  "sotto_agenti": 0,
+  "merge": "nessuno, raggruppato con approvazione Mirko",
+  "modello": "simulazione dichiarata VM 4 vCPU/7,8GiB, thrash swap naive, admission control supportato",
+  "backlog": 77,
+  "campi_coperti": 16,
+  "naive": {
+    "makespan_min": 1045.1,
+    "picco_ram_mb": 14409,
+    "lavoro_min": 1463.2
+  },
+  "supportato": {
+    "makespan_min": 444.3,
+    "picco_ram_mb": 5025,
+    "completate": 64
+  },
+  "stats": {
+    "duplicati": 8,
+    "vietate_bloccate": 5,
+    "rescue": 19,
+    "escalation": 0,
+    "proxy_min": 58.635
+  },
+  "speedup_modello": 2.35,
+  "ram_budget_mb": 5200,
+  "brief_caratteri": {
+    "pieno": 323400,
+    "help_pack": 47670,
+    "riduzione_pct": 85.3
+  },
+  "approvazioni_mirko": {
+    "naive": 77,
+    "pacchetti_merge": 13
+  },
+  "barra_livello_animazione": {
+    "ora": 55.1,
+    "prossimo": 70,
+    "film3d": 100,
+    "assurdo": 120
+  },
+  "monitor_film3d": "FAIL finche forme/acting < 85 (supporto non crea sculpt/acting)",
+  "checks": {
+    "vietate_bloccate_5": true,
+    "duplicati_rimossi_8": true,
+    "picco_ram_entro_budget": true,
+    "speedup_gt_1": true,
+    "brief_ridotto": true,
+    "approvazioni_raggruppate": true,
+    "deterministico": true,
+    "playbook_tutti_campi": true
+  },
+  "gate_pass": true
+}

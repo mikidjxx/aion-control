@@ -1,0 +1,77 @@
+{
+  "agent": "RisorseGPU3",
+  "date": "2027-01-02",
+  "zero_spend": true,
+  "card_rule": "niente carta; carta sconosciuta = non garantita, stop al signup se richiesta",
+  "guaranteed_publishable_conditional": [
+    "hf-zerogpu",
+    "google-flow",
+    "cloudflare-workers-ai"
+  ],
+  "opportunistic_no_card": [
+    "google-colab",
+    "molab",
+    "lightning-ai"
+  ],
+  "blocked_for_publishable": [
+    "nebius-builder",
+    "ultralytics-platform",
+    "kaggle"
+  ],
+  "unknown_card_verify_before_use": [
+    "paperspace-gradient",
+    "nebius-builder",
+    "ultralytics-platform"
+  ],
+  "capacity_math": {
+    "hf_zerogpu_s_day": 300,
+    "hf_plan_s": 231,
+    "hf_qa_reserve_s": 69,
+    "flow_credits_day": 50,
+    "flow_veo_lite_8s_clips_day": 5,
+    "flow_seconds_day": 40,
+    "workers_ai_neurons_day": 10000,
+    "workers_ai_flux_keyframes_day_at_67_2_neurons": 148,
+    "kaggle_rd_only_h_week": 30
+  },
+  "routes": {
+    "hero_quota_piena": {
+      "route": "hf-zerogpu",
+      "reserve_s": 69,
+      "reason": "231 s piano hero dentro quota, riserva QA preservata"
+    },
+    "hero_hf_bassa_flow": {
+      "route": "google-flow",
+      "clips_left": 5,
+      "reason": "HF insufficiente: una clip Flow manuale da 8 s"
+    },
+    "hero_quote_finite": {
+      "route": "locale-aion",
+      "reason": "quote hero esaurite: volume locale, niente carta"
+    },
+    "volume": {
+      "route": "cloudflare-workers-ai+locale-aion",
+      "reason": "keyframe/texture serverless + Godot/Blender locale; Kaggle/Nebius esclusi dai termini"
+    },
+    "rd": {
+      "route": "kaggle",
+      "reason": "30 h/settimana solo R&D non commerciale"
+    },
+    "burst": {
+      "route": "google-colab|paperspace-gradient|molab",
+      "reason": "solo se disponibile/approvato; mai conteggiato nel piano garantito"
+    }
+  },
+  "checks": {
+    "nessuna_carta_nelle_garantite": true,
+    "kaggle_non_pubblicabile": true,
+    "nebius_non_pubblicabile": true,
+    "carta_sconosciuta_non_garantita": true,
+    "hf_piano_231_riserva_69": true,
+    "flow_5_clip_da_50_crediti": true,
+    "quote_finite_fallback_locale": true,
+    "volume_non_usa_kaggle": true
+  },
+  "gate": "PASS",
+  "honest_gap": "Nessuna risorsa gratuita online senza carta risolve da sola il volume film-3D: HF+Flow sono hero giornalieri, Workers AI e keyframe/texture, Colab/Paperspace/molab sono opportunistici, Kaggle/Nebius sono solo test/R&D per termini."
+}

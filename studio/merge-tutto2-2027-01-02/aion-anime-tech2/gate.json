@@ -1,0 +1,22 @@
+{
+  "frame": 36,
+  "frozen": 0,
+  "motion_medio": 18.694,
+  "prima": {
+    "saturazione": 0.3657,
+    "dettaglio_gradiente": 0.007,
+    "contrasto": 0.1954
+  },
+  "dopo": {
+    "saturazione": 0.4474,
+    "dettaglio_gradiente": 0.0114,
+    "contrasto": 0.217
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "flash_per_sec": 0.67,
+  "gate_pixel": true
+}

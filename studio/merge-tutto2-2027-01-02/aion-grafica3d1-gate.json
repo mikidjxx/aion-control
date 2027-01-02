@@ -1,0 +1,47 @@
+{
+  "agente": "Grafica3D1",
+  "tecnica": "raymarcher SDF CPU originale, smooth-min organico, ombre morbide, AO, bump noise, rim fresnel, SSS finta, aurora, braci",
+  "frame_nativi": 12,
+  "fps_nativi": 9,
+  "output": "540x960 24fps minterpolate dichiarato",
+  "prima_flat": {
+    "saturazione": 0.2982,
+    "dettaglio_gradiente": 0.0061,
+    "contrasto": 0.0913
+  },
+  "dopo_full": {
+    "saturazione": 0.3781,
+    "dettaglio_gradiente": 0.0108,
+    "contrasto": 0.1124
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio_gradiente": 0.0562,
+    "contrasto": 0.155
+  },
+  "motion_medio": 14.246,
+  "frame_congelati": 0,
+  "scala_mondo": 1.615,
+  "aion_m": 2.6,
+  "rivale_m": 4.2,
+  "invarianti": "Aion sinistra 1 dente oro cravatta oro, rivale destra solo occhio destro anatomico rosso sinistro cicatrice, 1 megalodonte, niente testo",
+  "ffprobe": {
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "r_frame_rate": "24/1",
+        "nb_frames": "27"
+      },
+      {
+        "codec_type": "audio",
+        "r_frame_rate": "0/0",
+        "nb_frames": "106"
+      }
+    ],
+    "format": {
+      "duration": "1.125000"
+    }
+  }
+}

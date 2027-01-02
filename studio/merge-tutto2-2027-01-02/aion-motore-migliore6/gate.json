@@ -1,0 +1,58 @@
+{
+ "speedup_x": 29.31,
+ "t_baseline_s": 46.98,
+ "t_governatore_s": 1.6,
+ "psnr_db_vs_baseline": 76.17,
+ "mae_255": 0.034,
+ "dirty_tile_medio": 0.4569,
+ "pixel_risparmiati": 0.5431,
+ "motion_medio": 0.848,
+ "frozen": 0,
+ "saturazione": 0.4948,
+ "dettaglio_gradiente": 0.0042,
+ "contrasto": 0.1389,
+ "routing": {
+  "shot_volume_arena": {
+   "lane": "CACHE",
+   "blocks": [],
+   "concurrency": 1,
+   "ram_mb_est": 512.4,
+   "lut_compiled": true,
+   "dirty_tiles": true,
+   "plate_cached": true
+  },
+  "shot_hero_closeup": {
+   "lane": "HERO",
+   "blocks": [],
+   "concurrency": 1,
+   "ram_mb_est": 512.4,
+   "lut_compiled": true,
+   "dirty_tiles": false,
+   "plate_cached": false
+  },
+  "shot_solo_post": {
+   "lane": "POST",
+   "blocks": [],
+   "concurrency": 1,
+   "ram_mb_est": 512.4,
+   "lut_compiled": true,
+   "dirty_tiles": false,
+   "plate_cached": true
+  },
+  "shot_subdiv_mergiata": {
+   "lane": "BLOCKED",
+   "blocks": [
+    "OOM: subdivision su mesh GLB mergiata vietata (misurato >2,9GB) -> smooth+bump o topologia pulita"
+   ],
+   "concurrency": 0
+  },
+  "shot_ram_eccessiva": {
+   "lane": "BLOCKED",
+   "blocks": [
+    "RAM stimata 18380MB oltre budget sicuro 4393MB"
+   ],
+   "concurrency": 0
+  }
+ },
+ "pass": true
+}

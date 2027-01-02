@@ -1,0 +1,31 @@
+{
+  "backlog": 66,
+  "pianificate": 58,
+  "duplicati_rimossi": 3,
+  "bloccate_regole": 3,
+  "cache_hit": 2,
+  "aiuti_asse_debole": 15,
+  "cpu_min_naive": 813,
+  "cpu_min_ottimizzato": 518,
+  "cpu_risparmiata_pct": 36.3,
+  "wall_naive_min": 2520,
+  "wall_ottimizzato_min": 544,
+  "speedup_wall": 4.63,
+  "ram_picco_naive_mb": 27300,
+  "ram_picco_ottimizzato_mb": 3500,
+  "job_rischio_oom_naive": 21,
+  "job_rischio_oom_ottimizzato": 0,
+  "merge_gruppi": 12,
+  "piano_hash": "2a52fbc2b0ef3ac3",
+  "deterministico": true,
+  "checks": {
+    "duplicati_rimossi>=3": true,
+    "vietate_bloccate==3": true,
+    "aiuti_mirati>=10": true,
+    "cpu_risparmiata>30%": true,
+    "ram_picco<5200": true,
+    "oom_zero": true,
+    "deterministico": true
+  },
+  "PASS": true
+}

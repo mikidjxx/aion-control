@@ -1,0 +1,156 @@
+{
+  "pass": true,
+  "publishable_counted_hero_s_day": 10,
+  "conditional_flow_hero_s_day": 40,
+  "total_if_flow_rights_ok_s_day": 50,
+  "zerogpu_plan_s": {
+    "ltx_roar": 156,
+    "wan_bite": 75,
+    "reserve_qa": 69,
+    "total": 300
+  },
+  "blocked": [
+    "Modal",
+    "MiniMax/Hunyuan"
+  ],
+  "not_publishable": [
+    "Kaggle 2xT4",
+    "LTX Studio Free",
+    "Wan web Free"
+  ],
+  "resources": [
+    {
+      "name": "Google Flow Veo Lite",
+      "lane": "hero_manuale",
+      "card": false,
+      "commercial": "condizionale",
+      "watermark": false,
+      "eu": true,
+      "quota_known": true,
+      "hero_s_day": 40,
+      "note": "50 crediti/giorno, clip 8s=10 crediti, 5 clip; commerciale non dichiarato nelle pagine lette",
+      "verdict": "CONDITIONAL_OR_TEST"
+    },
+    {
+      "name": "HF ZeroGPU Wan/LTX",
+      "lane": "hero_api",
+      "card": false,
+      "commercial": true,
+      "watermark": false,
+      "eu": true,
+      "quota_known": true,
+      "hero_s_day": 10,
+      "note": "300s GPU/giorno account free; piano 156+75=231, riserva 69; Wan Apache-2.0, LTX <10M",
+      "verdict": "PUBLISHABLE_COUNTED"
+    },
+    {
+      "name": "Adobe Firefly Free",
+      "lane": "bonus_commerciale",
+      "card": false,
+      "commercial": true,
+      "watermark": false,
+      "eu": true,
+      "quota_known": false,
+      "hero_s_day": 0,
+      "note": "generazioni giornaliere limitate numero non pubblicato; solo modelli Firefly commerciali",
+      "verdict": "BONUS_NOT_COUNTED"
+    },
+    {
+      "name": "Google Colab T4",
+      "lane": "opportunistica_manuale",
+      "card": false,
+      "commercial": true,
+      "watermark": false,
+      "eu": true,
+      "quota_known": false,
+      "hero_s_day": 0,
+      "note": "GPU non garantita/limiti non pubblicati; Wan 1.3B 8.19GB su T4 16GB, mai servizio web",
+      "verdict": "BONUS_NOT_COUNTED"
+    },
+    {
+      "name": "Paperspace M4000",
+      "lane": "legacy_condizionale",
+      "card": false,
+      "commercial": true,
+      "watermark": false,
+      "eu": true,
+      "quota_known": false,
+      "hero_s_day": 0,
+      "note": "M4000 8GB sessioni 6h coda; legacy, progetti free pubblici secondo fonti; previs/upscale",
+      "verdict": "BONUS_NOT_COUNTED"
+    },
+    {
+      "name": "Lightning 5 crediti",
+      "lane": "una_tantum_condizionale",
+      "card": false,
+      "commercial": true,
+      "watermark": false,
+      "eu": true,
+      "quota_known": true,
+      "hero_s_day": 0,
+      "note": "5 crediti senza carta, 25 extra solo carta esclusi; saldo AION noto 0, verificare console",
+      "verdict": "CONDITIONAL_NOT_COUNTED"
+    },
+    {
+      "name": "Kaggle 2xT4",
+      "lane": "interno",
+      "card": false,
+      "commercial": false,
+      "watermark": false,
+      "eu": true,
+      "quota_known": true,
+      "hero_s_day": 0,
+      "note": "30h/settimana ma termini interno/personale/non commerciale: mai pubblicabile",
+      "verdict": "NOT_PUBLISHABLE"
+    },
+    {
+      "name": "LTX Studio Free",
+      "lane": "test",
+      "card": false,
+      "commercial": false,
+      "watermark": true,
+      "eu": true,
+      "quota_known": true,
+      "hero_s_day": 0,
+      "note": "800 crediti una tantum, watermark, licenza personale",
+      "verdict": "NOT_PUBLISHABLE"
+    },
+    {
+      "name": "Wan web Free",
+      "lane": "test",
+      "card": false,
+      "commercial": false,
+      "watermark": true,
+      "eu": true,
+      "quota_known": false,
+      "hero_s_day": 0,
+      "note": "check-in giornaliero, watermark, commerciale free non chiaro",
+      "verdict": "NOT_PUBLISHABLE"
+    },
+    {
+      "name": "Modal",
+      "lane": "bloccata",
+      "card": true,
+      "commercial": true,
+      "watermark": false,
+      "eu": true,
+      "quota_known": true,
+      "hero_s_day": 0,
+      "note": "carta obbligatoria: bloccata regola Mirko",
+      "verdict": "BLOCK_CARD"
+    },
+    {
+      "name": "MiniMax/Hunyuan",
+      "lane": "bloccata",
+      "card": false,
+      "commercial": false,
+      "watermark": false,
+      "eu": false,
+      "quota_known": true,
+      "hero_s_day": 0,
+      "note": "licenze escludono UE/Italia: bloccati",
+      "verdict": "BLOCK_EU"
+    }
+  ],
+  "honest_gap": "Nessuna GPU gratuita continua commerciale: hero giornalieri a quota + volume motore CPU/WebGPU PC. Flow commerciale da confermare nei termini account prima di contarlo garantito."
+}

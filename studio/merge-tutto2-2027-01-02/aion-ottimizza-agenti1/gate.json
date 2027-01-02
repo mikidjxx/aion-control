@@ -1,0 +1,52 @@
+{
+  "backlog_task": 80,
+  "naive": {
+    "makespan_min": 2065.5,
+    "cpu_min_totali": 2289.9,
+    "picco_ram_mb": 22836,
+    "picco_pesanti": 8,
+    "job_rischio_oom": 13,
+    "violazioni_regole": 5,
+    "approvazioni_mirko": 80,
+    "valore_qualita": 40.86,
+    "valore_per_ora_cpu": 1.071,
+    "cpu_sprecata_duplicati_min": 99.3,
+    "task_eseguiti": 80
+  },
+  "ottimizzato": {
+    "makespan_min": 828.5,
+    "cpu_min_totali": 1562.1,
+    "picco_ram_mb": 3594,
+    "picco_pesanti": 1,
+    "job_rischio_oom": 0,
+    "violazioni_regole": 0,
+    "approvazioni_mirko": 13,
+    "valore_qualita": 40.86,
+    "valore_per_ora_cpu": 1.569,
+    "cpu_sprecata_duplicati_min": 0.0,
+    "task_eseguiti": 55
+  },
+  "speedup_makespan": 2.49,
+  "duplicati_rimossi": 7,
+  "bloccati_regole": 5,
+  "cache_hit": 6,
+  "deboli_fermati_proxy": 6,
+  "rinviati_dipendenza": 1,
+  "helper_assegnati": 11,
+  "hash_piano": "8fdc93e317514eba",
+  "deterministico": true,
+  "pianificazione_1000_task_s": 0.53,
+  "checks": {
+    "speedup>=1.8": true,
+    "picco_ram<=5200": true,
+    "oom_zero": true,
+    "violazioni_zero": true,
+    "duplicati>=5": true,
+    "approvazioni_-40%": true,
+    "valore_per_cpu_+30%": true,
+    "max_1_pesante": true,
+    "deterministico": true,
+    "piano_1000_sotto_1s": true
+  },
+  "gate": "PASS"
+}

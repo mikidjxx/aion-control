@@ -1,0 +1,130 @@
+{
+  "data": "2027-01-02",
+  "zero_spend": true,
+  "carta": false,
+  "candidature_inviate": 0,
+  "risorse_valutate": 11,
+  "garantite_pubblicabili": [
+    "HF ZeroGPU 48GB",
+    "Google Flow (manuale in AION)"
+  ],
+  "hero_gpu_secondi_giorno_garantiti": 300,
+  "flow_clip_video_secondi_giorno": 40,
+  "opportuniste_non_contate": [
+    "Google Colab T4 16GB",
+    "Paperspace Gradient M4000 8GB"
+  ],
+  "candidature": [
+    "HF Community GPU Grant",
+    "Runpod Starter $1000",
+    "NVIDIA Inception"
+  ],
+  "escluse_o_interne": [
+    "Kaggle 2xT4",
+    "Databricks Free GPU",
+    "Modal $30/mese",
+    "ModelScope A10 36h"
+  ],
+  "verdetto": "Nessuna GPU gratuita continua commerciale senza carta; stack legale = ZeroGPU hero + Flow manuale + Colab/Paperspace opportunisti + candidature HF Grant/Runpod",
+  "righe": [
+    {
+      "risorsa": "HF ZeroGPU 48GB",
+      "carta": false,
+      "commerciale": true,
+      "quota_pubblicata": true,
+      "classe": "GARANTITA",
+      "gate": "PASS garantita",
+      "nota": "300s/giorno rolling, hero Wan/LTX"
+    },
+    {
+      "risorsa": "Google Flow (manuale in AION)",
+      "carta": false,
+      "commerciale": true,
+      "quota_pubblicata": true,
+      "classe": "GARANTITA",
+      "gate": "PASS garantita",
+      "nota": "~5 clip 8s/giorno, non GPU grezza"
+    },
+    {
+      "risorsa": "Google Colab T4 16GB",
+      "carta": false,
+      "commerciale": null,
+      "quota_pubblicata": false,
+      "classe": "OPPORTUNISTA",
+      "gate": "CONDIZIONATA opportunista",
+      "nota": "quota non pubblicata, max 12h, niente bypass UI/multi-account"
+    },
+    {
+      "risorsa": "Paperspace Gradient M4000 8GB",
+      "carta": false,
+      "commerciale": null,
+      "quota_pubblicata": false,
+      "classe": "DA VERIFICARE LIVE",
+      "gate": "CONDIZIONATA da verificare live",
+      "nota": "free GPU in listino, disponibilita' non confermata, progetti pubblici, Maxwell debole"
+    },
+    {
+      "risorsa": "HF Community GPU Grant",
+      "carta": false,
+      "commerciale": true,
+      "quota_pubblicata": false,
+      "classe": "CANDIDATURA",
+      "gate": "CONDIZIONATA candidatura",
+      "nota": "upgrade Space innovativo, importo/durata non pubblicati"
+    },
+    {
+      "risorsa": "Runpod Starter $1000",
+      "carta": null,
+      "commerciale": true,
+      "quota_pubblicata": true,
+      "classe": "CANDIDATURA",
+      "gate": "CONDIZIONATA candidatura",
+      "nota": "azienda vera, email dominio, sito/LinkedIn, <1M raccolti; carta al riscatto non dichiarata: stop se la chiede"
+    },
+    {
+      "risorsa": "NVIDIA Inception",
+      "carta": false,
+      "commerciale": true,
+      "quota_pubblicata": false,
+      "classe": "CANDIDATURA FUTURA",
+      "gate": "CONDIZIONATA candidatura futura",
+      "nota": "gratis ma serve societa' costituita <10 anni; crediti partner importo non pubblicato"
+    },
+    {
+      "risorsa": "Kaggle 2xT4",
+      "carta": false,
+      "commerciale": false,
+      "quota_pubblicata": true,
+      "classe": "SOLO INTERNO",
+      "gate": "FAIL non commerciale",
+      "nota": "termini non commerciali: mai episodi pubblicabili"
+    },
+    {
+      "risorsa": "Databricks Free GPU",
+      "carta": false,
+      "commerciale": false,
+      "quota_pubblicata": false,
+      "classe": "SOLO INTERNO",
+      "gate": "FAIL non commerciale",
+      "nota": "non commerciale, verifica LinkedIn, quota non pubblicata"
+    },
+    {
+      "risorsa": "Modal $30/mese",
+      "carta": true,
+      "commerciale": true,
+      "quota_pubblicata": true,
+      "classe": "ESCLUSA CARTA",
+      "gate": "FAIL carta",
+      "nota": "metodo di pagamento richiesto"
+    },
+    {
+      "risorsa": "ModelScope A10 36h",
+      "carta": false,
+      "commerciale": false,
+      "quota_pubblicata": true,
+      "classe": "ESCLUSA",
+      "gate": "FAIL non commerciale",
+      "nota": "real-name Cina, studio/ricerca non commerciale"
+    }
+  ]
+}

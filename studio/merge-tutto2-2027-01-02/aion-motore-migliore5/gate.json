@@ -1,0 +1,58 @@
+{
+ "soluzione": "Adaptive Engine Scheduler: profila macchina+shot, compila 64 strati in LUT, dettaglio half-res, dirty-tile solo se conviene, concorrenza governata, budget RAM/gate proxy/checkpoint per shot",
+ "macchina": {
+  "load1": 0.63,
+  "cores": 4,
+  "mem_avail_mb": 919
+ },
+ "piano_scelto": {
+  "workers": 4,
+  "use_dirty_tiles": false,
+  "dirty_ratio_misurato": 0.957,
+  "detail_scale": 1.0,
+  "compile_64_strati_in_lut": true,
+  "gate_proxy_prima_fullres": true,
+  "checkpoint_per_shot": true,
+  "ram_stimata_baseline_mb": 6.0,
+  "ram_stimata_ottimizzata_mb": 0.6,
+  "ram_budget_mb": 512,
+  "entro_budget": true,
+  "load_per_core": 0.16
+ },
+ "plan_hash": "0b6e3527f4c67779",
+ "frame": 23,
+ "risoluzione_nativa": [
+  216,
+  384
+ ],
+ "tempo_baseline_s": 12.521,
+ "tempo_ottimizzato_s": 2.167,
+ "speedup": 5.78,
+ "psnr_vs_baseline_db": 57.33,
+ "mae_vs_baseline_255": 0.286,
+ "metriche_baseline": {
+  "saturazione": 0.6206,
+  "dettaglio_gradiente": 0.0336,
+  "contrasto": 0.1915,
+  "frozen": 0
+ },
+ "metriche_ottimizzato": {
+  "saturazione": 0.6209,
+  "dettaglio_gradiente": 0.0336,
+  "contrasto": 0.1915,
+  "frozen": 0
+ },
+ "benchmark_mecha_cat": {
+  "saturazione": 0.337,
+  "dettaglio": 0.0562,
+  "contrasto": 0.155
+ },
+ "criteri": {
+  "speedup>=3": true,
+  "psnr>=32db": true,
+  "dettaglio>=90%_baseline": true,
+  "frozen=0": true,
+  "entro_budget_ram": true
+ },
+ "gate": "PASS"
+}

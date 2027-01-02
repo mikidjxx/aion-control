@@ -1,0 +1,39 @@
+{
+  "backlog_job": 61,
+  "naive": {
+    "makespan_s": 2900.8,
+    "completati": 61,
+    "cache_hits": 0,
+    "peak_ram_mb": 51626,
+    "oom_rischio": 17
+  },
+  "governor": {
+    "makespan_s": 1067.5,
+    "completati": 61,
+    "cache_hits": 6,
+    "degradati": 1,
+    "peak_ram_mb": 3717,
+    "peak_cpu": 3.0,
+    "oom": 0
+  },
+  "speedup_makespan": 2.72,
+  "sensore_live": {
+    "load1": 5.71,
+    "ram_avail_mb": 1283,
+    "consiglio": {
+      "heavy": 1,
+      "medium": 1,
+      "light": 3,
+      "stato": "CARICA: 1 pesante, leggeri intorno"
+    }
+  },
+  "checks": {
+    "speedup>=1.5": true,
+    "governor_peak_ram<=budget": true,
+    "governor_oom==0": true,
+    "tutti_completati": true,
+    "dedup>=6": true,
+    "sensore_live_ok": true
+  },
+  "PASS": true
+}

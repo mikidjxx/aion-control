@@ -1,0 +1,524 @@
+{
+  "ordine_esecuzione": [
+    {
+      "id": "T032",
+      "campo": "gpu_alt",
+      "titolo": "tile cache temporal vault variante 2",
+      "score64": 42.0,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T002",
+      "campo": "grafica3d",
+      "titolo": "sculpt teste mani shell fur variante 2",
+      "score64": 50.1,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T044",
+      "campo": "tool",
+      "titolo": "filtri correzione tool mancanti variante 3",
+      "score64": 44.8,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T018",
+      "campo": "vfx",
+      "titolo": "volumetrico noise ruggito morso variante 6",
+      "score64": 43.3,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T046",
+      "campo": "tool",
+      "titolo": "filtri correzione tool mancanti variante 5",
+      "score64": 38.3,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T072",
+      "campo": "disney_replica",
+      "titolo": "replica meccanismi studio gratis variante 6",
+      "score64": 34.2,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T033",
+      "campo": "gpu_alt",
+      "titolo": "tile cache temporal vault variante 3",
+      "score64": 45.5,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T049",
+      "campo": "sito",
+      "titolo": "fix publish caption mobile variante 2",
+      "score64": 46.4,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T022",
+      "campo": "rendering",
+      "titolo": "prospettiva camera profondita variante 4",
+      "score64": 43.6,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T051",
+      "campo": "sito",
+      "titolo": "fix publish caption mobile variante 4",
+      "score64": 49.6,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T008",
+      "campo": "dettagli",
+      "titolo": "microtexture rim ao dettaglio variante 2",
+      "score64": 45.9,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T042",
+      "campo": "tool",
+      "titolo": "filtri correzione tool mancanti variante 1",
+      "score64": 45.8,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T027",
+      "campo": "applicazioni3d",
+      "titolo": "lod mesh uv booleani variante 3",
+      "score64": 42.0,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T063",
+      "campo": "anime",
+      "titolo": "cel ink speed lines xshet variante 2",
+      "score64": 41.0,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T040",
+      "campo": "librerie",
+      "titolo": "pattern layout ricette movimenti variante 4",
+      "score64": 45.5,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T043",
+      "campo": "tool",
+      "titolo": "filtri correzione tool mancanti variante 2",
+      "score64": 40.9,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T029",
+      "campo": "applicazioni3d",
+      "titolo": "lod mesh uv booleani variante 5",
+      "score64": 51.2,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T030",
+      "campo": "applicazioni3d",
+      "titolo": "lod mesh uv booleani variante 6",
+      "score64": 36.1,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T007",
+      "campo": "dettagli",
+      "titolo": "microtexture rim ao dettaglio variante 1",
+      "score64": 42.8,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T041",
+      "campo": "librerie",
+      "titolo": "pattern layout ricette movimenti variante 5",
+      "score64": 46.9,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T020",
+      "campo": "rendering",
+      "titolo": "prospettiva camera profondita variante 2",
+      "score64": 43.1,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T024",
+      "campo": "rendering",
+      "titolo": "prospettiva camera profondita variante 6",
+      "score64": 37.4,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T065",
+      "campo": "anime",
+      "titolo": "cel ink speed lines xshet variante 4",
+      "score64": 36.9,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T004",
+      "campo": "grafica3d",
+      "titolo": "sculpt teste mani shell fur variante 4",
+      "score64": 42.9,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T047",
+      "campo": "tool",
+      "titolo": "filtri correzione tool mancanti variante 6",
+      "score64": 35.4,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T066",
+      "campo": "anime",
+      "titolo": "cel ink speed lines xshet variante 5",
+      "score64": 47.5,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T062",
+      "campo": "anime",
+      "titolo": "cel ink speed lines xshet variante 1",
+      "score64": 48.3,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T060",
+      "campo": "camera",
+      "titolo": "montaggio sequenziale shot variante 3",
+      "score64": 34.5,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T054",
+      "campo": "acting",
+      "titolo": "rig peso contatto mani grandi variante 2",
+      "score64": 45.9,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T045",
+      "campo": "tool",
+      "titolo": "filtri correzione tool mancanti variante 4",
+      "score64": 39.3,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T070",
+      "campo": "disney_replica",
+      "titolo": "replica meccanismi studio gratis variante 4",
+      "score64": 44.3,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T052",
+      "campo": "sito",
+      "titolo": "fix publish caption mobile variante 5",
+      "score64": 38.5,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T031",
+      "campo": "gpu_alt",
+      "titolo": "tile cache temporal vault variante 1",
+      "score64": 43.3,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T035",
+      "campo": "gpu_alt",
+      "titolo": "tile cache temporal vault variante 5",
+      "score64": 38.6,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T011",
+      "campo": "dettagli",
+      "titolo": "microtexture rim ao dettaglio variante 5",
+      "score64": 45.8,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T061",
+      "campo": "camera",
+      "titolo": "montaggio sequenziale shot variante 4",
+      "score64": 45.0,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T058",
+      "campo": "camera",
+      "titolo": "montaggio sequenziale shot variante 1",
+      "score64": 42.1,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T009",
+      "campo": "dettagli",
+      "titolo": "microtexture rim ao dettaglio variante 3",
+      "score64": 45.2,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T068",
+      "campo": "disney_replica",
+      "titolo": "replica meccanismi studio gratis variante 2",
+      "score64": 38.4,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T025",
+      "campo": "applicazioni3d",
+      "titolo": "lod mesh uv booleani variante 1",
+      "score64": 40.3,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T050",
+      "campo": "sito",
+      "titolo": "fix publish caption mobile variante 3",
+      "score64": 46.2,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T036",
+      "campo": "gpu_alt",
+      "titolo": "tile cache temporal vault variante 6",
+      "score64": 42.2,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T038",
+      "campo": "librerie",
+      "titolo": "pattern layout ricette movimenti variante 2",
+      "score64": 46.9,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T005",
+      "campo": "grafica3d",
+      "titolo": "sculpt teste mani shell fur variante 5",
+      "score64": 42.0,
+      "pesante": true,
+      "helper": "prep asset/keyframe"
+    },
+    {
+      "id": "T014",
+      "campo": "vfx",
+      "titolo": "volumetrico noise ruggito morso variante 2",
+      "score64": 41.7,
+      "pesante": false,
+      "helper": null
+    },
+    {
+      "id": "T001",
+      "campo": "grafica3d",
+      "titolo": "sculpt teste mani shell fur variante 1",
+      "score64": 42.5,
+      "pesante": true,
+      "helper": "QA gate proxy"
+    },
+    {
+      "id": "T003",
+      "campo": "grafica3d",
+      "titolo": "sculpt teste mani shell fur variante 3",
+      "score64": 43.7,
+      "pesante": true,
+      "helper": "cache plate"
+    },
+    {
+      "id": "T013",
+      "campo": "vfx",
+      "titolo": "volumetrico noise ruggito morso variante 1",
+      "score64": 45.6,
+      "pesante": true,
+      "helper": "check licenze"
+    },
+    {
+      "id": "T015",
+      "campo": "vfx",
+      "titolo": "volumetrico noise ruggito morso variante 3",
+      "score64": 41.7,
+      "pesante": true,
+      "helper": "sync audio -14 LUFS"
+    },
+    {
+      "id": "T057",
+      "campo": "acting",
+      "titolo": "rig peso contatto mani grandi variante 5",
+      "score64": 47.5,
+      "pesante": true,
+      "helper": "check camera/margini"
+    },
+    {
+      "id": "T017",
+      "campo": "vfx",
+      "titolo": "volumetrico noise ruggito morso variante 5",
+      "score64": 43.9,
+      "pesante": true,
+      "helper": "prep asset/keyframe"
+    },
+    {
+      "id": "T019",
+      "campo": "rendering",
+      "titolo": "prospettiva camera profondita variante 1",
+      "score64": 38.3,
+      "pesante": true,
+      "helper": "QA gate proxy"
+    },
+    {
+      "id": "T021",
+      "campo": "rendering",
+      "titolo": "prospettiva camera profondita variante 3",
+      "score64": 42.0,
+      "pesante": true,
+      "helper": "cache plate"
+    },
+    {
+      "id": "T055",
+      "campo": "acting",
+      "titolo": "rig peso contatto mani grandi variante 3",
+      "score64": 42.3,
+      "pesante": true,
+      "helper": "check licenze"
+    },
+    {
+      "id": "T079",
+      "campo": "rendering",
+      "titolo": "prospettiva camera profondita variante 3 extra",
+      "score64": 42.0,
+      "pesante": true,
+      "helper": "sync audio -14 LUFS"
+    }
+  ],
+  "duplicati": [
+    {
+      "scartato": "T073",
+      "tenuto": "T002"
+    },
+    {
+      "scartato": "T077",
+      "tenuto": "T051"
+    },
+    {
+      "scartato": "T074",
+      "tenuto": "T008"
+    },
+    {
+      "scartato": "T076",
+      "tenuto": "T031"
+    },
+    {
+      "scartato": "T078",
+      "tenuto": "T004"
+    },
+    {
+      "scartato": "T075",
+      "tenuto": "T014"
+    },
+    {
+      "scartato": "T080",
+      "tenuto": "T045"
+    }
+  ],
+  "bloccati": [
+    {
+      "id": "T012",
+      "motivo": "niente carta/spesa (regola Mirko)"
+    },
+    {
+      "id": "T026",
+      "motivo": "YouTube diretto in pausa"
+    },
+    {
+      "id": "T039",
+      "motivo": "EverX evitato (decisione Mirko)"
+    },
+    {
+      "id": "T053",
+      "motivo": "modello vietato da Italia/UE"
+    },
+    {
+      "id": "T067",
+      "motivo": "Kaggle solo test interno, non pubblicabile"
+    }
+  ],
+  "deboli_proxy": [
+    {
+      "id": "T010",
+      "asse_debole": "dettaglio"
+    },
+    {
+      "id": "T023",
+      "asse_debole": "dettaglio"
+    },
+    {
+      "id": "T034",
+      "asse_debole": "dettaglio"
+    },
+    {
+      "id": "T048",
+      "asse_debole": "dettaglio"
+    },
+    {
+      "id": "T059",
+      "asse_debole": "dettaglio"
+    },
+    {
+      "id": "T069",
+      "asse_debole": "dettaglio"
+    }
+  ],
+  "pacchetti_merge": 13,
+  "hash_piano": "8fdc93e317514eba"
+}

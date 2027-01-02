@@ -1,0 +1,49 @@
+{
+  "speedup_cpu": 4.76,
+  "soglia_speedup": 2.5,
+  "tempo_baseline_s_24f": 1.205,
+  "tempo_fuso_s_24f": 0.253,
+  "psnr_vs_baseline_db": 52.28,
+  "mae_255": 0.025,
+  "alloc_baseline_mb_frame": 29.55,
+  "alloc_fuso_mb_frame": 5.81,
+  "riduzione_allocazioni": 0.803,
+  "roi_dinamica_frazione": 0.531,
+  "saturazione": 0.744,
+  "dettaglio_gradiente": 0.0172,
+  "contrasto": 0.141,
+  "benchmark_mechacat": {
+    "sat": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "motion_medio": 2.829,
+  "frame_congelati": 0,
+  "frame": 24,
+  "router_budget": {
+    "vm_contesa_load32_ram600": {
+      "modo": "sopravvivenza",
+      "render_paralleli": 1,
+      "sfondo": "cache congelata",
+      "roi": "solo volti/mani/VFX",
+      "dettaglio_target": 0.017235107719898224
+    },
+    "vm_media_load6_ram1500": {
+      "modo": "bilanciato",
+      "render_paralleli": 2,
+      "sfondo": "cache + loop lento",
+      "roi": "personaggi interi",
+      "dettaglio_target": 0.04
+    },
+    "pc_mirko_load2_ram8000": {
+      "modo": "hero",
+      "render_paralleli": 8,
+      "sfondo": "ricalcolo completo",
+      "roi": "full-frame",
+      "dettaglio_target": 0.056
+    }
+  },
+  "invarianti": "Aion sx 2.6m 1 dente oro, rivale dx 4.2m scala 1.615 solo occhio destro rosso, 1 megalodonte, niente testo in scena",
+  "PASS": true,
+  "video": "proof-motore-fuso-2s.mp4 540x960 12fps nativi 2s upscale dichiarato"
+}

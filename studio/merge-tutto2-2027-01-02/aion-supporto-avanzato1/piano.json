@@ -1,0 +1,256 @@
+{
+  "pianificate": [
+    "Disney3-45",
+    "VFX1-5",
+    "Grafica3D1-0",
+    "Anime2-30",
+    "GPU3-40",
+    "Motore1-15",
+    "Librerie1-12",
+    "Sito2-25",
+    "Ambienti2-20",
+    "Tool1-10",
+    "Shader3-35",
+    "Acting1-1",
+    "Grafica3D2-16",
+    "Dettagli1-2",
+    "Anime3-46",
+    "Acting2-17",
+    "Dettagli2-18",
+    "Motore2-31",
+    "Dettagli3-34",
+    "Grafica3D3-32",
+    "Acting3-33",
+    "Sito3-41",
+    "Tool2-26",
+    "Disney1-13",
+    "Motore3-47",
+    "CreaVideo1-11",
+    "VFX2-21",
+    "Librerie2-28",
+    "Librerie3-44",
+    "CreaVideo2-27",
+    "VFX3-37",
+    "Suoni1-6",
+    "Shader1-3",
+    "Ambienti3-36",
+    "Shader2-19",
+    "Disney2-29",
+    "Tool3-42",
+    "GPU1-8",
+    "CreaVideo3-43",
+    "Anime1-14",
+    "GPU2-24",
+    "Sito1-9",
+    "Ambienti1-4",
+    "Suoni2-22",
+    "Suoni3-38",
+    "Colori1-7",
+    "Colori2-23",
+    "Colori3-39"
+  ],
+  "onde": [
+    [
+      "Disney3-45",
+      "VFX1-5"
+    ],
+    [
+      "Grafica3D1-0",
+      "Anime2-30",
+      "GPU3-40",
+      "Motore1-15"
+    ],
+    [
+      "Librerie1-12",
+      "Sito2-25",
+      "Ambienti2-20",
+      "Tool1-10"
+    ],
+    [
+      "Shader3-35"
+    ],
+    [
+      "Acting1-1"
+    ],
+    [
+      "Grafica3D2-16",
+      "Dettagli1-2",
+      "Anime3-46"
+    ],
+    [
+      "Acting2-17",
+      "Dettagli2-18",
+      "Motore2-31",
+      "Dettagli3-34"
+    ],
+    [
+      "Grafica3D3-32"
+    ],
+    [
+      "Acting3-33",
+      "Sito3-41",
+      "Tool2-26"
+    ],
+    [
+      "Disney1-13",
+      "Motore3-47",
+      "CreaVideo1-11",
+      "VFX2-21"
+    ],
+    [
+      "Librerie2-28",
+      "Librerie3-44",
+      "CreaVideo2-27",
+      "VFX3-37"
+    ],
+    [
+      "Suoni1-6",
+      "Shader1-3",
+      "Ambienti3-36"
+    ],
+    [
+      "Shader2-19"
+    ],
+    [
+      "Disney2-29",
+      "Tool3-42",
+      "GPU1-8",
+      "CreaVideo3-43"
+    ],
+    [
+      "Anime1-14",
+      "GPU2-24",
+      "Sito1-9",
+      "Ambienti1-4"
+    ],
+    [
+      "Suoni2-22",
+      "Suoni3-38",
+      "Colori1-7",
+      "Colori2-23"
+    ],
+    [
+      "Colori3-39"
+    ]
+  ],
+  "gruppi_merge": [
+    [
+      "Disney3-45",
+      "VFX1-5",
+      "Grafica3D1-0",
+      "Anime2-30",
+      "GPU3-40"
+    ],
+    [
+      "Motore1-15",
+      "Librerie1-12",
+      "Sito2-25",
+      "Ambienti2-20",
+      "Tool1-10"
+    ],
+    [
+      "Shader3-35",
+      "Acting1-1",
+      "Grafica3D2-16",
+      "Dettagli1-2",
+      "Anime3-46"
+    ],
+    [
+      "Acting2-17",
+      "Dettagli2-18",
+      "Motore2-31",
+      "Dettagli3-34",
+      "Grafica3D3-32"
+    ],
+    [
+      "Acting3-33",
+      "Sito3-41",
+      "Tool2-26",
+      "Disney1-13",
+      "Motore3-47"
+    ],
+    [
+      "CreaVideo1-11",
+      "VFX2-21",
+      "Librerie2-28",
+      "Librerie3-44",
+      "CreaVideo2-27"
+    ],
+    [
+      "VFX3-37",
+      "Suoni1-6",
+      "Shader1-3",
+      "Ambienti3-36",
+      "Shader2-19"
+    ],
+    [
+      "Disney2-29",
+      "Tool3-42",
+      "GPU1-8",
+      "CreaVideo3-43",
+      "Anime1-14"
+    ],
+    [
+      "GPU2-24",
+      "Sito1-9",
+      "Ambienti1-4",
+      "Suoni2-22",
+      "Suoni3-38"
+    ],
+    [
+      "Colori1-7",
+      "Colori2-23",
+      "Colori3-39"
+    ]
+  ],
+  "helper_assegnati": {
+    "Disney3-45": "Sculpt teste/mani + shell-strand, mai subdivision mesh mergiate (OOM)",
+    "VFX1-5": "Foot IK + easing/spring, jerk basso, frozen 0",
+    "Grafica3D1-0": "Sculpt teste/mani + shell-strand, mai subdivision mesh mergiate (OOM)",
+    "Anime2-30": "Loader 32 materiali in scena Godot/Blender, non solo post",
+    "GPU3-40": "GPUReplace1-5 + ZeroGPU hero 231/300s + Flow #flow, niente carta",
+    "Motore1-15": "Foot IK + easing/spring, jerk basso, frozen 0",
+    "Librerie1-12": "DettagliGrafica2 (dettaglio 0.055) + filtri64 LUT",
+    "Sito2-25": "Fix staging CampoSitoExtra1/2, touch 44px, caption salvata",
+    "Ambienti2-20": "Parallasse 1/Z, pubblico/lava/cielo, profondita vera",
+    "Tool1-10": "Merge ogni 3 tool, licenza commerciale Italia verificata",
+    "Shader3-35": "Loader 32 materiali in scena Godot/Blender, non solo post",
+    "Acting1-1": "Qualita2 peso/contatto + shapekey + camera vicina margini>=24px",
+    "Grafica3D2-16": "Sculpt teste/mani + shell-strand, mai subdivision mesh mergiate (OOM)",
+    "Dettagli1-2": "DettagliGrafica2 (dettaglio 0.055) + filtri64 LUT",
+    "Anime3-46": "Loader 32 materiali in scena Godot/Blender, non solo post",
+    "Acting2-17": "Qualita2 peso/contatto + shapekey + camera vicina margini>=24px",
+    "Dettagli2-18": "DettagliGrafica2 (dettaglio 0.055) + filtri64 LUT",
+    "Motore2-31": "Foot IK + easing/spring, jerk basso, frozen 0",
+    "Dettagli3-34": "DettagliGrafica2 (dettaglio 0.055) + filtri64 LUT",
+    "Grafica3D3-32": "Sculpt teste/mani + shell-strand, mai subdivision mesh mergiate (OOM)",
+    "Acting3-33": "Qualita2 peso/contatto + shapekey + camera vicina margini>=24px",
+    "Sito3-41": "Fix staging CampoSitoExtra1/2, touch 44px, caption salvata",
+    "Tool2-26": "Merge ogni 3 tool, licenza commerciale Italia verificata",
+    "Disney1-13": "Sculpt teste/mani + shell-strand, mai subdivision mesh mergiate (OOM)",
+    "Motore3-47": "Foot IK + easing/spring, jerk basso, frozen 0",
+    "CreaVideo1-11": "Tasti con feedback immediato, guard dati non pronti, checklist",
+    "VFX2-21": "Foot IK + easing/spring, jerk basso, frozen 0",
+    "Librerie2-28": "DettagliGrafica2 (dettaglio 0.055) + filtri64 LUT",
+    "Librerie3-44": "DettagliGrafica2 (dettaglio 0.055) + filtri64 LUT",
+    "CreaVideo2-27": "Tasti con feedback immediato, guard dati non pronti, checklist",
+    "VFX3-37": "Foot IK + easing/spring, jerk basso, frozen 0",
+    "Suoni1-6": "pyloudnorm -14 LUFS, sync cue <=11ms",
+    "Shader1-3": "Loader 32 materiali in scena Godot/Blender, non solo post",
+    "Ambienti3-36": "Parallasse 1/Z, pubblico/lava/cielo, profondita vera",
+    "Shader2-19": "Loader 32 materiali in scena Godot/Blender, non solo post",
+    "Disney2-29": "Sculpt teste/mani + shell-strand, mai subdivision mesh mergiate (OOM)",
+    "Tool3-42": "Merge ogni 3 tool, licenza commerciale Italia verificata",
+    "GPU1-8": "GPUReplace1-5 + ZeroGPU hero 231/300s + Flow #flow, niente carta",
+    "CreaVideo3-43": "Tasti con feedback immediato, guard dati non pronti, checklist",
+    "Anime1-14": "Loader 32 materiali in scena Godot/Blender, non solo post",
+    "GPU2-24": "GPUReplace1-5 + ZeroGPU hero 231/300s + Flow #flow, niente carta",
+    "Sito1-9": "Fix staging CampoSitoExtra1/2, touch 44px, caption salvata",
+    "Ambienti1-4": "Parallasse 1/Z, pubblico/lava/cielo, profondita vera",
+    "Suoni2-22": "pyloudnorm -14 LUFS, sync cue <=11ms",
+    "Suoni3-38": "pyloudnorm -14 LUFS, sync cue <=11ms",
+    "Colori1-7": "LUT AION 64 strati, clipping <=8%, via ciano Aion",
+    "Colori2-23": "LUT AION 64 strati, clipping <=8%, via ciano Aion",
+    "Colori3-39": "LUT AION 64 strati, clipping <=8%, via ciano Aion"
+  }
+}

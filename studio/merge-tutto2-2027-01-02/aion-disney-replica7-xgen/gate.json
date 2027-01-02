@@ -1,0 +1,43 @@
+{
+ "prima": {
+  "saturazione": 0.4861,
+  "dettaglio_gradiente": 0.0075,
+  "contrasto": 0.1151
+ },
+ "dopo": {
+  "saturazione": 0.4873,
+  "dettaglio_gradiente": 0.0068,
+  "contrasto": 0.1195
+ },
+ "regione_capelli_prima": {
+  "saturazione": 0.4993,
+  "dettaglio_gradiente": 0.0133,
+  "contrasto": 0.134
+ },
+ "regione_capelli_dopo": {
+  "saturazione": 0.5017,
+  "dettaglio_gradiente": 0.012,
+  "contrasto": 0.1394
+ },
+ "benchmark_mechacat": {
+  "saturazione": 0.337,
+  "dettaglio_gradiente": 0.0562,
+  "contrasto": 0.155
+ },
+ "guide_prima": {
+  "lunghezza_media": 92.0,
+  "varianza_lunghezza": 0.0,
+  "curvatura_media_rad": 0.0
+ },
+ "guide_dopo": {
+  "lunghezza_media": 77.9,
+  "varianza_lunghezza": 11.0,
+  "curvatura_media_rad": 0.0948
+ },
+ "guide_criniera": 202,
+ "guide_pelo": 254,
+ "strand_renderizzati": 3648,
+ "motion_media": 0.74,
+ "frame_congelati": 0,
+ "pass": true
+}

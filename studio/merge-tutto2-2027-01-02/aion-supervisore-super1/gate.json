@@ -1,0 +1,125 @@
+{
+  "supervisore": "SupervisoreSuper1 qualita' forense",
+  "livello_animazione_medio_assi": 56.3,
+  "obiettivo_film3d": 100,
+  "cartelle_auditate": 142,
+  "consegne_complete_4su4": 68,
+  "senza_gate": 58,
+  "senza_report": 56,
+  "stem_duplicati_potenziali": 37,
+  "assi": {
+    "Forme / sculpt": {
+      "score_monitor": 45,
+      "consegne": 74,
+      "complete": 20,
+      "gap_a_85": 40,
+      "spinta": "sculpt topologia pulita teste/mani + strand veri; vietata subdiv su mesh mergiate (OOM)",
+      "priorita_64": 30
+    },
+    "Acting facce/mani": {
+      "score_monitor": 52,
+      "consegne": 7,
+      "complete": 1,
+      "gap_a_85": 33,
+      "spinta": "shapekey brow/jaw/eyelid + interno bocca/denti, camera vicina margini >=24px",
+      "priorita_64": 25
+    },
+    "Movimenti / peso": {
+      "score_monitor": 58,
+      "consegne": 33,
+      "complete": 29,
+      "gap_a_85": 27,
+      "spinta": "peso/contatto: squash volume conservato, foot plant 0px, jerk giu', frozen 0",
+      "priorita_64": 20
+    },
+    "Shader / materiali": {
+      "score_monitor": 62,
+      "consegne": 12,
+      "complete": 7,
+      "gap_a_85": 23,
+      "spinta": "32 materiali in scena Godot/Blender, dettaglio >=0.040 poi >=0.0562, non solo post",
+      "priorita_64": 17
+    },
+    "Ambienti / profondita'": {
+      "score_monitor": 48,
+      "consegne": 10,
+      "complete": 5,
+      "gap_a_85": 37,
+      "spinta": "profondita' vera 1/Z, pubblico/lava/fossato in scena, niente fondali 2.5D piatti",
+      "priorita_64": 28
+    },
+    "Colori": {
+      "score_monitor": 74,
+      "consegne": 4,
+      "complete": 4,
+      "gap_a_85": 11,
+      "spinta": "Aion grigio-blu via ciano, saturazione ~0.337 senza clipping >8%",
+      "priorita_64": 8
+    },
+    "Suoni / VFX": {
+      "score_monitor": 55,
+      "consegne": 2,
+      "complete": 2,
+      "gap_a_85": 30,
+      "spinta": "audio sync -14 LUFS ogni proof, VFX in scena su sculpt, flash <=3/s",
+      "priorita_64": 23
+    }
+  },
+  "assi_piu_deboli": [
+    "Forme / sculpt",
+    "Ambienti / profondita'",
+    "Acting facce/mani",
+    "Suoni / VFX"
+  ],
+  "piano_spinta": [
+    {
+      "ordine": 1,
+      "asse": "Forme / sculpt",
+      "score": 45,
+      "soglia_prossima": 60,
+      "spinta": "sculpt topologia pulita teste/mani + strand veri; vietata subdiv su mesh mergiate (OOM)",
+      "regola": "gate proxy prima del render pieno; FAIL torna con asse debole nominato; max 3 tentativi poi escalation Mirko"
+    },
+    {
+      "ordine": 2,
+      "asse": "Ambienti / profondita'",
+      "score": 48,
+      "soglia_prossima": 63,
+      "spinta": "profondita' vera 1/Z, pubblico/lava/fossato in scena, niente fondali 2.5D piatti",
+      "regola": "gate proxy prima del render pieno; FAIL torna con asse debole nominato; max 3 tentativi poi escalation Mirko"
+    },
+    {
+      "ordine": 3,
+      "asse": "Acting facce/mani",
+      "score": 52,
+      "soglia_prossima": 67,
+      "spinta": "shapekey brow/jaw/eyelid + interno bocca/denti, camera vicina margini >=24px",
+      "regola": "gate proxy prima del render pieno; FAIL torna con asse debole nominato; max 3 tentativi poi escalation Mirko"
+    },
+    {
+      "ordine": 4,
+      "asse": "Suoni / VFX",
+      "score": 55,
+      "soglia_prossima": 70,
+      "spinta": "audio sync -14 LUFS ogni proof, VFX in scena su sculpt, flash <=3/s",
+      "regola": "gate proxy prima del render pieno; FAIL torna con asse debole nominato; max 3 tentativi poi escalation Mirko"
+    }
+  ],
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "monitor_film3d": "FAIL finche' forme/acting < 85 (pixel PASS non basta)",
+  "regole_dure": [
+    "niente carta/spesa",
+    "niente YouTube diretto",
+    "EverX evitato",
+    "MiniMax/Hunyuan vietati UE",
+    "Kaggle solo interno non commerciale",
+    "merge raggruppati solo con approvazione Mirko"
+  ],
+  "pass": true,
+  "hash_piano": "185393ee180a6e2d",
+  "deterministico": true
+}

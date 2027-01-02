@@ -1,0 +1,86 @@
+{
+ "task_totali": 18,
+ "pianificate": 15,
+ "duplicati_rimossi": 1,
+ "vietate_bloccate": 2,
+ "aiuti_assegnati": 11,
+ "aiuti": [
+  {
+   "agente": "Grafica3D1",
+   "asse": "dettaglio",
+   "aiuto": "DettagliGrafica2 (microtexture/rim/AO in scena)",
+   "brief": "applica DettagliGrafica2 (microtexture/rim/AO in scena) prima del render pieno; gate proxy poi hero"
+  },
+  {
+   "agente": "Grafica3D2",
+   "asse": "dettaglio",
+   "aiuto": "DettagliGrafica2 (microtexture/rim/AO in scena)",
+   "brief": "applica DettagliGrafica2 (microtexture/rim/AO in scena) prima del render pieno; gate proxy poi hero"
+  },
+  {
+   "agente": "EffettiSpeciali1",
+   "asse": "vfx",
+   "aiuto": "Agente3 VFX volumetrico noise-density",
+   "brief": "applica Agente3 VFX volumetrico noise-density prima del render pieno; gate proxy poi hero"
+  },
+  {
+   "agente": "EffettiSpeciali2",
+   "asse": "dettaglio",
+   "aiuto": "DettagliGrafica2 (microtexture/rim/AO in scena)",
+   "brief": "applica DettagliGrafica2 (microtexture/rim/AO in scena) prima del render pieno; gate proxy poi hero"
+  },
+  {
+   "agente": "DisneyReplica3",
+   "asse": "forme",
+   "aiuto": "Grafica3D1 (SDF organico) + DisneyReplica3 sculpt",
+   "brief": "applica Grafica3D1 (SDF organico) + DisneyReplica3 sculpt prima del render pieno; gate proxy poi hero"
+  },
+  {
+   "agente": "DisneyReplica7",
+   "asse": "forme",
+   "aiuto": "Grafica3D1 (SDF organico) + DisneyReplica3 sculpt",
+   "brief": "applica Grafica3D1 (SDF organico) + DisneyReplica3 sculpt prima del render pieno; gate proxy poi hero"
+  },
+  {
+   "agente": "AnimeTech2",
+   "asse": "dettaglio",
+   "aiuto": "DettagliGrafica2 (microtexture/rim/AO in scena)",
+   "brief": "applica DettagliGrafica2 (microtexture/rim/AO in scena) prima del render pieno; gate proxy poi hero"
+  },
+  {
+   "agente": "MotoreMigliore6",
+   "asse": "velocita",
+   "aiuto": "GPUReplace1 (plate cache + LUT64)",
+   "brief": "applica GPUReplace1 (plate cache + LUT64) prima del render pieno; gate proxy poi hero"
+  },
+  {
+   "agente": "SaltoQualita1",
+   "asse": "acting",
+   "aiuto": "Qualita2 (rig peso/contatto, camera vicina picchi)",
+   "brief": "applica Qualita2 (rig peso/contatto, camera vicina picchi) prima del render pieno; gate proxy poi hero"
+  },
+  {
+   "agente": "SaltoQualita2",
+   "asse": "acting",
+   "aiuto": "Qualita2 (rig peso/contatto, camera vicina picchi)",
+   "brief": "applica Qualita2 (rig peso/contatto, camera vicina picchi) prima del render pieno; gate proxy poi hero"
+  },
+  {
+   "agente": "GraficaSup6",
+   "asse": "audio",
+   "aiuto": "tool pyloudnorm -14 LUFS + cue sheet",
+   "brief": "applica tool pyloudnorm -14 LUFS + cue sheet prima del render pieno; gate proxy poi hero"
+  }
+ ],
+ "tempo_prima_min": 1020.6,
+ "tempo_dopo_min": 274.5,
+ "speedup": 3.72,
+ "picco_ram_prima_mb": 18500,
+ "picco_ram_dopo_mb": 2800,
+ "deboli_prima": 12,
+ "deboli_dopo_aiuto": 9,
+ "approvazioni_prima": 18,
+ "merge_gruppi_dopo": 3,
+ "deterministico": true,
+ "pass": true
+}

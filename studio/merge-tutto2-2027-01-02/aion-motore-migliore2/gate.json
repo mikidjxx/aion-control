@@ -1,0 +1,45 @@
+{
+  "soluzione": "One-Pass Budget Engine: gate proxy -> LUT64 compilata -> plate cache/dirty tiles -> dettaglio adattivo -> streaming 1 buffer",
+  "frame": 12,
+  "risoluzione": "270x480",
+  "tempo_baseline_s": 71.53,
+  "tempo_motore_s": 2.363,
+  "speedup_x": 30.27,
+  "tempo_gate_proxy_12frame_s": 0.189,
+  "psnr_vs_baseline_db": 37.91,
+  "mae_255": 1.746,
+  "tiles": {
+    "tiles_total": 1728,
+    "tiles_dirty": 1480,
+    "tiles_detail": 1141,
+    "frames": 12
+  },
+  "tiles_risparmiati_pct": 14.4,
+  "metriche_prima": {
+    "saturazione": 0.4185,
+    "dettaglio_gradiente": 0.0193,
+    "contrasto_std": 0.1523
+  },
+  "metriche_dopo": {
+    "saturazione": 0.5673,
+    "dettaglio_gradiente": 0.0292,
+    "contrasto_std": 0.1825
+  },
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "motion_medio": 9.513,
+  "frozen": 0,
+  "gate_proxy_pass": 12,
+  "budget_64_strati": {
+    "volti_mani": 16,
+    "personaggi": 14,
+    "vfx": 10,
+    "pubblico": 8,
+    "arena": 8,
+    "cielo": 8
+  },
+  "pass": true
+}

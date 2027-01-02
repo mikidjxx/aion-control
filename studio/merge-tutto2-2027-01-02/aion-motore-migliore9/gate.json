@@ -1,0 +1,125 @@
+{
+  "agent": "MotoreMigliore9",
+  "solution": "Shot Compiler unico: contratto fail-fast + DAG incrementale cache-hash + budget 64 + guardia risorse",
+  "checks": {
+    "run1_esegue_7_nodi": true,
+    "run2_identico_0_nodi": true,
+    "cambio_vignetta_solo_valle_2_nodi": true,
+    "cambio_seed_vfx_3_nodi": true,
+    "pixel_identici_al_naive_mae0": true,
+    "manifest_deterministico": true,
+    "budget_esattamente_64": true,
+    "shot_invalido_respinto_0_nodi": true,
+    "naive_spreca_render_su_invalido": true,
+    "gate_pixel_monitor": true
+  },
+  "pass": true,
+  "metrics_output": {
+    "saturation": 0.5911,
+    "detail_gradient": 0.035,
+    "contrast_std": 0.1935,
+    "clipping_high_pct": 0.742
+  },
+  "benchmark_mechacat": {
+    "saturation": 0.337,
+    "detail_gradient": 0.0562,
+    "contrast": 0.155
+  },
+  "run1": {
+    "executed": [
+      "source",
+      "grade64",
+      "detail",
+      "vignette_mask",
+      "embers",
+      "composite",
+      "metrics"
+    ],
+    "cached": [],
+    "budget64": {
+      "faces_hands": 16,
+      "characters": 14,
+      "vfx": 10,
+      "crowd": 8,
+      "arena": 8,
+      "sky": 8
+    },
+    "manifest_hash": "5e8cad3486141895",
+    "seconds": 0.8721871360000364
+  },
+  "run2_identical": {
+    "executed": [],
+    "cached": [
+      "source",
+      "grade64",
+      "detail",
+      "vignette_mask",
+      "embers",
+      "composite",
+      "metrics"
+    ],
+    "seconds": 0.0007372680000230503
+  },
+  "run3_vignette_change": {
+    "executed": [
+      "composite",
+      "metrics"
+    ],
+    "cached": [
+      "source",
+      "grade64",
+      "detail",
+      "vignette_mask",
+      "embers"
+    ],
+    "seconds": 0.3947949049999693
+  },
+  "run4_ember_seed_change": {
+    "executed": [
+      "embers",
+      "composite",
+      "metrics"
+    ],
+    "cached": [
+      "source",
+      "grade64",
+      "detail",
+      "vignette_mask"
+    ],
+    "seconds": 0.7154563820000135
+  },
+  "naive": {
+    "executed": [
+      "source",
+      "grade64",
+      "detail",
+      "vignette_mask",
+      "embers",
+      "composite",
+      "metrics"
+    ],
+    "seconds": 1.1858265820000042,
+    "mae_vs_compiler": 0.0
+  },
+  "invalid_shot": {
+    "compiler_errors": [
+      "rival_side deve essere right",
+      "scala rivale/aion 1.154 != 1.615",
+      "megalodon_count deve essere esattamente 1",
+      "niente testo in scena"
+    ],
+    "compiler_seconds": 2.9334000032577023e-05,
+    "compiler_nodes": 0,
+    "naive_nodes_wasted": 7,
+    "naive_seconds_wasted": 1.3128182279999692
+  },
+  "resource_guard": {
+    "load1": 10.96,
+    "cpu": 4,
+    "mem_available_mb": 1132,
+    "mode": "serial+proxy-preview",
+    "workers": 1,
+    "heavy_stage_serial": true
+  },
+  "honest_gap": "Compilatore/orchestrazione: non crea sculpt/acting. Monitor semantico film-3D resta FAIL finche' le plate sono mesh primitive."
+}

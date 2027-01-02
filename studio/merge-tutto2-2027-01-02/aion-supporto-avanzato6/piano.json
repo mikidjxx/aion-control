@@ -1,0 +1,206 @@
+{
+  "task_totali": 83,
+  "pianificate": 70,
+  "duplicati_rimossi": 8,
+  "bloccate_regole": [
+    {
+      "nome": "pagare con carta gpu",
+      "regola": "carta"
+    },
+    {
+      "nome": "youtube diretto upload",
+      "regola": "youtube diretto"
+    },
+    {
+      "nome": "everx candidatura",
+      "regola": "everx"
+    },
+    {
+      "nome": "minimax hero",
+      "regola": "minimax"
+    },
+    {
+      "nome": "kaggle pubblicabile ep",
+      "regola": "kaggle pubblicabile"
+    }
+  ],
+  "onde": [
+    [
+      "grafica3d passata 5",
+      "grafica3d passata 4",
+      "acting passata 5",
+      "grafica3d passata 3",
+      "acting passata 4"
+    ],
+    [
+      "ambienti passata 5",
+      "grafica3d passata 2",
+      "acting passata 3",
+      "ambienti passata 4",
+      "grafica3d passata 1"
+    ],
+    [
+      "acting passata 2",
+      "ambienti passata 3",
+      "ambienti passata 2",
+      "acting passata 1",
+      "ambienti passata 1"
+    ],
+    [
+      "shader passata 5",
+      "movimenti passata 5",
+      "shader passata 4",
+      "movimenti passata 4",
+      "vfx passata 5"
+    ],
+    [
+      "shader passata 3",
+      "dettagli passata 5",
+      "vfx passata 4",
+      "movimenti passata 3",
+      "librerie passata 5"
+    ],
+    [
+      "shader passata 2",
+      "dettagli passata 4",
+      "librerie passata 4",
+      "vfx passata 3",
+      "movimenti passata 2"
+    ],
+    [
+      "sito passata 5",
+      "dettagli passata 3",
+      "shader passata 1",
+      "camera passata 5",
+      "librerie passata 3"
+    ],
+    [
+      "sito passata 4",
+      "vfx passata 2",
+      "movimenti passata 1",
+      "tool passata 5",
+      "dettagli passata 2"
+    ],
+    [
+      "camera passata 4",
+      "librerie passata 2",
+      "sito passata 3",
+      "tool passata 4",
+      "vfx passata 1"
+    ],
+    [
+      "camera passata 3",
+      "colori passata 5",
+      "dettagli passata 1",
+      "sito passata 2",
+      "librerie passata 1"
+    ],
+    [
+      "tool passata 3",
+      "colori passata 4",
+      "camera passata 2",
+      "gpu passata 5",
+      "sito passata 1"
+    ],
+    [
+      "tool passata 2",
+      "colori passata 3",
+      "camera passata 1",
+      "suoni passata 5",
+      "gpu passata 4"
+    ],
+    [
+      "tool passata 1",
+      "colori passata 2",
+      "suoni passata 4",
+      "gpu passata 3",
+      "colori passata 1"
+    ],
+    [
+      "suoni passata 3",
+      "gpu passata 2",
+      "suoni passata 2",
+      "gpu passata 1",
+      "suoni passata 1"
+    ]
+  ],
+  "makespan_min": 499.8,
+  "picco_ram_mb": 5200,
+  "max_pesanti_concorrenti": 1,
+  "completate_ordine": [
+    "movimenti passata 5",
+    "shader passata 5",
+    "movimenti passata 4",
+    "dettagli passata 5",
+    "grafica3d passata 5",
+    "shader passata 4",
+    "librerie passata 5",
+    "movimenti passata 3",
+    "vfx passata 5",
+    "vfx passata 4",
+    "dettagli passata 4",
+    "librerie passata 4",
+    "grafica3d passata 4",
+    "vfx passata 3",
+    "movimenti passata 2",
+    "sito passata 5",
+    "acting passata 5",
+    "shader passata 3",
+    "dettagli passata 3",
+    "shader passata 2",
+    "camera passata 5",
+    "librerie passata 3",
+    "shader passata 1",
+    "sito passata 4",
+    "acting passata 4",
+    "movimenti passata 1",
+    "vfx passata 2",
+    "tool passata 5",
+    "camera passata 4",
+    "dettagli passata 2",
+    "librerie passata 2",
+    "tool passata 4",
+    "sito passata 3",
+    "vfx passata 1",
+    "grafica3d passata 3",
+    "colori passata 5",
+    "camera passata 3",
+    "dettagli passata 1",
+    "sito passata 2",
+    "ambienti passata 5",
+    "librerie passata 1",
+    "tool passata 3",
+    "colori passata 4",
+    "gpu passata 5",
+    "camera passata 2",
+    "sito passata 1",
+    "tool passata 2",
+    "colori passata 3",
+    "suoni passata 5",
+    "camera passata 1",
+    "grafica3d passata 2",
+    "gpu passata 4",
+    "tool passata 1",
+    "colori passata 2",
+    "suoni passata 4",
+    "gpu passata 3",
+    "colori passata 1",
+    "suoni passata 3",
+    "gpu passata 2",
+    "suoni passata 2",
+    "acting passata 3",
+    "gpu passata 1",
+    "suoni passata 1",
+    "ambienti passata 4",
+    "grafica3d passata 1",
+    "acting passata 2",
+    "ambienti passata 3",
+    "ambienti passata 2",
+    "acting passata 1",
+    "ambienti passata 1"
+  ],
+  "aiuti_playbook": 70,
+  "gruppi_merge": 14,
+  "brief_caratteri": 44355,
+  "hash_piano": "9863a8b0584dde7b"
+}

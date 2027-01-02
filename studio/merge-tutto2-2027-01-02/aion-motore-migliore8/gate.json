@@ -1,0 +1,50 @@
+{
+  "task": "MotoreMigliore8",
+  "soluzione": "AION Engine Governor: single-flight DAG, fingerprint downstream, gate qualita anticipato, admission control, critical-path scheduling",
+  "gate": "PASS",
+  "checks": {
+    "riduzione_lavoro_almeno_55pct": true,
+    "cache_hit_run2_almeno_80pct": true,
+    "nessuno_stage_costoso_shot_deboli": true,
+    "output_accettati_identici": true,
+    "piano_deterministico": true,
+    "admission_rispettata": true,
+    "solo_downstream_modificato_run2": true
+  },
+  "metrics": {
+    "shots": 18,
+    "weak_shots": [
+      3,
+      7,
+      11,
+      15
+    ],
+    "changed_shots_run2": [
+      1,
+      5,
+      9
+    ],
+    "loadavg_at_start": 9.43,
+    "cpu_count": 4,
+    "baseline_work_2run": 3204,
+    "governor_work_2run": 853.0,
+    "work_reduction_pct": 73.38,
+    "run1_executed_work": 730.0,
+    "run1_submitted_work": 1602,
+    "run2_executed_work": 123.0,
+    "run2_submitted_work": 1602,
+    "run2_executed_stages": 18,
+    "run2_cache_hits": 95,
+    "cache_hit_pct_run2": 84.07,
+    "duplicate_occurrences_avoided_run1": 51,
+    "weak_shots_stopped_early": 4,
+    "weak_expensive_stages_executed": [],
+    "accepted_outputs_identical": true,
+    "deterministic_plan": true,
+    "peak_tokens": 2,
+    "capacity_tokens": 2,
+    "modelled_makespan_run1": 593.0,
+    "wall_seconds_proof": 0.413
+  },
+  "gap_onesto": "Proof architettura su stage deterministici leggeri, non render film-3D: il Governor non crea sculpt/acting, ma impedisce lavoro duplicato, ferma shot deboli prima dei costi alti e limita la concorrenza che satura CPU/RAM. Va agganciato agli adapter reali Godot/Blender/runner."
+}

@@ -1,0 +1,22 @@
+{
+ "gate": "PASS",
+ "checks": {
+  "esempio_testo_esplicito": true,
+  "esempio_riempie_textarea": true,
+  "stile_letto": true,
+  "stile_persistito": true,
+  "contatore_vivo": true,
+  "label_busy": true,
+  "anti_doppio_describe": true,
+  "anti_doppio_engine": true,
+  "retry_feedback": true,
+  "queue_guard": true,
+  "job_crashproof": true,
+  "params_crashproof": true,
+  "esempi_fallback": true,
+  "css_focus_touch": true,
+  "js_syntax": true
+ },
+ "passed": 15,
+ "total": 15
+}

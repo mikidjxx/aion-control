@@ -1,0 +1,1428 @@
+[
+ {
+  "cartella": "aion-3d-work-assets",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-agente-gestione",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-agente-indipendente",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-agente1-corto-arena-5s",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-agente1-rig-audio-mane",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.25,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-agente1-sculpt-strand",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-agente1-tool-grafici-arena",
+  "asse": "Shader / materiali",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-agente1-v007-arena-viva",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-agente1-v008-mechacat",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-agente2-godot-shot3",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-agente2-godot-shot3-glb",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-agente2-godot-v004-arena",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-agente2-pattern-arena",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-agente2-pubblico-lava-cielo",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-agente2-salto-pubblico-sculpt",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-agente3-acting-shell-vfx-grandi-frames",
+  "asse": "Acting facce/mani",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-agente5-bake-glb-godot",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-agente5-loader32-godot",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-agente5-shader-perfetti-mappe",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-anime-tech1",
+  "asse": "Shader / materiali",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-anime-tech2",
+  "asse": "Shader / materiali",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-anime-tech3",
+  "asse": "Shader / materiali",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-anime-tech4",
+  "asse": "Shader / materiali",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-applicazione-rendering",
+  "asse": "Ambienti / profondita'",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-applicazioni-3d1",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-applicazioni3d2",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-applicazioni3d3",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-asset-pack-v2",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-audio-agent11-stems",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-barra-crescita",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.75,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-batch1-sample",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-campo-gpu-extra2-temporal-vault",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-campo-grafica-extra1",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": false,
+  "prima_dopo": true,
+  "completezza": 0.75,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-campo-grafica-extra2-frames",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-campo-librerie-extra1",
+  "asse": "Colori",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-campo-librerie-extra2",
+  "asse": "Colori",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-campo-sito-extra1",
+  "asse": "Ambienti / profondita'",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-campo-sito-extra2-sicurezza",
+  "asse": "Ambienti / profondita'",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-campo-supervisore-extra1",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.5,
+  "verdict": 3
+ },
+ {
+  "cartella": "aion-campo-supervisore-extra2",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.5,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-cf-github-scaling",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.25,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-comfy-everx-pacchetto",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": true,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.5,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-design-tools",
+  "asse": "Shader / materiali",
+  "gate": false,
+  "report": true,
+  "script": false,
+  "prima_dopo": true,
+  "completezza": 0.5,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-dettagli-grafica1",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-dettagli-grafica2",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-disney-replica1-maya",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-disney-replica10-presto-shotgrid-unreal",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-disney-replica2-houdini",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-disney-replica3-zbrush",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-disney-replica4-substance",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-disney-replica5-nuke",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-disney-replica6-renderman-arnold",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 0.5,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-disney-replica7-xgen",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-disney-replica8-mari-photoshop",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-disney-replica9-aftereffects-premiere",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-effetti-speciali1",
+  "asse": "Suoni / VFX",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-effetti-speciali2",
+  "asse": "Suoni / VFX",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-ep12-reference-pack",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-ep5-keyshot-package",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-film-v3-battaglia-tre-stelle-ep1.film-work",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-film-v3-shotlist-ep1",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-filtri64",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.75,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-fix-crea-video2",
+  "asse": "Ambienti / profondita'",
+  "gate": true,
+  "report": false,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 0.75,
+  "verdict": false
+ },
+ {
+  "cartella": "aion-fix-crea-video3",
+  "asse": "Ambienti / profondita'",
+  "gate": false,
+  "report": false,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.25,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-flow-arena-leap2",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": true,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.25,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-flow-integrazione",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-gpualt4-swarm-render",
+  "asse": "Ambienti / profondita'",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-gpualt6-webgpu-runner",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": false,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 0.75,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-gpureplace1",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-gpureplace2-adaptive",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-gpureplace3-tile64",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-gpureplace4-foveavault64",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": false
+ },
+ {
+  "cartella": "aion-gpureplace5-adaptive-fovea",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-grafica-sup1-sculpt-forme-frames",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-grafica-sup1-sculpt-forme-frames-grade",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-grafica3d1",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.25,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-grafica3d2-frames",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-graficasup2-shader-materiali-luci-frames",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-graficasup3-frames",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-librerie-exp1",
+  "asse": "Colori",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-modelscope-wan-pacchetto",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": true,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.5,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-monitor-qualita-benchmark",
+  "asse": "Acting facce/mani",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-motore-migliore1",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-motore-migliore10",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-motore-migliore2",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-motore-migliore3",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-motore-migliore4",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-motore-migliore5",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-motore-migliore6",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-motore-migliore7",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-motore-migliore8",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-motore-migliore9",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-ottimizza-agenti1",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-ottimizza-agenti10",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-ottimizza-agenti2",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-ottimizza-agenti3",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-ottimizza-agenti4",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-ottimizza-agenti5",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-ottimizza-agenti6",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-ottimizza-agenti7",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-ottimizza-agenti8",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-ottimizza-agenti9",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-programmi-utili1",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-programmi-utili2",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-qualita1-acting-occhio-v008-frames",
+  "asse": "Acting facce/mani",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-qualita1-sculpt-shellfur-v007-frames",
+  "asse": "Acting facce/mani",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-qualita1-shapekey-dettaglio-v009-frames",
+  "asse": "Shader / materiali",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-qualita2-sculpt-shellfur-frames",
+  "asse": "Acting facce/mani",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-regia-direttore-ep1-produzione",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-renderprosp2-frames",
+  "asse": "Ambienti / profondita'",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-revisione-sito1",
+  "asse": "Ambienti / profondita'",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.75,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-revisione-sito3-design",
+  "asse": "Ambienti / profondita'",
+  "gate": true,
+  "report": true,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.5,
+  "verdict": [
+   "identita cartoon",
+   "chiarezza flusso 1-2-3-4",
+   "contrasti principali",
+   "semantica/aria",
+   "reduced motion"
+  ]
+ },
+ {
+  "cartella": "aion-risorse-gpu1",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-risorse-gpu2",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-risorse-gpu3",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-runner-d1-r2-checklist",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": true,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.25,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-runner-pc-webgpu",
+  "asse": "Movimenti / peso",
+  "gate": false,
+  "report": true,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.5,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-runner-section-patch",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": true,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.25,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-runner-store-patch",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": true,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.25,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-salto-qualita1",
+  "asse": "Acting facce/mani",
+  "gate": false,
+  "report": false,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.25,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-salto-qualita2",
+  "asse": "Acting facce/mani",
+  "gate": false,
+  "report": false,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.25,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-software-demo-assets",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-software-online-codice",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-sprites-pack",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-supervisore-super2",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": false,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 0.75,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-supervisore2",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": true,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.5,
+  "verdict": 3
+ },
+ {
+  "cartella": "aion-supporto-avanzato1",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": false,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 0.75,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-supporto-avanzato2",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.25,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-supporto-avanzato3",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.25,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-supporto-avanzato4",
+  "asse": "Forme / sculpt",
+  "gate": true,
+  "report": false,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 0.75,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-supporto-avanzato5",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.25,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-supporto-avanzato6",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.25,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-supporto-gpu-precisione",
+  "asse": "Movimenti / peso",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.75,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-supporto-librerie-precisione64",
+  "asse": "Colori",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-supporto-sito",
+  "asse": "Ambienti / profondita'",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-supporto-tool-precisione64",
+  "asse": "Shader / materiali",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": false,
+  "completezza": 0.75,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-tool-extra1",
+  "asse": "Shader / materiali",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-tool-extra2",
+  "asse": "Shader / materiali",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-tool-filtri",
+  "asse": "Shader / materiali",
+  "gate": true,
+  "report": true,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 1.0,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-tool-install-3tool",
+  "asse": "Shader / materiali",
+  "gate": true,
+  "report": false,
+  "script": true,
+  "prima_dopo": true,
+  "completezza": 0.75,
+  "verdict": true
+ },
+ {
+  "cartella": "aion-vgpu-sample.film-work",
+  "asse": "Movimenti / peso",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ },
+ {
+  "cartella": "aion-vulcano",
+  "asse": "Forme / sculpt",
+  "gate": false,
+  "report": false,
+  "script": false,
+  "prima_dopo": false,
+  "completezza": 0.0,
+  "verdict": null
+ }
+]

@@ -1,0 +1,736 @@
+{
+  "piano": [
+    {
+      "id": "T29-risorse",
+      "campo": "risorse",
+      "inizio": 0.0,
+      "fine": 6.5,
+      "ram_mb": 433,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 80.0
+    },
+    {
+      "id": "T51-effetti",
+      "campo": "effetti",
+      "inizio": 0.0,
+      "fine": 10.7,
+      "ram_mb": 400,
+      "pesante": false,
+      "lane": "leggero1",
+      "qualita": 86.9
+    },
+    {
+      "id": "T25-librerie",
+      "campo": "librerie",
+      "inizio": 0.0,
+      "fine": 10.5,
+      "ram_mb": 811,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 82.1
+    },
+    {
+      "id": "T58-anime",
+      "campo": "anime",
+      "inizio": 6.5,
+      "fine": 13.2,
+      "ram_mb": 877,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 51.5
+    },
+    {
+      "id": "T23-crea-video",
+      "campo": "crea-video",
+      "inizio": 10.5,
+      "fine": 17.0,
+      "ram_mb": 304,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 49.3
+    },
+    {
+      "id": "T12-ottimizza",
+      "campo": "ottimizza",
+      "inizio": 10.7,
+      "fine": 23.5,
+      "ram_mb": 670,
+      "pesante": false,
+      "lane": "leggero1",
+      "qualita": 85.1
+    },
+    {
+      "id": "T14-audio",
+      "campo": "audio",
+      "inizio": 13.2,
+      "fine": 23.0,
+      "ram_mb": 864,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 64.4
+    },
+    {
+      "id": "T53-gpu",
+      "campo": "gpu",
+      "inizio": 17.0,
+      "fine": 27.2,
+      "ram_mb": 371,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 65.6
+    },
+    {
+      "id": "T55-crea-video",
+      "campo": "crea-video",
+      "inizio": 23.0,
+      "fine": 36.0,
+      "ram_mb": 511,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 81.7
+    },
+    {
+      "id": "T57-librerie",
+      "campo": "librerie",
+      "inizio": 23.5,
+      "fine": 31.55,
+      "ram_mb": 583,
+      "pesante": false,
+      "lane": "leggero1",
+      "qualita": 50.4
+    },
+    {
+      "id": "T42-anime",
+      "campo": "anime",
+      "inizio": 27.2,
+      "fine": 40.7,
+      "ram_mb": 620,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 82.0
+    },
+    {
+      "id": "T62-audio",
+      "campo": "audio",
+      "inizio": 31.55,
+      "fine": 42.25,
+      "ram_mb": 633,
+      "pesante": false,
+      "lane": "leggero1",
+      "qualita": 64.1
+    },
+    {
+      "id": "T05-gpu",
+      "campo": "gpu",
+      "inizio": 36.0,
+      "fine": 45.1,
+      "ram_mb": 480,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 52.2
+    },
+    {
+      "id": "T31-camera",
+      "campo": "camera",
+      "inizio": 40.7,
+      "fine": 56.2,
+      "ram_mb": 778,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 84.8
+    },
+    {
+      "id": "T49-acting",
+      "campo": "acting",
+      "inizio": 42.25,
+      "fine": 57.15,
+      "ram_mb": 554,
+      "pesante": false,
+      "lane": "leggero1",
+      "qualita": 80.2
+    },
+    {
+      "id": "T59-disney",
+      "campo": "disney",
+      "inizio": 45.1,
+      "fine": 55.6,
+      "ram_mb": 436,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 56.4
+    },
+    {
+      "id": "T11-disney",
+      "campo": "disney",
+      "inizio": 55.6,
+      "fine": 63.42,
+      "ram_mb": 367,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 41.6
+    },
+    {
+      "id": "T46-audio",
+      "campo": "audio",
+      "inizio": 56.2,
+      "fine": 66.0,
+      "ram_mb": 745,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 51.4
+    },
+    {
+      "id": "T45-risorse",
+      "campo": "risorse",
+      "inizio": 57.15,
+      "fine": 67.27,
+      "ram_mb": 788,
+      "pesante": false,
+      "lane": "leggero1",
+      "qualita": 52.0
+    },
+    {
+      "id": "T08-tool",
+      "campo": "tool",
+      "inizio": 63.42,
+      "fine": 78.62,
+      "ram_mb": 729,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 77.2
+    },
+    {
+      "id": "T06-sito",
+      "campo": "sito",
+      "inizio": 66.0,
+      "fine": 83.6,
+      "ram_mb": 500,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 84.5
+    },
+    {
+      "id": "T13-risorse",
+      "campo": "risorse",
+      "inizio": 67.27,
+      "fine": 81.47,
+      "ram_mb": 343,
+      "pesante": false,
+      "lane": "leggero1",
+      "qualita": 67.9
+    },
+    {
+      "id": "T37-gpu",
+      "campo": "gpu",
+      "inizio": 78.62,
+      "fine": 89.78,
+      "ram_mb": 497,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 50.0
+    },
+    {
+      "id": "T28-ottimizza",
+      "campo": "ottimizza",
+      "inizio": 81.47,
+      "fine": 97.77,
+      "ram_mb": 626,
+      "pesante": false,
+      "lane": "leggero1",
+      "qualita": 70.5
+    },
+    {
+      "id": "T17-acting",
+      "campo": "acting",
+      "inizio": 83.6,
+      "fine": 96.59,
+      "ram_mb": 860,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 55.7
+    },
+    {
+      "id": "T19-effetti",
+      "campo": "effetti",
+      "inizio": 89.78,
+      "fine": 102.08,
+      "ram_mb": 563,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 51.9
+    },
+    {
+      "id": "T21-gpu",
+      "campo": "gpu",
+      "inizio": 96.59,
+      "fine": 109.59,
+      "ram_mb": 613,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 54.4
+    },
+    {
+      "id": "T63-camera",
+      "campo": "camera",
+      "inizio": 97.77,
+      "fine": 113.77,
+      "ram_mb": 641,
+      "pesante": false,
+      "lane": "leggero1",
+      "qualita": 66.0
+    },
+    {
+      "id": "T47-camera",
+      "campo": "camera",
+      "inizio": 102.08,
+      "fine": 115.65,
+      "ram_mb": 694,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 55.5
+    },
+    {
+      "id": "T15-camera",
+      "campo": "camera",
+      "inizio": 109.59,
+      "fine": 123.73,
+      "ram_mb": 715,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 57.1
+    },
+    {
+      "id": "T09-librerie",
+      "campo": "librerie",
+      "inizio": 113.77,
+      "fine": 133.07,
+      "ram_mb": 839,
+      "pesante": false,
+      "lane": "leggero1",
+      "qualita": 77.6
+    },
+    {
+      "id": "T38-sito",
+      "campo": "sito",
+      "inizio": 115.65,
+      "fine": 131.85,
+      "ram_mb": 400,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 63.0
+    },
+    {
+      "id": "T26-anime",
+      "campo": "anime",
+      "inizio": 123.73,
+      "fine": 138.03,
+      "ram_mb": 656,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 53.4
+    },
+    {
+      "id": "T35-effetti",
+      "campo": "effetti",
+      "inizio": 131.85,
+      "fine": 153.05,
+      "ram_mb": 327,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 76.4
+    },
+    {
+      "id": "T01-acting",
+      "campo": "acting",
+      "inizio": 133.07,
+      "fine": 149.17,
+      "ram_mb": 659,
+      "pesante": false,
+      "lane": "leggero1",
+      "qualita": 57.9
+    },
+    {
+      "id": "T22-sito",
+      "campo": "sito",
+      "inizio": 138.03,
+      "fine": 155.83,
+      "ram_mb": 457,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 61.7
+    },
+    {
+      "id": "T07-crea-video",
+      "campo": "crea-video",
+      "inizio": 149.17,
+      "fine": 166.99,
+      "ram_mb": 697,
+      "pesante": false,
+      "lane": "leggero1",
+      "qualita": 57.7
+    },
+    {
+      "id": "T24-tool",
+      "campo": "tool",
+      "inizio": 153.05,
+      "fine": 173.15,
+      "ram_mb": 622,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 64.3
+    },
+    {
+      "id": "T03-effetti",
+      "campo": "effetti",
+      "inizio": 155.83,
+      "fine": 172.73,
+      "ram_mb": 765,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 53.3
+    },
+    {
+      "id": "T56-tool",
+      "campo": "tool",
+      "inizio": 166.99,
+      "fine": 187.29,
+      "ram_mb": 328,
+      "pesante": false,
+      "lane": "leggero1",
+      "qualita": 62.2
+    },
+    {
+      "id": "T60-ottimizza",
+      "campo": "ottimizza",
+      "inizio": 172.73,
+      "fine": 190.03,
+      "ram_mb": 871,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 52.9
+    },
+    {
+      "id": "T10-anime",
+      "campo": "anime",
+      "inizio": 173.15,
+      "fine": 194.95,
+      "ram_mb": 650,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 63.0
+    },
+    {
+      "id": "T54-sito",
+      "campo": "sito",
+      "inizio": 187.29,
+      "fine": 206.84,
+      "ram_mb": 500,
+      "pesante": false,
+      "lane": "leggero1",
+      "qualita": 56.1
+    },
+    {
+      "id": "T27-disney",
+      "campo": "disney",
+      "inizio": 190.03,
+      "fine": 205.21,
+      "ram_mb": 588,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 40.9
+    },
+    {
+      "id": "T30-audio",
+      "campo": "audio",
+      "inizio": 194.95,
+      "fine": 214.95,
+      "ram_mb": 639,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 51.7
+    },
+    {
+      "id": "T44-ottimizza",
+      "campo": "ottimizza",
+      "inizio": 205.21,
+      "fine": 225.91,
+      "ram_mb": 384,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 49.1
+    },
+    {
+      "id": "T61-risorse",
+      "campo": "risorse",
+      "inizio": 206.84,
+      "fine": 226.62,
+      "ram_mb": 805,
+      "pesante": false,
+      "lane": "leggero1",
+      "qualita": 46.7
+    },
+    {
+      "id": "T18-dettagli",
+      "campo": "dettagli",
+      "inizio": 0.0,
+      "fine": 23.7,
+      "ram_mb": 2674,
+      "pesante": true,
+      "lane": "pesante",
+      "qualita": 55.8
+    },
+    {
+      "id": "T41-librerie",
+      "campo": "librerie",
+      "inizio": 214.95,
+      "fine": 235.55,
+      "ram_mb": 393,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 48.4
+    },
+    {
+      "id": "T33-acting",
+      "campo": "acting",
+      "inizio": 225.91,
+      "fine": 245.57,
+      "ram_mb": 350,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 45.9
+    },
+    {
+      "id": "T39-crea-video",
+      "campo": "crea-video",
+      "inizio": 226.62,
+      "fine": 249.05,
+      "ram_mb": 651,
+      "pesante": false,
+      "lane": "leggero1",
+      "qualita": 50.4
+    },
+    {
+      "id": "T32-grafica3d",
+      "campo": "grafica3d",
+      "inizio": 23.7,
+      "fine": 47.9,
+      "ram_mb": 2243,
+      "pesante": true,
+      "lane": "pesante",
+      "qualita": 49.6
+    },
+    {
+      "id": "T43-disney",
+      "campo": "disney",
+      "inizio": 235.55,
+      "fine": 256.85,
+      "ram_mb": 445,
+      "pesante": false,
+      "lane": "leggero0",
+      "qualita": 43.3
+    },
+    {
+      "id": "T40-tool",
+      "campo": "tool",
+      "inizio": 245.57,
+      "fine": 268.45,
+      "ram_mb": 751,
+      "pesante": false,
+      "lane": "leggero2",
+      "qualita": 43.4
+    },
+    {
+      "id": "T00-grafica3d",
+      "campo": "grafica3d",
+      "inizio": 47.9,
+      "fine": 78.49,
+      "ram_mb": 1907,
+      "pesante": true,
+      "lane": "pesante",
+      "qualita": 49.7
+    },
+    {
+      "id": "T20-rendering",
+      "campo": "rendering",
+      "inizio": 78.49,
+      "fine": 117.29,
+      "ram_mb": 2777,
+      "pesante": true,
+      "lane": "pesante",
+      "qualita": 63.0
+    },
+    {
+      "id": "T34-dettagli",
+      "campo": "dettagli",
+      "inizio": 117.29,
+      "fine": 151.99,
+      "ram_mb": 3039,
+      "pesante": true,
+      "lane": "pesante",
+      "qualita": 55.7
+    },
+    {
+      "id": "T50-dettagli",
+      "campo": "dettagli",
+      "inizio": 151.99,
+      "fine": 186.95,
+      "ram_mb": 2588,
+      "pesante": true,
+      "lane": "pesante",
+      "qualita": 55.5
+    },
+    {
+      "id": "T36-rendering",
+      "campo": "rendering",
+      "inizio": 186.95,
+      "fine": 236.15,
+      "ram_mb": 1974,
+      "pesante": true,
+      "lane": "pesante",
+      "qualita": 76.6
+    },
+    {
+      "id": "T52-rendering",
+      "campo": "rendering",
+      "inizio": 236.15,
+      "fine": 274.35,
+      "ram_mb": 2664,
+      "pesante": true,
+      "lane": "pesante",
+      "qualita": 54.1
+    },
+    {
+      "id": "T16-grafica3d",
+      "campo": "grafica3d",
+      "inizio": 274.35,
+      "fine": 314.75,
+      "ram_mb": 2174,
+      "pesante": true,
+      "lane": "pesante",
+      "qualita": 52.8
+    },
+    {
+      "id": "T04-rendering",
+      "campo": "rendering",
+      "inizio": 314.75,
+      "fine": 350.05,
+      "ram_mb": 2754,
+      "pesante": true,
+      "lane": "pesante",
+      "qualita": 45.0
+    },
+    {
+      "id": "T48-grafica3d",
+      "campo": "grafica3d",
+      "inizio": 350.05,
+      "fine": 396.39,
+      "ram_mb": 2409,
+      "pesante": true,
+      "lane": "pesante",
+      "qualita": 49.6
+    },
+    {
+      "id": "T02-dettagli",
+      "campo": "dettagli",
+      "inizio": 396.39,
+      "fine": 444.29,
+      "ram_mb": 2395,
+      "pesante": true,
+      "lane": "pesante",
+      "qualita": 42.9
+    }
+  ],
+  "pacchetti_merge": [
+    [
+      "T29-risorse",
+      "T51-effetti",
+      "T25-librerie",
+      "T58-anime",
+      "T23-crea-video"
+    ],
+    [
+      "T12-ottimizza",
+      "T14-audio",
+      "T53-gpu",
+      "T55-crea-video",
+      "T57-librerie"
+    ],
+    [
+      "T42-anime",
+      "T62-audio",
+      "T05-gpu",
+      "T31-camera",
+      "T49-acting"
+    ],
+    [
+      "T59-disney",
+      "T11-disney",
+      "T46-audio",
+      "T45-risorse",
+      "T08-tool"
+    ],
+    [
+      "T06-sito",
+      "T13-risorse",
+      "T37-gpu",
+      "T28-ottimizza",
+      "T17-acting"
+    ],
+    [
+      "T19-effetti",
+      "T21-gpu",
+      "T63-camera",
+      "T47-camera",
+      "T15-camera"
+    ],
+    [
+      "T09-librerie",
+      "T38-sito",
+      "T26-anime",
+      "T35-effetti",
+      "T01-acting"
+    ],
+    [
+      "T22-sito",
+      "T07-crea-video",
+      "T24-tool",
+      "T03-effetti",
+      "T56-tool"
+    ],
+    [
+      "T60-ottimizza",
+      "T10-anime",
+      "T54-sito",
+      "T27-disney",
+      "T30-audio"
+    ],
+    [
+      "T44-ottimizza",
+      "T61-risorse",
+      "T18-dettagli",
+      "T41-librerie",
+      "T33-acting"
+    ],
+    [
+      "T39-crea-video",
+      "T32-grafica3d",
+      "T43-disney",
+      "T40-tool",
+      "T00-grafica3d"
+    ],
+    [
+      "T20-rendering",
+      "T34-dettagli",
+      "T50-dettagli",
+      "T36-rendering",
+      "T52-rendering"
+    ],
+    [
+      "T16-grafica3d",
+      "T04-rendering",
+      "T48-grafica3d",
+      "T02-dettagli"
+    ]
+  ]
+}

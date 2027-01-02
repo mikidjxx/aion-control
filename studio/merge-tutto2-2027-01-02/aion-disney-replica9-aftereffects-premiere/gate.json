@@ -1,0 +1,63 @@
+{
+  "replica": "After Effects + Premiere (meccanismi generici, originale AION)",
+  "licenza": "codice originale, Pillow/NumPy/FFmpeg gia' nel motore, zero spend",
+  "frame_nativi": 36,
+  "fps_nativi": 12,
+  "fps_output": 24,
+  "duplicazione_dichiarata": true,
+  "durata_s": 3.0,
+  "motion_medio": 9.778,
+  "frozen": 0,
+  "prima": {
+    "saturazione": 0.2843,
+    "dettaglio_gradiente": 0.0038,
+    "contrasto": 0.1149
+  },
+  "dopo": {
+    "saturazione": 0.6805,
+    "dettaglio_gradiente": 0.022,
+    "contrasto": 0.177
+  },
+  "benchmark_mecha_cat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "audio_lufs": -14.3,
+  "audio_peak": 0.766,
+  "invarianti": {
+    "aion_sinistra_2_6m": true,
+    "rivale_destra_4_2m": true,
+    "scala": 1.615,
+    "dente_oro": 1,
+    "occhio_destro_rivale_rosso": true,
+    "megalodonti": 1,
+    "testo_in_scena": false
+  },
+  "funzioni_ae": [
+    "composition",
+    "layer",
+    "keyframe+easing",
+    "parenting null",
+    "expression wiggle",
+    "precomp",
+    "track matte",
+    "adjustment layer",
+    "glow/blur/color/vignette/chromatic",
+    "blend screen/add",
+    "motion trail"
+  ],
+  "funzioni_premiere": [
+    "sequence multi-traccia",
+    "clip in/out",
+    "tagli",
+    "cross dissolve",
+    "speed ramp",
+    "marker",
+    "audio gain/fade",
+    "nested sequence",
+    "export preset"
+  ],
+  "gate_pixel": "PASS",
+  "gate_dettaglio": "FAIL sotto soglia monitor 0.025"
+}

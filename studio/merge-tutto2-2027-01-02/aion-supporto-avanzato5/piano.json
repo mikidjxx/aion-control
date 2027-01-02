@@ -1,0 +1,239 @@
+{
+  "onde": [
+    [
+      "grafica3d-1 miglioramento forme",
+      "shader-4 miglioramento shader",
+      "acting-5 miglioramento acting",
+      "acting-4 miglioramento acting"
+    ],
+    [
+      "gpu-alt-2 miglioramento gpu",
+      "sito-crea-video-1 miglioramento sito",
+      "dettagli-1 miglioramento dettaglio",
+      "vfx-4 miglioramento vfx"
+    ],
+    [
+      "grafica3d-2 miglioramento forme",
+      "ambienti-2 miglioramento ambienti"
+    ],
+    [
+      "grafica3d-5 miglioramento forme",
+      "librerie-4 miglioramento librerie"
+    ],
+    [
+      "grafica3d-3 miglioramento forme"
+    ],
+    [
+      "grafica3d-4 miglioramento forme",
+      "dettagli-3 miglioramento dettaglio",
+      "acting-2 miglioramento acting"
+    ],
+    [
+      "gpu-alt-3 miglioramento gpu",
+      "shader-2 miglioramento shader",
+      "suoni-2 miglioramento suoni"
+    ],
+    [
+      "tool-3 miglioramento tool",
+      "movimenti-3 miglioramento movimenti",
+      "sito-crea-video-4 miglioramento sito",
+      "camera-3 miglioramento camera"
+    ],
+    [
+      "shader-1 miglioramento shader",
+      "ambienti-3 miglioramento ambienti",
+      "dettagli-2 miglioramento dettaglio",
+      "acting-1 miglioramento acting"
+    ],
+    [
+      "dettagli-4 miglioramento dettaglio",
+      "librerie-1 miglioramento librerie",
+      "librerie-3 miglioramento librerie",
+      "acting-3 miglioramento acting"
+    ],
+    [
+      "vfx-3 miglioramento vfx",
+      "tool-2 miglioramento tool"
+    ],
+    [
+      "ambienti-1 miglioramento ambienti",
+      "colori-4 miglioramento colori",
+      "sito-crea-video-2 miglioramento sito"
+    ],
+    [
+      "vfx-1 miglioramento vfx",
+      "movimenti-1 miglioramento movimenti",
+      "tool-4 miglioramento tool",
+      "vfx-2 miglioramento vfx"
+    ],
+    [
+      "camera-2 miglioramento camera",
+      "librerie-2 miglioramento librerie",
+      "movimenti-2 miglioramento movimenti",
+      "colori-2 miglioramento colori"
+    ],
+    [
+      "suoni-1 miglioramento suoni",
+      "ambienti-4 miglioramento ambienti",
+      "gpu-alt-4 miglioramento gpu"
+    ],
+    [
+      "camera-4 miglioramento camera",
+      "gpu-alt-1 miglioramento gpu"
+    ],
+    [
+      "suoni-3 miglioramento suoni",
+      "camera-1 miglioramento camera"
+    ],
+    [
+      "tool-1 miglioramento tool",
+      "shader-3 miglioramento shader",
+      "colori-3 miglioramento colori"
+    ],
+    [
+      "sito-crea-video-3 miglioramento sito",
+      "suoni-4 miglioramento suoni",
+      "colori-1 miglioramento colori"
+    ]
+  ],
+  "duplicati": [
+    {
+      "nome": "grafica3d-1 miglioramento forme",
+      "duplicato_di": "grafica3d-1 miglioramento forme"
+    },
+    {
+      "nome": "acting-1 miglioramento acting",
+      "duplicato_di": "acting-1 miglioramento acting"
+    },
+    {
+      "nome": "dettagli-1 miglioramento dettaglio",
+      "duplicato_di": "dettagli-1 miglioramento dettaglio"
+    },
+    {
+      "nome": "shader-1 miglioramento shader",
+      "duplicato_di": "shader-1 miglioramento shader"
+    },
+    {
+      "nome": "ambienti-1 miglioramento ambienti",
+      "duplicato_di": "ambienti-1 miglioramento ambienti"
+    },
+    {
+      "nome": "camera-1 miglioramento camera",
+      "duplicato_di": "camera-1 miglioramento camera"
+    },
+    {
+      "nome": "vfx-1 miglioramento vfx",
+      "duplicato_di": "vfx-1 miglioramento vfx"
+    },
+    {
+      "nome": "suoni-1 miglioramento suoni",
+      "duplicato_di": "suoni-1 miglioramento suoni"
+    }
+  ],
+  "bloccate": [
+    {
+      "nome": "pagamento carta GPU cloud",
+      "motivo": "niente carta/spesa (regola Mirko 2027-01-02)"
+    },
+    {
+      "nome": "youtube diretto upload",
+      "motivo": "YouTube diretto in pausa"
+    },
+    {
+      "nome": "everx candidatura",
+      "motivo": "EverX evitato per decisione Mirko"
+    },
+    {
+      "nome": "minimax hero clip",
+      "motivo": "MiniMax vietato Italia/UE"
+    },
+    {
+      "nome": "hunyuan hero clip",
+      "motivo": "Hunyuan vietato Italia/UE"
+    }
+  ],
+  "gruppi_merge": [
+    [
+      "grafica3d-1 miglioramento forme",
+      "shader-4 miglioramento shader",
+      "acting-5 miglioramento acting",
+      "acting-4 miglioramento acting",
+      "gpu-alt-2 miglioramento gpu"
+    ],
+    [
+      "sito-crea-video-1 miglioramento sito",
+      "dettagli-1 miglioramento dettaglio",
+      "vfx-4 miglioramento vfx",
+      "grafica3d-2 miglioramento forme",
+      "ambienti-2 miglioramento ambienti"
+    ],
+    [
+      "grafica3d-5 miglioramento forme",
+      "librerie-4 miglioramento librerie",
+      "grafica3d-3 miglioramento forme",
+      "grafica3d-4 miglioramento forme",
+      "dettagli-3 miglioramento dettaglio"
+    ],
+    [
+      "acting-2 miglioramento acting",
+      "gpu-alt-3 miglioramento gpu",
+      "shader-2 miglioramento shader",
+      "suoni-2 miglioramento suoni",
+      "tool-3 miglioramento tool"
+    ],
+    [
+      "movimenti-3 miglioramento movimenti",
+      "sito-crea-video-4 miglioramento sito",
+      "camera-3 miglioramento camera",
+      "shader-1 miglioramento shader",
+      "ambienti-3 miglioramento ambienti"
+    ],
+    [
+      "dettagli-2 miglioramento dettaglio",
+      "acting-1 miglioramento acting",
+      "dettagli-4 miglioramento dettaglio",
+      "librerie-1 miglioramento librerie",
+      "librerie-3 miglioramento librerie"
+    ],
+    [
+      "acting-3 miglioramento acting",
+      "vfx-3 miglioramento vfx",
+      "tool-2 miglioramento tool",
+      "ambienti-1 miglioramento ambienti",
+      "colori-4 miglioramento colori"
+    ],
+    [
+      "sito-crea-video-2 miglioramento sito",
+      "vfx-1 miglioramento vfx",
+      "movimenti-1 miglioramento movimenti",
+      "tool-4 miglioramento tool",
+      "vfx-2 miglioramento vfx"
+    ],
+    [
+      "camera-2 miglioramento camera",
+      "librerie-2 miglioramento librerie",
+      "movimenti-2 miglioramento movimenti",
+      "colori-2 miglioramento colori",
+      "suoni-1 miglioramento suoni"
+    ],
+    [
+      "ambienti-4 miglioramento ambienti",
+      "gpu-alt-4 miglioramento gpu",
+      "camera-4 miglioramento camera",
+      "gpu-alt-1 miglioramento gpu",
+      "suoni-3 miglioramento suoni"
+    ],
+    [
+      "camera-1 miglioramento camera",
+      "tool-1 miglioramento tool",
+      "shader-3 miglioramento shader",
+      "colori-3 miglioramento colori",
+      "sito-crea-video-3 miglioramento sito"
+    ],
+    [
+      "suoni-4 miglioramento suoni",
+      "colori-1 miglioramento colori"
+    ]
+  ],
+  "hash": "11131afe1298fc00"
+}

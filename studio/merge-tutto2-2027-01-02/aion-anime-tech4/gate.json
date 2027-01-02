@@ -1,0 +1,79 @@
+{
+  "xsheet": {
+    "frames": 72,
+    "unique_drawings": 29,
+    "hold_frames": 43,
+    "drawing_savings_pct": 59.7
+  },
+  "beats": [
+    {
+      "name": "anticipazione",
+      "seconds": 0.75,
+      "exposure": 3,
+      "effect": "screentone"
+    },
+    {
+      "name": "azione",
+      "seconds": 0.75,
+      "exposure": 2,
+      "effect": "smear"
+    },
+    {
+      "name": "impatto",
+      "seconds": 0.25,
+      "exposure": 6,
+      "effect": "impact"
+    },
+    {
+      "name": "ruggito",
+      "seconds": 0.75,
+      "exposure": 2,
+      "effect": "speedlines"
+    },
+    {
+      "name": "settle",
+      "seconds": 0.5,
+      "exposure": 3,
+      "effect": "screentone"
+    }
+  ],
+  "before": {
+    "saturation": 0.418,
+    "detail_gradient": 0.0198,
+    "contrast": 0.1636
+  },
+  "after": {
+    "saturation": 0.4169,
+    "detail_gradient": 0.0317,
+    "contrast": 0.167
+  },
+  "benchmark_mechacat": {
+    "saturation": 0.337,
+    "detail_gradient": 0.0562,
+    "contrast": 0.155
+  },
+  "ink_coverage_mean": 0.0668,
+  "motion_mean_diff": 3.733,
+  "frozen_new_drawings": 0,
+  "intentional_hold_frames": 43,
+  "impact_flash_frames": 1,
+  "render_unique_drawings_s": 114.71,
+  "video": {
+    "w": 540,
+    "h": 960,
+    "fps": 24,
+    "frames": 72,
+    "seconds": 3.0
+  },
+  "checks": {
+    "saturation>=0.30": true,
+    "detail>=0.025": true,
+    "contrast>=0.14": true,
+    "ink_coverage_1_15pct": true,
+    "drawing_savings>=50pct": true,
+    "frozen_new=0": true,
+    "flash<=3_per_s": true,
+    "motion>0": true
+  },
+  "PASS": true
+}

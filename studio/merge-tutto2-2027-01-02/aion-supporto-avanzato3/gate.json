@@ -1,0 +1,21 @@
+{
+  "task_totali": 72,
+  "pianificate": 53,
+  "duplicati_cache": 8,
+  "bloccate_regole": 6,
+  "fermate_proxy": 5,
+  "soccorse_rescue": 6,
+  "help_pack_copertura": "53/53",
+  "onde": 20,
+  "ram_picco_mb": 5100,
+  "budget_ram_mb": 5200,
+  "naive_min_modello": 1825.0,
+  "supportato_min_modello": 608.6,
+  "speedup_modello": 3.0,
+  "naive_ram_picco_mb": 19900,
+  "approvazioni_mirko": 11,
+  "deterministico": true,
+  "hash_piano": "64de973616039d67",
+  "modello_dichiarato": "simulazione calibrata VM 4 vCPU/7,8 GiB, thrash x2.2 oltre RAM, non misura su agenti veri",
+  "pass": true
+}

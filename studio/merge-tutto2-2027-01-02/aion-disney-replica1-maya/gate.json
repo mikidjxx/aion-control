@@ -1,0 +1,55 @@
+{
+  "meccanismi_replicati": [
+    "grafo nodi DG + outliner/hypershade",
+    "curve animazione Hermite graph-editor",
+    "joint hierarchy + linear blend skinning",
+    "blendshape roar_jaw",
+    "lattice FFD 3x3",
+    "aim/point constraint"
+  ],
+  "curva_keyframe_esatto": true,
+  "pesi_skin_somma1_errore_max": 0.0,
+  "blendshape_disp_px": 26.0,
+  "nodi_grafo": 6,
+  "materiali_hypershade": [
+    "gold_tooth_mat",
+    "red_eye_mat",
+    "lava_mat"
+  ],
+  "scala_rivale_aion": 1.6147058823529412,
+  "scala_target": 1.6153846153846154,
+  "invarianti": {
+    "aion_sinistra": true,
+    "rivale_destra": true,
+    "dente_oro": 1,
+    "occhio_rosso_solo_destro_anatomico": 1,
+    "megalodonte": 1,
+    "testo_in_scena": 0
+  },
+  "saturazione_prima_dopo": [
+    0.1436,
+    0.7371
+  ],
+  "dettaglio_prima_dopo": [
+    0.0057,
+    0.0688
+  ],
+  "contrasto_prima_dopo": [
+    0.087,
+    0.1577
+  ],
+  "benchmark_mechacat": {
+    "saturazione": 0.337,
+    "dettaglio": 0.0562,
+    "contrasto": 0.155
+  },
+  "video": {
+    "frame": 72,
+    "fps": 24,
+    "durata_s": 3.0,
+    "motion_medio": 1.742,
+    "frozen": 0
+  },
+  "gate_pixel_pass": true,
+  "monitor_film3d": "FAIL onesto: personaggi stilizzati 2.5D, niente sculpt/shell fur veri"
+}

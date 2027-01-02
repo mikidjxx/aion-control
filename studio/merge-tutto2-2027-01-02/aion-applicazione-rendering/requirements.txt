@@ -1,0 +1,5 @@
+wgpu==0.29.0
+rendercanvas==3.1.2
+cffi==2.1.1
+pycparser==3.13
+# NumPy e Pillow: gia' presenti nel motore; non duplicare nel vendor.

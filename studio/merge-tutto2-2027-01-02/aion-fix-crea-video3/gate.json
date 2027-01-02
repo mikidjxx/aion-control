@@ -1,0 +1,98 @@
+{
+  "task": "FixCreaVideo3",
+  "pass": true,
+  "checks": [
+    {
+      "name": "bug-esempi-prima",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "bug-esempi-risolto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stile-letto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stile-non-letto-prima",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "contatore-live",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "feedback-cta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guard-busy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "chip-fuori-guard-form",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "engine-form-guard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "retry-feedback",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "focus-preservato",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "css-mobile-toccabile",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "css-cta-bella",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nessun-segreto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "node-check",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "test-esempio-invia-testo",
+      "ok": true,
+      "detail": "{\"desc\":\"gara nel vulcano, vince il criceto\",\"busy\":false}\n{\"emptySent\":null,\"focused\":true}\n{\"busySent\":null}\n"
+    },
+    {
+      "name": "test-vuoto-focus",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "test-busy-blocca-doppio",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": 18,
+  "total": 18
+}

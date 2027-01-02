@@ -1,0 +1,38 @@
+{
+  "task_totali": 58,
+  "pianificate": 48,
+  "duplicati_rimossi": 6,
+  "bloccate_regole": 4,
+  "onde": 17,
+  "max_pesanti_per_onda": 1,
+  "picco_ram_onda_mb": 4200,
+  "budget_ram_mb": 5200,
+  "tempo_naive_min_modello": 1896.4,
+  "tempo_onde_min_modello": 985,
+  "speedup_modello": 1.93,
+  "brief_chars_totale": 35390,
+  "contesto_naive_chars_modello": 201600,
+  "contesto_riduzione_pct": 82.4,
+  "approvazioni_mirko": 10,
+  "somma_famiglie_64": 64,
+  "retry_ok": [
+    "retry_solo_segmento_bocciato",
+    "escalation_mirko",
+    "consegna"
+  ],
+  "deterministico": true,
+  "piano_hash": "11b93742e627b0fc",
+  "helper_copertura": "48/48",
+  "checks": {
+    "duplicati_6": true,
+    "bloccate_4": true,
+    "max_1_pesante": true,
+    "ram_entro_budget": true,
+    "speedup_gt_1": true,
+    "contesto_ridotto": true,
+    "famiglie_64": true,
+    "deterministico": true,
+    "retry_corretto": true
+  },
+  "gate": "PASS"
+}

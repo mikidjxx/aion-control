@@ -1,0 +1,349 @@
+{
+  "bloccate_regole": [
+    {
+      "id": "X1",
+      "motivo": "carta"
+    },
+    {
+      "id": "X2",
+      "motivo": "youtube diretto"
+    },
+    {
+      "id": "X3",
+      "motivo": "everx"
+    },
+    {
+      "id": "X4",
+      "motivo": "minimax"
+    },
+    {
+      "id": "X5",
+      "motivo": "kaggle pubblicabile"
+    }
+  ],
+  "duplicati_rimossi": [
+    {
+      "id": "D1",
+      "duplicato_di": "T01"
+    },
+    {
+      "id": "D2",
+      "duplicato_di": "T02"
+    },
+    {
+      "id": "D3",
+      "duplicato_di": "T03"
+    },
+    {
+      "id": "D4",
+      "duplicato_di": "T04"
+    },
+    {
+      "id": "D5",
+      "duplicato_di": "T05"
+    },
+    {
+      "id": "D6",
+      "duplicato_di": "T06"
+    },
+    {
+      "id": "D7",
+      "duplicato_di": "T07"
+    },
+    {
+      "id": "D8",
+      "duplicato_di": "T08"
+    }
+  ],
+  "timeline": [
+    {
+      "id": "T39",
+      "inizio": 0.0,
+      "fine": 12.2,
+      "helper": "ShaderMateriali"
+    },
+    {
+      "id": "T20",
+      "inizio": 0.0,
+      "fine": 5.97,
+      "helper": "AmbientiVideogame"
+    },
+    {
+      "id": "T21",
+      "inizio": 0.0,
+      "fine": 6.55,
+      "helper": "CameraMontaggio"
+    },
+    {
+      "id": "T03",
+      "inizio": 0.0,
+      "fine": 6.59,
+      "helper": "ShaderMateriali"
+    },
+    {
+      "id": "T44",
+      "inizio": 5.97,
+      "fine": 15.07,
+      "helper": "Sculpt"
+    },
+    {
+      "id": "T07",
+      "inizio": 6.55,
+      "fine": 18.0,
+      "helper": "AudioSync"
+    },
+    {
+      "id": "T31",
+      "inizio": 6.59,
+      "fine": 18.26,
+      "helper": "EffettiSpeciali"
+    },
+    {
+      "id": "T48",
+      "inizio": 12.2,
+      "fine": 18.9,
+      "helper": "Sculpt"
+    },
+    {
+      "id": "T17",
+      "inizio": 15.07,
+      "fine": 18.34,
+      "helper": "EffettiSpeciali"
+    },
+    {
+      "id": "T47",
+      "inizio": 18.0,
+      "fine": 24.67,
+      "helper": "AudioSync"
+    },
+    {
+      "id": "T10",
+      "inizio": 18.26,
+      "fine": 42.15,
+      "helper": "ShaderMateriali"
+    },
+    {
+      "id": "T26",
+      "inizio": 18.34,
+      "fine": 23.27,
+      "helper": "ShaderMateriali"
+    },
+    {
+      "id": "T23",
+      "inizio": 18.9,
+      "fine": 37.2,
+      "helper": "ShaderMateriali"
+    },
+    {
+      "id": "T18",
+      "inizio": 23.27,
+      "fine": 32.39,
+      "helper": "ShaderMateriali"
+    },
+    {
+      "id": "T34",
+      "inizio": 24.67,
+      "fine": 37.66,
+      "helper": "AmbientiVideogame"
+    },
+    {
+      "id": "T32",
+      "inizio": 32.39,
+      "fine": 37.03,
+      "helper": "DettagliGrafica"
+    },
+    {
+      "id": "T27",
+      "inizio": 37.03,
+      "fine": 50.44,
+      "helper": "ShaderMateriali"
+    },
+    {
+      "id": "T35",
+      "inizio": 37.03,
+      "fine": 43.52,
+      "helper": "DettagliGrafica"
+    },
+    {
+      "id": "T12",
+      "inizio": 37.2,
+      "fine": 50.34,
+      "helper": "EffettiSpeciali"
+    },
+    {
+      "id": "T15",
+      "inizio": 37.66,
+      "fine": 74.46,
+      "helper": "CameraMontaggio"
+    },
+    {
+      "id": "T22",
+      "inizio": 42.15,
+      "fine": 62.22,
+      "helper": "Sculpt"
+    },
+    {
+      "id": "T36",
+      "inizio": 43.52,
+      "fine": 63.35,
+      "helper": "DettagliGrafica"
+    },
+    {
+      "id": "T46",
+      "inizio": 50.34,
+      "fine": 70.05,
+      "helper": "CameraMontaggio"
+    },
+    {
+      "id": "T09",
+      "inizio": 50.44,
+      "fine": 70.62,
+      "helper": "AmbientiVideogame"
+    },
+    {
+      "id": "T43",
+      "inizio": 62.22,
+      "fine": 75.67,
+      "helper": "AmbientiVideogame"
+    },
+    {
+      "id": "T19",
+      "inizio": 63.35,
+      "fine": 91.38,
+      "helper": "AmbientiVideogame"
+    },
+    {
+      "id": "T24",
+      "inizio": 70.05,
+      "fine": 98.08,
+      "helper": "AmbientiVideogame"
+    },
+    {
+      "id": "T11",
+      "inizio": 70.62,
+      "fine": 83.69,
+      "helper": "Sculpt"
+    },
+    {
+      "id": "T33",
+      "inizio": 74.46,
+      "fine": 93.65,
+      "helper": "Sculpt"
+    },
+    {
+      "id": "T38",
+      "inizio": 83.69,
+      "fine": 88.68,
+      "helper": "ShaderMateriali"
+    },
+    {
+      "id": "T30",
+      "inizio": 88.68,
+      "fine": 102.73,
+      "helper": "Acting"
+    },
+    {
+      "id": "T45",
+      "inizio": 93.65,
+      "fine": 103.48,
+      "helper": "DettagliGrafica"
+    },
+    {
+      "id": "T02",
+      "inizio": 98.08,
+      "fine": 108.11,
+      "helper": "Sculpt"
+    },
+    {
+      "id": "T42",
+      "inizio": 102.73,
+      "fine": 112.76,
+      "helper": "Sculpt"
+    },
+    {
+      "id": "T14",
+      "inizio": 108.11,
+      "fine": 118.06,
+      "helper": "ShaderMateriali"
+    },
+    {
+      "id": "T06",
+      "inizio": 112.76,
+      "fine": 126.7,
+      "helper": "ShaderMateriali"
+    },
+    {
+      "id": "T05",
+      "inizio": 118.06,
+      "fine": 131.67,
+      "helper": "AudioSync"
+    },
+    {
+      "id": "T08",
+      "inizio": 126.7,
+      "fine": 140.67,
+      "helper": "Sculpt"
+    },
+    {
+      "id": "T29",
+      "inizio": 131.67,
+      "fine": 145.2,
+      "helper": "Sculpt"
+    },
+    {
+      "id": "T41",
+      "inizio": 145.2,
+      "fine": 155.23,
+      "helper": "DettagliGrafica"
+    },
+    {
+      "id": "T25",
+      "inizio": 155.23,
+      "fine": 163.1,
+      "helper": "AmbientiVideogame"
+    },
+    {
+      "id": "T37",
+      "inizio": 163.1,
+      "fine": 174.28,
+      "helper": "CameraMontaggio"
+    },
+    {
+      "id": "T04",
+      "inizio": 174.28,
+      "fine": 182.3,
+      "helper": "ShaderMateriali"
+    },
+    {
+      "id": "T28",
+      "inizio": 182.3,
+      "fine": 197.58,
+      "helper": "AudioSync"
+    },
+    {
+      "id": "T16",
+      "inizio": 197.58,
+      "fine": 213.0,
+      "helper": "ShaderMateriali"
+    },
+    {
+      "id": "T40",
+      "inizio": 213.0,
+      "fine": 224.01,
+      "helper": "EffettiSpeciali"
+    },
+    {
+      "id": "T01",
+      "inizio": 224.01,
+      "fine": 232.3,
+      "helper": "Sculpt"
+    },
+    {
+      "id": "T13",
+      "inizio": 232.3,
+      "fine": 247.76,
+      "helper": "Acting"
+    }
+  ],
+  "esempio_help_pack": "TASK T01 [grafica3d] sculpt teste mani shell fur variante 1\nAsse debole: forme (deficit 0.56) -> helper Sculpt: sculpt teste/mani, silhouette rotonda, mai subdivision su GLB mergiate.\nInvarianti: Aion sx 2,6m 1 dente oro; rivale dx 4,2m scala 1,615 solo occhio destro rosso, sinistro cicatrice; 1 megalodonte; niente testo; margini>=24px; frozen=0; audio -14 LUFS se presente.\nGate: sat>=0.337 dettaglio>=0.0562 contrasto>=0.155; FAIL=nominare asse, rigenerare solo segmento bocciato, max 3 tentativi.\nBudget: cpu 30min ram 2600MB peso pesante; cache input plate-0; output unico proof-grafica3d.png.\nRegole: niente carta/spesa/YouTube diretto/EverX; merge raggruppato con approvazione Mirko; prima/dopo + gate JSON + report, binari fuori repo."
+}

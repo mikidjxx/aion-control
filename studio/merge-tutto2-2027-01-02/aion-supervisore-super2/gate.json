@@ -1,0 +1,59 @@
+{
+ "piano": {
+  "cartelle": 143,
+  "complete": 68,
+  "incomplete": 75,
+  "gruppi_duplicati": 5,
+  "load": 16.96,
+  "max_pesanti": 1,
+  "regola": "FAIL torna all'agente con asse debole nominato; PASS solo gate pixel+semantico; merge raggruppato ok Mirko"
+ },
+ "campi": {
+  "agenti": {
+   "n": 41,
+   "completezza_media": 0.445,
+   "incomplete": 27,
+   "spinta": "help-pack + dedup + max1 pesante, aiuto asse debole prima del render pieno"
+  },
+  "altro": {
+   "n": 18,
+   "completezza_media": 0.153,
+   "incomplete": 18,
+   "spinta": "gate monitor pixel+semantico prima di Mirko"
+  },
+  "grafica": {
+   "n": 32,
+   "completezza_media": 0.562,
+   "incomplete": 16,
+   "spinta": "sculpt teste/mani + strand in scena Godot/Blender, dettaglio>=0.040 poi 0.056, niente post cosmetico"
+  },
+  "motore/gpu": {
+   "n": 26,
+   "completezza_media": 0.885,
+   "incomplete": 5,
+   "spinta": "un solo governor/kernel in produzione, hero ZeroGPU 231/300 + Flow, volume locale cache/LUT64"
+  },
+  "sito/crea": {
+   "n": 8,
+   "completezza_media": 0.688,
+   "incomplete": 5,
+   "spinta": "tasti crea-video funzionanti con feedback immediato, grafica bella, test click reali"
+  },
+  "tool/librerie": {
+   "n": 15,
+   "completezza_media": 0.883,
+   "incomplete": 3,
+   "spinta": "tool solo se applicati in scena con gate monitor, merge ogni 3 tool"
+  },
+  "vfx/audio": {
+   "n": 3,
+   "completezza_media": 0.917,
+   "incomplete": 1,
+   "spinta": "VFX in scena su sculpt, audio sync -14 LUFS su ogni proof, flash<=3/s"
+  }
+ },
+ "livello_animazione": 55.1,
+ "obiettivo": 100,
+ "monitor_film3d": "FAIL",
+ "gate_supervisore": "PASS"
+}

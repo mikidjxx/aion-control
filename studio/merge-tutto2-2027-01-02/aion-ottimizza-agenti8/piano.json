@@ -1,0 +1,139 @@
+{
+  "task_totali": 40,
+  "task_tenuti": 34,
+  "duplicati_eliminati": 6,
+  "duplicati": [
+    {
+      "id": "grafica3d-dup",
+      "duplicato_di": "grafica3d-1"
+    },
+    {
+      "id": "dettagli-dup",
+      "duplicato_di": "dettagli-1"
+    },
+    {
+      "id": "effetti-dup",
+      "duplicato_di": "effetti-1"
+    },
+    {
+      "id": "applicazioni3d-dup",
+      "duplicato_di": "applicazioni3d-1"
+    },
+    {
+      "id": "rendering-dup",
+      "duplicato_di": "rendering-1"
+    },
+    {
+      "id": "anime-dup",
+      "duplicato_di": "anime-1"
+    }
+  ],
+  "clausole_aggiunte": 144,
+  "brief_completi_dopo": 34,
+  "onde": [
+    [
+      "grafica3d-1",
+      "grafica3d-2",
+      "grafica3d-3",
+      "librerie-breve",
+      "sito-breve"
+    ],
+    [
+      "dettagli-1",
+      "dettagli-2",
+      "dettagli-3",
+      "audio-breve"
+    ],
+    [
+      "effetti-1",
+      "effetti-2",
+      "effetti-3",
+      "acting-breve"
+    ],
+    [
+      "applicazioni3d-1",
+      "applicazioni3d-2",
+      "applicazioni3d-3"
+    ],
+    [
+      "rendering-1",
+      "rendering-2",
+      "rendering-3"
+    ],
+    [
+      "anime-1",
+      "anime-2",
+      "anime-3"
+    ],
+    [
+      "librerie-1",
+      "librerie-2",
+      "librerie-3"
+    ],
+    [
+      "sito-1",
+      "sito-2",
+      "sito-3"
+    ],
+    [
+      "audio-1",
+      "audio-2",
+      "audio-3"
+    ],
+    [
+      "acting-1",
+      "acting-2",
+      "acting-3"
+    ]
+  ],
+  "max_pesanti_per_onda": 1,
+  "contesto_caratteri_baseline": 80960,
+  "contesto_caratteri_ottimizzato": 23971,
+  "contesto_riduzione_pct": 70.4,
+  "cpu_minuti_baseline": 2640.6,
+  "cpu_minuti_ottimizzato": 1019.2,
+  "speedup_cpu": 2.59,
+  "aiutanti": {
+    "grafica3d-1": "dettagli",
+    "dettagli-1": "grafica3d",
+    "effetti-1": "audio",
+    "applicazioni3d-1": "rendering",
+    "rendering-1": "applicazioni3d",
+    "anime-1": "acting",
+    "librerie-1": "grafica3d",
+    "sito-1": "tool",
+    "audio-1": "effetti",
+    "acting-1": "anime",
+    "grafica3d-2": "dettagli",
+    "dettagli-2": "grafica3d",
+    "effetti-2": "audio",
+    "applicazioni3d-2": "rendering",
+    "rendering-2": "applicazioni3d",
+    "anime-2": "acting",
+    "librerie-2": "grafica3d",
+    "sito-2": "tool",
+    "audio-2": "effetti",
+    "acting-2": "anime",
+    "grafica3d-3": "dettagli",
+    "dettagli-3": "grafica3d",
+    "effetti-3": "audio",
+    "applicazioni3d-3": "rendering",
+    "rendering-3": "applicazioni3d",
+    "anime-3": "acting",
+    "librerie-3": "grafica3d",
+    "sito-3": "tool",
+    "audio-3": "effetti",
+    "acting-3": "anime",
+    "librerie-breve": "grafica3d",
+    "sito-breve": "tool",
+    "audio-breve": "effetti",
+    "acting-breve": "anime"
+  },
+  "rescue_esempio": {
+    "azione": "checkpoint+proxy+scope-ridotto",
+    "aiutante": "dettagli",
+    "istruzione": "Salva checkpoint, prova proxy 1/4 risoluzione, chiedi review asse debole a dettagli, rigenera solo il segmento bocciato."
+  },
+  "invarianti_preservati": true,
+  "hash_piano": "ebdc60423998d4ec"
+}
