@@ -1,0 +1,26 @@
+{
+  "tool": [
+    "pyloudnorm 0.2.0 MIT",
+    "soundfile 0.14.0 BSD-3",
+    "opensimplex 0.4.5.1 MIT"
+  ],
+  "lufs_prima": -10.72,
+  "lufs_dopo": -14.0,
+  "target_lufs": -14.0,
+  "peak": 0.615,
+  "wav": {
+    "path": "/home/hatch/workspace/your_files/aion-tool-extra1/proof-suoni-normalizzati.wav",
+    "rate": 48000,
+    "channels": 2,
+    "frames": 192000,
+    "duration_s": 4.0
+  },
+  "noise_mean": 0.4847,
+  "noise_std": 0.1405,
+  "dettaglio_prima": 0.0249,
+  "dettaglio_dopo": 0.0273,
+  "pass": true,
+  "gap": "loudness/noise veri; non trasforma mesh primitive in film-3D, semantico monitor resta FAIL",
+  "zero_spend": true,
+  "merge": "in attesa approvazione Mirko, regola ogni 3 tool"
+}
