@@ -1,0 +1,55 @@
+{
+ "tool": [
+  {
+   "nome": "meshio",
+   "versione": "5.3.5",
+   "licenza": "MIT",
+   "uso_aion": "I/O conversione mesh OBJ/PLY/STL/VTK tra Blender/Godot/motore"
+  },
+  {
+   "nome": "fast-simplification",
+   "versione": "0.2.0",
+   "licenza": "MIT",
+   "uso_aion": "LOD quadrico arena/pubblico/props, dieta RAM/render"
+  },
+  {
+   "nome": "potpourri3d",
+   "versione": "1.4.0",
+   "licenza": "MIT",
+   "uso_aion": "distanze geodetiche heat-method: pesi skinning, gradiente shell fur, falloff VFX sulla superficie"
+  }
+ ],
+ "meshio_roundtrip": {
+  "obj": {
+   "verts": 6240,
+   "faces": 12288,
+   "ok": true
+  },
+  "ply": {
+   "verts": 6240,
+   "faces": 12288,
+   "ok": true
+  },
+  "stl": {
+   "verts": 6186,
+   "faces": 12288,
+   "ok": true
+  }
+ },
+ "lod": {
+  "faces_prima": 12288,
+  "faces_dopo": 1227,
+  "riduzione_pct": 90.0,
+  "area_prima": 20.326,
+  "area_dopo": 20.307,
+  "errore_area_pct": 0.09,
+  "errore_bbox_max": 0.0046
+ },
+ "geodetica": {
+  "sorgente_vertice": 620,
+  "dist_max": 4.078,
+  "dist_media": 2.139,
+  "monotona_finita": true
+ },
+ "pass": true
+}
