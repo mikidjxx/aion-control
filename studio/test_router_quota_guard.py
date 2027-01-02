@@ -13,6 +13,10 @@ class T(unittest.TestCase):
     def test_clod_commerciale_solo_con_diritti_confermati(self):
         hf=self.nodo("immagine-benchmark","hf-flux")
         self.reg.registra(hf); self.reg.registra(hf)  # tetto HF 2 min
+        # host ZeroGPU registrati dopo il batch (PR #446): commerciali ok,
+        # vanno esauriti anche loro per isolare il guard da-confermare
+        self.reg.registra(self.nodo("immagine-benchmark","z-image-turbo"))
+        self.reg.registra(self.nodo("immagine-benchmark","qwen-image-2512"))
         out=r.instrada("immagine-benchmark",self.reg)
         self.assertIsNone(out["nodo"])  # CLoD/Agnes/Lightning da-confermare, Kaggle vietato, bozze vietate
         motivi=" ".join(s["motivo"] for s in out["scartati"])
