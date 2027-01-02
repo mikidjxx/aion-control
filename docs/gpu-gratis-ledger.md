@@ -21,8 +21,20 @@ non sono raggiungibili oggi.**
 - **Pool Kaggle familiare: circa 90h/settimana, 12,9h/giorno medi.**
 - **Garantito automatizzabile con HF: circa 12,9h/giorno, 90,6h/settimana.**
 - Username noti: Mirko aionstudio, fratello asdfsojhf, sorella hunterzhk.
-  Tutti e tre bloccati come account troppo nuovi al 2027-01-01, quota usata 0;
-  controllo automatico giornaliero attivo.
+  Aggiornamento 2027-01-02: account Mirko (aionstudio) SBLOCCATO e
+  verificato su 2x T4; fratello/sorella kernel accettati ma internet
+  disabilitato (verifica telefono probabile per download modelli).
+  Job Mirko completati: verify + segmenti Wan dino 01,02,04,05,06,07,09
+  (circa 1,6h sessione GPU stimate su ~30h/settimana).
+- **Dino v3 (Kaggle) = TEST INTERNO NON COMMERCIALE**: il video
+  aion-corsa-vulcano-dino-v3-wan (17,8s) usa segmenti Wan generati su
+  Kaggle, quindi NON pubblicabile su canali commerciali/monetizzati
+  AION per i termini Kaggle. Serve solo come prova interna di qualita;
+  la versione pubblicabile va rigenerata su HF ZeroGPU/Lightning/PC GPU.
+- **LoRA criceto smoke (Kaggle)**: kernel aionstudio/aion-lora-criceto-smoke
+  in coda (queued, verificato 2027-01-02 via API), risultato in attesa;
+  anche l'output LoRA resta test interno non commerciale finche allenato
+  su Kaggle.
 - **Modal Starter** — 30$ crediti/mese, circa 55h T4/mese (1,8h/giorno),
   ma carta richiesta anche per il free tier: solo se Mirko sceglie.
   Con Modal: circa 14,8h/giorno.
