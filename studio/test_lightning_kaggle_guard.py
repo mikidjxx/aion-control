@@ -20,7 +20,8 @@ class TestLightningKaggleGuard(unittest.TestCase):
     def test_router_commerciale_salta_kaggle(self):
         # forza quota HF esaurita: commerciale non deve cadere su Kaggle
         reg=R.RegistroQuote(percorso="/tmp/aion-test-quota.json",
-                            tetti_minuti_giorno={"hf-flux":0.0,"wan-zerogpu":0.0})
+                            tetti_minuti_giorno={"hf-flux":0.0,"wan-zerogpu":0.0,
+                                                 "ltx25-zerogpu":0.0})
         r=R.instrada("video-i2v",registro=reg,uso="commerciale")
         self.assertFalse(str(r["nodo"]).startswith("kaggle"))
         self.assertTrue(any("guard commerciale" in x["motivo"] for x in r["scartati"]))
